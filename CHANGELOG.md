@@ -2,6 +2,10 @@
 
 What changed in every Pokémon Rivals alpha build, newest first. Versions use two decimals and every build gets the next number. Builds before 0.02 predate this scheme. Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.34 (Nov 10, 2026)
+
+- Swiping back to Home no longer glitches: the top bar shows during the swipe and Home doesn't replay its entrance animation afterwards.
+
 ## Alpha 0.33 (Nov 10, 2026)
 
 - The Daily ring opens the Journal's Daily tab and the Weekly ring opens its Weekly tab.
