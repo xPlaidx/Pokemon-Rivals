@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.40 (Nov 10, 2026)
+
+- Popups hold the page still: the screen behind them no longer scrolls.
+- Swipe a popup away in any direction to dismiss it, in addition to the X, Done and tapping outside.
+- Supply Exchange popups are simpler: "+1 Water Stone" with a green check.
+
 ## Alpha 0.0.39 (Nov 10, 2026)
 
 - Expedition History: a new button at the bottom of Expeditions lists your past idle expeditions.
