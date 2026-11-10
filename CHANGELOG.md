@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals alpha build, newest first. Versions use two decimals and every build gets the next number. Builds before 0.02 predate this scheme. Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.38 (Nov 10, 2026)
+
+- With an encounter or battle in progress, the Battle tab opens that battle.
+- The encounter popup shows the opponent's sprite, with Resume on the left and Run on the right.
+- The Badges card no longer touches the in-progress encounter banner.
+
 ## Alpha 0.37 (Nov 10, 2026)
 
 - Starting an Explore or Idle with a wild encounter in progress opens a Resume / Run popup.
