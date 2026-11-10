@@ -2,6 +2,13 @@
 
 What changed in every Pokémon Rivals alpha build, newest first. Versions use two decimals and every build gets the next number. Builds before 0.02 predate this scheme. Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.32 (Nov 10, 2026)
+
+- Home: separate Daily and Weekly rings that fill as you finish quests.
+- Customize Home: hold and drag cards to reorder them, like the Pokémon tab.
+- The battle shutter is now a real transition: it closes over your screen, then opens onto the battle.
+- Fixed error messages failing to appear.
+
 ## Alpha 0.31 (Nov 10, 2026)
 
 - Home: a daily quest ring beside your name opens the Journal; a Level cap strip shows your cap, your highest level and what raises it; a Ready card appears when expedition results or quest rewards are waiting.
