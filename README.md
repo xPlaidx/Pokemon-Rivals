@@ -1,1 +1,83 @@
-# Pokemon-Rivals
+<p align="center">
+  <img src="docs/images/icon.png" width="112" alt="Pokémon Rivals app icon">
+</p>
+
+<h1 align="center">Pokémon Rivals</h1>
+
+<p align="center">
+  A Kanto adventure for iPhone and iPad with the look and feel of a Generation III Pokémon game,<br>
+  built around short play sessions, idle expeditions and rival battles.
+</p>
+
+<p align="center">
+  <a href="https://github.com/xPlaidx/Pokemon-Rivals/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/badge/download-latest%20release-3a7a5a"></a>
+  <img alt="Status: private alpha" src="https://img.shields.io/badge/status-private%20alpha-orange">
+  <img alt="Platform: iOS 15+" src="https://img.shields.io/badge/platform-iOS%2015%2B-blue">
+  <img alt="Fan project, not for sale" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
+</p>
+
+> **Private alpha.** Pokémon Rivals is an unofficial fan project in active development. It is shared privately with testers and is not on the App Store. Features, numbers and screens change from build to build. See [Credits & legal](docs/CREDITS.md).
+
+<p align="center">
+  <img src="docs/images/01-home.jpg" width="190" alt="Home tab">
+  <img src="docs/images/05-battle.jpg" width="190" alt="Battle">
+  <img src="docs/images/04-location.jpg" width="190" alt="Location">
+  <img src="docs/images/06-journal.jpg" width="190" alt="Research Journal">
+</p>
+
+## What is it?
+
+Pokémon Rivals takes the classic Kanto journey (starters, routes, wild encounters, trainers, Gym badges, the Elite Four) and reshapes it for a phone. You can play a few active minutes at a time, or send your team out on **idle expeditions** and collect the results later. Battles look and sound like the Generation III cartridge, while the rest of the app is a modern iOS interface.
+
+## Highlights
+
+- **Cartridge-style battles.** Gen III battle screen, info boxes, sprites, cries and music, driven by the Pokémon Showdown battle simulator.
+- **All 151 Kanto Pokémon.** Real encounter tables for 53 locations, shiny hunting with a shiny chain, evolutions, EXP Share, Rare Candy and held items.
+- **Trainers, Gyms and a rival.** 73 route trainers, 8 Gym leaders, the Elite Four and the Champion, and your rival Blue, with badges that open new locations.
+- **Free active play.** Wild encounters cost nothing. Poké Balls are the limit on catching, so you can battle and train as long as you like.
+- **Idle expeditions.** Send your team away for 4 hours and collect catches, EXP and items when you return.
+- **Research & the Journal.** Daily, weekly and legendary objectives, plus Professor Oak's Lab for projects and the Supply Exchange.
+- **Polish.** Haptics, interface sounds, confetti for big moments, springy animations, a Dynamic Island companion, themes, tints, app icons, landscape layouts and automatic backups.
+
+<p align="center">
+  <img src="docs/images/02-party.jpg" width="190" alt="Party">
+  <img src="docs/images/03-kanto.jpg" width="190" alt="Kanto locations">
+  <img src="docs/images/07-pokedex.jpg" width="190" alt="Pokédex">
+  <img src="docs/images/08-supply-exchange.jpg" width="190" alt="Supply Exchange">
+</p>
+
+## Get the app
+
+1. Open the [latest release](https://github.com/xPlaidx/Pokemon-Rivals/releases/latest) and download the `.ipa` file.
+2. Install it on your iPhone or iPad. See the [installation guide](docs/INSTALLATION.md) for the supported methods.
+
+Requires iOS 15 or later (iPhone and iPad). Your progress is stored on your device, with automatic backups you can keep in iCloud Drive or Files.
+
+## Documentation
+
+| Guide | What's in it |
+| --- | --- |
+| [Game guide](docs/GAME_GUIDE.md) | How to play: every tab, battles, catching, expeditions, tickets, badges, research and settings |
+| [Installation](docs/INSTALLATION.md) | Installing and updating the IPA, finding your device ID, backups, troubleshooting |
+| [FAQ](docs/FAQ.md) | Quick answers to common questions |
+| [Changelog](CHANGELOG.md) | What changed in every alpha build |
+| [Roadmap](docs/ROADMAP.md) | What is planned next |
+| [Development](docs/DEVELOPMENT.md) | How the app is built, project layout and release process |
+| [Credits & legal](docs/CREDITS.md) | Where the data, art and audio come from, and what this project is not |
+
+## Feedback and bugs
+
+In the app, go to **Settings → Feedback** to email a message with screenshots. You can also [open an issue](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose) here. Please include your build number (shown at the bottom of Settings, for example "Alpha 0.30") and your iOS version.
+
+## Status
+
+| | |
+| --- | --- |
+| Current version | See the [latest release](https://github.com/xPlaidx/Pokemon-Rivals/releases/latest) |
+| Stage | Alpha (two-decimal versions: 0.01, 0.02, …; betas follow; 1.0 is the first major release) |
+| Regions | Kanto playable. Johto and Hoenn are planned |
+| Platforms | iOS and iPadOS 15+ |
+
+## Disclaimer
+
+Pokémon Rivals is an unofficial, non-commercial fan project. It is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon and Pokémon character names are trademarks of their respective owners. The bundled artwork and audio are third-party material and are **not** covered by any open-source license. See [Credits & legal](docs/CREDITS.md). Because of this, this repository is private and release files are for invited testers only.

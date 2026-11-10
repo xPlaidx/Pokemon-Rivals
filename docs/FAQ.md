@@ -1,0 +1,72 @@
+# FAQ
+
+## About the game
+
+**Is this an official Pokémon game?**
+No. It is an unofficial, non-commercial fan project. See [Credits & legal](CREDITS.md).
+
+**Which Pokémon and games is it based on?**
+The 151 Kanto Pokémon, with Kanto wild encounters, trainers and Gyms drawn from FireRed and LeafGreen. The battle look, sprites, cries and music come from Pokémon Emerald, and battles run on the Pokémon Showdown simulator using Generation III rules.
+
+**Do I need an internet connection?**
+No. Guest play works fully offline, and the game never needs to download anything while you play. Accounts and friend battles need a game server.
+
+**Is it free?**
+Yes. There are no purchases, ads or tracking.
+
+**Can I play on iPad or in landscape?**
+Yes. The app supports iPhone and iPad, and key screens (battles, Pokémon, locations, popups) have landscape layouts.
+
+## Playing
+
+**Why can't I catch anything?**
+You're probably out of Poké Balls. Active exploring is free, but balls are the limit. You get 10 free each day, 2 to 5 for each trainer win, and you can buy more with research points at Professor Oak's Lab.
+
+**What are tickets for?**
+Idle expeditions, trainer and Gym rematches, and legendary challenges. You earn 2 a day, can hold 10, and can buy more at the Lab for 60 research points (up to 3 a day). Tap the ticket count at the top of any page to go to the Lab.
+
+**Why won't my Pokémon level up?**
+It has reached the **level cap**. Pokémon can't pass the strongest Pokémon of the next Gym leader you haven't beaten. Beat that Gym to raise the cap. See [Level caps](GAME_GUIDE.md#level-caps).
+
+**Why is a location locked?**
+Locations open as you earn Gym badges. A locked page tells you which leader to beat.
+
+**What does the little Poké Ball next to a wild Pokémon's name mean?**
+You have already caught that species.
+
+**Where did my Rare Candy go?**
+Open **Home → Bag → Growth**. Candies from catches and idle expeditions land in your Bag and can be used there.
+
+**How do idle expeditions work?**
+Choose a location, reserve some balls and start. Four hours later your team's catches, EXP and items are waiting. See [Idle expeditions](GAME_GUIDE.md#idle-expeditions).
+
+**Can I get the full explanation popup back after I chose "Don't show this again"?**
+Yes: **Settings → Battle Settings → Idle plan popup**.
+
+**How do I replay the welcome tour?**
+**Settings → Welcome tour**.
+
+**What's the Simulated account?**
+A test account with unlimited tickets, a stocked Bag and no level caps. Good for trying features, not for real progress.
+
+## Saves and updates
+
+**Where is my save stored?**
+On your device. Turn on a backup folder in **Settings → Backup** so a backup also lives in Files or iCloud Drive.
+
+**Will updating erase my progress?**
+No, as long as you install the new IPA **over** the old app and don't delete it first. Make a backup beforehand to be safe.
+
+**I changed phones. How do I get my game back?**
+Install the app, then **Settings → Backup → Restore** and choose your backup file.
+
+## Installing and troubleshooting
+
+**Why does the app stop opening after a week?**
+If you sideloaded it with a free Apple ID, iOS limits the app to 7 days. Refresh it in SideStore/AltStore or reinstall over the top. See [Installation](INSTALLATION.md).
+
+**It won't install on my device.**
+The IPA is signed for specific devices. Re-sign it with SideStore, AltStore or Sideloadly, or ask for your device ID to be added.
+
+**I found a bug.**
+Use **Settings → Feedback** (it can attach screenshots), or [open an issue](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose). Include your build number and iOS version.

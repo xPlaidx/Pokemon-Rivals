@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read the docs first
+    url: https://github.com/xPlaidx/Pokemon-Rivals/blob/main/docs/FAQ.md
+    about: Quick answers about tickets, balls, level caps, installing and backups.

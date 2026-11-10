@@ -1,0 +1,87 @@
+# Development
+
+How Pokémon Rivals is built. The source code and the bundled game assets are **not** stored in this repository (see [Credits & legal](CREDITS.md)); this page documents the architecture and release process for testers and for future contributors.
+
+## Stack
+
+| Layer | Technology |
+| --- | --- |
+| App UI | React 19, Vite 7, plain CSS |
+| Native shell | Capacitor 8 (iOS, WKWebView) with a small Swift layer |
+| Battle rules | `@pkmn/sim` (Pokémon Showdown simulator), Generation III |
+| Battle arena | Phaser 3 canvas, plus HTML/canvas info boxes drawn in the Gen III style |
+| Game server (optional) | Node 22+ and Express 5, with SQLite (`node:sqlite`) |
+| Tests | Node's built-in test runner (unit and API), Playwright (UI) |
+
+## How the game is structured
+
+- **Local first.** The guest game runs entirely in the app, using the same rules code as the server (`shared/`), with saves in on-device storage and automatic daily backups.
+- **Shared rules.** Trainer progress, level caps, economy, items, idle expeditions, catching and research live in `shared/` and are used by both the on-device game (`src/guest.js`) and the server (`server/index.js`).
+- **Game data.** Generated catalogs (species, learnsets, items, Kanto locations and encounters, trainers and Gyms) are produced by import scripts from pinned upstream revisions and checked into `shared/data/`.
+- **Native bridges.** Haptics, the Dynamic Island companion, app icons, audio, mail, backups to Files and notification permission use small WKWebView message handlers in the Swift layer.
+
+### Project layout
+
+| Path | What's in it |
+| --- | --- |
+| `src/` | React app: `main.jsx` (shell and routing), screens (`OakLab`, `ResearchJournal`, `IdleExpeditions`, `Pokedex`, …), battle UI (`BattleStage`, `Arena`, `CartridgeBattleArt`), `guest.js`, styles in `atlas.css` |
+| `shared/` | Rules and data shared by the app and server |
+| `server/` | Express API, SQLite storage, unit and API tests |
+| `ios/` | Capacitor iOS project and Swift code |
+| `public/` | Bundled sprites, audio and map art |
+| `scripts/` | Asset and data importers, host script for the server |
+| `tests/` | Playwright UI tests |
+
+## Versioning
+
+Alpha builds use **two-decimal versions** (`0.01`, `0.02`, …). Every IPA gets the next number, and betas follow, with `1.0` as the first major release. `MARKETING_VERSION` holds the version and `CURRENT_PROJECT_VERSION` is a separate, always increasing build counter. Each build adds an entry to the in-app changelog (`src/changelog.js`), which powers the **What's Changed** popup.
+
+## Building an IPA
+
+1. Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `ios/App/App.xcodeproj/project.pbxproj`.
+2. Add the build's entry to `src/changelog.js`.
+3. Run the tests and build the web app, then sync it into the iOS project:
+
+   ```sh
+   npm test
+   npm run build
+   npx cap sync ios
+   ```
+
+4. Archive and export with Xcode (development signing, automatic):
+
+   ```sh
+   xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+     -destination 'generic/platform=iOS' -archivePath /tmp/rivals.xcarchive \
+     -allowProvisioningUpdates DEVELOPMENT_TEAM=<team id> archive
+   xcodebuild -exportArchive -archivePath /tmp/rivals.xcarchive \
+     -exportPath /tmp/rivals-export -exportOptionsPlist export-options.plist \
+     -allowProvisioningUpdates
+   ```
+
+5. Verify: version and build in `Info.plist`, `codesign --verify --deep --strict`, and compare the app's web files with `dist/`.
+6. Publish a GitHub release (tag `v0.NN`) with the IPA attached and the changelog as the notes.
+
+## Running locally
+
+```sh
+npm ci
+npm run dev        # API on :3001 and Vite on :5173
+```
+
+Open <http://127.0.0.1:5173>, choose **Guest**, and play. Use **Simulated** for a stocked test account.
+
+## Testing
+
+```sh
+npm test           # server, shared-rules and unit tests
+npm run test:ui    # Playwright UI tests
+```
+
+## Hosting the optional game server
+
+`npm run host` starts the server for friends (all interfaces, a data folder outside the repo, the Capacitor origin allowed). It exposes `/api/health` for monitoring. iOS requires HTTPS for non-local hosts, so a tunnel or HTTPS proxy is needed for phones. Accounts use salted scrypt password hashes.
+
+## Reporting problems
+
+Use **Settings → Feedback** in the app or the [issue templates](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose).

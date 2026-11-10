@@ -1,0 +1,188 @@
+# Changelog
+
+What changed in every Pokémon Rivals alpha build, newest first. Versions use two decimals and every build gets the next number. Builds before 0.02 predate this scheme. Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
+
+## Alpha 0.30 (Nov 9, 2026)
+
+- Springy overscroll now moves only the content; the page heading row stays put.
+
+## Alpha 0.29 (Nov 9, 2026)
+
+- Evolutions now appear first, before level-ups, rewards and other popups.
+- Battle entrance plays once and smoothly (the extra shutter animation is gone).
+- Wild battles now show the Poké Ball for any species you have caught.
+- Springy overscroll replaces pull-to-refresh; the Home "Next up" card is removed.
+- Post-battle rewards card fits the space above Next / Return, and only the card scrolls.
+- Fixed a stray border inside reward popups.
+
+## Alpha 0.28 (Nov 9, 2026)
+
+- Premium polish: richer haptics, soft interface sounds (switch in Appearance), confetti for rewards, level-ups, catches and badges, count-up numbers, springy popups and a shutter entrance into battles (the shutter was removed in 0.29).
+- Home has a time-of-day greeting, a "Next up" suggestion and a breathing lead Pokémon. Pull down to refresh (replaced by springy overscroll in 0.29).
+- New players get a Welcome tour (replay it from Settings).
+- Buy Expedition Tickets with research at Professor Oak's Lab, or tap the ticket count at the top.
+- Rare Candy from catches and idle expeditions now lands in your Bag and can be used.
+- Idle plan: the Don't show again checkbox now keeps a short Start popup with your balls; turn the full plan back on in Settings → Battle.
+- Idle expedition card on Home shows the Pokémon caught so far.
+- Wild battles show a Poké Ball by the name of Pokémon you have already caught.
+- Multiple level-ups after a battle show on one scrolling screen; Next and Return stay pinned at the bottom.
+- Dynamic Island Pokémon can be turned off in Appearance.
+- Fixes: rival name Save, Appearance title alignment, Default symbol tint swatch, Trainer EXP icon size, catch ball position, landscape location page and header.
+- Legendary Journal and Backup text condensed.
+
+## Alpha 0.27 (Nov 9, 2026)
+
+- What's Changed popup: see what is new after every update.
+- Caught screen shows Pokémon sprites for EXP gained, plus the trainer portrait for Trainer EXP.
+- Post-battle Next and Return buttons sit at the bottom while rewards scroll above them.
+- Active exploring no longer costs tickets. Tickets are for idle expeditions and rematches (2 a day, up to 10).
+- No more waiting after losing a trainer battle.
+- Tap your trainer avatar to see your Trainer ID card; press and hold the Battle tab to jump to Settings.
+- Level caps: Pokémon stop levelling at the strongest Pokémon of the next Gym leader until you earn that badge.
+- Balls: 10 free Poké Balls each day, 2–5 from trainer wins, and Poké Balls and Great Balls can be bought with research at Oak's Lab.
+
+## Alpha 0.26 (Nov 9, 2026)
+
+- Name your rival: Settings → Trainer ID.
+- Level-up and Caught cards share the new rewards card look.
+- Idle expedition plan has a “Don't show this again” option and shows how many balls you own.
+- Fixed the rival's next Pokémon appearing low and hidden after a faint.
+
+## Alpha 0.25 (Nov 8, 2026)
+
+- Gym locations show the leader and badge, e.g. “Brock · Boulder Badge”.
+- Settings → Trainer ID shows your full badge case.
+
+## Alpha 0.24 (Nov 8, 2026)
+
+- Gyms and badges: beat the 8 Kanto Gym leaders, then the Elite Four and the Champion.
+- New locations unlock as you earn badges and are marked “New”.
+
+## Alpha 0.23 (Nov 8, 2026)
+
+- Trainer portraits on trainer rows, send-outs, rewards and idle trainer results.
+
+## Alpha 0.22 (Nov 8, 2026)
+
+- Kanto location order, LeafGreen merge and rod-based level ranges; location list trimmed to 53; trainer battles (route trainers, rematches, idle encounters, rival).
+
+## Alpha 0.21 (Nov 8, 2026)
+
+- Feedback screenshot note (no Add button); Encounter Method row layout restored; pixel Linking Cord icon; Trainer EXP pill in Settings; Find a location label hidden; Pokédex header pills and Region dropdown on the filter row.
+
+## Alpha 0.20 (Nov 8, 2026)
+
+- Feedback email always opens the mail app (screenshots via Share button); single-pill dropdowns app-wide; Encounter Method dropdown matches Location type.
+
+## Alpha 0.19 (Nov 8, 2026)
+
+- Visible empty track on all progress bars, including Oak's Lab research projects.
+
+## Alpha 0.18 (Nov 8, 2026)
+
+- Journal tab spacing equalised; research progress bar track visible; dark text on exchange New pill.
+
+## Alpha 0.17 (Nov 8, 2026)
+
+- Feedback screenshots attach via share sheet; reward bubble text dark on original pill; Journal tab labels centred with badge beside; notice durations 2s/4s/6s.
+
+## Alpha 0.16 (Nov 8, 2026)
+
+- Feedback email opens the default mail app directly; Journal tab badge spacing; dark text on reward amount bubbles; notification stack capped at 3 with "+N more · Clear all".
+
+## Alpha 0.15 (Nov 8, 2026)
+
+- Feedback zoom fix and mail fallback choices; centred item-count bubbles; Journal tab badge placement.
+
+## Alpha 0.14 (Nov 8, 2026)
+
+- Welcome/sign-in redesign; Settings → Feedback (email with screenshots, optional server upload); Reset simulated account; exchange new-item dots and centred +/-; Party EXP pokéball chip; Mankey tail hole fixed.
+
+## Alpha 0.13 (Nov 8, 2026)
+
+- Exchange +/- circles; matching EXP/item bubbles on all reward screens; reward popup header uses reward sprite; Journal tab badges top-right; island rear sprites removed; idle Success! screen redesign with region name; legendary research two-phase flow; Breakthroughs removed.
+
+## Alpha 0.12 (Nov 8, 2026)
+
+- Supply Exchange round +/- and pill Buy with more space; battle divider line; island back sprite matched to front sprite size; reward popups use the battle rewards layout (flask, trainer portrait, item tiles, Pokémon sprites); Journal green Claim reward and tab count badges; Home Journal ready-dot green.
+
+## Alpha 0.11 (Nov 8, 2026)
+
+- Supply Exchange: locked items hidden, red greyed Buy, new-item badge.
+- Idle Party Status HP bars; battle-load black bar fix; Battles-tab resume card.
+- Battle UI: aligned command buttons, compact switch list (HP bar, level, held item), no double switch animation.
+- Battle results: skip Next when nothing to show; redesigned rewards card.
+
+## Alpha 0.10 (Nov 8, 2026)
+
+- Dynamic Island companion: slow cozy routine, uses the back sprite, mirrors when walking left.
+- Party drag right after opening: idle refresh no longer marks the app busy.
+- Supply Exchange: more space between the stepper and Buy.
+- Journal: research points text removed; reset note moved up, shown in the player's timezone.
+
+## Alpha 0.09 (Nov 7, 2026)
+
+- Dynamic Island companion: bigger, in the gap between the clock and the island, sprite cropped to its visible pixels.
+
+## Alpha 0.08 (Nov 7, 2026)
+
+- Supply Exchange: compact cards, "Buy" button, greyed out with a note while battling.
+- Haptics when dragging Pokémon on the Storage board.
+- Settings back/swipe returns to the page it was opened from (Battle tab).
+- Battle arena re-fits to its container to fix cold-start black bars.
+
+## Alpha 0.07 (Nov 7, 2026)
+
+- Version bump only; app code identical to 0.06.
+- Verified on device (Alpha 0.06): Backup folder picker, landscape location layout, App Theme colour dropdown, header spacing on sub-pages.
+
+## Alpha 0.06 (Nov 7, 2026)
+
+- Pokédex entry: back swipe now starts from anywhere on the page, not just the card (`anywhere` prop on SwipePage)
+
+## Alpha 0.05 (Nov 7, 2026)
+
+- Swipe-back edge cut-off : inset pages (Kanto list, Pokédex entry, ...) now carry their margin with them so the revealed strip is exactly the distance dragged. Browser-checked on Kanto list, Pokédex entry, Collection detail, Journal, Bag, Research, Shiny Chain.
+- First battle black band/hang: battle code, HUD art and all arena textures are now warmed 200 ms after launch (was idle-only), and the arena canvas stays hidden until its first drawn frame.
+
+## Alpha 0.04 (Nov 7, 2026)
+
+- Landscape My Pokémon: the party shows two columns of three cards across the full width; drag-to-reorder shuffles cards in two dimensions.
+- Party reordering: the other cards now slide out of the way live as you drag (instead of only highlighting the target slot), and the dragged card settles into its new slot on release.
+- Haptics: a tap when you lift a card, a tick each time it crosses a slot, and a tap when you drop it. Button haptics now also cover tabs, links, switches, checkboxes, selects and other pressable controls, not just buttons.
+- Idle expedition Party Status now shows each Pokémon in its own box (sprite, name, level, HP, status/Fainted), matching the Caught and Defeated screens, with the location header.
+- Landscape: popups (idle summary and its sub-screens, reward and battle result popups) stretch up to 900px wide with multi-column layouts so more fits without scrolling.
+- Swipe-back: fixed a black bar that moved behind the page (the previous-screen strip's clip ignored its parallax shift, leaving a gap beside the page edge). Introduced in Alpha 0.03.
+
+## Alpha 0.03 (Nov 7, 2026)
+
+- Swipe-back: pages with a previous screen underneath now slide away first and swap afterwards (no view-transition stall leaving the Kanto list); the previous screen only shows in the strip the page has moved away from, so a Pokédex entry (or any page) keeps its own solid background while dragged. Pokédex entry stays a full page.
+- EXP Share built in for every account (trainer, guest, simulated): after a wild defeat or catch, active-team members that did not fight earn half of what a participant earns; Pokémon in the box earn none. Not a toggle or an item.
+- "XP" renamed to "EXP" everywhere in the app text (reward popups, Journal, idle summary, Settings, catch messages) and the README.
+- Research completion cue: toast with the quest Pokémon sprite when an objective completes, plus a dot on the Home tab and the Journal card until claimed
+- Research reward popup: Pokémon sprite hero, ball/candy icons, staggered motion
+- Home Shiny Chain card shows the shiny sprite for the tracked Pokémon
+
+## Alpha 0.02 (Nov 6, 2026)
+
+- Catch rules: every catch is kept as its own Pokémon with its own stats (regular or shiny); first catch of a species pays 20 research and no rare candy; another copy of an owned species pays 10 research and 1 rare candy; every catch gives cartridge-formula XP to the Pokémon that fought; only one of each legendary can be owned (a repeat pays the duplicate rewards). Numbers are for balancing later; items can still drop occasionally. Fixes a Build 21 regression where guest catches skipped duplicate handling.
+- Test fix: simulated saves are verified to start with 50 of every ball, candy and bag item
+- Alpha versioning: version line on the Settings page ("Pokémon Rivals · Alpha 0.02")
+- Home resume button shows just the Pokémon sprite and "Resume", sized to fit
+- Fix: grey square backgrounds on 12 species' sprites (Charizard, Electabuzz, Farfetch'd, Gastly, Kangaskhan, Magmar, Magnemite, Magneton, Mankey, Primeape, Venomoth, Wigglytuff) across front/back/shiny/pet art; originals kept in `development/outputs/pokemon-rivals/work/sprite-originals/`
+- Settings: version line ("Alpha 0.02"), "App Theme" renamed "Appearance", Trainer XP moved into the Trainer ID header, "Logout" replaces Exit guest / Sign out
+- Backups: daily automatic backup on first open each day (last 7 kept), "Back up now", "Export a copy" (share sheet), restore list and import with checksum check and safety copy; Settings > Backup, plus "Restore from a backup" on the welcome screen. Destination is a folder the player picks in Files (iCloud Drive, Google Drive, etc.) with automatic fallback to app storage.
+- Swipe-back fixes: pages nested under the main page (Journal, Lab, Bag...) now show the previous screen underneath; the Home snapshot keeps its own padding so it lines up with the real Home; Pokédex entry shows the list underneath and returns to the same scroll position; back navigation restores the page's previous scroll; Kanto-to-regions swipe no longer waits on decoding region art (preloaded); "Find a Pokémon" label hidden (screen-reader only).
+
+## Alpha 0.01 (Nov 6, 2026)
+
+- Swipe-back from the left edge, with the previous screen revealed underneath
+- Encounter method dropdown fits its text; landscape location facts strip smaller, image fixed left
+- Battle: HP numbers no longer clipped; arena and HUD art preloaded; encounter-type label removed; bag rows icon-first; switch list shows HP, status and held item; a failed catch now spends the turn
+- Battle border style and colour settings
+- Settings: compact cards for Notifications, Battle Settings and App Theme; Display Duration, Battle Audio and Liquid Glass as their own cards with toggles aligned to titles; colour dropdowns with swatches
+- App icons renamed "Kanto: Bulbasaur/Charmander/Squirtle"; four new icons (Emerald Gem, Shiny Star, Twilight Route, Rival Clash)
+- Poké-Pet moved left of the Dynamic Island and shrunk to 20pt
+- Tab headers unified: same height, title size, icon size and position, with a constant 18px gap to content on every tab and sub-page
+- Expeditions: compact "A wild X is waiting" banner, tighter region cards, locked regions greyed out
+- Home Resume button shares the Trainer overview row
