@@ -2,6 +2,20 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.43 (Nov 10, 2026)
+
+- Welcome tour: screens fill the page, every new game picks its partner and names its rival there, and Next plays any example you skipped.
+- The tour's set-up step now includes the Battle Border style and colour.
+- Nine new Battle Border styles, with a live preview.
+- Supply Exchange: "Expedition Ticket" with new art, shown first with Rare Candy.
+- Settings: the sound, battle audio and Dynamic Island cards match the other rows, and the Dynamic Island icon is Charmander.
+- Battle Controls dropdowns are all the same width and line up.
+- Sounds, battle audio and Dynamic Island toggles were removed from the Appearance and Battle Settings pages.
+- Log out is solid red in the confirmation popup.
+- The "A wild Pokémon is waiting!" card has a larger sprite.
+- The party-rearrange notice uses the battle icon.
+- Reward values (research points, trainer EXP) line up.
+
 ## Alpha 0.0.42 (Nov 10, 2026)
 
 - New Welcome tour: pick your partner, play with catching, badges, expeditions and the Journal, and set up themes, sounds and haptics.
