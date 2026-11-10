@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals alpha build, newest first. Versions use two decimals and every build gets the next number. Builds before 0.02 predate this scheme. Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.36 (Nov 10, 2026)
+
+- The Resume button is back beside your name on Home, right-aligned.
+- Header: the trainer name, Daily/Weekly labels and ticket timer are aligned and the same size; the rings and ticket pill are larger.
+
 ## Alpha 0.35 (Nov 10, 2026)
 
 - Home: the Daily and Weekly rings moved into the header, between the logo and the ticket count.
