@@ -73,7 +73,7 @@ Each build has a new version number (for example Alpha 0.31). To update:
 2. Install it **over the existing app** with the same method. **Do not delete the app first**: deleting removes your on-device save. Installing over it keeps your progress.
 3. After an update, the app shows a **What's Changed** popup.
 
-Your version is shown at the bottom of **Settings** ("Pokémon Rivals · Alpha 0.30").
+Your version is shown at the bottom of **Settings** ("Pokémon Rivals · Alpha 0.31").
 
 ## Protect your save
 

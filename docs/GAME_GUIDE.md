@@ -31,7 +31,7 @@ You pick a starter: **Bulbasaur**, **Charmander** or **Squirtle**. New players a
 
 | Tab | What you do there |
 | --- | --- |
-| **Home** | Your overview: party, research points, Journal timers, shiny chain, and favourite Bag items. Tap the trainer avatar for your **Trainer ID** card. |
+| **Home** | Your overview: a daily quest ring (tap for the Journal), a level cap strip, a Ready card when something is waiting, party, research points, Journal timers, shiny chain, and favourite Bag items. Tap the trainer avatar for your **Trainer ID** card, or press and hold it to move and hide Home cards. |
 | **Pokémon** | Your **Party** (six Pokémon) and your **Collection** (everything you've caught). Drag cards to reorder your team. Tap a Pokémon for stats, moves, held items and evolution info. |
 | **Pokédex** | All 151 Kanto Pokémon: seen, caught, habitats and details. Search by name or number. |
 | **Expeditions** | The world map. Pick a location to explore, battle trainers, or send an idle expedition. |
@@ -202,7 +202,7 @@ Open Settings from the Battle tab's gear, or press and hold the Battle tab.
 | **Feedback** | Email feedback with screenshots. |
 | **Welcome tour** | Replay the introduction. |
 
-The **Trainer ID** card (tap your avatar on Home) shows your level, EXP, trainer name and ID, rival name, badges, **Logout** and, for Simulated accounts, **Reset**.
+The **Trainer ID** card (tap your avatar on Home) shows your level, EXP, trainer name and ID, rival name and badges. **Logout** (and **Reset** for Simulated accounts) are at the bottom of Settings.
 
 **Dynamic Island Pokémon.** On iPhones with a Dynamic Island, your lead Pokémon wanders beside the island in portrait. Turn it off in Appearance.
 

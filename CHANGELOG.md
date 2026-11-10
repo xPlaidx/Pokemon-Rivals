@@ -2,6 +2,14 @@
 
 What changed in every Pokémon Rivals alpha build, newest first. Versions use two decimals and every build gets the next number. Builds before 0.02 predate this scheme. Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.31 (Nov 10, 2026)
+
+- Home: a daily quest ring beside your name opens the Journal; a Level cap strip shows your cap, your highest level and what raises it; a Ready card appears when expedition results or quest rewards are waiting.
+- Press and hold your trainer sprite on Home to move or hide cards.
+- The battle shutter entrance is back and plays reliably.
+- The "already caught" Poké Ball now sits at the start of the HP row.
+- Logout and Reset simulated account moved from Trainer ID to Settings.
+
 ## Alpha 0.30 (Nov 9, 2026)
 
 - Springy overscroll now moves only the content; the page heading row stays put.
