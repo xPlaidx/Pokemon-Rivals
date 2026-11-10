@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals alpha build, newest first. Versions use two decimals and every build gets the next number. Builds before 0.02 predate this scheme. Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.37 (Nov 10, 2026)
+
+- Starting an Explore or Idle with a wild encounter in progress opens a Resume / Run popup.
+- Using items, claiming rewards, buying at the lab or changing your party during a battle opens the same popup instead of showing a warning.
+- The "A wild Pokémon is waiting" Resume / Run banner now shows on every Expeditions screen.
+
 ## Alpha 0.36 (Nov 10, 2026)
 
 - The Resume button is back beside your name on Home, right-aligned.
