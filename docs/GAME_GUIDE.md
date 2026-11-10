@@ -202,7 +202,7 @@ Open Settings from the Battle tab's gear, or press and hold the Battle tab.
 | **Feedback** | Email feedback with screenshots. |
 | **Welcome tour** | Replay the introduction. |
 
-The **Trainer ID** card (tap your avatar on Home) shows your level, EXP, trainer name and ID, rival name and badges. **Logout** (and **Reset** for Simulated accounts) are at the bottom of Settings.
+The **Trainer ID** card (tap your avatar on Home) shows your level, EXP, trainer name and ID, rival name and badges. **Log out** (and **Reset** for Simulated accounts) are at the bottom of Settings, and Log out asks you to confirm.
 
 **Dynamic Island Pokémon.** On iPhones with a Dynamic Island, your lead Pokémon wanders beside the island in portrait. Turn it off in Appearance.
 

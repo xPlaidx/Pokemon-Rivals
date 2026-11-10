@@ -2,6 +2,19 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.42 (Nov 10, 2026)
+
+- New Welcome tour: pick your partner, play with catching, badges, expeditions and the Journal, and set up themes, sounds and haptics.
+- Settings has a new look with a profile card, quick switches and grouped sections, plus a What's New page.
+- Log out is red and asks you to confirm.
+- A green dot flags the Research card when the Supply Exchange has new items.
+- "A wild Pokémon is waiting!" now has an exclamation point.
+- The What's Changed popup shows right away on a new build, and the check marks in round badges are easier to read.
+- Trying to rearrange your party during a battle shows a short notice.
+- The trainer's Poké Ball throw is reworked toward the cartridge.
+- Battle rewards: the scrollbar no longer overlaps the card, research uses the flask icon, and the "+" sits against the number.
+- Back swipes are more reliable and no longer reveal the wrong screen after a quick tap.
+
 ## Alpha 0.0.41 (Nov 10, 2026)
 
 - Your trainer is in the arena from the start of a battle.
