@@ -1,6 +1,13 @@
 # Changelog
 
-What changed in every Pokémon Rivals alpha build, newest first. Versions use two decimals and every build gets the next number. Builds before 0.02 predate this scheme. Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
+What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
+
+## Alpha 0.0.39 (Nov 10, 2026)
+
+- Expedition History: a new button at the bottom of Expeditions lists your past idle expeditions.
+- The "Last idle expedition" card on Home goes away once you've reviewed it.
+- Locked region cards and locations no longer flash bright and then dim when the page loads.
+- New version numbers: alphas are 0.0.x, betas will be 0.x.x and final releases x.x.x.
 
 ## Alpha 0.38 (Nov 10, 2026)
 

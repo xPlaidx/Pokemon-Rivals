@@ -67,14 +67,14 @@ Requires iOS 15 or later (iPhone and iPad). Your progress is stored on your devi
 
 ## Feedback and bugs
 
-In the app, go to **Settings → Feedback** to email a message with screenshots. You can also [open an issue](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose) here. Please include your build number (shown at the bottom of Settings, for example "Alpha 0.38") and your iOS version.
+In the app, go to **Settings → Feedback** to email a message with screenshots. You can also [open an issue](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose) here. Please include your build number (shown at the bottom of Settings, for example "Alpha 0.0.39") and your iOS version.
 
 ## Status
 
 | | |
 | --- | --- |
 | Current version | See the [latest release](https://github.com/xPlaidx/Pokemon-Rivals/releases/latest) |
-| Stage | Alpha (two-decimal versions: 0.01, 0.02, …; betas follow; 1.0 is the first major release) |
+| Stage | Alpha (versions 0.0.x; betas will be 0.x.x; final releases x.x.x, starting with 1.0.0). Alphas up to 0.38 used two decimals |
 | Regions | Kanto playable. Johto and Hoenn are planned |
 | Platforms | iOS and iPadOS 15+ |
 

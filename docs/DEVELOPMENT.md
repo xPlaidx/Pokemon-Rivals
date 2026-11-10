@@ -34,7 +34,7 @@ How Pokémon Rivals is built. The source code and the bundled game assets are **
 
 ## Versioning
 
-Alpha builds use **two-decimal versions** (`0.01`, `0.02`, …). Every IPA gets the next number, and betas follow, with `1.0` as the first major release. `MARKETING_VERSION` holds the version and `CURRENT_PROJECT_VERSION` is a separate, always increasing build counter. Each build adds an entry to the in-app changelog (`src/changelog.js`), which powers the **What's Changed** popup.
+Versions are **three whole numbers**: alpha builds are `0.0.x` (0.0.39, 0.0.40, …), betas will be `0.x.x` and final releases `x.x.x` (1.0.0 and up). Each part can have several digits. Earlier alphas used two decimals (`0.01` to `0.38`). Every IPA gets the next number. `MARKETING_VERSION` holds the version and `CURRENT_PROJECT_VERSION` is a separate, always increasing build counter. Each build adds an entry to the in-app changelog (`src/changelog.js`), which powers the **What's Changed** popup.
 
 ## Building an IPA
 
