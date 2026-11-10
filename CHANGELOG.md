@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals alpha build, newest first. Versions use two decimals and every build gets the next number. Builds before 0.02 predate this scheme. Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.33 (Nov 10, 2026)
+
+- The Daily ring opens the Journal's Daily tab and the Weekly ring opens its Weekly tab.
+- Customize Home: dragging a card no longer scrolls the page; drag near the top or bottom edge to scroll.
+
 ## Alpha 0.32 (Nov 10, 2026)
 
 - Home: separate Daily and Weekly rings that fill as you finish quests.
