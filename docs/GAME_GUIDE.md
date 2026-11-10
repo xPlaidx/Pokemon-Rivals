@@ -31,7 +31,7 @@ You pick a starter: **Bulbasaur**, **Charmander** or **Squirtle**. New players a
 
 | Tab | What you do there |
 | --- | --- |
-| **Home** | Your overview: Daily and Weekly quest rings (tap for the Journal), a level cap strip, a Ready card when something is waiting, party, research points, Journal timers, shiny chain, and favourite Bag items. Tap the trainer avatar for your **Trainer ID** card, or press and hold it to drag Home cards into a new order or hide them. |
+| **Home** | Your overview: a level cap strip, a Ready card when something is waiting, party, research points, Journal timers, shiny chain, and favourite Bag items. The header shows Daily and Weekly quest rings (tap one for the Journal). Tap the trainer avatar for your **Trainer ID** card, or press and hold it to drag Home cards into a new order or hide them. |
 | **Pokémon** | Your **Party** (six Pokémon) and your **Collection** (everything you've caught). Drag cards to reorder your team. Tap a Pokémon for stats, moves, held items and evolution info. |
 | **Pokédex** | All 151 Kanto Pokémon: seen, caught, habitats and details. Search by name or number. |
 | **Expeditions** | The world map. Pick a location to explore, battle trainers, or send an idle expedition. |
