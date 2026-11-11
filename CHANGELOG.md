@@ -2,6 +2,16 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.60 (Nov 11, 2026)
+
+- Daily and weekly goals: 4 each, drawn by date from a bigger pool; the set stays the same all day and avoids repeating yesterday's.
+- Professor Oak's requests: two small asks at a time (sighting, Dex gap, type, level, rarity, habitat, evolution), 3 days each, one free skip a day; they pay research and sometimes a rare item.
+- Three new Journal chains: Away Team, Trainer Circuit and Shiny Hunter.
+- Quest tuning: count goals and rewards grow with your level; Great Balls replace Poké Balls from Lv. 30 and Rare Candy joins bigger goals from Lv. 40.
+- Harder quests, chains, requests, Gym badges, the Champion and finished Oak projects pay Ultra Balls, tickets and other rare items (Ultra Balls arrive as Great Balls until the Ultra Ball research is done).
+- Anything that does not fit is paid back as research at its Supply Exchange price.
+- Master Ball: never fails to catch a wild Pokémon; only the rarest rewards give one.
+
 ## Alpha 0.0.59 (Nov 11, 2026)
 
 - Gym trainers: each Gym has its trainers (Pewter 1, Cerulean 2, Vermilion 3, Celadon 4, Fuchsia 5, Saffron 5, Cinnabar 6, Viridian 6), beaten once and in order before the leader unlocks. HP and PP carry through.

@@ -151,6 +151,12 @@ To keep pacing like the cartridge, your Pokémon can't level past the strongest 
 
 At the cap, further EXP is not stored, and reward screens show a **Level cap reached** note. Rare Candy follows the same cap. Simulated accounts have no cap.
 
+## Rare rewards
+
+Ultra Balls, Expedition tickets, Rare Candy and rare healing items come from harder content: large quests, later chain steps, harder Oak requests, finished Oak projects, Gym badges (Ultra Balls from badge 3, tickets on badges 4, 6 and 8) and becoming Champion. **Ultra Balls arrive as Great Balls until Oak's Ultra Ball research is done.** Tickets stop at 10 held and stacks at 99; **anything that doesn't fit is paid back as research points at that item's Supply Exchange price.**
+
+**Master Ball.** It never fails to catch a wild Pokémon (not usable on idle expeditions). Only the rarest rewards give one: becoming Champion, finishing the Field Notes, Trainer Rank or Shiny Hunter chain, and Oak's *Champion's gear* project. After that project it can also be bought at the Supply Exchange for 30,000 research, once a week.
+
 ## Poké Balls
 
 Poké Balls are the real limit on catching:
@@ -169,17 +175,18 @@ Poké Balls are the real limit on catching:
 
 **The Journal** (Home → Journal) has four tabs:
 
-- **Daily** and **Weekly** objectives such as "Catch 2 wild Pokémon". Rewards are Poké Balls, research points and party EXP. As your Trainer level rises, extra level-gated goals open and their targets grow (for example the daily *Habitat sweep* and *Veteran's round*, and the weekly *Field marathon*, *Wild campaign* and *Deep survey*). These always pay out in full. Reset times are shown in your own time zone.
-- **Chains** are four long goals where each step opens after you claim the last: **Field Notes** (register Pokémon in the Pokédex), **Trailblazer** (explore new locations), **Gym Road** (earn badges) and **Trainer Rank** (reach Trainer levels). Each step pays more than the one before. Finishing Field Notes (all 151) earns the **Shiny Charm**, and rare healing items are chain rewards.
+- **Daily** and **Weekly** objectives: each shows **4 goals** drawn from a larger pool, such as catching a Water, Grass, Bug or Flying type, defeating Normal types, having an idle expedition catch a Pokémon, catching 8 different species or exploring a route, a town and a landmark. Only goals your Trainer level allows are drawn, one is always easy, and the set is picked by date, stays the same all day and avoids repeating yesterday's. Count goals (catch N, defeat N) and rewards grow with your level. Rewards are Poké Balls (Great Balls from Lv. 30), research points and party EXP, with Rare Candy on bigger goals from Lv. 40 and Ultra Balls (and weekly tickets) on the hardest. These always pay out in full. Reset times are shown in your own time zone.
+- **Chains** are seven long goals where each step opens after you claim the last: **Field Notes** (register Pokémon in the Pokédex), **Trailblazer** (explore new locations), **Gym Road** (earn badges), **Trainer Rank** (reach Trainer levels), **Away Team** (finish idle expeditions), **Trainer Circuit** (win trainer battles) and **Shiny Hunter** (own shiny Pokémon). Each step pays more than the one before, with Ultra Balls on the later steps. Finishing Field Notes (all 151) earns the **Shiny Charm**, and rare healing items are chain rewards.
 - **Legendary** investigations for Articuno, Zapdos, Moltres, Mewtwo and Mew. Discover an investigation, finish its objectives, then finish its permit research to earn a **permit** (you hold one at a time). Permit research needs Gym badges: 6 for Articuno and Zapdos, 8 for Moltres, Mewtwo and Mew. A challenge costs 1 permit plus 1 ticket. After an unsuccessful attempt, a retry permit opens 24 hours later. Mewtwo's investigation counts Pokédex registrations.
 
 **Claim All** at the top right claims every ready daily, weekly and chain reward at once. New quests, chains and research projects show a green **NEW** badge until you've seen them.
 
 <br clear="right">
 
-**Oak's Lab** has three parts:
+**Oak's Lab** has four parts:
 
-- **Research projects.** Spend points on projects that unlock new Supply Exchange items and higher daily limits. Each needs a minimum Trainer level and Pokédex progress, and the later ones need earlier projects, Gym badges and sometimes a milestone. The Lab lists open projects and a **Coming up** list of what each still needs.
+- **Oak's requests.** Two small asks are open at a time, each for 3 days, with one free **Skip** a day. They are made from what you haven't done yet: see a Pokémon you've never seen at a named place, catch Pokémon you haven't caught, catch a type at a location, defeat a Lv. N+ Pokémon of a type, catch an uncommon Pokémon, finish an idle expedition at a route, town or landmark (Lv. 5+), or evolve a Pokémon (Lv. 10+). They pay research and sometimes an item, and the harder ones often pay Ultra Balls, a ticket, Rare Candy or a Max Revive.
+- **Research projects.** Spend points on projects that unlock new Supply Exchange items and higher daily limits. Each needs a minimum Trainer level and Pokédex progress, and the later ones need earlier projects, Gym badges and sometimes a milestone. Finishing a project pays a one-time completion bonus, shown on its card. The Lab lists open projects and a **Coming up** list of what each still needs.
 
   | Project | Unlocks |
   | --- | --- |
