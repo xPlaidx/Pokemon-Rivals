@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.58 (Nov 11, 2026)
+
+- Learning a move: the new move shows as a card and you tap a current move to forget it, instead of a dropdown.
+- Locations: "Not explored yet" labels and a note explaining what explored means; a Gym counts once you earn its badge and the League once you beat the Champion.
+- The pin button moved onto the location page; "Expeditions" lines up under the title; Wild levels is now Encounter Levels and Entry reads Explore: Free / Idle: 1 Ticket.
+
 ## Alpha 0.0.57 (Nov 11, 2026)
 
 - Locations: star pin button; a pinned place is the first card in Up next, followed by unvisited places and places with the most to catch or beat.
