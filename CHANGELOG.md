@@ -2,6 +2,19 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.52 (Nov 11, 2026)
+
+- After a battle, rewards, EXP and level-ups share one result card. Only the Pokémon that ended the battle shows its EXP; the rest get "Your Pokémon gained EXP!". A levelled Pokémon gets a row with all six stats, anything learned, and the keep-or-replace question when it already knows four moves. Turn off Single result card in Settings > Battle Settings to get the old two screens back.
+- A sleeping Pokémon that tries to move says it is fast asleep (plus fell asleep, woke up, paralyzed, frozen, flinch, recharge).
+- Fixed the HUD showing a trainer's next Pokémon before it was sent out.
+- Battle text no longer runs notices together; it just says what a Pokémon learned.
+- Research complete, milestone and research objective notices wait until the battle is over.
+- Confetti only for catches, shinies, evolutions, badges and the welcome tour.
+- Back from the Supply Exchange returns to Professor Oak's Lab.
+- Bag: filter dropdown (default All) and Sort by Type or Name.
+- Learned moves read "<Pokémon> learned <Move>!"; a Pokémon with four moves is asked whether to replace one.
+- Manage moves no longer has the move-to-party button.
+
 ## Alpha 0.0.51 (Nov 10, 2026)
 
 - Tap any item to see what it does (Supply Exchange, Bag, rewards, finds).
