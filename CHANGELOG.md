@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.53 (Nov 11, 2026)
+
+- Shiny catches burst twinkling stars instead of confetti.
+- The battle result card no longer scrolls sideways.
+
 ## Alpha 0.0.52 (Nov 11, 2026)
 
 - After a battle, rewards, EXP and level-ups share one result card. Only the Pokémon that ended the battle shows its EXP; the rest get "Your Pokémon gained EXP!". A levelled Pokémon gets a row with all six stats, anything learned, and the keep-or-replace question when it already knows four moves. Turn off Single result card in Settings > Battle Settings to get the old two screens back.
