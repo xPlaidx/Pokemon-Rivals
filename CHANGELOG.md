@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.56 (Nov 11, 2026)
+
+- Ocean is the default colour theme (saved choices are kept); the opening loading screen matches your theme.
+- Kanto locations: the Caught count works again and its labels no longer run together.
+
 ## Alpha 0.0.55 (Nov 11, 2026)
 
 - Kanto locations grouped into chapters by Gym progress (current chapter open), locked places behind a Show locked switch.
