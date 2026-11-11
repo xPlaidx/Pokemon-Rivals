@@ -99,7 +99,7 @@ Idle expeditions let you progress while you're away.
 
 - Tap **Idle** on a location, choose how many **Poké Balls** and **Great Balls** to reserve (up to 24 total, Ultra Balls once unlocked), and start.
 - The expedition lasts **4 hours**: one wild encounter every ten minutes, up to 24. Your party battles automatically and catches are a little less effective than active play.
-- HP and move uses carry from one idle battle to the next. If your whole idle party faints, the expedition ends early. (Idle expeditions run on their own HP and PP; they don't use up your lasting HP and PP from active play.)
+- Your team heads out with the HP, PP and status it has right now, and HP and PP carry from one idle battle to the next. If your whole idle party faints, the expedition ends early. Nobody in the party recovers while an expedition is out, and an idle expedition can't start if every team member is out of energy.
 - Unused balls come back at the end. With no balls your party keeps battling but won't catch.
 - **Idle catches never build or break your active shiny chain.** Your tracked Pokémon's chain boost still applies.
 - Some expeditions end with a trainer battle, resolved automatically.
@@ -126,8 +126,9 @@ Tickets are for the things that need real planning:
 ## Trainers, Gyms and your rival
 
 - **Route trainers.** 73 trainers from the FireRed and LeafGreen games are spread across 25 Kanto locations. The first battle with each is free. A **rematch** costs 1 ticket, has a cooldown of about 20 hours that starts when you win (losing starts nothing), and uses stronger parties that scale with your Trainer level.
+- **Gym trainers.** Each Gym has trainers you must beat before its leader (Pewter 1, Cerulean 2, Vermilion 3, Celadon 4, Fuchsia 5, Saffron 5, Cinnabar 6, Viridian 6). Beat them in order, once; your Pokémon keep the HP and PP each fight leaves them. Once you hold a Gym's badge you never need them again.
 - **Gym leaders.** Brock, Misty, Lt. Surge, Erika, Koga, Sabrina, Blaine and Giovanni. Each needs a minimum Trainer level, a number of Pokédex catches and a team of three Pokémon. Winning gives a **badge**, EXP, balls and items, and unlocks new locations. With all 8 badges, leaders can be rematched with stronger teams.
-- **The Elite Four and the Champion** at the Pokémon League open once you hold all 8 badges. (Gym trainers before each leader and a back-to-back League run are planned; see the [roadmap](ROADMAP.md).)
+- **The Elite Four and the Champion** are a **League run**: with all 8 badges, Trainer Lv. 36 and your rival fights done, start a run at the Pokémon League. It costs **1 ticket every attempt**, gives one full heal, then you fight Lorelei, Bruno, Agatha, Lance and the Champion back to back. Your HP, PP and status carry from fight to fight and nothing recovers until the run ends; items work between fights. Losing or leaving a battle (or ending the run) ends it, and a new attempt costs another ticket.
 - **Your rival, Blue.** He appears at Route 22, Cerulean City, the S.S. Anne, Pokémon Tower and Route 22 again. His starter counters yours. You can rename him in your Trainer ID.
 - **Trainer level and EXP.** You earn Trainer EXP from battles, catches, Pokédex progress and Pokémon levelling. Trainer level gates Gyms, Oak's Lab projects and the extra Journal goals.
 
@@ -170,7 +171,7 @@ Poké Balls are the real limit on catching:
 
 - **Daily** and **Weekly** objectives such as "Catch 2 wild Pokémon". Rewards are Poké Balls, research points and party EXP. As your Trainer level rises, extra level-gated goals open and their targets grow (for example the daily *Habitat sweep* and *Veteran's round*, and the weekly *Field marathon*, *Wild campaign* and *Deep survey*). These always pay out in full. Reset times are shown in your own time zone.
 - **Chains** are four long goals where each step opens after you claim the last: **Field Notes** (register Pokémon in the Pokédex), **Trailblazer** (explore new locations), **Gym Road** (earn badges) and **Trainer Rank** (reach Trainer levels). Each step pays more than the one before. Finishing Field Notes (all 151) earns the **Shiny Charm**, and rare healing items are chain rewards.
-- **Legendary** investigations for Articuno, Zapdos, Moltres, Mewtwo and Mew. Discover an investigation, finish its objectives, then finish its permit research to earn a **permit** (you hold one at a time). A challenge costs 1 permit plus 1 ticket. After an unsuccessful attempt, a retry permit opens 24 hours later. Mewtwo's investigation counts Pokédex registrations.
+- **Legendary** investigations for Articuno, Zapdos, Moltres, Mewtwo and Mew. Discover an investigation, finish its objectives, then finish its permit research to earn a **permit** (you hold one at a time). Permit research needs Gym badges: 6 for Articuno and Zapdos, 8 for Moltres, Mewtwo and Mew. A challenge costs 1 permit plus 1 ticket. After an unsuccessful attempt, a retry permit opens 24 hours later. Mewtwo's investigation counts Pokédex registrations.
 
 **Claim All** at the top right claims every ready daily, weekly and chain reward at once. New quests, chains and research projects show a green **NEW** badge until you've seen them.
 
@@ -224,7 +225,8 @@ There are no Pokémon Centers, so your team wears down the way it does on the ca
 - A **fainted** Pokémon stays down for 30 minutes, then revives and heals over a further 30 minutes (full after an hour).
 - **Status** (burn, paralysis, poison, sleep, freeze) carries into the next battle and wears off after 15 minutes. **Full Heal** cures it at once.
 - Live HP and the time left show on the Pokémon tab and the Home party.
-- **Not affected:** practice battles, friend battles and Simulated accounts (always full HP), and idle expeditions.
+- **Idle expeditions** start from your team's current HP and PP, and nobody recovers while one is out. When you tap **Done** on the finished summary, your whole party is fully healed (right after a battle if you are in one).
+- **Not affected:** practice battles, friend battles and Simulated accounts (always full HP).
 
 **Speeding it up** (use them from **Bag → Healing**):
 

@@ -2,6 +2,13 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.59 (Nov 11, 2026)
+
+- Gym trainers: each Gym has its trainers (Pewter 1, Cerulean 2, Vermilion 3, Celadon 4, Fuchsia 5, Saffron 5, Cinnabar 6, Viridian 6), beaten once and in order before the leader unlocks. HP and PP carry through.
+- Elite Four run: a League run costs 1 ticket every attempt, gives one full heal, then the Elite Four and the Champion are fought back to back with HP and PP carried and no recovery until the run ends. A loss or leaving ends it.
+- Idle expeditions start from your Pokémon's current HP, PP and status, nobody in the party recovers while one is out, and tapping Done on the summary fully heals your party (right after a battle if you are in one).
+- Legendary permit research needs Gym badges (Articuno and Zapdos 6; Moltres, Mewtwo and Mew 8).
+
 ## Alpha 0.0.58 (Nov 11, 2026)
 
 - Learning a move: the new move shows as a card and you tap a current move to forget it, instead of a dropdown.

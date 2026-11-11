@@ -7,8 +7,6 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 - **iPhone notifications.** Idle expedition finished, new daily and weekly quests ready, an egg ready to hatch, and a friend challenging you. Separate switches for each, a limit of one or two a day, and quiet hours. Most are scheduled on the phone itself; friend challenges need the game server to send them.
 - **Accounts and online play.** Finish sign-in and registration: a server address setting, sessions that survive restarts and app launches, case-insensitive usernames, change password and delete account, and secure hosting (HTTPS).
 - **Friend battles.** Level-50 battles with no rewards, your own validated party or rental teams, and a win/loss record (overall and against each opponent) kept on the server.
-- **Harder fights.** Gym trainers you must beat before each Gym leader, fought back to back with your HP carried through, and an Elite Four and Champion run where HP and PP persist and a lost run costs a ticket.
-- **Idle expeditions and lasting HP.** Linking idle expeditions to the HP and PP your Pokémon keep from active play.
 - **Balance passes.** Ticket prices and limits, Poké Ball income, level caps and reward numbers are first guesses and will be tuned from play.
 
 ## Planned
