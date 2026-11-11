@@ -2,6 +2,14 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.51 (Nov 10, 2026)
+
+- Tap any item to see what it does (Supply Exchange, Bag, rewards, finds).
+- Shiny Charm: x2 shiny odds in active play and idle expeditions, earned by finishing the Field Notes chain; new Charm tab in the Bag.
+- Journal: Claim All replaces the Completed button and claims every ready daily, weekly and chain reward.
+- Journal tab counts sit on each tab's corner.
+- The green New badge is just the word NEW.
+
 ## Alpha 0.0.50 (Nov 10, 2026)
 
 - Oak's Lab: six follow-up research projects (gated by earlier project, Trainer level, Gym badges, milestones) unlocking 21 new Supply Exchange items and higher daily ticket/ball limits.

@@ -67,13 +67,13 @@ Needed if you ask to be added to the project's device list:
 
 ## Updating
 
-Each build has a new version number (for example Alpha 0.0.50). To update:
+Each build has a new version number (for example Alpha 0.0.51). To update:
 
 1. Download the newer IPA from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 2. Install it **over the existing app** with the same method. **Do not delete the app first**: deleting removes your on-device save. Installing over it keeps your progress.
 3. After an update, the app shows a **What's Changed** popup.
 
-Your version is shown at the bottom of **Settings** ("Pokémon Rivals · Alpha 0.0.50").
+Your version is shown at the bottom of **Settings** ("Pokémon Rivals · Alpha 0.0.51").
 
 ## Protect your save
 
