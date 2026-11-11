@@ -2,6 +2,14 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.44 (Nov 10, 2026)
+
+- Supply Exchange: buying now shows a confirmation screen with the cost and your points before and after.
+- A divider separates Expedition Ticket and Rare Candy from the other exchange items.
+- The Dynamic Island Charmander sits in a green tile like the other toggles.
+- Battle Settings description no longer says "Audio"; Liquid Glass now sits above App icons in Appearance.
+- The "A wild … is waiting!" card is back to its original size, with a slightly larger sprite.
+
 ## Alpha 0.0.43 (Nov 10, 2026)
 
 - Welcome tour: screens fill the page, every new game picks its partner and names its rival there, and Next plays any example you skipped.
