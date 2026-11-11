@@ -2,6 +2,10 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.48 (Nov 10, 2026)
+
+- Swiping back: fixed the flash at the end of the swipe. The screen you swipe back to now stays in place, tab bar included, until the real screen is ready.
+
 ## Alpha 0.0.47 (Nov 10, 2026)
 
 - Swiping back: fixed a one-frame blank flash of the list you swipe back to.
