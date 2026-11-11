@@ -2,6 +2,13 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.61 (Nov 11, 2026)
+
+- iPhone notifications: an idle expedition finishing, new daily goals (and the new week on Mondays), an egg ready to hatch, tickets full, a trainer ready for a rematch, or being away 3 days. Each kind has its own switch, with quiet hours (10 PM to 8 AM by default) and at most 2 a day. Tapping one opens the right screen.
+- Eggs: an egg circle in the header's top right shows the egg closest to hatching and livens up as it nears hatching; tap it for the Eggs page. Eggs hatch with real time in an incubator plus your wins (idle too), so you can wait, grind or mix.
+- Four rarities: Common (about 1 day), Uncommon (3), Rare (5) and Legendary (7 to 10), with better stats, egg moves and shiny odds for the rarer ones.
+- Eggs come from breeding (a male and a female, or a Ditto, in your team), idle expeditions (4% to 6%), Gym badges, the Champion, quests and Oak requests; two new Oak projects add incubators. Sell eggs to Professor Oak for research; they cannot be bought.
+
 ## Alpha 0.0.60 (Nov 11, 2026)
 
 - Daily and weekly goals: 4 each, drawn by date from a bigger pool; the set stays the same all day and avoids repeating yesterday's.
