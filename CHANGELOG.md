@@ -2,6 +2,14 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.54 (Nov 11, 2026)
+
+- Lasting HP and PP: Pokémon keep what they have left after a battle and recover to full over 30 minutes; a fainted Pokémon stays down 30 minutes, revives, then heals over 30 more. Wild and trainer battles start from what you have left.
+- Pokémon list shows live HP and the time until recovered or back up.
+- Bag Healing category: Potions, Super/Hyper Potions and drinks (Fresh Water, Soda Pop, Lemonade, Moomoo Milk) usable from the Bag, plus Revive, Ether, Elixir, Max Elixir, Sacred Ash and the Pokémon Center Voucher.
+- Oak's Lab: Pokémon Center partnership project (Vouchers heal the whole party, 2 a day); Revive, Ether, Elixir and drinks in the Supply Exchange.
+- Rare healing items (Max Revive, Max Elixir, Revival Herb, Sacred Ash) are chain rewards.
+
 ## Alpha 0.0.53 (Nov 11, 2026)
 
 - Shiny catches burst twinkling stars instead of confetti.
