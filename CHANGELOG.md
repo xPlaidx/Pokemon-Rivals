@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.57 (Nov 11, 2026)
+
+- Locations: star pin button; a pinned place is the first card in Up next, followed by unvisited places and places with the most to catch or beat.
+- The Show locked button is gone; the note at the bottom of the list shows or hides locked places, and fully locked chapters show a lock.
+- New Pokémon here is a Poké Ball button that highlights when on; sort options no longer start with "Sort:".
+
 ## Alpha 0.0.56 (Nov 11, 2026)
 
 - Ocean is the default colour theme (saved choices are kept); the opening loading screen matches your theme.

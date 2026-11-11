@@ -85,11 +85,11 @@ Each location page shows its scenery, the wild level range, and the encounter me
 - **Active exploring is free.** It never costs tickets. Your limit is Poké Balls.
 - 53 places are available, covering every location with wild Pokémon, the 8 Gyms and the Pokémon League.
 - The Kanto list is grouped into **chapters** by Gym progress (for example "Route 3 to Cerulean Gym"). Your current chapter is open and earlier ones are collapsed; each chapter header shows how many places you have explored.
-- Locations are locked behind **Gym badges** in story order. Locked places are hidden until you turn on **Show locked** (or search for one), and show what to beat to open them. Newly opened places get a green **New** marker and a dot on the Expeditions tab.
+- Locations are locked behind **Gym badges** in story order. Locked places are hidden until you tap **Show locked** at the bottom of the list (or search for one); **Hide locked locations** puts them away again. A chapter that is fully locked shows a lock. Locked places show what to beat to open them. Newly opened places get a green **New** marker and a dot on the Expeditions tab.
 - A **badge case** at the top of the Kanto list shows your progress.
-- An **Up next** strip lists new, pinned and recently visited places. Tap the star on a location to pin it.
+- An **Up next** strip lists your pinned places first, then places you haven't visited, then places with the most to catch or beat. Tap the star on a location to pin it.
 - Each location shows how many of its Pokémon you have **caught** (for example "Caught 4/6", turning green when complete) and how many **trainers** are left to fight.
-- Search by name, filter by kind, switch on **New Pokémon here** to see only places with Pokémon you haven't caught, and sort by **game order**, **recently visited** or **most to do**.
+- Search by name, filter by kind, tap the **Poké Ball** button to see only places with Pokémon you haven't caught, and sort by **game order**, **recently visited** or **most to do**.
 
 <br clear="right">
 
