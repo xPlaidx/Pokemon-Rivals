@@ -2,6 +2,19 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.50 (Nov 10, 2026)
+
+- Oak's Lab: six follow-up research projects (gated by earlier project, Trainer level, Gym badges, milestones) unlocking 21 new Supply Exchange items and higher daily ticket/ball limits.
+- Seven milestones with a popup when reached.
+- Journal Chains tab (Field Notes, Trailblazer, Gym Road, Trainer Rank) and level-gated extra daily/weekly goals that grow with Trainer level.
+- Green "New" badges and dots for new projects, quests and chains.
+- Legendaries: one catch each, cartridge levels (Mew Lv. 30), Mewtwo counts Pokédex entries.
+- Idle summary: "Trainers fought" card.
+- Popups do not swipe away from scrolling areas.
+- Reset guest account in Settings.
+- Opening animation follows Appearance, Color theme and tint.
+- Press-and-hold no longer highlights the interface like text.
+
 ## Alpha 0.0.49 (Nov 10, 2026)
 
 - Swiping back: the page now slides fully off the screen at speed instead of crawling and popping away at the right edge.
