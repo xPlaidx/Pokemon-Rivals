@@ -60,7 +60,7 @@ Versions are **three whole numbers**: alpha builds are `0.0.x` (0.0.39, 0.0.40, 
    ```
 
 5. Verify: version and build in `Info.plist`, `codesign --verify --deep --strict`, and compare the app's web files with `dist/`.
-6. Publish a GitHub release (tag `v0.NN`) with the IPA attached and the changelog as the notes.
+6. Publish a GitHub release (tag `v0.0.NN`) with the IPA attached and the changelog as the notes.
 
 ## Running locally
 

@@ -25,17 +25,20 @@ You're probably out of Poké Balls. Active exploring is free, but balls are the 
 **What are tickets for?**
 Idle expeditions, trainer and Gym rematches, and legendary challenges. You earn 2 a day, can hold 10, and can buy more at the Lab for 60 research points (up to 3 a day). Tap the ticket count at the top of any page to go to the Lab.
 
+**Why is my Pokémon's HP low when I start a battle?**
+HP, PP and status last between battles. A hurt Pokémon recovers fully over 30 minutes, a fainted one is down for 30 minutes and then heals over 30 more, and status wears off after 15 minutes. Speed it up with potions, drinks, Revive, Ether, Elixir or a Pokémon Center Voucher from **Bag → Healing**. Practice and friend battles always start at full HP. See [HP, PP and healing](GAME_GUIDE.md#hp-pp-and-healing).
+
 **Why won't my Pokémon level up?**
 It has reached the **level cap**. Pokémon can't pass the strongest Pokémon of the next Gym leader you haven't beaten. Beat that Gym to raise the cap. See [Level caps](GAME_GUIDE.md#level-caps).
 
 **Why is a location locked?**
-Locations open as you earn Gym badges. A locked page tells you which leader to beat.
+Locations open as you earn Gym badges. Locked places are hidden until you switch on **Show locked** in the Kanto list, and each one tells you which leader to beat.
 
 **What does the little Poké Ball next to a wild Pokémon's name mean?**
 You have already caught that species.
 
 **Where did my Rare Candy go?**
-Open **Home → Bag → Growth**. Candies from catches and idle expeditions land in your Bag and can be used there.
+Open **Home → Bag** and set **Show** to **Growth**. Candies from catches and idle expeditions land in your Bag and can be used there.
 
 **How do idle expeditions work?**
 Choose a location, reserve some balls and start. Four hours later your team's catches, EXP and items are waiting. See [Idle expeditions](GAME_GUIDE.md#idle-expeditions).
@@ -47,7 +50,16 @@ Yes: **Settings → Battle Settings → Idle plan popup**.
 **Settings → Welcome tour**.
 
 **What's the Simulated account?**
-A test account with unlimited tickets, a stocked Bag and no level caps. Good for trying features, not for real progress.
+A test account with unlimited tickets, a stocked Bag, full HP and no level caps. Good for trying features, not for real progress.
+
+**How do I get the Shiny Charm?**
+Finish the **Field Notes** chain in the Journal (register all 151 Kanto Pokémon). It doubles your shiny odds.
+
+**Can I change the colour theme?**
+Yes: **Settings → Appearance → Color theme**. Ocean is the default; there are nine others, plus Light, Dark or System mode.
+
+**Can I catch a legendary more than once?**
+No. You can catch each legendary once.
 
 ## Saves and updates
 

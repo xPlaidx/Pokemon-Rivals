@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/xPlaidx/Pokemon-Rivals/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/badge/download-latest%20release-3a7a5a"></a>
+  <a href="https://github.com/xPlaidx/Pokemon-Rivals/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/badge/download-latest%20release-2f7fb8"></a>
   <img alt="Status: private alpha" src="https://img.shields.io/badge/status-private%20alpha-orange">
   <img alt="Platform: iOS 15+" src="https://img.shields.io/badge/platform-iOS%2015%2B-blue">
   <img alt="Fan project, not for sale" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
@@ -31,19 +31,20 @@ Pokémon Rivals takes the classic Kanto journey (starters, routes, wild encounte
 
 ## Highlights
 
-- **Cartridge-style battles.** Gen III battle screen, info boxes, sprites, cries and music, driven by the Pokémon Showdown battle simulator.
-- **All 151 Kanto Pokémon.** Real encounter tables for 53 locations, shiny hunting with a shiny chain, evolutions, EXP Share, Rare Candy and held items.
+- **Cartridge-style battles.** Gen III battle screen, info boxes, sprites, cries and music, driven by the Pokémon Showdown battle simulator, with one result card for rewards, EXP and level-ups.
+- **All 151 Kanto Pokémon.** Real encounter tables for 53 locations, grouped into chapters by Gym progress, with shiny hunting (a shiny chain and the Shiny Charm), evolutions, EXP Share, Rare Candy and held items.
 - **Trainers, Gyms and a rival.** 73 route trainers, 8 Gym leaders, the Elite Four and the Champion, and your rival Blue, with badges that open new locations.
-- **Free active play.** Wild encounters cost nothing. Poké Balls are the limit on catching, so you can battle and train as long as you like.
+- **Free active play with lasting HP.** Wild encounters cost nothing and Poké Balls are the limit on catching. Pokémon keep the HP, PP and status a battle leaves them and recover over 30 minutes, with potions, drinks and a Pokémon Center Voucher to speed it up.
 - **Idle expeditions.** Send your team away for 4 hours and collect catches, EXP and items when you return.
-- **Research & the Journal.** Daily, weekly and legendary objectives, plus Professor Oak's Lab for projects and the Supply Exchange.
-- **Polish.** Haptics, interface sounds, confetti for big moments, springy animations, a Dynamic Island companion, themes, tints, app icons, landscape layouts and automatic backups.
+- **Research & the Journal.** Daily and weekly objectives that grow with your level, quest chains, legendary investigations and milestones, plus Professor Oak's Lab with ten research projects and the Supply Exchange.
+- **Polish.** Haptics, interface sounds, confetti for big moments, springy animations, a Dynamic Island companion, Ocean (default) and nine other colour themes, tints, app icons, landscape layouts and automatic backups.
 
 <p align="center">
-  <img src="docs/images/02-party.jpg" width="190" alt="Party">
-  <img src="docs/images/03-kanto.jpg" width="190" alt="Kanto locations">
-  <img src="docs/images/07-pokedex.jpg" width="190" alt="Pokédex">
-  <img src="docs/images/08-supply-exchange.jpg" width="190" alt="Supply Exchange">
+  <img src="docs/images/02-party.jpg" width="150" alt="Party">
+  <img src="docs/images/03-kanto.jpg" width="150" alt="Kanto locations">
+  <img src="docs/images/07-pokedex.jpg" width="150" alt="Pokédex">
+  <img src="docs/images/09-bag.jpg" width="150" alt="Bag">
+  <img src="docs/images/08-supply-exchange.jpg" width="150" alt="Supply Exchange">
 </p>
 
 ## Get the app
