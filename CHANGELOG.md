@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.68 (Nov 12, 2026)
+
+- Sell buttons for eggs are red, including the confirm button.
+- In the incubator popup, Swap egg is now Swap and Take out is now Remove.
+- The egg in the incubator and sell popups is smaller so it no longer touches the text.
+
 ## Alpha 0.0.67 (Nov 12, 2026)
 
 - Eggs float inside their incubators with a soft sway, and a new egg drops into place.
