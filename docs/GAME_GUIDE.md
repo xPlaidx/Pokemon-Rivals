@@ -159,7 +159,7 @@ Ultra Balls, Expedition tickets, Rare Candy and rare healing items come from har
 
 ## Eggs
 
-Tap the **egg circle** in the top right of the Home header to open the Eggs page. An egg hatches with **real time in an incubator** (even with the game closed) plus **your wins**: every wild catch or defeat while it is in there, idle expeditions included, takes a slice off. So you can wait, grind, or mix the two. You start with 1 incubator; Oak's *Second incubator* and *Third incubator* projects add more. You can hold any number of eggs, and they do not need to be in your team.
+Tap the **egg circle** at the top right of the **My Pokémon** tab to open the Eggs page. An egg hatches with **real time in an incubator** (even with the game closed) plus **your wins**: every wild catch or defeat while it is in there, idle expeditions included, takes a slice off. So you can wait, grind, or mix the two. You start with 1 incubator; Oak's *Second incubator* and *Third incubator* projects add more. You can hold any number of eggs, and they do not need to be in your team.
 
 | Rarity | Takes on its own | Wins that would hatch it alone | Hatchling |
 | --- | --- | --- | --- |

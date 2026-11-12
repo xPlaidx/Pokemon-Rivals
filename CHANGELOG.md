@@ -2,6 +2,22 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.62 (Nov 11, 2026)
+
+- The egg circle moved from the Home header to the top of My Pokémon, so the Home header no longer overlaps on smaller iPhones. The Eggs page has a clearer empty state and a How eggs work section.
+- Welcome screen: on iPhone it now goes straight to Play as guest and Restore from a backup.
+- If something goes wrong, you now see a Reload screen instead of a blank one. Your save is not touched.
+- Trainer ID popup: a Settings button next to Close, and all eight badges on one row.
+- Battles: the catch message names the Pokémon, the HP box shows the new max HP after a level-up, and stats that did not grow no longer show a 0.
+- Popups for catches and rewards have a Done button at the bottom.
+- Professor Oak no longer asks for Pokémon above your level cap or in places you cannot reach yet. A request you already have stays until it ends or you skip it.
+- Up next no longer suggests places still locked by Trainer level.
+- Journal: unfinished goals say In progress, and Claim All only shows when something is ready.
+- Supply Exchange: a Buy button you cannot use is easier to read.
+- Location pages: Explore is the main button, and a place with one encounter method shows it as plain text.
+- Fixes for small iPhones: the Kanto badge strip, the welcome tour's badges and buttons, and small text across the main screens.
+- Notices no longer cover the Back button on inner pages.
+
 ## Alpha 0.0.61 (Nov 11, 2026)
 
 - iPhone notifications: an idle expedition finishing, new daily goals (and the new week on Mondays), an egg ready to hatch, tickets full, a trainer ready for a rematch, or being away 3 days. Each kind has its own switch, with quiet hours (10 PM to 8 AM by default) and at most 2 a day. Tapping one opens the right screen.
