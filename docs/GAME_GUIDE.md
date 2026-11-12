@@ -161,14 +161,14 @@ Ultra Balls, Expedition tickets, Rare Candy and rare healing items come from har
 
 Tap the **egg circle** at the top right of the **My Pokémon** tab to open the Eggs page. An egg hatches with **real time in an incubator** (even with the game closed) plus **your wins**: every wild catch or defeat while it is in there, idle expeditions included, takes a slice off. So you can wait, grind, or mix the two. You start with 1 incubator; Oak's *Second incubator* and *Third incubator* projects add more. You can hold any number of eggs, and they do not need to be in your team.
 
-| Rarity | Takes on its own | Wins that would hatch it alone | Hatchling |
-| --- | --- | --- | --- |
-| Common | about 1 day | 100 | a 50-50 chance of 1 egg move, ×1.25 shiny odds |
-| Uncommon | 3 days | 250 | min. stats 8, 1 egg move, ×1.5 shiny |
-| Rare | 5 days | 400 | min. stats 16, 2 egg moves, ×2.5 shiny |
-| Legendary | 7 to 10 days | 600 | min. stats 24 and 2 perfect stats, 3 egg moves, ×4 shiny |
+| Rarity | Wins that would hatch it alone | Hatchling |
+| --- | --- | --- |
+| Common | 100 | a 50-50 chance of 1 egg move, ×1.25 shiny odds |
+| Uncommon | 250 | min. stats 8, 1 egg move, ×1.5 shiny |
+| Rare | 400 | min. stats 16, 2 egg moves, ×2.5 shiny |
+| Legendary | 600 | min. stats 24 and 2 perfect stats, 3 egg moves, ×4 shiny |
 
-("Legendary" is the best egg, not a legendary Pokémon.) The egg circle shows the egg closest to hatching and wobbles, shakes and finally hops as it gets close. Eggs come from **breeding** (a male and a female of one species, or a Ditto with another Pokémon, in your team: a small chance each real hour, then a 12 hour break), **idle expeditions** (4% to 6%), **Gym badges and the Champion**, large weekly quests, harder Oak requests and some chain steps. Eggs can't be bought, but you can **sell one to Professor Oak** for research points (Common 100, Uncommon 300, Rare 800, Legendary 2,500).
+(Rarer eggs take longer in an incubator. "Legendary" is the best egg, not a legendary Pokémon.) The egg circle shows the egg closest to hatching and wobbles, shakes and finally hops as it gets close. Eggs come from **breeding** (a male and a female of one species, or a Ditto with another Pokémon, in your team: a small chance each real hour, then a 12 hour break), **idle expeditions** (4% to 6%), **Gym badges and the Champion**, large weekly quests, harder Oak requests and some chain steps. Eggs can't be bought, but you can **sell one to Professor Oak** for research points (Common 100, Uncommon 300, Rare 800, Legendary 2,500).
 
 ## Poké Balls
 
