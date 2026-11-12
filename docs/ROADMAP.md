@@ -4,7 +4,7 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Next up
 
-- **iPhone notifications.** Idle expedition finished, new daily and weekly quests ready, an egg ready to hatch, and a friend challenging you. Separate switches for each, a limit of one or two a day, and quiet hours. Most are scheduled on the phone itself; friend challenges need the game server to send them.
+- **Friend challenge notifications.** The one iPhone notification not built yet: it needs the game server to send it.
 - **Accounts and online play.** Finish sign-in and registration: a server address setting, sessions that survive restarts and app launches, case-insensitive usernames, change password and delete account, and secure hosting (HTTPS).
 - **Friend battles.** Level-50 battles with no rewards, your own validated party or rental teams, and a win/loss record (overall and against each opponent) kept on the server.
 - **Balance passes.** Ticket prices and limits, Poké Ball income, level caps and reward numbers are first guesses and will be tuned from play.
@@ -12,16 +12,21 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 ## Planned
 
 - **More regions.** Johto and Hoenn are in the app as "Coming soon".
-- **Eggs and Day Care.** Eggs from idle expeditions, the Journal and the Supply Exchange. They hatch through idle time and battle wins, with incubators from Professor Oak's Lab and a small shiny chance.
 - **More Kanto story.** More of the Kanto story, such as the Safari Zone. (Route trainer and Gym leader rematches with stronger teams are already in the game.)
-- **Quests.** A larger pool of daily and weekly quests, Oak requests, more chain types (idle expeditions, trainer wins, shinies) and more legendary research.
+- **More quests.** More quest goals and counters, and more legendary research. (The larger daily and weekly pool, Oak requests and seven chains are already in the game.)
 - **Sturdier saves.** Move the on-device save out of web storage into a native file, and optionally upload daily backups for signed-in players.
 - **More polish.** Further animation, sound and art passes.
+
+## Recently shipped
+
+- **Eggs** (0.0.61): hatch with real time plus wins, four rarities, breeding, incubators from Oak, and selling to Oak.
+- **iPhone notifications** (0.0.61).
+- **Gym trainers, the Elite Four run, lasting HP on idle expeditions, Oak requests and a bigger quest pool** (0.0.59 and 0.0.60).
 
 ## Ideas being considered
 
 - Real-life steps as an optional egg-hatching bonus.
-- Gym badges raising the egg tier you can find.
+- Species research, area mastery, a journal timeline with streaks, and themed weeks.
 - A companion app.
 - Invite links for friends.
 
