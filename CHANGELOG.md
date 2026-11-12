@@ -2,6 +2,14 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.63 (Nov 12, 2026)
+
+- Every move a Kanto Pokémon can learn has its own battle animation, built from the Emerald game's own scripts (326 moves), with the original backgrounds for Psychic, Ghost, Dark, Thunder, Ice and more. Multi-hit moves play once per hit, and Fly, Dig, Dive and Bounce hide the user until the attack lands.
+- New Battle speed setting (Settings > Battle Settings): 1x, 1.5x, 2x or 3x.
+- Eggs use the Emerald egg sprite, tinted by rarity, with crack frames near hatching.
+- Choose your trainer picture (Brendan, Red or Leaf) in the Trainer ID popup.
+- Clearer labels for Oak's requests and projects, and a batch of layout and back-swipe fixes on Home, the Journal, the Kanto list and location pages.
+
 ## Alpha 0.0.62 (Nov 11, 2026)
 
 - The egg circle moved from the Home header to the top of My Pokémon, so the Home header no longer overlaps on smaller iPhones. The Eggs page has a clearer empty state and a How eggs work section.
