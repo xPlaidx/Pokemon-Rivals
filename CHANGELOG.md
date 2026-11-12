@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.66 (Nov 12, 2026)
+
+- The Eggs page has glass incubators: a dome on a warm pad for each slot, empty when free and holding the egg when in use.
+- Tap an incubator to see the egg's progress, swap it for another egg, take it out or sell it. Tap an empty one to choose an egg to incubate.
+- Eggs waiting are shown as simple rows with Incubate and Sell.
+
 ## Alpha 0.0.65 (Nov 12, 2026)
 
 - Eggs no longer show how long they take to hatch or how much time is left; you still see the progress bar.
