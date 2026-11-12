@@ -2,6 +2,14 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.64 (Nov 12, 2026)
+
+- When all your Pokémon faint, the battle says your trainer name blacked out.
+- Fixed a Pokémon coming back almost at once after fainting a second time: a fainted Pokémon stays at 0 HP for 30 minutes, then heals over 30 more.
+- Party HP bars are green, yellow or red, like in battle.
+- Battle speed is now 0.5x, 1x, 2x or 3x.
+- Eggs have a taller, more egg-like shape.
+
 ## Alpha 0.0.63 (Nov 12, 2026)
 
 - Every move a Kanto Pokémon can learn has its own battle animation, built from the Emerald game's own scripts (326 moves), with the original backgrounds for Psychic, Ghost, Dark, Thunder, Ice and more. Multi-hit moves play once per hit, and Fly, Dig, Dive and Bounce hide the user until the attack lands.
