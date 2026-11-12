@@ -277,7 +277,7 @@ The top of Settings has your profile card and quick switches for **Interface sou
 
 | Section | Contents |
 | --- | --- |
-| **Game: Battle Settings** | Text speed, **Battle speed** (1x to 3x), haptic strength, battle border style and colour, catch and battle shortcuts, **Single result card**, and the idle plan popup. |
+| **Game: Battle Settings** | Text speed, **Battle speed** (0.5x to 3x), haptic strength, battle border style and colour, catch and battle shortcuts, **Single result card**, and the idle plan popup. |
 | **Game: Notifications** | In-game notice toggles and durations, plus **App Notifications** for iPhone alerts: an idle expedition finishing, new daily and weekly goals, Expedition tickets full, a trainer ready for a rematch, and a nudge after 3 days away. Each has its own switch, there are quiet hours (10 PM to 8 AM by default) and at most 2 a day. Tapping one opens the matching screen. |
 | **Look and feel: Appearance** | System, Light or Dark mode, **Color theme** (**Ocean** by default; also Emerald, Amethyst, Sunset, Ruby, Rose, Amber, Mint, Slate and Midnight), symbol tint, Liquid Glass and app icon. |
 | **Your data: Backup** | Backup folder, daily backups, back up now, export a copy, restore. |
