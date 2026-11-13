@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.06 (Nov 13, 2026)
+
+- The Getting Started card has less text, and its steps (Explore, Catch a Pokémon, ...) now line up: the checkmark and the circle sit the same distance from their labels.
+- The Moves and Held Item labels on the Pokémon page are centered.
+
 ## Beta 0.1.05 (Nov 13, 2026)
 
 - The Up Next card has much less empty space. The Welcome card is shorter, with its first steps in a tidy 2×2 grid.
