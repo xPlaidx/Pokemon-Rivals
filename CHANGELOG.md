@@ -2,6 +2,13 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.71 (Nov 12, 2026)
+
+- The yellow light on each incubator is now a progress bar that fills as the egg hatches.
+- Waiting eggs sit a little lower in their cards, and the Breeding text is gone from the Eggs page.
+- A fainted Pokémon shows 0 HP and "Revived in N min", then "Fully healed in N min", counting down on screen.
+- In the Bag, the Pokémon picker for an item appears right under that item.
+
 ## Alpha 0.0.70 (Nov 12, 2026)
 
 - Waiting eggs show how far along they are (for example 25% hatched) instead of a source tag.
