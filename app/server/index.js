@@ -100,6 +100,13 @@ import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { day, refresh, creature, gain, catchChance } from "./game.js";
+import {
+  authRateLimit,
+  configureAuthProxy,
+  migrateAccounts,
+  normalizeEmail,
+} from "./accounts.js";
+
 const { Battle, Dex } = createRequire(import.meta.url)("pokemon-showdown");
 const dex = Dex.mod("gen3");
 const dataDir =
@@ -107,14 +114,20 @@ const dataDir =
   fileURLToPath(new URL("./data/", import.meta.url));
 mkdirSync(dataDir, { recursive: true });
 const db = new DatabaseSync(`${dataDir}/game.sqlite`);
-db.exec(
-  "PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY,salt TEXT,hash TEXT,data TEXT)",
-);
+migrateAccounts(db);
 const sessions = new Map(),
   battles = new Map(),
-  rooms = new Map(),
-  attempts = new Map();
+  rooms = new Map();
+const host = process.env.RIVALS_HOST || "127.0.0.1";
+// Registration stays closed until email ownership can be verified.
+// Integration tests may exercise registration on an isolated, ephemeral listener.
+const testRegistration =
+  process.env.NODE_ENV === "test" &&
+  process.env.RIVALS_TEST_REGISTRATION === "1" &&
+  process.env.PORT === "0" &&
+  host === "127.0.0.1";
 const app = express();
+configureAuthProxy(app, process.env.RIVALS_TRUSTED_PROXY_IPS);
 app.disable("x-powered-by");
 app.use((req, res, next) => {
   const origin = req.headers.origin;
@@ -175,6 +188,7 @@ app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
   );
   res.json({ ok: true });
 });
+app.post("/api/auth", authRateLimit());
 app.use(express.json({ limit: "8kb" }));
 const roster = dex.species
   .all()
@@ -253,24 +267,16 @@ function activeBattle(name) {
   return room?.battle || battles.get(name)?.battle;
 }
 app.post("/api/auth", (req, res) => {
-  const key = req.ip;
-  const rate = attempts.get(key) || { n: 0, at: Date.now() };
-  if (Date.now() - rate.at > 60000) {
-    rate.n = 0;
-    rate.at = Date.now();
-  }
-  rate.n++;
-  attempts.set(key, rate);
-  if (rate.n > 20)
-    return fail(
-      res,
-      429,
-      "Too many sign-in attempts. Try again in one minute.",
-    );
-  const { name, password, register } = req.body;
-  const starter = req.body.starter || "Bulbasaur";
+  const { name, password, register, email, starter = "Bulbasaur" } = req.body ?? {};
+  if (register !== undefined && typeof register !== "boolean")
+    return fail(res, 400, "Invalid registration flag.");
+  if (register && !testRegistration)
+    return fail(res, 403, "Registration is temporarily closed.");
   if (
-    !/^[a-zA-Z0-9_]{3,24}$/.test(name || "") ||
+    typeof name !== "string" ||
+    name.length < 3 ||
+    name.length > 24 ||
+    /[^a-zA-Z0-9_]/.test(name) ||
     typeof password !== "string" ||
     password.length < 10 ||
     password.length > 128
@@ -280,9 +286,9 @@ app.post("/api/auth", (req, res) => {
       400,
       "Use a 3–24 character username and a password of 10–128 characters.",
     );
-  let u = db.prepare("SELECT * FROM users WHERE name=?").get(name);
   if (register) {
-    if (u) return fail(res, 409, "That trainer name is taken.");
+    const normalizedEmail = normalizeEmail(email);
+    if (!normalizedEmail) return fail(res, 400, "Enter a valid email address.");
     if (!["Bulbasaur", "Charmander", "Squirtle"].includes(starter))
       return fail(res, 400, "Choose a starter.");
     const salt = randomBytes(16).toString("hex");
@@ -304,17 +310,34 @@ app.post("/api/auth", (req, res) => {
       rewards: [],
       friends: [],
     };
-    db.prepare("INSERT INTO users VALUES(?,?,?,?)").run(
-      name,
-      salt,
-      scryptSync(password, salt, 64).toString("hex"),
-      JSON.stringify(p),
-    );
-    u = db.prepare("SELECT * FROM users WHERE name=?").get(name);
+    const result = db
+      .prepare(
+        `INSERT INTO users (name, salt, hash, data, email) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(name) DO NOTHING
+         ON CONFLICT(email COLLATE NOCASE) DO NOTHING`,
+      )
+      .run(
+        name,
+        salt,
+        scryptSync(password, salt, 64).toString("hex"),
+        JSON.stringify(p),
+        normalizedEmail,
+      );
+    if (!result.changes) {
+      const nameTaken = db.prepare("SELECT 1 FROM users WHERE name=?").get(name);
+      return fail(
+        res,
+        409,
+        nameTaken ? "That trainer name is taken." : "That email address is already registered.",
+      );
+    }
+  } else {
+    const user = db.prepare("SELECT salt, hash FROM users WHERE name=?").get(name);
+    const check = scryptSync(password, user?.salt || "unknown-user", 64);
+    const hash = Buffer.from(user?.hash || "", "hex");
+    if (hash.length !== check.length || !timingSafeEqual(check, hash))
+      return fail(res, 401, "Trainer name or password is incorrect.");
   }
-  const check = scryptSync(password, u?.salt || "unknown-user", 64);
-  if (!u || !timingSafeEqual(check, Buffer.from(u.hash, "hex")))
-    return fail(res, 401, "Trainer name or password is incorrect.");
   const token = randomBytes(32).toString("hex");
   sessions.set(token, { name, expires: Date.now() + 86400000 });
   res.json({ token });
@@ -1019,9 +1042,11 @@ app.get("/api/roster", (req, res) =>
 );
 app.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
 app.use((err, req, res, next) => {
-  console.error(err);
+  if (req.path === "/api/auth" && err.type === "entity.too.large")
+    return fail(res, 413, "Request is too large.");
   if (err.type === "entity.parse.failed")
     return fail(res, 400, "Invalid request.");
+  console.error(err);
   res.status(500).json({ error: "Something went wrong. Please try again." });
 });
 // Persist completion even with no connected clients. load() also recovers overdue sessions after restart.
@@ -1042,7 +1067,7 @@ finishDueIdle();
 setInterval(finishDueIdle, 15000).unref();
 const server = app.listen(
   Number(process.env.PORT || 3001),
-  process.env.RIVALS_HOST || "127.0.0.1",
+  host,
   (error) => {
     // Express passes a listen error here (for example the port is taken).
     if (error) {
