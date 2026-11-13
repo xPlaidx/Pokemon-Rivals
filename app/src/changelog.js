@@ -3,6 +3,12 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.0.82",
+    items: [
+      "Creating an online trainer now asks for an email address, one account per email.",
+    ],
+  },
+  {
     version: "0.0.81",
     items: [
       "New Settings > Online page: enter your game server's address, test the connection, and see its status. Online accounts and friend battles now work once a server is set.",

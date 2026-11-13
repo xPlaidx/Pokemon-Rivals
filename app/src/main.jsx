@@ -925,9 +925,12 @@ function App() {
     }
     const f = Object.fromEntries(new FormData(e.currentTarget));
     await run(async () => {
+      // Registering sends name, email, password, register and the starter (the partner is confirmed later
+      // in the welcome tour); signing in sends only name and password.
       const d = await api("auth", {
         ...f,
         register: authMode === "register",
+        ...(authMode === "register" ? { starter: starter || "Bulbasaur" } : {}),
       });
       sessionStorage.setItem("rivals.token", d.token);
       setReady(false);
@@ -1660,7 +1663,7 @@ function App() {
                 </h2>
                 <p className="muted">
                   {authMode === "register"
-                    ? "Seven tickets. Endless possibilities. You'll pick your partner next."
+                    ? "Create your trainer account with an email address. One account per email."
                     : authMode === "guest"
                       ? "Play locally. No sign-up, no password. You'll pick your partner next."
                       : "Your collection is right where you left it."}
@@ -1692,6 +1695,20 @@ function App() {
                 <form onSubmit={auth}>
                   {!["guest", "simulated"].includes(authMode) && (
                     <>
+                      {authMode === "register" && (
+                        <label>
+                          Email address
+                          <input
+                            type="email"
+                            name="email"
+                            autoComplete="email"
+                            inputMode="email"
+                            maxLength={254}
+                            placeholder="you@example.com"
+                            required
+                          />
+                        </label>
+                      )}
                       <label>
                         Trainer name
                         <input
