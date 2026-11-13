@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.81 (Nov 13, 2026)
+
+- New Settings > Online page: enter your game server's address, test the connection, and see its status. Online accounts and friend battles now work once a server is set.
+- The app checks that its version matches the server's, and shows a clear message when the server can't be reached.
+- Friend battle rooms are checked less often (every 2 seconds only inside a battle room, never in the background), to save data and battery.
+
 ## Alpha 0.0.80 (Nov 13, 2026)
 
 - The Moves popup is clearer: the Pokémon's picture and name, a Known moves box, then Available moves. Pick a move to learn (green) and the move to forget (red), then tap Learn and confirm.
