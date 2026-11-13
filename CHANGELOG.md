@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.84 (Nov 13, 2026)
+
+- The app now connects to the Rivals server automatically, so you don't need to type an address.
+- Settings > Online now only shows whether you're connected to the server (with a Check again button). The option to enter a different server address is gone for now.
+
 ## Alpha 0.0.83 (Nov 13, 2026)
 
 - You now stay signed in. The app keeps your sign-in on the device until you sign out, and remembers your trainer name on the sign-in screen (never your password).
