@@ -36,11 +36,11 @@ test("a brand-new trainer sees a Welcome card, never a Gym leader", () => {
 test("the welcome card follows the first steps one at a time", () => {
   const p = newPlayer({ trainer: { xp: 0, sources: {}, monLevels: {}, areas: ["route-1"] } });
   let card = pickGuide(p);
-  assert.match(card.title, /Catch your first wild Pokémon/);
+  assert.match(card.title, /Catch a wild Pokémon/);
   assert.equal(card.progress.value, 1);
   p.pokedex.caught.push("pidgey");
   card = pickGuide(p);
-  assert.match(card.title, /Win your first trainer battle/);
+  assert.match(card.title, /Win a trainer battle/);
   p.trainer.sources.trainers = 80;
   assert.ok(!isNewcomer(p), "after explore, catch and a trainer win the Welcome card is done");
   assert.equal(firstSteps(p).filter((s) => s.done).length, 3);
@@ -94,7 +94,7 @@ test("coming back after days away greets the player", () => {
   const card = pickGuide(afterBasics({ tickets: 10 }), { daysAway: 3 });
   assert.equal(card.eyebrow, "Welcome back");
   assert.match(card.subtitle, /3 days away/);
-  assert.equal(pickGuide(newPlayer(), { daysAway: 5 }).eyebrow, "Welcome", "a new trainer still gets the plain welcome");
+  assert.equal(pickGuide(newPlayer(), { daysAway: 5 }).eyebrow, "Getting started", "a new trainer still gets the plain welcome, not Welcome back");
 });
 
 test("simulated accounts skip the welcome card", () => {

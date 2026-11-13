@@ -402,7 +402,9 @@ function NextCard({ p, onGo }) {
           <ul className="need-chips">
             {card.chips.map((n, i) => (
               <li key={i} data-met={n.met}>
-                {steps ? n.met ? <Icon name="check" size={12} /> : <i className="step-dot" aria-hidden="true" /> : <Icon name={n.met ? "check" : "lock"} size={12} />}
+                <span className="chip-mark" aria-hidden="true">
+                  {steps ? n.met ? <Icon name="check" size={12} /> : <i className="step-dot" /> : <Icon name={n.met ? "check" : "lock"} size={12} />}
+                </span>
                 {n.label}
               </li>
             ))}

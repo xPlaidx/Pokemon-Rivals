@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.06",
+    items: [
+      "The Getting Started card has less text, and its steps (Explore, Catch a Pokémon, ...) now line up: the checkmark and the circle sit the same distance from their labels.",
+      "The Moves and Held Item labels on the Pokémon page are centered.",
+    ],
+  },
+  {
     version: "0.1.05",
     items: [
       "The Up Next card has much less empty space. The Welcome card is shorter, with its first steps in a tidy 2×2 grid.",

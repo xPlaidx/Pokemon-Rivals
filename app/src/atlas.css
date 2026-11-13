@@ -10552,3 +10552,10 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .home-next.is-welcome .home-next-bar { display: none; }
 .home-next.is-welcome .need-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .home-next.is-welcome .need-chips li { justify-content: flex-start; min-width: 0; }
+
+/* Chip icons (check, circle, lock) sit in the same fixed slot, so every label starts at the same distance */
+.need-chips li { gap: 6px; }
+.need-chips li .chip-mark { display: grid; place-items: center; flex: none; width: 14px; height: 14px; }
+.step-dot { width: 11px; height: 11px; box-sizing: border-box; }
+/* Pokémon detail: Moves / Held Item labels centered between the icon and the arrow */
+.detail-links .held-item-link > span { flex: 1; text-align: center; justify-items: center; }
