@@ -2,6 +2,14 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.79 (Nov 13, 2026)
+
+- The Pokémon detail screen has a Moves button next to Held item. The move manager now works like the level-up screen: tap a move to learn, then tap the move to forget. The Manage moves button at the bottom is gone.
+- An egg placed in the second or third incubator stays there instead of jumping to the first.
+- Egg hatching follows the game: the egg rocks and cracks a few times, flashes, and the Pokémon appears. You can skip it.
+- The Home card is now Up Next, and tapping it opens that Gym, the League or the Pokédex. Tapping a goal on the Goals card opens that goal.
+- Oak's Lab Next up card no longer swaps between two projects while you fund them.
+
 ## Alpha 0.0.78 (Nov 13, 2026)
 
 - The level cap card on Home is now a Next card. It shows your next main goal, starting with the next Gym leader: what you still need, what you win, and your level cap. After the Gyms it points to the Elite Four, then the Pokédex.
