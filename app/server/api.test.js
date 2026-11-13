@@ -2,7 +2,7 @@ import { totalExperience } from "../shared/pokemon-growth.js";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { scryptSync } from "node:crypto";
+import { createHash, scryptSync } from "node:crypto";
 import { spawn } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -326,8 +326,35 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   await call(`rooms/${room.id}/leave`, {}, a);
   assert.equal((await call("me", undefined, b)).data.tickets, 8);
   await stop();
+  const lifetime = 60 * 24 * 60 * 60 * 1000;
+  const hashToken = (token) => createHash("sha256").update(token).digest("hex");
+  const bHash = hashToken(b);
+  const sessionDb = new DatabaseSync(database);
+  t.after(() => sessionDb.close());
+  const findSession = sessionDb.prepare("SELECT * FROM sessions WHERE token_hash = ?");
+  const original = findSession.get(bHash);
+  assert.equal(original.name, "Bobby");
+  assert.equal(original.expires_at - original.last_used_at, lifetime);
+  assert.ok(original.last_used_at >= original.created_at);
+  assert.equal(findSession.get(b), undefined);
+  sessionDb.prepare(`
+    UPDATE sessions SET created_at = ?, last_used_at = ?, expires_at = ?
+    WHERE token_hash = ?
+  `).run(original.created_at - 86400000, original.last_used_at - 86400000, original.expires_at - 86400000, bHash);
   await start();
+  assert.equal((await call("me", undefined, b)).status, 200);
+  const renewed = findSession.get(bHash);
+  assert.equal(renewed.created_at, original.created_at - 86400000);
+  assert.ok(renewed.last_used_at > original.last_used_at - 86400000);
+  assert.equal(renewed.expires_at - renewed.last_used_at, lifetime);
   const again = (await call("auth", { name: "Bobby", password })).data.token;
+  assert.equal((await call("logout", {}, b)).status, 204);
+  assert.equal(findSession.get(bHash), undefined);
+  const expired = (await call("auth", { name: "Bobby", password })).data.token;
+  const expiredHash = hashToken(expired);
+  sessionDb.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?").run(Date.now() - 1, expiredHash);
+  assert.equal((await call("me", undefined, expired)).status, 401);
+  assert.ok(findSession.get(expiredHash).expires_at < Date.now());
   reward = (await call("me", undefined, again)).data;
   assert.equal(reward.tickets, 8);
   assert.equal(
@@ -371,6 +398,8 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   fixture.close();
   await stop();
   await start();
+  assert.equal(findSession.get(expiredHash), undefined);
+  assert.equal((await call("me", undefined, b)).status, 401);
   const resumed = (await call("auth", { name: "Bobby", password })).data.token;
   const completed = (await call("me", undefined, resumed)).data;
   assert.equal(completed.idleExpedition, null);

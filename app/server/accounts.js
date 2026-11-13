@@ -14,6 +14,17 @@ export function migrateAccounts(db) {
     db.exec(
       "CREATE UNIQUE INDEX IF NOT EXISTS users_email_nocase ON users(email COLLATE NOCASE)",
     );
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS sessions (
+        token_hash TEXT PRIMARY KEY NOT NULL,
+        name TEXT NOT NULL REFERENCES users(name) ON DELETE CASCADE,
+        created_at INTEGER NOT NULL,
+        last_used_at INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
+      CREATE INDEX IF NOT EXISTS sessions_user ON sessions(name);
+    `);
     db.exec("COMMIT");
   } catch (error) {
     db.exec("ROLLBACK");
