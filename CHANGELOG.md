@@ -2,6 +2,13 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.83 (Nov 13, 2026)
+
+- You now stay signed in. The app keeps your sign-in on the device until you sign out, and remembers your trainer name on the sign-in screen (never your password).
+- The Up Next card on Home is cleaner: it no longer lists the unlocks and rewards.
+- Opening a goal from the Home card scrolls it fully into view instead of cutting off the top.
+- Expeditions, Pokémon and Pokédex remember the page you were on when you switch tabs and come back. Tapping the tab you're already on goes back to its main screen.
+
 ## Alpha 0.0.82 (Nov 13, 2026)
 
 - Creating an online trainer now asks for an email address, one account per email.
