@@ -22,6 +22,9 @@ export function accountError(error, kind) {
       ? "Password recovery isn't available right now. Try again later."
       : "Sign-ups are closed right now. Try again later.";
   if (status === 409) return text || "That trainer name or email address is already registered.";
+  // A server that predates email sign-in asks for a trainer name instead.
+  if (kind === "login" && status === 400 && /username/i.test(text))
+    return "The game server doesn't support email sign-in yet. It needs to be updated.";
   if (status === 400) {
     if (/code/i.test(text) || kind === "reset" || kind === "register")
       return /code/i.test(text) ? "That code is wrong or has expired. Check it, or send a new one." : text || "Check the details and try again.";

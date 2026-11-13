@@ -29,5 +29,6 @@ test("each failure gets a clear message", () => {
   assert.match(accountError(err(403), "verify"), /closed/);
   assert.match(accountError(err(403), "recover"), /recovery/);
   assert.match(accountError(err(429), "verify"), /Too many/);
+  assert.match(accountError(err(400, "Use a 3–24 character username and a password of 10–128 characters."), "login"), /doesn't support email sign-in/);
   assert.match(accountError(Error("Can't reach the server."), "verify"), /reach the server/);
 });

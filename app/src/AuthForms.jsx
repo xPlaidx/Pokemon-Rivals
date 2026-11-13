@@ -56,25 +56,46 @@ export default function AuthForms({ mode, api, Btn, busy, starter, lastEmail, on
       <input type="email" name="email" autoComplete="email" inputMode="email" maxLength={254} placeholder="you@example.com" required value={fields.email} onChange={set("email")} />
     </label>
   );
+  const [pasteNote, setPasteNote] = useState("");
+  // One tap fills the code from whatever was copied (e.g. "Your code is 012345" from the email).
+  async function pasteCode() {
+    setPasteNote("");
+    try {
+      const text = await navigator.clipboard.readText();
+      const found = cleanCode(text);
+      if (found.length === CODE_LENGTH) setCode(found);
+      else setPasteNote(`There's no ${CODE_LENGTH}-digit code on the clipboard. Copy the code from your email first.`);
+    } catch {
+      setPasteNote("Couldn't read the clipboard. Press and hold the box, then tap Paste.");
+    }
+  }
   const codeField = (
-    <label>
-      {CODE_LENGTH}-digit code
-      <input
-        name="code"
-        value={code}
-        onChange={(e) => setCode(cleanCode(e.target.value))}
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        pattern={`[0-9]{${CODE_LENGTH}}`}
-        onPaste={(e) => {
-          // Pasting "Your code is 012 345" still works: keep the first six digits.
-          e.preventDefault();
-          setCode(cleanCode(e.clipboardData.getData("text")));
-        }}
-        placeholder="000000"
-        required
-      />
-    </label>
+    <div className="auth-code-field">
+      <label>
+        {CODE_LENGTH}-digit code
+        <input
+          name="code"
+          value={code}
+          onChange={(e) => setCode(cleanCode(e.target.value))}
+          autoComplete="one-time-code"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          pattern={`[0-9]{${CODE_LENGTH}}`}
+          onPaste={(e) => {
+            // Pasting "Your code is 012 345" still works: keep the first six digits.
+            e.preventDefault();
+            setCode(cleanCode(e.clipboardData.getData("text")));
+          }}
+          placeholder="000000"
+          required
+        />
+      </label>
+      <button type="button" className="btn secondary auth-paste" onClick={pasteCode} disabled={off}>
+        Paste code
+      </button>
+      {pasteNote && <p className="muted auth-paste-note" role="status">{pasteNote}</p>}
+    </div>
   );
   const passwordField = (label, auto) => (
     <label>
@@ -104,7 +125,7 @@ export default function AuthForms({ mode, api, Btn, busy, starter, lastEmail, on
   );
   const sentText = (
     <p className="muted">
-      If {fields.email.trim() || "that address"} can be used, we've sent a {CODE_LENGTH}-digit code. It can take a minute to arrive and expires in {CODE_MINUTES} minutes. Check your spam folder too. A new code can be requested after {RESEND_SECONDS} seconds.
+      If {fields.email.trim() || "that address"} can be used, we've emailed a {CODE_LENGTH}-digit code (check spam too). It expires in {CODE_MINUTES} minutes; you can ask for a new one after {RESEND_SECONDS} seconds.
     </p>
   );
 

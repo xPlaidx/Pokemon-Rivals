@@ -10463,3 +10463,13 @@ input[name="code"] { letter-spacing: 0.35em; font-variant-numeric: tabular-nums;
 .welcome-nav .btn.primary:disabled { opacity: 0.5; box-shadow: none; }
 .welcome-dots button.active { box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent); }
 @media (prefers-reduced-motion: reduce) { .welcome-progress i { transition: none; } }
+
+/* Sign-in screen: no tab-bar gap under the card; code paste button */
+html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-inset-bottom)) + 8px); }
+.auth-code-field { display: grid; gap: 8px; }
+.auth-paste { min-height: 44px; border-radius: 14px; font-weight: 700; }
+.auth-paste-note { margin: 0; font-size: 0.8rem; text-align: center; }
+/* The sign-in card fills the screen so short modes (Guest) leave no empty strip below it */
+.welcome-v2 { display: flex; flex-direction: column; min-height: calc(100dvh - max(20px, env(safe-area-inset-bottom)) - 8px); }
+.welcome-v2 .auth-panel { flex: 1 1 auto; align-content: start; }
+.welcome-v2 .auth-panel .wv2-footer { margin-top: auto; padding-top: 18px; }

@@ -1675,20 +1675,6 @@ function App() {
               </header>
               <section className="auth-panel">
                 <span className="eyebrow">A NEW CHAPTER IN KANTO</span>
-                <h2>
-                  {authMode === "register"
-                    ? "Your adventure awaits."
-                    : authMode === "guest"
-                      ? "Jump right in."
-                      : "Welcome back, Trainer."}
-                </h2>
-                <p className="muted">
-                  {authMode === "register"
-                    ? "Create your trainer account with an email address. We'll email you a code to confirm it. One account per email."
-                    : authMode === "guest"
-                      ? "Play locally. No sign-up, no password. You'll pick your partner next."
-                      : "Your collection is right where you left it."}
-                </p>
                 {authModes.length > 1 && <div className="segmented">
                   {authModes.map((m) => (
                     <button
@@ -1706,6 +1692,13 @@ function App() {
                     </button>
                   ))}
                 </div>}
+                <h2>
+                  {authMode === "register"
+                    ? "Your adventure awaits."
+                    : authMode === "guest"
+                      ? "Jump right in."
+                      : "Welcome back, Trainer."}
+                </h2>
                 {authMode === "simulated" && (
                   <p className="muted">
                     Test locally with unlimited tickets and a stocked Bag.
