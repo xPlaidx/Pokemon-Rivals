@@ -17,7 +17,7 @@ const memory = () => {
 test("the login token survives a relaunch, is tied to its server, and is cleared on logout", async () => {
   globalThis.localStorage = memory();
   globalThis.sessionStorage = memory();
-  const { getToken, saveToken, clearToken, rememberTrainer, lastTrainer } = await import("../src/session.js");
+  const { getToken, saveToken, clearToken, rememberEmail, lastEmail, resetLocalProgress } = await import("../src/session.js");
   globalThis.location = { protocol: "capacitor:" };
   assert.equal(getToken(), "");
   saveToken("tok-123");
@@ -28,8 +28,20 @@ test("the login token survives a relaunch, is tied to its server, and is cleared
   saveToken("tok-456");
   clearToken();
   assert.equal(getToken(), "");
-  rememberTrainer("TestAlice");
-  assert.equal(lastTrainer(), "TestAlice");
+  rememberEmail("alice@example.test");
+  assert.equal(lastEmail(), "alice@example.test");
+  // A new account starts clean: guest "seen" markers go, the guest save itself stays.
+  localStorage.setItem("rivals.questsSeen", "x");
+  localStorage.setItem("rivals.favoriteAreas", "[1]");
+  localStorage.setItem("rivals.home-supplies.v1:trainer-old", "x");
+  localStorage.setItem("rivals.guest.v1", "{}");
+  localStorage.setItem("rivals.appearance", "dark");
+  resetLocalProgress();
+  assert.equal(localStorage.getItem("rivals.questsSeen"), null);
+  assert.equal(localStorage.getItem("rivals.favoriteAreas"), null);
+  assert.equal(localStorage.getItem("rivals.home-supplies.v1:trainer-old"), null);
+  assert.equal(localStorage.getItem("rivals.guest.v1"), "{}");
+  assert.equal(localStorage.getItem("rivals.appearance"), "dark", "device settings are kept");
 });
 
 test("backups never contain the login token or its server, and restoring one keeps the current sign-in", async () => {

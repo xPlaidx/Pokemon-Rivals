@@ -194,7 +194,7 @@ app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
   res.json({ ok: true });
 });
 app.post(
-  ["/api/auth", "/api/auth/verification", "/api/auth/recovery", "/api/auth/reset"],
+  ["/api/auth", "/api/auth/verification", "/api/auth/recovery", "/api/auth/reset", "/api/account/delete"],
   authRateLimit(),
 );
 app.use(express.json({ limit: "8kb" }));
@@ -324,7 +324,13 @@ app.post("/api/auth", (req, res) => {
     return fail(res, 400, "Invalid registration flag.");
   if (register && !testRegistration && !registrationOpen)
     return fail(res, 403, "Registration is temporarily closed.");
-  if (
+  // Signing in takes either a trainer name or the account's email address.
+  const emailLogin = !register && name === undefined;
+  let sessionName;
+  if (emailLogin) {
+    if (!normalizeEmail(email) || !validPassword(password))
+      return fail(res, 400, "Enter your email address and a password of 10–128 characters.");
+  } else if (
     typeof name !== "string" ||
     name.length < 3 ||
     name.length > 24 ||
@@ -348,6 +354,7 @@ app.post("/api/auth", (req, res) => {
     const p = {
       starter: starter.toLowerCase(),
       starterPending: true,
+      rivalPending: true,
       name,
       trainerId: randomBytes(12).toString("hex"),
       tickets: 7,
@@ -392,13 +399,16 @@ app.post("/api/auth", (req, res) => {
       );
     }
   } else {
-    const user = db.prepare("SELECT salt, hash FROM users WHERE name=?").get(name);
+    const user = emailLogin
+      ? db.prepare("SELECT name, salt, hash FROM users WHERE email=? COLLATE NOCASE").get(normalizeEmail(email))
+      : db.prepare("SELECT name, salt, hash FROM users WHERE name=?").get(name);
+    sessionName = user?.name;
     const check = scryptSync(password, user?.salt || "unknown-user", 64);
     const hash = Buffer.from(user?.hash || "", "hex");
     if (hash.length !== check.length || !timingSafeEqual(check, hash))
-      return fail(res, 401, "Trainer name or password is incorrect.");
+      return fail(res, 401, emailLogin ? "Email or password is incorrect." : "Trainer name or password is incorrect.");
   }
-  res.json({ token: sessions.create(name) });
+  res.json({ token: sessions.create(sessionName ?? name) });
 });
 app.post("/api/logout", (req, res) => {
   sessions.revoke(req.headers.authorization);
@@ -410,6 +420,44 @@ app.use("/api", (req, res, next) => {
     return fail(res, 401, "Your session ended. Please sign in.");
   req.p = load(session.name);
   next();
+});
+// Deletes the signed-in trainer and everything that belongs to them, so the email address and trainer name can
+// be used to create a brand-new account. The password is required as confirmation.
+app.post("/api/account/delete", (req, res) => {
+  const name = req.p.name;
+  const { password } = req.body ?? {};
+  if (!validPassword(password)) return fail(res, 400, "Enter your password to delete your account.");
+  const user = db.prepare("SELECT salt, hash, email FROM users WHERE name=?").get(name);
+  const check = scryptSync(password, user?.salt || "unknown-user", 64);
+  const stored = Buffer.from(user?.hash || "", "hex");
+  if (!user || stored.length !== check.length || !timingSafeEqual(check, stored))
+    return fail(res, 403, "That password is not correct.");
+  // Leave any challenge or battle, then remove the account in one step.
+  for (const [id, room] of [...rooms]) if (room.names.includes(name)) rooms.delete(id);
+  battles.delete(name);
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    db.prepare("DELETE FROM sessions WHERE name=?").run(name);
+    if (user.email) db.prepare("DELETE FROM email_codes WHERE email=? COLLATE NOCASE").run(user.email);
+    // Friends lists on other trainers' saves must not keep the old name, or a new trainer with the same
+    // name would inherit the friendships.
+    for (const row of db.prepare("SELECT name, data FROM users WHERE data LIKE ?").all(`%${name}%`)) {
+      try {
+        const data = JSON.parse(row.data);
+        if (Array.isArray(data.friends) && data.friends.includes(name)) {
+          data.friends = data.friends.filter((f) => f !== name);
+          db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(data), row.name);
+        }
+      } catch {}
+    }
+    db.prepare("DELETE FROM users WHERE name=?").run(name);
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    console.error("Account deletion failed:", error.message);
+    return fail(res, 500, "Could not delete the account. Try again.");
+  }
+  res.sendStatus(204);
 });
 app.get("/api/me", (req, res) => {
   save(req.p);

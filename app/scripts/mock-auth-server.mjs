@@ -1,7 +1,7 @@
 // A tiny stand-in for the account endpoints, for testing the sign-up and password-reset screens without
 // sending real email or touching the live server. The code it "emails" is always 012345 (leading zero on purpose).
 // Usage: node scripts/mock-auth-server.mjs [port]   (default 3002; build the app with VITE_API_URL=http://localhost:3002)
-// Special addresses: taken@example.com is already registered (409 on sign-up), closed@example.com gets 403,
+// Sign in with any email and the password correct-horse-1. Special addresses: taken@example.com is already registered (409 on sign-up), closed@example.com gets 403,
 // busy@example.com gets 429. Everything else works. Send the wrong code to see the 400 message.
 import http from "node:http";
 const port = Number(process.argv[2] || 3002), CODE = "012345";

@@ -451,27 +451,26 @@ export default function Welcome({
   const [pick, setPick] = useState("Bulbasaur");
   const [rival, setRival] = useState(DEFAULT_RIVAL_NAME);
   const [saving, setSaving] = useState(false);
+  // After skipping the tour, choosing the partner and naming the rival is still required.
+  const [forced, setForced] = useState(false);
   const demo = useRef(null);
   const box = useRef();
   const wild = useMemo(
     () => ["Pidgey", "Rattata", "Pikachu", "Eevee"][Math.floor(Math.random() * 4)],
     [open],
   );
-  function begin() {
+  const needsSetup = !!(p?.starterPending || p?.rivalPending);
+  function begin(force = false) {
     const pending = !!p?.starterPending;
-    setSteps([
-      "hello",
-      ...(pending ? ["partner"] : []),
-      "rival",
-      "explore",
-      "badges",
-      "idle",
-      "research",
-      "style",
-      "ready",
-    ]);
-    setPick(cap(p?.starter) || "Bulbasaur");
-    setRival(p?.rivalName || DEFAULT_RIVAL_NAME);
+    setForced(force);
+    setSteps(
+      force
+        ? [...(pending ? ["partner"] : []), "rival"]
+        : ["hello", ...(pending ? ["partner"] : []), "rival", "explore", "badges", "idle", "research", "style", "ready"],
+    );
+    // When setup is required the player makes a real choice: nothing is preselected.
+    setPick(force && pending ? null : cap(p?.starter) || "Bulbasaur");
+    setRival(force && p?.rivalPending ? "" : p?.rivalName || DEFAULT_RIVAL_NAME);
     setStep(0);
     setOpen(true);
   }
@@ -482,28 +481,35 @@ export default function Welcome({
       return;
     }
     if (!ready || open) return;
-    if (read(p)) return;
+    const incomplete = !!(p.starterPending || p.rivalPending);
+    if (read(p) && !incomplete) return;
     // Players who already have progress don't need the tour.
-    if (established && !p.starterPending) {
+    if (established && !incomplete) {
       write(p);
       return;
     }
-    begin();
-  }, [p?.trainerId, p?.name, ready, established, forceOpen, p?.starterPending]);
+    // A tour that was skipped (or interrupted) before setup finished comes back as the required steps only.
+    begin(read(p));
+  }, [p?.trainerId, p?.name, ready, established, forceOpen, p?.starterPending, p?.rivalPending]);
   async function saveRival() {
     const name = rival.replace(/\s+/g, " ").trim() || DEFAULT_RIVAL_NAME;
-    if (name !== (p?.rivalName || DEFAULT_RIVAL_NAME)) await onNameRival?.(name);
+    if (p?.rivalPending || name !== (p?.rivalName || DEFAULT_RIVAL_NAME)) await onNameRival?.(name);
   }
-  async function close() {
+  function finish() {
     if (p) write(p);
-    // Skipping before choosing keeps the default partner and locks it in.
-    if (p?.starterPending && onChooseStarter) {
-      try {
-        await onChooseStarter(pick);
-      } catch {}
-    }
     setOpen(false);
     onClose?.();
+  }
+  // Skip / Escape: the tour can be skipped, but not the partner and rival.
+  function close() {
+    if (!needsSetup) return finish();
+    if (forced) return;
+    setForced(true);
+    setSteps([...(p?.starterPending ? ["partner"] : []), "rival"]);
+    setPick(p?.starterPending ? null : pick);
+    setRival(p?.rivalPending ? "" : rival);
+    demo.current = null;
+    setStep(0);
   }
   const id = steps[step];
   const last = step === steps.length - 1;
@@ -512,14 +518,21 @@ export default function Welcome({
     try {
       // Moving on without trying the example? Play it through first.
       if (demo.current && !demo.current.done()) await demo.current.finish();
-      if (id === "partner" && p?.starterPending) await onChooseStarter?.(pick);
+      if (id === "partner" && p?.starterPending) {
+        if (!pick) {
+          setSaving(false);
+          return;
+        }
+        await onChooseStarter?.(pick);
+      }
       if (id === "rival") await saveRival();
     } catch {
       setSaving(false);
       return;
     }
     setSaving(false);
-    if (last) close();
+    if (forced && id === "rival") finish();
+    else if (last) close();
     else goto(step + 1);
   }
   function goto(n) {
@@ -537,7 +550,7 @@ export default function Welcome({
       document.removeEventListener("keydown", keys);
       if (prior?.isConnected) prior.focus();
     };
-  }, [open, pick, p?.starterPending]);
+  }, [open, pick, p?.starterPending, p?.rivalPending, forced, needsSetup]);
   useEffect(() => {
     if (open && id === "ready") celebrate("major");
   }, [id, open]);
@@ -560,6 +573,10 @@ export default function Welcome({
     style: ["Make it yours", "Set up the look and feel.", null],
     ready: ["You're all set, Trainer!", `${partner} is ready to go.`, null],
   }[id];
+  const FORCED_LEAD = {
+    partner: "Tap the Pokémon you want by your side.",
+    rival: "Give your rival a name to head out.",
+  };
   const TIPS = {
     hello: [["ball", "Catch and train Pokémon"], ["battle", "Beat Gym leaders"], ["explore", "Explore all of Kanto"]],
     explore: [["ball", "10 free Poké Balls every day"], ["gift", "More from trainer wins"], ["research", "Buy more with research points"]],
@@ -575,9 +592,17 @@ export default function Welcome({
       aria-label="Welcome to Pokémon Rivals"
       ref={box}
     >
-      <button className="welcome-skip" onClick={close}>
-        {last ? "Close" : "Skip"}
-      </button>
+      <div className="welcome-topbar">
+        <div className="welcome-progress" role="progressbar" aria-label="Tour progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1}>
+          <i style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
+        </div>
+        <small className="welcome-count">{step + 1} / {steps.length}</small>
+        {!forced && (
+          <button className="welcome-skip" onClick={close}>
+            {last ? "Close" : "Skip"}
+          </button>
+        )}
+      </div>
       <div className="welcome-slide" key={id}>
         <div className="welcome-head">
           {id === "hello" && (
@@ -586,7 +611,12 @@ export default function Welcome({
             </span>
           )}
           <h2>{COPY[0]}</h2>
-          <p className="welcome-lead">{COPY[1]}</p>
+          <p className="welcome-lead">{forced ? FORCED_LEAD[id] || COPY[1] : COPY[1]}</p>
+          {forced && (
+            <p className="welcome-required" role="status">
+              {steps.length > 1 ? "Two quick things before you start: choose your partner and name your rival." : "One quick thing before you start: name your rival."}
+            </p>
+          )}
         </div>
         <div className="welcome-stage">
           {id === "hello" && <Parade bind={bind} />}
@@ -706,8 +736,24 @@ export default function Welcome({
               Back
             </button>
           )}
-          <button className="btn primary" disabled={saving} onClick={next}>
-            {last ? "Start playing" : id === "partner" ? `Choose ${pick}` : id === "rival" ? `Name ${rivalShown}` : "Next"}
+          <button
+            className="btn primary"
+            disabled={saving || (forced && ((id === "partner" && !pick) || (id === "rival" && !rival.trim())))}
+            onClick={next}
+          >
+            {forced && id === "partner" && !pick
+              ? "Pick a partner"
+              : forced && id === "rival"
+                ? rival.trim()
+                  ? `Name ${rivalShown} and start`
+                  : "Type a name"
+                : last
+                  ? "Start playing"
+                  : id === "partner"
+                    ? `Choose ${pick}`
+                    : id === "rival"
+                      ? `Name ${rivalShown}`
+                      : "Next"}
           </button>
         </div>
       </div>

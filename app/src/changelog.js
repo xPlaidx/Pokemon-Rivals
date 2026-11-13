@@ -3,6 +3,16 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.01",
+    items: [
+      "New Delete account option in Settings for online accounts. It asks for your password, then erases your trainer from the server so you can sign up again with the same email.",
+      "Creating an account always starts a fresh trainer. Nothing from a guest or simulated game carries over.",
+      "Sign in now uses your email address. Sign-up asks for Trainer name, then Email, then Password. You can paste the verification code.",
+      "Skipping the welcome tour now still makes you choose your starter Pokémon and name your rival before you play.",
+      "A nicer sign-in screen (field icons, Show/Hide password, sign-up progress) and welcome tour (progress bar, glow, glassier cards).",
+    ],
+  },
+  {
     version: "0.1.00",
     items: [
       "Sign-up now confirms your email: enter your details, then the 6-digit code we email you. Codes last 10 minutes and a new one can be requested after 60 seconds.",

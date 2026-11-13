@@ -119,7 +119,7 @@ import {
 
 import { getServerUrl, useServerUrl, useServerStatus } from "./server-connection";
 import AuthForms from "./AuthForms";
-import { getToken, saveToken, clearToken, lastTrainer, rememberTrainer } from "./session";
+import { getToken, saveToken, clearToken, lastEmail, rememberEmail, resetLocalProgress } from "./session";
 import OnlineSettings from "./OnlineSettings";
 // In the iPhone app, accounts only work once a server address is set (Settings > Online).
 const IN_APP = typeof location !== "undefined" && location.protocol === "capacitor:";
@@ -275,6 +275,9 @@ function App() {
   }
   const [changedOpen, setChangedOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState("");
   const [journalTab, setJournalTab] = useState("daily");
   const [shutter, setShutter] = useState("idle");
   // Shutter bars close over the current screen, the battle swaps in behind
@@ -924,20 +927,6 @@ function App() {
       });
       return;
     }
-    const f = Object.fromEntries(new FormData(e.currentTarget));
-    await run(async () => {
-      // Registering sends name, email, password, register and the starter (the partner is confirmed later
-      // in the welcome tour); signing in sends only name and password.
-      const d = await api("auth", {
-        ...f,
-        register: authMode === "register",
-        ...(authMode === "register" ? { starter: starter || "Bulbasaur" } : {}),
-      });
-      saveToken(d.token);
-      if (f.name) rememberTrainer(f.name);
-      setReady(false);
-      setToken(d.token);
-    });
   }
   // Erases the simulated or guest save so the next sign-in starts over.
   async function resetSimulated() {
@@ -950,6 +939,36 @@ function App() {
     setHasGuestSave(!!localStorage.getItem(module.GUEST_KEY));
     setConfirmReset(false);
     await exitSession();
+  }
+  // Deletes the signed-in account and all its server data (the password confirms it), then returns to the
+  // sign-in screen. The email address and trainer name can be used again straight away.
+  async function deleteAccount(e) {
+    e?.preventDefault();
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setDeleteError("");
+    try {
+      await api("account/delete", { password: deletePassword });
+      setConfirmDelete(false);
+      setDeletePassword("");
+      resetLocalProgress();
+      rememberEmail("");
+      tabMemory.current = {};
+      lock.current = false;
+      await exitSession();
+    } catch (err) {
+      setDeleteError(
+        err?.status === 403
+          ? "That password is not correct."
+          : err?.status === 429
+            ? "Too many attempts. Wait a few minutes, then try again."
+            : err?.message || "Could not delete the account. Try again.",
+      );
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
   }
   async function exitSession() {
     clearNotifications();
@@ -1702,10 +1721,14 @@ function App() {
                     Btn={Button}
                     busy={busy}
                     starter={starter}
-                    lastTrainer={lastTrainer()}
-                    onSignedIn={(newToken, name) => {
+                    lastEmail={lastEmail()}
+                    onSignedIn={(newToken, email, fresh) => {
+                      // Nothing from a guest or simulated game comes over: a new account starts clean.
+                      if (fresh) resetLocalProgress();
+                      tabMemory.current = {};
+                      setLastExpeditionArea(null);
                       saveToken(newToken);
-                      if (name) rememberTrainer(name);
+                      if (email) rememberEmail(email);
                       setReady(false);
                       setToken(newToken);
                     }}
@@ -3370,6 +3393,11 @@ function App() {
                     }}
                     onLogout={() => setConfirmLogout(true)}
                     onReset={() => setConfirmReset(true)}
+                    onDelete={() => {
+                      setDeletePassword("");
+                      setDeleteError("");
+                      setConfirmDelete(true);
+                    }}
                   />
                 </>
               )}
@@ -4107,6 +4135,55 @@ function App() {
                 Log out
               </Button>
             </div>
+          </SwipePage>
+        </div>
+      )}
+      {confirmDelete && (
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !busy) setConfirmDelete(false);
+          }}
+        >
+          <SwipePage
+            back={() => !busy && setConfirmDelete(false)}
+            className="panel modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-title"
+          >
+            <form onSubmit={deleteAccount}>
+              <span className="eyebrow">DELETE ACCOUNT</span>
+              <h2 id="delete-title">Delete your account?</h2>
+              <p className="muted">
+                This permanently erases your trainer, Pokémon, items, research and friends from the server. It can't be undone. You can then create a new account with the same email address.
+              </p>
+              <label>
+                Enter your password to confirm
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  minLength={10}
+                  maxLength={128}
+                  required
+                />
+              </label>
+              {deleteError && (
+                <p className="online-error" role="alert">
+                  {deleteError}
+                </p>
+              )}
+              <div className="button-row">
+                <Button autoFocus type="button" variant="secondary" onClick={() => setConfirmDelete(false)} disabled={busy}>
+                  Keep account
+                </Button>
+                <Button type="submit" variant="danger" disabled={busy || deletePassword.length < 10}>
+                  {busy ? "Deleting…" : "Delete forever"}
+                </Button>
+              </div>
+            </form>
           </SwipePage>
         </div>
       )}

@@ -228,6 +228,7 @@ export function createGuestClient(
     const p = {
       starter: starter.toLowerCase(),
       starterPending: true,
+      rivalPending: true,
       name: simulated ? "Simulated" : "Guest",
       trainerId: crypto.randomUUID(),
       simulated,

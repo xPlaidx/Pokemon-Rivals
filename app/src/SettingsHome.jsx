@@ -47,6 +47,7 @@ export default function SettingsHome({
   onTrainerCard,
   onLogout,
   onReset,
+  onDelete,
   version,
 }) {
   const kind = p.simulated ? "Simulated" : guest ? "Guest" : "Account";
@@ -116,6 +117,11 @@ export default function SettingsHome({
         <button className="settings-logout" onClick={onLogout}>
           <Icon name="exit" size={20} /> Log out
         </button>
+        {!p.simulated && !guest && onDelete && (
+          <button className="btn danger" onClick={onDelete}>
+            Delete account
+          </button>
+        )}
         {(p.simulated || guest) && (
           <button className="btn danger" onClick={onReset}>
             {p.simulated ? "Reset simulated account" : "Reset guest account"}

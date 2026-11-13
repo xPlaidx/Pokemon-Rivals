@@ -161,6 +161,7 @@ export function renameRival(p, name) {
   if (!clean) throw Error("Give your rival a name.");
   if (clean.length > 12) throw Error("Rival names can be up to 12 characters.");
   p.rivalName = clean;
+  delete p.rivalPending; // naming the rival is part of first-time setup
   return clean;
 }
 // The starter is picked in the welcome tour: a new game begins with a default

@@ -110,6 +110,15 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   const created = await call("auth", registration);
   assert.equal(created.status, 200);
   const a = created.data.token;
+  // Signing in works with the account's email address (any capitalisation) as well as the trainer name.
+  {
+    const byEmail = await call("auth", { email: " ALICE@example.test ", password, register: false });
+    assert.equal(byEmail.status, 200);
+    assert.match(byEmail.data.token, /^[a-f0-9]{64}$/);
+    assert.equal((await call("auth", { email: "alice@example.test", password: "incorrect-password", register: false })).status, 401);
+    assert.equal((await call("auth", { email: "nobody@example.test", password, register: false })).status, 401);
+    assert.equal((await call("auth", { email: "not-an-email", password, register: false })).status, 400);
+  }
   const duplicateEmail = await call("auth", { ...registration, name: "Different", email: "ALICE@example.test" });
   assert.equal(duplicateEmail.status, 409);
   assert.match(duplicateEmail.data.error, /email/);

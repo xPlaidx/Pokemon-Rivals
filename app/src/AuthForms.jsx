@@ -3,7 +3,7 @@ import { CODE_LENGTH, CODE_MINUTES, RESEND_SECONDS, cleanCode, resendLeft, accou
 
 // Sign-up (with an emailed code), sign-in, and password recovery (with an emailed code).
 // `api(path, body)` talks to the server; `Btn` is the app's Button; `onSignedIn(token, name)` finishes a sign-in.
-export default function AuthForms({ mode, api, Btn, busy, starter, lastTrainer, onSignedIn }) {
+export default function AuthForms({ mode, api, Btn, busy, starter, lastEmail, onSignedIn }) {
   const register = mode === "register";
   const [view, setView] = useState("form"); // form | code (sign-up) | forgot | reset
   const [fields, setFields] = useState({ email: "", name: "", password: "" });
@@ -13,6 +13,7 @@ export default function AuthForms({ mode, api, Btn, busy, starter, lastTrainer, 
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [reveal, setReveal] = useState(false);
   useEffect(() => {
     if (!sentAt) return;
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -65,7 +66,11 @@ export default function AuthForms({ mode, api, Btn, busy, starter, lastTrainer, 
         inputMode="numeric"
         autoComplete="one-time-code"
         pattern={`[0-9]{${CODE_LENGTH}}`}
-        maxLength={CODE_LENGTH}
+        onPaste={(e) => {
+          // Pasting "Your code is 012 345" still works: keep the first six digits.
+          e.preventDefault();
+          setCode(cleanCode(e.clipboardData.getData("text")));
+        }}
         placeholder="000000"
         required
       />
@@ -74,7 +79,12 @@ export default function AuthForms({ mode, api, Btn, busy, starter, lastTrainer, 
   const passwordField = (label, auto) => (
     <label>
       {label}
-      <input name="password" type="password" autoComplete={auto} minLength={10} maxLength={128} placeholder="At least 10 characters" required value={fields.password} onChange={set("password")} />
+      <span className="auth-password">
+        <input name="password" type={reveal ? "text" : "password"} autoComplete={auto} minLength={10} maxLength={128} placeholder="At least 10 characters" required value={fields.password} onChange={set("password")} />
+        <button type="button" className="auth-reveal" onClick={() => setReveal((v) => !v)} aria-pressed={reveal} aria-label={reveal ? "Hide password" : "Show password"}>
+          {reveal ? "Hide" : "Show"}
+        </button>
+      </span>
     </label>
   );
   const resendRow = (
@@ -98,6 +108,12 @@ export default function AuthForms({ mode, api, Btn, busy, starter, lastTrainer, 
     </p>
   );
 
+  const stepper = register && (
+    <ol className="auth-steps" aria-label="Sign-up steps">
+      <li className={view === "form" ? "current" : "done"}><b>1</b> Your details</li>
+      <li className={view === "code" ? "current" : ""}><b>2</b> Verify email</li>
+    </ol>
+  );
   if (register && view === "form")
     return (
       <form
@@ -106,11 +122,12 @@ export default function AuthForms({ mode, api, Btn, busy, starter, lastTrainer, 
           requestCode("auth/verification", "verify", "code");
         }}
       >
-        {emailField}
+        {stepper}
         <label>
           Trainer name
           <input autoComplete="username" name="name" minLength={3} maxLength={24} pattern="[a-zA-Z0-9_]+" placeholder="Your trainer name" required value={fields.name} onChange={set("name")} />
         </label>
+        {emailField}
         {passwordField("Password", "new-password")}
         {errorLine}
         <Btn type="submit" variant="primary" icon="arrow" disabled={off}>
@@ -132,10 +149,11 @@ export default function AuthForms({ mode, api, Btn, busy, starter, lastTrainer, 
               starter: starter || "Bulbasaur",
               code,
             });
-            onSignedIn(d.token, fields.name);
+            onSignedIn(d.token, fields.email.trim(), true);
           });
         }}
       >
+        {stepper}
         <h3 className="auth-step-title">Check your email</h3>
         {sentText}
         {codeField}
@@ -199,19 +217,25 @@ export default function AuthForms({ mode, api, Btn, busy, starter, lastTrainer, 
         e.preventDefault();
         attempt("login", async () => {
           const f = Object.fromEntries(new FormData(e.currentTarget));
-          const d = await api("auth", { name: f.name, password: f.password, register: false });
-          onSignedIn(d.token, f.name);
+          const email = String(f.email).trim();
+          const d = await api("auth", { email, password: f.password, register: false });
+          onSignedIn(d.token, email, false);
         });
       }}
     >
       {notice && <p className="auth-notice" role="status">{notice}</p>}
       <label>
-        Trainer name
-        <input autoComplete="username" name="name" defaultValue={lastTrainer} minLength={3} maxLength={24} pattern="[a-zA-Z0-9_]+" placeholder="Your trainer name" required />
+        Email address
+        <input type="email" name="email" autoComplete="email" inputMode="email" maxLength={254} defaultValue={lastEmail} placeholder="you@example.com" required />
       </label>
       <label>
         Password
-        <input name="password" type="password" autoComplete="current-password" minLength={10} maxLength={128} placeholder="At least 10 characters" required />
+        <span className="auth-password">
+          <input name="password" type={reveal ? "text" : "password"} autoComplete="current-password" minLength={10} maxLength={128} placeholder="At least 10 characters" required />
+          <button type="button" className="auth-reveal" onClick={() => setReveal((v) => !v)} aria-pressed={reveal} aria-label={reveal ? "Hide password" : "Show password"}>
+            {reveal ? "Hide" : "Show"}
+          </button>
+        </span>
       </label>
       {errorLine}
       <Btn type="submit" variant="primary" icon="arrow" disabled={off}>

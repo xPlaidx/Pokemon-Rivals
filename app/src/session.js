@@ -45,3 +45,39 @@ export const rememberTrainer = (name) => {
     localStorage.setItem(TRAINER, name);
   } catch {}
 };
+
+// Sign-in is by email, so the email is what is remembered (never the password).
+const EMAIL = "rivals.lastEmail";
+export const lastEmail = () => {
+  try {
+    return localStorage.getItem(EMAIL) || "";
+  } catch {
+    return "";
+  }
+};
+export const rememberEmail = (email) => {
+  try {
+    localStorage.setItem(EMAIL, email);
+  } catch {}
+};
+// A brand-new account starts clean: forget the "seen" markers, favourites and avatar that belonged to whatever
+// guest or simulated play happened earlier on this device. (Guest and simulated saves themselves are left alone.)
+export const PROGRESS_KEYS = [
+  "rivals.exchangeSeen",
+  "rivals.questsSeen",
+  "rivals.projectsSeen",
+  "rivals.eggsIntroSeen",
+  "rivals.favoriteAreas",
+  "rivals.recentAreas",
+  "rivals.avatar",
+  "rivals.idle-skip-plan.v1",
+];
+export function resetLocalProgress() {
+  try {
+    PROGRESS_KEYS.forEach((k) => localStorage.removeItem(k));
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && /^rivals\.(home-supplies|welcome|level-notices)\.v1:/.test(k)) localStorage.removeItem(k);
+    }
+  } catch {}
+}
