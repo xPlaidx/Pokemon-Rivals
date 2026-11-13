@@ -2,6 +2,10 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.74 (Nov 12, 2026)
+
+- The Collection box and the Day Care picker follow your app theme instead of staying green.
+
 ## Alpha 0.0.73 (Nov 12, 2026)
 
 - The Day Care is back. Oak unlocks it (and a second pair later). Leave Pokémon there to train, and a male and a female of one species, or a Ditto with anything else, can leave an egg. Open it with the Day Care button on the Eggs page, or Send to Day Care on a Pokémon.
