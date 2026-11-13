@@ -106,6 +106,7 @@ import {
   migrateAccounts,
   normalizeEmail,
 } from "./accounts.js";
+import { createSessionStore } from "./sessions.js";
 
 const { Battle, Dex } = createRequire(import.meta.url)("pokemon-showdown");
 const dex = Dex.mod("gen3");
@@ -115,8 +116,8 @@ const dataDir =
 mkdirSync(dataDir, { recursive: true });
 const db = new DatabaseSync(`${dataDir}/game.sqlite`);
 migrateAccounts(db);
-const sessions = new Map(),
-  battles = new Map(),
+const sessions = createSessionStore(db);
+const battles = new Map(),
   rooms = new Map();
 const host = process.env.RIVALS_HOST || "127.0.0.1";
 // Registration stays closed until email ownership can be verified.
@@ -338,19 +339,17 @@ app.post("/api/auth", (req, res) => {
     if (hash.length !== check.length || !timingSafeEqual(check, hash))
       return fail(res, 401, "Trainer name or password is incorrect.");
   }
-  const token = randomBytes(32).toString("hex");
-  sessions.set(token, { name, expires: Date.now() + 86400000 });
-  res.json({ token });
+  res.json({ token: sessions.create(name) });
 });
 app.post("/api/logout", (req, res) => {
-  sessions.delete(req.headers.authorization?.replace("Bearer ", ""));
+  sessions.revoke(req.headers.authorization);
   res.sendStatus(204);
 });
 app.use("/api", (req, res, next) => {
-  const s = sessions.get(req.headers.authorization?.replace("Bearer ", ""));
-  if (!s || s.expires < Date.now())
+  const session = sessions.use(req.headers.authorization);
+  if (!session)
     return fail(res, 401, "Your session ended. Please sign in.");
-  req.p = load(s.name);
+  req.p = load(session.name);
   next();
 });
 app.get("/api/me", (req, res) => {
@@ -1063,6 +1062,14 @@ function finishDueIdle() {
     }
   }
 }
+sessions.removeExpired();
+setInterval(() => {
+  try {
+    sessions.removeExpired();
+  } catch (error) {
+    console.error("Session cleanup failed:", error.message);
+  }
+}, 60 * 60 * 1000).unref();
 finishDueIdle();
 setInterval(finishDueIdle, 15000).unref();
 const server = app.listen(
