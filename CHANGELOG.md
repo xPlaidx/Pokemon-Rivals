@@ -2,6 +2,10 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.82 (Nov 13, 2026)
+
+- Creating an online trainer now asks for an email address, one account per email.
+
 ## Alpha 0.0.81 (Nov 13, 2026)
 
 - New Settings > Online page: enter your game server's address, test the connection, and see its status. Online accounts and friend battles now work once a server is set.
