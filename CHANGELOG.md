@@ -2,6 +2,15 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.77 (Nov 12, 2026)
+
+- On the Home party card, each Pokémon has an HP ring around it (green, yellow or red). A fainted Pokémon's whole circle turns red.
+- Claiming one of Oak's requests shows a reward popup, and claim popups now list eggs, better egg odds and incubator upgrades.
+- The Goals page shows your milestones, and the Goals card on Home shows your two nearest chains with progress bars.
+- Quest and goal pictures are a little larger.
+- A swipe from the left edge in the Supply Exchange goes back to Oak's Lab.
+- Simulated accounts: the test tools can now faint a Pokémon.
+
 ## Alpha 0.0.76 (Nov 12, 2026)
 
 - Oak's Lab is simpler: a Next up card, then requests, then projects in three tracks with the locked ones folded away. What a project needs is shown as chips.
