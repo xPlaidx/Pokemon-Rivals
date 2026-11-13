@@ -106,6 +106,7 @@ import {
   migrateAccounts,
   normalizeEmail,
 } from "./accounts.js";
+import { configureEmailCodes, createEmailCodes } from "./email-codes.js";
 import { createSessionStore } from "./sessions.js";
 
 const { Battle, Dex } = createRequire(import.meta.url)("pokemon-showdown");
@@ -117,6 +118,9 @@ mkdirSync(dataDir, { recursive: true });
 const db = new DatabaseSync(`${dataDir}/game.sqlite`);
 migrateAccounts(db);
 const sessions = createSessionStore(db);
+const mail = configureEmailCodes(dataDir);
+const emailCodes = mail && createEmailCodes(db, mail);
+const registrationOpen = emailCodes && process.env.RIVALS_OPEN_REGISTRATION === "1";
 const battles = new Map(),
   rooms = new Map();
 const host = process.env.RIVALS_HOST || "127.0.0.1";
@@ -189,7 +193,10 @@ app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
   );
   res.json({ ok: true });
 });
-app.post("/api/auth", authRateLimit());
+app.post(
+  ["/api/auth", "/api/auth/verification", "/api/auth/recovery", "/api/auth/reset"],
+  authRateLimit(),
+);
 app.use(express.json({ limit: "8kb" }));
 const roster = dex.species
   .all()
@@ -267,20 +274,62 @@ function activeBattle(name) {
   );
   return room?.battle || battles.get(name)?.battle;
 }
+const validPassword = (password) =>
+  typeof password === "string" && password.length >= 10 && password.length <= 128;
+const findEmail = db.prepare(
+  "SELECT name, email_verified_at FROM users WHERE email=? COLLATE NOCASE",
+);
+
+for (const [route, purpose] of [["verification", "verify"], ["recovery", "reset"]]) {
+  app.post(`/api/auth/${route}`, async (req, res) => {
+    if (!emailCodes || (purpose === "verify" && !registrationOpen))
+      return fail(res, 403, "This feature is temporarily unavailable.");
+    const email = normalizeEmail(req.body?.email);
+    if (!email) return fail(res, 400, "Enter a valid email address.");
+    try {
+      await emailCodes.issue(purpose, email, () => {
+        const account = findEmail.get(email);
+        return purpose === "reset" ? account?.email_verified_at != null : !account;
+      });
+    } catch (error) {
+      // Use the same response for delivery failures and ineligible addresses.
+      console.error("Account email delivery failed:", error.message);
+    }
+    return res.sendStatus(204);
+  });
+}
+
+app.post("/api/auth/reset", (req, res) => {
+  if (!emailCodes) return fail(res, 403, "This feature is temporarily unavailable.");
+  const { code, password } = req.body ?? {};
+  const email = normalizeEmail(req.body?.email);
+  if (!email || !validPassword(password))
+    return fail(res, 400, "Enter a valid email address and a password of 10–128 characters.");
+  const reset = emailCodes.redeem("reset", email, code, () => {
+    const user = findEmail.get(email);
+    if (user?.email_verified_at == null) return false;
+    const salt = randomBytes(16).toString("hex");
+    const hash = scryptSync(password, salt, 64).toString("hex");
+    db.prepare("UPDATE users SET salt=?, hash=? WHERE name=?").run(salt, hash, user.name);
+    db.prepare("DELETE FROM sessions WHERE name=?").run(user.name);
+    return true;
+  });
+  if (!reset) return fail(res, 400, "Invalid or expired code.");
+  return res.sendStatus(204);
+});
+
 app.post("/api/auth", (req, res) => {
   const { name, password, register, email, starter = "Bulbasaur" } = req.body ?? {};
   if (register !== undefined && typeof register !== "boolean")
     return fail(res, 400, "Invalid registration flag.");
-  if (register && !testRegistration)
+  if (register && !testRegistration && !registrationOpen)
     return fail(res, 403, "Registration is temporarily closed.");
   if (
     typeof name !== "string" ||
     name.length < 3 ||
     name.length > 24 ||
     /[^a-zA-Z0-9_]/.test(name) ||
-    typeof password !== "string" ||
-    password.length < 10 ||
-    password.length > 128
+    !validPassword(password)
   )
     return fail(
       res,
@@ -290,6 +339,8 @@ app.post("/api/auth", (req, res) => {
   if (register) {
     const normalizedEmail = normalizeEmail(email);
     if (!normalizedEmail) return fail(res, 400, "Enter a valid email address.");
+    if (findEmail.get(normalizedEmail))
+      return fail(res, 409, "That email address is already registered.");
     if (!["Bulbasaur", "Charmander", "Squirtle"].includes(starter))
       return fail(res, 400, "Choose a starter.");
     const salt = randomBytes(16).toString("hex");
@@ -311,9 +362,9 @@ app.post("/api/auth", (req, res) => {
       rewards: [],
       friends: [],
     };
-    const result = db
+    const insert = () => db
       .prepare(
-        `INSERT INTO users (name, salt, hash, data, email) VALUES (?, ?, ?, ?, ?)
+        `INSERT INTO users (name, salt, hash, data, email, email_verified_at) VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT(name) DO NOTHING
          ON CONFLICT(email COLLATE NOCASE) DO NOTHING`,
       )
@@ -323,8 +374,16 @@ app.post("/api/auth", (req, res) => {
         scryptSync(password, salt, 64).toString("hex"),
         JSON.stringify(p),
         normalizedEmail,
+        registrationOpen ? Date.now() : null,
       );
-    if (!result.changes) {
+    const result = registrationOpen
+      ? emailCodes.redeem("verify", normalizedEmail, req.body?.code, () => {
+          const attempt = insert();
+          return attempt.changes ? attempt : null;
+        })
+      : insert();
+    if (result === undefined) return fail(res, 400, "Invalid or expired code.");
+    if (!result?.changes) {
       const nameTaken = db.prepare("SELECT 1 FROM users WHERE name=?").get(name);
       return fail(
         res,
@@ -1041,7 +1100,7 @@ app.get("/api/roster", (req, res) =>
 );
 app.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
 app.use((err, req, res, next) => {
-  if (req.path === "/api/auth" && err.type === "entity.too.large")
+  if ((req.path === "/api/auth" || req.path.startsWith("/api/auth/")) && err.type === "entity.too.large")
     return fail(res, 413, "Request is too large.");
   if (err.type === "entity.parse.failed")
     return fail(res, 400, "Invalid request.");
