@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.75 (Nov 12, 2026)
+
+- Boxes are 6 by 4 and every box tile is the same size, empty or not, so tiles no longer change size when a Pokémon is added. You start with 30 boxes.
+- The egg button in the page header has some room around it, so it is no longer clipped when you scroll.
+
 ## Alpha 0.0.74 (Nov 12, 2026)
 
 - The Collection box and the Day Care picker follow your app theme instead of staying green.
