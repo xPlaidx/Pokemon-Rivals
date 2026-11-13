@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.70 (Nov 12, 2026)
+
+- Waiting eggs show how far along they are (for example 25% hatched) instead of a source tag.
+- The egg picture sits level with the text on each waiting card.
+
 ## Alpha 0.0.69 (Nov 12, 2026)
 
 - Eggs are named by rarity only (Common, Uncommon, Rare, Legendary), and the egg pictures in the waiting list fit their cards.
