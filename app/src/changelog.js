@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.0.84",
+    items: [
+      "The app now connects to the Rivals server automatically, so you don't need to type an address.",
+      "Settings > Online now only shows whether you're connected to the server (with a Check again button). The option to enter a different server address is gone for now.",
+    ],
+  },
+  {
     version: "0.0.83",
     items: [
       "You now stay signed in. The app keeps your sign-in on the device until you sign out, and remembers your trainer name on the sign-in screen (never your password).",

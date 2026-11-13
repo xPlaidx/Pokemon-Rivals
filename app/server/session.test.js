@@ -18,14 +18,13 @@ test("the login token survives a relaunch, is tied to its server, and is cleared
   globalThis.localStorage = memory();
   globalThis.sessionStorage = memory();
   const { getToken, saveToken, clearToken, rememberTrainer, lastTrainer } = await import("../src/session.js");
-  localStorage.setItem("rivals.server", "https://a.example");
+  globalThis.location = { protocol: "capacitor:" };
   assert.equal(getToken(), "");
   saveToken("tok-123");
   assert.equal(getToken(), "tok-123", "a later launch finds it again");
-  localStorage.setItem("rivals.server", "https://b.example");
-  assert.equal(getToken(), "", "a different server never gets the old token");
+  localStorage.setItem("rivals.token.server", "https://old-server.example");
+  assert.equal(getToken(), "", "a token saved for another server is never sent to this one");
   assert.equal(localStorage.getItem("rivals.token"), null, "and it is thrown away");
-  localStorage.setItem("rivals.server", "https://a.example");
   saveToken("tok-456");
   clearToken();
   assert.equal(getToken(), "");

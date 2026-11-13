@@ -594,7 +594,7 @@ function App() {
     const API = getServerUrl();
     if (IN_APP && !API)
       throw Error(
-        "No server is set. Add one in Settings > Online, or use Guest to play on this device.",
+        "This version has no server address. Use Guest to play on this device.",
       );
     let r;
     try {

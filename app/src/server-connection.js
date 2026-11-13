@@ -1,17 +1,15 @@
-// Where the game server is, and whether it can be reached. The address is chosen in Settings > Online
-// (saved on the phone), with the build's VITE_API_URL as the fallback.
+// Where the game server is, and whether it can be reached. The address is fixed (see DEFAULT_SERVER).
 import { useEffect, useState, useCallback } from "react";
 
 export const CLIENT_API_VERSION = 1; // bump when the app and server stop understanding each other
-const KEY = "rivals.server";
+// The Rivals server the installed iOS app always uses (players cannot change it for now).
+// Only the iOS app uses it; the web preview and tests stay unset unless VITE_API_URL is given.
+export const DEFAULT_SERVER = "https://edith.tailfa5a02.ts.net:10000";
 const EVENT = "rivals:server";
 
 export function getServerUrl() {
-  try {
-    const saved = localStorage.getItem(KEY);
-    if (saved) return saved;
-  } catch {}
-  return import.meta.env.VITE_API_URL || "";
+  if (import.meta.env?.VITE_API_URL) return import.meta.env?.VITE_API_URL;
+  return typeof location !== "undefined" && location.protocol === "capacitor:" ? DEFAULT_SERVER : "";
 }
 // "my-pc.tail1234.ts.net" becomes "https://my-pc.tail1234.ts.net"; trailing slashes are dropped.
 export function normalizeServerUrl(text) {
@@ -26,15 +24,6 @@ export function normalizeServerUrl(text) {
   }
   if (!u.hostname) throw Error("That does not look like a server address.");
   return `${u.protocol}//${u.host}`;
-}
-export function setServerUrl(text) {
-  const url = normalizeServerUrl(text);
-  try {
-    if (url) localStorage.setItem(KEY, url);
-    else localStorage.removeItem(KEY);
-  } catch {}
-  window.dispatchEvent(new Event(EVENT));
-  return url;
 }
 export function useServerUrl() {
   const [url, setUrl] = useState(getServerUrl);
