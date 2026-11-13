@@ -2,6 +2,15 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.76 (Nov 12, 2026)
+
+- Oak's Lab is simpler: a Next up card, then requests, then projects in three tracks with the locked ones folded away. What a project needs is shown as chips.
+- New Goals page (a card on Home) with your chains and milestones. The Journal now has Daily, Weekly and Legendary.
+- Quest cards are easier to read: reward chips with pictures, a thicker progress bar, and no "In progress" note. Quest pictures were updated too.
+- Your first incubator upgrade is the Magma Armor incubator, and the top one is the Flame Body incubator: on fire, and twice as fast.
+- Swipe egg popups down to dismiss them.
+- Simulated accounts get Test tools in Settings, and buttons to finish Oak requests and chain steps.
+
 ## Alpha 0.0.75 (Nov 12, 2026)
 
 - Boxes are 6 by 4 and every box tile is the same size, empty or not, so tiles no longer change size when a Pokémon is added. You start with 30 boxes.
