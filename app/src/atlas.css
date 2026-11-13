@@ -10383,3 +10383,9 @@ html body .stat-growth div { grid-template-columns: minmax(0, 1fr) 5ch 4ch; alig
 .online-chip { margin-left: auto; margin-right: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--well); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
 .online-chip[data-status="connected"] { color: #6fcf7a; border-color: #6fcf7a66; }
 .online-chip[data-status="unreachable"], .online-chip[data-status="bad"], .online-chip[data-status="outdated-app"], .online-chip[data-status="outdated-server"] { color: #ff8a80; border-color: #ff8a8066; }
+
+/* Sign-up / password-reset steps */
+.auth-step-title { margin: 0 0 4px; font-size: 1.05rem; }
+.auth-code-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
+.auth-notice { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(120, 220, 160, 0.14); color: #b8f0cf; font-size: 0.88rem; }
+input[name="code"] { letter-spacing: 0.35em; font-variant-numeric: tabular-nums; text-align: center; font-size: 1.2rem; }

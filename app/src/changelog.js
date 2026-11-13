@@ -3,6 +3,14 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.00",
+    items: [
+      "Sign-up now confirms your email: enter your details, then the 6-digit code we email you. Codes last 10 minutes and a new one can be requested after 60 seconds.",
+      "New \"Forgot your password?\" on the sign-in screen: get a code by email, then choose a new password.",
+      "\"Restore from a backup\" is now only in Settings, not on the sign-in screen.",
+    ],
+  },
+  {
     version: "0.0.84",
     items: [
       "The app now connects to the Rivals server automatically, so you don't need to type an address.",

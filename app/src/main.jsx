@@ -92,7 +92,7 @@ import StorageBoard from "./StorageBoard";
 import ErrorBoundary from "./ErrorBoundary";
 import IdleExpeditions from "./IdleExpeditions";
 import { useAppIcon, AppIconOptions } from "./app-theme";
-import BackupSettings, { RestoreFromBackup } from "./backup-settings";
+import BackupSettings from "./backup-settings";
 import Feedback from "./Feedback";
 import { runDailyBackup, backupStore } from "./backup";
 import { chainCountFor } from "../shared/trainer-actions.js";
@@ -118,6 +118,7 @@ import {
 } from "./interface";
 
 import { getServerUrl, useServerUrl, useServerStatus } from "./server-connection";
+import AuthForms from "./AuthForms";
 import { getToken, saveToken, clearToken, lastTrainer, rememberTrainer } from "./session";
 import OnlineSettings from "./OnlineSettings";
 // In the iPhone app, accounts only work once a server address is set (Settings > Online).
@@ -331,7 +332,6 @@ function App() {
     }
   });
   const guestClient = useRef(null);
-  const [showRestore, setShowRestore] = useState(false);
   const [hasGuestSave, setHasGuestSave] = useState(() => {
     try {
       return !!localStorage.getItem("rivals.guest.v1");
@@ -610,14 +610,14 @@ function App() {
       throw Error("Can't reach the server. Check Settings > Online and your connection.");
     }
     if (r.status === 204) return null;
-    const d = await r.json();
+    const d = await r.json().catch(() => ({}));
     if (!r.ok) {
       if (r.status === 401) {
         clearToken();
         setToken("");
         setP(null);
       }
-      throw Error(d.error || "Unable to connect. Please try again.");
+      throw Object.assign(Error(d.error || "Unable to connect. Please try again."), { status: r.status });
     }
     return d;
   }
@@ -1665,7 +1665,7 @@ function App() {
                 </h2>
                 <p className="muted">
                   {authMode === "register"
-                    ? "Create your trainer account with an email address. One account per email."
+                    ? "Create your trainer account with an email address. We'll email you a code to confirm it. One account per email."
                     : authMode === "guest"
                       ? "Play locally. No sign-up, no password. You'll pick your partner next."
                       : "Your collection is right where you left it."}
@@ -1694,55 +1694,24 @@ function App() {
                     expeditions instantly in a separate save.
                   </p>
                 )}
+                {!["guest", "simulated"].includes(authMode) ? (
+                  <AuthForms
+                    key={authMode}
+                    mode={authMode}
+                    api={api}
+                    Btn={Button}
+                    busy={busy}
+                    starter={starter}
+                    lastTrainer={lastTrainer()}
+                    onSignedIn={(newToken, name) => {
+                      saveToken(newToken);
+                      if (name) rememberTrainer(name);
+                      setReady(false);
+                      setToken(newToken);
+                    }}
+                  />
+                ) : (
                 <form onSubmit={auth}>
-                  {!["guest", "simulated"].includes(authMode) && (
-                    <>
-                      {authMode === "register" && (
-                        <label>
-                          Email address
-                          <input
-                            type="email"
-                            name="email"
-                            autoComplete="email"
-                            inputMode="email"
-                            maxLength={254}
-                            placeholder="you@example.com"
-                            required
-                          />
-                        </label>
-                      )}
-                      <label>
-                        Trainer name
-                        <input
-                          autoComplete="username"
-                          name="name"
-                          defaultValue={authMode === "register" ? "" : lastTrainer()}
-                          key={authMode}
-                          minLength={3}
-                          maxLength={24}
-                          pattern="[a-zA-Z0-9_]+"
-                          placeholder="Your trainer name"
-                          required
-                        />
-                      </label>
-                      <label>
-                        Password
-                        <input
-                          name="password"
-                          autoComplete={
-                            authMode === "register"
-                              ? "new-password"
-                              : "current-password"
-                          }
-                          type="password"
-                          minLength={10}
-                          maxLength={128}
-                          placeholder="At least 10 characters"
-                          required
-                        />
-                      </label>
-                    </>
-                  )}
                   <Button
                     type="submit"
                     variant="primary"
@@ -1762,21 +1731,14 @@ function App() {
                             : "Continue adventure"}
                   </Button>
                 </form>
+                )}
                 <p className="fine-print">
                   {authMode === "simulated"
                     ? "Simulated progress stays in a separate local save."
                     : authMode === "guest"
                       ? "No account needed. Your progress is saved on this device. An existing guest save resumes automatically."
-                      : "Account progress saves to the game server. Sessions last 24 hours."}
+                      : "Account progress saves to the game server. You stay signed in on this device."}
                 </p>
-                <button
-                  type="button"
-                  className="btn ghost restore-toggle"
-                  onClick={() => setShowRestore((v) => !v)}
-                >
-                  {showRestore ? "Hide restore" : "Restore from a backup"}
-                </button>
-                {showRestore && <RestoreFromBackup />}
                 <p
                   className="wv2-footer"
                   onClick={() => {
