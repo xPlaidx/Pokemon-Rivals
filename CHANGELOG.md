@@ -2,6 +2,15 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.04 (Nov 13, 2026)
+
+- The Up Next card on Home is now a guide. New trainers see a Welcome card with first steps instead of Brock. After that it shows what's relevant to you: a Gym leader when you're ready or close, tickets about to be wasted, new places, and more. It learns from what you tap and dismiss (tap the × for Not now).
+- Pokémon stats now highlight their Nature like the games: the raised stat is red with an up arrow, the lowered stat is blue with a down arrow. It shows on the Pokémon page, catch summary and level-up cards.
+- Trainer names can now repeat. If your name is taken, a number is added (like Ash#4821). Add friends by their full name; your own name is shown in the Friends panel with a Copy button.
+- In the welcome tour you can go Back and change your starter Pokémon any time before the tour finishes.
+- The Moves and Held Item buttons on the Pokémon page fit, so Held Item is no longer cut off.
+- Removed the Friends & battles sub header. If the game server doesn't support a feature yet, the app now says so instead of "unable to connect".
+
 ## Beta 0.1.03 (Nov 13, 2026)
 
 - Friends: add players by trainer name, answer requests, and challenge a friend with one tap. A friend's challenge appears in their Battles tab with a Battle button. Friends show Online or when they were last active.
