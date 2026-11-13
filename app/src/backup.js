@@ -8,6 +8,8 @@ export const BACKUP_PREFIX = "Rivals-Backup-";
 export const BACKUP_EXT = ".rivalsave";
 export const KEEP_DAILY = 7;
 const GAME_PREFIX = "rivals.";
+// Never part of a backup: the login token and the server it belongs to.
+const SESSION_KEYS = ["rivals.token", "rivals.token.server"];
 const BACKUP_META_PREFIX = "rivals.backup.";
 export const LAST_KEY = "rivals.backup.last";
 export const SAFETY_KEY = "rivals.backup.safety";
@@ -39,7 +41,7 @@ function storageKeys(storage) {
 export function collectEntries(storage) {
   const entries = {};
   for (const key of storageKeys(storage)) {
-    if (!key.startsWith(GAME_PREFIX) || key.startsWith(BACKUP_META_PREFIX))
+    if (!key.startsWith(GAME_PREFIX) || key.startsWith(BACKUP_META_PREFIX) || SESSION_KEYS.includes(key))
       continue;
     entries[key] = storage.getItem(key);
   }
@@ -106,10 +108,10 @@ export function restoreBackup(storage, backup, now = new Date()) {
       JSON.stringify({ at: now.toISOString(), entries: previous }),
     );
   for (const key of storageKeys(storage))
-    if (key.startsWith(GAME_PREFIX) && !key.startsWith(BACKUP_META_PREFIX))
+    if (key.startsWith(GAME_PREFIX) && !key.startsWith(BACKUP_META_PREFIX) && !SESSION_KEYS.includes(key))
       storage.removeItem(key);
   for (const [key, value] of Object.entries(backup.save.entries))
-    if (key.startsWith(GAME_PREFIX) && !key.startsWith(BACKUP_META_PREFIX))
+    if (key.startsWith(GAME_PREFIX) && !key.startsWith(BACKUP_META_PREFIX) && !SESSION_KEYS.includes(key))
       storage.setItem(key, value);
 }
 

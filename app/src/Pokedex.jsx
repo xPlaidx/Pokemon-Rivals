@@ -12,12 +12,15 @@ const entries = Object.values(catalog.pokemon).sort(
 );
 const searchKey = (value) =>
   value.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
-export default function Pokedex({ player, initialSelected = null, onBack }) {
+export default function Pokedex({ player, initialSelected = null, onBack, onPosition }) {
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState("All"),
     [selected, setSelected] = useState(initialSelected),
     [tab, setTab] = useState("Info"),
     [region, setRegion] = useState("all");
+  useEffect(() => {
+    onPosition?.(selected);
+  }, [selected]);
   const listScroll = useRef(0);
   useEffect(() => {
     if (selected) {

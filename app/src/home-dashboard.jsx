@@ -378,7 +378,6 @@ function NextCard({ p, onGo }) {
           ))}
         </ul>
       )}
-      {g.reward.length > 0 && <small className="home-next-reward">{g.reward.join(" · ")}</small>}
     </button>
   );
 }

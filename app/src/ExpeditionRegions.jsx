@@ -3,7 +3,7 @@ import AreaSightings from "./AreaSightings";
 import { BackButton, AppSelect, SwipePage } from "./ui";
 import { createPortal } from "react-dom";
 import IdleExpeditions from "./IdleExpeditions";
-import React, { useState, useLayoutEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect } from "react";
 import { Icon, Sprite, TrainerPic, BadgeIcon } from "./art";
 import {
   expeditionRegions,
@@ -289,6 +289,7 @@ export default function ExpeditionRegions({
   onRun,
   onBlocked,
   initialArea,
+  onPosition,
 }) {
   const [dexEntry, setDexEntry] = useState(null),
     [region, setRegion] = useState(() => initialArea?.region ?? null),
@@ -304,6 +305,9 @@ export default function ExpeditionRegions({
     [chapterOpen, setChapterOpen] = useState({}),
     [history, setHistory] = useState(false),
     [viewed, setViewed] = useState(null);
+  useEffect(() => {
+    onPosition?.({ region, areaId: selected });
+  }, [region, selected]);
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [region, selected, dexEntry]);

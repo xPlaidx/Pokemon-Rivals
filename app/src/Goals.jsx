@@ -13,11 +13,16 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
     onQuestsSeen?.();
     // Arriving from a goal on Home: scroll to that goal and flash it.
     if (!focusId) return;
-    // The page scrolls itself to the top when it opens, so scroll after that.
+    // The page scrolls itself to the top when it opens, so scroll after that. The goal is placed just
+    // below whatever sticks to the top of the screen (the app bar and the page heading), measured on the
+    // device, so its top edge is never hidden.
     const go = (flash) => {
       const el = document.getElementById(`goal-${focusId}`);
       if (!el) return;
-      el.scrollIntoView({ block: "start" });
+      const covered = [...document.querySelectorAll("header, .subpage-heading")]
+        .filter((h) => ["sticky", "fixed"].includes(getComputedStyle(h).position))
+        .reduce((low, h) => Math.max(low, h.getBoundingClientRect().bottom), 0);
+      window.scrollBy(0, el.getBoundingClientRect().top - covered - 14);
       if (flash) {
         el.classList.add("quest-flash");
         setTimeout(() => el.classList.remove("quest-flash"), 1800);

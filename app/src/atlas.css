@@ -10255,7 +10255,6 @@ html body .stat-growth div { grid-template-columns: minmax(0, 1fr) 5ch 4ch; alig
 .home-next-text small { color: var(--muted); font-size: 0.82rem; }
 .home-next-bar { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--text) 14%, var(--well)); overflow: hidden; }
 .home-next-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
-.home-next-reward { color: var(--muted); font-size: 0.78rem; line-height: 1.35; }
 
 .quest-art .quest-trainer { image-rendering: pixelated; object-fit: contain; }
 .quest-avatar { display: grid; place-items: center; overflow: hidden; border-radius: 12px; }

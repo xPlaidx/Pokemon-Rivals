@@ -3,6 +3,15 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.0.83",
+    items: [
+      "You now stay signed in. The app keeps your sign-in on the device until you sign out, and remembers your trainer name on the sign-in screen (never your password).",
+      "The Up Next card on Home is cleaner: it no longer lists the unlocks and rewards.",
+      "Opening a goal from the Home card scrolls it fully into view instead of cutting off the top.",
+      "Expeditions, Pokémon and Pokédex remember the page you were on when you switch tabs and come back. Tapping the tab you're already on goes back to its main screen.",
+    ],
+  },
+  {
     version: "0.0.82",
     items: [
       "Creating an online trainer now asks for an email address, one account per email.",

@@ -118,6 +118,7 @@ import {
 } from "./interface";
 
 import { getServerUrl, useServerUrl, useServerStatus } from "./server-connection";
+import { getToken, saveToken, clearToken, lastTrainer, rememberTrainer } from "./session";
 import OnlineSettings from "./OnlineSettings";
 // In the iPhone app, accounts only work once a server address is set (Settings > Online).
 const IN_APP = typeof location !== "undefined" && location.protocol === "capacitor:";
@@ -241,6 +242,8 @@ function App() {
   const previousResearchPlayer = useRef(null);
   const resultShown = useRef(false);
   const [tabReset, setTabReset] = useState(0);
+  // Last page seen in each bottom tab, restored when the user comes back to it.
+  const tabMemory = useRef({});
   const [pokemonBack, setPokemonBack] = useState("collection");
   const [sound, setSound] = useState(battleAudioEnabled);
   const [haptic, setHaptic] = useState(hapticLevel);
@@ -336,9 +339,7 @@ function App() {
       return false;
     }
   });
-  const [token, setToken] = useState(
-      sessionStorage.getItem("rivals.token") || "",
-    ),
+  const [token, setToken] = useState(getToken),
     [p, setP] = useState(null),
     [page, setPage] = useState("home"),
     [ready, setReady] = useState(false),
@@ -612,7 +613,7 @@ function App() {
     const d = await r.json();
     if (!r.ok) {
       if (r.status === 401) {
-        sessionStorage.removeItem("rivals.token");
+        clearToken();
         setToken("");
         setP(null);
       }
@@ -907,7 +908,7 @@ function App() {
         });
         const player = client.start("Bulbasaur");
         localStorage.setItem("rivals.mode", authMode);
-        sessionStorage.removeItem("rivals.token");
+        clearToken();
         guestClient.current = client;
         setHasGuestSave(
           authMode === "guest" || !!localStorage.getItem(module.GUEST_KEY),
@@ -932,7 +933,8 @@ function App() {
         register: authMode === "register",
         ...(authMode === "register" ? { starter: starter || "Bulbasaur" } : {}),
       });
-      sessionStorage.setItem("rivals.token", d.token);
+      saveToken(d.token);
+      if (f.name) rememberTrainer(f.name);
       setReady(false);
       setToken(d.token);
     });
@@ -955,7 +957,7 @@ function App() {
     setRewards([]);
     if (!guest) await api("logout", {});
     else localStorage.removeItem("rivals.mode");
-    sessionStorage.removeItem("rivals.token");
+    clearToken();
     guestClient.current = null;
     setGuest(false);
     setToken("");
@@ -1714,6 +1716,8 @@ function App() {
                         <input
                           autoComplete="username"
                           name="name"
+                          defaultValue={authMode === "register" ? "" : lastTrainer()}
+                          key={authMode}
                           minLength={3}
                           maxLength={24}
                           pattern="[a-zA-Z0-9_]+"
@@ -2446,10 +2450,23 @@ function App() {
                   pendingSummary={
                     p.idleSummary && !p.idleSummary.acknowledged
                   }
-                  initialArea={lastExpeditionArea}
+                  initialArea={lastExpeditionArea || tabMemory.current.explore || null}
+                  onPosition={(pos) => {
+                    tabMemory.current.explore = pos.region ? pos : null;
+                  }}
                 />
               )}
-              {page === "pokedex" && <Pokedex key={tabReset} player={p} />}
+              {page === "pokedex" && (
+                <Pokedex
+                  key={tabReset}
+                  player={p}
+                  initialSelected={tabMemory.current.pokedex || null}
+                  onPosition={(id) => {
+                    if (id) tabMemory.current.pokedex = id;
+                    else delete tabMemory.current.pokedex;
+                  }}
+                />
+              )}
               {page === "battle" && (
                 <>
                   <SectionHeading
@@ -3645,21 +3662,41 @@ function App() {
                 setPage("battle");
                 return;
               }
-              if (id === "explore") {
-                setLastExpeditionArea(null);
-                setTabReset((value) => value + 1);
-              }
+              const onDetail = page === "pokemon-detail" && pokemonBack === "collection";
               if (page === id) {
+                // Tapping the tab you are already on goes back to its root.
+                delete tabMemory.current[id];
+                if (id === "explore") setLastExpeditionArea(null);
                 setTabReset((value) => value + 1);
                 window.scrollTo({ top: 0, behavior: "smooth" });
                 return;
               }
-              if (id === "collection") {
-                setCollectionMode("party");
-                setSelected(null);
+              if (onDetail && id !== "collection" && selected)
+                tabMemory.current.collection = { selected };
+              if (id === "explore") {
+                setLastExpeditionArea(null);
+                if (!tabMemory.current.explore) setTabReset((value) => value + 1);
               }
+              if (id === "pokedex" && !tabMemory.current.pokedex)
+                setTabReset((value) => value + 1);
               setPendingGift(null);
               setBagPokemon(null);
+              if (["explore", "pokedex", "collection"].includes(id)) {
+                restoreScroll.current = true;
+                setTimeout(() => (restoreScroll.current = false), 600);
+              }
+              if (id === "collection") {
+                const saved = tabMemory.current.collection?.selected;
+                if (saved && p?.party.some((c) => c.id === saved) && page !== "pokemon-detail") {
+                  setSelected(saved);
+                  setPokemonBack("collection");
+                  setPage("pokemon-detail");
+                  return;
+                }
+                delete tabMemory.current.collection;
+                setSelected(null);
+                if (page === "pokemon-detail") setCollectionMode("party");
+              }
               setPage(id);
             }}
           />
