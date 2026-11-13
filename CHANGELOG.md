@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.78 (Nov 13, 2026)
+
+- The level cap card on Home is now a Next card. It shows your next main goal, starting with the next Gym leader: what you still need, what you win, and your level cap. After the Gyms it points to the Elite Four, then the Pokédex.
+- Quest, chain and goal pictures suit what they are about: Gym Road shows Brock, Trainer Rank shows your own trainer, Catch report shows a Poké Ball, and so on. Everyday quests rotate through a small list of pictures.
+- Sprites in the quest and goal tiles are fitted so none touch the edge.
+
 ## Alpha 0.0.77 (Nov 12, 2026)
 
 - On the Home party card, each Pokémon has an HP ring around it (green, yellow or red). A fainted Pokémon's whole circle turns red.
