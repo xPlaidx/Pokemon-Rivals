@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, scryptSync } from "node:crypto";
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
@@ -23,8 +23,11 @@ test("persistent accounts, authoritative battles, private rentals and reward set
     db.close();
   }
   let child, base;
-  async function start(allowRegistration = false) {
-    child = spawn(process.execPath, ["server/index.js"], {
+  async function start(allowRegistration = false, mail = false) {
+    child = spawn(process.execPath, [
+      ...(mail ? ["--import", join(dir, "mock-brevo.mjs")] : []),
+      "server/index.js",
+    ], {
       env: {
         ...process.env,
         NODE_ENV: "test",
@@ -33,6 +36,10 @@ test("persistent accounts, authoritative battles, private rentals and reward set
         RIVALS_DATA_DIR: dir,
         RIVALS_TRUSTED_PROXY_IPS: "",
         RIVALS_TEST_REGISTRATION: allowRegistration ? "1" : "",
+        RIVALS_EMAIL_CODES: mail ? "1" : "",
+        RIVALS_OPEN_REGISTRATION: mail ? "1" : "",
+        RIVALS_BREVO_VERIFY_TEMPLATE: "1",
+        RIVALS_BREVO_RESET_TEMPLATE: "2",
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -702,5 +709,41 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   const limited = await call("auth", {}, undefined, { "X-Forwarded-For": "198.51.100.21" });
   assert.equal(limited.status, 429);
   assert.match(limited.headers.get("retry-after"), /^[1-9][0-9]?$/);
+
+  await stop();
+  const mailLog = join(dir, "mock-mail.json");
+  await writeFile(join(dir, ".brevo-api-key"), "test-key", { mode: 0o600 });
+  await writeFile(join(dir, ".email-code-secret"), "1".repeat(64), { mode: 0o600 });
+  await writeFile(join(dir, "mock-brevo.mjs"), `
+    import assert from "node:assert/strict";
+    import { writeFileSync } from "node:fs";
+    globalThis.fetch = async (url, options) => {
+      assert.equal(url, "https://api.brevo.com/v3/smtp/email");
+      assert.equal(options.headers["api-key"], "test-key");
+      writeFileSync(${JSON.stringify(mailLog)}, options.body);
+      return new Response(null, { status: 201 });
+    };
+  `);
+  await start(false, true);
+  const signup = { ...registration, name: "Verified", email: "verified@example.test" };
+  assert.equal((await call("auth", signup)).status, 400);
+  assert.equal((await call("auth/verification", { email: signup.email })).status, 204);
+  const verification = JSON.parse(await readFile(mailLog, "utf8"));
+  assert.equal(verification.templateId, 1);
+  assert.deepEqual(verification.to, [{ email: signup.email }]);
+  const verified = await call("auth", { ...signup, code: verification.params.verify_code });
+  assert.equal(verified.status, 200);
+  assert.equal((await call("auth", { ...signup, name: "Replay", code: verification.params.verify_code })).status, 409);
+  assert.equal((await call("auth/recovery", { email: "alice@example.test" })).status, 204);
+  assert.deepEqual(JSON.parse(await readFile(mailLog, "utf8")), verification);
+  assert.equal((await call("auth/recovery", { email: signup.email })).status, 204);
+  const recovery = JSON.parse(await readFile(mailLog, "utf8"));
+  assert.equal(recovery.templateId, 2);
+  const reset = { email: signup.email, code: recovery.params.reset_code, password: "replacement-password" };
+  assert.equal((await call("auth/reset", reset)).status, 204);
+  assert.equal((await call("auth/reset", reset)).status, 400);
+  assert.equal((await call("me", undefined, verified.data.token)).status, 401);
+  assert.equal((await call("auth", { name: signup.name, password })).status, 401);
+  assert.equal((await call("auth", { name: signup.name, password: reset.password })).status, 200);
 
 });

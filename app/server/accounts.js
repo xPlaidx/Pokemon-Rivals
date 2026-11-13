@@ -11,6 +11,8 @@ export function migrateAccounts(db) {
     const columns = db.prepare("PRAGMA table_info(users)").all();
     if (!columns.some(({ name }) => name === "email"))
       db.exec("ALTER TABLE users ADD COLUMN email TEXT");
+    if (!columns.some(({ name }) => name === "email_verified_at"))
+      db.exec("ALTER TABLE users ADD COLUMN email_verified_at INTEGER");
     db.exec(
       "CREATE UNIQUE INDEX IF NOT EXISTS users_email_nocase ON users(email COLLATE NOCASE)",
     );
@@ -24,6 +26,19 @@ export function migrateAccounts(db) {
       );
       CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
       CREATE INDEX IF NOT EXISTS sessions_user ON sessions(name);
+      CREATE TABLE IF NOT EXISTS email_codes (
+        purpose TEXT NOT NULL,
+        email TEXT NOT NULL,
+        digest TEXT NOT NULL,
+        sent_at INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL,
+        remaining INTEGER NOT NULL,
+        PRIMARY KEY (purpose,email)
+      );
+      CREATE TABLE IF NOT EXISTS email_send_quota (
+        day INTEGER PRIMARY KEY,
+        total INTEGER NOT NULL
+      );
     `);
     db.exec("COMMIT");
   } catch (error) {
