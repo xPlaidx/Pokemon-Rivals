@@ -3,6 +3,14 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.0.81",
+    items: [
+      "New Settings > Online page: enter your game server's address, test the connection, and see its status. Online accounts and friend battles now work once a server is set.",
+      "The app checks that its version matches the server's, and shows a clear message when the server can't be reached.",
+      "Friend battle rooms are checked less often (every 2 seconds only inside a battle room, never in the background), to save data and battery.",
+    ],
+  },
+  {
     version: "0.0.80",
     items: [
       "The Moves popup is clearer: the Pokémon's picture and name, a Known moves box, then Available moves. Pick a move to learn (green) and the move to forget (red), then tap Learn and confirm.",
