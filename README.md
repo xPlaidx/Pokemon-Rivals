@@ -68,7 +68,7 @@ Requires iOS 15 or later (iPhone and iPad). Your progress is stored on your devi
 
 ## Feedback and bugs
 
-In the app, go to **Settings → Feedback** to email a message with screenshots. You can also [open an issue](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose) here. Please include your build number (shown at the bottom of Settings, for example "Beta 0.1.01") and your iOS version.
+In the app, go to **Settings → Feedback** to email a message with screenshots. You can also [open an issue](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose) here. Please include your build number (shown at the bottom of Settings, for example "Beta 0.1.02") and your iOS version.
 
 ## Status
 

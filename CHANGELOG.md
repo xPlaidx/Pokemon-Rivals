@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.02 (Nov 13, 2026)
+
+- The sign-in screen no longer has an empty strip at the bottom, and New trainer / Sign in / Guest stay put when you switch between them. The per-mode descriptions are gone.
+- The verification code box has a Paste code button and the regular keyboard, so pasting your code from the email is easy.
+- Signing in with email shows a clear message if the game server hasn't been updated to support it yet.
+
 ## Beta 0.1.01 (Nov 13, 2026)
 
 - New Delete account option in Settings for online accounts. It asks for your password, then erases your trainer from the server so you can sign up again with the same email.
