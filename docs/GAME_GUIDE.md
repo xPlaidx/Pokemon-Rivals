@@ -168,7 +168,7 @@ Tap the **egg circle** at the top right of the **My Pokémon** tab to open the E
 | Rare | 400 | min. stats 16, 2 egg moves, ×2.5 shiny |
 | Legendary | 600 | min. stats 24 and 2 perfect stats, 3 egg moves, ×4 shiny |
 
-(Rarer eggs take longer in an incubator. "Legendary" is the best egg, not a legendary Pokémon.) The egg circle shows the egg closest to hatching and wobbles, shakes and finally hops as it gets close. Eggs come from **breeding** (a male and a female of one species, or a Ditto with another Pokémon, in your team: a small chance each real hour, then a 12 hour break), **idle expeditions** (4% to 6%), **Gym badges and the Champion**, large weekly quests, harder Oak requests and some chain steps. Eggs can't be bought, but you can **sell one to Professor Oak** for research points (Common 100, Uncommon 300, Rare 800, Legendary 2,500).
+(Rarer eggs take longer in an incubator. "Legendary" is the best egg, not a legendary Pokémon.) The egg circle shows the egg closest to hatching and wobbles, shakes and finally hops as it gets close. Eggs come from the **Day Care** (once Oak's Day Care research is done, a male and a female of one species, or a Ditto with another Pokémon, left there have a small chance each real hour of leaving an egg, then a 12 hour break), **idle expeditions** (4% to 6%), **Gym badges and the Champion**, large weekly quests, harder Oak requests and some chain steps. Eggs can't be bought, but you can **sell one to Professor Oak** for research points (Common 100, Uncommon 300, Rare 800, Legendary 2,500).
 
 ## Poké Balls
 
@@ -278,7 +278,7 @@ The top of Settings has your profile card and quick switches for **Interface sou
 | Section | Contents |
 | --- | --- |
 | **Game: Battle Settings** | Text speed, **Battle speed** (0.5x to 3x), haptic strength, battle border style and colour, catch and battle shortcuts, **Single result card**, and the idle plan popup. |
-| **Game: Notifications** | In-game notice toggles and durations, plus **App Notifications** for iPhone alerts: an idle expedition finishing, new daily and weekly goals, Expedition tickets full, a trainer ready for a rematch, and a nudge after 3 days away. Each has its own switch, there are quiet hours (10 PM to 8 AM by default) and at most 2 a day. Tapping one opens the matching screen. |
+| **Game: Notifications** | In-game notice toggles and durations, plus **App Notifications** for iPhone alerts: an idle expedition finishing, an egg ready to hatch, an egg waiting at the Day Care, new daily and weekly goals, Expedition tickets full, a trainer ready for a rematch, and a nudge after 3 days away. Each has its own switch, there are quiet hours (10 PM to 8 AM by default), and there is no daily limit. Tapping one opens the matching screen. |
 | **Look and feel: Appearance** | System, Light or Dark mode, **Color theme** (**Ocean** by default; also Emerald, Amethyst, Sunset, Ruby, Rose, Amber, Mint, Slate and Midnight), symbol tint, Liquid Glass and app icon. |
 | **Your data: Backup** | Backup folder, daily backups, back up now, export a copy, restore. |
 | **Help** | **What's New** (notes for the latest builds), **Welcome tour** (replay the introduction) and **Feedback** (email with screenshots). |

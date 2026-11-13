@@ -2,6 +2,15 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.73 (Nov 12, 2026)
+
+- The Day Care is back. Oak unlocks it (and a second pair later). Leave Pokémon there to train, and a male and a female of one species, or a Ditto with anything else, can leave an egg. Open it with the Day Care button on the Eggs page, or Send to Day Care on a Pokémon.
+- Choosing a Day Care Pokémon uses a Collection-style page with your party and boxes. The Collection box has a new look to match.
+- Eggs no longer come from a pair in your party. There is a new notification when the Day Care has an egg, and the 2-a-day limit on notifications is gone.
+- Oak has two long egg quests in the Journal: Egg Study (better egg odds) and Incubator Trials (Silver, then Gold incubators that hatch eggs faster).
+- Waiting eggs are small cards, three to a row, with Incubate and Sell in a popup. Drag eggs to reorder them or swap them with incubators.
+- Fainted Pokémon show Revived in N min, then Fully healed in N min. In the Bag, the Pokémon picker appears under the item.
+
 ## Alpha 0.0.72 (Nov 12, 2026)
 
 - Waiting eggs are small cards, three to a row. Tap one to Incubate or Sell it; the popups close with the X in the corner.
