@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.72 (Nov 12, 2026)
+
+- Waiting eggs are small cards, three to a row. Tap one to Incubate or Sell it; the popups close with the X in the corner.
+- Drag eggs to reorder them, drop one on an incubator to put it in or swap it, or drag an incubator egg onto a waiting egg to swap.
+- Dragging an egg no longer swipes back.
+
 ## Alpha 0.0.71 (Nov 12, 2026)
 
 - The yellow light on each incubator is now a progress bar that fills as the egg hatches.
