@@ -2,6 +2,7 @@ import { totalExperience } from "../shared/pokemon-growth.js";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { scryptSync } from "node:crypto";
 import { spawn } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -9,10 +10,30 @@ import { join } from "node:path";
 import { once } from "node:events";
 test("persistent accounts, authoritative battles, private rentals and reward settlement", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "rivals-api-"));
+  const password = "testing-password-123";
+  const database = join(dir, "game.sqlite");
+  const legacySave = JSON.stringify({ name: "Legacy", tickets: 4, party: [] });
+  const legacySalt = "legacy-salt";
+  {
+    const db = new DatabaseSync(database);
+    db.exec("PRAGMA journal_mode=WAL; CREATE TABLE users(name TEXT PRIMARY KEY,salt TEXT,hash TEXT,data TEXT)");
+    db.prepare("INSERT INTO users VALUES (?, ?, ?, ?)").run(
+      "Legacy", legacySalt, scryptSync(password, legacySalt, 64).toString("hex"), legacySave,
+    );
+    db.close();
+  }
   let child, base;
-  async function start() {
+  async function start(allowRegistration = false) {
     child = spawn(process.execPath, ["server/index.js"], {
-      env: { ...process.env, PORT: "0", RIVALS_DATA_DIR: dir },
+      env: {
+        ...process.env,
+        NODE_ENV: "test",
+        PORT: "0",
+        RIVALS_HOST: "127.0.0.1",
+        RIVALS_DATA_DIR: dir,
+        RIVALS_TRUSTED_PROXY_IPS: "",
+        RIVALS_TEST_REGISTRATION: allowRegistration ? "1" : "",
+      },
       stdio: ["ignore", "pipe", "pipe"],
     });
     base = await new Promise((resolve, reject) => {
@@ -41,30 +62,71 @@ test("persistent accounts, authoritative battles, private rentals and reward set
     await stop();
     await rm(dir, { recursive: true, force: true });
   });
-  await start();
-  async function call(path, body, token) {
+  async function call(path, body, token, headers = {}) {
     const r = await fetch(base + path, {
       method: body === undefined ? "GET" : "POST",
       headers: {
+        ...headers,
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    return { status: r.status, data: r.status === 204 ? null : await r.json() };
+    return { status: r.status, data: r.status === 204 ? null : await r.json(), headers: r.headers };
   }
-  const password = "testing-password-123";
-  const a = (
-    await call("auth", {
-      name: "Alice",
-      password,
-      starter: "Bulbasaur",
-      register: true,
-    })
-  ).data.token;
+  const registration = { name: "Alice", email: " Alice@Example.Test ", password, register: true };
+  await start();
+  assert.equal((await call("auth", registration)).status, 403);
+  assert.match((await call("auth", { name: "Legacy", password })).data.token, /^[a-f0-9]{64}$/);
+  {
+    const db = new DatabaseSync(database, { readOnly: true });
+    const row = db.prepare("SELECT data, email FROM users WHERE name = 'Legacy'").get();
+    assert.equal(row.email, null);
+    assert.equal(row.data, legacySave);
+    db.close();
+  }
+  await stop();
+  await start(true);
+  for (const invalid of [
+    { email: undefined },
+    { email: "double..dot@example.test" },
+    { email: "trainer@-example.test" },
+    { email: "trainer\n@example.test" },
+    { email: "trainer@éxample.test" },
+    { name: ["Alice"] },
+    { password: "short" },
+    { starter: "Pikachu" },
+    { register: "true" },
+  ]) {
+    assert.equal((await call("auth", { ...registration, ...invalid })).status, 400);
+  }
+  const created = await call("auth", registration);
+  assert.equal(created.status, 200);
+  const a = created.data.token;
+  const duplicateEmail = await call("auth", { ...registration, name: "Different", email: "ALICE@example.test" });
+  assert.equal(duplicateEmail.status, 409);
+  assert.match(duplicateEmail.data.error, /email/);
+  const duplicateName = await call("auth", { ...registration, email: "different@example.test" });
+  assert.equal(duplicateName.status, 409);
+  assert.match(duplicateName.data.error, /name/);
+  const simultaneous = await Promise.all([
+    call("auth", { ...registration, name: "First", email: "race@example.test" }),
+    call("auth", { ...registration, name: "Second", email: "RACE@example.test" }),
+  ]);
+  assert.deepEqual(simultaneous.map(({ status }) => status).sort(), [200, 409]);
+  {
+    const db = new DatabaseSync(database);
+    assert.equal(db.prepare("SELECT email FROM users WHERE name = 'Alice'").get().email, "alice@example.test");
+    assert.throws(
+      () => db.prepare("INSERT INTO users(name, email) VALUES (?, ?)").run("SqlDuplicate", "Alice@Example.Test"),
+      /UNIQUE constraint failed/,
+    );
+    db.close();
+  }
   const b = (
     await call("auth", {
       name: "Bobby",
+      email: "bobby@example.test",
       password,
       starter: "Squirtle",
       register: true,
@@ -599,4 +661,17 @@ test("persistent accounts, authoritative battles, private rentals and reward set
     ).status,
     400,
   );
+  const wrong = await call("auth", { name: "Alice", password: "incorrect-password" });
+  assert.equal(wrong.status, 401);
+  assert.equal((await call("auth", { ...registration, name: "NewPlayer" })).status, 403);
+  await stop();
+  await start();
+  for (let i = 1; i <= 20; i++) {
+    const attempt = await call("auth", {}, undefined, { "X-Forwarded-For": `198.51.100.${i}` });
+    assert.equal(attempt.status, 400);
+  }
+  const limited = await call("auth", {}, undefined, { "X-Forwarded-For": "198.51.100.21" });
+  assert.equal(limited.status, 429);
+  assert.match(limited.headers.get("retry-after"), /^[1-9][0-9]?$/);
+
 });
