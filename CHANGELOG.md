@@ -1,6 +1,14 @@
 # Changelog
 
-What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
+What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
+
+## Beta 0.1.00 (Nov 13, 2026)
+
+The first beta build. From here on, builds are betas (0.1.xx).
+
+- Sign-up now confirms your email: enter your details, then the 6-digit code we email you. Codes last 10 minutes and a new one can be requested after 60 seconds.
+- New "Forgot your password?" on the sign-in screen: get a code by email, then choose a new password.
+- "Restore from a backup" is now only in Settings, not on the sign-in screen.
 
 ## Alpha 0.0.84 (Nov 13, 2026)
 
