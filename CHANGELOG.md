@@ -2,6 +2,13 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds are 0.0.x, betas will be 0.x.x and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Alpha 0.0.80 (Nov 13, 2026)
+
+- The Moves popup is clearer: the Pokémon's picture and name, a Known moves box, then Available moves. Pick a move to learn (green) and the move to forget (red), then tap Learn and confirm.
+- Every move has an info button with its type, power, accuracy, PP and a description. Egg moves are marked with a little egg.
+- Egg hatching: no more swaying. The egg jerks and cracks like the games, and the reveal changes with rarity, up to a golden show for legendary eggs. Egg moves show as pills.
+- The Moves and Held Item buttons on the Pokémon screen just say Moves and Held Item.
+
 ## Alpha 0.0.79 (Nov 13, 2026)
 
 - The Pokémon detail screen has a Moves button next to Held item. The move manager now works like the level-up screen: tap a move to learn, then tap the move to forget. The Manage moves button at the bottom is gone.
