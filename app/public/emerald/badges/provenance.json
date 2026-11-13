@@ -1,0 +1,70 @@
+{
+ "revision": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+ "source": "graphics/trainer_card/badges.png",
+ "files": [
+  {
+   "file": "boulder.png",
+   "sha256": "084b7e3930ab5f70c4a8d1904f2176980c880d1224cead1fb28ac842f81ed1fb"
+  },
+  {
+   "file": "boulder-locked.png",
+   "sha256": "f243842223482bda4b70bc6c1e0fb53839ff7e8acfcc6b123e72147e5de52793"
+  },
+  {
+   "file": "cascade.png",
+   "sha256": "eed7430b0bcc7df0333e9d5d9e7db80b01a84dcd9ef470945d5198eb15b58476"
+  },
+  {
+   "file": "cascade-locked.png",
+   "sha256": "4942a514aebc40ac79dceb858ef725080af82fb7fc5d098336e9d33e47e1d8c3"
+  },
+  {
+   "file": "thunder.png",
+   "sha256": "b8e9c4a9d4eccb6e4b676cec96d691e6e7f33decc274b94d9002caab43ee7565"
+  },
+  {
+   "file": "thunder-locked.png",
+   "sha256": "8ee64e7e5399d7b3e60ddec3b347b673822bce953126328244c1524428fc303a"
+  },
+  {
+   "file": "rainbow.png",
+   "sha256": "ce13b6dfde3a2c13714d06bc65342d3c0b048fbe7b982bf21a3fc94c0933b8e8"
+  },
+  {
+   "file": "rainbow-locked.png",
+   "sha256": "5631b3b804b9585c9e300d3e3e7b1ba19c0e20779de42b8a32d0e77b0b1b3ab4"
+  },
+  {
+   "file": "soul.png",
+   "sha256": "ba59d8834d85e81560cb8d2d3c208d9ba390b75627968e209b8a40cf5cce2850"
+  },
+  {
+   "file": "soul-locked.png",
+   "sha256": "30ef60a532327cbe1a1957f50ac9bd178482e513f1d13191cec3a86da13c7ef7"
+  },
+  {
+   "file": "marsh.png",
+   "sha256": "69994b697c3964fee4f66ec4d6fde538135fe2bcb921bfaf62ecc87f231af9d9"
+  },
+  {
+   "file": "marsh-locked.png",
+   "sha256": "3b5cd7d9cdee8879083af330522b0af3f6f9397c546a1b9448512af9e8a688e3"
+  },
+  {
+   "file": "volcano.png",
+   "sha256": "546b5a30a9dcb8592d74c835713d26c2f9fab521aa2f896f7f7d91016e00929f"
+  },
+  {
+   "file": "volcano-locked.png",
+   "sha256": "6447bdac691aa9462ae06e6b5353b0817df0c3a3abd54bcf3242c0b084adac6a"
+  },
+  {
+   "file": "earth.png",
+   "sha256": "b5828f7ad9b97cb69a824f7eec018c1e06219aa12e75f214fe9eae474a552acb"
+  },
+  {
+   "file": "earth-locked.png",
+   "sha256": "7d4584c9b0e866d6f680244f50d48345b76f327d7d40ec89a8c7c8d630777de7"
+  }
+ ]
+}

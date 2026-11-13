@@ -79,6 +79,10 @@ In the app, go to **Settings → Feedback** to email a message with screenshots.
 | Regions | Kanto playable. Johto and Hoenn are planned |
 | Platforms | iOS and iPadOS 15+ |
 
+## Source code
+
+The app, the game server and the shared rules are in the [`app/`](app) folder. See [Development](docs/DEVELOPMENT.md).
+
 ## Disclaimer
 
 Pokémon Rivals is an unofficial, non-commercial fan project. It is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon and Pokémon character names are trademarks of their respective owners. The bundled artwork and audio are third-party material and are **not** covered by any open-source license. See [Credits & legal](docs/CREDITS.md). Because of this, this repository is private and release files are for invited testers only.

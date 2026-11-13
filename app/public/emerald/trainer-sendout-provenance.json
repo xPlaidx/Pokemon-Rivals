@@ -1,0 +1,21 @@
+{
+  "source": "pret/pokeemerald",
+  "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "notice": "Original Emerald trainer back-sprite pixels and palette. Third-party Pokémon IP.",
+  "inputs": [
+    {
+      "path": "graphics/trainers/back_pics/brendan.png",
+      "sha256": "9742002793dac999bf6c136997764f38af967f6c1e1c3c6db2275b2fe0862423"
+    },
+    {
+      "path": "graphics/trainers/palettes/brendan.pal",
+      "sha256": "c280889a9f109c7d486210da4dd0616608af288f136bbb901f01ba5817368954"
+    }
+  ],
+  "output": {
+    "path": "emerald/brendan-sendout.png",
+    "sha256": "8177f8f8d29d2159ab97a018c0c2d529e82afd8761fdd85c2a76adde23f6c40f",
+    "width": 64,
+    "height": 256
+  }
+}

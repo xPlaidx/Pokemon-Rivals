@@ -1,0 +1,730 @@
+import { recordAreaEncounter } from "./area-encounters.js";
+import { useBasePP } from "./battle.js";
+import {
+  ensureItems,
+  heldName,
+  consumeHeld,
+  discoverItem,
+  projectReady,
+} from "./items.js";
+import {
+  ensureTrainer,
+  syncTrainer,
+  registerDex,
+  assertApproach,
+  addTrainerXP,
+} from "./trainer-progress.js";
+import { recordResearch, ensureResearch } from "./research-quests.js";
+import { oakIdleResolved } from "./oak-requests.js";
+import { idleEggRoll } from "./eggs.js";
+import { conditionNow, STATUS_MS, freezeCondition, releaseConditionHold, healWholeParty } from "./condition.js";
+import { assertArea, encounterFor, tablesFor } from "./expeditions.js";
+import { randomTraits, abilityFor, awardEVs } from "./individuals.js";
+import {
+  pools,
+  shinyChanceFor,
+  rollShiny,
+  awardWildResearch,
+  chainCountFor,
+} from "./trainer-actions.js";
+import { gainExperience, ownedMoves } from "./pokemon-growth.js";
+import { speciesData, catalog } from "./game-data.js";
+import { valuesFor } from "./pokemon-details.js";
+import { catchChance } from "./economy.js";
+import { storageSlots } from "./storage.js";
+import {
+  pickIdleTrainer,
+  displayName,
+  awardItems,
+  trainerXpFor,
+  TRAINER_XP_MULTIPLIER,
+} from "./trainers.js";
+export const IDLE_INTERVAL = 10 * 60 * 1000;
+export const IDLE_DURATION = 4 * 60 * 60 * 1000;
+const copy = (x) => JSON.parse(JSON.stringify(x));
+function elapsedEncounters(session, now) {
+  return Math.min(
+    24,
+    Math.max(
+      0,
+      Math.floor(
+        (Math.min(now, session.endsAt) - session.startedAt) / IDLE_INTERVAL,
+      ),
+    ),
+  );
+}
+
+export function checkpointIdleChain(p, now = Date.now()) {
+  const session = p.idleExpedition;
+  if (!session) return false;
+  const elapsed = elapsedEncounters(session, now);
+  const history = (session.chainHistory ??= []);
+  const through = history.at(-1)?.through ?? 0;
+  if (elapsed <= through) return false;
+  const target = p.huntTarget || null;
+  const count = chainCountFor(p);
+  const previous = history.at(-1);
+  if (previous?.target === target && previous.count === count)
+    previous.through = elapsed;
+  else history.push({ through: elapsed, target, count });
+  return true;
+}
+
+// Preview runs the same seeded encounters on a copy. Only settlement grants rewards.
+const previews = new Map();
+export function idleView(p, engine, now = Date.now()) {
+  const session = p.idleExpedition;
+  if (!session) return null;
+  const { seed, chainHistory, ...view } = session;
+  const elapsed = elapsedEncounters(session, now);
+  const key = `${session.id}:${seed}:${elapsed}:${JSON.stringify(chainHistory)}`;
+  const cached = previews.get(session.id);
+  let progress = cached?.key === key ? cached.progress : null;
+  if (!progress) {
+    if (elapsed) {
+      const copyOfPlayer = copy(p);
+      settleIdle(copyOfPlayer, engine, now, "Progress");
+      const { encounters, ballsRemaining, party } = copyOfPlayer.idleSummary;
+      progress = { encounters, ballsRemaining, party };
+    } else
+      progress = {
+        encounters: [],
+        party: session.team.map((c) => {
+          const max = valuesFor(c, engine.dex).stats.hp,
+            from = session.start?.[c.id];
+          return {
+            id: c.id,
+            species: c.species,
+            shiny: !!c.shiny,
+            level: c.level,
+            hp: from ? from.hp : max,
+            maxhp: from?.maxhp ?? max,
+          };
+        }),
+        ballsRemaining: session.balls + session.great + (session.ultra || 0),
+      };
+    if (previews.size >= 32) previews.delete(previews.keys().next().value);
+    previews.set(session.id, { key, progress });
+  }
+  return { ...view, ...progress };
+}
+export function startIdle(
+  p,
+  body,
+  now = Date.now(),
+  id = crypto.randomUUID(),
+  seed = crypto.getRandomValues(new Uint32Array(1))[0],
+  dex = null,
+) {
+  const area = assertArea(body.region, body.method);
+  assertApproach(p, body.region, body.method);
+  if (p.idleExpedition) throw Error("An idle expedition is already running.");
+  if (p.idleSummary && !p.idleSummary.acknowledged)
+    throw Error("Review your completed expedition first.");
+  if (p.encounter) throw Error("Finish your current encounter first.");
+  if (!p.tickets) throw Error("No tickets left. Two more arrive each UTC day.");
+  const balls = body.balls ?? Math.min(10, p.balls),
+    great = body.great ?? 0,
+    ultra = body.ultra ?? 0;
+  if (
+    ![balls, great, ultra].every(
+      (n) => Number.isSafeInteger(n) && n >= 0 && n <= 24,
+    ) ||
+    balls + great + ultra > 24 ||
+    balls > p.balls ||
+    great > p.great ||
+    ultra > (p.ultra || 0)
+  )
+    throw Error("Choose an available ball allowance, up to 24 total.");
+  if (ultra > 0 && !p.simulated && !projectReady(p, "ultra"))
+    throw Error("Unlock Ultra Balls at Oak’s lab first.");
+  const team = p.teamIds
+    .map((id) => p.party.find((c) => c.id === id))
+    .filter(Boolean)
+    .map(copy);
+  if (!team.length) throw Error("Choose at least one party Pokémon.");
+  if (p.leagueRun?.active)
+    throw Error("Finish or end your League run before starting an idle expedition.");
+  // The team heads out with the HP, PP and status it has right now.
+  let start = null;
+  if (dex && !p.simulated) {
+    start = {};
+    for (const c of team) {
+      const st = conditionNow(c, now, dex);
+      start[c.id] = { hp: st.hp, maxhp: st.maxhp, status: st.status || "", pp: { ...st.pp } };
+    }
+    if (!team.some((c) => start[c.id].hp > 0))
+      throw Error("Your Pokémon are all out of energy. Let them recover, or use a Revive or Pokémon Center Voucher first.");
+  }
+  ensureItems(p);
+  delete p.idleHealPending;
+  // Nobody in the party recovers while the expedition is out.
+  if (dex) freezeCondition(p, now, dex);
+  p.tickets--;
+  p.balls -= balls;
+  p.great -= great;
+  p.ultra -= ultra;
+  p.expeditionLocation = body.region;
+  p.idleExpedition = {
+    id,
+    seed,
+    region: body.region,
+    method: body.method || area.defaultMethod,
+    startedAt: now,
+    endsAt: now + IDLE_DURATION,
+    balls,
+    great,
+    ultra,
+    team,
+    ...(start ? { start } : {}),
+  };
+  return p.idleExpedition;
+}
+function randomSource(seed) {
+  let value = seed >>> 0 || 0x9e3779b9;
+  return (max) => {
+    value ^= value << 13;
+    value ^= value >>> 17;
+    value ^= value << 5;
+    return (value >>> 0) % max;
+  };
+}
+function asSet(c, dex) {
+  return {
+    name: c.id || c.species,
+    rivalsId: c.id,
+    gender: c.gender,
+    item: heldName(c),
+    species: c.species,
+    level: Math.min(100, c.level),
+    moves: ownedMoves(c),
+    ability: abilityFor(c, dex),
+    nature: c.nature || "Serious",
+    ivs: c.ivs,
+    evs: c.evs,
+    shiny: !!c.shiny,
+  };
+}
+function autoChoose(b, side, dex) {
+  const s = b[side],
+    r = s.activeRequest;
+  if (!r || r.wait) return;
+  if (r.forceSwitch) {
+    const i = s.pokemon.findIndex((c) => !c.fainted && !c.isActive);
+    if (i >= 0) b.choose(side, `switch ${i + 1}`);
+  } else if (r.active) {
+    const enemy = b[side === "p1" ? "p2" : "p1"].active[0];
+    const candidates = r.active[0].moves
+      .map((m, i) => {
+        const move = dex.moves.get(m.id);
+        const effectiveness = enemy
+          ? dex.getImmunity(move.type, enemy)
+            ? 2 ** dex.getEffectiveness(move.type, enemy)
+            : 0
+          : 1;
+        return {
+          i,
+          legal: !m.disabled && m.pp !== 0,
+          score:
+            move.basePower *
+            (move.accuracy === true ? 1 : move.accuracy / 100) *
+            effectiveness,
+        };
+      })
+      .filter((m) => m.legal)
+      .sort((a, b) => b.score - a.score || a.i - b.i);
+    if (candidates.length) b.choose(side, `move ${candidates[0].i + 1}`);
+  }
+}
+export function idleGrowth(c, amount, condition, dex, evolutions, encounter) {
+  const before = condition.maxhp ?? valuesFor(c, dex).stats.hp;
+  const species = c.species;
+  gainExperience(null, c, amount, evolutions, encounter, condition.hp > 0);
+  const after = valuesFor(c, dex).stats.hp;
+  if (condition.hp > 0)
+    condition.hp =
+      c.species !== species
+        ? after
+        : Math.min(after, condition.hp + after - before);
+  condition.maxhp = after;
+}
+
+export function settleIdle(
+  p,
+  { Battle, dex },
+  now = Date.now(),
+  reason = null,
+) {
+  const session = p.idleExpedition;
+  if (!session || (!reason && now < session.endsAt)) return false;
+  checkpointIdleChain(p, now);
+  const draft = copy(p),
+    s = draft.idleExpedition;
+  ensureTrainer(draft);
+  ensureItems(draft);
+  const lootRand = randomSource(s.seed ^ 0xa53f019d),
+    initialHeld = Object.fromEntries(s.team.map((c) => [c.id, c.heldItem]));
+  const count = elapsedEncounters(s, now);
+  const rand = randomSource(s.seed),
+    team = s.team;
+  const conditions = Object.fromEntries(
+    team.map((c) => {
+      const from = s.start?.[c.id];
+      return [
+        c.id,
+        {
+          hp: from ? from.hp : valuesFor(c, dex).stats.hp,
+          maxhp: from?.maxhp ?? valuesFor(c, dex).stats.hp,
+          status: from?.status || "",
+          pp: from ? { ...from.pp } : {},
+        },
+      ];
+    }),
+  );
+  const earned = Object.fromEntries(team.map((c) => [c.id, []]));
+  const summary = {
+    id: s.id,
+    region: s.region,
+    startedAt: s.startedAt,
+    endedAt: Math.min(now, s.endsAt),
+    reason: reason || "Time completed",
+    encounters: [],
+    catches: [],
+    evolutions: [],
+    items: {},
+    itemsUsed: {},
+    research: 0,
+    candies: 0,
+    xp: 0,
+    ballsSpent: 0,
+    greatSpent: 0,
+    ultraSpent: 0,
+    chainBefore: chainCountFor(draft),
+    acknowledged: false,
+  };
+  let balls = s.balls,
+    great = s.great,
+    ultra = s.ultra || 0;
+  const hasEncounterTable = tablesFor(s.region, s.method).length > 0;
+  if (!hasEncounterTable) summary.reason = "Location changed";
+  for (let index = 0; hasEncounterTable && index < count; index++) {
+    const healthy = team.filter((c) => conditions[c.id].hp > 0);
+    if (!healthy.length) {
+      summary.reason = "Party fainted";
+      break;
+    }
+    const found = encounterFor(s.region, rand, { method: s.method });
+    const species = found.species;
+    registerDex(draft, species);
+    recordAreaEncounter(draft, s.region, species, "idle");
+    const boost = s.chainHistory?.find(
+      (checkpoint) => checkpoint.through > index,
+    );
+    const chain = boost
+      ? {
+          huntTarget: boost.target,
+          huntChain: { species: boost.target, count: boost.count },
+          items: draft.items,
+        }
+      : draft;
+    const wild = {
+      id: `${s.id}-${index}`,
+      species,
+      level: found.level,
+      xp: 0,
+      shiny: rollShiny(shinyChanceFor(chain, species), rand),
+      ...randomTraits(species, rand),
+    };
+    const memberIds = Object.fromEntries(
+      healthy.map((c, i) => [`Slot${i + 1}`, c.id]),
+    );
+    const b = new Battle({
+      formatid: "gen3customgame",
+      seed: [rand(65536), rand(65536), rand(65536), rand(65536)],
+    });
+    const participants = new Set([healthy[0].id]);
+    let caught = false,
+      threw = false;
+    try {
+      b.setPlayer("p1", {
+        name: "Idle trainer",
+        team: healthy.map((c, i) => ({
+          ...asSet(c, dex),
+          name: `Slot${i + 1}`,
+        })),
+      });
+      b.setPlayer("p2", { name: "Wild encounter", team: [asSet(wild, dex)] });
+      useBasePP(b);
+      for (const mon of b.p1.pokemon) {
+        const state = conditions[memberIds[mon.name]];
+        mon.hp = state.hp;
+        if (state.status) mon.setStatus(state.status);
+        for (const slot of mon.moveSlots)
+          if (state.pp[slot.id] !== undefined)
+            slot.pp = Math.min(slot.maxpp, state.pp[slot.id]);
+      }
+      b.makeRequest("move");
+      for (let turn = 0; turn < 80 && !b.ended; turn++) {
+        const enemy = b.p2.active[0];
+        if (
+          !threw &&
+          !b.p1.activeRequest?.forceSwitch &&
+          enemy.hp > 0 &&
+          enemy.hp / enemy.maxhp <= 0.35 &&
+          balls + great + ultra > 0
+        ) {
+          threw = true;
+          const ball = balls > 0 ? "basic" : great > 0 ? "great" : "ultra";
+          if (ball === "basic") {
+            balls--;
+            summary.ballsSpent++;
+          } else if (ball === "great") {
+            great--;
+            summary.greatSpent++;
+          } else {
+            ultra--;
+            summary.ultraSpent++;
+          }
+          const activeChance = catchChance(species, enemy, ball, wild.shiny);
+          caught = rand(100000) / 100000 < activeChance * 0.5;
+          if (caught) break;
+        }
+        const oldTurn = b.turn;
+        participants.add(memberIds[b.p1.active[0].name]);
+        autoChoose(b, "p1", dex);
+        autoChoose(b, "p2", dex);
+        participants.add(memberIds[b.p1.active[0].name]);
+        if (
+          !b.ended &&
+          b.turn === oldTurn &&
+          !b.p1.activeRequest?.forceSwitch &&
+          !b.p2.activeRequest?.forceSwitch
+        )
+          break;
+      }
+      for (const mon of b.p1.pokemon)
+        conditions[memberIds[mon.name]] = {
+          hp: mon.hp,
+          maxhp: mon.maxhp,
+          status: mon.status,
+          pp: Object.fromEntries(mon.moveSlots.map((m) => [m.id, m.pp])),
+        };
+      const heldBefore = Object.fromEntries(
+        team.map((c) => [c.id, c.heldItem]),
+      );
+      consumeHeld({ party: team }, b);
+      for (const c of team)
+        if (heldBefore[c.id] && !c.heldItem)
+          summary.itemsUsed[heldBefore[c.id]] =
+            (summary.itemsUsed[heldBefore[c.id]] || 0) + 1;
+      const defeated = !caught && b.p2.pokemon.every((c) => c.fainted);
+      // Another copy of an owned species pays 10 research and a rare candy; a
+      // first catch pays 20 research. Every catch is kept with its own stats.
+      const duplicate =
+        caught &&
+        (draft.party.some((c) => c.species === wild.species) ||
+          !!draft.pokedex?.caught?.includes(wild.species));
+      if (caught) {
+        // Idle borrows the active chain at each encounter without mutating it.
+        summary.research += awardWildResearch(
+          draft,
+          duplicate ? "catch" : "firstCatch",
+        );
+        registerDex(draft, wild.species, true);
+        if (duplicate) {
+          draft.items.rarecandy = (draft.items.rarecandy || 0) + 1;
+          summary.candies++;
+        }
+        draft.party.push(wild);
+        summary.catches.push({ ...wild, duplicate });
+      } else {
+        if (defeated) {
+          awardWildResearch(draft, "defeat");
+          summary.research += 6;
+        }
+      }
+      if (caught || defeated) {
+        const foundItem = discoverItem(draft, lootRand, true);
+        if (foundItem)
+          summary.items[foundItem] = (summary.items[foundItem] || 0) + 1;
+      }
+      if (caught || defeated)
+        recordResearch(
+          draft,
+          {
+            kind: caught ? "catch" : "defeat",
+            species,
+            level: wild.level,
+            area: s.region,
+            expeditionId: s.id,
+            active: false,
+          },
+          Number.isFinite(now) ? now : Date.now(),
+        );
+      summary.encounters.push({
+        species,
+        level: wild.level,
+        shiny: wild.shiny,
+        result: caught
+          ? "Caught"
+          : defeated
+            ? "Defeated"
+            : healthy.every((c) => conditions[c.id].hp <= 0)
+              ? "Party fainted"
+              : "No catch",
+        at: s.startedAt + (index + 1) * IDLE_INTERVAL,
+      });
+      if (defeated) {
+        awardEVs({ party: team }, species, [...participants]);
+        awardEVs(draft, species, [...participants]);
+      }
+      const xp = defeated || caught ? 30 : 0;
+      summary.xp += xp;
+      for (const c of team) {
+        earned[c.id].push({
+          xp,
+          encounter: index + 1,
+          conscious: conditions[c.id].hp > 0,
+        });
+        idleGrowth(c, xp, conditions[c.id], dex, summary.evolutions, index + 1);
+      }
+      if (team.every((c) => conditions[c.id].hp <= 0)) {
+        summary.reason = "Party fainted";
+        summary.endedAt = s.startedAt + (index + 1) * IDLE_INTERVAL;
+        break;
+      }
+    } finally {
+      b.destroy();
+    }
+  }
+  // A completed expedition can end with a trainer challenging the team. It
+  // auto-resolves from the team's remaining strength; there is no replay.
+  if (hasEncounterTable && summary.reason === "Time completed") {
+    const trainerRand = randomSource((s.seed ^ 0x7a31c4d5) >>> 0),
+      trainer = pickIdleTrainer(s.region, count, trainerRand),
+      fighters = team.filter((c) => conditions[c.id].hp > 0);
+    if (trainer && fighters.length) {
+      const foes = trainer.party.map((m, i) => ({
+        id: `${s.id}-trainer-${i}`,
+        species: m.species,
+        level: m.level,
+        xp: 0,
+        shiny: false,
+        ...randomTraits(m.species, trainerRand),
+      }));
+      const ids = Object.fromEntries(
+        fighters.map((c, i) => [`Slot${i + 1}`, c.id]),
+      );
+      const b = new Battle({
+        formatid: "gen3customgame",
+        seed: [
+          trainerRand(65536),
+          trainerRand(65536),
+          trainerRand(65536),
+          trainerRand(65536),
+        ],
+      });
+      let won = false;
+      try {
+        b.setPlayer("p1", {
+          name: "Idle trainer",
+          team: fighters.map((c, i) => ({ ...asSet(c, dex), name: `Slot${i + 1}` })),
+        });
+        b.setPlayer("p2", {
+          name: displayName(trainer),
+          team: foes.map((c) => asSet(c, dex)),
+        });
+        useBasePP(b);
+        for (const mon of b.p1.pokemon) {
+          const state = conditions[ids[mon.name]];
+          mon.hp = state.hp;
+          if (state.status) mon.setStatus(state.status);
+          for (const slot of mon.moveSlots)
+            if (state.pp[slot.id] !== undefined)
+              slot.pp = Math.min(slot.maxpp, state.pp[slot.id]);
+        }
+        b.makeRequest("move");
+        for (let turn = 0; turn < 300 && !b.ended; turn++) {
+          const oldTurn = b.turn;
+          autoChoose(b, "p1", dex);
+          autoChoose(b, "p2", dex);
+          if (
+            !b.ended &&
+            b.turn === oldTurn &&
+            !b.p1.activeRequest?.forceSwitch &&
+            !b.p2.activeRequest?.forceSwitch
+          )
+            break;
+        }
+        for (const mon of b.p1.pokemon)
+          conditions[ids[mon.name]] = {
+            hp: mon.hp,
+            maxhp: mon.maxhp,
+            status: mon.status,
+            pp: Object.fromEntries(mon.moveSlots.map((m) => [m.id, m.pp])),
+          };
+        won = b.p2.pokemon.every((c) => c.fainted);
+      } finally {
+        b.destroy();
+      }
+      const report = {
+        id: trainer.id,
+        name: displayName(trainer),
+        pic: trainer.pic,
+        party: trainer.party,
+        won,
+        xp: 0,
+        trainerXp: 0,
+        items: {},
+      };
+      if (won) {
+        report.xp = trainer.party.reduce((sum, m) => {
+          const base = speciesData(m.species)?.baseExperience ?? 65;
+          return (
+            sum +
+            Math.floor((base * m.level * TRAINER_XP_MULTIPLIER) / (7 * fighters.length))
+          );
+        }, 0);
+        report.trainerXp = trainerXpFor(trainer.party);
+        addTrainerXP(draft, report.trainerXp, "trainers");
+        report.items = awardItems(
+          draft,
+          trainerRand,
+          Math.round(trainer.party.reduce((n, m) => n + m.level, 0) / trainer.party.length),
+          false,
+        );
+        summary.xp += report.xp;
+        for (const c of team)
+          earned[c.id].push({
+            xp: report.xp,
+            encounter: count + 1,
+            conscious: conditions[c.id].hp > 0,
+          });
+        for (const mon of trainer.party)
+          recordResearch(
+            draft,
+            {
+              kind: "defeat",
+              species: mon.species,
+              level: mon.level,
+              area: s.region,
+              expeditionId: s.id,
+              active: false,
+            },
+            Number.isFinite(now) ? now : Date.now(),
+          );
+      }
+      summary.trainer = report;
+    }
+  }
+  // Replay EXP on the live party so overlapping active growth is preserved.
+  summary.evolutions = [];
+  for (const c of team) {
+    const live = draft.party.find((mon) => mon.id === c.id);
+    if (!live) continue;
+    if (initialHeld[c.id] && !c.heldItem && live.heldItem === initialHeld[c.id])
+      live.heldItem = null;
+    for (const { xp, encounter, conscious } of earned[c.id])
+      gainExperience(draft, live, xp, summary.evolutions, encounter, conscious);
+    // What the expedition left is what the Pokémon has now (and recovers from).
+    const k0 = s.start?.[c.id];
+    const changed =
+      !k0 ||
+      conditions[c.id].hp !== k0.hp ||
+      (conditions[c.id].status || "") !== (k0.status || "") ||
+      JSON.stringify(conditions[c.id].pp) !== JSON.stringify(k0.pp);
+    // A Pokémon that did not fight keeps its own recovery clock.
+    if (!draft.simulated && s.start && changed) {
+      const k = conditions[c.id],
+        endedAt = summary.endedAt;
+      // Anything it took in active battles while away counts too: keep the lower of the two.
+      const cur = live.cond?.hold && live.cond.at !== s.startedAt ? live.cond : null,
+        hp = cur ? Math.max(0, Math.min(k.hp, cur.hp ?? k.hp)) : k.hp,
+        pp = { ...k.pp };
+      if (cur?.pp) for (const id of Object.keys(pp)) pp[id] = Math.min(pp[id], cur.pp[id] ?? pp[id]);
+      const status = hp > 0 ? k.status || cur?.status || "" : "";
+      live.cond = {
+        hp,
+        maxhp: k.maxhp,
+        pp,
+        at: endedAt,
+        ...(status ? { status, statusUntil: endedAt + STATUS_MS } : {}),
+      };
+    }
+  }
+  if (summary.encounters.length) {
+    oakIdleResolved(draft, s.region, now);
+    ensureResearch(draft, now).totals.idleRuns++;
+    // A finished expedition can turn up an egg of something that lives there.
+    const egg = idleEggRoll(draft, s.region, summary.encounters.length, s.seed, now);
+    if (egg) summary.egg = { tier: egg.tier };
+  }
+  // Back home: every Pokémon starts recovering from the end of the expedition.
+  releaseConditionHold(draft, summary.endedAt);
+  summary.ballsRemaining = balls + great + ultra;
+  draft.balls += balls;
+  draft.great += great;
+  draft.ultra += ultra;
+  draft.boxSlots = storageSlots(draft);
+  summary.chainAfter = chainCountFor(draft);
+  summary.party = team.map((c) => ({
+    id: c.id,
+    species: c.species,
+    shiny: !!c.shiny,
+    level: c.level,
+    ...conditions[c.id],
+  }));
+  // Keep a record of finished expeditions for Expedition History (newest first).
+  const record = JSON.parse(JSON.stringify(summary));
+  delete record.acknowledged;
+  draft.idleHistory = [record, ...(draft.idleHistory || [])].slice(0, 20);
+  draft.idleSummary = summary;
+  draft.idleExpedition = null;
+  syncTrainer(draft);
+  Object.assign(p, draft);
+  return true;
+}
+// Reviewing a finished expedition fully heals the party, once, unless a battle
+// is under way or another expedition is out.
+export function acknowledgeIdle(p, id, canHeal = false) {
+  if (!p.idleSummary || p.idleSummary.id !== id)
+    throw Error("Expedition summary not found.");
+  const first = !p.idleSummary.acknowledged;
+  p.idleSummary.acknowledged = true;
+  if (first && !p.idleExpedition && !p.simulated) {
+    if (canHeal) {
+      healWholeParty(p);
+      p.idleSummary.healed = true;
+    } else {
+      // Mid-battle: the full heal comes the moment the battle is over.
+      p.idleHealPending = true;
+    }
+  }
+}
+// Call after each action with whether a battle or encounter is still going.
+export function applyPendingIdleHeal(p, busy) {
+  if (!p.idleHealPending || busy) return false;
+  delete p.idleHealPending;
+  if (p.idleExpedition || p.simulated) return false;
+  healWholeParty(p);
+  if (p.idleSummary) p.idleSummary.healed = true;
+  return true;
+}
+
+// Change destination atomically, preserving the old result for review while a new timer runs.
+export function changeIdle(p, body, engine, now = Date.now()) {
+  if (!p.idleExpedition) return startIdle(p, body, now, undefined, undefined, engine?.dex);
+  if (p.idleExpedition.region === body.region)
+    throw Error("An idle expedition is already running here.");
+  if (p.idleSummary && !p.idleSummary.acknowledged)
+    throw Error("Review your completed expedition first.");
+  const draft = copy(p);
+  settleIdle(draft, engine, now, "Location changed");
+  const summary = draft.idleSummary;
+  summary.acknowledged = true;
+  startIdle(draft, body, now, undefined, undefined, engine?.dex);
+  summary.acknowledged = false;
+  syncTrainer(draft);
+  Object.assign(p, draft);
+  return p.idleExpedition;
+}

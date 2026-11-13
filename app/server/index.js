@@ -1,0 +1,1060 @@
+import {
+  conditionNow,
+  battleTeam,
+  applyConditionToBattle,
+  syncConditionFromBattle,
+  healOutsideBattle,
+} from "../shared/condition.js";
+import { catalog } from "../shared/game-data.js";
+import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
+import { ensureEggs, incubateEgg, removeEgg, dismissHatch, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg } from "../shared/eggs.js";
+import {
+  manageMoves,
+  normalizeGrowth,
+  ownedMoves,
+} from "../shared/pokemon-growth.js";
+import { battleEnvironment } from "../shared/battle-environment.js";
+import { recordAreaEncounter } from "../shared/area-encounters.js";
+import { renamePokemon } from "../shared/pokemon-identity.js";
+import {
+  ensureItems,
+  projectReady,
+  donateResearch,
+  exchangeItem,
+  equipItem,
+  useRareCandy,
+  useBattleItem,
+  spendCatchTurn,
+  prepareBattleItem,
+  battleHeld,
+  consumeHeld,
+  discoverItem,
+  ITEMS,
+} from "../shared/items.js";
+import {
+  settleWildResult,
+  awardExpeditionBonus,
+} from "../shared/wild-result.js";
+import { applyCatchRewards, catchMessage } from "../shared/catch-rewards.js";
+import {
+  syncTrainer,
+  ensureTrainer,
+  assertApproach,
+  markAreaSeen,
+} from "../shared/trainer-progress.js";
+import {
+  ensureResearch,
+  recordResearch,
+  claimResearch,
+  claimPermit,
+  validateLegendary,
+  consumePermit,
+} from "../shared/research-quests.js";
+import { assertArea, encounterFor } from "../shared/expeditions.js";
+import {
+  beginTrainerBattle,
+  startLeagueRun,
+  endLeagueRun,
+  settleTrainerResult,
+  forfeitTrainer,
+  displayName,
+  trainerCard,
+  renameRival,
+  chooseStarter,
+} from "../shared/trainers.js";
+import {
+  abilityFor,
+  awardEVs,
+  rememberParticipant,
+  ensureTraits,
+} from "../shared/individuals.js";
+import {
+  changeIdle,
+  settleIdle,
+  acknowledgeIdle,
+  applyPendingIdleHeal,
+  idleView,
+  checkpointIdleChain,
+} from "../shared/idle.js";
+import { applyParty, renameBox } from "../shared/storage.js";
+import {
+  pools,
+  shinyChanceFor,
+  trackSpecies,
+  encounterSpecies,
+  recordCatch,
+  breakChain,
+  awardWildResearch,
+} from "../shared/trainer-actions.js";
+import { valuesFor } from "../shared/pokemon-details.js";
+import { snapshot, advanceAI } from "../shared/battle.js";
+import express from "express";
+import { DatabaseSync } from "node:sqlite";
+import {
+  randomBytes,
+  scryptSync,
+  timingSafeEqual,
+  randomInt,
+} from "node:crypto";
+import { createRequire } from "node:module";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { day, refresh, creature, gain, catchChance } from "./game.js";
+const { Battle, Dex } = createRequire(import.meta.url)("pokemon-showdown");
+const dex = Dex.mod("gen3");
+const dataDir =
+  process.env.RIVALS_DATA_DIR ||
+  fileURLToPath(new URL("./data/", import.meta.url));
+mkdirSync(dataDir, { recursive: true });
+const db = new DatabaseSync(`${dataDir}/game.sqlite`);
+db.exec(
+  "PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY,salt TEXT,hash TEXT,data TEXT)",
+);
+const sessions = new Map(),
+  battles = new Map(),
+  rooms = new Map(),
+  attempts = new Map();
+const app = express();
+app.disable("x-powered-by");
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  const allowed = (
+    process.env.RIVALS_ORIGINS ||
+    "capacitor://localhost,http://localhost:5173,http://127.0.0.1:5173"
+  ).split(",");
+  if (origin && allowed.includes(origin)) {
+    res.set("Access-Control-Allow-Origin", origin);
+    res.set("Vary", "Origin");
+    res.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
+    res.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  }
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  res.set("Cache-Control", "no-store");
+  next();
+});
+// Unauthenticated liveness check for the host script and uptime monitoring.
+app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1 }));
+// Player feedback: a message plus a few screenshots, saved as files for review.
+const feedbackHits = new Map();
+app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
+  const now = Date.now(),
+    hits = (feedbackHits.get(req.ip) || []).filter((t) => now - t < 3600000);
+  if (hits.length >= 10) return fail(res, 429, "Too much feedback. Try again later.");
+  const b = req.body || {},
+    message = typeof b.message === "string" ? b.message.trim().slice(0, 4000) : "",
+    shots = Array.isArray(b.screenshots) ? b.screenshots.slice(0, 4) : [];
+  if (!message && !shots.length) return fail(res, 400, "Add a message or a screenshot.");
+  const images = [];
+  for (const shot of shots) {
+    const m = /^data:image\/(jpeg|png);base64,([A-Za-z0-9+/=]+)$/.exec(shot || "");
+    if (!m || m[2].length > 4_500_000) return fail(res, 400, "A screenshot could not be accepted.");
+    images.push({ ext: m[1] === "jpeg" ? "jpg" : "png", bytes: Buffer.from(m[2], "base64") });
+  }
+  feedbackHits.set(req.ip, [...hits, now]);
+  const id = `${new Date(now).toISOString().replace(/[:.]/g, "-")}-${randomBytes(3).toString("hex")}`,
+    dir = `${dataDir}/feedback/${id}`;
+  mkdirSync(dir, { recursive: true });
+  const text = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+  images.forEach((img, i) => writeFileSync(`${dir}/screenshot-${i + 1}.${img.ext}`, img.bytes));
+  writeFileSync(
+    `${dir}/feedback.json`,
+    JSON.stringify(
+      {
+        id,
+        receivedAt: new Date(now).toISOString(),
+        message,
+        name: text(b.name, 60),
+        trainerId: text(b.trainerId, 80),
+        app: text(b.app, 40),
+        details: text(b.details, 1000),
+        screenshots: images.length,
+      },
+      null,
+      2,
+    ),
+  );
+  res.json({ ok: true });
+});
+app.use(express.json({ limit: "8kb" }));
+const roster = dex.species
+  .all()
+  .filter((s) => s.num > 0 && s.num <= 151 && !s.forme);
+
+const fail = (res, code, error) => res.status(code).json({ error });
+function load(name) {
+  const row = db.prepare("SELECT data FROM users WHERE name=?").get(name);
+  if (!row) return null;
+  const p = refresh(JSON.parse(row.data));
+  ensureItems(p);
+  for (const c of p.party) {
+    ensureTraits(c, randomInt);
+    normalizeGrowth(c);
+  }
+  p.teamIds ??= p.party.slice(0, 6).map((c) => c.id);
+  p.rewards ??= [];
+  p.friends ??= [];
+  p.trainerId ??= "trainer-" + p.name;
+  ensureTrainer(p);
+  ensureResearch(p);
+  const checkpointed = checkpointIdleChain(p);
+  if (settleIdle(p, { Battle, dex }) || checkpointed) save(p);
+  return p;
+}
+function save(p) {
+  syncTrainer(p);
+  ensureOakRequests(p);
+  ensureEggs(p);
+  // A review that happened mid-battle heals the party as soon as the battle is over.
+  const live = activeBattle(p.name);
+  applyPendingIdleHeal(p, !!p.encounter || (!!live && !live.ended));
+  db.prepare("UPDATE users SET data=? WHERE name=?").run(
+    JSON.stringify(p),
+    p.name,
+  );
+}
+function ownTeam(p) {
+  return p.teamIds
+    .map((id) => p.party.find((c) => c.id === id))
+    .filter(Boolean);
+}
+function details(c, simulated = false) {
+  const s = dex.species.get(c.species);
+  return {
+    ...c,
+    ...valuesFor(c, dex),
+    condition: conditionNow(c, Date.now(), dex, simulated),
+    types: s.types,
+    ability: abilityFor(c, dex),
+    number: s.num,
+    nature: c.nature || "Serious",
+    moves: ownedMoves(c).map((id) => catalog.moves[id]),
+  };
+}
+function player(p) {
+  syncTrainer(p);
+  ensureOakRequests(p);
+  ensureEggs(p);
+  return {
+    ...p,
+    idleExpedition: idleView(p, { Battle, dex }),
+    party: p.party.map((c) => details(c, p.simulated)),
+  };
+}
+function occupied(name) {
+  const room = [...rooms.values()].find(
+    (r) => r.names.includes(name) && r.battle && !r.battle.ended,
+  );
+  return !!room;
+}
+function activeBattle(name) {
+  const room = [...rooms.values()].find(
+    (r) => r.names.includes(name) && r.battle && !r.battle.ended,
+  );
+  return room?.battle || battles.get(name)?.battle;
+}
+app.post("/api/auth", (req, res) => {
+  const key = req.ip;
+  const rate = attempts.get(key) || { n: 0, at: Date.now() };
+  if (Date.now() - rate.at > 60000) {
+    rate.n = 0;
+    rate.at = Date.now();
+  }
+  rate.n++;
+  attempts.set(key, rate);
+  if (rate.n > 20)
+    return fail(
+      res,
+      429,
+      "Too many sign-in attempts. Try again in one minute.",
+    );
+  const { name, password, register } = req.body;
+  const starter = req.body.starter || "Bulbasaur";
+  if (
+    !/^[a-zA-Z0-9_]{3,24}$/.test(name || "") ||
+    typeof password !== "string" ||
+    password.length < 10 ||
+    password.length > 128
+  )
+    return fail(
+      res,
+      400,
+      "Use a 3–24 character username and a password of 10–128 characters.",
+    );
+  let u = db.prepare("SELECT * FROM users WHERE name=?").get(name);
+  if (register) {
+    if (u) return fail(res, 409, "That trainer name is taken.");
+    if (!["Bulbasaur", "Charmander", "Squirtle"].includes(starter))
+      return fail(res, 400, "Choose a starter.");
+    const salt = randomBytes(16).toString("hex");
+    const first = { ...creature(starter), shiny: false };
+    const p = {
+      starter: starter.toLowerCase(),
+      starterPending: true,
+      name,
+      trainerId: randomBytes(12).toString("hex"),
+      tickets: 7,
+      day: day(),
+      party: [first],
+      teamIds: [first.id],
+      research: 0,
+      candies: 0,
+      balls: 10,
+      great: 0,
+      encounter: null,
+      rewards: [],
+      friends: [],
+    };
+    db.prepare("INSERT INTO users VALUES(?,?,?,?)").run(
+      name,
+      salt,
+      scryptSync(password, salt, 64).toString("hex"),
+      JSON.stringify(p),
+    );
+    u = db.prepare("SELECT * FROM users WHERE name=?").get(name);
+  }
+  const check = scryptSync(password, u?.salt || "unknown-user", 64);
+  if (!u || !timingSafeEqual(check, Buffer.from(u.hash, "hex")))
+    return fail(res, 401, "Trainer name or password is incorrect.");
+  const token = randomBytes(32).toString("hex");
+  sessions.set(token, { name, expires: Date.now() + 86400000 });
+  res.json({ token });
+});
+app.post("/api/logout", (req, res) => {
+  sessions.delete(req.headers.authorization?.replace("Bearer ", ""));
+  res.sendStatus(204);
+});
+app.use("/api", (req, res, next) => {
+  const s = sessions.get(req.headers.authorization?.replace("Bearer ", ""));
+  if (!s || s.expires < Date.now())
+    return fail(res, 401, "Your session ended. Please sign in.");
+  req.p = load(s.name);
+  next();
+});
+app.get("/api/me", (req, res) => {
+  save(req.p);
+  res.json(player(req.p));
+});
+for (const path of [
+  "lab/donate",
+  "lab/exchange",
+  "items/equip",
+  "items/candy",
+  "items/heal",
+  "league/start",
+  "league/abandon",
+  "oak/claim",
+  "oak/skip",
+  "oak/simulate",
+  "eggs/incubate",
+  "eggs/remove",
+  "eggs/reorder",
+  "eggs/swap",
+  "daycare/deposit",
+  "daycare/withdraw",
+  "daycare/collect",
+  "eggs/seen",
+  "eggs/sell",
+  "pokemon/moves",
+  "pokemon/evolution-seen",
+])
+  app.post("/api/" + path, (req, res) => {
+    const p = req.p;
+    if (p.encounter || (activeBattle(p.name) && !activeBattle(p.name).ended))
+      return fail(
+        res,
+        409,
+        "Finish your battle before using the lab or changing items.",
+      );
+    try {
+      if (path === "lab/donate") donateResearch(p, req.body);
+      else if (path === "lab/exchange")
+        exchangeItem(p, req.body.item, Date.now(), req.body.quantity);
+      else if (path === "items/equip")
+        equipItem(p, req.body.id, req.body.item ?? null);
+      else if (path === "items/heal") healOutsideBattle(p, req.body, dex);
+      else if (path === "eggs/incubate") incubateEgg(p, req.body.id, Date.now(), Number.isInteger(req.body.slot) ? req.body.slot : undefined);
+      else if (path === "eggs/remove") removeEgg(p, req.body.id);
+      else if (path === "eggs/reorder") reorderEggs(p, req.body.ids || []);
+      else if (path === "eggs/swap") swapEgg(p, req.body.inId, req.body.outId);
+      else if (path === "daycare/deposit") depositDaycare(p, req.body.id, req.body.pair);
+      else if (path === "daycare/withdraw") withdrawDaycare(p, req.body.id);
+      else if (path === "daycare/collect") collectDaycareEgg(p, req.body.pair);
+      else if (path === "eggs/seen") dismissHatch(p, req.body.eventId);
+      else if (path === "eggs/sell") sellEgg(p, req.body.id);
+      else if (path === "oak/claim") claimOakRequest(p, req.body.id);
+      else if (path === "oak/skip") skipOakRequest(p, req.body.id);
+      else if (path === "oak/simulate") simulateOakRequests(p);
+      else if (path === "league/start") startLeagueRun(p);
+      else if (path === "league/abandon") endLeagueRun(p, "abandoned");
+      else if (path === "pokemon/moves") manageMoves(p, req.body);
+      else if (path === "pokemon/evolution-seen")
+        p.evolutionEvents = (p.evolutionEvents || []).filter(
+          (event) => event.eventId !== req.body.eventId,
+        );
+      else useRareCandy(p, req.body.id, req.body.item, req.body.quantity);
+      save(p);
+      res.json(player(p));
+    } catch (e) {
+      fail(res, 400, e.message);
+    }
+  });
+app.post("/api/items/use", (req, res) => {
+  const p = req.p,
+    e = battles.get(p.name);
+  try {
+    rememberParticipant(e);
+    useBattleItem(p, e, req.body);
+    rememberParticipant(e);
+    syncConditionFromBattle(p, e);
+    settleWildResult(p, e, randomInt);
+    settleTrainerResult(p, e, randomInt);
+    save(p);
+    res.json({ player: player(p), battle: localView(e) });
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
+app.post("/api/pokemon/name", (req, res) => {
+  try {
+    if (activeBattle(req.p.name) && !activeBattle(req.p.name).ended)
+      return fail(res, 409, "Finish your battle before renaming Pokémon.");
+    renamePokemon(req.p, req.body.id, req.body.name);
+    save(req.p);
+    res.json(player(req.p));
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
+app.post("/api/starter", (req, res) => {
+  try {
+    chooseStarter(req.p, req.body.starter, {
+      ...creature(req.body.starter),
+      shiny: false,
+    });
+    save(req.p);
+    res.json(player(req.p));
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
+app.post("/api/rival/name", (req, res) => {
+  try {
+    renameRival(req.p, req.body.name);
+    save(req.p);
+    res.json(player(req.p));
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
+app.post("/api/box/name", (req, res) => {
+  try {
+    renameBox(req.p, req.body.index, req.body.name);
+    save(req.p);
+    res.json(player(req.p));
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
+app.post("/api/party", (req, res) => {
+  const p = req.p;
+  const ids = req.body.ids;
+  if (activeBattle(p.name) && !activeBattle(p.name).ended)
+    return fail(res, 409, "Finish your battle before changing your party.");
+  try {
+    applyParty(p, ids, req.body.boxSlots);
+  } catch (error) {
+    return fail(res, 400, error.message);
+  }
+  save(p);
+  res.json(player(p));
+});
+function set(c, rental = false) {
+  return {
+    rivalsId: c.id,
+    name: c.nickname || c.species,
+    gender: c.gender,
+    species: c.species,
+    level: rental ? 50 : Math.min(100, c.level),
+    ability: abilityFor(c, dex),
+    moves: ownedMoves(c),
+    nature: c.nature || "Serious",
+    ivs: c.ivs,
+    evs: c.evs,
+    shiny: c.shiny,
+    item: rental ? "" : c.heldItem ? ITEMS[c.heldItem]?.name || "" : "",
+  };
+}
+function createBattle(names, teams) {
+  const b = new Battle({ formatid: "gen3customgame" });
+  b.setPlayer("p1", { name: names[0], team: teams[0] });
+  b.setPlayer("p2", { name: names[1], team: teams[1] });
+  return b;
+}
+function localView(entry) {
+  return {
+    ...snapshot(entry.battle),
+    kind: entry.kind,
+    environment: entry.environment,
+    ...(entry.kind === "trainer" ? { trainer: trainerCard(entry.trainerId, entry.trainerName) } : {}),
+  };
+}
+function beginWild(p, resume = false) {
+  const now = Date.now();
+  let lineup;
+  try {
+    lineup = battleTeam(p, now, dex);
+  } catch (error) {
+    if (!resume) throw error;
+    lineup = ownTeam(p);
+  }
+  const b = createBattle(
+    [p.name, "Wild encounter"],
+    [
+      lineup.map((c) => ({ ...set(c), item: battleHeld(p, c) })),
+      [set(p.encounter)],
+    ],
+  );
+  applyConditionToBattle(b, p, now, dex);
+  const entry = {
+    battle: b,
+    kind: "wild",
+    participants: [],
+    environment: battleEnvironment(p.encounter),
+  };
+  rememberParticipant(entry);
+  battles.get(p.name)?.battle.destroy();
+  battles.set(p.name, entry);
+  return entry;
+}
+app.post("/api/research", (_req, res) =>
+  fail(res, 410, "Exchange research for Rare Candy at Professor Oak’s Lab."),
+);
+for (const path of ["track"]) {
+  app.post(`/api/${path}`, (req, res) => {
+    if (
+      occupied(req.p.name) ||
+      req.p.encounter ||
+      (battles.get(req.p.name) && !battles.get(req.p.name).battle.ended)
+    )
+      return fail(
+        res,
+        409,
+        "Finish your battle before changing tracking or training.",
+      );
+    try {
+      trackSpecies(req.p, req.body.species);
+      save(req.p);
+      res.json(player(req.p));
+    } catch (error) {
+      fail(res, 400, error.message);
+    }
+  });
+}
+app.post("/api/idle/start", (req, res) => {
+  const p = req.p;
+  if (activeBattle(p.name) && !activeBattle(p.name).ended)
+    return fail(res, 409, "Finish your battle before starting idle play.");
+  try {
+    changeIdle(p, req.body, { Battle, dex });
+    save(p);
+    res.json(player(p));
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
+app.post("/api/idle/ack", (req, res) => {
+  try {
+    acknowledgeIdle(
+      req.p,
+      req.body.id,
+      !req.p.encounter && !(activeBattle(req.p.name) && !activeBattle(req.p.name).ended),
+    );
+    save(req.p);
+    res.json(player(req.p));
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
+for (const action of ["claim", "permit"])
+  app.post(`/api/quests/${action}`, (req, res) => {
+    const p = req.p;
+    if (activeBattle(p.name) && !activeBattle(p.name).ended)
+      return fail(res, 409, "Finish your battle before claiming research.");
+    try {
+      if (action === "claim") claimResearch(p, req.body);
+      else claimPermit(p, req.body.id);
+      save(p);
+      res.json(player(p));
+    } catch (error) {
+      fail(res, 400, error.message);
+    }
+  });
+app.post("/api/quests/encounter", (req, res) => {
+  const p = req.p;
+  if (activeBattle(p.name) && !activeBattle(p.name).ended)
+    return fail(
+      res,
+      409,
+      "Finish your battle before starting research encounters.",
+    );
+  try {
+    const quest = validateLegendary(p, req.body.id);
+    if (p.idleExpedition && p.idleExpedition.region !== quest.area)
+      settleIdle(p, { Battle, dex }, Date.now(), "Location changed");
+    consumePermit(p, req.body.id);
+    p.encounter = {
+      ...creature(quest.species, quest.level, shinyChanceFor(p, quest.species)),
+      legendaryQuest: quest.id,
+      area: quest.area,
+    };
+    p.expeditionLocation = quest.area;
+    recordAreaEncounter(p, quest.area, p.encounter.species, "active");
+    const entry = beginWild(p);
+    save(p);
+    res.json({ player: player(p), battle: localView(entry) });
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
+app.post("/api/expedition", (req, res) => {
+  const p = req.p;
+  if (occupied(p.name))
+    return fail(res, 409, "Finish your friend battle first.");
+  if (p.encounter)
+    return fail(res, 409, "Finish your current encounter first.");
+  try {
+    assertArea(req.body.region, req.body.method);
+    assertApproach(p, req.body.region, req.body.method);
+  } catch (error) {
+    return fail(res, 400, error.message);
+  }
+  if (p.idleExpedition && p.idleExpedition.region !== req.body.region)
+    settleIdle(p, { Battle, dex }, Date.now(), "Location changed");
+  const found = encounterFor(req.body.region, randomInt, {
+    method: req.body.method,
+    target: p.huntTarget,
+  });
+  p.encounter = creature(
+    found.species,
+    found.level,
+    shinyChanceFor(p, found.species),
+  );
+  p.encounter.area = req.body.region;
+  p.encounter.method = found.method;
+  p.encounter.expeditionBonusPending = true;
+  recordAreaEncounter(p, req.body.region, p.encounter.species, "active");
+  p.expeditionLocation = req.body.region;
+  p.hunt ||= { encounters: 0, sinceShiny: 0, shinies: 0 };
+  p.hunt.encounters++;
+  if (p.encounter.shiny) {
+    p.hunt.shinies++;
+    p.hunt.sinceShiny = 0;
+  } else p.hunt.sinceShiny++;
+  save(p);
+  const entry = beginWild(p);
+  res.json({ player: player(p), battle: localView(entry) });
+});
+app.get("/api/battle", (req, res) => {
+  let e = battles.get(req.p.name);
+  if (!e && req.p.encounter) e = beginWild(req.p, true);
+  res.json(e ? localView(e) : null);
+});
+app.post("/api/battle", (req, res) => {
+  const p = req.p;
+  if (occupied(p.name) || p.encounter)
+    return fail(res, 409, "Finish your current battle or encounter first.");
+  const b = createBattle(
+    [p.name, "Practice rival"],
+    [
+      ownTeam(p).map((c) => ({ ...set(c), item: battleHeld(p, c) })),
+      [set({ species: "Rattata", level: 5 })],
+    ],
+  );
+  battles.get(p.name)?.battle.destroy();
+  const e = { battle: b, kind: "practice" };
+  battles.set(p.name, e);
+  res.json(localView(e));
+});
+app.post("/api/locations/seen", (req, res) => {
+  try {
+    markAreaSeen(req.p, req.body?.id);
+  } catch (error) {
+    return fail(res, 400, error.message);
+  }
+  save(req.p);
+  res.json(player(req.p));
+});
+app.post("/api/trainer/battle", (req, res) => {
+  const p = req.p;
+  if (occupied(p.name))
+    return fail(res, 409, "Finish your friend battle first.");
+  if (p.encounter)
+    return fail(res, 409, "Finish your current encounter first.");
+  const current = battles.get(p.name);
+  if (current && !current.battle.ended)
+    return fail(res, 409, "Finish your current battle first.");
+  let started, lineup;
+  const now = Date.now();
+  try {
+    // Check the team can fight before a ticket or cooldown is spent.
+    lineup = battleTeam(p, now, dex);
+    started = beginTrainerBattle(p, req.body?.id);
+  } catch (error) {
+    return fail(res, 400, error.message);
+  }
+  const { def, party, rematch } = started;
+  const b = createBattle(
+    [p.name, displayName(def, p)],
+    [
+      lineup.map((c) => ({ ...set(c), item: battleHeld(p, c) })),
+      party.map((m) => set({ ...creature(m.species, m.level), shiny: false })),
+    ],
+  );
+  applyConditionToBattle(b, p, now, dex);
+  current?.battle.destroy();
+  p.expeditionLocation = def.area;
+  const e = {
+    battle: b,
+    kind: "trainer",
+    participants: [],
+    environment: battleEnvironment({ area: def.area, method: "land" }),
+    trainerId: def.id,
+    trainerName: displayName(def, p),
+    party,
+    rematch,
+    settled: false,
+  };
+  rememberParticipant(e);
+  battles.set(p.name, e);
+  save(p);
+  res.json({ player: player(p), battle: localView(e) });
+});
+function validChoice(choice) {
+  return (
+    typeof choice === "string" && /^(move [1-4]|switch [1-6])$/.test(choice)
+  );
+}
+app.post("/api/move", (req, res) => {
+  const p = req.p,
+    e = battles.get(p.name),
+    choice = req.body.choice;
+  if (!e || e.battle.ended) return fail(res, 400, "Start a battle first.");
+  if (!validChoice(choice) || !e.battle.choose("p1", choice))
+    return fail(res, 400, "Choose an available move or a healthy teammate.");
+  rememberParticipant(e);
+  advanceAI(e.battle);
+  rememberParticipant(e);
+  syncConditionFromBattle(p, e);
+  settleWildResult(p, e, randomInt);
+  settleTrainerResult(p, e, randomInt);
+  save(p);
+  res.json({ battle: localView(e), player: player(p) });
+});
+app.post("/api/catch", (req, res) => {
+  const p = req.p,
+    e = battles.get(p.name);
+  if (!p.encounter || !e || e.kind !== "wild" || e.battle.ended)
+    return fail(res, 400, "There is no wild encounter to catch.");
+  if (e.battle.p1.activeRequest?.forceSwitch)
+    return fail(res, 409, "Switch to a healthy Pokémon first.");
+  if (req.body.ball === "ultra" && !p.simulated && !projectReady(p, "ultra"))
+    return fail(res, 400, "Unlock Ultra Balls at Oak’s lab first.");
+  const key =
+    req.body.ball === "master"
+      ? "master"
+      : req.body.ball === "ultra"
+        ? "ultra"
+        : req.body.ball === "great"
+          ? "great"
+          : "balls";
+  if (p[key] < 1) return fail(res, 400, "You have no balls of that type.");
+  p[key]--;
+  const wild = e.battle.p2.active[0];
+  const chance = catchChance(p.encounter.species, wild, key, p.encounter.shiny);
+  const caught = randomInt(100000) / 100000 < chance;
+  let message,
+    caughtPokemon = null;
+  if (caught) {
+    const c = p.encounter;
+    caughtPokemon = { ...details(c), hp: wild.hp, maxhp: wild.maxhp };
+    awardExpeditionBonus(p, randomInt);
+    rememberParticipant(e);
+    const reward = applyCatchRewards(p, c, e.participants || []);
+    recordCatch(p, c);
+    recordResearch(p, {
+      kind: "catch",
+      species: c.species,
+      level: c.level,
+      area: c.area || p.expeditionLocation,
+      expeditionId: c.id,
+      active: true,
+      legendary: c.legendaryQuest,
+    });
+    discoverItem(p, randomInt, false);
+    if (reward.keep) {
+      p.party.push(c);
+      if (p.teamIds.length < 6) p.teamIds.push(c.id);
+    }
+    message = catchMessage(c.species, reward);
+    p.encounter = null;
+    e.battle.destroy();
+    syncConditionFromBattle(p, e);
+    battles.delete(p.name);
+  } else {
+    message = "It broke free. You can try another ball, fight or leave.";
+    rememberParticipant(e);
+    spendCatchTurn(e);
+    rememberParticipant(e);
+    syncConditionFromBattle(p, e);
+    settleWildResult(p, e, randomInt);
+  }
+  save(p);
+  res.json({
+    player: player(p),
+    battle: caught ? null : localView(e),
+    caught: caughtPokemon,
+    message,
+  });
+});
+app.post("/api/flee", (req, res) => {
+  const p = req.p;
+  forfeitTrainer(p, battles.get(p.name));
+  if (p.encounter) breakChain(p);
+  p.encounter = null;
+  battles.get(p.name)?.battle.destroy();
+  battles.delete(p.name);
+  save(p);
+  res.json(player(p));
+});
+function roomData(r, name) {
+  const side = r.names[0] === name ? "p1" : "p2";
+  return {
+    id: r.id,
+    mode: r.mode,
+    host: r.names[0],
+    guest: r.names[1] || null,
+    consent: r.consents,
+    started: !!r.battle,
+    battle: r.battle ? snapshot(r.battle, side) : null,
+  };
+}
+function settle(r) {
+  if (!r.battle?.ended || r.settled) return;
+  r.settled = true;
+  for (const name of r.names) {
+    const p = load(name);
+    if (p.rewards.includes(r.id)) continue;
+    if (r.forfeited === name) {
+      p.rewards = [...p.rewards, r.id].slice(-100);
+      save(p);
+      continue;
+    }
+    const won = r.battle.winner === name;
+    const today = p.friendRewardDay === day() ? p.friendRewardCount || 0 : 0;
+    if (today < 5) {
+      p.tickets = Math.min(10, p.tickets + 1);
+      gain(p, won ? 60 : 25);
+      p.balls += won ? 2 : 1;
+      if (won) p.great++;
+    }
+    p.friendRewardDay = day();
+    p.friendRewardCount = today + 1;
+    p.rewards = [...p.rewards, r.id].slice(-100);
+    save(p);
+  }
+}
+app.get("/api/rooms", (req, res) =>
+  res.json(
+    [...rooms.values()]
+      .filter((r) => r.names.includes(req.p.name))
+      .map((r) => roomData(r, req.p.name)),
+  ),
+);
+app.post("/api/rooms", (req, res) => {
+  const p = req.p;
+  if ((activeBattle(p.name) && !activeBattle(p.name).ended) || p.encounter)
+    return fail(res, 409, "Finish your current battle first.");
+  if ([...rooms.values()].some((r) => r.names.includes(p.name) && !r.battle))
+    return fail(res, 409, "Use or close your existing challenge first.");
+  const mode = req.body.mode;
+  if (!["owned", "rental"].includes(mode))
+    return fail(res, 400, "Choose owned or rental mode.");
+  const id = randomBytes(4).toString("hex").toUpperCase();
+  const r = { id, mode, names: [p.name], consents: [], created: Date.now() };
+  rooms.set(id, r);
+  res.json(roomData(r, p.name));
+});
+app.post("/api/rooms/join", (req, res) => {
+  const p = req.p;
+  const r = rooms.get(String(req.body.code || "").toUpperCase());
+  if (!r || Date.now() - r.created > 86400000)
+    return fail(res, 404, "Challenge not found or expired.");
+  if (r.names.includes(p.name)) return res.json(roomData(r, p.name));
+  if (r.names.length === 2)
+    return fail(res, 409, "That challenge already has two players.");
+  if (
+    [...rooms.values()].some(
+      (x) =>
+        x !== r && x.names.includes(p.name) && (!x.battle || !x.battle.ended),
+    )
+  )
+    return fail(
+      res,
+      409,
+      "Close your other challenge before joining this one.",
+    );
+  if ((activeBattle(p.name) && !activeBattle(p.name).ended) || p.encounter)
+    return fail(res, 409, "Finish your current battle first.");
+  r.names.push(p.name);
+  for (const name of r.names) {
+    const q = load(name);
+    q.friends = [
+      ...new Set([...q.friends, ...r.names.filter((n) => n !== name)]),
+    ];
+    save(q);
+  }
+  res.json(roomData(r, p.name));
+});
+app.post("/api/rooms/:id/accept", (req, res) => {
+  const r = rooms.get(req.params.id),
+    name = req.p.name;
+  if (!r || !r.names.includes(name))
+    return fail(res, 404, "Challenge not found.");
+  if (r.battle) return res.json(roomData(r, name));
+  if (!r.consents.includes(name)) r.consents.push(name);
+  if (r.names.length === 2 && r.names.every((n) => r.consents.includes(n))) {
+    if (
+      r.names.some(
+        (n) =>
+          occupied(n) ||
+          load(n).encounter ||
+          (battles.get(n) && !battles.get(n).battle.ended),
+      )
+    )
+      return fail(
+        res,
+        409,
+        "A player is already battling. Finish that battle first.",
+      );
+    const teams = r.names.map((n) =>
+      r.mode === "rental"
+        ? ["Bulbasaur", "Charmander", "Squirtle"].map((species) =>
+            set({ species, level: 50 }, true),
+          )
+        : ownTeam(load(n))
+            .slice(0, 3)
+            .map((c) => set(c)),
+    );
+    r.battle = createBattle(r.names, teams);
+  }
+  res.json(roomData(r, name));
+});
+function commitRoomChoices(room) {
+  if (!room.battle.allChoicesDone()) return;
+  for (const side of ["p1", "p2"]) {
+    const item = room.pendingItems?.[side];
+    if (!item) continue;
+    const owner = load(item.name);
+    if ((owner.items[item.id] || 0) > 0) {
+      owner.items[item.id]--;
+      save(owner);
+      item.apply();
+    }
+  }
+  room.pendingItems = {};
+  room.battle.commitChoices();
+  settle(room);
+}
+app.post("/api/rooms/:id/item", (req, res) => {
+  const r = rooms.get(req.params.id),
+    p = req.p;
+  if (!r || !r.names.includes(p.name) || !r.battle || r.battle.ended)
+    return fail(res, 400, "No active friend battle.");
+  const side = r.names[0] === p.name ? "p1" : "p2";
+  try {
+    const apply = prepareBattleItem(p, r.battle, side, req.body);
+    r.battle[side].choice.actions = [{ choice: "pass" }];
+    r.battle[side].choice.cantUndo = true;
+    (r.pendingItems ??= {})[side] = { apply, id: req.body.item, name: p.name };
+    commitRoomChoices(r);
+    res.json({ room: roomData(r, p.name), player: player(load(p.name)) });
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
+app.post("/api/rooms/:id/move", (req, res) => {
+  const r = rooms.get(req.params.id),
+    name = req.p.name;
+  if (!r || !r.names.includes(name) || !r.battle || r.battle.ended)
+    return fail(res, 400, "No active friend battle.");
+  const side = r.names[0] === name ? "p1" : "p2";
+  if (r.battle[side].choice?.actions?.length)
+    return fail(res, 409, "Your choice is locked. Waiting for your friend.");
+  if (
+    !validChoice(req.body.choice) ||
+    !r.battle[side].choose(req.body.choice) ||
+    !r.battle[side].isChoiceDone()
+  )
+    return fail(res, 400, "Choose an available move or healthy teammate.");
+  commitRoomChoices(r);
+  res.json(roomData(r, name));
+});
+app.post("/api/rooms/:id/leave", (req, res) => {
+  const r = rooms.get(req.params.id),
+    name = req.p.name;
+  if (!r || !r.names.includes(name))
+    return fail(res, 404, "Challenge not found.");
+  if (r.battle && !r.battle.ended) {
+    r.pendingItems = {};
+    r.forfeited = name;
+    r.battle.win(r.names[0] === name ? "p2" : "p1");
+    settle(r);
+  } else if (!r.battle) {
+    rooms.delete(r.id);
+  }
+  res.json({ ok: true });
+});
+app.get("/api/roster", (req, res) =>
+  res.json(roster.map((s) => ({ name: s.name, num: s.num, types: s.types }))),
+);
+app.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
+app.use((err, req, res, next) => {
+  console.error(err);
+  if (err.type === "entity.parse.failed")
+    return fail(res, 400, "Invalid request.");
+  res.status(500).json({ error: "Something went wrong. Please try again." });
+});
+// Persist completion even with no connected clients. load() also recovers overdue sessions after restart.
+function finishDueIdle() {
+  for (const row of db
+    .prepare(
+      "SELECT name FROM users WHERE json_extract(data, '$.idleExpedition.endsAt') <= ?",
+    )
+    .all(Date.now())) {
+    try {
+      load(row.name);
+    } catch (error) {
+      console.error("Idle settlement failed:", error.message);
+    }
+  }
+}
+finishDueIdle();
+setInterval(finishDueIdle, 15000).unref();
+const server = app.listen(
+  Number(process.env.PORT || 3001),
+  process.env.RIVALS_HOST || "127.0.0.1",
+  (error) => {
+    // Express passes a listen error here (for example the port is taken).
+    if (error) {
+      console.error(
+        error.code === "EADDRINUSE"
+          ? `Rivals API could not start: port ${error.port} is already in use. Stop the other server or set PORT.`
+          : `Rivals API could not start: ${error.message}`,
+      );
+      process.exit(1);
+    }
+    console.log(
+      `Rivals API on ${server.address().address}:${server.address().port}`,
+    );
+  },
+);

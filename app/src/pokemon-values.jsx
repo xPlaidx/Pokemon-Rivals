@@ -1,0 +1,232 @@
+import { experienceNeeded } from "../shared/pokemon-growth.js";
+import { ITEMS } from "../shared/items.js";
+import React from "react";
+import GenderIcon from "./GenderIcon";
+import { ItemIcon } from "./item-art";
+import { catalog, evolutionCondition } from "../shared/game-data.js";
+import { Sprite, Icon } from "./art";
+const labels = {
+  hp: "HP",
+  atk: "Attack",
+  def: "Defense",
+  spa: "Sp. Attack",
+  spd: "Sp. Defense",
+  spe: "Speed",
+};
+export function PokemonValues({
+  pokemon: c,
+  owner,
+  actions,
+  onHeldItem,
+  onMoves,
+  onNickname,
+  editingNickname,
+  onCloseNickname,
+  busy,
+}) {
+  return (
+    <div className="pokemon-values">
+      <div className="values-hero">
+        <Sprite species={c.species} shiny={c.shiny} size={132} />
+        <div>
+          <h2>
+            {c.nickname || c.species} <GenderIcon gender={c.gender} />
+          </h2>
+          {c.nickname && <p className="species-name">{c.species}</p>}
+          <p>
+            #{String(c.number).padStart(3, "0")} · Level {c.level} / 100
+          </p>
+          <div className="type-list">
+            {c.types.map((t) => (
+              <span className={`type ${t.toLowerCase()}`} key={t}>
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+        {actions && <div className="pokemon-hero-actions">{actions}</div>}
+      </div>
+      {onNickname && editingNickname && (
+        <div className="nickname-control">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (
+                await onNickname(new FormData(e.currentTarget).get("nickname"))
+              )
+                onCloseNickname();
+            }}
+          >
+            <label>
+              Nickname
+              <input
+                autoFocus
+                name="nickname"
+                defaultValue={c.nickname || ""}
+                maxLength={12}
+                placeholder={c.species}
+              />
+            </label>
+            <button className="btn secondary" disabled={busy}>
+              Save
+            </button>
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={onCloseNickname}
+            >
+              Cancel
+            </button>
+            <small>Leave blank to use {c.species}.</small>
+          </form>
+        </div>
+      )}
+      <dl className="values-facts">
+        {[
+          ["Original trainer", owner],
+          ["Nature", c.nature],
+          ["Ability", c.ability],
+          ...(!onHeldItem
+            ? [["Held item", ITEMS[c.heldItem]?.name || "None"]]
+            : []),
+          [
+            "Experience",
+            c.level === 100 ? "Max level" : `${c.xp} / ${experienceNeeded(c)}`,
+          ],
+          ["Height", `${c.height} m`],
+          ["Weight", `${c.weight} kg`],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {(onHeldItem || onMoves) && (
+        <div className="detail-links">
+          {onMoves && (
+            <button className="panel held-item-link moves-link" onClick={onMoves} aria-label="Moves">
+              <Icon name="battle" size={28} />
+              <span>
+                <strong>Moves</strong>
+              </span>
+              {c.pendingMoves?.length > 0 && <span className="card-new-dot" role="status" aria-label="Wants to learn a move" />}
+              <Icon name="chevron" />
+            </button>
+          )}
+          {onHeldItem && (
+            <button
+              className="panel held-item-link"
+              onClick={onHeldItem}
+              aria-label={`Held item: ${ITEMS[c.heldItem]?.name || "None"}`}
+            >
+              {c.heldItem ? <ItemIcon id={c.heldItem} size={36} /> : <Icon name="bag" size={28} />}
+              <span>
+                <strong>Held Item</strong>
+              </span>
+              <Icon name="chevron" />
+            </button>
+          )}
+        </div>
+      )}
+      <h3>Stats</h3>
+      <div className="stats-scroll">
+        <table>
+          <caption>
+            Level stats, species base stats, individual values and effort values
+          </caption>
+          <thead>
+            <tr>
+              <th>Stat</th>
+              <th>Value</th>
+              <th>Base</th>
+              <th>IV</th>
+              <th>EV</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(labels).map(([id, label]) => (
+              <tr key={id}>
+                <th>{label}</th>
+                <td>{c.stats?.[id] ?? "—"}</td>
+                <td>{c.baseStats?.[id] ?? "—"}</td>
+                <td>{c.ivs?.[id] ?? "—"}</td>
+                <td>{c.evs?.[id] ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h3>Moves</h3>
+      <div className="learned-moves">
+        {c.moves?.map((m) => (
+          <div key={m.id}>
+            <strong>{m.name}</strong>
+            <span>
+              {m.type} · {m.category} ·{" "}
+              {m.power ? `${m.power} power` : "— power"} ·{" "}
+              {m.accuracy === true ? "Always hits" : `${m.accuracy}% accuracy`}{" "}
+              · {m.pp} base PP
+            </span>
+          </div>
+        ))}
+      </div>
+      {c.referenceData && (
+        <>
+          <h3>Evolution requirements</h3>
+          <div className="learned-moves">
+            {c.referenceData.evolutions.length ? (
+              c.referenceData.evolutions.map((e) => (
+                <div key={e.target}>
+                  <strong>{e.target}</strong>
+                  <span>
+                    {evolutionCondition(e)}
+                    {!e.inRoster
+                      ? " · Beyond the current roster"
+                      : e.method === "level" && Number(e.parameter) > 100
+                        ? " · Above the current level cap"
+                        : ""}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <p>No further evolution in Gen III.</p>
+            )}
+          </div>
+          <details className="species-learnset">
+            <summary>Level-Up Learnset</summary>
+            <div className="learned-moves">
+              {c.referenceData.levelUp.map((m, i) => (
+                <div key={i}>
+                  <strong>{catalog.moves[m.move].name}</strong>
+                  <span>
+                    Level {m.level}
+                    {m.level > 100 ? " · Above the current level cap" : ""}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </details>
+          <p className="muted small">
+            Reference:{" "}
+            <a
+              href={c.referenceData.reference}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Pokémon Database
+            </a>{" "}
+            ·{" "}
+            <a
+              href={c.referenceData.learnsetReference}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Gen III moves
+            </a>
+          </p>
+        </>
+      )}
+    </div>
+  );
+}

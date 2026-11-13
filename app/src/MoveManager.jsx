@@ -1,0 +1,321 @@
+import React, { useState } from "react";
+import { catalog, speciesData } from "../shared/game-data.js";
+import { AppSelect, SwipePage } from "./ui";
+import { Sprite, Icon } from "./art";
+import { eggMovesOf, baseSpeciesOf } from "../shared/eggs.js";
+import descriptions from "./move-descriptions.json";
+
+const EGG_ICON = () => `${import.meta.env.BASE_URL}emerald/eggs/tall-egg.png`;
+export const EggMoveMark = () => <img className="egg-move-icon" src={EGG_ICON()} alt="Egg move" title="Egg move" width="12" height="15" />;
+const describe = (id) => {
+  const t = descriptions[id];
+  return !t || t === "No additional effect." ? "A straightforward attack with no extra effect." : t;
+};
+
+export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
+  const [selected, setSelected] = useState("");
+  const [replace, setReplace] = useState("");
+  const current = pokemon.moves || [];
+  const pending = pokemon.pendingMoves || [];
+  const available = [
+    ...new Set([
+      ...pending,
+      ...(pendingOnly
+        ? []
+        : [
+            ...(pokemon.learnedMoveIds || []),
+            ...speciesData(pokemon.species)
+              .levelUp.filter((m) => m.level <= pokemon.level)
+              .map((m) => m.move),
+          ]),
+    ]),
+  ].filter((id) => !current.some((m) => m.id === id));
+  const move = pendingOnly
+    ? available[0]
+    : available.includes(selected)
+      ? selected
+      : "";
+  const full = current.length >= 4;
+  const info = move ? catalog.moves[move] : null;
+  const detail = (m) => `${m.power ? `${m.power} power` : "Status move"} · ${m.pp} PP`;
+  return (
+    <>
+      {pendingOnly ? (
+        <p>
+          {pokemon.nickname || pokemon.species} already knows four moves. Should
+          it forget one to learn {info?.name}?
+        </p>
+      ) : (
+        <>
+          <h3 className="move-section">Moves it can learn</h3>
+          {available.length === 0 && <p className="muted">No additional moves to learn right now.</p>}
+          <div className="learned-moves move-pick" role="radiogroup" aria-label="Moves it can learn">
+            {available.map((id) => {
+              const m = catalog.moves[id];
+              if (!m) return null;
+              const chosen = move === id;
+              return (
+                <button
+                  type="button"
+                  key={id}
+                  role="radio"
+                  aria-checked={chosen}
+                  className="move-option"
+                  data-chosen={chosen}
+                  onClick={() => {
+                    setSelected(chosen ? "" : id);
+                    setReplace("");
+                  }}
+                >
+                  <span>
+                    <strong>{m.name}</strong>
+                    <small>{detail(m)}</small>
+                  </span>
+                  <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
+                </button>
+              );
+            })}
+          </div>
+          <h3 className="move-section">Known moves</h3>
+        </>
+      )}
+      {info && pendingOnly && (
+        <div className="move-new">
+          <span>
+            <small>New move</small>
+            <strong>{info.name}</strong>
+            <small>{detail(info)}</small>
+          </span>
+          <span className={`type ${info.type.toLowerCase()}`}>{info.type}</span>
+        </div>
+      )}
+      {move && full && <p className="move-pick-hint">Tap the move it should forget.</p>}
+      <div className="learned-moves move-pick" role={move && full ? "radiogroup" : undefined}>
+        {current.map((m) => {
+          const chosen = full && move && replace === m.id;
+          const inner = (
+            <>
+              <span>
+                <strong>{m.name}</strong>
+                <small>{detail(m)}</small>
+              </span>
+              <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
+            </>
+          );
+          return move && full ? (
+            <button
+              type="button"
+              key={m.id}
+              role="radio"
+              aria-checked={chosen}
+              className="move-option"
+              data-chosen={chosen}
+              onClick={() => setReplace(chosen ? "" : m.id)}
+            >
+              {inner}
+            </button>
+          ) : (
+            <div key={m.id}>{inner}</div>
+          );
+        })}
+      </div>
+      {move && (
+        <div className="move-actions">
+          {pending.includes(move) && (
+            <button
+              className="btn secondary"
+              disabled={busy}
+              onClick={() => onChange({ move, dismiss: true })}
+            >
+              Keep current moves
+            </button>
+          )}
+          <button
+            className="btn primary"
+            disabled={busy || (full && !current.some((m) => m.id === replace))}
+            onClick={() =>
+              onChange({ move, replace: full ? replace : undefined })
+            }
+          >
+            Learn {info?.name}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+// The Moves popup on the Pokémon detail screen: its picture and name, the moves it knows in their own
+// box, then the moves it can learn. Pick one to learn (green) and, if it knows four, one to forget (red);
+// then Learn (in place of the X) asks for a confirmation.
+export function MovesPanel({ pokemon, busy, onChange, onClose }) {
+  const [learn, setLearn] = useState("");
+  const [forget, setForget] = useState("");
+  const [confirm, setConfirm] = useState(false);
+  const [info, setInfo] = useState(null);
+  const eggIds = new Set(eggMovesOf(baseSpeciesOf(pokemon.species)));
+  const current = pokemon.moves || [];
+  const available = [
+    ...new Set([
+      ...(pokemon.pendingMoves || []),
+      ...(pokemon.learnedMoveIds || []),
+      ...speciesData(pokemon.species)
+        .levelUp.filter((m) => m.level <= pokemon.level)
+        .map((m) => m.move),
+    ]),
+  ].filter((id) => !current.some((m) => m.id === id));
+  const full = current.length >= 4;
+  const learnMove = available.includes(learn) ? learn : "";
+  const forgetMove = full && current.some((m) => m.id === forget) ? forget : "";
+  const ready = !!learnMove && (!full || !!forgetMove);
+  const name = pokemon.nickname || pokemon.species;
+  const detail = (m) => `${m.power ? `${m.power} power` : "Status move"} · ${m.pp} PP`;
+  const label = (m) => (
+    <span>
+      <strong>
+        {m.name}
+        {eggIds.has(m.id) && <EggMoveMark />}
+      </strong>
+      <small>{detail(m)}</small>
+    </span>
+  );
+  const infoButton = (m) => (
+    <button type="button" className="move-info-btn" aria-label={`About ${m.name}`} onClick={() => setInfo(m)}>
+      <Icon name="info" size={18} />
+    </button>
+  );
+  const row = (m, key, props) => (
+    <div className="move-row" key={key}>
+      <button type="button" className="move-option" {...props}>
+        {label(m)}
+        <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
+      </button>
+      {infoButton(m)}
+    </div>
+  );
+  return (
+    <>
+      <div className="panel-heading moves-heading">
+        <h2 id="detail-title">Moves</h2>
+        {ready ? (
+          <button type="button" className="btn primary moves-learn" disabled={busy} onClick={() => setConfirm(true)}>
+            Learn
+          </button>
+        ) : (
+          <button type="button" className="icon-button" aria-label="Close moves" onClick={onClose}>
+            <Icon name="close" />
+          </button>
+        )}
+      </div>
+      <div className="moves-who">
+        <Sprite species={pokemon.species} shiny={pokemon.shiny} size={72} />
+        <strong>{name}</strong>
+      </div>
+      <section className="moves-known" aria-label="Known moves">
+        <h3 className="move-section">Known moves</h3>
+        {full && learnMove && <p className="move-pick-hint">Tap the move it should forget.</p>}
+        <div className="learned-moves move-pick" role={full && learnMove ? "radiogroup" : undefined}>
+          {current.map((m) =>
+            full && learnMove ? (
+              row(m, m.id, {
+                role: "radio",
+                "aria-checked": forgetMove === m.id,
+                "data-tone": "forget",
+                "data-chosen": forgetMove === m.id,
+                onClick: () => setForget(forgetMove === m.id ? "" : m.id),
+              })
+            ) : (
+              <div className="move-row" key={m.id}>
+                <div className="move-static">
+                  {label(m)}
+                  <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
+                </div>
+                {infoButton(m)}
+              </div>
+            ),
+          )}
+        </div>
+      </section>
+      <h3 className="move-section">Available moves</h3>
+      {available.length === 0 && <p className="muted">No additional moves to learn right now.</p>}
+      <div className="learned-moves move-pick" role="radiogroup" aria-label="Available moves">
+        {available.map((id) => {
+          const m = catalog.moves[id];
+          if (!m) return null;
+          return row(m, id, {
+            role: "radio",
+            "aria-checked": learnMove === id,
+            "data-tone": "learn",
+            "data-chosen": learnMove === id,
+            onClick: () => {
+              setLearn(learnMove === id ? "" : id);
+              setForget("");
+            },
+          });
+        })}
+      </div>
+      {info && (
+        <div className="modal-backdrop moves-confirm-backdrop" onClick={(e) => e.target === e.currentTarget && setInfo(null)}>
+          <SwipePage back={() => setInfo(null)} className="panel modal move-info" role="dialog" aria-modal="true" aria-label={`${info.name} details`}>
+            <div className="panel-heading">
+              <h3>{info.name}</h3>
+              <button type="button" className="icon-button" aria-label="Close move details" onClick={() => setInfo(null)}>
+                <Icon name="close" />
+              </button>
+            </div>
+            <div className="move-info-tags">
+              <span className={`type ${info.type.toLowerCase()}`}>{info.type}</span>
+              <span className="move-info-cat">{info.category}</span>
+              {eggIds.has(info.id) && (
+                <span className="move-info-egg">
+                  <EggMoveMark /> Egg move
+                </span>
+              )}
+            </div>
+            <dl className="move-info-stats">
+              <div><dt>Power</dt><dd>{info.power || "—"}</dd></div>
+              <div><dt>Accuracy</dt><dd>{info.accuracy ? `${info.accuracy}%` : "—"}</dd></div>
+              <div><dt>PP</dt><dd>{info.pp}</dd></div>
+              <div><dt>Priority</dt><dd>{info.priority > 0 ? `+${info.priority}` : info.priority || "0"}</dd></div>
+            </dl>
+            <p className="move-info-text">{describe(info.id)}</p>
+            {eggIds.has(info.id) && (
+              <p className="muted move-info-note">
+                {pokemon.species} can only learn this by hatching from an egg, so it can always relearn it here.
+              </p>
+            )}
+          </SwipePage>
+        </div>
+      )}
+      {confirm && (
+        <div className="modal-backdrop moves-confirm-backdrop" onClick={(e) => e.target === e.currentTarget && setConfirm(false)}>
+          <SwipePage back={() => setConfirm(false)} className="panel modal moves-confirm" role="dialog" aria-modal="true" aria-label="Confirm">
+            <h3>
+              {forgetMove
+                ? `Remove ${catalog.moves[forgetMove]?.name} to learn ${catalog.moves[learnMove]?.name}?`
+                : `Learn ${catalog.moves[learnMove]?.name}?`}
+            </h3>
+            <div className="move-actions">
+              <button type="button" className="btn secondary" onClick={() => setConfirm(false)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn primary"
+                disabled={busy}
+                onClick={async () => {
+                  setConfirm(false);
+                  await onChange({ move: learnMove, replace: forgetMove || undefined });
+                  setLearn("");
+                  setForget("");
+                }}
+              >
+                {forgetMove ? "Replace" : "Learn"}
+              </button>
+            </div>
+          </SwipePage>
+        </div>
+      )}
+    </>
+  );
+}

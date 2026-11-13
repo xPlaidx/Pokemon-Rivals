@@ -1,0 +1,927 @@
+import Pokedex from "./Pokedex";
+import AreaSightings from "./AreaSightings";
+import { BackButton, AppSelect, SwipePage } from "./ui";
+import { createPortal } from "react-dom";
+import IdleExpeditions from "./IdleExpeditions";
+import React, { useState, useLayoutEffect } from "react";
+import { Icon, Sprite, TrainerPic, BadgeIcon } from "./art";
+import {
+  expeditionRegions,
+  kantoAreas,
+  tablesFor,
+  METHOD_NAMES,
+  areaFor,
+} from "../shared/expeditions.js";
+import { trainerList, gymAt, leagueInfo } from "../shared/trainers.js";
+import { speciesData } from "../shared/game-data.js";
+import {
+  BADGES,
+  badgeCount,
+  areaUnlocked,
+  lockText,
+  isNewArea,
+  newAreas,
+  trainerLevel,
+  unlockedMethods,
+  unlockedLevelRange,
+  firstUnlockLevel,
+} from "../shared/trainer-progress.js";
+// Wild level range across every approach (land, rods, Surf) the trainer has unlocked.
+function range(area, player) {
+  if (!area.tables.length) return "No wild encounters";
+  const r = unlockedLevelRange(area, player);
+  if (!r) return `Unlocks at Trainer Lv. ${firstUnlockLevel(area)}`;
+  return r.min === r.max ? `Lv. ${r.min}` : `Lv. ${r.min}–${r.max}`;
+}
+// Region cards use large scenery and starter art; decoding it before the cards
+// mount keeps the swipe back from Kanto from stalling.
+const warmArt = [];
+export function preloadRegionArt() {
+  if (warmArt.length) return;
+  const base = import.meta.env.BASE_URL;
+  const urls = ["kanto", "johto", "hoenn"].map((r) => `${base}regions/${r}.png`);
+  for (const name of "bulbasaur charmander squirtle chikorita cyndaquil totodile treecko torchic mudkip".split(" "))
+    urls.push(`${base}emerald/regions/starter-${name}.png`);
+  for (const url of urls) {
+    const img = new Image();
+    img.src = url;
+    img.decode?.().catch(() => {});
+    warmArt.push(img);
+  }
+}
+// ── Location browser helpers ─────────────────────────────────────────────────
+const readList = (key) => {
+  try {
+    const v = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+};
+const writeList = (key, list) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(list));
+  } catch {}
+};
+const FAVORITES_KEY = "rivals.favoriteAreas";
+const RECENT_KEY = "rivals.recentAreas";
+const LOCKED_KEY = "rivals.showLockedAreas";
+// Wild species found at a location, and how many of them the player has caught.
+const speciesAt = (area) => [
+  ...new Set(area.tables.flatMap((t) => t.slots.map((s) => s.species))),
+];
+function areaProgress(player, area, now) {
+  const found = speciesAt(area),
+    owned = new Set(player?.pokedex?.caught || []),
+    // The Pokédex stores ids ("nidoranf"); encounter tables use names ("Nidoran♀").
+    caught = found.filter((s) => owned.has(speciesData(s)?.id)).length;
+  const trainersLeft = trainerList(player, area.id, now).filter(
+    (t) => !t.wins && !["earned", "done"].includes(t.state),
+  ).length;
+  return { total: found.length, caught, missing: found.length - caught, trainersLeft };
+}
+// Areas open at the same badge count form a chapter ("Mt. Moon to Cerulean City").
+function chapterOf(areas, badges) {
+  const list = areas.filter((a) => (a.badges || 0) === badges).sort((a, b) => a.order - b.order);
+  const first = list[0]?.name,
+    last = list.at(-1)?.name;
+  return {
+    badges,
+    areas: list,
+    title: !list.length ? "" : first === last ? first : `${first} to ${last}`,
+  };
+}
+function Avatar({ area, region }) {
+  if (region)
+    return (
+      <span className="region-starters">
+        {{
+          kanto: ["Bulbasaur", "Charmander", "Squirtle"],
+          johto: ["Chikorita", "Cyndaquil", "Totodile"],
+          hoenn: ["Treecko", "Torchic", "Mudkip"],
+        }[region].map((species) => (
+          <img
+            key={species}
+            src={`${import.meta.env.BASE_URL}emerald/regions/starter-${species.toLowerCase()}.png`}
+            alt=""
+            width="64"
+            height="64"
+          />
+        ))}
+      </span>
+    );
+  return (
+    <span className="location-avatar scenic-avatar">
+      <img
+        src={`${import.meta.env.BASE_URL}emerald/scenes/${area.id}.png`}
+        alt=""
+        width="64"
+        height="64"
+      />
+    </span>
+  );
+}
+function waitText(ms) {
+  const minutes = Math.max(1, Math.ceil(ms / 60000));
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  return `${hours}h ${minutes % 60}m`;
+}
+// The eight Kanto Gym badges, dark until earned.
+function BadgeCase({ player }) {
+  const have = player?.badges || [];
+  return (
+    <section className="badge-case" aria-label={`Gym badges, ${have.length} of ${BADGES.length}`}>
+      <strong>Badges {have.length}/{BADGES.length}</strong>
+      <span>
+        {BADGES.map((b) => (
+          <BadgeIcon key={b.id} id={b.id} earned={have.includes(b.id)} size={26} />
+        ))}
+      </span>
+    </section>
+  );
+}
+// Trainers (and the rival) found at a location; battles are manual.
+function LeagueRun({ player, blocked, onLeague }) {
+  const info = leagueInfo(player);
+  if (info.done) return null;
+  return (
+    <section className="panel league-run" aria-label="League run">
+      <h3>League run</h3>
+      {info.active ? (
+        <>
+          <p>
+            Fight {Math.min(info.step + 1, info.total)} of {info.total}. Next:{" "}
+            <strong>{info.names[Math.min(info.step, info.total - 1)]}</strong>
+          </p>
+          <p className="muted">
+            Your HP and PP stay as each fight leaves them and nothing recovers
+            until the run ends. Items work between fights. Losing or leaving a
+            battle ends the run.
+          </p>
+          <button className="btn secondary" disabled={blocked} onClick={() => onLeague("league/abandon")}>
+            End the run
+          </button>
+        </>
+      ) : (
+        <>
+          <p>
+            Face the Elite Four and the Champion back to back. You start with a
+            full heal, then your HP and PP carry through all {info.total} fights
+            with recovery paused. Every attempt costs{" "}
+            {info.cost ? `${info.cost} ticket` : "no tickets (Simulated)"}, win or lose.
+          </p>
+          {info.last && (
+            <p className="muted">
+              Your last run {info.last === "lost" ? "was lost" : info.last === "abandoned" ? "was ended early" : "ended"}.
+            </p>
+          )}
+          {info.blocked && <p className="muted">{info.blocked}</p>}
+          <button
+            className="btn primary"
+            disabled={blocked || !!info.blocked}
+            onClick={() => onLeague("league/start")}
+          >
+            {info.cost ? `Start League run · ${info.cost} ticket` : "Start League run"}
+          </button>
+        </>
+      )}
+    </section>
+  );
+}
+function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague }) {
+  const now = Date.now(),
+    list = trainerList(player, area.id, now).filter((t) => t.state !== "done");
+  if (!list.length) return null;
+  return (
+    <section className="trainer-battles" aria-label="Trainers">
+      <h2>Trainers</h2>
+      <p className="muted">
+        Battle trainers here for party EXP, Trainer EXP and items. Rematches
+        cost 1 ticket and need time to recover. Gym leaders award a badge that
+        opens more of Kanto.
+      </p>
+      {area.id === "pokemon-league" && onLeague && (
+        <LeagueRun player={player} blocked={blocked} onLeague={onLeague} />
+      )}
+      {list.some((t) => t.kind === "gymtrainer") && (
+        <p className="muted gym-gauntlet-note">
+          Beat this Gym's trainers in order before the leader. Your Pokémon keep
+          the HP and PP each fight leaves them, so heal up between battles if
+          you need to. Each trainer only has to be beaten once.
+        </p>
+      )}
+      <ul>
+        {list.map((t) => {
+          const levels = t.party.map((m) => m.level),
+            lo = Math.min(...levels),
+            hi = Math.max(...levels),
+            needsTicket = t.state === "ready" && t.ticket && !tickets,
+            first = t.kind === "gym" || t.kind === "elite" || t.kind === "champion" ? "Challenge" : "Battle",
+            label =
+              t.state === "cooldown"
+                ? `Ready in ${waitText(t.readyAt - now)}`
+                : t.state === "locked"
+                  ? "Locked"
+                  : t.state === "earned"
+                    ? "Badge earned"
+                    : t.rematch
+                      ? player?.simulated
+                        ? "Rematch"
+                        : "Rematch · 1 ticket"
+                      : first;
+          return (
+            <li key={t.id} className="panel trainer-row" data-state={t.state}>
+              <TrainerPic pic={t.pic} size={64} className="trainer-row-pic" />
+              <div className="trainer-info">
+                <strong>
+                  {t.kind === "rival" && <Icon name="battle" size={14} />}{" "}
+                  {t.name}
+                </strong>
+                {t.badge && (
+                  <span className="trainer-badge">
+                    <BadgeIcon id={t.badge.id} earned={t.badge.earned} size={18} />
+                    {t.badge.name}
+                  </span>
+                )}
+                <small>
+                  {lo === hi ? `Lv. ${lo}` : `Lv. ${lo}–${hi}`} ·{" "}
+                  {t.party.length} Pokémon
+                  {t.wins ? ` · Won ${t.wins}×` : ""}
+                </small>
+                <span className="trainer-party" aria-hidden="true">
+                  {t.party.slice(0, 6).map((m, i) => (
+                    <Sprite key={i} species={m.species} size={22} />
+                  ))}
+                </span>
+                {t.state === "locked" && <small className="muted">{t.reason}</small>}
+              </div>
+              <button
+                className="btn secondary"
+                disabled={blocked || t.state !== "ready" || needsTicket}
+                data-state={t.state}
+                onClick={() => onTrainer(t.id, area.id)}
+                aria-label={`${label}: ${t.name}`}
+              >
+                {needsTicket ? "No tickets" : label}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+export default function ExpeditionRegions({
+  player,
+  busy,
+  tickets,
+  encounter,
+  idle,
+  pendingSummary,
+  onExplore,
+  onTrainer,
+  onLeague,
+  onSeen,
+  battleActive,
+  onIdle,
+  onResume,
+  onRun,
+  onBlocked,
+  initialArea,
+}) {
+  const [dexEntry, setDexEntry] = useState(null),
+    [region, setRegion] = useState(() => initialArea?.region ?? null),
+    [selected, setSelected] = useState(() => initialArea?.areaId ?? null),
+    [method, setMethod] = useState(null),
+    [query, setQuery] = useState(""),
+    [filter, setFilter] = useState("All"),
+    [sort, setSort] = useState("order"),
+    [gapsOnly, setGapsOnly] = useState(false),
+    [showLocked, setShowLockedState] = useState(() => localStorage.getItem(LOCKED_KEY) === "1"),
+    [favorites, setFavorites] = useState(() => readList(FAVORITES_KEY)),
+    [recents, setRecents] = useState(() => readList(RECENT_KEY)),
+    [chapterOpen, setChapterOpen] = useState({}),
+    [history, setHistory] = useState(false),
+    [viewed, setViewed] = useState(null);
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [region, selected, dexEntry]);
+  const ticketBadge = (
+    <span className="ticket-pill">
+      <Icon name="ticket" size={18} />
+      <b>
+        {player?.simulated ? "∞" : (
+          <><span style={tickets === 0 ? {color: "var(--error, #f24444)"} : undefined}>{tickets}</span></>
+        )}
+      </b>
+      {!player?.simulated && <span>/ 10</span>}
+    </span>
+  );
+  const resumeBanner = encounter && (
+    <section className="panel resume-banner">
+      <Sprite species={encounter.species} shiny={encounter.shiny} size={40} />
+      <span>
+        <strong>A wild {encounter.species} is waiting!</strong>
+      </span>
+      <div className="resume-banner-actions">
+        {onResume && (
+          <button className="btn primary" disabled={busy} onClick={onResume}>
+            Resume
+          </button>
+        )}
+        {onRun && (
+          <button className="btn secondary" disabled={busy} onClick={onRun}>
+            Run
+          </button>
+        )}
+      </div>
+    </section>
+  );
+  const area = kantoAreas.find((a) => a.id === selected),
+    level = trainerLevel(player || {});
+  const back = () => {
+    if (history) setHistory(false);
+    else if (selected) setSelected(null);
+    else setRegion(null);
+  };
+  const shell = (children) => (
+    <SwipePage
+      back={region || history ? back : null}
+      gestureKey={`${region}-${selected}-${history}`}
+      className="expedition-navigation"
+    >
+      {children}
+    </SwipePage>
+  );
+  if (dexEntry)
+    return (
+      <Pokedex
+        player={player}
+        initialSelected={dexEntry}
+        onBack={() => setDexEntry(null)}
+      />
+    );
+  if (history) {
+    const entries = [...(player?.idleHistory || [])];
+    if (
+      player?.idleSummary &&
+      !entries.some((e) => e.id === player.idleSummary.id)
+    )
+      entries.unshift(player.idleSummary);
+    const when = (t) =>
+      t
+        ? new Date(t).toLocaleString(undefined, {
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+          })
+        : "";
+    return shell(
+      <section className="expedition-history">
+        <header className="subpage-heading expedition-heading">
+          <BackButton label="Back to Expeditions" onClick={back} />
+          <div>
+            <h1 className="page-title">
+              <Icon name="journal" size={26} /> Expedition History
+            </h1>
+            <small>Idle expeditions</small>
+          </div>
+        </header>
+        {entries.length === 0 && (
+          <p className="muted">No completed idle expeditions yet.</p>
+        )}
+        {entries.map((e) => {
+          const caught = (e.encounters || []).filter(
+            (x) => x.result === "Caught",
+          ).length;
+          return (
+            <button
+              key={e.id}
+              className="panel history-row"
+              onClick={() => setViewed(e)}
+            >
+              <img
+                src={`${import.meta.env.BASE_URL}emerald/scenes/${areaFor(e.region)?.id || e.region}.png`}
+                alt=""
+                width="48"
+                height="48"
+              />
+              <span>
+                <strong>{areaFor(e.region)?.name || e.region}</strong>
+                <small>
+                  {when(e.endedAt)} · {(e.encounters || []).length} encounters ·{" "}
+                  {caught} caught
+                  {e.reason && e.reason !== "Time completed"
+                    ? ` · ${e.reason}`
+                    : ""}
+                </small>
+              </span>
+              <Icon name="chevron" size={16} />
+            </button>
+          );
+        })}
+        {viewed &&
+          createPortal(
+            <IdleExpeditions
+              key={viewed.id}
+              p={{
+                ...player,
+                idleExpedition: null,
+                idleSummary: { ...viewed, acknowledged: true },
+              }}
+              viewRequest={1}
+              onClose={() => setViewed(null)}
+              onCloseStart={() => {}}
+              onStart={() => {}}
+              onFinish={() => {}}
+              onAck={() => {}}
+              busy={false}
+            />,
+            document.body,
+          )}
+      </section>,
+    );
+  }
+  if (!region)
+    return shell(
+      <div className="region-browser">
+        <header className="section-heading">
+          <h1 className="page-title">
+            <Icon name="explore" size={26} /> Expeditions
+          </h1>
+          {ticketBadge}
+        </header>
+        {resumeBanner}
+        {expeditionRegions.map((r) => (
+          <button
+            key={r.id}
+            className="panel expedition-region"
+            disabled={!r.available}
+            onClick={() => setRegion(r.id)}
+          >
+            <img
+              className="region-card-scenery"
+              src={`${import.meta.env.BASE_URL}regions/${r.id}.png`}
+              alt=""
+            />
+            <span className="region-card-shade" aria-hidden="true" />
+            <div className="region-card-copy">
+              <h2>{r.name}</h2>
+              <span className="region-card-caption">
+                {r.available
+                  ? `${kantoAreas.length} destinations${newAreas(player).length ? ` · ${newAreas(player).length} new` : ""}`
+                  : "Coming soon"}
+              </span>
+            </div>
+            <Avatar region={r.id} />
+            <span className="region-card-footer">
+              <span>
+                <Icon name={r.available ? "explore" : "lock"} size={16} />
+                {r.available
+                  ? "Where the first 151 began"
+                  : "A new region awaits"}
+              </span>
+              {r.available && (
+                <span className="region-card-enter">
+                  <Icon name="arrow" size={20} />
+                </span>
+              )}
+            </span>
+          </button>
+        ))}
+        <button
+          className="btn secondary expedition-history-button"
+          onClick={() => setHistory(true)}
+        >
+          <Icon name="journal" size={18} /> Expedition History
+        </button>
+      </div>,
+    );
+  const heading = (title, label, parent = "Expeditions") => (
+    <header className="subpage-heading expedition-heading">
+      <BackButton label={label} onClick={back} />
+      <div className="expedition-title-row">
+        <Icon name="explore" size={26} />
+        <div>
+          <h1 className="page-title">{title}</h1>
+          <small>{parent}</small>
+        </div>
+      </div>
+      {ticketBadge}
+    </header>
+  );
+  const toggleFavorite = (id) => {
+    const next = favorites.includes(id) ? favorites.filter((f) => f !== id) : [id, ...favorites];
+    setFavorites(next);
+    writeList(FAVORITES_KEY, next);
+  };
+  if (area) {
+    const availableMethods = unlockedMethods(area, player);
+    const chosenMethod = availableMethods.includes(method)
+      ? method
+      : availableMethods[0];
+    const locked = !chosenMethod;
+    const idleHere = idle && areaFor(idle.region)?.id === area.id;
+    return shell(
+      <section className="expedition-area-page">
+        {heading(area.name, "Back to Kanto", "Kanto")}
+        {resumeBanner}
+        <div
+          className="location-identity-hero"
+          aria-label={`${area.name} scenery`}
+        >
+          <img
+            src={`${import.meta.env.BASE_URL}emerald/scenes/${area.id}.png`}
+            alt=""
+          />
+          {areaUnlocked(player, area) && (
+            <button
+              className="kanto-star hero-star"
+              aria-pressed={favorites.includes(area.id)}
+              aria-label={favorites.includes(area.id) ? `Unpin ${area.name}` : `Pin ${area.name} to Up next`}
+              onClick={() => toggleFavorite(area.id)}
+            >
+              <Icon name="star" size={24} />
+              <span>{favorites.includes(area.id) ? "Pinned" : "Pin"}</span>
+            </button>
+          )}
+        </div>
+
+        {!areaUnlocked(player, area) ? (
+          <section className="panel location-locked" role="status">
+            <Icon name="lock" size={22} />
+            <div>
+              <strong>Locked</strong>
+              <p>{lockText(area)}</p>
+            </div>
+          </section>
+        ) : gymAt(area.id) ? (
+          <section className="panel gym-banner">
+            <BadgeIcon
+              id={gymAt(area.id).badge}
+              earned={(player?.badges || []).includes(gymAt(area.id).badge)}
+              size={40}
+            />
+            <div>
+              <strong>{gymAt(area.id).name}</strong>
+              <p>{gymAt(area.id).badgeName}</p>
+            </div>
+          </section>
+        ) : !area.tables.length ? (
+          <section className="panel">
+            <p>No Pokémon can be found here.</p>
+          </section>
+        ) : (
+          <>
+            <dl className="location-expedition-facts">
+              <div>
+                <dt>Levels</dt>
+                <dd>{range(area, player).replace(/^Lv\. /, "")}</dd>
+              </div>
+              <div>
+                <dt>Explore</dt>
+                <dd>Free</dd>
+              </div>
+              <div>
+                <dt>Idle</dt>
+                <dd>1 Ticket</dd>
+              </div>
+            </dl>
+            <section className="panel location-method-panel">
+              {availableMethods.length === 1 && (
+                <p className="location-method-single">
+                  <span>Encounter Method</span>
+                  <strong>
+                    {availableMethods[0] === "land" ? "Land / interior" : METHOD_NAMES[availableMethods[0]]}
+                  </strong>
+                </p>
+              )}
+              {availableMethods.length > 1 && (
+                <AppSelect
+                  label="Encounter Method"
+                  fitContent
+                  aria-label="Encounter Method"
+                  value={chosenMethod}
+                  onChange={(e) => setMethod(e.target.value)}
+                >
+                  {availableMethods.map((m) => (
+                    <option key={m} value={m}>
+                      {m === "land" ? "Land / interior" : METHOD_NAMES[m]}
+                    </option>
+                  ))}
+                </AppSelect>
+              )}
+              {locked && (
+                <p className="muted">
+                  No expedition approaches are available here yet.
+                </p>
+              )}
+            </section>
+            <div className="area-actions">
+              <button
+                className="btn primary"
+                disabled={busy || locked}
+                onClick={() =>
+                  encounter ? onBlocked?.() : onExplore(area.id, chosenMethod)
+                }
+                aria-label={`Explore ${area.name}`}
+              >
+                <Icon name="explore" size={16} /> Explore
+              </button>
+              <button
+                className="btn secondary"
+                disabled={
+                  busy ||
+                  (!idleHere &&
+                    (!tickets ||
+                      locked ||
+                      (!!pendingSummary && !idle)))
+                }
+                onClick={() =>
+                  encounter
+                    ? onBlocked?.()
+                    : onIdle({ region: area.id, method: chosenMethod })
+                }
+                aria-label={`Idle ${area.name}`}
+              >
+                <Icon name="journal" size={16} /> Idle
+              </button>
+            </div>
+          </>
+        )}
+        {areaUnlocked(player, area) && (
+        <TrainerBattles
+          player={player}
+          area={area}
+          tickets={tickets}
+          blocked={busy || !!encounter || !!battleActive}
+          onTrainer={onTrainer}
+          onLeague={onLeague}
+        />
+        )}
+        <AreaSightings player={player} area={area} onSelect={setDexEntry} />
+      </section>,
+    );
+  }
+  const now = Date.now(),
+    badges = badgeCount(player || {}),
+    unlockedHere = (x) => areaUnlocked(player, x);
+  const progress = Object.fromEntries(
+    kantoAreas.map((x) => [x.id, areaProgress(player, x, now)]),
+  );
+  const filtering = query.trim() !== "" || filter !== "All" || gapsOnly;
+  const matches = (x) =>
+    (filter === "All" || x.kind === filter) &&
+    x.name.toLowerCase().includes(query.trim().toLowerCase()) &&
+    (!gapsOnly || progress[x.id].missing > 0);
+  // Locked places only show when asked for (or when searching for one by name).
+  const eligible = kantoAreas.filter(
+    (x) => matches(x) && (showLocked || query.trim() || unlockedHere(x)),
+  );
+  const hiddenLocked = kantoAreas.filter((x) => matches(x) && !unlockedHere(x)).length;
+  const todo = (x) => progress[x.id].missing + 2 * progress[x.id].trainersLeft;
+  const flat =
+    sort === "recent"
+      ? [...eligible].sort((p1, p2) => {
+          const r1 = recents.indexOf(p1.id),
+            r2 = recents.indexOf(p2.id);
+          return (r1 < 0 ? 99 : r1) - (r2 < 0 ? 99 : r2) || p1.order - p2.order;
+        })
+      : sort === "todo"
+        ? [...eligible].sort((p1, p2) => todo(p2) - todo(p1) || p1.order - p2.order)
+        : null;
+  const grouped = !filtering && sort === "order";
+  const chapters = grouped
+    ? Array.from({ length: 9 }, (_, n) => chapterOf(eligible, n)).filter((c) => c.areas.length)
+    : [];
+  // Explored = you have caught or beaten a wild Pokémon there. Gyms have no wild
+  // Pokémon, so they count once you hold their badge (the League: the Champion).
+  const wildDone = new Set(player?.quests?.totals?.areas || []);
+  const isExplored = (x) => {
+    if (wildDone.has(x.id)) return true;
+    const gym = gymAt(x.id);
+    if (gym) return (player?.badges || []).includes(gym.badge);
+    if (x.id === "pokemon-league") return !!player?.trainerBattles?.rival?.done?.includes("champion");
+    return false;
+  };
+  const explored = { has: (id) => isExplored(kantoAreas.find((a) => a.id === id)) };
+  const isOpen = (c) =>
+    chapterOpen[c.badges] ?? (c.badges === badges || c.areas.some((x) => isNewArea(player, x)));
+  const pickArea = (x) => {
+    setSelected(x.id);
+    setMethod(null);
+    if (isNewArea(player, x)) onSeen?.(x.id);
+    const next = [x.id, ...recents.filter((id) => id !== x.id)].slice(0, 6);
+    setRecents(next);
+    writeList(RECENT_KEY, next);
+    window.scrollTo(0, 0);
+  };
+  const setShowLocked = (on) => {
+    setShowLockedState(on);
+    try {
+      localStorage.setItem(LOCKED_KEY, on ? "1" : "0");
+    } catch {}
+  };
+  // Pinned places first, then places you have not visited, then the places
+  // where a visit would add the most (Pokémon to catch, trainers to beat).
+  const upNext = (() => {
+    if (filtering) return [];
+    const open = kantoAreas.filter(
+        (x) => unlockedHere(x) && (!x.tables.length || unlockedLevelRange(x, player)),
+      ),
+      byId = (id) => open.find((x) => x.id === id),
+      pinned = favorites.map(byId).filter(Boolean),
+      rest = open.filter((x) => !favorites.includes(x.id)),
+      score = (x) => todo(x),
+      fresh = rest
+        .filter((x) => !explored.has(x.id) || isNewArea(player, x))
+        .sort((p1, p2) => score(p2) - score(p1) || p1.order - p2.order),
+      busy = rest
+        .filter((x) => explored.has(x.id) && !isNewArea(player, x) && score(x) > 0)
+        .sort((p1, p2) => score(p2) - score(p1) || p1.order - p2.order);
+    const label = (x, kind) => {
+      const g = progress[x.id];
+      if (kind === "Pinned") return "Pinned";
+      if (g.missing > 0) return `${g.missing} to catch`;
+      return g.trainersLeft > 0 ? `${g.trainersLeft} trainer${g.trainersLeft === 1 ? "" : "s"}` : "Unvisited";
+    };
+    return [
+      ...pinned.map((x) => [x, "Pinned"]),
+      ...fresh.map((x) => [x, "New"]),
+      ...busy.map((x) => [x, "Todo"]),
+    ]
+      .slice(0, 8)
+      .map(([x, kind]) => [x, label(x, kind), kind]);
+  })();
+  const row = (x) => {
+    const g = progress[x.id];
+    return (
+      <div className="kanto-row" key={x.id}>
+        <button
+          className="panel kanto-location"
+          data-locked={!unlockedHere(x)}
+          onClick={() => pickArea(x)}
+          aria-label={`Open ${x.name}`}
+        >
+          <Avatar area={x} />
+          <div>
+            <strong>
+              {x.name}
+              {isNewArea(player, x) && <span className="new-pill">New</span>}
+            </strong>
+            <small>
+              {gymAt(x.id)
+                ? `${gymAt(x.id).name} · ${gymAt(x.id).badgeName}`
+                : (
+                    <>
+                      {x.kind === "City / town" ? "City / Town" : x.kind} ·{" "}
+                      {unlockedHere(x) ? range(x, player) : "Locked"}
+                    </>
+                  )}
+            </small>
+            {unlockedHere(x) && (!isExplored(x) || g.total > 0 || g.trainersLeft > 0) && (
+              <small className="area-progress">
+                {!isExplored(x) && <span className="unexplored">Not explored yet</span>}
+                {g.total > 0 && (
+                  <span data-done={g.missing === 0}>
+                    Caught {g.caught}/{g.total}
+                  </span>
+                )}
+                {g.trainersLeft > 0 && (
+                  <span>
+                    {g.trainersLeft} trainer{g.trainersLeft === 1 ? "" : "s"} left
+                  </span>
+                )}
+              </small>
+            )}
+          </div>
+          {unlockedHere(x) ? <Icon name="chevron" /> : <Icon name="lock" size={18} />}
+        </button>
+      </div>
+    );
+  };
+  return shell(
+    <section className="kanto-browser">
+      {heading("Kanto", "Back to Regions")}
+      {resumeBanner}
+      <BadgeCase player={player} />
+      <div className="location-filters">
+        <label className="area-search">
+          <span className="sr-only">Find a location</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Route, city or landmark"
+          />
+        </label>
+        <AppSelect
+          label="Location type"
+          hideLabel
+          fitContent
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        >
+          {["All", "Route", "City / town", "Landmark"].map((f) => (
+            <option key={f} value={f}>
+              {f === "Route"
+                ? "Routes"
+                : f === "City / town"
+                  ? "City / Town"
+                  : f === "Landmark"
+                    ? "Landmarks"
+                    : f}
+            </option>
+          ))}
+        </AppSelect>
+      </div>
+      <div className="location-options">
+        <button
+          className="chip-toggle ball-toggle"
+          aria-pressed={gapsOnly}
+          aria-label="Only places with Pokémon you have not caught"
+          title="New Pokémon here"
+          onClick={() => setGapsOnly(!gapsOnly)}
+        >
+          <Icon name="ball" size={24} />
+        </button>
+        <AppSelect
+          label="Sort"
+          hideLabel
+          fitContent
+          value={sort}
+          onChange={(e) => setSort(e.target.value)}
+        >
+          <option value="order">Game order</option>
+          <option value="recent">Recently visited</option>
+          <option value="todo">Most to do</option>
+        </AppSelect>
+      </div>
+      {upNext.length > 0 && (
+        <section className="up-next" aria-label="Up next">
+          <h2>Up next</h2>
+          <div className="up-next-strip" data-gesture-lock>
+            {upNext.map(([x, tag, kind]) => (
+              <button key={x.id} className="up-next-tile" onClick={() => pickArea(x)}>
+                <Avatar area={x} />
+                <strong>{x.name}</strong>
+                <small data-tag={kind}>{tag}</small>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      <div className="kanto-locations">
+        {grouped
+          ? chapters.map((c) => {
+              const open = isOpen(c),
+                seen = c.areas.filter((x) => explored.has(x.id)).length;
+              return (
+                <section className="kanto-chapter" key={c.badges}>
+                  <button
+                    className="chapter-head"
+                    aria-expanded={open}
+                    onClick={() => setChapterOpen({ ...chapterOpen, [c.badges]: !open })}
+                  >
+                    <span>
+                      <strong>{c.title}</strong>
+                      <small>
+                        {c.badges === 0 ? "From the start" : `${c.badges} badge${c.badges === 1 ? "" : "s"}`}
+                        {" · "}
+                        {seen} of {c.areas.length} explored
+                      </small>
+                    </span>
+                    {c.areas.every((x) => !unlockedHere(x)) ? (
+                      <Icon name="lock" size={18} />
+                    ) : (
+                      <Icon name={open ? "up" : "down"} size={18} />
+                    )}
+                  </button>
+                  {open && c.areas.map(row)}
+                </section>
+              );
+            })
+          : (flat || eligible).map(row)}
+      </div>
+      {hiddenLocked > 0 && !query.trim() && (
+        <p className="locked-note">
+          {showLocked ? (
+            <button className="link-button" onClick={() => setShowLocked(false)}>
+              Hide locked locations
+            </button>
+          ) : (
+            <>
+              {hiddenLocked} more location{hiddenLocked === 1 ? "" : "s"} locked.{" "}
+              <button className="link-button" onClick={() => setShowLocked(true)}>
+                Show locked
+              </button>
+            </>
+          )}
+        </p>
+      )}
+      {!eligible.length && <p>No matching locations.</p>}
+    </section>,
+  );
+}

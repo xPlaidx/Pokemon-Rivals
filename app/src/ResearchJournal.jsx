@@ -1,0 +1,318 @@
+import { QUEST_SPECIES } from "./quest-ready";
+import { BackButton, SwipePage } from "./ui";
+import React, { useEffect, useRef, useState } from "react";
+import { ITEMS } from "../shared/items.js";
+import { Sprite, FitSprite, Icon } from "./art";
+import RewardChips from "./RewardChips";
+import QuestArt from "./QuestArt";
+import {
+  LEGENDARIES,
+  questGoals,
+  legendaryGoals,
+  permitStatus,
+  chainViews,
+  CHAINS,
+} from "../shared/research-quests.js";
+// Resets happen at 00:00 UTC (Mondays for weekly); show that moment in the
+// player's own timezone.
+function resetLabel(period) {
+  const now = new Date();
+  const next = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
+  );
+  if (period === "weekly")
+    next.setUTCDate(next.getUTCDate() + ((8 - next.getUTCDay()) % 7));
+  const time = next.toLocaleTimeString([], {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  });
+  if (period === "daily") return time === "" ? "at midnight UTC" : `at ${time}`;
+  return `${next.toLocaleDateString([], { weekday: "long" })} at ${time}`;
+}
+// One quest: picture, title, task and count on top, a progress bar, then the reward as chips.
+export function QuestCard({ elementId, art, title, task, value, target, reward, ready, extra, fresh, ariaLabel, action, tab }) {
+  const shown = Math.min(value, target),
+    pct = target ? Math.round((100 * shown) / target) : 0;
+  return (
+    <article className="panel quest-card" id={elementId} data-ready={ready} aria-label={ariaLabel}>
+      <header className="quest-head">
+        <span className="quest-art">{art}</span>
+        <div className="quest-titles">
+          <h2>
+            {title}
+            {fresh && (
+              <span className="new-quest-badge" role="status">
+                New
+              </span>
+            )}
+          </h2>
+          <p className="quest-task">{task}</p>
+        </div>
+        <span className="quest-count" aria-label={`${shown} of ${target}`}>
+          <b>{shown}</b>/{target}
+        </span>
+      </header>
+      {extra && <div className="quest-extra">{extra}</div>}
+      <div className="quest-bar" role="progressbar" aria-valuemin={0} aria-valuemax={target} aria-valuenow={shown} aria-label={task}>
+        <i style={{ width: `${pct}%` }} />
+      </div>
+      <div className="quest-reward">
+        <span className="quest-reward-label">Reward</span>
+        <RewardChips reward={reward} />
+      </div>
+      {action}
+    </article>
+  );
+}
+function Progress({ value, target, text }) {
+  return (
+    <div className="research-objective">
+      <div>
+        <span>{text}</span>
+        <strong>
+          {Math.min(value, target)}/{target}
+        </strong>
+      </div>
+      <progress
+        value={Math.min(value, target)}
+        max={target}
+        aria-label={text}
+      />
+    </div>
+  );
+}
+export default function ResearchJournal({
+  player,
+  back,
+  busy,
+  blocked,
+  onBlocked,
+  onClaim,
+  onClaimAll,
+  onPermit,
+  onEncounter,
+  onSimulate,
+  freshQuests = [],
+  onQuestsSeen,
+  initialTab = "daily",
+}) {
+  const [tab, setTab] = useState(initialTab);
+  // Quests that opened since the player last looked keep a "New" badge for
+  // this visit.
+  const freshNow = useRef(freshQuests);
+  useEffect(() => {
+    onQuestsSeen?.();
+  }, []);
+  const p = JSON.parse(JSON.stringify(player)); // Rendering never mutates the saved player while calculating period views.
+  const q = p.quests;
+  if (!q) return null;
+  const claimable = {
+    daily: questGoals(p, "daily").filter(
+      (g) => g.value >= g.target && !q.daily.claimed.includes(g.id),
+    ).length,
+    weekly: questGoals(p, "weekly").filter(
+      (g) => g.value >= g.target && !q.weekly.claimed.includes(g.id),
+    ).length,
+    legendary: LEGENDARIES.filter(
+      (l) =>
+        q.legends[l.id].discovered &&
+        q.legends[l.id].firstClaimed &&
+        !permitStatus(p, l.id),
+    ).length,
+  };
+  // Everything Claim All will collect (legendary permits are earned separately).
+  // A chain can have several steps ready at once (they are claimed in order).
+  const readyTotal = claimable.daily + claimable.weekly;
+  return (
+    <SwipePage
+      back={back}
+      className="research-journal"
+    >
+      <header className="subpage-heading">
+        <BackButton label="Back to Home" onClick={back} />
+        <h1 className="page-title">
+          <Icon name="journal" size={26} />
+          Journal
+        </h1>
+        {readyTotal > 0 && (
+        <button
+          className="btn primary journal-claim-all"
+          disabled={busy || readyTotal === 0}
+          onClick={() => (blocked ? onBlocked?.() : onClaimAll?.())}
+        >
+          Claim All ({readyTotal})
+        </button>
+        )}
+      </header>
+      {(tab === "daily" || tab === "weekly") && (
+        <p className="research-reset">
+          {tab === "daily" ? "Daily" : "Weekly"} objectives reset{" "}
+          {resetLabel(tab)}.
+          <br />
+          Idle Expeditions count when results resolve.
+        </p>
+      )}
+      <div className="segmented" role="group" aria-label="Research category">
+        {["daily", "weekly", "legendary"].map((id) => (
+          <button
+            key={id}
+            className={id === tab ? "active" : ""}
+            aria-pressed={id === tab}
+            onClick={() => setTab(id)}
+          >
+            <span className="tab-label">
+              {id[0].toUpperCase() + id.slice(1)}
+              {claimable[id] > 0 && (
+                <span
+                  className="claim-count"
+                  aria-label={`${claimable[id]} ready to claim`}
+                >
+                  {claimable[id]}
+                </span>
+              )}
+            </span>
+          </button>
+        ))}
+      </div>
+      {tab !== "legendary" ? (
+        <>
+          {p.simulated && (
+            <button
+              className="btn secondary"
+              disabled={busy}
+              onClick={() =>
+                blocked ? onBlocked?.() : onSimulate({ period: tab })
+              }
+            >
+              Complete objectives (test)
+            </button>
+          )}
+          {questGoals(p, tab).every((goal) =>
+            q[tab].claimed.includes(goal.id),
+          ) && <p>All objectives claimed for this period.</p>}
+          {questGoals(p, tab)
+            .filter((goal) => !q[tab].claimed.includes(goal.id))
+            .map((goal) => {
+              const ready = goal.value >= goal.target;
+              return (
+                <QuestCard
+                  key={`${q[tab].key}-${goal.id}`}
+                  art={<QuestArt id={goal.id} seed={`${tab}:${q[tab].key}`} />}
+                  title={goal.title}
+                  fresh={freshNow.current.includes(`${tab}:${goal.id}`)}
+                  task={goal.text}
+                  value={goal.value}
+                  target={goal.target}
+                  reward={goal.rewards}
+                  ready={ready}
+                  action={
+                    ready && (
+                      <button
+                        className="btn primary claim-ready"
+                        disabled={busy}
+                        onClick={() =>
+                          blocked ? onBlocked?.() : onClaim({ period: tab, key: q[tab].key, id: goal.id })
+                        }
+                      >
+                        Claim reward
+                      </button>
+                    )
+                  }
+                />
+              );
+            })}
+        </>
+      ) : (
+        <>
+          <p className="research-reset">
+            Finish an investigation, then its permit research, to earn a
+            permit. There is only one of each legendary to catch.
+          </p>
+          {LEGENDARIES.map((l) => {
+            const s = q.legends[l.id],
+              status = permitStatus(p, l.id),
+              goals = legendaryGoals(p, l.id);
+            return (
+              <article
+                key={l.id}
+                className="panel legendary-research"
+                aria-label={`${l.species} research`}
+              >
+                <div className="legendary-heading">
+                  <Sprite species={l.species} size={72} />
+                  <div>
+                    <h2>{l.species}</h2>
+                    <p>{l.title}</p>
+                    <small>
+                      {l.location} · Lv. {l.level}
+                    </small>
+                  </div>
+                </div>
+                {!s.discovered ? (
+                  <p className="small muted">
+                    {l.id === "mew"
+                      ? "Explore 5 different Kanto locations to discover this."
+                      : `Win or catch in a wild encounter at ${l.location} to discover this.`}
+                  </p>
+                ) : (
+                  <>
+                    <h3>
+                      {s.firstClaimed
+                        ? "Permit research"
+                        : "Investigation objectives"}
+                    </h3>
+                    {goals.map((g, i) => (
+                      <Progress key={i} {...g} />
+                    ))}
+                    {s.firstClaimed && s.attempts > 0 && !s.caughtCount && (
+                      <p className="small muted">
+                        Retry permits open 24h after a failed attempt.
+                      </p>
+                    )}
+                    {s.firstClaimed && status && (
+                      <p className="small muted">{status}</p>
+                    )}
+                  </>
+                )}
+                <div className="legendary-permit">
+                  <strong>Permits: {s.permits}/1</strong>
+                  {s.caughtCount > 0 && <span>Caught</span>}
+                </div>
+                {s.discovered && s.firstClaimed && (
+                  <div className="research-actions">
+                    <button
+                      className={`btn secondary${!busy && !status ? " claim-ready" : ""}`}
+                      disabled={busy || !!status}
+                      onClick={() => (blocked ? onBlocked?.() : onPermit(l.id))}
+                    >
+                      Earn permit
+                    </button>
+                  </div>
+                )}
+                {p.simulated && (
+                  <button
+                    className="btn secondary"
+                    disabled={busy}
+                    onClick={() =>
+                      blocked ? onBlocked?.() : onSimulate({ id: l.id })
+                    }
+                  >
+                    Complete objectives (test)
+                  </button>
+                )}
+                <button
+                  className="btn primary"
+                  disabled={busy || !s.permits || !p.tickets}
+                  onClick={() => (blocked ? onBlocked?.() : onEncounter(l.id))}
+                >
+                  Challenge {l.species} · 1 permit + 1 ticket
+                </button>
+              </article>
+            );
+          })}
+        </>
+      )}
+    </SwipePage>
+  );
+}

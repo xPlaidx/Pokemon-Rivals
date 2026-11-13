@@ -1,0 +1,133 @@
+import { daycareIds } from "./daycare.js";
+// Boxes are 6 wide and 4 tall, and every player starts with 30 of them.
+export const BOX_SIZE = 24;
+export const MIN_BOXES = 30;
+const MIN_SLOTS = BOX_SIZE * MIN_BOXES;
+// Slots are owned Pokémon IDs or null. Party membership and box placement save atomically.
+export function storageSlots(p) {
+  const stored = p.party
+      .filter((c) => !p.teamIds.includes(c.id) && !daycareIds(p).includes(c.id))
+      .map((c) => c.id),
+    allowed = new Set(stored),
+    seen = new Set();
+  const slots = Array.isArray(p.boxSlots)
+    ? p.boxSlots.map((id) => {
+        if (allowed.has(id) && !seen.has(id)) {
+          seen.add(id);
+          return id;
+        }
+        return null;
+      })
+    : [];
+  for (const id of stored)
+    if (!seen.has(id)) {
+      const i = slots.indexOf(null);
+      if (i < 0) slots.push(id);
+      else slots[i] = id;
+      seen.add(id);
+    }
+  while (slots.length > MIN_SLOTS && slots.slice(-BOX_SIZE).every((id) => id === null))
+    slots.length -= BOX_SIZE;
+  while (slots.length < MIN_SLOTS || slots.length % BOX_SIZE) slots.push(null);
+  return slots;
+}
+export function applyParty(p, ids, slots) {
+  if (
+    !Array.isArray(ids) ||
+    !ids.length ||
+    ids.length > 6 ||
+    new Set(ids).size !== ids.length ||
+    ids.some((id) => !p.party.some((c) => c.id === id))
+  )
+    throw Error("Choose one to six owned Pokémon.");
+  if (ids.some((id) => daycareIds(p).includes(id)))
+    throw Error("A Pokémon at the Day Care cannot join your party. Take it back first.");
+  const stored = p.party
+    .filter((c) => !ids.includes(c.id) && !daycareIds(p).includes(c.id))
+    .map((c) => c.id);
+  if (slots !== undefined) {
+    if (
+      !Array.isArray(slots) ||
+      slots.length > Math.max(MIN_SLOTS, Math.ceil(p.party.length / BOX_SIZE) * BOX_SIZE) ||
+      slots.some((id) => id !== null && !stored.includes(id))
+    )
+      throw Error("Choose valid owned Pokémon for box slots.");
+    const occupied = slots.filter((id) => id !== null);
+    if (
+      occupied.length !== stored.length ||
+      new Set(occupied).size !== occupied.length
+    )
+      throw Error("Every stored Pokémon needs one box slot.");
+  }
+  // Validate the entire payload before mutating the player.
+  const next = {
+    ...p,
+    teamIds: [...ids],
+    ...(slots !== undefined ? { boxSlots: [...slots] } : {}),
+  };
+  p.teamIds = next.teamIds;
+  p.boxSlots = storageSlots(next);
+}
+export function planStorageDrop(p, id, zone, index = null) {
+  if (!p.party.some((c) => c.id === id))
+    throw Error("Choose an owned Pokémon.");
+  if (!["party", "box"].includes(zone))
+    throw Error("Drop into your party or box.");
+  const ids = [...p.teamIds],
+    slots = storageSlots(p),
+    partyIndex = ids.indexOf(id),
+    boxIndex = slots.indexOf(id);
+  if (zone === "party") {
+    const target =
+      Number.isInteger(index) && index >= 0 && index < 6 ? index : null;
+    if (partyIndex >= 0) {
+      if (target !== null && target < ids.length)
+        [ids[partyIndex], ids[target]] = [ids[target], ids[partyIndex]];
+    } else {
+      const replaced = target !== null ? ids[target] : undefined;
+      if (!replaced && ids.length >= 6)
+        throw Error("Party full. Drop onto a party Pokémon to swap.");
+      if (replaced) {
+        ids[target] = id;
+        slots[boxIndex] = replaced;
+      } else {
+        ids.push(id);
+        slots[boxIndex] = null;
+      }
+    }
+  } else {
+    const target =
+      Number.isInteger(index) && index >= 0 && index < slots.length
+        ? index
+        : slots.indexOf(null);
+    if (partyIndex >= 0) {
+      if (target >= 0 && slots[target]) {
+        ids[partyIndex] = slots[target];
+        slots[target] = id;
+      } else {
+        if (ids.length <= 1)
+          throw Error("Keep at least one Pokémon in your party.");
+        ids.splice(partyIndex, 1);
+        if (target < 0) slots.push(id);
+        else slots[target] = id;
+      }
+    } else if (target >= 0 && target !== boxIndex) {
+      [slots[boxIndex], slots[target]] = [slots[target], slots[boxIndex]];
+    }
+  }
+  const draft = { ...p };
+  applyParty(draft, ids, slots);
+  return { ids: draft.teamIds, boxSlots: draft.boxSlots };
+}
+
+export function renameBox(p, index, name) {
+  const count = Math.ceil(storageSlots(p).length / BOX_SIZE);
+  if (!Number.isSafeInteger(index) || index < 0 || index >= count)
+    throw Error("Choose an existing box.");
+  if (typeof name !== "string" || /[\u0000-\u001f\u007f]/.test(name))
+    throw Error("Choose a box name.");
+  const clean = name.trim().replace(/\s+/g, " ");
+  if (!clean || [...clean].length > 20)
+    throw Error("Use a box name between 1 and 20 characters.");
+  p.boxNames = { ...(p.boxNames || {}), [index]: clean };
+}

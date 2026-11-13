@@ -1,0 +1,1026 @@
+import { gain } from "./economy.js";
+import {
+  addTrainerXP,
+  awardExploration,
+  badgeCount,
+  trainerLevel,
+} from "./trainer-progress.js";
+import { areaFor } from "./expeditions.js";
+import { oakEvent } from "./oak-requests.js";
+import { grantRewards, shownRewards } from "./rewards.js";
+import { eggWin } from "./eggs.js";
+import { speciesData } from "./game-data.js";
+export const LEGENDARIES = [
+  {
+    id: "articuno",
+    species: "Articuno",
+    title: "A Chill in the Caverns",
+    area: "seafoam-islands",
+    location: "Seafoam Islands",
+    level: 50,
+    minBadges: 6, // Gym badges needed before permit research counts
+    types: ["Water", "Ice"],
+  },
+  {
+    id: "zapdos",
+    species: "Zapdos",
+    title: "Unusual Electrical Activity",
+    area: "power-plant",
+    location: "Power Plant",
+    level: 50,
+    minBadges: 6, // Gym badges needed before permit research counts
+    types: ["Electric"],
+  },
+  {
+    id: "moltres",
+    species: "Moltres",
+    title: "Embers Beyond the Summit",
+    area: "victory-road",
+    location: "Victory Road",
+    level: 50,
+    minBadges: 8, // Gym badges needed before permit research counts
+    types: ["Fire"],
+  },
+  {
+    id: "mewtwo",
+    species: "Mewtwo",
+    title: "The Cerulean Investigation",
+    area: "cerulean-cave",
+    location: "Cerulean Cave",
+    level: 70,
+    minBadges: 8, // Gym badges needed before permit research counts
+    types: [],
+  },
+  {
+    id: "mew",
+    species: "Mew",
+    title: "The Kanto Mystery",
+    area: "pallet-town",
+    location: "Pallet Town",
+    level: 30, // Emerald's Faraway Island Mew (the cartridge level)
+    minBadges: 8, // Gym badges needed before permit research counts
+    types: [],
+  },
+];
+export function periodKeys(now = Date.now()) {
+  const date = new Date(now),
+    day = date.toISOString().slice(0, 10),
+    monday = new Date(day + "T00:00:00Z");
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+  return { day, week: monday.toISOString().slice(0, 10) };
+}
+function stats() {
+  return {
+    catches: 0,
+    defeats: 0,
+    areas: [],
+    types: [],
+    dailyClaims: 0,
+    advancedWins: 0,
+    // Counters for the rotating daily and weekly goals.
+    byType: {},
+    defeatByType: {},
+    species: [],
+    kinds: [],
+    idleCatches: 0,
+    defeats20: 0,
+    idleRuns: 0,
+  };
+}
+// Saves from before the quest pool lack the newer counters.
+function withCounters(s) {
+  const fresh = stats();
+  for (const k of Object.keys(fresh)) s[k] ??= fresh[k];
+  return s;
+}
+function add(set, value) {
+  if (value && !set.includes(value)) set.push(value);
+}
+function initialLegend() {
+  return {
+    discovered: false,
+    firstClaimed: false,
+    permits: 0,
+    attempts: 0,
+    caughtCount: 0,
+    lastAttemptAt: null,
+    repeatWeek: null,
+    support: 0,
+    progress: {
+      visits: 0,
+      typedDefeats: 0,
+      activeClears: 0,
+      lastExpedition: null,
+    },
+  };
+}
+export function ensureResearch(p, now = Date.now()) {
+  const keys = periodKeys(now);
+  p.quests ??= {};
+  const q = p.quests;
+  q.totals ??= stats();
+  q.caughtLegends ??= [];
+  q.legends ??= {};
+  for (const l of LEGENDARIES) q.legends[l.id] ??= initialLegend();
+  for (const [period, key] of [
+    ["daily", keys.day],
+    ["weekly", keys.week],
+  ]) {
+    if (q[period]?.key !== key) {
+      const previous = q[period]?.picks || [];
+      q[period] = { key, stats: stats(), claimed: [], previous };
+    }
+    withCounters(q[period].stats);
+    // The day's (or week's) goals are drawn once and kept, so they never change under the player.
+    if (!q[period].picks) q[period].picks = drawGoals(p, period, q[period]);
+  }
+  withCounters(q.totals);
+  if (q.totals.areas.length >= 5) q.legends.mew.discovered = true;
+  advanceInvestigations(p, q);
+  return q;
+}
+export const GOALS_PER_PERIOD = 4;
+const levelOf = (p) => (p.simulated ? 100 : trainerLevel(p));
+function seeded(text) {
+  let h = 1779033703;
+  for (let i = 0; i < text.length; i++) {
+    h = Math.imul(h ^ text.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// Picks this period's goals from the pool: only quests the trainer's level
+// allows, one easy goal always, never two on the same counter, and goals that
+// were not in the previous period come first. The date is the seed.
+export function drawGoals(p, period, state) {
+  const level = levelOf(p),
+    rand = seeded(`${period}:${state.key}:${p.trainerId || p.name || ""}`),
+    eligible = POOL[period].filter((g) => level >= g.level);
+  // Anything already claimed this period stays in the list.
+  const picks = (state.claimed || []).filter((id) => eligible.some((g) => g.id === id) || POOL[period].some((g) => g.id === id));
+  const order = [...eligible];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const previous = new Set(state.previous || []);
+  order.sort((a, b) => Number(previous.has(a.id)) - Number(previous.has(b.id)));
+  const groups = new Set(picks.map((id) => POOL[period].find((g) => g.id === id)?.group));
+  const take = (g) => {
+    if (picks.includes(g.id)) return;
+    picks.push(g.id);
+    groups.add(g.group);
+  };
+  const easy = order.find((g) => g.tier === "S" && !groups.has(g.group));
+  if (easy && !picks.some((id) => POOL[period].find((g) => g.id === id)?.tier === "S")) take(easy);
+  for (const g of order) {
+    if (picks.length >= GOALS_PER_PERIOD) break;
+    if (!groups.has(g.group)) take(g);
+  }
+  for (const g of order) if (picks.length < GOALS_PER_PERIOD) take(g);
+  return picks;
+}
+export function questGoals(p, period, now = Date.now()) {
+  const q = ensureResearch(p, now),
+    s = q[period].stats,
+    level = levelOf(p),
+    dailyVariant = Math.floor(Date.parse(q.daily.key) / 86400000) % 2;
+  return q[period].picks
+    .map((id) => POOL[period].find((g) => g.id === id))
+    .filter(Boolean)
+    .map((g) => {
+      const goal = g.make(s, level, dailyVariant);
+      return { tier: g.tier, ...goal, rewards: shownRewards(p, tunedRewards(goal.rewards, level, g.tier, period)) };
+    });
+}
+// Rewards grow with the trainer: research and party EXP up to 2.5x by Lv. 76, Poké
+// Balls turn into Great Balls from Lv. 30, the bigger goals add Rare Candy from Lv. 40,
+// and the hardest goals pay Ultra Balls (and weekly tickets) as the trainer climbs.
+export function tunedRewards(rewards, level, tier, period = "daily") {
+  const r = { ...rewards },
+    mult = 1 + Math.min(1.5, (level - 1) / 50);
+  if (r.research) r.research = Math.round(r.research * mult);
+  if (r.xp) r.xp = Math.round(r.xp * mult);
+  if (level >= 30 && r.balls) {
+    r.great = (r.great || 0) + Math.ceil(r.balls / 2);
+    delete r.balls;
+  }
+  if (level >= 40 && tier !== "S")
+    r.items = { ...(r.items || {}), rarecandy: tier === "L" ? 2 : 1 };
+  // Harder goals pay rare things: Ultra Balls from Lv. 20, and weekly large goals pay more tickets late.
+  if (period === "daily") {
+    if (tier === "L" && level >= 20) r.ultra = (r.ultra || 0) + (level >= 40 ? 2 : 1);
+  } else {
+    if (tier === "M" && level >= 20) r.ultra = (r.ultra || 0) + 1;
+    if (tier === "L" && level >= 25) r.ultra = (r.ultra || 0) + (level >= 50 ? 3 : 2);
+    if (tier === "L" && level >= 40) r.tickets = (r.tickets || 0) + 1;
+    if (tier === "L" && level >= 15) r.egg = level >= 40 ? "rare" : "uncommon";
+  }
+  return r;
+}
+// Extra objectives that join the Journal as the trainer levels up. Targets
+// grow with the trainer so a veteran is not handed beginner tasks.
+export const EXTRA_GOALS = {
+  daily: [
+    {
+      id: "sweep",
+      level: 8,
+      make: (s) => ({
+        id: "sweep",
+        title: "Habitat sweep",
+        text: "Explore 2 different locations.",
+        value: s.areas.length,
+        target: 2,
+        level: 8,
+        rewards: { balls: 3, research: 20, xp: 15 },
+      }),
+    },
+    {
+      id: "specialist",
+      level: 12,
+      make: (s) => ({
+        id: "specialist",
+        title: "Type specialist",
+        text: "Catch Pokémon of 2 different types.",
+        value: s.types.length,
+        target: 2,
+        level: 12,
+        rewards: { balls: 3, research: 20, xp: 15 },
+      }),
+    },
+    {
+      id: "veteran",
+      level: 20,
+      make: (s, lv) => {
+        const target = Math.min(10, 5 + Math.floor((lv - 20) / 10));
+        return {
+          id: "veteran",
+          title: "Veteran's round",
+          text: `Defeat ${target} wild Pokémon.`,
+          value: s.defeats,
+          target,
+          level: 20,
+          rewards: { great: 2, research: 30, xp: 25 },
+        };
+      },
+    },
+  ],
+  weekly: [
+    {
+      id: "marathon",
+      level: 15,
+      make: (s, lv) => {
+        const target = Math.min(30, 15 + 5 * Math.floor((lv - 15) / 15));
+        return {
+          id: "marathon",
+          title: "Field marathon",
+          text: `Catch ${target} wild Pokémon.`,
+          value: s.catches,
+          target,
+          level: 15,
+          rewards: { great: 3, research: 80, tickets: 1 },
+        };
+      },
+    },
+    {
+      id: "campaign",
+      level: 22,
+      make: (s, lv) => {
+        const target = Math.min(80, 40 + 10 * Math.floor((lv - 22) / 10));
+        return {
+          id: "campaign",
+          title: "Wild campaign",
+          text: `Defeat ${target} wild Pokémon.`,
+          value: s.defeats,
+          target,
+          level: 22,
+          rewards: { great: 3, research: 70, xp: 60 },
+        };
+      },
+    },
+    {
+      id: "survey",
+      level: 30,
+      make: (s) => ({
+        id: "survey",
+        title: "Deep survey",
+        text: "Win 5 active battles against Lv. 40+ Pokémon.",
+        value: s.advancedWins,
+        target: 5,
+        level: 30,
+        rewards: { great: 4, research: 100, tickets: 1 },
+      }),
+    },
+  ],
+};
+function baseGoals(period, s, dailyVariant, level = 1) {
+  // Count goals grow with the trainer: catches every 20 levels, defeats every 12.
+  const catchN = Math.min(5, 1 + dailyVariant + Math.floor((level - 1) / 20)),
+    defeatN = Math.min(8, 2 + dailyVariant + Math.floor((level - 1) / 12));
+  if (period === "daily")
+    return [
+      {
+        id: "catch",
+        title: "Catch report",
+        text: `Catch ${catchN} wild Pokémon.`,
+        value: s.catches,
+        target: catchN,
+        rewards: { balls: 3, research: 15, xp: 10 },
+      },
+      {
+        id: "defeat",
+        title: "Wild battle study",
+        text: `Defeat ${defeatN} wild Pokémon.`,
+        value: s.defeats,
+        target: defeatN,
+        rewards: { balls: 3, research: 15, xp: 10 },
+      },
+      {
+        id: "explore",
+        title: "Field observations",
+        text: "Finish a wild encounter with a catch or victory in any location.",
+        value: s.areas.length,
+        target: 1,
+        rewards: { balls: 2, research: 10, xp: 10 },
+      },
+    ];
+  if (period === "weekly")
+    return [
+      {
+        id: "explore",
+        title: "Across Kanto",
+        text: "Successfully explore 8 different locations.",
+        value: s.areas.length,
+        target: 8,
+        rewards: { great: 3, research: 60, tickets: 1 },
+      },
+      {
+        id: "daily",
+        title: "Steady research",
+        text: "Claim 4 daily assignments.",
+        value: s.dailyClaims,
+        target: 4,
+        rewards: { great: 3, research: 40, xp: 50 },
+      },
+      {
+        id: "types",
+        title: "Habitat diversity",
+        text: "Catch wild Pokémon covering 4 different types.",
+        value: s.types.length,
+        target: 4,
+        rewards: { great: 2, research: 40, xp: 30 },
+      },
+    ];
+  throw Error("Choose daily or weekly research.");
+}
+// The pool the daily and weekly goals are drawn from. `group` is the counter a
+// goal depends on (never two of one group in a period); `tier` is S (easy), M or L.
+const TIER = {
+  daily: { S: { balls: 3, research: 15, xp: 10 }, M: { great: 2, research: 25, xp: 20 }, L: { great: 3, research: 40, xp: 30 } },
+  weekly: { S: { great: 2, research: 40, xp: 30 }, M: { great: 3, research: 70, xp: 50 }, L: { great: 4, research: 100, tickets: 1 } },
+};
+const sum = (o, types) => types.reduce((n, t) => n + (o?.[t] || 0), 0);
+const catchType = (id, title, types, level, tier = "S") => ({
+  id,
+  title,
+  level,
+  tier,
+  group: "typecatch",
+  make: (s) => ({
+    id,
+    title,
+    text: `Catch ${types.length === 1 ? `a ${types[0]}-type` : `a ${types.slice(0, -1).join(", ")} or ${types.at(-1)}-type`} Pokémon.`,
+    value: sum(s.byType, types),
+    target: 1,
+    rewards: TIER.daily[tier],
+  }),
+});
+const base = (period, id) => (s, lv, v) => baseGoals(period, s, v, lv).find((g) => g.id === id);
+const extra = (period, id) => (s, lv) => EXTRA_GOALS[period].find((g) => g.id === id).make(s, lv);
+export const POOL = {
+  daily: [
+    { id: "catch", level: 1, tier: "S", group: "catches", make: base("daily", "catch") },
+    { id: "defeat", level: 1, tier: "S", group: "defeats", make: base("daily", "defeat") },
+    { id: "explore", level: 1, tier: "S", group: "areas", make: base("daily", "explore") },
+    { id: "sweep", level: 8, tier: "M", group: "areas", make: extra("daily", "sweep") },
+    { id: "specialist", level: 12, tier: "M", group: "types", make: extra("daily", "specialist") },
+    { id: "veteran", level: 20, tier: "L", group: "defeats", make: extra("daily", "veteran") },
+    catchType("water", "Shoreline catch", ["Water"], 1),
+    catchType("grass", "Green thumb", ["Grass"], 1),
+    catchType("bug", "Bug hunt", ["Bug"], 1),
+    catchType("flying", "Sky watch", ["Flying"], 1),
+    catchType("poisonground", "Down in the dirt", ["Poison", "Ground"], 3),
+    catchType("elemental", "Elemental find", ["Fire", "Electric", "Ice"], 5, "M"),
+    catchType("rarefind", "Rare type find", ["Psychic", "Fighting", "Rock"], 8, "M"),
+    {
+      id: "normalfoe",
+      level: 1,
+      tier: "S",
+      group: "typedefeat",
+      make: (s) => ({
+        id: "normalfoe",
+        title: "Everyday opponents",
+        text: "Defeat 2 Normal-type Pokémon.",
+        value: s.defeatByType?.Normal || 0,
+        target: 2,
+        rewards: TIER.daily.S,
+      }),
+    },
+    {
+      id: "level20",
+      level: 10,
+      tier: "M",
+      group: "levelfoe",
+      make: (s) => ({
+        id: "level20",
+        title: "Tougher foes",
+        text: "Defeat a wild Pokémon of Lv. 20 or higher.",
+        value: s.defeats20 || 0,
+        target: 1,
+        rewards: TIER.daily.M,
+      }),
+    },
+    {
+      id: "level40",
+      level: 20,
+      tier: "L",
+      group: "levelfoe",
+      make: (s) => ({
+        id: "level40",
+        title: "Advanced report",
+        text: "Win an active battle against a Lv. 40+ wild Pokémon.",
+        value: s.advancedWins,
+        target: 1,
+        rewards: TIER.daily.L,
+      }),
+    },
+    {
+      id: "idlecatch",
+      level: 5,
+      tier: "M",
+      group: "idle",
+      make: (s) => ({
+        id: "idlecatch",
+        title: "Away team",
+        text: "Have an idle expedition catch a Pokémon.",
+        value: s.idleCatches || 0,
+        target: 1,
+        rewards: TIER.daily.M,
+      }),
+    },
+  ],
+  weekly: [
+    { id: "explore", level: 1, tier: "M", group: "areas", make: base("weekly", "explore") },
+    { id: "daily", level: 1, tier: "M", group: "claims", make: base("weekly", "daily") },
+    { id: "types", level: 1, tier: "M", group: "types", make: base("weekly", "types") },
+    {
+      id: "collector",
+      level: 1,
+      tier: "M",
+      group: "species",
+      make: (s) => ({
+        id: "collector",
+        title: "Collector's week",
+        text: "Catch 8 different species.",
+        value: s.species?.length || 0,
+        target: 8,
+        rewards: TIER.weekly.M,
+      }),
+    },
+    {
+      id: "typefocus",
+      level: 5,
+      tier: "M",
+      group: "typecatch",
+      make: (s) => ({
+        id: "typefocus",
+        title: "Type focus",
+        text: "Catch 3 Pokémon that share a type.",
+        value: Math.max(0, ...Object.values(s.byType || {})),
+        target: 3,
+        rewards: TIER.weekly.M,
+      }),
+    },
+    {
+      id: "terrain",
+      level: 5,
+      tier: "S",
+      group: "areas",
+      make: (s) => ({
+        id: "terrain",
+        title: "Varied terrain",
+        text: "Explore a route, a town and a landmark.",
+        value: s.kinds?.length || 0,
+        target: 3,
+        rewards: TIER.weekly.S,
+      }),
+    },
+    {
+      id: "idlehaul",
+      level: 10,
+      tier: "M",
+      group: "idle",
+      make: (s) => ({
+        id: "idlehaul",
+        title: "Idle haul",
+        text: "Catch 5 Pokémon through idle expeditions.",
+        value: s.idleCatches || 0,
+        target: 5,
+        rewards: TIER.weekly.M,
+      }),
+    },
+    { id: "marathon", level: 15, tier: "L", group: "catches", make: extra("weekly", "marathon") },
+    { id: "campaign", level: 22, tier: "L", group: "defeats", make: extra("weekly", "campaign") },
+    { id: "survey", level: 30, tier: "L", group: "levelfoe", make: extra("weekly", "survey") },
+  ],
+};
+// Quest chains: a ladder of steps that open one after another, each paying a
+// little more. Progress is the player's lifetime total, so a veteran simply
+// claims the steps they have already earned, in order.
+export const CHAINS = [
+  {
+    id: "notes",
+    title: "Field Notes",
+    blurb: "Register Pokémon in the Pokédex.",
+    species: "Oddish",
+    value: (p) => p.pokedex?.caught?.length || 0,
+    steps: [
+      { target: 10, text: "Register 10 Pokémon.", rewards: { balls: 5, research: 30 } },
+      { target: 25, text: "Register 25 Pokémon.", rewards: { great: 3, research: 60, ultra: 2 } },
+      { target: 50, text: "Register 50 Pokémon.", rewards: { great: 5, research: 120, tickets: 1, items: { maxrevive: 1 }, ultra: 4 } },
+      { target: 100, text: "Register 100 Pokémon.", rewards: { great: 8, research: 250, tickets: 2, ultra: 6, egg: "uncommon" } },
+      { target: 151, text: "Complete the Kanto Pokédex.", rewards: { great: 15, research: 600, tickets: 3, items: { shinycharm: 1 }, ultra: 15, master: 1, egg: "legendary" } },
+    ],
+  },
+  {
+    id: "trail",
+    title: "Trailblazer",
+    blurb: "Successfully explore new Kanto locations.",
+    species: "Pidgey",
+    value: (p) => p.quests?.totals?.areas?.length || 0,
+    steps: [
+      { target: 5, text: "Explore 5 locations.", rewards: { balls: 5, research: 30 } },
+      { target: 10, text: "Explore 10 locations.", rewards: { great: 3, research: 60 } },
+      { target: 20, text: "Explore 20 locations.", rewards: { great: 5, research: 120, tickets: 1, ultra: 3, egg: "uncommon" } },
+      { target: 35, text: "Explore 35 locations.", rewards: { great: 8, research: 250, tickets: 2, items: { maxelixir: 1 }, ultra: 5 } },
+      { target: 50, text: "Explore 50 locations.", rewards: { great: 12, research: 500, tickets: 3, ultra: 10 } },
+    ],
+  },
+  {
+    id: "road",
+    title: "Gym Road",
+    blurb: "Earn Kanto Gym badges.",
+    species: "Pikachu",
+    value: (p) => badgeCount(p),
+    steps: [
+      { target: 1, text: "Earn your first badge.", rewards: { great: 3, research: 80 } },
+      { target: 2, text: "Earn 2 badges.", rewards: { great: 4, research: 120 } },
+      { target: 4, text: "Earn 4 badges.", rewards: { great: 6, research: 200, tickets: 1, ultra: 3 } },
+      { target: 6, text: "Earn 6 badges.", rewards: { great: 8, research: 300, tickets: 2, items: { revivalherb: 1 }, ultra: 5, egg: "rare" } },
+      { target: 8, text: "Earn all 8 badges.", rewards: { great: 15, research: 600, tickets: 3, ultra: 12 } },
+    ],
+  },
+  {
+    id: "rank",
+    title: "Trainer Rank",
+    blurb: "Raise your Trainer level.",
+    species: "Eevee",
+    value: (p) => (p.simulated ? 100 : trainerLevel(p)),
+    steps: [
+      { target: 10, text: "Reach Trainer Lv. 10.", rewards: { balls: 8, research: 50 } },
+      { target: 20, text: "Reach Trainer Lv. 20.", rewards: { great: 5, research: 120 } },
+      { target: 30, text: "Reach Trainer Lv. 30.", rewards: { great: 8, research: 220, tickets: 1, ultra: 3 } },
+      { target: 40, text: "Reach Trainer Lv. 40.", rewards: { great: 10, research: 350, tickets: 2, items: { sacredash: 1 }, ultra: 6 } },
+      { target: 50, text: "Reach Trainer Lv. 50.", rewards: { great: 15, research: 600, tickets: 3, ultra: 12, master: 1 } },
+    ],
+  },
+  {
+    id: "away",
+    title: "Away Team",
+    blurb: "Finish idle expeditions.",
+    species: "Slowpoke",
+    value: (p) => Math.max(p.quests?.totals?.idleRuns || 0, p.idleHistory?.length || 0),
+    steps: [
+      { target: 1, text: "Finish an idle expedition.", rewards: { balls: 5, research: 30 } },
+      { target: 5, text: "Finish 5 idle expeditions.", rewards: { great: 3, research: 60 } },
+      { target: 15, text: "Finish 15 idle expeditions.", rewards: { great: 5, research: 120, tickets: 1, items: { elixir: 2 }, ultra: 3, egg: "common" } },
+      { target: 30, text: "Finish 30 idle expeditions.", rewards: { great: 8, research: 250, tickets: 2, ultra: 6 } },
+      { target: 60, text: "Finish 60 idle expeditions.", rewards: { great: 12, research: 500, tickets: 3, items: { maxelixir: 1 }, ultra: 10 } },
+    ],
+  },
+  {
+    id: "circuit",
+    title: "Trainer Circuit",
+    blurb: "Win trainer battles.",
+    species: "Machop",
+    value: (p) =>
+      Object.values(p.trainerBattles?.trainers || {}).reduce((n, t) => n + (t.wins || 0), 0) +
+      (p.trainerBattles?.rival?.done?.length || 0),
+    steps: [
+      { target: 1, text: "Win a trainer battle.", rewards: { balls: 5, research: 30 } },
+      { target: 5, text: "Win 5 trainer battles.", rewards: { great: 3, research: 60 } },
+      { target: 15, text: "Win 15 trainer battles.", rewards: { great: 5, research: 120, items: { hyperpotion: 2 }, ultra: 3 } },
+      { target: 30, text: "Win 30 trainer battles.", rewards: { great: 8, research: 250, tickets: 2, items: { revive: 2 }, ultra: 6, egg: "uncommon" } },
+      { target: 60, text: "Win 60 trainer battles.", rewards: { great: 12, research: 500, tickets: 3, items: { maxrevive: 1 }, ultra: 12 } },
+    ],
+  },
+  {
+    id: "sparkle",
+    title: "Shiny Hunter",
+    blurb: "Own shiny Pokémon.",
+    species: "Gyarados",
+    shiny: true,
+    value: (p) => (p.party || []).filter((c) => c.shiny).length,
+    steps: [
+      { target: 1, text: "Own a shiny Pokémon.", rewards: { great: 5, research: 100, tickets: 1 } },
+      { target: 2, text: "Own 2 shiny Pokémon.", rewards: { great: 8, research: 200, tickets: 1, ultra: 5 } },
+      { target: 3, text: "Own 3 shiny Pokémon.", rewards: { great: 10, research: 350, tickets: 2, ultra: 8, egg: "rare" } },
+      { target: 5, text: "Own 5 shiny Pokémon.", rewards: { great: 15, research: 600, tickets: 3, items: { revivalherb: 1 }, ultra: 15, master: 1, egg: "legendary" } },
+    ],
+  },
+  {
+    id: "eggstudy",
+    title: "Oak's Egg Study",
+    blurb: "Hatch eggs so Oak can learn how to find better ones. Each step improves the rarity of the eggs you get.",
+    species: "Chansey",
+    value: (p) => p.eggs?.hatchedTotal || 0,
+    steps: [
+      { target: 20, text: "Hatch 20 eggs.", rewards: { great: 6, research: 400, eggLuck: 1 } },
+      { target: 50, text: "Hatch 50 eggs.", rewards: { ultra: 8, research: 900, eggLuck: 2 } },
+      { target: 100, text: "Hatch 100 eggs.", rewards: { ultra: 15, research: 2000, tickets: 3, eggLuck: 3 } },
+    ],
+  },
+  {
+    id: "incubatortrials",
+    title: "Oak's Incubator Trials",
+    blurb: "Hatch Rare and Legendary eggs. Oak upgrades your incubators to the Magma Armor incubator, then to the Flame Body incubator, so eggs hatch faster.",
+    species: "Dratini",
+    image: "professor-oak.png",
+    value: (p) => p.eggs?.hatchedRare || 0,
+    steps: [
+      { target: 10, text: "Hatch 10 Rare or Legendary eggs.", rewards: { ultra: 10, research: 1500, tickets: 2, incubator: 1 } },
+      { target: 25, text: "Hatch 25 Rare or Legendary eggs.", rewards: { ultra: 20, research: 4000, tickets: 4, items: { rarecandy: 5 }, incubator: 2 } },
+    ],
+  },
+];
+export function chainViews(p, now = Date.now()) {
+  const q = ensureResearch(p, now);
+  q.chains ??= {};
+  return CHAINS.map((c) => {
+    const claimed = q.chains[c.id]?.claimed || 0,
+      step = c.steps[claimed] || null,
+      // A simulated account can finish the current step with the test button.
+      forced = !!step && q.chains[c.id]?.force === claimed,
+      value = forced ? Math.max(c.value(p), step.target) : c.value(p);
+    return {
+      id: c.id,
+      title: c.title,
+      blurb: c.blurb,
+      species: c.species,
+      shiny: !!c.shiny,
+      image: c.image || null,
+      claimed,
+      total: c.steps.length,
+      done: claimed >= c.steps.length,
+      value,
+      target: step?.target,
+      text: step?.text,
+      rewards: step ? shownRewards(p, step.rewards) : step?.rewards,
+      ready: !!step && value >= step.target,
+    };
+  });
+}
+function claimChain(p, body, now) {
+  const q = ensureResearch(p, now);
+  q.chains ??= {};
+  const view = chainViews(p, now).find((c) => c.id === body.id);
+  if (!view) throw Error("Chain not found.");
+  if (view.done) throw Error("This chain is complete.");
+  if (!view.ready) throw Error("Complete the current step first.");
+  const rewards = view.rewards;
+  q.chains[view.id] = { claimed: view.claimed + 1 };
+  addTrainerXP(p, 100, "quests");
+  addTrainerXP(p, rewards.research || 0, "research");
+  // The Shiny Charm is only ever held once; Ultra Balls become Great Balls until they are usable.
+  return grantRewards(p, rewards);
+}
+export function claimResearch(p, body, now = Date.now()) {
+  if (body.period === "chain") return claimChain(p, body, now);
+  if (!["daily", "weekly"].includes(body.period))
+    throw Error("Choose daily or weekly research.");
+  const q = ensureResearch(p, now),
+    period = q[body.period];
+  if (body.key !== period.key)
+    throw Error("This research period has refreshed.");
+  const goal = questGoals(p, body.period, now).find((g) => g.id === body.id);
+  if (!goal) throw Error("Research assignment not found.");
+  if (period.claimed.includes(goal.id))
+    throw Error("This reward has already been claimed.");
+  if (goal.value < goal.target)
+    throw Error("Complete the research objectives first.");
+  period.claimed.push(goal.id);
+  addTrainerXP(p, body.period === "weekly" ? 250 : 50, "quests");
+  addTrainerXP(p, goal.rewards.research || 0, "research");
+  const given = grantRewards(p, goal.rewards);
+  if (goal.rewards.xp) gain(p, goal.rewards.xp);
+  if (body.period === "daily") q.weekly.stats.dailyClaims++;
+  return { ...given, ...(goal.rewards.xp ? { xp: goal.rewards.xp } : {}) };
+}
+// Call only after a real wild catch/defeat, once in the same save as its ordinary rewards.
+export function recordResearch(p, event, now = Date.now()) {
+  if (!["catch", "defeat"].includes(event.kind)) return;
+  event = { ...event, area: areaFor(event.area)?.id || event.area };
+  oakEvent(p, event, now);
+  eggWin(p); // every catch or defeat counts toward the eggs in incubators
+  if (!event.legendary) awardExploration(p, event.area);
+  const q = ensureResearch(p, now),
+    types = speciesData(event.species)?.types || [];
+  const kind = areaFor(event.area)?.kind;
+  for (const s of [q.totals, q.daily.stats, q.weekly.stats]) {
+    s[event.kind === "catch" ? "catches" : "defeats"]++;
+    if (!event.legendary) {
+      add(s.areas, event.area);
+      add(s.kinds, kind);
+    }
+    if (event.kind === "catch") {
+      for (const type of types) s.byType[type] = (s.byType[type] || 0) + 1;
+      add(s.species, event.species);
+      if (!event.active) s.idleCatches++;
+    } else {
+      for (const type of types) s.defeatByType[type] = (s.defeatByType[type] || 0) + 1;
+      if (event.level >= 20) s.defeats20++;
+    }
+    if (event.kind === "catch") for (const type of types) add(s.types, type);
+    if (
+      event.active &&
+      event.kind === "defeat" &&
+      event.level >= 40 &&
+      !event.legendary
+    )
+      s.advancedWins++;
+  }
+  if (event.legendary) {
+    const state = q.legends[event.legendary];
+    if (state && event.kind === "catch") {
+      state.caughtCount++;
+      add(q.caughtLegends, event.legendary);
+    }
+  } else
+    for (const l of LEGENDARIES) {
+      const state = q.legends[l.id];
+      if (event.area === l.area && l.id !== "mew") state.discovered = true;
+      if (!state.discovered) continue;
+      if (event.area === l.area) {
+        if (state.progress.lastExpedition !== event.expeditionId) {
+          state.progress.visits++;
+          state.progress.lastExpedition = event.expeditionId;
+        }
+        if (event.active) state.progress.activeClears++;
+      }
+      if (
+        event.kind === "defeat" &&
+        (state.firstClaimed || types.some((type) => l.types.includes(type)))
+      )
+        state.progress.typedDefeats++;
+    }
+  if (q.totals.areas.length >= 5) q.legends.mew.discovered = true;
+  advanceInvestigations(p, q);
+}
+// Phase 1: the investigation itself. Completing it unlocks permit research.
+function investigationGoals(p, l, q, s) {
+  if (l.id === "mewtwo")
+    return [
+      {
+        text: "Successfully explore 20 different Kanto locations.",
+        value: q.totals.areas.length,
+        target: 20,
+      },
+      {
+        text: "Register 60 different Pokémon in the Pokédex.",
+        value: p.pokedex?.caught?.length || 0,
+        target: 60,
+      },
+      {
+        text: "Collect 10 advanced reports: active wild victories at Lv. 40+.",
+        value: q.totals.advancedWins,
+        target: 10,
+      },
+    ];
+  if (l.id === "mew")
+    return [
+      {
+        text: "Successfully explore 30 different Kanto locations.",
+        value: q.totals.areas.length,
+        target: 30,
+      },
+      {
+        text: "Catch wild Pokémon covering 10 different types.",
+        value: q.totals.types.length,
+        target: 10,
+      },
+      {
+        text: "Catch Articuno, Zapdos and Moltres through their research encounters.",
+        value: q.caughtLegends.filter((id) =>
+          ["articuno", "zapdos", "moltres"].includes(id),
+        ).length,
+        target: 3,
+      },
+      {
+        text: "Collect 50 mystery notes from wild catches.",
+        value: q.totals.catches,
+        target: 50,
+      },
+    ];
+  return [
+    {
+      text: `Collect 15 ${l.types.join("/")} observations by defeating matching wild Pokémon.`,
+      value: s.progress.typedDefeats,
+      target: 15,
+    },
+    {
+      text: `Complete 3 successful expeditions at ${l.location}.`,
+      value: s.progress.visits,
+      target: 3,
+    },
+    {
+      text: `Finish 1 active wild encounter at ${l.location} with a catch or victory.`,
+      value: s.progress.activeClears,
+      target: 1,
+    },
+  ];
+}
+// Phase 2: permit research. Completing it lets the player earn a permit.
+function permitGoals(p, l, s) {
+  return [
+    ...(p.simulated
+      ? []
+      : [
+          {
+            text: `Earn ${l.minBadges} Gym badges.`,
+            value: badgeCount(p),
+            target: l.minBadges,
+          },
+        ]),
+    {
+      text: `Complete 2 successful expeditions at ${l.location}.`,
+      value: s.progress.visits,
+      target: 2,
+    },
+    {
+      text: "Collect 5 field observations from wild victories.",
+      value: s.progress.typedDefeats,
+      target: 5,
+    },
+    {
+      text: `Finish 1 active wild encounter at ${l.location} with a catch or victory.`,
+      value: s.progress.activeClears,
+      target: 1,
+    },
+  ];
+}
+function freshProgress() {
+  return { visits: 0, typedDefeats: 0, activeClears: 0, lastExpedition: null };
+}
+// Finishing an investigation does not grant a permit: it unlocks permit
+// research, which starts counting from zero.
+function advanceInvestigations(p, q) {
+  for (const l of LEGENDARIES) {
+    const s = q.legends[l.id];
+    if (!s.discovered || s.firstClaimed) continue;
+    const done =
+      (p.simulated && s.simulatedReady) ||
+      investigationGoals(p, l, q, s).every((g) => g.value >= g.target);
+    if (!done) continue;
+    s.firstClaimed = true;
+    s.simulatedReady = false;
+    s.support = 0;
+    s.progress = freshProgress();
+  }
+}
+export function legendaryGoals(p, id, now = Date.now()) {
+  const l = LEGENDARIES.find((l) => l.id === id);
+  if (!l) throw Error("Legendary investigation not found.");
+  const q = ensureResearch(p, now),
+    s = q.legends[id];
+  if (p.simulated && s.simulatedReady)
+    return [
+      {
+        text: "Simulated permit research completed.",
+        value: 1,
+        target: 1,
+      },
+    ];
+  return s.firstClaimed ? permitGoals(p, l, s) : investigationGoals(p, l, q, s);
+}
+export function permitStatus(p, id, now = Date.now()) {
+  const q = ensureResearch(p, now),
+    s = q.legends[id];
+  if (!s) throw Error("Legendary investigation not found.");
+  if (!s.discovered) return "Discover this investigation first.";
+  // Like the cartridge, there is exactly one of each legendary to catch.
+  if (s.caughtCount > 0 || q.caughtLegends.includes(id))
+    return "Caught. There is only one of each legendary.";
+  if (s.permits >= 1)
+    return "You already hold a permit. Use it before earning another.";
+  if (!s.firstClaimed) return "Complete the investigation first.";
+  if (
+    s.firstClaimed &&
+    s.caughtCount > 0 &&
+    s.repeatWeek === periodKeys(now).week
+  )
+    return "Your next repeat permit becomes available next UTC week.";
+  if (s.firstClaimed && !s.caughtCount && now < s.lastAttemptAt + 86400000)
+    return "Retry research opens 24 hours after your last attempt.";
+  const need = LEGENDARIES.find((l) => l.id === id)?.minBadges || 0;
+  if (!p.simulated && badgeCount(p) < need)
+    return `Earn ${need} Gym badges before permit research can be completed.`;
+  if (legendaryGoals(p, id, now).some((g) => g.value < g.target))
+    return "Complete the permit research objectives.";
+  return null;
+}
+export function claimPermit(p, id, now = Date.now()) {
+  const q = ensureResearch(p, now),
+    error = permitStatus(p, id, now);
+  if (error) throw Error(error);
+  const s = q.legends[id];
+  if (s.firstClaimed && s.caughtCount) s.repeatWeek = periodKeys(now).week;
+  s.simulatedReady = false;
+  s.permits++;
+  s.support = 0;
+  s.progress = freshProgress();
+}
+export function validateLegendary(p, id, now = Date.now()) {
+  const q = ensureResearch(p, now),
+    l = LEGENDARIES.find((l) => l.id === id);
+  if (!l || !q.legends[id].permits)
+    throw Error("Earn a research permit for this Pokémon first.");
+  if (q.legends[id].caughtCount > 0 || q.caughtLegends.includes(id))
+    throw Error("You already caught this legendary.");
+  if (!p.tickets) throw Error("You need one expedition ticket.");
+  if (p.encounter) throw Error("Finish your current encounter first.");
+  return l;
+}
+export function consumePermit(p, id, now = Date.now()) {
+  const l = validateLegendary(p, id, now),
+    s = p.quests.legends[id];
+  s.permits--;
+  s.attempts++;
+  s.lastAttemptAt = now;
+  /* Progress toward a future permit is retained when using a stored permit. */
+  s.progress = s.progress || {
+    visits: 0,
+    typedDefeats: 0,
+    activeClears: 0,
+    lastExpedition: null,
+  };
+  p.tickets--;
+  return l;
+}
+
+export function simulateResearch(p, body, now = Date.now()) {
+  if (!p.simulated)
+    throw Error("Research test controls require Simulated mode.");
+  const q = ensureResearch(p, now);
+  if (body.id) {
+    const state = q.legends[body.id];
+    if (!state) throw Error("Investigation not found.");
+    state.discovered = true;
+    state.simulatedReady = true;
+    state.repeatWeek = null;
+    if (state.firstClaimed) {
+      state.attempts = Math.max(1, state.attempts);
+      state.lastAttemptAt = now - 86400000;
+    }
+    advanceInvestigations(p, q);
+  } else if (["daily", "weekly"].includes(body.period)) {
+    const s = q[body.period].stats;
+    s.catches = 3;
+    s.defeats = 5;
+    s.areas = [
+      "route-1",
+      "route-2",
+      "route-3",
+      "route-4",
+      "route-5",
+      "route-6",
+      "route-7",
+      "route-8",
+    ];
+    s.dailyClaims = 4;
+    s.types = ["Normal", "Flying", "Water", "Bug"];
+  } else if (body.period === "chain") {
+    // Finish the current step of every chain that is not complete.
+    q.chains ??= {};
+    for (const c of CHAINS) {
+      const claimed = q.chains[c.id]?.claimed || 0;
+      if (claimed < c.steps.length) q.chains[c.id] = { claimed, force: claimed };
+    }
+  } else throw Error("Choose a research category.");
+}

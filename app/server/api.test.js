@@ -1,0 +1,602 @@
+import { totalExperience } from "../shared/pokemon-growth.js";
+import { DatabaseSync } from "node:sqlite";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { once } from "node:events";
+test("persistent accounts, authoritative battles, private rentals and reward settlement", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "rivals-api-"));
+  let child, base;
+  async function start() {
+    child = spawn(process.execPath, ["server/index.js"], {
+      env: { ...process.env, PORT: "0", RIVALS_DATA_DIR: dir },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    base = await new Promise((resolve, reject) => {
+      const timer = setTimeout(
+        () => reject(Error("Server startup timed out")),
+        15000,
+      );
+      child.once("error", reject);
+      child.once("exit", (code) => reject(Error("Server exited " + code)));
+      child.stdout.on("data", (data) => {
+        const m = String(data).match(/127\.0\.0\.1:(\d+)/);
+        if (m) {
+          clearTimeout(timer);
+          resolve(`http://127.0.0.1:${m[1]}/api/`);
+        }
+      });
+    });
+  }
+  async function stop() {
+    if (child.exitCode === null) {
+      child.kill();
+      await once(child, "exit");
+    }
+  }
+  t.after(async () => {
+    await stop();
+    await rm(dir, { recursive: true, force: true });
+  });
+  await start();
+  async function call(path, body, token) {
+    const r = await fetch(base + path, {
+      method: body === undefined ? "GET" : "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    return { status: r.status, data: r.status === 204 ? null : await r.json() };
+  }
+  const password = "testing-password-123";
+  const a = (
+    await call("auth", {
+      name: "Alice",
+      password,
+      starter: "Bulbasaur",
+      register: true,
+    })
+  ).data.token;
+  const b = (
+    await call("auth", {
+      name: "Bobby",
+      password,
+      starter: "Squirtle",
+      register: true,
+    })
+  ).data.token;
+  assert.ok(a && b);
+  assert.equal(
+    (await call("box/name", { index: 0, name: "Kanto team" }, a)).data
+      .boxNames[0],
+    "Kanto team",
+  );
+  assert.equal(
+    (await call("box/name", { index: 999, name: "invalid" }, a)).status,
+    400,
+  );
+  assert.equal((await call("me", undefined, a)).data.boxNames[0], "Kanto team");
+  assert.equal((await call("me")).status, 401);
+  let p = (await call("me", undefined, a)).data;
+  assert.equal(p.tickets, 7);
+  assert.equal(p.party.length, 1);
+  assert.equal(
+    (await call("pokemon/name", { id: p.party[0].id, name: "Sprout" }, a)).data
+      .party[0].nickname,
+    "Sprout",
+  );
+  assert.equal(
+    (await call("pokemon/name", { id: p.party[0].id, name: "Foreign" }, b))
+      .status,
+    400,
+  );
+  assert.equal(p.trainer.xp, 0);
+  assert.ok(p.pokedex.caught.includes("bulbasaur"));
+  {
+    // Gym badges gate locations; this test is about approach levels, so give Alice them all.
+    const db = new DatabaseSync(join(dir, "game.sqlite")),
+      saved = JSON.parse(db.prepare("SELECT data FROM users WHERE name=?").get("Alice").data);
+    saved.badges = ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth"];
+    db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(saved), "Alice");
+    db.close();
+  }
+  for (const path of ["expedition", "idle/start"]) {
+    const locked = await call(
+      path,
+      {
+        region: "route-19",
+        method: "super-rod",
+        balls: 1,
+        trainer: { xp: 999999 },
+      },
+      a,
+    );
+    assert.equal(locked.status, 400);
+    assert.match(locked.data.error, /Trainer Lv/);
+  }
+  assert.equal((await call("me", undefined, a)).data.tickets, 7);
+
+  assert.equal(
+    (await call("party", { ids: [p.party[0].id], boxSlots: ["foreign"] }, a))
+      .status,
+    400,
+  );
+  assert.equal(
+    (
+      await call(
+        "party",
+        { ids: [p.party[0].id], boxSlots: Array(30).fill(null) },
+        a,
+      )
+    ).data.boxSlots.length,
+    720, // 30 boxes of 6 by 4
+  );
+
+  assert.equal((await call("track", { species: "Pikachu" }, a)).status, 400);
+  assert.equal(
+    (await call("track", { species: "Bulbasaur" }, a)).data.huntTarget,
+    "Bulbasaur",
+  );
+  assert.equal((await call("research", { id: p.party[0].id }, a)).status, 410);
+  assert.equal((await call("me", undefined, a)).data.research, 0);
+
+  assert.equal((await call("party", { ids: ["invented"] }, a)).status, 400);
+  assert.equal((await call("party", { ids: [] }, a)).status, 400);
+  assert.equal((await call("expedition", { region: "fake" }, a)).status, 400);
+  assert.equal((await call("me", undefined, a)).data.tickets, 7);
+  const wild = await call("expedition", { region: "forest" }, a);
+  assert.equal(wild.status, 200);
+  assert.equal(wild.data.player.tickets, 7); // active play is free
+  assert.equal(wild.data.player.party[0].xp, 0);
+  assert.equal(wild.data.battle.kind, "wild");
+  assert.equal(
+    Object.values(wild.data.player.areaEncounters.counts["forest"]).reduce(
+      (n, c) => n + c.active + c.idle,
+      0,
+    ),
+    1,
+  );
+  assert.equal((await call("track", { species: null }, a)).status, 409);
+
+  assert.equal((await call("expedition", { region: "forest" }, a)).status, 409);
+  assert.equal(
+    (await call("move", { choice: "move 99", damage: 999 }, a)).status,
+    400,
+  );
+  assert.equal((await call("move", { choice: "move 2" }, a)).status, 200);
+  const capture = await call("catch", { ball: "basic" }, a);
+  assert.equal(capture.status, 200);
+  assert.equal(capture.data.player.balls, 9);
+  assert.ok(capture.data.message);
+  // First catch of a species pays 20 research; another copy of one you own pays 10.
+  const ownedSpecies = wild.data.player.party.some(
+    (c) => c.species === wild.data.battle.opponent.species,
+  );
+  assert.equal(
+    capture.data.player.research,
+    capture.data.player.encounter ? 0 : ownedSpecies ? 10 : 20,
+  );
+  if (capture.data.battle) assert.ok(capture.data.player.encounter);
+  else assert.equal(capture.data.player.encounter, null);
+  await call("flee", {}, a);
+  const itemFixtureDb = new DatabaseSync(join(dir, "game.sqlite"));
+  const itemFixture = JSON.parse(
+    itemFixtureDb.prepare("SELECT data FROM users WHERE name = ?").get("Alice")
+      .data,
+  );
+  itemFixture.items.xattack = 1;
+  itemFixtureDb
+    .prepare("UPDATE users SET data = ? WHERE name = ?")
+    .run(JSON.stringify(itemFixture), "Alice");
+  itemFixtureDb.close();
+  const room = (await call("rooms", { mode: "rental" }, a)).data;
+  assert.equal(
+    (await call(`rooms/${room.id}/accept`, {}, a)).data.started,
+    false,
+  );
+  assert.equal((await call("rooms/join", { code: room.id }, b)).status, 200);
+  assert.equal(
+    (await call(`rooms/${room.id}/move`, { choice: "move 1" }, b)).status,
+    400,
+  );
+  const started = (await call(`rooms/${room.id}/accept`, {}, b)).data;
+  assert.equal(started.started, true);
+  assert.equal(started.battle.self.level, 50);
+  assert.equal(started.battle.request.side.name, "Bobby");
+  assert.equal(started.battle.request.side.pokemon.length, 3);
+  const ra = (await call("rooms", undefined, a)).data[0];
+  assert.equal(ra.battle.request.side.name, "Alice");
+  assert.ok(!ra.battle.log.some((x) => /\|-damage\|/.test(x)));
+  assert.equal(
+    (await call(`rooms/${room.id}/move`, { choice: "move 1" }, a)).status,
+    200,
+  );
+  assert.equal(
+    (await call(`rooms/${room.id}/move`, { choice: "move 1" }, a)).status,
+    409,
+  );
+  const turn = (await call(`rooms/${room.id}/move`, { choice: "move 1" }, b))
+    .data;
+  assert.equal(turn.battle.turn, 2);
+  const queuedItem = await call(
+    `rooms/${room.id}/item`,
+    { item: "xattack" },
+    a,
+  );
+  assert.equal(queuedItem.status, 200);
+  assert.equal(queuedItem.data.player.items.xattack, 1);
+  assert.ok(
+    !queuedItem.data.room.battle.log.some((line) =>
+      line.includes("used X Attack"),
+    ),
+  );
+  const itemTurn = await call(`rooms/${room.id}/move`, { choice: "move 1" }, b);
+  assert.equal(itemTurn.status, 200);
+  assert.ok(
+    itemTurn.data.battle.events.some((e) => e.text === "Alice used X Attack!"),
+  );
+  assert.equal((await call("me", undefined, a)).data.items.xattack, 0);
+
+  const beforeForfeit = (await call("me", undefined, a)).data;
+  await call(`rooms/${room.id}/leave`, {}, a);
+  const afterForfeit = (await call("me", undefined, a)).data;
+  for (const key of ["tickets", "balls", "great", "research", "candies"])
+    assert.equal(afterForfeit[key], beforeForfeit[key], `forfeit ${key}`);
+  assert.deepEqual(
+    afterForfeit.party.map((c) => [c.id, c.level, c.xp]),
+    beforeForfeit.party.map((c) => [c.id, c.level, c.xp]),
+  );
+  let reward = (await call("me", undefined, b)).data;
+  assert.equal(reward.tickets, 8);
+  assert.equal(reward.balls, 12);
+  assert.equal(reward.great, 1);
+  assert.equal(
+    totalExperience(reward.party[0].species, reward.party[0].level) +
+      reward.party[0].xp -
+      totalExperience(reward.party[0].species, 5),
+    60,
+  );
+  await call(`rooms/${room.id}/leave`, {}, a);
+  assert.equal((await call("me", undefined, b)).data.tickets, 8);
+  await stop();
+  await start();
+  const again = (await call("auth", { name: "Bobby", password })).data.token;
+  reward = (await call("me", undefined, again)).data;
+  assert.equal(reward.tickets, 8);
+  assert.equal(
+    totalExperience(reward.party[0].species, reward.party[0].level) +
+      reward.party[0].xp -
+      totalExperience(reward.party[0].species, 5),
+    60,
+  );
+  assert.deepEqual(reward.friends, ["Alice"]);
+  assert.equal((await call("me", undefined, b)).status, 401);
+  const idle = await call(
+    "idle/start",
+    { region: "forest", balls: 5, great: 0, seed: 1, startedAt: 0 },
+    again,
+  );
+  assert.equal(idle.status, 200);
+  assert.equal(idle.data.tickets, 7);
+  assert.equal(idle.data.balls, reward.balls - 5);
+  assert.equal(idle.data.idleExpedition.seed, undefined);
+  assert.ok(idle.data.idleExpedition.startedAt > 0);
+  const deadline = idle.data.idleExpedition.endsAt;
+  assert.equal(
+    (await call("idle/start", { region: "forest" }, again)).status,
+    400,
+  );
+  const manual = await call("expedition", { region: "forest" }, again);
+  assert.equal(manual.status, 200);
+  assert.equal(manual.data.player.tickets, 7);
+  assert.equal(manual.data.player.idleExpedition.endsAt, deadline);
+  await call("flee", {}, again);
+  // Only test fixture state is time-shifted; clients cannot supply the clock/seed.
+  const fixture = new DatabaseSync(join(dir, "game.sqlite"));
+  const stored = JSON.parse(
+    fixture.prepare("SELECT data FROM users WHERE name=?").get("Bobby").data,
+  );
+  stored.idleExpedition.startedAt -= 14400001;
+  stored.idleExpedition.endsAt -= 14400001;
+  fixture
+    .prepare("UPDATE users SET data=? WHERE name=?")
+    .run(JSON.stringify(stored), "Bobby");
+  fixture.close();
+  await stop();
+  await start();
+  const resumed = (await call("auth", { name: "Bobby", password })).data.token;
+  const completed = (await call("me", undefined, resumed)).data;
+  assert.equal(completed.idleExpedition, null);
+  assert.ok(completed.idleSummary.encounters.length > 0);
+  assert.equal(completed.idleSummary.acknowledged, false);
+  assert.equal(
+    (await call("me", undefined, resumed)).data.research,
+    completed.research,
+  );
+  assert.equal(
+    (await call("idle/ack", { id: "foreign" }, resumed)).status,
+    400,
+  );
+  assert.equal(
+    (await call("idle/ack", { id: completed.idleSummary.id }, resumed)).data
+      .idleSummary.acknowledged,
+    true,
+  );
+  // Test-only roster fixture verifies six-member authority without adding account test endpoints.
+  const rosterDb = new DatabaseSync(join(dir, "game.sqlite"));
+  const rosterPlayer = JSON.parse(
+    rosterDb.prepare("SELECT data FROM users WHERE name=?").get("Bobby").data,
+  );
+  for (let i = 1; i < 6; i++)
+    rosterPlayer.party.push({
+      id: `qa-six-${i}`,
+      species: "Pidgey",
+      level: 65,
+      xp: 0,
+    });
+  rosterPlayer.teamIds = rosterPlayer.party.slice(-5).map((c) => c.id);
+  rosterPlayer.teamIds.unshift(rosterPlayer.party[0].id);
+  rosterDb
+    .prepare("UPDATE users SET data=? WHERE name=?")
+    .run(JSON.stringify(rosterPlayer), "Bobby");
+  rosterDb.close();
+  const fullWild = await call("expedition", { region: "route-1" }, resumed);
+  assert.equal(fullWild.status, 200);
+  assert.equal(fullWild.data.battle.request.side.pokemon.length, 6);
+  const six = await call("move", { choice: "switch 6" }, resumed);
+  assert.equal(six.status, 200);
+  assert.equal(six.data.battle.self.level, 65);
+  await call("flee", {}, resumed);
+  const beforeEmpty = (await call("me", undefined, resumed)).data.tickets;
+  assert.equal(
+    (await call("expedition", { region: "pewter-gym" }, resumed)).status,
+    400,
+  );
+  assert.equal(
+    (await call("me", undefined, resumed)).data.tickets,
+    beforeEmpty,
+  );
+  // Trainer battles: the first fight is free, forfeiting counts as a loss with a short wait.
+  const trainerStart = await call("trainer/battle", { id: "bug-catcher-rick" }, resumed);
+  assert.equal(trainerStart.status, 200);
+  assert.equal(trainerStart.data.battle.kind, "trainer");
+  assert.equal(trainerStart.data.battle.opponent.trainer, "Bug Catcher Rick");
+  assert.equal(
+    (await call("trainer/battle", { id: "bug-catcher-sammy" }, resumed)).status,
+    409,
+  );
+  await call("flee", {}, resumed);
+  // No waiting after a loss: the same trainer can be challenged again at once.
+  assert.equal(
+    (await call("trainer/battle", { id: "bug-catcher-rick" }, resumed)).status,
+    200,
+  );
+  await call("flee", {}, resumed);
+  assert.equal(
+    (await call("trainer/battle", { id: "champion" }, resumed)).status,
+    400,
+  );
+  const challenger = (await call("auth", { name: "Alice", password })).data
+    .token;
+  const owned = (await call("rooms", { mode: "owned" }, resumed)).data;
+  await call(`rooms/${owned.id}/accept`, {}, resumed);
+  await call("rooms/join", { code: owned.id }, challenger);
+  await call(`rooms/${owned.id}/accept`, {}, challenger);
+  const ownedView = (await call("rooms", undefined, resumed)).data.find(
+    (r) => r.id === owned.id,
+  );
+  assert.equal(ownedView.battle.request.side.pokemon.length, 3);
+  await call(`rooms/${owned.id}/leave`, {}, resumed);
+  assert.equal(
+    (await call("quests/encounter", { id: "zapdos" }, resumed)).status,
+    400,
+  );
+  assert.equal(
+    (
+      await call(
+        "quests/claim",
+        {
+          period: "daily",
+          key: "spoofed",
+          id: "explore",
+          rewards: { research: 9999 },
+        },
+        resumed,
+      )
+    ).status,
+    400,
+  );
+  const questDb = new DatabaseSync(join(dir, "game.sqlite"));
+  const questPlayer = JSON.parse(
+    questDb.prepare("SELECT data FROM users WHERE name=?").get("Bobby").data,
+  );
+  questPlayer.badges = ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh"];
+  questPlayer.quests.legends.zapdos.discovered = true;
+  // Investigation finished; permit research objectives are complete too.
+  questPlayer.quests.legends.zapdos.firstClaimed = true;
+  questPlayer.quests.legends.zapdos.progress = {
+    typedDefeats: 5,
+    visits: 2,
+    activeClears: 1,
+    lastExpedition: "qa",
+  };
+  questDb
+    .prepare("UPDATE users SET data=? WHERE name=?")
+    .run(JSON.stringify(questPlayer), "Bobby");
+  questDb.close();
+  const permit = await call("quests/permit", { id: "zapdos" }, resumed);
+  assert.equal(permit.status, 200);
+  assert.equal(permit.data.quests.legends.zapdos.permits, 1);
+  assert.equal(permit.data.research, questPlayer.research);
+  assert.equal(
+    (await call("quests/permit", { id: "zapdos" }, resumed)).status,
+    400,
+  );
+  const legendary = await call(
+    "quests/encounter",
+    { id: "zapdos", species: "Mewtwo", level: 100 },
+    resumed,
+  );
+  assert.equal(legendary.status, 200);
+  assert.equal(legendary.data.battle.opponent.species, "Zapdos");
+  assert.equal(legendary.data.battle.opponent.level, 50);
+  assert.equal(legendary.data.player.quests.legends.zapdos.permits, 0);
+  await stop();
+  await start();
+  const questSession = (await call("auth", { name: "Bobby", password })).data
+    .token;
+  const restoredLegendary = await call("battle", undefined, questSession);
+  assert.equal(restoredLegendary.data.opponent.species, "Zapdos");
+  assert.equal(
+    (await call("me", undefined, questSession)).data.quests.legends.zapdos
+      .permits,
+    0,
+  );
+  await call("flee", {}, questSession);
+  assert.equal(
+    (await call("quests/encounter", { id: "zapdos" }, questSession)).status,
+    400,
+  );
+  const itemDb = new DatabaseSync(join(dir, "game.sqlite"));
+  const itemPlayer = JSON.parse(
+    itemDb.prepare("SELECT data FROM users WHERE name=?").get("Bobby").data,
+  );
+  itemPlayer.items = { potion: 3, oranberry: 1, rarecandy: 1 };
+  itemPlayer.research = 200;
+  itemPlayer.oak = { projects: {}, trades: {} };
+  itemDb
+    .prepare("UPDATE users SET data=? WHERE name=?")
+    .run(JSON.stringify(itemPlayer), "Bobby");
+  itemDb.close();
+  const owner = itemPlayer.teamIds[0];
+  assert.equal(
+    (
+      await call(
+        "lab/donate",
+        { id: "ultra", amount: 50, price: 0 },
+        questSession,
+      )
+    ).status,
+    200,
+  );
+  assert.equal((await call("me", undefined, questSession)).data.research, 150);
+  assert.equal(
+    (
+      await call(
+        "lab/exchange",
+        { item: "ultra", price: 0, unlocked: true },
+        questSession,
+      )
+    ).status,
+    400,
+  );
+  assert.equal(
+    (await call("items/equip", { id: owner, item: "oranberry" }, questSession))
+      .status,
+    200,
+  );
+  assert.equal(
+    (
+      await call(
+        "items/equip",
+        { id: "foreign", item: "oranberry" },
+        questSession,
+      )
+    ).status,
+    400,
+  );
+  await call("expedition", { region: "route-1" }, questSession);
+  assert.equal(
+    (
+      await call(
+        "items/use",
+        { id: owner, item: "potion", heal: 99999 },
+        questSession,
+      )
+    ).status,
+    400,
+  );
+  assert.equal(
+    (await call("items/equip", { id: owner, item: null }, questSession)).status,
+    409,
+  );
+  assert.equal(
+    (await call("me", undefined, questSession)).data.items.potion,
+    3,
+  );
+  await call("flee", {}, questSession);
+  assert.equal(
+    (await call("items/equip", { id: owner, item: null }, questSession)).status,
+    200,
+  );
+  const quantityDb = new DatabaseSync(join(dir, "game.sqlite"));
+  const quantityPlayer = JSON.parse(
+    quantityDb.prepare("SELECT data FROM users WHERE name=?").get("Bobby").data,
+  );
+  quantityPlayer.research = 500;
+  quantityPlayer.trainer.xp = 514800;
+  quantityPlayer.pokedex.caught = Array.from(
+    { length: 40 },
+    (_, i) => `entry${i}`,
+  );
+  quantityPlayer.oak = {
+    projects: { supplies: 600, ultra: 1000, curios: 2000 },
+    trades: {},
+  };
+  quantityPlayer.items.potion = 0;
+  quantityDb
+    .prepare("UPDATE users SET data=? WHERE name=?")
+    .run(JSON.stringify(quantityPlayer), "Bobby");
+  quantityDb.close();
+  const purchase = await call(
+    "lab/exchange",
+    { item: "potion", quantity: 2, price: 0, cost: 0 },
+    questSession,
+  );
+  assert.equal(purchase.status, 200);
+  assert.equal(purchase.data.items.potion, 2);
+  assert.equal(purchase.data.research, 480);
+  for (const quantity of [0, -1, 1.5, 100, "2", null]) {
+    assert.equal(
+      (await call("lab/exchange", { item: "potion", quantity }, questSession))
+        .status,
+      400,
+    );
+  }
+  assert.equal((await call("me", undefined, questSession)).data.research, 480);
+  assert.equal(
+    (
+      await call(
+        "lab/exchange",
+        { item: "rarecandy", quantity: 4 },
+        questSession,
+      )
+    ).status,
+    400,
+  );
+  assert.equal(
+    (
+      await call(
+        "lab/exchange",
+        { item: "rarecandy", quantity: 3 },
+        questSession,
+      )
+    ).status,
+    200,
+  );
+  assert.equal(
+    (
+      await call(
+        "lab/exchange",
+        { item: "rarecandy", quantity: 1 },
+        questSession,
+      )
+    ).status,
+    400,
+  );
+});

@@ -1,0 +1,126 @@
+[
+ {
+  "key": "attract",
+  "png": "graphics/battle_anims/backgrounds/attract.png",
+  "pal": "graphics/battle_anims/backgrounds/attract.png",
+  "map": "graphics/battle_anims/backgrounds/attract.bin",
+  "clear": 1
+ },
+ {
+  "key": "aurora",
+  "png": "graphics/battle_anims/backgrounds/aurora.png",
+  "pal": "graphics/battle_anims/backgrounds/aurora.png",
+  "map": "graphics/battle_anims/backgrounds/aurora.bin"
+ },
+ {
+  "key": "bug_player",
+  "png": "graphics/battle_anims/backgrounds/highspeed.png",
+  "pal": "graphics/battle_anims/backgrounds/bug.pal",
+  "map": "graphics/battle_anims/backgrounds/highspeed_player.bin"
+ },
+ {
+  "key": "cosmic",
+  "png": "graphics/battle_anims/backgrounds/cosmic.png",
+  "pal": "graphics/battle_anims/backgrounds/cosmic.png",
+  "map": "graphics/battle_anims/backgrounds/cosmic.bin"
+ },
+ {
+  "key": "dark",
+  "png": "graphics/battle_anims/backgrounds/dark.png",
+  "pal": "graphics/battle_anims/backgrounds/dark.png",
+  "map": "graphics/battle_anims/backgrounds/dark.bin"
+ },
+ {
+  "key": "drill",
+  "png": "graphics/battle_anims/backgrounds/drill.png",
+  "pal": "graphics/battle_anims/backgrounds/drill.png",
+  "map": "graphics/battle_anims/backgrounds/drill.bin"
+ },
+ {
+  "key": "fissure",
+  "png": "graphics/battle_anims/backgrounds/fissure.png",
+  "pal": "graphics/battle_anims/backgrounds/fissure.png",
+  "map": "graphics/battle_anims/backgrounds/fissure.bin"
+ },
+ {
+  "key": "ghost",
+  "png": "graphics/battle_anims/backgrounds/ghost.png",
+  "pal": "graphics/battle_anims/backgrounds/ghost.png",
+  "map": "graphics/battle_anims/backgrounds/ghost.bin"
+ },
+ {
+  "key": "guillotine_opponent",
+  "png": "graphics/battle_anims/backgrounds/guillotine.png",
+  "pal": "graphics/battle_anims/backgrounds/guillotine.png",
+  "map": "graphics/battle_anims/backgrounds/guillotine_opponent.bin"
+ },
+ {
+  "key": "highspeed_opponent",
+  "png": "graphics/battle_anims/backgrounds/highspeed.png",
+  "pal": "graphics/battle_anims/backgrounds/highspeed.png",
+  "map": "graphics/battle_anims/backgrounds/highspeed_opponent.bin"
+ },
+ {
+  "key": "ice",
+  "png": "graphics/battle_anims/backgrounds/ice.png",
+  "pal": "graphics/battle_anims/backgrounds/ice.png",
+  "map": "graphics/battle_anims/backgrounds/ice.bin"
+ },
+ {
+  "key": "impact_opponent",
+  "png": "graphics/battle_anims/backgrounds/impact.png",
+  "pal": "graphics/battle_anims/backgrounds/impact.png",
+  "map": "graphics/battle_anims/backgrounds/impact_opponent.bin"
+ },
+ {
+  "key": "in_air",
+  "png": "graphics/battle_anims/backgrounds/in_air.png",
+  "pal": "graphics/battle_anims/backgrounds/in_air.png",
+  "map": "graphics/battle_anims/backgrounds/in_air.bin"
+ },
+ {
+  "key": "psychic",
+  "png": "graphics/battle_anims/backgrounds/psychic.png",
+  "pal": "graphics/battle_anims/backgrounds/psychic.png",
+  "map": "graphics/battle_anims/backgrounds/psychic.bin"
+ },
+ {
+  "key": "sandstorm",
+  "png": "graphics/battle_anims/backgrounds/sandstorm_brew.png",
+  "pal": "graphics/battle_anims/backgrounds/sandstorm_brew.png",
+  "map": "graphics/battle_anims/backgrounds/sandstorm_brew.bin",
+  "clear": 1
+ },
+ {
+  "key": "scary_face",
+  "png": "graphics/battle_anims/backgrounds/scary_face.png",
+  "pal": "graphics/battle_anims/backgrounds/scary_face.png",
+  "map": "graphics/battle_anims/backgrounds/scary_face_player.bin",
+  "clear": 1
+ },
+ {
+  "key": "sky",
+  "png": "graphics/battle_anims/backgrounds/drill.png",
+  "pal": "graphics/battle_anims/backgrounds/sky.pal",
+  "map": "graphics/battle_anims/backgrounds/drill.bin"
+ },
+ {
+  "key": "solar_beam_opponent",
+  "png": "graphics/battle_anims/backgrounds/impact.png",
+  "pal": "graphics/battle_anims/backgrounds/solarbeam.pal",
+  "map": "graphics/battle_anims/backgrounds/impact_opponent.bin"
+ },
+ {
+  "key": "surf",
+  "png": "graphics/battle_anims/backgrounds/water.png",
+  "pal": "graphics/battle_anims/backgrounds/water.png",
+  "map": "graphics/battle_anims/backgrounds/water_player.bin",
+  "clear": 1
+ },
+ {
+  "key": "thunder",
+  "png": "graphics/battle_anims/backgrounds/thunder.png",
+  "pal": "graphics/battle_anims/backgrounds/thunder.png",
+  "map": "graphics/battle_anims/backgrounds/thunder.bin"
+ }
+]

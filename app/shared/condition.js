@@ -1,0 +1,297 @@
+// Lasting HP and PP. After a battle a Pokémon keeps what it has left, then
+// recovers in a straight line to full over 30 minutes (worked out from the
+// clock whenever it is needed, so nothing runs while the app is closed). A
+// fainted Pokémon stays down for the first 30 minutes, revives, and heals over
+// a further 30. Simulated accounts are always at full strength.
+import { valuesFor } from "./pokemon-details.js";
+import { ownedMoves } from "./pokemon-growth.js";
+import { catalog } from "./game-data.js";
+import { useBasePP } from "./battle.js";
+import { ensureItems } from "./items.js";
+
+export const RECOVERY_MS = 30 * 60 * 1000;
+// A status condition (burn, paralysis, poison, sleep, freeze) lasts for the
+// first half of the 30 minutes a Pokémon needs to recover.
+export const STATUS_MS = RECOVERY_MS / 2;
+export const STATUS_NAMES = {
+  par: "Paralyzed",
+  brn: "Burned",
+  psn: "Poisoned",
+  tox: "Badly poisoned",
+  slp: "Asleep",
+  frz: "Frozen",
+};
+const ppMaxOf = (id) => catalog.moves[id]?.pp ?? 5;
+
+function full(c, dex) {
+  const maxhp = valuesFor(c, dex).stats.hp;
+  const moves = ownedMoves(c);
+  return {
+    hp: maxhp,
+    maxhp,
+    pp: Object.fromEntries(moves.map((id) => [id, ppMaxOf(id)])),
+    ppMax: Object.fromEntries(moves.map((id) => [id, ppMaxOf(id)])),
+    fainted: false,
+    downMs: 0,
+    fullInMs: 0,
+    status: null,
+    statusMs: 0,
+  };
+}
+
+// What a Pokémon has right now (including recovery since it was last saved).
+export function conditionNow(c, now, dex, simulated = false) {
+  return { ...conditionAt(c, now, dex, simulated), asOf: now };
+}
+// A condition as it was sent, brought forward to a later moment (so the screen
+// counts down without asking the server again).
+export function conditionLater(k, now) {
+  if (!k || !k.asOf || now <= k.asOf) return k;
+  const dt = now - k.asOf;
+  if (k.hp <= 0 && k.downMs > 0) {
+    if (dt < k.downMs) return { ...k, downMs: k.downMs - dt, fullInMs: Math.max(0, k.fullInMs - dt) };
+    const progress = Math.min(1, (dt - k.downMs) / RECOVERY_MS);
+    return { ...k, hp: Math.max(1, Math.floor(k.maxhp * progress)), fainted: false, downMs: 0, fullInMs: Math.max(0, k.fullInMs - dt) };
+  }
+  if (k.fullInMs > 0) {
+    const fullInMs = Math.max(0, k.fullInMs - dt);
+    return { ...k, hp: Math.min(k.maxhp, k.hp + Math.floor((k.maxhp * dt) / RECOVERY_MS)), fullInMs };
+  }
+  return k;
+}
+function conditionAt(c, now, dex, simulated = false) {
+  const base = full(c, dex);
+  const k = c.cond;
+  // Simulated accounts are always at full strength, except a Pokémon the test tools fainted.
+  if (!k || (simulated && !k.test)) return base;
+  const max = base.maxhp;
+  // Levelling up raises Max HP, and the new HP comes with it.
+  let hp0 = Math.max(0, k.hp ?? max);
+  if (k.maxhp && max > k.maxhp && hp0 > 0) hp0 += max - k.maxhp;
+  hp0 = Math.min(max, hp0);
+  // During a League run the clock is paused: nothing recovers until it ends.
+  const elapsed = k.hold ? 0 : Math.max(0, now - k.at);
+  const pp0 = Object.fromEntries(
+    Object.keys(base.pp).map((id) => [id, Math.min(base.ppMax[id], k.pp?.[id] ?? base.ppMax[id])]),
+  );
+  const state = { ...base, pp: { ...pp0 } };
+  let progress; // how much of a full recovery has been earned
+  if (hp0 <= 0) {
+    if (elapsed < RECOVERY_MS) {
+      return {
+        ...state,
+        hp: 0,
+        fainted: true,
+        downMs: RECOVERY_MS - elapsed,
+        fullInMs: 2 * RECOVERY_MS - elapsed,
+      };
+    }
+    progress = Math.min(1, (elapsed - RECOVERY_MS) / RECOVERY_MS);
+    state.hp = Math.max(1, Math.floor(max * progress));
+    state.fullInMs = Math.max(0, 2 * RECOVERY_MS - elapsed);
+  } else {
+    progress = Math.min(1, elapsed / RECOVERY_MS);
+    state.hp = Math.min(max, Math.floor(hp0 + max * progress));
+  }
+  for (const id of Object.keys(state.pp))
+    state.pp[id] = Math.min(
+      state.ppMax[id],
+      Math.floor(pp0[id] + state.ppMax[id] * progress),
+    );
+  if (hp0 > 0 && k.status && (k.hold || k.statusUntil > now)) {
+    state.status = k.status;
+    state.statusMs = k.hold ? STATUS_MS : k.statusUntil - now;
+  }
+  if (hp0 > 0) {
+    const need = [
+      ((max - state.hp) / max) * RECOVERY_MS,
+      ...Object.keys(state.pp).map(
+        (id) => ((state.ppMax[id] - state.pp[id]) / state.ppMax[id]) * RECOVERY_MS,
+      ),
+    ];
+    state.fullInMs = Math.ceil(Math.max(...need));
+  }
+  return state;
+}
+
+const writeCond = (c, state, now, hold = false) => {
+  c.cond = {
+    ...(hold ? { hold: true } : {}),
+    hp: state.hp,
+    maxhp: state.maxhp,
+    pp: { ...state.pp },
+    at: now,
+    ...(state.status ? { status: state.status, statusUntil: now + state.statusMs } : {}),
+  };
+};
+
+// The battle team, in order, with Pokémon that can fight first. Throws when
+// nobody is ready.
+export function battleTeam(p, now, dex) {
+  const team = p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean);
+  if (p.simulated) return team;
+  const states = new Map(team.map((c) => [c.id, conditionNow(c, now, dex)]));
+  const ready = team.filter((c) => states.get(c.id).hp > 0);
+  if (!ready.length) {
+    const soonest = Math.min(...team.map((c) => states.get(c.id).downMs));
+    throw Error(
+      `Your Pokémon are all out of energy. The first one is back in about ${Math.max(1, Math.ceil(soonest / 60000))} min, or use a Revive or Pokémon Center Voucher.`,
+    );
+  }
+  return [...ready, ...team.filter((c) => states.get(c.id).hp <= 0)];
+}
+
+// Start a battle from what each Pokémon has now rather than from full.
+export function applyConditionToBattle(b, p, now, dex) {
+  if (p.simulated || !b?.p1) return;
+  useBasePP(b);
+  for (const mon of b.p1.pokemon) {
+    const c = p.party.find((x) => x.id === mon.set.rivalsId);
+    if (!c) continue;
+    const st = conditionNow(c, now, dex);
+    mon.hp = Math.max(0, Math.min(mon.maxhp, st.hp));
+    if (st.hp <= 0) {
+      mon.fainted = true;
+      mon.status = "fnt";
+    }
+    if (st.status && st.hp > 0) {
+      mon.status = st.status;
+      mon.statusState = {
+        id: st.status,
+        target: mon,
+        ...(st.status === "slp" ? { time: 2, startTime: 2 } : {}),
+        ...(st.status === "tox" ? { stage: 1 } : {}),
+      };
+    }
+    for (const slot of new Set([...mon.moveSlots, ...mon.baseMoveSlots]))
+      if (st.pp[slot.id] != null) slot.pp = Math.max(0, Math.min(slot.maxpp, st.pp[slot.id]));
+  }
+  b.p1.pokemonLeft = b.p1.pokemon.filter((m) => !m.fainted).length;
+  if (b.requestState && !b.ended) b.makeRequest(b.requestState);
+}
+
+// After every action, copy what the battle did to the team into the save.
+export function syncConditionFromBattle(p, entry, now = Date.now()) {
+  if (p.simulated || !entry?.battle?.p1) return;
+  if (!["wild", "trainer"].includes(entry.kind)) return;
+  for (const mon of entry.battle.p1.pokemon) {
+    const c = p.party.find((x) => x.id === mon.set.rivalsId);
+    if (!c) continue;
+    const pp = Object.fromEntries(mon.moveSlots.map((s) => [s.id, s.pp]));
+    if (mon.hp <= 0 || mon.fainted) {
+      // Keep the original fall time while it stays down.
+      // (A Pokémon whose 30 minutes down are over has revived, so a new faint starts a new clock.)
+      const stillDown = c.cond && c.cond.hp === 0 && (c.cond.hold || now - c.cond.at < RECOVERY_MS);
+      if (!stillDown) c.cond = { hp: 0, maxhp: mon.maxhp, pp, at: now, ...(holding(p) ? { hold: true } : {}) };
+      continue;
+    }
+    // A status keeps its original end time while it stays the same one.
+    const status = mon.status && mon.status !== "fnt" ? mon.status : null;
+    const statusUntil =
+      status && c.cond?.status === status && c.cond.statusUntil > now
+        ? c.cond.statusUntil
+        : now + STATUS_MS;
+    c.cond = {
+      ...(holding(p) ? { hold: true } : {}),
+      hp: mon.hp,
+      maxhp: mon.maxhp,
+      pp,
+      at: now,
+      ...(status ? { status, statusUntil } : {}),
+    };
+  }
+}
+
+// Items used from the Bag between battles.
+export const HEAL_ITEMS = {
+  potion: { hp: 20 },
+  superpotion: { hp: 50 },
+  hyperpotion: { hp: 120 },
+  freshwater: { hp: 50 },
+  sodapop: { hp: 60 },
+  lemonade: { hp: 80 },
+  moomoomilk: { hp: 100 },
+  revive: { revive: 0.5 },
+  maxrevive: { revive: 1 },
+  revivalherb: { revive: 1 },
+  ether: { pp: 10, one: true },
+  elixir: { pp: 10 },
+  maxelixir: { pp: "all" },
+  sacredash: { party: "revive" },
+  centervoucher: { party: "all" },
+  fullheal: { cure: true },
+};
+export function healOutsideBattle(p, body, dex, now = Date.now()) {
+  ensureItems(p);
+  const rule = HEAL_ITEMS[body.item];
+  if (!rule) throw Error("Choose a healing item.");
+  if (!(p.items?.[body.item] > 0)) throw Error("You do not have that item.");
+  if (p.simulated) throw Error("Simulated accounts are always at full strength.");
+  if (rule.party) {
+    for (const c of p.party) {
+      const st = conditionNow(c, now, dex);
+      if (rule.party === "all" || st.hp <= 0) c.cond = undefined;
+    }
+  } else {
+    const c = p.party.find((x) => x.id === body.id);
+    if (!c) throw Error("Choose a Pokémon.");
+    const st = conditionNow(c, now, dex);
+    if (rule.cure) {
+      if (!st.status) throw Error("That Pokémon has no status condition.");
+      st.status = null;
+      st.statusMs = 0;
+    } else if (rule.hp) {
+      if (st.hp <= 0) throw Error("That Pokémon has fainted. Use a Revive.");
+      if (st.hp >= st.maxhp) throw Error("That Pokémon is already at full HP.");
+      st.hp = Math.min(st.maxhp, st.hp + rule.hp);
+    } else if (rule.revive) {
+      if (st.hp > 0) throw Error("That Pokémon has not fainted.");
+      st.hp = Math.max(1, Math.ceil(st.maxhp * rule.revive));
+    } else if (rule.pp) {
+      if (st.hp <= 0) throw Error("That Pokémon has fainted. Use a Revive.");
+      const ids = rule.one ? [body.move] : Object.keys(st.pp);
+      if (rule.one && !(body.move in st.pp)) throw Error("Choose a move.");
+      let changed = false;
+      for (const id of ids) {
+        const next = rule.pp === "all" ? st.ppMax[id] : Math.min(st.ppMax[id], st.pp[id] + rule.pp);
+        if (next !== st.pp[id]) changed = true;
+        st.pp[id] = next;
+      }
+      if (!changed) throw Error("Its moves are already full.");
+    }
+    writeCond(c, st, now, holding(p));
+  }
+  p.items[body.item]--;
+}
+
+// Recovery is paused during a League run and while an idle expedition is out.
+export const holding = (p) => !!(p.leagueRun?.active || p.idleExpedition);
+// Freeze everyone as they are right now (an idle expedition leaves).
+export function freezeCondition(p, now, dex) {
+  if (p.simulated) return;
+  for (const c of p.party || []) {
+    const st = conditionNow(c, now, dex);
+    const hurt =
+      st.hp < st.maxhp ||
+      st.status ||
+      Object.keys(st.pp).some((id) => st.pp[id] < st.ppMax[id]);
+    if (!hurt) continue;
+    writeCond(c, st, now, true);
+  }
+}
+// A League run or idle expedition ends: recovery starts again from this moment.
+export function releaseConditionHold(p, now = Date.now()) {
+  for (const c of p.party || []) {
+    if (!c.cond?.hold) continue;
+    const { hold, ...rest } = c.cond;
+    c.cond = {
+      ...rest,
+      at: now,
+      ...(rest.status ? { statusUntil: now + STATUS_MS } : {}),
+    };
+  }
+}
+// Everyone back to full strength (a League run starts this way).
+export function healWholeParty(p) {
+  for (const c of p.party || []) c.cond = undefined;
+}

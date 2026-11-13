@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chooseStarter } from "../shared/trainers.js";
+
+const fresh = (species) => ({ id: `new-${species}`, species, level: 5, xp: 0 });
+const newGame = () => ({
+  starter: "bulbasaur",
+  starterPending: true,
+  party: [{ id: "a", species: "Bulbasaur", level: 5, xp: 0 }],
+  teamIds: ["a"],
+});
+
+test("choosing a different partner swaps the untouched starter", () => {
+  const p = newGame();
+  assert.equal(chooseStarter(p, "Squirtle", fresh("Squirtle")), "squirtle");
+  assert.equal(p.party[0].species, "Squirtle");
+  assert.deepEqual(p.teamIds, ["new-Squirtle"]);
+  assert.equal(p.starterPending, undefined);
+});
+
+test("keeping the default partner just locks it in", () => {
+  const p = newGame();
+  chooseStarter(p, "Bulbasaur", fresh("Bulbasaur"));
+  assert.equal(p.party[0].id, "a");
+  assert.equal(p.starterPending, undefined);
+});
+
+test("the partner can only be chosen once, and only before play", () => {
+  const p = newGame();
+  chooseStarter(p, "Charmander", fresh("Charmander"));
+  assert.throws(() => chooseStarter(p, "Squirtle", fresh("Squirtle")), /already/);
+  const played = newGame();
+  played.party[0].xp = 40;
+  assert.throws(() => chooseStarter(played, "Squirtle", fresh("Squirtle")), /can't be changed/);
+  assert.throws(() => chooseStarter(newGame(), "Mew", fresh("Mew")), /Choose a starter/);
+});

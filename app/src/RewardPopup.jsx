@@ -1,0 +1,427 @@
+import {
+  experienceNeeded,
+  experienceProgress,
+  totalExperience,
+} from "../shared/pokemon-growth.js";
+import React, { useEffect, useRef } from "react";
+import { ITEMS } from "../shared/items.js";
+import { INCUBATOR_GRADES } from "../shared/eggs.js";
+import { ItemIcon } from "./item-art";
+import { Icon, Sprite, TrainerPortrait } from "./art";
+import { SwipePage } from "./ui";
+import { Celebrate, CountText, CountUp } from "./premium";
+import { levelCap } from "../shared/trainer-progress.js";
+import MoveManager from "./MoveManager";
+export function rewardDetails(
+  before,
+  after,
+  { omitBattleGroups = false } = {},
+) {
+  const rows = [];
+  for (const [key, name] of [
+    ["balls", "Poké Balls"],
+    ["great", "Great Balls"],
+    ["ultra", "Ultra Balls"],
+    ["master", "Master Balls"],
+    ["tickets", "Tickets"],
+    ["research", "Research points"],
+  ]) {
+    if (
+      omitBattleGroups &&
+      ["balls", "great", "ultra", "master"].includes(key)
+    )
+      continue;
+    const n = (after[key] || 0) - (before[key] || 0);
+    if (n > 0) rows.push(`+${n} ${name}`);
+  }
+  // Eggs and Oak's egg perks.
+  const had = new Set((before.eggs?.list || []).map((e) => e.id));
+  for (const e of after.eggs?.list || [])
+    if (!had.has(e.id)) rows.push(`${e.tier[0].toUpperCase() + e.tier.slice(1)} egg`);
+  if ((after.eggs?.luck || 0) > (before.eggs?.luck || 0)) rows.push(`Better egg odds (level ${after.eggs.luck})`);
+  if ((after.eggs?.incubator || 0) > (before.eggs?.incubator || 0)) {
+    const g = INCUBATOR_GRADES[after.eggs.incubator];
+    rows.push(`${g.name} incubators: eggs hatch ${g.speed >= 2 ? "twice as fast" : `${Math.round((g.speed - 1) * 100)}% faster`}`);
+  }
+  const tx = (after.trainer?.xp || 0) - (before.trainer?.xp || 0);
+  if (tx > 0) rows.push(`+${tx} Trainer EXP`);
+  const groups = battleRewardGroups(before, after);
+  if (!omitBattleGroups) {
+    rows.push(
+      ...groups.xp.map(
+        ({ mon, amount }) => `${mon.nickname || mon.species}: +${amount} EXP`,
+      ),
+    );
+    rows.push(
+      ...groups.items
+        .filter(({ id }) => !["basic", "great", "ultra", "master", "candy"].includes(id))
+        .map(({ name, amount }) => `${name} ×${amount}`),
+    );
+  }
+  return rows;
+}
+export function battleRewardGroups(before, after, finisherId = null) {
+  const xp = [];
+  for (const mon of after.party || []) {
+    const old = before.party?.find((c) => c.id === mon.id);
+    if (!old) continue;
+    const progress =
+      mon.species === old.species
+        ? mon.xp
+        : Math.round(
+            (experienceProgress(mon) / 100) *
+              experienceNeeded({ species: old.species, level: mon.level }),
+          );
+    const amount =
+      totalExperience(old.species, mon.level) -
+      totalExperience(old.species, old.level) +
+      progress -
+      old.xp;
+    if (amount > 0) xp.push({ mon, amount });
+  }
+  const items = [
+    ...[
+      ["basic", "balls", "Poké Ball"],
+      ["great", "great", "Great Ball"],
+      ["ultra", "ultra", "Ultra Ball"],
+      ["master", "master", "Master Ball"],
+    ].map(([id, field, name]) => ({
+      id,
+      name,
+      amount: (after[field] || 0) - (before[field] || 0),
+    })),
+    ...Object.entries(after.items || {}).map(([id, amount]) => ({
+      id,
+      name: ITEMS[id]?.name || id,
+      amount: amount - (before.items?.[id] || 0),
+    })),
+  ].filter(({ amount }) => amount > 0);
+  // Team Pokémon stuck at the badge level cap (they earn no EXP until the next badge).
+  const cap = levelCap(after);
+  const capped =
+    cap >= 100
+      ? []
+      : (after.party || []).filter(
+          (mon) =>
+            mon.level >= cap && (!after.teamIds || after.teamIds.includes(mon.id)),
+        );
+  // EXP Share gives everyone a cut, so the result names only the Pokémon that
+  // was out when the battle ended; the rest are covered by one line.
+  const finisher = finisherId ? xp.find((x) => x.mon.id === finisherId) || null : null;
+  const shared = xp.some((x) => x.mon.id !== finisherId);
+  return { xp, items, capped, finisher, shared };
+}
+export function CappedNote({ capped }) {
+  if (!capped?.length) return null;
+  const names = capped.slice(0, 3).map((m) => m.nickname || m.species);
+  return (
+    <p className="rewards-none level-cap-note">
+      Level cap reached: {names.join(", ")}
+      {capped.length > 3 ? ` and ${capped.length - 3} more` : ""} can't level up
+      until you earn the next Gym badge.
+    </p>
+  );
+}
+export function battleGrowth(before, after) {
+  const stats = after.party.flatMap((mon) => {
+    const old = before.party.find((c) => c.id === mon.id);
+    return old &&
+      (mon.level > old.level ||
+        Object.keys(mon.stats || {}).some(
+          (key) => mon.stats[key] !== old.stats?.[key],
+        ))
+      ? [{ before: old, after: mon }]
+      : [];
+  });
+  return {
+    before,
+    after,
+    stats,
+    animate: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  };
+}
+const STAT_LABELS = {
+  hp: "Max HP",
+  atk: "Attack",
+  def: "Defense",
+  spa: "Sp. Atk",
+  spd: "Sp. Def",
+  spe: "Speed",
+};
+// All six stats of a Pokémon that grew: the change and the new value.
+export function StatGrowth({ before, after }) {
+  return (
+    <dl className="stat-growth">
+      {Object.entries(STAT_LABELS).map(([id, label]) => (
+        <div key={id}>
+          <dt>{label}</dt>
+          <dd>
+            {/* A stat that did not grow shows no pill, but keeps its column. */}
+            <strong
+              className="reward-bubble"
+              style={(after.stats?.[id] || 0) === (before.stats?.[id] || 0) ? { visibility: "hidden" } : undefined}
+            >
+              {new Intl.NumberFormat(undefined, {
+                signDisplay: "exceptZero",
+              }).format((after.stats?.[id] || 0) - (before.stats?.[id] || 0))}
+            </strong>
+          </dd>
+          <dd>{after.stats?.[id]}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+// Moves a Pokémon knows now that it did not know before the battle.
+const learnedMoves = (before, after) =>
+  (after.moves || [])
+    .filter((m) => !(before.moves || []).some((o) => o.id === m.id))
+    .map((m) => m.name);
+export function cardPokemonIds(groups, stats) {
+  return [
+    ...(groups?.finisher ? [groups.finisher.mon.id] : []),
+    ...(stats || []).map((s) => s.after.id),
+  ].filter((id, i, all) => all.indexOf(id) === i);
+}
+// The Pokémon part of the single battle result card: the Pokémon that ended
+// the battle with its EXP, one line for everyone else, and a row (with all six
+// stats, anything learned, and the four-move question) for each that grew.
+export function PartyResults({ groups, stats, finisherId, party, busy, onMove }) {
+  const grown = new Map((stats || []).map((s) => [s.after.id, s]));
+  const ids = cardPokemonIds(groups, stats);
+  const [open, setOpen] = React.useState(() => new Set(ids.filter((id) => grown.has(id)).slice(0, 1)));
+  const toggle = (id) =>
+    setOpen((o) => {
+      const n = new Set(o);
+      n.has(id) ? n.delete(id) : n.add(id);
+      return n;
+    });
+  const entries = ids.map((id) => {
+    const g = grown.get(id),
+      x = groups.xp.find((e) => e.mon.id === id);
+    return { id, g, mon: g?.after || x?.mon, xp: id === finisherId ? x : null };
+  });
+  return (
+    <section className="rewards-section party-results">
+      <h3>Pokémon</h3>
+      {entries.length === 0 && !groups.shared && (
+        <p className="rewards-none">No EXP this time</p>
+      )}
+      <ul className="party-result-list">
+        {entries.map(({ id, g, mon, xp }) => {
+          const live = party?.find((c) => c.id === id);
+          const pending = live?.pendingMoves?.length ? live : null;
+          const learned = g ? learnedMoves(g.before, g.after) : [];
+          const expanded = open.has(id);
+          return (
+            <li key={id} className="party-result-row">
+              <div className="party-result-top">
+                <Sprite species={mon.species} shiny={mon.shiny} size={40} />
+                <span className="xp-mon-name">{mon.nickname || mon.species}</span>
+                {xp && (
+                  <strong className="reward-bubble">
+                    +<CountUp value={xp.amount} duration={800} /> EXP
+                  </strong>
+                )}
+                {g && (
+                  <button
+                    className="party-result-toggle"
+                    aria-expanded={expanded}
+                    aria-label={`${mon.nickname || mon.species} stat growth`}
+                    onClick={() => toggle(id)}
+                  >
+                    Lv. {g.before.level} → {g.after.level}
+                    <Icon name={expanded ? "up" : "down"} size={16} />
+                  </button>
+                )}
+              </div>
+              {g && expanded && <StatGrowth before={g.before} after={g.after} />}
+              {learned.map((name) => (
+                <p key={name} className="party-result-note">
+                  {mon.nickname || mon.species} learned {name}!
+                </p>
+              ))}
+              {pending && (
+                <div className="party-result-moves">
+                  <MoveManager
+                    key={pending.id}
+                    pokemon={pending}
+                    pendingOnly
+                    busy={busy}
+                    onChange={(body) => onMove(pending.id, body)}
+                  />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {groups.shared && <p className="party-result-shared">Your Pokémon gained EXP!</p>}
+      <CappedNote capped={groups.capped} />
+    </section>
+  );
+}
+export function BattleLevelStats({ stats }) {
+  return (
+    <>
+      {stats?.map(({ before, after }, i) => (
+        <React.Fragment key={after.id}>
+          {i > 0 && <hr className="level-stats-divider" />}
+          <section className="battle-level-stats panel battle-rewards-card level-up-card">
+            {i === 0 && <Celebrate kind="levelup" />}
+            <header className="rewards-hero level-stats-header">
+              <Sprite species={after.species} shiny={after.shiny} size={56} />
+              <div>
+                <h3>{after.nickname || after.species}</h3>
+                <small>
+                  Level up! Lv. {before.level} → Lv. {after.level}
+                </small>
+              </div>
+            </header>
+            <h4 className="level-stats-title">Stat growth</h4>
+            <StatGrowth before={before} after={after} />
+          </section>
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
+export default function RewardPopup({ reward, onClose }) {
+  const node = useRef();
+  useEffect(() => {
+    const prior = document.activeElement;
+    node.current?.querySelector("button")?.focus();
+    const key = (e) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "Tab") {
+        e.preventDefault();
+        node.current?.querySelector("button")?.focus();
+      }
+    };
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("keydown", key);
+      if (prior?.isConnected) prior.focus();
+    };
+  }, []);
+  return (
+    <div
+      className="reward-backdrop modal-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <SwipePage
+        back={onClose}
+        forwardedRef={node}
+        className={`panel modal reward-popup ${reward.title.startsWith("Battle ") ? "battle-result-popup" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={reward.item ? "Supplies exchanged" : "Rewards received"}
+      >
+        <Celebrate kind={reward.item ? "success" : "reward"} />
+        <header>
+          {reward.item ? (
+            <span className="reward-item-icon">
+              <ItemIcon id={reward.item} size={34} />
+              <i className="reward-check" aria-hidden="true">
+                <Icon name="check" size={12} />
+              </i>
+            </span>
+          ) : reward.sprites?.[0]?.image ? (
+            <img src={`${import.meta.env.BASE_URL}emerald/${reward.sprites[0].image}`} alt="" width="36" height="36" />
+          ) : reward.sprites?.length ? (
+            <Sprite
+              species={reward.sprites[0].species}
+              shiny={reward.sprites[0].shiny}
+              size={36}
+            />
+          ) : (
+            <Icon
+              name={
+                reward.title.startsWith("Battle ")
+                  ? "battle"
+                  : /research/i.test(reward.title)
+                    ? "research"
+                    : "shiny"
+              }
+              size={30}
+            />
+          )}
+          <h2>{reward.title}</h2>
+          <button
+            className="icon-button"
+            aria-label="Close rewards"
+            onClick={onClose}
+          >
+            <Icon name="close" />
+          </button>
+        </header>
+        {!reward.item && (
+          <section className="battle-rewards-card reward-popup-card">
+            {!!reward.details.length && (
+              <ul className="battle-inline-reward-list rewards-chips">
+                {reward.details.map((line, i) => (
+                  <li key={i} style={{ "--i": i }}>
+                    {line.includes("Trainer EXP") ? (
+                      <TrainerPortrait size={18} />
+                    ) : /Research point|research encounter permit|research reports/i.test(line) ? (
+                      <Icon name="research" size={18} />
+                    ) : (
+                      <Icon name="check" size={18} />
+                    )}
+                    <span className="reward-chip-text">
+                      <CountText text={line} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {reward.groups && (
+              <div className="battle-reward-groups">
+                {!!reward.groups.items.length && (
+                  <section className="rewards-section">
+                    <h3>Items received</h3>
+                    <ul className="rewards-tiles">
+                      {reward.groups.items.map(({ id, name, amount }, i) => (
+                        <li key={id} style={{ "--i": i }}>
+                          <ItemIcon id={id} size={32} />
+                          <span>{name}</span>
+                          <strong className="reward-bubble">×<CountUp value={amount} duration={600} /></strong>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                {!!reward.groups.xp.length && (
+                  <section className="rewards-section">
+                    <h3>Pokémon EXP received</h3>
+                    <ul className="xp-reward-list rewards-xp">
+                      {reward.groups.xp.map(({ mon, amount }, i) => (
+                        <li key={mon.id} style={{ "--i": i }}>
+                          <Sprite species={mon.species} shiny={mon.shiny} size={40} />
+                          <span className="xp-mon-name">{mon.nickname || mon.species}</span>
+                          <strong className="reward-bubble">+<CountUp value={amount} duration={800} /> EXP</strong>
+                        </li>
+                      ))}
+                    </ul>
+                    <CappedNote capped={reward.groups.capped} />
+                  </section>
+                )}
+                {!reward.groups.xp.length && !!reward.groups.capped?.length && (
+                  <section className="rewards-section">
+                    <h3>Pokémon EXP received</h3>
+                    <CappedNote capped={reward.groups.capped} />
+                  </section>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+        <button className="btn primary popup-done" onClick={onClose}>
+          Done
+        </button>
+      </SwipePage>
+    </div>
+  );
+}

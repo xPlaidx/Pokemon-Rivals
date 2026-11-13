@@ -1,0 +1,168 @@
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import font from "./emerald-battle-font.json";
+
+const art = import.meta.env.BASE_URL + "emerald/battle/hud/";
+let images;
+export function loadArt() {
+  images ??= Promise.all(
+    [
+      "player",
+      "opponent",
+      "hp",
+      "hp-colors",
+      "exp",
+      "status",
+      "dialogue",
+      "normal",
+      "small",
+    ].map(async (name) => {
+      const image = new Image();
+      image.src = art + name + ".png";
+      await image.decode();
+      return [name, image];
+    }),
+  ).then(Object.fromEntries);
+  return images;
+}
+
+export function CartridgeCanvas({ width, height, draw }) {
+  const ref = useRef(null);
+  const [assets, setAssets] = useState(null);
+  useEffect(() => {
+    let mounted = true;
+    loadArt()
+      .then((loaded) => mounted && setAssets(loaded))
+      .catch(console.error);
+    return () => {
+      mounted = false;
+    };
+  }, []);
+  useLayoutEffect(() => {
+    if (!assets) return;
+    const ctx = ref.current.getContext("2d");
+    ctx.clearRect(0, 0, width, height);
+    draw(ctx, assets);
+  }, [assets, draw, width, height]);
+  return <canvas ref={ref} width={width} height={height} aria-hidden="true" />;
+}
+
+const glyphFor = (char) => font.charmap[char] ?? font.charmap["?"];
+const advance = (char, face) => font.widths[face][glyphFor(char)];
+const measure = (text, face) =>
+  [...text].reduce((width, char) => width + advance(char, face), 0);
+function print(ctx, assets, text, x, y, face, limit = Infinity) {
+  for (const char of text) {
+    const id = glyphFor(char);
+    const w = advance(char, face);
+    if (x + w > limit) break;
+    ctx.drawImage(
+      assets[face],
+      (id % 16) * 16,
+      Math.floor(id / 16) * 16,
+      w,
+      16,
+      x,
+      y,
+      w,
+      16,
+    );
+    x += w;
+  }
+}
+
+export function drawDialogue(ctx, assets, text) {
+  ctx.drawImage(assets.dialogue, 0, 0);
+  const lines = [];
+  for (const paragraph of text.split("\n")) {
+    let line = "";
+    for (const word of paragraph.split(" ")) {
+      const next = line ? line + " " + word : word;
+      if (line && measure(next, "normal") > 208) {
+        lines.push(line);
+        line = word;
+      } else line = next;
+    }
+    lines.push(line);
+  }
+  lines
+    .slice(0, 2)
+    .forEach((line, index) =>
+      print(ctx, assets, line, 16, 9 + index * 16, "normal", 224),
+    );
+}
+
+function tile(ctx, source, sx, sy, x, y, width = 8) {
+  ctx.drawImage(source, sx, sy, width, 8, x, y, width, 8);
+}
+export function drawHealth(
+  ctx,
+  assets,
+  { mon, opponent, hp, level, progress, owned = false },
+) {
+  ctx.drawImage(opponent ? assets.opponent : assets.player, 0, 0);
+  const levelText = "㏒" + level;
+  const levelX = (opponent ? 88 : 98) - measure(levelText, "small");
+  const name = (mon.name || mon.species).toUpperCase();
+  const gender = /[♀♂]$/.test(name) ? "" : { M: "♂", F: "♀" }[mon.gender] || "";
+  print(ctx, assets, name + gender, opponent ? 8 : 16, 3, "small", levelX);
+  print(ctx, assets, levelText, levelX, 3, "small");
+  if (opponent && owned) {
+    // Pokédex "already caught" marker: a tiny Poké Ball at the start of the HP row.
+    const bx = 9,
+      by = 15;
+    const px = (x, y, color) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(bx + x, by + y, 1, 1);
+    };
+    const rows = [
+      "..kkkk..",
+      ".krrrrk.",
+      "krrrrrrk",
+      "kkkwwkkk",
+      "kwwkkwwk",
+      "kwwwwwwk",
+      ".kwwwwk.",
+      "..kkkk..",
+    ];
+    const colors = { k: "#202020", r: "#e03838", w: "#f8f8f8" };
+    rows.forEach((row, y) =>
+      [...row].forEach((c, x) => c !== "." && px(x, y, colors[c])),
+    );
+  }
+  const healthX = opponent ? 24 : 32;
+  const filled = hp > 0 ? Math.max(1, Math.floor((48 * hp) / mon.maxhp)) : 0;
+  tile(ctx, assets.hp, 8, 0, healthX, 16, 16);
+  for (let i = 0; i < 6; i++) {
+    const pixels = Math.max(0, Math.min(8, filled - i * 8));
+    const green = filled > 24 || pixels === 0;
+    const source = green ? assets.hp : assets["hp-colors"];
+    const offset = green ? 3 : filled > 9 ? 0 : 9;
+    tile(ctx, source, (offset + pixels) * 8, 0, healthX + 16 + i * 8, 16);
+  }
+  const status = ["psn", "par", "slp", "frz", "brn"].indexOf(
+    mon.status === "tox" ? "psn" : mon.status,
+  );
+  if (status !== -1)
+    tile(
+      ctx,
+      assets.status,
+      0,
+      status * 8,
+      opponent ? 8 : 16,
+      24,
+      24,
+    );
+  if (opponent) return;
+  const hpText = `${hp}/${mon.maxhp}`;
+  print(ctx, assets, hpText, 96 - measure(hpText, "small"), 20, "small");
+  const exp = level >= 100 ? 0 : Math.floor((progress * 64) / 100);
+  for (let i = 0; i < 8; i++)
+    tile(
+      ctx,
+      assets.exp,
+      Math.max(0, Math.min(8, exp - i * 8)) * 8,
+      0,
+      32 + i * 8,
+      32,
+    );
+}

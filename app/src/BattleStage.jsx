@@ -1,0 +1,398 @@
+import { applyImpact, applyPresentationEnd } from "./battle-hud.js";
+import React, {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  useLayoutEffect,
+} from "react";
+import { useGamePreferences } from "./game-preferences";
+import { expFillSound } from "./polish";
+import { speciesData } from "../shared/game-data.js";
+import { EFFECT_SIZES as effects } from "./move-animation";
+import {
+  CartridgeCanvas,
+  drawDialogue,
+  drawHealth,
+  loadArt,
+} from "./CartridgeBattleArt";
+function ArenaUnavailable() {
+  return (
+    <div className="arena-loading arena-unavailable" role="alert">
+      <p>The battlefield couldn’t load. Your encounter is saved.</p>
+      <button
+        className="btn secondary"
+        onClick={() => window.location.reload()}
+      >
+        Reload Rivals
+      </button>
+    </div>
+  );
+}
+const loadArena = () =>
+  import("./Arena").catch(() => ({ default: ArenaUnavailable }));
+const Arena = lazy(loadArena);
+// Warm the battlefield chunk, HUD art and every texture the arena asks for as
+// soon as the app is up, so the first encounter opens without a hang or a
+// half-drawn field. Images are decoded now so they are ready when Phaser loads.
+const warmed = [];
+function warmBattleAssets() {
+  const base = import.meta.env.BASE_URL + "emerald/";
+  const files = [
+    ...["tall-grass", "building", "cave", "rock", "sand", "water"].map(
+      (name) => `battle/${name}.png`,
+    ),
+    "brendan-sendout.png",
+    "brendan-portrait.png",
+    "items/poke_ball.png",
+    "items/great_ball.png",
+    "inventory/ultra_ball.png",
+    ...Object.keys(effects).map((name) => `battle/effects/${name}.png`),
+  ];
+  for (const file of files) {
+    const image = new Image();
+    image.decoding = "async";
+    image.src = base + file;
+    image.decode?.().catch(() => {});
+    warmed.push(image);
+  }
+}
+export function preloadBattle() {
+  const timer = setTimeout(() => {
+    loadArena();
+    loadArt().catch(() => {});
+    warmBattleAssets();
+  }, 200);
+  return () => clearTimeout(timer);
+}
+import {
+  experienceNeeded,
+  experienceProgress,
+  totalExperience,
+} from "../shared/pokemon-growth.js";
+
+function useExperienceBar({ before, after, ready }) {
+  const [frame, setFrame] = useState(null);
+  useEffect(() => {
+    setFrame(null);
+    if (!before || !after || !ready) return;
+    const startTotal =
+      totalExperience(before.species, before.level) + before.xp;
+    const endTotal =
+      totalExperience(before.species, after.level) +
+      (experienceProgress(after) / 100) *
+        experienceNeeded({ species: before.species, level: after.level });
+    if (endTotal <= startTotal) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setFrame({ level: after.level, progress: experienceProgress(after) });
+      return;
+    }
+    const start = performance.now();
+    let frameId;
+    expFillSound(860);
+    const tick = (now) => {
+      const progress = Math.min(1, (now - start) / 860);
+      const total = startTotal + (endTotal - startTotal) * progress;
+      let level = before.level;
+      while (
+        level < after.level &&
+        total >= totalExperience(before.species, level + 1)
+      )
+        level++;
+      const xp = total - totalExperience(before.species, level);
+      setFrame({
+        level,
+        progress:
+          progress === 1
+            ? experienceProgress(after)
+            : experienceProgress({ ...before, growthVersion: 1, level, xp }),
+      });
+      if (progress < 1) frameId = requestAnimationFrame(tick);
+    };
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [before, after, ready]);
+  return (
+    frame || { progress: experienceProgress(before), level: before?.level }
+  );
+}
+
+// Emerald advances HP once per video frame, using fixed-point steps for small max HP.
+function useDisplayedHp(mon) {
+  const identity = mon?.id ?? mon?.species;
+  const hp = mon?.hp;
+  const max = mon?.maxhp;
+  const current = useRef(null);
+  const [displayed, setDisplayed] = useState(null);
+  useLayoutEffect(() => {
+    if (hp == null) return;
+    const step = max < 48 ? Math.floor((max * 256) / 48) : 256;
+    if (
+      identity !== current.current?.identity ||
+      !step ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      current.current = { identity, value: hp * 256 };
+      setDisplayed(hp);
+      return;
+    }
+    let frame;
+    const start = performance.now();
+    const initial = current.current.value;
+    const direction = Math.sign(hp * 256 - initial);
+    const tick = (time) => {
+      const ticks = Math.floor(((time - start) * 59.7275) / 1000);
+      const difference = Math.min(Math.abs(hp * 256 - initial), ticks * step);
+      const value = initial + direction * difference;
+      current.current.value = value;
+      setDisplayed(
+        direction < 0 ? Math.ceil(value / 256) : Math.floor(value / 256),
+      );
+      if (value !== hp * 256) frame = requestAnimationFrame(tick);
+    };
+    if (direction) frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [identity, hp, max]);
+  return displayed ?? hp;
+}
+export function Health({
+  mon,
+  opponent = false,
+  owned = false,
+  experience,
+  updated,
+  growthReady,
+}) {
+  const { progress, level } = useExperienceBar({
+    before: experience,
+    after: updated,
+    ready: growthReady,
+  });
+  // After a level-up the battle snapshot still holds the old max HP; show
+  // the party member's new values once the bar has reached the new level.
+  // (Same rule as shared/condition.js: HP rises by the max HP gained.)
+  const newMax = updated?.stats?.hp;
+  if (mon && !opponent && level != null && level > mon.level && newMax > mon.maxhp)
+    mon = { ...mon, hp: mon.hp > 0 ? mon.hp + (newMax - mon.maxhp) : 0, maxhp: newMax };
+  const displayedHp = useDisplayedHp(mon);
+  if (!mon) return null;
+  return (
+    <div className={`hp-panel cartridge-health ${opponent ? "enemy" : "ally"}`}>
+      <CartridgeCanvas
+        width={128}
+        height={opponent ? 40 : 48}
+        draw={(ctx, assets) =>
+          drawHealth(ctx, assets, {
+            mon,
+            opponent,
+            hp: displayedHp,
+            level: level ?? mon.level,
+            progress,
+            owned,
+          })
+        }
+      />
+      <div className="sr-only">
+        <strong>{mon.name || mon.species}</strong>
+        <span>Lv. {level ?? mon.level}</span>
+      </div>
+      {(!opponent || mon.status) && (
+        <footer className="sr-only">
+          {mon.status && mon.status.toUpperCase()}
+          {!opponent && `${mon.hp} / ${mon.maxhp}`}
+        </footer>
+      )}
+      {!opponent && experience && (
+        <div className="battle-exp sr-only">
+          <div
+            role="progressbar"
+            aria-label="Experience"
+            aria-valuenow={Math.floor(progress)}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+function BattleText({ text }) {
+  const [prefs] = useGamePreferences();
+  const [visible, setVisible] = useState(text);
+  useEffect(() => {
+    if (
+      prefs.textSpeed === "instant" ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setVisible(text);
+      return;
+    }
+    let n = 0;
+    setVisible("");
+    const timer = setInterval(
+      () => {
+        n +=
+          prefs.textSpeed === "slow" ? 1 : prefs.textSpeed === "fast" ? 4 : 2;
+        setVisible(text.slice(0, n));
+        if (n >= text.length) clearInterval(timer);
+      },
+      prefs.textSpeed === "slow" ? 42 : prefs.textSpeed === "fast" ? 16 : 24,
+    );
+    return () => clearInterval(timer);
+  }, [text, prefs.textSpeed]);
+  return (
+    <div className="battle-message">
+      <CartridgeCanvas
+        width={240}
+        height={48}
+        draw={(ctx, assets) => drawDialogue(ctx, assets, visible)}
+      />
+      <span className="sr-only" role="status">
+        {text}
+      </span>
+    </div>
+  );
+}
+export default function BattleStage({
+  battle,
+  playIntro,
+  onIntroStarted,
+  onPresentationChange,
+  experienceBefore,
+  experienceAfter,
+  growthReady,
+  caughtSpecies = [],
+}) {
+  useLayoutEffect(() => {
+    onPresentationChange(true);
+    return () => onPresentationChange(false);
+  }, []);
+  const intro = useRef(playIntro);
+  const latest = useRef(battle);
+  latest.current = battle;
+  const [shown, setShown] = useState(battle),
+    [text, setText] = useState(
+      playIntro && battle.turn === 1
+        ? ""
+        : `What will\n${(battle.self?.name || battle.self?.species || "your Pokémon").toUpperCase()} do?`,
+    );
+  useEffect(() => {
+    // While the faint and send-out animations are playing, the HUD must keep
+    // showing the Pokémon still on stage; it moves to the next one when that
+    // Pokémon is sent out (see `impact`) or the presentation ends.
+    if (stagePlaying.current) return;
+    setShown((s) => ({
+      ...s,
+      self:
+        s.self?.species === battle.self?.species &&
+        s.self?.id === battle.self?.id
+          ? s.self
+          : battle.self,
+      opponent:
+        s.opponent?.species === battle.opponent?.species &&
+        s.opponent?.id === battle.opponent?.id
+          ? s.opponent
+          : battle.opponent,
+    }));
+  }, [
+    battle.self?.id,
+    battle.opponent?.id,
+    battle.self?.species,
+    battle.opponent?.species,
+  ]);
+  useEffect(() => {
+    const announce = (event) => setText(event.detail);
+    window.addEventListener("rivals:battle-message", announce);
+    return () => window.removeEventListener("rivals:battle-message", announce);
+  }, []);
+  const previousEvent = useRef(battle.events?.at(-1)?.id);
+  // True from the moment new battle events arrive until the Arena has played
+  // them all.
+  const stagePlaying = useRef(false);
+  useLayoutEffect(() => {
+    const id = battle.events?.at(-1)?.id;
+    if (id !== previousEvent.current) {
+      previousEvent.current = id;
+      stagePlaying.current = true;
+      onPresentationChange(true);
+    }
+  }, [battle.events?.at(-1)?.id]);
+  // A side whose Pokémon fainted keeps showing it (empty bar) until its
+  // replacement is actually sent out; a safety timer releases it if no send-out
+  // ever plays (for example after a resume).
+  const awaiting = useRef({ self: false, opponent: false });
+  const release = useRef(0);
+  function presenting(value) {
+    stagePlaying.current = !!value;
+    onPresentationChange(value);
+    if (value) return;
+    setShown((s) => applyPresentationEnd(s, latest.current, awaiting.current));
+    clearTimeout(release.current);
+    if (awaiting.current.self || awaiting.current.opponent)
+      release.current = setTimeout(() => {
+        awaiting.current = { self: false, opponent: false };
+        setShown(latest.current);
+      }, 4000);
+  }
+  useEffect(() => () => clearTimeout(release.current), []);
+  // Bring a side's HUD up to date mid-animation: damage (same Pokémon), a faint
+  // (empty the bar of the Pokémon that fell, even if the newest state already
+  // holds its replacement) or a send-out (show the Pokémon now on stage).
+  function impact(side, kind = "hit") {
+    setShown((s) => applyImpact(s, latest.current, side, kind, awaiting.current));
+  }
+  const environment = battle.environment?.background || "tall-grass";
+  return (
+    <div className="battle-stage cartridge-stage">
+      <div className="cartridge-viewport">
+        <div
+          className="battle-field"
+          data-environment={environment}
+          style={{
+            "--battle-backdrop": `url("${import.meta.env.BASE_URL}emerald/battle/${environment}.png")`,
+          }}
+        >
+          <Suspense
+            fallback={
+              <div
+                className="arena-loading"
+                data-entry-self="pending"
+                data-entry-opponent="pending"
+              >
+                Preparing battlefield…
+              </div>
+            }
+          >
+            <Arena
+              key={environment}
+              battle={battle}
+              playIntro={intro.current}
+              onIntroStarted={() => {
+                // The entrance plays once per battle, even if the arena remounts.
+                intro.current = false;
+                onIntroStarted?.();
+              }}
+              onMessage={setText}
+              onPresentationChange={presenting}
+              onImpact={impact}
+            />
+          </Suspense>
+          <Health
+            mon={shown.opponent}
+            opponent
+            owned={
+              !!shown.opponent &&
+              caughtSpecies.includes(speciesData(shown.opponent.species)?.id)
+            }
+          />
+          <Health
+            mon={shown.self}
+            experience={experienceBefore?.find((c) => c.id === shown.self?.id)}
+            updated={experienceAfter?.find((c) => c.id === shown.self?.id)}
+            growthReady={growthReady}
+          />
+        </div>
+        <BattleText text={text} />
+      </div>
+    </div>
+  );
+}

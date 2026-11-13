@@ -1,0 +1,180 @@
+import { speciesData } from "./game-data.js";
+import { areaFor, kantoAreas, tablesFor, METHOD_NAMES } from "./expeditions.js";
+import trainerData from "./data/trainers.json" with { type: "json" };
+export const APPROACH_LEVELS = {
+  land: 1,
+  "old-rod": 5,
+  "good-rod": 15,
+  surf: 20,
+  "super-rod": 30,
+};
+// Gym badges unlock Kanto in story order (see `badges` on each location).
+export const BADGES = trainerData.gyms.map((g) => ({
+  id: g.badge,
+  name: g.badgeName,
+  gym: g.id,
+  leader: g.name,
+  number: g.number,
+}));
+// Level caps: Pokémon cannot level past the strongest Pokémon of the next Gym
+// leader you have not beaten (then the Champion; no cap once the League is won).
+// Simulated accounts are not capped.
+const aceLevel = (party) => Math.max(...party.map((m) => m.level));
+const GYM_CAPS = trainerData.gyms.map((g) => aceLevel(g.party));
+const champion = trainerData.rival.find((r) => r.kind === "champion");
+const CHAMPION_CAP = Math.max(
+  ...Object.values(champion.parties).map((party) => aceLevel(party)),
+);
+export function levelCap(p) {
+  if (!p || p.simulated) return 100;
+  if (p.trainerBattles?.rival?.done?.includes("champion")) return 100;
+  const next = trainerData.gyms.findIndex((g) => !(p.badges || []).includes(g.badge));
+  return next < 0 ? CHAMPION_CAP : GYM_CAPS[next];
+}
+// What the level cap is now and what beating the next leader raises it to.
+export function capInfo(p) {
+  if (!p || p.simulated) return null;
+  if (p.trainerBattles?.rival?.done?.includes("champion")) return null;
+  const next = trainerData.gyms.findIndex((g) => !(p.badges || []).includes(g.badge));
+  if (next < 0)
+    return { cap: CHAMPION_CAP, leader: "the Champion", raised: null };
+  return {
+    cap: GYM_CAPS[next],
+    leader: trainerData.gyms[next].name,
+    raised: next + 1 < GYM_CAPS.length ? GYM_CAPS[next + 1] : CHAMPION_CAP,
+  };
+}
+export const badgeIds = (p) => p?.badges || [];
+export const badgeCount = (p) => badgeIds(p).length;
+export const hasAllBadges = (p) => badgeCount(p) >= BADGES.length;
+const gymNamed = (area) => kantoAreas.find((a) => a.id === area)?.name || area;
+// Simulated accounts (testing) can travel anywhere.
+export function areaUnlocked(p, area) {
+  const a = typeof area === "string" ? areaFor(area) : area;
+  return !a || !!p?.simulated || badgeCount(p) >= (a.badges || 0);
+}
+export function lockText(area) {
+  const a = typeof area === "string" ? areaFor(area) : area,
+    gym = BADGES.find((b) => b.number === a?.badges);
+  return gym
+    ? `Beat ${gym.leader} at ${gymNamed(gym.gym)} to unlock.`
+    : "Earn more Gym badges to unlock.";
+}
+export function assertAreaUnlocked(p, id) {
+  const a = areaFor(id);
+  if (a && !areaUnlocked(p, a)) throw Error(lockText(a));
+}
+// Locations a badge count opens: those needing more than `before` and at most `after`.
+export const areasUnlockedBetween = (before, after) =>
+  kantoAreas.filter((a) => (a.badges || 0) > before && (a.badges || 0) <= after);
+// A location is "new" until the trainer opens it after a Gym win unlocked it.
+export const isNewArea = (p, area) =>
+  !p?.simulated &&
+  (area.badges || 0) > 0 &&
+  areaUnlocked(p, area) &&
+  !(p?.areasSeen || []).includes(area.id);
+export const newAreas = (p) => kantoAreas.filter((a) => isNewArea(p, a));
+export function markAreaSeen(p, id) {
+  const a = areaFor(id);
+  if (!a) throw Error("Unknown location.");
+  p.areasSeen ??= [];
+  if (!p.areasSeen.includes(a.id)) p.areasSeen.push(a.id);
+}
+// Encounter methods a trainer can use at a location, earliest unlock first.
+export function unlockedMethods(area, p) {
+  const level = trainerLevel(p || {});
+  return Object.keys(METHOD_NAMES)
+    .filter((m) => tablesFor(area.id, m).length > 0)
+    .filter((m) => p?.simulated || level >= (APPROACH_LEVELS[m] || 1))
+    .sort((a, b) => (APPROACH_LEVELS[a] || 1) - (APPROACH_LEVELS[b] || 1));
+}
+// Wild level range across every method the trainer has unlocked there, so
+// unlocking a rod (or Surf) widens the range. null when nothing is unlocked.
+export function unlockedLevelRange(area, p) {
+  const levels = unlockedMethods(area, p).flatMap((m) =>
+    tablesFor(area.id, m).flatMap((t) =>
+      t.slots.flatMap((s) => [s.minLevel, s.maxLevel]),
+    ),
+  );
+  return levels.length
+    ? { min: Math.min(...levels), max: Math.max(...levels) }
+    : null;
+}
+// Lowest Trainer level that unlocks any method at the location (null if none exist).
+export function firstUnlockLevel(area) {
+  const needs = Object.keys(METHOD_NAMES)
+    .filter((m) => tablesFor(area.id, m).length > 0)
+    .map((m) => APPROACH_LEVELS[m] || 1);
+  return needs.length ? Math.min(...needs) : null;
+}
+// Deliberately slower than Pokémon growth: level 5 needs 1,800 EXP; level 100 needs 514,800.
+export const trainerThreshold = (level) =>
+  50 * (level - 1) ** 2 + 250 * (level - 1);
+export function trainerLevel(p) {
+  let level = 1;
+  const xp = p.trainer?.xp || 0;
+  while (level < 100 && xp >= trainerThreshold(level + 1)) level++;
+  return level;
+}
+export function addTrainerXP(p, amount, source) {
+  ensureTrainer(p);
+  if (!Number.isSafeInteger(amount) || amount <= 0) return;
+  p.trainer.xp = Math.min(trainerThreshold(100), p.trainer.xp + amount);
+  p.trainer.sources[source] = (p.trainer.sources[source] || 0) + amount;
+}
+export function ensureTrainer(p) {
+  if (!p.trainer)
+    p.trainer = {
+      xp: 0,
+      sources: {},
+      monLevels: Object.fromEntries(
+        (p.party || []).map((c) => [c.id, c.level]),
+      ),
+      areas: [],
+    };
+  p.trainer.sources ||= {};
+  p.trainer.monLevels ||= {};
+  p.trainer.areas ||= [];
+  if (!p.pokedex) {
+    p.pokedex = { seen: [], caught: [] };
+    for (const c of p.party || []) registerDex(p, c.species, true, false);
+  }
+  return p.trainer;
+}
+export function registerDex(p, species, caught = false, reward = true) {
+  ensureTrainer(p);
+  const s = speciesData(species);
+  if (!s) return;
+  if (!p.pokedex.seen.includes(s.id)) p.pokedex.seen.push(s.id);
+  if (caught && !p.pokedex.caught.includes(s.id)) {
+    p.pokedex.caught.push(s.id);
+    if (reward) addTrainerXP(p, 100, "pokedex");
+  }
+}
+export function syncTrainer(p) {
+  ensureTrainer(p);
+  let levels = 0;
+  for (const c of p.party || []) {
+    registerDex(p, c.species, true);
+    const previous = p.trainer.monLevels[c.id];
+    if (previous !== undefined) levels += Math.max(0, c.level - previous);
+    p.trainer.monLevels[c.id] = Math.max(previous || 0, c.level);
+  }
+  addTrainerXP(p, levels * 5, "pokemon");
+  if (p.encounter) registerDex(p, p.encounter.species);
+  return p;
+}
+export function awardExploration(p, id) {
+  ensureTrainer(p);
+  const area = areaFor(id);
+  if (!area || p.trainer.areas.includes(area.id)) return;
+  p.trainer.areas.push(area.id);
+  addTrainerXP(p, 50, "exploration");
+}
+export function assertApproach(p, id, method) {
+  assertAreaUnlocked(p, id);
+  const chosen = method || areaFor(id)?.defaultMethod;
+  const required = APPROACH_LEVELS[chosen];
+  if (required && trainerLevel(p) < required && !p.simulated)
+    throw Error(`${METHOD_NAMES[chosen]} unlocks at Trainer Lv. ${required}.`);
+}

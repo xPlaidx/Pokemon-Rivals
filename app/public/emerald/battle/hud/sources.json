@@ -1,0 +1,32 @@
+{
+  "revision": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "inputs": {
+    "graphics/battle_interface/healthbox_singles_player.png": "1132c0e2fb6cba10ada7ff7ef9b05603c68e19caf1a76276d59f9eb51b5a11fa",
+    "graphics/battle_interface/healthbox_singles_opponent.png": "84e7640560f66cd457bc3104aa1ffd16581ad8c7d3b8e38dc77f9a7c1b47bc6a",
+    "graphics/battle_interface/hpbar.png": "738ff4fcf4d7672e76e0f1bc99587f0499d7c71ae7a6ac87e5447d77fa3cdc05",
+    "graphics/battle_interface/hpbar_anim.png": "873b522b60147b0d0afcea0fcef59b43a0a7c40cd950f963f29fba4b3585c5d8",
+    "graphics/battle_interface/expbar.png": "a9c11f47536e1998dc3e1fd14aba21ad024dc04d4085c967c311d647eef56518",
+    "graphics/battle_interface/status.png": "1f59d0ae88e8c79bdd22192f43fdcea801425a10982a8c7eae498297fa46fdd4",
+    "graphics/battle_interface/textbox.png": "94c6a1891b600f7b622659c8c08fc34e905d29b453091a48c8bc2405ba05c50b",
+    "graphics/battle_interface/textbox_map.bin": "469a866fe10af029afea67a23f5ab0c0102c675d6a16115089712d1717550d2d",
+    "charmap.txt": "e70b91cf9341d7c78239b14bd14e8f67be675d4f1b65d270fdb13d9a413c68d4",
+    "src/fonts.c": "b3c8acf550b483e3c2503891b2bfd6955c6ee70bf68a7c29909f71974dbae062",
+    "graphics/fonts/latin_normal.png": "53450bb6bc813c0fca71a5ccf2945a422515f8785e70f251a1dc26e7ac310076",
+    "graphics/fonts/latin_small.png": "98a042076d6761862db6356068ff502b8e1965283bd68a48182aa3fd3c82f62a",
+    "src/data/pokemon_graphics/front_pic_anims.h": "b7a267d24e140ffc7f676996f3640d5bdf5a75a24fc15d3283838ff381368047",
+    "src/data/pokemon_graphics/front_pic_coordinates.h": "e596ce4efa386866fe33d072127d5bd61e73cfa57f4a87c47f72f1980569784f",
+    "src/data/pokemon_graphics/back_pic_coordinates.h": "4a71f58af3df5ce0ab93d9447cfd6241008a5194b1cc4423a1572694d09dc754",
+    "src/data/pokemon_graphics/enemy_mon_elevation.h": "fd48e476f1d41308c958d738b7b94e9004bdcb57f8b9f208bc42a0d383c0d47d"
+  },
+  "outputs": {
+    "player.png": "a927e944d5b8f0deb65041ba178b881816d8dd0fe0c8fcf970f8b7d28871c62b",
+    "opponent.png": "d3f9d77e65a7ec99a557419d189739264c69d62c0c9b790a02289c338d589564",
+    "hp.png": "ca5f408820b229954988beb6e49883857b0918200504c0860a33c23ce9357d2e",
+    "hp-colors.png": "7d8d64ba41e7a8ab1097331dfe0afe256dfcf593591f712daed3c43f4b135ea4",
+    "exp.png": "f9db67f771b103c5e0b9f8472ceadc5e5812b7cbd81e943a8d34066329ba761a",
+    "status.png": "f76ce76d6a2a7d0abdd858390cf57f5036a205d18e3ceb67ea3b9da28364e894",
+    "dialogue.png": "6a4300000444d2b548fa007e0c565fb5ab443ddac6470b9a1f7dbe9daf9740cd",
+    "normal.png": "def121cca573bb5f479ab56fd41063b00a9b0f1e778fbdf66348fd76b3d8719b",
+    "small.png": "293f316c1bf4cd8c1184964060e0fece5d5fddd5429484da27213e017b686100"
+  }
+}

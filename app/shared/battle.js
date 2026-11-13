@@ -1,0 +1,186 @@
+// Shared battle rules and presentation; online authority remains on the server.
+import { speciesData } from "./game-data.js";
+// Initial/caught moves: the last four distinct Emerald level-up moves at this level.
+export function movesFor(species, level = 5) {
+  const record = speciesData(species);
+  if (!record) throw new Error(`Unsupported Pokémon: ${species}`);
+  const learned = [];
+  for (const entry of record.levelUp) {
+    if (entry.level > Math.min(100, level)) continue;
+    if (!learned.includes(entry.move)) learned.push(entry.move);
+  }
+  return learned.slice(-4);
+}
+
+// Rivals has no PP Ups: the simulator otherwise grants three to every move.
+export function useBasePP(b) {
+  let changed = false;
+  for (const side of b.sides.filter(Boolean))
+    for (const mon of side.pokemon) {
+      for (const slot of new Set([...mon.baseMoveSlots, ...mon.moveSlots])) {
+        const base = b.dex.moves.get(slot.id).pp;
+        if (slot.maxpp > base) {
+          slot.pp = Math.max(0, base - (slot.maxpp - slot.pp));
+          slot.maxpp = base;
+          changed = true;
+        }
+      }
+      mon.ppUps.fill(0);
+    }
+  if (changed && b.requestState && !b.ended) b.makeRequest(b.requestState);
+}
+// Cartridge-style lines for a Pokémon that cannot act, and for sleep starting
+// and ending. `parts` is a split battle-log line.
+export function statusNarration(parts) {
+  const name = parts[2]?.split(": ")[1] || "The Pokémon";
+  const kind = parts[1];
+  if (kind === "cant")
+    return (
+      {
+        slp: `${name} is fast asleep!`,
+        par: `${name} is paralyzed! It can't move!`,
+        frz: `${name} is frozen solid!`,
+        flinch: `${name} flinched!`,
+        recharge: `${name} must recharge!`,
+      }[parts[3]] || null
+    );
+  if (kind === "-status" && parts[3] === "slp") return `${name} fell asleep!`;
+  if (kind === "-curestatus" && parts[3] === "slp") return `${name} woke up!`;
+  return null;
+}
+export function snapshot(b, side = "p1") {
+  useBasePP(b);
+  const s = b[side],
+    enemy = b[side === "p1" ? "p2" : "p1"];
+  const a = s.active[0],
+    e = enemy.active[0];
+  return {
+    side,
+    party: s.pokemon.map((mon) => ({
+      id: mon.set.rivalsId,
+      species: mon.species.name,
+      shiny: !!mon.set.shiny,
+      hp: mon.hp,
+      maxhp: mon.maxhp,
+      fainted: mon.fainted,
+      active: mon.isActive,
+    })),
+    events: b.log
+      .flatMap((line, id) => {
+        const parts = line.split("|"),
+          kind = parts[1];
+        if (kind === "message" && parts[2])
+          return [{ id, kind: "message", text: parts[2] }];
+        if (kind === "-enditem" && parts.includes("[eat]")) {
+          const name = parts[2]?.split(": ")[1] || "The Pokémon";
+          return [
+            { id, kind: "message", text: `${name} ate its ${parts[3]}!` },
+          ];
+        }
+        const narration =
+          {
+            "-crit": "A critical hit!",
+            "-supereffective": "It's super effective!",
+            "-resisted": "It's not very effective…",
+          }[kind] || statusNarration(parts);
+        if (narration) return [{ id, kind: "message", text: narration }];
+        // The log carries each switch twice (the player's own view with exact
+        // HP, then the public one); animate it once.
+        if (
+          kind === "switch" &&
+          id > 0 &&
+          (() => {
+            const before = b.log[id - 1].split("|");
+            return before[1] === "switch" && before[2] === parts[2];
+          })()
+        )
+          return [];
+        if (
+          ![
+            "move",
+            "-damage",
+            "-miss",
+            "-immune",
+            "-fail",
+            "faint",
+            "switch",
+          ].includes(kind)
+        )
+          return [];
+        return [
+          {
+            id,
+            kind,
+            actor: parts[2]?.slice(0, 2),
+            target:
+              kind === "move" ? parts[4]?.slice(0, 2) : parts[2]?.slice(0, 2),
+            move: kind === "move" ? parts[3] : undefined,
+          },
+        ];
+      })
+      .slice(-80),
+    turn: b.turn,
+    ended: b.ended,
+    winner: b.winner,
+    waiting: !!s.choice?.actions?.length,
+    request: s.activeRequest,
+    self: a
+      ? {
+          id: a.set.rivalsId,
+          species: a.species.name,
+          name: a.name,
+          trainer: s.name,
+          gender: a.gender,
+          hp: a.hp,
+          maxhp: a.maxhp,
+          level: a.level,
+          status: a.status,
+          shiny: !!a.set.shiny,
+        }
+      : null,
+    opponent: e
+      ? {
+          id: e.set.rivalsId,
+          species: e.species.name,
+          name: e.name,
+          trainer: enemy.name,
+          gender: e.gender,
+          hp: Math.ceil((e.hp / e.maxhp) * 100),
+          maxhp: 100,
+          level: e.level,
+          status: e.status,
+          shiny: !!e.set.shiny,
+        }
+      : null,
+    log: b.log
+      .filter((l) =>
+        /^\|(message|move|faint|win|turn|-supereffective|-resisted|-crit|-status|cant|switch)\|/.test(
+          l,
+        ),
+      )
+      .map((line) =>
+        line.startsWith("|switch|")
+          ? line.split("|").slice(0, 4).join("|")
+          : line,
+      )
+      .slice(-20),
+  };
+}
+
+export function advanceAI(b) {
+  // A trainer with several Pokémon may need to send out a replacement right
+  // after its lead faints, so keep going while it is asked to switch.
+  for (let step = 0; step < 8; step++) {
+    if (b.ended || !b.p2.activeRequest) return;
+    const r = b.p2.activeRequest;
+    if (r.forceSwitch) {
+      const i = b.p2.pokemon.findIndex((c) => !c.fainted && !c.isActive);
+      if (i < 0 || !b.choose("p2", `switch ${i + 1}`)) return;
+    } else if (r.active) {
+      const moves = r.active[0].moves;
+      const i = moves.findIndex((m) => !m.disabled && m.pp !== 0);
+      b.choose("p2", `move ${i + 1}`);
+    } else return;
+    if (!b.p2.activeRequest?.forceSwitch) return;
+  }
+}

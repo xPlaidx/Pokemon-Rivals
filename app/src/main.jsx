@@ -1,0 +1,4184 @@
+import MoveManager, { MovesPanel } from "./MoveManager";
+import EvolutionPopup from "./EvolutionPopup";
+import { installButtonMotion } from "./button-motion";
+import Notifications, { pushNotice, clearNotifications } from "./Notifications";
+import RewardPopup, {
+  BattleLevelStats,
+  PartyResults,
+  cardPokemonIds,
+  CappedNote,
+  battleGrowth,
+  battleRewardGroups,
+  rewardDetails,
+} from "./RewardPopup";
+import ShinyChain from "./ShinyChain";
+import {
+  BattleSpeedSettings,
+  BattleTextSettings,
+  BattleBorderOptions,
+  applyBattleBorder,
+  NotificationSettings,
+  SettingSwitch,
+  useGamePreferences,
+} from "./game-preferences";
+import MainTabs from "./MainTabs";
+import { readyGoals, QUEST_SPECIES, questSprite } from "./quest-ready";
+import { getAvatar } from "./avatar";
+import { LEGENDARIES, questGoals, chainViews } from "../shared/research-quests.js";
+import CatchSummary from "./CatchSummary";
+import WhatsChanged from "./WhatsChanged";
+import WhatsNewPage from "./WhatsNewPage";
+import SettingsHome from "./SettingsHome";
+import Welcome from "./Welcome";
+import { Celebration, Celebrate, CountUp, CountText, SpringOverscroll, BattleShutter, PopupScrollLock } from "./premium";
+import { sound as uiSound, hapticPattern, uiSoundsEnabled, setUiSoundsEnabled } from "./polish";
+import TrainerCard from "./TrainerCard";
+import OpeningAnimation from "./OpeningAnimation";
+import MoveButton from "./MoveButton";
+import GenderIcon from "./GenderIcon";
+import ItemRecipientCollection from "./ItemRecipientCollection";
+import DayCarePicker from "./DayCarePicker";
+import Goals from "./Goals";
+import TestTools from "./TestTools";
+import LevelUpNotices from "./LevelUpNotices";
+import ItemsBag from "./ItemsBag";
+import SimulatedFriends from "./SimulatedFriends";
+import { syncAppNotifications, takePendingScreen } from "./app-notifications";
+import { EggsPanel, DayCare, DayCareButton, EggBadge, HatchPopup, EggRules, SoldPopup } from "./Eggs";
+import {
+  ITEMS,
+  battleUsable,
+  PROJECTS,
+  projectReady,
+  projectAvailable,
+  idleReserved,
+} from "../shared/items.js";
+import { ItemIcon } from "./item-art";
+import { AppSelect } from "./ui";
+import { BackButton, SwipePage } from "./ui";
+import { PartyCard } from "./PartyCard";
+import ResearchWallet from "./ResearchWallet";
+import {
+  unlockedExchanges,
+  readSeenExchanges,
+  saveSeenExchanges,
+} from "./OakLab";
+import Pokedex from "./Pokedex";
+import {
+  trainerLevel,
+  trainerThreshold,
+  newAreas,
+  BADGES,
+  areasUnlockedBetween,
+} from "../shared/trainer-progress.js";
+import ResearchJournal from "./ResearchJournal";
+import { useNewness } from "./newness";
+import { catalog } from "../shared/game-data.js";
+import ItemInfoHost from "./ItemInfo";
+import { STATUS_NAMES, conditionLater } from "../shared/condition.js";
+import { breedSpecies } from "../shared/eggs.js";
+import { inDaycare } from "../shared/daycare.js";
+import { MILESTONES } from "../shared/milestones.js";
+import ExpeditionRegions, { preloadRegionArt } from "./ExpeditionRegions";
+import { kantoAreas, areaFor } from "../shared/expeditions.js";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { Landscape, Sprite, Icon, TrainerPortrait, TrainerPic, BadgeIcon } from "./art";
+import "./style.css";
+import "./modern.css";
+import "./atlas.css";
+import { HomeDashboard, QuestRings } from "./home-dashboard";
+import StorageBoard from "./StorageBoard";
+import ErrorBoundary from "./ErrorBoundary";
+import IdleExpeditions from "./IdleExpeditions";
+import { useAppIcon, AppIconOptions } from "./app-theme";
+import BackupSettings, { RestoreFromBackup } from "./backup-settings";
+import Feedback from "./Feedback";
+import { runDailyBackup, backupStore } from "./backup";
+import { chainCountFor } from "../shared/trainer-actions.js";
+import BattleStage, { preloadBattle } from "./BattleStage";
+import { BATTLE_BIOME_LABELS } from "../shared/battle-environment.js";
+import {
+  playBattleEffect,
+  playCatchFanfare,
+  installBattleAudio,
+  battleAudioEnabled,
+  setBattleAudioEnabled,
+} from "./battle-audio";
+import { PokemonValues } from "./pokemon-values";
+import { installHaptics, hapticLevel, setHapticLevel } from "./haptics";
+import {
+  usePalette,
+  useTint,
+  TintOptions,
+  PaletteOptions,
+  useAppearance,
+  useLiquidGlass,
+  Appearance,
+} from "./interface";
+
+import { getServerUrl, useServerUrl, useServerStatus } from "./server-connection";
+import OnlineSettings from "./OnlineSettings";
+// In the iPhone app, accounts only work once a server address is set (Settings > Online).
+const IN_APP = typeof location !== "undefined" && location.protocol === "capacitor:";
+const regions = kantoAreas;
+
+function navigateTo(fn) {
+  if (!document.startViewTransition) { fn(); return; }
+  const root = document.documentElement;
+  root.dataset.pushTransition = "";
+  const cleanup = () => { delete root.dataset.pushTransition; };
+  const timer = setTimeout(cleanup, 600);
+  const t = document.startViewTransition(fn);
+  t.ready.catch(() => {});
+  t.finished.finally(() => { clearTimeout(timer); cleanup(); }).catch(() => {});
+}
+function Button({
+  children,
+  icon,
+  onClick,
+  variant = "",
+  className = "",
+  ...props
+}) {
+  return (
+    <button
+      {...props}
+      className={`btn ${variant} ${className}`}
+      onClick={onClick}
+    >
+      {children}
+      {icon && <Icon name={icon} />}
+    </button>
+  );
+}
+function SectionHeading({ eyebrow, title, children }) {
+  const icon =
+    {
+      "My Pokémon": "collection",
+      Expeditions: "explore",
+      "Battle arena": "battle",
+      "Appearance": "settings",
+    }[title] || "battle";
+  return (
+    <div className="section-heading">
+      <div>
+        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+        <h1 className="page-title">
+          <Icon name={icon} size={26} />
+          {title}
+        </h1>
+      </div>
+      {children}
+    </div>
+  );
+}
+function TicketRefresh({ savedDay, onRefresh }) {
+  const [now, setNow] = useState(Date.now());
+  const callback = useRef(onRefresh);
+  callback.current = onRefresh;
+  useEffect(() => {
+    let retryAt = 0;
+    const tick = () => {
+      const time = Date.now();
+      setNow(time);
+      if (
+        savedDay !== new Date(time).toISOString().slice(0, 10) &&
+        time >= retryAt
+      ) {
+        retryAt = time + 60000;
+        callback.current().catch(() => {});
+      }
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [savedDay]);
+  const seconds = Math.max(
+    0,
+    Math.ceil(
+      (Date.parse(new Date(now).toISOString().slice(0, 10)) + 86400000 - now) /
+        1000,
+    ),
+  );
+  const label = [
+    Math.floor(seconds / 3600),
+    Math.floor((seconds % 3600) / 60),
+    seconds % 60,
+  ]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+  return (
+    <b role="timer" aria-label={`Tickets refresh in ${label}`}>
+      {label}
+    </b>
+  );
+}
+
+const minutesText = (ms) => `${Math.max(1, Math.ceil(ms / 60000))} min`;
+function CrashTest() {
+  throw new Error("Test crash from the test tools");
+}
+function App() {
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setClock(Date.now()), 30000);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(installHaptics, []);
+  useEffect(installButtonMotion, []);
+  useEffect(installBattleAudio, []);
+  useEffect(preloadBattle, []);
+  useEffect(() => {
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 800));
+    idle(preloadRegionArt);
+  }, []);
+  const [prefs, setPrefs] = useGamePreferences();
+  const enteredRooms = useRef(new Set());
+  const [battleIntro, setBattleIntro] = useState(false);
+  const [growth, setGrowth] = useState(null);
+  const [battleResult, setBattleResult] = useState(null);
+  const previousResearchPlayer = useRef(null);
+  const resultShown = useRef(false);
+  const [tabReset, setTabReset] = useState(0);
+  const [pokemonBack, setPokemonBack] = useState("collection");
+  const [sound, setSound] = useState(battleAudioEnabled);
+  const [haptic, setHaptic] = useState(hapticLevel);
+  const [presenting, setPresenting] = useState(false);
+  const [appearance, setAppearance] = useAppearance();
+  const [liquidGlass, setLiquidGlass] = useLiquidGlass();
+  const [exchangeRequest, setExchangeRequest] = useState(0);
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [homeEdit, setHomeEdit] = useState(false);
+  const [encounterBlock, setEncounterBlock] = useState(false);
+  // A green dot on Settings → What's New until the latest notes have been opened.
+  const WHATS_NEW_KEY = "rivals.whats-new.seen";
+  const [whatsNewSeen, setWhatsNewSeen] = useState(() => {
+    try {
+      const seen = localStorage.getItem(WHATS_NEW_KEY);
+      if (seen === null) localStorage.setItem(WHATS_NEW_KEY, String(__APP_VERSION__));
+      return seen === null ? String(__APP_VERSION__) : seen;
+    } catch {
+      return String(__APP_VERSION__);
+    }
+  });
+  const whatsNewUnseen = whatsNewSeen !== String(__APP_VERSION__);
+  function markWhatsNewSeen() {
+    try {
+      localStorage.setItem(WHATS_NEW_KEY, String(__APP_VERSION__));
+    } catch {}
+    setWhatsNewSeen(String(__APP_VERSION__));
+  }
+  const [changedOpen, setChangedOpen] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [journalTab, setJournalTab] = useState("daily");
+  const [shutter, setShutter] = useState("idle");
+  // Shutter bars close over the current screen, the battle swaps in behind
+  // them, then they open onto the arena.
+  function enterBattle(apply) {
+    return new Promise((resolve) => {
+      let reduced = false;
+      try {
+        reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      } catch {}
+      if (reduced) {
+        apply();
+        resolve();
+        return;
+      }
+      uiSound("swoosh");
+      hapticPattern("swoosh");
+      setShutter("close");
+      setTimeout(() => {
+        apply();
+        setShutter("open");
+        setTimeout(() => setShutter("idle"), 560);
+        resolve();
+      }, 460);
+    });
+  }
+  const avatarHold = useRef({ timer: 0, fired: false, x: 0, y: 0 });
+  const [uiSounds, setUiSounds] = useState(uiSoundsEnabled);
+  const [islandPet, setIslandPet] = useState(() => {
+    try {
+      return localStorage.getItem("rivals.islandPet") !== "off";
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("rivals.islandPet", islandPet ? "on" : "off");
+    } catch {}
+  }, [islandPet]);
+  const [palette, setPalette] = usePalette();
+  const [tint, setTint] = useTint();
+  useLayoutEffect(() => applyBattleBorder(), []);
+  const [bagPokemon, setBagPokemon] = useState(null),
+    [pendingGift, setPendingGift] = useState(null),
+    [bagCategory, setBagCategory] = useState("All");
+  const [appIcon, setAppIcon] = useAppIcon();
+  const [guest, setGuest] = useState(() => {
+    try {
+      return ["guest", "simulated"].includes(
+        localStorage.getItem("rivals.mode"),
+      );
+    } catch {
+      return false;
+    }
+  });
+  const guestClient = useRef(null);
+  const [showRestore, setShowRestore] = useState(false);
+  const [hasGuestSave, setHasGuestSave] = useState(() => {
+    try {
+      return !!localStorage.getItem("rivals.guest.v1");
+    } catch {
+      return false;
+    }
+  });
+  const [token, setToken] = useState(
+      sessionStorage.getItem("rivals.token") || "",
+    ),
+    [p, setP] = useState(null),
+    [page, setPage] = useState("home"),
+    [ready, setReady] = useState(false),
+    [busy, setBusy] = useState(false),
+    [rewards, setRewards] = useState([]),
+    [catchSummary, setCatchSummary] = useState(null),
+    [trainerCardOpen, setTrainerCardOpen] = useState(false),
+    [authMode, setAuthMode] = useState(IN_APP && !getServerUrl() ? "guest" : "register"),
+    [devModes, setDevModes] = useState(false),
+    versionTaps = useRef({ n: 0, at: 0 }),
+    [starter, setStarter] = useState("Bulbasaur"),
+    [selected, setSelected] = useState(null),
+    [collectionMode, setCollectionMode] = useState("party"),
+    [battle, setBattle] = useState(null),
+    [battleMenu, setBattleMenu] = useState("fight"),
+    [battleBagItem, setBattleBagItem] = useState(null),
+    [rooms, setRooms] = useState([]),
+    [roomId, setRoomId] = useState(null),
+    [code, setCode] = useState(""),
+    [rental, setRental] = useState(false),
+    [confirm, setConfirm] = useState(null),
+    [confirmReset, setConfirmReset] = useState(false),
+    [detailPanel, setDetailPanel] = useState(null),
+    [idleRegion, setIdleRegion] = useState(null),
+    [idleChange, setIdleChange] = useState(null),
+    [settingsBack, setSettingsBack] = useState("friends"),
+    [idleViewRequest, setIdleViewRequest] = useState(0),
+    [lastExpeditionArea, setLastExpeditionArea] = useState(null);
+  const online = useServerStatus();
+  const serverUrl = useServerUrl();
+  const onDevice = IN_APP && !serverUrl;
+  const authModes = [
+    ...(onDevice ? [] : ["register", "login"]),
+    "guest",
+    ...(devModes ? ["simulated"] : []),
+  ];
+  // Remember each page's scroll so a back navigation returns to the same spot
+  // instead of jumping to the top.
+  const scrollMemory = useRef({});
+  const pageNow = useRef(page);
+  const restoreScroll = useRef(false);
+  useEffect(() => {
+    const onScroll = () => {
+      scrollMemory.current[pageNow.current] = window.scrollY;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  useLayoutEffect(() => {
+    pageNow.current = page;
+    window.scrollTo(
+      0,
+      restoreScroll.current ? scrollMemory.current[page] || 0 : 0,
+    );
+    restoreScroll.current = false;
+  }, [page, collectionMode]);
+  const topbar = useRef(null);
+  useEffect(() => {
+    const el = topbar.current;
+    if (!el) return;
+    const resize = new ResizeObserver(() =>
+      el.parentElement.style.setProperty(
+        "--rivals-topbar-height",
+        el.offsetHeight ? `${el.offsetHeight}px` : "var(--safe-top)",
+      ),
+    );
+    resize.observe(el);
+    return () => resize.disconnect();
+  }, [ready]);
+  const lock = useRef(false);
+  const [nicknameEditing, setNicknameEditing] = useState(false);
+  const [daycarePair, setDaycarePair] = useState(0);
+  const [crashTest, setCrashTest] = useState(false);
+  const [goalFocus, setGoalFocus] = useState(null);
+  const [exchangeOpen, setExchangeOpen] = useState(false);
+  useEffect(() => {
+    if (page !== "research-points") setExchangeOpen(false);
+  }, [page]);
+  const currentRoom = rooms.find((r) => r.id === roomId);
+  useEffect(() => {
+    if (page !== "home") setHomeEdit(false);
+  }, [page]);
+  const activeBattle = currentRoom?.battle || battle;
+  // While an encounter or battle is in progress the Battle tab is that battle.
+  const battleInProgress =
+    !!p?.encounter || (!!activeBattle && !activeBattle.ended);
+  useEffect(() => {
+    const open = () => {
+      setBattleIntro(false);
+      setPage("battle");
+    };
+    window.addEventListener("rivals:open-battle", open);
+    return () => window.removeEventListener("rivals:open-battle", open);
+  }, []);
+  useEffect(() => {
+    if (page === "friends" && battleInProgress && p) {
+      setBattleIntro(false);
+      if (p.encounter) setRoomId(null);
+      setPage("battle");
+    }
+  }, [page, battleInProgress]);
+  // A pending evolution is always shown before any other reward or popup.
+  const evolutionFirst =
+    !!p?.evolutionEvents?.[0] &&
+    !presenting &&
+    (!activeBattle || activeBattle.ended) &&
+    (!p.idleSummary || p.idleSummary.acknowledged);
+  const friendBattle = !!currentRoom?.battle;
+  const [soldEgg, setSoldEgg] = useState(null);
+  function notify(text, error = false) {
+    if (currentPage.current === "battle")
+      window.dispatchEvent(
+        new CustomEvent("rivals:battle-message", { detail: text }),
+      );
+    else if (error && /^Finish (your|this|the|your current) (current )?(battle|encounter)/i.test(text))
+      pushNotice(`${text} Tap to return to it.`, { error, action: "battle" });
+    else pushNotice(text, { error });
+    if (error) {
+      uiSound("error");
+      hapticPattern("error");
+    }
+  }
+  function showRewards(before, after, title, extra = [], item = null, sprites = null) {
+    // Everything except supply exchanges uses the battle-style rewards layout:
+    // chips for points, item tiles, and a sprite row per Pokémon that got EXP.
+    const rich = !item;
+    const details = [
+      ...rewardDetails(before, after, { omitBattleGroups: rich }),
+      ...extra,
+    ];
+    const groups = rich ? battleRewardGroups(before, after) : null;
+    const hasGroups = !!(groups && (groups.items.length || groups.xp.length));
+    setRewards((q) => [
+      ...q,
+      {
+        title,
+        item,
+        details:
+          details.length || item || hasGroups ? details : ["Reward collected."],
+        groups,
+        sprites,
+      },
+    ]);
+  }
+  useEffect(() => {
+    const previous = previousResearchPlayer.current;
+    previousResearchPlayer.current = p;
+    if (
+      !p ||
+      !previous ||
+      p.name !== previous.name ||
+      p.simulated !== previous.simulated ||
+      p.trainerId !== previous.trainerId
+    )
+      return;
+    const completed = PROJECTS.filter(
+      (project) =>
+        !projectReady(previous, project.id) && projectReady(p, project.id),
+    );
+    // These used to open popups that cut into the battle result screens; they
+    // now wait until the battle flow is over and appear as notifications.
+    if (completed.length)
+      notifyLater("", {
+        title: "Research complete",
+        category: "unlock",
+        details: completed.map((project) => `${project.name} unlocked`),
+      });
+    // Milestones and the follow-up projects they (or levels and badges) open.
+    const reached = p.simulated ? [] : MILESTONES.filter((ms) => !ms.check(previous) && ms.check(p));
+    const opened = p.simulated
+      ? []
+      : PROJECTS.filter(
+          (g) =>
+            !projectAvailable(previous, g) &&
+            projectAvailable(p, g) &&
+            !projectReady(p, g.id),
+        );
+    if (reached.length || opened.length)
+      notifyLater("", {
+        title: reached.length ? "Milestone reached" : "New research project",
+        category: "unlock",
+        details: [
+          ...reached.map((ms) => ms.title),
+          ...opened.map((g) => `New project: ${g.name}`),
+        ],
+      });
+  }, [p]);
+  // Notifications held back while a battle and its result screens are open.
+  const deferredNotices = useRef([]);
+  const [deferTick, setDeferTick] = useState(0);
+  function notifyLater(text, options) {
+    deferredNotices.current.push({ text, options });
+    setDeferTick((n) => n + 1);
+  }
+  const inBattleFlow =
+    page === "battle" ||
+    busy ||
+    presenting ||
+    !!confirm ||
+    !!catchSummary ||
+    !!growth ||
+    rewards.length > 0 ||
+    evolutionFirst ||
+    !!idleRegion ||
+    !!idleChange ||
+    (!!activeBattle && !activeBattle.ended);
+  useEffect(() => {
+    if (inBattleFlow || !deferredNotices.current.length) return;
+    const queue = deferredNotices.current;
+    deferredNotices.current = [];
+    for (const { text, options } of queue) pushNotice(text, options);
+  }, [inBattleFlow, deferTick]);
+  const seenReady = useRef(null);
+  useEffect(() => {
+    if (!p) {
+      seenReady.current = null;
+      return;
+    }
+    const now = readyGoals(p);
+    const keys = new Set(now.map((r) => r.key));
+    if (seenReady.current) {
+      const fresh = now.filter((r) => !seenReady.current.has(r.key));
+      const label = (r) =>
+        `${r.goal.title} · ${r.period === "weekly" ? "Weekly" : "Daily"}`;
+      if (fresh.length === 1)
+        notifyLater(label(fresh[0]), {
+          title: "Research objective complete",
+          species: QUEST_SPECIES[fresh[0].goal.id],
+          category: "unlock",
+          details: ["Claim your reward in the Journal."],
+        });
+      else if (fresh.length > 1)
+        notifyLater("", {
+          title: `${fresh.length} research objectives complete`,
+          species: QUEST_SPECIES[fresh[0].goal.id],
+          category: "unlock",
+          details: [...fresh.map(label), "Claim your rewards in the Journal."],
+        });
+    }
+    seenReady.current = keys;
+  }, [p]);
+  async function api(path, body, session = token) {
+    if (guest) {
+      if (!guestClient.current) {
+        const module = await import("./guest");
+        guestClient.current = module.createGuestClient(localStorage, {
+          simulated: localStorage.getItem("rivals.mode") === "simulated",
+        });
+      }
+      return guestClient.current.api(path, body);
+    }
+    const API = getServerUrl();
+    if (IN_APP && !API)
+      throw Error(
+        "No server is set. Add one in Settings > Online, or use Guest to play on this device.",
+      );
+    let r;
+    try {
+      r = await fetch(API + "/api/" + path, {
+        method: body === undefined ? "GET" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(session ? { Authorization: "Bearer " + session } : {}),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch {
+      throw Error("Can't reach the server. Check Settings > Online and your connection.");
+    }
+    if (r.status === 204) return null;
+    const d = await r.json();
+    if (!r.ok) {
+      if (r.status === 401) {
+        sessionStorage.removeItem("rivals.token");
+        setToken("");
+        setP(null);
+      }
+      throw Error(d.error || "Unable to connect. Please try again.");
+    }
+    return d;
+  }
+  async function run(fn) {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    try {
+      await fn();
+    } catch (e) {
+      notify(
+        e.message || "Connection lost. Check the server and try again.",
+        true,
+      );
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  useEffect(() => {
+    let cancelled = false;
+    async function init() {
+      try {
+        if (token || guest) {
+          const [me, b, r] = await Promise.all([
+            api("me"),
+            api("battle"),
+            api("rooms"),
+          ]);
+          if (!cancelled) {
+            setP(me);
+            setBattle(b);
+            if (b?.notice) notify(b.notice);
+            setRooms(r);
+            const active = r.find((x) => x.started && !x.battle?.ended);
+            if (active) setRoomId(active.id);
+          }
+        }
+      } catch (e) {
+        if (!cancelled) notify(e.message, true);
+      } finally {
+        if (!cancelled) setReady(true);
+      }
+    }
+    init();
+    return () => {
+      cancelled = true;
+    };
+  }, [token, guest]);
+  // Friend rooms: poll quickly only while a battle room is open, slowly on the Battles tab, and not at all
+  // elsewhere or while the app is in the background (saves data and battery).
+  useEffect(() => {
+    if (!token || !p || guest) return;
+    const every = roomId ? 2000 : page === "friends" ? 12000 : 0;
+    let cancelled = false;
+    const poll = async () => {
+      if (document.hidden) return;
+      try {
+        const r = await api("rooms");
+        if (!cancelled) {
+          setRooms(r);
+          const ended = r.find((x) => x.id === roomId && x.battle?.ended);
+          if (ended) setP(await api("me"));
+        }
+      } catch {}
+    };
+    poll();
+    if (!every) return () => {
+      cancelled = true;
+    };
+    const timer = setInterval(poll, every);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [token, p?.name, roomId, guest, page === "friends"]);
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.key === "Escape") {
+        setConfirm(null);
+        setDetailPanel(null);
+        setIdleChange(null);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
+  useEffect(() => {
+    if (!confirm && !detailPanel && !idleChange) return;
+    const previous = document.activeElement;
+    const box = document.querySelector(".modal");
+    const buttons = box?.querySelectorAll("button:not(:disabled)");
+    buttons?.[0]?.focus();
+    const trap = (e) => {
+      if (e.key !== "Tab" || !buttons?.length) return;
+      const first = buttons[0],
+        last = buttons[buttons.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    box?.addEventListener("keydown", trap);
+    return () => {
+      box?.removeEventListener("keydown", trap);
+      previous?.focus();
+    };
+  }, [confirm, detailPanel, idleChange]);
+  const team =
+    p?.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean) ||
+    [];
+  const leadPet = team[0];
+  // Supply Exchange items that unlocked since the player last opened it.
+  const [seenExchanges, setSeenExchanges] = useState(readSeenExchanges);
+  const unlockedNow = p ? unlockedExchanges(p).join(",") : "";
+  useEffect(() => {
+    if (!p || seenExchanges) return;
+    // First run of this feature: everything already unlocked counts as seen.
+    const ids = unlockedNow ? unlockedNow.split(",") : [];
+    saveSeenExchanges(ids);
+    setSeenExchanges(ids);
+  }, [unlockedNow, !!p]);
+  const newExchanges =
+    p && seenExchanges
+      ? unlockedNow
+          .split(",")
+          .filter((id) => id && !seenExchanges.includes(id)).length
+      : 0;
+  const newness = useNewness(p, p && !p.simulated ? trainerLevel(p) : 100);
+  // iPhone notifications: hand the phone the current list whenever the game or the
+  // settings change, and again when the app comes back to the front.
+  const latest = useRef({ p, prefs });
+  latest.current = { p, prefs };
+  useEffect(() => {
+    syncAppNotifications(p, prefs);
+  }, [p, prefs]);
+  useEffect(() => {
+    const again = () => {
+      if (document.visibilityState === "visible")
+        syncAppNotifications(latest.current.p, latest.current.prefs);
+    };
+    document.addEventListener("visibilitychange", again);
+    return () => document.removeEventListener("visibilitychange", again);
+  }, []);
+  // Tapping a notification opens the screen it is about (also when it launched the app).
+  const signedIn = !!p;
+  useEffect(() => {
+    if (!signedIn) return;
+    const open = (screen) => {
+      if (!screen || currentPage.current === "battle") return;
+      if (screen === "research") {
+        setJournalTab("daily");
+        setPage("research");
+      } else if (screen === "explore") setPage("explore");
+      else if (screen === "eggs") setPage("eggs");
+      else setPage("home");
+    };
+    const onTap = (e) => {
+      open(e.detail?.screen);
+      takePendingScreen(); // handled: the phone can forget it
+    };
+    window.addEventListener("rivals:notification", onTap);
+    // A tap that launched the app is waiting on the phone.
+    takePendingScreen().then(open);
+    return () => window.removeEventListener("rivals:notification", onTap);
+  }, [signedIn]);
+  function markExchangesSeen() {
+    const ids = unlockedNow ? unlockedNow.split(",") : [];
+    saveSeenExchanges(ids);
+    setSeenExchanges(ids);
+  }
+  useEffect(() => {
+    try {
+      window.webkit?.messageHandlers?.rivalsPet?.postMessage(
+        leadPet && islandPet
+          ? {
+              id: leadPet.species
+                .toLowerCase()
+                .replace(/♀/g, "f")
+                .replace(/♂/g, "m")
+                .replace(/[^a-z0-9]/g, ""),
+              shiny: !!leadPet.shiny,
+              name: leadPet.nickname || leadPet.species,
+            }
+          : {},
+      );
+    } catch {}
+  }, [leadPet?.id, leadPet?.species, leadPet?.shiny, leadPet?.nickname, islandPet]);
+  const currentPage = useRef(page);
+  currentPage.current = page;
+  const chosen = p?.party.find((c) => c.id === selected);
+  useEffect(() => {
+    if (
+      !["collection", "pokemon-detail"].includes(page) &&
+      !(page === "items" && bagPokemon)
+    )
+      setSelected(null);
+    setDetailPanel(null);
+  }, [page]);
+  useEffect(() => {
+    setSelected(null);
+  }, [collectionMode]);
+  function chooseChainPokemon() {
+    setSelected(null);
+    setPage("shiny-chain");
+  }
+  // Settings and its sub-pages must never become their own return page.
+  const SETTINGS_PAGES = [
+    "account",
+    "battle-settings",
+    "notification-settings",
+    "app-theme",
+    "backup",
+    "feedback",
+    "whats-new",
+    "test-tools",
+    "online",
+  ];
+  function openSettings() {
+    if (!SETTINGS_PAGES.includes(page)) setSettingsBack(page);
+    setPage("account");
+  }
+  function requestIdle(destination) {
+    if (
+      p.idleExpedition &&
+      areaFor(p.idleExpedition.region)?.id === areaFor(destination.region)?.id
+    ) {
+      notify("You are already on an idle expedition at this location.");
+      return;
+    }
+    if (p.idleExpedition) setIdleChange(destination);
+    else setIdleRegion(destination);
+  }
+  function openPokemon(c, parent = "collection") {
+    setPokemonBack(typeof parent === "string" ? parent : "collection");
+    setSelected(c.id);
+    setNicknameEditing(false);
+    setPage("pokemon-detail");
+  }
+  async function transferStorage(plan, species) {
+    await run(async () => {
+      setP(await api("party", plan));
+    });
+  }
+  function reorderParty(from, to) {
+    if (from === to || to < 0 || to >= team.length) return;
+    const ids = [...p.teamIds];
+    ids.splice(to, 0, ids.splice(from, 1)[0]);
+    transferStorage({ ids });
+  }
+  const transferControls = chosen && (
+    <div className="transfer-controls">
+      {" "}
+      <Button
+        variant="primary"
+        className="party-transfer"
+        disabled={
+          busy ||
+          (p.teamIds.includes(chosen.id) ? team.length <= 1 : team.length >= 6)
+        }
+        onClick={() =>
+          (!!p.encounter || (!!activeBattle && !activeBattle.ended))
+            ? setEncounterBlock(true)
+            : toggleParty(chosen)
+        }
+      >
+        {p.teamIds.includes(chosen.id) ? "Move to box" : "Add to party"}
+      </Button>
+      <p className="transfer-note">
+        {p.teamIds.includes(chosen.id) && team.length <= 1
+            ? "Keep at least one Pokémon in your party."
+            : !p.teamIds.includes(chosen.id) && team.length >= 6
+              ? "Party full. Move a party member to the box first."
+              : "Moves immediately · Your progress is saved"}
+      </p>
+    </div>
+  );
+  async function auth(e) {
+    e.preventDefault();
+    if (["guest", "simulated"].includes(authMode)) {
+      await run(async () => {
+        const module = await import("./guest");
+        const client = module.createGuestClient(localStorage, {
+          simulated: authMode === "simulated",
+        });
+        const player = client.start("Bulbasaur");
+        localStorage.setItem("rivals.mode", authMode);
+        sessionStorage.removeItem("rivals.token");
+        guestClient.current = client;
+        setHasGuestSave(
+          authMode === "guest" || !!localStorage.getItem(module.GUEST_KEY),
+        );
+        setToken("");
+        setP(player);
+        setBattle(null);
+        setRooms([]);
+        setRoomId(null);
+        setReady(false);
+        setGuest(true);
+        setPage("home");
+      });
+      return;
+    }
+    const f = Object.fromEntries(new FormData(e.currentTarget));
+    await run(async () => {
+      const d = await api("auth", {
+        ...f,
+        register: authMode === "register",
+      });
+      sessionStorage.setItem("rivals.token", d.token);
+      setReady(false);
+      setToken(d.token);
+    });
+  }
+  // Erases the simulated or guest save so the next sign-in starts over.
+  async function resetSimulated() {
+    const module = await import("./guest");
+    localStorage.removeItem(
+      p?.simulated ? module.SIMULATED_KEY : module.GUEST_KEY,
+    );
+    localStorage.removeItem("rivals.exchangeSeen");
+    // The sign-in screen offers "Continue" only while a guest save exists.
+    setHasGuestSave(!!localStorage.getItem(module.GUEST_KEY));
+    setConfirmReset(false);
+    await exitSession();
+  }
+  async function exitSession() {
+    clearNotifications();
+    setGrowth(null);
+    setRewards([]);
+    if (!guest) await api("logout", {});
+    else localStorage.removeItem("rivals.mode");
+    sessionStorage.removeItem("rivals.token");
+    guestClient.current = null;
+    setGuest(false);
+    setToken("");
+    setP(null);
+    setRooms([]);
+    setBattle(null);
+    setRoomId(null);
+    setSelected(null);
+    setPage("home");
+    setAuthMode("register");
+  }
+  useEffect(() => {
+    if (!p || !guest) return;
+    const backup = () =>
+      runDailyBackup({
+        storage: localStorage,
+        store: backupStore(localStorage),
+        appVersion: __APP_VERSION__,
+      });
+    backup();
+    const onShow = () => document.visibilityState === "visible" && backup();
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
+  }, [guest, !!p]);
+  useEffect(() => {
+    if (!p?.idleExpedition || (!guest && !token)) return;
+    let active = true;
+    const refreshIdle = async () => {
+      if (document.visibilityState === "hidden" || lock.current) return;
+      // Background refresh: hold the action lock but never raise `busy`, so
+      // the party cannot be dragged-disabled while idle results resolve.
+      lock.current = true;
+      try {
+        const next = await api("me");
+        if (active) setP(next);
+      } catch (error) {
+        if (active) notify(error.message, true);
+      } finally {
+        lock.current = false;
+      }
+    };
+    const wake = () => {
+      if (document.visibilityState === "visible") refreshIdle();
+    };
+    const timer = setInterval(refreshIdle, 15000);
+    document.addEventListener("visibilitychange", wake);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", wake);
+    };
+  }, [p?.idleExpedition?.id, guest, token]);
+  const battleItems = p
+    ? [
+        ["basic", "Poké Ball", p.balls],
+        ["great", "Great Ball", p.great],
+        ["ultra", "Ultra Ball", p.ultra],
+        ["master", "Master Ball", p.master],
+        ...Object.entries(ITEMS).map(([id, item]) => [
+          id,
+          item.name,
+          p.items?.[id],
+        ]),
+      ]
+    : [];
+  const isBall = (id) => ["basic", "great", "ultra", "master"].includes(id);
+  const allowedShortcuts = battleItems.filter(
+    ([id]) => isBall(id) || battleUsable(id),
+  );
+  const shortcuts = [
+    allowedShortcuts.find(([id]) => id === prefs.catchShortcut) ||
+      allowedShortcuts[0],
+    allowedShortcuts.find(([id]) => id === prefs.battleShortcut),
+  ];
+  const openBattleSettings = () => {
+    if (!SETTINGS_PAGES.includes(page)) setSettingsBack(page);
+    setPage("battle-settings");
+  };
+  function applyBattleUpdate(d) {
+    setPresenting(true);
+    setP(d.player);
+    setBattle(d.battle);
+    setBattleMenu("fight");
+    if (
+      (p.encounter || d.battle?.kind === "trainer") &&
+      d.battle?.ended &&
+      !d.player.encounter &&
+      d.battle.winner === p.name
+    )
+      setGrowth(battleGrowth(p, d.player));
+  }
+  function openBattleMenu(menu) {
+    setBattleBagItem(null);
+    setBattleMenu(menu);
+  }
+  async function useBattleItem(item, id) {
+    await run(async () => {
+      if (friendBattle) {
+        const r = await api(`rooms/${roomId}/item`, { item, id });
+        setRooms((prev) => prev.map((x) => (x.id === r.room.id ? r.room : x)));
+        setP(r.player);
+        setBattleMenu("fight");
+      } else applyBattleUpdate(await api("items/use", { item, id }));
+    });
+  }
+  useEffect(() => {
+    if (!activeBattle?.ended) {
+      resultShown.current = false;
+      if (!growth?.capture) setBattleResult(null);
+      return;
+    }
+    if (page !== "battle" || busy || presenting || resultShown.current) return;
+    const timer = setTimeout(
+      () => {
+        resultShown.current = true;
+        const outcome =
+          activeBattle.winner === p.name
+            ? "You won!"
+            : activeBattle.winner
+              ? friendBattle
+                ? `${activeBattle.winner} won the battle.`
+                : `${p.name} blacked out!`
+              : "The battle ended in a draw.";
+        // The Pokémon that was out when the battle ended gets named in the
+        // result; everyone else is covered by one shared-EXP line.
+        const finisherId = activeBattle.self?.id || null;
+        const first = { outcome, step: 0, finisherId };
+        // One result card: rewards, items, EXP and level-ups together.
+        if (growth && !growth.capture && (prefs.singleResultCard || !growth.stats?.length))
+          setBattleResult({
+            ...first,
+            showingRewards: true,
+            rewardData: {
+              details: rewardDetails(growth.before, growth.after, {
+                omitBattleGroups: true,
+              }),
+              groups: battleRewardGroups(growth.before, growth.after, finisherId),
+            },
+          });
+        else setBattleResult(first);
+      },
+      growth?.animate ? 1000 : 150,
+    );
+    return () => clearTimeout(timer);
+  }, [
+    growth,
+    presenting,
+    busy,
+    activeBattle?.ended,
+    activeBattle?.winner,
+    page,
+    prefs.singleResultCard,
+  ]);
+  useLayoutEffect(() => {
+    if (!battleResult) return;
+    const measure = () => {
+      const el = document.querySelector(".battle-post-turn");
+      if (!el) return;
+      document.documentElement.style.setProperty(
+        "--post-top",
+        el.getBoundingClientRect().top + window.scrollY + "px",
+      );
+    };
+    measure();
+    const t = setTimeout(measure, 450);
+    window.addEventListener("resize", measure);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("resize", measure);
+    };
+  }, [!!battleResult, battleResult?.showingRewards]);
+  function resumeEncounter() {
+    setBattleIntro(false);
+    setRoomId(null);
+    setPage("battle");
+  }
+  function advanceBattleResult() {
+    if (growth && !growth.capture) {
+      const details = rewardDetails(growth.before, growth.after, { omitBattleGroups: true });
+      const groups = battleRewardGroups(growth.before, growth.after, battleResult?.finisherId);
+      setBattleResult({ ...battleResult, showingRewards: true, rewardData: { details, groups } });
+      return;
+    }
+    finishBattleResult();
+  }
+  function finishBattleResult() {
+    if (growth?.capture) {
+      setCatchSummary(growth.capture);
+      setBattle(null);
+      setPage("explore");
+    } else {
+      setBattle(null);
+      setPage(["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends");
+    }
+    setBattleResult(null);
+    setGrowth(null);
+  }
+  async function explore(areaId, method) {
+    await run(async () => {
+      const d = await api("expedition", { region: areaId, method });
+      setLastExpeditionArea({ region: "kanto", areaId });
+      await enterBattle(() => {
+        setBattleIntro(true);
+        setGrowth(null);
+        setP(d.player);
+        setBattle(d.battle);
+        setRoomId(null);
+        setBattleMenu("fight");
+        setPage("battle");
+      });
+    });
+  }
+  async function markSeen(id) {
+    try {
+      setP(await api("locations/seen", { id }));
+    } catch {}
+  }
+  async function leagueAction(path) {
+    await run(async () => {
+      setP(await api(path, {}));
+    });
+  }
+  async function startTrainer(id, areaId) {
+    await run(async () => {
+      const d = await api("trainer/battle", { id });
+      setLastExpeditionArea({ region: "kanto", areaId });
+      await enterBattle(() => {
+        setBattleIntro(true);
+        setGrowth(null);
+        setP(d.player);
+        setBattle(d.battle);
+        setRoomId(null);
+        setBattleMenu("fight");
+        setPage("battle");
+      });
+    });
+  }
+  async function runFromBanner() {
+    await run(async () => {
+      setP(await api("flee", {}));
+      setBattle(null);
+      setBattleResult(null);
+      setGrowth(null);
+    });
+  }
+  async function move(choice) {
+    await run(async () => {
+      if (friendBattle) {
+        const r = await api(`rooms/${roomId}/move`, { choice });
+        setRooms((prev) => prev.map((x) => (x.id === r.id ? r : x)));
+        if (r.battle.ended) setP(await api("me"));
+      } else {
+        const d = await api("move", { choice });
+        applyBattleUpdate(d);
+      }
+      setBattleMenu("fight");
+    });
+  }
+  async function doCatch(ball) {
+    await run(async () => {
+      let resolveOutcome;
+      const outcome = new Promise((resolve) => {
+        resolveOutcome = resolve;
+      });
+      let finishVisual;
+      const visual = new Promise((resolve) => {
+        finishVisual = resolve;
+      });
+      // Presentation reads the authoritative result; it never rolls a second catch.
+      window.dispatchEvent(
+        new CustomEvent("rivals:throw-ball", {
+          detail: { ball, trainer: p.name, outcome, complete: finishVisual, species: p.encounter?.species },
+        }),
+      );
+      const fallback = setTimeout(finishVisual, 5500);
+      let d;
+      try {
+        d = await api("catch", { ball });
+      } catch (error) {
+        resolveOutcome({ error: true });
+        clearTimeout(fallback);
+        throw error;
+      }
+      const caught = !d.player.encounter;
+      resolveOutcome({ caught });
+      await visual;
+      clearTimeout(fallback);
+      if (caught) {
+        const result = battleGrowth(p, d.player);
+        const receipt = d.caught && {
+          pokemon: d.caught,
+          message: d.message,
+          rewards: rewardDetails(p, d.player, { omitBattleGroups: true }),
+          groups: battleRewardGroups(p, d.player),
+        };
+        if (
+          receipt &&
+          result.stats.length &&
+          currentPage.current === "battle"
+        ) {
+          setGrowth({ ...result, capture: receipt });
+          setP(d.player);
+          if (result.animate)
+            await new Promise((resolve) => setTimeout(resolve, 920));
+          if (currentPage.current === "battle") {
+            setBattleResult({ outcome: "Pokémon caught!", step: 0 });
+          } else {
+            setCatchSummary(receipt);
+            setGrowth(null);
+            setBattle(null);
+          }
+          setTimeout(playCatchFanfare, 80);
+          return;
+        }
+        setTimeout(playCatchFanfare, 80);
+        if (receipt) setCatchSummary(receipt);
+      }
+      if (d.battle) applyBattleUpdate(d);
+      else {
+        setP(d.player);
+        setBattle(d.battle);
+      }
+      if (!d.battle && currentPage.current === "battle") setPage("explore");
+    });
+  }
+  function enterRoom(room) {
+    const intro =
+      !enteredRooms.current.has(room.id) &&
+      room.battle?.turn === 1 &&
+      !room.battle?.ended;
+    enteredRooms.current.add(room.id);
+    const apply = () => {
+      setBattleIntro(intro);
+      setRoomId(room.id);
+      setBattleMenu("fight");
+      setPage("battle");
+    };
+    if (intro) enterBattle(apply);
+    else apply();
+  }
+  async function practice() {
+    await run(async () => {
+      const b = await api("battle", {});
+      await enterBattle(() => {
+        setGrowth(null);
+        setBattleIntro(true);
+        setBattle(b);
+        setRoomId(null);
+        setBattleMenu("fight");
+        setPage("battle");
+      });
+    });
+  }
+  async function leaveBattle() {
+    await run(async () => {
+      if (friendBattle) {
+        await api(`rooms/${roomId}/leave`, {});
+        setRooms(await api("rooms"));
+        setP(await api("me"));
+        setRoomId(null);
+      } else {
+        setP(await api("flee", {}));
+        setBattle(null);
+      }
+      setConfirm(null);
+      setPage(["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends");
+    });
+  }
+  async function toggleParty(c) {
+    await run(async () => {
+      const ids = p.teamIds.includes(c.id)
+        ? p.teamIds.filter((x) => x !== c.id)
+        : [...p.teamIds, c.id];
+      setP(await api("party", { ids }));
+    });
+  }
+  async function createRoom() {
+    await run(async () => {
+      const r = await api("rooms", { mode: rental ? "rental" : "owned" });
+      setRooms((prev) => [...prev, r]);
+      setRoomId(r.id);
+      notify("Challenge created. Share the code with your friend.");
+    });
+  }
+  async function joinRoom(e) {
+    e.preventDefault();
+    await run(async () => {
+      const r = await api("rooms/join", { code: code.trim() });
+      setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
+      setRoomId(r.id);
+      setCode("");
+    });
+  }
+  const location = areaFor(p?.expeditionLocation);
+  const pageBackRaw = {
+    account: () => setPage(settingsBack),
+    "battle-settings": () =>
+      setPage(settingsBack === "battle" ? "battle" : "account"),
+    "app-theme": () => setPage("account"),
+    "notification-settings": () => setPage("account"),
+    backup: () => setPage("account"),
+    feedback: () => setPage("account"),
+    "whats-new": () => setPage("account"),
+    "test-tools": () => setPage("account"),
+    online: () => setPage("account"),
+    "pokemon-detail": () => setPage(pokemonBack),
+    items: () => setPage(bagPokemon ? "pokemon-detail" : "home"),
+    "research-points": () => (exchangeOpen ? setExchangeOpen(false) : setPage("home")),
+    research: () => setPage("home"),
+    "shiny-chain": () => setPage("home"),
+    goals: () => setPage("home"),
+    eggs: () => setPage("collection"),
+    daycare: () => setPage("eggs"),
+    "daycare-pick": () => setPage("daycare"),
+    ...(pendingGift
+      ? {
+          collection: () => {
+            setPendingGift(null);
+            setPage("items");
+          },
+        }
+      : {}),
+    battle: () => {
+      if (battleResult) {
+        finishBattleResult();
+        if (growth?.capture) return;
+      }
+      if (growth?.capture) return;
+      if (activeBattle && !activeBattle.ended)
+        setConfirm(
+          friendBattle
+            ? "Forfeit this battle? Your friend will win."
+            : battle?.kind === "trainer"
+              ? "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle."
+              : "Leave this battle? Your current encounter will end.",
+        );
+      else {
+        setBattle(null);
+        setRoomId(null);
+        setPage(["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends");
+      }
+    },
+  }[page];
+  // The screen each Settings page returns to, so the swipe preview matches.
+  const settingsBackKey =
+    page === "account"
+      ? settingsBack
+      : page === "battle-settings"
+        ? settingsBack === "battle"
+          ? "battle"
+          : "account"
+        : ["app-theme", "notification-settings", "backup", "feedback", "whats-new", "test-tools", "online"].includes(page)
+          ? "account"
+          : // Pages opened from Home always go back to Home, even when they
+            // were reached from another tab (the ticket pill, a notification).
+            ["research", "research-points", "shiny-chain", "goals"].includes(page) || (page === "items" && !bagPokemon)
+            ? "home"
+            : page === "eggs"
+              ? "collection"
+              : page === "daycare"
+                ? "eggs"
+                : page === "daycare-pick"
+                  ? "daycare"
+                  : undefined;
+  const pageBack = pageBackRaw && (() => {
+    restoreScroll.current = true;
+    setTimeout(() => (restoreScroll.current = false), 600);
+    pageBackRaw();
+  });
+  const navs = [
+    ["home", "Home"],
+    ["collection", "Pokémon"],
+    ["pokedex", "Pokédex"],
+    ["explore", "Expeditions"],
+    ["friends", "Battles"],
+  ];
+  if (!ready)
+    return (
+      <div className="loading-screen">
+        <div className="loading-mark" />
+        <p>Opening Rivals…</p>
+      </div>
+    );
+  return (
+    <div
+      className={`app page-${p ? page : "welcome"}${page === "battle" && activeBattle ? " has-battle" : ""}`}
+    >
+      <aside className="desktop-sidebar">
+        <a
+          className="brand"
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            setPage("home");
+          }}
+        >
+          <span className="brand-mark">
+            <Icon name="explore" size={26} />
+          </span>
+          <span>
+            <small>POKÉMON</small>
+            <b>
+              <small>POKÉMON</small>
+              <strong>RIVALS</strong>
+            </b>
+          </span>
+        </a>
+        <span className="sidebar-label">YOUR ADVENTURE</span>
+        {navs.map(([id, label]) => (
+          <button
+            className={`side-link ${page === id ? "active" : ""}`}
+            key={id}
+            onClick={() => {
+              setPendingGift(null);
+              setBagPokemon(null);
+              navigateTo(() => setPage(id));
+            }}
+          >
+            <Icon name={id === "friends" ? "battle" : id} />
+            {label}
+            {page === id && <span className="active-dot" />}
+          </button>
+        ))}
+        <button
+          className={`side-link ${page === "battle" ? "active" : ""}`}
+          onClick={() => setPage("battle")}
+        >
+          <Icon name="battle" />
+          Battle
+        </button>
+        <div className="sidebar-bottom">
+          <div className="edition">
+            <span className="live-dot" /> Kanto · Gen III rules
+          </div>
+          <p>{__APP_VERSION__}</p>
+          {p && (
+            <button className="side-link" onClick={() => run(exitSession)}>
+              <Icon name="exit" />
+              Logout
+            </button>
+          )}
+        </div>
+      </aside>
+      <div className="main-shell">
+        <header className="topbar" ref={topbar}>
+          <div className="brand-group">
+            {p && (
+              <button
+                className="header-avatar"
+                aria-label="Trainer ID. Press and hold to customize Home"
+                onPointerDown={(e) => {
+                  const h = avatarHold.current;
+                  h.fired = false;
+                  h.x = e.clientX;
+                  h.y = e.clientY;
+                  clearTimeout(h.timer);
+                  h.timer = setTimeout(() => {
+                    h.fired = true;
+                    hapticPattern("success");
+                    setPage("home");
+                    setHomeEdit(true);
+                  }, 550);
+                }}
+                onPointerMove={(e) => {
+                  const h = avatarHold.current;
+                  if (Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10)
+                    clearTimeout(h.timer);
+                }}
+                onPointerUp={() => clearTimeout(avatarHold.current.timer)}
+                onPointerCancel={() => clearTimeout(avatarHold.current.timer)}
+                onPointerLeave={() => clearTimeout(avatarHold.current.timer)}
+                onContextMenu={(e) => e.preventDefault()}
+                onClick={() => {
+                  if (avatarHold.current.fired) {
+                    avatarHold.current.fired = false;
+                    return;
+                  }
+                  setTrainerCardOpen(true);
+                }}
+              >
+                <TrainerPortrait />
+              </button>
+            )}
+            <a
+              className="mobile-brand"
+              href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                setPage("home");
+              }}
+            >
+              <span className="brand-title">
+                <small>POKÉMON</small>
+                <strong>RIVALS</strong>
+              </span>
+              {p && (
+                <span className="trainer-name brand-trainer-name">
+                  {p.name} · Lv. {trainerLevel(p)}
+                </span>
+              )}
+            </a>
+          </div>
+          <div className="breadcrumb">
+            <span>KANTO REGION</span>
+            <span>/</span>
+            {page === "battle"
+              ? "Battle arena"
+              : navs.find((n) => n[0] === page)?.[1] || "Welcome"}
+          </div>
+          {p && page === "home" && (
+            <div className="header-rings">
+              <QuestRings
+                p={p}
+                onOpen={(tab) => {
+                  setJournalTab(tab === "weekly" ? "weekly" : "daily");
+                  setPage("research");
+                }}
+              />
+            </div>
+          )}
+          {p && (
+            <div className="trainer-meta">
+              <div className="header-tickets">
+                <button
+                  type="button"
+                  className="ticket-pill ticket-pill-button"
+                  aria-label="Buy tickets at Professor Oak's Lab"
+                  disabled={!!p.simulated}
+                  onClick={() => {
+                    if (!!p.encounter || (activeBattle && !activeBattle.ended)) {
+                      setEncounterBlock(true);
+                      return;
+                    }
+                    setExchangeRequest((n) => n + 1);
+                    setPage("research-points");
+                  }}
+                >
+                  <Icon name="ticket" size={18} />
+                  <b>
+                    {p.simulated ? "∞" : (
+                      <><span style={p.tickets === 0 ? {color: "var(--error, #f24444)"} : undefined}>{p.tickets}</span>{" / 10"}</>
+                    )}
+                  </b>
+                </button>
+                <TicketRefresh
+                  savedDay={p.day}
+                  onRefresh={() => api("me").then(setP)}
+                />
+              </div>
+            </div>
+          )}
+        </header>
+        <SwipePage
+          as="main"
+          gestureKey={page === "research-points" && exchangeOpen ? "research-points:exchange" : page}
+          backKey={settingsBackKey}
+          confirmBack={page === "battle"}
+          back={p ? pageBack : null}
+          id="main"
+          onClick={(e) => {
+            if (
+              page === "collection" &&
+              !e.target.closest("button,input,select,a")
+            )
+              setSelected(null);
+          }}
+          className={`screen-${p ? page : "welcome"}`}
+        >
+          {!p ? (
+            <div className="onboarding welcome-v2">
+              <header className="wv2-hero">
+                <Landscape hero />
+                <div className="wv2-shade" aria-hidden="true" />
+                <div className="wv2-brand">
+                  <svg
+                    className="wv2-emblem"
+                    viewBox="0 0 64 64"
+                    aria-hidden="true"
+                  >
+                    <circle cx="32" cy="32" r="29" className="ring" />
+                    <path d="M3 32a29 29 0 0 1 58 0z" className="top" />
+                    <path d="M3 32h58a29 29 0 0 1-58 0z" className="bottom" />
+                    <path d="M3 32h58" className="band" />
+                    <circle cx="32" cy="32" r="9" className="button" />
+                    <circle cx="32" cy="32" r="4" className="core" />
+                  </svg>
+                  <span className="wv2-eyebrow">POKÉMON</span>
+                  <h1 className="wv2-wordmark">RIVALS</h1>
+                  <p className="wv2-tagline">Every rival starts somewhere.</p>
+                </div>
+                <div className="wv2-partners" aria-hidden="true">
+                  <Sprite species="Bulbasaur" size={88} />
+                  <Sprite species="Charmander" size={104} />
+                  <Sprite species="Squirtle" size={88} />
+                </div>
+              </header>
+              <section className="auth-panel">
+                <span className="eyebrow">A NEW CHAPTER IN KANTO</span>
+                <h2>
+                  {authMode === "register"
+                    ? "Your adventure awaits."
+                    : authMode === "guest"
+                      ? "Jump right in."
+                      : "Welcome back, Trainer."}
+                </h2>
+                <p className="muted">
+                  {authMode === "register"
+                    ? "Seven tickets. Endless possibilities. You'll pick your partner next."
+                    : authMode === "guest"
+                      ? "Play locally. No sign-up, no password. You'll pick your partner next."
+                      : "Your collection is right where you left it."}
+                </p>
+                {authModes.length > 1 && <div className="segmented">
+                  {authModes.map((m) => (
+                    <button
+                      key={m}
+                      className={authMode === m ? "active" : ""}
+                      onClick={() => setAuthMode(m)}
+                    >
+                      {m === "register"
+                        ? "New trainer"
+                        : m === "simulated"
+                          ? "Simulated"
+                          : m === "guest"
+                            ? "Guest"
+                            : "Sign in"}
+                    </button>
+                  ))}
+                </div>}
+                {authMode === "simulated" && (
+                  <p className="muted">
+                    Test locally with unlimited tickets and a stocked Bag.
+                    Supplies are used as you play. Finish four-hour idle
+                    expeditions instantly in a separate save.
+                  </p>
+                )}
+                <form onSubmit={auth}>
+                  {!["guest", "simulated"].includes(authMode) && (
+                    <>
+                      <label>
+                        Trainer name
+                        <input
+                          autoComplete="username"
+                          name="name"
+                          minLength={3}
+                          maxLength={24}
+                          pattern="[a-zA-Z0-9_]+"
+                          placeholder="Your trainer name"
+                          required
+                        />
+                      </label>
+                      <label>
+                        Password
+                        <input
+                          name="password"
+                          autoComplete={
+                            authMode === "register"
+                              ? "new-password"
+                              : "current-password"
+                          }
+                          type="password"
+                          minLength={10}
+                          maxLength={128}
+                          placeholder="At least 10 characters"
+                          required
+                        />
+                      </label>
+                    </>
+                  )}
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    icon="arrow"
+                    disabled={busy}
+                  >
+                    {busy
+                      ? "Getting ready…"
+                      : authMode === "register"
+                        ? "Begin your adventure"
+                        : authMode === "simulated"
+                          ? "Play simulated"
+                          : authMode === "guest"
+                            ? hasGuestSave
+                              ? "Continue guest adventure"
+                              : "Play as guest"
+                            : "Continue adventure"}
+                  </Button>
+                </form>
+                <p className="fine-print">
+                  {authMode === "simulated"
+                    ? "Simulated progress stays in a separate local save."
+                    : authMode === "guest"
+                      ? "No account needed. Your progress is saved on this device. An existing guest save resumes automatically."
+                      : "Account progress saves to the game server. Sessions last 24 hours."}
+                </p>
+                <button
+                  type="button"
+                  className="btn ghost restore-toggle"
+                  onClick={() => setShowRestore((v) => !v)}
+                >
+                  {showRestore ? "Hide restore" : "Restore from a backup"}
+                </button>
+                {showRestore && <RestoreFromBackup />}
+                <p
+                  className="wv2-footer"
+                  onClick={() => {
+                    // Hidden test entry: five quick taps on the version label
+                    // show the Simulated account.
+                    const t = versionTaps.current,
+                      now = Date.now();
+                    t.n = now - t.at < 600 ? t.n + 1 : 1;
+                    t.at = now;
+                    if (t.n >= 5) {
+                      t.n = 0;
+                      setDevModes(true);
+                      setAuthMode("simulated");
+                    }
+                  }}
+                >
+                  Pokémon Rivals · {__APP_VERSION__}
+                </p>
+              </section>
+            </div>
+          ) : (
+            <>
+              {page === "home" && (
+                <HomeDashboard
+                  newExchanges={newExchanges}
+                  newLab={newness.projects.length}
+                  newQuests={newness.quests.length}
+                  editing={homeEdit}
+                  onEditDone={() => setHomeEdit(false)}
+                  p={p}
+                  busy={busy}
+                  run={run}
+                  api={api}
+                  setP={setP}
+                  onChain={chooseChainPokemon}
+                  onGoals={(id) => {
+                    setGoalFocus(typeof id === "string" ? id : null);
+                    setPage("goals");
+                  }}
+                  onNext={(goal) => {
+                    // Take the player to what the card shows: that Gym or the League, or the Pokédex.
+                    if (goal.area) {
+                      setLastExpeditionArea({ region: goal.region, areaId: goal.area });
+                      setPage("explore");
+                    } else setPage(goal.go === "pokedex" ? "pokedex" : "explore");
+                  }}
+                  guest={guest}
+                  onPokemon={(c) => openPokemon(c, "home")}
+                  onResumeEncounter={resumeEncounter}
+                  onParty={() => {
+                    setCollectionMode("party");
+                    setPage("collection");
+                  }}
+                  onResearch={() => {
+                    // A ticket-pill tap leaves a pending "open the exchange"
+                    // request; the Research card always opens Oak's Lab itself.
+                    setExchangeRequest(0);
+                    setPage("research-points");
+                  }}
+                  onQuests={(tab) => {
+                    setJournalTab(tab === "weekly" ? "weekly" : "daily");
+                    setPage("research");
+                  }}
+                  onIdle={() => setIdleViewRequest((n) => n + 1)}
+                  onItems={() => {
+                    setBagPokemon(null);
+                    setBagCategory("All");
+                    setPage("items");
+                  }}
+                  onItem={(id) => {
+                    setBagPokemon(null);
+                    const coreCat = { basic: "Battle", great: "Battle", ultra: "Battle", master: "Battle", candy: "Growth" };
+                    const cat = coreCat[id] || (ITEMS[id]?.kind
+                      ? ITEMS[id].kind.charAt(0).toUpperCase() + ITEMS[id].kind.slice(1)
+                      : "Battle");
+                    setBagCategory(cat);
+                    setPage("items");
+                  }}
+                />
+              )}
+              {page === "eggs" && (
+                <SwipePage back={pageBack} className="eggs-page">
+                  <header className="subpage-heading">
+                    <BackButton label="Back to Home" onClick={pageBack} />
+                    <h1 className="page-title">Eggs</h1>
+                    <DayCareButton player={p} onOpen={() => setPage("daycare")} />
+                  </header>
+                  <EggsPanel
+                    player={p}
+                    busy={busy}
+                    onIncubate={(id, slot) => run(async () => setP(await api("eggs/incubate", { id, slot })))}
+                    onRemove={(id) => run(async () => setP(await api("eggs/remove", { id })))}
+                    onReorder={(ids) => run(async () => setP(await api("eggs/reorder", { ids })))}
+                    onSwap={(inId, outId) => run(async () => setP(await api("eggs/swap", { inId, outId })))}
+                    onSell={(egg) =>
+                      run(async () => {
+                        const before = p.research || 0;
+                        const next = await api("eggs/sell", { id: egg.id });
+                        setP(next);
+                        setSoldEgg({ tier: egg.tier, points: (next.research || 0) - before, total: next.research || 0 });
+                      })
+                    }
+                  />
+                </SwipePage>
+              )}
+              {page === "daycare" && (
+                <SwipePage back={pageBack} className="eggs-page daycare-page">
+                  <header className="subpage-heading">
+                    <BackButton label="Back to Eggs" onClick={pageBack} />
+                    <h1 className="page-title">Day Care</h1>
+                  </header>
+                  <DayCare
+                    player={p}
+                    busy={busy}
+                    onPick={(pair) => {
+                      setDaycarePair(pair);
+                      setPage("daycare-pick");
+                    }}
+                    onWithdraw={(id) => run(async () => setP(await api("daycare/withdraw", { id })))}
+                    onCollect={(pair) => run(async () => setP(await api("daycare/collect", { pair })))}
+                  />
+                </SwipePage>
+              )}
+              {page === "daycare-pick" && (
+                <DayCarePicker
+                  player={p}
+                  pair={daycarePair}
+                  busy={busy}
+                  back={pageBack}
+                  onChoose={(id) =>
+                    run(async () => {
+                      setP(await api("daycare/deposit", { id, pair: daycarePair }));
+                      setPage("daycare");
+                    })
+                  }
+                />
+              )}
+              {page === "shiny-chain" && (
+                <>
+                  <ShinyChain
+                    back={pageBack}
+                    player={p}
+                    busy={busy}
+                    onTrack={(species) =>
+                      run(async () => setP(await api("track", { species })))
+                    }
+                  />
+                </>
+              )}
+              {page === "items" && (
+                <ItemsBag
+                  onBlocked={() => setEncounterBlock(true)}
+                  player={p}
+                  busy={busy}
+                  blocked={
+                    !!p.encounter || (!!activeBattle && !activeBattle.ended)
+                  }
+                  back={() => setPage(bagPokemon ? "pokemon-detail" : "home")}
+                  initialCategory={bagCategory}
+                  recipient={p.party.find((c) => c.id === bagPokemon)}
+                  onGive={(item) => {
+                    setBagCategory("Held");
+                    if (bagPokemon) {
+                      run(async () => {
+                        setP(
+                          await api("items/equip", { id: bagPokemon, item }),
+                        );
+                        setPage("pokemon-detail");
+                      });
+                    } else {
+                      setPendingGift(item);
+                      setPage("collection");
+                    }
+                  }}
+                  onEquip={(id, item) =>
+                    run(async () => {
+                      setP(await api("items/equip", { id, item }));
+                      if (bagPokemon) setPage("pokemon-detail");
+                    })
+                  }
+                  onCandy={(id, item, quantity) =>
+                    run(async () =>
+                      setP(await api("items/candy", { id, item, quantity })),
+                    )
+                  }
+                  onHeal={(id, item, move) =>
+                    run(async () =>
+                      setP(await api("items/heal", { id, item, move })),
+                    )
+                  }
+                />
+              )}
+              {page === "research-points" && (
+                <ResearchWallet
+                  showExchange={exchangeOpen}
+                  setShowExchange={setExchangeOpen}
+                  player={p}
+                  freshProjects={newness.projects}
+                  onProjectsSeen={newness.markProjects}
+                  newExchanges={newExchanges}
+                  exchangeRequest={exchangeRequest}
+                  onBlocked={() => setEncounterBlock(true)}
+                  onExchangesSeen={markExchangesSeen}
+                  back={() => setPage("home")}
+                  busy={busy}
+                  blocked={
+                    !!p.encounter || (!!activeBattle && !activeBattle.ended)
+                  }
+                  onDonate={(body) =>
+                    run(async () => {
+                      const next = await api("lab/donate", body);
+                      setP(next);
+                    })
+                  }
+                  onRequest={(path, id) =>
+                    run(async () => {
+                      const next = await api(path, { id });
+                      setP(next);
+                      if (path === "oak/claim")
+                        showRewards(p, next, "Oak's reward", [], null, [{ image: "professor-oak.png" }]);
+                    })
+                  }
+                  onExchange={(item, quantity) =>
+                    run(async () => {
+                      const next = await api("lab/exchange", {
+                        item,
+                        quantity,
+                      });
+                      setP(next);
+                      const name =
+                        {
+                          ultra: "Ultra Ball",
+                          basic: "Poké Ball",
+                          great: "Great Ball",
+                          ticket: "Expedition Ticket",
+                        }[item] || ITEMS[item].name;
+                      const plural = name.endsWith("Berry")
+                        ? name.slice(0, -1) + "ies"
+                        : name.endsWith("s") ||
+                            ["Charcoal", "Mystic Water"].includes(name)
+                          ? name
+                          : name + "s";
+                      showRewards(
+                        p,
+                        next,
+                        `+${quantity} ${quantity === 1 ? name : plural}`,
+                        [],
+                        item,
+                      );
+                    })
+                  }
+                />
+              )}
+              {page === "research" && (
+                <ResearchJournal
+                  initialTab={journalTab}
+                  freshQuests={newness.quests}
+                  onQuestsSeen={newness.markQuests}
+                  player={p}
+                  back={() => setPage("home")}
+                  busy={busy}
+                  onBlocked={() => setEncounterBlock(true)}
+                  blocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
+                  onClaim={(body) =>
+                    run(async () => {
+                      const next = await api("quests/claim", body);
+                      setP(next);
+                      showRewards(p, next, "Research rewards", [], null, [
+                        questSprite(body.id, getAvatar(), body.key ? `${body.period}:${body.key}` : ""),
+                      ]);
+                    })
+                  }
+                  onClaimAll={() =>
+                    run(async () => {
+                      // Collect every ready daily and weekly reward, then
+                      // show one combined result.
+                      const fresh = (x) => JSON.parse(JSON.stringify(x));
+                      let cur = p;
+                      const sprites = [];
+                      for (const period of ["daily", "weekly"]) {
+                        const ready = questGoals(fresh(cur), period).filter(
+                          (g) =>
+                            g.value >= g.target &&
+                            !cur.quests[period].claimed.includes(g.id),
+                        );
+                        for (const g of ready) {
+                          cur = await api("quests/claim", {
+                            period,
+                            key: cur.quests[period].key,
+                            id: g.id,
+                          });
+                          sprites.push(questSprite(g.id, getAvatar(), `${period}:${cur.quests[period].key}`));
+                        }
+                      }
+                      if (cur === p) return;
+                      setP(cur);
+                      showRewards(p, cur, "Research rewards", [], null, sprites.slice(0, 6));
+                    })
+                  }
+                  onPermit={(id) =>
+                    run(async () => {
+                      const next = await api("quests/permit", { id });
+                      setP(next);
+                      showRewards(
+                        p,
+                        next,
+                        "Research permit earned",
+                        ["1 research encounter permit"],
+                        null,
+                        [{ species: LEGENDARIES.find((l) => l.id === id)?.species }],
+                      );
+                    })
+                  }
+                  onSimulate={(body) =>
+                    run(async () => setP(await api("quests/simulate", body)))
+                  }
+                  onEncounter={(id) =>
+                    run(async () => {
+                      const d = await api("quests/encounter", { id });
+                      await enterBattle(() => {
+                        setBattleIntro(true);
+                        setP(d.player);
+                        setBattle(d.battle);
+                        setRoomId(null);
+                        setBattleMenu("fight");
+                        setPage("battle");
+                      });
+                    })
+                  }
+                />
+              )}
+              {page === "goals" && (
+                <Goals
+                  focusId={goalFocus}
+                  player={p}
+                  back={() => setPage("home")}
+                  busy={busy}
+                  freshQuests={newness.quests}
+                  onQuestsSeen={newness.markQuests}
+                  onBlocked={() => setEncounterBlock(true)}
+                  blocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
+                  onClaim={(body) =>
+                    run(async () => {
+                      const next = await api("quests/claim", body);
+                      setP(next);
+                      showRewards(p, next, "Goal rewards", [], null, [
+                        questSprite(body.id, getAvatar()),
+                      ]);
+                    })
+                  }
+                  onClaimAll={() =>
+                    run(async () => {
+                      const fresh = (x) => JSON.parse(JSON.stringify(x));
+                      let cur = p;
+                      const sprites = [];
+                      for (let guard = 0; guard < 40; guard++) {
+                        const next = chainViews(fresh(cur)).find((c) => c.ready);
+                        if (!next) break;
+                        cur = await api("quests/claim", { period: "chain", id: next.id });
+                        sprites.push(questSprite(next.id, getAvatar()));
+                      }
+                      if (cur === p) return;
+                      setP(cur);
+                      showRewards(p, cur, "Goal rewards", [], null, sprites.slice(0, 6));
+                    })
+                  }
+                  onSimulate={(body) => run(async () => setP(await api("quests/simulate", body)))}
+                />
+              )}
+              {page === "collection" && pendingGift && (
+                <ItemRecipientCollection
+                  onBlocked={() => setEncounterBlock(true)}
+                  player={p}
+                  item={pendingGift}
+                  busy={busy}
+                  blocked={
+                    !!p.encounter || (!!activeBattle && !activeBattle.ended)
+                  }
+                  back={() => {
+                    setPendingGift(null);
+                    setPage("items");
+                  }}
+                  onGive={(id) =>
+                    run(async () => {
+                      setP(await api("items/equip", { id, item: pendingGift }));
+                      setPendingGift(null);
+                      if (bagPokemon) {
+                        setSelected(id);
+                        setPage("pokemon-detail");
+                      } else setPage("items");
+                    })
+                  }
+                />
+              )}
+              {page === "collection" && !pendingGift && (
+                <>
+                  <SectionHeading title="My Pokémon">
+                    <EggBadge player={p} onOpen={() => setPage("eggs")} />
+                  </SectionHeading>
+                  <div
+                    onClick={(e) => {
+                      if (!e.target.closest("button,input,select,a"))
+                        setSelected(null);
+                    }}
+                    className={`collection-layout ${collectionMode === "all" ? "storage-mode" : ""} ${selected ? "has-selection" : ""}`}
+                  >
+                    <section className="collection-list-section">
+                      <div className="segmented">
+                        <button
+                          className={collectionMode === "party" ? "active" : ""}
+                          onClick={() => setCollectionMode("party")}
+                        >
+                          Party
+                        </button>
+                        <button
+                          className={collectionMode === "all" ? "active" : ""}
+                          onClick={() => setCollectionMode("all")}
+                        >
+                          Collection
+                        </button>
+                      </div>
+                      {collectionMode === "all" ? (
+                        <StorageBoard
+                          player={p}
+                          selected={selected}
+                          onSelect={setSelected}
+                          onOpen={openPokemon}
+                          onTransfer={transferStorage}
+                          onRename={(index, name) =>
+                            run(async () =>
+                              setP(await api("box/name", { index, name })),
+                            )
+                          }
+                          onError={notify}
+                          busy={busy || (!!activeBattle && !activeBattle.ended)}
+                        />
+                      ) : (
+                        <div className="pokemon-list">
+                          {team.map((c, index) => (
+                            <PartyCard
+                              key={c.id}
+                              index={index}
+                              enabled={
+                                team.length > 1 &&
+                                !busy &&
+                                !p.encounter &&
+                                (!activeBattle || activeBattle.ended)
+                              }
+                              onBlocked={
+                                team.length > 1 &&
+                                (p.encounter ||
+                                  (activeBattle && !activeBattle.ended))
+                                  ? () =>
+                                      pushNotice(
+                                        "Rearranging your party isn't allowed during a battle.",
+                                        { icon: "battle" },
+                                      )
+                                  : undefined
+                              }
+                              onMove={reorderParty}
+                              onOpen={() => openPokemon(c)}
+                            >
+                              <span className="pokemon-portrait">
+                                <Sprite
+                                  species={c.species}
+                                  shiny={c.shiny}
+                                  size={54}
+                                />
+                              </span>
+                              <span className="pokemon-name">
+                                <strong>
+                                  {c.nickname || c.species}{" "}
+                                  <GenderIcon gender={c.gender} />
+                                  {c.shiny && " ✦"}
+                                </strong>
+                                <small>
+                                  {c.nickname ? c.species + " · " : ""}Lv.{" "}
+                                  {c.level}
+                                </small>
+                                {(() => {
+                                  const live = activeBattle && !activeBattle.ended ? activeBattle.party?.find((x) => x.id === c.id) : null,
+                                    k = conditionLater(c.condition, clock),
+                                    downNow = live ? live.hp <= 0 : k?.hp <= 0,
+                                    hp = downNow ? 0 : (live?.hp ?? k?.hp ?? c.stats.hp),
+                                    maxhp = live?.maxhp ?? k?.maxhp ?? c.stats.hp;
+                                  return (
+                                    <>
+                                      <span className="party-hp-track">
+                                        <i
+                                          data-tone={(() => {
+                                            const f = Math.max(0, Math.min(1, hp / maxhp));
+                                            const n = f > 0 ? Math.max(1, Math.floor(48 * f)) : 0;
+                                            return n > 24 ? "green" : n > 9 ? "yellow" : "red";
+                                          })()}
+                                          style={{
+                                            width: `${100 * Math.max(0, Math.min(1, hp / maxhp))}%`,
+                                          }}
+                                        />
+                                      </span>
+                                      <small>
+                                        {hp} / {maxhp} HP
+                                        {downNow
+                                          ? ` · Revived in ${minutesText(k?.downMs > 0 ? k.downMs : 30 * 60000)}`
+                                          : k?.fullInMs > 0
+                                            ? ` · Fully healed in ${minutesText(k.fullInMs)}`
+                                            : ""}
+                                        {!live && k?.status
+                                          ? ` · ${STATUS_NAMES[k.status] || k.status} for ${minutesText(k.statusMs)}`
+                                          : ""}
+                                      </small>
+                                    </>
+                                  );
+                                })()}
+                              </span>
+                              <span className="party-held-slot">
+                                {c.heldItem && (
+                                  <span
+                                    aria-label={`Holding ${ITEMS[c.heldItem]?.name}`}
+                                  >
+                                    <ItemIcon id={c.heldItem} size={28} />
+                                  </span>
+                                )}
+                              </span>
+                              <Icon name="chevron" size={18} />
+                            </PartyCard>
+                          ))}
+                        </div>
+                      )}
+                    </section>
+                  </div>
+                </>
+              )}
+              {page === "pokemon-detail" && chosen && (
+                <SwipePage
+                  back={null}
+                  className="pokemon-detail-page"
+                  aria-label="Pokémon details page"
+                >
+                  <div className="detail-heading">
+                    <BackButton
+                      label={
+                        pokemonBack === "home"
+                          ? "Back to Home"
+                          : "Back to Pokémon"
+                      }
+                      onClick={() => setPage(pokemonBack)}
+                    />
+                    <h1 className="page-title">
+                      <Icon name="collection" size={26} />
+                      Pokémon
+                    </h1>
+                    <Button
+                      variant="ghost"
+                      className={`track-button detail-header-track ${p.huntTarget === chosen.species ? "is-tracked" : ""}`}
+                      aria-pressed={p.huntTarget === chosen.species}
+                      disabled={busy || !!p.encounter}
+                      onClick={() =>
+                        run(async () =>
+                          setP(
+                            await api("track", {
+                              species:
+                                p.huntTarget === chosen.species
+                                  ? null
+                                  : chosen.species,
+                            }),
+                          ),
+                        )
+                      }
+                    >
+                      Track
+                    </Button>
+                    {chosen.shiny && (
+                      <span
+                        className="shiny-detail-badge"
+                        aria-label="Shiny Pokémon"
+                      >
+                        ✦ Shiny
+                      </span>
+                    )}
+                  </div>
+                  <PokemonValues
+                    pokemon={chosen}
+                    owner={p.name}
+                    busy={busy}
+                    editingNickname={nicknameEditing}
+                    onCloseNickname={() => setNicknameEditing(false)}
+                    onNickname={async (name) => {
+                      let okay = false;
+                      await run(async () => {
+                        setP(
+                          await api("pokemon/name", { id: chosen.id, name }),
+                        );
+                        okay = true;
+                      });
+                      return okay;
+                    }}
+                    onMoves={() => setDetailPanel("moves")}
+                    onHeldItem={() => {
+                      setBagPokemon(chosen.id);
+                      setBagCategory("Held");
+                      setPage("items");
+                    }}
+                    actions={
+                      <div className="selected-hunt-controls">
+                        <button
+                          className="btn ghost nickname-header-button"
+                          aria-expanded={nicknameEditing}
+                          onClick={() => setNicknameEditing((editing) => !editing)}
+                        >
+                          Nickname
+                        </button>
+                      </div>
+                    }
+                  />
+                  {transferControls}
+                  <div className="detail-actions">
+                    {(p.daycare?.pairs?.length || 0) > 0 &&
+                      (inDaycare(p, chosen.id) ? (
+                        <Button
+                          variant="secondary"
+                          disabled={busy}
+                          onClick={() => run(async () => setP(await api("daycare/withdraw", { id: chosen.id })))}
+                        >
+                          Take back from Day Care
+                        </Button>
+                      ) : (
+                        (() => {
+                          const pairs = p.daycare.pairs,
+                            free = pairs.map((x, i) => ({ x, i })).filter(({ x }) => !x.a || !x.b),
+                            match = free.find(({ x }) => {
+                              const o = p.party.find((c) => c.id === (x.a || x.b));
+                              return o && breedSpecies(o, chosen);
+                            }),
+                            target = match || free.find(({ x }) => x.a || x.b) || free[0];
+                          return (
+                            <Button
+                              variant="secondary"
+                              disabled={busy || !target}
+                              onClick={() =>
+                                run(async () => {
+                                  setP(await api("daycare/deposit", { id: chosen.id, pair: target.i }));
+                                  setPage("daycare");
+                                })
+                              }
+                            >
+                              {target ? "Send to Day Care" : "Day Care is full"}
+                            </Button>
+                          );
+                        })()
+                      ))}
+                  </div>
+                </SwipePage>
+              )}
+              {page === "explore" && (
+                <ExpeditionRegions
+                  key={tabReset}
+                  player={p}
+                  busy={busy}
+                  tickets={p.tickets}
+                  encounter={p.encounter}
+                  onExplore={explore}
+                  onTrainer={startTrainer}
+                  onLeague={leagueAction}
+                  onSeen={markSeen}
+                  battleActive={!!activeBattle && !activeBattle.ended}
+                  onIdle={requestIdle}
+                  onResume={resumeEncounter}
+                  onRun={runFromBanner}
+                  onBlocked={() => setEncounterBlock(true)}
+                  idle={p.idleExpedition}
+                  pendingSummary={
+                    p.idleSummary && !p.idleSummary.acknowledged
+                  }
+                  initialArea={lastExpeditionArea}
+                />
+              )}
+              {page === "pokedex" && <Pokedex key={tabReset} player={p} />}
+              {page === "battle" && (
+                <>
+                  <SectionHeading
+                    title={
+                      friendBattle || battle?.kind === "simulated-friend"
+                        ? "Friend battle"
+                        : battle?.kind === "trainer"
+                          ? `Trainer battle · ${activeBattle?.opponent?.trainer || "Trainer"}`
+                          : battle?.kind === "wild"
+                          ? `${BATTLE_BIOME_LABELS[activeBattle?.environment?.background] || "Tall grass"} · ${activeBattle?.environment?.location || location?.name || "Wild encounter"}`
+                          : "Battle arena"
+                    }
+                  ></SectionHeading>
+                  {!activeBattle ? (
+                    <section className="battle-empty panel">
+                      <div className="empty-arena">
+                        <Landscape region="forest" />
+                      </div>
+                      <Icon name="battle" size={40} />
+                      <h2>Ready to make your move?</h2>
+                      <p>
+                        Practice against a rival, or take your team into the
+                        wild.
+                      </p>
+                      <div className="button-row">
+                        <Button
+                          variant="primary"
+                          onClick={practice}
+                          disabled={busy}
+                        >
+                          Practice battle
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          onClick={() => setPage("explore")}
+                        >
+                          Find a wild encounter
+                        </Button>
+                      </div>
+                      <p className="fine-print">
+                        Practice battles don’t award progression rewards.
+                      </p>
+                    </section>
+                  ) : (
+                    <div className="battle-layout">
+                      <BattleStage
+                        battle={activeBattle}
+                        playIntro={battleIntro}
+                        onIntroStarted={() => setBattleIntro(false)}
+                        onPresentationChange={setPresenting}
+                        caughtSpecies={battle?.kind === "wild" ? p.pokedex?.caught || [] : []}
+                        experienceBefore={growth?.before.party || p.party}
+                        experienceAfter={growth?.after.party}
+                        growthReady={
+                          !!growth && (growth.capture || !presenting)
+                        }
+                      />
+                      <section className="battle-controls panel">
+                        {battleResult ? (
+                          <section
+                            className="battle-post-turn"
+                            aria-label="Battle progression"
+                          >
+                            {battleResult.showingRewards ? (
+                              <>
+                                <Button
+                                  variant="primary"
+                                  disabled={prefs.singleResultCard && cardPokemonIds(
+                                    battleResult.rewardData?.groups,
+                                    growth?.stats,
+                                  ).some((id) =>
+                                    p.party.find((c) => c.id === id)?.pendingMoves?.length,
+                                  )}
+                                  onClick={finishBattleResult}
+                                >
+                                  Return to Expeditions
+                                </Button>
+                                <div className="battle-result-scroll">
+                                  <section className="panel battle-rewards-card">
+                                    <header className="rewards-hero">
+                                      {battle?.kind === "trainer" && battle.trainer?.pic ? (
+                                        <TrainerPic pic={battle.trainer.pic} size={56} className="rewards-trainer-pic" />
+                                      ) : (
+                                        <span className="rewards-badge">
+                                          <Icon name="check" size={22} />
+                                        </span>
+                                      )}
+                                      <div>
+                                        <h3>Battle rewards</h3>
+                                        <small>
+                                          {battle?.kind === "trainer" && battle.trainer?.name
+                                            ? `${battleResult.outcome} You defeated ${battle.trainer.name}.`
+                                            : battleResult.outcome}
+                                        </small>
+                                      </div>
+                                    </header>
+                                    {(() => {
+                                      const had = growth?.before?.badges?.length || 0,
+                                        have = growth?.after?.badges?.length || 0;
+                                      if (have <= had) return null;
+                                      const badge = BADGES.find((b) => b.id === growth.after.badges.at(-1)),
+                                        opened = areasUnlockedBetween(had, have).filter((a) => a.tables.length || /gym|league/.test(a.id));
+                                      return (
+                                        <section className="badge-earned" aria-label="Badge earned">
+                                          <Celebrate kind="badge" />
+                                          <BadgeIcon id={badge.id} size={48} />
+                                          <div>
+                                            <strong>{badge.name} earned!</strong>
+                                            <small>
+                                              {have} of {BADGES.length} badges · {opened.length} new location{opened.length === 1 ? "" : "s"} unlocked
+                                            </small>
+                                            <span className="unlocked-chips">
+                                              {opened.slice(0, 8).map((a) => (
+                                                <em key={a.id}>{a.name}</em>
+                                              ))}
+                                              {opened.length > 8 && <em>+{opened.length - 8} more</em>}
+                                            </span>
+                                          </div>
+                                        </section>
+                                      );
+                                    })()}
+                                    {!!battleResult.rewardData?.details?.length && (
+                                      <ul className="battle-inline-reward-list rewards-chips">
+                                        {battleResult.rewardData.details.map((line, i) => {
+                                          const isTrainerEXP = line.includes("Trainer EXP");
+                                          return (
+                                            <li key={i} style={{ "--i": i }}>
+                                              {isTrainerEXP ? (
+                                                <TrainerPortrait size={18} />
+                                              ) : /Research point|research encounter permit|research reports/i.test(line) ? (
+                                                <Icon name="research" size={18} />
+                                              ) : (
+                                                <Icon name="check" size={18} />
+                                              )}
+                                              <span className="reward-chip-text">
+                                                <CountText text={line} />
+                                              </span>
+                                            </li>
+                                          );
+                                        })}
+                                      </ul>
+                                    )}
+                                    {battleResult.rewardData?.groups && (
+                                      <div className="battle-reward-groups">
+                                        <section className="rewards-section">
+                                          <h3>Items received</h3>
+                                          {battleResult.rewardData.groups.items.length ? (
+                                            <ul className="rewards-tiles">
+                                              {battleResult.rewardData.groups.items.map(({ id, name, amount }, i) => (
+                                                <li key={id} style={{ "--i": i }}>
+                                                  <ItemIcon id={id} size={32} />
+                                                  <span>{name}</span>
+                                                  <strong className="reward-bubble">×<CountUp value={amount} duration={600} /></strong>
+                                                </li>
+                                              ))}
+                                            </ul>
+                                          ) : (
+                                            <p className="rewards-none">No items this time</p>
+                                          )}
+                                        </section>
+                                        {prefs.singleResultCard ? (
+                                        <PartyResults
+                                          groups={battleResult.rewardData.groups}
+                                          stats={growth?.stats}
+                                          finisherId={battleResult.finisherId}
+                                          party={p.party}
+                                          busy={busy}
+                                          onMove={(id, body) =>
+                                            run(async () =>
+                                              setP(await api("pokemon/moves", { id, ...body })),
+                                            )
+                                          }
+                                        />
+                                        ) : (
+                                        <section className="rewards-section">
+                                          <h3>Pokémon EXP received</h3>
+                                          {battleResult.rewardData.groups.xp.length ? (
+                                            <ul className="xp-reward-list rewards-xp">
+                                              {battleResult.rewardData.groups.xp.map(({ mon, amount }, i) => (
+                                                <li key={mon.id} style={{ "--i": i }}>
+                                                  <Sprite species={mon.species} shiny={mon.shiny} size={40} />
+                                                  <span className="xp-mon-name">{mon.nickname || mon.species}</span>
+                                                  <strong className="reward-bubble">+<CountUp value={amount} duration={800} /> EXP</strong>
+                                                </li>
+                                              ))}
+                                            </ul>
+                                          ) : (
+                                            <p className="rewards-none">No EXP this time</p>
+                                          )}
+                                          <CappedNote capped={battleResult.rewardData.groups.capped} />
+                                        </section>
+                                        )}
+                                      </div>
+                                    )}
+                                  </section>
+                                </div>
+                              </>
+                            ) : (
+                              <>
+                                <Button
+                                  variant="primary"
+                                  onClick={advanceBattleResult}
+                                >
+                                  Next
+                                </Button>
+                                <div className="battle-result-scroll">
+                                  {growth?.stats?.length > 0 && (
+                                    <BattleLevelStats stats={growth.stats} />
+                                  )}
+                                </div>
+                              </>
+                            )}
+                          </section>
+                        ) : activeBattle.ended || growth?.capture ? (
+                          !presenting &&
+                          !busy &&
+                          resultShown.current &&
+                          !growth?.capture && (
+                            <Button
+                              variant="primary"
+                              onClick={() =>
+                                setPage(
+                                  ["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends",
+                                )
+                              }
+                            >
+                              Return to Expeditions
+                            </Button>
+                          )
+                        ) : (
+                          <>
+                            {!presenting &&
+                              !busy &&
+                              (activeBattle.waiting ||
+                                activeBattle.request?.forceSwitch) && (
+                                <h2>
+                                  {activeBattle.waiting
+                                    ? "Your move is locked."
+                                    : "Choose your next partner."}
+                                </h2>
+                              )}
+                            {activeBattle.waiting ? (
+                              <div className="waiting-state">
+                                <span className="live-dot" />
+                                Waiting for your friend…
+                              </div>
+                            ) : (
+                              <>
+                                <div className="battle-command-row">
+                                  <div className="battle-tabs">
+                                    {[
+                                      ["fight", "Fight", "battle"],
+                                      ["bag", "Bag", "bag"],
+                                      ["team", "Pokémon", "collection"],
+                                      ["run", "Run", "arrow"],
+                                    ].map(([id, label, icon]) => (
+                                      <button
+                                        key={id}
+                                        className={
+                                          battleMenu === id ? "active" : ""
+                                        }
+                                        disabled={
+                                          busy ||
+                                          presenting ||
+                                          (id === "bag" &&
+                                            !!activeBattle.request?.forceSwitch)
+                                        }
+                                        onClick={() =>
+                                          id === "run"
+                                            ? setConfirm(
+                                                friendBattle
+                                                  ? "Forfeit this battle? Your friend will win."
+                                                  : battle?.kind === "trainer"
+                                                    ? "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle."
+                                                  : battle?.kind === "wild"
+                                                    ? "Leave this encounter? You won’t be able to catch this Pokémon afterward."
+                                                    : "End this practice battle?",
+                                              )
+                                            : openBattleMenu(id)
+                                        }
+                                      >
+                                        <Icon name={icon} size={18} />
+                                        {label}
+                                      </button>
+                                    ))}
+                                  </div>
+                                  {!growth?.capture && (
+                                    <div className="battle-quick-actions">
+                                      {shortcuts.map((item, index) => {
+                                        const [id, name, count] = item || [];
+                                        const ball = isBall(id);
+                                        const catchBall = index === 0 && ball;
+                                        return (
+                                          <button
+                                            key={index}
+                                            className="btn battle-shortcut"
+                                            aria-label={
+                                              catchBall
+                                                ? `Catch · Throw ${name}`
+                                                : name || "Shortcut +"
+                                            }
+                                            disabled={
+                                              busy ||
+                                              presenting ||
+                                              !!activeBattle.request?.forceSwitch ||
+                                              (item &&
+                                                (!count ||
+                                                  (ball &&
+                                                    (friendBattle ||
+                                                      battle?.kind !== "wild"))))
+                                            }
+                                            onClick={() =>
+                                              item
+                                                ? ball
+                                                  ? doCatch(id)
+                                                  : useBattleItem(
+                                                      id,
+                                                      activeBattle.self?.id,
+                                                    )
+                                                : openBattleSettings()
+                                            }
+                                          >
+                                            {item ? (
+                                              <>
+                                                {catchBall ? "Catch" : name}{" "}
+                                                <ItemIcon id={id} size={20} />
+                                              </>
+                                            ) : (
+                                              "Shortcut +"
+                                            )}
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
+                                </div>
+                                {activeBattle.request?.forceSwitch ||
+                                battleMenu === "team" ? (
+                                  <div className="move-grid battle-switch-list">
+                                    {activeBattle.request?.side?.pokemon.map(
+                                      (c, i) => {
+                                        const mate = activeBattle.party?.[i];
+                                        const fainted = c.condition === "0 fnt";
+                                        const [hpText, status] =
+                                          c.condition.split(" ");
+                                        const held = c.item || mate?.item;
+                                        return (
+                                          <Button
+                                            key={`${c.ident}-${i}`}
+                                            variant="secondary"
+                                            className="switch-row"
+                                            disabled={
+                                              busy ||
+                                              presenting ||
+                                              c.active ||
+                                              fainted
+                                            }
+                                            onClick={() =>
+                                              move(`switch ${i + 1}`)
+                                            }
+                                          >
+                                            <Sprite
+                                              species={
+                                                mate?.species ||
+                                                c.details.split(",")[0]
+                                              }
+                                              shiny={mate?.shiny}
+                                              size={64}
+                                            />
+                                            <span className="switch-info">
+                                              <b>
+                                                {c.ident.split(": ")[1]}
+                                                {(mate?.level ||
+                                                  c.details.match(/L(\d+)/)?.[1]) && (
+                                                  <span className="switch-level">
+                                                    {" "}
+                                                    Lv.{" "}
+                                                    {mate?.level ||
+                                                      c.details.match(/L(\d+)/)[1]}
+                                                  </span>
+                                                )}
+                                              </b>
+                                              {!fainted && (
+                                                <span
+                                                  className="switch-hp-bar"
+                                                  role="img"
+                                                  aria-label={`${hpText} HP`}
+                                                >
+                                                  <i
+                                                    style={{
+                                                      width: `${Math.max(2, Math.min(100, (100 * parseInt(hpText)) / (parseInt(hpText.split("/")[1]) || 1)))}%`,
+                                                    }}
+                                                    data-tone={(() => {
+                                                      const [h, m] = hpText
+                                                        .split("/")
+                                                        .map(Number);
+                                                      const f = Math.max(
+                                                        1,
+                                                        Math.floor(
+                                                          (48 * h) / (m || 1),
+                                                        ),
+                                                      );
+                                                      return f > 24
+                                                        ? "green"
+                                                        : f > 9
+                                                          ? "yellow"
+                                                          : "red";
+                                                    })()}
+                                                  />
+                                                </span>
+                                              )}
+                                              <small>
+                                                {c.active ? "Active · " : ""}
+                                                {fainted
+                                                  ? "Fainted"
+                                                  : `${hpText} HP`}
+                                                {status && !fainted
+                                                  ? ` · ${status.toUpperCase()}`
+                                                  : ""}
+                                              </small>
+                                            </span>
+                                            {held && (
+                                              <span className="switch-held">
+                                                <ItemIcon id={held} size={28} />
+                                                <small>
+                                                  {ITEMS[held]?.name || held}
+                                                </small>
+                                              </span>
+                                            )}
+                                          </Button>
+                                        );
+                                      },
+                                    )}
+                                  </div>
+                                ) : battleMenu === "bag" ? (
+                                  battleBagItem ? (
+                                    <div className="move-grid battle-item-recipients">
+                                      <p role="status">
+                                        Use {ITEMS[battleBagItem].name} on which
+                                        Pokémon?
+                                      </p>
+                                      {activeBattle.party?.map((c) => (
+                                        <Button
+                                          key={c.id || c.species}
+                                          variant="secondary"
+                                          disabled={
+                                            busy ||
+                                            presenting ||
+                                            c.fainted ||
+                                            !c.id
+                                          }
+                                          onClick={() => {
+                                            const item = battleBagItem;
+                                            setBattleBagItem(null);
+                                            useBattleItem(item, c.id);
+                                          }}
+                                        >
+                                          <Sprite
+                                            species={c.species}
+                                            size={32}
+                                          />
+                                          <span>
+                                            {c.species}
+                                            <small>
+                                              {c.hp}/{c.maxhp} HP
+                                            </small>
+                                          </span>
+                                        </Button>
+                                      ))}
+                                      <Button
+                                        variant="ghost"
+                                        onClick={() => setBattleBagItem(null)}
+                                      >
+                                        Back to Bag
+                                      </Button>
+                                    </div>
+                                  ) : (
+                                    <div className="move-grid">
+                                      {!friendBattle &&
+                                        battle?.kind === "wild" && (
+                                          <>
+                                            <Button
+                                              variant="secondary"
+                                              disabled={
+                                                busy || presenting || !p.balls
+                                              }
+                                              onClick={() => doCatch("basic")}
+                                            >
+                                              <ItemIcon id="basic" /><span>Poké Ball<small>x{p.balls}</small></span>
+                                            </Button>
+                                            <Button
+                                              variant="secondary"
+                                              disabled={
+                                                busy || presenting || !p.great
+                                              }
+                                              onClick={() => doCatch("great")}
+                                            >
+                                              <ItemIcon id="great" /><span>Great Ball<small>x{p.great}</small></span>
+                                            </Button>
+                                            {(p.ultra > 0 ||
+                                              projectReady(p, "ultra")) && (
+                                              <Button
+                                                variant="secondary"
+                                                disabled={
+                                                  busy || presenting || !p.ultra
+                                                }
+                                                onClick={() => doCatch("ultra")}
+                                              >
+                                                <ItemIcon id="ultra" /><span>Ultra Ball<small>x{p.ultra}</small></span>
+                                              </Button>
+                                            )}
+                                            {p.master > 0 && (
+                                              <Button
+                                                variant="secondary"
+                                                disabled={busy || presenting}
+                                                onClick={() => doCatch("master")}
+                                              >
+                                                <ItemIcon id="master" /><span>Master Ball<small>x{p.master}</small></span>
+                                              </Button>
+                                            )}
+                                          </>
+                                        )}
+                                      {Object.entries(ITEMS)
+                                        .filter(
+                                          ([id, item]) =>
+                                            battleUsable(id) &&
+                                            (p.items?.[id] || 0) > 0,
+                                        )
+                                        .map(([id, item]) => (
+                                          <Button
+                                            variant="secondary"
+                                            key={id}
+                                            disabled={busy || presenting}
+                                            onClick={() => setBattleBagItem(id)}
+                                          >
+                                            <ItemIcon id={id} />
+                                            <span>
+                                              {item.name}
+                                              <small>x{p.items[id]}</small>
+                                            </span>
+                                          </Button>
+                                        ))}
+                                    </div>
+                                  )
+                                ) : (
+                                  <div className="move-grid">
+                                    {activeBattle.request?.active?.[0]?.moves.map(
+                                      (m, i) => (
+                                        <MoveButton
+                                          key={m.id}
+                                          move={m}
+                                          disabled={busy || presenting}
+                                          unavailable={m.disabled || m.pp === 0}
+                                          onUse={() => move(`move ${i + 1}`)}
+                                        />
+                                      ),
+                                    )}
+                                  </div>
+                                )}
+                              </>
+                            )}
+                          </>
+                        )}
+                      </section>
+                    </div>
+                  )}
+                  <p className="asset-note">
+                    Gen III sprites · Gen III mechanics
+                  </p>
+                </>
+              )}
+              {page === "friends" && (
+                <>
+                  <div className="section-heading battles-heading">
+                    <h1 className="page-title">
+                      <Icon name="battle" size={26} />
+                      Battles
+                    </h1>
+                    <button
+                      className="btn icon-button"
+                      aria-label="Settings"
+                      onClick={openSettings}
+                    >
+                      <Icon name="settings" />
+                    </button>
+                  </div>
+                  {p.encounter && (
+                    <section className="panel resume-banner">
+                      <Sprite
+                        species={p.encounter.species}
+                        shiny={p.encounter.shiny}
+                        size={40}
+                      />
+                      <span>
+                        <strong>A wild {p.encounter.species} is waiting!</strong>
+                      </span>
+                      <div className="resume-banner-actions">
+                        <button
+                          className="btn primary"
+                          disabled={busy}
+                          onClick={resumeEncounter}
+                        >
+                          Resume
+                        </button>
+                        <button
+                          className="btn secondary"
+                          disabled={busy}
+                          onClick={runFromBanner}
+                        >
+                          Run
+                        </button>
+                      </div>
+                    </section>
+                  )}
+                  <Button
+                    className="practice-shortcut"
+                    variant="secondary"
+                    icon="battle"
+                    disabled={busy || !!p.encounter}
+                    onClick={practice}
+                  >
+                    Practice battle
+                  </Button>
+                </>
+              )}
+              {page === "friends" && p.simulated && (
+                <SimulatedFriends
+                  onBlocked={() => setEncounterBlock(true)}
+                  busy={busy}
+                  blocked={
+                    !!p.encounter || (!!activeBattle && !activeBattle.ended)
+                  }
+                  onChallenge={(body) =>
+                    run(async () => {
+                      const d = await api("simulated/friend", body);
+                      await enterBattle(() => {
+                        setBattleIntro(true);
+                        setP(d.player);
+                        setBattle(d.battle);
+                        setRoomId(null);
+                        setBattleMenu("fight");
+                        setPage("battle");
+                      });
+                    })
+                  }
+                />
+              )}
+              {page === "friends" && guest && !p.simulated && (
+                <>
+                  <SectionHeading
+                    eyebrow="LOCAL GUEST"
+                    title="Play with friends"
+                  />
+                  <section className="panel account-panel">
+                    <Icon name="friends" size={36} />
+                    <h2>Bring your rivals along.</h2>
+                    <p className="muted">
+                      Guest mode is solo and stays on this device. Friend
+                      battles require an account so both trainers can connect.
+                    </p>
+                    <p className="small muted">
+                      Your guest save is kept here when you switch to an
+                      account. Guest progress is not uploaded or merged.
+                    </p>
+                    <Button variant="primary" onClick={() => run(exitSession)}>
+                      Use an account
+                    </Button>
+                    <Button variant="secondary" onClick={() => setPage("home")}>
+                      Keep playing as guest
+                    </Button>
+                  </section>
+                </>
+              )}
+              {page === "friends" && !guest && (
+                <>
+                  <SectionHeading
+                    eyebrow="BETTER WITH A RIVAL"
+                    title="Friends & battles"
+                  >
+                    <span className="status-chip">Invite-only play</span>
+                  </SectionHeading>
+                  <div className="friends-layout">
+                    <section className="panel challenge-panel">
+                      <span className="eyebrow">
+                        MAKE IT A FRIENDLY RIVALRY
+                      </span>
+                      <h2>Create a challenge</h2>
+                      <p className="muted">
+                        Choose your rules, then share a private code. Both
+                        trainers must accept before the battle starts.
+                      </p>
+                      <div className="mode-options">
+                        <button
+                          className={!rental ? "selected" : ""}
+                          aria-pressed={!rental}
+                          onClick={() => setRental(false)}
+                        >
+                          <Icon name="collection" />
+                          <span>
+                            <strong>Owned party</strong>
+                            <small>
+                              Your first three party members, at their current
+                              levels.
+                            </small>
+                          </span>
+                        </button>
+                        <button
+                          className={rental ? "selected" : ""}
+                          aria-pressed={rental}
+                          onClick={() => setRental(true)}
+                        >
+                          <Icon name="shield" />
+                          <span>
+                            <strong>Rental battle</strong>
+                            <small>
+                              Equal level 50 starter teams. Both players opt in.
+                            </small>
+                          </span>
+                        </button>
+                      </div>
+                      <Button
+                        variant="primary"
+                        icon="arrow"
+                        disabled={busy}
+                        onClick={createRoom}
+                      >
+                        Create challenge
+                      </Button>
+                      <p className="small muted">
+                        Rental teams use three preset starters in this alpha.
+                        Full unrestricted selection comes later.
+                      </p>
+                    </section>
+                    <div>
+                      <section className="panel join-panel">
+                        <span className="eyebrow">GOT AN INVITE?</span>
+                        <h2>Join a friend</h2>
+                        <form onSubmit={joinRoom}>
+                          <label>
+                            Challenge code
+                            <input
+                              name="code"
+                              value={code}
+                              onChange={(e) =>
+                                setCode(e.target.value.toUpperCase())
+                              }
+                              maxLength={8}
+                              minLength={8}
+                              required
+                              placeholder="8-character code"
+                              autoComplete="off"
+                            />
+                          </label>
+                          <Button
+                            variant="secondary"
+                            icon="arrow"
+                            disabled={busy}
+                          >
+                            Join challenge
+                          </Button>
+                        </form>
+                      </section>
+                      <section className="panel known-friends">
+                        <div className="panel-heading">
+                          <h3>Your rivals</h3>
+                          <Icon name="friends" />
+                        </div>
+                        {p.friends.length ? (
+                          p.friends.map((name) => (
+                            <div className="friend-row" key={name}>
+                              <span className="avatar">{name[0]}</span>
+                              <strong>{name}</strong>
+                              <span className="muted small">
+                                Share a code to play
+                              </span>
+                            </div>
+                          ))
+                        ) : (
+                          <p className="muted">
+                            Your rivals will appear here after you join a
+                            challenge together.
+                          </p>
+                        )}
+                      </section>
+                    </div>
+                  </div>
+                  <section className="challenge-list">
+                    <h3>Your challenges</h3>
+                    {!rooms.length ? (
+                      <p className="muted">
+                        No open challenges yet. Your next rival is one code
+                        away.
+                      </p>
+                    ) : (
+                      rooms.map((r) => (
+                        <section className="panel room-card" key={r.id}>
+                          <div>
+                            <span className="eyebrow">
+                              {r.mode === "rental"
+                                ? "LEVEL 50 RENTALS"
+                                : "OWNED PARTY"}{" "}
+                              ·{" "}
+                              {r.battle?.ended
+                                ? "COMPLETED"
+                                : r.started
+                                  ? "IN BATTLE"
+                                  : "AWAITING ACCEPTANCE"}
+                            </span>
+                            <h3>
+                              {r.host} <span>vs.</span>{" "}
+                              {r.guest || "Waiting for a friend"}
+                            </h3>
+                            <code>{r.id}</code>
+                            <p className="small muted">
+                              {r.battle?.ended
+                                ? `${r.battle.winner} won.`
+                                : r.started
+                                  ? "Your battle is ready."
+                                  : `${r.consent.length}/2 trainers accepted${r.mode === "rental" ? " the rental rules" : ""}.`}
+                            </p>
+                          </div>
+                          <div className="room-actions">
+                            {!r.started && (
+                              <>
+                                <Button
+                                  variant="secondary"
+                                  onClick={() =>
+                                    run(async () => {
+                                      await navigator.clipboard.writeText(r.id);
+                                      notify("Challenge code copied.");
+                                    })
+                                  }
+                                >
+                                  Copy code
+                                </Button>
+                                <Button
+                                  variant="primary"
+                                  disabled={busy || r.consent.includes(p.name)}
+                                  onClick={() =>
+                                    run(async () => {
+                                      const updated = await api(
+                                        `rooms/${r.id}/accept`,
+                                        {},
+                                      );
+                                      setRooms((prev) =>
+                                        prev.map((x) =>
+                                          x.id === r.id ? updated : x,
+                                        ),
+                                      );
+                                      setRoomId(r.id);
+                                      if (updated.battle) enterRoom(updated);
+                                    })
+                                  }
+                                >
+                                  {r.consent.includes(p.name)
+                                    ? "Accepted · waiting"
+                                    : r.mode === "rental"
+                                      ? "Agree to rentals"
+                                      : "Accept challenge"}
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  onClick={() =>
+                                    run(async () => {
+                                      await api(`rooms/${r.id}/leave`, {});
+                                      setRooms(await api("rooms"));
+                                    })
+                                  }
+                                >
+                                  Close
+                                </Button>
+                              </>
+                            )}
+                            {r.started && (
+                              <Button
+                                variant={
+                                  r.battle.ended ? "secondary" : "primary"
+                                }
+                                onClick={() => {
+                                  enterRoom(r);
+                                }}
+                              >
+                                {r.battle.ended
+                                  ? "View result"
+                                  : "Enter battle"}
+                              </Button>
+                            )}
+                          </div>
+                        </section>
+                      ))
+                    )}
+                  </section>
+                  <div className="info-bar">
+                    <Icon name="ticket" />
+                    <p>
+                      First five completed friend battles per UTC day: both
+                      trainers get a ticket and EXP; winners earn larger item and
+                      EXP rewards. Rooms and active battles reset when the server
+                      restarts.
+                    </p>
+                  </div>
+                </>
+              )}
+              {page === "account" && (
+                <>
+                  <header className="subpage-heading">
+                    <BackButton
+                      label="Back from Settings"
+                      onClick={() => setPage(settingsBack)}
+                    />
+                    <h1 className="page-title">
+                      <Icon name="settings" size={26} />
+                      Settings
+                    </h1>
+                  </header>
+                  <SettingsHome
+                    p={p}
+                    level={trainerLevel(p)}
+                    guest={guest}
+                    version={__APP_VERSION__}
+                    online={online}
+                    whatsNewUnseen={whatsNewUnseen}
+                    quick={[
+                      ["Interface sounds", "sound", uiSounds, (on) => {
+                        setUiSounds(on);
+                        setUiSoundsEnabled(on);
+                      }],
+                      ["Battle audio", "battle", sound, (on) => {
+                        setSound(on);
+                        setBattleAudioEnabled(on);
+                      }],
+                      ["Dynamic Island Pokémon", "sprite:Charmander", islandPet, setIslandPet],
+                    ]}
+                    onTrainerCard={() => setTrainerCardOpen(true)}
+                    onOpen={(id) => {
+                      if (id === "whats-new") markWhatsNewSeen();
+                      if (id === "welcome") setWelcomeOpen(true);
+                      else setPage(id);
+                    }}
+                    onLogout={() => setConfirmLogout(true)}
+                    onReset={() => setConfirmReset(true)}
+                  />
+                </>
+              )}
+              {["notification-settings", "battle-settings"].includes(page) && (
+                <>
+                  <header className="subpage-heading">
+                    <BackButton
+                      label="Back from settings"
+                      onClick={() =>
+                        setPage(
+                          settingsBack === "battle" ? "battle" : "account",
+                        )
+                      }
+                    />
+                    <h1 className="page-title">
+                      {page === "battle-settings"
+                        ? "Battle Settings"
+                        : "Notifications"}
+                    </h1>
+                  </header>
+                  {page === "notification-settings" ? (
+                    <NotificationSettings />
+                  ) : (
+                    <>
+                      <BattleBorderOptions />
+                      <section className="panel compact-settings settings-card battle-controls-card">
+                        <h2>Battle Controls</h2>
+                        <p>Text speed, battle speed, haptics and quick-throw shortcuts.</p>
+                        <BattleTextSettings
+                          value={prefs.textSpeed}
+                          onChange={(textSpeed) => setPrefs({ textSpeed })}
+                        />
+                        <BattleSpeedSettings
+                          value={prefs.battleSpeed}
+                          onChange={(battleSpeed) => setPrefs({ battleSpeed })}
+                        />
+                        <AppSelect
+                          label="Haptic strength"
+                          value={haptic}
+                          onChange={(e) => {
+                            setHaptic(e.target.value);
+                            setHapticLevel(e.target.value);
+                          }}
+                        >
+                          <option value="off">Off</option>
+                          <option value="light">Light</option>
+                          <option value="medium">Medium</option>
+                          <option value="strong">Strong</option>
+                        </AppSelect>
+                        {[
+                          ["catchShortcut", "Catch shortcut"],
+                          ["battleShortcut", "Battle shortcut"],
+                        ].map(([key, label]) => (
+                          <AppSelect
+                            key={key}
+                            label={label}
+                            value={prefs[key]}
+                            onChange={(event) =>
+                              setPrefs({ [key]: event.target.value })
+                            }
+                          >
+                            {key === "battleShortcut" && (
+                              <option value="">No shortcut</option>
+                            )}
+                            {allowedShortcuts
+                              .filter(
+                                ([id, , count]) =>
+                                  isBall(id) || count > 0 || id === prefs[key],
+                              )
+                              .map(([id, name]) => (
+                                <option key={id} value={id}>
+                                  {name}
+                                </option>
+                              ))}
+                          </AppSelect>
+                        ))}
+                      </section>
+                      <section className="panel liquid-glass-card">
+                        <div className="card-toggle-head">
+                          <h2>Single result card</h2>
+                          <SettingSwitch
+                            hideLabel
+                            label="Show one combined card after a battle"
+                            checked={prefs.singleResultCard}
+                            onChange={(on) => setPrefs({ singleResultCard: on })}
+                          />
+                        </div>
+                        <p>
+                          After a battle, show rewards, EXP and level-ups on
+                          one card. Off brings back the older two screens
+                          (level-ups first, then rewards).
+                        </p>
+                      </section>
+                      <section className="panel liquid-glass-card">
+                        <div className="card-toggle-head">
+                          <h2>Idle plan popup</h2>
+                          <SettingSwitch
+                            hideLabel
+                            label="Show full idle expedition plan"
+                            checked={!prefs.skipIdlePlan}
+                            onChange={(on) => setPrefs({ skipIdlePlan: !on })}
+                          />
+                        </div>
+                        <p>
+                          Show the full explanation when starting an idle
+                          expedition. Off keeps just the balls and a Start
+                          button.
+                        </p>
+                      </section>
+                      <section className="panel liquid-glass-card">
+                        <div className="card-toggle-head">
+                          <h2>How eggs work</h2>
+                        </div>
+                        <EggRules />
+                      </section>
+                    </>
+                  )}
+                </>
+              )}
+              {page === "test-tools" && p.simulated && (
+                <>
+                  <header className="subpage-heading">
+                    <BackButton label="Back to Settings" onClick={() => setPage("account")} />
+                    <h1 className="page-title">Test tools</h1>
+                  </header>
+                  {crashTest && <CrashTest />}
+                  <TestTools
+                    busy={busy}
+                    onCrash={() => setCrashTest(true)}
+                    onRun={async (action, body) => {
+                      let text = "";
+                      await run(async () => {
+                        const next = await api(`testtools/${action}`, body);
+                        text = next.testMessage;
+                        setP(next);
+                      });
+                      return text;
+                    }}
+                  />
+                </>
+              )}
+              {page === "online" && (
+                <>
+                  <header className="subpage-heading">
+                    <BackButton label="Back to Settings" onClick={() => setPage("account")} />
+                    <h1 className="page-title">Online</h1>
+                  </header>
+                  <OnlineSettings signedIn={!!token && !guest} />
+                </>
+              )}
+              {page === "whats-new" && (
+                <>
+                  <header className="subpage-heading">
+                    <BackButton
+                      label="Back to Settings"
+                      onClick={() => setPage("account")}
+                    />
+                    <h1 className="page-title">What's New</h1>
+                  </header>
+                  <WhatsNewPage />
+                </>
+              )}
+              {page === "feedback" && (
+                <>
+                  <header className="subpage-heading">
+                    <BackButton
+                      label="Back to Settings"
+                      onClick={() => setPage("account")}
+                    />
+                    <h1 className="page-title">Feedback</h1>
+                  </header>
+                  <Feedback player={p} />
+                </>
+              )}
+              {page === "backup" && (
+                <>
+                  <header className="subpage-heading">
+                    <BackButton
+                      label="Back to Settings"
+                      onClick={() => setPage("account")}
+                    />
+                    <h1 className="page-title">Backup</h1>
+                  </header>
+                  <BackupSettings />
+                </>
+              )}
+              {page === "app-theme" && (
+                <>
+                  <header className="subpage-heading">
+                    <BackButton
+                      label="Back to Settings"
+                      onClick={() => setPage("account")}
+                    />
+                    <h1 className="page-title">Appearance</h1>
+                  </header>
+                  <Appearance mode={appearance} onChange={setAppearance} />
+                  <PaletteOptions value={palette} onChange={setPalette} />
+                  <TintOptions value={tint} onChange={setTint} />
+                  <section className="panel liquid-glass-card">
+                    <div className="card-toggle-head">
+                      <h2>Liquid Glass</h2>
+                      <SettingSwitch
+                        hideLabel
+                        label="Liquid Glass"
+                        checked={liquidGlass}
+                        onChange={setLiquidGlass}
+                      />
+                    </div>
+                  </section>
+                  <AppIconOptions
+                    value={appIcon}
+                    onChange={(id) => run(() => setAppIcon(id))}
+                    busy={busy}
+                  />
+                </>
+              )}
+            </>
+          )}
+          <footer className="app-footer">
+            <span>
+              <span className="live-dot" /> PRIVATE ALPHA
+            </span>
+            <span>Kanto / Gen III · Pokémon sprites © their owners</span>
+          </footer>
+        </SwipePage>
+        {p && (
+          <MainTabs
+            tabs={navs}
+            onLongPress={{ friends: openSettings }}
+            badges={{ home: readyGoals(p).length + newExchanges + newness.projects.length + newness.quests.length, explore: newAreas(p).length }}
+            active={
+              ["research", "research-points", "items", "shiny-chain", "goals"].includes(
+                page,
+              )
+                ? "home"
+                : page === "eggs" || page === "daycare" || page === "daycare-pick"
+                  ? "collection"
+                : page === "pokemon-detail"
+                  ? pokemonBack
+                  : page === "battle" ||
+                      (page === "battle-settings" && settingsBack === "battle")
+                    ? "friends"
+                    : page
+            }
+            onSelect={(id) => {
+              if (page === "battle" && battleResult) finishBattleResult();
+              if (id === "friends" && battleInProgress) {
+                setBattleIntro(false);
+                if (p.encounter) setRoomId(null);
+                setPendingGift(null);
+                setBagPokemon(null);
+                setPage("battle");
+                return;
+              }
+              if (id === "explore") {
+                setLastExpeditionArea(null);
+                setTabReset((value) => value + 1);
+              }
+              if (page === id) {
+                setTabReset((value) => value + 1);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                return;
+              }
+              if (id === "collection") {
+                setCollectionMode("party");
+                setSelected(null);
+              }
+              setPendingGift(null);
+              setBagPokemon(null);
+              setPage(id);
+            }}
+          />
+        )}
+      </div>
+      {p && (
+        <LevelUpNotices
+          player={p}
+          suppressPokemonLevels={!!growth || !!catchSummary}
+          identity={`${p.simulated ? "simulated" : guest ? "guest" : "account"}:${p.trainerId || p.name}`}
+          blocked={
+            busy ||
+            presenting ||
+            !!confirm ||
+            !!idleChange ||
+            !!detailPanel ||
+            !!catchSummary ||
+            rewards.length > 0 ||
+            evolutionFirst ||
+            !!idleRegion ||
+            changedOpen ||
+            (page === "battle" && activeBattle && !activeBattle.ended)
+          }
+        />
+      )}
+      {p?.evolutionEvents?.[0] &&
+        !changedOpen &&
+        !busy &&
+        !presenting &&
+        !confirm &&
+        !detailPanel &&
+        !idleRegion &&
+        !idleChange &&
+        (!activeBattle || activeBattle.ended) &&
+        (!p.idleSummary || p.idleSummary.acknowledged) && (
+          <EvolutionPopup
+            key={p.evolutionEvents[0].eventId}
+            event={p.evolutionEvents[0]}
+            onClose={() =>
+              run(async () =>
+                setP(
+                  await api("pokemon/evolution-seen", {
+                    eventId: p.evolutionEvents[0].eventId,
+                  }),
+                ),
+              )
+            }
+          />
+        )}
+      {p?.eggs?.hatched?.[0] &&
+        !p.evolutionEvents?.length &&
+        !changedOpen &&
+        !busy &&
+        !presenting &&
+        !confirm &&
+        !detailPanel &&
+        !idleRegion &&
+        !idleChange &&
+        (!activeBattle || activeBattle.ended) &&
+        (!p.idleSummary || p.idleSummary.acknowledged) && (
+          <HatchPopup
+            key={p.eggs.hatched[0].eventId}
+            event={p.eggs.hatched[0]}
+            onClose={() =>
+              run(async () =>
+                setP(await api("eggs/seen", { eventId: p.eggs.hatched[0].eventId })),
+              )
+            }
+          />
+        )}
+      {soldEgg && <SoldPopup sold={soldEgg} onClose={() => setSoldEgg(null)} />}
+      {!p?.evolutionEvents?.length &&
+        !busy &&
+        !confirm &&
+        !catchSummary &&
+        !rewards.length &&
+        !detailPanel &&
+        !idleRegion &&
+        !idleChange &&
+        (!p?.idleSummary || p.idleSummary.acknowledged) &&
+        (!activeBattle || activeBattle.ended) &&
+        (!prefs.singleResultCard || page !== "battle") &&
+        p?.party.some((mon) => mon.pendingMoves?.length) &&
+        (() => {
+          const pokemon = p.party.find((mon) => mon.pendingMoves?.length);
+          return (
+            <div className="modal-backdrop">
+              <section
+                role="dialog"
+                aria-modal="true"
+                aria-label="Learn a move"
+                className="panel modal detail-modal"
+              >
+                <h2>
+                  {pokemon.nickname || pokemon.species} wants to learn{" "}
+                  {catalog.moves[pokemon.pendingMoves[0]]?.name || "a new move"}
+                </h2>
+                <MoveManager
+                  key={pokemon.id}
+                  pokemon={pokemon}
+                  pendingOnly
+                  busy={busy}
+                  onChange={(body) =>
+                    run(async () =>
+                      setP(
+                        await api("pokemon/moves", { id: pokemon.id, ...body }),
+                      ),
+                    )
+                  }
+                />
+              </section>
+            </div>
+          );
+        })()}
+      <Notifications />
+      <Celebration />
+      <PopupScrollLock />
+      <BattleShutter phase={shutter} />
+      <SpringOverscroll enabled={!!p && page !== "battle"} />
+      {rewards[0] && !evolutionFirst && (
+        <RewardPopup
+          key={rewards[0].title}
+          reward={rewards[0]}
+          onClose={() => setRewards((q) => q.slice(1))}
+        />
+      )}
+      {p && trainerCardOpen && (
+        <TrainerCard
+          p={p}
+          guest={guest}
+          onClose={() => setTrainerCardOpen(false)}
+          onSettings={() => {
+            setTrainerCardOpen(false);
+            openSettings();
+          }}
+          onRename={(name) =>
+            run(async () => {
+              setP(await api("rival/name", { name }));
+            })
+          }
+        />
+      )}
+      {catchSummary && !evolutionFirst && (
+        <CatchSummary
+          pokemon={catchSummary.pokemon}
+          message={catchSummary.message}
+          rewards={catchSummary.rewards}
+          groups={catchSummary.groups}
+          onClose={() => setCatchSummary(null)}
+        />
+      )}
+      {p && (
+        <Welcome
+          key={`welcome:${p.name}`}
+          p={p}
+          forceOpen={welcomeOpen}
+          onClose={() => setWelcomeOpen(false)}
+          onNameRival={(name) =>
+            run(async () => {
+              setP(await api("rival/name", { name }));
+            })
+          }
+          onChooseStarter={(species) =>
+            run(async () => {
+              setP(await api("starter", { starter: species }));
+            })
+          }
+          prefs={{
+            appearance,
+            setAppearance,
+            palette,
+            setPalette,
+            tint,
+            setTint,
+            uiSounds,
+            setUiSounds: (on) => {
+              setUiSounds(on);
+              setUiSoundsEnabled(on);
+            },
+            sound,
+            setSound: (on) => {
+              setSound(on);
+              setBattleAudioEnabled(on);
+            },
+            haptic,
+            setHaptic: (level) => {
+              setHaptic(level);
+              setHapticLevel(level);
+            },
+            islandPet,
+            setIslandPet,
+          }}
+          ready={
+            !growth &&
+            !confirm &&
+            !catchSummary &&
+            !rewards.length &&
+            !detailPanel &&
+            (!activeBattle || activeBattle.ended)
+          }
+          established={(p.trainer?.xp || 0) > 0 || (p.party?.length || 0) > 1}
+        />
+      )}
+      {p && (
+        <WhatsChanged
+          key={`changed:${p.name}`}
+          onOpenChange={setChangedOpen}
+          // Shown as soon as the app opens on a new build, even with a battle
+          // waiting; only held back while the battle screen itself is up.
+          ready={
+            !growth &&
+            !confirm &&
+            !catchSummary &&
+            !rewards.length &&
+            !detailPanel &&
+            !(page === "battle" && activeBattle && !activeBattle.ended)
+          }
+          established={(p.trainer?.xp || 0) > 0 || (p.party?.length || 0) > 1}
+        />
+      )}
+      {p && (
+        <IdleExpeditions
+          p={p}
+          regions={regions}
+          startRegion={idleRegion}
+          onCloseStart={() => setIdleRegion(null)}
+          onStart={(body) =>
+            run(async () => {
+              setP(await api("idle/start", body));
+              setIdleRegion(null);
+            })
+          }
+          onFinish={() => run(async () => setP(await api("idle/finish", {})))}
+          onAck={(id) => run(async () => setP(await api("idle/ack", { id })))}
+          busy={busy}
+          blocked={
+            !!confirm ||
+            !!idleChange ||
+            !!detailPanel ||
+            !!catchSummary ||
+            rewards.length > 0 ||
+            (page === "battle" && !!activeBattle && !activeBattle.ended)
+          }
+          viewRequest={idleViewRequest}
+        />
+      )}
+      {detailPanel && chosen && (
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !busy) setDetailPanel(null);
+          }}
+        >
+          <SwipePage
+            back={() => setDetailPanel(null)}
+            className="panel modal detail-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="detail-title"
+          >
+            {detailPanel === "stats" ? (
+              <>
+                <div className="panel-heading">
+                  <h2 id="detail-title">Pokémon details · {chosen.species}</h2>
+                  <button className="icon-button" aria-label="Close details" onClick={() => setDetailPanel(null)}>
+                    <Icon name="close" />
+                  </button>
+                </div>
+                <PokemonValues pokemon={chosen} owner={p.name} />
+              </>
+            ) : (
+              <MovesPanel
+                pokemon={chosen}
+                busy={busy}
+                onClose={() => setDetailPanel(null)}
+                onChange={(body) =>
+                  run(async () => setP(await api("pokemon/moves", { id: chosen.id, ...body })))
+                }
+              />
+            )}
+            {detailPanel === "stats" && (
+              <Button
+                variant="secondary"
+                disabled={busy}
+                onClick={() => toggleParty(chosen)}
+              >
+                {p.teamIds.includes(chosen.id)
+                  ? "Move to collection"
+                  : "Add to party"}
+              </Button>
+            )}
+          </SwipePage>
+        </div>
+      )}
+      {encounterBlock && (p?.encounter || (activeBattle && !activeBattle.ended)) && (
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEncounterBlock(false);
+          }}
+        >
+          <SwipePage
+            back={() => setEncounterBlock(false)}
+            className="panel modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="encounter-block-title"
+          >
+            <div className="encounter-block-sprite" aria-hidden="true">
+              {p.encounter ? (
+                <Sprite
+                  species={p.encounter.species}
+                  shiny={p.encounter.shiny}
+                  size={88}
+                />
+              ) : battle?.trainer?.pic ? (
+                <TrainerPic pic={battle.trainer.pic} size={88} />
+              ) : activeBattle?.opponent?.species ? (
+                <Sprite species={activeBattle.opponent.species} size={88} />
+              ) : null}
+            </div>
+            <h2 id="encounter-block-title">
+              {p.encounter
+                ? `A wild ${p.encounter.species} is waiting!`
+                : "A battle is in progress"}
+            </h2>
+            <p>
+              {p.encounter
+                ? "Finish this encounter before proceeding. Resume the battle, or run to end it."
+                : "Finish this battle before proceeding."}
+            </p>
+            <div className="button-row">
+              <Button
+                variant="primary"
+                disabled={busy}
+                onClick={() => {
+                  setEncounterBlock(false);
+                  if (p.encounter) resumeEncounter();
+                  else setPage("battle");
+                }}
+              >
+                Resume
+              </Button>
+              {p.encounter ? (
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={async () => {
+                    await runFromBanner();
+                    setEncounterBlock(false);
+                  }}
+                >
+                  Run
+                </Button>
+              ) : (
+                <Button
+                  variant="secondary"
+                  onClick={() => setEncounterBlock(false)}
+                >
+                  Not now
+                </Button>
+              )}
+            </div>
+          </SwipePage>
+        </div>
+      )}
+      {idleChange && (
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIdleChange(null);
+          }}
+        >
+          <SwipePage
+            back={() => setIdleChange(null)}
+            className="panel modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="idle-change-title"
+          >
+            <h2 id="idle-change-title">End your idle expedition early?</h2>
+            <p>
+              An idle expedition is already underway at{" "}
+              {areaFor(p.idleExpedition?.region)?.name}. Starting at{" "}
+              {areaFor(idleChange.region)?.name} will end it early and use
+              another ticket.
+            </p>
+            <p>
+              Only completed encounters will count. Your current expedition
+              continues until you start the new one.
+            </p>
+            <div className="button-row">
+              <Button variant="secondary" onClick={() => setIdleChange(null)}>
+                Keep expedition
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setIdleRegion(idleChange);
+                  setIdleChange(null);
+                }}
+              >
+                Continue
+              </Button>
+            </div>
+          </SwipePage>
+        </div>
+      )}
+      {confirmLogout && (
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !busy) setConfirmLogout(false);
+          }}
+        >
+          <SwipePage
+            back={() => setConfirmLogout(false)}
+            className="panel modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="logout-title"
+          >
+            <span className="eyebrow">LOG OUT</span>
+            <h2 id="logout-title">Log out of Pokémon Rivals?</h2>
+            <p className="muted">
+              {guest
+                ? "Your progress stays saved on this device. Choose Guest on the sign-in screen to carry on where you left off."
+                : "Your progress is saved. Sign back in with your trainer name and password to carry on."}
+            </p>
+            <div className="button-row">
+              <Button
+                autoFocus
+                variant="secondary"
+                onClick={() => setConfirmLogout(false)}
+              >
+                Stay logged in
+              </Button>
+              <Button
+                variant="danger"
+                disabled={busy}
+                onClick={() => {
+                  setConfirmLogout(false);
+                  run(exitSession);
+                }}
+              >
+                Log out
+              </Button>
+            </div>
+          </SwipePage>
+        </div>
+      )}
+      <ItemInfoHost player={p} />
+      {confirmReset && (
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !busy) setConfirmReset(false);
+          }}
+        >
+          <SwipePage
+            back={() => setConfirmReset(false)}
+            className="panel modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reset-title"
+          >
+            <span className="eyebrow">JUST CHECKING</span>
+            <h2 id="reset-title">
+              Reset {p?.simulated ? "simulated" : "guest"} account?
+            </h2>
+            <p className="muted">
+              This erases your {p?.simulated ? "simulated" : "guest"} Pokémon,
+              items, research and progress on this device, then returns to the
+              sign-in screen so you can start a new{" "}
+              {p?.simulated ? "simulated" : "guest"} account. Your{" "}
+              {p?.simulated ? "guest" : "simulated"} save is not affected.
+            </p>
+            <div className="button-row">
+              <Button
+                autoFocus
+                variant="secondary"
+                onClick={() => setConfirmReset(false)}
+              >
+                Keep account
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => run(resetSimulated)}
+                disabled={busy}
+              >
+                Reset account
+              </Button>
+            </div>
+          </SwipePage>
+        </div>
+      )}
+      {confirm && (
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !busy) setConfirm(null);
+          }}
+        >
+          <SwipePage
+            back={() => setConfirm(null)}
+            className="panel modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-title"
+          >
+            <span className="eyebrow">JUST CHECKING</span>
+            <h2 id="confirm-title">Leave this battle?</h2>
+            <p className="muted">{confirm}</p>
+            <div className="button-row">
+              <Button
+                autoFocus
+                variant="secondary"
+                onClick={() => setConfirm(null)}
+              >
+                Stay here
+              </Button>
+              <Button variant="danger" onClick={leaveBattle} disabled={busy}>
+                Leave battle
+              </Button>
+            </div>
+          </SwipePage>
+        </div>
+      )}
+    </div>
+  );
+}
+createRoot(document.getElementById("root")).render(
+  <>
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
+    <OpeningAnimation />
+  </>,
+);

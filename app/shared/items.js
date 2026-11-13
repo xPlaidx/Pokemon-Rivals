@@ -1,0 +1,815 @@
+import {
+  evolutionFor,
+  evolvePokemon,
+  experienceNeeded,
+  gainExperience,
+  normalizeGrowth,
+} from "./pokemon-growth.js";
+import { trainerLevel, levelCap } from "./trainer-progress.js";
+import { advanceAI } from "./battle.js";
+import { badgeCount } from "./trainer-progress.js";
+import { milestoneReached, MILESTONES } from "./milestones.js";
+import { grantRewards, creditOverflow } from "./rewards.js";
+const evolutionItems = {
+  fire_stone: "Fire Stone",
+  water_stone: "Water Stone",
+  thunder_stone: "Thunder Stone",
+  leaf_stone: "Leaf Stone",
+  moon_stone: "Moon Stone",
+  linking_cord: "Linking Cord",
+};
+export const ITEMS = {
+  ...Object.fromEntries(
+    Object.entries(evolutionItems).map(([id, name]) => [
+      id,
+      { name, kind: "growth", weight: 0, text: "Evolves eligible Pokémon." },
+    ]),
+  ),
+  potion: {
+    name: "Potion",
+    kind: "battle",
+    heal: 20,
+    weight: 30,
+    text: "Restores 20 HP.",
+  },
+  superpotion: {
+    name: "Super Potion",
+    kind: "battle",
+    heal: 50,
+    weight: 15,
+    text: "Restores 50 HP.",
+  },
+  fullheal: {
+    name: "Full Heal",
+    kind: "battle",
+    cure: true,
+    weight: 6,
+    text: "Cures a non-volatile status condition.",
+  },
+  xattack: {
+    name: "X Attack",
+    kind: "battle",
+    boost: "atk",
+    weight: 3,
+    text: "Raises Attack by one stage for this battle.",
+  },
+  oranberry: {
+    name: "Oran Berry",
+    kind: "held",
+    consumable: true,
+    weight: 20,
+    text: "At turn end, restores 10 HP at half HP or less.",
+  },
+  sitrusberry: {
+    name: "Sitrus Berry",
+    kind: "held",
+    consumable: true,
+    weight: 10,
+    text: "At turn end, restores 30 HP at half HP or less.",
+  },
+  lumberry: {
+    name: "Lum Berry",
+    kind: "held",
+    consumable: true,
+    weight: 5,
+    text: "Automatically cures status once.",
+  },
+  charcoal: {
+    name: "Charcoal",
+    kind: "held",
+    weight: 3,
+    text: "Boosts Fire moves by 10%.",
+  },
+  mysticwater: {
+    name: "Mystic Water",
+    kind: "held",
+    weight: 3,
+    text: "Boosts Water moves by 10%.",
+  },
+  miracleseed: {
+    name: "Miracle Seed",
+    kind: "held",
+    weight: 3,
+    text: "Boosts Grass moves by 10%.",
+  },
+  leftovers: {
+    name: "Leftovers",
+    kind: "held",
+    weight: 1,
+    text: "Restores 1/16 maximum HP each turn.",
+  },
+  ...Object.fromEntries(
+    [
+      ["freshwater", "Fresh Water", 50],
+      ["sodapop", "Soda Pop", 60],
+      ["lemonade", "Lemonade", 80],
+      ["moomoomilk", "Moomoo Milk", 100],
+    ].map(([id, name, heal]) => [
+      id,
+      { name, kind: "battle", heal, weight: 0, text: `Restores ${heal} HP.` },
+    ]),
+  ),
+  // Healing items used from the Bag between battles (lasting HP and PP).
+  revive: {
+    name: "Revive",
+    kind: "healing",
+    weight: 0,
+    text: "Brings a fainted Pokémon back at half HP.",
+  },
+  maxrevive: {
+    name: "Max Revive",
+    kind: "healing",
+    weight: 0,
+    text: "Brings a fainted Pokémon back at full HP.",
+  },
+  revivalherb: {
+    name: "Revival Herb",
+    kind: "healing",
+    weight: 0,
+    text: "Brings a fainted Pokémon back at full HP.",
+  },
+  ether: {
+    name: "Ether",
+    kind: "healing",
+    weight: 0,
+    text: "Restores 10 PP to one move.",
+  },
+  elixir: {
+    name: "Elixir",
+    kind: "healing",
+    weight: 0,
+    text: "Restores 10 PP to every move of one Pokémon.",
+  },
+  maxelixir: {
+    name: "Max Elixir",
+    kind: "healing",
+    weight: 0,
+    text: "Fully restores the PP of every move of one Pokémon.",
+  },
+  sacredash: {
+    name: "Sacred Ash",
+    kind: "healing",
+    weight: 0,
+    text: "Revives every fainted Pokémon in your party at full HP.",
+  },
+  centervoucher: {
+    name: "Pokémon Center Voucher",
+    kind: "healing",
+    weight: 0,
+    text: "Fully heals your whole party at once: HP, PP and fainted Pokémon.",
+  },
+  hyperpotion: {
+    name: "Hyper Potion",
+    kind: "battle",
+    heal: 120,
+    weight: 0,
+    text: "Restores 120 HP.",
+  },
+  xdefend: {
+    name: "X Defend",
+    kind: "battle",
+    boost: "def",
+    weight: 0,
+    text: "Raises Defense by one stage for this battle.",
+  },
+  xspeed: {
+    name: "X Speed",
+    kind: "battle",
+    boost: "spe",
+    weight: 0,
+    text: "Raises Speed by one stage for this battle.",
+  },
+  ...Object.fromEntries(
+    [
+      ["magnet", "Magnet", "Electric"],
+      ["nevermeltice", "Never-Melt Ice", "Ice"],
+      ["hardstone", "Hard Stone", "Rock"],
+      ["softsand", "Soft Sand", "Ground"],
+      ["sharpbeak", "Sharp Beak", "Flying"],
+      ["silverpowder", "Silver Powder", "Bug"],
+      ["blackglasses", "Black Glasses", "Dark"],
+      ["blackbelt", "Black Belt", "Fighting"],
+      ["poisonbarb", "Poison Barb", "Poison"],
+      ["spelltag", "Spell Tag", "Ghost"],
+      ["twistedspoon", "Twisted Spoon", "Psychic"],
+      ["dragonfang", "Dragon Fang", "Dragon"],
+      ["metalcoat", "Metal Coat", "Steel"],
+    ].map(([id, name, type]) => [
+      id,
+      { name, kind: "held", weight: 0, text: `Boosts ${type} moves by 10%.` },
+    ]),
+  ),
+  shellbell: {
+    name: "Shell Bell",
+    kind: "held",
+    weight: 0,
+    text: "Restores a share of the damage the holder deals.",
+  },
+  scopelens: {
+    name: "Scope Lens",
+    kind: "held",
+    weight: 0,
+    text: "Raises the holder's critical hit ratio.",
+  },
+  quickclaw: {
+    name: "Quick Claw",
+    kind: "held",
+    weight: 0,
+    text: "Sometimes lets the holder move first.",
+  },
+  focusband: {
+    name: "Focus Band",
+    kind: "held",
+    weight: 0,
+    text: "Sometimes lets the holder survive a knockout with 1 HP.",
+  },
+  choiceband: {
+    name: "Choice Band",
+    kind: "held",
+    weight: 0,
+    text: "Raises Attack by 50%, but locks the holder into one move.",
+  },
+  // A charm is always on while it is in the bag; it is never equipped or used.
+  shinycharm: {
+    name: "Shiny Charm",
+    kind: "charm",
+    weight: 0,
+    text: "Doubles your chances of finding a shiny Pokémon, in active play and on idle expeditions. Always active.",
+  },
+  rarecandy: {
+    name: "Rare Candy",
+    kind: "growth",
+    weight: 1,
+    text: "Raises an owned Pokémon by one level. Cannot exceed level 100.",
+  },
+};
+// Professor Oak's research projects. Some are open from the start; others
+// follow on from an earlier project (`requires`) and open at a Trainer level,
+// a number of Gym badges and/or a milestone. A project is "available" once its
+// gates are met and "complete" once it is fully funded and the Pokédex target
+// is reached.
+export const PROJECTS = [
+  {
+    id: "supplies",
+    name: "Field supply research",
+    cost: 600,
+    level: 5,
+    dex: 10,
+    icon: "potion",
+    text: "Supply exchanges and Rare Candy synthesis.",
+  },
+  {
+    id: "ultra",
+    name: "Ultra Ball research",
+    cost: 1000,
+    level: 10,
+    dex: 20,
+    icon: "ultra",
+    text: "Unlock Ultra Ball exchanges and expedition finds.",
+  },
+  {
+    id: "curios",
+    name: "Held item studies",
+    cost: 2000,
+    level: 15,
+    dex: 40,
+    icon: "leftovers",
+    text: "Reliable exchanges for rare held items.",
+  },
+  {
+    id: "fieldkit",
+    name: "Advanced field supplies",
+    cost: 1200,
+    level: 18,
+    dex: 30,
+    badges: 2,
+    requires: "supplies",
+    icon: "hyperpotion",
+    text: "Hyper Potions, X Defend and X Speed for the Supply Exchange.",
+  },
+  {
+    id: "center",
+    name: "Pokémon Center partnership",
+    cost: 3000,
+    level: 25,
+    dex: 40,
+    badges: 3,
+    requires: "supplies",
+    icon: "centervoucher",
+    text: "Pokémon Center Vouchers: fully heal your whole party at once. Up to 2 a day.",
+  },
+  {
+    id: "daycare",
+    name: "Day Care",
+    cost: 1200,
+    level: 10,
+    dex: 15,
+    badges: 1,
+    requires: "supplies",
+    art: "daycare",
+    icon: "rarecandy",
+    text: "A Day Care where two Pokémon can train while you are away. A male and a female of one species, or a Ditto with anything else, can also leave an egg there.",
+  },
+  {
+    id: "daycare2",
+    name: "Second Day Care pair",
+    cost: 4000,
+    level: 26,
+    dex: 60,
+    badges: 4,
+    requires: "daycare",
+    art: "daycare",
+    icon: "rarecandy",
+    text: "A second pair of Day Care spaces.",
+  },
+  {
+    id: "incubator1",
+    name: "Second incubator",
+    cost: 1500,
+    level: 12,
+    dex: 20,
+    badges: 2,
+    requires: "supplies",
+    art: "incubator",
+    icon: "rarecandy",
+    text: "A second egg incubator, so two eggs can hatch at once.",
+  },
+  {
+    id: "incubator2",
+    name: "Third incubator",
+    cost: 4000,
+    level: 24,
+    dex: 60,
+    badges: 4,
+    requires: "incubator1",
+    art: "incubator",
+    icon: "rarecandy",
+    text: "A third egg incubator.",
+  },
+  {
+    id: "elemental",
+    name: "Elemental charms",
+    cost: 2500,
+    level: 20,
+    dex: 50,
+    badges: 2,
+    requires: "curios",
+    icon: "magnet",
+    text: "Type-boosting held items: Electric, Ice, Rock, Ground, Flying and Bug.",
+  },
+  {
+    id: "logistics",
+    name: "Expedition logistics",
+    cost: 2000,
+    level: 22,
+    dex: 45,
+    badges: 3,
+    requires: "ultra",
+    milestone: "explorer10",
+    icon: "ticket",
+    text: "Higher daily limits: 5 tickets, 30 Poké Balls and 10 Great Balls.",
+  },
+  {
+    id: "gear",
+    name: "Battle gear studies",
+    cost: 3500,
+    level: 28,
+    dex: 70,
+    badges: 4,
+    requires: "curios",
+    icon: "shellbell",
+    text: "Shell Bell, Scope Lens, Quick Claw and Focus Band.",
+  },
+  {
+    id: "rare",
+    name: "Rare charms",
+    cost: 4000,
+    level: 32,
+    dex: 80,
+    badges: 5,
+    requires: "elemental",
+    milestone: "dex50",
+    icon: "dragonfang",
+    text: "Type-boosting held items: Dark, Fighting, Poison, Ghost, Psychic, Dragon and Steel.",
+  },
+  {
+    id: "mastery",
+    name: "Champion's gear",
+    cost: 6000,
+    level: 40,
+    dex: 100,
+    badges: 7,
+    requires: "gear",
+    milestone: "lv50",
+    icon: "choiceband",
+    text: "The Choice Band, one a week.",
+  },
+];
+// Projects are shown in tracks, in the order they open.
+export const PROJECT_TRACKS = [
+  { id: "supplies", name: "Supplies and balls", ids: ["supplies", "ultra", "fieldkit", "center", "logistics"] },
+  { id: "eggs", name: "Eggs and Day Care", ids: ["daycare", "incubator1", "incubator2", "daycare2"] },
+  { id: "gear", name: "Held items and gear", ids: ["curios", "elemental", "gear", "rare", "mastery"] },
+];
+// Why a project has not opened yet (null when it is available). Simulated
+// accounts skip every gate.
+export function projectLock(p, g) {
+  if (p.simulated) return null;
+  if (g.requires && !projectReady(p, g.requires))
+    return `Finish ${PROJECTS.find((x) => x.id === g.requires)?.name}`;
+  if (trainerLevel(p) < g.level) return `Trainer Lv. ${g.level}`;
+  if (g.badges && badgeCount(p) < g.badges)
+    return `${g.badges} Gym badge${g.badges > 1 ? "s" : ""}`;
+  if (g.milestone && !milestoneReached(p, g.milestone))
+    return MILESTONES.find((m) => m.id === g.milestone)?.title;
+  return null;
+}
+export const projectAvailable = (p, g) => !projectLock(p, g);
+export function projectReady(p, id) {
+  const g = PROJECTS.find((g) => g.id === id);
+  return (
+    !!g &&
+    (p.oak?.projects?.[id] || 0) >= g.cost &&
+    (p.simulated ||
+      (!projectLock(p, g) && (p.pokedex?.caught.length || 0) >= g.dex))
+  );
+}
+export function donateResearch(p, body) {
+  ensureItems(p);
+  const g = PROJECTS.find((g) => g.id === body.id);
+  if (!g || ![50, 100, 250].includes(body.amount))
+    throw Error("Choose a project and a 50, 100 or 250 point contribution.");
+  // The three original projects were never gated on donation; follow-ups are.
+  if ((g.requires || g.badges || g.milestone) && projectLock(p, g))
+    throw Error("This project is not open yet.");
+  const amount = Math.min(body.amount, g.cost - (p.oak.projects[g.id] || 0));
+  if (amount <= 0) throw Error("This project is fully funded.");
+  if ((p.research || 0) < amount) throw Error("Not enough research points.");
+  p.research -= amount;
+  p.oak.projects[g.id] = (p.oak.projects[g.id] || 0) + amount;
+  return amount;
+}
+const day = (now) => new Date(now).toISOString().slice(0, 10);
+const week = (now) => {
+  const d = new Date(day(now));
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return day(d);
+};
+export function ensureItems(p) {
+  p.items ??= {};
+  // Candy from catches used to sit in a separate counter that could not be
+  // spent; it is the same Rare Candy as the one in the bag.
+  if (p.candies > 0 && !p.simulated) {
+    p.items.rarecandy = (p.items.rarecandy || 0) + p.candies;
+    p.candies = 0;
+  }
+  p.oak ??= { projects: {}, trades: {} };
+  p.oak.projects ??= {};
+  p.oak.trades ??= {};
+  p.ultra ??= 0;
+  p.master ??= 0;
+  // A finished research project pays its completion bonus once (old saves get theirs too).
+  if (!p.simulated) {
+    p.oak.bonuses ??= {};
+    for (const g of PROJECTS) {
+      const bonus = PROJECT_BONUS[g.id];
+      if (!bonus || p.oak.bonuses[g.id] || !projectReady(p, g.id)) continue;
+      p.oak.bonuses[g.id] = true;
+      grantRewards(p, bonus);
+    }
+  }
+  return p;
+}
+// What finishing each Oak project pays, once. Ultra Balls arrive as Great Balls
+// until the Ultra Ball research is done.
+export const PROJECT_BONUS = {
+  supplies: { great: 5, tickets: 1 },
+  ultra: { ultra: 10 },
+  curios: { items: { rarecandy: 3 } },
+  fieldkit: { ultra: 5, tickets: 1 },
+  center: { tickets: 2, items: { maxrevive: 1, revive: 2 } },
+  elemental: { ultra: 5, items: { rarecandy: 3 } },
+  logistics: { ultra: 8, tickets: 2 },
+  gear: { ultra: 8, items: { rarecandy: 5 } },
+  rare: { ultra: 10, tickets: 2, items: { maxrevive: 1 } },
+  mastery: { ultra: 20, master: 1, tickets: 3, items: { rarecandy: 10, maxrevive: 2 } },
+  daycare: { egg: "common", items: { rarecandy: 2 } },
+  daycare2: { egg: "uncommon", items: { rarecandy: 2 } },
+  incubator1: { egg: "common" },
+  incubator2: { egg: "uncommon" },
+};
+export const EXCHANGES = {
+  ...Object.fromEntries(
+    Object.keys(evolutionItems).map((id) => [id, { cost: 120, quantity: 1 }]),
+  ),
+  potion: { cost: 10, quantity: 1, project: "supplies" },
+  superpotion: { cost: 20, quantity: 1, project: "supplies" },
+  fullheal: { cost: 15, quantity: 1, project: "supplies" },
+  rarecandy: {
+    cost: 40,
+    quantity: 1,
+    limit: 3,
+    period: "day",
+  },
+  // Expedition tickets (idle expeditions, rematches). Never beyond the 10 held cap.
+  // The "Expedition logistics" project raises these daily limits (`boost`).
+  ticket: { cost: 60, quantity: 1, limit: 3, period: "day", boost: { logistics: 5 } },
+  // Poké Balls are the limit on active catching: research buys more.
+  basic: { cost: 5, quantity: 1, limit: 20, period: "day", boost: { logistics: 30 } },
+  great: { cost: 15, quantity: 1, limit: 5, period: "day", boost: { logistics: 10 } },
+  ultra: { cost: 20, quantity: 1, project: "ultra" },
+  // The Master Ball: never fails. Priced so it is a long goal, once a week at most.
+  master: { cost: 30000, quantity: 1, project: "mastery", limit: 1, period: "week" },
+  hyperpotion: { cost: 35, quantity: 1, project: "fieldkit" },
+  // Lasting HP and PP: drinks, PP items, Revive and the Center Voucher.
+  freshwater: { cost: 8, quantity: 1, project: "supplies" },
+  sodapop: { cost: 12, quantity: 1, project: "supplies" },
+  lemonade: { cost: 18, quantity: 1, project: "supplies" },
+  moomoomilk: { cost: 25, quantity: 1, project: "supplies" },
+  ether: { cost: 30, quantity: 1, project: "supplies" },
+  elixir: { cost: 90, quantity: 1, project: "fieldkit" },
+  revive: { cost: 120, quantity: 1, project: "fieldkit" },
+  centervoucher: { cost: 200, quantity: 1, project: "center", limit: 2, period: "day" },
+  xdefend: { cost: 25, quantity: 1, project: "fieldkit" },
+  xspeed: { cost: 25, quantity: 1, project: "fieldkit" },
+  ...Object.fromEntries(
+    ["magnet", "nevermeltice", "hardstone", "softsand", "sharpbeak", "silverpowder"].map(
+      (id) => [id, { cost: 150, quantity: 1, project: "elemental" }],
+    ),
+  ),
+  ...Object.fromEntries(
+    [
+      "blackglasses",
+      "blackbelt",
+      "poisonbarb",
+      "spelltag",
+      "twistedspoon",
+      "dragonfang",
+      "metalcoat",
+    ].map((id) => [id, { cost: 200, quantity: 1, project: "rare" }]),
+  ),
+  shellbell: { cost: 250, quantity: 1, project: "gear" },
+  scopelens: { cost: 250, quantity: 1, project: "gear" },
+  quickclaw: { cost: 250, quantity: 1, project: "gear" },
+  focusband: { cost: 250, quantity: 1, project: "gear" },
+  choiceband: {
+    cost: 500,
+    quantity: 1,
+    project: "mastery",
+    limit: 1,
+    period: "week",
+  },
+  charcoal: { cost: 120, quantity: 1, project: "curios" },
+  mysticwater: { cost: 120, quantity: 1, project: "curios" },
+  miracleseed: { cost: 120, quantity: 1, project: "curios" },
+  leftovers: {
+    cost: 300,
+    quantity: 1,
+    project: "curios",
+    limit: 1,
+    period: "week",
+  },
+};
+// The limit in force for an exchange: its base limit, or the best one a
+// completed project grants.
+export function exchangeLimit(p, id) {
+  const e = EXCHANGES[id];
+  if (!e?.limit) return 0;
+  let limit = e.limit;
+  for (const [project, boosted] of Object.entries(e.boost || {}))
+    if (projectReady(p, project)) limit = Math.max(limit, boosted);
+  return limit;
+}
+export function exchangeRemaining(p, id, now = Date.now()) {
+  const e = EXCHANGES[id];
+  if (!e) return 0;
+  const key = id + ":" + (e.period === "week" ? week(now) : day(now));
+  return e.limit
+    ? Math.max(0, exchangeLimit(p, id) - (p.oak?.trades?.[key] || 0))
+    : 99;
+}
+export function exchangeItem(p, id, now = Date.now(), quantity = 1) {
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99)
+    throw Error("Choose a quantity between 1 and 99.");
+  ensureItems(p);
+  const e = EXCHANGES[id];
+  if (!e || (e.project && !projectReady(p, e.project)))
+    throw Error("Complete the matching lab project and milestones first.");
+  if (id === "ticket") {
+    if (p.simulated) throw Error("Simulated accounts have unlimited tickets.");
+    if ((p.tickets || 0) + quantity > 10)
+      throw Error("You can hold at most 10 tickets.");
+  }
+  const key = id + ":" + (e.period === "week" ? week(now) : day(now));
+  if (e.limit && (p.oak.trades[key] || 0) + quantity > exchangeLimit(p, id))
+    throw Error("This exchange has reached its current limit.");
+  if (p.research < e.cost * quantity)
+    throw Error("Not enough research points.");
+  const count =
+    id === "ticket"
+      ? p.tickets || 0
+      : id === "ultra"
+      ? p.ultra
+      : id === "master"
+      ? p.master || 0
+      : id === "basic"
+        ? p.balls || 0
+        : id === "great"
+          ? p.great || 0
+          : p.items[id] || 0;
+  const reserved = id === "ultra" ? p.idleExpedition?.ultra || 0 : 0;
+  if (id !== "ticket" && count + reserved + quantity > 99)
+    throw Error("This item stack is full (99).");
+  p.research -= e.cost * quantity;
+  if (id === "ticket") p.tickets = count + quantity;
+  else if (id === "ultra") p.ultra = Math.min(99, p.ultra + quantity);
+  else if (id === "master") p.master = Math.min(99, (p.master || 0) + quantity);
+  else if (id === "basic") p.balls = Math.min(99, count + quantity);
+  else if (id === "great") p.great = Math.min(99, count + quantity);
+  else p.items[id] = Math.min(99, count + quantity);
+  p.oak.trades[key] = (p.oak.trades[key] || 0) + quantity;
+  const keep = Object.keys(p.oak.trades).filter(
+    (k) => k.endsWith(day(now)) || k.endsWith(week(now)),
+  );
+  p.oak.trades = Object.fromEntries(keep.map((k) => [k, p.oak.trades[k]]));
+}
+export function discoverItem(p, rand, idle = false, gate = null) {
+  ensureItems(p);
+  if (rand(idle ? 4 : 20) !== 0) return null;
+  if (gate && !gate()) return null;
+  let value = rand(100),
+    id;
+  const ultra = projectReady(p, "ultra");
+  if (ultra && value < 5) id = "ultra";
+  else {
+    if (ultra) value -= 5;
+    for (const [key, item] of Object.entries(ITEMS)) {
+      const weight = item.weight - (ultra && key === "potion" ? 5 : 0);
+      if (value < weight) {
+        id = key;
+        break;
+      }
+      value -= weight;
+    }
+  }
+  id ??= "potion";
+  const count = id === "ultra" ? p.ultra : p.items[id] || 0;
+  const reserved = id === "ultra" ? p.idleExpedition?.ultra || 0 : 0;
+  if (count + reserved >= 99) {
+    // The stack is full: the find is paid back as research at its exchange price.
+    creditOverflow(p, id, 1);
+    return null;
+  }
+  if (id === "ultra") p.ultra = Math.min(99, count + 1);
+  else p.items[id] = Math.min(99, count + 1);
+  return id;
+}
+export function idleReserved(p, id) {
+  return !!p.idleExpedition?.team.some((c) => c.id === id);
+}
+export function heldName(c) {
+  return ITEMS[c.heldItem]?.kind === "held" ? ITEMS[c.heldItem].name : "";
+}
+export function battleHeld(p, c) {
+  return idleReserved(p, c.id) ? "" : heldName(c);
+}
+export function equipItem(p, id, item) {
+  ensureItems(p);
+  const c = p.party.find((c) => c.id === id);
+  if (!c) throw Error("Choose an owned Pokémon.");
+  if (idleReserved(p, id))
+    throw Error(
+      "This Pokémon’s held item is reserved for its idle expedition.",
+    );
+  if (item !== null && ITEMS[item]?.kind !== "held")
+    throw Error("Choose a supported held item.");
+  if (c.heldItem === item) return;
+  if (item && (p.items[item] || 0) < 1)
+    throw Error("You do not own that item.");
+  if (!p.simulated && c.heldItem && (p.items[c.heldItem] || 0) >= 99)
+    throw Error("Make room in your bag first.");
+  if (item) p.items[item]--;
+  if (c.heldItem)
+    p.items[c.heldItem] = Math.min(99, (p.items[c.heldItem] || 0) + 1);
+  c.heldItem = item;
+}
+export function consumeHeld(p, b) {
+  for (const mon of b.p1.pokemon) {
+    const c = p.party.find((c) => c.id === mon.set.rivalsId);
+    if (!c || !ITEMS[c.heldItem]?.consumable) continue;
+    const initial = mon.set.item?.toLowerCase().replace(/[^a-z]/g, "");
+    if (mon.ateBerry && initial === c.heldItem) c.heldItem = null;
+  }
+}
+export function useGrowthItem(p, id, item = "rarecandy", quantity = 1) {
+  ensureItems(p);
+  const c = p.party.find((c) => c.id === id);
+  if (!c || idleReserved(p, id))
+    throw Error("Choose an owned Pokémon that is available.");
+  if (!(p.items[item] > 0) || ITEMS[item]?.kind !== "growth")
+    throw Error("You do not own that growth item.");
+  if (item === "rarecandy" && c.level >= levelCap(p))
+    throw Error("Level cap reached. Earn the next Gym badge to level up further.");
+  const max =
+    item === "rarecandy"
+      ? Math.min(p.items[item], 100 - c.level, levelCap(p) - c.level)
+      : 1;
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > max)
+    throw Error(
+      "Choose a quantity within your stock and the Pokémon’s remaining levels.",
+    );
+  if (item === "rarecandy") {
+    normalizeGrowth(c);
+    for (let i = 0; i < quantity; i++)
+      gainExperience(p, c, experienceNeeded(c) - c.xp);
+  } else {
+    const evolution = evolutionFor(c, item);
+    if (!evolution) throw Error("This Pokémon cannot evolve with that item.");
+    normalizeGrowth(c);
+    evolvePokemon(p, c, evolution.target);
+  }
+  p.items[item] -= quantity;
+}
+
+export const useRareCandy = useGrowthItem;
+const berryActions = {
+  oranberry: { heal: 10 },
+  sitrusberry: { heal: 30 },
+  lumberry: { cure: true },
+};
+export function battleUsable(id) {
+  return ITEMS[id]?.kind === "battle" || Object.hasOwn(berryActions, id);
+}
+export function prepareBattleItem(p, b, sideId, body) {
+  ensureItems(p);
+  const item = ITEMS[body.item];
+  if (!b || b.ended || !battleUsable(body.item))
+    throw Error("Choose a usable battle item.");
+  const side = b[sideId];
+  if (
+    !side.activeRequest?.active ||
+    side.activeRequest.forceSwitch ||
+    side.choice.actions.length
+  )
+    throw Error("Choose a healthy active Pokémon first.");
+  const mon = side.pokemon.find((c) =>
+    body.id ? c.set.rivalsId === body.id : c.isActive,
+  );
+  if (!mon || mon.fainted || mon.hp <= 0)
+    throw Error("Choose a conscious party Pokémon.");
+  if (!(p.items[body.item] > 0)) throw Error("You do not own that item.");
+  const { heal, cure, boost } = berryActions[body.item] || item;
+  if (heal && mon.hp >= mon.maxhp)
+    throw Error("This Pokémon already has full HP.");
+  if (cure && !mon.status) throw Error("This Pokémon has no status to cure.");
+  if (boost && (!mon.isActive || mon.boosts[boost] >= 6))
+    throw Error("Choose your active Pokémon with room for a stat boost.");
+  return () => {
+    b.add(
+      "message",
+      berryActions[body.item]
+        ? `${mon.name} ate its ${item.name}!`
+        : `${p.name} used ${item.name}!`,
+    );
+    if (heal) {
+      mon.heal(heal);
+      b.add("-heal", mon, mon.getHealth, "[from] item: " + item.name);
+    }
+    if (cure) mon.cureStatus();
+    if (boost)
+      b.boost({ [boost]: 1 }, mon, mon, {
+        id: body.item,
+        name: item.name,
+        effectType: "Item",
+      });
+  };
+}
+export function lockBattleItem(p, b, side, body) {
+  const apply = prepareBattleItem(p, b, side, body);
+  p.items[body.item]--;
+  b[side].choice.actions = [{ choice: "pass" }];
+  b[side].choice.cantUndo = true;
+  return apply;
+}
+// A failed capture attempt consumes the player's turn like any item.
+export function spendCatchTurn(entry) {
+  const b = entry.battle;
+  b.p1.choice.actions = [{ choice: "pass" }];
+  b.p1.choice.cantUndo = true;
+  advanceAI(b);
+}
+export function useBattleItem(p, entry, body) {
+  const b = entry?.battle;
+  lockBattleItem(p, b, "p1", body)();
+  advanceAI(b);
+  if (entry.kind === "wild") consumeHeld(p, b);
+}
+export function refillItems(p) {
+  ensureItems(p);
+  if (p.simulated && !p.finiteSupplies) {
+    for (const id of Object.keys(ITEMS)) p.items[id] = 50;
+    p.ultra = Math.max(0, 50 - (p.idleExpedition?.ultra || 0));
+    p.master = 50;
+  }
+  return p;
+}

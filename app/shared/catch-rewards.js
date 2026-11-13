@@ -1,0 +1,43 @@
+import { LEGENDARIES } from "./research-quests.js";
+import { awardWildResearch } from "./trainer-actions.js";
+import { awardBattleXp } from "./wild-result.js";
+import { spendBudget } from "./active-budget.js";
+import { ensureItems } from "./items.js";
+
+const isLegendary = (species) => LEGENDARIES.some((l) => l.species === species);
+
+/**
+ * Rewards for a successful catch. Call before the Pokédex is updated.
+ * - First catch of a species: 20 research, no rare candy.
+ * - Another copy of an owned species: 10 research and 1 rare candy.
+ * - Every catch: cartridge experience for the Pokémon that fought.
+ * Every catch is kept with its own stats, except a second legendary (only one
+ * of each can be owned), which pays the duplicate rewards instead.
+ */
+export function applyCatchRewards(p, wild, participants = []) {
+  const owned = (species) =>
+    p.party.some((c) => c.species === species) ||
+    !!p.pokedex?.caught?.includes(species);
+  const first = !owned(wild.species);
+  const keep = !(
+    isLegendary(wild.species) && p.party.some((c) => c.species === wild.species)
+  );
+  // A new species always pays in full; repeat catches use the hidden budgets.
+  const research = first
+    ? awardWildResearch(p, "firstCatch")
+    : awardWildResearch(p, "catch", { active: true });
+  const candy = first || !spendBudget(p, "items") ? 0 : 1;
+  ensureItems(p);
+  p.items.rarecandy = (p.items.rarecandy || 0) + candy;
+  const xp = awardBattleXp(p, wild, participants);
+  return { first, keep, research, candy, xp };
+}
+
+export function catchMessage(species, r) {
+  const parts = r.research ? [`+${r.research} research`] : [];
+  if (r.candy) parts.push(`+${r.candy} rare candy`);
+  parts.push("party EXP");
+  return r.keep
+    ? `Caught ${species}! Added to your collection. ${parts.join(", ")}.`
+    : `Caught ${species}! You already have one, so you get ${parts.join(", ")} instead.`;
+}

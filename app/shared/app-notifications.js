@@ -1,0 +1,135 @@
+// iPhone notifications. Nothing runs in the background: the app works out what
+// should be delivered and hands the phone a list of local notifications to
+// schedule (it replaces the whole list each time, so changes never leave stale
+// ones behind). Rules: separate switches per kind, quiet hours, and each one
+// opens the screen that matters.
+import { REMATCH_COOLDOWN_MS } from "./trainers.js";
+import { eggStatus, eggSpeed, daycareNextEgg } from "./eggs.js";
+
+export const NOTIFY_DEFAULTS = {
+  appIdle: true, // an idle expedition finished
+  appEggs: true, // an egg in an incubator is ready to hatch
+  appDaycare: true, // the Day Care has an egg waiting
+  appQuests: true, // new daily goals (and the free Poké Balls); weekly on Mondays
+  appTickets: false, // Expedition tickets are back at the 10 you can hold
+  appRematch: false, // a trainer you beat is ready to fight again
+  appComeback: false, // a nudge after 3 days away
+  quietHours: true,
+  quietStart: 22, // local hour the quiet time begins
+  quietEnd: 8, // local hour it ends
+};
+const DAY = 86400000;
+const COMEBACK_MS = 3 * DAY;
+const HORIZON_DAYS = 7;
+
+const nextUtcMidnight = (now) => Math.floor(now / DAY) * DAY + DAY;
+const localParts = (at, offsetMin) => {
+  const d = new Date(at + offsetMin * 60000);
+  return { hour: d.getUTCHours(), key: d.toISOString().slice(0, 10) };
+};
+// Moves a time out of the quiet hours to the moment they end.
+function outOfQuiet(at, prefs, offsetMin) {
+  if (!prefs.quietHours) return at;
+  const { quietStart: s, quietEnd: e } = prefs,
+    { hour } = localParts(at, offsetMin);
+  const inside = s > e ? hour >= s || hour < e : hour >= s && hour < e;
+  if (!inside) return at;
+  const local = new Date(at + offsetMin * 60000);
+  local.setUTCMinutes(0, 0, 0);
+  local.setUTCHours(e);
+  // After midnight (hour < end) it is the same local day; from the start hour on it is tomorrow.
+  if (hour >= s && s > e) local.setUTCDate(local.getUTCDate() + 1);
+  else if (hour >= s && s <= e && hour >= e) local.setUTCDate(local.getUTCDate() + 1);
+  return local.getTime() - offsetMin * 60000;
+}
+
+export function planNotifications(p, prefsIn, now = Date.now(), offsetMin = -new Date(now).getTimezoneOffset()) {
+  if (!p) return [];
+  const prefs = { ...NOTIFY_DEFAULTS, ...prefsIn };
+  const items = [];
+  const add = (type, id, priority, at, title, body, screen) =>
+    items.push({ type, id, priority, at, title, body, screen });
+
+  if (prefs.appIdle && p.idleExpedition?.endsAt > now)
+    add(
+      "idle", "idle", 1, p.idleExpedition.endsAt,
+      "Idle expedition complete",
+      "Your team is back. Tap to see what they found.",
+      "explore",
+    );
+  if (prefs.appEggs) {
+    // When it will hatch if no more wins come (wins can only make it sooner).
+    for (const egg of p.eggs?.list || []) {
+      const s = eggStatus(egg, now, eggSpeed(p));
+      if (!s.incubating || s.ready) continue;
+      add(
+        "egg", `egg:${egg.id}`, 1, s.timeReadyAt,
+        "An egg is ready to hatch",
+        "Open Rivals to see what is inside.",
+        "eggs",
+      );
+    }
+  }
+  if (prefs.appDaycare) {
+    // The Day Care rolls are deterministic, so the time of the next egg is known ahead.
+    for (const [i, pair] of (p.daycare?.pairs || []).entries()) {
+      const next = daycareNextEgg(p, i, now);
+      if (!next) continue;
+      add(
+        "daycare", `daycare:${i}:${next.at}`, 1, next.at,
+        "The Day Care has an egg",
+        "Your Day Care Pokémon left an egg. Tap to collect it.",
+        "eggs",
+      );
+    }
+  }
+  if (prefs.appQuests) {
+    for (let i = 0; i < HORIZON_DAYS; i++) {
+      const at = nextUtcMidnight(now) + i * DAY,
+        monday = new Date(at).getUTCDay() === 1;
+      add(
+        "quests", `quests:${new Date(at).toISOString().slice(0, 10)}`, 2, at,
+        monday ? "A new week of goals" : "New daily goals",
+        monday
+          ? "Fresh daily and weekly goals are ready, plus your free Poké Balls."
+          : "Today's goals and your free Poké Balls are ready.",
+        "research",
+      );
+    }
+  }
+  if (prefs.appTickets && !p.simulated && (p.tickets ?? 10) < 10) {
+    const days = Math.ceil((10 - p.tickets) / 2);
+    add(
+      "tickets", "tickets", 3, nextUtcMidnight(now) + (days - 1) * DAY,
+      "Tickets are full",
+      "You are back at 10 Expedition tickets. Send a team out so none go to waste.",
+      "explore",
+    );
+  }
+  if (prefs.appRematch && p.tickets > 0) {
+    const ready = Object.values(p.trainerBattles?.trainers || {})
+      .filter((t) => t.wins > 0 && t.lastWin)
+      .map((t) => t.lastWin + REMATCH_COOLDOWN_MS)
+      .filter((at) => at > now);
+    if (ready.length)
+      add(
+        "rematch", "rematch", 4, Math.min(...ready),
+        "A trainer wants a rematch",
+        "A trainer you beat is ready to fight again (1 ticket).",
+        "explore",
+      );
+  }
+  if (prefs.appComeback)
+    add(
+      "comeback", "comeback", 5, now + COMEBACK_MS,
+      "Your team misses you",
+      "New goals and free Poké Balls are waiting in Rivals.",
+      "home",
+    );
+
+  // Quiet hours move a notification to when they end. There is no daily limit.
+  return items
+    .map((n) => ({ ...n, at: outOfQuiet(n.at, prefs, offsetMin) }))
+    .filter((n) => n.at > now)
+    .sort((a, b) => a.at - b.at);
+}

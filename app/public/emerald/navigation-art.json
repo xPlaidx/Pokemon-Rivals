@@ -1,0 +1,2240 @@
+{
+  "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "notice": "Original Emerald pixels/palettes; third-party Pokémon IP. Route signs are separately drawn interface navigation symbols. Gym facade is an Emerald visual shorthand, not Kanto map art.",
+  "inputs": [
+    {
+      "path": "graphics/pokemon/bulbasaur/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/bulbasaur/front.png",
+      "sha256": "9314b1d08efa88f4e78eec7de6e50de0827d5f82694729ecac5c60a65b1c2705"
+    },
+    {
+      "path": "graphics/pokemon/bulbasaur/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/bulbasaur/normal.pal",
+      "sha256": "73e8f09d770c15c2afabd6bfb236a99ab8428b6cf6e8a0fe05a14cfcf8e077d0"
+    },
+    {
+      "path": "graphics/pokemon/charmander/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/charmander/front.png",
+      "sha256": "0d32638a98314b98c4d5f58f1b1749c7ae2a736630bed4a6ba226dc94cd1aaad"
+    },
+    {
+      "path": "graphics/pokemon/charmander/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/charmander/normal.pal",
+      "sha256": "f743c753e979d39cf792ff475724d8faa1ed3ea814a381bbcf9f1a80802492d0"
+    },
+    {
+      "path": "graphics/pokemon/squirtle/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/squirtle/front.png",
+      "sha256": "043069a5ad1866ccbee3a73dfa258bc87df61c49aae3370642b52153a4e67185"
+    },
+    {
+      "path": "graphics/pokemon/squirtle/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/squirtle/normal.pal",
+      "sha256": "556801ac11ad880a3a08766c28193d2e8f0f1943728a047c9b3b5ab05f5ac7c0"
+    },
+    {
+      "path": "graphics/pokemon/chikorita/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/chikorita/front.png",
+      "sha256": "dd685a839c922c78eb5012caefa7c08d1475f26832f9e21db067da69790a1d2e"
+    },
+    {
+      "path": "graphics/pokemon/chikorita/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/chikorita/normal.pal",
+      "sha256": "bc33ca84086f7c40e593513c739207a8cf83481777dce14ebb5c2073d2b01acc"
+    },
+    {
+      "path": "graphics/pokemon/cyndaquil/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/cyndaquil/front.png",
+      "sha256": "4bc6cd22d95b1259598dbb0ee1a25bb266a7ff117f584b842782a9ee4aa229c8"
+    },
+    {
+      "path": "graphics/pokemon/cyndaquil/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/cyndaquil/normal.pal",
+      "sha256": "f5f74a2564c9b661d0c9936bbf87c3f56e9f593ce18e34705a343dea4498ab47"
+    },
+    {
+      "path": "graphics/pokemon/totodile/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/totodile/front.png",
+      "sha256": "9e0453a6c9bb18e90865e4a010091be94aa5947be1c950527370068c114f03b0"
+    },
+    {
+      "path": "graphics/pokemon/totodile/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/totodile/normal.pal",
+      "sha256": "4e231ef0d69a9abf21619a59f3f49d10d608b5ef92735ddcc6cdf63cb783e47f"
+    },
+    {
+      "path": "graphics/pokemon/treecko/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/treecko/front.png",
+      "sha256": "76208df936a1b8c91f38f513c4b5c54b8bf840d6517e265f4e5dfd18b9546cf2"
+    },
+    {
+      "path": "graphics/pokemon/treecko/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/treecko/normal.pal",
+      "sha256": "089cf81ac519eedd265633b15d501fdc4dc1300a8b0eae463ce413080458e8e1"
+    },
+    {
+      "path": "graphics/pokemon/torchic/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/torchic/front.png",
+      "sha256": "bc15d6f17ece3b5a9f565b52827f440751be01226ea53a40c8d9f3c6dbb19b20"
+    },
+    {
+      "path": "graphics/pokemon/torchic/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/torchic/normal.pal",
+      "sha256": "83d8dd7b24bac3a06c2e1ba003d7ce2ae5509d457437cc5b96897a8ff3ec7d75"
+    },
+    {
+      "path": "graphics/pokemon/mudkip/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/mudkip/front.png",
+      "sha256": "096d9b1f4e8de55c284dae5a201b2e371ee15a5954b3e0b49cd5b7df77b61074"
+    },
+    {
+      "path": "graphics/pokemon/mudkip/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/mudkip/normal.pal",
+      "sha256": "cbc9d21b848b1b1026c99dc07bf426e91c87db3d10464740d36d98ba60d738a6"
+    },
+    {
+      "path": "graphics/items/icons/old_amber.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/old_amber.png",
+      "sha256": "8da1a0abbb167bcf2efb68e46ffd33afecdfd34b346fdfe778434263ead51930"
+    },
+    {
+      "path": "graphics/items/icon_palettes/old_amber.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/old_amber.pal",
+      "sha256": "a39236e8dd82256a3d0eded5c3d6b8a48ebf4725a6e2bc5195a1bfa7d4e37c74"
+    },
+    {
+      "path": "graphics/items/icons/helix_fossil.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/helix_fossil.png",
+      "sha256": "e9952bbef7ad3f8cef297c09f719f70f3cf0804915ed463c2a194ee761a3bc69"
+    },
+    {
+      "path": "graphics/items/icon_palettes/kanto_fossil.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/kanto_fossil.pal",
+      "sha256": "aaa78ce03a57b1c7e22672f7bb512d4a2efc781a0e7f9a050cc19d9558bfa71d"
+    },
+    {
+      "path": "graphics/items/icons/ss_ticket.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/ss_ticket.png",
+      "sha256": "95190375b5938ec3604018612e1470f3d18bc8573677258f16e87002023e624f"
+    },
+    {
+      "path": "graphics/items/icon_palettes/ss_ticket.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/ss_ticket.pal",
+      "sha256": "c57b2ee332f3ba16ad8a21165f656e1330b2910daaed542e2e9bc5cc88ddd23c"
+    },
+    {
+      "path": "graphics/items/icons/silph_scope.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/silph_scope.png",
+      "sha256": "bc314b6af19bf041a7831df169540fd9f339f79969bedfe89f1c5ef9eab7cf3f"
+    },
+    {
+      "path": "graphics/items/icon_palettes/silph_scope.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/silph_scope.pal",
+      "sha256": "cb763afe61ce5b60f5c1f9c4bb0fceb3999ec5340a7be59442e8b879a3d39b91"
+    },
+    {
+      "path": "graphics/items/icons/spell_tag.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/spell_tag.png",
+      "sha256": "b8fda2b60734d349af6813684b2e858e25b6814de375ec611752336424a0f7a0"
+    },
+    {
+      "path": "graphics/items/icon_palettes/spell_tag.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/spell_tag.pal",
+      "sha256": "80bb92bce3ba3e6965c3c4bc8af6d9433a89a0078e79c0cb6610817e00cc5813"
+    },
+    {
+      "path": "graphics/items/icons/coin_case.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/coin_case.png",
+      "sha256": "9725f5bb84ba2b460f3d9543fc14ff116103da26cdc56632c01d7d777dd00a75"
+    },
+    {
+      "path": "graphics/items/icon_palettes/coin_case.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/coin_case.pal",
+      "sha256": "88fadc63e4a0e96897cb00c47eba6e44498fdfdada1dc758aea251c3556f65ee"
+    },
+    {
+      "path": "graphics/items/icons/lift_key.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/lift_key.png",
+      "sha256": "a31dcccf909836d297dcb05cb7af87399535cbcd9299d3eb7cb0db1e0ddccd77"
+    },
+    {
+      "path": "graphics/items/icon_palettes/key.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/key.pal",
+      "sha256": "c153d85772d1abe806ffb3ef886085a2dd7ef7cab10341ec35756cde787300bb"
+    },
+    {
+      "path": "graphics/items/icons/safari_ball.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/safari_ball.png",
+      "sha256": "c6bedcb5b727722345be16703188d2f5e2f59733a1417ed8eea82dc60591e062"
+    },
+    {
+      "path": "graphics/items/icon_palettes/safari_ball.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/safari_ball.pal",
+      "sha256": "fd7ee2281b9401301c0a3775431bca08078646c173e05a17c6357a5d0c72ec8a"
+    },
+    {
+      "path": "graphics/items/icons/gold_teeth.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/gold_teeth.png",
+      "sha256": "83f7359db21485b12edf7dddcd648d599d8123491550fb60954b4859cf2c8222"
+    },
+    {
+      "path": "graphics/items/icon_palettes/gold_teeth.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/gold_teeth.pal",
+      "sha256": "a61f0ac3c816deeefd19cde8450fc84dfed9e6609bda3320f1f998e63bf011e4"
+    },
+    {
+      "path": "graphics/items/icons/card_key.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/card_key.png",
+      "sha256": "97f0de5634a8d9f44eba275f0bc6c9ebe48ce650311e2c381de0f76f116c4eeb"
+    },
+    {
+      "path": "graphics/items/icon_palettes/card_key.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/card_key.pal",
+      "sha256": "6c88f7d175bdb44fb0b1d1590dcaed1a571c0507209d00fdc27d71bea8ce7cb9"
+    },
+    {
+      "path": "graphics/items/icons/black_belt.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/black_belt.png",
+      "sha256": "89d73ae27a82b7c0b96ac93d68674c7f8bd8193ffecff412a514cb5ec72826de"
+    },
+    {
+      "path": "graphics/items/icon_palettes/black_type_enhancing_item.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/black_type_enhancing_item.pal",
+      "sha256": "0c2b0b921b0740d8107d58040638b9c38dc917fcce62fcce266379f878b66812"
+    },
+    {
+      "path": "graphics/items/icons/magnet.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/magnet.png",
+      "sha256": "ffedf5375aea6a662f84429f8ba8aaf42cf8aa822e904128fbfbbef5a336270b"
+    },
+    {
+      "path": "graphics/items/icon_palettes/magnet.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/magnet.pal",
+      "sha256": "12965c5d918e0d0ac5035f1f1aa72fc5f6650e9eab801597d27552a005ea2063"
+    },
+    {
+      "path": "graphics/items/icons/never_melt_ice.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/never_melt_ice.png",
+      "sha256": "f1df728bc2f74338c97818429b9e8646c3b5dc733424ac92a61e670162897ced"
+    },
+    {
+      "path": "graphics/items/icon_palettes/never_melt_ice.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/never_melt_ice.pal",
+      "sha256": "5313473e7754f8030f19038300da7639a755170736f8b7ea824f24de68496c77"
+    },
+    {
+      "path": "graphics/items/icons/secret_key.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/secret_key.png",
+      "sha256": "9e4469f176399fa54b708e92d2f3c4ad253edd05df7d0f3d20e2fd6a026d5f35"
+    },
+    {
+      "path": "graphics/items/icon_palettes/secret_key.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/secret_key.pal",
+      "sha256": "d997f34048e05334d938c893a83e71ed9d7868449ab7ccdf7d92ae6b9711ba67"
+    },
+    {
+      "path": "graphics/items/icons/dome_fossil.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/dome_fossil.png",
+      "sha256": "d60ff2e9698151f4ab44efacfcb82821990674fe5dbc13bd138b492e25ad6264"
+    },
+    {
+      "path": "graphics/items/icons/repel.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/repel.png",
+      "sha256": "cc87ab37422efb66b2ab468461989ee12d69dda1e707de4a8ab0a55cf231ce41"
+    },
+    {
+      "path": "graphics/items/icon_palettes/max_repel.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/max_repel.pal",
+      "sha256": "2e964b580df31ed7d5bc98906264b4152da45c4f36b14b7f579ac70bb47e8781"
+    },
+    {
+      "path": "graphics/items/icons/escape_rope.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/escape_rope.png",
+      "sha256": "5d44b227cfea78dc30f3b09a26ef2b0a73f84d22262e992a0a33f70fbe200fcd"
+    },
+    {
+      "path": "graphics/items/icon_palettes/escape_rope.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/escape_rope.pal",
+      "sha256": "76c9579d2b48b934529319f71968fd9b0f6157ce2dca0dab40ed161860079688"
+    },
+    {
+      "path": "graphics/items/icons/hp_up.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/hp_up.png",
+      "sha256": "5c56a006317f7458eae2c02e9ce17d37d5e91804160b6420abee1e0be901aaff"
+    },
+    {
+      "path": "graphics/items/icon_palettes/hp_up.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/hp_up.pal",
+      "sha256": "b2d828e2b868548615b4f6ce591555b596893f009959144148830da987c8ecd3"
+    },
+    {
+      "path": "graphics/items/icons/sacred_ash.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/sacred_ash.png",
+      "sha256": "ae4a3f3a46f93e8214a8e6f8e3332d0b2e64b70dfde523533adb1d4fb321c78f"
+    },
+    {
+      "path": "graphics/items/icon_palettes/sacred_ash.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/sacred_ash.pal",
+      "sha256": "322b4b79f4d8f5f6ecb3a91680861f82b6e4bd5178c61be57762665eadb3d78c"
+    },
+    {
+      "path": "graphics/items/icons/poke_doll.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/poke_doll.png",
+      "sha256": "b90ae4c5cf3072b7407e412b21fd616b61aeed139f88e1c83f08be36a19aa879"
+    },
+    {
+      "path": "graphics/items/icon_palettes/poke_doll.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/poke_doll.pal",
+      "sha256": "91fe371b54273577e15bbbb56b7dce4b080b7dca80bf3a41642f4a9b268f6f5e"
+    },
+    {
+      "path": "graphics/items/icons/twisted_spoon.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/twisted_spoon.png",
+      "sha256": "854117437fe5e1b499bc82034da576de66a7e48ebb53398d6c8c8a9f3016c85a"
+    },
+    {
+      "path": "graphics/items/icon_palettes/twisted_spoon.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/twisted_spoon.pal",
+      "sha256": "276330bb6efc65226ac28cf71f68d914eaa4ab2c28a0a12ee499c384068e06ba"
+    },
+    {
+      "path": "graphics/items/icons/exp_share.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/exp_share.png",
+      "sha256": "461d962edec7a896572dd5a3b1d7ea76008e65e1d55c6f9ce6a2de2108e044d7"
+    },
+    {
+      "path": "graphics/items/icon_palettes/exp_share.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/exp_share.pal",
+      "sha256": "f47198ad3a4add41ed5f5540354988e1cc4d53e25aaeeba2907a11af7258f71c"
+    },
+    {
+      "path": "graphics/items/icons/potion.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/potion.png",
+      "sha256": "dbea4bcb4accef436ce65e618807bf01c83e4f8d47e8424653561c4465bf80c5"
+    },
+    {
+      "path": "graphics/items/icon_palettes/potion.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/potion.pal",
+      "sha256": "ae464e73f20520ef088f906fbfad6039ff12e51d0bf35b19b7dae1748cdb2568"
+    },
+    {
+      "path": "graphics/items/icon_palettes/super_potion.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/super_potion.pal",
+      "sha256": "fc722077f6f4096d644aee85a903e136998f340e5ac5767a9ec40dd52b492179"
+    },
+    {
+      "path": "graphics/items/icons/full_heal.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/full_heal.png",
+      "sha256": "798bcf40fbc16835938485a280d1462840ed6c99fe1e9ee2343dfa72ee1933f8"
+    },
+    {
+      "path": "graphics/items/icon_palettes/full_heal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/full_heal.pal",
+      "sha256": "d4f3aad3038f3e1bc5eddec6c5b375183b1ca58239a98533e30f1c98038ce8ae"
+    },
+    {
+      "path": "graphics/items/icons/battle_stat_item.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/battle_stat_item.png",
+      "sha256": "73feed52bc18eda0599d72ebf22d0d971d89bc01895300dd43d62b3e9ef1a5c4"
+    },
+    {
+      "path": "graphics/items/icon_palettes/x_attack.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/x_attack.pal",
+      "sha256": "f5dffd622144e001fab505923a3992a6df9ca2f77014e556a06e55f10fa98c51"
+    },
+    {
+      "path": "graphics/items/icons/oran_berry.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/oran_berry.png",
+      "sha256": "aff49f199fe0bf1b661cacba57c69a7ef7bdeeeed583a603a36130b3d0a03404"
+    },
+    {
+      "path": "graphics/items/icon_palettes/oran_berry.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/oran_berry.pal",
+      "sha256": "7827da3dff92361cd4fd1c94afc41c7a9cce64f5b4acfe88beaee992b16c1c7d"
+    },
+    {
+      "path": "graphics/items/icons/sitrus_berry.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/sitrus_berry.png",
+      "sha256": "1ea1d0027ca149ab2384a237c0d7e7e1e171b23d1beac20baee9146058be90cf"
+    },
+    {
+      "path": "graphics/items/icon_palettes/sitrus_berry.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/sitrus_berry.pal",
+      "sha256": "d67bfdecc8448c21ef6268e58df8ce5bb73b991ad6dcd8618753767603e439ef"
+    },
+    {
+      "path": "graphics/items/icons/lum_berry.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/lum_berry.png",
+      "sha256": "14e05f4e60b9ea6d792369cac6fb292515eba3f1e3da641ea9bb6ae91e9def66"
+    },
+    {
+      "path": "graphics/items/icon_palettes/lum_berry.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/lum_berry.pal",
+      "sha256": "da418604857b07584fb2affa5b7467d8ba2d3b6532ffd52ed0eab32691f7ebd1"
+    },
+    {
+      "path": "graphics/items/icons/charcoal.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/charcoal.png",
+      "sha256": "e659e74d4e4fb309d1af530f956da7e15e8adcfac05bde4a61eebe4895dea28e"
+    },
+    {
+      "path": "graphics/items/icon_palettes/charcoal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/charcoal.pal",
+      "sha256": "e6ad19c3717a1b7746f96de6a441da286221f8c9f741a17d30c00c20e7df9bf7"
+    },
+    {
+      "path": "graphics/items/icons/mystic_water.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/mystic_water.png",
+      "sha256": "a08cb87279c2201edc6cc5b8f7cbb0ce2e76587d383a3208034f95d57f2880c5"
+    },
+    {
+      "path": "graphics/items/icon_palettes/mystic_water.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/mystic_water.pal",
+      "sha256": "985776d981a114b3cbca83494ae3da19326b06876c82911b71292c30449ed302"
+    },
+    {
+      "path": "graphics/items/icons/miracle_seed.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/miracle_seed.png",
+      "sha256": "b3460de669c0047fde5a3e4e0ff9f06818fb702f8248285089b436e9e569f823"
+    },
+    {
+      "path": "graphics/items/icon_palettes/miracle_seed.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/miracle_seed.pal",
+      "sha256": "a57973002da6b4edeba7a8ac4b952b313830f8a3ad659da40786e3c50143e727"
+    },
+    {
+      "path": "graphics/items/icons/leftovers.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/leftovers.png",
+      "sha256": "8e23ed4a6f0b6e464e8f99ac04e555ea51dbd9652baa7fae0a3a6225f1e2d5d8"
+    },
+    {
+      "path": "graphics/items/icon_palettes/leftovers.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/leftovers.pal",
+      "sha256": "f0c1010d9c18c69e7d61b8bdb471f88bf90aeb92b166d10a6b7c762d6f87e6b0"
+    },
+    {
+      "path": "graphics/items/icons/rare_candy.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/rare_candy.png",
+      "sha256": "1cb7027d2c9ada3a884269c7289fdfdfc4d00d44a17c7d9d7e26ff7cd3bc6bf5"
+    },
+    {
+      "path": "graphics/items/icon_palettes/rare_candy.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/rare_candy.pal",
+      "sha256": "73956831e6b2ddaf5a8a89b4517107977ce00da25c2d0ef869ba54babbb65f99"
+    },
+    {
+      "path": "graphics/items/icons/ultra_ball.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/ultra_ball.png",
+      "sha256": "6a3826159eae5a0647148763d4ec632963f560c0bb2fa518797055e7ee1da809"
+    },
+    {
+      "path": "graphics/items/icon_palettes/ultra_ball.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/ultra_ball.pal",
+      "sha256": "642fc638e31d0158c711749ab34686e42c9c0b370dea0566b94b3395c71066b5"
+    },
+    {
+      "path": "graphics/items/icons/fire_stone.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/fire_stone.png",
+      "sha256": "cbfcc5b295160092562c3d5c7752bd23152f07901c0126e653ffc4b157e7687b"
+    },
+    {
+      "path": "graphics/items/icon_palettes/fire_stone.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/fire_stone.pal",
+      "sha256": "c9d256982e640dd469f130152deb601071e591916e515ff8018e9aa9b5c38826"
+    },
+    {
+      "path": "graphics/items/icons/water_stone.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/water_stone.png",
+      "sha256": "2681bbea57b043e62099893da7f9a882b9c46c96badc019b49f537e5f9b43bf0"
+    },
+    {
+      "path": "graphics/items/icon_palettes/water_stone.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/water_stone.pal",
+      "sha256": "14acdd3057dadc17d18bba348a801ee9ccb69072bc68414acce438fe11bb97cb"
+    },
+    {
+      "path": "graphics/items/icons/thunder_stone.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/thunder_stone.png",
+      "sha256": "5b6280774db99b6a18b5730b6197318557d157db15f0374fcee35fdfb4e267e9"
+    },
+    {
+      "path": "graphics/items/icon_palettes/thunder_stone.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/thunder_stone.pal",
+      "sha256": "130fc2446d0b4c993dae290173ee6d401f9d53cbad956c9554ba9d9bacf74990"
+    },
+    {
+      "path": "graphics/items/icons/leaf_stone.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/leaf_stone.png",
+      "sha256": "14f633943e198b995b7aa7f0adef1bf083392818cd4c547d58ea8820343ed319"
+    },
+    {
+      "path": "graphics/items/icon_palettes/leaf_stone.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/leaf_stone.pal",
+      "sha256": "1326596309cea01ed5f3df7ce65db94c81bf8680691b06620f02a1e721682490"
+    },
+    {
+      "path": "graphics/items/icons/moon_stone.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/moon_stone.png",
+      "sha256": "be85e4793db6f2a7d2814586d82b304e4e240a91aa97db8c90fa3a442c0ce808"
+    },
+    {
+      "path": "graphics/items/icon_palettes/moon_stone.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/moon_stone.pal",
+      "sha256": "ac81383e438fc039c7915a626445f18f7abb7a92eec0d455eb26393b77b39f59"
+    },
+    {
+      "path": "graphics/pokemon/bulbasaur/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/bulbasaur/footprint.png",
+      "sha256": "49a02c083658aaec85fd596023181fde797e92f76815db54757deff7a624153a"
+    },
+    {
+      "path": "graphics/pokemon/ivysaur/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/ivysaur/footprint.png",
+      "sha256": "b5dd3b87cd50c3dce66fd0fca562661a474c720b6adf380c5fe1b138b7de12ff"
+    },
+    {
+      "path": "graphics/pokemon/venusaur/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/venusaur/footprint.png",
+      "sha256": "89e38b81369452110ddde2686160907227bfd9d34f0a4bc24470d31af42efeab"
+    },
+    {
+      "path": "graphics/pokemon/charmander/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/charmander/footprint.png",
+      "sha256": "a42397a6c20bfdf3e73ba8230b3c3807a5c84e88d39d84c726321032330adc09"
+    },
+    {
+      "path": "graphics/pokemon/charmeleon/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/charmeleon/footprint.png",
+      "sha256": "061cc17492cae2fe660f70615a40e3f1c4892c2d3f246574d4a473daa489430b"
+    },
+    {
+      "path": "graphics/pokemon/charizard/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/charizard/footprint.png",
+      "sha256": "4f23a9d81b073e182d16d3b60dbd0ba7e98a16bdde4ddbe4338dd751f9c240ca"
+    },
+    {
+      "path": "graphics/pokemon/squirtle/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/squirtle/footprint.png",
+      "sha256": "a36bf23d29951f2e5f0b8825102697db63fb1fc2a3bde7f24fc689f1c28ee054"
+    },
+    {
+      "path": "graphics/pokemon/wartortle/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/wartortle/footprint.png",
+      "sha256": "e94b035fb40e0c24976aa48eb5e6d2e6f17aa722ccc09c34bd4bc748a8123f4a"
+    },
+    {
+      "path": "graphics/pokemon/blastoise/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/blastoise/footprint.png",
+      "sha256": "820295fad8e54905a8d72b51b942ea3c84861901a15bee8af2a1b89a47dfd2ae"
+    },
+    {
+      "path": "graphics/pokemon/butterfree/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/butterfree/footprint.png",
+      "sha256": "f532cc00693b8b32574afde45206da469722c78dc1109e30b69fbda862f9eae8"
+    },
+    {
+      "path": "graphics/pokemon/beedrill/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/beedrill/footprint.png",
+      "sha256": "8e2fa9f81d89d9477ade4f3d10fdc1d05cce0d474aa60290a558fb7bcfe6b40b"
+    },
+    {
+      "path": "graphics/pokemon/pidgeot/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/pidgeot/footprint.png",
+      "sha256": "d11859e084053e09b941f7db6240658deb62919f05879bddb7a8a391aef1dd00"
+    },
+    {
+      "path": "graphics/pokemon/pikachu/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/pikachu/footprint.png",
+      "sha256": "09a7de7bc3db02d7a49d58464a2d9c368d3757ee21595788f668ad3482c81db3"
+    },
+    {
+      "path": "graphics/pokemon/raichu/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/raichu/footprint.png",
+      "sha256": "376d969dbe9095ff98d5a1eeec20c5b70197c6632bc65b4ea4ad39d640116d77"
+    },
+    {
+      "path": "graphics/pokemon/nidoqueen/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/nidoqueen/footprint.png",
+      "sha256": "975528db8d5fe258105ae8ba73073fac180a19752efd9d2e7a01139da8ade720"
+    },
+    {
+      "path": "graphics/pokemon/nidoking/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/nidoking/footprint.png",
+      "sha256": "36a4e82fe0115843128541b56317f25cb5cf973fa6e6dff7d330d15a1f775f7e"
+    },
+    {
+      "path": "graphics/pokemon/clefairy/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/clefairy/footprint.png",
+      "sha256": "9904c30a418720c9d7e8d530015cd79846ce18f8059db21b2e69d6b5bd5fc499"
+    },
+    {
+      "path": "graphics/pokemon/clefable/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/clefable/footprint.png",
+      "sha256": "ebecdcdd933a982f386031219a8ed56899917532eecced76c9b8cb3dc383979f"
+    },
+    {
+      "path": "graphics/pokemon/jigglypuff/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/jigglypuff/footprint.png",
+      "sha256": "58af4f960153e6ecd02aae72b5a9bbe6921beabab331ebfa797d957a8cb7ab9a"
+    },
+    {
+      "path": "graphics/pokemon/wigglytuff/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/wigglytuff/footprint.png",
+      "sha256": "3b2c0782cf3dfd26ca22033b76a7ea247014010b5bcd43f7b0f366953bad029e"
+    },
+    {
+      "path": "graphics/pokemon/vileplume/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/vileplume/footprint.png",
+      "sha256": "3648129e2298d95fe7b2169c84e01e1ecf5531cbf7315a69e731fa6d46b3845f"
+    },
+    {
+      "path": "graphics/pokemon/poliwrath/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/poliwrath/footprint.png",
+      "sha256": "84fce72f3b6d12f3f70ca41aaab161c1c488cf89c459dc3b00397d1963ad06f2"
+    },
+    {
+      "path": "graphics/pokemon/alakazam/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/alakazam/footprint.png",
+      "sha256": "4e076c1c1d32d83c2ff43a4d876916664f8555e1767fcdd74b1e6b6cbf69b639"
+    },
+    {
+      "path": "graphics/pokemon/victreebel/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/victreebel/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/golem/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/golem/footprint.png",
+      "sha256": "cb42acb99b85f6f09b2579a12be67c5679a0d5e41b1cb50380fae497fd988da8"
+    },
+    {
+      "path": "graphics/pokemon/mr_mime/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/mr_mime/footprint.png",
+      "sha256": "4b7bcb3249191d5b9615b09ac2e5f11292596a7afd2ce24c5336304b037dee27"
+    },
+    {
+      "path": "graphics/pokemon/articuno/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/articuno/footprint.png",
+      "sha256": "324498ab3d7168089ea79b5e5f7cfdae831b480f6e403b8ea652bee8c25ed903"
+    },
+    {
+      "path": "graphics/pokemon/zapdos/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/zapdos/footprint.png",
+      "sha256": "4b1a85ea8bee202e2ea603de51cd790d5ac6cb268cada229ade45759f1aeb855"
+    },
+    {
+      "path": "graphics/pokemon/moltres/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/moltres/footprint.png",
+      "sha256": "905a4cef1dc041b3c4d144402d69c7c3357f39f947af306585a58513c82b2563"
+    },
+    {
+      "path": "graphics/pokemon/hitmonlee/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/hitmonlee/footprint.png",
+      "sha256": "118f7ba34ca2abef7dc37e624f337cfec0ba1c7e40fd7195c788ab57112be7c7"
+    },
+    {
+      "path": "graphics/pokemon/hitmonchan/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/hitmonchan/footprint.png",
+      "sha256": "1247dff4f816c92d379ee878b340df8fae2a59f1fe4b1e82da8a606ddf51e3e3"
+    },
+    {
+      "path": "graphics/pokemon/arbok/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/arbok/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/dugtrio/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/dugtrio/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/farfetchd/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/farfetchd/footprint.png",
+      "sha256": "92cf63c4e7b0e27bb3a2b56e35983cfe0a4cdbd8250e3e453d95ffdd7452e62e"
+    },
+    {
+      "path": "graphics/pokemon/dodrio/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/dodrio/footprint.png",
+      "sha256": "d6c57d6c82b3b322b60513e4196201444802a062299582b256c9e0af35d29c28"
+    },
+    {
+      "path": "graphics/pokemon/gengar/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/gengar/footprint.png",
+      "sha256": "e2a3fd84b9c318571bbb60d36df805b2130dab6559c52709b5211afcae721c3e"
+    },
+    {
+      "path": "graphics/pokemon/electrode/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/electrode/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/exeggutor/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/exeggutor/footprint.png",
+      "sha256": "90c0d02fdc3daee884e04d00709a9ba4cc675438715e1fbfa6c9e33a9d3b7672"
+    },
+    {
+      "path": "graphics/pokemon/koffing/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/koffing/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/weezing/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/weezing/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/caterpie/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/caterpie/footprint.png",
+      "sha256": "bb0b733f5162eb4d030860618398420b39b57219c401293185f0d76d1522131e"
+    },
+    {
+      "path": "graphics/pokemon/metapod/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/metapod/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/weedle/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/weedle/footprint.png",
+      "sha256": "bb0b733f5162eb4d030860618398420b39b57219c401293185f0d76d1522131e"
+    },
+    {
+      "path": "graphics/pokemon/kakuna/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/kakuna/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/pidgey/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/pidgey/footprint.png",
+      "sha256": "5e4d95af1e7fbdd05b7b56f95d4d66c28acca85946ce617edb309eb7f2ebab79"
+    },
+    {
+      "path": "graphics/pokemon/pidgeotto/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/pidgeotto/footprint.png",
+      "sha256": "451c5188c5a6e0146bdc83fccb8128d673ad15347593e971200b64f91b0564e9"
+    },
+    {
+      "path": "graphics/pokemon/rattata/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/rattata/footprint.png",
+      "sha256": "d9e61f7bf43e7f163f436b755527ed83339829d1af97ff59a6e34d5d0f7c0ed2"
+    },
+    {
+      "path": "graphics/pokemon/raticate/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/raticate/footprint.png",
+      "sha256": "60c0ac1c84f9fcc92c072bbd0beb0a5f3a1c4256c1f2c2de7c6081aee5718d5d"
+    },
+    {
+      "path": "graphics/pokemon/spearow/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/spearow/footprint.png",
+      "sha256": "5e4d95af1e7fbdd05b7b56f95d4d66c28acca85946ce617edb309eb7f2ebab79"
+    },
+    {
+      "path": "graphics/pokemon/fearow/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/fearow/footprint.png",
+      "sha256": "258da939ef6a32b04d308219ff69103851cfee31c5bf69d487fcd7fa01b80476"
+    },
+    {
+      "path": "graphics/pokemon/ekans/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/ekans/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/sandshrew/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/sandshrew/footprint.png",
+      "sha256": "696f07a08916d61c1bcb818006e3ccb02760d99b7905e0ceb25ef5ddab0fe35d"
+    },
+    {
+      "path": "graphics/pokemon/sandslash/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/sandslash/footprint.png",
+      "sha256": "68d275cc33a9f5b1d2980b15b0ca60ca627f69e1052e27de78ec39dfbe327f45"
+    },
+    {
+      "path": "graphics/pokemon/nidoran_f/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/nidoran_f/footprint.png",
+      "sha256": "653b980d5921a9191b1ca08fb70241ca40c9c1e4cb5a9544163068c1f5efbdb0"
+    },
+    {
+      "path": "graphics/pokemon/nidorina/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/nidorina/footprint.png",
+      "sha256": "412a333a47f78dbcc016fea9247ca4f4b9c0d73324da7908441e53bf472ea6ab"
+    },
+    {
+      "path": "graphics/pokemon/nidoran_m/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/nidoran_m/footprint.png",
+      "sha256": "354d75dd856587998fc229fe1b3e5e9b7f30250afcb18e7834660a26d6fb4605"
+    },
+    {
+      "path": "graphics/pokemon/nidorino/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/nidorino/footprint.png",
+      "sha256": "bd2e1017d70f258d61257f8af0461964aa004c1d3a2a342a3e7a877d8f423ee4"
+    },
+    {
+      "path": "graphics/pokemon/vulpix/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/vulpix/footprint.png",
+      "sha256": "0217ef3f45cdb2240ea83b2f2eafd68302a03c2d92fa8ef6365a198320e83f9e"
+    },
+    {
+      "path": "graphics/pokemon/ninetales/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/ninetales/footprint.png",
+      "sha256": "b5c63dbede623be54eb1bcf88064aeb7f2d3e042ef0cfeb894d33b6c1a16ca64"
+    },
+    {
+      "path": "graphics/pokemon/zubat/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/zubat/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/golbat/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/golbat/footprint.png",
+      "sha256": "0b0bcf54376e7c2a70e7771f96b3437d3226f0baed708ac239b549868d080671"
+    },
+    {
+      "path": "graphics/pokemon/oddish/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/oddish/footprint.png",
+      "sha256": "adfb2f3b1f51c187edce43dfbc463e0eea050878a94ecb31dc32b9afe90abca1"
+    },
+    {
+      "path": "graphics/pokemon/gloom/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/gloom/footprint.png",
+      "sha256": "7a6f85cdddb028c0b6200d9fe7b607c9990d17c01ffa5a364c3890b66e932ecb"
+    },
+    {
+      "path": "graphics/pokemon/paras/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/paras/footprint.png",
+      "sha256": "f7972339feebc9de6ee7e0dc284b0c1a177f44fc0b08c08abe9be2825f20b5c9"
+    },
+    {
+      "path": "graphics/pokemon/parasect/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/parasect/footprint.png",
+      "sha256": "b38d181496f595e43e51edcf4832902f42f288c112d625c3d37da88306780ccb"
+    },
+    {
+      "path": "graphics/pokemon/venonat/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/venonat/footprint.png",
+      "sha256": "5b2c6c174a330f2dc2553a23f458adcb709981493d715b8c9d83be3b5e47aca7"
+    },
+    {
+      "path": "graphics/pokemon/venomoth/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/venomoth/footprint.png",
+      "sha256": "7a6aef5f6dac2cc9a6e701be6e2127ef7aaa4e5c1d3759f850919986393b47fc"
+    },
+    {
+      "path": "graphics/pokemon/diglett/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/diglett/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/meowth/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/meowth/footprint.png",
+      "sha256": "28a054cd9928df1362499a5f54a8217582032328608e749b4852e9d0542a06c5"
+    },
+    {
+      "path": "graphics/pokemon/persian/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/persian/footprint.png",
+      "sha256": "a8e918582331766feb4199cd3e77e1d9f1accd15bbd46687ad47e602a6918e96"
+    },
+    {
+      "path": "graphics/pokemon/psyduck/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/psyduck/footprint.png",
+      "sha256": "2cd57efde934ffed4eadcc8ed41dd23688d9340d8254b31baee120ff2ad9cb07"
+    },
+    {
+      "path": "graphics/pokemon/golduck/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/golduck/footprint.png",
+      "sha256": "f59e48af4b2fa251d7fa0e1d9f14abd61522698edc1e43796da4b0680746620c"
+    },
+    {
+      "path": "graphics/pokemon/mankey/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/mankey/footprint.png",
+      "sha256": "e6872126ee0ebf396319eb9d949878cbeb26f1af85a834f049b4522b5680ffaf"
+    },
+    {
+      "path": "graphics/pokemon/primeape/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/primeape/footprint.png",
+      "sha256": "4a5c82105fefad51688b25718575f900063a6b9c4c2a9f6f2a35a7774b048cc7"
+    },
+    {
+      "path": "graphics/pokemon/growlithe/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/growlithe/footprint.png",
+      "sha256": "450e8a95c9a5e611933f36c860f833c894edddd92e9a49be76c20415004cee28"
+    },
+    {
+      "path": "graphics/pokemon/arcanine/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/arcanine/footprint.png",
+      "sha256": "735faabdd6f84ab520248c7e7e65724bec2e1b00e028b5d7586ed60da12fea73"
+    },
+    {
+      "path": "graphics/pokemon/poliwag/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/poliwag/footprint.png",
+      "sha256": "cc310b0b39c04f5c2061648092dde325a4d61fd6081a56583c7b65f9102d02bf"
+    },
+    {
+      "path": "graphics/pokemon/poliwhirl/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/poliwhirl/footprint.png",
+      "sha256": "abc2084857757f13e9b4f4cd609694ecf78435bb7efaa6dd333359d2db879c16"
+    },
+    {
+      "path": "graphics/pokemon/abra/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/abra/footprint.png",
+      "sha256": "3b0a0d2dde1e5b20b5018215a03091741a758239e4b9c864e3bea4a92ea90be3"
+    },
+    {
+      "path": "graphics/pokemon/kadabra/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/kadabra/footprint.png",
+      "sha256": "f35059fd8acf0382dee7e37576c8363d2bb835b416ba6ab1778b918103f2fe7c"
+    },
+    {
+      "path": "graphics/pokemon/machop/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/machop/footprint.png",
+      "sha256": "2d2a8db5b651f7159f737ed8efa21f3757c6d61972d20429b4b6c76d9d544c6a"
+    },
+    {
+      "path": "graphics/pokemon/machoke/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/machoke/footprint.png",
+      "sha256": "3c5d6c83131c18f715a61a6bf19f6d624bf938c6cbbce04b57f265936cd8b535"
+    },
+    {
+      "path": "graphics/pokemon/machamp/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/machamp/footprint.png",
+      "sha256": "60088f0d072d9414c325ec71d8e98b17bcc785b29a9807c45b2997276caf538f"
+    },
+    {
+      "path": "graphics/pokemon/bellsprout/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/bellsprout/footprint.png",
+      "sha256": "b8d2cebe7472af3c200b505983f2132caeb334d1968f3668ee9c3d9558158b41"
+    },
+    {
+      "path": "graphics/pokemon/weepinbell/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/weepinbell/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/tentacool/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/tentacool/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/tentacruel/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/tentacruel/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/geodude/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/geodude/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/graveler/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/graveler/footprint.png",
+      "sha256": "238416be6c8c58e04f54701d8b9dde90ed84f3dc58ee1ee2dbb9a6860611c408"
+    },
+    {
+      "path": "graphics/pokemon/ponyta/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/ponyta/footprint.png",
+      "sha256": "d27ccc3d46c4884f6b021bc942605c999df57a7fb0ee14f503c8c259da277e91"
+    },
+    {
+      "path": "graphics/pokemon/rapidash/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/rapidash/footprint.png",
+      "sha256": "b71c2ed6695b10f7c384c732a3e01c7f7b55d90d0b47fd3673337c6fb8cc5bdf"
+    },
+    {
+      "path": "graphics/pokemon/slowpoke/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/slowpoke/footprint.png",
+      "sha256": "592a42c46000ea031466cff3b9e8d9ae1c942f36d8abd0a8863b639488c4b23c"
+    },
+    {
+      "path": "graphics/pokemon/slowbro/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/slowbro/footprint.png",
+      "sha256": "d25fabc9ee9f0cae0ca857b706ea62248f24c8704d3a3a3e84129751442c7163"
+    },
+    {
+      "path": "graphics/pokemon/magnemite/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/magnemite/footprint.png",
+      "sha256": "37579d6386cdeab1b922b89b62be43fca339d72c93d4edd842d39fbdbc85417a"
+    },
+    {
+      "path": "graphics/pokemon/magneton/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/magneton/footprint.png",
+      "sha256": "67de66cb62c9de91ab59802fcd0ed1354199f1af0919ce223eef8ab65f0b1ea0"
+    },
+    {
+      "path": "graphics/pokemon/doduo/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/doduo/footprint.png",
+      "sha256": "db9dc6ee6d2ce787ae0c123e857eeaa3fa902e7ab8ededc82fd52e8ef485b6bd"
+    },
+    {
+      "path": "graphics/pokemon/seel/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/seel/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/dewgong/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/dewgong/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/grimer/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/grimer/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/muk/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/muk/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/shellder/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/shellder/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/cloyster/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/cloyster/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/gastly/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/gastly/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/haunter/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/haunter/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/onix/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/onix/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/drowzee/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/drowzee/footprint.png",
+      "sha256": "377e76fee1bfaa4902bd34d793ab7f960e5ea7f9d957998d1e25c24057d637d4"
+    },
+    {
+      "path": "graphics/pokemon/hypno/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/hypno/footprint.png",
+      "sha256": "5b455cb537e917b97f9963c56bc7d83e4646517de83175ae5be8bfc1eb3ab138"
+    },
+    {
+      "path": "graphics/pokemon/krabby/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/krabby/footprint.png",
+      "sha256": "cbc3a6d3ece01b5adfdaa88953d811054f44e1101d09df1138275b8c02f23be0"
+    },
+    {
+      "path": "graphics/pokemon/kingler/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/kingler/footprint.png",
+      "sha256": "8a953ab1c1b327c6afbd3e61989953e3908d64434c65fafbbb341701d6244d5a"
+    },
+    {
+      "path": "graphics/pokemon/voltorb/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/voltorb/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/exeggcute/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/exeggcute/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/cubone/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/cubone/footprint.png",
+      "sha256": "7e9f730354a291bea391fcc60443223bca32dd3560bd0b2371b4b9387956fbcc"
+    },
+    {
+      "path": "graphics/pokemon/marowak/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/marowak/footprint.png",
+      "sha256": "08fa7fa32d943ba83ccad1dd501737a6bfc95ef068704fc2f01e28df417ef5cf"
+    },
+    {
+      "path": "graphics/pokemon/lickitung/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/lickitung/footprint.png",
+      "sha256": "c4c6132d72b522da17d01304c3078efba102a94f34bf92a3ea8baa80b1b52e1d"
+    },
+    {
+      "path": "graphics/pokemon/rhyhorn/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/rhyhorn/footprint.png",
+      "sha256": "36457cbb42f220aa507aca8d5ada252790cbafbfae63c65ddc21506be6f60a72"
+    },
+    {
+      "path": "graphics/pokemon/rhydon/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/rhydon/footprint.png",
+      "sha256": "705effc08622845c5b5eb6c6c0fa51b1abe2973ed8f4d54193b01bea3eb3534e"
+    },
+    {
+      "path": "graphics/pokemon/chansey/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/chansey/footprint.png",
+      "sha256": "0bc7adf5f9afbaca338574301357b04e85ef81a2fd5d77cf372c9644a0070a27"
+    },
+    {
+      "path": "graphics/pokemon/tangela/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/tangela/footprint.png",
+      "sha256": "8943119941137fbf108dbed0c94c6585c540c6b670f9a340cd84848428bdf995"
+    },
+    {
+      "path": "graphics/pokemon/kangaskhan/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/kangaskhan/footprint.png",
+      "sha256": "62a1da2c3d3894d6f535250c981be322b0fcc7fff029c5465d40028d5d8ffd3a"
+    },
+    {
+      "path": "graphics/pokemon/horsea/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/horsea/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/seadra/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/seadra/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/goldeen/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/goldeen/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/seaking/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/seaking/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/staryu/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/staryu/footprint.png",
+      "sha256": "bb0b733f5162eb4d030860618398420b39b57219c401293185f0d76d1522131e"
+    },
+    {
+      "path": "graphics/pokemon/starmie/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/starmie/footprint.png",
+      "sha256": "bb0b733f5162eb4d030860618398420b39b57219c401293185f0d76d1522131e"
+    },
+    {
+      "path": "graphics/pokemon/scyther/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/scyther/footprint.png",
+      "sha256": "f0ad7890b3d223c0a64bc02fcf19aa3e5f9fe0437382ecc0eb9bae864a96605d"
+    },
+    {
+      "path": "graphics/pokemon/jynx/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/jynx/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/electabuzz/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/electabuzz/footprint.png",
+      "sha256": "a528f188c384020e7d7d96b70e18dfd78986549a9119bb8dd4a9ec1839bb9bfb"
+    },
+    {
+      "path": "graphics/pokemon/magmar/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/magmar/footprint.png",
+      "sha256": "2023a908366fc60d7ac39b9b822283afc3a55a8e56cb59357064e1105a7bacd1"
+    },
+    {
+      "path": "graphics/pokemon/pinsir/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/pinsir/footprint.png",
+      "sha256": "11dc7e21976292f6f4baf464ecb0c0c2385d7ae1217ee5ca906a38312d33ab13"
+    },
+    {
+      "path": "graphics/pokemon/tauros/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/tauros/footprint.png",
+      "sha256": "8cdc027a76095775f84d10f5006a46e90d663db31846cf1ef1cc76239c73ad27"
+    },
+    {
+      "path": "graphics/pokemon/magikarp/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/magikarp/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/gyarados/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/gyarados/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/lapras/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/lapras/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/ditto/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/ditto/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/eevee/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/eevee/footprint.png",
+      "sha256": "df2702fd98ed799b229fec9eac1a68e91d706a5866dd0a118052d02518c37efb"
+    },
+    {
+      "path": "graphics/pokemon/vaporeon/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/vaporeon/footprint.png",
+      "sha256": "94f86a9dd7d9670d5f599779f52e5bf098da07a0b98aba9b8d36194127f56ed3"
+    },
+    {
+      "path": "graphics/pokemon/jolteon/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/jolteon/footprint.png",
+      "sha256": "40ecb87c2403b86efd79689dcb41b727d7d873fce6966985d5150387bf65316a"
+    },
+    {
+      "path": "graphics/pokemon/flareon/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/flareon/footprint.png",
+      "sha256": "9a208d894ae0e834698c544cefbd761efcfdc08ad0c486000253e032835f484a"
+    },
+    {
+      "path": "graphics/pokemon/porygon/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/porygon/footprint.png",
+      "sha256": "19d09410d7597df4d9000ea4b0f306c64f2788b97d73332bbe0df84cb647c325"
+    },
+    {
+      "path": "graphics/pokemon/omanyte/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/omanyte/footprint.png",
+      "sha256": "7cb526a4cab0d4a4b31b9d45c718bf662d674ba9c5bb8cdc24062471af2737ea"
+    },
+    {
+      "path": "graphics/pokemon/omastar/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/omastar/footprint.png",
+      "sha256": "a12b38633246375d8d175ceac9509f6d10fd8ecf7ea0ae33ddfb2c4738e9441f"
+    },
+    {
+      "path": "graphics/pokemon/kabuto/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/kabuto/footprint.png",
+      "sha256": "7a6aef5f6dac2cc9a6e701be6e2127ef7aaa4e5c1d3759f850919986393b47fc"
+    },
+    {
+      "path": "graphics/pokemon/kabutops/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/kabutops/footprint.png",
+      "sha256": "3580189667640ebaad794ba202b8dd37a31922d972380df83be3830d2af04870"
+    },
+    {
+      "path": "graphics/pokemon/aerodactyl/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/aerodactyl/footprint.png",
+      "sha256": "18dd8d96b1d6c3dedfd1bbd0740bbb27760713e86655eab9e01d6b1d59a5c4ee"
+    },
+    {
+      "path": "graphics/pokemon/snorlax/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/snorlax/footprint.png",
+      "sha256": "7b54e7cc1941c0f2dc5f485d2ba973e8278199f84584e5a1d427fd4b5ef28034"
+    },
+    {
+      "path": "graphics/pokemon/dratini/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/dratini/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/dragonair/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/dragonair/footprint.png",
+      "sha256": "67e4130876b4162cf746d88d0ce2e867133c440f9faece7a950b78802adee135"
+    },
+    {
+      "path": "graphics/pokemon/dragonite/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/dragonite/footprint.png",
+      "sha256": "9853371d2375c459e1fdc175575ebc48a0bc44fede3a136b08b2c53d0ea25b15"
+    },
+    {
+      "path": "graphics/pokemon/mewtwo/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/mewtwo/footprint.png",
+      "sha256": "e711ba17e12bbbd9628bb877f3c5314c499eed823126d2d501d03174a6655b6f"
+    },
+    {
+      "path": "graphics/pokemon/mew/footprint.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/mew/footprint.png",
+      "sha256": "9d9357882a1a9b03e98a9890f4902c8da1d0f4572be064939949e51eae5c9202"
+    }
+  ],
+  "assets": [
+    {
+      "path": "emerald/regions/kanto.png",
+      "sha256": "70e3d430c51894d5b703fa6d93aa0ca99c1c34adbdf7600f4b54916ea39b2c81",
+      "region": "kanto",
+      "starters": [
+        "bulbasaur",
+        "charmander",
+        "squirtle"
+      ]
+    },
+    {
+      "path": "emerald/regions/johto.png",
+      "sha256": "d7238bb7ac87c9b837ce6b80a1188cb8025004f924d95447875d2b7d0c342377",
+      "region": "johto",
+      "starters": [
+        "chikorita",
+        "cyndaquil",
+        "totodile"
+      ]
+    },
+    {
+      "path": "emerald/regions/hoenn.png",
+      "sha256": "3252850a38c183ee1566efda633bd87aaab0856a3fb94fc904e0899478745af4",
+      "region": "hoenn",
+      "starters": [
+        "treecko",
+        "torchic",
+        "mudkip"
+      ]
+    },
+    {
+      "path": "emerald/locations/old_amber.png",
+      "sha256": "b78d9b55c6a39364e50e8861361c8c5db8ad42bf53151559a6a8fa594523e5d7",
+      "item": "old_amber"
+    },
+    {
+      "path": "emerald/locations/helix_fossil.png",
+      "sha256": "25176cb67941beab36869ba65a74ee938f86dcad12093ac48a8492382b8a1ed5",
+      "item": "helix_fossil"
+    },
+    {
+      "path": "emerald/locations/ss_ticket.png",
+      "sha256": "6f4c6fac907631683cb8cbbfbfeb8acaed8e674c0a1a21b71fe3d6954f489819",
+      "item": "ss_ticket"
+    },
+    {
+      "path": "emerald/locations/silph_scope.png",
+      "sha256": "a2d3e834cefed3cb937fa8ad6e36e1c01ddef4bdc972f05f57891a124241dad3",
+      "item": "silph_scope"
+    },
+    {
+      "path": "emerald/locations/spell_tag.png",
+      "sha256": "1cbc33df3a85fa3d45486ad66e3a499224187d4dc2514ec9dd2dbba8c8458949",
+      "item": "spell_tag"
+    },
+    {
+      "path": "emerald/locations/coin_case.png",
+      "sha256": "294cf78f6af0baa657d4873231d36db5d5a65a4716217b159b20d9cb3b18585e",
+      "item": "coin_case"
+    },
+    {
+      "path": "emerald/locations/lift_key.png",
+      "sha256": "ebd730603514095aa9e8f86681ad2152e6b252da267f886f70f5e358cafcda3a",
+      "item": "lift_key"
+    },
+    {
+      "path": "emerald/locations/safari_ball.png",
+      "sha256": "eb4c3796fb945aed994b9a005f9020c55e8b86abcd115d081def2fac0d97eba6",
+      "item": "safari_ball"
+    },
+    {
+      "path": "emerald/locations/gold_teeth.png",
+      "sha256": "1ce37771f654a14e6b1b5d1c6837771af75599751c52ce2a08a19d26a5e4ad6a",
+      "item": "gold_teeth"
+    },
+    {
+      "path": "emerald/locations/card_key.png",
+      "sha256": "715fb54e445cbf6639f46bbd6cc548d3a8a708100cff2488017cc90ac70e6896",
+      "item": "card_key"
+    },
+    {
+      "path": "emerald/locations/black_belt.png",
+      "sha256": "6ce295b9f4b44290c7b0b7ffb4f7243f9ea1213eea53dc6528d0ca2fd2f7e335",
+      "item": "black_belt"
+    },
+    {
+      "path": "emerald/locations/magnet.png",
+      "sha256": "184ebe7000067fa0401e1824e87ae8f8ab4090574499f9724d9ef2292ba9a09d",
+      "item": "magnet"
+    },
+    {
+      "path": "emerald/locations/never_melt_ice.png",
+      "sha256": "cbe9b69da9749a50aa7d9a5d1a411e72ddced25c65e06851ac1a18b1a7bdaec5",
+      "item": "never_melt_ice"
+    },
+    {
+      "path": "emerald/locations/secret_key.png",
+      "sha256": "e736a61f8623f34d0b17492375fdf79d62f59f710ca80201dd6cf4b51296a80f",
+      "item": "secret_key"
+    },
+    {
+      "path": "emerald/locations/dome_fossil.png",
+      "sha256": "4a15aaaec7e9bdc850c10b0baa899a2a2403069a732ca30ca401d02329ff6425",
+      "item": "dome_fossil"
+    },
+    {
+      "path": "emerald/locations/max_repel.png",
+      "sha256": "2edcd2206768d17baa13e460ab4e8c028de406805f9383fb3f9dd8422681f89d",
+      "item": "max_repel"
+    },
+    {
+      "path": "emerald/locations/escape_rope.png",
+      "sha256": "660857ed0bdde24ca5d8dfcb8e5ae26583a778000f70c97a155aadf6d4175670",
+      "item": "escape_rope"
+    },
+    {
+      "path": "emerald/locations/hp_up.png",
+      "sha256": "a84921d96eb2663936cf3ac248cf07e2d0f8de6338f2db4d082cd06a78d3c3c9",
+      "item": "hp_up"
+    },
+    {
+      "path": "emerald/locations/sacred_ash.png",
+      "sha256": "534607a4d3d49943990db030b163ecccacae6e7e51ccbf6743745a346b90ff8d",
+      "item": "sacred_ash"
+    },
+    {
+      "path": "emerald/locations/poke_doll.png",
+      "sha256": "53dc3c5053920c94208a25100137f9087722f3d7e76b62518d023099a8c358a1",
+      "item": "poke_doll"
+    },
+    {
+      "path": "emerald/locations/twisted_spoon.png",
+      "sha256": "2f36ba35e129ce4ee65c963f9045e311ea8c5b10c143a2e468ab9e8f17071a9c",
+      "item": "twisted_spoon"
+    },
+    {
+      "path": "emerald/locations/exp_share.png",
+      "sha256": "51568e7c46fd3eb680a134cf836739b7891a8fb24d4f9f2c89f3447f17613e0d",
+      "item": "exp_share"
+    },
+    {
+      "path": "emerald/inventory/potion.png",
+      "sha256": "b0afc607ba8abc12dfafc0bb7c4ad49534a00f197a4c81669881fac4d7a70c56",
+      "item": "potion"
+    },
+    {
+      "path": "emerald/inventory/super_potion.png",
+      "sha256": "589bd8d11823198c3ccab9af38f49e1e3f6df55697f1b4a9ade12976dc832d5b",
+      "item": "super_potion"
+    },
+    {
+      "path": "emerald/inventory/full_heal.png",
+      "sha256": "7d16d787b0b93b5cf5c27bd36b49f25fba2b6daccdfbb15684b2722315c78313",
+      "item": "full_heal"
+    },
+    {
+      "path": "emerald/inventory/x_attack.png",
+      "sha256": "9934e18c8243c6c31949d74f5eb05888f2be27a62a3f29c7d590f88cd92ece57",
+      "item": "x_attack"
+    },
+    {
+      "path": "emerald/inventory/oran_berry.png",
+      "sha256": "065d2e437f0ae3f2f81cd47a774bf82bcb3d4ce4217806a9db50a2640d68cc63",
+      "item": "oran_berry"
+    },
+    {
+      "path": "emerald/inventory/sitrus_berry.png",
+      "sha256": "1727b0cc8ee8594546d19099e550e7564a72d66c12e93c87323279c445dbaf38",
+      "item": "sitrus_berry"
+    },
+    {
+      "path": "emerald/inventory/lum_berry.png",
+      "sha256": "923919b52c14db331f4489290c65656387c08421044f0953557a2cdcbf6eb3a7",
+      "item": "lum_berry"
+    },
+    {
+      "path": "emerald/inventory/charcoal.png",
+      "sha256": "9db6e2ff533957ee622018c66a0cac780588ef3296ec4617c34a778bfdf8a124",
+      "item": "charcoal"
+    },
+    {
+      "path": "emerald/inventory/mystic_water.png",
+      "sha256": "ffc46373310825472888fbca66fe3be6194299ebcc54f200c7a165ed2c69f77e",
+      "item": "mystic_water"
+    },
+    {
+      "path": "emerald/inventory/miracle_seed.png",
+      "sha256": "e5aff855c9bf1148a17eef5da2d7977b8b8f859999549ff5b73ec31e56ac61d3",
+      "item": "miracle_seed"
+    },
+    {
+      "path": "emerald/inventory/leftovers.png",
+      "sha256": "a041f6cd242f3809120b034af2e63dbf448fec91e3682dc64af454a32605ce15",
+      "item": "leftovers"
+    },
+    {
+      "path": "emerald/inventory/rare_candy.png",
+      "sha256": "bf84f476921ac297c0a7f13054bd2de740195c8fb3d752b9e0a431ef0a706bc9",
+      "item": "rare_candy"
+    },
+    {
+      "path": "emerald/inventory/ultra_ball.png",
+      "sha256": "cdd73292f4678cf93a3d2bb24d53dbad6e9b94b67c24ee636ccf3259610af113",
+      "item": "ultra_ball"
+    },
+    {
+      "path": "emerald/inventory/fire_stone.png",
+      "sha256": "a127bcbebfeea61fc30448f3698111069b69c9f829544c47f1f81ff64bd3635b",
+      "item": "fire_stone"
+    },
+    {
+      "path": "emerald/inventory/water_stone.png",
+      "sha256": "5fb15bb125616efa20cf2c53f6a7348a157b46640640948f0ecae40bd046de69",
+      "item": "water_stone"
+    },
+    {
+      "path": "emerald/inventory/thunder_stone.png",
+      "sha256": "0a7152715ed049501fe995db1a5d2576424f5b3940c91ed61eb64e776f1956f9",
+      "item": "thunder_stone"
+    },
+    {
+      "path": "emerald/inventory/leaf_stone.png",
+      "sha256": "a9cbb3c825b3721f0885f45a9643cb2ea35fadf0045e4ef2ede5840a88cb5b58",
+      "item": "leaf_stone"
+    },
+    {
+      "path": "emerald/inventory/moon_stone.png",
+      "sha256": "c2020f89fee44afb2effa06b4ed4fdf0394f6d18dbd9ad17caee170dcadd0718",
+      "item": "moon_stone"
+    },
+    {
+      "path": "emerald/locations/gym.png",
+      "sha256": "48ea6d667653e1f6cc798a3706efd9ee67f0ad8a9a61f7761b14027e06b71f1b",
+      "source": "Emerald PetalburgCity facade",
+      "sourceMapSha256": "9ec0f4ae65beca22080fd24d03df55fe96905f5276d8ac2bfd3b1d3ff31e6ca3"
+    },
+    {
+      "path": "emerald/locations/house.png",
+      "sha256": "3541107f550f0a6ca6e622803b2f3ff1469713b333381adfc272c41b8d439c0a",
+      "source": "Emerald PetalburgCity facade",
+      "sourceMapSha256": "9ec0f4ae65beca22080fd24d03df55fe96905f5276d8ac2bfd3b1d3ff31e6ca3"
+    },
+    {
+      "path": "emerald/footprints/bulbasaur.png",
+      "sha256": "5aa99c7fffe7b1ec653741705545b66e176fe4be35f2183a7ece02e736978c86",
+      "species": "Bulbasaur"
+    },
+    {
+      "path": "emerald/footprints/ivysaur.png",
+      "sha256": "f1b1f2477728608c89025fbc09124c745d9896395f86b67befcd13b824c61f76",
+      "species": "Ivysaur"
+    },
+    {
+      "path": "emerald/footprints/venusaur.png",
+      "sha256": "6de920f3f9a573793383a509798fe4e48aa44e905ae27eac054b7d08b3839432",
+      "species": "Venusaur"
+    },
+    {
+      "path": "emerald/footprints/charmander.png",
+      "sha256": "ce8dc53c59e2984ef0ad23cd79a52bce0900c93fadf8fc46ea71fc10427bf1d0",
+      "species": "Charmander"
+    },
+    {
+      "path": "emerald/footprints/charmeleon.png",
+      "sha256": "4e914df1b5b14d2fe4c42fa0d3ceaa95d2dc07b2aaca8d0f7a8c3fcee8560862",
+      "species": "Charmeleon"
+    },
+    {
+      "path": "emerald/footprints/charizard.png",
+      "sha256": "25e215f1abc101ee580d9110d51f9114eb20f1475f735a2e47e97528ff84d0fe",
+      "species": "Charizard"
+    },
+    {
+      "path": "emerald/footprints/squirtle.png",
+      "sha256": "aff5cc367e82c1b4d541219e09e477c92cb35fb9e2a16f34b84093cd5c4fb46d",
+      "species": "Squirtle"
+    },
+    {
+      "path": "emerald/footprints/wartortle.png",
+      "sha256": "72294898808aa0c20eda5cc06d8019b988a9793aa0b7e952a6672fcc58f6eda0",
+      "species": "Wartortle"
+    },
+    {
+      "path": "emerald/footprints/blastoise.png",
+      "sha256": "eaeecec8afb52c487167365f009e8ff3ec65774d7b8fefb81b0938198a77e396",
+      "species": "Blastoise"
+    },
+    {
+      "path": "emerald/footprints/butterfree.png",
+      "sha256": "979e5a5fc2b8a9672e73cdc3b60c4094286a0006e5d412ebc35e02f91c554bf4",
+      "species": "Butterfree"
+    },
+    {
+      "path": "emerald/footprints/beedrill.png",
+      "sha256": "8d080804182a354137bcdaa515693c4ec000618ff07497114ba5307d26d76857",
+      "species": "Beedrill"
+    },
+    {
+      "path": "emerald/footprints/pidgeot.png",
+      "sha256": "a8e6da6ae0e203d9b3cbfce88018baa89b61ca3340e89005ce00703165253d52",
+      "species": "Pidgeot"
+    },
+    {
+      "path": "emerald/footprints/pikachu.png",
+      "sha256": "4a6fc8b2f2e2aa3b6ae179d974297c653ea254d62957ea57cb43447e81ce3a4d",
+      "species": "Pikachu"
+    },
+    {
+      "path": "emerald/footprints/raichu.png",
+      "sha256": "a76e8d46445b423c65711b8d88248e4778e145b312503a6a6217aaf54f193370",
+      "species": "Raichu"
+    },
+    {
+      "path": "emerald/footprints/nidoqueen.png",
+      "sha256": "066de7ec406f7b0652e54f284c930727144b4ed5f5a999b4c8a3d3ac92605a6e",
+      "species": "Nidoqueen"
+    },
+    {
+      "path": "emerald/footprints/nidoking.png",
+      "sha256": "ade18c4578fdf86b32c11bb1f0b341c462bf47b66d85e801b837abe05d82f795",
+      "species": "Nidoking"
+    },
+    {
+      "path": "emerald/footprints/clefairy.png",
+      "sha256": "a928edd34f7b05d1f8f92fd2f2a5ed5e8624a53606cd4b437172d209079fbb24",
+      "species": "Clefairy"
+    },
+    {
+      "path": "emerald/footprints/clefable.png",
+      "sha256": "16b13c8d67ae2a06fc3fe6054148f928cb084747c80f692d56a24e76a01ede88",
+      "species": "Clefable"
+    },
+    {
+      "path": "emerald/footprints/jigglypuff.png",
+      "sha256": "18602f3a5410a7931d90c24137495a0f994033f1bdf53e9bdb2786f29f7e6808",
+      "species": "Jigglypuff"
+    },
+    {
+      "path": "emerald/footprints/wigglytuff.png",
+      "sha256": "14a9888357c25c79158d392e798c924f9002d1453c3432143c421fcf4dcafa8b",
+      "species": "Wigglytuff"
+    },
+    {
+      "path": "emerald/footprints/vileplume.png",
+      "sha256": "2198ceb6a68ec6c002989b4a8f8f573d83a9f1edfd700fc98d82401b210c9dab",
+      "species": "Vileplume"
+    },
+    {
+      "path": "emerald/footprints/poliwrath.png",
+      "sha256": "78277a2836ad52a4b40a43beb649a4e420cf9121222594e5e4f7275726449270",
+      "species": "Poliwrath"
+    },
+    {
+      "path": "emerald/footprints/alakazam.png",
+      "sha256": "6d127e87b2984b65a620c37dd3391504f6a8c88e862b2383c9c9f3dde8a63b1c",
+      "species": "Alakazam"
+    },
+    {
+      "path": "emerald/footprints/victreebel.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Victreebel"
+    },
+    {
+      "path": "emerald/footprints/golem.png",
+      "sha256": "e32bdb3248124a45c44c48fe1c3256d6a5b275a81badbf4f1d5fa705c7c75ded",
+      "species": "Golem"
+    },
+    {
+      "path": "emerald/footprints/mrmime.png",
+      "sha256": "ce8533e6c6374383ab27302e66f2a01336e63be0c7423d8ca8b07a55e8e25971",
+      "species": "Mr. Mime"
+    },
+    {
+      "path": "emerald/footprints/articuno.png",
+      "sha256": "94b485e08884346bcc6f32161e32616d77bfdffad862a42dc8a0d697c445e114",
+      "species": "Articuno"
+    },
+    {
+      "path": "emerald/footprints/zapdos.png",
+      "sha256": "8a08823a60ed0095f3282df49f40eae1637eb069e889739b3ab3f624af652641",
+      "species": "Zapdos"
+    },
+    {
+      "path": "emerald/footprints/moltres.png",
+      "sha256": "b6d4ab0baaa0e74b5db25048837ae0cbbf3d5c2337906329e594055daac01d2f",
+      "species": "Moltres"
+    },
+    {
+      "path": "emerald/footprints/hitmonlee.png",
+      "sha256": "76bc6eec50a123e3e5d039247eba63a65315d8cee495cf6e4adb6eeff9071f4b",
+      "species": "Hitmonlee"
+    },
+    {
+      "path": "emerald/footprints/hitmonchan.png",
+      "sha256": "71505b75a95611766266eaee09e90874b04c955a7a40abeaa53e60bf7d4446b6",
+      "species": "Hitmonchan"
+    },
+    {
+      "path": "emerald/footprints/arbok.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Arbok"
+    },
+    {
+      "path": "emerald/footprints/dugtrio.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Dugtrio"
+    },
+    {
+      "path": "emerald/footprints/farfetchd.png",
+      "sha256": "6ed923f08122a30a7d171ae9910a0b6292e7c63a3d0f8937055a6c3f733ae4a1",
+      "species": "Farfetch’d"
+    },
+    {
+      "path": "emerald/footprints/dodrio.png",
+      "sha256": "faaaf38fc22f86f2b3194ef55f16525402c8d59745cb335df6803934f2eafd5b",
+      "species": "Dodrio"
+    },
+    {
+      "path": "emerald/footprints/gengar.png",
+      "sha256": "098bae094ecb95999670c75d03ad5eb0c33d68825e0cf3fa07a2b7d636463cbf",
+      "species": "Gengar"
+    },
+    {
+      "path": "emerald/footprints/electrode.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Electrode"
+    },
+    {
+      "path": "emerald/footprints/exeggutor.png",
+      "sha256": "2f4dd9012bf7401e4e8557ddd9cf22970226ae8927167b2ca2bf5b681d79baaf",
+      "species": "Exeggutor"
+    },
+    {
+      "path": "emerald/footprints/koffing.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Koffing"
+    },
+    {
+      "path": "emerald/footprints/weezing.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Weezing"
+    },
+    {
+      "path": "emerald/footprints/caterpie.png",
+      "sha256": "d571b48e512ad10ed0ec066de36ff061acff2c2af3b9d4d56c736c28fba4232b",
+      "species": "Caterpie"
+    },
+    {
+      "path": "emerald/footprints/metapod.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Metapod"
+    },
+    {
+      "path": "emerald/footprints/weedle.png",
+      "sha256": "d571b48e512ad10ed0ec066de36ff061acff2c2af3b9d4d56c736c28fba4232b",
+      "species": "Weedle"
+    },
+    {
+      "path": "emerald/footprints/kakuna.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Kakuna"
+    },
+    {
+      "path": "emerald/footprints/pidgey.png",
+      "sha256": "d0b3adaca764680e6932e6552c1031e9bdb93467417b8dc445d682436149be8c",
+      "species": "Pidgey"
+    },
+    {
+      "path": "emerald/footprints/pidgeotto.png",
+      "sha256": "0b1297accebbd0726406e984c11e1b3694ac4140821a7ad33aa41065f691d99e",
+      "species": "Pidgeotto"
+    },
+    {
+      "path": "emerald/footprints/rattata.png",
+      "sha256": "e1bd0de1d8b1460186dd83626b8bcbbd7a0fab14d5ed823e2f2e4aac64e660d6",
+      "species": "Rattata"
+    },
+    {
+      "path": "emerald/footprints/raticate.png",
+      "sha256": "a6fcd73299af57ec1521b502f7b67b9ab7274bda0633037edb4bc0f39d453bf0",
+      "species": "Raticate"
+    },
+    {
+      "path": "emerald/footprints/spearow.png",
+      "sha256": "d0b3adaca764680e6932e6552c1031e9bdb93467417b8dc445d682436149be8c",
+      "species": "Spearow"
+    },
+    {
+      "path": "emerald/footprints/fearow.png",
+      "sha256": "8f9c15819edb9129310cd542f13d77de2d0e6d90c9da00e3b3417b89340beb84",
+      "species": "Fearow"
+    },
+    {
+      "path": "emerald/footprints/ekans.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Ekans"
+    },
+    {
+      "path": "emerald/footprints/sandshrew.png",
+      "sha256": "0dcb13c3a4fa373c8498326310e9a2d68c58f666b9c76318c83b543e0a897677",
+      "species": "Sandshrew"
+    },
+    {
+      "path": "emerald/footprints/sandslash.png",
+      "sha256": "b5c0423c0afc844300e764d442195e5fb4cb43ab2a657d32af6dc66036c24387",
+      "species": "Sandslash"
+    },
+    {
+      "path": "emerald/footprints/nidoranf.png",
+      "sha256": "82883f7b77cb5a3b0247e801634f8cf3da1e1392515ac806c75e687a81d7c9c6",
+      "species": "Nidoran-F"
+    },
+    {
+      "path": "emerald/footprints/nidorina.png",
+      "sha256": "bcb8fc992e492bc3d7089ff714c22c217d8b5718014548132ce830cc646e9ea6",
+      "species": "Nidorina"
+    },
+    {
+      "path": "emerald/footprints/nidoranm.png",
+      "sha256": "5c787b7c308df9e0e7462c9f09b0b21a7220379614022903e538ed2da9c09a3c",
+      "species": "Nidoran-M"
+    },
+    {
+      "path": "emerald/footprints/nidorino.png",
+      "sha256": "94eb97bfbdc24dbee80f8b01373cca2f9a153f9d1bac7570a57d79002e94f36d",
+      "species": "Nidorino"
+    },
+    {
+      "path": "emerald/footprints/vulpix.png",
+      "sha256": "126a79c8058e4c623df15dfa64f21bbafe627278cbca6603e6979353bdca838b",
+      "species": "Vulpix"
+    },
+    {
+      "path": "emerald/footprints/ninetales.png",
+      "sha256": "b57fcb8446c7c2ee6832fdca5987b1a2e8458eb2f14070efcf78ce12d1a61af6",
+      "species": "Ninetales"
+    },
+    {
+      "path": "emerald/footprints/zubat.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Zubat"
+    },
+    {
+      "path": "emerald/footprints/golbat.png",
+      "sha256": "bea9ea1ff35c17dc6748e3e9f0ef4321386e5100ce86b687365c408faaa939d2",
+      "species": "Golbat"
+    },
+    {
+      "path": "emerald/footprints/oddish.png",
+      "sha256": "811c892f41314780019fdb047d2965cf07842d54a953a57559b289f18760cb4b",
+      "species": "Oddish"
+    },
+    {
+      "path": "emerald/footprints/gloom.png",
+      "sha256": "0661ecc4dfee6ccb650426cf1e9017a02e4f82a8ee78da8d6d42d31c00d23d9c",
+      "species": "Gloom"
+    },
+    {
+      "path": "emerald/footprints/paras.png",
+      "sha256": "b5561d551f5cfb85331af33268e00cf9dd4d54661eb75ae69919a5e30b6f31e5",
+      "species": "Paras"
+    },
+    {
+      "path": "emerald/footprints/parasect.png",
+      "sha256": "bae011d8c7316bd77772c96a74f87dbbb022cd6e870bcb9d25f226a09269108c",
+      "species": "Parasect"
+    },
+    {
+      "path": "emerald/footprints/venonat.png",
+      "sha256": "3f5e8299484764867394fc14ba7c31064eec36117f008e0cd7aaeeb5cebaf60c",
+      "species": "Venonat"
+    },
+    {
+      "path": "emerald/footprints/venomoth.png",
+      "sha256": "46f1ffef0efc012529bd9f7b2688787d2c625675f62f7d032f5246139364ee17",
+      "species": "Venomoth"
+    },
+    {
+      "path": "emerald/footprints/diglett.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Diglett"
+    },
+    {
+      "path": "emerald/footprints/meowth.png",
+      "sha256": "b41f216e88509b0f26d926b765731e74a7e5a9ba38ff2fe94e6a081dceb52f3d",
+      "species": "Meowth"
+    },
+    {
+      "path": "emerald/footprints/persian.png",
+      "sha256": "cf9965212c81ca11a9b5044eee489434a4517f4bfb2632febcdd0f5f5aa12780",
+      "species": "Persian"
+    },
+    {
+      "path": "emerald/footprints/psyduck.png",
+      "sha256": "45105c280ebcac16add1fa8371b6c24b19d531c29baf443748303d5cc110f7ba",
+      "species": "Psyduck"
+    },
+    {
+      "path": "emerald/footprints/golduck.png",
+      "sha256": "736a0cb8247a22e743cf7c96d64705a61480912a686c12357558228752bbffe6",
+      "species": "Golduck"
+    },
+    {
+      "path": "emerald/footprints/mankey.png",
+      "sha256": "16f1931b5f467011b71d62829afc23ebeee8c1630a63c6626de3a73e41a18e8f",
+      "species": "Mankey"
+    },
+    {
+      "path": "emerald/footprints/primeape.png",
+      "sha256": "185670ca3ae74d9068087006456fa64be54052cb468142e99421fa47bc7dc9e0",
+      "species": "Primeape"
+    },
+    {
+      "path": "emerald/footprints/growlithe.png",
+      "sha256": "22d4f59a48c81a20b39145c365ab6c83d46c2ce53f101a8ee38c93e20878b800",
+      "species": "Growlithe"
+    },
+    {
+      "path": "emerald/footprints/arcanine.png",
+      "sha256": "167283f331c04caf41c7c8033dd68fd1aa543c0bc9be357eebba90984a93a5cf",
+      "species": "Arcanine"
+    },
+    {
+      "path": "emerald/footprints/poliwag.png",
+      "sha256": "f81793977c640a820c9a8c63a510ec970801d933f398e7fe97a8232bfd1212ef",
+      "species": "Poliwag"
+    },
+    {
+      "path": "emerald/footprints/poliwhirl.png",
+      "sha256": "ede151ddc4f4fcdd5e0d1bd5788962da2e97d6bb87024762ad49b4f158921c51",
+      "species": "Poliwhirl"
+    },
+    {
+      "path": "emerald/footprints/abra.png",
+      "sha256": "836d53e651be4c18b6c64fd798b08dd0ef44ba603dce2b0fa7026cf5c8aeda5d",
+      "species": "Abra"
+    },
+    {
+      "path": "emerald/footprints/kadabra.png",
+      "sha256": "27f0a3a9fc7e197d1a57e5553d18e9b1ad866b4226df8b6dbdea81881756784f",
+      "species": "Kadabra"
+    },
+    {
+      "path": "emerald/footprints/machop.png",
+      "sha256": "b490d0868362f80097c71e60a979d1c3a6b75f0a1648e35bf086f74e69c87493",
+      "species": "Machop"
+    },
+    {
+      "path": "emerald/footprints/machoke.png",
+      "sha256": "ec0c4ad810ce9ad1a5a6cee25430006f84aa94f42601d2f10bfaa4391082de16",
+      "species": "Machoke"
+    },
+    {
+      "path": "emerald/footprints/machamp.png",
+      "sha256": "a4e36e63bc935ea1652223105cc70c23faae26ece5fcef4f4cac626a7046ca4a",
+      "species": "Machamp"
+    },
+    {
+      "path": "emerald/footprints/bellsprout.png",
+      "sha256": "93d1acac48580925cdaf92db4365e923e052b552cdc322147f68de1af381f6a8",
+      "species": "Bellsprout"
+    },
+    {
+      "path": "emerald/footprints/weepinbell.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Weepinbell"
+    },
+    {
+      "path": "emerald/footprints/tentacool.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Tentacool"
+    },
+    {
+      "path": "emerald/footprints/tentacruel.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Tentacruel"
+    },
+    {
+      "path": "emerald/footprints/geodude.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Geodude"
+    },
+    {
+      "path": "emerald/footprints/graveler.png",
+      "sha256": "23a5b646c1b9ae9d6ed60b477ebd50deeb4d3df7b16c6c37e760c9e2ab0aaf46",
+      "species": "Graveler"
+    },
+    {
+      "path": "emerald/footprints/ponyta.png",
+      "sha256": "26932a3b8f1bb9c5049d534bd190ade2262077d49dc6100372987da4ce2bd2a3",
+      "species": "Ponyta"
+    },
+    {
+      "path": "emerald/footprints/rapidash.png",
+      "sha256": "9a7fb8bdc462a57b5922bf85538a1d9e5ea5e167fd5fd0f774b97a3c52e19197",
+      "species": "Rapidash"
+    },
+    {
+      "path": "emerald/footprints/slowpoke.png",
+      "sha256": "14bd6d4bbae25d17bb12101c06ee38756b38f3b6f14420be85db4c08b58644bd",
+      "species": "Slowpoke"
+    },
+    {
+      "path": "emerald/footprints/slowbro.png",
+      "sha256": "1d05a0d00cd1914c46c983989babd868b41a0f377fac71b5cd1532d81d4f3e3f",
+      "species": "Slowbro"
+    },
+    {
+      "path": "emerald/footprints/magnemite.png",
+      "sha256": "876f1b61a7e1532f3934b27a6af45831a4cedd76890367cee023913ea90a1599",
+      "species": "Magnemite"
+    },
+    {
+      "path": "emerald/footprints/magneton.png",
+      "sha256": "d74e37860a78637966769d52b41195f00f4bf8e04c22019676869307c34edc9d",
+      "species": "Magneton"
+    },
+    {
+      "path": "emerald/footprints/doduo.png",
+      "sha256": "8a26f2f1d5fdded5165750817864a4d53d2ec0f1f506c72b95cb5b2f787fac5c",
+      "species": "Doduo"
+    },
+    {
+      "path": "emerald/footprints/seel.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Seel"
+    },
+    {
+      "path": "emerald/footprints/dewgong.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Dewgong"
+    },
+    {
+      "path": "emerald/footprints/grimer.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Grimer"
+    },
+    {
+      "path": "emerald/footprints/muk.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Muk"
+    },
+    {
+      "path": "emerald/footprints/shellder.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Shellder"
+    },
+    {
+      "path": "emerald/footprints/cloyster.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Cloyster"
+    },
+    {
+      "path": "emerald/footprints/gastly.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Gastly"
+    },
+    {
+      "path": "emerald/footprints/haunter.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Haunter"
+    },
+    {
+      "path": "emerald/footprints/onix.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Onix"
+    },
+    {
+      "path": "emerald/footprints/drowzee.png",
+      "sha256": "bd944bb72b86351acf12236d368c582f36a8abb99e8522b033d58f0906e53df8",
+      "species": "Drowzee"
+    },
+    {
+      "path": "emerald/footprints/hypno.png",
+      "sha256": "f710ad14f4afcaddb4a0ff00b2102f93e66d88a40e7769ce88f7e6ed2e8e6170",
+      "species": "Hypno"
+    },
+    {
+      "path": "emerald/footprints/krabby.png",
+      "sha256": "ab76ebc51aa263778497740656404783deecab5b89fed65cc8377992ed5f807c",
+      "species": "Krabby"
+    },
+    {
+      "path": "emerald/footprints/kingler.png",
+      "sha256": "50da2576bf558a25bb2a5d402ba35942fb74b6bd15987759583a1fcf474912ac",
+      "species": "Kingler"
+    },
+    {
+      "path": "emerald/footprints/voltorb.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Voltorb"
+    },
+    {
+      "path": "emerald/footprints/exeggcute.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Exeggcute"
+    },
+    {
+      "path": "emerald/footprints/cubone.png",
+      "sha256": "0da79087eb3815b008506c1f78e32ffad955db18c474eaaad9c647f16e16748d",
+      "species": "Cubone"
+    },
+    {
+      "path": "emerald/footprints/marowak.png",
+      "sha256": "9ddb2cb4aa801d0a4c1714f191c6d914071a8b0436471d7a0d2c38bd244ce64a",
+      "species": "Marowak"
+    },
+    {
+      "path": "emerald/footprints/lickitung.png",
+      "sha256": "a83d588978b8f23e3f280a319069e1336b594120f6efa9cc793e4e84681c64b4",
+      "species": "Lickitung"
+    },
+    {
+      "path": "emerald/footprints/rhyhorn.png",
+      "sha256": "ee0f253bbfc264dfb76bd2d79fc0d4be9c81994eed7f23374fc5fc6abbf01dcb",
+      "species": "Rhyhorn"
+    },
+    {
+      "path": "emerald/footprints/rhydon.png",
+      "sha256": "0278474f275a1a0030a04398b21b8a18eb4a1b9a0a0270cedcd56d1a98c8fee3",
+      "species": "Rhydon"
+    },
+    {
+      "path": "emerald/footprints/chansey.png",
+      "sha256": "bb570ac662739fed4ae5a8a7f23975b4069e677358ea4ce776f20612f5e94ba8",
+      "species": "Chansey"
+    },
+    {
+      "path": "emerald/footprints/tangela.png",
+      "sha256": "d883af07469dc473789375a008252885e0103cb925a0c41cb1bf84480483a558",
+      "species": "Tangela"
+    },
+    {
+      "path": "emerald/footprints/kangaskhan.png",
+      "sha256": "6e0f135952ca047ac3a30f41257eaeb5d2368ae9ec20668620a349e898d2369b",
+      "species": "Kangaskhan"
+    },
+    {
+      "path": "emerald/footprints/horsea.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Horsea"
+    },
+    {
+      "path": "emerald/footprints/seadra.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Seadra"
+    },
+    {
+      "path": "emerald/footprints/goldeen.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Goldeen"
+    },
+    {
+      "path": "emerald/footprints/seaking.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Seaking"
+    },
+    {
+      "path": "emerald/footprints/staryu.png",
+      "sha256": "d571b48e512ad10ed0ec066de36ff061acff2c2af3b9d4d56c736c28fba4232b",
+      "species": "Staryu"
+    },
+    {
+      "path": "emerald/footprints/starmie.png",
+      "sha256": "d571b48e512ad10ed0ec066de36ff061acff2c2af3b9d4d56c736c28fba4232b",
+      "species": "Starmie"
+    },
+    {
+      "path": "emerald/footprints/scyther.png",
+      "sha256": "45cda15bcf9b93b46710c43762d4ec8b529c101783146539e003cea28b263100",
+      "species": "Scyther"
+    },
+    {
+      "path": "emerald/footprints/jynx.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Jynx"
+    },
+    {
+      "path": "emerald/footprints/electabuzz.png",
+      "sha256": "5a39cb421467f4d9d035429e82bf73a241bbc6f62943d9d517b1f4400e0893e1",
+      "species": "Electabuzz"
+    },
+    {
+      "path": "emerald/footprints/magmar.png",
+      "sha256": "a0418a2976060ba231a58c7572bfa135ec6756a2efda05455ef73212fa3d3a12",
+      "species": "Magmar"
+    },
+    {
+      "path": "emerald/footprints/pinsir.png",
+      "sha256": "23be7d50b2943f571d0cc8e18afde561a69bae0f5dae2193ff4b756423c1dcfd",
+      "species": "Pinsir"
+    },
+    {
+      "path": "emerald/footprints/tauros.png",
+      "sha256": "b1aa229b89097eeeaaa93072d663d15c54e4e6c0853deeb621c002e105d7d31c",
+      "species": "Tauros"
+    },
+    {
+      "path": "emerald/footprints/magikarp.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Magikarp"
+    },
+    {
+      "path": "emerald/footprints/gyarados.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Gyarados"
+    },
+    {
+      "path": "emerald/footprints/lapras.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Lapras"
+    },
+    {
+      "path": "emerald/footprints/ditto.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Ditto"
+    },
+    {
+      "path": "emerald/footprints/eevee.png",
+      "sha256": "32054dd129a2d9fa067d0d9ea525745286a5b49dae567b58f6dc48f65f651374",
+      "species": "Eevee"
+    },
+    {
+      "path": "emerald/footprints/vaporeon.png",
+      "sha256": "013f50ae73e3197d689627142745d818f8d5e83ae3f4f4e5d93b20223a0deb05",
+      "species": "Vaporeon"
+    },
+    {
+      "path": "emerald/footprints/jolteon.png",
+      "sha256": "c89a38f082baf6e258c5fe0949e6ab1adef8cf35325fae1b5858c33d4015230c",
+      "species": "Jolteon"
+    },
+    {
+      "path": "emerald/footprints/flareon.png",
+      "sha256": "c2e9a5338cb22ad50c8b418ee15eaf0c6e3f32a7329880c3dfd9fdbbdddf5c3c",
+      "species": "Flareon"
+    },
+    {
+      "path": "emerald/footprints/porygon.png",
+      "sha256": "0878be13d99288e0cd50f2404b9e6e51fcbf6d0c933cf77441ea83226fbfba56",
+      "species": "Porygon"
+    },
+    {
+      "path": "emerald/footprints/omanyte.png",
+      "sha256": "d37c646b0122e7cbf6f5d1c5841e98b11eee27c4d6851fd5088933ea27063c68",
+      "species": "Omanyte"
+    },
+    {
+      "path": "emerald/footprints/omastar.png",
+      "sha256": "17d1fa77e02326a948d93749a7466cb807438623d37f79d556a70a7f9507997c",
+      "species": "Omastar"
+    },
+    {
+      "path": "emerald/footprints/kabuto.png",
+      "sha256": "46f1ffef0efc012529bd9f7b2688787d2c625675f62f7d032f5246139364ee17",
+      "species": "Kabuto"
+    },
+    {
+      "path": "emerald/footprints/kabutops.png",
+      "sha256": "d232b6d374a4e9dcd76df13afb9d330e2673af604a264710e06683f0a1803664",
+      "species": "Kabutops"
+    },
+    {
+      "path": "emerald/footprints/aerodactyl.png",
+      "sha256": "d4ad8d2e5658021c9acf30a03ef9787c2067fad45e09660bdf3ff8ac52cee9cd",
+      "species": "Aerodactyl"
+    },
+    {
+      "path": "emerald/footprints/snorlax.png",
+      "sha256": "603b41e3752877311d3cecac77a30a7ecfad5b86c3a44f8c247d37b1c7e95c8d",
+      "species": "Snorlax"
+    },
+    {
+      "path": "emerald/footprints/dratini.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Dratini"
+    },
+    {
+      "path": "emerald/footprints/dragonair.png",
+      "sha256": "d95e62919ab0a699ce2a328978e011313af2b4616956a75e1ada4e701a7f5e0a",
+      "species": "Dragonair"
+    },
+    {
+      "path": "emerald/footprints/dragonite.png",
+      "sha256": "574f2050339ba5ab72a255006e56561b2aa1cb8692e963053affe4434685c710",
+      "species": "Dragonite"
+    },
+    {
+      "path": "emerald/footprints/mewtwo.png",
+      "sha256": "92dec788df0fde3a99da780a3c1732d17367ba061ff137cd9c3fd9d16114ae96",
+      "species": "Mewtwo"
+    },
+    {
+      "path": "emerald/footprints/mew.png",
+      "sha256": "f6787548306426ad8ff88efc12b1671ffd55194510cf67674d4789d913d78b0b",
+      "species": "Mew"
+    }
+  ]
+}

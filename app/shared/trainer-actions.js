@@ -1,0 +1,83 @@
+import { registerDex, addTrainerXP } from "./trainer-progress.js";
+import { kantoAreas } from "./expeditions.js";
+import { spendBudget } from "./active-budget.js";
+export const pools = Object.fromEntries(
+  kantoAreas.map((a) => [
+    a.id,
+    [...new Set(a.tables.flatMap((t) => t.slots.map((s) => s.species)))],
+  ]),
+);
+pools.coast = pools["route-19"];
+export function trackSpecies(p, species) {
+  if (species !== null && !p.party.some((c) => c.species === species))
+    throw Error("Choose a Pokémon you already own.");
+  if (p.huntTarget !== species) breakChain(p);
+  p.huntTarget = species;
+  p.huntCatches ||= {};
+}
+export function encounterSpecies(p, pool, randomInt) {
+  return pool.includes(p.huntTarget)
+    ? p.huntTarget
+    : pool[randomInt(pool.length)];
+}
+export function breakChain(p) {
+  p.huntChain = null;
+}
+export function chainCountFor(p, species = p.huntTarget) {
+  return species &&
+    p.huntTarget === species &&
+    p.huntChain?.species === species &&
+    Number.isSafeInteger(p.huntChain.count) &&
+    p.huntChain.count > 0
+    ? p.huntChain.count
+    : 0;
+}
+export function recordCatch(p, c) {
+  registerDex(p, c.species, true);
+  if (c.species === p.huntTarget) {
+    p.huntChain = {
+      species: c.species,
+      count: chainCountFor(p, c.species) + 1,
+    };
+    p.huntCatches ||= {};
+    p.huntCatches[c.species] = (p.huntCatches[c.species] || 0) + 1;
+  } else breakChain(p);
+}
+export const SHINY_BASE = 2048;
+export const CHAIN_CAP = 40;
+export const SHINY_SCALE = 10;
+export function shinyChance(chain = 0) {
+  const count =
+    Number.isSafeInteger(chain) && chain > 0 ? Math.min(CHAIN_CAP, chain) : 0;
+  return SHINY_SCALE / (SHINY_BASE * SHINY_SCALE - 487 * count);
+}
+// The Shiny Charm multiplies the final chance, so it stacks with the chain.
+export const SHINY_CHARM_MULTIPLIER = 2;
+export const hasShinyCharm = (p) => (p?.items?.shinycharm || 0) > 0;
+export function shinyChanceFor(p, species) {
+  const chance = shinyChance(chainCountFor(p, species));
+  return hasShinyCharm(p) ? Math.min(1, chance * SHINY_CHARM_MULTIPLIER) : chance;
+}
+export function rollShiny(chance, randomInt) {
+  // Denominators are represented in tenths: 10 / integerDenominator.
+  // This samples the exact probability without rounding the displayed odds.
+  return randomInt(Math.round(SHINY_SCALE / chance)) < SHINY_SCALE;
+}
+
+// catch = another copy of a species already caught; firstCatch = new Pokédex species.
+export const RESEARCH_REWARDS = Object.freeze({
+  catch: 10,
+  firstCatch: 20,
+  defeat: 6,
+});
+// Active play spends hidden budgets (see active-budget.js); idle passes no
+// `active` flag and is paid in full. Returns the research points paid.
+export function awardWildResearch(p, reason, { active = false } = {}) {
+  const amount = RESEARCH_REWARDS[reason];
+  if (typeof amount !== "number") throw Error("Unknown research reward.");
+  if (active ? spendBudget(p, "trainerXp") : true)
+    addTrainerXP(p, amount, "research");
+  if (!(active ? spendBudget(p, "research") : true)) return 0;
+  p.research = (p.research || 0) + amount;
+  return amount;
+}

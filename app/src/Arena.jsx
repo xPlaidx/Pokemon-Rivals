@@ -1,0 +1,904 @@
+import React, { useEffect, useRef } from "react";
+import Phaser from "phaser";
+import { spriteId, spriteKey, spriteUrl } from "./sprites";
+import {
+  playCry,
+  stopBattleAudio,
+  setBattleMusic,
+  playMoveEffect,
+  playBattleEffect,
+} from "./battle-audio";
+import { EFFECT_SIZES as effects, moveAnimation } from "./move-animation";
+import { MOVE_BACKGROUNDS, playMoveAnimation } from "./move-animation-player";
+import { gamePreferences } from "./game-preferences";
+import { avatarSendout } from "./avatar";
+import entryFrames from "./emerald-entry-frames.json";
+import coords from "./emerald-battle-coordinates.json";
+export default function Arena({
+  battle,
+  playIntro,
+  onIntroStarted,
+  onMessage,
+  onPresentationChange,
+  onImpact,
+}) {
+  const ref = useRef(),
+    gameRef = useRef(),
+    callbacks = useRef();
+  callbacks.current = { onMessage, onPresentationChange, onImpact };
+  useEffect(() => {
+    class Field extends Phaser.Scene {
+      preload() {
+        this.load.image(
+          "emerald-field",
+          `${import.meta.env.BASE_URL}emerald/battle/${this.game.registry.get("battle")?.environment?.background || "tall-grass"}.png`,
+        );
+        this.load.spritesheet(
+          "trainer-back",
+          avatarSendout(),
+          { frameWidth: 64, frameHeight: 64 },
+        );
+        // The opponent trainer's own FireRed picture when fighting a Kanto trainer.
+        const opponentPic = this.game.registry.get("battle")?.trainer?.pic;
+        this.load.image(
+          "trainer-front",
+          `${import.meta.env.BASE_URL}emerald/${opponentPic ? `trainers/${opponentPic}` : "brendan-portrait"}.png`,
+        );
+        this.load.image(
+          "poke-ball",
+          `${import.meta.env.BASE_URL}emerald/items/poke_ball.png`,
+        );
+        this.load.image(
+          "great-ball",
+          `${import.meta.env.BASE_URL}emerald/items/great_ball.png`,
+        );
+        this.load.image(
+          "ultra-ball",
+          `${import.meta.env.BASE_URL}emerald/inventory/ultra_ball.png`,
+        );
+        this.load.image(
+          "master-ball",
+          `${import.meta.env.BASE_URL}emerald/inventory/master_ball.png`,
+        );
+        for (const [name, size] of Object.entries(effects))
+          if (name === "gold_stars")
+            this.load.image(
+              "fx-gold_stars",
+              `${import.meta.env.BASE_URL}emerald/battle/effects/gold_stars.png`,
+            );
+          else
+            this.load.spritesheet(
+              `fx-${name}`,
+              `${import.meta.env.BASE_URL}emerald/battle/effects/${name}.png`,
+              { frameWidth: size, frameHeight: size },
+            );
+        // Every cartridge move-animation sheet, packed into one atlas.
+        this.load.atlas(
+          "mv",
+          `${import.meta.env.BASE_URL}emerald/battle/anims/atlas.png`,
+          `${import.meta.env.BASE_URL}emerald/battle/anims/atlas.json`,
+        );
+        for (const key of MOVE_BACKGROUNDS)
+          this.load.image(
+            `mvbg-${key}`,
+            `${import.meta.env.BASE_URL}emerald/battle/anims/bg/${key}.png`,
+          );
+        this.queue(this.game.registry.get("battle"));
+      }
+      queue(state) {
+        for (const [mon, back] of [
+          [state?.opponent, false],
+          [state?.self, true],
+        ]) {
+          if (!mon) continue;
+          if (!back && !this.load.isLoading()) {
+            const sheet = this.entrySheet(mon);
+            if (
+              entryFrames[spriteId(mon.species)] &&
+              !this.textures.exists(sheet) &&
+              !this.failed?.has(sheet)
+            ) {
+              this.load.spritesheet(
+                sheet,
+                `${import.meta.env.BASE_URL}sprites/pet${mon.shiny ? "-shiny" : ""}/${spriteId(mon.species)}.png`,
+                {
+                  frameWidth: 64,
+                  frameHeight: 64,
+                },
+              );
+            }
+          }
+          const options = { back, shiny: mon.shiny },
+            key = spriteKey(mon.species, options);
+          if (
+            !this.textures.exists(key) &&
+            !this.load.isLoading() &&
+            !this.failed?.has(key)
+          )
+            this.load.image(key, spriteUrl(mon.species, options));
+        }
+      }
+      entrySheet(mon) {
+        return "entry-" + spriteKey(mon.species, { shiny: mon.shiny });
+      }
+      playEntryFrames(mon, sprite) {
+        const key = this.entrySheet(mon);
+        const commands = entryFrames[spriteId(mon.species)];
+        if (this.reduced || !commands || !this.textures.exists(key)) return;
+        const texture = this.textures.get(key);
+        if (commands.some(([frame]) => !texture.has(frame))) return;
+        texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+        const original = sprite.texture.key;
+        let elapsed = 0;
+        for (const [frame, ticks] of commands) {
+          const show = () => sprite.active && sprite.setTexture(key, frame);
+          if (elapsed === 0) show();
+          else this.time.delayedCall(elapsed, show);
+          elapsed += ticks * (1000 / 59.7275);
+        }
+        this.time.delayedCall(elapsed, () => {
+          if (sprite.active) sprite.setTexture(original, "gen3-frame");
+        });
+      }
+      create() {
+        const stars = this.textures.get("fx-gold_stars");
+        stars.add(0, 0, 0, 0, 16, 16);
+        stars.add(1, 0, 0, 16, 8, 8);
+        this.failed = new Set();
+        // Users that are out of sight between the two turns of Fly, Dig, Dive.
+        this.hiddenMons = {};
+        // Battle speed (Settings > Battle Settings) scales every timer and tween.
+        const applySpeed = () => {
+          this.battleSpeed = gamePreferences().battleSpeed;
+          this.time.timeScale = this.battleSpeed;
+          this.tweens.timeScale = this.battleSpeed;
+        };
+        applySpeed();
+        window.addEventListener("rivals:preferences", applySpeed);
+        this.events.once("shutdown", () =>
+          window.removeEventListener("rivals:preferences", applySpeed),
+        );
+        this.load.on("loaderror", (f) => this.failed.add(f.key));
+        // Keep the canvas hidden until a real frame has been drawn; a fresh
+        // WebGL canvas shows as a black band while the scene is still loading.
+        this.reveal = () => {
+          const show = () => {
+            if (ref.current) ref.current.dataset.ready = "true";
+          };
+          this.game.events.once(Phaser.Core.Events.POST_RENDER, show);
+          setTimeout(show, 1500);
+        };
+        this.load.on("complete", () => {
+          this.paint();
+          this.playNext();
+          this.reveal();
+        });
+        this.fighters = {};
+        this.departing = {};
+        this.presented = {};
+        this.lastEventId = Math.max(
+          -1,
+          ...(this.game.registry.get("battle")?.events || []).map((e) => e.id),
+        );
+        this.pending = [];
+        this.playing = false;
+        this.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        this.intro = playIntro && this.game.registry.get("battle")?.turn === 1;
+        if (!this.intro) {
+          ref.current.dataset.entrySelf = "ready";
+          ref.current.dataset.entryOpponent = "ready";
+        }
+        if (playIntro) onIntroStarted?.();
+        this.revealed = new Set();
+        // The trainer(s) are already standing in the arena when the battle opens
+        // (paint() draws them, and again whenever it redraws the field).
+        this.trainerSprites = {};
+        this.trainerStanding = {};
+        if (this.intro && !this.reduced) {
+          const kind = this.game.registry.get("battle")?.kind;
+          this.trainerStanding.self = true;
+          if (kind && kind !== "wild") this.trainerStanding.opponent = true;
+        }
+        this.paint();
+        if (!this.load.isLoading()) this.reveal();
+        if (this.intro) {
+          this.pending.push(
+            { kind: "entry", target: "opponent" },
+            { kind: "entry", target: "self" },
+          );
+          this.playNext();
+        } else this.playNext();
+        this.catchListener = (event) => this.capture(event.detail);
+        window.addEventListener("rivals:throw-ball", this.catchListener);
+        this.game.events.on("battle-events", this.receive, this);
+        this.game.events.on("snapshot", this.paint, this);
+        this.events.once("shutdown", () => {
+          this.captureComplete?.();
+          window.removeEventListener("rivals:throw-ball", this.catchListener);
+          this.game.events.off("battle-events", this.receive, this);
+          this.game.events.off("snapshot", this.paint, this);
+        });
+      }
+      async capture({ ball: kind, trainer, outcome, complete, species }) {
+        const foe = species ? String(species).toUpperCase() : "The Pokémon";
+        const target = this.fighters.opponent;
+        if (!target) {
+          complete();
+          return;
+        }
+        const delay = (ms) =>
+          new Promise((resolve) => this.time.delayedCall(ms, resolve));
+        const tween = (config) =>
+          new Promise((resolve) =>
+            this.tweens.add({ ...config, onComplete: resolve }),
+          );
+        const endX = target.x,
+          ground = Math.min(target.y, 216) - 16;
+        const [texture, name] = {
+          basic: ["poke-ball", "Poké Ball"],
+          great: ["great-ball", "Great Ball"],
+          ultra: ["ultra-ball", "Ultra Ball"],
+          master: ["master-ball", "Master Ball"],
+        }[kind] || ["poke-ball", "Poké Ball"];
+        this.announce(`${trainer || "Trainer"} threw a ${name}!`);
+        const ball = this.add
+          .image(20, 315, texture)
+          .setDisplaySize(36, 36)
+          .setDepth(8)
+          .setOrigin(0.5, 0.8);
+        this.captureComplete = complete;
+        ref.current.dataset.ballThrow = "true";
+        ref.current.dataset.captureBall = kind;
+        ref.current.dataset.capturePhase = "throw";
+        playBattleEffect("se_ball_throw");
+        try {
+          if (!this.reduced) {
+            await new Promise((resolve) =>
+              this.tweens.addCounter({
+                from: 0,
+                to: 1,
+                duration: 480,
+                onUpdate: (t) => {
+                  const f = t.getValue();
+                  ball
+                    .setPosition(
+                      20 + (endX - 20) * f,
+                      315 +
+                        (target.y - 80 - 315) * f -
+                        Math.sin(f * Math.PI) * 140,
+                    )
+                    .setAngle(f * 360);
+                },
+                onComplete: resolve,
+              }),
+            );
+            ball.setAngle(0);
+            ref.current.dataset.capturePhase = "absorb";
+            playBattleEffect("se_ball_open");
+            this.effect("ring", endX, target.y - 70, 3, { life: 220 });
+            target.setTint(0xffcce6);
+            await tween({
+              targets: target,
+              scaleX: 0.1,
+              scaleY: 0.1,
+              alpha: 0,
+              duration: 200,
+            });
+            target.setVisible(false);
+            await tween({
+              targets: ball,
+              y: ground,
+              duration: 320,
+              ease: "Bounce.easeOut",
+            });
+          } else {
+            ball.setPosition(endX, ground);
+            target.setVisible(false);
+          }
+          const result = await outcome;
+          if (result.error) {
+            target.setVisible(true).setAlpha(1).setScale(3).clearTint();
+            return;
+          }
+          ref.current.dataset.capturePhase = "rocking";
+          const rocks = this.reduced ? 0 : 3;
+          for (let i = 0; i < rocks; i++) {
+            ref.current.dataset.captureRocks = String(i + 1);
+            await new Promise((resolve) =>
+              this.tweens.addCounter({
+                from: 0,
+                to: 1,
+                duration: 390,
+                onUpdate: (t) => {
+                  const f = t.getValue(),
+                    sway = Math.sin(f * Math.PI * 2) * Math.sin(f * Math.PI);
+                  ball.setAngle(sway * 27).setX(endX + sway * 9);
+                },
+                onComplete: resolve,
+              }),
+            );
+            ball.setAngle(0).setX(endX);
+            await delay(180);
+          }
+          if (result.caught) {
+            ref.current.dataset.capturePhase = "caught";
+            this.announce(`Gotcha! ${foe} was caught!`);
+            ball.setTint(0xe2e8c7);
+            if (!this.reduced)
+              this.shinyStars({ x: endX, y: ground + 65, active: true });
+            await delay(this.reduced ? 100 : 320);
+          } else {
+            ref.current.dataset.capturePhase = "breakout";
+            playBattleEffect("se_ball_open");
+            this.effect("ring", endX, ground - 45, 3, { life: 250 });
+            target.setVisible(true).setAlpha(0).setScale(0.1).clearTint();
+            if (this.reduced) target.setAlpha(1).setScale(3);
+            else
+              await tween({
+                targets: target,
+                scaleX: 3,
+                scaleY: 3,
+                alpha: 1,
+                duration: 220,
+              });
+            this.announce(`Oh no! ${foe} broke free!`);
+          }
+        } finally {
+          ball.destroy();
+          this.captureComplete = null;
+          complete();
+        }
+      }
+      receive() {
+        const state = this.game.registry.get("battle"),
+          events = state.events || [];
+        for (let i = 0; i < events.length; i++) {
+          const e = events[i];
+          if (
+            e.id <= this.lastEventId ||
+            !["move", "switch", "faint", "message"].includes(e.kind)
+          )
+            continue;
+          const next = events.findIndex(
+            (v, j) => j > i && ["move", "switch", "faint"].includes(v.kind),
+          );
+          const following = events.slice(
+            i + 1,
+            next < 0 ? events.length : next,
+          );
+          // A multi-hit move plays its animation once for each hit that landed.
+          const landed = following.filter(
+            (v) => v.kind === "-damage" && v.target === e.target,
+          ).length;
+          const most = e.kind === "move" ? moveAnimation(e.move, true).hits : 0;
+          for (let hit = 1; most && hit < Math.min(most, landed); hit++)
+            this.pending.push({
+              ...e,
+              side: state.side || "p1",
+              damage: true,
+              miss: false,
+              failure: null,
+              repeat: hit,
+              last: false,
+            });
+          this.pending.push({
+            ...e,
+            side: state.side || "p1",
+            repeat: most && landed > 1 ? Math.min(most, landed) : 0,
+            damage: following.some(
+              (v) => v.kind === "-damage" && v.target === e.target,
+            ),
+            failure: following.some((v) => v.kind === "-immune")
+              ? "It had no effect!"
+              : following.some((v) => v.kind === "-fail")
+                ? "But it failed!"
+                : null,
+            miss: following.some((v) =>
+              ["-miss", "-immune", "-fail"].includes(v.kind),
+            ),
+          });
+        }
+        this.lastEventId = Math.max(
+          this.lastEventId,
+          ...events.map((e) => e.id),
+        );
+        this.playNext();
+      }
+      announce(text) {
+        callbacks.current.onMessage(text);
+      }
+      complete(delay = 200) {
+        this.time.delayedCall(delay, () => {
+          this.playing = false;
+          this.playNext();
+        });
+      }
+      effect(
+        name,
+        x,
+        y,
+        scale = 3,
+        { life = 400, frames, loop = false, flip = false } = {},
+      ) {
+        const key = `fx-${name}`;
+        if (!this.textures.exists(key)) return null;
+        const fx = this.add
+          .sprite(x, y, key, frames?.[0]?.[0] || 0)
+          .setScale(scale)
+          .setDepth(5)
+          .setFlipX(flip);
+        fx.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+        const count = this.textures.get(key).frameTotal - 1;
+        const sequence =
+          frames || Array.from({ length: count }, (_, i) => [i, 67]);
+        // Respect individual source frame holds, including Vine Whip's final 6-frame hold.
+        const cycle = sequence.reduce((sum, f) => sum + f[1], 0);
+        const cycles = loop ? Math.ceil(life / cycle) : 1;
+        for (let c = 0; c < cycles; c++) {
+          let elapsed = c * cycle;
+          for (const [frame, hold] of sequence) {
+            if (elapsed < life)
+              this.time.delayedCall(elapsed, () => {
+                if (fx.active) fx.setFrame(frame);
+              });
+            elapsed += hold;
+          }
+        }
+        this.time.delayedCall(life, () => fx.destroy());
+        return fx;
+      }
+      animateMove(e, a, target, self) {
+        const entry = moveAnimation(e.move, e.damage);
+        ref.current.dataset.animationKind = entry.kind;
+        ref.current.dataset.animationScript = entry.script || "";
+        const who = self ? "self" : "opponent",
+          wasHidden = !!this.hiddenMons[who],
+          prepare = !!entry.prepare && !e.damage && !e.miss,
+          vanish = prepare && !!entry.vanish;
+        this.hiddenMons[who] = vanish;
+        if (this.reduced) {
+          a.setAlpha(vanish ? 0 : 1);
+          return { kind: entry.kind, impact: 120, duration: 450 };
+        }
+        if (this.textures.exists("mv"))
+          this.textures.get("mv").setFilter(Phaser.Textures.FilterMode.NEAREST);
+        // A two-turn move's first turn (no damage, not a miss) plays its charge-up.
+        return playMoveAnimation(this, entry, {
+          attacker: a,
+          target,
+          self,
+          miss: e.miss,
+          prepare,
+          vanish,
+          reveal: wasHidden && !vanish,
+          // Curse plays its Ghost script only for a Ghost-type user.
+          ghost: /^(gastly|haunter|gengar)$/i.test(
+            this.game.registry.get("battle")?.[self ? "self" : "opponent"]
+              ?.species || "",
+          ),
+        });
+      }
+      shinyStars(a) {
+        ref.current.dataset.shinySparkle = "true";
+        if (this.reduced) {
+          this.effect("gold_stars", a.x + 45, a.y - 100, 2, {
+            life: 250,
+            frames: [[0, 250]],
+          });
+          return;
+        }
+        // Original Emerald's gold-star big/small tiles, encircling and diagonal passes.
+        for (let n = 0; n < 8; n++)
+          this.time.delayedCall(n * 67, () => {
+            if (!a.active) return;
+            const theta = (n * Math.PI) / 4;
+            const fx = this.effect(
+              "gold_stars",
+              a.x + Math.cos(theta) * 75,
+              a.y - 80 + Math.sin(theta) * 65,
+              n ? 2 : 3,
+              { life: 450, frames: [[n ? 1 : 0, 450]] },
+            );
+            if (fx) this.tweens.add({ targets: fx, alpha: 0, duration: 450 });
+          });
+      }
+      playNext() {
+        if (this.playing) return;
+        const state = this.game.registry.get("battle");
+        if (!this.pending.length) {
+          if (state.ended)
+            setBattleMusic(
+              state.opponent?.hp === 0 && state.self?.hp > 0 ? "victory" : null,
+            );
+          callbacks.current.onPresentationChange(false);
+          this.announce(
+            state.ended
+              ? state.winner
+                ? state.self?.trainer && state.winner !== state.self.trainer
+                  ? `${state.self.trainer} blacked out!`
+                  : `${state.winner} won the battle!`
+                : "The battle ended in a draw."
+              : `What will\n${(state.self?.name || state.self?.species || "your Pokémon").toUpperCase()} do?`,
+          );
+          return;
+        }
+        callbacks.current.onPresentationChange(true);
+        const e = this.pending.shift();
+        if (e.kind === "message") {
+          this.playing = true;
+          this.announce(e.text);
+          this.complete(this.reduced ? 280 : 950);
+          return;
+        }
+        const self = e.actor === (e.side || state.side || "p1");
+        const who = e.kind === "entry" ? e.target : self ? "self" : "opponent",
+          a = this.fighters[who];
+        if (!a) {
+          if ((e.retries || 0) < 8) {
+            e.retries = (e.retries || 0) + 1;
+            this.pending.unshift(e);
+            this.time.delayedCall(100, () => this.playNext());
+          } else this.playNext();
+          return;
+        }
+        this.playing = true;
+        if (e.kind === "entry" || e.kind === "switch") {
+          this.hiddenMons[who] = false;
+          const mon = state[who];
+          const wild = who === "opponent" && state.kind === "wild";
+          const previous = this.departing[who];
+          delete this.departing[who];
+          // A fainted Pokémon's sprite sinks and fades; the next one sent out
+          // reuses that image, so put it back where it belongs, with the new
+          // Pokémon's own picture.
+          if (a.homeY !== undefined) a.setY(a.homeY);
+          {
+            const next = spriteKey(mon.species, {
+              back: who === "self",
+              shiny: mon.shiny,
+            });
+            if (this.textures.exists(next) && a.texture.key !== next)
+              a.setTexture(next, "gen3-frame");
+          }
+          // The HUD follows the Pokémon: switch it to the one being sent out.
+          callbacks.current.onImpact(who, "entry");
+          ref.current.dataset.recall = previous ? "true" : "false";
+          const recallDelay =
+            previous && e.kind === "switch" && !this.reduced ? 220 : 0;
+          if (recallDelay) {
+            const old = this.add
+              .image(a.x, a.y, previous.key, "gen3-frame")
+              .setOrigin(0.5, 1)
+              .setDisplaySize(192, 192)
+              .setTint(0xf298b7);
+            this.tweens.add({
+              targets: old,
+              scaleX: 0.1,
+              scaleY: 0.1,
+              alpha: 0,
+              duration: 200,
+              onComplete: () => old.destroy(),
+            });
+          }
+          this.announce(
+            wild
+              ? `Wild ${mon.species.toUpperCase()} appeared!`
+              : who === "self"
+                ? `Go! ${(mon.name || mon.species).toUpperCase()}!`
+                : `${mon.trainer || "Rival"} sent out\n${(mon.name || mon.species).toUpperCase()}!`,
+          );
+          ref.current.dataset.introduction = wild ? "wild" : "trainer";
+          const reveal = () => {
+            this.revealed.add(who);
+            ref.current.dataset[
+              `entry${who === "self" ? "Self" : "Opponent"}`
+            ] = "ready";
+            if (!a.active) return;
+            playBattleEffect("se_ball_open");
+            playCry(mon.species);
+            if (!this.reduced && !wild) a.setScale(0.1);
+            a.setVisible(true).setAlpha(1);
+            if (who === "opponent") this.playEntryFrames(mon, a);
+            if (!this.reduced && !wild) {
+              this.tweens.add({
+                targets: a,
+                scaleX: 3,
+                scaleY: 3,
+                duration: 220,
+              });
+              this.effect("ring", a.x, a.y - 60, 3, { life: 260 });
+            }
+            if (mon.shiny) this.time.delayedCall(260, () => this.shinyStars(a));
+          };
+          // Cartridge-style send-out: the trainer winds up, throws on the arm-forward
+          // frame, and the ball arcs up and drops where the Pokémon will stand and
+          // bursts open; the trainer then walks off while the Pokémon appears.
+          const trainer = e.kind === "entry" ? this.trainerSprites?.[who] : null;
+          const mine = who === "self";
+          const release = mine ? 480 : 320, // when the ball leaves the hand
+            flight = mine ? 500 : 460,
+            leave = mine ? 560 : 420; // when the trainer starts walking away
+          const trainerLead = trainer && !this.reduced && !wild ? (mine ? 550 : 360) : 0;
+          if (this.reduced || wild) reveal();
+          else {
+            a.setVisible(false);
+            const launch = recallDelay + (trainer ? release : 0);
+            this.time.delayedCall(launch, () => playBattleEffect("se_ball_throw"));
+            if (trainer) {
+              ref.current.dataset.trainerSendout = who;
+              if (mine)
+                for (const [frame, at] of [[1, 220], [2, release], [3, release + 140]])
+                  this.time.delayedCall(
+                    at,
+                    () => trainer.active && trainer.setFrame(frame),
+                  );
+              this.tweens.add({
+                targets: trainer,
+                x: mine ? -110 : 830,
+                delay: leave,
+                duration: 650,
+                ease: "Linear",
+                onComplete: () => {
+                  trainer.destroy();
+                  delete this.trainerSprites[who];
+                  delete this.trainerStanding[who];
+                },
+              });
+            }
+            const startX = trainer ? (mine ? 291 : 495) : mine ? -30 : 750,
+              startY = trainer ? (mine ? 231 : 130) : 280,
+              endX = a.x + (mine ? 24 : -10),
+              endY = a.y - 26;
+            const ball = this.add
+              .image(startX, startY, "poke-ball")
+              .setDisplaySize(36, 36)
+              .setDepth(6)
+              .setAlpha(0);
+            this.tweens.addCounter({
+              from: 0,
+              to: 1,
+              delay: launch,
+              duration: flight,
+              onStart: () => ball.setAlpha(1),
+              onUpdate: (t) => {
+                const f = t.getValue();
+                ball.setPosition(
+                  startX + (endX - startX) * f,
+                  startY + (endY - startY) * f - Math.sin(f * Math.PI) * 130,
+                );
+                ball.setAngle(f * 540);
+              },
+              onComplete: () => {
+                ball.destroy();
+                reveal();
+              },
+            });
+          }
+          this.complete(
+            this.reduced
+              ? 250
+              : (mon.shiny ? 1750 : 1100) +
+                  recallDelay +
+                  trainerLead,
+          );
+          return;
+        }
+        if (e.kind === "faint") {
+          this.hiddenMons[who] = false;
+          a.setAlpha(1);
+          playBattleEffect("se_faint");
+          this.announce(
+            `${(state[who]?.name || state[who]?.species || "The Pokémon").toUpperCase()}\nfainted!`,
+          );
+          callbacks.current.onImpact(who, "faint");
+          playCry(state[who]?.species || "");
+          if (!this.reduced)
+            this.tweens.add({
+              targets: a,
+              y: a.y + 120,
+              alpha: 0,
+              duration: 420,
+              onComplete: () => a.setVisible(false),
+            });
+          else a.setVisible(false);
+          this.complete(this.reduced ? 200 : 650);
+          return;
+        }
+        const targetSide =
+            e.target === (e.side || state.side || "p1") ? "self" : "opponent",
+          target = this.fighters[targetSide];
+        if (!target) {
+          this.complete(50);
+          return;
+        }
+        // Later hits of a multi-hit move keep the same line on screen.
+        if (!e.repeat || e.repeat === 1)
+          this.announce(
+            `${self ? "" : "Foe "}${(state[who]?.name || state[who]?.species || "Pokémon").toUpperCase()} used\n${e.move.toUpperCase()}!`,
+          );
+        playMoveEffect(e.move, e.miss);
+        ref.current.dataset.animation = e.move;
+        ref.current.dataset.animationCount = String(
+          Number(ref.current.dataset.animationCount || 0) + 1,
+        );
+        const origin = { x: a.x, y: a.y },
+          targetOrigin = { x: target.x, y: target.y };
+        const plan = this.animateMove(e, a, target, self);
+        this.time.delayedCall(plan.impact, () => {
+          if (e.miss) return;
+          if (e.damage) {
+            callbacks.current.onImpact(targetSide);
+            // Most cartridge scripts shake the target themselves.
+            if (!this.reduced && !plan.shakes)
+              this.tweens.add({
+                targets: target,
+                x: target.x + 6,
+                duration: 50,
+                yoyo: true,
+                repeat: 2,
+              });
+          }
+        });
+        this.time.delayedCall(plan.duration, () => {
+          a.setPosition(origin.x, origin.y);
+          if (target.active && target !== a) {
+            this.tweens.killTweensOf(target);
+            target.setPosition(targetOrigin.x, targetOrigin.y);
+          }
+          if (e.miss) {
+            this.announce(e.failure || "The attack missed!");
+            this.complete(this.reduced ? 300 : 880);
+          } else {
+            this.playing = false;
+            this.playNext();
+          }
+        });
+      }
+      paint() {
+        this.tweens.killAll();
+        this.children.removeAll();
+        this.fighters = {};
+        const state = this.game.registry.get("battle"),
+          field = this.textures.get("emerald-field");
+        if (!field.has("viewport")) field.add("viewport", 0, 0, 0, 240, 112);
+        this.add
+          .image(0, 0, "emerald-field", "viewport")
+          .setOrigin(0, 0)
+          .setDisplaySize(720, 336)
+          .texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+        let missing = false;
+        for (const [mon, back, x, y] of [
+          [state?.opponent, false, 528, 216],
+          [state?.self, true, 216, 336],
+        ]) {
+          if (!mon) continue;
+          const key = spriteKey(mon.species, { back, shiny: mon.shiny });
+          const side = back ? "self" : "opponent",
+            prior = this.presented?.[side];
+          if (prior && (prior.key !== key || prior.id !== mon.id))
+            this.departing[side] = prior;
+          this.presented[side] = {
+            key,
+            id: mon.id,
+            name: mon.name || mon.species,
+          };
+          if (!this.textures.exists(key)) {
+            if (!this.failed.has(key)) missing = true;
+            continue;
+          }
+          const texture = this.textures.get(key);
+          if (!texture.has("gen3-frame"))
+            texture.add("gen3-frame", 0, 16, 16, 64, 64);
+          const id = spriteId(mon.species);
+          const offset = back
+            ? coords.back[id]
+            : coords.front[id] - (coords.elevation[id] ?? 0);
+          const image = this.add
+            .image(x, y + (offset || 0) * 3, key, "gen3-frame")
+            .setOrigin(0.5, 1)
+            .setDisplaySize(192, 192);
+          image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+          image.homeY = image.y;
+          if (this.hiddenMons?.[back ? "self" : "opponent"]) image.setAlpha(0);
+          this.fighters[back ? "self" : "opponent"] = image;
+          if (this.intro && !this.revealed.has(side)) {
+            image.setVisible(false);
+            ref.current.dataset[
+              `entry${side === "self" ? "Self" : "Opponent"}`
+            ] = "pending";
+          }
+        }
+        for (const who of ["self", "opponent"]) {
+          if (!this.trainerStanding?.[who]) continue;
+          this.trainerSprites[who] = this.add
+            .sprite(
+              who === "self" ? 216 : 528,
+              who === "self" ? 336 : 216,
+              who === "self" ? "trainer-back" : "trainer-front",
+              0,
+            )
+            .setOrigin(0.5, 1)
+            .setDisplaySize(192, 192)
+            .setDepth(5);
+        }
+        if (missing && !this.load.isLoading()) {
+          this.queue(state);
+          this.load.start();
+        }
+      }
+    }
+    callbacks.current.onPresentationChange(true);
+    const game = new Phaser.Game({
+      type: Phaser.AUTO,
+      parent: ref.current,
+      width: 720,
+      height: 336,
+      scene: Field,
+      transparent: true,
+      pixelArt: true,
+      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+      audio: { noAudio: true },
+      callbacks: { preBoot: (g) => g.registry.set("battle", battle) },
+    });
+    gameRef.current = game;
+    // FIT only re-measures on window resizes. On a cold start (or when a
+    // battle is resumed) the container is still settling after the game
+    // boots, which left black bars; follow the container itself instead.
+    const refit = () => {
+      if (gameRef.current === game && game.scale) game.scale.refresh();
+    };
+    const observer =
+      typeof ResizeObserver === "function" ? new ResizeObserver(refit) : null;
+    observer?.observe(ref.current);
+    const timers = [60, 250, 800, 2000].map((ms) => setTimeout(refit, ms));
+    window.addEventListener("orientationchange", refit);
+    window.visualViewport?.addEventListener("resize", refit);
+    return () => {
+      observer?.disconnect();
+      timers.forEach(clearTimeout);
+      window.removeEventListener("orientationchange", refit);
+      window.visualViewport?.removeEventListener("resize", refit);
+      stopBattleAudio();
+      game.destroy(true);
+      gameRef.current = null;
+      callbacks.current.onPresentationChange(false);
+    };
+  }, []);
+  useEffect(() => {
+    const g = gameRef.current;
+    if (g) {
+      g.registry.set("battle", battle);
+      g.events.emit("snapshot");
+    }
+  }, [
+    battle?.self?.id,
+    battle?.opponent?.id,
+    battle?.self?.species,
+    battle?.opponent?.species,
+    battle?.self?.shiny,
+    battle?.opponent?.shiny,
+  ]);
+  useEffect(() => {
+    const g = gameRef.current;
+    if (g) {
+      g.registry.set("battle", battle);
+      g.events.emit("battle-events");
+    }
+  }, [battle?.events?.at(-1)?.id, battle?.ended]);
+  useEffect(() => {
+    if (!battle?.ended)
+      setBattleMusic(battle?.kind === "wild" ? "wild" : "trainer");
+  }, [battle?.kind, battle?.ended]);
+  return (
+    <div
+      className="battle-canvas"
+      ref={ref}
+      data-environment={battle?.environment?.background || "tall-grass"}
+      data-entry-self={playIntro && battle?.turn === 1 ? "pending" : undefined}
+      data-entry-opponent={
+        playIntro && battle?.turn === 1 ? "pending" : undefined
+      }
+      aria-label="Battle arena with attacker and target animations"
+    />
+  );
+}

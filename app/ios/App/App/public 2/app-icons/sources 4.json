@@ -1,0 +1,42 @@
+{
+  "notice": "Original Pokémon Emerald sprites/items from the bundled pinned catalog, enlarged over solid icon backgrounds. Third-party Pokémon artwork; preserve SPRITE-NOTICES.md.",
+  "icons": [
+    {
+      "id": "classic",
+      "source": "public/emerald/items/poke_ball.png",
+      "sourceSha256": "3149112056b1d560b3e1012d6dd94cd837d23bb110562c936b0669fcdcaa6c4e",
+      "sha256": "f3b208152f5818c5f24b635fec1c9e2215876154331012b52202897a677edaed"
+    },
+    {
+      "id": "bulbasaur",
+      "source": "public/sprites/gen3/bulbasaur.png",
+      "sourceSha256": "a0d3059166452550af22aa56e848a0681b511dea2ce3ba4fb09f1334f4e22e7e",
+      "sha256": "99ee74efdc5dce910e03171889d6c032e6b4299e70911b81cceaadaa421b0ba0"
+    },
+    {
+      "id": "charmander",
+      "source": "public/sprites/gen3/charmander.png",
+      "sourceSha256": "7ded62500c263452e4bbdd6caeeb3caedc8b28896636ad288411b67706180f37",
+      "sha256": "e019fce401313b4db608162839d0dd73da6d435a551033e3e6ed6eed85ec24d5"
+    },
+    {
+      "id": "squirtle",
+      "source": "public/sprites/gen3/squirtle.png",
+      "sourceSha256": "889685233dc4c756e01812464778a9ff141cc16e720f7ac7d38f7ed871cccee5",
+      "sha256": "60fe24fb9e4bc51e0d4b2d77af8645ea16cb97f22b6c31f481aeaf15f2684d71"
+    },
+    {
+      "id": "pikachu",
+      "source": "public/sprites/gen3/pikachu.png",
+      "sourceSha256": "9fe9913eb5b10f11c53fae6e89c0f83b57978e3c76572b6dc756d014e52cbb3a",
+      "sha256": "ed74802cebd8ebd11a2c0c1dbecf45e654a139309f9170326d371e62510875d2"
+    },
+    {
+      "id": "rivals-horizon",
+      "source": "Original Rivals geometry: scripts/build-custom-icons.mjs",
+      "revision": 2,
+      "sha256": "38aa337c5e20f6eed4e5cc3724c8ceeed6036f35cd442554550beac926ff02e8"
+    }
+  ],
+  "customNotice": "Rivals Horizon is an original geometric app mark, not Pokémon game artwork."
+}

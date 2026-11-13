@@ -1,0 +1,436 @@
+import { experienceNeeded } from "../shared/pokemon-growth.js";
+import { trainerThreshold } from "../shared/trainer-progress.js";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { Battle, Dex } from "@pkmn/sim";
+import {
+  startIdle,
+  idleView,
+  checkpointIdleChain,
+  changeIdle,
+  settleIdle,
+  acknowledgeIdle,
+  idleGrowth,
+  IDLE_DURATION,
+  IDLE_INTERVAL,
+} from "../shared/idle.js";
+import { valuesFor } from "../shared/pokemon-details.js";
+import { createGuestClient, GUEST_KEY } from "../src/guest.js";
+const online = createRequire(import.meta.url)("pokemon-showdown");
+const engine = { Battle, dex: Dex.mod("gen3") };
+function player(level = 15) {
+  return {
+    badges: ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth"],
+    name: "IdleQA",
+    trainer: {
+      xp: trainerThreshold(30),
+      sources: {},
+      areas: [],
+      monLevels: {},
+    },
+    tickets: 7,
+    balls: 20,
+    great: 3,
+    research: 0,
+    candies: 0,
+    party: [
+      {
+        id: "member-with-a-long-stable-uuid",
+        species: "Bulbasaur",
+        level,
+        xp: 90,
+      },
+    ],
+    teamIds: ["member-with-a-long-stable-uuid"],
+    huntTarget: "Pikachu",
+    huntChain: { species: "Pikachu", count: 40 },
+  };
+}
+const clone = (x) => JSON.parse(JSON.stringify(x));
+test("idle is completion-only, caps at 24, uses fixed seeds, and settles rewards once across both engines", () => {
+  const p = player();
+  startIdle(
+    p,
+    { region: "forest", balls: 10, great: 0 },
+    100,
+    "qa-session",
+    1234,
+  );
+  const before = clone(p);
+  assert.equal(settleIdle(p, engine, 100 + IDLE_DURATION - 1), false);
+  assert.deepEqual(p, before);
+  const other = clone(p);
+  settleIdle(p, engine, 100 + IDLE_DURATION);
+  settleIdle(
+    other,
+    { Battle: online.Battle, dex: online.Dex.mod("gen3") },
+    100 + IDLE_DURATION * 4,
+  );
+  assert.deepEqual(other, p);
+  assert.ok(
+    p.idleSummary.encounters.length > 0 &&
+      p.idleSummary.encounters.length <= 24,
+  );
+  assert.ok(
+    new Set(p.idleSummary.encounters.map((e) => e.species)).size > 1,
+    "tracking never forces the pool",
+  );
+  assert.equal(
+    p.idleSummary.research,
+    p.idleSummary.catches.reduce((n, c) => n + (c.duplicate ? 10 : 20), 0) +
+      p.idleSummary.encounters.filter((e) => e.result === "Defeated").length *
+        6,
+  );
+  assert.equal(p.idleSummary.reason, "Party fainted");
+  assert.equal(p.idleSummary.party[0].hp, 0);
+  assert.ok(p.idleSummary.evolutions.some((e) => e.to === "Ivysaur"));
+  assert.ok(p.pokedex.caught.includes("bulbasaur"));
+  assert.ok(p.pokedex.caught.includes("ivysaur"));
+  for (const encounter of p.idleSummary.encounters) {
+    assert.ok(
+      p.pokedex.seen.includes(
+        encounter.species.toLowerCase().replace(/[^a-z]/g, ""),
+      ),
+    );
+  }
+  const settled = clone(p);
+  assert.equal(settleIdle(p, engine, Infinity), false);
+  assert.deepEqual(p, settled);
+  acknowledgeIdle(p, "qa-session");
+  assert.equal(p.idleSummary.acknowledged, true);
+});
+test("elapsed idle results remain stable after a tracking change and do not grant rewards until settlement", () => {
+  const p = player();
+  const now = 100;
+  startIdle(
+    p,
+    { region: "forest", balls: 7, great: 2 },
+    now,
+    "progress-test",
+    1234,
+  );
+  const elapsed = now + 3 * IDLE_INTERVAL;
+  assert.equal(checkpointIdleChain(p, elapsed), true);
+  const before = clone(p);
+  const progress = idleView(p, engine, elapsed);
+  assert.ok(progress.encounters.length > 0);
+  assert.ok(progress.ballsRemaining < 9);
+  assert.deepEqual(p, before);
+  p.huntTarget = "Bulbasaur";
+  p.huntChain = { species: "Bulbasaur", count: 30 };
+  assert.deepEqual(
+    idleView(p, engine, elapsed).encounters,
+    progress.encounters,
+  );
+  settleIdle(p, engine, elapsed, "Location changed");
+  assert.deepEqual(p.idleSummary.encounters, progress.encounters);
+  assert.equal(p.idleSummary.ballsRemaining, progress.ballsRemaining);
+  assert.deepEqual(p.huntChain, { species: "Bulbasaur", count: 30 });
+});
+test("idle validates atomically, reserves balls, returns unused balls on location change and preserves active progression", () => {
+  const p = player();
+  const before = clone(p);
+  for (const body of [
+    { region: "bad" },
+    { region: "forest", balls: -1 },
+    { region: "forest", balls: 21 },
+    { region: "forest", balls: NaN },
+  ]) {
+    assert.throws(() => startIdle(p, body, 0, "id", 123));
+    assert.deepEqual(p, before);
+  }
+  startIdle(p, { region: "forest", balls: 7, great: 2 }, 100, "session", 7);
+  assert.equal(p.tickets, 6);
+  assert.equal(p.balls, 13);
+  assert.equal(p.great, 1);
+  p.party[0].xp = 20;
+  p.party[0].level = 17; // Active play progressed after the snapshot.
+  settleIdle(p, engine, 100 + IDLE_INTERVAL - 1, "Location changed");
+  assert.equal(p.idleSummary.encounters.length, 0);
+  assert.equal(p.balls, 20);
+  assert.equal(p.great, 3);
+  assert.equal(p.party[0].level, 17);
+  assert.equal(p.party[0].xp, 20);
+  assert.equal(p.huntChain.count, 40);
+  assert.throws(() => startIdle(p, { region: "forest" }), /Review/);
+});
+test("level-up HP preserves damage, never revives; level evolution fully heals and records lineage", () => {
+  const c = player(5).party[0];
+  c.xp = 90;
+  const max = valuesFor(c, engine.dex).stats.hp,
+    state = { hp: 7, maxhp: max };
+  const ev = [];
+  idleGrowth(c, 30, state, engine.dex, ev, 1);
+  assert.equal(state.hp, 7 + state.maxhp - max);
+  assert.equal(ev.length, 0);
+  state.hp = 0;
+  idleGrowth(c, 100, state, engine.dex, ev, 2);
+  assert.equal(state.hp, 0);
+  const evolving = player(15).party[0],
+    condition = {
+      hp: 1,
+      maxhp: valuesFor(player(15).party[0], engine.dex).stats.hp,
+    };
+  const needed = experienceNeeded(evolving);
+  idleGrowth(
+    evolving,
+    needed - Math.floor(needed * 0.9),
+    condition,
+    engine.dex,
+    ev,
+    3,
+  );
+  assert.equal(evolving.species, "Ivysaur");
+  assert.equal(condition.hp, condition.maxhp);
+  assert.equal(ev[0].to, "Ivysaur");
+});
+test("guest idle saves stay local; same-location active ticket preserves session, other location ends it", () => {
+  const map = new Map(),
+    storage = {
+      getItem: (k) => map.get(k) || null,
+      setItem: (k, v) => map.set(k, v),
+    },
+    client = createGuestClient(storage);
+  client.start("Bulbasaur");
+  let p = client.api("idle/start", { region: "forest", balls: 5, great: 0 });
+  const id = p.idleExpedition.id,
+    end = p.idleExpedition.endsAt;
+  assert.equal(p.tickets, 6);
+  assert.equal(p.balls, 5);
+  assert.equal(p.idleExpedition.seed, undefined);
+  p = client.api("expedition", { region: "forest" }).player;
+  assert.equal(p.tickets, 6); // active play is free
+  assert.equal(p.idleExpedition.id, id);
+  assert.equal(p.idleExpedition.endsAt, end);
+  client.api("flee", {});
+  const unlocked = JSON.parse(storage.getItem(GUEST_KEY));
+  unlocked.player.trainer.xp = trainerThreshold(20);
+  unlocked.player.badges = ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth"];
+  storage.setItem(GUEST_KEY, JSON.stringify(unlocked));
+  p = client.api("expedition", { region: "coast" }).player;
+  assert.equal(p.tickets, 6);
+  assert.equal(p.idleExpedition, null);
+  assert.equal(p.idleSummary.reason, "Location changed");
+  assert.equal(p.idleSummary.encounters.length, 0);
+  assert.equal(p.balls, 10);
+  client.api("flee", {});
+  client.api("idle/ack", { id });
+  client.api("idle/start", { region: "cave", balls: 0, great: 0 });
+  const data = JSON.parse(storage.getItem(GUEST_KEY));
+  data.player.idleExpedition.startedAt -= IDLE_DURATION + 1;
+  data.player.idleExpedition.endsAt -= IDLE_DURATION + 1;
+  storage.setItem(GUEST_KEY, JSON.stringify(data));
+  const fresh = createGuestClient(storage);
+  p = fresh.api("me");
+  assert.ok(p.idleSummary.encounters.length > 0);
+  assert.equal(p.idleSummary.ballsSpent, 0);
+  const balance = p.research;
+  assert.equal(fresh.api("me").research, balance);
+});
+test("idle failed guest saves do not grant or reroll results on retry", () => {
+  let raw = null,
+    blocked = false;
+  const storage = {
+    getItem: () => raw,
+    setItem: (k, v) => {
+      if (blocked) throw Error("quota");
+      raw = v;
+    },
+  };
+  const c = createGuestClient(storage);
+  c.start("Squirtle");
+  c.api("idle/start", { region: "forest", balls: 0, great: 0 });
+  const data = JSON.parse(raw);
+  data.player.idleExpedition.startedAt -= IDLE_DURATION + 1;
+  data.player.idleExpedition.endsAt -= IDLE_DURATION + 1;
+  raw = JSON.stringify(data);
+  const before = raw;
+  blocked = true;
+  assert.throws(() => c.api("me"), /could not save/);
+  assert.equal(raw, before);
+  blocked = false;
+  const after = c.api("me");
+  assert.ok(after.idleSummary);
+  assert.equal(c.api("me").research, after.research);
+});
+
+test("tracked shiny encounters retain caught duplicates and are listed in the summary", () => {
+  const p = player(5);
+  p.party[0].xp = 0;
+  p.party.push({
+    id: "owned-pika",
+    species: "Pikachu",
+    level: 5,
+    xp: 0,
+    shiny: false,
+  });
+  startIdle(
+    p,
+    { region: "forest", balls: 20, great: 0 },
+    0,
+    "shiny-fixture",
+    2162, // Seed includes a successful shiny Pikachu catch with persisted gender traits.
+  );
+  settleIdle(p, engine, IDLE_DURATION);
+  assert.equal(p.idleSummary.catches[0].species, "Pikachu");
+  assert.equal(p.idleSummary.catches[0].shiny, true);
+  assert.equal(p.party.filter((c) => c.species === "Pikachu").length, 2);
+  assert.equal(
+    p.idleSummary.research,
+    p.idleSummary.encounters.reduce(
+      (n, e) =>
+        n + (e.result === "Caught" ? 10 : e.result === "Defeated" ? 6 : 0),
+      0,
+    ),
+  );
+  assert.equal(p.idleSummary.encounters[0].shiny, true);
+});
+test("changing idle destination settles the old run and starts the next atomically", () => {
+  const p = player();
+  startIdle(p, { region: "forest", balls: 5 }, 100, "old", 1);
+  const before = clone(p);
+  assert.throws(() => changeIdle(p, { region: "bad" }, engine, 101));
+  assert.deepEqual(p, before);
+  changeIdle(p, { region: "coast", balls: 5 }, engine, 101);
+  assert.equal(p.idleExpedition.region, "coast");
+  assert.equal(p.tickets, 5);
+  assert.equal(p.idleSummary.id, "old");
+  assert.equal(p.idleSummary.reason, "Location changed");
+  assert.equal(p.idleSummary.acknowledged, false);
+});
+
+test("idle borrows the current tracked boost without building or breaking the active chain", () => {
+  for (const { balls, seed, target } of [
+    { balls: 20, seed: 18252, target: "Pikachu" },
+    { balls: 0, seed: 1234, target: "Pikachu" },
+    { balls: 20, seed: 456, target: "Caterpie" },
+  ]) {
+    const p = player(30);
+    p.huntTarget = target;
+    p.huntChain = { species: target, count: 30 };
+    p.huntCatches = { [target]: 30 };
+    startIdle(
+      p,
+      { region: "forest", balls, great: 0 },
+      0,
+      "protected-chain",
+      seed,
+    );
+    // Active progress after starting idle must be the boost/preservation source at settlement.
+    p.huntChain.count = 31;
+    const before = clone(p.huntChain),
+      totals = clone(p.huntCatches);
+    settleIdle(p, engine, IDLE_DURATION);
+    assert.deepEqual(p.huntChain, before);
+    assert.deepEqual(p.huntCatches, totals);
+    assert.equal(p.idleSummary.chainBefore, 31);
+    assert.equal(p.idleSummary.chainAfter, 31);
+    assert.ok(p.idleSummary.encounters.length > 0);
+    if (!balls) assert.equal(p.idleSummary.catches.length, 0);
+  }
+});
+
+test("idle expeditions start from the team's lasting HP and PP and write what is left back", () => {
+  const p = player(30);
+  const c = p.party[0];
+  const max = valuesFor(c, engine.dex).stats.hp;
+  c.cond = { hp: Math.floor(max / 2), maxhp: max, pp: {}, at: 100 };
+  startIdle(p, { region: "forest", balls: 5, great: 0 }, 100, "hp", 99, engine.dex);
+  const start = p.idleExpedition.start[c.id];
+  assert.equal(start.hp, Math.floor(max / 2));
+  assert.ok(idleView(p, engine, 100).party[0].hp === start.hp);
+  settleIdle(p, engine, 100 + IDLE_DURATION);
+  const after = p.party[0];
+  assert.ok(after.cond, "the expedition writes the condition back");
+  assert.equal(after.cond.at, 100 + IDLE_DURATION);
+  assert.equal(after.cond.hp, p.idleSummary.party[0].hp);
+  assert.ok(after.cond.hp <= max && after.cond.hp >= 0);
+});
+
+test("an idle team that is all out of energy cannot head out, and a League run blocks idle", () => {
+  const p = player(30);
+  const c = p.party[0];
+  const max = valuesFor(c, engine.dex).stats.hp;
+  c.cond = { hp: 0, maxhp: max, pp: {}, at: 100 };
+  assert.throws(() => startIdle(p, { region: "forest", balls: 5 }, 200, "x", 1, engine.dex), /out of energy/);
+  c.cond = undefined;
+  p.leagueRun = { active: true, step: 0 };
+  assert.throws(() => startIdle(p, { region: "forest", balls: 5 }, 200, "x", 1, engine.dex), /League run/);
+});
+
+test("simulated idle teams still start at full strength", () => {
+  const p = player(30);
+  p.simulated = true;
+  startIdle(p, { region: "forest", balls: 5 }, 100, "sim", 5, engine.dex);
+  assert.equal(p.idleExpedition.start, undefined);
+});
+
+test("nobody in the party recovers while an idle expedition is out, and recovery restarts when it ends", async () => {
+  const { conditionNow } = await import("../shared/condition.js");
+  const p = player(30);
+  const c = p.party[0];
+  const max = valuesFor(c, engine.dex).stats.hp;
+  p.party.push({ ...clone(c), id: "bench", cond: { hp: 1, maxhp: max, pp: {}, at: 100 } });
+  c.cond = { hp: Math.floor(max / 2), maxhp: max, pp: {}, at: 100 };
+  startIdle(p, { region: "forest", balls: 5 }, 100, "freeze", 99, engine.dex);
+  const bench = p.party.find((x) => x.id === "bench");
+  assert.equal(bench.cond.hold, true);
+  assert.equal(conditionNow(bench, 100 + 3 * 60 * 60 * 1000, engine.dex).hp, 1); // hours later, no healing
+  settleIdle(p, engine, 100 + IDLE_DURATION);
+  const home = p.party.find((x) => x.id === "bench");
+  assert.equal(home.cond.hold, undefined);
+  assert.equal(home.cond.at, 100 + IDLE_DURATION); // recovery starts when it ends
+  assert.equal(conditionNow(home, 100 + IDLE_DURATION, engine.dex).hp, 1);
+  assert.ok(conditionNow(home, 100 + IDLE_DURATION + 15 * 60 * 1000, engine.dex).hp > 1);
+  assert.equal(p.party[0].cond.hold, undefined);
+});
+
+test("reviewing an idle summary fully heals the party once, but not mid-battle or while another expedition is out", async () => {
+  const { conditionNow } = await import("../shared/condition.js");
+  const make = () => {
+    const p = player(30);
+    const c = p.party[0];
+    const max = valuesFor(c, engine.dex).stats.hp;
+    c.cond = { hp: 3, maxhp: max, pp: {}, at: 100 };
+    startIdle(p, { region: "forest", balls: 5 }, 100, "heal", 9, engine.dex);
+    settleIdle(p, engine, 100 + IDLE_DURATION);
+    return p;
+  };
+  const healthy = (p) => {
+    const c = p.party[0];
+    const st = conditionNow(c, p.idleSummary.endedAt, engine.dex);
+    return st.hp === st.maxhp;
+  };
+  const busy = make();
+  assert.equal(healthy(busy), false);
+  acknowledgeIdle(busy, "heal", false); // a battle is under way
+  assert.equal(healthy(busy), false);
+  const p = make();
+  acknowledgeIdle(p, "heal", true);
+  assert.equal(healthy(p), true);
+  assert.equal(p.idleSummary.healed, true);
+  p.party[0].cond = { hp: 1, maxhp: 50, pp: {}, at: 5 };
+  acknowledgeIdle(p, "heal", true); // reviewing again heals nothing more
+  assert.equal(p.party[0].cond.hp, 1);
+});
+
+test("a review during a battle heals the party as soon as the battle is over", async () => {
+  const { applyPendingIdleHeal } = await import("../shared/idle.js");
+  const { conditionNow } = await import("../shared/condition.js");
+  const p = player(30);
+  const c = p.party[0];
+  const max = valuesFor(c, engine.dex).stats.hp;
+  c.cond = { hp: 3, maxhp: max, pp: {}, at: 100 };
+  startIdle(p, { region: "forest", balls: 5 }, 100, "later", 9, engine.dex);
+  settleIdle(p, engine, 100 + IDLE_DURATION);
+  acknowledgeIdle(p, "later", false); // mid-battle
+  assert.equal(p.idleHealPending, true);
+  assert.equal(applyPendingIdleHeal(p, true), false); // still fighting
+  p.party[0].cond = { hp: 5, maxhp: max, pp: {}, at: 1 };
+  assert.equal(applyPendingIdleHeal(p, false), true); // battle over
+  assert.equal(p.idleHealPending, undefined);
+  const st = conditionNow(p.party[0], 2, engine.dex);
+  assert.equal(st.hp, st.maxhp);
+  assert.equal(applyPendingIdleHeal(p, false), false); // only once
+});

@@ -1,0 +1,64 @@
+{
+  "notice": "Third-party Pokémon artwork; source availability does not grant Pokémon rights.",
+  "sources": [
+    {
+      "repo": "pokefirered",
+      "commit": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+      "path": "graphics/map_preview/viridian_forest/tiles.png",
+      "sha256": "1bd95b99d7c02f3a91bf161753dfc4c1f9f2dca645a085edc2c88b3ec544f64d",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/graphics/map_preview/viridian_forest/tiles.png"
+    },
+    {
+      "repo": "pokefirered",
+      "commit": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+      "path": "graphics/map_preview/viridian_forest/tilemap.bin",
+      "sha256": "0d1f5bcbdca1583298e462f4534fc63ace529eb82f912c9dc590abc650e92778",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/graphics/map_preview/viridian_forest/tilemap.bin"
+    },
+    {
+      "repo": "pokecrystal",
+      "commit": "3c813b0b4d82b39bf62185aceffb76fd6026c70b",
+      "path": "gfx/pokegear/town_map.png",
+      "sha256": "5d33cbb6c1dd2e88c68d51942489ca8dc56217ffff8b8f1a7628d59f153c25fb",
+      "url": "https://github.com/pret/pokecrystal/blob/3c813b0b4d82b39bf62185aceffb76fd6026c70b/gfx/pokegear/town_map.png"
+    },
+    {
+      "repo": "pokecrystal",
+      "commit": "3c813b0b4d82b39bf62185aceffb76fd6026c70b",
+      "path": "gfx/pokegear/johto.bin",
+      "sha256": "d32fa5c06e8cf8a38caa290f677b5d292f411bf2a4661d4826d24ba83e69d7b3",
+      "url": "https://github.com/pret/pokecrystal/blob/3c813b0b4d82b39bf62185aceffb76fd6026c70b/gfx/pokegear/johto.bin"
+    },
+    {
+      "repo": "pokecrystal",
+      "commit": "3c813b0b4d82b39bf62185aceffb76fd6026c70b",
+      "path": "gfx/pokegear/pokegear.pal",
+      "sha256": "c9e7862f1d8309b12a27ccd76e33f5f13faa1aa445ed9da8fe75c0d73353e86f",
+      "url": "https://github.com/pret/pokecrystal/blob/3c813b0b4d82b39bf62185aceffb76fd6026c70b/gfx/pokegear/pokegear.pal"
+    },
+    {
+      "repo": "pokecrystal",
+      "commit": "3c813b0b4d82b39bf62185aceffb76fd6026c70b",
+      "path": "gfx/pokegear/town_map_palette_map.asm",
+      "sha256": "3434dc7d4b94fc99fd009038c4492a9fac6c13391692b7642f1dd7f9e7be37c7",
+      "url": "https://github.com/pret/pokecrystal/blob/3c813b0b4d82b39bf62185aceffb76fd6026c70b/gfx/pokegear/town_map_palette_map.asm"
+    }
+  ],
+  "outputs": [
+    {
+      "region": "kanto",
+      "description": "FireRed Viridian Forest entry panorama, original tilemap and embedded palette",
+      "sha256": "6a18db425c3e38cb14d9bf409405650e45182d73cde558434800100e48d8819b"
+    },
+    {
+      "region": "johto",
+      "description": "Crystal Johto Pokégear map, original tiles, tilemap and regional palettes",
+      "sha256": "b85f10a6748d7bb833eee09524b52e3ee6cf87b47345470498f14b49577ed866"
+    },
+    {
+      "region": "hoenn",
+      "description": "Emerald Petalburg City; original provenance in emerald asset manifest",
+      "sha256": "9ec0f4ae65beca22080fd24d03df55fe96905f5276d8ac2bfd3b1d3ff31e6ca3"
+    }
+  ]
+}

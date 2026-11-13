@@ -1,0 +1,105 @@
+// App icons retain original Emerald pixels and palette colors; only solid surrounds are custom.
+import { PNG } from "pngjs";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
+const icons = [
+  ["classic", "AppIcon", "public/emerald/items/poke_ball.png", [19, 45, 34]],
+  [
+    "bulbasaur",
+    "AppIconBulbasaur",
+    "public/sprites/gen3/bulbasaur.png",
+    [28, 63, 45],
+  ],
+  [
+    "charmander",
+    "AppIconCharmander",
+    "public/sprites/gen3/charmander.png",
+    [89, 40, 24],
+  ],
+  [
+    "squirtle",
+    "AppIconSquirtle",
+    "public/sprites/gen3/squirtle.png",
+    [24, 57, 89],
+  ],
+  [
+    "pikachu",
+    "AppIconPikachu",
+    "public/sprites/gen3/pikachu.png",
+    [89, 70, 24],
+  ],
+];
+await mkdir("public/app-icons", { recursive: true });
+const provenance = [];
+for (const [id, asset, file, color] of icons) {
+  const source = await readFile(file),
+    sprite = PNG.sync.read(source),
+    canvas = new PNG({ width: 1024, height: 1024 });
+  for (let i = 0; i < 1024 * 1024; i++) canvas.data.set([...color, 255], i * 4);
+  let left = sprite.width,
+    top = sprite.height,
+    right = 0,
+    bottom = 0;
+  for (let y = 0; y < sprite.height; y++)
+    for (let x = 0; x < sprite.width; x++)
+      if (sprite.data[(y * sprite.width + x) * 4 + 3]) {
+        left = Math.min(left, x);
+        top = Math.min(top, y);
+        right = Math.max(right, x);
+        bottom = Math.max(bottom, y);
+      }
+  const w = right - left + 1,
+    h = bottom - top + 1,
+    scale = Math.floor(640 / Math.max(w, h)),
+    dx = Math.floor((1024 - w * scale) / 2),
+    dy = Math.floor((1024 - h * scale) / 2);
+  for (let y = 0; y < h * scale; y++)
+    for (let x = 0; x < w * scale; x++) {
+      const si =
+          ((top + Math.floor(y / scale)) * sprite.width +
+            left +
+            Math.floor(x / scale)) *
+          4,
+        di = ((dy + y) * 1024 + dx + x) * 4;
+      if (sprite.data[si + 3])
+        canvas.data.set(sprite.data.subarray(si, si + 4), di);
+    }
+  const png = PNG.sync.write(canvas);
+  await writeFile(`public/app-icons/${id}.png`, png);
+  const dir = `ios/App/App/Assets.xcassets/${asset}.appiconset`;
+  await mkdir(dir, { recursive: true });
+  const filename = asset === "AppIcon" ? "AppIcon-512@2x.png" : "icon.png";
+  await writeFile(`${dir}/${filename}`, png);
+  await writeFile(
+    `${dir}/Contents.json`,
+    JSON.stringify(
+      {
+        images: [
+          { filename, idiom: "universal", platform: "ios", size: "1024x1024" },
+        ],
+        info: { author: "xcode", version: 1 },
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+  provenance.push({
+    id,
+    source: file,
+    sourceSha256: createHash("sha256").update(source).digest("hex"),
+    sha256: createHash("sha256").update(png).digest("hex"),
+  });
+}
+await writeFile(
+  "public/app-icons/sources.json",
+  JSON.stringify(
+    {
+      notice:
+        "Original Pokémon Emerald sprites/items from the bundled pinned catalog, enlarged over solid icon backgrounds. Third-party Pokémon artwork; preserve SPRITE-NOTICES.md.",
+      icons: provenance,
+    },
+    null,
+    2,
+  ) + "\n",
+);
+await import('./build-custom-icons.mjs');

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+server/data/
+.DS_Store
+.env
+.env.local
+playwright-report/
+test-results/
+ios/App/App/public/
+ios/App/App/capacitor.config.json

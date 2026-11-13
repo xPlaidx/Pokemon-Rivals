@@ -1,0 +1,562 @@
+// Player-facing release notes, newest first. Add an entry for every IPA build:
+// the "What's Changed" popup shows every entry newer than the last version the
+// player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
+export const changelog = [
+  {
+    version: "0.0.80",
+    items: [
+      "The Moves popup is clearer: the Pokémon's picture and name, a Known moves box, then Available moves. Pick a move to learn (green) and the move to forget (red), then tap Learn and confirm.",
+      "Every move has an info button with its type, power, accuracy, PP and a description. Egg moves are marked with a little egg.",
+      "Egg hatching: no more swaying. The egg jerks and cracks like the games, and the reveal changes with rarity, up to a golden show for legendary eggs. Egg moves show as pills.",
+      "The Moves and Held Item buttons on the Pokémon screen just say Moves and Held Item.",
+    ],
+  },
+  {
+    version: "0.0.79",
+    items: [
+      "The Pokémon detail screen has a Moves button next to Held item. The move manager now works like the level-up screen: tap a move to learn, then tap the move to forget. The Manage moves button at the bottom is gone.",
+      "An egg placed in the second or third incubator stays there instead of jumping to the first.",
+      "Egg hatching follows the game: the egg rocks and cracks a few times, flashes, and the Pokémon appears. You can skip it.",
+      "The Home card is now Up Next, and tapping it opens that Gym, the League or the Pokédex. Tapping a goal on the Goals card opens that goal.",
+      "Oak's Lab Next up card no longer swaps between two projects while you fund them.",
+    ],
+  },
+  {
+    version: "0.0.78",
+    items: [
+      "The level cap card on Home is now a Next card. It shows your next main goal, starting with the next Gym leader: what you still need, what you win, and your level cap. After the Gyms it points to the Elite Four, then the Pokédex.",
+      "Quest, chain and goal pictures suit what they are about: Gym Road shows Brock, Trainer Rank shows your own trainer, Catch report shows a Poké Ball, and so on. Everyday quests rotate through a small list of pictures.",
+      "Sprites in the quest and goal tiles are fitted so none touch the edge.",
+    ],
+  },
+  {
+    version: "0.0.77",
+    items: [
+      "On the Home party card, each Pokémon has an HP ring around it (green, yellow or red). A fainted Pokémon's whole circle turns red.",
+      "Claiming one of Oak's requests shows a reward popup, and claim popups now list eggs, better egg odds and incubator upgrades.",
+      "The Goals page shows your milestones, and the Goals card on Home shows your two nearest chains with progress bars.",
+      "Quest and goal pictures are a little larger.",
+      "A swipe from the left edge in the Supply Exchange goes back to Oak's Lab.",
+      "Simulated accounts: the test tools can now faint a Pokémon.",
+    ],
+  },
+  {
+    version: "0.0.76",
+    items: [
+      "Oak's Lab is simpler: a Next up card, then requests, then projects in three tracks with the locked ones folded away. What a project needs is shown as chips.",
+      "New Goals page (a card on Home) with your chains and milestones. The Journal now has Daily, Weekly and Legendary.",
+      "Quest cards are easier to read: reward chips with pictures, a thicker progress bar, and no \"In progress\" note. Quest pictures were updated too.",
+      "Your first incubator upgrade is the Magma Armor incubator, and the top one is the Flame Body incubator: on fire, and twice as fast.",
+      "Swipe egg popups down to dismiss them.",
+      "Simulated accounts get Test tools in Settings, and buttons to finish Oak requests and chain steps.",
+    ],
+  },
+  {
+    version: "0.0.75",
+    items: [
+      "Boxes are 6 by 4 and every box tile is the same size, empty or not, so tiles no longer change size when a Pokémon is added. You start with 30 boxes.",
+      "The egg button in the page header has some room around it, so it is no longer clipped when you scroll.",
+    ],
+  },
+  {
+    version: "0.0.74",
+    items: [
+      "The Collection box and the Day Care picker follow your app theme instead of staying green.",
+    ],
+  },
+  {
+    version: "0.0.73",
+    items: [
+      "The Day Care is back. Oak unlocks it (and a second pair later). Leave Pokémon there to train, and a male and a female of one species, or a Ditto with anything else, can leave an egg. Open it with the Day Care button on the Eggs page, or Send to Day Care on a Pokémon.",
+      "Choosing a Day Care Pokémon uses a Collection-style page with your party and boxes. The Collection box has a new look to match.",
+      "Eggs no longer come from a pair in your party. There is a new notification when the Day Care has an egg, and the 2-a-day limit on notifications is gone.",
+      "Oak has two long egg quests in the Journal: Egg Study (better egg odds) and Incubator Trials (Silver, then Gold incubators that hatch eggs faster).",
+      "Waiting eggs are small cards, three to a row, with Incubate and Sell in a popup. Drag eggs to reorder them or swap them with incubators.",
+      "Fainted Pokémon show Revived in N min, then Fully healed in N min. In the Bag, the Pokémon picker appears under the item.",
+    ],
+  },
+  {
+    version: "0.0.72",
+    items: [
+      "Waiting eggs are small cards, three to a row. Tap one to Incubate or Sell it; the popups close with the X in the corner.",
+      "Drag eggs to reorder them, drop one on an incubator to put it in or swap it, or drag an incubator egg onto a waiting egg to swap.",
+      "Dragging an egg no longer swipes back.",
+    ],
+  },
+  {
+    version: "0.0.71",
+    items: [
+      "The yellow light on each incubator is now a progress bar that fills as the egg hatches.",
+      "Waiting eggs sit a little lower in their cards, and the Breeding text is gone from the Eggs page.",
+      "A fainted Pokémon shows 0 HP and \"Revived in N min\", then \"Fully healed in N min\", counting down on screen.",
+      "In the Bag, the Pokémon picker for an item appears right under that item.",
+    ],
+  },
+  {
+    version: "0.0.70",
+    items: [
+      "Waiting eggs show how far along they are (for example 25% hatched) instead of a source tag.",
+      "The egg picture sits level with the text on each waiting card.",
+    ],
+  },
+  {
+    version: "0.0.69",
+    items: [
+      "Eggs are named by rarity only (Common, Uncommon, Rare, Legendary), and the egg pictures in the waiting list fit their cards.",
+      "Tapping Incubate when every incubator is full asks which egg to swap it with.",
+    ],
+  },
+  {
+    version: "0.0.68",
+    items: [
+      "Sell buttons for eggs are red, including the confirm button.",
+      "In the incubator popup, Swap egg is now Swap and Take out is now Remove.",
+      "The egg in the incubator and sell popups is smaller so it no longer touches the text.",
+    ],
+  },
+  {
+    version: "0.0.67",
+    items: [
+      "Eggs now float inside their incubators with a soft sway, and a new egg drops into place.",
+      "Tapping an incubator opens a popup. An empty one lists your waiting eggs and one tap puts an egg in. A full one has Swap egg, Take out and Sell.",
+      "Waiting eggs are shorter rows with Incubate and Sell side by side.",
+    ],
+  },
+  {
+    version: "0.0.66",
+    items: [
+      "The Eggs page has glass incubators: a dome on a warm pad for each slot, empty when free and holding the egg when in use.",
+      "Tap an incubator to see the egg's progress, swap it for another egg, take it out or sell it. Tap an empty one to choose an egg to incubate.",
+      "Eggs waiting are shown as simple rows with Incubate and Sell.",
+    ],
+  },
+  {
+    version: "0.0.65",
+    items: [
+      "Eggs no longer show how long they take to hatch or how much time is left. You still see the progress bar.",
+      "Selling an egg asks you to confirm first, then tells you how many research points Professor Oak paid.",
+      "The Eggs page shows an incubator for each slot: empty when free, with the egg inside when in use.",
+      "Egg colours: only the spots change with rarity. Legendary eggs keep their glow. The egg is centred in its circle.",
+      "Tapping a Finish your battle first notice takes you back to that battle.",
+    ],
+  },
+  {
+    version: "0.0.64",
+    items: [
+      "When all your Pokémon faint, the battle says your trainer name blacked out.",
+      "Fixed a Pokémon coming back almost at once after fainting a second time. A fainted Pokémon now stays at 0 HP for 30 minutes, then heals over 30 more.",
+      "Party HP bars are green, yellow or red, like in battle.",
+      "Battle speed is now 0.5x, 1x, 2x or 3x.",
+      "Eggs have a taller, more egg-like shape.",
+    ],
+  },
+  {
+    version: "0.0.63",
+    items: [
+      "Every move a Kanto Pokémon can learn now has its own battle animation, built from the Emerald game's own scripts (326 moves), with the original backgrounds for Psychic, Ghost, Dark, Thunder, Ice and more.",
+      "Multi-hit moves play their animation once for each hit. Fly, Dig, Dive and Bounce hide the user until the attack lands.",
+      "New Battle speed setting (Settings > Battle Settings): 1x, 1.5x, 2x or 3x for animations and pauses in battle.",
+      "Eggs use the Emerald egg sprite, tinted by rarity, with crack frames as they near hatching. How eggs work shows once, then lives in Settings.",
+      "Choose your trainer picture (Brendan, Red or Leaf) in the Trainer ID popup; it shows in the header, battles and the Pokédex.",
+      "Oak's requests and projects have clearer labels (Progress, Reward, Time left, Funded, Needs).",
+      "Home header rings back on one row, the Research card always opens Oak's Lab, the Kanto list filters line up, and the location page has a compact Levels / Explore / Idle row.",
+      "Back swipe preview refreshes properly, and the Up next carousel no longer starts a back swipe.",
+      "Status moves with no effect of their own no longer flash a blue ring, and battle text sizes are back to normal.",
+    ],
+  },
+  {
+    version: "0.0.62",
+    items: [
+      "The egg circle moved from the Home header to the top of My Pokémon, so the Home header no longer overlaps on smaller iPhones. The Eggs page has a clearer empty state and a How eggs work section.",
+      "Welcome screen: on iPhone it now goes straight to Play as guest and Restore from a backup.",
+      "If something goes wrong, you now see a Reload screen instead of a blank one. Your save is not touched.",
+      "Trainer ID popup: a Settings button next to Close, and all eight badges on one row.",
+      "Battles: the catch message names the Pokémon, the HP box shows the new max HP after a level-up, and stats that did not grow no longer show a 0.",
+      "Popups for catches and rewards have a Done button at the bottom.",
+      "Professor Oak no longer asks for Pokémon above your level cap or in places you cannot reach yet. A request you already have stays until it ends or you skip it.",
+      "Up next no longer suggests places still locked by Trainer level.",
+      "Journal: unfinished goals say In progress, and Claim All only shows when something is ready.",
+      "Supply Exchange: a Buy button you cannot use is easier to read.",
+      "Location pages: Explore is the main button, and a place with one encounter method shows it as plain text.",
+      "Fixes for small iPhones: the Kanto badge strip, the welcome tour's badges and buttons, and small text across the main screens.",
+      "Notices no longer cover the Back button on inner pages.",
+    ],
+  },
+  {
+    version: "0.0.61",
+    items: [
+      "iPhone notifications: turn on App Notifications in Settings to be told when an idle expedition finishes, new daily goals are ready (and on Mondays the new week), an egg is ready to hatch, tickets are full, a trainer is ready for a rematch, or you have been away 3 days. Each kind has its own switch, quiet hours (10 PM to 8 AM by default) and at most 2 a day. Tapping one opens the right screen.",
+      "Eggs: a new egg circle in the top right of the header shows the egg closest to hatching and livens up as it gets close. Tap it to open the Eggs page. Eggs hatch with real time in an incubator plus your wins (every catch or defeat, idle too), so you can wait, grind or mix.",
+      "Four egg rarities: Common, Uncommon, Rare and Legendary (the rarer, the longer they take). Better eggs hatch Pokémon with better stats, egg moves and a bigger shiny chance.",
+      "Get eggs from breeding (a male and a female of one species, or a Ditto, in your team), idle expeditions (4% to 6%), Gym badges, the Champion, quests and Oak requests. Two new Oak projects add incubators. You can sell eggs to Professor Oak for research, but never buy them.",
+    ],
+  },
+  {
+    version: "0.0.60",
+    items: [
+      "Daily and weekly goals: each shows 4 goals drawn from a bigger pool (water, grass, bug and flying catches, Normal-type defeats, idle catches, collector and terrain goals and more). The set is picked by date, stays the same all day and avoids repeating yesterday's.",
+      "Professor Oak's requests: two small asks at a time in Oak's Lab (sightings, Dex gaps, type, level, rarity, habitat and evolution), each open 3 days, with one free skip a day. They pay research and sometimes a rare item.",
+      "Three new Journal chains: Away Team (idle expeditions), Trainer Circuit (trainer wins) and Shiny Hunter (shinies).",
+      "Quest tuning: count goals grow with your level, rewards grow with level, Poké Balls become Great Balls from Lv. 30 and Rare Candy joins bigger goals from Lv. 40.",
+      "Harder quests, chains, Oak requests, Gym badges, the Champion and finished Oak projects now pay Ultra Balls, Expedition tickets and other rare items. Ultra Balls arrive as Great Balls until Oak's Ultra Ball research is done.",
+      "Anything that does not fit (tickets over 10, stacks over 99) is paid back as research points at its Supply Exchange price.",
+      "Master Ball: never fails to catch a wild Pokémon. Only the rarest rewards give one: becoming Champion, finishing Field Notes, Trainer Rank or Shiny Hunter, Oak's Champion's gear project, or 30,000 research once a week.",
+      "Oak's project cards show their completion bonus.",
+    ],
+  },
+  {
+    version: "0.0.59",
+    items: [
+      "Gym trainers: each Gym now has its trainers (Pewter 1, Cerulean 2, Vermilion 3, Celadon 4, Fuchsia 5, Saffron 5, Cinnabar 6, Viridian 6). Beat them in order, once, before the leader unlocks. Your Pokémon keep the HP and PP each fight leaves them.",
+      "Elite Four run: the Pokémon League has a League run. It costs 1 ticket every attempt, gives one full heal, then the Elite Four and the Champion are fought back to back with HP and PP carried through and no recovery until the run ends. Items work between fights. A loss or leaving ends the run.",
+      "Idle expeditions now start from your Pokémon's current HP, PP and status, and nobody in the party recovers while one is out. Tapping Done on the summary fully heals your party (right after a battle if you are in one).",
+      "Legendary permit research now needs Gym badges (Articuno and Zapdos 6; Moltres, Mewtwo and Mew 8), shown as an objective in the Journal.",
+    ],
+  },
+  {
+    version: "0.0.58",
+    items: [
+      "Learning a move: the new move shows as a card and you tap one of your current moves to forget it, instead of using a dropdown. The buttons are evenly spaced.",
+      "Locations: places you have not explored say Not explored yet, and each chapter explains what explored means. A Gym counts as explored once you earn its badge, and the Pokémon League once you beat the Champion.",
+      "Locations: the pin button moved onto the location page, at the top right of the scenery.",
+      "Locations: Expeditions now lines up under the Kanto or location title.",
+      "Locations: Wild levels is now Encounter Levels, and Entry reads Explore: Free and Idle: 1 Ticket.",
+    ],
+  },
+  {
+    version: "0.0.57",
+    items: [
+      "Locations: the pin button is now a star (gold when pinned), and a pinned location is the first card in Up next.",
+      "Up next now shows pinned places, places you have not visited and places with the most to catch or beat; recent places are gone from it.",
+      "Locations: the Show locked button is gone. The note at the bottom of the list shows or hides locked locations, and a chapter that is fully locked shows a lock.",
+      "Locations: New Pokémon here is now a Poké Ball button that highlights when it is on, and the sort options no longer start with “Sort:”.",
+    ],
+  },
+  {
+    version: "0.0.56",
+    items: [
+      "Ocean is now the default colour theme. If you already picked a theme, it stays.",
+      "The opening loading screen now matches your colour theme.",
+      "Locations: the Caught count was always 0; it now counts the Pokémon you have caught there.",
+      "Locations: the Caught and trainers-left labels no longer run together.",
+    ],
+  },
+  {
+    version: "0.0.55",
+    items: [
+      "Locations: the Kanto page is now grouped into chapters by Gym progress (your current chapter open, earlier ones collapsed), with locked places hidden behind a Show locked switch.",
+      "An Up next strip at the top shows new, pinned and recently visited locations; star a location to pin it.",
+      "Each location shows how many of its Pokémon you have caught and how many trainers are left. New Pokémon here filters to places with Pokémon you have not caught, and you can sort by game order, recently visited or most to do.",
+      "Status conditions (burn, paralysis, poison, sleep, freeze) now carry into the next battle and clear after 15 minutes; Full Heal cures them from the Bag.",
+      "The Bag's Sort by dropdown now comes before Show.",
+    ],
+  },
+  {
+    version: "0.0.54",
+    items: [
+      "Lasting HP and PP: after a battle your Pokémon keep the HP and PP they have left, and recover to full over 30 minutes. A fainted Pokémon stays down for 30 minutes, then revives and heals over 30 more. Wild and trainer battles start from what you have left.",
+      "Your Pokémon list shows live HP and how long until a Pokémon is fully recovered (or back up).",
+      "The Bag has a Healing category. Potions, Super and Hyper Potions and the new drinks (Fresh Water, Soda Pop, Lemonade, Moomoo Milk) can be used from the Bag, along with Revive, Ether, Elixir, Max Elixir, Sacred Ash and the Pokémon Center Voucher.",
+      "Professor Oak's Lab: a new Pokémon Center partnership project sells Vouchers that fully heal your whole party (up to 2 a day), and Revive, Ether, Elixir and the drinks join the Supply Exchange.",
+      "Rare healing items (Max Revive, Max Elixir, Revival Herb, Sacred Ash) are now chain rewards.",
+    ],
+  },
+  {
+    version: "0.0.53",
+    items: [
+      "Shiny catches now burst twinkling stars instead of confetti.",
+      "The battle result card no longer scrolls sideways; it only scrolls up and down.",
+    ],
+  },
+  {
+    version: "0.0.52",
+    items: [
+      "After a battle, rewards, EXP and level-ups now share one result card. Only the Pokémon that ended the battle shows its EXP; the rest are covered by “Your Pokémon gained EXP!”. A Pokémon that levels up gets a row with all six stats, anything it learned, and the keep-or-replace question if it already knows four moves. Prefer the old two screens? Turn off Single result card in Settings, Battle Settings.",
+      "A sleeping Pokémon that tries to move now says it is fast asleep (plus fell asleep, woke up, paralyzed, frozen, flinch and recharge).",
+      "Fixed the glitch where a trainer's next Pokémon showed up in the HUD before it was sent out.",
+      "Battle text no longer runs several notices together; it just says what a Pokémon learned.",
+      "Research complete, milestone and research objective notices wait until the battle is over instead of interrupting it.",
+      "Confetti is only for catches, shinies, evolutions, badges and the welcome tour.",
+      "Going back from the Supply Exchange returns to Professor Oak's Lab.",
+      "Bag: a filter dropdown (default All) and a Sort by Type or Name.",
+      "Learned moves read “<Pokémon> learned <Move>!”, and a Pokémon with four moves is asked whether to replace one.",
+      "Manage moves no longer has the move-to-party button.",
+    ],
+  },
+  {
+    version: "0.0.51",
+    items: [
+      "Tap any item to see what it does: Supply Exchange, Bag, rewards, finds and more now open an item description.",
+      "Shiny Charm: doubles your shiny odds, in active play and on idle expeditions. Earn it by finishing the Field Notes chain (complete the Kanto Pokédex). It lives in a new Charm tab in the Bag.",
+      "Journal: Claim All replaces the Completed button and claims every ready daily, weekly and chain reward at once.",
+      "Journal tab counts now sit on the corner of each tab so four tabs no longer crowd them.",
+      "The green New badge is just the word NEW.",
+    ],
+  },
+  {
+    version: "0.0.50",
+    items: [
+      "Professor Oak's Lab: six new follow-up research projects open as you level up, earn Gym badges and reach milestones, unlocking 21 new Supply Exchange items (Hyper Potion, X Defend, X Speed, type-boosting held items, Shell Bell, Scope Lens, Quick Claw, Focus Band and Choice Band) and higher daily ticket and ball limits.",
+      "Milestones: seven milestones (first badge, 10 locations, 50 Pokédex entries, a Lv. 50 Pokémon, a shiny, a legendary, all 8 badges) with a popup when you reach one.",
+      "Journal: a new Chains tab (Field Notes, Trailblazer, Gym Road, Trainer Rank) where each step opens after the last, plus extra daily and weekly goals that open and grow as your Trainer level rises.",
+      "New quests, chains and research projects show a green “New” badge, with a dot on the Home Research and Journal cards.",
+      "Legendaries: only one of each can be caught, they use their cartridge levels (Mew is Lv. 30), and Mewtwo's investigation counts Pokédex entries.",
+      "Idle expedition summary: a new “Trainers fought” card shows the trainer you faced, the result, rewards and their Pokémon.",
+      "Popups no longer swipe away when you touch a scrolling area.",
+      "Settings: you can now reset a guest account as well as a simulated one.",
+      "The opening animation uses your Appearance, Color theme and tint.",
+      "Pressing and holding no longer highlights the interface like text.",
+    ],
+  },
+  {
+    version: "0.0.49",
+    items: [
+      "Swiping back: the page now slides fully off the screen at speed instead of crawling and popping away at the right edge.",
+    ],
+  },
+  {
+    version: "0.0.48",
+    items: [
+      "Swiping back: fixed the flash at the end of the swipe. The screen you swipe back to now stays in place, tab bar included, until the real screen is ready.",
+    ],
+  },
+  {
+    version: "0.0.47",
+    items: [
+      "Swiping back: fixed a one-frame blank flash of the list you swipe back to.",
+    ],
+  },
+  {
+    version: "0.0.46",
+    items: [
+      "Swiping back no longer flashes at the end: the screen underneath stays steady until the real screen has finished painting.",
+    ],
+  },
+  {
+    version: "0.0.45",
+    items: [
+      "Supply Exchange: “Exchange limit reached” and similar notes now line up under the points cost.",
+    ],
+  },
+  {
+    version: "0.0.44",
+    items: [
+      "Supply Exchange: tapping Buy opens a confirmation screen showing the cost and your research points before and after.",
+      "A line now separates Expedition Ticket and Rare Candy from the other Supply Exchange items.",
+      "The Dynamic Island Pokémon toggle's Charmander sits in a green tile like the other toggles.",
+      "Battle Settings description is shorter, and Liquid Glass moved above App icons in Appearance.",
+      "The “A wild Pokémon is waiting!” card is back to its original size, with a slightly larger sprite.",
+    ],
+  },
+  {
+    version: "0.0.43",
+    items: [
+      "Welcome tour: screens fill the page, every new game picks its partner and names its rival there, and Next plays any example you skipped.",
+      "The tour's set-up step now includes the Battle Border style and colour.",
+      "Nine new Battle Border styles, with a live preview.",
+      "Supply Exchange: “Expedition Ticket” with new art, shown first with Rare Candy.",
+      "Settings: the sound, battle audio and Dynamic Island cards match the other rows, and the Dynamic Island icon is Charmander.",
+      "Battle Controls dropdowns are all the same width and line up.",
+      "Sounds, battle audio and Dynamic Island toggles were removed from the Appearance and Battle Settings pages.",
+      "Log out is solid red in the confirmation popup.",
+      "The “A wild Pokémon is waiting!” card has a larger sprite.",
+      "The party-rearrange notice uses the battle icon.",
+      "Reward values (research points, trainer EXP) line up.",
+    ],
+  },
+  {
+    version: "0.0.42",
+    items: [
+      "New Welcome tour: pick your partner, play with catching, badges, expeditions and the Journal, and set up themes, sounds and haptics.",
+      "Settings has a new look with a profile card, quick switches and grouped sections, plus a What's New page.",
+      "Log out is red and asks you to confirm.",
+      "A green dot flags the Research card when the Supply Exchange has new items.",
+      "“A wild Pokémon is waiting!” now has an exclamation point.",
+      "The What's Changed popup shows right away on a new build, and the check marks in round badges are easier to read.",
+      "Trying to rearrange your party during a battle shows a short notice.",
+      "The trainer's Poké Ball throw is reworked toward the cartridge.",
+      "Battle rewards: the scrollbar no longer overlaps the card, research uses the flask icon, and the “+” sits against the number.",
+      "Back swipes are more reliable and no longer reveal the wrong screen after a quick tap.",
+    ],
+  },
+  {
+    version: "0.0.41",
+    items: [
+      "Your trainer is in the arena from the start of a battle.",
+      "The Poké Ball is thrown from the trainer's hand when the arm swings, then the trainer steps away.",
+    ],
+  },
+  {
+    version: "0.0.40",
+    items: [
+      "Popups hold the page still: the screen behind them no longer scrolls.",
+      "Swipe a popup away in any direction to dismiss it, in addition to the X, Done and tapping outside.",
+      "Supply Exchange popups are simpler: “+1 Water Stone” with a green check.",
+    ],
+  },
+  {
+    version: "0.0.39",
+    items: [
+      "Expedition History: a new button at the bottom of Expeditions lists your past idle expeditions.",
+      "The “Last idle expedition” card on Home goes away once you've reviewed it.",
+      "Locked region cards and locations no longer flash bright and then dim when the page loads.",
+    ],
+  },
+  {
+    version: "0.38",
+    items: [
+      "With an encounter or battle in progress, the Battle tab opens that battle.",
+      "The encounter popup shows the opponent's sprite, with Resume on the left and Run on the right.",
+      "The Badges card no longer touches the in-progress encounter banner.",
+    ],
+  },
+  {
+    version: "0.37",
+    items: [
+      "Starting an Explore or Idle with a wild encounter in progress opens a Resume / Run popup.",
+      "Using items, claiming rewards, buying at the lab or changing your party during a battle opens the same popup instead of showing a warning.",
+      "The “A wild Pokémon is waiting” Resume / Run banner now shows on every Expeditions screen.",
+    ],
+  },
+  {
+    version: "0.36",
+    items: [
+      "The Resume button is back beside your name on Home, right-aligned.",
+      "Header: the trainer name, Daily/Weekly labels and ticket timer are aligned and the same size; the rings and ticket pill are larger.",
+    ],
+  },
+  {
+    version: "0.35",
+    items: [
+      "Home: the Daily and Weekly rings moved into the header, between the logo and the ticket count.",
+      "Fixed pages replaying their entrance animation shortly after swiping back.",
+    ],
+  },
+  {
+    version: "0.34",
+    items: [
+      "Swiping back to Home no longer glitches: the top bar shows during the swipe and Home doesn't replay its entrance animation afterwards.",
+    ],
+  },
+  {
+    version: "0.33",
+    items: [
+      "The Daily ring opens the Journal's Daily tab and the Weekly ring opens its Weekly tab.",
+      "Customize Home: dragging a card no longer scrolls the page; drag near the top or bottom edge to scroll.",
+    ],
+  },
+  {
+    version: "0.32",
+    items: [
+      "Home: separate Daily and Weekly rings that fill as you finish quests.",
+      "Customize Home: hold and drag cards to reorder them, like the Pokémon tab.",
+      "The battle shutter is now a real transition: it closes over your screen, then opens onto the battle.",
+      "Fixed error messages failing to appear.",
+    ],
+  },
+  {
+    version: "0.31",
+    items: [
+      "Home: a daily quest ring beside your name opens the Journal.",
+      "Home: a Level cap strip shows your cap, your highest level and what raises it.",
+      "Home: a Ready card appears when expedition results or quest rewards are waiting.",
+      "Press and hold your trainer sprite on Home to move or hide cards.",
+      "The battle shutter entrance is back and plays reliably.",
+      "The “already caught” Poké Ball now sits at the start of the HP row.",
+      "Logout and Reset simulated account moved from Trainer ID to Settings.",
+    ],
+  },
+  {
+    version: "0.30",
+    items: [
+      "Springy overscroll now moves only the content; the page heading row stays put.",
+    ],
+  },
+  {
+    version: "0.29",
+    items: [
+      "Evolutions now appear first, before level-ups, rewards and other popups.",
+      "Battle entrance plays once and smoothly (the extra shutter animation is gone).",
+      "Wild battles now show the Poké Ball for any species you have caught.",
+      "Springy overscroll replaces pull-to-refresh; the Home \"Next up\" card is removed.",
+      "Post-battle rewards card fits the space above Next / Return, and only the card scrolls.",
+      "Fixed a stray border inside reward popups.",
+    ],
+  },
+  {
+    version: "0.28",
+    items: [
+      "Premium polish: richer haptics, soft interface sounds (switch in Appearance), confetti for rewards, level-ups, catches and badges, count-up numbers, springy popups and a shutter entrance into battles.",
+      "Home has a time-of-day greeting, a \"Next up\" suggestion and a breathing lead Pokémon. Pull down to refresh.",
+      "New players get a Welcome tour (replay it from Settings).",
+      "Buy Expedition Tickets with research at Professor Oak's Lab, or tap the ticket count at the top.",
+      "Rare Candy from catches and idle expeditions now lands in your Bag and can be used.",
+      "Idle plan: the Don't show again checkbox now keeps a short Start popup with your balls; turn the full plan back on in Settings → Battle.",
+      "Idle expedition card on Home shows the Pokémon caught so far.",
+      "Wild battles show a Poké Ball by the name of Pokémon you have already caught.",
+      "Multiple level-ups after a battle show on one scrolling screen; Next and Return stay pinned at the bottom.",
+      "Dynamic Island Pokémon can be turned off in Appearance.",
+      "Fixes: rival name Save, Appearance title alignment, Default symbol tint swatch, Trainer EXP icon size, catch ball position, landscape location page and header.",
+      "Legendary Journal and Backup text condensed.",
+    ],
+  },
+  {
+    version: "0.27",
+    items: [
+      "What's Changed popup: see what is new after every update.",
+      "Caught screen shows Pokémon sprites for EXP gained, plus the trainer portrait for Trainer EXP.",
+      "Post-battle Next and Return buttons sit at the bottom while rewards scroll above them.",
+      "Active exploring no longer costs tickets. Tickets are for idle expeditions and rematches (2 a day, up to 10).",
+      "No more waiting after losing a trainer battle.",
+      "Tap your trainer avatar to see your Trainer ID card; press and hold the Battle tab to jump to Settings.",
+      "Level caps: Pokémon stop levelling at the strongest Pokémon of the next Gym leader until you earn that badge.",
+      "Balls: 10 free Poké Balls each day, 2–5 from trainer wins, and Poké Balls and Great Balls can be bought with research at Oak's Lab.",
+    ],
+  },
+  {
+    version: "0.26",
+    items: [
+      "Name your rival: Settings → Trainer ID.",
+      "Level-up and Caught cards share the new rewards card look.",
+      "Idle expedition plan has a “Don't show this again” option and shows how many balls you own.",
+      "Fixed the rival's next Pokémon appearing low and hidden after a faint.",
+    ],
+  },
+  {
+    version: "0.25",
+    items: [
+      "Gym locations show the leader and badge, e.g. “Brock · Boulder Badge”.",
+      "Settings → Trainer ID shows your full badge case.",
+    ],
+  },
+  {
+    version: "0.24",
+    items: [
+      "Gyms and badges: beat the 8 Kanto Gym leaders, then the Elite Four and the Champion.",
+      "New locations unlock as you earn badges and are marked “New”.",
+    ],
+  },
+  {
+    version: "0.23",
+    items: [
+      "Trainer portraits on trainer rows, send-outs, rewards and idle trainer results.",
+    ],
+  },
+];
+// Versions: alpha 0.0.x, beta 0.x.x, final x.x.x. Old two-part alphas such as
+// "0.38" count as 0.0.38.
+export const versionParts = (v) => {
+  const p = String(v)
+    .replace(/[^0-9.]/g, "")
+    .split(".")
+    .map((n) => parseInt(n, 10) || 0);
+  return p.length >= 3 ? p.slice(0, 3) : [0, 0, p[1] || p[0] || 0];
+};
+export const versionNumber = (v) => {
+  const [a, b, c] = versionParts(v);
+  return a * 1e12 + b * 1e6 + c;
+};
+export const releaseLabel = (v) => {
+  const [a, b] = versionParts(v);
+  return a === 0 && b === 0 ? `Alpha ${v}` : a === 0 ? `Beta ${v}` : `Version ${v}`;
+};

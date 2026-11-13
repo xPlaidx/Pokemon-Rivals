@@ -1,6 +1,13 @@
 # Development
 
-How Pokémon Rivals is built. The source code and the bundled game assets are **not** stored in this repository (see [Credits & legal](CREDITS.md)); this page documents the architecture and release process for testers and for future contributors.
+How Pokémon Rivals is built. The app (frontend), the game server (backend) and the shared game rules are in the [`app/`](../app) folder of this repository, bundled artwork and audio included. Because those assets are third-party material (see [Credits & legal](CREDITS.md)), **this repository must stay private**: do not make it public without removing the bundled assets first. This page documents the architecture and release process for testers and for future contributors.
+
+## Source in this repository
+
+- `app/` holds one project: the React/Vite app and its iOS shell (`src/`, `ios/`, `public/`), the Node server (`server/`), the shared rules (`shared/`), tests and scripts. Everything under `app/` is copied from the working folder on the developer's Mac by `scripts/sync-to-github.sh`, which never pushes by itself.
+- Not included: `node_modules/`, build output (`dist/`, the iOS build and archives), server data (`server/data/`, the SQLite database), `.env` files, screenshots and scratch work.
+- To run it: `cd app && npm ci && npm run dev` (app), `npm start` (server, set `RIVALS_DATA_DIR`), `npm test`. See `app/README.md` and `app/.env.example`.
+
 
 ## Stack
 

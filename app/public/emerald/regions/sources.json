@@ -1,0 +1,128 @@
+{
+  "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "notice": "Original Emerald starter sprite pixels and palettes; third-party Pokémon material. See ../navigation-art.json for full input provenance.",
+  "assets": [
+    {
+      "path": "emerald/regions/kanto.png",
+      "sha256": "70e3d430c51894d5b703fa6d93aa0ca99c1c34adbdf7600f4b54916ea39b2c81",
+      "region": "kanto",
+      "starters": [
+        "bulbasaur",
+        "charmander",
+        "squirtle"
+      ]
+    },
+    {
+      "path": "emerald/regions/johto.png",
+      "sha256": "d7238bb7ac87c9b837ce6b80a1188cb8025004f924d95447875d2b7d0c342377",
+      "region": "johto",
+      "starters": [
+        "chikorita",
+        "cyndaquil",
+        "totodile"
+      ]
+    },
+    {
+      "path": "emerald/regions/hoenn.png",
+      "sha256": "3252850a38c183ee1566efda633bd87aaab0856a3fb94fc904e0899478745af4",
+      "region": "hoenn",
+      "starters": [
+        "treecko",
+        "torchic",
+        "mudkip"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "path": "graphics/pokemon/bulbasaur/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/bulbasaur/front.png",
+      "sha256": "9314b1d08efa88f4e78eec7de6e50de0827d5f82694729ecac5c60a65b1c2705"
+    },
+    {
+      "path": "graphics/pokemon/bulbasaur/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/bulbasaur/normal.pal",
+      "sha256": "73e8f09d770c15c2afabd6bfb236a99ab8428b6cf6e8a0fe05a14cfcf8e077d0"
+    },
+    {
+      "path": "graphics/pokemon/charmander/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/charmander/front.png",
+      "sha256": "0d32638a98314b98c4d5f58f1b1749c7ae2a736630bed4a6ba226dc94cd1aaad"
+    },
+    {
+      "path": "graphics/pokemon/charmander/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/charmander/normal.pal",
+      "sha256": "f743c753e979d39cf792ff475724d8faa1ed3ea814a381bbcf9f1a80802492d0"
+    },
+    {
+      "path": "graphics/pokemon/squirtle/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/squirtle/front.png",
+      "sha256": "043069a5ad1866ccbee3a73dfa258bc87df61c49aae3370642b52153a4e67185"
+    },
+    {
+      "path": "graphics/pokemon/squirtle/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/squirtle/normal.pal",
+      "sha256": "556801ac11ad880a3a08766c28193d2e8f0f1943728a047c9b3b5ab05f5ac7c0"
+    },
+    {
+      "path": "graphics/pokemon/chikorita/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/chikorita/front.png",
+      "sha256": "dd685a839c922c78eb5012caefa7c08d1475f26832f9e21db067da69790a1d2e"
+    },
+    {
+      "path": "graphics/pokemon/chikorita/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/chikorita/normal.pal",
+      "sha256": "bc33ca84086f7c40e593513c739207a8cf83481777dce14ebb5c2073d2b01acc"
+    },
+    {
+      "path": "graphics/pokemon/cyndaquil/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/cyndaquil/front.png",
+      "sha256": "4bc6cd22d95b1259598dbb0ee1a25bb266a7ff117f584b842782a9ee4aa229c8"
+    },
+    {
+      "path": "graphics/pokemon/cyndaquil/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/cyndaquil/normal.pal",
+      "sha256": "f5f74a2564c9b661d0c9936bbf87c3f56e9f593ce18e34705a343dea4498ab47"
+    },
+    {
+      "path": "graphics/pokemon/totodile/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/totodile/front.png",
+      "sha256": "9e0453a6c9bb18e90865e4a010091be94aa5947be1c950527370068c114f03b0"
+    },
+    {
+      "path": "graphics/pokemon/totodile/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/totodile/normal.pal",
+      "sha256": "4e231ef0d69a9abf21619a59f3f49d10d608b5ef92735ddcc6cdf63cb783e47f"
+    },
+    {
+      "path": "graphics/pokemon/treecko/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/treecko/front.png",
+      "sha256": "76208df936a1b8c91f38f513c4b5c54b8bf840d6517e265f4e5dfd18b9546cf2"
+    },
+    {
+      "path": "graphics/pokemon/treecko/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/treecko/normal.pal",
+      "sha256": "089cf81ac519eedd265633b15d501fdc4dc1300a8b0eae463ce413080458e8e1"
+    },
+    {
+      "path": "graphics/pokemon/torchic/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/torchic/front.png",
+      "sha256": "bc15d6f17ece3b5a9f565b52827f440751be01226ea53a40c8d9f3c6dbb19b20"
+    },
+    {
+      "path": "graphics/pokemon/torchic/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/torchic/normal.pal",
+      "sha256": "83d8dd7b24bac3a06c2e1ba003d7ce2ae5509d457437cc5b96897a8ff3ec7d75"
+    },
+    {
+      "path": "graphics/pokemon/mudkip/front.png",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/mudkip/front.png",
+      "sha256": "096d9b1f4e8de55c284dae5a201b2e371ee15a5954b3e0b49cd5b7df77b61074"
+    },
+    {
+      "path": "graphics/pokemon/mudkip/normal.pal",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/mudkip/normal.pal",
+      "sha256": "cbc9d21b848b1b1026c99dc07bf426e91c87db3d10464740d36d98ba60d738a6"
+    }
+  ]
+}

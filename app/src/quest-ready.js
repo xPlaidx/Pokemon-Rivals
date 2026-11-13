@@ -1,0 +1,96 @@
+import { questGoals } from "../shared/research-quests.js";
+
+export const QUEST_SPECIES = {
+  catch: "Pidgey",
+  defeat: "Rattata",
+  explore: "Squirtle",
+  daily: "Bulbasaur",
+  types: "Eevee",
+  sweep: "Spearow",
+  specialist: "Jigglypuff",
+  veteran: "Growlithe",
+  marathon: "Nidoran♂",
+  campaign: "Machop",
+  survey: "Abra",
+  water: "Psyduck",
+  grass: "Oddish",
+  bug: "Caterpie",
+  flying: "Doduo",
+  poisonground: "Sandshrew",
+  elemental: "Pikachu",
+  rarefind: "Mankey",
+  normalfoe: "Meowth",
+  level20: "Arcanine",
+  level40: "Dragonair",
+  idlecatch: "Slowpoke",
+  collector: "Clefairy",
+  typefocus: "Ivysaur",
+  terrain: "Geodude",
+  idlehaul: "Snorlax",
+  notes: "Oddish",
+  trail: "Pidgey",
+  road: "Pikachu",
+  rank: "Eevee",
+  away: "Slowpoke",
+  circuit: "Machop",
+  sparkle: "Gyarados",
+  eggstudy: "Chansey",
+  incubatortrials: "Dratini",
+};
+// Pictures that suit a quest better than a Pokémon: a trainer, a ball, Professor Oak or the
+// player's own trainer picture. Anything not listed uses its Pokémon above.
+export const QUEST_ART = {
+  // Generic quests rotate through a small list: which one shows changes with the day or week.
+  catch: [{ item: "basic" }, ...["Pidgey", "Rattata", "Caterpie", "Oddish", "Spearow"].map((species) => ({ species }))],
+  marathon: [{ item: "great" }, ...["Eevee", "Growlithe", "Snorlax", "Doduo"].map((species) => ({ species }))],
+  collector: [{ item: "ultra" }, ...["Clefairy", "Jigglypuff", "Abra", "Meowth"].map((species) => ({ species }))],
+  defeat: ["Rattata", "Machop", "Geodude", "Mankey", "Meowth"].map((species) => ({ species })),
+  veteran: ["Growlithe", "Arcanine", "Machop", "Mankey"].map((species) => ({ species })),
+  campaign: ["Machop", "Mankey", "Spearow", "Rattata"].map((species) => ({ species })),
+  explore: ["picnicker", "camper", "hiker", "youngster", "lass"].map((trainer) => ({ trainer })),
+  sweep: ["bug_catcher", "camper", "picnicker", "bird_keeper"].map((trainer) => ({ trainer })),
+  terrain: ["camper", "hiker", "fisherman", "picnicker"].map((trainer) => ({ trainer })),
+  daily: { image: "professor-oak.png" },
+  notes: { trainer: "pokemaniac" },
+  trail: { trainer: "hiker" },
+  road: { trainer: "leader_brock" },
+  rank: { avatar: true },
+  circuit: { trainer: "cooltrainer_m" },
+  sparkle: { species: "Gyarados", shiny: true },
+  incubatortrials: { image: "professor-oak.png" },
+};
+const hash = (text) => {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+};
+// `seed` picks from a rotating list (use the day or week key, so it stays the same all day).
+export const questArt = (id, seed = "") => {
+  const a = QUEST_ART[id];
+  if (Array.isArray(a)) return a[hash(`${seed}:${id}`) % a.length];
+  return a || { species: QUEST_SPECIES[id] || "Bulbasaur" };
+};
+// The same picture as one file path under emerald/ (for the reward popup), or the Pokémon to draw.
+export function questSprite(id, avatarId, seed = "") {
+  const a = questArt(id, seed);
+  if (a.trainer) return { image: `trainers/${a.trainer}.png` };
+  if (a.image) return { image: a.image };
+  if (a.item)
+    return { image: `items/${{ basic: "poke_ball", great: "great_ball", ultra: "ultra_ball" }[a.item] || "poke_ball"}.png` };
+  if (a.avatar) return { image: avatarId === "red" || avatarId === "leaf" ? `avatars/${avatarId}-portrait.png` : "brendan-portrait.png" };
+  return { species: a.species, shiny: !!a.shiny };
+}
+
+/** Objectives that are complete but not yet claimed, for both periods. */
+export function readyGoals(p) {
+  if (!p?.quests) return [];
+  const copy = JSON.parse(JSON.stringify(p));
+  return ["daily", "weekly"].flatMap((period) =>
+    questGoals(copy, period)
+      .filter(
+        (g) =>
+          g.value >= g.target && !copy.quests[period].claimed.includes(g.id),
+      )
+      .map((goal) => ({ period, goal, key: `${copy.quests[period].key}:${goal.id}` })),
+  );
+}

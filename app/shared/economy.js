@@ -1,0 +1,42 @@
+import { gainExperience } from "./pokemon-growth.js";
+import { speciesData } from "./game-data.js";
+export const DAILY_BALLS = 10;
+export const day = () => new Date().toISOString().slice(0, 10);
+export function refresh(p) {
+  const elapsed = Math.floor(
+    (Date.parse(day()) - Date.parse(p.day)) / 86400000,
+  );
+  if (elapsed > 0) {
+    p.tickets = Math.min(10, p.tickets + elapsed * 2);
+    // Daily gift of Poké Balls (once, however many days were missed).
+    p.balls = Math.min(99, (p.balls || 0) + DAILY_BALLS);
+    p.day = day();
+  }
+  return p;
+}
+export function gain(p, n) {
+  for (const c of p.party.filter(
+    (c) => !p.teamIds || p.teamIds.includes(c.id),
+  )) {
+    gainExperience(p, c, n);
+  }
+}
+// Emerald Cmd_handleballthrow, with Rivals' shiny bonus applied to the result.
+export function catchChance(species, wild, ball, shiny = false) {
+  if (ball === "master") return 1; // a Master Ball never fails
+  const multiplier = ball === "ultra" ? 20 : ball === "great" ? 15 : 10;
+  const rate = Math.floor((speciesData(species).catchRate * multiplier) / 10);
+  let odds = Math.floor(
+    (rate * (3 * wild.maxhp - 2 * wild.hp)) / (3 * wild.maxhp),
+  );
+  if (["slp", "frz"].includes(wild.status)) odds *= 2;
+  if (["psn", "tox", "brn", "par"].includes(wild.status))
+    odds = Math.floor((odds * 15) / 10);
+  if (odds >= 255) return 1;
+  if (!odds) return 0;
+  const root = Math.floor(
+    Math.sqrt(Math.floor(Math.sqrt(Math.floor(16711680 / odds)))),
+  );
+  const check = Math.floor(1048560 / root);
+  return Math.min(1, (check / 65536) ** 4 * (shiny ? 2 : 1));
+}

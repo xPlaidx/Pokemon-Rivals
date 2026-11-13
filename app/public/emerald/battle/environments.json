@@ -1,0 +1,114 @@
+{
+  "source": "pret/pokeemerald",
+  "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "notice": "Original Emerald battle environment tiles/maps/palettes. Third-party Pokémon IP.",
+  "inputs": [
+    {
+      "path": "graphics/battle_environment/water/tiles.png",
+      "sha256": "c8ab099dbe18c0217ef97404f24e63d589e4634438291f5a88ef8b9ee2b8b477",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/water/tiles.png"
+    },
+    {
+      "path": "graphics/battle_environment/water/palette.pal",
+      "sha256": "24d6a4735d37c665e4f5d34b7f4ad43318bbb51baad9ab42b64faf78be68e938",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/water/palette.pal"
+    },
+    {
+      "path": "graphics/battle_environment/water/map.bin",
+      "sha256": "9998a214d3e803313279070772c3fff6eaa1506b49f9fff3cde6583a7bc2fb60",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/water/map.bin"
+    },
+    {
+      "path": "graphics/battle_environment/cave/tiles.png",
+      "sha256": "654e7925004553ed5f4fe7d7c24c9d6c4a82e6cddc2985904fb31de2d0b56dbf",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/cave/tiles.png"
+    },
+    {
+      "path": "graphics/battle_environment/cave/palette.pal",
+      "sha256": "b5b608e795846c0a69853b3b8d508dc35ee84d2d1e33f4fed1aa16e951598c99",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/cave/palette.pal"
+    },
+    {
+      "path": "graphics/battle_environment/cave/map.bin",
+      "sha256": "9998a214d3e803313279070772c3fff6eaa1506b49f9fff3cde6583a7bc2fb60",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/cave/map.bin"
+    },
+    {
+      "path": "graphics/battle_environment/rock/tiles.png",
+      "sha256": "d39f66a0215ee81692c5e6eac53feda256575ef708f63b5200fd53ab351be0e7",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/rock/tiles.png"
+    },
+    {
+      "path": "graphics/battle_environment/rock/palette.pal",
+      "sha256": "688781242e4a8b2781cd2582843a528f83928318a6a85b820e10019ae79ab07f",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/rock/palette.pal"
+    },
+    {
+      "path": "graphics/battle_environment/rock/map.bin",
+      "sha256": "9998a214d3e803313279070772c3fff6eaa1506b49f9fff3cde6583a7bc2fb60",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/rock/map.bin"
+    },
+    {
+      "path": "graphics/battle_environment/sand/tiles.png",
+      "sha256": "cad7bc8b88ac54ec1c64e4e9909c878e115e8097d6b0a77a3e52be5185db6621",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/sand/tiles.png"
+    },
+    {
+      "path": "graphics/battle_environment/sand/palette.pal",
+      "sha256": "5b0fb727f88878f775adee213b32e83f063fa82ff031c887bbb09b9df10ac67a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/sand/palette.pal"
+    },
+    {
+      "path": "graphics/battle_environment/sand/map.bin",
+      "sha256": "c69a7d15ae064148fa682dbf512eb8c7dd053139c09f439edfe5054b722d7f89",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/sand/map.bin"
+    },
+    {
+      "path": "graphics/battle_environment/building/tiles.png",
+      "sha256": "cee1ec4edb3f719997a2ba0f96704f909068aa70e85b3df5ac6d5788d5731d84",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/building/tiles.png"
+    },
+    {
+      "path": "graphics/battle_environment/building/palette.pal",
+      "sha256": "21efe6d0be57151766fb6236d87889334ed9e57e7e576fce28b6e1e2d464876e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/building/palette.pal"
+    },
+    {
+      "path": "graphics/battle_environment/building/map.bin",
+      "sha256": "c69a7d15ae064148fa682dbf512eb8c7dd053139c09f439edfe5054b722d7f89",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/building/map.bin"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "emerald/battle/water.png",
+      "sha256": "3ebd6b5433d98654e0f90b8c2e8dd1adebf64f0da9347f4fb08602986390d43d",
+      "width": 256,
+      "height": 512
+    },
+    {
+      "path": "emerald/battle/cave.png",
+      "sha256": "3298bcaa9ba50bbb2c3c9e1ef9a0a1b6bd9bb8533b16af2e9de658906e261a3a",
+      "width": 256,
+      "height": 512
+    },
+    {
+      "path": "emerald/battle/rock.png",
+      "sha256": "98db8e169c3734f0ff8565e5c026b62695acebc953f097e2e6a7bb8f8834d4fe",
+      "width": 256,
+      "height": 512
+    },
+    {
+      "path": "emerald/battle/sand.png",
+      "sha256": "56f4ca2b09af497b151886848b1761ebde997ef6632a4fb37e30565760e07778",
+      "width": 256,
+      "height": 512
+    },
+    {
+      "path": "emerald/battle/building.png",
+      "sha256": "10d6963c391d3f45725cd544d644be33647c1023f2945526d23d971b5500ff7a",
+      "width": 256,
+      "height": 512
+    }
+  ]
+}

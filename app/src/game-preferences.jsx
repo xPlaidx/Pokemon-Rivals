@@ -1,0 +1,299 @@
+import React, { useEffect, useState } from "react";
+import { AppSelect, ColorSelect } from "./ui";
+import { NOTIFY_DEFAULTS } from "../shared/app-notifications.js";
+const DEFAULTS = {
+  ...NOTIFY_DEFAULTS,
+  textSpeed: "normal",
+  // How fast battle animations and pauses play: 1, 1.5, 2 or 3 times.
+  battleSpeed: 1,
+  appNotices: false,
+  inGameNotices: true,
+  battleShortcut: "",
+  catchShortcut: "basic",
+  noticeDuration: 4000,
+  generalNotices: true,
+  levelNotices: true,
+  skipIdlePlan: false,
+  // One combined card after a battle; off brings back the older two-step result.
+  singleResultCard: true,
+  battleBorder: "cartridge",
+  battleBorderColor: "#3a7a5a",
+};
+export const BATTLE_SPEEDS = [0.5, 1, 2, 3];
+export function gamePreferences() {
+  try {
+    const p =
+      JSON.parse(localStorage.getItem("rivals.game-preferences.v1")) || {};
+    // The old "don't show again" flag lived in its own key.
+    if (p.skipIdlePlan === undefined && localStorage.getItem("rivals.idle-skip-plan.v1") === "1")
+      p.skipIdlePlan = true;
+    return {
+      ...DEFAULTS,
+      ...p,
+      textSpeed: ["slow", "normal", "fast", "instant"].includes(p.textSpeed)
+        ? p.textSpeed
+        : "normal",
+      battleSpeed: BATTLE_SPEEDS.includes(Number(p.battleSpeed))
+        ? Number(p.battleSpeed)
+        : 1,
+      // Saved values from the old 4.5/7.5/11 second options carry over.
+      noticeDuration: [2000, 4000, 6000].includes(p.noticeDuration)
+        ? p.noticeDuration
+        : ({ 4500: 2000, 7500: 4000, 11000: 6000 })[p.noticeDuration] || 4000,
+    };
+  } catch {
+    return { ...DEFAULTS };
+  }
+}
+export function useGamePreferences() {
+  const [prefs, set] = useState(gamePreferences);
+  useEffect(() => {
+    const update = () => set(gamePreferences());
+    window.addEventListener("rivals:preferences", update);
+    return () => window.removeEventListener("rivals:preferences", update);
+  }, []);
+  return [
+    prefs,
+    (patch) => {
+      const next = { ...gamePreferences(), ...patch };
+      try {
+        localStorage.setItem(
+          "rivals.game-preferences.v1",
+          JSON.stringify(next),
+        );
+      } catch {}
+      set(next);
+      window.dispatchEvent(new Event("rivals:preferences"));
+    },
+  ];
+}
+export function SettingSwitch({ label, checked, onChange, hideLabel = false }) {
+  return (
+    <label className="audio-toggle-row">
+      <strong className={hideLabel ? "sr-only" : undefined}>{label}</strong>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span className="switch-track" aria-hidden="true">
+        <span />
+      </span>
+    </label>
+  );
+}
+
+export function NotificationSettings() {
+  const [p, set] = useGamePreferences();
+  const [permissionNote, setPermissionNote] = useState("");
+  async function setAppNotices(enabled) {
+    setPermissionNote("");
+    try {
+      const native = window.webkit?.messageHandlers?.rivalsNotifications;
+      if (native && !(await native.postMessage(enabled))) {
+        set({ appNotices: false });
+        setPermissionNote("Allow notifications for Rivals in iOS Settings.");
+        return;
+      }
+      set({ appNotices: enabled });
+    } catch {
+      setPermissionNote("Couldn’t change app notifications.");
+    }
+  }
+  return (
+    <>
+      <section className="panel compact-settings settings-card">
+        <h2>Alerts</h2>
+        <p>Choose where Rivals can notify you.</p>
+        <SettingSwitch
+          label="App Notifications"
+          checked={p.appNotices}
+          onChange={setAppNotices}
+        />
+        {permissionNote && <small role="status">{permissionNote}</small>}
+        {p.appNotices && (
+          <>
+            <p className="muted">Notify me when:</p>
+            {[
+              ["appIdle", "An idle expedition finishes"],
+              ["appEggs", "An egg is ready to hatch"],
+              ["appDaycare", "The Day Care has an egg"],
+              ["appQuests", "New daily and weekly goals are ready"],
+              ["appTickets", "Expedition tickets are full"],
+              ["appRematch", "A trainer is ready for a rematch"],
+              ["appComeback", "I have been away for 3 days"],
+            ].map(([id, label]) => (
+              <SettingSwitch key={id} label={label} checked={p[id]} onChange={(checked) => set({ [id]: checked })} />
+            ))}
+            <SettingSwitch
+              label="Quiet hours"
+              checked={p.quietHours}
+              onChange={(quietHours) => set({ quietHours })}
+            />
+            {p.quietHours && (
+              <div className="quiet-hours-row">
+                {[
+                  ["quietStart", "From"],
+                  ["quietEnd", "Until"],
+                ].map(([id, label]) => (
+                  <AppSelect
+                    key={id}
+                    label={label}
+                    value={p[id]}
+                    onChange={(e) => set({ [id]: Number(e.target.value) })}
+                  >
+                    {Array.from({ length: 24 }, (_, h) => (
+                      <option key={h} value={h}>
+                        {new Date(2000, 0, 1, h).toLocaleTimeString([], { hour: "numeric" })}
+                      </option>
+                    ))}
+                  </AppSelect>
+                ))}
+              </div>
+            )}
+            <small>
+              Notifications arrive from the phone itself, so they come even when the app is closed.
+            </small>
+          </>
+        )}
+        <SettingSwitch
+          label="In-Game Notifications"
+          checked={p.inGameNotices}
+          onChange={(inGameNotices) => set({ inGameNotices })}
+        />
+        {p.inGameNotices &&
+          [
+            ["generalNotices", "General updates"],
+            ["levelNotices", "Level-up notices"],
+          ].map(([id, label]) => (
+            <SettingSwitch
+              key={id}
+              label={label}
+              checked={p[id]}
+              onChange={(checked) => set({ [id]: checked })}
+            />
+          ))}
+      </section>
+      {p.inGameNotices && (
+        <section className="panel compact-settings settings-card duration-card">
+          <div className="card-title-row">
+            <h2>Display Duration</h2>
+            <AppSelect
+              hideLabel
+              label="Display duration"
+              value={p.noticeDuration}
+              onChange={(e) => set({ noticeDuration: Number(e.target.value) })}
+            >
+              <option value={2000}>2s</option>
+              <option value={4000}>4s</option>
+              <option value={6000}>6s</option>
+            </AppSelect>
+          </div>
+          <p>How long in-game notices stay on screen.</p>
+        </section>
+      )}
+    </>
+  );
+}
+
+export function BattleSpeedSettings({ value, onChange }) {
+  return (
+    <AppSelect
+      label="Battle speed"
+      value={String(value)}
+      onChange={(e) => onChange(Number(e.target.value))}
+    >
+      {BATTLE_SPEEDS.map((v) => (
+        <option key={v} value={String(v)}>
+          {v}x
+        </option>
+      ))}
+    </AppSelect>
+  );
+}
+export function BattleTextSettings({ value, onChange }) {
+  return (
+    <AppSelect
+      label="Text speed"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      {["slow", "normal", "fast", "instant"].map((v) => (
+        <option key={v} value={v}>
+          {v[0].toUpperCase() + v.slice(1)}
+        </option>
+      ))}
+    </AppSelect>
+  );
+}
+
+export const BATTLE_BORDERS = [
+  ["cartridge", "Cartridge"],
+  ["solid", "Solid"],
+  ["double", "Double"],
+  ["glow", "Glow"],
+  ["neon", "Neon"],
+  ["thick", "Thick"],
+  ["rounded", "Rounded"],
+  ["dashed", "Dashed"],
+  ["dotted", "Dotted"],
+  ["gradient", "Gradient"],
+  ["pixel", "Pixel"],
+  ["shadow", "Drop shadow"],
+  ["ridge", "Ridge"],
+  ["none", "None"],
+];
+export const BATTLE_BORDER_COLORS = [
+  ["#3a7a5a", "Emerald"],
+  ["#3d7fd0", "Ocean"],
+  ["#8a5cd0", "Amethyst"],
+  ["#e0803a", "Sunset"],
+  ["#d04a4a", "Ruby"],
+  ["#e0b83a", "Gold"],
+  ["#e8e8e8", "Silver"],
+  ["#2a2a2a", "Onyx"],
+];
+export function applyBattleBorder(p = gamePreferences()) {
+  const r = document.documentElement;
+  r.dataset.battleBorder = p.battleBorder;
+  r.style.setProperty("--battle-border-color", p.battleBorderColor);
+}
+export function BattleBorderOptions() {
+  const [p, set] = useGamePreferences();
+  useEffect(() => applyBattleBorder(p), [p.battleBorder, p.battleBorderColor]);
+  return (
+    <section className="panel compact-settings settings-card border-card">
+      <h2>Battle Border</h2>
+      <p>Change the frame around the battle screen.</p>
+      <div className="cartridge-viewport border-preview" aria-hidden="true">
+        <span>Preview</span>
+      </div>
+      <AppSelect
+        label="Style"
+        value={p.battleBorder}
+        onChange={(e) => set({ battleBorder: e.target.value })}
+      >
+        {BATTLE_BORDERS.map(([id, name]) => (
+          <option key={id} value={id}>
+            {name}
+          </option>
+        ))}
+      </AppSelect>
+      <ColorSelect
+        label="Color"
+        value={p.battleBorderColor}
+        onChange={(color) => set({ battleBorderColor: color })}
+        options={BATTLE_BORDER_COLORS.map(([c, name]) => [
+          c,
+          name,
+          <span
+            key={c}
+            className="swatch"
+            style={{ background: c }}
+          />,
+        ])}
+      />
+    </section>
+  );
+}

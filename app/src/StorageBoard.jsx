@@ -1,0 +1,377 @@
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Sprite, Icon } from "./art";
+import { haptic } from "./haptics";
+import { storageSlots, planStorageDrop, BOX_SIZE } from "../shared/storage.js";
+export default function StorageBoard({
+  player: p,
+  selected,
+  onSelect,
+  onOpen,
+  onTransfer,
+  onRename,
+  onError,
+  busy,
+}) {
+  const [box, setBox] = useState(0),
+    [dragged, setDragged] = useState(null),
+    [over, setOver] = useState(null),
+    [editing, setEditing] = useState(false),
+    [name, setName] = useState("");
+  const scrollFrame = useRef(0);
+  const pointer = useRef(null),
+    ghost = useRef(null),
+    position = useRef({ x: 0, y: 0 }),
+    suppressClick = useRef(0);
+  const slots = storageSlots(p),
+    boxCount = Math.ceil(slots.length / BOX_SIZE),
+    currentBox = Math.min(box, boxCount - 1);
+  const pokemon = (id) => p.party.find((c) => c.id === id);
+  const chosen = pokemon(selected);
+  function locate(x, y) {
+    const el = document.elementFromPoint(x, y)?.closest("[data-storage-zone]");
+    return el
+      ? {
+          zone: el.dataset.storageZone,
+          index:
+            el.dataset.storageIndex !== undefined
+              ? Number(el.dataset.storageIndex)
+              : null,
+        }
+      : null;
+  }
+  function placeGhost() {
+    if (ghost.current)
+      ghost.current.style.transform = `translate3d(${position.current.x - 34}px,${position.current.y - 42}px,0)`;
+  }
+  useLayoutEffect(placeGhost, [dragged]);
+  useEffect(() => () => cancelAnimationFrame(scrollFrame.current), []);
+  function scrollWhileDragging() {
+    if (!pointer.current?.dragging) return;
+    const y = position.current.y,
+      speed = y < 100 ? -10 : y > innerHeight - 110 ? 10 : 0;
+    if (speed) {
+      window.scrollBy(0, speed);
+      setOver(locate(position.current.x, y));
+    }
+    scrollFrame.current = requestAnimationFrame(scrollWhileDragging);
+  }
+  function finish() {
+    cancelAnimationFrame(scrollFrame.current);
+    pointer.current = null;
+    setDragged(null);
+    setOver(null);
+  }
+  function down(e, c) {
+    if (busy || e.button !== 0 || !e.isPrimary) return;
+    pointer.current = {
+      id: c.id,
+      pointerId: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      wasSelected: selected === c.id,
+      mouse: e.pointerType === "mouse",
+      dragging: false,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function move(e, c) {
+    const d = pointer.current;
+    if (!d || d.id !== c.id || d.pointerId !== e.pointerId) return;
+    if (!d.dragging) {
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
+      d.dragging = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      onSelect(c.id);
+      setDragged(c);
+      haptic("medium");
+      scrollFrame.current = requestAnimationFrame(scrollWhileDragging);
+    }
+    e.preventDefault();
+    position.current = { x: e.clientX, y: e.clientY };
+    placeGhost();
+    const target = locate(e.clientX, e.clientY);
+    if (
+      target &&
+      (over?.zone !== target.zone || over?.index !== target.index)
+    )
+      haptic("light");
+    setOver((prev) =>
+      prev?.zone === target?.zone && prev?.index === target?.index
+        ? prev
+        : target,
+    );
+  }
+  function drop(e, c) {
+    const d = pointer.current;
+    if (!d || d.id !== c.id) return;
+    if (d.dragging) {
+      suppressClick.current = performance.now() + 400;
+      const target = locate(e.clientX, e.clientY);
+      if (target) {
+        haptic("medium");
+        transfer(c, target.zone, target.index);
+      }
+    }
+    // Keep the pre-press selection until click decides whether this was tap one or two.
+    if (d.dragging) finish();
+  }
+  function click(e, c) {
+    if (performance.now() < suppressClick.current) return;
+    const d = pointer.current;
+    const selectedBefore =
+      e.detail === 0
+        ? selected === c.id
+        : d?.id === c.id
+          ? d.wasSelected
+          : selected === c.id;
+    finish();
+    if (selectedBefore) onOpen(c);
+    else onSelect(c.id);
+  }
+  function cancel() {
+    suppressClick.current = performance.now() + 400;
+    finish();
+  }
+  function transfer(c, zone, index = null) {
+    try {
+      const plan = planStorageDrop(p, c.id, zone, index);
+      onTransfer(plan, c.species);
+    } catch (error) {
+      onError(error.message, true);
+    }
+  }
+  function handlers(c) {
+    return {
+      onPointerDown: (e) => down(e, c),
+      onPointerMove: (e) => move(e, c),
+      onPointerUp: (e) => drop(e, c),
+      onPointerCancel: cancel,
+      onLostPointerCapture: () => {
+        if (pointer.current?.dragging) cancel();
+      },
+      onClick: (e) => click(e, c),
+      onDragStart: (e) => e.preventDefault(),
+      onContextMenu: (e) => e.preventDefault(),
+    };
+  }
+  function targetClass(zone, index) {
+    return over?.zone === zone && (over.index === index || index === undefined)
+      ? " drop-target"
+      : "";
+  }
+  return (
+    <div className="storage-board">
+      <section
+        className={`box-party${targetClass("party")}`}
+        data-storage-zone="party"
+        aria-label="Party drop area"
+      >
+        <div className="party-slots">
+          {Array.from({ length: 6 }, (_, i) => {
+            const c = pokemon(p.teamIds[i]);
+            return c ? (
+              <button
+                key={i}
+                {...handlers(c)}
+                disabled={busy}
+                data-storage-zone="party"
+                data-storage-index={i}
+                className={`${selected === c.id ? "selected" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("party", i)}`}
+                aria-label={`Select party ${c.species}`}
+                aria-pressed={selected === c.id}
+                aria-describedby="storage-instructions"
+              >
+                <Sprite species={c.species} shiny={c.shiny} size={52} />
+                <small>Lv. {c.level}</small>
+              </button>
+            ) : (
+              <div
+                key={i}
+                className={`empty-party-slot${targetClass("party", i)}`}
+                data-storage-zone="party"
+                data-storage-index={i}
+                aria-label={`Empty party slot ${i + 1}`}
+              >
+                +
+              </div>
+            );
+          })}
+        </div>
+      </section>
+      <p className="sr-only box-hint" id="storage-instructions">
+        Drag a Pokémon to move it. Tap to select, then tap again for details.
+      </p>
+      <div
+        className={`storage-box${targetClass("box")}`}
+        data-storage-zone="box"
+        aria-label="Box drop area"
+      >
+        <div className="box-toolbar">
+          <button
+            aria-label="Previous box"
+            disabled={currentBox === 0}
+            onClick={() => {
+              setEditing(false);
+              onSelect(null);
+              setBox(currentBox - 1);
+            }}
+          >
+            ‹
+          </button>
+          {editing ? (
+            <form
+              className="box-name-form"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await onRename(currentBox, name);
+                setEditing(false);
+              }}
+            >
+              <input
+                autoFocus
+                aria-label="Box name"
+                maxLength={20}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setEditing(false);
+                }}
+              />
+              <button
+                aria-label="Save box name"
+                type="submit"
+                disabled={busy || !name.trim()}
+              >
+                <Icon name="check" />
+              </button>
+              <button
+                aria-label="Cancel box rename"
+                type="button"
+                onClick={() => setEditing(false)}
+              >
+                <Icon name="close" />
+              </button>
+            </form>
+          ) : (
+            <button
+              className="box-name-button"
+              aria-label="Rename box"
+              onClick={() => {
+                setName(p.boxNames?.[currentBox] || `Box ${currentBox + 1}`);
+                setEditing(true);
+              }}
+            >
+              <strong>
+                {p.boxNames?.[currentBox] || `Box ${currentBox + 1}`}
+              </strong>
+              <small>
+                {
+                  slots
+                    .slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE)
+                    .filter(Boolean).length
+                }{" "}
+                stored <span aria-hidden="true">· ✎</span>
+              </small>
+            </button>
+          )}
+          <button
+            aria-label="Next box"
+            disabled={currentBox >= boxCount - 1}
+            onClick={() => {
+              setEditing(false);
+              onSelect(null);
+              setBox(currentBox + 1);
+            }}
+          >
+            ›
+          </button>
+        </div>
+        <div className="box-grid" aria-label={`Box ${currentBox + 1}`}>
+          {slots.slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE).map((id, i) => {
+            const c = pokemon(id),
+              index = currentBox * BOX_SIZE + i;
+            return c ? (
+              <button
+                key={index}
+                {...handlers(c)}
+                disabled={busy}
+                className={`box-slot ${selected === c.id ? "selected" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("box", index)}`}
+                data-storage-zone="box"
+                data-storage-index={index}
+                aria-label={`${c.species}, level ${c.level}, stored`}
+                aria-pressed={selected === c.id}
+                aria-describedby="storage-instructions"
+              >
+                <Sprite species={c.species} shiny={c.shiny} size={52} />
+                <small>
+                  Lv. {c.level}
+                  {c.shiny ? " ✦" : ""}
+                </small>
+              </button>
+            ) : (
+              <div
+                key={index}
+                className={`box-slot empty${targetClass("box", index)}`}
+                data-storage-zone="box"
+                data-storage-index={index}
+                aria-label={`Empty box slot ${index + 1}`}
+              />
+            );
+          })}
+        </div>
+      </div>
+
+      {chosen && (
+        <section
+          className="storage-selection"
+          aria-label="Selected Pokémon"
+          role="status"
+        >
+          {chosen ? (
+            <>
+              <strong>
+                {chosen.species} · Lv. {chosen.level}
+              </strong>
+              <div className="inline-actions">
+                <button
+                  className="btn secondary"
+                  disabled={
+                    busy ||
+                    (p.teamIds.includes(chosen.id)
+                      ? p.teamIds.length <= 1
+                      : p.teamIds.length >= 6)
+                  }
+                  onClick={() =>
+                    transfer(
+                      chosen,
+                      p.teamIds.includes(chosen.id) ? "box" : "party",
+                    )
+                  }
+                >
+                  {p.teamIds.includes(chosen.id)
+                    ? "Move to box"
+                    : "Add to party"}
+                </button>
+                <button
+                  className="btn primary"
+                  disabled={busy}
+                  onClick={() => onOpen(chosen)}
+                >
+                  View details
+                </button>
+              </div>
+            </>
+          ) : null}
+        </section>
+      )}
+      {dragged &&
+        createPortal(
+          <div ref={ghost} className="storage-drag-ghost" aria-hidden="true">
+            <Sprite species={dragged.species} shiny={dragged.shiny} size={68} />
+          </div>,
+          document.body,
+        )}
+    </div>
+  );
+}

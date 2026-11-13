@@ -1,0 +1,717 @@
+import {
+  conditionNow,
+  battleTeam,
+  applyConditionToBattle,
+  syncConditionFromBattle,
+  healOutsideBattle,
+} from "../shared/condition.js";
+import { catalog } from "../shared/game-data.js";
+import {
+  manageMoves,
+  normalizeGrowth,
+  ownedMoves,
+} from "../shared/pokemon-growth.js";
+import { battleEnvironment } from "../shared/battle-environment.js";
+import { recordAreaEncounter } from "../shared/area-encounters.js";
+import { renamePokemon } from "../shared/pokemon-identity.js";
+import {
+  ensureItems,
+  projectReady,
+  donateResearch,
+  exchangeItem,
+  equipItem,
+  useRareCandy,
+  useBattleItem,
+  spendCatchTurn,
+  battleHeld,
+  consumeHeld,
+  discoverItem,
+  ITEMS,
+} from "../shared/items.js";
+import { applyCatchRewards, catchMessage } from "../shared/catch-rewards.js";
+import {
+  settleWildResult,
+  awardExpeditionBonus,
+} from "../shared/wild-result.js";
+import {
+  syncTrainer,
+  ensureTrainer,
+  assertApproach,
+  markAreaSeen,
+} from "../shared/trainer-progress.js";
+import {
+  ensureResearch,
+  recordResearch,
+  claimResearch,
+  claimPermit,
+  validateLegendary,
+  consumePermit,
+  simulateResearch,
+} from "../shared/research-quests.js";
+import { assertArea, encounterFor } from "../shared/expeditions.js";
+import {
+  beginTrainerBattle,
+  startLeagueRun,
+  endLeagueRun,
+  settleTrainerResult,
+  forfeitTrainer,
+  displayName,
+  trainerCard,
+  renameRival,
+  chooseStarter,
+} from "../shared/trainers.js";
+import {
+  randomTraits,
+  abilityFor,
+  awardEVs,
+  rememberParticipant,
+  ensureTraits,
+  refillSimulated,
+} from "../shared/individuals.js";
+import {
+  changeIdle,
+  settleIdle,
+  acknowledgeIdle,
+  applyPendingIdleHeal,
+  idleView,
+  checkpointIdleChain,
+} from "../shared/idle.js";
+import { applyParty, renameBox } from "../shared/storage.js";
+import {
+  pools,
+  shinyChanceFor,
+  rollShiny,
+  shinyChance,
+  trackSpecies,
+  encounterSpecies,
+  recordCatch,
+  breakChain,
+  awardWildResearch,
+} from "../shared/trainer-actions.js";
+import { valuesFor } from "../shared/pokemon-details.js";
+import { Battle, Dex } from "@pkmn/sim";
+import { runTestTool } from "../shared/test-tools.js";
+import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
+import { ensureEggs, incubateEgg, removeEgg, dismissHatch, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg } from "../shared/eggs.js";
+import { day, refresh, gain, catchChance } from "../shared/economy.js";
+import { snapshot, advanceAI } from "../shared/battle.js";
+export const GUEST_KEY = "rivals.guest.v1";
+export const SIMULATED_KEY = "rivals.simulated.v1";
+const dex = Dex.mod("gen3");
+
+function randomInt(max) {
+  const a = new Uint32Array(1),
+    limit = Math.floor(2 ** 32 / max) * max;
+  do {
+    crypto.getRandomValues(a);
+  } while (a[0] >= limit);
+  return a[0] % max;
+}
+function creature(species, level = 5, chance = shinyChance()) {
+  return {
+    ...randomTraits(species, randomInt),
+    id: crypto.randomUUID(),
+    species,
+    level,
+    xp: 0,
+    shiny: rollShiny(chance, randomInt),
+  };
+}
+function toSet(c) {
+  return {
+    rivalsId: c.id,
+    name: c.nickname || c.species,
+    gender: c.gender,
+    species: c.species,
+    level: Math.min(100, c.level),
+    ability: abilityFor(c, dex),
+    moves: ownedMoves(c),
+    nature: c.nature || "Serious",
+    ivs: c.ivs,
+    evs: c.evs,
+    shiny: c.shiny,
+  };
+}
+function details(p) {
+  ensureItems(p);
+  ensureOakRequests(p);
+  ensureEggs(p);
+  syncTrainer(p);
+  ensureResearch(p);
+  return {
+    ...refillSimulated(p),
+    idleExpedition: idleView(p, { Battle, dex }),
+    guest: true,
+    party: p.party.map((c) => {
+      const s = dex.species.get(c.species);
+      return {
+        ...c,
+        ...valuesFor(c, dex),
+        types: s.types,
+        ability: abilityFor(c, dex),
+        number: s.num,
+        nature: c.nature || "Serious",
+        moves: ownedMoves(c).map((id) => catalog.moves[id]),
+        condition: conditionNow(c, Date.now(), dex, p.simulated),
+      };
+    }),
+  };
+}
+function team(p) {
+  return p.teamIds
+    .map((id) => p.party.find((c) => c.id === id))
+    .filter(Boolean);
+}
+function view(e) {
+  return e
+    ? {
+        ...snapshot(e.battle),
+        kind: e.kind,
+        environment: e.environment,
+        ...(e.kind === "trainer" ? { trainer: trainerCard(e.trainerId, e.trainerName) } : {}),
+      }
+    : null;
+}
+export function createGuestClient(
+  storage = localStorage,
+  { simulated = false } = {},
+) {
+  const key = simulated ? SIMULATED_KEY : GUEST_KEY;
+  function read() {
+    let raw;
+    try {
+      raw = storage.getItem(key);
+    } catch {
+      throw Error(
+        "This device could not open your save. Close Rivals and open it again.",
+      );
+    }
+    if (!raw) return null;
+    try {
+      const data = JSON.parse(raw);
+      if (
+        data.version !== 1 ||
+        !Array.isArray(data.player?.party) ||
+        !Array.isArray(data.player?.teamIds)
+      )
+        throw Error();
+      ensureTrainer(data.player);
+      data.player.trainerId ??= crypto.randomUUID();
+      for (const c of data.player.party) {
+        ensureTraits(c, randomInt);
+        normalizeGrowth(c);
+      }
+      refillSimulated(data.player);
+      return data;
+    } catch {
+      throw Error(
+        "Your local guest save could not be read. It has been kept unchanged.",
+      );
+    }
+  }
+  function write(data) {
+    syncTrainer(data.player);
+    try {
+      storage.setItem(key, JSON.stringify(data));
+    } catch {
+      throw Error(
+        "Your device could not save progress. Free some storage on this device and try again.",
+      );
+    }
+  }
+  function start(starter = "Bulbasaur") {
+    const previous = read();
+    if (previous) return details(refresh(previous.player));
+    if (!["Bulbasaur", "Charmander", "Squirtle"].includes(starter))
+      throw Error("Choose a starter.");
+    const first = { ...creature(starter), shiny: false };
+    const p = {
+      starter: starter.toLowerCase(),
+      starterPending: true,
+      name: simulated ? "Simulated" : "Guest",
+      trainerId: crypto.randomUUID(),
+      simulated,
+      guest: true,
+      tickets: 7,
+      day: day(),
+      party: [first],
+      teamIds: [first.id],
+      research: 0,
+      candies: 0,
+      balls: 10,
+      great: 0,
+      encounter: null,
+      friends: [],
+      rewards: [],
+    };
+    refillSimulated(p);
+    write({ version: 1, player: p, battle: null });
+    return details(p);
+  }
+  function api(path, body) {
+    const data = read();
+    if (!data) throw Error("Start your guest adventure first.");
+    const p = refresh(data.player);
+    let entry = null;
+    let recoveryNotice = data.notice;
+    function begin(kind, opponent) {
+      // Wild battles start from what the team has left; practice stays at full.
+      const now = Date.now();
+      const lineup = kind === "wild" ? battleTeam(p, now, dex) : team(p);
+      entry?.battle.destroy();
+      const b = new Battle({ formatid: "gen3customgame" });
+      b.setPlayer("p1", {
+        name: p.name,
+        team: lineup.map((c) => ({ ...toSet(c), item: battleHeld(p, c) })),
+      });
+      b.setPlayer("p2", {
+        name: kind === "wild" ? "Wild encounter" : "Practice rival",
+        team: [toSet(opponent)],
+      });
+      if (kind === "wild") applyConditionToBattle(b, p, now, dex);
+      entry = {
+        kind,
+        battle: b,
+        participants: [],
+        environment: kind === "wild" ? battleEnvironment(p.encounter) : null,
+      };
+      rememberParticipant(entry);
+    }
+    if (data.battle) {
+      try {
+        entry = {
+          kind: data.battle.kind,
+          environment:
+            data.battle.environment ||
+            (data.battle.kind === "wild"
+              ? battleEnvironment(p.encounter)
+              : null),
+          participants: data.battle.participants || [],
+          battle: Battle.fromJSON(data.battle.state),
+          ...(data.battle.kind === "trainer"
+            ? {
+                trainerId: data.battle.trainerId,
+                trainerName: data.battle.trainerName,
+                party: data.battle.party,
+                rematch: data.battle.rematch,
+                settled: data.battle.settled,
+                result: data.battle.result,
+              }
+            : {}),
+        };
+        if (
+          !entry.battle.p1.active.every(
+            (mon) => mon && typeof mon.getMoveRequestData === "function",
+          )
+        )
+          throw Error("Legacy preview state");
+      } catch {
+        entry = null;
+        begin(
+          p.encounter ? "wild" : "practice",
+          p.encounter || { species: "Rattata", level: 5 },
+        );
+        recoveryNotice =
+          "This encounter restarted after an app update. Your collection and inventory were kept.";
+      }
+    }
+    let result;
+    try {
+      checkpointIdleChain(p);
+      settleIdle(p, { Battle, dex });
+      refillSimulated(p);
+      if (path === "me") result = details(p);
+      else if (path === "rooms" && body === undefined) result = [];
+      else if (path === "battle" && body === undefined)
+        result = entry
+          ? {
+              ...view(entry),
+              ...(recoveryNotice ? { notice: recoveryNotice } : {}),
+            }
+          : null;
+      else if (path === "idle/start") {
+        if (entry && !entry.battle.ended)
+          throw Error("Finish your battle before starting idle play.");
+        changeIdle(p, body, { Battle, dex });
+        result = details(p);
+      } else if (path === "idle/finish" && simulated && p.simulated) {
+        if (!p.idleExpedition) throw Error("Start an idle expedition first.");
+        const shift = Math.max(0, p.idleExpedition.endsAt - Date.now());
+        p.idleExpedition.startedAt -= shift;
+        p.idleExpedition.endsAt -= shift;
+        settleIdle(p, { Battle, dex });
+        result = details(p);
+      } else if (path === "idle/ack") {
+        acknowledgeIdle(p, body.id, !p.encounter && !(entry && !entry.battle.ended));
+        result = details(p);
+      } else if (path.startsWith("testtools/") && simulated && p.simulated) {
+        if (p.encounter || (entry && !entry.battle.ended)) throw Error("Finish your battle first.");
+        const testMessage = runTestTool(p, path.slice("testtools/".length), body, dex);
+        result = { ...details(p), testMessage };
+      } else if (path === "quests/simulate" && simulated && p.simulated) {
+        if (p.encounter || (entry && !entry.battle.ended))
+          throw Error("Finish your battle first.");
+        simulateResearch(p, body);
+        result = details(p);
+      } else if (path === "quests/claim" || path === "quests/permit") {
+        if (p.encounter || (entry && !entry.battle.ended))
+          throw Error("Finish your battle before claiming research.");
+        if (path === "quests/claim") claimResearch(p, body);
+        else claimPermit(p, body.id);
+        result = details(p);
+      } else if (path === "quests/encounter") {
+        if (entry && !entry.battle.ended)
+          throw Error(
+            "Finish your battle before starting research encounters.",
+          );
+        const quest = validateLegendary(p, body.id);
+        if (p.idleExpedition && p.idleExpedition.region !== quest.area)
+          settleIdle(p, { Battle, dex }, Date.now(), "Location changed");
+        consumePermit(p, body.id);
+        p.encounter = {
+          ...creature(
+            quest.species,
+            quest.level,
+            shinyChanceFor(p, quest.species),
+          ),
+          legendaryQuest: quest.id,
+          area: quest.area,
+        };
+        p.expeditionLocation = quest.area;
+        recordAreaEncounter(p, quest.area, p.encounter.species, "active");
+        begin("wild", p.encounter);
+        result = { player: details(p), battle: view(entry) };
+      } else if (path === "track") {
+        if (p.encounter || (entry && !entry.battle.ended))
+          throw Error(
+            "Finish your battle before changing tracking or training.",
+          );
+        trackSpecies(p, body.species);
+        result = details(p);
+      } else if (
+        [
+          "lab/donate",
+          "lab/exchange",
+          "items/equip",
+          "items/candy",
+          "items/heal",
+          "league/start",
+          "league/abandon",
+          "oak/claim",
+          "oak/skip",
+          "oak/simulate",
+          "eggs/incubate",
+          "eggs/remove",
+          "eggs/reorder",
+          "eggs/swap",
+          "daycare/deposit",
+          "daycare/withdraw",
+          "daycare/collect",
+          "eggs/seen",
+          "eggs/sell",
+          "pokemon/moves",
+          "pokemon/evolution-seen",
+        ].includes(path)
+      ) {
+        if (p.encounter || (entry && !entry.battle.ended))
+          throw Error(
+            "Finish your battle before using the lab or changing items.",
+          );
+        if (path === "lab/donate") donateResearch(p, body);
+        else if (path === "lab/exchange")
+          exchangeItem(p, body.item, Date.now(), body.quantity);
+        else if (path === "items/equip")
+          equipItem(p, body.id, body.item ?? null);
+        else if (path === "items/heal") healOutsideBattle(p, body, dex);
+        else if (path === "eggs/incubate") incubateEgg(p, body.id, Date.now(), Number.isInteger(body.slot) ? body.slot : undefined);
+        else if (path === "eggs/remove") removeEgg(p, body.id);
+        else if (path === "eggs/reorder") reorderEggs(p, body.ids || []);
+        else if (path === "eggs/swap") swapEgg(p, body.inId, body.outId);
+        else if (path === "daycare/deposit") depositDaycare(p, body.id, body.pair);
+        else if (path === "daycare/withdraw") withdrawDaycare(p, body.id);
+        else if (path === "daycare/collect") collectDaycareEgg(p, body.pair);
+        else if (path === "eggs/seen") dismissHatch(p, body.eventId);
+        else if (path === "eggs/sell") sellEgg(p, body.id);
+        else if (path === "oak/claim") claimOakRequest(p, body.id);
+        else if (path === "oak/skip") skipOakRequest(p, body.id);
+        else if (path === "oak/simulate") simulateOakRequests(p);
+        else if (path === "league/start") startLeagueRun(p);
+        else if (path === "league/abandon") endLeagueRun(p, "abandoned");
+        else if (path === "pokemon/moves") manageMoves(p, body);
+        else if (path === "pokemon/evolution-seen")
+          p.evolutionEvents = (p.evolutionEvents || []).filter(
+            (event) => event.eventId !== body.eventId,
+          );
+        else useRareCandy(p, body.id, body.item, body.quantity);
+        result = details(p);
+      } else if (path === "items/use") {
+        rememberParticipant(entry);
+        useBattleItem(p, entry, body);
+        rememberParticipant(entry);
+        settleWildResult(p, entry, randomInt);
+        settleTrainerResult(p, entry, randomInt);
+        result = { player: details(p), battle: view(entry) };
+      } else if (path === "pokemon/name") {
+        if (entry && !entry.battle.ended)
+          throw Error("Finish your battle before renaming Pokémon.");
+        renamePokemon(p, body.id, body.name);
+        result = details(p);
+      } else if (path === "rival/name") {
+        renameRival(p, body.name);
+        result = details(p);
+      } else if (path === "starter") {
+        chooseStarter(p, body.starter, {
+          ...creature(body.starter),
+          shiny: false,
+        });
+        result = details(p);
+      } else if (path === "box/name") {
+        renameBox(p, body.index, body.name);
+        result = details(p);
+      } else if (path === "party") {
+        const ids = body.ids;
+        if (entry && !entry.battle.ended)
+          throw Error("Finish your battle before changing your party.");
+        applyParty(p, ids, body.boxSlots);
+        result = details(p);
+      } else if (path === "expedition") {
+        if (p.encounter) throw Error("Finish your current encounter first.");
+        assertArea(body.region, body.method);
+        assertApproach(p, body.region, body.method);
+        if (p.idleExpedition && p.idleExpedition.region !== body.region)
+          settleIdle(p, { Battle, dex }, Date.now(), "Location changed");
+        const found = encounterFor(body.region, randomInt, {
+          method: body.method,
+          target: p.huntTarget,
+        });
+        p.encounter = creature(
+          found.species,
+          found.level,
+          shinyChanceFor(p, found.species),
+        );
+        p.encounter.area = body.region;
+        p.encounter.method = found.method;
+        p.encounter.expeditionBonusPending = true;
+        recordAreaEncounter(p, body.region, p.encounter.species, "active");
+        p.expeditionLocation = body.region;
+        p.hunt ||= { encounters: 0, sinceShiny: 0, shinies: 0 };
+        p.hunt.encounters++;
+        if (p.encounter.shiny) {
+          p.hunt.shinies++;
+          p.hunt.sinceShiny = 0;
+        } else p.hunt.sinceShiny++;
+        begin("wild", p.encounter);
+        result = { player: details(p), battle: view(entry) };
+      } else if (path === "locations/seen") {
+        markAreaSeen(p, body.id);
+        result = details(p);
+      } else if (path === "trainer/battle") {
+        if (p.encounter) throw Error("Finish your current encounter first.");
+        if (entry && !entry.battle.ended)
+          throw Error("Finish your current battle first.");
+        // Check the team can fight before a ticket or cooldown is spent.
+        const now = Date.now();
+        const lineup = battleTeam(p, now, dex);
+        const { def, party, rematch } = beginTrainerBattle(p, body.id);
+        entry?.battle.destroy();
+        const b = new Battle({ formatid: "gen3customgame" });
+        b.setPlayer("p1", {
+          name: p.name,
+          team: lineup.map((c) => ({ ...toSet(c), item: battleHeld(p, c) })),
+        });
+        b.setPlayer("p2", {
+          name: displayName(def, p),
+          team: party.map((m) =>
+            toSet({ ...creature(m.species, m.level), shiny: false }),
+          ),
+        });
+        applyConditionToBattle(b, p, now, dex);
+        p.expeditionLocation = def.area;
+        entry = {
+          kind: "trainer",
+          battle: b,
+          participants: [],
+          environment: battleEnvironment({ area: def.area, method: "land" }),
+          trainerId: def.id,
+          trainerName: displayName(def, p),
+          party,
+          rematch,
+          settled: false,
+        };
+        rememberParticipant(entry);
+        result = { player: details(p), battle: view(entry) };
+      } else if (path === "simulated/friend" && simulated && p.simulated) {
+        if (p.encounter || (entry && !entry.battle.ended))
+          throw Error("Finish your current battle first.");
+        if (!["maya", "ethan"].includes(body.rival))
+          throw Error("Choose a simulated rival.");
+        const b = new Battle({ formatid: "gen3customgame" }),
+          level = body.rental
+            ? 50
+            : Math.max(
+                5,
+                ...team(p)
+                  .slice(0, 3)
+                  .map((c) => c.level),
+              );
+        const species =
+          body.rival === "maya"
+            ? ["Squirtle", "Pikachu", "Bulbasaur"]
+            : ["Charmander", "Pidgey", "Squirtle"];
+        const own = body.rental
+          ? ["Bulbasaur", "Charmander", "Squirtle"].map((s) =>
+              toSet({ ...creature(s, 50), shiny: false }),
+            )
+          : team(p)
+              .slice(0, 3)
+              .map((c) => ({ ...toSet(c), item: battleHeld(p, c) }));
+        b.setPlayer("p1", { name: p.name, team: own });
+        b.setPlayer("p2", {
+          name: body.rival === "maya" ? "Maya" : "Ethan",
+          team: species.map((s) =>
+            toSet({ ...creature(s, level), shiny: false }),
+          ),
+        });
+        entry = { kind: "simulated-friend", battle: b, participants: [] };
+        result = { player: details(p), battle: view(entry) };
+      } else if (path === "battle") {
+        if (p.encounter) throw Error("Finish your current encounter first.");
+        begin("practice", { species: "Rattata", level: 5 });
+        result = view(entry);
+      } else if (path === "move") {
+        if (!entry || entry.battle.ended) throw Error("Start a battle first.");
+        if (
+          typeof body.choice !== "string" ||
+          !/^(move [1-4]|switch [1-6])$/.test(body.choice) ||
+          !entry.battle.choose("p1", body.choice)
+        )
+          throw Error("Choose an available move or healthy teammate.");
+        rememberParticipant(entry);
+        advanceAI(entry.battle);
+        rememberParticipant(entry);
+        settleWildResult(p, entry, randomInt);
+        settleTrainerResult(p, entry, randomInt);
+        result = { player: details(p), battle: view(entry) };
+      } else if (path === "catch") {
+        if (
+          !p.encounter ||
+          !entry ||
+          entry.kind !== "wild" ||
+          entry.battle.ended
+        )
+          throw Error("There is no wild encounter to catch.");
+        if (entry.battle.p1.activeRequest?.forceSwitch)
+          throw Error("Switch to a healthy Pokémon first.");
+        if (body.ball === "ultra" && !p.simulated && !projectReady(p, "ultra"))
+          throw Error("Unlock Ultra Balls at Oak’s lab first.");
+        const key =
+          body.ball === "master"
+            ? "master"
+            : body.ball === "ultra"
+              ? "ultra"
+              : body.ball === "great"
+                ? "great"
+                : "balls";
+        if (!p[key]) throw Error("You have no balls of that type.");
+        p[key]--;
+        const wild = entry.battle.p2.active[0];
+        const chance = catchChance(
+          p.encounter.species,
+          wild,
+          key,
+          p.encounter.shiny,
+        );
+        const caught = randomInt(100000) / 100000 < chance;
+        let caughtPokemon = null;
+        let message =
+          "It broke free. You can try another ball, fight or leave.";
+        if (caught) {
+          const c = p.encounter;
+          caughtPokemon = {
+            ...c,
+            ...valuesFor(c, dex),
+            hp: wild.hp,
+            maxhp: wild.maxhp,
+          };
+          awardExpeditionBonus(p, randomInt);
+          rememberParticipant(entry);
+          const reward = applyCatchRewards(p, c, entry.participants || []);
+          recordCatch(p, c);
+          recordResearch(p, {
+            kind: "catch",
+            species: c.species,
+            level: c.level,
+            area: c.area || p.expeditionLocation,
+            expeditionId: c.id,
+            active: true,
+            legendary: c.legendaryQuest,
+          });
+          discoverItem(p, randomInt, false);
+          if (reward.keep) {
+            p.party.push(c);
+            if (p.teamIds.length < 6) p.teamIds.push(c.id);
+          }
+          message = catchMessage(c.species, reward);
+          p.encounter = null;
+          syncConditionFromBattle(p, entry);
+          entry.battle.destroy();
+          entry = null;
+        }
+        if (!caught) {
+          rememberParticipant(entry);
+          spendCatchTurn(entry);
+          rememberParticipant(entry);
+          settleWildResult(p, entry, randomInt);
+        }
+        result = {
+          player: details(p),
+          battle: view(entry),
+          message,
+          caught: caughtPokemon,
+        };
+      } else if (path === "flee") {
+        forfeitTrainer(p, entry);
+        if (p.encounter) breakChain(p);
+        p.encounter = null;
+        entry?.battle.destroy();
+        entry = null;
+        result = details(p);
+      } else
+        throw Error(
+          "Friend battles require an account. Guest progress stays on this device.",
+        );
+      refillSimulated(p);
+      syncConditionFromBattle(p, entry);
+      // A review that happened mid-battle heals the party as soon as the battle is over.
+      if (applyPendingIdleHeal(p, !!p.encounter || !!(entry && !entry.battle.ended)) && result?.player)
+        result.player = details(p);
+      write({
+        version: 1,
+        notice: path === "battle" && body === undefined ? null : recoveryNotice,
+        player: p,
+        battle: entry
+          ? {
+              kind: entry.kind,
+              environment: entry.environment,
+              participants: entry.participants,
+              ...(entry.kind === "trainer"
+                ? {
+                    trainerId: entry.trainerId,
+                    trainerName: entry.trainerName,
+                    party: entry.party,
+                    rematch: entry.rematch,
+                    settled: entry.settled,
+                    result: entry.result,
+                  }
+                : {}),
+              state: entry.battle.toJSON(),
+            }
+          : null,
+      });
+      return result;
+    } finally {
+      entry?.battle.destroy();
+    }
+  }
+  return { start, api, hasSave: () => !!read() };
+}

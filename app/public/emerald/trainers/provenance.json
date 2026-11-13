@@ -1,0 +1,306 @@
+{
+ "revision": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+ "pics": [
+  {
+   "pic": "beauty",
+   "source": "graphics/trainers/front_pics/beauty_front_pic.png",
+   "palette": "graphics/trainers/palettes/beauty.pal",
+   "sourceSha256": "1c22fa5f9d3b437ba55edec0ed16833c074218488791089e2d8692b72c19a9d6",
+   "sha256": "d9ff0a2a47f04018639d8e4e3b0e7a18d30e57801d00b35e8574990f36832e03"
+  },
+  {
+   "pic": "biker",
+   "source": "graphics/trainers/front_pics/biker_front_pic.png",
+   "palette": "graphics/trainers/palettes/biker.pal",
+   "sourceSha256": "a676b6b30fe7479f52313a95afb1e05c904c34c7ec972c7cf755f2c711ba1644",
+   "sha256": "beccaee78a05647517a7a5253290bb41d68c9123099641391818930b37cec962"
+  },
+  {
+   "pic": "bird_keeper",
+   "source": "graphics/trainers/front_pics/bird_keeper_front_pic.png",
+   "palette": "graphics/trainers/palettes/bird_keeper.pal",
+   "sourceSha256": "534ce64571c8e071f738c7a4710a892e281ff565c78f857961067b5cda83c1ff",
+   "sha256": "fa30a743f658cfe1bffc8cc0d6319c4904de9ab92f4c2ad37d617adec7f73b52"
+  },
+  {
+   "pic": "black_belt",
+   "source": "graphics/trainers/front_pics/black_belt_front_pic.png",
+   "palette": "graphics/trainers/palettes/black_belt.pal",
+   "sourceSha256": "dfb5a74143e3cc0a54e0cc6fd39c5e5cf32d1351bf7886d3dda0667309b02b96",
+   "sha256": "9f455ed5b6a41a7ca53c77acee896ad366d91f5c36fc85a2d711b4e501d776f0"
+  },
+  {
+   "pic": "bug_catcher",
+   "source": "graphics/trainers/front_pics/bug_catcher_front_pic.png",
+   "palette": "graphics/trainers/palettes/bug_catcher.pal",
+   "sourceSha256": "d4fde22863bf180ae3ab808d1cc1a2680e828b66fa2ce12c55bfe96cad097243",
+   "sha256": "094e0fbd46b0850bca9a21c23e37dfd54493770264d429d1e272494ffcfce2aa"
+  },
+  {
+   "pic": "burglar",
+   "source": "graphics/trainers/front_pics/burglar_front_pic.png",
+   "palette": "graphics/trainers/palettes/burglar.pal",
+   "sourceSha256": "57a067eb9c02f2504e460bd0ad1a2f5b47bf2d4dc477b6aa23e0267b61345cd5",
+   "sha256": "4c7723a75029cb889a1b4f13552ba842a0ed4e4a044a90b7f00a5a4f1ad1a7ae"
+  },
+  {
+   "pic": "camper",
+   "source": "graphics/trainers/front_pics/camper_front_pic.png",
+   "palette": "graphics/trainers/palettes/camper.pal",
+   "sourceSha256": "d9897dfb2105df1ebf2d4fdcc250bf4e5380361c1439826e26c201a40738ae9b",
+   "sha256": "a7f4479e2d7ffe90d3ab038fbe3c49df9896479574b882830092083d65e7a525"
+  },
+  {
+   "pic": "champion_rival",
+   "source": "graphics/trainers/front_pics/champion_rival_front_pic.png",
+   "palette": "graphics/trainers/palettes/champion_rival.pal",
+   "sourceSha256": "18b577f656358a48b59111fbcf88e22c90c431f0a2b32f9550a9228cf46517ce",
+   "sha256": "27b3dc97dc52b7c385c856ca747d8d647eba30a495101bda16b2e5aebc839a56"
+  },
+  {
+   "pic": "channeler",
+   "source": "graphics/trainers/front_pics/channeler_front_pic.png",
+   "palette": "graphics/trainers/palettes/channeler.pal",
+   "sourceSha256": "138d565d374659853fe3626ae274dc8468a90890a2d25c8e430ffe892b051856",
+   "sha256": "064df2c4e3c198d138662f737e570c0081bb6f6a2c8c5ae266e2be65e05bd712"
+  },
+  {
+   "pic": "cooltrainer_f",
+   "source": "graphics/trainers/front_pics/cool_trainer_f_front_pic.png",
+   "palette": "graphics/trainers/palettes/cool_trainer_f.pal",
+   "sourceSha256": "72b166d0fa89fcbcffe36f10c3a4f7cb7793bd03f11a2a55bd745873c1913f80",
+   "sha256": "d98477172e6bba829135514fbbeea1522af606914c3a5f175ae96b0567e12948"
+  },
+  {
+   "pic": "cooltrainer_m",
+   "source": "graphics/trainers/front_pics/cool_trainer_m_front_pic.png",
+   "palette": "graphics/trainers/palettes/cool_trainer_m.pal",
+   "sourceSha256": "864f400db9c8fcca461ccb36c705d738975a74be20258aae2fdf342a37ab1e99",
+   "sha256": "8e80bffa73022533d7ce1a960bf2435a02dc804d82f12aa68bf8293c3b909fe6"
+  },
+  {
+   "pic": "cue_ball",
+   "source": "graphics/trainers/front_pics/cue_ball_front_pic.png",
+   "palette": "graphics/trainers/palettes/cue_ball.pal",
+   "sourceSha256": "b38fa93535f4043e963a429b7cbaaae57c6c50c833df017ecf8b1deaa402bd92",
+   "sha256": "d39c01d435913a2fb4666fa0bac65f6a473cb82f3aee922d7f397cc2b42dd43d"
+  },
+  {
+   "pic": "elite_four_agatha",
+   "source": "graphics/trainers/front_pics/elite_four_agatha_front_pic.png",
+   "palette": "graphics/trainers/palettes/elite_four_agatha.pal",
+   "sourceSha256": "060ba8803315842bf3df92435685b838c23e77fa8c8acfa573ea39768fb12012",
+   "sha256": "43a53efb8f6d771907590100b71d34b495b009faa72f88f959b7adf2ffeed5ed"
+  },
+  {
+   "pic": "elite_four_bruno",
+   "source": "graphics/trainers/front_pics/elite_four_bruno_front_pic.png",
+   "palette": "graphics/trainers/palettes/elite_four_bruno.pal",
+   "sourceSha256": "b4d1742c1ced243640dc155164171462fea742f29b29daf1fe798520ada2a040",
+   "sha256": "fa363cd94723a08c64f16e31d891701e34f5302b90126f339907f9b7fc758884"
+  },
+  {
+   "pic": "elite_four_lance",
+   "source": "graphics/trainers/front_pics/elite_four_lance_front_pic.png",
+   "palette": "graphics/trainers/palettes/elite_four_lance.pal",
+   "sourceSha256": "0eb0d2493078d71bef3cbffd5097607910fbe36a5161d26ffc010e54c5f4e2ec",
+   "sha256": "5eabce487af6d87ca0eb537a8f2b54d88b5c5d4277c6887bcd531d6ced763c51"
+  },
+  {
+   "pic": "elite_four_lorelei",
+   "source": "graphics/trainers/front_pics/elite_four_lorelei_front_pic.png",
+   "palette": "graphics/trainers/palettes/elite_four_lorelei.pal",
+   "sourceSha256": "ee287707cb5a597decdec962ad5546fb25130cb71bff248bcaf95d96fd14db46",
+   "sha256": "d626c05e184fb285884da9a95ed5e1a52126d62a73ed1887d446cb8174cb0259"
+  },
+  {
+   "pic": "engineer",
+   "source": "graphics/trainers/front_pics/engineer_front_pic.png",
+   "palette": "graphics/trainers/palettes/engineer.pal",
+   "sourceSha256": "dac2b5c785735958af6c96c9687aace57a0255ee13bd4a6ef55c830095eda6de",
+   "sha256": "62b3fc25d8b62fc6c0184b228fca7a2bed8f16f7a775c0cfb39f02fe24893fa5"
+  },
+  {
+   "pic": "fisherman",
+   "source": "graphics/trainers/front_pics/fisherman_front_pic.png",
+   "palette": "graphics/trainers/palettes/fisherman.pal",
+   "sourceSha256": "a401f48a32aaf05381ba17530312b985bd6f154709a3a5b8d93c65f2548a4075",
+   "sha256": "d92e4e2e1ca990d84c76e77bb946d3cbc9033b909b390d586b1f709d17f0c15f"
+  },
+  {
+   "pic": "gamer",
+   "source": "graphics/trainers/front_pics/gamer_front_pic.png",
+   "palette": "graphics/trainers/palettes/gamer.pal",
+   "sourceSha256": "2f36f1521f48a067a92adeedc75f3c867e59b1312c28795928efda9f1e40ca08",
+   "sha256": "27e055d4d0a1bafcaab2e9c747164e5b8df588e78cff9f54079b0d67e44e69de"
+  },
+  {
+   "pic": "gentleman",
+   "source": "graphics/trainers/front_pics/gentleman_front_pic.png",
+   "palette": "graphics/trainers/palettes/gentleman.pal",
+   "sourceSha256": "6c293ec4e38bd30711e757db385fd12dcfc27dabc87d8670fb877334385f3821",
+   "sha256": "50bfce5489b66fb810bd8892dbffe8881f8210f198c766dcf7bf2ee818ea86c7"
+  },
+  {
+   "pic": "hiker",
+   "source": "graphics/trainers/front_pics/hiker_front_pic.png",
+   "palette": "graphics/trainers/palettes/hiker.pal",
+   "sourceSha256": "3d9dd9533f6727cf5616197614276b77d7eac80a859d80852ece15a24298dc7b",
+   "sha256": "12147adddc77e0eac71a5c17aa89d3f08f8b9489d615a28421d963f371d46a9d"
+  },
+  {
+   "pic": "juggler",
+   "source": "graphics/trainers/front_pics/juggler_front_pic.png",
+   "palette": "graphics/trainers/palettes/juggler.pal",
+   "sourceSha256": "9e784e92218b9f188a3fc34b340b9d0726f62556aaa94d66c70a528242057ae1",
+   "sha256": "42ad579bb09eedd24c43f80d072a2c4317f39ac8509d1a49fa211d4a6760717e"
+  },
+  {
+   "pic": "lass",
+   "source": "graphics/trainers/front_pics/lass_front_pic.png",
+   "palette": "graphics/trainers/palettes/lass.pal",
+   "sourceSha256": "69e2ffea592401d14c1b1828a280b1bfff5f01be743a337a9659c6b00d30f342",
+   "sha256": "61ca6cca9ab78fd44a9f3b82c77b0817b1640307e6d0f566330961c1fa7bfa29"
+  },
+  {
+   "pic": "leader_blaine",
+   "source": "graphics/trainers/front_pics/leader_blaine_front_pic.png",
+   "palette": "graphics/trainers/palettes/leader_blaine.pal",
+   "sourceSha256": "32f4bc7e2376297fcd23ed29c6060b9d18f1162bd007ab051ab8ca2b773dc310",
+   "sha256": "321b60fa5cfa8799a704fac8c8ccf8a655f1fe5a3dabf73bbc0c4da71fcdc16c"
+  },
+  {
+   "pic": "leader_brock",
+   "source": "graphics/trainers/front_pics/leader_brock_front_pic.png",
+   "palette": "graphics/trainers/palettes/leader_brock.pal",
+   "sourceSha256": "3972bbf25feefb2f254201dfd9f04064c631cfb25876f424af077600eceff7ea",
+   "sha256": "fe3eeb98c171ed83d3c84b164c002ec6c9b1235e37ac7ecb055d1e1fda267cbc"
+  },
+  {
+   "pic": "leader_erika",
+   "source": "graphics/trainers/front_pics/leader_erika_front_pic.png",
+   "palette": "graphics/trainers/palettes/leader_erika.pal",
+   "sourceSha256": "0d11c7e56c527902d01c217212e91a2410d98be243030fcb3963774441b49ba6",
+   "sha256": "34e232fb36bfc1c54c5695c322a467af6ecf00d16894e503f265b75aacdf6237"
+  },
+  {
+   "pic": "leader_giovanni",
+   "source": "graphics/trainers/front_pics/leader_giovanni_front_pic.png",
+   "palette": "graphics/trainers/palettes/leader_giovanni.pal",
+   "sourceSha256": "c5859fac3adcc6c789434bfd52253f04958533dc07235ce751064eeef6b77409",
+   "sha256": "e082e7fcede88d7fc4195b20c105e4826106123768c35d2362c4317d115a81f7"
+  },
+  {
+   "pic": "leader_koga",
+   "source": "graphics/trainers/front_pics/leader_koga_front_pic.png",
+   "palette": "graphics/trainers/palettes/leader_koga.pal",
+   "sourceSha256": "ff76be1f341d6827643a5dcf019c0b620105b373aa1692e23231d9cdc71a3e29",
+   "sha256": "b7b9ce5d5cbcc1b64e7186b714163b13ce10c655c702c2ccf711a552408273e0"
+  },
+  {
+   "pic": "leader_lt_surge",
+   "source": "graphics/trainers/front_pics/leader_lt_surge_front_pic.png",
+   "palette": "graphics/trainers/palettes/leader_lt_surge.pal",
+   "sourceSha256": "8146442d7c2cde6abd2c9ac317d0fd5249db7fdd68925f1a0404c896523a4843",
+   "sha256": "ec8f1c295f7c8bdf1127e975dfebc0be2bef9e0df76d00fa29ab1cfe804704aa"
+  },
+  {
+   "pic": "leader_misty",
+   "source": "graphics/trainers/front_pics/leader_misty_front_pic.png",
+   "palette": "graphics/trainers/palettes/leader_misty.pal",
+   "sourceSha256": "d05c808ba42fbcb036c3e2789d3876d7ca1c5f3733aeb71cc596a2a42a59a77b",
+   "sha256": "99f9e611f2d78340e592f6c67ace872e23acae372066041b8ab211f2a8ffd7e0"
+  },
+  {
+   "pic": "leader_sabrina",
+   "source": "graphics/trainers/front_pics/leader_sabrina_front_pic.png",
+   "palette": "graphics/trainers/palettes/leader_sabrina.pal",
+   "sourceSha256": "10ab8f1a43886c45d489f13a0de6f1f7e91aa11a82d440d7d9a7ecb0cbd2967b",
+   "sha256": "39408fada2fe196dfeb7e9a8640645a2196be214eef86494252f56f312b5f797"
+  },
+  {
+   "pic": "picnicker",
+   "source": "graphics/trainers/front_pics/picnicker_front_pic.png",
+   "palette": "graphics/trainers/palettes/picnicker.pal",
+   "sourceSha256": "14239b7899f3ed92405448ee9b1377d98633d294ea4205f7ac20ca6758fceb0b",
+   "sha256": "f9e73bb307bc2052541b255edb4b82d41c600b48cffa00348f8e6677d9269391"
+  },
+  {
+   "pic": "pokemaniac",
+   "source": "graphics/trainers/front_pics/pokemaniac_front_pic.png",
+   "palette": "graphics/trainers/palettes/pokemaniac.pal",
+   "sourceSha256": "edf55aa598cca80b928327cc7a05eee78774ca6c8584972025c1ae1c77f1ff0b",
+   "sha256": "3f667ff46227c20848a4a1465ef8bbb8a57cedcb1adf5ae7f00f846e970fee7d"
+  },
+  {
+   "pic": "psychic_m",
+   "source": "graphics/trainers/front_pics/psychic_m_front_pic.png",
+   "palette": "graphics/trainers/palettes/psychic_m.pal",
+   "sourceSha256": "20aab3bb1b95d1f694b82e0926836e1c738a27742e164f511d58042b04d2238a",
+   "sha256": "043c651d5169fc7646c5f1ae8cb1c923e25d6472e27b19f1d7e1d14aa152decc"
+  },
+  {
+   "pic": "rival_early",
+   "source": "graphics/trainers/front_pics/rival_early_front_pic.png",
+   "palette": "graphics/trainers/palettes/rival_early.pal",
+   "sourceSha256": "424526f6e14152c89d4bf45f527f02b4b73802d716e2b23bba80ae124a9fd137",
+   "sha256": "712edfd80a7539d7ac5fcd5d3f7b9136b4b4ea262b9794377286890a4b357d08"
+  },
+  {
+   "pic": "rival_late",
+   "source": "graphics/trainers/front_pics/rival_late_front_pic.png",
+   "palette": "graphics/trainers/palettes/rival_late.pal",
+   "sourceSha256": "d93fbdd519ad959f6f24201567e04748d37d9095b366eacb9039f521ef4dba5a",
+   "sha256": "1b86ca85b3234137035426c6919249fcb7db144f9412b24a750e7a80c122c4a8"
+  },
+  {
+   "pic": "rocket_grunt_m",
+   "source": "graphics/trainers/front_pics/rocket_grunt_m_front_pic.png",
+   "palette": "graphics/trainers/palettes/rocket_grunt_m.pal",
+   "sourceSha256": "a608eae43c47031e25af52e3bf238814b65258bf7e7b9a38053edee188a43d04",
+   "sha256": "b20ef111bc6d77894fb6f416d1ad1591641a451293b4674766ab8f690ba2a1e6"
+  },
+  {
+   "pic": "sailor",
+   "source": "graphics/trainers/front_pics/sailor_front_pic.png",
+   "palette": "graphics/trainers/palettes/sailor.pal",
+   "sourceSha256": "975f66fcf50ac654db7cabca35242c3defd65fc9f67ad24b18bca1f6ad3ea3f9",
+   "sha256": "70e98b5dada71026e9f665263676d57b0a7274c31d0819a83e6887e77a94e371"
+  },
+  {
+   "pic": "super_nerd",
+   "source": "graphics/trainers/front_pics/super_nerd_front_pic.png",
+   "palette": "graphics/trainers/palettes/super_nerd.pal",
+   "sourceSha256": "4440978cb7a157aa403cf3f9d10e58238a60b8db3f42829623fdbe39c780f5e8",
+   "sha256": "49ac9f385e9212a1beac45b74372d1991767173f3e0e95a7b0498b3e616b6d99"
+  },
+  {
+   "pic": "swimmer_f",
+   "source": "graphics/trainers/front_pics/swimmer_f_front_pic.png",
+   "palette": "graphics/trainers/palettes/swimmer_f.pal",
+   "sourceSha256": "b0e9c6490586435b3e0df2720f15b480c8a67b283bcea24861f333d11efae887",
+   "sha256": "2e1ee4b268eacf49ca5dd74c1303844d18e086c5f3e74654993df2cfc0b82414"
+  },
+  {
+   "pic": "swimmer_m",
+   "source": "graphics/trainers/front_pics/swimmer_m_front_pic.png",
+   "palette": "graphics/trainers/palettes/swimmer_m.pal",
+   "sourceSha256": "5ccbf8e4e1c7f8fb9adcfd82b58b50ebb447590c644f134cec31aa5af3857a9e",
+   "sha256": "e8c7d50e2ae796d5f32572577735a4cbd2792268e5f94aeabc2fbc568bc67388"
+  },
+  {
+   "pic": "tamer",
+   "source": "graphics/trainers/front_pics/tamer_front_pic.png",
+   "palette": "graphics/trainers/palettes/tamer.pal",
+   "sourceSha256": "800ca2c3847446d988bf6d0c194856f25f94b5b83933a5bb5cdc7653c42c240b",
+   "sha256": "0f869effc9d03d352eaa8eb7c133dbcbd75abaf42c5288551562adba2d8fef8f"
+  },
+  {
+   "pic": "youngster",
+   "source": "graphics/trainers/front_pics/youngster_front_pic.png",
+   "palette": "graphics/trainers/palettes/youngster.pal",
+   "sourceSha256": "60dbe142a269771c9a8926fa04ab9ec96ee0ec1dfba422847563cc776bd466bd",
+   "sha256": "030de61b0919a4f40bdf0cfe3f2f28e73ce2bc829b69d1f02356623835d1c478"
+  }
+ ]
+}

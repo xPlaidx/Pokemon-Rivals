@@ -1,0 +1,111 @@
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { ITEMS } from "../shared/items.js";
+import { SwipePage } from "./ui";
+import { ItemIcon } from "./item-art";
+// Tapping any item picture (Supply Exchange, rewards, finds...) opens this
+// description. Pictures inside buttons keep doing what their button does.
+const COUNTERS = {
+  basic: {
+    name: "Poké Ball",
+    kind: "Catch ball",
+    text: "Used to catch wild Pokémon at the standard catch rate.",
+    count: (p) => p.balls,
+  },
+  great: {
+    name: "Great Ball",
+    kind: "Catch ball",
+    text: "A better ball than the Poké Ball: it catches wild Pokémon more easily.",
+    count: (p) => p.great,
+  },
+  master: {
+    name: "Master Ball",
+    kind: "Catch ball",
+    text: "The best ball there is. It never fails to catch a wild Pokémon. Only the rarest rewards give one, and it cannot be used on idle expeditions.",
+    count: (p) => p.master,
+  },
+  ultra: {
+    name: "Ultra Ball",
+    kind: "Catch ball",
+    text: "A high-performance ball with a much better catch rate than a Great Ball.",
+    count: (p) => p.ultra,
+  },
+  ticket: {
+    name: "Expedition Ticket",
+    kind: "Ticket",
+    text: "Pays for idle expeditions and trainer rematches. You earn tickets every UTC day and can hold up to 10.",
+    count: (p) => p.tickets,
+  },
+};
+const KINDS = { battle: "Battle item", held: "Held item", growth: "Growth item" };
+export function itemInfo(id, p) {
+  if (COUNTERS[id]) {
+    const c = COUNTERS[id];
+    return { name: c.name, kind: c.kind, text: c.text, count: c.count(p) };
+  }
+  const key = id === "candy" ? "rarecandy" : id;
+  const i = ITEMS[key];
+  if (!i) return null;
+  return {
+    name: i.name,
+    kind: KINDS[i.kind] || "Item",
+    text: i.text,
+    count: p?.items?.[key] ?? 0,
+    consumable: i.consumable,
+  };
+}
+export default function ItemInfoHost({ player: p }) {
+  const [id, setId] = useState(null);
+  useEffect(() => {
+    const open = (e) => {
+      const node = e.target.closest?.("[data-item-id]");
+      if (!node) return;
+      // Anything the player tapped that is itself a control (a button, the
+      // quantity stepper...) keeps doing its own job.
+      if (e.target.closest("button, a, [role=button], input, select, label")) return;
+      if (!itemInfo(node.dataset.itemId, p || {})) return;
+      setId(node.dataset.itemId);
+    };
+    document.addEventListener("click", open);
+    return () => document.removeEventListener("click", open);
+  }, [p]);
+  const info = id && p ? itemInfo(id, p) : null;
+  if (!info) return null;
+  return createPortal(
+    <div
+      className="modal-backdrop item-info-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setId(null);
+      }}
+    >
+      <SwipePage
+        back={() => setId(null)}
+        className="panel modal item-info"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="item-info-title"
+      >
+        <span className="eyebrow">{info.kind.toUpperCase()}</span>
+        <div className="item-info-head">
+          <ItemIcon id={id} size={56} />
+          <div>
+            <h2 id="item-info-title">{info.name}</h2>
+            <p className="muted">
+              {p.simulated ? "Unlimited in simulated accounts" : `You have ×${info.count || 0}`}
+            </p>
+          </div>
+        </div>
+        <p>{info.text}</p>
+        {info.consumable && (
+          <p className="muted">Used up when it triggers.</p>
+        )}
+        <div className="button-row">
+          <button className="btn primary" autoFocus onClick={() => setId(null)}>
+            Done
+          </button>
+        </div>
+      </SwipePage>
+    </div>,
+    document.body,
+  );
+}

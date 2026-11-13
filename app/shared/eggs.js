@@ -1,0 +1,492 @@
+// Eggs. An egg is a Pokémon waiting to hatch. Time and wins work together: an
+// egg in an incubator fills up with real time (leave the game closed and it still
+// hatches), and every wild catch or defeat while it is in there adds a slice,
+// so you can grind wins to hatch it sooner, wait, or mix the two. Rarity sets
+// how long it takes and how good the Pokémon is: better stats, more egg moves
+// and a bigger shiny chance. Eggs come from idle expeditions, quest and Oak
+// rewards, Gym badges and the Champion, and from the Day Care: a male and a female
+// of one species (or a Ditto and anything) left there have a small chance each
+// real hour. There is no limit on how many eggs you can hold, and they do not
+// need to be in your team to hatch.
+import { catalog, speciesData } from "./game-data.js";
+import { tablesFor } from "./expeditions.js";
+import { randomTraits } from "./individuals.js";
+import { registerDex } from "./trainer-progress.js";
+import { projectReady } from "./items.js";
+import { daycareIds } from "./daycare.js";
+import { normalizeGrowth, experienceNeeded, gainExperience } from "./pokemon-growth.js";
+import { shinyChanceFor, rollShiny } from "./trainer-actions.js";
+import { movesFor } from "./battle.js";
+
+export const HOUR = 3600000;
+export const DAY_MS = 24 * HOUR;
+// How long an egg takes on its own, how many wins would do it with no waiting,
+// the lowest every stat can be, the chance of a shiny (a multiple of the usual
+// odds) and how many egg moves it knows (0.5 means a 50-50 chance of one). "Legendary" is the best egg, not a
+// legendary Pokémon.
+export const TIERS = {
+  common: { label: "Common", days: [1, 1], winsToHatch: 100, ivFloor: 0, shiny: 1.25, eggMoves: 0.5 },
+  uncommon: { label: "Uncommon", days: [3, 3], winsToHatch: 250, ivFloor: 8, shiny: 1.5, eggMoves: 1 },
+  rare: { label: "Rare", days: [5, 5], winsToHatch: 400, ivFloor: 16, shiny: 2.5, eggMoves: 2 },
+  legendary: { label: "Legendary", days: [7, 10], winsToHatch: 600, ivFloor: 24, shiny: 4, eggMoves: 3, perfect: 2 },
+};
+export const TIER_ORDER = Object.keys(TIERS);
+// Oak can upgrade every incubator twice, which makes eggs hatch faster by the clock. Magma Armor and
+// Flame Body are the abilities that hatch eggs faster in the games (Flame Body twice as fast).
+export const INCUBATOR_GRADES = [
+  { id: "basic", name: "Basic", speed: 1 },
+  { id: "silver", name: "Magma Armor", speed: 1.25 },
+  { id: "gold", name: "Flame Body", speed: 2 },
+];
+export const incubatorGrade = (p) => Math.min(INCUBATOR_GRADES.length - 1, Math.max(0, p?.eggs?.incubator || 0));
+export const eggSpeed = (p) => INCUBATOR_GRADES[incubatorGrade(p)].speed;
+// Oak's egg studies slightly improve the rarity of the eggs you get (up to 3 levels).
+export const LUCK_STEP = { legendary: 0.004, rare: 0.01, uncommon: 0.015 };
+export const eggLuck = (p) => Math.min(3, Math.max(0, p?.eggs?.luck || 0));
+// What Professor Oak pays (research points) for an egg you sell him. Eggs cannot be bought.
+export const SELL_VALUE = { common: 100, uncommon: 300, rare: 800, legendary: 2500 };
+export const BREED_CHANCE_PER_HOUR = 0.02;
+export const BREED_COOLDOWN_MS = 12 * HOUR;
+const NEVER = new Set(["Articuno", "Zapdos", "Moltres", "Mewtwo", "Mew"]);
+const randomInt = (n) => {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return a[0] % n;
+};
+function seeded(text) {
+  let h = 1779033703;
+  for (let i = 0; i < text.length; i++) {
+    h = Math.imul(h ^ text.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ---- species and tiers ------------------------------------------------------
+const all = Object.values(catalog.pokemon);
+const evolvedInto = new Set(
+  all.flatMap((s) => (s.evolutions || []).filter((e) => e.inRoster).map((e) => e.target)),
+);
+// The first stage of every family; legendaries and Ditto do not hatch.
+export const BASE_SPECIES = all
+  .filter((s) => !evolvedInto.has(s.name) && !NEVER.has(s.name) && s.name !== "Ditto")
+  .map((s) => s.name);
+const baseOfName = (name) => {
+  let cur = name;
+  for (let i = 0; i < 4; i++) {
+    const parent = all.find((s) => (s.evolutions || []).some((e) => e.inRoster && e.target === cur));
+    if (!parent) break;
+    cur = parent.name;
+  }
+  return cur;
+};
+export const baseSpeciesOf = (name) => baseOfName(speciesData(name)?.name || name);
+// How hard a family is to catch, for choosing what a reward egg holds.
+export const tierOfSpecies = (name) => {
+  const rate = speciesData(baseSpeciesOf(name))?.catchRate ?? 255;
+  return rate >= 200 ? "common" : rate >= 120 ? "uncommon" : "rare";
+};
+const POOLS = Object.fromEntries(
+  ["common", "uncommon", "rare"].map((t) => [t, BASE_SPECIES.filter((n) => tierOfSpecies(n) === t)]),
+);
+// Reward eggs: the harder the family to catch, the rarer the egg (legendary eggs draw from the hardest).
+export const SPECIES_BY_TIER = { ...POOLS, legendary: POOLS.rare };
+
+// ---- state ------------------------------------------------------------------
+export function ensureEggState(p) {
+  p.eggs ??= { list: [], counter: 0, breed: {}, hatched: [] };
+  p.eggs.list ??= [];
+  p.eggs.breed ??= {};
+  p.eggs.hatched ??= [];
+  p.eggs.counter ??= 0;
+  // Each egg in an incubator keeps its own slot (0 is the first incubator), so placing an egg in the
+  // second one leaves the first empty. Older saves get slots in their list order.
+  const taken = new Set();
+  for (const e of p.eggs.list) {
+    if (e.since == null) delete e.slot;
+    else if (Number.isInteger(e.slot) && !taken.has(e.slot)) taken.add(e.slot);
+    else delete e.slot;
+  }
+  for (const e of p.eggs.list)
+    if (e.since != null && e.slot == null) {
+      let i = 0;
+      while (taken.has(i)) i++;
+      e.slot = i;
+      taken.add(i);
+    }
+  return p.eggs;
+}
+export const incubatorSlots = (p) =>
+  p.simulated ? 3 : 1 + (projectReady(p, "incubator1") ? 1 : 0) + (projectReady(p, "incubator2") ? 1 : 0);
+export const eggCount = (p) => p.eggs?.list?.length || 0;
+export const incubating = (p) => (p.eggs?.list || []).filter((e) => e.since != null);
+
+// Hatch progress: real time in an incubator plus a slice for every win.
+export const winCredit = (egg) => egg.needMs / TIERS[egg.tier].winsToHatch;
+export function eggStatus(egg, now = Date.now(), speed = 1) {
+  const t = TIERS[egg.tier],
+    timeMs = (egg.doneMs || 0) + (egg.since != null ? Math.max(0, now - egg.since) * speed : 0),
+    winMs = Math.min(egg.needMs, (egg.winsDone || 0) * winCredit(egg)),
+    doneMs = Math.min(egg.needMs, timeMs + winMs),
+    remainingMs = Math.max(0, egg.needMs - doneMs);
+  return {
+    needMs: egg.needMs,
+    progress: egg.needMs ? doneMs / egg.needMs : 1,
+    timeMs,
+    winMs,
+    remainingMs,
+    wins: egg.winsDone || 0,
+    winsToHatch: t.winsToHatch,
+    incubating: egg.since != null,
+    ready: remainingMs <= 0,
+    // When it finishes if no more wins come (null when it is not in an incubator).
+    timeReadyAt: egg.since != null ? now + remainingMs / speed : null,
+  };
+}
+
+// ---- making eggs ------------------------------------------------------------
+// Picks how good a surprise egg is: mostly common, a little legendary; Gym badges nudge it up.
+export function rollTier(p, rand) {
+  const badges = p.badges?.length || 0,
+    luck = eggLuck(p),
+    legendary = Math.min(0.08, 0.02 + 0.004 * badges) + LUCK_STEP.legendary * luck,
+    rare = Math.min(0.2, 0.08 + 0.01 * badges) + LUCK_STEP.rare * luck,
+    uncommon = Math.min(0.45, 0.25 + 0.02 * badges) + LUCK_STEP.uncommon * luck,
+    r = rand();
+  return r < legendary ? "legendary" : r < legendary + rare ? "rare" : r < legendary + rare + uncommon ? "uncommon" : "common";
+}
+const needFor = (tier, rand) => {
+  const [lo, hi] = TIERS[tier].days;
+  return Math.round((lo + (hi - lo) * rand()) * DAY_MS);
+};
+// Adds an egg. There is no limit on how many you hold.
+export function addEgg(p, { species, tier, source = "reward", nature = null, now = Date.now(), rand = Math.random } = {}) {
+  const state = ensureEggState(p);
+  const t = tier || rollTier(p, rand),
+    pool = SPECIES_BY_TIER[t],
+    name = species ? baseSpeciesOf(species) : pool[Math.floor(rand() * pool.length)];
+  const egg = {
+    id: `egg-${++state.counter}-${Math.floor(now / 1000).toString(36)}`,
+    species: name,
+    tier: t,
+    source,
+    createdAt: now,
+    needMs: needFor(t, rand),
+    since: null,
+    doneMs: 0,
+    winsDone: 0,
+    ...(nature ? { nature } : {}),
+  };
+  state.list.push(egg);
+  return egg;
+}
+// An egg of a given tier (or a surprise) for a reward; null when full.
+export const rewardEgg = (p, tier, now = Date.now()) =>
+  addEgg(p, { tier, source: "reward", now, rand: Math.random });
+
+// ---- incubators -------------------------------------------------------------
+export function incubateEgg(p, id, now = Date.now(), slot) {
+  const state = ensureEggState(p),
+    egg = state.list.find((e) => e.id === id);
+  if (!egg) throw Error("Egg not found.");
+  if (egg.since != null) throw Error("That egg is already in an incubator.");
+  if (incubating(p).length >= incubatorSlots(p))
+    throw Error(
+      incubatorSlots(p) < 3
+        ? "Every incubator is in use. Oak's Lab can unlock more."
+        : "Every incubator is in use.",
+    );
+  const used = new Set(state.list.filter((e) => e.since != null).map((e) => e.slot));
+  let at = slot;
+  if (at == null) {
+    at = 0;
+    while (used.has(at)) at++;
+  } else if (!Number.isInteger(at) || at < 0 || at >= incubatorSlots(p) || used.has(at)) throw Error("That incubator is in use.");
+  egg.since = now;
+  egg.slot = at;
+  return egg;
+}
+export function removeEgg(p, id, now = Date.now()) {
+  const egg = ensureEggState(p).list.find((e) => e.id === id);
+  if (!egg) throw Error("Egg not found.");
+  if (egg.since == null) throw Error("That egg is not in an incubator.");
+  // The time it has had is kept; wins only count while it is in.
+  egg.doneMs = (egg.doneMs || 0) + Math.max(0, now - egg.since) * eggSpeed(p);
+  egg.since = null;
+  delete egg.slot;
+}
+// Puts the waiting eggs in the order given (ids not listed keep their relative order at the end).
+// Eggs in incubators stay first, in their slots.
+export function reorderEggs(p, ids) {
+  const state = ensureEggState(p),
+    waiting = state.list.filter((e) => e.since == null),
+    first = ids.map((id) => waiting.find((e) => e.id === id)).filter(Boolean),
+    rest = waiting.filter((e) => !first.includes(e));
+  state.list = [...state.list.filter((e) => e.since != null), ...first, ...rest];
+}
+// Takes one egg out of an incubator and puts a waiting one in, in the same slot.
+export function swapEgg(p, inId, outId, now = Date.now()) {
+  const state = ensureEggState(p),
+    inEgg = state.list.find((e) => e.id === inId),
+    outEgg = state.list.find((e) => e.id === outId);
+  if (!inEgg || !outEgg) throw Error("Egg not found.");
+  if (inEgg.since != null) throw Error("That egg is already in an incubator.");
+  if (outEgg.since == null) throw Error("That egg is not in an incubator.");
+  const slot = outEgg.slot;
+  removeEgg(p, outId, now);
+  incubateEgg(p, inId, now, slot);
+  const i = state.list.indexOf(inEgg),
+    o = state.list.indexOf(outEgg);
+  state.list[i] = outEgg;
+  state.list[o] = inEgg;
+}
+// A wild catch or defeat resolved (active or idle): one win for each egg in an incubator.
+export function eggWin(p) {
+  for (const egg of p.eggs?.list || [])
+    if (egg.since != null) egg.winsDone = Math.min(TIERS[egg.tier].winsToHatch, (egg.winsDone || 0) + 1);
+}
+
+// Sells an egg (even one in an incubator) to Professor Oak for research points by rarity.
+export function sellEgg(p, id) {
+  const state = ensureEggState(p),
+    egg = state.list.find((e) => e.id === id);
+  if (!egg) throw Error("Egg not found.");
+  const points = SELL_VALUE[egg.tier];
+  state.list = state.list.filter((e) => e.id !== id);
+  p.research = (p.research || 0) + points;
+  return points;
+}
+// ---- hatching ---------------------------------------------------------------
+// Egg moves a species can be born knowing (moves only learnt by breeding).
+export const eggMovesOf = (species) =>
+  (speciesData(species)?.gen3Learnable || [])
+    .filter((e) => e.methods.includes("egg") && !e.methods.includes("level"))
+    .map((e) => e.move);
+export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
+  const state = ensureEggState(p),
+    t = TIERS[egg.tier],
+    species = egg.species,
+    traits = randomTraits(species, randomInt);
+  if (egg.nature) traits.nature = egg.nature;
+  // Better eggs: a floor under every stat, and the best ones get perfect stats.
+  const keys = Object.keys(traits.ivs);
+  for (const k of keys) traits.ivs[k] = Math.max(traits.ivs[k], t.ivFloor);
+  const open = [...keys];
+  for (let i = 0; i < (t.perfect || 0) && open.length; i++) traits.ivs[open.splice(randomInt(open.length), 1)[0]] = 31;
+  const chance = Math.min(1, shinyChanceFor(p, species) * t.shiny);
+  const mon = {
+    ...traits,
+    id: crypto.randomUUID(),
+    species,
+    level: 5,
+    xp: 0,
+    shiny: egg.testShiny || rollShiny(chance, randomInt),
+    hatched: true,
+  };
+  // Egg moves: known from birth (and always available to relearn).
+  const pool = eggMovesOf(species),
+    picks = [];
+  const wanted = Math.floor(t.eggMoves) + (randomInt(1000) / 1000 < t.eggMoves % 1 ? 1 : 0);
+  while (picks.length < wanted && pool.length > picks.length) {
+    const m = pool[randomInt(pool.length)];
+    if (!picks.includes(m)) picks.push(m);
+  }
+  if (picks.length) {
+    const base = movesFor(species, 5);
+    mon.moveIds = [...base, ...picks].slice(-4);
+    mon.learnedMoveIds = [...new Set([...base, ...picks])];
+  }
+  p.party.push(mon);
+  if ((p.teamIds || []).length < 6) p.teamIds.push(mon.id);
+  registerDex(p, species, true);
+  state.list = state.list.filter((e) => e.id !== egg.id);
+  state.hatchedTotal = (state.hatchedTotal || 0) + 1;
+  if (egg.tier === "rare" || egg.tier === "legendary") state.hatchedRare = (state.hatchedRare || 0) + 1;
+  state.hatched.push({
+    eventId: (state.hatchSequence = (state.hatchSequence || 0) + 1),
+    id: mon.id,
+    species,
+    shiny: mon.shiny,
+    tier: egg.tier,
+    eggMoves: picks.map((m) => catalog.moves[m]?.name || m),
+    at: now,
+  });
+  return mon;
+}
+
+// ---- the Day Care -----------------------------------------------------------
+// Pokémon left at the Day Care (see shared/daycare.js) train while they are there. A pair
+// that can breed (a male and a female of one species, or a Ditto with anything else) has a
+// small chance each real hour of making one egg, which waits at the Day Care until it is
+// collected.
+export const TRAIN_EXP_PER_HOUR = 0.08; // of the EXP the next level needs
+const TRAIN_CATCHUP_HOURS = 72;
+const breedable = (c) => c && !NEVER.has(c.species);
+export const daycarePairs = (p) =>
+  p.simulated ? 2 : (projectReady(p, "daycare") ? 1 : 0) + (projectReady(p, "daycare2") ? 1 : 0);
+// Can these two make an egg together? Returns the species of the egg, or null.
+export function breedSpecies(x, y) {
+  if (!breedable(x) || !breedable(y) || x.id === y.id) return null;
+  if (x.species === "Ditto" && y.species === "Ditto") return null;
+  if (x.species === "Ditto") return y.species;
+  if (y.species === "Ditto") return x.species;
+  if (x.species === y.species && ((x.gender === "M" && y.gender === "F") || (x.gender === "F" && y.gender === "M")))
+    return x.species;
+  return null;
+}
+export function ensureDaycare(p) {
+  p.daycare ??= { pairs: [] };
+  p.daycare.pairs ??= [];
+  while (p.daycare.pairs.length < daycarePairs(p)) p.daycare.pairs.push({ a: null, b: null, last: null, cooldownUntil: 0, egg: null });
+  return p.daycare;
+}
+const ownedIn = (p, id) => p.party.find((c) => c.id === id);
+// What a pair is doing: who is in it, whether they can make an egg, and the species.
+export function pairInfo(p, pair) {
+  const x = ownedIn(p, pair.a),
+    y = ownedIn(p, pair.b),
+    species = x && y ? breedSpecies(x, y) : null;
+  return { x, y, species };
+}
+export function depositDaycare(p, id, index, now = Date.now()) {
+  const state = ensureDaycare(p);
+  if (!state.pairs.length) throw Error("Oak's Day Care research is not finished yet.");
+  const c = ownedIn(p, id);
+  if (!c) throw Error("Choose an owned Pokémon.");
+  if (daycareIds(p).includes(id)) throw Error("That Pokémon is already at the Day Care.");
+  if (p.idleExpedition?.team.some((x) => x.id === id)) throw Error("That Pokémon is on an expedition.");
+  if (p.leagueRun?.active) throw Error("Finish or end your League run first.");
+  if (p.teamIds.includes(id) && p.teamIds.length <= 1) throw Error("Keep at least one Pokémon in your party.");
+  const pair = Number.isInteger(index) ? state.pairs[index] : state.pairs.find((x) => !x.a || !x.b);
+  if (!pair) throw Error("That Day Care pair does not exist.");
+  const slot = !pair.a ? "a" : !pair.b ? "b" : null;
+  if (!slot) throw Error("That pair is full.");
+  settleTraining(p, now);
+  pair[slot] = id;
+  p.teamIds = p.teamIds.filter((x) => x !== id);
+  pair.last = now;
+  pair.expAt = now;
+  return pair;
+}
+export function withdrawDaycare(p, id, now = Date.now()) {
+  const state = ensureDaycare(p),
+    pair = state.pairs.find((x) => x.a === id || x.b === id);
+  if (!pair) throw Error("That Pokémon is not at the Day Care.");
+  settleTraining(p, now);
+  if (pair.a === id) pair.a = null;
+  else pair.b = null;
+  pair.last = now;
+  // Back into the party if there is room, otherwise into the box.
+  if (p.teamIds.length < 6) p.teamIds.push(id);
+}
+export function collectDaycareEgg(p, index, now = Date.now()) {
+  const pair = ensureDaycare(p).pairs[index];
+  if (!pair?.egg) throw Error("There is no egg to collect.");
+  const e = pair.egg;
+  pair.egg = null;
+  return addEgg(p, { species: e.species, tier: e.tier, source: "breeding", nature: e.nature, now });
+}
+// Trains the Pokémon at the Day Care for the hours since they were last counted.
+function settleTraining(p, now) {
+  for (const pair of p.daycare?.pairs || []) {
+    const from = Math.max(pair.expAt || now, now - TRAIN_CATCHUP_HOURS * HOUR),
+      hours = Math.max(0, now - from) / HOUR;
+    for (const id of [pair.a, pair.b]) {
+      const c = id && ownedIn(p, id);
+      if (!c || hours <= 0) continue;
+      normalizeGrowth(c);
+      const amount = Math.floor(experienceNeeded(c) * TRAIN_EXP_PER_HOUR * hours);
+      if (amount > 0) gainExperience(p, c, amount, undefined, undefined, false);
+    }
+    pair.expAt = now;
+  }
+}
+// Rolls each real hour since the last check. Deterministic, so every engine agrees.
+export function daycareTick(p, now = Date.now()) {
+  const state = ensureDaycare(p);
+  if (!state.pairs.length) return;
+  settleTraining(p, now);
+  for (const [i, pair] of state.pairs.entries()) {
+    const { x, y, species } = pairInfo(p, pair);
+    if (!species || pair.egg) {
+      pair.last = now;
+      continue;
+    }
+    const key = `${pair.a}+${pair.b}`;
+    if (pair.key !== key) {
+      pair.key = key;
+      pair.last = now;
+      continue;
+    }
+    const from = Math.max(pair.last || now, now - 48 * HOUR);
+    for (let hour = Math.floor(from / HOUR) + 1; hour <= Math.floor(now / HOUR); hour++) {
+      if (pair.cooldownUntil > hour * HOUR) continue;
+      const rand = seeded(`${p.trainerId || p.name || ""}:daycare:${i}:${hour}:${key}`);
+      if (rand() >= BREED_CHANCE_PER_HOUR) continue;
+      const parents = [x, y].filter((c) => c.species !== "Ditto"),
+        parent = parents[Math.floor(rand() * parents.length)];
+      pair.egg = { species: baseSpeciesOf(species), tier: rollTier(p, rand), nature: parent?.nature || null, madeAt: hour * HOUR };
+      pair.cooldownUntil = hour * HOUR + BREED_COOLDOWN_MS;
+      break;
+    }
+    pair.last = now;
+  }
+}
+
+// When a pair's next egg will appear if nothing changes (the rolls are deterministic), or
+// null: no compatible pair, an egg already waiting, or none within the horizon.
+export function daycareNextEgg(p, index, now = Date.now(), horizonHours = 7 * 24) {
+  const pair = p.daycare?.pairs?.[index];
+  if (!pair || pair.egg) return null;
+  const { species } = pairInfo(p, pair);
+  if (!species) return null;
+  const key = `${pair.a}+${pair.b}`;
+  // A pair that has not been checked yet starts counting from now.
+  const from = pair.key === key ? Math.max(pair.last || now, now) : now;
+  for (let hour = Math.floor(from / HOUR) + 1; hour <= Math.floor(from / HOUR) + horizonHours; hour++) {
+    if (pair.cooldownUntil > hour * HOUR) continue;
+    const rand = seeded(`${p.trainerId || p.name || ""}:daycare:${index}:${hour}:${key}`);
+    if (rand() < BREED_CHANCE_PER_HOUR) return { at: hour * HOUR, species };
+  }
+  return null;
+}
+
+// ---- idle expeditions -------------------------------------------------------
+// A finished expedition can turn up an egg of something found there.
+export function idleEggRoll(p, region, encounters, seed, now = Date.now()) {
+  if (!encounters) return null;
+  // 4% to 6%, a little better for a full run.
+  const rand = seeded(`${seed}:egg`),
+    chance = 0.04 + 0.02 * Math.min(1, encounters / 24);
+  if (rand() >= chance) return null;
+  const here = [...new Set(tablesFor(region).flatMap((t) => t.slots.map((s) => baseSpeciesOf(s.species))))].filter(
+    (n) => BASE_SPECIES.includes(n),
+  );
+  const pool = here.length ? here : BASE_SPECIES;
+  return addEgg(p, { species: pool[Math.floor(rand() * pool.length)], tier: rollTier(p, rand), source: "idle", now, rand });
+}
+
+// ---- keeping it all up to date ---------------------------------------------
+// Hatches ready eggs and rolls breeding. Safe to call whenever the player is read.
+export function ensureEggs(p, now = Date.now()) {
+  const state = ensureEggState(p);
+  // Simulated accounts start with two eggs of every rarity for testing.
+  if (p.simulated && !state.testSeeded) {
+    state.testSeeded = true;
+    for (const tier of Object.keys(TIERS)) for (let i = 0; i < 2; i++) addEgg(p, { tier, source: "reward", now });
+  }
+  for (const egg of [...state.list]) if (egg.since != null && eggStatus(egg, now, eggSpeed(p)).ready) hatchEgg(p, egg, now);
+  daycareTick(p, now);
+  return state;
+}
+export const dismissHatch = (p, eventId) => {
+  const state = ensureEggState(p);
+  state.hatched = state.hatched.filter((h) => h.eventId !== eventId);
+};

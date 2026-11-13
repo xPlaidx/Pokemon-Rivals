@@ -1,0 +1,103 @@
+import { randomGender } from "./pokemon-identity.js";
+import { refillItems } from "./items.js";
+import { speciesData } from "./game-data.js";
+export const STAT_KEYS = ["hp", "atk", "def", "spa", "spd", "spe"];
+export const NATURES = [
+  "Hardy",
+  "Lonely",
+  "Brave",
+  "Adamant",
+  "Naughty",
+  "Bold",
+  "Docile",
+  "Relaxed",
+  "Impish",
+  "Lax",
+  "Timid",
+  "Hasty",
+  "Serious",
+  "Jolly",
+  "Naive",
+  "Modest",
+  "Mild",
+  "Quiet",
+  "Bashful",
+  "Rash",
+  "Calm",
+  "Gentle",
+  "Sassy",
+  "Careful",
+  "Quirky",
+];
+export function randomTraits(species, randomInt) {
+  const data = speciesData(species);
+  if (!data) throw Error("Unknown Pokémon.");
+  const abilitySlot = randomInt(data.abilities.length);
+  return {
+    gender: randomGender(species, randomInt),
+    ivs: Object.fromEntries(STAT_KEYS.map((k) => [k, randomInt(32)])),
+    evs: Object.fromEntries(STAT_KEYS.map((k) => [k, 0])),
+    nature: NATURES[randomInt(NATURES.length)],
+    abilitySlot,
+    ability: data.abilities[abilitySlot],
+  };
+}
+export function abilityFor(c, dex) {
+  const legal = Object.values(dex.species.get(c.species).abilities);
+  return legal.includes(c.ability)
+    ? c.ability
+    : legal[c.abilitySlot ?? 0] || legal[0];
+}
+export function awardEVs(p, species, ids) {
+  const yieldEV = speciesData(species)?.evYield;
+  if (!yieldEV) return;
+  for (const c of p.party.filter((c) => ids.includes(c.id))) {
+    c.evs = Object.fromEntries(STAT_KEYS.map((k) => [k, c.evs?.[k] ?? 0]));
+    let remaining = Math.max(
+      0,
+      510 - Object.values(c.evs).reduce((a, b) => a + b, 0),
+    );
+    for (const k of STAT_KEYS) {
+      const amount = Math.max(
+        0,
+        Math.min(yieldEV[k] ?? 0, 255 - c.evs[k], remaining),
+      );
+      c.evs[k] += amount;
+      remaining -= amount;
+    }
+  }
+}
+export function rememberParticipant(entry) {
+  const id = entry?.battle.p1.active[0]?.set.rivalsId;
+  if (id) {
+    entry.participants ??= [];
+    if (!entry.participants.includes(id)) entry.participants.push(id);
+  }
+}
+export function ensureTraits(c, randomInt) {
+  c.gender ??= randomGender(c.species, randomInt);
+  if (c.ivs && c.nature && c.ability !== undefined) return;
+  const rolled = randomTraits(c.species, randomInt);
+  c.ivs ??= rolled.ivs;
+  c.evs ??= rolled.evs;
+  c.nature ??= rolled.nature;
+  if (c.ability === undefined) {
+    c.abilitySlot ??= rolled.abilitySlot;
+    c.ability =
+      speciesData(c.species).abilities[c.abilitySlot] || rolled.ability;
+  }
+}
+export function refillSimulated(p) {
+  refillItems(p);
+  if (p.simulated) {
+    p.tickets = 999999;
+    if (!p.finiteSupplies) {
+      p.balls = Math.max(0, 50 - (p.idleExpedition?.balls || 0));
+      p.great = Math.max(0, 50 - (p.idleExpedition?.great || 0));
+      p.candies = 50;
+      p.finiteSupplies = true;
+    }
+    p.research = 999999;
+  }
+  return p;
+}

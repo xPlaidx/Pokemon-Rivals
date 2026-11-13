@@ -1,0 +1,146 @@
+import React, { useEffect, useRef } from "react";
+import { Icon, TrainerPortrait, BadgeIcon } from "./art";
+import { SwipePage } from "./ui";
+import { AVATARS, useAvatar, setAvatar } from "./avatar";
+import { trainerLevel, trainerThreshold, BADGES } from "../shared/trainer-progress.js";
+
+// The Trainer ID card, opened from the trainer avatar in the header.
+export default function TrainerCard({ p, guest, onRename, onClose, onSettings }) {
+  const box = useRef();
+  const avatar = useAvatar();
+  useEffect(() => {
+    const prior = document.activeElement;
+    box.current?.querySelector("button")?.focus();
+    const key = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("keydown", key);
+      if (prior?.isConnected) prior.focus();
+    };
+  }, []);
+  return (
+    <div className="catch-summary-backdrop" onClick={onClose}>
+      <SwipePage
+        forwardedRef={box}
+        back={onClose}
+        className="panel catch-summary trainer-card-popup trainer-id"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Trainer ID"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="catch-summary-heading">
+          <span className="trainer-card-avatar">
+            <TrainerPortrait size={36} />
+          </span>
+          <span className="eyebrow">TRAINER ID</span>
+          {onSettings && (
+            <button className="icon-button trainer-card-settings" onClick={onSettings} aria-label="Settings">
+              <Icon name="settings" />
+            </button>
+          )}
+          <button className="icon-button" onClick={onClose} aria-label="Close Trainer ID">
+            <Icon name="close" />
+          </button>
+        </div>
+        <>
+          <div className="card-title-row">
+            <h2>Trainer Lv. {trainerLevel(p)}</h2>
+            <span className="trainer-xp">
+              EXP {(p.trainer?.xp || 0).toLocaleString()}
+              {trainerLevel(p) < 100
+                ? ` / ${trainerThreshold(trainerLevel(p) + 1).toLocaleString()}`
+                : " · Max"}
+            </span>
+          </div>
+          <div className="avatar-picker" role="radiogroup" aria-label="Trainer picture">
+            {AVATARS.map((a) => (
+              <button
+                key={a.id}
+                role="radio"
+                aria-checked={avatar === a.id}
+                className={`avatar-option${avatar === a.id ? " active" : ""}`}
+                onClick={() => setAvatar(a.id)}
+              >
+                <span className="avatar-option-pic">
+                  <TrainerPortrait avatar={a.id} />
+                </span>
+                {a.name}
+              </button>
+            ))}
+          </div>
+          <dl className="values-facts">
+            <div>
+              <dt>Trainer name</dt>
+              <dd>{p.name}</dd>
+            </div>
+            <div>
+              <dt>Trainer ID</dt>
+              <dd>{p.trainerId || p.name}</dd>
+            </div>
+            <div className="rival-name-row">
+              <dt>Rival name</dt>
+              <dd>
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const name = new FormData(e.currentTarget).get("rival");
+                    await onRename(name);
+                  }}
+                >
+                  <input
+                    name="rival"
+                    aria-label="Rival name"
+                    key={p.rivalName || "Blue"}
+                    defaultValue={p.rivalName || "Blue"}
+                    maxLength={12}
+                  />
+                  <button type="submit" className="btn ghost">
+                    Save
+                  </button>
+                </form>
+              </dd>
+            </div>
+            <div>
+              <dt>Trainer Level</dt>
+              <dd>{trainerLevel(p)} / 100</dd>
+            </div>
+            <div>
+              <dt>Account type</dt>
+              <dd>
+                {p.simulated
+                  ? "Simulated"
+                  : guest
+                    ? "Guest"
+                    : "Registered"}
+              </dd>
+            </div>
+            <div>
+              <dt>Progress saved</dt>
+              <dd>{guest ? "On this device" : "Game server"}</dd>
+            </div>
+            <div>
+              <dt>Pokémon owned</dt>
+              <dd>{p.party.length}</dd>
+            </div>
+            <div className="trainer-badge-row">
+              <dt>Badges · {(p.badges || []).length} / {BADGES.length}</dt>
+              <dd>
+                {BADGES.map((b) => (
+                  <BadgeIcon
+                    key={b.id}
+                    id={b.id}
+                    earned={(p.badges || []).includes(b.id)}
+                    size={32}
+                  />
+                ))}
+              </dd>
+            </div>
+          </dl>
+        </>
+      </SwipePage>
+    </div>
+  );
+}

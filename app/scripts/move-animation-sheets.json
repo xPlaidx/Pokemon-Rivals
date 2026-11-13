@@ -1,0 +1,1442 @@
+[
+ {
+  "key": "air_wave_2_32x16",
+  "tag": "ANIM_TAG_AIR_WAVE_2",
+  "png": "graphics/battle_anims/sprites/air_wave_2.png",
+  "pal": "graphics/battle_anims/sprites/air_wave_2.png",
+  "w": 32,
+  "h": 16
+ },
+ {
+  "key": "air_wave_32x16",
+  "tag": "ANIM_TAG_AIR_WAVE",
+  "png": "graphics/battle_anims/sprites/air_wave.png",
+  "pal": "graphics/battle_anims/sprites/air_wave.png",
+  "w": 32,
+  "h": 16
+ },
+ {
+  "key": "alert_32x16",
+  "tag": "ANIM_TAG_ALERT",
+  "png": "graphics/battle_anims/sprites/alert.png",
+  "pal": "graphics/battle_anims/sprites/alert.png",
+  "w": 32,
+  "h": 16
+ },
+ {
+  "key": "amnesia_32x32",
+  "tag": "ANIM_TAG_AMNESIA",
+  "png": "graphics/battle_anims/sprites/amnesia.png",
+  "pal": "graphics/battle_anims/sprites/amnesia.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "angel_32x32",
+  "tag": "ANIM_TAG_ANGEL",
+  "png": "graphics/battle_anims/sprites/angel.png",
+  "pal": "graphics/battle_anims/sprites/angel.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "anger_16x16",
+  "tag": "ANIM_TAG_ANGER",
+  "png": "graphics/battle_anims/sprites/anger.png",
+  "pal": "graphics/battle_anims/sprites/anger.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "bell_32x32",
+  "tag": "ANIM_TAG_BELL",
+  "png": "graphics/battle_anims/sprites/bell.png",
+  "pal": "graphics/battle_anims/sprites/bell.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "bent_spoon_16x32",
+  "tag": "ANIM_TAG_BENT_SPOON",
+  "png": "graphics/battle_anims/sprites/bent_spoon.png",
+  "pal": "graphics/battle_anims/sprites/bent_spoon.png",
+  "w": 16,
+  "h": 32
+ },
+ {
+  "key": "bird_64x64",
+  "tag": "ANIM_TAG_BIRD",
+  "png": "graphics/battle_anims/sprites/bird.png",
+  "pal": "graphics/battle_anims/sprites/bird.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "black_ball_2_16x16",
+  "tag": "ANIM_TAG_BLACK_BALL_2",
+  "png": "graphics/battle_anims/sprites/black_ball_2.png",
+  "pal": "graphics/battle_anims/sprites/black_ball_2.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "black_ball_8x8",
+  "tag": "ANIM_TAG_BLACK_BALL",
+  "png": "graphics/battle_anims/sprites/black_ball.png",
+  "pal": "graphics/battle_anims/sprites/black_smoke.png",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "black_smoke_32x16",
+  "tag": "ANIM_TAG_BLACK_SMOKE",
+  "png": "graphics/battle_anims/sprites/black_smoke.png",
+  "pal": "graphics/battle_anims/sprites/black_smoke.png",
+  "w": 32,
+  "h": 16
+ },
+ {
+  "key": "blue_light_wall_64x64",
+  "tag": "ANIM_TAG_BLUE_LIGHT_WALL",
+  "png": "graphics/battle_anims/sprites/green_light_wall.png",
+  "pal": "graphics/battle_anims/sprites/blue_light_wall.pal",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "blue_orb_8x8",
+  "tag": "ANIM_TAG_BLUE_ORB",
+  "png": "graphics/battle_anims/sprites/gray_orb.png",
+  "pal": "graphics/battle_anims/sprites/blue_orb.pal",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "blue_ring_16x32",
+  "tag": "ANIM_TAG_BLUE_RING",
+  "png": "graphics/battle_anims/sprites/gold_ring.png",
+  "pal": "graphics/battle_anims/sprites/blue_ring.pal",
+  "w": 16,
+  "h": 32
+ },
+ {
+  "key": "blue_ring_2_16x32",
+  "tag": "ANIM_TAG_BLUE_RING_2",
+  "png": "graphics/battle_anims/sprites/gold_ring.png",
+  "pal": "graphics/battle_anims/sprites/blue_ring_2.pal",
+  "w": 16,
+  "h": 32
+ },
+ {
+  "key": "blue_star_32x32",
+  "tag": "ANIM_TAG_BLUE_STAR",
+  "png": "graphics/battle_anims/sprites/blue_star.png",
+  "pal": "graphics/battle_anims/sprites/blue_star.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "bone_32x32",
+  "tag": "ANIM_TAG_BONE",
+  "png": "graphics/battle_anims/sprites/bone.png",
+  "pal": "graphics/battle_anims/sprites/bone.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "breaking_egg_32x32",
+  "tag": "ANIM_TAG_BREAKING_EGG",
+  "png": "graphics/battle_anims/sprites/breaking_egg.png",
+  "pal": "graphics/battle_anims/sprites/breaking_egg.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "breath_16x16",
+  "tag": "ANIM_TAG_BREATH",
+  "png": "graphics/battle_anims/sprites/breath.png",
+  "pal": "graphics/battle_anims/sprites/breath.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "brown_orb_16x16",
+  "tag": "ANIM_TAG_BROWN_ORB",
+  "png": "graphics/battle_anims/sprites/water_orb.png",
+  "pal": "graphics/battle_anims/sprites/brown_orb.pal",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "bubble_16x16",
+  "tag": "ANIM_TAG_BUBBLE",
+  "png": "graphics/battle_anims/sprites/bubble.png",
+  "pal": "graphics/battle_anims/sprites/rain_drops.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "circle_of_light_64x64",
+  "tag": "ANIM_TAG_CIRCLE_OF_LIGHT",
+  "png": "graphics/battle_anims/sprites/circle_of_light.png",
+  "pal": "graphics/battle_anims/sprites/electric_orbs.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "clamp_64x64",
+  "tag": "ANIM_TAG_CLAMP",
+  "png": "graphics/battle_anims/sprites/clamp.png",
+  "pal": "graphics/battle_anims/sprites/sharp_teeth.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "claw_slash_32x32",
+  "tag": "ANIM_TAG_CLAW_SLASH",
+  "png": "graphics/battle_anims/sprites/claw_slash.png",
+  "pal": "graphics/battle_anims/sprites/claw_slash.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "coin_16x16",
+  "tag": "ANIM_TAG_COIN",
+  "png": "graphics/battle_anims/sprites/coin.png",
+  "pal": "graphics/battle_anims/sprites/coin.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "confetti_8x8",
+  "tag": "ANIM_TAG_CONFETTI",
+  "png": "graphics/battle_anims/sprites/confetti.png",
+  "pal": "graphics/battle_anims/sprites/confetti.png",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "conversion_8x8",
+  "tag": "ANIM_TAG_CONVERSION",
+  "png": "graphics/battle_anims/sprites/conversion.png",
+  "pal": "graphics/battle_anims/sprites/conversion.png",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "cross_impact_32x32",
+  "tag": "ANIM_TAG_CROSS_IMPACT",
+  "png": "graphics/battle_anims/sprites/cross_impact.png",
+  "pal": "graphics/battle_anims/sprites/cross_impact.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "cut_32x32",
+  "tag": "ANIM_TAG_CUT",
+  "png": "graphics/battle_anims/sprites/cut.png",
+  "pal": "graphics/battle_anims/sprites/impact.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "devil_32x32",
+  "tag": "ANIM_TAG_DEVIL",
+  "png": "graphics/battle_anims/sprites/devil.png",
+  "pal": "graphics/battle_anims/sprites/devil.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "dirt_mound_32x16",
+  "tag": "ANIM_TAG_DIRT_MOUND",
+  "png": "graphics/battle_anims/sprites/dirt_mound.png",
+  "pal": "graphics/battle_anims/sprites/dirt_mound.png",
+  "w": 32,
+  "h": 16
+ },
+ {
+  "key": "duck_16x16",
+  "tag": "ANIM_TAG_DUCK",
+  "png": "graphics/battle_anims/sprites/duck.png",
+  "pal": "graphics/battle_anims/sprites/duck.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "eclipsing_orb_32x32",
+  "tag": "ANIM_TAG_ECLIPSING_ORB",
+  "png": "graphics/battle_anims/sprites/eclipsing_orb.png",
+  "pal": "graphics/battle_anims/sprites/eclipsing_orb.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "electric_orbs_8x8",
+  "tag": "ANIM_TAG_ELECTRIC_ORBS",
+  "png": "graphics/battle_anims/sprites/electric_orbs.png",
+  "pal": "graphics/battle_anims/sprites/electric_orbs.png",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "electricity_32x32",
+  "tag": "ANIM_TAG_ELECTRICITY",
+  "png": "graphics/battle_anims/sprites/electricity.png",
+  "pal": "graphics/battle_anims/sprites/electric_orbs.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "explosion_32x32",
+  "tag": "ANIM_TAG_EXPLOSION",
+  "png": "graphics/battle_anims/sprites/explosion.png",
+  "pal": "graphics/battle_anims/sprites/explosion.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "eye_64x64",
+  "tag": "ANIM_TAG_EYE",
+  "png": "graphics/battle_anims/sprites/eye.png",
+  "pal": "graphics/battle_anims/sprites/eye.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "eye_sparkle_16x16",
+  "tag": "ANIM_TAG_EYE_SPARKLE",
+  "png": "graphics/battle_anims/sprites/eye_sparkle.png",
+  "pal": "graphics/battle_anims/sprites/eye_sparkle.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "fang_attack_32x32",
+  "tag": "ANIM_TAG_FANG_ATTACK",
+  "png": "graphics/battle_anims/sprites/fang_attack.png",
+  "pal": "graphics/battle_anims/sprites/fang_attack.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "finger_2_32x32",
+  "tag": "ANIM_TAG_FINGER_2",
+  "png": "graphics/battle_anims/sprites/finger_2.png",
+  "pal": "graphics/battle_anims/sprites/finger.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "finger_32x32",
+  "tag": "ANIM_TAG_FINGER",
+  "png": "graphics/battle_anims/sprites/finger.png",
+  "pal": "graphics/battle_anims/sprites/finger.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "fire_32x32",
+  "tag": "ANIM_TAG_FIRE",
+  "png": "graphics/battle_anims/sprites/fire.png",
+  "pal": "graphics/battle_anims/sprites/fire.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "fire_plume_32x32",
+  "tag": "ANIM_TAG_FIRE_PLUME",
+  "png": "graphics/battle_anims/sprites/fire_plume.png",
+  "pal": "graphics/battle_anims/sprites/fire.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "flat_rock_16x16",
+  "tag": "ANIM_TAG_FLAT_ROCK",
+  "png": "graphics/battle_anims/sprites/flat_rock.png",
+  "pal": "graphics/battle_anims/sprites/flat_rock.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "flower_16x16",
+  "tag": "ANIM_TAG_FLOWER",
+  "png": "graphics/battle_anims/sprites/flower.4bpp",
+  "pal": "graphics/battle_anims/sprites/flower.pal",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "flower_8x8",
+  "tag": "ANIM_TAG_FLOWER",
+  "png": "graphics/battle_anims/sprites/flower.4bpp",
+  "pal": "graphics/battle_anims/sprites/flower.pal",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "flying_dirt_32x16",
+  "tag": "ANIM_TAG_FLYING_DIRT",
+  "png": "graphics/battle_anims/sprites/flying_dirt.png",
+  "pal": "graphics/battle_anims/sprites/flying_dirt.png",
+  "w": 32,
+  "h": 16
+ },
+ {
+  "key": "focus_energy_16x32",
+  "tag": "ANIM_TAG_FOCUS_ENERGY",
+  "png": "graphics/battle_anims/sprites/focus_energy.png",
+  "pal": "graphics/battle_anims/sprites/focus_energy.png",
+  "w": 16,
+  "h": 32
+ },
+ {
+  "key": "ghostly_spirit_32x32",
+  "tag": "ANIM_TAG_GHOSTLY_SPIRIT",
+  "png": "graphics/battle_anims/sprites/ghostly_spirit.png",
+  "pal": "graphics/battle_anims/sprites/ghostly_spirit.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "glowy_green_orb_8x8",
+  "tag": "ANIM_TAG_GLOWY_GREEN_ORB",
+  "png": "graphics/battle_anims/sprites/glowy_red_orb.png",
+  "pal": "graphics/battle_anims/sprites/glowy_green_orb.pal",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "glowy_red_orb_8x8",
+  "tag": "ANIM_TAG_GLOWY_RED_ORB",
+  "png": "graphics/battle_anims/sprites/glowy_red_orb.png",
+  "pal": "graphics/battle_anims/sprites/glowy_red_orb.png",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "gold_ring_16x32",
+  "tag": "ANIM_TAG_GOLD_RING",
+  "png": "graphics/battle_anims/sprites/gold_ring.png",
+  "pal": "graphics/battle_anims/sprites/gold_ring.png",
+  "w": 16,
+  "h": 32
+ },
+ {
+  "key": "gold_stars_16x16",
+  "tag": "ANIM_TAG_GOLD_STARS",
+  "png": "graphics/battle_anims/sprites/gold_stars.png",
+  "pal": "graphics/battle_anims/sprites/gold_stars.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "gray_light_wall_64x64",
+  "tag": "ANIM_TAG_GRAY_LIGHT_WALL",
+  "png": "graphics/battle_anims/sprites/green_light_wall.png",
+  "pal": "graphics/battle_anims/sprites/gray_light_wall.pal",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "gray_orb_8x8",
+  "tag": "ANIM_TAG_GRAY_ORB",
+  "png": "graphics/battle_anims/sprites/gray_orb.png",
+  "pal": "graphics/battle_anims/sprites/gray_orb.png",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "gray_smoke_32x32",
+  "tag": "ANIM_TAG_GRAY_SMOKE",
+  "png": "graphics/battle_anims/sprites/gray_smoke.png",
+  "pal": "graphics/battle_anims/sprites/gray_smoke.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "green_light_wall_64x64",
+  "tag": "ANIM_TAG_GREEN_LIGHT_WALL",
+  "png": "graphics/battle_anims/sprites/green_light_wall.png",
+  "pal": "graphics/battle_anims/sprites/green_light_wall.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "green_sparkle_16x16",
+  "tag": "ANIM_TAG_GREEN_SPARKLE",
+  "png": "graphics/battle_anims/sprites/green_sparkle.png",
+  "pal": "graphics/battle_anims/sprites/green_sparkle.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "green_spike_16x16",
+  "tag": "ANIM_TAG_GREEN_SPIKE",
+  "png": "graphics/battle_anims/sprites/green_spike.png",
+  "pal": "graphics/battle_anims/sprites/green_spike.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "green_star_16x16",
+  "tag": "ANIM_TAG_GREEN_STAR",
+  "png": "graphics/battle_anims/sprites/green_star.png",
+  "pal": "graphics/battle_anims/sprites/green_star.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "guard_ring_64x32",
+  "tag": "ANIM_TAG_GUARD_RING",
+  "png": "graphics/battle_anims/sprites/guard_ring.png",
+  "pal": "graphics/battle_anims/sprites/guard_ring.png",
+  "w": 64,
+  "h": 32
+ },
+ {
+  "key": "gust_32x64",
+  "tag": "ANIM_TAG_GUST",
+  "png": "graphics/battle_anims/sprites/gust.png",
+  "pal": "graphics/battle_anims/sprites/gust.png",
+  "w": 32,
+  "h": 64
+ },
+ {
+  "key": "hail_16x16",
+  "tag": "ANIM_TAG_HAIL",
+  "png": "graphics/battle_anims/sprites/hail.png",
+  "pal": "graphics/battle_anims/sprites/hail.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "hands_and_feet_32x32",
+  "tag": "ANIM_TAG_HANDS_AND_FEET",
+  "png": "graphics/battle_anims/sprites/hands_and_feet.png",
+  "pal": "graphics/battle_anims/sprites/hands_and_feet.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "hollow_orb_16x16",
+  "tag": "ANIM_TAG_HOLLOW_ORB",
+  "png": "graphics/battle_anims/sprites/hollow_orb.png",
+  "pal": "graphics/battle_anims/sprites/hollow_orb.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "horn_hit_2_32x16",
+  "tag": "ANIM_TAG_HORN_HIT_2",
+  "png": "graphics/battle_anims/sprites/horn_hit_2.png",
+  "pal": "graphics/battle_anims/sprites/horn_hit_2.png",
+  "w": 32,
+  "h": 16
+ },
+ {
+  "key": "horn_hit_32x32",
+  "tag": "ANIM_TAG_HORN_HIT",
+  "png": "graphics/battle_anims/sprites/horn_hit.png",
+  "pal": "graphics/battle_anims/sprites/horn_hit.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "ice_chunk_32x32",
+  "tag": "ANIM_TAG_ICE_CHUNK",
+  "png": "graphics/battle_anims/sprites/ice_chunk.png",
+  "pal": "graphics/battle_anims/sprites/ice_chunk.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "ice_crystals_16x16",
+  "tag": "ANIM_TAG_ICE_CRYSTALS",
+  "png": "graphics/battle_anims/sprites/ice_crystals.4bpp",
+  "pal": "graphics/battle_anims/sprites/ice_crystals.pal",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "ice_crystals_8x16",
+  "tag": "ANIM_TAG_ICE_CRYSTALS",
+  "png": "graphics/battle_anims/sprites/ice_crystals.4bpp",
+  "pal": "graphics/battle_anims/sprites/ice_crystals.pal",
+  "w": 8,
+  "h": 16
+ },
+ {
+  "key": "ice_crystals_8x8",
+  "tag": "ANIM_TAG_ICE_CRYSTALS",
+  "png": "graphics/battle_anims/sprites/ice_crystals.4bpp",
+  "pal": "graphics/battle_anims/sprites/ice_crystals.pal",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "ice_spikes_8x16",
+  "tag": "ANIM_TAG_ICE_SPIKES",
+  "png": "graphics/battle_anims/sprites/ice_spikes.png",
+  "pal": "graphics/battle_anims/sprites/ice_crystals.pal",
+  "w": 8,
+  "h": 16
+ },
+ {
+  "key": "icicle_spear_32x32",
+  "tag": "ANIM_TAG_ICICLE_SPEAR",
+  "png": "graphics/battle_anims/sprites/icicle_spear.png",
+  "pal": "graphics/battle_anims/sprites/icicle_spear.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "impact_32x32",
+  "tag": "ANIM_TAG_IMPACT",
+  "png": "graphics/battle_anims/sprites/impact.png",
+  "pal": "graphics/battle_anims/sprites/impact.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "item_bag_32x32",
+  "tag": "ANIM_TAG_ITEM_BAG",
+  "png": "graphics/battle_anims/sprites/item_bag.png",
+  "pal": "graphics/battle_anims/sprites/item_bag.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "jagged_music_note_32x32",
+  "tag": "ANIM_TAG_JAGGED_MUSIC_NOTE",
+  "png": "graphics/battle_anims/sprites/jagged_music_note.png",
+  "pal": "graphics/battle_anims/sprites/jagged_music_note.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "large_fresh_egg_16x16",
+  "tag": "ANIM_TAG_LARGE_FRESH_EGG",
+  "png": "graphics/battle_anims/sprites/large_fresh_egg.png",
+  "pal": "graphics/battle_anims/sprites/large_fresh_egg.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "leaf_16x16",
+  "tag": "ANIM_TAG_LEAF",
+  "png": "graphics/battle_anims/sprites/leaf.png",
+  "pal": "graphics/battle_anims/sprites/leaf.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "leer_32x32",
+  "tag": "ANIM_TAG_LEER",
+  "png": "graphics/battle_anims/sprites/leer.png",
+  "pal": "graphics/battle_anims/sprites/leer.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "letter_z_32x32",
+  "tag": "ANIM_TAG_LETTER_Z",
+  "png": "graphics/battle_anims/sprites/letter_z.png",
+  "pal": "graphics/battle_anims/sprites/letter_z.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "lick_16x32",
+  "tag": "ANIM_TAG_LICK",
+  "png": "graphics/battle_anims/sprites/lick.png",
+  "pal": "graphics/battle_anims/sprites/lick.png",
+  "w": 16,
+  "h": 32
+ },
+ {
+  "key": "lightning_32x32",
+  "tag": "ANIM_TAG_LIGHTNING",
+  "png": "graphics/battle_anims/sprites/lightning.png",
+  "pal": "graphics/battle_anims/sprites/lightning_2.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "lock_on_16x16",
+  "tag": "ANIM_TAG_LOCK_ON",
+  "png": "graphics/battle_anims/sprites/lock_on.png",
+  "pal": "graphics/battle_anims/sprites/lock_on.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "lock_on_32x32",
+  "tag": "ANIM_TAG_LOCK_ON",
+  "png": "graphics/battle_anims/sprites/lock_on.png",
+  "pal": "graphics/battle_anims/sprites/lock_on.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "magenta_heart_16x16",
+  "tag": "ANIM_TAG_MAGENTA_HEART",
+  "png": "graphics/battle_anims/sprites/magenta_heart.png",
+  "pal": "graphics/battle_anims/sprites/magenta_heart.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "magnifying_glass_32x32",
+  "tag": "ANIM_TAG_MAGNIFYING_GLASS",
+  "png": "graphics/battle_anims/sprites/magnifying_glass.png",
+  "pal": "graphics/battle_anims/sprites/magnifying_glass.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "metal_sound_waves_32x64",
+  "tag": "ANIM_TAG_METAL_SOUND_WAVES",
+  "png": "graphics/battle_anims/sprites/metal_sound_waves.png",
+  "pal": "graphics/battle_anims/sprites/metal_sound_waves.png",
+  "w": 32,
+  "h": 64
+ },
+ {
+  "key": "meteor_64x64",
+  "tag": "ANIM_TAG_METEOR",
+  "png": "graphics/battle_anims/sprites/meteor.png",
+  "pal": "graphics/battle_anims/sprites/meteor.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "mist_cloud_32x16",
+  "tag": "ANIM_TAG_MIST_CLOUD",
+  "png": "graphics/battle_anims/sprites/mist_cloud.png",
+  "pal": "graphics/battle_anims/sprites/mist_cloud.png",
+  "w": 32,
+  "h": 16
+ },
+ {
+  "key": "moon_64x64",
+  "tag": "ANIM_TAG_MOON",
+  "png": "graphics/battle_anims/sprites/moon.png",
+  "pal": "graphics/battle_anims/sprites/moon.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "mud_sand_16x16",
+  "tag": "ANIM_TAG_MUD_SAND",
+  "png": "graphics/battle_anims/sprites/mud_sand.4bpp",
+  "pal": "graphics/battle_anims/sprites/mud_sand.pal",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "mud_sand_8x8",
+  "tag": "ANIM_TAG_MUD_SAND",
+  "png": "graphics/battle_anims/sprites/mud_sand.4bpp",
+  "pal": "graphics/battle_anims/sprites/mud_sand.pal",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "music_notes_16x16",
+  "tag": "ANIM_TAG_MUSIC_NOTES",
+  "png": "graphics/battle_anims/sprites/music_notes.png",
+  "pal": "graphics/battle_anims/sprites/music_notes.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "music_notes_2_16x16",
+  "tag": "ANIM_TAG_MUSIC_NOTES_2",
+  "png": "graphics/battle_anims/sprites/music_notes_2.png",
+  "pal": "graphics/battle_anims/sprites/music_notes_2.pal",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "nail_32x16",
+  "tag": "ANIM_TAG_NAIL",
+  "png": "graphics/battle_anims/sprites/nail.png",
+  "pal": "graphics/battle_anims/sprites/nail.png",
+  "w": 32,
+  "h": 16
+ },
+ {
+  "key": "needle_16x16",
+  "tag": "ANIM_TAG_NEEDLE",
+  "png": "graphics/battle_anims/sprites/needle.png",
+  "pal": "graphics/battle_anims/sprites/needle.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "noise_line_32x32",
+  "tag": "ANIM_TAG_NOISE_LINE",
+  "png": "graphics/battle_anims/sprites/noise_line.png",
+  "pal": "graphics/battle_anims/sprites/hit_duplicate.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "opening_eye_32x32",
+  "tag": "ANIM_TAG_OPENING_EYE",
+  "png": "graphics/battle_anims/sprites/opening_eye.png",
+  "pal": "graphics/battle_anims/sprites/opening_eye.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "orbs_16x16",
+  "tag": "ANIM_TAG_ORBS",
+  "png": "graphics/battle_anims/sprites/orbs.png",
+  "pal": "graphics/battle_anims/sprites/orbs.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "orbs_8x8",
+  "tag": "ANIM_TAG_ORBS",
+  "png": "graphics/battle_anims/sprites/orbs.png",
+  "pal": "graphics/battle_anims/sprites/orbs.png",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "pain_split_16x16",
+  "tag": "ANIM_TAG_PAIN_SPLIT",
+  "png": "graphics/battle_anims/sprites/pain_split.png",
+  "pal": "graphics/battle_anims/sprites/pain_split.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "paw_print_32x32",
+  "tag": "ANIM_TAG_PAW_PRINT",
+  "png": "graphics/battle_anims/sprites/paw_print.png",
+  "pal": "graphics/battle_anims/sprites/paw_print.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "pink_cloud_32x32",
+  "tag": "ANIM_TAG_PINK_CLOUD",
+  "png": "graphics/battle_anims/sprites/pink_cloud.png",
+  "pal": "graphics/battle_anims/sprites/pink_cloud.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "pink_heart_16x16",
+  "tag": "ANIM_TAG_PINK_HEART",
+  "png": "graphics/battle_anims/sprites/magenta_heart.png",
+  "pal": "graphics/battle_anims/sprites/pink_heart.pal",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "pink_petal_8x8",
+  "tag": "ANIM_TAG_PINK_PETAL",
+  "png": "graphics/battle_anims/sprites/pink_petal.png",
+  "pal": "graphics/battle_anims/sprites/pink_petal.png",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "poison_bubble_16x16",
+  "tag": "ANIM_TAG_POISON_BUBBLE",
+  "png": "graphics/battle_anims/sprites/poison_bubble.png",
+  "pal": "graphics/battle_anims/sprites/poison_bubble.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "poison_powder_8x16",
+  "tag": "ANIM_TAG_POISON_POWDER",
+  "png": "graphics/battle_anims/sprites/poison_powder.png",
+  "pal": "graphics/battle_anims/sprites/poison_powder.png",
+  "w": 8,
+  "h": 16
+ },
+ {
+  "key": "pokeball_16x16",
+  "tag": "ANIM_TAG_POKEBALL",
+  "png": "graphics/battle_anims/sprites/pokeball.png",
+  "pal": "graphics/battle_anims/sprites/pokeball.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "protect_64x64",
+  "tag": "ANIM_TAG_PROTECT",
+  "png": "graphics/battle_anims/sprites/protect.png",
+  "pal": "graphics/battle_anims/sprites/protect.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "purple_gas_cloud_32x16",
+  "tag": "ANIM_TAG_PURPLE_GAS_CLOUD",
+  "png": "graphics/battle_anims/sprites/mist_cloud.png",
+  "pal": "graphics/battle_anims/sprites/purple_gas_cloud.pal",
+  "w": 32,
+  "h": 16
+ },
+ {
+  "key": "purple_hand_outline_32x32",
+  "tag": "ANIM_TAG_PURPLE_HAND_OUTLINE",
+  "png": "graphics/battle_anims/sprites/purple_hand_outline.png",
+  "pal": "graphics/battle_anims/sprites/purple_hand_outline.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "purple_ring_16x32",
+  "tag": "ANIM_TAG_PURPLE_RING",
+  "png": "graphics/battle_anims/sprites/gold_ring.png",
+  "pal": "graphics/battle_anims/sprites/purple_ring.pal",
+  "w": 16,
+  "h": 32
+ },
+ {
+  "key": "purple_scratch_32x32",
+  "tag": "ANIM_TAG_PURPLE_SCRATCH",
+  "png": "graphics/battle_anims/sprites/purple_scratch.png",
+  "pal": "graphics/battle_anims/sprites/purple_scratch.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "purple_swipe_64x64",
+  "tag": "ANIM_TAG_PURPLE_SWIPE",
+  "png": "graphics/battle_anims/sprites/purple_swipe.png",
+  "pal": "graphics/battle_anims/sprites/purple_scratch.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "rain_drops_16x32",
+  "tag": "ANIM_TAG_RAIN_DROPS",
+  "png": "graphics/battle_anims/sprites/rain_drops.png",
+  "pal": "graphics/battle_anims/sprites/rain_drops.png",
+  "w": 16,
+  "h": 32
+ },
+ {
+  "key": "rainbow_rings_8x16",
+  "tag": "ANIM_TAG_RAINBOW_RINGS",
+  "png": "graphics/battle_anims/sprites/rainbow_rings.png",
+  "pal": "graphics/battle_anims/sprites/rainbow_rings.png",
+  "w": 8,
+  "h": 16
+ },
+ {
+  "key": "rapid_spin_32x16",
+  "tag": "ANIM_TAG_RAPID_SPIN",
+  "png": "graphics/battle_anims/sprites/rapid_spin.png",
+  "pal": "graphics/battle_anims/sprites/rapid_spin.png",
+  "w": 32,
+  "h": 16
+ },
+ {
+  "key": "razor_leaf_32x16",
+  "tag": "ANIM_TAG_RAZOR_LEAF",
+  "png": "graphics/battle_anims/sprites/razor_leaf.png",
+  "pal": "graphics/battle_anims/sprites/razor_leaf.png",
+  "w": 32,
+  "h": 16
+ },
+ {
+  "key": "recycle_64x64",
+  "tag": "ANIM_TAG_RECYCLE",
+  "png": "graphics/battle_anims/sprites/recycle.png",
+  "pal": "graphics/battle_anims/sprites/recycle.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "red_ball_32x32",
+  "tag": "ANIM_TAG_RED_BALL",
+  "png": "graphics/battle_anims/sprites/red_ball.png",
+  "pal": "graphics/battle_anims/sprites/red_ball.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "red_heart_16x16",
+  "tag": "ANIM_TAG_RED_HEART",
+  "png": "graphics/battle_anims/sprites/magenta_heart.png",
+  "pal": "graphics/battle_anims/sprites/red_heart.pal",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "red_light_wall_64x64",
+  "tag": "ANIM_TAG_RED_LIGHT_WALL",
+  "png": "graphics/battle_anims/sprites/green_light_wall.png",
+  "pal": "graphics/battle_anims/sprites/red_light_wall.pal",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "red_orb_16x16",
+  "tag": "ANIM_TAG_RED_ORB",
+  "png": "graphics/battle_anims/sprites/red_orb.png",
+  "pal": "graphics/battle_anims/sprites/red_orb.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "red_orb_2_8x8",
+  "tag": "ANIM_TAG_RED_ORB_2",
+  "png": "graphics/battle_anims/sprites/gray_orb.png",
+  "pal": "graphics/battle_anims/sprites/red_orb_2.pal",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "rocks_32x32",
+  "tag": "ANIM_TAG_ROCKS",
+  "png": "graphics/battle_anims/sprites/rocks.png",
+  "pal": "graphics/battle_anims/sprites/rocks.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "roots_32x32",
+  "tag": "ANIM_TAG_ROOTS",
+  "png": "graphics/battle_anims/sprites/roots.png",
+  "pal": "graphics/battle_anims/sprites/roots.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "round_shadow_64x64",
+  "tag": "ANIM_TAG_ROUND_SHADOW",
+  "png": "graphics/battle_anims/sprites/round_shadow.png",
+  "pal": "graphics/battle_anims/sprites/round_shadow.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "round_white_halo_64x64",
+  "tag": "ANIM_TAG_ROUND_WHITE_HALO",
+  "png": "graphics/battle_anims/sprites/round_white_halo.png",
+  "pal": "graphics/battle_anims/sprites/round_white_halo.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "scratch_32x32",
+  "tag": "ANIM_TAG_SCRATCH",
+  "png": "graphics/battle_anims/sprites/scratch.png",
+  "pal": "graphics/battle_anims/sprites/impact.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "seed_16x16",
+  "tag": "ANIM_TAG_SEED",
+  "png": "graphics/battle_anims/sprites/seed.png",
+  "pal": "graphics/battle_anims/sprites/seed.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "shadow_ball_32x32",
+  "tag": "ANIM_TAG_SHADOW_BALL",
+  "png": "graphics/battle_anims/sprites/shadow_ball.png",
+  "pal": "graphics/battle_anims/sprites/shadow_ball.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "sharp_teeth_64x64",
+  "tag": "ANIM_TAG_SHARP_TEETH",
+  "png": "graphics/battle_anims/sprites/sharp_teeth.png",
+  "pal": "graphics/battle_anims/sprites/sharp_teeth.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "shock_3_32x32",
+  "tag": "ANIM_TAG_SHOCK_3",
+  "png": "graphics/battle_anims/sprites/shock_3.png",
+  "pal": "graphics/battle_anims/sprites/shock_3.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "slam_hit_2_64x64",
+  "tag": "ANIM_TAG_SLAM_HIT_2",
+  "png": "graphics/battle_anims/sprites/slam_hit_2.png",
+  "pal": "graphics/battle_anims/sprites/slam_hit_2.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "slam_hit_32x32",
+  "tag": "ANIM_TAG_SLAM_HIT",
+  "png": "graphics/battle_anims/sprites/slam_hit.png",
+  "pal": "graphics/battle_anims/sprites/slam_hit.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "slash_2_32x32",
+  "tag": "ANIM_TAG_SLASH_2",
+  "png": "graphics/battle_anims/sprites/slash.png",
+  "pal": "graphics/battle_anims/sprites/slash_2.pal",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "slash_32x32",
+  "tag": "ANIM_TAG_SLASH",
+  "png": "graphics/battle_anims/sprites/slash.png",
+  "pal": "graphics/battle_anims/sprites/slash.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "sleep_powder_8x16",
+  "tag": "ANIM_TAG_SLEEP_POWDER",
+  "png": "graphics/battle_anims/sprites/poison_powder.png",
+  "pal": "graphics/battle_anims/sprites/sleep_powder.pal",
+  "w": 8,
+  "h": 16
+ },
+ {
+  "key": "small_bubbles_16x16",
+  "tag": "ANIM_TAG_SMALL_BUBBLES",
+  "png": "graphics/battle_anims/sprites/small_bubbles.png",
+  "pal": "graphics/battle_anims/sprites/small_bubbles.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "small_bubbles_8x8",
+  "tag": "ANIM_TAG_SMALL_BUBBLES",
+  "png": "graphics/battle_anims/sprites/small_bubbles.png",
+  "pal": "graphics/battle_anims/sprites/small_bubbles.png",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "small_ember_32x32",
+  "tag": "ANIM_TAG_SMALL_EMBER",
+  "png": "graphics/battle_anims/sprites/small_ember.png",
+  "pal": "graphics/battle_anims/sprites/small_ember.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "smellingsalt_effect_32x32",
+  "tag": "ANIM_TAG_SMELLINGSALT_EFFECT",
+  "png": "graphics/battle_anims/sprites/smellingsalt_effect.png",
+  "pal": "graphics/battle_anims/sprites/smellingsalt_effect.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "snore_z_32x32",
+  "tag": "ANIM_TAG_SNORE_Z",
+  "png": "graphics/battle_anims/sprites/snore_z.png",
+  "pal": "graphics/battle_anims/sprites/snore_z.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "spark_2_16x16",
+  "tag": "ANIM_TAG_SPARK_2",
+  "png": "graphics/battle_anims/sprites/spark_2.png",
+  "pal": "graphics/battle_anims/sprites/spark_2.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "spark_h_32x16",
+  "tag": "ANIM_TAG_SPARK_H",
+  "png": "graphics/battle_anims/sprites/spark_h.png",
+  "pal": "graphics/battle_anims/sprites/spark.pal",
+  "w": 32,
+  "h": 16
+ },
+ {
+  "key": "sparkle_2_32x32",
+  "tag": "ANIM_TAG_SPARKLE_2",
+  "png": "graphics/battle_anims/sprites/sparkle_1.png",
+  "pal": "graphics/battle_anims/sprites/sparkle_2.pal",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "sparkle_3_16x16",
+  "tag": "ANIM_TAG_SPARKLE_3",
+  "png": "graphics/battle_anims/sprites/sparkle_3.png",
+  "pal": "graphics/battle_anims/sprites/sparkle_3.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "sparkle_4_32x32",
+  "tag": "ANIM_TAG_SPARKLE_4",
+  "png": "graphics/battle_anims/sprites/sparkle_4.png",
+  "pal": "graphics/battle_anims/sprites/sparkle_3.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "sparkle_6_16x16",
+  "tag": "ANIM_TAG_SPARKLE_6",
+  "png": "graphics/battle_anims/sprites/sparkle_6.png",
+  "pal": "graphics/battle_anims/sprites/sparkle_6.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "sphere_to_cube_32x32",
+  "tag": "ANIM_TAG_SPHERE_TO_CUBE",
+  "png": "graphics/battle_anims/sprites/sphere_to_cube.png",
+  "pal": "graphics/battle_anims/sprites/sphere_to_cube.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "spikes_16x16",
+  "tag": "ANIM_TAG_SPIKES",
+  "png": "graphics/battle_anims/sprites/spikes.png",
+  "pal": "graphics/battle_anims/sprites/spikes.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "spiral_64x64",
+  "tag": "ANIM_TAG_SPIRAL",
+  "png": "graphics/battle_anims/sprites/spiral.png",
+  "pal": "graphics/battle_anims/sprites/spiral.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "splash_64x64",
+  "tag": "ANIM_TAG_SPLASH",
+  "png": "graphics/battle_anims/sprites/splash.png",
+  "pal": "graphics/battle_anims/sprites/splash.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "spore_16x16",
+  "tag": "ANIM_TAG_SPORE",
+  "png": "graphics/battle_anims/sprites/spore.png",
+  "pal": "graphics/battle_anims/sprites/spore.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "spotlight_64x64",
+  "tag": "ANIM_TAG_SPOTLIGHT",
+  "png": "graphics/battle_anims/sprites/spotlight.png",
+  "pal": "graphics/battle_anims/sprites/pokeball.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "string_64x32",
+  "tag": "ANIM_TAG_STRING",
+  "png": "graphics/battle_anims/sprites/string.png",
+  "pal": "graphics/battle_anims/sprites/string.png",
+  "w": 64,
+  "h": 32
+ },
+ {
+  "key": "stun_spore_8x16",
+  "tag": "ANIM_TAG_STUN_SPORE",
+  "png": "graphics/battle_anims/sprites/poison_powder.png",
+  "pal": "graphics/battle_anims/sprites/stun_spore.pal",
+  "w": 8,
+  "h": 16
+ },
+ {
+  "key": "sunlight_32x32",
+  "tag": "ANIM_TAG_SUNLIGHT",
+  "png": "graphics/battle_anims/sprites/sunlight.png",
+  "pal": "graphics/battle_anims/sprites/sunlight.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "sweat_bead_8x8",
+  "tag": "ANIM_TAG_SWEAT_BEAD",
+  "png": "graphics/battle_anims/sprites/sweat_bead.png",
+  "pal": "graphics/battle_anims/sprites/splash.png",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "swipe_32x32",
+  "tag": "ANIM_TAG_SWIPE",
+  "png": "graphics/battle_anims/sprites/swipe.png",
+  "pal": "graphics/battle_anims/sprites/swipe.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "sword_32x64",
+  "tag": "ANIM_TAG_SWORD",
+  "png": "graphics/battle_anims/sprites/sword.png",
+  "pal": "graphics/battle_anims/sprites/sword.png",
+  "w": 32,
+  "h": 64
+ },
+ {
+  "key": "tag_hand_32x32",
+  "tag": "ANIM_TAG_TAG_HAND",
+  "png": "graphics/battle_anims/sprites/tag_hand.png",
+  "pal": "graphics/battle_anims/sprites/finger.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "teal_alert_32x32",
+  "tag": "ANIM_TAG_TEAL_ALERT",
+  "png": "graphics/battle_anims/sprites/teal_alert.png",
+  "pal": "graphics/battle_anims/sprites/teal_alert.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "tendrils_64x32",
+  "tag": "ANIM_TAG_TENDRILS",
+  "png": "graphics/battle_anims/sprites/tendrils.png",
+  "pal": "graphics/battle_anims/sprites/tendrils.png",
+  "w": 64,
+  "h": 32
+ },
+ {
+  "key": "thin_ring_64x64",
+  "tag": "ANIM_TAG_THIN_RING",
+  "png": "graphics/battle_anims/sprites/thin_ring.png",
+  "pal": "graphics/battle_anims/sprites/thin_ring.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "thought_bubble_32x32",
+  "tag": "ANIM_TAG_THOUGHT_BUBBLE",
+  "png": "graphics/battle_anims/sprites/thought_bubble.png",
+  "pal": "graphics/battle_anims/sprites/thought_bubble.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "toxic_bubble_16x32",
+  "tag": "ANIM_TAG_TOXIC_BUBBLE",
+  "png": "graphics/battle_anims/sprites/toxic_bubble.png",
+  "pal": "graphics/battle_anims/sprites/poison_bubble.png",
+  "w": 16,
+  "h": 32
+ },
+ {
+  "key": "tri_attack_triangle_64x64",
+  "tag": "ANIM_TAG_TRI_ATTACK_TRIANGLE",
+  "png": "graphics/battle_anims/sprites/tri_attack_triangle.png",
+  "pal": "graphics/battle_anims/sprites/tri_attack_triangle.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "water_impact_32x32",
+  "tag": "ANIM_TAG_WATER_IMPACT",
+  "png": "graphics/battle_anims/sprites/water_impact.png",
+  "pal": "graphics/battle_anims/sprites/water_impact.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "water_orb_16x16",
+  "tag": "ANIM_TAG_WATER_ORB",
+  "png": "graphics/battle_anims/sprites/water_orb.png",
+  "pal": "graphics/battle_anims/sprites/water_impact.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "web_thread_8x8",
+  "tag": "ANIM_TAG_WEB_THREAD",
+  "png": "graphics/battle_anims/sprites/web_thread.png",
+  "pal": "graphics/battle_anims/sprites/string.png",
+  "w": 8,
+  "h": 8
+ },
+ {
+  "key": "whip_hit_32x32",
+  "tag": "ANIM_TAG_WHIP_HIT",
+  "png": "graphics/battle_anims/sprites/slam_hit.png",
+  "pal": "graphics/battle_anims/sprites/whip_hit.pal",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "whirlwind_lines_32x16",
+  "tag": "ANIM_TAG_WHIRLWIND_LINES",
+  "png": "graphics/battle_anims/sprites/whirlwind_lines.png",
+  "pal": "graphics/battle_anims/sprites/whirlwind_lines.png",
+  "w": 32,
+  "h": 16
+ },
+ {
+  "key": "white_feather_32x32",
+  "tag": "ANIM_TAG_WHITE_FEATHER",
+  "png": "graphics/battle_anims/sprites/white_feather.png",
+  "pal": "graphics/battle_anims/sprites/white_feather.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "wisp_fire_32x32",
+  "tag": "ANIM_TAG_WISP_FIRE",
+  "png": "graphics/battle_anims/sprites/wisp_fire.png",
+  "pal": "graphics/battle_anims/sprites/wisp_orb.png",
+  "w": 32,
+  "h": 32
+ },
+ {
+  "key": "wisp_orb_16x16",
+  "tag": "ANIM_TAG_WISP_ORB",
+  "png": "graphics/battle_anims/sprites/wisp_orb.png",
+  "pal": "graphics/battle_anims/sprites/wisp_orb.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "x_sign_64x64",
+  "tag": "ANIM_TAG_X_SIGN",
+  "png": "graphics/battle_anims/sprites/x_sign.png",
+  "pal": "graphics/battle_anims/sprites/hollow_orb.png",
+  "w": 64,
+  "h": 64
+ },
+ {
+  "key": "yellow_ball_16x16",
+  "tag": "ANIM_TAG_YELLOW_BALL",
+  "png": "graphics/battle_anims/sprites/yellow_ball.png",
+  "pal": "graphics/battle_anims/sprites/yellow_ball.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "key": "yellow_star_32x32",
+  "tag": "ANIM_TAG_YELLOW_STAR",
+  "png": "graphics/battle_anims/sprites/yellow_star.png",
+  "pal": "graphics/battle_anims/sprites/yellow_star.png",
+  "w": 32,
+  "h": 32
+ }
+]

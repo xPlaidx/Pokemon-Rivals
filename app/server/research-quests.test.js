@@ -1,0 +1,288 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  ensureResearch,
+  recordResearch,
+  claimResearch,
+  questGoals,
+  claimPermit,
+  consumePermit,
+  permitStatus,
+  legendaryGoals,
+  periodKeys,
+} from "../shared/research-quests.js";
+import { createGuestClient, GUEST_KEY } from "../src/guest.js";
+import { catalog } from "../shared/game-data.js";
+const monday = Date.parse("2026-11-02T12:00:00Z");
+function player() {
+  return {
+    name: "QA",
+    badges: ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth"],
+    party: [{ id: "a", species: "Bulbasaur", level: 5, xp: 0 }],
+    teamIds: ["a"],
+    tickets: 7,
+    balls: 10,
+    great: 0,
+    research: 20,
+    candies: 0,
+  };
+}
+function event(p, area = "power-plant", id = "a", active = true, now = monday) {
+  recordResearch(
+    p,
+    {
+      kind: "defeat",
+      species: "Pikachu",
+      level: 45,
+      area,
+      expeditionId: id,
+      active,
+    },
+    now,
+  );
+}
+function birdReady(p, now = monday) {
+  for (let n = 0; n < 15; n++)
+    event(p, "power-plant", "visit" + Math.floor(n / 5), n === 14, now);
+}
+function retryReady(p, now, area = "power-plant") {
+  for (let n = 0; n < 5; n++)
+    event(p, area, "next" + Math.floor(n / 3), true, now);
+}
+test("UTC daily/Monday resets preserve permanent investigations and permits; rewards claim once", () => {
+  const p = player();
+  ensureResearch(p, monday);
+  p.quests.daily.picks = ["explore", "catch", "defeat", "water"];
+  event(p, "route-1", "visit", true, monday);
+  const before = p.research;
+  claimResearch(
+    p,
+    { period: "daily", id: "explore", key: periodKeys(monday).day },
+    monday,
+  );
+  assert.equal(p.research, before + 10);
+  assert.equal(p.quests.weekly.stats.dailyClaims, 1);
+  assert.equal(p.party[0].xp, 10);
+  assert.throws(
+    () =>
+      claimResearch(
+        p,
+        { period: "daily", id: "explore", key: periodKeys(monday).day },
+        monday,
+      ),
+    /already/,
+  );
+  p.quests.legends.zapdos.permits = 2;
+  const next = monday + 86400000;
+  ensureResearch(p, next);
+  assert.equal(p.quests.daily.stats.defeats, 0);
+  assert.equal(p.quests.weekly.stats.defeats, 1);
+  assert.equal(p.quests.legends.zapdos.permits, 2);
+  ensureResearch(p, monday + 7 * 86400000);
+  assert.equal(p.quests.weekly.stats.defeats, 0);
+  assert.equal(p.quests.totals.defeats, 1);
+  assert.equal(p.quests.legends.zapdos.permits, 2);
+  assert.throws(
+    () =>
+      claimResearch(p, { period: "daily", id: "explore", key: "old" }, next),
+    /refreshed/,
+  );
+});
+test("legendary investigations count idle results per encounter but visits once per expedition and require active work", () => {
+  const p = player();
+  for (let n = 0; n < 15; n++)
+    event(p, "power-plant", "one-idle-session", false);
+  assert.equal(p.quests.legends.zapdos.progress.visits, 1);
+  assert.equal(p.quests.legends.zapdos.progress.typedDefeats, 15);
+  assert.throws(() => claimPermit(p, "zapdos", monday), /investigation/);
+  event(p, "power-plant", "second-session", false);
+  event(p, "power-plant", "active-session", true);
+  // Finishing the investigation unlocks permit research but gives no permit.
+  assert.equal(p.quests.legends.zapdos.firstClaimed, true);
+  assert.equal(p.quests.legends.zapdos.permits, 0);
+  assert.throws(() => claimPermit(p, "zapdos", monday), /objectives/);
+  retryReady(p, monday);
+  const research = p.research;
+  claimPermit(p, "zapdos", monday);
+  assert.equal(p.quests.legends.zapdos.permits, 1);
+  assert.equal(p.research, research);
+  consumePermit(p, "zapdos", monday);
+  assert.equal(p.tickets, 6);
+  assert.equal(p.quests.legends.zapdos.permits, 0);
+});
+test("failed legendary retries require a full 24 hours; each legendary can be caught only once", () => {
+  const p = player();
+  birdReady(p);
+  retryReady(p, monday);
+  claimPermit(p, "zapdos", monday);
+  consumePermit(p, "zapdos", monday);
+  retryReady(p, monday);
+  assert.match(permitStatus(p, "zapdos", monday + 86400000 - 1), /24 hours/);
+  claimPermit(p, "zapdos", monday + 86400000);
+  assert.equal(p.quests.legends.zapdos.permits, 1);
+  assert.match(
+    permitStatus(p, "zapdos", monday + 86400000),
+    /already hold a permit/,
+  );
+  consumePermit(p, "zapdos", monday + 86400000);
+  recordResearch(
+    p,
+    {
+      kind: "catch",
+      species: "Zapdos",
+      level: 50,
+      area: "power-plant",
+      legendary: "zapdos",
+      active: true,
+      expeditionId: "legend",
+    },
+    monday + 86400000,
+  );
+  assert.equal(p.quests.legends.zapdos.caughtCount, 1);
+  retryReady(p, monday + 86400000);
+  assert.match(
+    permitStatus(p, "zapdos", monday + 14 * 86400000),
+    /only one of each legendary/,
+  );
+  p.quests.legends.zapdos.permits = 1;
+  assert.throws(
+    () => consumePermit(p, "zapdos", monday + 14 * 86400000),
+    /already caught/,
+  );
+});
+test("legendaries use their cartridge levels", async () => {
+  const { LEGENDARIES } = await import("../shared/research-quests.js");
+  const levels = Object.fromEntries(LEGENDARIES.map((l) => [l.id, l.level]));
+  assert.deepEqual(levels, {
+    articuno: 50,
+    zapdos: 50,
+    moltres: 50,
+    mewtwo: 70,
+    mew: 30,
+  });
+});
+test("weekly research no longer awards breakthroughs", () => {
+  const p = player();
+  ensureResearch(p, monday);
+  p.quests.weekly.picks = ["explore", "daily", "types", "collector"];
+  p.quests.weekly.stats.areas = ["a", "b", "c", "d", "e", "f", "g", "h"];
+  claimResearch(
+    p,
+    { period: "weekly", id: "explore", key: periodKeys(monday).week },
+    monday,
+  );
+  assert.equal(p.quests.breakthroughs, undefined);
+});
+test("Mewtwo and Mew keep permanent exploration, collection and legendary milestones", () => {
+  const p = player();
+  ensureResearch(p, monday);
+  p.quests.totals.areas = Array.from({ length: 30 }, (_, i) => "area" + i);
+  p.quests.totals.advancedWins = 10;
+  p.quests.totals.types = [
+    "Normal",
+    "Flying",
+    "Bug",
+    "Poison",
+    "Water",
+    "Fire",
+    "Electric",
+    "Ground",
+    "Psychic",
+    "Ice",
+  ];
+  p.quests.totals.catches = 50;
+  // Mewtwo counts Pokédex registrations, not the Pokémon currently owned.
+  p.pokedex = {
+    caught: Object.values(catalog.pokemon)
+      .slice(0, 60)
+      .map((c) => c.name),
+    seen: [],
+  };
+  event(p, "cerulean-cave", "cave", true);
+  // The investigation is done: permit research is unlocked, no permit yet.
+  assert.equal(p.quests.legends.mewtwo.firstClaimed, true);
+  assert.match(permitStatus(p, "mewtwo", monday), /objectives/);
+  retryReady(p, monday, "cerulean-cave");
+  assert.equal(permitStatus(p, "mewtwo", monday), null);
+  claimPermit(p, "mewtwo", monday);
+  assert.equal(p.quests.legends.mew.discovered, true);
+  assert.ok(legendaryGoals(p, "mew", monday).some((g) => g.value < g.target));
+  p.quests.caughtLegends = ["articuno", "zapdos", "moltres"];
+  assert.equal(permitStatus(p, "mew", monday) !== null, true);
+  assert.equal(p.quests.legends.mew.firstClaimed, true);
+  retryReady(p, monday, "pallet-town");
+  assert.equal(permitStatus(p, "mew", monday), null);
+  claimPermit(p, "mew", monday);
+  ensureResearch(p, monday + 30 * 86400000);
+  assert.equal(p.quests.legends.mew.permits, 1);
+  assert.equal(p.quests.legends.mewtwo.permits, 1);
+});
+test("guest legendary battles consume a permit/ticket, restore offline and never add a second legendary", () => {
+  let raw;
+  const store = { getItem: () => raw || null, setItem: (k, v) => (raw = v) },
+    client = createGuestClient(store);
+  client.start("Bulbasaur");
+  client.api("me");
+  const data = JSON.parse(raw);
+  data.player.quests.legends.zapdos.permits = 1;
+  data.player.quests.legends.zapdos.discovered = true;
+  data.player.party.push({
+    id: "old-zapdos",
+    species: "Zapdos",
+    level: 50,
+    xp: 0,
+    shiny: false,
+  });
+  store.setItem(GUEST_KEY, JSON.stringify(data));
+  const start = client.api("quests/encounter", {
+    id: "zapdos",
+    species: "Mewtwo",
+    level: 100,
+  });
+  assert.equal(start.battle.opponent.species, "Zapdos");
+  assert.equal(start.battle.opponent.level, 50);
+  assert.equal(start.player.tickets, 6);
+  assert.equal(start.player.quests.legends.zapdos.permits, 0);
+  const restored = createGuestClient(store);
+  assert.equal(restored.api("battle").opponent.species, "Zapdos");
+  const original = crypto.getRandomValues;
+  try {
+    crypto.getRandomValues = (a) => a.fill(0);
+    const caught = restored.api("catch", { ball: "basic" });
+    // Only one of each legendary can be owned; a repeat pays the duplicate
+    // rewards (10 research, 1 rare candy) instead of adding a second Zapdos.
+    assert.equal(
+      caught.player.party.filter((c) => c.species === "Zapdos").length,
+      1,
+    );
+    assert.equal(caught.player.quests.legends.zapdos.caughtCount, 1);
+    assert.equal(caught.player.research, 10);
+    assert.equal(caught.player.items.rarecandy, 1);
+    assert.throws(() => restored.api("catch", { ball: "basic" }), /no wild/);
+  } finally {
+    crypto.getRandomValues = original;
+  }
+  assert.throws(
+    () => restored.api("quests/encounter", { id: "zapdos" }),
+    /permit/,
+  );
+});
+
+test("permit research needs Gym badges: an extra objective and a clear message until they are earned", () => {
+  const p = player();
+  p.badges = ["boulder", "cascade", "thunder"];
+  birdReady(p);
+  const goals = legendaryGoals(p, "zapdos", monday);
+  assert.match(goals[0].text, /Earn 6 Gym badges/);
+  assert.equal(goals[0].value, 3);
+  assert.match(permitStatus(p, "zapdos", monday), /Earn 6 Gym badges/);
+  assert.throws(() => claimPermit(p, "zapdos", monday), /Earn 6 Gym badges/);
+  p.badges = ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh"];
+  assert.doesNotMatch(permitStatus(p, "zapdos", monday) || "", /Gym badges/);
+  // A simulated account skips the gate.
+  const sim = player();
+  sim.simulated = true;
+  sim.badges = [];
+  birdReady(sim);
+  assert.ok(!legendaryGoals(sim, "zapdos", monday).some((g) => /Gym badges/.test(g.text)));
+});
