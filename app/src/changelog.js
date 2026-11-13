@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.05",
+    items: [
+      "The Up Next card has much less empty space. The Welcome card is shorter, with its first steps in a tidy 2×2 grid.",
+      "The Moves and Held Item buttons on the Pokémon page have their arrows back and still fit.",
+    ],
+  },
+  {
     version: "0.1.04",
     items: [
       "The Up Next card on Home is now a guide. New trainers see a Welcome card with first steps instead of Brock. After that it shows what's relevant to you: a Gym leader when you're ready or close, tickets about to be wasted, new places, and more. It learns from what you tap and dismiss (tap the × for Not now).",

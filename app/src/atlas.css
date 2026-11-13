@@ -10533,7 +10533,8 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .step-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0.6; }
 /* Pokémon detail: Moves and Held Item fit side by side without cutting the label off */
 .detail-links .held-item-link { padding: 12px; gap: 8px; }
-.detail-links .held-item-link > svg:last-child { display: none; }
+.detail-links .held-item-link { padding: 12px 10px 12px 12px; gap: 6px; }
+.detail-links .held-item-link > svg:last-child { flex: none; width: 16px; height: 16px; opacity: 0.7; }
 .detail-links .held-item-link strong { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; overflow-wrap: anywhere; }
 
 /* Nature stat highlights, like the games: raised = red, lowered = blue */
@@ -10542,3 +10543,12 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .nature-arrow { margin-left: 4px; font-size: 0.7em; vertical-align: 0.08em; }
 .nature-legend { margin: 8px 0 0; font-size: 0.82rem; }
 .nature-legend span { font-weight: 700; white-space: nowrap; }
+
+/* Up Next card: remove the doubled padding (the panel's own plus the button's) and keep it compact */
+.panel.home-next { padding: 0; }
+.panel.home-next .home-next-main { padding: 12px 14px; gap: 8px; }
+.home-next-text strong { font-size: 1.02rem; }
+.home-next .need-chips { margin: 0; }
+.home-next.is-welcome .home-next-bar { display: none; }
+.home-next.is-welcome .need-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.home-next.is-welcome .need-chips li { justify-content: flex-start; min-width: 0; }
