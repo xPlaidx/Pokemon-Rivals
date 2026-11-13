@@ -2,6 +2,16 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.03 (Nov 13, 2026)
+
+- Friends: add players by trainer name, answer requests, and challenge a friend with one tap. A friend's challenge appears in their Battles tab with a Battle button. Friends show Online or when they were last active.
+- You get a banner (and a dot on the Battles tab) when a friend request or challenge arrives while the app is open. There's a new switch for it in Settings > Notifications.
+- Win/loss record against each friend, plus your overall friend-battle record.
+- While waiting on a friend's move, the battle says "Waiting for [trainer]…". After a win with no rewards, the Next button is no longer far below the battle screen.
+- New accounts no longer have Bulbasaur in the Pokédex unless you actually pick it as your starter.
+- Practice battle is removed from the Battles tab.
+- Guest is now hidden with Simulated: tap the version label on the sign-in screen five times to show both.
+
 ## Beta 0.1.02 (Nov 13, 2026)
 
 - The sign-in screen no longer has an empty strip at the bottom, and New trainer / Sign in / Guest stay put when you switch between them. The per-mode descriptions are gone.
