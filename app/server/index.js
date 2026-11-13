@@ -433,7 +433,10 @@ app.post("/api/account/delete", (req, res) => {
   if (!user || stored.length !== check.length || !timingSafeEqual(check, stored))
     return fail(res, 403, "That password is not correct.");
   // Leave any challenge or battle, then remove the account in one step.
-  for (const [id, room] of [...rooms]) if (room.names.includes(name)) rooms.delete(id);
+  for (const [id, room] of [...rooms]) {
+    if (room.names.includes(name)) rooms.delete(id);
+    else if (room.invited === name) delete room.invited;
+  }
   battles.delete(name);
   db.exec("BEGIN IMMEDIATE");
   try {
@@ -444,10 +447,23 @@ app.post("/api/account/delete", (req, res) => {
     for (const row of db.prepare("SELECT name, data FROM users WHERE data LIKE ?").all(`%${name}%`)) {
       try {
         const data = JSON.parse(row.data);
+        let changed = false;
         if (Array.isArray(data.friends) && data.friends.includes(name)) {
           data.friends = data.friends.filter((f) => f !== name);
-          db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(data), row.name);
+          changed = true;
         }
+        for (const key of ["incoming", "outgoing"]) {
+          const list = data.friendRequests?.[key];
+          if (Array.isArray(list) && list.includes(name)) {
+            data.friendRequests[key] = list.filter((f) => f !== name);
+            changed = true;
+          }
+        }
+        if (data.friendRecords && name in data.friendRecords) {
+          delete data.friendRecords[name];
+          changed = true;
+        }
+        if (changed) db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(data), row.name);
       } catch {}
     }
     db.prepare("DELETE FROM users WHERE name=?").run(name);
@@ -457,6 +473,158 @@ app.post("/api/account/delete", (req, res) => {
     console.error("Account deletion failed:", error.message);
     return fail(res, 500, "Could not delete the account. Try again.");
   }
+  res.sendStatus(204);
+});
+// ── Friends: requests, list, and challenging a friend ──────────────────────────────────────────────────
+const MAX_FRIENDS = 50,
+  MAX_PENDING = 25,
+  ONLINE_WINDOW = 3 * 60_000;
+const canonicalName = db.prepare("SELECT name FROM users WHERE name=? COLLATE NOCASE");
+const lastSeen = db.prepare("SELECT MAX(last_used_at) AS t FROM sessions WHERE name=?");
+const friendView = (name, p) => {
+  const t = lastSeen.get(name)?.t || 0;
+  const rec = p?.friendRecords?.[name];
+  return {
+    name,
+    online: Date.now() - t < ONLINE_WINDOW,
+    lastSeen: t || null,
+    record: { wins: rec?.wins || 0, losses: rec?.losses || 0 },
+  };
+};
+// Edits another trainer's saved data directly (their friends list and requests only).
+function patchUser(name, change) {
+  const row = db.prepare("SELECT data FROM users WHERE name=?").get(name);
+  if (!row) return false;
+  const data = JSON.parse(row.data);
+  data.friends ??= [];
+  data.friendRequests ??= { incoming: [], outgoing: [] };
+  data.friendRequests.incoming ??= [];
+  data.friendRequests.outgoing ??= [];
+  change(data);
+  db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(data), name);
+  return true;
+}
+const requestsOf = (p) => {
+  p.friendRequests ??= { incoming: [], outgoing: [] };
+  p.friendRequests.incoming ??= [];
+  p.friendRequests.outgoing ??= [];
+  return p.friendRequests;
+};
+const without = (list, name) => list.filter((n) => n !== name);
+function makeFriends(p, other) {
+  const fr = requestsOf(p);
+  if (!p.friends.includes(other)) p.friends = [...p.friends, other];
+  fr.incoming = without(fr.incoming, other);
+  fr.outgoing = without(fr.outgoing, other);
+  save(p);
+  patchUser(other, (d) => {
+    if (!d.friends.includes(p.name)) d.friends.push(p.name);
+    d.friendRequests.incoming = without(d.friendRequests.incoming, p.name);
+    d.friendRequests.outgoing = without(d.friendRequests.outgoing, p.name);
+  });
+}
+app.get("/api/friends", (req, res) => {
+  const fr = requestsOf(req.p);
+  res.json({
+    friends: req.p.friends.map((n) => friendView(n, req.p)),
+    incoming: fr.incoming,
+    outgoing: fr.outgoing,
+  });
+});
+// A small check the app makes while it is open: new friend requests and challenges waiting for this trainer.
+app.get("/api/alerts", (req, res) => {
+  const p = req.p;
+  res.json({
+    requests: requestsOf(p).incoming,
+    challenges: [...rooms.values()]
+      .filter((r) => r.invited === p.name && r.names.length === 1 && !r.battle)
+      .map((r) => ({ id: r.id, host: r.names[0], mode: r.mode })),
+  });
+});
+app.post("/api/friends/request", (req, res) => {
+  const p = req.p;
+  const fr = requestsOf(p);
+  const wanted = String(req.body?.name ?? "").trim();
+  if (!/^[a-zA-Z0-9_]{3,24}$/.test(wanted)) return fail(res, 400, "Enter a trainer name (3–24 letters, numbers or underscores).");
+  const target = canonicalName.get(wanted)?.name;
+  if (!target) return fail(res, 404, "No trainer has that name.");
+  if (target === p.name) return fail(res, 400, "That's your own trainer name.");
+  if (p.friends.includes(target)) return fail(res, 409, `${target} is already your friend.`);
+  if (fr.outgoing.includes(target)) return fail(res, 409, `You already asked ${target}.`);
+  if (p.friends.length >= MAX_FRIENDS) return fail(res, 409, "Your friends list is full.");
+  if (fr.incoming.includes(target)) {
+    // They already asked you: asking back makes you friends.
+    makeFriends(p, target);
+    return res.json({ status: "friends", name: target });
+  }
+  if (fr.outgoing.length >= MAX_PENDING) return fail(res, 429, "Too many pending requests. Wait for some to be answered.");
+  fr.outgoing.push(target);
+  save(p);
+  patchUser(target, (d) => {
+    if (!d.friendRequests.incoming.includes(p.name) && d.friendRequests.incoming.length < MAX_PENDING * 2)
+      d.friendRequests.incoming.push(p.name);
+  });
+  res.json({ status: "sent", name: target });
+});
+app.post("/api/friends/respond", (req, res) => {
+  const p = req.p;
+  const fr = requestsOf(p);
+  const name = String(req.body?.name ?? "");
+  if (!fr.incoming.includes(name)) return fail(res, 404, "That request is no longer there.");
+  if (req.body?.accept === true) {
+    if (p.friends.length >= MAX_FRIENDS) return fail(res, 409, "Your friends list is full.");
+    makeFriends(p, name);
+    return res.json({ status: "friends", name });
+  }
+  fr.incoming = without(fr.incoming, name);
+  save(p);
+  patchUser(name, (d) => {
+    d.friendRequests.outgoing = without(d.friendRequests.outgoing, p.name);
+  });
+  res.json({ status: "declined", name });
+});
+app.post("/api/friends/cancel", (req, res) => {
+  const p = req.p;
+  const fr = requestsOf(p);
+  const name = String(req.body?.name ?? "");
+  fr.outgoing = without(fr.outgoing, name);
+  save(p);
+  patchUser(name, (d) => {
+    d.friendRequests.incoming = without(d.friendRequests.incoming, p.name);
+  });
+  res.sendStatus(204);
+});
+app.post("/api/friends/remove", (req, res) => {
+  const p = req.p;
+  const name = String(req.body?.name ?? "");
+  p.friends = without(p.friends, name);
+  save(p);
+  patchUser(name, (d) => {
+    d.friends = without(d.friends, p.name);
+  });
+  res.sendStatus(204);
+});
+// Opens a challenge that only this friend can join; it shows up in their Battles tab.
+app.post("/api/friends/challenge", (req, res) => {
+  const p = req.p;
+  const name = String(req.body?.name ?? "");
+  if (!p.friends.includes(name)) return fail(res, 403, "You can only challenge your friends.");
+  if ((activeBattle(p.name) && !activeBattle(p.name).ended) || p.encounter)
+    return fail(res, 409, "Finish your current battle first.");
+  if ([...rooms.values()].some((r) => r.names.includes(p.name) && !r.battle))
+    return fail(res, 409, "Use or close your existing challenge first.");
+  const mode = req.body?.mode;
+  if (!["owned", "rental"].includes(mode)) return fail(res, 400, "Choose owned or rental mode.");
+  const id = randomBytes(4).toString("hex").toUpperCase();
+  const r = { id, mode, names: [p.name], consents: [p.name], created: Date.now(), invited: name };
+  rooms.set(id, r);
+  res.json(roomData(r, p.name));
+});
+app.post("/api/rooms/:id/decline", (req, res) => {
+  const r = rooms.get(req.params.id);
+  if (!r || r.invited !== req.p.name || r.names.includes(req.p.name))
+    return fail(res, 404, "Challenge not found.");
+  delete r.invited;
   res.sendStatus(204);
 });
 app.get("/api/me", (req, res) => {
@@ -962,6 +1130,7 @@ function roomData(r, name) {
     mode: r.mode,
     host: r.names[0],
     guest: r.names[1] || null,
+    invited: r.invited || null,
     consent: r.consents,
     started: !!r.battle,
     battle: r.battle ? snapshot(r.battle, side) : null,
@@ -973,6 +1142,15 @@ function settle(r) {
   for (const name of r.names) {
     const p = load(name);
     if (p.rewards.includes(r.id)) continue;
+    // Win/loss record against this opponent (a forfeit counts as a loss for the one who left).
+    const opponent = r.names.find((n) => n !== name);
+    if (opponent && r.battle.winner) {
+      p.friendRecords ??= {};
+      const rec = (p.friendRecords[opponent] ??= { wins: 0, losses: 0 });
+      if (r.battle.winner === name) rec.wins++;
+      else rec.losses++;
+      rec.last = Date.now();
+    }
     if (r.forfeited === name) {
       p.rewards = [...p.rewards, r.id].slice(-100);
       save(p);
@@ -995,7 +1173,12 @@ function settle(r) {
 app.get("/api/rooms", (req, res) =>
   res.json(
     [...rooms.values()]
-      .filter((r) => r.names.includes(req.p.name))
+      .filter(
+        (r) =>
+          r.names.includes(req.p.name) ||
+          // a friend's challenge that is waiting for this trainer
+          (r.invited === req.p.name && r.names.length === 1 && !r.battle),
+      )
       .map((r) => roomData(r, req.p.name)),
   ),
 );
@@ -1019,6 +1202,8 @@ app.post("/api/rooms/join", (req, res) => {
   if (!r || Date.now() - r.created > 86400000)
     return fail(res, 404, "Challenge not found or expired.");
   if (r.names.includes(p.name)) return res.json(roomData(r, p.name));
+  if (r.invited && r.invited !== p.name)
+    return fail(res, 403, "That challenge is for someone else.");
   if (r.names.length === 2)
     return fail(res, 409, "That challenge already has two players.");
   if (

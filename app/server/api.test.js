@@ -174,7 +174,7 @@ test("persistent accounts, authoritative battles, private rentals and reward set
     400,
   );
   assert.equal(p.trainer.xp, 0);
-  assert.ok(p.pokedex.caught.includes("bulbasaur"));
+  assert.deepEqual(p.pokedex.caught, [], "the placeholder partner is not in the Pokédex until the starter is chosen");
   {
     // Gym badges gate locations; this test is about approach levels, so give Alice them all.
     const db = new DatabaseSync(join(dir, "game.sqlite")),

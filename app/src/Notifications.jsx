@@ -139,6 +139,10 @@ function StackCard({ notice, top, onHeight, onRemove }) {
                   fill: "forwards",
                 },
               ).onfinish = () => onRemove(notice.id);
+            } else if (notice.action === "friends" && d.offset > -6) {
+              // A tap on a friend request or challenge goes to the Battles tab.
+              window.dispatchEvent(new Event("rivals:open-friends"));
+              dismiss();
             } else if (notice.action === "battle" && d.offset > -6) {
               // A tap on a "Finish your battle first" notice goes to that battle.
               window.dispatchEvent(new Event("rivals:open-battle"));

@@ -3,6 +3,18 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.03",
+    items: [
+      "Friends: add players by trainer name, answer requests, and challenge a friend with one tap. A friend's challenge appears in their Battles tab with a Battle button. Friends show Online or when they were last active.",
+      "You get a banner (and a dot on the Battles tab) when a friend request or challenge arrives while the app is open. There's a new switch for it in Settings > Notifications.",
+      "Win/loss record against each friend, plus your overall friend-battle record.",
+      "While waiting on a friend's move, the battle says \"Waiting for [trainer]…\". After a win with no rewards, the Next button is no longer far below the battle screen.",
+      "New accounts no longer have Bulbasaur in the Pokédex unless you actually pick it as your starter.",
+      "Practice battle is removed from the Battles tab.",
+      "Guest is now hidden with Simulated: tap the version label on the sign-in screen five times to show both.",
+    ],
+  },
+  {
     version: "0.1.02",
     items: [
       "The sign-in screen no longer has an empty strip at the bottom, and New trainer / Sign in / Guest stay put when you switch between them. The per-mode descriptions are gone.",

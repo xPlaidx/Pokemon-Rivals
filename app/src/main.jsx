@@ -20,6 +20,7 @@ import {
   NotificationSettings,
   SettingSwitch,
   useGamePreferences,
+  gamePreferences,
 } from "./game-preferences";
 import MainTabs from "./MainTabs";
 import { readyGoals, QUEST_SPECIES, questSprite } from "./quest-ready";
@@ -119,6 +120,7 @@ import {
 
 import { getServerUrl, useServerUrl, useServerStatus } from "./server-connection";
 import AuthForms from "./AuthForms";
+import { FriendsPanel, IncomingChallenges } from "./Friends";
 import { getToken, saveToken, clearToken, lastEmail, rememberEmail, resetLocalProgress } from "./session";
 import OnlineSettings from "./OnlineSettings";
 // In the iPhone app, accounts only work once a server address is set (Settings > Online).
@@ -276,6 +278,10 @@ function App() {
   const [changedOpen, setChangedOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [friendsData, setFriendsData] = useState({ friends: [], incoming: [], outgoing: [] });
+  // Friend requests and challenges waiting for this trainer (checked while the app is open).
+  const [alerts, setAlerts] = useState({ requests: [], challenges: [] });
+  const alertsSeen = useRef(null);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const [journalTab, setJournalTab] = useState("daily");
@@ -376,7 +382,9 @@ function App() {
   const onDevice = IN_APP && !serverUrl;
   const authModes = [
     ...(onDevice ? [] : ["register", "login"]),
-    "guest",
+    // Guest is a test/offline mode: it shares the hidden test entry (five quick taps on the version label)
+    // with Simulated, unless the app has no server at all.
+    ...(onDevice || devModes ? ["guest"] : []),
     ...(devModes ? ["simulated"] : []),
   ];
   // Remember each page's scroll so a back navigation returns to the same spot
@@ -674,7 +682,7 @@ function App() {
   // elsewhere or while the app is in the background (saves data and battery).
   useEffect(() => {
     if (!token || !p || guest) return;
-    const every = roomId ? 2000 : page === "friends" ? 12000 : 0;
+    const every = roomId ? 2000 : page === "friends" ? 6000 : 0;
     let cancelled = false;
     const poll = async () => {
       if (document.hidden) return;
@@ -684,6 +692,11 @@ function App() {
           setRooms(r);
           const ended = r.find((x) => x.id === roomId && x.battle?.ended);
           if (ended) setP(await api("me"));
+        }
+        // The friends list and requests are only needed (and only fetched) on the Battles tab.
+        if (page === "friends") {
+          const f = await api("friends");
+          if (!cancelled) setFriendsData(f);
         }
       } catch {}
     };
@@ -697,6 +710,45 @@ function App() {
       clearInterval(timer);
     };
   }, [token, p?.name, roomId, guest, page === "friends"]);
+  // Friend alerts: every 20 seconds while the app is open and visible, and again when it returns to the front.
+  // A new request or challenge shows a banner (tap it to open Battles) and a dot on the Battles tab.
+  useEffect(() => {
+    if (!token || !p || guest || p.simulated) return;
+    let cancelled = false;
+    alertsSeen.current = null;
+    const check = async () => {
+      if (document.hidden) return;
+      try {
+        const a = await api("alerts");
+        if (cancelled) return;
+        setAlerts(a);
+        const keys = [...a.requests.map((n) => `r:${n}`), ...a.challenges.map((c) => `c:${c.id}`)];
+        // The first check only records what is already waiting; after that, anything new is announced.
+        if (alertsSeen.current) {
+          const prefs = gamePreferences();
+          for (const c of a.challenges)
+            if (!alertsSeen.current.has(`c:${c.id}`) && prefs.friendNotices !== false)
+              pushNotice(`${c.host} challenged you to a ${c.mode === "rental" ? "Level 50 rental" : "friendly"} battle! Tap to open Battles.`, { title: "Battle challenge", category: "social", action: "friends" });
+          for (const n of a.requests)
+            if (!alertsSeen.current.has(`r:${n}`) && prefs.friendNotices !== false)
+              pushNotice(`${n} wants to be your friend. Tap to open Battles.`, { title: "Friend request", category: "social", action: "friends" });
+        }
+        alertsSeen.current = new Set(keys);
+      } catch {}
+    };
+    check();
+    const timer = setInterval(check, 20000);
+    const onShow = () => document.visibilityState === "visible" && check();
+    document.addEventListener("visibilitychange", onShow);
+    const openFriends = () => setPage("friends");
+    window.addEventListener("rivals:open-friends", openFriends);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onShow);
+      window.removeEventListener("rivals:open-friends", openFriends);
+    };
+  }, [token, p?.name, guest]);
   useEffect(() => {
     const handler = (e) => {
       if (e.key === "Escape") {
@@ -1361,6 +1413,60 @@ function App() {
       notify("Challenge created. Share the code with your friend.");
     });
   }
+  const refreshFriends = async () => {
+    setFriendsData(await api("friends"));
+    setRooms(await api("rooms"));
+  };
+  // Sends a friend request (or becomes friends at once if they already asked). Returns true when it went through.
+  async function requestFriend(name) {
+    let ok = false;
+    await run(async () => {
+      const r = await api("friends/request", { name });
+      notify(r.status === "friends" ? `You and ${r.name} are now friends!` : `Friend request sent to ${r.name}.`);
+      await refreshFriends();
+      ok = true;
+    });
+    return ok;
+  }
+  const answerFriend = (name, accept) =>
+    run(async () => {
+      await api("friends/respond", { name, accept });
+      if (accept) notify(`You and ${name} are now friends!`);
+      await refreshFriends();
+    });
+  const cancelFriendRequest = (name) =>
+    run(async () => {
+      await api("friends/cancel", { name });
+      await refreshFriends();
+    });
+  const removeFriend = (name) =>
+    run(async () => {
+      await api("friends/remove", { name });
+      notify(`${name} was removed from your friends.`);
+      await refreshFriends();
+    });
+  // One tap: opens a challenge only this friend can see. They accept from their Battles tab.
+  const challengeFriend = (name) =>
+    run(async () => {
+      const r = await api("friends/challenge", { name, mode: rental ? "rental" : "owned" });
+      setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
+      setRoomId(r.id);
+      notify(`Challenge sent to ${name}. The battle starts when they accept.`);
+    });
+  // A friend's challenge: join it and agree in one step.
+  const acceptInvite = (r) =>
+    run(async () => {
+      await api("rooms/join", { code: r.id });
+      const updated = await api(`rooms/${r.id}/accept`, {});
+      setRooms((prev) => [...prev.filter((x) => x.id !== r.id), updated]);
+      setRoomId(r.id);
+      if (updated.battle) enterRoom(updated);
+    });
+  const declineInvite = (r) =>
+    run(async () => {
+      await api(`rooms/${r.id}/decline`, {});
+      setRooms(await api("rooms"));
+    });
   async function joinRoom(e) {
     e.preventDefault();
     await run(async () => {
@@ -1371,6 +1477,8 @@ function App() {
     });
   }
   const location = areaFor(p?.expeditionLocation);
+  // Challenges this trainer is part of (a friend's invitation to them is shown separately).
+  const myRooms = rooms.filter((r) => !(r.invited === p?.name && r.host !== p?.name && r.guest !== p?.name));
   const pageBackRaw = {
     account: () => setPage(settingsBack),
     "battle-settings": () =>
@@ -2465,28 +2573,21 @@ function App() {
                       </div>
                       <Icon name="battle" size={40} />
                       <h2>Ready to make your move?</h2>
-                      <p>
-                        Practice against a rival, or take your team into the
-                        wild.
-                      </p>
+                      <p>Take your team into the wild, or battle a friend.</p>
                       <div className="button-row">
                         <Button
                           variant="primary"
-                          onClick={practice}
-                          disabled={busy}
-                        >
-                          Practice battle
-                        </Button>
-                        <Button
-                          variant="secondary"
                           onClick={() => setPage("explore")}
                         >
                           Find a wild encounter
                         </Button>
+                        <Button
+                          variant="secondary"
+                          onClick={() => setPage("friends")}
+                        >
+                          Battle a friend
+                        </Button>
                       </div>
-                      <p className="fine-print">
-                        Practice battles don’t award progression rewards.
-                      </p>
                     </section>
                   ) : (
                     <div className="battle-layout">
@@ -2650,11 +2751,11 @@ function App() {
                                 >
                                   Next
                                 </Button>
-                                <div className="battle-result-scroll">
-                                  {growth?.stats?.length > 0 && (
+                                {growth?.stats?.length > 0 && (
+                                  <div className="battle-result-scroll">
                                     <BattleLevelStats stats={growth.stats} />
-                                  )}
-                                </div>
+                                  </div>
+                                )}
                               </>
                             )}
                           </section>
@@ -2678,18 +2779,18 @@ function App() {
                           <>
                             {!presenting &&
                               !busy &&
-                              (activeBattle.waiting ||
-                                activeBattle.request?.forceSwitch) && (
-                                <h2>
-                                  {activeBattle.waiting
-                                    ? "Your move is locked."
-                                    : "Choose your next partner."}
-                                </h2>
+                              !activeBattle.waiting &&
+                              activeBattle.request?.forceSwitch && (
+                                <h2>Choose your next partner.</h2>
                               )}
                             {activeBattle.waiting ? (
                               <div className="waiting-state">
                                 <span className="live-dot" />
-                                Waiting for your friend…
+                                Waiting for{" "}
+                                {(currentRoom &&
+                                  (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host)) ||
+                                  "your friend"}
+                                …
                               </div>
                             ) : (
                               <>
@@ -3059,15 +3160,6 @@ function App() {
                       </div>
                     </section>
                   )}
-                  <Button
-                    className="practice-shortcut"
-                    variant="secondary"
-                    icon="battle"
-                    disabled={busy || !!p.encounter}
-                    onClick={practice}
-                  >
-                    Practice battle
-                  </Button>
                 </>
               )}
               {page === "friends" && p.simulated && (
@@ -3126,6 +3218,29 @@ function App() {
                   >
                     <span className="status-chip">Invite-only play</span>
                   </SectionHeading>
+                  <IncomingChallenges
+                    rooms={rooms.filter((r) => r.invited === p.name && r.host !== p.name && r.guest !== p.name)}
+                    busy={busy}
+                    onAccept={acceptInvite}
+                    onDecline={declineInvite}
+                  />
+                  <FriendsPanel
+                    data={friendsData}
+                    rental={rental}
+                    setRental={setRental}
+                    busy={busy}
+                    canChallenge={
+                      !rooms.some((r) => (r.host === p.name || r.guest === p.name) && !r.started) &&
+                      !p.encounter &&
+                      !(activeBattle && !activeBattle.ended)
+                    }
+                    openChallengeWith={rooms.find((r) => r.host === p.name && !r.started && r.invited)?.invited}
+                    onRequest={requestFriend}
+                    onRespond={answerFriend}
+                    onCancel={cancelFriendRequest}
+                    onRemove={removeFriend}
+                    onChallenge={challengeFriend}
+                  />
                   <div className="friends-layout">
                     <section className="panel challenge-panel">
                       <span className="eyebrow">
@@ -3207,39 +3322,17 @@ function App() {
                           </Button>
                         </form>
                       </section>
-                      <section className="panel known-friends">
-                        <div className="panel-heading">
-                          <h3>Your rivals</h3>
-                          <Icon name="friends" />
-                        </div>
-                        {p.friends.length ? (
-                          p.friends.map((name) => (
-                            <div className="friend-row" key={name}>
-                              <span className="avatar">{name[0]}</span>
-                              <strong>{name}</strong>
-                              <span className="muted small">
-                                Share a code to play
-                              </span>
-                            </div>
-                          ))
-                        ) : (
-                          <p className="muted">
-                            Your rivals will appear here after you join a
-                            challenge together.
-                          </p>
-                        )}
-                      </section>
                     </div>
                   </div>
                   <section className="challenge-list">
                     <h3>Your challenges</h3>
-                    {!rooms.length ? (
+                    {!myRooms.length ? (
                       <p className="muted">
                         No open challenges yet. Your next rival is one code
                         away.
                       </p>
                     ) : (
-                      rooms.map((r) => (
+                      myRooms.map((r) => (
                         <section className="panel room-card" key={r.id}>
                           <div>
                             <span className="eyebrow">
@@ -3255,9 +3348,9 @@ function App() {
                             </span>
                             <h3>
                               {r.host} <span>vs.</span>{" "}
-                              {r.guest || "Waiting for a friend"}
+                              {r.guest || r.invited || "Waiting for a friend"}
                             </h3>
-                            <code>{r.id}</code>
+                            {!r.invited && <code>{r.id}</code>}
                             <p className="small muted">
                               {r.battle?.ended
                                 ? `${r.battle.winner} won.`
@@ -3269,7 +3362,7 @@ function App() {
                           <div className="room-actions">
                             {!r.started && (
                               <>
-                                <Button
+                                {!r.invited && <Button
                                   variant="secondary"
                                   onClick={() =>
                                     run(async () => {
@@ -3279,7 +3372,7 @@ function App() {
                                   }
                                 >
                                   Copy code
-                                </Button>
+                                </Button>}
                                 <Button
                                   variant="primary"
                                   disabled={busy || r.consent.includes(p.name)}
@@ -3620,7 +3713,7 @@ function App() {
           <MainTabs
             tabs={navs}
             onLongPress={{ friends: openSettings }}
-            badges={{ home: readyGoals(p).length + newExchanges + newness.projects.length + newness.quests.length, explore: newAreas(p).length }}
+            badges={{ home: readyGoals(p).length + newExchanges + newness.projects.length + newness.quests.length, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length }}
             active={
               ["research", "research-points", "items", "shiny-chain", "goals"].includes(
                 page,

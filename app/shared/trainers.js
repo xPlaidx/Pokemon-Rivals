@@ -3,6 +3,7 @@
 // and the server agree.
 import data from "./data/trainers.json" with { type: "json" };
 import { areaFor } from "./expeditions.js";
+import { unregisterDex } from "./trainer-progress.js";
 import { awardBattleXp } from "./wild-result.js";
 import { awardEVs } from "./individuals.js";
 import {
@@ -175,8 +176,11 @@ export function chooseStarter(p, starter, fresh) {
   if (starter.toLowerCase() !== p.starter) {
     if (p.party.length !== 1 || p.party[0].level > 5 || p.party[0].xp > 0)
       throw Error("Your partner can't be changed any more.");
+    // The placeholder partner was never really caught: take it back out of the Pokédex.
+    const placeholder = p.party[0]?.species;
     p.party = [fresh];
     p.teamIds = [fresh.id];
+    if (placeholder) unregisterDex(p, placeholder);
     p.starter = starter.toLowerCase();
   }
   delete p.starterPending;

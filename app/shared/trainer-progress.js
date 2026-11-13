@@ -137,7 +137,8 @@ export function ensureTrainer(p) {
   p.trainer.areas ||= [];
   if (!p.pokedex) {
     p.pokedex = { seen: [], caught: [] };
-    for (const c of p.party || []) registerDex(p, c.species, true, false);
+    // The default partner is only a placeholder until the starter is chosen, so it is not in the Pokédex yet.
+    if (!p.starterPending) for (const c of p.party || []) registerDex(p, c.species, true, false);
   }
   return p.trainer;
 }
@@ -151,11 +152,23 @@ export function registerDex(p, species, caught = false, reward = true) {
     if (reward) addTrainerXP(p, 100, "pokedex");
   }
 }
+// Takes a species back out of the Pokédex (and the 100 trainer XP it paid) when the placeholder starter is swapped.
+export function unregisterDex(p, species) {
+  ensureTrainer(p);
+  const s = speciesData(species);
+  if (!s) return;
+  p.pokedex.seen = p.pokedex.seen.filter((id) => id !== s.id);
+  if (p.pokedex.caught.includes(s.id)) {
+    p.pokedex.caught = p.pokedex.caught.filter((id) => id !== s.id);
+    p.trainer.xp = Math.max(0, p.trainer.xp - 100);
+    p.trainer.sources.pokedex = Math.max(0, (p.trainer.sources.pokedex || 0) - 100);
+  }
+}
 export function syncTrainer(p) {
   ensureTrainer(p);
   let levels = 0;
   for (const c of p.party || []) {
-    registerDex(p, c.species, true);
+    if (!p.starterPending) registerDex(p, c.species, true);
     const previous = p.trainer.monLevels[c.id];
     if (previous !== undefined) levels += Math.max(0, c.level - previous);
     p.trainer.monLevels[c.id] = Math.max(previous || 0, c.level);

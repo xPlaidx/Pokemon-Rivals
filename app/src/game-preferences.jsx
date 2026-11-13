@@ -13,6 +13,7 @@ const DEFAULTS = {
   noticeDuration: 4000,
   generalNotices: true,
   levelNotices: true,
+  friendNotices: true, // a friend request or challenge arrived (shown while the app is open)
   skipIdlePlan: false,
   // One combined card after a battle; off brings back the older two-step result.
   singleResultCard: true,
@@ -166,6 +167,7 @@ export function NotificationSettings() {
           [
             ["generalNotices", "General updates"],
             ["levelNotices", "Level-up notices"],
+            ["friendNotices", "Friend requests & challenges"],
           ].map(([id, label]) => (
             <SettingSwitch
               key={id}
