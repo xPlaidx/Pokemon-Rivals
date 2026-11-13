@@ -6,13 +6,14 @@ import { ItemIcon } from "./item-art";
 import { questGoals, chainViews } from "../shared/research-quests.js";
 import { Sprite, FitSprite, Icon, TrainerPic } from "./art";
 import QuestArt from "./QuestArt";
-import { nextGoal, REGION_NAMES } from "../shared/next-goal.js";
+import { pickGuide } from "../shared/guide.js";
+import { readLearning, noteShown, noteTap, snoozeCard, daysAway } from "./guide-learning";
 import { readyGoals } from "./quest-ready";
 import { areaFor } from "../shared/expeditions.js";
 import { conditionLater } from "../shared/condition.js";
 import { MILESTONES, milestoneReached } from "../shared/milestones.js";
 import { chainCountFor } from "../shared/trainer-actions.js";
-import { trainerLevel, trainerThreshold } from "../shared/trainer-progress.js";
+import { trainerLevel, trainerThreshold, newAreas } from "../shared/trainer-progress.js";
 import { CountUp } from "./premium";
 import { PartyCard } from "./PartyCard";
 function JournalCountdown() {
@@ -342,43 +343,87 @@ export function QuestRings({ p, onOpen }) {
     </div>
   );
 }
-// The player's next main goal: a Gym leader for now, then the League and the Pokédex. Once more
-// regions exist, the player will choose which one this card follows.
+// The Up Next card: a guide that shows what is relevant to this player right now (a Welcome card with first
+// steps for a new trainer, then the most useful next step), and learns from what they tap or dismiss.
 function NextCard({ p, onGo }) {
-  const g = nextGoal(p);
-  if (g.kind === "done") return null;
+  const [tick, setTick] = useState(0);
+  const away = useMemo(() => daysAway(p), [p.trainerId, p.name]);
+  const learn = useMemo(() => readLearning(p), [tick, p.trainerId, p.name]);
+  const fresh = newAreas(p);
+  const card = useMemo(
+    () => pickGuide(p, { daysAway: away, newAreas: fresh.length, newAreaNames: fresh.map((a) => a.name) }, learn),
+    [p, learn, away],
+  );
+  useEffect(() => {
+    if (card) noteShown(p, card);
+  }, [card?.id]);
+  if (!card) return null;
   const top = Math.max(0, ...p.party.map((c) => c.level)),
-    capped = g.cap && top >= g.cap.cap;
+    capped = card.cap && top >= card.cap.cap,
+    steps = card.kind === "welcome";
   return (
-    <button type="button" className="panel home-next" aria-label={`Up next: ${g.title}`} onClick={() => onGo(g)}>
-      <span className="home-next-head">
-        <span className="quest-reward-label">Up Next · {REGION_NAMES[g.region]}</span>
-        {g.cap && <span className={`home-next-cap${capped ? " at-cap" : ""}`}>{capped ? `Capped at Lv. ${g.cap.cap}` : `Level cap ${g.cap.cap}`}</span>}
-      </span>
-      <span className="home-next-body">
-        {g.pic && <TrainerPic pic={g.pic} size={56} className="home-next-pic" />}
-        <span className="home-next-text">
-          <strong>{g.title}</strong>
-          <small>{g.subtitle}</small>
+    <section className={`panel home-next${steps ? " is-welcome" : ""}`} aria-label={`${card.eyebrow}: ${card.title}`}>
+      <button
+        type="button"
+        className="home-next-main"
+        onClick={() => {
+          noteTap(p, card);
+          onGo(card.go);
+        }}
+      >
+        <span className="home-next-head">
+          <span className="quest-reward-label">{card.eyebrow}</span>
+          {card.cap && <span className={`home-next-cap${capped ? " at-cap" : ""}`}>{capped ? `Capped at Lv. ${card.cap.cap}` : `Level cap ${card.cap.cap}`}</span>}
         </span>
-        <Icon className="home-disclosure" name="chevron" size={16} />
-      </span>
-      {g.progress && (
-        <span className="home-next-bar" aria-hidden="true">
-          <i style={{ width: `${Math.round((100 * g.progress.value) / g.progress.target)}%` }} />
+        <span className="home-next-body">
+          {card.pic && <TrainerPic pic={card.pic} size={56} className="home-next-pic" />}
+          {!card.pic && card.species && (
+            <span className="home-next-pic home-next-sprite">
+              <Sprite species={card.species} size={52} />
+            </span>
+          )}
+          {!card.pic && !card.species && card.icon && (
+            <span className="home-next-pic home-next-icon-tile">
+              <Icon name={card.icon} size={28} />
+            </span>
+          )}
+          <span className="home-next-text">
+            <strong>{card.title}</strong>
+            <small>{card.subtitle}</small>
+          </span>
+          <Icon className="home-disclosure" name="chevron" size={16} />
         </span>
+        {card.progress && (
+          <span className="home-next-bar" aria-hidden="true">
+            <i style={{ width: `${Math.round((100 * card.progress.value) / card.progress.target)}%` }} />
+          </span>
+        )}
+        {card.chips?.length > 0 && (
+          <ul className="need-chips">
+            {card.chips.map((n, i) => (
+              <li key={i} data-met={n.met}>
+                {steps ? n.met ? <Icon name="check" size={12} /> : <i className="step-dot" aria-hidden="true" /> : <Icon name={n.met ? "check" : "lock"} size={12} />}
+                {n.label}
+              </li>
+            ))}
+          </ul>
+        )}
+      </button>
+      {!steps && (
+        <button
+          type="button"
+          className="home-next-dismiss"
+          aria-label="Not now"
+          title="Not now"
+          onClick={() => {
+            snoozeCard(p, card);
+            setTick((n) => n + 1);
+          }}
+        >
+          <Icon name="close" size={14} />
+        </button>
       )}
-      {g.needs.length > 0 && (
-        <ul className="need-chips">
-          {g.needs.map((n, i) => (
-            <li key={i} data-met={n.met}>
-              <Icon name={n.met ? "check" : "lock"} size={12} />
-              {n.label}
-            </li>
-          ))}
-        </ul>
-      )}
-    </button>
+    </section>
   );
 }
 function ReadyCard({ rows }) {

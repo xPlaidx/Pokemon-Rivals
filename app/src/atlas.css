@@ -10515,3 +10515,30 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .presence .record { margin-left: 4px; }
 /* A win with nothing to show (no rewards, no level-ups): the card is just the Next button, with no empty gap above it */
 .battle-post-turn:not(:has(.battle-result-scroll)) { height: auto; min-height: 0; }
+.my-friend-name { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); }
+.my-friend-name span { display: grid; min-width: 0; }
+.my-friend-name small { color: var(--muted); font-size: 0.72rem; }
+.my-friend-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.my-friend-name .btn { min-height: 38px; }
+.auth-hint { display: block; margin-top: 6px; color: var(--muted); font-size: 0.74rem; font-weight: 500; }
+
+/* Up Next guide card */
+.home-next { position: relative; padding: 0; display: block; }
+.home-next-main { display: grid; gap: 10px; width: 100%; padding: 14px 16px; text-align: left; color: var(--text); font: inherit; background: none; border: 0; border-radius: inherit; cursor: pointer; }
+.home-next-dismiss { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.06); color: var(--muted); cursor: pointer; }
+.home-next:not(.is-welcome) .home-next-head { padding-right: 36px; }
+.home-next-sprite, .home-next-icon-tile { display: grid; place-items: center; width: 56px; height: 56px; flex: none; }
+.home-next-icon-tile { color: var(--accent); }
+.home-next.is-welcome { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 16%, var(--panel, var(--surface))), var(--panel, var(--surface)) 70%); box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 18%, transparent); }
+.step-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0.6; }
+/* Pokémon detail: Moves and Held Item fit side by side without cutting the label off */
+.detail-links .held-item-link { padding: 12px; gap: 8px; }
+.detail-links .held-item-link > svg:last-child { display: none; }
+.detail-links .held-item-link strong { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; overflow-wrap: anywhere; }
+
+/* Nature stat highlights, like the games: raised = red, lowered = blue */
+.nature-up { color: #ff6b6b !important; }
+.nature-down { color: #6fa8ff !important; }
+.nature-arrow { margin-left: 4px; font-size: 0.7em; vertical-align: 0.08em; }
+.nature-legend { margin: 8px 0 0; font-size: 0.82rem; }
+.nature-legend span { font-weight: 700; white-space: nowrap; }

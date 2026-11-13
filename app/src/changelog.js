@@ -3,6 +3,17 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.04",
+    items: [
+      "The Up Next card on Home is now a guide. New trainers see a Welcome card with first steps instead of Brock. After that it shows what's relevant to you: a Gym leader when you're ready or close, tickets about to be wasted, new places, and more. It learns from what you tap and dismiss (tap the × for Not now).",
+      "Pokémon stats now highlight their Nature like the games: the raised stat is red with an up arrow, the lowered stat is blue with a down arrow. It shows on the Pokémon page, catch summary and level-up cards.",
+      "Trainer names can now repeat. If your name is taken, a number is added (like Ash#4821). Add friends by their full name; your own name is shown in the Friends panel with a Copy button.",
+      "In the welcome tour you can go Back and change your starter Pokémon any time before the tour finishes.",
+      "The Moves and Held Item buttons on the Pokémon page fit, so Held Item is no longer cut off.",
+      "Removed the Friends & battles sub header. If the game server doesn't support a feature yet, the app now says so instead of \"unable to connect\".",
+    ],
+  },
+  {
     version: "0.1.03",
     items: [
       "Friends: add players by trainer name, answer requests, and challenge a friend with one tap. A friend's challenge appears in their Battles tab with a Battle button. Friends show Online or when they were last active.",

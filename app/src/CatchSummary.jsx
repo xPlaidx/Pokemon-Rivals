@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { natureClass, NatureArrow } from "./NatureMark";
 import { Sprite, Icon, TrainerPortrait } from "./art";
 import { ItemIcon } from "./item-art";
 import { SwipePage } from "./ui";
@@ -73,8 +74,11 @@ export default function CatchSummary({
             spe: "Speed",
           }).map(([id, label]) => (
             <div key={id}>
-              <dt>{label}</dt>
-              <dd>
+              <dt className={natureClass(c.nature, id)}>
+                {label}
+                <NatureArrow nature={c.nature} stat={id} />
+              </dt>
+              <dd className={natureClass(c.nature, id)}>
                 {id === "hp" ? `${c.hp} / ${c.maxhp}` : (c.stats?.[id] ?? "—")}
               </dd>
             </div>

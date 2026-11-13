@@ -39,7 +39,7 @@ export function IncomingChallenges({ rooms, busy, onAccept, onDecline }) {
 }
 
 // Friends list: add by trainer name, answer requests, and challenge a friend with one tap.
-export function FriendsPanel({ data, rental, setRental, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge }) {
+export function FriendsPanel({ myName, onCopyName, data, rental, setRental, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge }) {
   const [name, setName] = useState("");
   const [confirming, setConfirming] = useState("");
   const { friends, incoming, outgoing } = data;
@@ -54,6 +54,18 @@ export function FriendsPanel({ data, rental, setRental, busy, canChallenge, open
         </span>
       </div>
 
+      {myName && (
+        <div className="my-friend-name">
+          <span>
+            <small>Your name for friends</small>
+            <strong>{myName}</strong>
+          </span>
+          <button type="button" className="btn secondary" onClick={() => onCopyName?.(myName)}>
+            Copy
+          </button>
+        </div>
+      )}
+
       <form
         className="add-friend"
         onSubmit={async (e) => {
@@ -63,14 +75,14 @@ export function FriendsPanel({ data, rental, setRental, busy, canChallenge, open
         }}
       >
         <label>
-          Add a friend by trainer name
+          Add a friend by their name
           <span className="add-friend-row">
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Their trainer name"
+              placeholder="Name, like Ash or Ash#4821"
               minLength={3}
-              maxLength={24}
+              maxLength={29}
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
@@ -162,7 +174,7 @@ export function FriendsPanel({ data, rental, setRental, busy, canChallenge, open
         </div>
       ) : (
         <p className="muted friends-empty">
-          No friends yet. Add a friend by their trainer name, then challenge them with one tap.
+          No friends yet. Share your name above, or add a friend by theirs, then challenge them with one tap.
         </p>
       )}
 

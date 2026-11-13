@@ -453,6 +453,8 @@ export default function Welcome({
   const [saving, setSaving] = useState(false);
   // After skipping the tour, choosing the partner and naming the rival is still required.
   const [forced, setForced] = useState(false);
+  // The partner is only saved when the tour finishes, so it can be changed until then (go Back and tap another).
+  const [partnerChosen, setPartnerChosen] = useState(false);
   const demo = useRef(null);
   const box = useRef();
   const wild = useMemo(
@@ -469,6 +471,7 @@ export default function Welcome({
         : ["hello", ...(pending ? ["partner"] : []), "rival", "explore", "badges", "idle", "research", "style", "ready"],
     );
     // When setup is required the player makes a real choice: nothing is preselected.
+    setPartnerChosen(false);
     setPick(force && pending ? null : cap(p?.starter) || "Bulbasaur");
     setRival(force && p?.rivalPending ? "" : p?.rivalName || DEFAULT_RIVAL_NAME);
     setStep(0);
@@ -495,19 +498,33 @@ export default function Welcome({
     const name = rival.replace(/\s+/g, " ").trim() || DEFAULT_RIVAL_NAME;
     if (p?.rivalPending || name !== (p?.rivalName || DEFAULT_RIVAL_NAME)) await onNameRival?.(name);
   }
-  function finish() {
+  async function finish() {
+    // Save the chosen partner now (nothing was locked in while the player could still change their mind).
+    if (p?.starterPending && onChooseStarter) {
+      if (!pick) return;
+      setSaving(true);
+      try {
+        await onChooseStarter(pick);
+      } catch {
+        setSaving(false);
+        return;
+      }
+      setSaving(false);
+    }
     if (p) write(p);
     setOpen(false);
     onClose?.();
   }
   // Skip / Escape: the tour can be skipped, but not the partner and rival.
   function close() {
-    if (!needsSetup) return finish();
+    const needPartner = !!p?.starterPending && !partnerChosen,
+      needRival = !!p?.rivalPending;
+    if (!needPartner && !needRival) return finish();
     if (forced) return;
     setForced(true);
-    setSteps([...(p?.starterPending ? ["partner"] : []), "rival"]);
-    setPick(p?.starterPending ? null : pick);
-    setRival(p?.rivalPending ? "" : rival);
+    setSteps([...(needPartner ? ["partner"] : []), ...(needRival ? ["rival"] : [])]);
+    setPick(needPartner ? null : pick);
+    setRival(needRival ? "" : rival);
     demo.current = null;
     setStep(0);
   }
@@ -523,7 +540,7 @@ export default function Welcome({
           setSaving(false);
           return;
         }
-        await onChooseStarter?.(pick);
+        setPartnerChosen(true);
       }
       if (id === "rival") await saveRival();
     } catch {
@@ -531,9 +548,11 @@ export default function Welcome({
       return;
     }
     setSaving(false);
-    if (forced && id === "rival") finish();
-    else if (last) close();
-    else goto(step + 1);
+    if (last) {
+      // Normal tour: if the rival was skipped past, ask for it now. Forced steps are the ones being asked for.
+      if (!forced && p?.rivalPending) close();
+      else finish();
+    } else goto(step + 1);
   }
   function goto(n) {
     demo.current = null; // the next scene binds its own example
@@ -558,7 +577,7 @@ export default function Welcome({
   const bind = (api) => {
     demo.current = api;
   };
-  const partner = p?.party?.[0]?.species || pick;
+  const partner = p?.starterPending ? pick || cap(p?.starter) || "Bulbasaur" : p?.party?.[0]?.species || pick;
   const team = [partner, "Pidgey", "Rattata"];
   const rivalPartner = RIVAL_PICK[partner] || "Charmander";
   const rivalShown = rival.replace(/\s+/g, " ").trim() || DEFAULT_RIVAL_NAME;
@@ -637,6 +656,7 @@ export default function Welcome({
                         haptic("medium");
                         sound("tick");
                         setPick(s.name);
+                        setPartnerChosen(true);
                       }}
                     >
                       <Sprite species={s.name} size={104} />

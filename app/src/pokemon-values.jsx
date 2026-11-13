@@ -5,6 +5,7 @@ import GenderIcon from "./GenderIcon";
 import { ItemIcon } from "./item-art";
 import { catalog, evolutionCondition } from "../shared/game-data.js";
 import { Sprite, Icon } from "./art";
+import { natureClass, NatureArrow, NatureLegend } from "./NatureMark";
 const labels = {
   hp: "HP",
   atk: "Attack",
@@ -147,8 +148,11 @@ export function PokemonValues({
           <tbody>
             {Object.entries(labels).map(([id, label]) => (
               <tr key={id}>
-                <th>{label}</th>
-                <td>{c.stats?.[id] ?? "—"}</td>
+                <th className={natureClass(c.nature, id)}>
+                  {label}
+                  <NatureArrow nature={c.nature} stat={id} />
+                </th>
+                <td className={natureClass(c.nature, id)}>{c.stats?.[id] ?? "—"}</td>
                 <td>{c.baseStats?.[id] ?? "—"}</td>
                 <td>{c.ivs?.[id] ?? "—"}</td>
                 <td>{c.evs?.[id] ?? "—"}</td>
@@ -157,6 +161,7 @@ export function PokemonValues({
           </tbody>
         </table>
       </div>
+      <NatureLegend nature={c.nature} labels={labels} />
       <h3>Moves</h3>
       <div className="learned-moves">
         {c.moves?.map((m) => (

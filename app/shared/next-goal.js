@@ -36,6 +36,7 @@ function kanto(p) {
       cap: info ? { cap: info.cap } : null,
       go: "explore",
       area: gym.area,
+      gym: { number: gym.number, minTrainerLevel: gym.minTrainerLevel, minDex: gym.minDex, left, city },
     };
   }
   if (!p.trainerBattles?.rival?.done?.includes("champion")) {

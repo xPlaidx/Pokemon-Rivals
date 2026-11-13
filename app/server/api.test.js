@@ -123,8 +123,8 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   assert.equal(duplicateEmail.status, 409);
   assert.match(duplicateEmail.data.error, /email/);
   const duplicateName = await call("auth", { ...registration, email: "different@example.test" });
-  assert.equal(duplicateName.status, 409);
-  assert.match(duplicateName.data.error, /name/);
+  assert.equal(duplicateName.status, 200, "trainers may share a name now");
+  assert.match((await call("me", undefined, duplicateName.data.token)).data.name, /^Alice#\d{4}$/, "the later one gets a #number");
   const simultaneous = await Promise.all([
     call("auth", { ...registration, name: "First", email: "race@example.test" }),
     call("auth", { ...registration, name: "Second", email: "RACE@example.test" }),

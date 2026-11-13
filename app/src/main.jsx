@@ -621,14 +621,16 @@ function App() {
       throw Error("Can't reach the server. Check Settings > Online and your connection.");
     }
     if (r.status === 204) return null;
-    const d = await r.json().catch(() => ({}));
+    const d = await r.json().catch(() => null);
+    if (d === null && r.status === 404)
+      throw Object.assign(Error("The game server doesn't have this feature yet. It needs to be updated."), { status: 404 });
     if (!r.ok) {
       if (r.status === 401) {
         clearToken();
         setToken("");
         setP(null);
       }
-      throw Object.assign(Error(d.error || "Unable to connect. Please try again."), { status: r.status });
+      throw Object.assign(Error(d?.error || "Unable to connect. Please try again."), { status: r.status });
     }
     return d;
   }
@@ -1902,12 +1904,13 @@ function App() {
                     setGoalFocus(typeof id === "string" ? id : null);
                     setPage("goals");
                   }}
-                  onNext={(goal) => {
-                    // Take the player to what the card shows: that Gym or the League, or the Pokédex.
-                    if (goal.area) {
-                      setLastExpeditionArea({ region: goal.region, areaId: goal.area });
+                  onNext={(go) => {
+                    // Take the player to what the card shows: a location (a Gym, the League, a first place to
+                    // explore), or one of the main pages.
+                    if (go.area) {
+                      setLastExpeditionArea({ region: go.region || "kanto", areaId: go.area });
                       setPage("explore");
-                    } else setPage(goal.go === "pokedex" ? "pokedex" : "explore");
+                    } else setPage(go.page || "explore");
                   }}
                   guest={guest}
                   onPokemon={(c) => openPokemon(c, "home")}
@@ -3212,12 +3215,6 @@ function App() {
               )}
               {page === "friends" && !guest && (
                 <>
-                  <SectionHeading
-                    eyebrow="BETTER WITH A RIVAL"
-                    title="Friends & battles"
-                  >
-                    <span className="status-chip">Invite-only play</span>
-                  </SectionHeading>
                   <IncomingChallenges
                     rooms={rooms.filter((r) => r.invited === p.name && r.host !== p.name && r.guest !== p.name)}
                     busy={busy}
@@ -3225,6 +3222,17 @@ function App() {
                     onDecline={declineInvite}
                   />
                   <FriendsPanel
+                    myName={p.name}
+                    onCopyName={(n) =>
+                      run(async () => {
+                        try {
+                          await navigator.clipboard.writeText(n);
+                          notify("Your name was copied.");
+                        } catch {
+                          notify("Couldn't copy. Your name is " + n + ".", true);
+                        }
+                      })
+                    }
                     data={friendsData}
                     rental={rental}
                     setRental={setRental}

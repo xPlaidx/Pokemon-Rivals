@@ -147,6 +147,7 @@ export default function AuthForms({ mode, api, Btn, busy, starter, lastEmail, on
         <label>
           Trainer name
           <input autoComplete="username" name="name" minLength={3} maxLength={24} pattern="[a-zA-Z0-9_]+" placeholder="Your trainer name" required value={fields.name} onChange={set("name")} />
+          <small className="auth-hint">If someone has the same name, a number is added (like Ash#4821).</small>
         </label>
         {emailField}
         {passwordField("Password", "new-password")}

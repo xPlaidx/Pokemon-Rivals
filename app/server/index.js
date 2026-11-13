@@ -318,6 +318,15 @@ app.post("/api/auth/reset", (req, res) => {
   return res.sendStatus(204);
 });
 
+const nameTaken = db.prepare("SELECT 1 FROM users WHERE name=? COLLATE NOCASE");
+function freeTrainerName(base) {
+  if (!nameTaken.get(base)) return base;
+  for (let i = 0; i < 60; i++) {
+    const candidate = `${base}#${randomInt(1000, 10000)}`;
+    if (!nameTaken.get(candidate)) return candidate;
+  }
+  throw Error("Could not find a free trainer name. Try a different one.");
+}
 app.post("/api/auth", (req, res) => {
   const { name, password, register, email, starter = "Bulbasaur" } = req.body ?? {};
   if (register !== undefined && typeof register !== "boolean")
@@ -332,9 +341,9 @@ app.post("/api/auth", (req, res) => {
       return fail(res, 400, "Enter your email address and a password of 10–128 characters.");
   } else if (
     typeof name !== "string" ||
-    name.length < 3 ||
-    name.length > 24 ||
-    /[^a-zA-Z0-9_]/.test(name) ||
+    // A new trainer picks 3–24 letters, numbers or underscores; an existing one can sign in with the full name,
+    // which may end in a #number when someone else already had the same name.
+    !(register ? /^[a-zA-Z0-9_]{3,24}$/ : /^[a-zA-Z0-9_]{3,24}(#\d{4})?$/).test(name) ||
     !validPassword(password)
   )
     return fail(
@@ -369,14 +378,22 @@ app.post("/api/auth", (req, res) => {
       rewards: [],
       friends: [],
     };
-    const insert = () => db
+    let createdName = name;
+    const insert = () => {
+      // Trainers can pick the same name: the first keeps it plain, the next ones get a #number (Ash#4821), so
+      // every trainer still has one unique name that friends can type to find them.
+      createdName = freeTrainerName(name);
+      p.name = createdName;
+      return insertUser(createdName);
+    };
+    const insertUser = (finalName) => db
       .prepare(
         `INSERT INTO users (name, salt, hash, data, email, email_verified_at) VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT(name) DO NOTHING
          ON CONFLICT(email COLLATE NOCASE) DO NOTHING`,
       )
       .run(
-        name,
+        finalName,
         salt,
         scryptSync(password, salt, 64).toString("hex"),
         JSON.stringify(p),
@@ -390,8 +407,9 @@ app.post("/api/auth", (req, res) => {
         })
       : insert();
     if (result === undefined) return fail(res, 400, "Invalid or expired code.");
+    sessionName = createdName;
     if (!result?.changes) {
-      const nameTaken = db.prepare("SELECT 1 FROM users WHERE name=?").get(name);
+      const nameTaken = db.prepare("SELECT 1 FROM users WHERE name=? COLLATE NOCASE").get(createdName);
       return fail(
         res,
         409,
@@ -545,9 +563,9 @@ app.post("/api/friends/request", (req, res) => {
   const p = req.p;
   const fr = requestsOf(p);
   const wanted = String(req.body?.name ?? "").trim();
-  if (!/^[a-zA-Z0-9_]{3,24}$/.test(wanted)) return fail(res, 400, "Enter a trainer name (3–24 letters, numbers or underscores).");
+  if (!/^[a-zA-Z0-9_]{3,24}(#\d{4})?$/.test(wanted)) return fail(res, 400, "Enter a trainer name like Ash or Ash#4821.");
   const target = canonicalName.get(wanted)?.name;
-  if (!target) return fail(res, 404, "No trainer has that name.");
+  if (!target) return fail(res, 404, "No trainer has that name. If they share a name with someone else, it ends in a number, like Ash#4821.");
   if (target === p.name) return fail(res, 400, "That's your own trainer name.");
   if (p.friends.includes(target)) return fail(res, 409, `${target} is already your friend.`);
   if (fr.outgoing.includes(target)) return fail(res, 409, `You already asked ${target}.`);

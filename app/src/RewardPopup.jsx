@@ -12,6 +12,7 @@ import { SwipePage } from "./ui";
 import { Celebrate, CountText, CountUp } from "./premium";
 import { levelCap } from "../shared/trainer-progress.js";
 import MoveManager from "./MoveManager";
+import { natureClass, NatureArrow } from "./NatureMark";
 export function rewardDetails(
   before,
   after,
@@ -154,7 +155,10 @@ export function StatGrowth({ before, after }) {
     <dl className="stat-growth">
       {Object.entries(STAT_LABELS).map(([id, label]) => (
         <div key={id}>
-          <dt>{label}</dt>
+          <dt className={natureClass(after.nature, id)}>
+            {label}
+            <NatureArrow nature={after.nature} stat={id} />
+          </dt>
           <dd>
             {/* A stat that did not grow shows no pill, but keeps its column. */}
             <strong
@@ -166,7 +170,7 @@ export function StatGrowth({ before, after }) {
               }).format((after.stats?.[id] || 0) - (before.stats?.[id] || 0))}
             </strong>
           </dd>
-          <dd>{after.stats?.[id]}</dd>
+          <dd className={natureClass(after.nature, id)}>{after.stats?.[id]}</dd>
         </div>
       ))}
     </dl>
