@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.10 (Nov 14, 2026)
+
+- The green dot on Home's Journal and Goals cards is now one consistent style (same size, colour, glow and position beside the arrow), and "N ready" on Goals sits neatly at the right edge.
+- Goals: the New badge no longer touches the quest title, reward pictures stay inside their pills, and the better-egg-odds and incubator reward pills are gold instead of grey.
+- Better egg odds now counts from level 1 as the base, so the first upgrade reads level 2.
+
 ## Beta 0.1.09 (Nov 13, 2026)
 
 - New update prompt: when a newer build is available, Rivals shows Update available with the release notes, View Update (opens the install page in Safari) and Later. There is also Settings > Help > Check for Updates. It works without signing in, never blocks the app, and updates are optional.
