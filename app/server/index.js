@@ -100,6 +100,8 @@ import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { day, refresh, creature, gain, catchChance } from "./game.js";
+import { configurePush, createPush } from "./push.js";
+import { startSafari, safariSearch, safariAct, endSafari, closeSafari, hasRun } from "../shared/safari.js";
 import {
   authRateLimit,
   configureAuthProxy,
@@ -120,6 +122,8 @@ migrateAccounts(db);
 const sessions = createSessionStore(db);
 const mail = configureEmailCodes(dataDir);
 const emailCodes = mail && createEmailCodes(db, mail);
+// Push notifications to phones (friend requests and challenges) when an APNs key is set up; see server/push.js.
+const push = createPush(db, configurePush(dataDir));
 const registrationOpen = emailCodes && process.env.RIVALS_OPEN_REGISTRATION === "1";
 const battles = new Map(),
   rooms = new Map();
@@ -151,7 +155,7 @@ app.use((req, res, next) => {
   next();
 });
 // Unauthenticated liveness check for the host script and uptime monitoring.
-app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1 }));
+app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, push: push.configured }));
 // Player feedback: a message plus a few screenshots, saved as files for review.
 const feedbackHits = new Map();
 app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
@@ -459,6 +463,7 @@ app.post("/api/account/delete", (req, res) => {
   db.exec("BEGIN IMMEDIATE");
   try {
     db.prepare("DELETE FROM sessions WHERE name=?").run(name);
+    push.forget(name);
     if (user.email) db.prepare("DELETE FROM email_codes WHERE email=? COLLATE NOCASE").run(user.email);
     // Friends lists on other trainers' saves must not keep the old name, or a new trainer with the same
     // name would inherit the friendships.
@@ -573,6 +578,7 @@ app.post("/api/friends/request", (req, res) => {
   if (fr.incoming.includes(target)) {
     // They already asked you: asking back makes you friends.
     makeFriends(p, target);
+    push.notify(target, { title: "Friend request accepted", body: `${p.name} is now your friend.`, screen: "friends" });
     return res.json({ status: "friends", name: target });
   }
   if (fr.outgoing.length >= MAX_PENDING) return fail(res, 429, "Too many pending requests. Wait for some to be answered.");
@@ -582,6 +588,7 @@ app.post("/api/friends/request", (req, res) => {
     if (!d.friendRequests.incoming.includes(p.name) && d.friendRequests.incoming.length < MAX_PENDING * 2)
       d.friendRequests.incoming.push(p.name);
   });
+  push.notify(target, { title: "Friend request", body: `${p.name} wants to be your friend.`, screen: "friends" });
   res.json({ status: "sent", name: target });
 });
 app.post("/api/friends/respond", (req, res) => {
@@ -592,6 +599,7 @@ app.post("/api/friends/respond", (req, res) => {
   if (req.body?.accept === true) {
     if (p.friends.length >= MAX_FRIENDS) return fail(res, 409, "Your friends list is full.");
     makeFriends(p, name);
+    push.notify(name, { title: "Friend request accepted", body: `${p.name} is now your friend.`, screen: "friends" });
     return res.json({ status: "friends", name });
   }
   fr.incoming = without(fr.incoming, name);
@@ -636,6 +644,11 @@ app.post("/api/friends/challenge", (req, res) => {
   const id = randomBytes(4).toString("hex").toUpperCase();
   const r = { id, mode, names: [p.name], consents: [p.name], created: Date.now(), invited: name };
   rooms.set(id, r);
+  push.notify(name, {
+    title: "Battle challenge",
+    body: `${p.name} challenged you to a ${mode === "rental" ? "Level 50 rental" : "friendly"} battle!`,
+    screen: "friends",
+  });
   res.json(roomData(r, p.name));
 });
 app.post("/api/rooms/:id/decline", (req, res) => {
@@ -643,6 +656,18 @@ app.post("/api/rooms/:id/decline", (req, res) => {
   if (!r || r.invited !== req.p.name || r.names.includes(req.p.name))
     return fail(res, 404, "Challenge not found.");
   delete r.invited;
+  res.sendStatus(204);
+});
+// The phone's push token (the app registers once the player turns the notification on).
+app.post("/api/push/register", (req, res) => {
+  const token = String(req.body?.token ?? "");
+  if (!/^[0-9a-f]{64,200}$/i.test(token)) return fail(res, 400, "That is not a valid device token.");
+  push.register(req.p.name, token.toLowerCase());
+  res.sendStatus(204);
+});
+app.post("/api/push/unregister", (req, res) => {
+  const token = String(req.body?.token ?? "").toLowerCase();
+  if (token) push.unregister(token);
   res.sendStatus(204);
 });
 app.get("/api/me", (req, res) => {
@@ -969,6 +994,27 @@ app.post("/api/expedition", (req, res) => {
   const entry = beginWild(p);
   res.json({ player: player(p), battle: localView(entry) });
 });
+// ── Safari Zone: a short run (12 searches, 10 Safari Balls), no battles ──
+const safari = (work) => (req, res) => {
+  try {
+    work(req.p, req.body ?? {});
+    save(req.p);
+    res.json({ player: player(req.p) });
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+};
+app.post("/api/safari/start", safari((p) => {
+  if (occupied(p.name)) throw Error("Finish your friend battle first.");
+  startSafari(p);
+}));
+app.post("/api/safari/search", safari((p, b) => safariSearch(p, { area: b.area, mode: b.mode }, { creature, randomInt })));
+app.post("/api/safari/act", safari((p, b) => safariAct(p, b.action, { randomInt })));
+app.post("/api/safari/leave", safari((p) => {
+  if (!hasRun(p)) throw Error("You are not on a Safari run.");
+  endSafari(p, "left");
+}));
+app.post("/api/safari/close", safari((p) => closeSafari(p)));
 app.get("/api/battle", (req, res) => {
   let e = battles.get(req.p.name);
   if (!e && req.p.encounter) e = beginWild(req.p, true);

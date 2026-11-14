@@ -41,6 +41,7 @@ export default function LevelUpNotices({
         species: notice.species,
         shiny: notice.shiny,
         category: notice.unlocks.length ? "unlock" : "level",
+        action: notice.species ? "go:collection" : undefined,
       });
     setQueue([]);
   }, [queue, blocked]);

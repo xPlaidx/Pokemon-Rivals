@@ -49,6 +49,7 @@ import {
   simulateResearch,
 } from "../shared/research-quests.js";
 import { assertArea, encounterFor } from "../shared/expeditions.js";
+import { startSafari, safariSearch, safariAct, endSafari, closeSafari, hasRun } from "../shared/safari.js";
 import {
   beginTrainerBattle,
   startLeagueRun,
@@ -503,6 +504,18 @@ export function createGuestClient(
         } else p.hunt.sinceShiny++;
         begin("wild", p.encounter);
         result = { player: details(p), battle: view(entry) };
+      } else if (path.startsWith("safari/")) {
+        // The Safari Zone: a short run with no battles (the same rules as the server).
+        const step = path.slice(7);
+        if (step === "start") startSafari(p);
+        else if (step === "search") safariSearch(p, { area: body.area, mode: body.mode }, { creature, randomInt });
+        else if (step === "act") safariAct(p, body.action, { randomInt });
+        else if (step === "leave") {
+          if (!hasRun(p)) throw Error("You are not on a Safari run.");
+          endSafari(p, "left");
+        } else if (step === "close") closeSafari(p);
+        else throw Error("Unknown Safari step.");
+        result = { player: details(p) };
       } else if (path === "locations/seen") {
         markAreaSeen(p, body.id);
         result = details(p);

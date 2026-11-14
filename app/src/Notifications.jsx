@@ -3,6 +3,7 @@ import NoticeMotion from "./NoticeMotion";
 import { Sprite, Icon, TrainerPortrait } from "./art";
 import { gamePreferences } from "./game-preferences";
 import { battleLine } from "./battle-line.js";
+import { noticeTier, noticeLifetime, actionPage, addNotice, MAX_CARDS } from "./notice-rules.js";
 let sequence = 0;
 export function pushNotice(text, options = {}) {
   const prefs = gamePreferences(),
@@ -25,10 +26,19 @@ export function pushNotice(text, options = {}) {
         text,
         ...options,
         category,
-        duration: prefs.noticeDuration,
+        tier: noticeTier({ ...options, category }),
+        duration: noticeLifetime({ ...options, category }, prefs.noticeDuration),
       },
     }),
   );
+}
+// A tap on a notice: take the player where it says ("go:research"), then it is dismissed.
+export function runNoticeAction(action) {
+  if (!action) return;
+  if (action === "battle") return window.dispatchEvent(new Event("rivals:open-battle"));
+  if (action === "friends") return window.dispatchEvent(new Event("rivals:open-friends"));
+  const page = actionPage(action);
+  if (page) window.dispatchEvent(new CustomEvent("rivals:go", { detail: { page } }));
 }
 export const clearNotifications = () =>
   window.dispatchEvent(new Event("rivals:clear-notices"));
@@ -139,13 +149,9 @@ function StackCard({ notice, top, onHeight, onRemove }) {
                   fill: "forwards",
                 },
               ).onfinish = () => onRemove(notice.id);
-            } else if (notice.action === "friends" && d.offset > -6) {
-              // A tap on a friend request or challenge goes to the Battles tab.
-              window.dispatchEvent(new Event("rivals:open-friends"));
-              dismiss();
-            } else if (notice.action === "battle" && d.offset > -6) {
-              // A tap on a "Finish your battle first" notice goes to that battle.
-              window.dispatchEvent(new Event("rivals:open-battle"));
+            } else if (d.offset > -6) {
+              // A tap goes where the notice points (if it does) and dismisses it.
+              runNoticeAction(notice.action);
               dismiss();
             } else {
               expiry.current = setTimeout(
@@ -170,10 +176,10 @@ function StackCard({ notice, top, onHeight, onRemove }) {
           <span className="notice-art">
             {notice.species ? (
               <Sprite species={notice.species} shiny={notice.shiny} size={48} />
-            ) : notice.category === "level" || notice.category === "unlock" ? (
+            ) : notice.category === "level" || notice.category === "unlock" || notice.category === "social" ? (
               <TrainerPortrait />
             ) : (
-              <Icon name={notice.icon || (notice.error ? "shield" : "shiny")} size={26} />
+              <Icon name={notice.icon || (notice.category === "social" ? "friends" : notice.error ? "shield" : "gift")} size={26} />
             )}
           </span>
           <div>
@@ -192,30 +198,44 @@ function StackCard({ notice, top, onHeight, onRemove }) {
     </div>
   );
 }
+// The small one-line pill for quick confirmations and errors. Only the newest shows; a tap dismisses it.
+function Toast({ notice, onRemove }) {
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLeaving(true), Math.max(0, notice.expiresAt - Date.now()));
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (!leaving) return;
+    const t = setTimeout(() => onRemove(notice.id), 220);
+    return () => clearTimeout(t);
+  }, [leaving]);
+  return (
+    <button
+      type="button"
+      className={`game-toast${notice.error ? " error" : ""}${leaving ? " leaving" : ""}`}
+      role={notice.error ? "alert" : "status"}
+      onClick={() => {
+        runNoticeAction(notice.action);
+        setLeaving(true);
+      }}
+    >
+      <span className="toast-mark" aria-hidden="true">
+        {notice.error ? "!" : <Icon name={notice.icon || "check"} size={14} />}
+      </span>
+      <span className="toast-text">{notice.title || notice.text}</span>
+    </button>
+  );
+}
 export default function Notifications() {
   const [notices, setNotices] = useState([]),
-    [heights, setHeights] = useState({});
+    [heights, setHeights] = useState({}),
+    [anchor, setAnchor] = useState(0);
   useEffect(() => {
+    // Every notice has its own timer (a new one no longer keeps the older ones on screen).
     const add = (e) =>
         setNotices((q) =>
-          q.some(
-            (n) =>
-              n.text === e.detail.text &&
-              n.title === e.detail.title &&
-              !n.error === !e.detail.error,
-          )
-            ? q
-            : [
-                {
-                  ...e.detail,
-                  expiresAt:
-                    Math.max(
-                      Date.now() + e.detail.duration,
-                      ...q.map((n) => n.expiresAt || 0),
-                    ) + 1,
-                },
-                ...q,
-              ],
+          addNotice(q, { ...e.detail, expiresAt: Date.now() + e.detail.duration }),
         ),
       clear = () => setNotices([]);
     window.addEventListener("rivals:notice", add);
@@ -225,15 +245,26 @@ export default function Notifications() {
       window.removeEventListener("rivals:clear-notices", clear);
     };
   }, []);
+  const cards = notices.filter((n) => n.tier !== "toast"),
+    toast = notices.find((n) => n.tier === "toast");
+  // Cards sit just under the page header (the Home top bar or a sub-page heading), never over it.
+  // Measured after every render, so it follows the player from page to page.
+  useLayoutEffect(() => {
+    if (!cards.length) return;
+    const bottoms = [".topbar", "#main .subpage-heading", "#main .section-heading", "#main .dex-heading"].map((q) => {
+      const r = document.querySelector(q)?.getBoundingClientRect();
+      return r && r.top < 160 && r.bottom > 0 ? r.bottom : 0;
+    });
+    const next = Math.round(Math.max(0, ...bottoms));
+    if (next !== anchor) setAnchor(next);
+  });
   let offset = 0;
-  // Only the newest few notices show; the rest collapse into a "+N more" pill
-  // so a burst of notifications can't flood the screen.
-  const MAX_VISIBLE = 3,
-    shown = notices.slice(0, MAX_VISIBLE),
-    hidden = notices.length - shown.length;
+  // Only the newest couple of cards show; the rest collapse into a "+N more" pill.
+  const shown = cards.slice(0, MAX_CARDS),
+    hidden = cards.length - shown.length;
   const items = shown.map((n) => {
     const top = offset;
-    offset += (heights[n.id] || 84) + 10;
+    offset += (heights[n.id] || 72) + 8;
     return (
       <StackCard
         key={n.id}
@@ -254,31 +285,30 @@ export default function Notifications() {
     );
   });
   return (
-    <div
-      // On a pushed page the stack sits under the page header so Back stays
-      // tappable. (Worked out here, not with a root-level :has() rule, which
-      // makes WebKit restyle the whole page on every change.)
-      className={`notification-stack${
-        typeof document !== "undefined" &&
-        document.querySelector("#main .subpage-heading") &&
-        !document.documentElement.hasAttribute("data-popup")
-          ? " below-header"
-          : ""
-      }`}
-      aria-label="In-game notifications"
-      style={{ height: offset + (hidden > 0 ? 34 : 0) }}
-    >
-      {items}
-      {hidden > 0 && (
-        <button
-          type="button"
-          className="notice-more"
-          style={{ top: offset }}
-          onClick={() => setNotices([])}
-        >
-          +{hidden} more · Clear all
-        </button>
-      )}
-    </div>
+    <>
+      <div
+        className="notification-stack"
+        aria-label="In-game notifications"
+        style={{
+          height: offset + (hidden > 0 ? 34 : 0),
+          ...(anchor ? { top: anchor + 8 } : null),
+        }}
+      >
+        {items}
+        {hidden > 0 && (
+          <button
+            type="button"
+            className="notice-more"
+            style={{ top: offset }}
+            onClick={() => setNotices((q) => q.filter((n) => n.tier === "toast"))}
+          >
+            +{hidden} more · Clear all
+          </button>
+        )}
+      </div>
+      <div className="toast-dock" aria-label="Messages">
+        {toast && <Toast key={toast.id} notice={toast} onRemove={(id) => setNotices((q) => q.filter((x) => x.id !== id))} />}
+      </div>
+    </>
   );
 }

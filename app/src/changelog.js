@@ -3,6 +3,19 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.07",
+    items: [
+      "Friend requests, accepted requests and battle challenges can now reach you as real iPhone notifications, even when the app is closed. Turn on Settings > Notifications > App Notifications; there's a new \"Friend requests & challenges\" switch. (The game server needs push set up for this.)",
+      "Friend and challenge notices in the game now show your trainer portrait instead of the stars icon.",
+      "New Safari Zone run: one ticket buys 12 searches and 10 Safari Balls. Pick an area, search, then Throw Ball, Bait, Rock or Leave, and read the Pokémon's mood. You get a field report at the end.",
+      "In-game notifications redesigned: quick confirmations are a small pill that disappears fast, and real events (level-ups, objectives, friend requests) are a compact card that opens what it is about.",
+      "Going back from a location to the Kanto list now returns to where you were scrolled.",
+      "Home greeting no longer repeats your name. The move info button and popup are cleaner, and Held Item shows just the item name.",
+      "The Battles tab is tidier: each friend fits on one line, your name card is slimmer, and there is one compact rules picker in Create a challenge.",
+      "App notifications that never appeared because iOS permission was not yet granted now retry once you allow them.",
+    ],
+  },
+  {
     version: "0.1.06",
     items: [
       "The Getting Started card has less text, and its steps (Explore, Catch a Pokémon, ...) now line up: the checkmark and the circle sit the same distance from their labels.",

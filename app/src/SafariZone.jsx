@@ -1,0 +1,252 @@
+import React, { useState } from "react";
+import { Icon } from "./art";
+import { spriteUrl } from "./sprites";
+import { speciesData } from "../shared/game-data.js";
+import {
+  SAFARI_AREAS, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, hasRun, safariFinds, safariCues,
+} from "../shared/safari.js";
+
+const seenSet = (p) => new Set(p.pokedex?.seen || []);
+const isSeen = (p, species) => seenSet(p).has(speciesData(species)?.id);
+const nameOf = (species) => speciesData(species)?.name || species;
+// A Pokémon picture; one you have never seen is a dark silhouette (the same rule as Area sightings).
+function Pic({ species, known = true, shiny = false, size = 56 }) {
+  return (
+    <img
+      className={`safari-pic${known ? "" : " pokemon-silhouette"}`}
+      src={spriteUrl(species, { shiny: known && shiny })}
+      alt={known ? nameOf(species) : "Unknown Pokémon"}
+      width={size}
+      height={size}
+    />
+  );
+}
+const RARITY = { common: "Common", uncommon: "Uncommon", rare: "Rare" };
+
+function Hud({ run, onLeave, busy }) {
+  return (
+    <div className="safari-hud" role="status" aria-label="Safari run">
+      <span className="safari-stat" aria-label={`${run.searches} searches left`}>
+        <Icon name="explore" size={16} /> <b>{run.searches}</b>
+        <small>searches</small>
+      </span>
+      <span className="safari-stat" aria-label={`${run.balls} Safari Balls left`}>
+        <Icon name="ball" size={16} /> <b>{run.balls}</b>
+        <small>balls</small>
+      </span>
+      <button type="button" className="btn ghost safari-exit" disabled={busy} onClick={onLeave}>
+        Leave Safari
+      </button>
+    </div>
+  );
+}
+
+function Entry({ p, busy, onStep }) {
+  const noTicket = !p.simulated && (p.tickets || 0) < 1;
+  return (
+    <section className="panel safari-entry">
+      <span className="eyebrow">SAFARI ZONE</span>
+      <h2>A short run, a few big decisions</h2>
+      <ul className="safari-rules">
+        <li><Icon name="ticket" size={18} /> One ticket buys a run.</li>
+        <li><Icon name="explore" size={18} /> {SAFARI_SEARCHES} searches: pick an area, search, switch areas any time.</li>
+        <li><Icon name="ball" size={18} /> {SAFARI_BALLS} Safari Balls. No battles: your party stays out of it.</li>
+        <li><Icon name="spark" size={18} /> Bait calms a Pokémon but makes it harder to catch. Rocks make it easier to catch but it may bolt.</li>
+      </ul>
+      <button type="button" className="btn primary" disabled={busy || noTicket} onClick={() => onStep("start")}>
+        Start a run · 1 ticket
+      </button>
+      {noTicket && <p className="small muted">You need an Expedition ticket.</p>}
+    </section>
+  );
+}
+
+function RunHome({ p, run, busy, onStep }) {
+  const [area, setArea] = useState(run.area || "center"),
+    [mode, setMode] = useState(run.mode || "grass");
+  const info = SAFARI_AREAS.find((a) => a.id === area);
+  const finds = safariFinds(area, mode);
+  const seen = seenSet(p);
+  const rareHere = finds.filter((f) => f.rarity === "rare");
+  return (
+    <>
+      <Hud run={run} busy={busy} onLeave={() => onStep("leave")} />
+      <section className="panel safari-plan">
+        <div className="segmented safari-areas" role="group" aria-label="Safari area">
+          {SAFARI_AREAS.map((a) => (
+            <button key={a.id} type="button" className={area === a.id ? "active" : ""} aria-pressed={area === a.id} onClick={() => setArea(a.id)}>
+              {a.name}
+            </button>
+          ))}
+        </div>
+        <div className="segmented safari-modes" role="group" aria-label="How to look">
+          {Object.entries(SAFARI_MODES).map(([id, m]) => (
+            <button key={id} type="button" className={mode === id ? "active" : ""} aria-pressed={mode === id} onClick={() => setMode(id)}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <p className="muted safari-note">{mode === "fishing" ? "Water is the same in every area: the place for Dratini and Dragonair." : info.note}</p>
+        <ul className="safari-finds" aria-label="What might be here">
+          {finds.map((f) => {
+            const known = seen.has(speciesData(f.species)?.id);
+            return (
+              <li key={f.species} className={`rarity-${f.rarity}`}>
+                <Pic species={f.species} known={known} size={48} />
+                <strong>{known ? nameOf(f.species) : "???"}</strong>
+                <small>{RARITY[f.rarity]}</small>
+              </li>
+            );
+          })}
+        </ul>
+        {rareHere.length > 0 && <p className="small safari-rare">Rare here: {rareHere.map((f) => (seen.has(speciesData(f.species)?.id) ? nameOf(f.species) : "???")).join(", ")}</p>}
+      </section>
+      <p className="safari-log" role="status">{run.log}</p>
+      <button type="button" className="btn primary safari-search" disabled={busy || run.searches < 1} onClick={() => onStep("search", { area, mode })}>
+        <Icon name="explore" size={18} /> {SAFARI_MODES[mode].verb} · {run.searches} left
+      </button>
+    </>
+  );
+}
+
+const ACTIONS = [
+  { id: "ball", label: "Throw Ball", icon: "ball", primary: true },
+  { id: "bait", label: "Bait", note: "Calmer, harder to catch" },
+  { id: "rock", label: "Rock", note: "Easier to catch, may bolt" },
+  { id: "leave", label: "Leave", note: "Let it go" },
+];
+function Encounter({ p, run, busy, onStep }) {
+  const enc = run.encounter,
+    mon = enc.mon,
+    cues = safariCues(mon.species, enc.mood);
+  return (
+    <>
+      <Hud run={run} busy={busy} onLeave={() => onStep("leave")} />
+      <section className={`panel safari-encounter mood-${enc.mood}`}>
+        <div className="safari-stage">
+          <Pic species={mon.species} known={enc.known} shiny={mon.shiny} size={112} />
+        </div>
+        <h2>
+          {enc.known ? nameOf(mon.species) : "???"} {enc.known && mon.shiny && <span aria-label="Shiny">✦</span>}
+        </h2>
+        <p className="muted">{enc.known ? `Lv. ${mon.level}` : "An unfamiliar Pokémon"}</p>
+        <div className="safari-cues" role="status" aria-live="polite">
+          <span className={`safari-cue mood-${enc.mood}`}>{cues.mood}</span>
+          <span className={`safari-cue bolt-${cues.boltLevel}`}>{cues.bolt}</span>
+        </div>
+        {cues.hint && <p className="small muted safari-hint">{cues.hint}</p>}
+      </section>
+      <p className="safari-log" role="status">{run.log}</p>
+      <div className="safari-actions">
+        {ACTIONS.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            className={`btn ${a.primary ? "primary" : "secondary"} safari-action`}
+            disabled={busy || (a.id === "ball" && run.balls < 1)}
+            onClick={() => onStep("act", { action: a.id })}
+          >
+            <strong>{a.id === "ball" ? <><Icon name="ball" size={16} /> {a.label}</> : a.label}</strong>
+            <small>{a.id === "ball" ? `${run.balls} left` : a.note}</small>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+const HOW = { fled: "Ran away", left: "You left it", noBalls: "Out of balls" };
+// The same Pokémon getting away the same way twice shows once, with a count.
+const grouped = (items) => {
+  const rows = new Map();
+  for (const c of items) {
+    const key = `${c.species}|${c.how || ""}|${c.shiny ? 1 : 0}`;
+    rows.set(key, { ...c, count: (rows.get(key)?.count || 0) + 1 });
+  }
+  return [...rows.values()];
+};
+function Group({ title, items, render }) {
+  if (!items.length) return null;
+  return (
+    <section className="safari-report-group">
+      <h3>{title}</h3>
+      <ul className="safari-report-list">{items.map(render)}</ul>
+    </section>
+  );
+}
+function Report({ run, busy, onStep }) {
+  const r = run.report;
+  const reasons = { balls: "You ran out of Safari Balls.", searches: "You used all your searches.", left: "You left the Safari Zone." };
+  // A Pokémon you had never seen is a new sighting; the rest that got away are listed separately.
+  const sightings = grouped(r.escaped.filter((c) => c.sighting)),
+    gotAway = grouped(r.escaped.filter((c) => !c.sighting));
+  const count = (c) => (c.count > 1 ? ` ×${c.count}` : "");
+  return (
+    <section className="panel safari-report">
+      <span className="eyebrow">FIELD REPORT</span>
+      <h2>Safari run complete</h2>
+      <p className="muted">{reasons[run.endReason] || ""}</p>
+      <dl className="safari-report-stats">
+        <div><dt>Searches</dt><dd>{r.searches}</dd></div>
+        <div><dt>Balls thrown</dt><dd>{r.balls}</dd></div>
+        <div><dt>Caught</dt><dd>{r.catches.length}</dd></div>
+      </dl>
+      <Group
+        title="Caught"
+        items={r.catches}
+        render={(c, i) => (
+          <li key={`c${i}`}>
+            <Pic species={c.species} shiny={c.shiny} size={56} />
+            <strong>{nameOf(c.species)}{c.shiny ? " ✦" : ""}</strong>
+            <small>{c.first ? "New to your Pokédex!" : `Lv. ${c.level}`}</small>
+          </li>
+        )}
+      />
+      <Group
+        title="New sightings"
+        items={sightings}
+        render={(c, i) => (
+          <li key={`s${i}`}>
+            <Pic species={c.species} shiny={c.shiny} size={56} />
+            <strong>{nameOf(c.species)}{c.shiny ? " ✦" : ""}{count(c)}</strong>
+            <small>Pokédex entry · {HOW[c.how] || "got away"}</small>
+          </li>
+        )}
+      />
+      <Group
+        title="Got away"
+        items={gotAway}
+        render={(c, i) => (
+          <li key={`e${i}`}>
+            <Pic species={c.species} shiny={c.shiny} size={56} />
+            <strong>{nameOf(c.species)}{c.shiny ? " ✦" : ""}{count(c)}</strong>
+            <small>{HOW[c.how] || "Got away"}</small>
+          </li>
+        )}
+      />
+      {!r.catches.length && !r.escaped.length && <p className="muted">Nothing turned up this time.</p>}
+      <button type="button" className="btn primary" disabled={busy} onClick={() => onStep("close")}>
+        Done
+      </button>
+    </section>
+  );
+}
+
+// The Safari Zone page: entry, the run (pick an area, search), an encounter, and the field report.
+export default function SafariZone({ player: p, busy, onStep }) {
+  const run = p.safari;
+  return (
+    <div className="safari-zone">
+      {!run ? (
+        <Entry p={p} busy={busy} onStep={onStep} />
+      ) : run.ended ? (
+        <Report run={run} busy={busy} onStep={onStep} />
+      ) : run.encounter ? (
+        <Encounter p={p} run={run} busy={busy} onStep={onStep} />
+      ) : (
+        <RunHome p={p} run={run} busy={busy} onStep={onStep} />
+      )}
+    </div>
+  );
+}
+export { hasRun };

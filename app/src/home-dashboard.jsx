@@ -464,6 +464,7 @@ export function HomeDashboard({
   onChain,
   onGoals,
   onNext,
+  onSafari,
   onResearch,
   onQuests,
   onIdle,
@@ -505,6 +506,14 @@ export function HomeDashboard({
       text: areaFor(p.idleSummary.region)?.name || "Results ready",
       action: "Collect",
       onClick: onIdle,
+    },
+    p.safari && {
+      id: "safari",
+      icon: "ball",
+      title: p.safari.ended ? "Safari field report" : "Safari run in progress",
+      text: p.safari.ended ? "See what you found" : `${p.safari.searches} searches · ${p.safari.balls} balls left`,
+      action: p.safari.ended ? "View" : "Resume",
+      onClick: onSafari,
     },
     ready > 0 && {
       id: "quests",
@@ -757,7 +766,7 @@ export function HomeDashboard({
         <div className="dashboard-heading">
           <div className="home-greeting">
             <small>{GREETING[part]}</small>
-            <h1>{p.name && p.name !== "Guest" ? p.name : "Trainer overview"}</h1>
+            <h1>Trainer overview</h1>
           </div>
           {p.encounter && (
             <button

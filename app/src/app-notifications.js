@@ -21,7 +21,7 @@ export async function syncAppNotifications(p, prefs, now = Date.now()) {
   if (key === last) return false;
   last = key;
   try {
-    await native.postMessage({
+    const scheduled = await native.postMessage({
       action: "schedule",
       items: list.map((n) => ({
         id: n.id,
@@ -31,7 +31,9 @@ export async function syncAppNotifications(p, prefs, now = Date.now()) {
         delay: Math.max(1, Math.round((n.at - now) / 1000)),
       })),
     });
-    return true;
+    // false: notifications are not allowed (yet). Try again once they are.
+    if (scheduled === false) last = "";
+    return scheduled !== false;
   } catch {
     last = "";
     return false;

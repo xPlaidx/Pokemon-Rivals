@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { catalog, speciesData } from "../shared/game-data.js";
 import { AppSelect, SwipePage } from "./ui";
 import { Sprite, Icon } from "./art";
@@ -181,7 +182,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
   );
   const infoButton = (m) => (
     <button type="button" className="move-info-btn" aria-label={`About ${m.name}`} onClick={() => setInfo(m)}>
-      <Icon name="info" size={18} />
+      <Icon name="info" size={24} />
     </button>
   );
   const row = (m, key, props) => (
@@ -254,7 +255,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
           });
         })}
       </div>
-      {info && (
+      {info && createPortal(
         <div className="modal-backdrop moves-confirm-backdrop" onClick={(e) => e.target === e.currentTarget && setInfo(null)}>
           <SwipePage back={() => setInfo(null)} className="panel modal move-info" role="dialog" aria-modal="true" aria-label={`${info.name} details`}>
             <div className="panel-heading">
@@ -285,9 +286,10 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
               </p>
             )}
           </SwipePage>
-        </div>
+        </div>,
+        document.body,
       )}
-      {confirm && (
+      {confirm && createPortal(
         <div className="modal-backdrop moves-confirm-backdrop" onClick={(e) => e.target === e.currentTarget && setConfirm(false)}>
           <SwipePage back={() => setConfirm(false)} className="panel modal moves-confirm" role="dialog" aria-modal="true" aria-label="Confirm">
             <h3>
@@ -314,7 +316,8 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
               </button>
             </div>
           </SwipePage>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

@@ -60,7 +60,7 @@ export function FriendsPanel({ myName, onCopyName, data, rental, setRental, busy
             <small>Your name for friends</small>
             <strong>{myName}</strong>
           </span>
-          <button type="button" className="btn secondary" onClick={() => onCopyName?.(myName)}>
+          <button type="button" className="btn ghost" onClick={() => onCopyName?.(myName)}>
             Copy
           </button>
         </div>
@@ -137,10 +137,12 @@ export function FriendsPanel({ myName, onCopyName, data, rental, setRental, busy
               <div className="friend-row" key={f.name}>
                 <span className="avatar" aria-hidden="true">{f.name[0]}</span>
                 <span className="friend-name">
-                  <strong>{f.name}</strong>
+                  <strong>
+                    {f.name}
+                    {recordText(f.record) && <b className="record" title={`Your record against ${f.name}`}>{recordText(f.record)}</b>}
+                  </strong>
                   <small className={f.online ? "presence online" : "presence"}>
                     <i aria-hidden="true" /> {f.online ? "Online" : ago(f.lastSeen)}
-                    {recordText(f.record) && <b className="record" title={`Your record against ${f.name}`}>{recordText(f.record)}</b>}
                   </small>
                 </span>
                 <span className="friend-actions">

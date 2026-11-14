@@ -1,9 +1,10 @@
 import Pokedex from "./Pokedex";
 import AreaSightings from "./AreaSightings";
+import SafariZone from "./SafariZone";
 import { BackButton, AppSelect, SwipePage } from "./ui";
 import { createPortal } from "react-dom";
 import IdleExpeditions from "./IdleExpeditions";
-import React, { useState, useEffect, useLayoutEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { Icon, Sprite, TrainerPic, BadgeIcon } from "./art";
 import {
   expeditionRegions,
@@ -290,6 +291,7 @@ export default function ExpeditionRegions({
   onBlocked,
   initialArea,
   onPosition,
+  onSafari,
 }) {
   const [dexEntry, setDexEntry] = useState(null),
     [region, setRegion] = useState(() => initialArea?.region ?? null),
@@ -308,9 +310,24 @@ export default function ExpeditionRegions({
   useEffect(() => {
     onPosition?.({ region, areaId: selected });
   }, [region, selected]);
+  // Going deeper (region > location > Pokédex entry) starts at the top; going back returns to exactly where
+  // the player was on the page they left (e.g. partway down the Kanto list).
+  const viewKey = history ? "history" : dexEntry ? "dex" : selected ? `area:${selected}` : region ? `list:${region}` : "regions";
+  const depthOf = (k) => (k === "regions" ? 0 : k.startsWith("list:") ? 1 : k.startsWith("area:") ? 2 : 3);
+  const scrollMemory = useRef({});
+  const renderedView = useRef(viewKey);
+  const currentView = useRef(null);
+  // The moment the view changes (before anything is redrawn) note where the page they are leaving was scrolled to.
+  if (renderedView.current !== viewKey) {
+    scrollMemory.current[renderedView.current] = window.scrollY;
+    renderedView.current = viewKey;
+  }
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-  }, [region, selected, dexEntry]);
+    const previous = currentView.current;
+    currentView.current = viewKey;
+    const goingBack = previous && depthOf(viewKey) < depthOf(previous);
+    window.scrollTo(0, goingBack ? scrollMemory.current[viewKey] || 0 : 0);
+  }, [viewKey]);
   const ticketBadge = (
     <span className="ticket-pill">
       <Icon name="ticket" size={18} />
@@ -532,6 +549,8 @@ export default function ExpeditionRegions({
       <section className="expedition-area-page">
         {heading(area.name, "Back to Kanto", "Kanto")}
         {resumeBanner}
+        {/* During a Safari run the controls come first, so the scenery steps aside. */}
+        {!(area.id === "safari-zone" && player?.safari) && (
         <div
           className="location-identity-hero"
           aria-label={`${area.name} scenery`}
@@ -552,6 +571,7 @@ export default function ExpeditionRegions({
             </button>
           )}
         </div>
+        )}
 
         {!areaUnlocked(player, area) ? (
           <section className="panel location-locked" role="status">
@@ -577,6 +597,8 @@ export default function ExpeditionRegions({
           <section className="panel">
             <p>No Pokémon can be found here.</p>
           </section>
+        ) : area.id === "safari-zone" ? (
+          <SafariZone player={player} busy={busy} onStep={onSafari} />
         ) : (
           <>
             <dl className="location-expedition-facts">
@@ -665,7 +687,9 @@ export default function ExpeditionRegions({
           onLeague={onLeague}
         />
         )}
-        <AreaSightings player={player} area={area} onSelect={setDexEntry} />
+        {!(area.id === "safari-zone" && player?.safari && !player.safari.ended) && (
+          <AreaSightings player={player} area={area} onSelect={setDexEntry} />
+        )}
       </section>,
     );
   }
@@ -720,7 +744,6 @@ export default function ExpeditionRegions({
     const next = [x.id, ...recents.filter((id) => id !== x.id)].slice(0, 6);
     setRecents(next);
     writeList(RECENT_KEY, next);
-    window.scrollTo(0, 0);
   };
   const setShowLocked = (on) => {
     setShowLockedState(on);

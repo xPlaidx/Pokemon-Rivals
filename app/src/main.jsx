@@ -45,6 +45,7 @@ import LevelUpNotices from "./LevelUpNotices";
 import ItemsBag from "./ItemsBag";
 import SimulatedFriends from "./SimulatedFriends";
 import { syncAppNotifications, takePendingScreen } from "./app-notifications";
+import { registerPush, unregisterPush } from "./push";
 import { EggsPanel, DayCare, DayCareButton, EggBadge, HatchPopup, EggRules, SoldPopup } from "./Eggs";
 import {
   ITEMS,
@@ -442,8 +443,18 @@ function App() {
       setBattleIntro(false);
       setPage("battle");
     };
+    // A tap on a notice that points at a page ("go:research" and so on).
+    const go = (e) => {
+      const target = e.detail?.page;
+      if (target === "collection") setCollectionMode("party");
+      if (target) setPage(target);
+    };
     window.addEventListener("rivals:open-battle", open);
-    return () => window.removeEventListener("rivals:open-battle", open);
+    window.addEventListener("rivals:go", go);
+    return () => {
+      window.removeEventListener("rivals:open-battle", open);
+      window.removeEventListener("rivals:go", go);
+    };
   }, []);
   useEffect(() => {
     if (page === "friends" && battleInProgress && p) {
@@ -516,6 +527,7 @@ function App() {
       notifyLater("", {
         title: "Research complete",
         category: "unlock",
+        action: "go:research-points",
         details: completed.map((project) => `${project.name} unlocked`),
       });
     // Milestones and the follow-up projects they (or levels and badges) open.
@@ -532,6 +544,7 @@ function App() {
       notifyLater("", {
         title: reached.length ? "Milestone reached" : "New research project",
         category: "unlock",
+        action: "go:research-points",
         details: [
           ...reached.map((ms) => ms.title),
           ...opened.map((g) => `New project: ${g.name}`),
@@ -575,11 +588,15 @@ function App() {
       const fresh = now.filter((r) => !seenReady.current.has(r.key));
       const label = (r) =>
         `${r.goal.title} · ${r.period === "weekly" ? "Weekly" : "Daily"}`;
-      if (fresh.length === 1)
+      // On Home (the Ready card) or in the Journal itself the player can already see it, so no notice.
+      if (["home", "research"].includes(currentPage.current)) {
+        /* nothing to announce */
+      } else if (fresh.length === 1)
         notifyLater(label(fresh[0]), {
           title: "Research objective complete",
           species: QUEST_SPECIES[fresh[0].goal.id],
           category: "unlock",
+          action: "go:research",
           details: ["Claim your reward in the Journal."],
         });
       else if (fresh.length > 1)
@@ -587,6 +604,7 @@ function App() {
           title: `${fresh.length} research objectives complete`,
           species: QUEST_SPECIES[fresh[0].goal.id],
           category: "unlock",
+          action: "go:research",
           details: [...fresh.map(label), "Claim your rewards in the Journal."],
         });
     }
@@ -730,10 +748,10 @@ function App() {
           const prefs = gamePreferences();
           for (const c of a.challenges)
             if (!alertsSeen.current.has(`c:${c.id}`) && prefs.friendNotices !== false)
-              pushNotice(`${c.host} challenged you to a ${c.mode === "rental" ? "Level 50 rental" : "friendly"} battle! Tap to open Battles.`, { title: "Battle challenge", category: "social", action: "friends" });
+              pushNotice(`${c.host} challenged you to a ${c.mode === "rental" ? "Level 50 rental" : "friendly"} battle!`, { title: "Battle challenge", category: "social", action: "go:friends" });
           for (const n of a.requests)
             if (!alertsSeen.current.has(`r:${n}`) && prefs.friendNotices !== false)
-              pushNotice(`${n} wants to be your friend. Tap to open Battles.`, { title: "Friend request", category: "social", action: "friends" });
+              pushNotice(`${n} wants to be your friend.`, { title: "Friend request", category: "social", action: "go:friends" });
         }
         alertsSeen.current = new Set(keys);
       } catch {}
@@ -822,6 +840,18 @@ function App() {
     document.addEventListener("visibilitychange", again);
     return () => document.removeEventListener("visibilitychange", again);
   }, []);
+  // Push: while signed in to a server with notifications on, this phone is registered for friend requests and challenges.
+  const wantsPush = !!p && !guest && !!prefs.appNotices && prefs.appFriends !== false;
+  useEffect(() => {
+    if (!wantsPush) return;
+    const stop = registerPush(api);
+    return () => {
+      stop();
+    };
+  }, [wantsPush]);
+  useEffect(() => {
+    if (!wantsPush && p && !guest) unregisterPush(api);
+  }, [wantsPush]);
   // Tapping a notification opens the screen it is about (also when it launched the app).
   const signedIn = !!p;
   useEffect(() => {
@@ -831,7 +861,8 @@ function App() {
       if (screen === "research") {
         setJournalTab("daily");
         setPage("research");
-      } else if (screen === "explore") setPage("explore");
+      } else if (screen === "friends") setPage("friends");
+      else if (screen === "explore") setPage("explore");
       else if (screen === "eggs") setPage("eggs");
       else setPage("home");
     };
@@ -1028,6 +1059,7 @@ function App() {
     clearNotifications();
     setGrowth(null);
     setRewards([]);
+    if (!guest) await unregisterPush(api);
     if (!guest) await api("logout", {});
     else localStorage.removeItem("rivals.mode");
     clearToken();
@@ -1904,6 +1936,10 @@ function App() {
                     setGoalFocus(typeof id === "string" ? id : null);
                     setPage("goals");
                   }}
+                  onSafari={() => {
+                    setLastExpeditionArea({ region: "kanto", areaId: "safari-zone" });
+                    setPage("explore");
+                  }}
                   onNext={(go) => {
                     // Take the player to what the card shows: a location (a Gym, the League, a first place to
                     // explore), or one of the main pages.
@@ -2538,6 +2574,12 @@ function App() {
                   idle={p.idleExpedition}
                   pendingSummary={
                     p.idleSummary && !p.idleSummary.acknowledged
+                  }
+                  onSafari={(step, body) =>
+                    run(async () => {
+                      const d = await api(`safari/${step}`, body ?? {});
+                      setP(d.player);
+                    })
                   }
                   initialArea={lastExpeditionArea || tabMemory.current.explore || null}
                   onPosition={(pos) => {
@@ -3256,38 +3298,21 @@ function App() {
                       </span>
                       <h2>Create a challenge</h2>
                       <p className="muted">
-                        Choose your rules, then share a private code. Both
-                        trainers must accept before the battle starts.
+                        Share a private code. Both trainers must accept before the battle starts.
                       </p>
-                      <div className="mode-options">
-                        <button
-                          className={!rental ? "selected" : ""}
-                          aria-pressed={!rental}
-                          onClick={() => setRental(false)}
-                        >
-                          <Icon name="collection" />
-                          <span>
-                            <strong>Owned party</strong>
-                            <small>
-                              Your first three party members, at their current
-                              levels.
-                            </small>
-                          </span>
+                      <div className="mode-pick" role="group" aria-label="Battle rules">
+                        <button type="button" className={!rental ? "active" : ""} aria-pressed={!rental} onClick={() => setRental(false)}>
+                          Owned party
                         </button>
-                        <button
-                          className={rental ? "selected" : ""}
-                          aria-pressed={rental}
-                          onClick={() => setRental(true)}
-                        >
-                          <Icon name="shield" />
-                          <span>
-                            <strong>Rental battle</strong>
-                            <small>
-                              Equal level 50 starter teams. Both players opt in.
-                            </small>
-                          </span>
+                        <button type="button" className={rental ? "active" : ""} aria-pressed={rental} onClick={() => setRental(true)}>
+                          Level 50 rentals
                         </button>
                       </div>
+                      <p className="small muted mode-note">
+                        {rental
+                          ? "Equal level 50 starter teams. Both players opt in."
+                          : "Your first three party members, at their current levels."}
+                      </p>
                       <Button
                         variant="primary"
                         icon="arrow"

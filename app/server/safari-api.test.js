@@ -1,0 +1,79 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { DatabaseSync } from "node:sqlite";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+test("the Safari endpoints run a whole run on the server", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "rivals-safari-"));
+  const child = spawn(process.execPath, ["server/index.js"], {
+    env: { ...process.env, NODE_ENV: "test", PORT: "0", RIVALS_HOST: "127.0.0.1", RIVALS_DATA_DIR: dir, RIVALS_TRUSTED_PROXY_IPS: "", RIVALS_TEST_REGISTRATION: "1" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  t.after(async () => {
+    child.kill();
+    await rm(dir, { recursive: true, force: true });
+  });
+  const base = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(Error("Server startup timed out")), 15000);
+    child.stdout.on("data", (d) => {
+      const m = String(d).match(/127\.0\.0\.1:(\d+)/);
+      if (m) {
+        clearTimeout(timer);
+        resolve(`http://127.0.0.1:${m[1]}/api/`);
+      }
+    });
+  });
+  const call = async (path, body, token) => {
+    const r = await fetch(base + path, {
+      method: body === undefined ? "GET" : "POST",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    return { status: r.status, data: r.status === 204 ? null : await r.json() };
+  };
+  const password = "testing-password-123";
+  const reg = await call("auth", { name: "Ranger", email: "ranger@example.test", password, register: true });
+  const token = reg.data.token;
+
+  // Locked until the 4th badge
+  assert.equal((await call("safari/start", {}, token)).status, 400);
+  {
+    const db = new DatabaseSync(join(dir, "game.sqlite"));
+    const row = db.prepare("SELECT data FROM users WHERE name='Ranger'").get();
+    const data = JSON.parse(row.data);
+    data.badges = ["boulder", "cascade", "thunder", "rainbow"];
+    data.tickets = 5;
+    db.prepare("UPDATE users SET data=? WHERE name='Ranger'").run(JSON.stringify(data));
+    db.close();
+  }
+  const started = await call("safari/start", {}, token);
+  assert.equal(started.status, 200);
+  assert.equal(started.data.player.tickets, 4, "one ticket buys the run");
+  assert.deepEqual([started.data.player.safari.searches, started.data.player.safari.balls], [12, 10]);
+  assert.equal((await call("safari/start", {}, token)).status, 400, "only one run at a time");
+
+  // bad input is refused
+  assert.equal((await call("safari/search", { area: "nowhere", mode: "grass" }, token)).status, 400);
+  assert.equal((await call("safari/search", { area: "north", mode: "swim" }, token)).status, 400);
+  assert.equal((await call("safari/act", { action: "ball" }, token)).status, 400, "no Pokémon yet");
+
+  const found = await call("safari/search", { area: "north", mode: "grass" }, token);
+  assert.equal(found.status, 200);
+  assert.equal(found.data.player.safari.searches, 11);
+  assert.ok(found.data.player.safari.encounter.mon.species);
+  assert.equal((await call("safari/search", { area: "east", mode: "grass" }, token)).status, 400, "finish the encounter first");
+  assert.equal((await call("safari/act", { action: "dance" }, token)).status, 400);
+  const baited = await call("safari/act", { action: "bait" }, token);
+  assert.equal(baited.status, 200);
+  const left = await call("safari/act", { action: "leave" }, token);
+  assert.equal(left.data.player.safari.encounter, null);
+  const out = await call("safari/leave", {}, token);
+  assert.equal(out.data.player.safari.ended, true);
+  assert.ok(out.data.player.safari.report.searches >= 1);
+  const closed = await call("safari/close", {}, token);
+  assert.equal(closed.data.player.safari, null);
+  assert.equal((await call("safari/leave", {}, token)).status, 400, "nothing to leave any more");
+});

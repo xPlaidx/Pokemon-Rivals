@@ -123,7 +123,7 @@ export function PokemonValues({
             >
               {c.heldItem ? <ItemIcon id={c.heldItem} size={36} /> : <Icon name="bag" size={28} />}
               <span>
-                <strong>Held Item</strong>
+                <strong>{c.heldItem ? ITEMS[c.heldItem]?.name || "Held Item" : "Held Item"}</strong>
               </span>
               <Icon name="chevron" />
             </button>

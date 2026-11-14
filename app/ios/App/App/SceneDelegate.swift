@@ -232,6 +232,14 @@ final class RivalsNotifier: NSObject, UNUserNotificationCenterDelegate {
     static let shared = RivalsNotifier()
     weak var bridge: RivalsBridgeViewController?
     private var pendingScreen: String?
+    // Device token for remote (push) notifications, once iOS has handed it over.
+    var pushToken: String?
+
+    func deliverPushToken() {
+        guard let token = pushToken, let web = bridge?.webView else { return }
+        let safe = token.filter { $0.isHexDigit }
+        web.evaluateJavaScript("window.dispatchEvent(new CustomEvent('rivals:push-token',{detail:{token:'\(safe)'}}))", completionHandler: nil)
+    }
 
     func handle(_ body: Any, reply: @escaping (Any?, String?) -> Void) {
         let center = UNUserNotificationCenter.current()
@@ -256,6 +264,19 @@ final class RivalsNotifier: NSObject, UNUserNotificationCenterDelegate {
         case "clear":
             center.removeAllPendingNotificationRequests()
             reply(true, nil)
+        case "registerPush":
+            // Asks iOS for a device token (needs notification permission). The token comes back
+            // through AppDelegate and is sent to the web app as an event; a known one is returned now.
+            DispatchQueue.main.async {
+                UIApplication.shared.registerForRemoteNotifications()
+                reply(self.pushToken ?? "", nil)
+            }
+        case "unregisterPush":
+            DispatchQueue.main.async {
+                UIApplication.shared.unregisterForRemoteNotifications()
+                self.pushToken = nil
+                reply(true, nil)
+            }
         case "pending":
             // The web app asks when it starts (a tap can launch the app cold) and
             // again once it has handled a tap, which clears it.

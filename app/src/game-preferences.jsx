@@ -7,6 +7,7 @@ const DEFAULTS = {
   // How fast battle animations and pauses play: 1, 1.5, 2 or 3 times.
   battleSpeed: 1,
   appNotices: false,
+  appFriends: true, // push: friend requests and challenges while the app is closed
   inGameNotices: true,
   battleShortcut: "",
   catchShortcut: "basic",
@@ -115,6 +116,11 @@ export function NotificationSettings() {
         {permissionNote && <small role="status">{permissionNote}</small>}
         {p.appNotices && (
           <>
+            <SettingSwitch
+              label="Friend requests & challenges"
+              checked={p.appFriends !== false}
+              onChange={(appFriends) => set({ appFriends })}
+            />
             <p className="muted">Notify me when:</p>
             {[
               ["appIdle", "An idle expedition finishes"],
