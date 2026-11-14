@@ -75,10 +75,13 @@ Install the app, then **Settings → Backup → Restore** and choose your backup
 ## Installing and troubleshooting
 
 **Why does the app stop opening after a week?**
-If you sideloaded it with a free Apple ID, iOS limits the app to 7 days. Refresh it in SideStore/AltStore or reinstall over the top. See [Installation](INSTALLATION.md).
+Only if you re-signed it with your own free Apple ID (iOS limits that to 7 days). The regular Ad Hoc IPA installed with Sideloadly's **Normal Install** has no weekly refresh. See [Installation](INSTALLATION.md).
 
 **It won't install on my device.**
-The IPA is signed for specific devices. Re-sign it with SideStore, AltStore or Sideloadly, or ask for your device ID to be added.
+The IPA is signed for specific devices. Send the project owner your device ID (UDID) privately and install the fresh IPA they send, using Sideloadly's **Normal Install**. See [Installation](INSTALLATION.md#step-1-get-your-device-id-udid-and-send-it-to-the-owner). Or re-sign it yourself with SideStore or AltStore.
+
+**Why don't I get friend request or challenge notifications?**
+They are real push notifications: they need the Ad Hoc build installed with Normal Install, **Settings → App Notifications** on (with **Friend requests & challenges**), iOS notifications allowed, and a server that has push set up. See [Installation](INSTALLATION.md#troubleshooting).
 
 **I found a bug.**
 Use **Settings → Feedback** (it can attach screenshots), or [open an issue](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose). Include your build number and iOS version.

@@ -55,7 +55,7 @@ Versions are **three whole numbers**: alpha builds are `0.0.x` (0.0.39, 0.0.40, 
    npx cap sync ios
    ```
 
-4. Archive and export with Xcode (development signing, automatic):
+4. Archive and export with Xcode. Release builds are **Ad Hoc** (the "Rivals Ad Hoc" profile, which lists every registered friend device; see [Installation](INSTALLATION.md)). Register new UDIDs and add them to the profile first, or the IPA will not install on those phones:
 
    ```sh
    xcodebuild -project App.xcodeproj -scheme App -configuration Release \
@@ -65,6 +65,8 @@ Versions are **three whole numbers**: alpha builds are `0.0.x` (0.0.39, 0.0.40, 
      -exportPath /tmp/rivals-export -exportOptionsPlist export-options.plist \
      -allowProvisioningUpdates
    ```
+
+   `export-options.plist` uses `<key>method</key><string>ad-hoc</string>`, the team ID and `signingStyle` automatic (or `manual` with the profile name `Rivals Ad Hoc`). Friends install the result with Sideloadly's **Normal Install**, which keeps this signature.
 
 5. Verify: version and build in `Info.plist`, `codesign --verify --deep --strict`, and compare the app's web files with `dist/`.
 6. Publish a GitHub release (tag `v0.0.NN`) with the IPA attached and the changelog as the notes.
@@ -88,6 +90,10 @@ npm run test:ui    # Playwright UI tests
 ## Hosting the optional game server
 
 `npm run host` starts the server for friends (all interfaces, a data folder outside the repo, the Capacitor origin allowed). It exposes `/api/health` for monitoring. iOS requires HTTPS for non-local hosts, so a tunnel or HTTPS proxy is needed for phones. Accounts use salted scrypt password hashes.
+
+### Push notifications (friend requests and challenges)
+
+The server can send real push notifications through Apple's push service. Create an APNs auth key in the Apple Developer account, save it as `.apns-key.p8` in the server's data folder, and set `RIVALS_APNS_KEY_ID`, `RIVALS_APNS_TEAM_ID` and `RIVALS_APNS_ENV`. **Ad Hoc and TestFlight builds use Apple's production push service, so set `RIVALS_APNS_ENV=production`** (`sandbox` is only for builds run straight from Xcode). `/api/health` reports `"push": true` when it is configured. Step by step: [`app/docs/PUSH_SETUP.md`](../app/docs/PUSH_SETUP.md).
 
 ## Reporting problems
 

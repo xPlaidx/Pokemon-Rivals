@@ -49,8 +49,9 @@ Pokémon Rivals takes the classic Kanto journey (starters, routes, wild encounte
 
 ## Get the app
 
-1. Open the [latest release](https://github.com/xPlaidx/Pokemon-Rivals/releases/latest) and download the `.ipa` file.
-2. Install it on your iPhone or iPad. See the [installation guide](docs/INSTALLATION.md) for the supported methods.
+1. Send the project owner your iPhone's **UDID** privately (the [installation guide](docs/INSTALLATION.md#step-1-get-your-device-id-udid-and-send-it-to-the-owner) shows how to find it). The IPA only installs on registered devices.
+2. Open the [latest release](https://github.com/xPlaidx/Pokemon-Rivals/releases/latest) and download the `.ipa` file.
+3. Install it with **Sideloadly → Advanced Options → Normal Install**. See the [installation guide](docs/INSTALLATION.md) for every step and other methods.
 
 Requires iOS 15 or later (iPhone and iPad). Your progress is stored on your device, with automatic backups you can keep in iCloud Drive or Files.
 
