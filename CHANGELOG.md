@@ -2,6 +2,10 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.08 (Nov 13, 2026)
+
+- Signed with the project's own **Pokemon Rivals** Ad Hoc profile (Push Notifications enabled for `dev.rivals.prototype`). No gameplay changes from 0.1.07, which you should replace with this build.
+
 ## Beta 0.1.07 (Nov 13, 2026)
 
 - Friend requests, accepted requests and battle challenges can now reach you as real iPhone notifications, even when the app is closed. Turn on Settings > Notifications > App Notifications; there's a new "Friend requests & challenges" switch. (The game server needs push set up for this.)

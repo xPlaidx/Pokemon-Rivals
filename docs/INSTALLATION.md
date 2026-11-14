@@ -12,7 +12,7 @@ Pokémon Rivals is not on the App Store or TestFlight. It is distributed as an *
 
 ## How the IPA is signed
 
-Release IPAs are exported from Xcode with the project owner's Apple developer team using an **Ad Hoc** provisioning profile (the "Rivals Ad Hoc" profile). That profile lists the devices that may run the app, so:
+Release IPAs are exported from Xcode with the project owner's Apple developer team using an **Ad Hoc** provisioning profile (the "Pokemon Rivals" profile). That profile lists the devices that may run the app, so:
 
 1. The IPA installs **only on devices whose UDID is in the profile** when that build was made. A new friend or a new phone means the owner adds the UDID and exports a **fresh IPA**.
 2. Because the IPA is already properly signed, you install it **without re-signing**. You do not need to give anyone your Apple ID, and there is **no 7-day refresh**. The profile lasts about a year, after which the owner exports a new build.
@@ -33,7 +33,7 @@ Connect the iPhone by USB, unlock it, and tap **Trust This Computer** if prompte
 ### For the project owner: adding a friend's phone
 
 1. In the Apple Developer account, open **Certificates, Identifiers & Profiles → Devices** and register the UDID.
-2. Add the device to the **Rivals Ad Hoc** provisioning profile (edit the profile, tick the new device, save and regenerate it). ([Apple's Ad Hoc profile guide](https://developer.apple.com/help/account/provisioning-profiles/create-an-ad-hoc-provisioning-profile/))
+2. Add the device to the **Pokemon Rivals** provisioning profile (edit the profile, tick the new device, save and regenerate it). ([Apple's Ad Hoc profile guide](https://developer.apple.com/help/account/provisioning-profiles/create-an-ad-hoc-provisioning-profile/))
 3. Export a **fresh `.ipa`** from Xcode with that profile (method **Ad Hoc**), then attach it to the release. An IPA built before a device was added will not install on that device.
 
 ## Step 2: Install Rivals from a Mac or Windows PC (Sideloadly)

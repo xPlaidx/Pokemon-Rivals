@@ -55,7 +55,7 @@ Versions are **three whole numbers**: alpha builds are `0.0.x` (0.0.39, 0.0.40, 
    npx cap sync ios
    ```
 
-4. Archive and export with Xcode. Release builds are **Ad Hoc** (the "Rivals Ad Hoc" profile, which lists every registered friend device; see [Installation](INSTALLATION.md)). Register new UDIDs and add them to the profile first, or the IPA will not install on those phones:
+4. Archive and export with Xcode. Release builds are **Ad Hoc** (the "Pokemon Rivals" profile, which lists every registered friend device; see [Installation](INSTALLATION.md)). Register new UDIDs and add them to the profile first, or the IPA will not install on those phones:
 
    ```sh
    xcodebuild -project App.xcodeproj -scheme App -configuration Release \
@@ -66,7 +66,7 @@ Versions are **three whole numbers**: alpha builds are `0.0.x` (0.0.39, 0.0.40, 
      -allowProvisioningUpdates
    ```
 
-   `export-options.plist` uses `<key>method</key><string>ad-hoc</string>`, the team ID and `signingStyle` automatic (or `manual` with the profile name `Rivals Ad Hoc`). Friends install the result with Sideloadly's **Normal Install**, which keeps this signature.
+   `export-options.plist` uses `<key>method</key><string>ad-hoc</string>`, the team ID and `signingStyle` automatic (or `manual` with the profile name `Pokemon Rivals`, the distribution certificate's SHA-1 as `signingCertificate` and the bundle ID `dev.rivals.prototype` in `provisioningProfiles`). Friends install the result with Sideloadly's **Normal Install**, which keeps this signature.
 
 5. Verify: version and build in `Info.plist`, `codesign --verify --deep --strict`, and compare the app's web files with `dist/`.
 6. Publish a GitHub release (tag `v0.0.NN`) with the IPA attached and the changelog as the notes.
