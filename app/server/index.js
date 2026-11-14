@@ -97,10 +97,13 @@ import {
   randomInt,
 } from "node:crypto";
 import { createRequire } from "node:module";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { day, refresh, creature, gain, catchChance } from "./game.js";
+import { cleanUpdate } from "../shared/app-update.js";
 import { configurePush, createPush } from "./push.js";
+import { createOta } from "./ota.js";
 import { startSafari, safariSearch, safariAct, endSafari, closeSafari, hasRun } from "../shared/safari.js";
 import {
   authRateLimit,
@@ -124,6 +127,7 @@ const mail = configureEmailCodes(dataDir);
 const emailCodes = mail && createEmailCodes(db, mail);
 // Push notifications to phones (friend requests and challenges) when an APNs key is set up; see server/push.js.
 const push = createPush(db, configurePush(dataDir));
+const ota = createOta({ dataDir });
 const registrationOpen = emailCodes && process.env.RIVALS_OPEN_REGISTRATION === "1";
 const battles = new Map(),
   rooms = new Map();
@@ -153,6 +157,17 @@ app.use((req, res, next) => {
   if (req.method === "OPTIONS") return res.sendStatus(204);
   res.set("Cache-Control", "no-store");
   next();
+});
+ota.register(app, express);
+// The latest iOS build, for the app's "Update available" notice. Not part of the game API: no sign-in, and
+// nothing about the caller is used. The owner writes app-update.json in the data folder (see docs/UPDATES.md).
+app.get("/app-update/ios.json", (req, res) => {
+  let update = ota.update(); // a published release (served from the install page) wins
+  if (!update) try {
+    update = cleanUpdate(JSON.parse(readFileSync(join(dataDir, "app-update.json"), "utf8")));
+  } catch {}
+  if (!update) return res.status(404).json({ error: "No update information has been published." });
+  res.set("Cache-Control", "no-cache").json(update);
 });
 // Unauthenticated liveness check for the host script and uptime monitoring.
 app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, push: push.configured }));
