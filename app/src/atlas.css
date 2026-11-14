@@ -10702,3 +10702,11 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .challenge-panel .mode-pick { margin-top: 4px; }
 .challenge-panel .mode-note { margin: 8px 2px 14px; }
 .my-friend-name .btn.ghost { border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); }
+
+/* Update prompt */
+.update-prompt { display: grid; gap: 12px; max-width: 420px; }
+.update-prompt h2 { margin: 0; font-size: 1.2rem; }
+.update-prompt .catch-summary-heading { justify-content: flex-start; gap: 12px; }
+.update-prompt p { margin: 0; }
+.update-actions { display: grid; gap: 8px; }
+.update-backdrop { z-index: 80; }

@@ -14,7 +14,7 @@ const version =
       ? `Beta ${raw}`
       : `Version ${raw}`;
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: { __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(Number(pick("CURRENT_PROJECT_VERSION")) || 0) },
   // Showdown's saved-state references use constructor names (Pokemon, Side, etc.).
   // Keep those names when minifying production bundles for WKWebView.
   esbuild: { keepNames: true },

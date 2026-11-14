@@ -124,6 +124,8 @@ import AuthForms from "./AuthForms";
 import { FriendsPanel, IncomingChallenges } from "./Friends";
 import { getToken, saveToken, clearToken, lastEmail, rememberEmail, resetLocalProgress } from "./session";
 import OnlineSettings from "./OnlineSettings";
+import UpdatePrompt from "./UpdatePrompt";
+import { useAppUpdate } from "./app-update";
 // In the iPhone app, accounts only work once a server address is set (Settings > Online).
 const IN_APP = typeof location !== "undefined" && location.protocol === "capacitor:";
 const regions = kantoAreas;
@@ -435,6 +437,7 @@ function App() {
     if (page !== "home") setHomeEdit(false);
   }, [page]);
   const activeBattle = currentRoom?.battle || battle;
+  const appUpdate = useAppUpdate({ hold: changedOpen || (page === "battle" && !!activeBattle && !activeBattle.ended) });
   // While an encounter or battle is in progress the Battle tab is that battle.
   const battleInProgress =
     !!p?.encounter || (!!activeBattle && !activeBattle.ended);
@@ -3493,6 +3496,9 @@ function App() {
                     version={__APP_VERSION__}
                     online={online}
                     whatsNewUnseen={whatsNewUnseen}
+                    canCheckUpdates={appUpdate.supported}
+                    checkingUpdate={appUpdate.checking}
+                    onCheckUpdates={appUpdate.check}
                     quick={[
                       ["Interface sounds", "sound", uiSounds, (on) => {
                         setUiSounds(on);
@@ -4009,6 +4015,7 @@ function App() {
           established={(p.trainer?.xp || 0) > 0 || (p.party?.length || 0) > 1}
         />
       )}
+      <UpdatePrompt prompt={appUpdate.prompt} onView={appUpdate.view} onLater={appUpdate.later} />
       {p && (
         <WhatsChanged
           key={`changed:${p.name}`}

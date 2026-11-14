@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.09",
+    items: [
+      "New update prompt: when a newer build is available, Rivals shows Update available with the release notes, View Update (opens the install page in Safari) and Later. There is also Settings > Help > Check for Updates. It works without signing in, never blocks the app, and updates are optional.",
+      "Friends can now install and update Rivals straight from Safari on their iPhone, using the install page the owner shares.",
+    ],
+  },
+  {
     version: "0.1.08",
     items: [
       "This build is signed with the project's own Pokemon Rivals Ad Hoc profile, with push notifications enabled. No gameplay changes from 0.1.07.",

@@ -575,6 +575,27 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
             }
             return
         }
+        if message.name == "rivalsAppInfo" {
+            // The installed version and build number (for the update check), and opening an install page in Safari.
+            guard message.frameInfo.isMainFrame else { replyHandler(nil, "Main frame only."); return }
+            let body = message.body as? [String: Any]
+            if body?["action"] as? String == "open" {
+                guard let text = body?["url"] as? String, let url = URL(string: text), url.scheme == "https", url.host != nil else {
+                    replyHandler(nil, "Only https links can be opened.")
+                    return
+                }
+                DispatchQueue.main.async {
+                    UIApplication.shared.open(url, options: [:]) { ok in replyHandler(ok, nil) }
+                }
+                return
+            }
+            let info = Bundle.main.infoDictionary
+            replyHandler([
+                "version": info?["CFBundleShortVersionString"] as? String ?? "",
+                "build": Int(info?["CFBundleVersion"] as? String ?? "") ?? 0,
+            ], nil)
+            return
+        }
         if message.name == "rivalsAudio" {
             guard message.frameInfo.isMainFrame else { replyHandler(nil, "Main frame only."); return }
             DispatchQueue.main.async { [weak self] in
@@ -621,6 +642,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsBackup")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsMail")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsNotifications")
+        bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsAppInfo")
         feedback.prepare()
         window?.rootViewController = bridge
         window?.makeKeyAndVisible()

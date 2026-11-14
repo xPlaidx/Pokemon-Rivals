@@ -49,6 +49,9 @@ export default function SettingsHome({
   onReset,
   onDelete,
   version,
+  canCheckUpdates,
+  checkingUpdate,
+  onCheckUpdates,
 }) {
   const kind = p.simulated ? "Simulated" : guest ? "Guest" : "Account";
   return (
@@ -85,12 +88,12 @@ export default function SettingsHome({
         ))}
       </section>
 
-      {[...GROUPS, ...(p.simulated ? [TEST_GROUP] : [])].map((g) => (
+      {[...GROUPS, ...(p.simulated ? [TEST_GROUP] : [])].map((g) => (g.title === "Help" && canCheckUpdates ? { ...g, rows: [...g.rows, ["check-updates", checkingUpdate ? "Checking…" : "Check for Updates", "See if a newer build is available", "backup", "#5ac8fa"]] } : g)).map((g) => (
         <section key={g.title} className="settings-group">
           <h2 className="settings-group-title">{g.title}</h2>
           <div className="panel settings-list">
             {g.rows.map(([id, title, sub, icon, tile]) => (
-              <button key={id} className="settings-item" onClick={() => onOpen(id)}>
+              <button key={id} className="settings-item" onClick={() => (id === "check-updates" ? onCheckUpdates?.() : onOpen(id))} disabled={id === "check-updates" && checkingUpdate}>
                 <span className="settings-tile" style={{ "--tile": tile }}>
                   <Icon name={icon} size={20} />
                 </span>
