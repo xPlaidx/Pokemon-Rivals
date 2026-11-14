@@ -647,15 +647,14 @@ export function HomeDashboard({
             </span>
             {ready > 0 ? (
               <span className="journal-ready">
-                <span className="ready-dot" aria-hidden="true" />
                 {ready} {ready === 1 ? "reward" : "rewards"} ready
               </span>
             ) : null}
-            {newQuests > 0 && (
+            {(newQuests > 0 || ready > 0) && (
               <span
                 className="card-new-dot"
                 role="status"
-                aria-label={`${newQuests} new quest${newQuests === 1 ? "" : "s"}`}
+                aria-label={ready > 0 ? `${ready} reward${ready === 1 ? "" : "s"} ready` : `${newQuests} new quest${newQuests === 1 ? "" : "s"}`}
               />
             )}
             <JournalCountdown />
@@ -676,8 +675,8 @@ export function HomeDashboard({
             Goals
             {ready > 0 && (
               <span className="journal-ready">
-                <span className="ready-dot" aria-hidden="true" />
                 {ready} ready
+                <span className="card-new-dot" aria-hidden="true" />
               </span>
             )}
             <Icon className="home-disclosure" name="chevron" size={16} />

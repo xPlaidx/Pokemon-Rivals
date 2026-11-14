@@ -3,6 +3,14 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.10",
+    items: [
+      "The green dot on Home's Journal and Goals cards is now one consistent style (same size, colour, glow and position beside the arrow), and \"N ready\" on Goals sits neatly at the right edge.",
+      "Goals: the New badge no longer touches the quest title, reward pictures stay inside their pills, and the better-egg-odds and incubator reward pills are gold instead of grey.",
+      "Better egg odds now counts from level 1 as the base, so the first upgrade reads level 2.",
+    ],
+  },
+  {
     version: "0.1.09",
     items: [
       "New update prompt: when a newer build is available, Rivals shows Update available with the release notes, View Update (opens the install page in Safari) and Later. There is also Settings > Help > Check for Updates. It works without signing in, never blocks the app, and updates are optional.",

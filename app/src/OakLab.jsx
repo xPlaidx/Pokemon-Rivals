@@ -83,7 +83,7 @@ function requestReward(r) {
     r.ultra && `${r.ultra} Ultra Balls`,
     r.master && `${r.master} Master Ball${r.master > 1 ? "s" : ""}`,
     r.egg && `${r.egg[0].toUpperCase() + r.egg.slice(1)} egg`,
-    r.eggLuck && `Better egg odds (level ${r.eggLuck})`,
+    r.eggLuck && `Better egg odds (level ${r.eggLuck + 1})`,
     r.incubator && `${r.incubator === 1 ? "Magma Armor" : "Flame Body"} incubators`,
     r.tickets && `${r.tickets} ticket${r.tickets > 1 ? "s" : ""}`,
     ...Object.entries(r.items || {}).map(([id, n]) => `${ITEMS[id]?.name || id}${n > 1 ? ` ×${n}` : ""}`),
