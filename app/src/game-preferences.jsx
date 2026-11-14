@@ -8,6 +8,7 @@ const DEFAULTS = {
   battleSpeed: 1,
   appNotices: false,
   appFriends: true, // push: friend requests and challenges while the app is closed
+  appUpdates: true, // push: a new version of Rivals is available
   inGameNotices: true,
   battleShortcut: "",
   catchShortcut: "basic",
@@ -86,9 +87,10 @@ export function SettingSwitch({ label, checked, onChange, hideLabel = false }) {
   );
 }
 
-export function NotificationSettings() {
+export function NotificationSettings({ onTestPush = null }) {
   const [p, set] = useGamePreferences();
   const [permissionNote, setPermissionNote] = useState("");
+  const [testNote, setTestNote] = useState("");
   async function setAppNotices(enabled) {
     setPermissionNote("");
     try {
@@ -121,6 +123,26 @@ export function NotificationSettings() {
               checked={p.appFriends !== false}
               onChange={(appFriends) => set({ appFriends })}
             />
+            <SettingSwitch
+              label="New app versions"
+              checked={p.appUpdates !== false}
+              onChange={(appUpdates) => set({ appUpdates })}
+            />
+            {onTestPush && (
+              <>
+                <button
+                  type="button"
+                  className="btn secondary"
+                  onClick={async () => {
+                    setTestNote("Sending…");
+                    setTestNote(await onTestPush());
+                  }}
+                >
+                  Send a test notification
+                </button>
+                {testNote && <small role="status">{testNote}</small>}
+              </>
+            )}
             <p className="muted">Notify me when:</p>
             {[
               ["appIdle", "An idle expedition finishes"],

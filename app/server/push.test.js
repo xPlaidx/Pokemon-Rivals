@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { generateKeyPairSync, createPublicKey, verify } from "node:crypto";
 import { spawn } from "node:child_process";
-import { mkdtemp, rm, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createPush, providerToken, configurePush } from "./push.js";
@@ -145,4 +145,117 @@ test("friend requests, accepts and challenges send pushes through the server", a
   await call("friends/request", { name: "Bobby" }, carol);
   await new Promise((r) => setTimeout(r, 300));
   assert.equal((await pushes()).length, 3, "Bobby turned notifications off: nothing more is sent");
+});
+
+test("update pushes go to every phone that wants them, once per build, and never to phones that opted out", async () => {
+  const sent = [];
+  const push = createPush(new DatabaseSync(":memory:"), { transport: async (device, payload, _t, options) => (sent.push({ device, payload, options }), { status: 200 }) }, { log: silent });
+  push.register("Alice", TOKEN_A); // wants everything
+  push.register("Bob", TOKEN_B, { friends: false, updates: true });
+  push.register("Carol", "c".repeat(64), { friends: true, updates: false });
+  await push.notifyUpdates({ title: "Beta 0.1.12 is available", body: "x", screen: "update", kind: "update", build: 118 }, { collapseId: "update-118" });
+  assert.deepEqual(sent.map((s) => s.device).sort(), [TOKEN_A, TOKEN_B]);
+  assert.equal(sent[0].payload.kind, "update");
+  assert.equal(sent[0].payload.build, 118);
+  assert.equal(sent[0].payload.screen, "update");
+  assert.equal(sent[0].options.collapseId, "update-118");
+  sent.length = 0;
+  await push.notify("Bob", { title: "Friend request", body: "y" });
+  assert.equal(sent.length, 0, "Bob turned friend pushes off");
+  await push.notifyOwn("Bob", { title: "Test", body: "z" });
+  assert.equal(sent.length, 1, "a test still reaches his phone");
+  assert.equal(push.updateCount(), 2);
+});
+
+test("a new build is announced once; the first run and restarts announce nothing", async (t) => {
+  const { createUpdateAnnouncer } = await import("./update-announcer.js");
+  const dir = await mkdtemp(join(tmpdir(), "rivals-announce-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const sent = [];
+  let latest = { build: 116, version: "0.1.10", displayVersion: "Beta 0.1.10", notes: ["Dots match."] };
+  const push = { configured: true, notifyUpdates: async (m, o) => (sent.push({ m, o }), [{ status: 200 }]) };
+  const make = () => createUpdateAnnouncer({ dataDir: dir, ota: { latest: () => latest }, push, log: silent });
+  assert.equal(await make().check(), "baseline", "deploying the server must not announce the build that is already out");
+  assert.equal(await make().check(), "none");
+  latest = { build: 117, version: "0.1.11", displayVersion: "Beta 0.1.11", notes: ["Goals pills fit.", "More"] };
+  const a = make();
+  assert.equal(await a.check(), "sent");
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].m.title, "Beta 0.1.11 is available");
+  assert.equal(sent[0].m.body, "Goals pills fit.");
+  assert.equal(sent[0].m.build, 117);
+  assert.equal(sent[0].o.collapseId, "update-117");
+  assert.equal(await a.check(), "none");
+  assert.equal(await make().check(), "none", "a restart does not repeat it");
+  latest = { build: 115, version: "0.1.09", displayVersion: "Beta 0.1.09", notes: [] }; // a rollback is not an update
+  assert.equal(await make().check(), "none");
+  assert.equal(sent.length, 1);
+  // push not set up: still remembered, nothing sent, nothing breaks
+  latest = { build: 118, version: "0.1.12", displayVersion: "Beta 0.1.12", notes: [] };
+  const quiet = createUpdateAnnouncer({ dataDir: dir, ota: { latest: () => latest }, push: { configured: false, notifyUpdates: async () => assert.fail("must not send") }, log: silent });
+  assert.equal(await quiet.check(), "sent");
+});
+
+test("the running server announces a newly published build to registered phones and can send a test push", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "rivals-announce-api-"));
+  const log = join(dir, "pushes.jsonl");
+  await writeFile(log, "");
+  const ipa = Buffer.from("PK-fake");
+  const publish = async (build, version) => {
+    await mkdir(join(dir, "releases", String(build)), { recursive: true });
+    await writeFile(join(dir, "releases", String(build), "release.json"), JSON.stringify({ build, version, bundleId: "dev.rivals.prototype", notes: ["Faster battles."], size: ipa.length }));
+    await writeFile(join(dir, "releases", String(build), "Rivals.ipa"), ipa);
+    await writeFile(join(dir, "releases", "latest.json"), JSON.stringify({ build }));
+  };
+  await publish(116, "0.1.10");
+  const child = spawn(process.execPath, ["server/index.js"], {
+    env: { ...process.env, NODE_ENV: "test", PORT: "0", RIVALS_HOST: "127.0.0.1", RIVALS_DATA_DIR: dir, RIVALS_TRUSTED_PROXY_IPS: "", RIVALS_TEST_REGISTRATION: "1", RIVALS_APNS_FAKE: log, RIVALS_PUBLIC_URL: "https://edith.test:10000", RIVALS_ANNOUNCE_MS: "100" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  t.after(async () => {
+    child.kill();
+    await rm(dir, { recursive: true, force: true });
+  });
+  const base = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(Error("Server startup timed out")), 15000);
+    child.stdout.on("data", (d) => {
+      const m = String(d).match(/127\.0\.0\.1:(\d+)/);
+      if (m) {
+        clearTimeout(timer);
+        resolve(`http://127.0.0.1:${m[1]}/api/`);
+      }
+    });
+  });
+  const call = async (path, body, token) => {
+    const r = await fetch(base + path, { method: body === undefined ? "GET" : "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
+    return { status: r.status, data: r.status === 204 ? null : await r.json() };
+  };
+  const pushes = async () => (await readFile(log, "utf8")).trim().split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  const waitFor = async (n) => {
+    for (let i = 0; i < 80 && (await pushes()).length < n; i++) await new Promise((r) => setTimeout(r, 50));
+    return pushes();
+  };
+  const password = "testing-password-123";
+  const alice = (await call("auth", { name: "Alice", email: "alice@example.test", password, register: true })).data.token;
+  const bob = (await call("auth", { name: "Bobby", email: "bobby@example.test", password, register: true })).data.token;
+  await call("push/register", { token: TOKEN_A }, alice); // wants updates
+  await call("push/register", { token: TOKEN_B, updates: false }, bob); // opted out of update pushes
+
+  await new Promise((r) => setTimeout(r, 400));
+  assert.equal((await pushes()).length, 0, "the build that was already published is not announced");
+  await publish(117, "0.1.11");
+  const sent = await waitFor(1);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].token, TOKEN_A, "only the phone that wants update pushes");
+  assert.equal(sent[0].aps.alert.title, "Beta 0.1.11 is available");
+  assert.equal(sent[0].kind, "update");
+  assert.equal(sent[0].screen, "update");
+  assert.equal(sent[0].build, 117);
+  await new Promise((r) => setTimeout(r, 400));
+  assert.equal((await pushes()).length, 1, "announced once");
+
+  const test1 = await call("push/test", {}, alice);
+  assert.equal(test1.data.ok, true);
+  assert.equal((await call("push/test", {}, alice)).status, 429, "rate limited");
+  assert.equal((await call("push/test", {}, (await call("auth", { name: "Carol", email: "carol@example.test", password, register: true })).data.token)).data.reason, "no-device");
 });

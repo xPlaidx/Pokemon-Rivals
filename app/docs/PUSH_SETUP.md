@@ -42,3 +42,22 @@ the phone with the server; signing out removes it.
 - A friend challenges you to a battle: "Battle challenge: <name> challenged you to a ... battle!"
 
 Tapping a notification opens the Battles tab. Tokens Apple reports as invalid are forgotten automatically.
+
+## New-version pushes and how fast an update shows up
+
+- **Announcements.** The server watches `releases/latest.json` (every 15 seconds). When a newer build becomes latest
+  (`scripts/release-to-edith.sh` / `publish-ota.mjs` flips it last), every phone that registered for update pushes gets
+  one notification, "Beta 0.1.12 is available", with the first release note. Each build is announced once
+  (`<data>/update-announced.json`); the first start only records the current build, so deploying the server never
+  announces an old release, and a rollback is never announced. Tapping it opens the app and shows the update prompt.
+- **Who gets it.** Trainers signed in to the server with Settings > Alerts > App Notifications on and **New app
+  versions** on (default). Guests don't talk to the server, so they aren't registered; they still see the in-app prompt.
+- **In the app without a push.** The update check runs a few seconds after launch, whenever the app comes to the front
+  (if the last look was over a minute ago) and every 10 minutes while it is open, and at once when an update push
+  arrives while the app is open. "View Update" keeps the prompt quiet for an hour; "Later" skips that build.
+- **Test it.** Settings > Alerts > **Send a test notification** (signed in, App Notifications on) sends a push to your own
+  phones and says what happened ("Push isn't set up on the server yet", "not registered yet", or sent). Leave the app
+  to see it: iOS shows no banner while Rivals is open.
+- **Needed on Edith (once):** the APNs key `.apns-key.p8` in the data folder, `RIVALS_APNS_KEY_ID`,
+  `RIVALS_APNS_TEAM_ID`, and `RIVALS_APNS_ENV=production` (Ad Hoc builds use Apple's production push service), then the
+  current server code, then restart. `GET /api/health` shows `"push": true` when it is ready.

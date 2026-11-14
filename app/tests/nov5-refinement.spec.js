@@ -8,7 +8,7 @@ async function login(page) {
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await expect(page.locator(".opening-animation")).toHaveCount(0);
 }

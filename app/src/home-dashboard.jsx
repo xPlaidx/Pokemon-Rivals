@@ -764,8 +764,7 @@ export function HomeDashboard({
       <div className="home-body dashboard compact-home adaptive-home">
         <div className="dashboard-heading">
           <div className="home-greeting">
-            <small>{GREETING[part]}</small>
-            <h1>Trainer overview</h1>
+            <h1>{GREETING[part]}</h1>
           </div>
           {p.encounter && (
             <button

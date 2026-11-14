@@ -16,7 +16,7 @@ async function login(page, simulated = false) {
     })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
 }
 const nav = (page) => page.getByRole("navigation", { name: "Main navigation" });

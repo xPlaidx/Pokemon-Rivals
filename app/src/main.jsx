@@ -45,7 +45,7 @@ import LevelUpNotices from "./LevelUpNotices";
 import ItemsBag from "./ItemsBag";
 import SimulatedFriends from "./SimulatedFriends";
 import { syncAppNotifications, takePendingScreen } from "./app-notifications";
-import { registerPush, unregisterPush } from "./push";
+import { registerPush, unregisterPush, sendTestPush } from "./push";
 import { EggsPanel, DayCare, DayCareButton, EggBadge, HatchPopup, EggRules, SoldPopup } from "./Eggs";
 import {
   ITEMS,
@@ -98,7 +98,7 @@ import BackupSettings from "./backup-settings";
 import Feedback from "./Feedback";
 import { runDailyBackup, backupStore } from "./backup";
 import { chainCountFor } from "../shared/trainer-actions.js";
-import BattleStage, { preloadBattle } from "./BattleStage";
+import BattleStage, { preloadBattle, warmForBattle } from "./BattleStage";
 import { BATTLE_BIOME_LABELS } from "../shared/battle-environment.js";
 import {
   playBattleEffect,
@@ -291,26 +291,45 @@ function App() {
   const [shutter, setShutter] = useState("idle");
   // Shutter bars close over the current screen, the battle swaps in behind
   // them, then they open onto the arena.
-  function enterBattle(apply) {
-    return new Promise((resolve) => {
+  // `pending` is the request that starts the battle. The shutter closes at once while it runs (and while the
+  // battle's pictures are fetched), instead of the request finishing first and the shutter starting after it.
+  function enterBattle(apply, pending = Promise.resolve()) {
+    return new Promise((resolve, reject) => {
       let reduced = false;
       try {
         reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       } catch {}
+      const work = Promise.resolve(pending).then(async (value) => {
+        const state = value?.battle || (value?.events ? value : null);
+        if (state) await Promise.race([warmForBattle(state), new Promise((r) => setTimeout(r, 1200))]);
+        return value;
+      });
       if (reduced) {
-        apply();
-        resolve();
+        work.then((value) => {
+          apply(value);
+          resolve();
+        }, reject);
         return;
       }
       uiSound("swoosh");
       hapticPattern("swoosh");
       setShutter("close");
-      setTimeout(() => {
-        apply();
+      const closed = new Promise((r) => setTimeout(r, 460));
+      const reopen = () => {
         setShutter("open");
         setTimeout(() => setShutter("idle"), 560);
-        resolve();
-      }, 460);
+      };
+      Promise.all([work, closed]).then(
+        ([value]) => {
+          apply(value);
+          reopen();
+          resolve();
+        },
+        (error) => {
+          reopen();
+          reject(error);
+        },
+      );
     });
   }
   const avatarHold = useRef({ timer: 0, fired: false, x: 0, y: 0 });
@@ -844,14 +863,16 @@ function App() {
     return () => document.removeEventListener("visibilitychange", again);
   }, []);
   // Push: while signed in to a server with notifications on, this phone is registered for friend requests and challenges.
-  const wantsPush = !!p && !guest && !!prefs.appNotices && prefs.appFriends !== false;
+  const pushFriends = prefs.appFriends !== false,
+    pushUpdates = prefs.appUpdates !== false;
+  const wantsPush = !!p && !guest && !!prefs.appNotices && (pushFriends || pushUpdates);
   useEffect(() => {
     if (!wantsPush) return;
-    const stop = registerPush(api);
+    const stop = registerPush(api, { friends: pushFriends, updates: pushUpdates });
     return () => {
       stop();
     };
-  }, [wantsPush]);
+  }, [wantsPush, pushFriends, pushUpdates]);
   useEffect(() => {
     if (!wantsPush && p && !guest) unregisterPush(api);
   }, [wantsPush]);
@@ -867,6 +888,7 @@ function App() {
       } else if (screen === "friends") setPage("friends");
       else if (screen === "explore") setPage("explore");
       else if (screen === "eggs") setPage("eggs");
+      else if (screen === "update") window.dispatchEvent(new CustomEvent("rivals:check-update"));
       else setPage("home");
     };
     const onTap = (e) => {
@@ -1265,9 +1287,8 @@ function App() {
   }
   async function explore(areaId, method) {
     await run(async () => {
-      const d = await api("expedition", { region: areaId, method });
       setLastExpeditionArea({ region: "kanto", areaId });
-      await enterBattle(() => {
+      await enterBattle((d) => {
         setBattleIntro(true);
         setGrowth(null);
         setP(d.player);
@@ -1275,7 +1296,7 @@ function App() {
         setRoomId(null);
         setBattleMenu("fight");
         setPage("battle");
-      });
+      }, api("expedition", { region: areaId, method }));
     });
   }
   async function markSeen(id) {
@@ -1290,9 +1311,8 @@ function App() {
   }
   async function startTrainer(id, areaId) {
     await run(async () => {
-      const d = await api("trainer/battle", { id });
       setLastExpeditionArea({ region: "kanto", areaId });
-      await enterBattle(() => {
+      await enterBattle((d) => {
         setBattleIntro(true);
         setGrowth(null);
         setP(d.player);
@@ -1300,7 +1320,7 @@ function App() {
         setRoomId(null);
         setBattleMenu("fight");
         setPage("battle");
-      });
+      }, api("trainer/battle", { id }));
     });
   }
   async function runFromBanner() {
@@ -1408,15 +1428,14 @@ function App() {
   }
   async function practice() {
     await run(async () => {
-      const b = await api("battle", {});
-      await enterBattle(() => {
+      await enterBattle((b) => {
         setGrowth(null);
         setBattleIntro(true);
         setBattle(b);
         setRoomId(null);
         setBattleMenu("fight");
         setPage("battle");
-      });
+      }, api("battle", {}));
     });
   }
   async function leaveBattle() {
@@ -2223,15 +2242,14 @@ function App() {
                   }
                   onEncounter={(id) =>
                     run(async () => {
-                      const d = await api("quests/encounter", { id });
-                      await enterBattle(() => {
+                      await enterBattle((d) => {
                         setBattleIntro(true);
                         setP(d.player);
                         setBattle(d.battle);
                         setRoomId(null);
                         setBattleMenu("fight");
                         setPage("battle");
-                      });
+                      }, api("quests/encounter", { id }));
                     })
                   }
                 />
@@ -3219,15 +3237,14 @@ function App() {
                   }
                   onChallenge={(body) =>
                     run(async () => {
-                      const d = await api("simulated/friend", body);
-                      await enterBattle(() => {
+                      await enterBattle((d) => {
                         setBattleIntro(true);
                         setP(d.player);
                         setBattle(d.battle);
                         setRoomId(null);
                         setBattleMenu("fight");
                         setPage("battle");
-                      });
+                      }, api("simulated/friend", body));
                     })
                   }
                 />
@@ -3544,7 +3561,7 @@ function App() {
                     </h1>
                   </header>
                   {page === "notification-settings" ? (
-                    <NotificationSettings />
+                    <NotificationSettings onTestPush={guest ? null : () => sendTestPush(api)} />
                   ) : (
                     <>
                       <BattleBorderOptions />

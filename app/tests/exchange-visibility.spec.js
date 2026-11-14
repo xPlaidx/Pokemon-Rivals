@@ -7,7 +7,7 @@ test("Supply Exchange hides locked items, greys unaffordable Buy red and badges 
   await page.getByRole("button", { name: "Guest", exact: true }).click();
   await page.getByRole("button", { name: "Play as guest", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   // Pretend Rare Candy was not yet seen, then reload.
   await page.evaluate(() =>

@@ -317,6 +317,12 @@ final class RivalsNotifier: NSObject, UNUserNotificationCenterDelegate {
 
     // In the app itself the game already shows its own notices: no banner on top.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        // An "a new version is out" push while the app is open: no banner, but the app looks for the update right away.
+        if notification.request.content.userInfo["kind"] as? String == "update" {
+            DispatchQueue.main.async { [weak self] in
+                self?.bridge?.webView?.evaluateJavaScript("window.dispatchEvent(new CustomEvent('rivals:update-hint'))", completionHandler: nil)
+            }
+        }
         completionHandler([])
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {

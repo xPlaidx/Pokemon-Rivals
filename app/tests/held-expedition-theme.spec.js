@@ -8,7 +8,7 @@ async function login(page) {
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
 }
 async function seed(page, mode) {
@@ -47,7 +47,7 @@ async function seed(page, mode) {
   }, mode);
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
 }
 async function saved(page) {

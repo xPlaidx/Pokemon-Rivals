@@ -9,7 +9,7 @@ test("Research balance saves headroom and both Lab back controls return Home", a
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Open research", exact: true })
@@ -19,7 +19,7 @@ test("Research balance saves headroom and both Lab back controls return Home", a
   expect(balance.height).toBeLessThan(100);
   await page.getByRole("button", { name: "Back to Home", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Open research", exact: true })
@@ -44,7 +44,7 @@ test("Research balance saves headroom and both Lab back controls return Home", a
     touchPoints: [],
   });
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await cdp.detach();
 });

@@ -103,6 +103,7 @@ import { fileURLToPath } from "node:url";
 import { day, refresh, creature, gain, catchChance } from "./game.js";
 import { cleanUpdate } from "../shared/app-update.js";
 import { configurePush, createPush } from "./push.js";
+import { createUpdateAnnouncer } from "./update-announcer.js";
 import { createOta } from "./ota.js";
 import { startSafari, safariSearch, safariAct, endSafari, closeSafari, hasRun } from "../shared/safari.js";
 import {
@@ -128,6 +129,9 @@ const emailCodes = mail && createEmailCodes(db, mail);
 // Push notifications to phones (friend requests and challenges) when an APNs key is set up; see server/push.js.
 const push = createPush(db, configurePush(dataDir));
 const ota = createOta({ dataDir });
+// New builds published to Edith are announced to phones that asked for update pushes (see server/update-announcer.js).
+const announcer = createUpdateAnnouncer({ dataDir, ota, push });
+if (process.env.NODE_ENV !== "test" || process.env.RIVALS_ANNOUNCE_MS) announcer.start(Number(process.env.RIVALS_ANNOUNCE_MS) || 15000);
 const registrationOpen = emailCodes && process.env.RIVALS_OPEN_REGISTRATION === "1";
 const battles = new Map(),
   rooms = new Map();
@@ -677,8 +681,20 @@ app.post("/api/rooms/:id/decline", (req, res) => {
 app.post("/api/push/register", (req, res) => {
   const token = String(req.body?.token ?? "");
   if (!/^[0-9a-f]{64,200}$/i.test(token)) return fail(res, 400, "That is not a valid device token.");
-  push.register(req.p.name, token.toLowerCase());
+  push.register(req.p.name, token.toLowerCase(), { friends: req.body?.friends !== false, updates: req.body?.updates !== false });
   res.sendStatus(204);
+});
+// Sends a test notification to the caller's own phones (Settings > Alerts), so push can be checked end to end.
+const lastPushTest = new Map();
+app.post("/api/push/test", async (req, res) => {
+  const name = req.p.name;
+  if (!push.configured) return res.json({ ok: false, reason: "not-configured" });
+  const tokens = push.tokensFor(name);
+  if (!tokens.length) return res.json({ ok: false, reason: "no-device" });
+  if (Date.now() - (lastPushTest.get(name) || 0) < 10000) return fail(res, 429, "Wait a few seconds before sending another test.");
+  lastPushTest.set(name, Date.now());
+  const results = await push.notifyOwn(name, { title: "Rivals test", body: "Push notifications are working.", screen: "home" });
+  res.json({ ok: results.some((r) => r.status === 200), sent: results.length, failures: results.filter((r) => r.status !== 200).map((r) => r.reason || r.status) });
 });
 app.post("/api/push/unregister", (req, res) => {
   const token = String(req.body?.token ?? "").toLowerCase();

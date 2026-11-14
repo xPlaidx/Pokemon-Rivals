@@ -3,6 +3,15 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.12",
+    items: [
+      "Battles start faster: the screen wipe now begins the moment you tap while the battle is prepared behind it, and both Pokémon's pictures are loaded during the wipe.",
+      "The Home heading is now the time-of-day greeting (Good morning, afternoon, evening or night) instead of \"Trainer overview\".",
+      "New app versions now show up much sooner: Rivals checks when you open it, every 10 minutes while it is open, and right away when a new-version notification arrives.",
+      "New switch in Settings > Notifications: New app versions. When a new build is published you get a notification, and tapping it shows the update. There is also a Send a test notification button to check that push works.",
+    ],
+  },
+  {
     version: "0.1.11",
     items: [
       "Goals reward pills: the egg and incubator pictures are smaller and fit fully inside their pills instead of being cut off.",

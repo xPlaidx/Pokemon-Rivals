@@ -27,7 +27,7 @@ async function register(page, name) {
   await page.getByLabel("Password", { exact: true }).fill("test-password-1234");
   await page.getByRole("button", { name: "Begin your adventure" }).click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
 }
 async function noOverflow(page) {
@@ -69,7 +69,7 @@ test("phone flow: account, saved party, expedition, wild turn, bag and portrait/
   });
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await page
     .getByRole("navigation", { name: "Main navigation" })
@@ -106,7 +106,7 @@ test("phone flow: account, saved party, expedition, wild turn, bag and portrait/
   await page.getByRole("button", { name: "Run" }).click();
   await page.getByRole("button", { name: "Leave battle", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -207,7 +207,7 @@ test("guest needs no account or API and resumes local progress and battles", asy
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await page
     .getByRole("navigation", { name: "Main navigation" })
@@ -236,7 +236,7 @@ test("guest needs no account or API and resumes local progress and battles", asy
   await expect(page.locator(".hp-panel.ally footer")).toHaveText(hp);
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await page
     .getByRole("navigation", { name: "Main navigation" })
@@ -262,7 +262,7 @@ test("guest needs no account or API and resumes local progress and battles", asy
   await page.getByRole("button", { name: "Guest", exact: true }).click();
   await page.getByRole("button", { name: "Continue guest adventure" }).click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   expect(
     await page.evaluate(
@@ -287,7 +287,7 @@ test("local dashboard and box party transfers persist", async ({ page }) => {
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await expect(
     page.getByRole("timer", { name: /Tickets refresh/ }),
@@ -345,7 +345,7 @@ test("accessible presentation keeps navigation usable with larger text and reduc
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await page.evaluate(() => (document.documentElement.style.fontSize = "20px"));
   await noOverflow(page);
@@ -510,7 +510,7 @@ test("compact Home, palette persistence, owned-species tracking and research wor
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await page.evaluate(() => {
     const key = "rivals.guest.v1",
@@ -701,7 +701,7 @@ test("private hunt odds, tap-through party details, compact expeditions and batt
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await expect(page.locator("body")).not.toContainText(
     /shiny odds|1\/2,?048|1\/100|48\.7|bonus rolls/i,
@@ -795,7 +795,7 @@ test("Home header, full-page details and two-tap touch drag/drop storage", async
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Start expedition", exact: true }),
@@ -1276,7 +1276,7 @@ test("region browser covers Kanto, empty landmarks, habitat difficulty and six-m
     .getByRole("button", { name: "Play simulated", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview", exact: true }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/, exact: true }),
   ).toBeVisible();
   await page.evaluate(() => {
     const key = "rivals.simulated.v1",
@@ -1380,7 +1380,7 @@ test("offline research claims daily rewards once and legendary permits start ret
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview", exact: true }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/, exact: true }),
   ).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   await nav.getByRole("button", { name: "Expeditions", exact: true }).click();
@@ -1542,7 +1542,7 @@ test("Trainer levels, permanent Pokédex, approach unlocks and expedition back g
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   await expect(nav.getByRole("button")).toHaveCount(5);
@@ -1652,7 +1652,7 @@ test("Trainer levels, permanent Pokédex, approach unlocks and expedition back g
   });
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await nav.getByRole("button", { name: "Expeditions", exact: true }).click();
   await openArea(page, "Route 19");
@@ -1721,7 +1721,7 @@ test("Emerald battle music/effects play on first encounter, mute persists and ne
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Expeditions", exact: true }).click();
   await openArea(page, "Route 1");
@@ -1757,7 +1757,7 @@ test("Emerald battle music/effects play on first encounter, mute persists and ne
   ).not.toBeChecked();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Expeditions", exact: true }).click();
   await page.getByRole("button", { name: "Resume", exact: true }).click();
@@ -1818,7 +1818,7 @@ test("polished Home research wallet, quiet editable Collection, tracked state an
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   await page.evaluate(() => {
     const d = JSON.parse(localStorage.getItem("rivals.guest.v1"));
@@ -1999,7 +1999,7 @@ test("idle attempts confirm replacement, same-location attempts toast, and summa
     .getByRole("button", { name: "Play simulated", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   await nav.getByRole("button", { name: "Expeditions", exact: true }).click();

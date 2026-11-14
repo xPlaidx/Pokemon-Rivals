@@ -8,7 +8,7 @@ async function login(page) {
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
 }
 async function edgeBack(page, selector, offset = 120) {
@@ -37,7 +37,7 @@ async function edgeBack(page, selector, offset = 120) {
 }
 async function home(page) {
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible();
 }
 test("icon navigation, spacious Journal and Lab, Bag categories and persistent audio switch", async ({

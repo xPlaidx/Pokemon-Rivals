@@ -7,7 +7,10 @@ import { getServerUrl } from "./server-connection";
 
 const handler = () => window.webkit?.messageHandlers?.rivalsAppInfo;
 const DISMISSED_KEY = "rivals.update-later.v1";
-const RECHECK_MS = 6 * 3600 * 1000;
+// How soon a new release should show up: when the app comes to the front (if the last look was over a minute ago),
+// every 10 minutes while it is open, and immediately when a push says a new version is out.
+const RESUME_MS = 60 * 1000;
+const POLL_MS = 10 * 60 * 1000;
 
 // The installed native build number (CFBundleVersion). Falls back to the number baked into the web bundle.
 export async function installedBuild() {
@@ -44,6 +47,22 @@ const laterBuild = () => {
   }
 };
 
+// "View Update" counts as handled for an hour, so the steady checks don't nag while the install is under way.
+const VIEWED_KEY = "rivals.update-viewed.v1";
+const markViewed = (build) => {
+  try {
+    localStorage.setItem(VIEWED_KEY, JSON.stringify({ build, at: Date.now() }));
+  } catch {}
+};
+const recentlyViewed = (build) => {
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEWED_KEY) || "null");
+    return !!v && v.build === build && Date.now() - v.at < 3600 * 1000;
+  } catch {
+    return false;
+  }
+};
+
 export async function openInstallPage(url) {
   try {
     if (handler() && (await handler().postMessage({ action: "open", url }))) return true;
@@ -63,31 +82,46 @@ export function useAppUpdate({ hold = false } = {}) {
   const [checking, setChecking] = useState(false);
   const [pending, setPending] = useState(null);
   const last = useRef(0);
-  const run = useCallback(async (manual) => {
+  // mode: false = automatic (waits for a quiet moment, respects Later), true = a manual check (always answers),
+  // "tap" = the player tapped an update notification (shows the prompt if there is something newer, otherwise nothing).
+  const run = useCallback(async (mode) => {
     if (!getServerUrl()) return;
     last.current = Date.now();
-    if (manual) setChecking(true);
+    if (mode === true) setChecking(true);
     const [result, build] = await Promise.all([fetchLatestUpdate(), installedBuild()]);
-    if (manual) setChecking(false);
+    if (mode === true) setChecking(false);
     const newer = result.ok && isNewerBuild(result.update, build);
-    if (manual) setPrompt(newer ? { kind: "available", update: result.update } : { kind: result.ok ? "current" : "failed" });
-    else if (newer && result.update.build > laterBuild()) setPending(result.update);
+    if (mode === true) setPrompt(newer ? { kind: "available", update: result.update } : { kind: result.ok ? "current" : "failed" });
+    else if (mode === "tap") {
+      if (newer) setPrompt({ kind: "available", update: result.update });
+    } else if (newer && result.update.build > laterBuild()) setPending(result.update);
   }, []);
-  // On launch (a few seconds in, so start-up is never slowed) and when the app comes back after a while.
+  // On launch (a few seconds in, so start-up is never slowed), when the app comes back, on a steady timer while it is
+  // open, and when a push or a tapped notification says a new version is out.
   useEffect(() => {
     if (!getServerUrl()) return;
     const t = setTimeout(() => run(false), 4000);
-    const back = () => document.visibilityState === "visible" && Date.now() - last.current > RECHECK_MS && run(false);
+    const visible = () => document.visibilityState === "visible";
+    const back = () => visible() && Date.now() - last.current > RESUME_MS && run(false);
+    const poll = setInterval(() => visible() && run(false), POLL_MS);
+    const hint = () => run(false); // a push arrived while the app was open
+    const tapped = () => run("tap");
     document.addEventListener("visibilitychange", back);
+    window.addEventListener("rivals:update-hint", hint);
+    window.addEventListener("rivals:check-update", tapped);
     return () => {
       clearTimeout(t);
+      clearInterval(poll);
       document.removeEventListener("visibilitychange", back);
+      window.removeEventListener("rivals:update-hint", hint);
+      window.removeEventListener("rivals:check-update", tapped);
     };
   }, [run]);
   // The automatic prompt waits for a quiet moment.
   useEffect(() => {
     if (pending && !hold && !prompt) {
-      setPrompt({ kind: "available", update: pending });
+      // Checked again here (not just when found): the player may have answered while it waited.
+      if (pending.build > laterBuild() && !recentlyViewed(pending.build)) setPrompt({ kind: "available", update: pending });
       setPending(null);
     }
   }, [pending, hold, prompt]);
@@ -100,7 +134,10 @@ export function useAppUpdate({ hold = false } = {}) {
     setPrompt(null);
   }, [prompt]);
   const view = useCallback(async () => {
-    if (prompt?.update) await openInstallPage(prompt.update.url);
+    if (prompt?.update) {
+      markViewed(prompt.update.build);
+      await openInstallPage(prompt.update.url);
+    }
     setPrompt(null);
   }, [prompt]);
   return { prompt, checking, check: () => run(true), later, view, supported: !!getServerUrl() };

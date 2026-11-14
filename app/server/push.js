@@ -19,8 +19,8 @@ export function configurePush(dataDir, env = process.env) {
   if (env.NODE_ENV === "test" && env.RIVALS_APNS_FAKE)
     return {
       fake: true,
-      transport: async (_device, payload, token) => {
-        appendFileSync(env.RIVALS_APNS_FAKE, JSON.stringify({ token, ...payload }) + "\n");
+      transport: async (_device, payload, token, options) => {
+        appendFileSync(env.RIVALS_APNS_FAKE, JSON.stringify({ token, ...payload, ...(options?.collapseId ? { collapseId: options.collapseId } : {}) }) + "\n");
         return { status: 200 };
       },
     };
@@ -49,7 +49,7 @@ export function providerToken(config, now = Date.now()) {
 }
 
 // One request to Apple. Resolves { status, reason } and never throws.
-function apnsRequest(config, jwt, deviceToken, body) {
+function apnsRequest(config, jwt, deviceToken, body, { collapseId } = {}) {
   return new Promise((resolve) => {
     let done = false;
     const finish = (value) => {
@@ -71,6 +71,7 @@ function apnsRequest(config, jwt, deviceToken, body) {
       "apns-push-type": "alert",
       "apns-priority": "10",
       "content-type": "application/json",
+      ...(collapseId ? { "apns-collapse-id": String(collapseId).slice(0, 64) } : {}),
     });
     let status = 0,
       data = "";
@@ -101,10 +102,18 @@ export function createPush(db, config, { now = Date.now, log = console } = {}) {
     );
     CREATE INDEX IF NOT EXISTS push_tokens_name ON push_tokens(name);
   `);
+  // Which kinds of push each phone wants (friend requests/challenges, app updates). Older databases get the columns.
+  for (const column of ["friends", "updates"]) {
+    try {
+      db.exec(`ALTER TABLE push_tokens ADD COLUMN ${column} INTEGER NOT NULL DEFAULT 1`);
+    } catch {}
+  }
   const upsert = db.prepare(
-    "INSERT INTO push_tokens (token,name,updated_at) VALUES (?,?,?) ON CONFLICT(token) DO UPDATE SET name=excluded.name, updated_at=excluded.updated_at",
+    "INSERT INTO push_tokens (token,name,updated_at,friends,updates) VALUES (?,?,?,?,?) ON CONFLICT(token) DO UPDATE SET name=excluded.name, updated_at=excluded.updated_at, friends=excluded.friends, updates=excluded.updates",
   );
-  const forName = db.prepare("SELECT token FROM push_tokens WHERE name=?");
+  const forName = db.prepare("SELECT token FROM push_tokens WHERE name=? AND friends=1");
+  const forNameAny = db.prepare("SELECT token FROM push_tokens WHERE name=?");
+  const forUpdates = db.prepare("SELECT token FROM push_tokens WHERE updates=1");
   const drop = db.prepare("DELETE FROM push_tokens WHERE token=?");
   const dropName = db.prepare("DELETE FROM push_tokens WHERE name=?");
   let cached = { at: 0, jwt: "" };
@@ -113,31 +122,46 @@ export function createPush(db, config, { now = Date.now, log = console } = {}) {
     if (!cached.jwt || t - cached.at > 40 * 60_000) cached = { at: t, jwt: providerToken(config, t) };
     return cached.jwt;
   };
-  const transport = config?.transport || ((device, payload) => apnsRequest(config, jwt(), device, payload));
+  async function deliver(rows, { title, body, screen = "home", kind, build }, { collapseId } = {}) {
+    if (!config) return [];
+    const payload = { aps: { alert: { title, body }, sound: "default", "thread-id": "rivals" }, screen };
+    if (kind) payload.kind = kind;
+    if (build) payload.build = build;
+    return Promise.all(
+      rows.map(async ({ token }) => {
+        try {
+          const result = await transport(token, payload, token, { collapseId });
+          if (result.status === 410 || DEAD.has(result.reason)) drop.run(token);
+          else if (result.status !== 200) log.error?.(`Push failed (${result.status} ${result.reason || ""})`);
+          return result;
+        } catch (error) {
+          log.error?.("Push failed:", error.message);
+          return { status: 0, reason: error.message };
+        }
+      }),
+    );
+  }
+  const transport = config?.transport || ((device, payload, _token, options) => apnsRequest(config, jwt(), device, payload, options));
   return {
     configured: !!config,
     // A phone belongs to one trainer at a time: signing in as someone else moves the token.
-    register: (name, token) => void upsert.run(token, name, now()),
+    register: (name, token, { friends = true, updates = true } = {}) => void upsert.run(token, name, now(), friends ? 1 : 0, updates ? 1 : 0),
     unregister: (token) => void drop.run(token),
     forget: (name) => void dropName.run(name),
-    tokensFor: (name) => forName.all(name).map((r) => r.token),
-    // Sends to every phone this trainer registered. Fire and forget: a failure never breaks the game action.
-    notify(name, { title, body, screen = "home" }) {
-      if (!config) return Promise.resolve([]);
-      const payload = { aps: { alert: { title, body }, sound: "default", "thread-id": "rivals" }, screen };
-      return Promise.all(
-        forName.all(name).map(async ({ token }) => {
-          try {
-            const result = await transport(token, payload, token);
-            if (result.status === 410 || DEAD.has(result.reason)) drop.run(token);
-            else if (result.status !== 200) log.error?.(`Push failed (${result.status} ${result.reason || ""})`);
-            return result;
-          } catch (error) {
-            log.error?.("Push failed:", error.message);
-            return { status: 0, reason: error.message };
-          }
-        }),
-      );
+    tokensFor: (name) => forNameAny.all(name).map((r) => r.token),
+    count: () => db.prepare("SELECT COUNT(*) AS n FROM push_tokens").get().n,
+    updateCount: () => forUpdates.all().length,
+    // Sends to every phone this trainer registered for friend pushes. Fire and forget: a failure never breaks the game action.
+    notify(name, message, options) {
+      return deliver(forName.all(name), message, options);
+    },
+    // A trainer's own phones, whatever they opted into (the "send a test" button).
+    notifyOwn(name, message, options) {
+      return deliver(forNameAny.all(name), message, options);
+    },
+    // Every phone that asked for app-update pushes (the same message is sent once per phone).
+    notifyUpdates(message, options) {
+      return deliver(forUpdates.all(), message, options);
     },
   };
 }

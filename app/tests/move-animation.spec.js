@@ -25,7 +25,7 @@ for (const [species, move, kind] of [
       .getByRole("button", { name: "Play as guest", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Trainer overview" }),
+      page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
     ).toBeVisible();
     await skipWelcome(page);
     await page.evaluate((species) => {

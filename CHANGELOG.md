@@ -2,6 +2,13 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.12 (Nov 14, 2026)
+
+- Battles start faster: the screen wipe now begins the moment you tap while the battle is prepared behind it, and both Pokémon's pictures are loaded during the wipe.
+- The Home heading is now the time-of-day greeting (Good morning, afternoon, evening or night) instead of "Trainer overview".
+- New app versions now show up much sooner: Rivals checks when you open it, every 10 minutes while it is open, and right away when a new-version notification arrives.
+- New switch in Settings > Notifications: New app versions. When a new build is published you get a notification, and tapping it shows the update. There is also a Send a test notification button to check that push works.
+
 ## Beta 0.1.11 (Nov 14, 2026)
 
 - Goals reward pills: the egg and incubator pictures are smaller and fit fully inside their pills instead of being cut off.

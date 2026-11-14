@@ -11,6 +11,8 @@ import { useGamePreferences } from "./game-preferences";
 import { expFillSound } from "./polish";
 import { speciesData } from "../shared/game-data.js";
 import { EFFECT_SIZES as effects } from "./move-animation";
+import { spriteId, spriteUrl } from "./sprites";
+import entryFrames from "./emerald-entry-frames.json";
 import {
   CartridgeCanvas,
   drawDialogue,
@@ -48,6 +50,7 @@ function warmBattleAssets() {
     "items/poke_ball.png",
     "items/great_ball.png",
     "inventory/ultra_ball.png",
+    "battle/anims/atlas.png",
     ...Object.keys(effects).map((name) => `battle/effects/${name}.png`),
   ];
   for (const file of files) {
@@ -57,6 +60,35 @@ function warmBattleAssets() {
     image.decode?.().catch(() => {});
     warmed.push(image);
   }
+}
+// Fetches and decodes the pictures one particular battle will ask the arena for (both Pokémon, the opponent's
+// entrance sheet, the trainer picture, the field), so they are in memory by the time Phaser loads them. Resolves
+// when they are decoded, or when one fails (it never rejects).
+export function warmForBattle(battle) {
+  const base = import.meta.env.BASE_URL;
+  const urls = [];
+  const { self, opponent } = battle || {};
+  if (opponent) {
+    urls.push(spriteUrl(opponent.species, { back: false, shiny: opponent.shiny }));
+    if (entryFrames[spriteId(opponent.species)])
+      urls.push(`${base}sprites/pet${opponent.shiny ? "-shiny" : ""}/${spriteId(opponent.species)}.png`);
+  }
+  if (self) urls.push(spriteUrl(self.species, { back: true, shiny: self.shiny }));
+  if (battle?.trainer?.pic) urls.push(`${base}emerald/trainers/${battle.trainer.pic}`.replace(/(\.png)?$/, ".png"));
+  urls.push(`${base}emerald/battle/${battle?.environment?.background || "tall-grass"}.png`);
+  return Promise.all(
+    urls.map(
+      (url) =>
+        new Promise((resolve) => {
+          const image = new Image();
+          image.decoding = "async";
+          image.onload = image.onerror = () => resolve();
+          image.src = url;
+          image.decode?.().then(resolve, resolve);
+          warmed.push(image);
+        }),
+    ),
+  );
 }
 export function preloadBattle() {
   const timer = setTimeout(() => {

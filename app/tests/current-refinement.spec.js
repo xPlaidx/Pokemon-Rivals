@@ -8,7 +8,7 @@ async function login(page) {
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible({ timeout: 30000 });
 }
 async function seed(page) {
@@ -507,7 +507,7 @@ test("nested back swipes return one screen at a time", async ({ page }) => {
   const lab = await page.locator(".oak-lab").boundingBox();
   await swipe(page, lab.x + 50, lab.y + 70);
   await expect(
-    page.getByRole("heading", { name: "Trainer overview" }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
   ).toBeVisible({ timeout: 15000 });
 });
 
