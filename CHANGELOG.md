@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.09 (Nov 13, 2026)
+
+- New update prompt: when a newer build is available, Rivals shows Update available with the release notes, View Update (opens the install page in Safari) and Later. There is also Settings > Help > Check for Updates. It works without signing in, never blocks the app, and updates are optional.
+- Friends can now install and update Rivals straight from Safari on their iPhone, using the install page the owner shares.
+- Server: over-the-air install page, manifest and publish script (see `app/docs/OTA_INSTALL.md`).
+
 ## Beta 0.1.08 (Nov 13, 2026)
 
 - Signed with the project's own **Pokemon Rivals** Ad Hoc profile (Push Notifications enabled for `dev.rivals.prototype`). No gameplay changes from 0.1.07, which you should replace with this build.

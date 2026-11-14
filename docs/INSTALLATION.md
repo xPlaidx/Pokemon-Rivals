@@ -36,7 +36,20 @@ Connect the iPhone by USB, unlock it, and tap **Trust This Computer** if prompte
 2. Add the device to the **Pokemon Rivals** provisioning profile (edit the profile, tick the new device, save and regenerate it). ([Apple's Ad Hoc profile guide](https://developer.apple.com/help/account/provisioning-profiles/create-an-ad-hoc-provisioning-profile/))
 3. Export a **fresh `.ipa`** from Xcode with that profile (method **Ad Hoc**), then attach it to the release. An IPA built before a device was added will not install on that device.
 
-## Step 2: Install Rivals from a Mac or Windows PC (Sideloadly)
+## Step 2 (easiest): Install from Safari on your iPhone
+
+Once your device is in the build's profile (Step 1) and the project owner has published the build:
+
+1. Open the install page the owner gave you (for example `https://edith.tailfa5a02.ts.net:10000/install`) in **Safari**. The host is reachable only while **Tailscale** is connected on your phone.
+2. Enter the **install code** the owner gave you and tap **Get Rivals**, then **Install Rivals**, then **Install** when iOS asks.
+3. If prompted, turn on **Settings → Privacy & Security → Developer Mode**, restart, and confirm.
+4. Open **Rivals** from the Home Screen.
+
+**Updating:** Rivals tells you when a newer build is available (**Update available** at launch, or **Settings → Help → Check for Updates**). Tap **View Update**, then **Install Rivals** again. Install over the existing app; do not delete it first, so your save is kept.
+
+The Sideloadly method below is the fallback if Safari install isn't working.
+
+## Step 2 (alternative): Install from a Mac or Windows PC (Sideloadly)
 
 1. Install **Sideloadly** from <https://sideloadly.io/#download>. On Windows, follow its download page's instructions for the web versions of iTunes and iCloud.
 2. Connect and unlock the iPhone, select it in Sideloadly, and drag in the new Rivals `.ipa`.

@@ -91,6 +91,10 @@ npm run test:ui    # Playwright UI tests
 
 `npm run host` starts the server for friends (all interfaces, a data folder outside the repo, the Capacitor origin allowed). It exposes `/api/health` for monitoring. iOS requires HTTPS for non-local hosts, so a tunnel or HTTPS proxy is needed for phones. Accounts use salted scrypt password hashes.
 
+### Over-the-air installs and update notices
+
+`scripts/publish-ota.mjs` publishes a signed Ad Hoc IPA to the server so friends can install and update from Safari, and the app's update check reads the latest published build. Signing stays on the owner's Mac; the server only stores the IPA, a manifest and release notes. See [`app/docs/OTA_INSTALL.md`](../app/docs/OTA_INSTALL.md) (runbook) and [`app/docs/UPDATES.md`](../app/docs/UPDATES.md).
+
 ### Push notifications (friend requests and challenges)
 
 The server can send real push notifications through Apple's push service. Create an APNs auth key in the Apple Developer account, save it as `.apns-key.p8` in the server's data folder, and set `RIVALS_APNS_KEY_ID`, `RIVALS_APNS_TEAM_ID` and `RIVALS_APNS_ENV`. **Ad Hoc and TestFlight builds use Apple's production push service, so set `RIVALS_APNS_ENV=production`** (`sandbox` is only for builds run straight from Xcode). `/api/health` reports `"push": true` when it is configured. Step by step: [`app/docs/PUSH_SETUP.md`](../app/docs/PUSH_SETUP.md).
