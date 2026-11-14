@@ -3,6 +3,12 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.08",
+    items: [
+      "This build is signed with the project's own Pokemon Rivals Ad Hoc profile, with push notifications enabled. No gameplay changes from 0.1.07.",
+    ],
+  },
+  {
     version: "0.1.07",
     items: [
       "Friend requests, accepted requests and battle challenges can now reach you as real iPhone notifications, even when the app is closed. Turn on Settings > Notifications > App Notifications; there's a new \"Friend requests & challenges\" switch. (The game server needs push set up for this.)",

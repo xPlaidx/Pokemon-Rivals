@@ -3,5 +3,7 @@
 <plist version="1.0"><dict>
 <key>method</key><string>ad-hoc</string>
 <key>teamID</key><string>YJPE549SGN</string>
-<key>signingStyle</key><string>automatic</string>
+<key>signingStyle</key><string>manual</string>
+<key>signingCertificate</key><string>E0BC3A33AF28C56BE65CEAA1561AF6CC0E885A9B</string>
+<key>provisioningProfiles</key><dict><key>dev.rivals.prototype</key><string>Pokemon Rivals</string></dict>
 </dict></plist>
