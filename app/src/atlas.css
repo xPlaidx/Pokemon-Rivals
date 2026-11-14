@@ -10726,8 +10726,9 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 
 /* Goals: "New" badge keeps clear of the title; reward chip art stays inside its pill; perk chips read as gold, not grey */
 .quest-titles h2 .new-quest-badge { margin-left: 10px; vertical-align: 2px; }
-.reward-chip-icon { width: 24px; height: 24px; overflow: hidden; flex: none; }
-.reward-chip-icon .egg-art, .reward-chip-icon .incubator-art { width: 22px !important; height: 22px !important; display: grid; place-items: center; }
-.reward-chip-icon .egg-art img, .reward-chip-icon .incubator-art svg { max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; }
+.reward-chip-icon { width: 24px; height: 24px; flex: none; }
+.reward-chip-icon .egg-art, .reward-chip-icon .incubator-art { width: 18px !important; height: 18px !important; display: grid; place-items: center; overflow: visible; }
+.reward-chip-icon .egg-art img { width: 100%; height: 100%; max-width: none; object-fit: contain; }
+.reward-chip-icon .incubator-art svg { width: 100%; height: 100%; }
 .reward-chip[data-kind="perk"], .reward-chip[data-kind="egg"] { background: color-mix(in srgb, #ffb347 22%, var(--well)); border-color: color-mix(in srgb, #ffb347 45%, var(--line)); }
 .reward-chip[data-kind="perk"] .reward-chip-name, .reward-chip[data-kind="egg"] .reward-chip-name { color: var(--text); }

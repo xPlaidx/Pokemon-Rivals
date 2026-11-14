@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.11 (Nov 14, 2026)
+
+- Goals reward pills: the egg and incubator pictures are smaller and fit fully inside their pills instead of being cut off.
+- Better egg odds is shown as just "Better egg odds" in Goals, Oak's lab and claim popups, without a level number.
+- Reward pills for egg odds and incubator upgrades are gold, so they stand out from the grey ones.
+
 ## Beta 0.1.10 (Nov 14, 2026)
 
 - The green dot on Home's Journal and Goals cards is now one consistent style (same size, colour, glow and position beside the arrow), and "N ready" on Goals sits neatly at the right edge.

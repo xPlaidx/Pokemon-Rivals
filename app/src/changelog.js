@@ -3,6 +3,14 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.11",
+    items: [
+      "Goals reward pills: the egg and incubator pictures are smaller and fit fully inside their pills instead of being cut off.",
+      "Better egg odds is shown as just \"Better egg odds\" in Goals, Oak's lab and claim popups, without a level number.",
+      "Reward pills for egg odds and incubator upgrades are gold, so they stand out from the grey ones.",
+    ],
+  },
+  {
     version: "0.1.10",
     items: [
       "The green dot on Home's Journal and Goals cards is now one consistent style (same size, colour, glow and position beside the arrow), and \"N ready\" on Goals sits neatly at the right edge.",

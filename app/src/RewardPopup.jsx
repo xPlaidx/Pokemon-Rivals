@@ -39,7 +39,7 @@ export function rewardDetails(
   const had = new Set((before.eggs?.list || []).map((e) => e.id));
   for (const e of after.eggs?.list || [])
     if (!had.has(e.id)) rows.push(`${e.tier[0].toUpperCase() + e.tier.slice(1)} egg`);
-  if ((after.eggs?.luck || 0) > (before.eggs?.luck || 0)) rows.push(`Better egg odds (level ${after.eggs.luck + 1})`);
+  if ((after.eggs?.luck || 0) > (before.eggs?.luck || 0)) rows.push(`Better egg odds`);
   if ((after.eggs?.incubator || 0) > (before.eggs?.incubator || 0)) {
     const g = INCUBATOR_GRADES[after.eggs.incubator];
     rows.push(`${g.name} incubators: eggs hatch ${g.speed >= 2 ? "twice as fast" : `${Math.round((g.speed - 1) * 100)}% faster`}`);

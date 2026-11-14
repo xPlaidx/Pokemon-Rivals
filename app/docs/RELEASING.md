@@ -1,0 +1,83 @@
+# Releasing: one command
+
+`scripts/release-to-edith.sh` builds and signs **one** Ad Hoc IPA on your Mac and publishes that exact file to GitHub
+Releases and to Edith. Ordinary Xcode and Simulator builds never do any of this.
+
+```
+scripts/release-to-edith.sh --dry-run                       # build + validate everything, publish nothing
+scripts/release-to-edith.sh --release 0.1.11                # a real release of exactly 0.1.11
+scripts/release-to-edith.sh --release 0.1.11 --resume DIR   # finish a stopped release with the same IPA
+```
+
+A real release needs `--release <version>`, and that version must equal `MARKETING_VERSION`. With neither `--dry-run` nor
+`--release` the script refuses to run.
+
+## Before you run it
+
+1. Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` (the build number must beat Edith's live build; the update
+   check compares build numbers).
+2. Add the entry to `src/changelog.js` (`version: "0.1.11"`) and a `## Beta 0.1.11 (date)` section to the repository's
+   `CHANGELOG.md` (the GitHub release notes come from it).
+3. Run `--dry-run` first.
+
+## What it does
+
+1. **Preflight** (changes nothing): GitHub CLI signed in with write access; `ssh -o BatchMode=yes jared@edith true`;
+   Edith's data folder writable; the Keychain item present; the Apple Distribution certificate and the "Pokemon Rivals"
+   profile installed; version, build and changelog agree; the build is newer than Edith's live `/app-update/ios.json`;
+   the tag `v<version>` and its GitHub release do not exist yet.
+2. **Source revision.** From the development copy, it syncs into the `Pokemon-Rivals` clone's `app/`, commits locally and
+   builds from `git archive` of **that commit**, so the tag identifies exactly what was built. (Run from the clone's own
+   `app/` folder instead, and it uses the clone's HEAD, which must be committed.)
+3. `npm ci`, `npm test`, `npm run ios:sync`, then `xcodebuild archive` (project `ios/App/App.xcodeproj`, scheme `App`,
+   Release, `generic/platform=iOS`) and `-exportArchive` with `ios/App/export-options.plist`. The archive and the single
+   IPA go into `~/Rivals-Releases/<version>-b<build>-<time>/` (override with `RIVALS_RELEASE_ROOT`); the path and SHA-256
+   are printed. `scripts/publish-ota.mjs --dry-run` validates the IPA (bundle ID, team, version/build, signature,
+   profile name, device count, expiry).
+4. **GitHub.** Pushes the commit to `main`, pushes the annotated tag `v<version>`, creates a **draft** release with notes
+   from `CHANGELOG.md`, attaches the IPA (an existing asset is verified by SHA-256 instead).
+5. **Edith.** Runs `publish-ota.mjs` with `--public-url` and `--dest` (HTTPS checks stay on): uploads, probes the staged
+   manifest and IPA over HTTPS with the install code, then makes the build latest. The script then checks that
+   `/app-update/ios.json` reports the expected build.
+6. **Publishes the GitHub draft** only after Edith checked out.
+7. Prints the source commit, release link, version, build, IPA path, SHA-256 and Edith's feed result.
+
+`--dry-run` does steps 1 to 3 (building from a snapshot of the source instead of a commit) and stops. It exits 3 and
+lists the prerequisites if a real release would be blocked.
+
+## If it stops part-way
+
+The script prints what is already live (tag, draft, asset, Edith) and the exact command to resume, for example:
+
+```
+scripts/release-to-edith.sh --release 0.1.11 --resume ~/Rivals-Releases/0.1.11-b117-20261115-101500
+```
+
+Resuming never rebuilds: it re-checks the saved IPA's SHA-256 and continues with the same file. Edith already live and
+GitHub failed? Resume finishes GitHub with that IPA. A build that is already live on Edith is skipped. To undo an Edith
+publish use `node scripts/publish-ota.mjs --rollback --dest "$RIVALS_OTA_DEST"` (see `OTA_INSTALL.md`: phones already on the
+new build are not downgraded).
+
+## One-time prerequisites
+
+- **GitHub:** `gh auth login` (account with write access to `xPlaidx/Pokemon-Rivals`).
+- **SSH to Edith:** key login for `jared@edith` (tailnet connected).
+- **Edith folder permissions:** the publisher writes into the server's data folder
+  `/var/lib/pelican/volumes/289a96bc-e0b2-40ed-8aff-cd42ea553aa0/persistent-data`, which belongs to the `pelican` user. If
+  `jared` can't write there, grant it once on Edith (needs sudo):
+  ```
+  ssh -t jared@edith 'sudo setfacl -m u:jared:x /var/lib/pelican/volumes && sudo setfacl -R -m u:jared:rwX,d:u:jared:rwX /var/lib/pelican/volumes/289a96bc-e0b2-40ed-8aff-cd42ea553aa0/persistent-data/releases'
+  ```
+- **Install code in the login Keychain** (service `Rivals Edith OTA`, account `rivals-ota`). It must equal the server's
+  `RIVALS_INSTALL_CODE`. Add it without echoing it:
+  ```
+  security add-generic-password -s "Rivals Edith OTA" -a rivals-ota -w
+  ```
+  The script reads it only for the Edith upload and passes it to the publisher through the environment; it is never
+  printed, logged, put on a command line, written to a file, or sent to GitHub.
+- **Signing:** the Apple Distribution certificate named in `export-options.plist` and the "Pokemon Rivals" Ad Hoc profile
+  (friends' devices must be in the profile *before* the build).
+
+## Overrides
+
+`RIVALS_PUBLIC_URL`, `RIVALS_OTA_DEST`, `RIVALS_GH_REPO`, `RIVALS_REPO` (the clone), `RIVALS_RELEASE_ROOT`.
