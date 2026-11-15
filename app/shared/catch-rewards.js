@@ -1,6 +1,7 @@
 import { LEGENDARIES } from "./research-quests.js";
 import { awardWildResearch } from "./trainer-actions.js";
 import { awardBattleXp } from "./wild-result.js";
+import { CATCH_XP_MULTIPLIER } from "./idle-bonus.js";
 import { spendBudget } from "./active-budget.js";
 import { ensureItems } from "./items.js";
 
@@ -10,7 +11,7 @@ const isLegendary = (species) => LEGENDARIES.some((l) => l.species === species);
  * Rewards for a successful catch. Call before the Pokédex is updated.
  * - First catch of a species: 20 research, no rare candy.
  * - Another copy of an owned species: 10 research and 1 rare candy.
- * - Every catch: cartridge experience for the Pokémon that fought.
+ * - Every catch: half the cartridge experience of a win for the Pokémon that fought.
  * Every catch is kept with its own stats, except a second legendary (only one
  * of each can be owned), which pays the duplicate rewards instead.
  */
@@ -29,7 +30,8 @@ export function applyCatchRewards(p, wild, participants = []) {
   const candy = first || !spendBudget(p, "items") ? 0 : 1;
   ensureItems(p);
   p.items.rarecandy = (p.items.rarecandy || 0) + candy;
-  const xp = awardBattleXp(p, wild, participants);
+  // A catch pays half the EXP of a win (so the Exp. Share on others is a quarter).
+  const xp = awardBattleXp(p, wild, participants, CATCH_XP_MULTIPLIER);
   return { first, keep, research, candy, xp };
 }
 

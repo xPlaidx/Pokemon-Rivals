@@ -17,7 +17,7 @@ import {
 import { recordResearch, ensureResearch } from "./research-quests.js";
 import { oakIdleResolved } from "./oak-requests.js";
 import { idleEggRoll } from "./eggs.js";
-import { idleBonus, NO_BONUS, rarityShare } from "./idle-bonus.js";
+import { idleBonus, NO_BONUS, rarityShare, IDLE_PARTY_MAX, CATCH_XP_MULTIPLIER } from "./idle-bonus.js";
 import { conditionNow, STATUS_MS, freezeCondition, releaseConditionHold, healWholeParty } from "./condition.js";
 import { assertArea, encounterFor, tablesFor } from "./expeditions.js";
 import { randomTraits, abilityFor, awardEVs } from "./individuals.js";
@@ -150,6 +150,7 @@ export function startIdle(
     chosen = ids.map((id) => p.party.find((c) => c.id === id));
   } else chosen = inParty; // an older app sends no team: everyone goes and nobody is locked away
   if (!chosen.length) throw Error("Choose at least one Pokémon to send.");
+  if (chosen.length > IDLE_PARTY_MAX) throw Error(`An Expedition Party has at most ${IDLE_PARTY_MAX} Pokémon.`);
   if (picked && inParty.length > 1 && inParty.every((c) => chosen.some((x) => x.id === c.id))) throw Error("Keep at least one Pokémon home to play with.");
   const team = chosen.map(copy);
   const bonus = idleBonus(team, body.region, body.method || area.defaultMethod);
@@ -501,15 +502,24 @@ export function settleIdle(
         awardEVs({ party: team }, species, [...participants]);
         awardEVs(draft, species, [...participants]);
       }
-      const xp = defeated || caught ? Math.round(30 * bonus.xp) : 0;
-      summary.xp += xp;
-      for (const c of team) {
-        earned[c.id].push({
-          xp,
-          encounter: index + 1,
-          conscious: conditions[c.id].hp > 0,
-        });
-        idleGrowth(c, xp, conditions[c.id], dex, summary.evolutions, index + 1);
+      // Cartridge experience, as in active play: base experience x the wild Pokémon's level / (7 x the Pokémon that
+      // fought), with the type bonus on top. Only Pokémon still standing earn it (and count in the split); the
+      // others on the team get half of a fighter's share (Exp. Share). Fainted Pokémon get nothing.
+      let xp = 0;
+      if (defeated || caught) {
+        const base = speciesData(wild.species)?.baseExperience ?? 65,
+          standing = team.filter((c) => conditions[c.id].hp > 0),
+          fought = standing.filter((c) => participants.has(c.id)),
+          n = Math.max(1, fought.length);
+        xp = Math.floor((base * wild.level * bonus.xp * (caught ? CATCH_XP_MULTIPLIER : 1)) / (7 * n));
+        summary.xp += xp;
+        const share = Math.floor(xp / 2);
+        for (const c of standing) {
+          const amount = participants.has(c.id) || !fought.length ? xp : share;
+          if (amount <= 0) continue;
+          earned[c.id].push({ xp: amount, encounter: index + 1, conscious: true });
+          idleGrowth(c, amount, conditions[c.id], dex, summary.evolutions, index + 1);
+        }
       }
       if (team.every((c) => conditions[c.id].hp <= 0)) {
         summary.reason = "Party fainted";
@@ -617,11 +627,12 @@ export function settleIdle(
           false,
         );
         summary.xp += report.xp;
-        for (const c of team)
+        // Only the Pokémon that fought earn it (fainted ones get nothing).
+        for (const c of fighters)
           earned[c.id].push({
             xp: report.xp,
             encounter: count + 1,
-            conscious: conditions[c.id].hp > 0,
+            conscious: true,
           });
         for (const mon of trainer.party)
           recordResearch(

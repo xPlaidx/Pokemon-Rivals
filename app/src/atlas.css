@@ -10983,3 +10983,7 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .ix-row.on .ix-radio { background: var(--accent); border-color: var(--accent); }
 .idle-modal .panel-heading .info-button { margin-left: 8px; margin-right: auto; flex: none; }
 .idle-modal > .btn.primary, .idle-modal .btn.primary { width: 100%; }
+.ix-row-name small { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.ix-row .ix-fit { margin-left: auto; font-style: normal; font-size: 0.74rem; font-weight: 800; color: var(--accent); white-space: nowrap; }
+.ix-find { width: 100%; min-height: 40px; box-sizing: border-box; margin: 4px 0 2px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--well); color: var(--text); font: inherit; }
+.ix-row:disabled { opacity: 0.4; }

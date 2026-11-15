@@ -1,6 +1,7 @@
 import { experienceNeeded } from "../shared/pokemon-growth.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
 import { test } from "node:test";
+import { speciesData } from "../shared/game-data.js";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { Battle, Dex } from "@pkmn/sim";
@@ -469,6 +470,28 @@ test("idle can send a Pokémon from the collection that is not in the party", ()
   p.teamIds = ["m0"];
   startIdle(p, { region: "forest", team: ["m1"] }, 100, "s", 1);
   assert.deepEqual([...awayIds(p)], ["m1"]);
+});
+test("an Expedition Party has at most 6 Pokémon", () => {
+  const p = withParty("Charmander", "Pidgey", "Rattata", "Spearow", "Mankey", "Bulbasaur", "Butterfree", "Squirtle");
+  p.teamIds = ["m0"];
+  assert.throws(() => startIdle(p, { region: "forest", team: ["m0", "m1", "m2", "m3", "m4", "m5", "m6"] }, 100, "s", 1), /at most 6/);
+  startIdle(p, { region: "forest", team: ["m1", "m2", "m3", "m4", "m5", "m6"] }, 100, "s", 1);
+  assert.equal(p.idleExpedition.team.length, 6);
+});
+test("idle wild EXP follows the cartridge: base experience x wild level / 7 for a lone fighter, plus the type bonus", () => {
+  const p = player();
+  startIdle(p, { region: "forest", balls: 3 }, 100, "exp-test", 99);
+  const bonus = p.idleExpedition.bonus.xp;
+  settleIdle(p, engine, 100 + IDLE_DURATION);
+  const s = p.idleSummary;
+  const wins = s.encounters.filter((e) => e.result === "Caught" || e.result === "Defeated");
+  assert.ok(wins.length > 0, "the test needs some wins");
+  const expected = wins.reduce(
+    (sum, e) => sum + Math.floor(((speciesData(e.species)?.baseExperience ?? 65) * e.level * bonus * (e.result === "Caught" ? 0.5 : 1)) / 7),
+    0,
+  );
+  const trainerXp = s.trainer?.won ? s.trainer.xp : 0;
+  assert.ok(Math.abs(s.xp - trainerXp - expected) <= wins.length, `wild EXP ${s.xp - trainerXp} vs cartridge ${expected}`);
 });
 test("an older app that sends no team still sends everyone and locks nobody away", () => {
   const p = withParty("Charmander", "Pidgey");

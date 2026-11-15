@@ -2,6 +2,14 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.22 (Nov 15, 2026)
+
+- Idle expedition EXP now follows the cartridge: base EXP x the wild Pokémon's level / (7 x the Pokémon that fought), with your type bonus on top. Only Pokémon still standing earn EXP, fainted ones get none, and standing Pokémon that did not fight get half a fighter's share.
+- Catches pay half the EXP of a win, in active and idle play (so the Exp. Share on others is a quarter).
+- An Expedition Party can have at most 6 Pokémon, chosen from your party or collection.
+- The Expedition Party picker lines types up under each name, shows Good fit on the right, and has a search box when the list is long.
+- Idle expedition screens can no longer be swiped away, and the "Don't show this again" checkbox and its Settings switch are gone.
+
 ## Beta 0.1.21 (Nov 15, 2026)
 
 - Idle expedition plan: each ball row now shows how many are left in your bag and counts down as you add balls to bring.

@@ -3668,22 +3668,6 @@ function App() {
                       </section>
                       <section className="panel liquid-glass-card">
                         <div className="card-toggle-head">
-                          <h2>Idle plan popup</h2>
-                          <SettingSwitch
-                            hideLabel
-                            label="Show full idle expedition plan"
-                            checked={!prefs.skipIdlePlan}
-                            onChange={(on) => setPrefs({ skipIdlePlan: !on })}
-                          />
-                        </div>
-                        <p>
-                          Show the full explanation when starting an idle
-                          expedition. Off keeps just the balls and a Start
-                          button.
-                        </p>
-                      </section>
-                      <section className="panel liquid-glass-card">
-                        <div className="card-toggle-head">
                           <h2>How eggs work</h2>
                         </div>
                         <EggRules />

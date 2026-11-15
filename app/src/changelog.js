@@ -3,6 +3,16 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.22",
+    items: [
+      "Idle expedition EXP now follows the cartridge: base EXP x the wild Pokémon's level / (7 x the Pokémon that fought), with your type bonus on top. Only Pokémon still standing earn EXP, fainted ones get none, and standing Pokémon that did not fight get half a fighter's share.",
+      "Catches pay half the EXP of a win, in active and idle play (so the Exp. Share on others is a quarter).",
+      "An Expedition Party can have at most 6 Pokémon, chosen from your party or collection.",
+      "The Expedition Party picker lines types up under each name, shows Good fit on the right, and has a search box when the list is long.",
+      "Idle expedition screens can no longer be swiped away, and the \"Don't show this again\" checkbox and its Settings switch are gone.",
+    ],
+  },
+  {
     version: "0.1.21",
     items: [
       "Idle expedition plan: each ball row now shows how many are left in your bag and counts down as you add balls to bring.",

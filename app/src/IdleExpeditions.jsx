@@ -1,4 +1,3 @@
-import { useGamePreferences } from "./game-preferences";
 import { SwipePage } from "./ui";
 import { ITEMS, projectReady } from "../shared/items.js";
 import { ItemIcon } from "./item-art";
@@ -28,7 +27,7 @@ function hpTone(hp, maxhp) {
   const filled = Math.max(1, Math.floor((48 * hp) / maxhp));
   return filled > 24 ? "hp-green" : filled > 9 ? "hp-yellow" : "hp-red";
 }
-import { idleBonus, MATCH } from "../shared/idle-bonus.js";
+import { idleBonus, MATCH, IDLE_PARTY_MAX } from "../shared/idle-bonus.js";
 import { speciesData } from "../shared/game-data.js";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 // Plain-language "what does sending these Pokémon do here".
@@ -87,14 +86,12 @@ export default function IdleExpeditions({
     [ultra, setUltra] = useState(0),
     [sent, setSent] = useState([]),
     [picking, setPicking] = useState(false),
-    [source, setSource] = useState("party"),
-    [dontShow, setDontShow] = useState(false);
+    [find, setFind] = useState(""),
+    [source, setSource] = useState("party");
   const squad = p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean);
   const collection = [...p.party].sort((a, b) => b.level - a.level || String(a.species).localeCompare(String(b.species)));
   const typesOf = (c) => speciesData(c.species)?.types || [];
-  const [prefs, setPrefs] = useGamePreferences();
   const idleTip = useTip("idle", { ready: !!startRegion });
-  const compact = !!prefs.skipIdlePlan;
   const panel = useRef(null);
   const session = p.idleExpedition,
     summary = p.idleSummary;
@@ -116,7 +113,7 @@ export default function IdleExpeditions({
       setBalls(Math.min(10, p.balls));
       setGreat(0);
       setUltra(0);
-      setDontShow(false);
+      setFind("");
     }
   }, [startRegion]);
   useEffect(() => {
@@ -319,7 +316,7 @@ export default function IdleExpeditions({
           }}
         >
           <SwipePage
-            back={busy ? null : picking ? () => setPicking(false) : close}
+            back={null}
             forwardedRef={panel}
             className={`panel modal idle-modal ${!session && !result && !startRegion && summary?.reason !== "Party fainted" ? "idle-success" : ""} ${result ? "idle-result-screen" : ""}`}
             role="dialog"
@@ -391,8 +388,21 @@ export default function IdleExpeditions({
                     ))}
                   </div>
                   <ExpeditionBonus bonus={bonus} place={areaFor(plannedId)?.name} count={sent.length} />
+                  {(source === "party" ? squad : collection).length > 8 && (
+                    <input
+                      type="search"
+                      className="ix-find"
+                      placeholder="Find by name or type"
+                      value={find}
+                      onChange={(e) => setFind(e.target.value)}
+                    />
+                  )}
                   <ul className="ix-list">
                     {[...(source === "party" ? squad : collection)]
+                      .filter((c) => {
+                        const q = find.trim().toLowerCase();
+                        return !q || [c.nickname, c.species, ...typesOf(c)].some((t) => String(t || "").toLowerCase().includes(q));
+                      })
                       .sort((x, y) => Number(typesOf(y).some((t) => bonus.favored.includes(t))) - Number(typesOf(x).some((t) => bonus.favored.includes(t))))
                       .map((c) => {
                         const on = sent.includes(c.id),
@@ -404,21 +414,22 @@ export default function IdleExpeditions({
                               type="button"
                               className={`ix-row${on ? " on" : ""}`}
                               aria-pressed={on}
-                              onClick={() => setSent((now) => (on ? now.filter((x) => x !== c.id) : [...now, c.id]))}
+                              disabled={!on && sent.length >= IDLE_PARTY_MAX}
+                              onClick={() => setSent((now) => (on ? now.filter((x) => x !== c.id) : now.length >= IDLE_PARTY_MAX ? now : [...now, c.id]))}
                             >
                               <Sprite species={c.species} shiny={c.shiny} size={44} />
                               <span className="ix-row-name">
                                 <strong>{c.nickname || c.species}</strong>
                                 <small>
                                   Lv. {c.level}
-                                  {fit && <em className="ix-fit"> · Good fit</em>}
+                                  <span className="type-list">
+                                    {types.map((t) => (
+                                      <span className={`type ${t.toLowerCase()}`} key={t}>{t}</span>
+                                    ))}
+                                  </span>
                                 </small>
                               </span>
-                              <span className="type-list">
-                                {types.map((t) => (
-                                  <span className={`type ${t.toLowerCase()}`} key={t}>{t}</span>
-                                ))}
-                              </span>
+                              {fit && <em className="ix-fit">Good fit</em>}
                               <span className="ix-radio" aria-hidden="true">
                                 {on && <Icon name="check" size={14} />}
                               </span>
@@ -428,7 +439,7 @@ export default function IdleExpeditions({
                       })}
                   </ul>
                   <button className="btn primary" onClick={() => setPicking(false)}>
-                    Done{sent.length ? ` · ${sent.length} selected` : ""}
+                    Done{sent.length ? ` · ${sent.length}/${IDLE_PARTY_MAX} selected` : ""}
                   </button>
                 </>
               ) : (
@@ -457,7 +468,7 @@ export default function IdleExpeditions({
                         {goers.length > 6 && <b>+{goers.length - 6}</b>}
                       </span>
                     ) : (
-                      <small>Choose who goes</small>
+                      <small>Choose who goes (up to {IDLE_PARTY_MAX})</small>
                     )}
                     <Icon name="chevron" size={18} />
                   </button>
@@ -487,12 +498,6 @@ export default function IdleExpeditions({
                     })}
                     <small className="fine-print">Unused balls come back.</small>
                   </section>
-                  {!compact && (
-                    <label className="idle-dont-show">
-                      <input type="checkbox" checked={dontShow} onChange={(e) => setDontShow(e.target.checked)} />
-                      Don't show this again
-                    </label>
-                  )}
                   {sent.length < 1 ? (
                     <p className="fine-print ix-need">Choose at least one Pokémon for the Expedition Party.</p>
                   ) : squad.length > 1 && squad.every((c) => sent.includes(c.id)) ? (
@@ -505,10 +510,10 @@ export default function IdleExpeditions({
                       !p.tickets ||
                       sent.length < 1 ||
                       (squad.length > 1 && squad.every((c) => sent.includes(c.id))) ||
+                      sent.length > IDLE_PARTY_MAX ||
                       balls + great + ultra > 24
                     }
                     onClick={() => {
-                      if (dontShow) setPrefs({ skipIdlePlan: true });
                       onStart({
                         region: plannedId,
                         method: startRegion?.method,

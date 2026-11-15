@@ -4,6 +4,8 @@
 import { tablesFor } from "./expeditions.js";
 import { speciesData } from "./game-data.js";
 
+export const CATCH_XP_MULTIPLIER = 0.5; // a catch pays half the EXP of a win, in active and idle play
+export const IDLE_PARTY_MAX = 6; // an Expedition Party is at most one party of six
 export const MATCH = { per: 0.05, cap: 4 }; // +5% EXP for each Pokémon matching the area, up to 4
 export const PERKS = [
   { id: "trainer", types: ["Normal", "Fighting"], label: "Catch rate", per: 0.06, cap: 3 },
