@@ -146,11 +146,11 @@ export function startIdle(
   let chosen;
   if (picked) {
     const ids = [...new Set(body.team.map(String))];
-    if (!ids.every((id) => inParty.some((c) => c.id === id))) throw Error("Choose Pokémon from your party.");
-    chosen = ids.map((id) => inParty.find((c) => c.id === id));
+    if (!ids.every((id) => p.party.some((c) => c.id === id))) throw Error("Choose Pokémon from your collection.");
+    chosen = ids.map((id) => p.party.find((c) => c.id === id));
   } else chosen = inParty; // an older app sends no team: everyone goes and nobody is locked away
   if (!chosen.length) throw Error("Choose at least one Pokémon to send.");
-  if (picked && inParty.length > 1 && chosen.length >= inParty.length) throw Error("Keep at least one Pokémon home to play with.");
+  if (picked && inParty.length > 1 && inParty.every((c) => chosen.some((x) => x.id === c.id))) throw Error("Keep at least one Pokémon home to play with.");
   const team = chosen.map(copy);
   const bonus = idleBonus(team, body.region, body.method || area.defaultMethod);
   if (p.leagueRun?.active)

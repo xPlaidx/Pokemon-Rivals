@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, TrainerPortrait, BadgeIcon } from "./art";
+import { InfoButton, TipPopup, useTip } from "./Tips";
 import { BADGES } from "../shared/trainer-progress.js";
 
 const ago = (t, now = Date.now()) => {
@@ -129,10 +130,21 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
   const [open, setOpen] = useState("");
   const { friends, incoming, outgoing, loaded = true } = data;
   const selected = friends.find((f) => f.name === open);
+  const tip = useTip("friends", { ready: loaded });
   return (
     <section className="panel friends-panel">
+      <TipPopup
+        tip={tip}
+        title="Friends and battles"
+        points={[
+          "Add a friend by their name, or share yours. Tap a friend to see their trainer card.",
+          "Battle with one tap. Choose your Party (up to 3 Pokémon) or a Rental team.",
+          "Friend battles are just for fun: no rewards, only your win and loss record.",
+        ]}
+      />
       <div className="panel-heading">
         <h3>Friends</h3>
+        <InfoButton onClick={tip.show} label="How friends and battles work" />
         <span className="status-chip">{friends.length}</span>
       </div>
 

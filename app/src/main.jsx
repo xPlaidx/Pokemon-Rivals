@@ -2,6 +2,7 @@ import MoveManager, { MovesPanel } from "./MoveManager";
 import EvolutionPopup from "./EvolutionPopup";
 import { installButtonMotion } from "./button-motion";
 import Notifications, { pushNotice, clearNotifications } from "./Notifications";
+import { TipPopup, useTip, tipSeen } from "./Tips";
 import RewardPopup, {
   BattleLevelStats,
   PartyResults,
@@ -359,6 +360,7 @@ function App() {
     [pendingGift, setPendingGift] = useState(null),
     [bagCategory, setBagCategory] = useState("All");
   const [appIcon, setAppIcon] = useAppIcon();
+  const shinyTip = useTip("shiny-hunt", { ready: false });
   const [guest, setGuest] = useState(() => {
     try {
       return ["guest", "simulated"].includes(
@@ -2549,16 +2551,17 @@ function App() {
                       aria-pressed={p.huntTarget === chosen.species}
                       disabled={busy || !!p.encounter}
                       onClick={() =>
-                        run(async () =>
-                          setP(
+                        run(async () => {
+                          if (p.huntTarget !== chosen.species && !tipSeen("shiny-hunt")) shinyTip.show();
+                          return setP(
                             await api("track", {
                               species:
                                 p.huntTarget === chosen.species
                                   ? null
                                   : chosen.species,
                             }),
-                          ),
-                        )
+                          );
+                        })
                       }
                     >
                       Track
@@ -3973,6 +3976,16 @@ function App() {
             </div>
           );
         })()}
+      <TipPopup
+        tip={shinyTip}
+        title="Shiny hunting"
+        icon="spark"
+        points={[
+          "Track a Pokémon, then catch it again and again to build a chain.",
+          "Every catch in the chain makes a shiny more likely, up to a chain of 40 (about 1 in 100).",
+          "Catching anything else, or letting it get away, resets the chain.",
+        ]}
+      />
       <Notifications />
       <Celebration />
       <PopupScrollLock />

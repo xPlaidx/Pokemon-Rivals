@@ -2,6 +2,17 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.19 (Nov 15, 2026)
+
+- Idle expedition plan redone: one Expedition Party button to pick Pokémon from your party or your whole collection (nobody is pre-selected, at least one is required), a plain-language explanation of the type bonus, Poké Ball, Great Ball and Ultra Ball steppers with icons, and far less text.
+- Kanto search now finds places by the Pokémon, trainers and Gym leaders found there, and each result says why it matched. Locked places stay hidden unless Show locked is on, and the search clears when you leave the list.
+- The Kanto list has one dropdown beside the search box (Game order, New Pokémon, Recently visited, Most to do) instead of separate type, sort and Poké Ball controls.
+- Customize Home: the layout preview is gone. Cards show in their real rows, so Half cards sit side by side, you drag a card by its title bar to move it, and Full/Half changes the width right away.
+- Location pictures are framed better: Gyms focus on the leader, empty black borders are gone and Route 25's broken picture is fixed.
+- Short first-time tips replace long explanations for trainers and Gyms, the Safari Zone, Oak's Lab, the Day Care, idle expeditions, Friends and Shiny hunting. Tap the (i) button to read one again.
+- Scroll bars are hidden throughout the app, and the app can now run at up to 120 Hz on ProMotion iPhones.
+- Phone notifications scheduled by the app (eggs, idle, goals) carry your chosen app icon as their picture.
+
 ## Beta 0.1.18 (Nov 14, 2026)
 
 - Idle expeditions now send a chosen set of Pokémon. The ones you send are away from active play until the expedition ends or you tap Recall team now, and the ones at home keep healing.

@@ -91,6 +91,7 @@ export function Landscape({ region = "forest", hero = false }) {
   );
 }
 export const iconPaths = {
+  clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7v5l3 2",
   research: "m8 3 8 0 M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3 M8 15h8",
   journal: "M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5",
   lock: "M7 10V7a5 5 0 0 1 10 0v3 M5 10h14v11H5z M12 14v3",

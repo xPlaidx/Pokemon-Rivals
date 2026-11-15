@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Sprite, Icon } from "./art";
+import { InfoButton, TipPopup, useTip } from "./Tips";
 import { SwipePage } from "./ui";
 import { Celebrate } from "./premium";
 import { TIERS, SELL_VALUE, eggStatus, incubatorSlots, breedSpecies, baseSpeciesOf, eggSpeed, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
@@ -248,6 +249,7 @@ export function DayCareButton({ player: p, onOpen }) {
 export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
   const pairs = p.daycare?.pairs || [],
     there = daycareIds(p);
+  const dayTip = useTip("daycare", { ready: pairs.length > 0 });
   if (!pairs.length)
     return (
       <>
@@ -257,6 +259,17 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
       </>
     );
   const mon = (id) => p.party.find((c) => c.id === id);
+  const dayPopup = (
+    <TipPopup
+      tip={dayTip}
+      title="How the Day Care works"
+      points={[
+        "Leave Pokémon here and they train while you are away.",
+        "A male and a female of one species, or a Ditto with anything else, can make an egg. About a 2% chance every hour.",
+        "Collect the egg here, then hatch it from the Eggs page.",
+      ]}
+    />
+  );
   const slot = (index, id) => {
     const c = id && mon(id);
     return c ? (
@@ -277,6 +290,11 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
   };
   return (
     <>
+      {dayPopup}
+      <div className="section-title-row daycare-title-row">
+        <small className="muted">Day Care</small>
+        <InfoButton onClick={dayTip.show} label="How the Day Care works" />
+      </div>
       {pairs.map((pair, i) => {
         const x = mon(pair.a),
           y = mon(pair.b),

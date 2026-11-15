@@ -252,6 +252,19 @@ const explicit = {
   "pokemon-league": "EverGrandeCity_ChampionsRoom",
   "cerulean-cave": "CaveOfOrigin_B1F",
 };
+// Where each Gym's leader stands in the stand-in map: the scene is framed around them.
+const leaderEvent = {
+  "pewter-gym": "Roxanne",
+  "cerulean-gym": "Juan",
+  "vermilion-gym": "Wattson",
+  "celadon-gym": "Winona",
+  "fuchsia-gym": "Brawly",
+  "saffron-gym": "Tate",
+  "cinnabar-gym": "Flannery",
+  "viridian-gym": "Norman",
+};
+// Gyms whose stand-in map is mostly empty void get a fixed, tighter frame around the leader.
+const leaderWidth = { "saffron-gym": 160, "vermilion-gym": 144 };
 const routeMaps = [
   "Route101",
   "Route102",
@@ -277,7 +290,7 @@ const routeMaps = [
   "Route112",
   "Route111_NoMirageTower",
   "Route120",
-  "Route104_Prototype",
+  "Route108",
 ];
 const sceneRecords = [],
   cache = new Map();
@@ -293,33 +306,81 @@ for (const area of areas) {
     png = await renderMap(map);
     cache.set(map, png);
   }
-  // Render a true source-map crop. Prefer a visually varied view over large blank borders.
-  const width = Math.min(320, png.width),
-    height = Math.min(192, png.height);
+  // Render a true source-map crop at the hero's 5:3 shape. Gyms are framed on their leader; everything else
+  // prefers a varied view without empty black borders.
+  let width = Math.min(320, png.width),
+    height = Math.round((width * 3) / 5 / 8) * 8;
+  if (height > png.height) {
+    height = png.height;
+    width = Math.round((height * 5) / 3 / 8) * 8;
+  }
   let best = null;
-  for (let y = 0; y <= png.height - height; y += 16)
-    for (let x = 0; x <= png.width - width; x += 16) {
-      const colors = new Map();
-      for (let yy = y; yy < y + height; yy += 4)
-        for (let xx = x; xx < x + width; xx += 4) {
-          const i = (yy * png.width + xx) * 4;
-          const key =
-            (png.data[i] << 16) | (png.data[i + 1] << 8) | png.data[i + 2];
-          colors.set(key, (colors.get(key) || 0) + 1);
-        }
-      const n = [...colors.values()].reduce((a, b) => a + b, 0);
-      let entropy = 0;
-      for (const v of colors.values()) {
-        const f = v / n;
-        entropy -= f * Math.log2(f);
+  const voidShare = (x, y, w, h) => {
+    let empty = 0,
+      seen = 0;
+    for (let yy = y; yy < y + h; yy += 2)
+      for (let xx = x; xx < x + w; xx += 2) {
+        const i = (yy * png.width + xx) * 4;
+        seen++;
+        if (png.data[i + 3] === 0 || (png.data[i] | png.data[i + 1] | png.data[i + 2]) === 0) empty++;
       }
-      const score =
-        entropy -
-        0.12 *
-          (Math.abs((x + width / 2) / png.width - 0.5) +
-            Math.abs((y + height / 2) / png.height - 0.5));
-      if (!best || score > best.score) best = { x, y, score };
+    return empty / seen;
+  };
+  if (leaderEvent[area.id]) {
+    const info = JSON.parse((await input(`data/maps/${map}/map.json`)).toString());
+    const ev = info.object_events.find((e) => (e.script || "").includes(leaderEvent[area.id]));
+    if (ev) {
+      const cx = ev.x * 16 + 8,
+        cy = ev.y * 16 + 8;
+      // Windows that keep the leader near the middle, as large and as free of empty void as possible.
+      for (const full of leaderWidth[area.id] ? [leaderWidth[area.id]] : [width, width * 0.8, width * 0.65]) {
+        const w = Math.round(full / 8) * 8,
+          h = Math.round((w * 3) / 5 / 8) * 8;
+        if (w > png.width || h > png.height) continue;
+        for (let y = 0; y <= png.height - h; y += 8)
+          for (let x = 0; x <= png.width - w; x += 8) {
+            const fx = (cx - x) / w,
+              fy = (cy - y) / h;
+            if (fx < 0.25 || fx > 0.75 || fy < 0.12 || fy > 0.7) continue;
+            const score = -14 * voidShare(x, y, w, h) + w / 320 - Math.abs(fx - 0.5) * 0.3;
+            if (!best || score > best.score) best = { x, y, score, w, h };
+          }
+      }
+      if (best) {
+        width = best.w;
+        height = best.h;
+      }
     }
+  }
+  if (!best)
+    for (let y = 0; y <= png.height - height; y += 16)
+      for (let x = 0; x <= png.width - width; x += 16) {
+        const colors = new Map();
+        let empty = 0,
+          seen = 0;
+        for (let yy = y; yy < y + height; yy += 4)
+          for (let xx = x; xx < x + width; xx += 4) {
+            const i = (yy * png.width + xx) * 4;
+            const key =
+              (png.data[i] << 16) | (png.data[i + 1] << 8) | png.data[i + 2];
+            colors.set(key, (colors.get(key) || 0) + 1);
+            seen++;
+            if (png.data[i + 3] === 0 || key === 0) empty++;
+          }
+        const n = [...colors.values()].reduce((a, b) => a + b, 0);
+        let entropy = 0;
+        for (const v of colors.values()) {
+          const f = v / n;
+          entropy -= f * Math.log2(f);
+        }
+        const score =
+          entropy -
+          0.12 *
+            (Math.abs((x + width / 2) / png.width - 0.5) +
+              Math.abs((y + height / 2) / png.height - 0.5)) -
+          14 * (empty / seen);
+        if (!best || score > best.score) best = { x, y, score };
+      }
   if (area.id === "route-23")
     best = {
       x: Math.min(160, png.width - width),
@@ -327,6 +388,21 @@ for (const area of areas) {
     };
   const out = new PNG({ width, height });
   PNG.bitblt(png, out, best.x, best.y, width, height, 0, 0);
+  // Empty black void touching the edge of the view becomes transparent, so the scene sits on the page instead of a black box.
+  {
+    const isVoid = (i) => out.data[i + 3] && !(out.data[i] | out.data[i + 1] | out.data[i + 2]);
+    const stack = [];
+    for (let x = 0; x < width; x++) stack.push([x, 0], [x, height - 1]);
+    for (let y = 0; y < height; y++) stack.push([0, y], [width - 1, y]);
+    while (stack.length) {
+      const [x, y] = stack.pop();
+      if (x < 0 || y < 0 || x >= width || y >= height) continue;
+      const i = (y * width + x) * 4;
+      if (!isVoid(i)) continue;
+      out.data[i + 3] = 0;
+      stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+  }
   const file = `emerald/scenes/${area.id}.png`;
   await save(file, out);
   sceneRecords.push({

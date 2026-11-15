@@ -1,3 +1,4 @@
+import { InfoButton, TipPopup, useTip } from "./Tips";
 import React, { useState } from "react";
 import { Icon } from "./art";
 import { spriteUrl } from "./sprites";
@@ -43,17 +44,28 @@ function Hud({ run, onLeave, busy }) {
 
 function Entry({ p, busy, onStep }) {
   const noTicket = !p.simulated && (p.tickets || 0) < 1;
+  const tip = useTip("safari");
   return (
     <section className="panel safari-entry">
+      <TipPopup
+        tip={tip}
+        title="How the Safari Zone works"
+        points={[
+          `One ticket buys a run of ${SAFARI_SEARCHES} steps. Every walk or cast spends one, and some turn up items or nothing.`,
+          `Going to a different area costs ${SAFARI_TRAVEL} extra step. Sometimes the grass rustles hard, and a rarer Pokémon is more likely.`,
+          `You get ${SAFARI_BALLS} Safari Balls, and no battles. Bait calms a Pokémon but makes it harder to catch. Rocks make it easier to catch but it may bolt.`,
+          "The Warden rewards what you catch.",
+        ]}
+      />
       <span className="eyebrow">SAFARI ZONE</span>
-      <h2>A short run, a few big decisions</h2>
+      <div className="section-title-row">
+        <h2>A short run, a few big decisions</h2>
+        <InfoButton onClick={tip.show} label="How the Safari Zone works" />
+      </div>
       <ul className="safari-rules">
-        <li><Icon name="ticket" size={18} /> One ticket buys a run.</li>
-        <li><Icon name="explore" size={18} /> {SAFARI_SEARCHES} steps. Every walk or cast spends one, and not every one turns up a Pokémon: you may find items lying around, or nothing.</li>
-        <li><Icon name="explore" size={18} /> Heading to a different area costs {SAFARI_TRAVEL} extra step.</li>
-        <li><Icon name="spark" size={18} /> Sometimes the grass rustles hard: a rarer Pokémon is more likely.</li>
-        <li><Icon name="ball" size={18} /> {SAFARI_BALLS} Safari Balls. No battles: your party stays out of it. The Warden rewards what you catch.</li>
-        <li><Icon name="spark" size={18} /> Bait calms a Pokémon but makes it harder to catch. Rocks make it easier to catch but it may bolt.</li>
+        <li><Icon name="explore" size={18} /> {SAFARI_SEARCHES} steps</li>
+        <li><Icon name="ball" size={18} /> {SAFARI_BALLS} Safari Balls</li>
+        <li><Icon name="ticket" size={18} /> 1 ticket</li>
       </ul>
       <button type="button" className="btn primary" disabled={busy || noTicket} onClick={() => onStep("start")}>
         Start a run · 1 ticket

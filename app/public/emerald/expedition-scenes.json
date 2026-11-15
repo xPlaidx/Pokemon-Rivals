@@ -1,6 +1,6 @@
 {
   "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
-  "notice": "Original Emerald map/palette pixels used as terrain- and purpose-matched Rivals vignettes, not literal Kanto map layouts. Third-party Pokémon material.",
+  "notice": "Original Emerald map/palette pixels used as terrain- and purpose-matched Rivals vignettes, not literal Kanto map layouts. Third-party Pok\u00e9mon material.",
   "inputs": [
     {
       "path": "data/layouts/layouts.json",
@@ -2696,6 +2696,51 @@
       "path": "graphics/pokemon/mudkip/normal.pal",
       "sha256": "cbc9d21b848b1b1026c99dc07bf426e91c87db3d10464740d36d98ba60d738a6",
       "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/pokemon/mudkip/normal.pal"
+    },
+    {
+      "path": "data/maps/RustboroCity_Gym/map.json",
+      "sha256": "1dab794623cf0d1eecd07abf2e4836071cd5386eb3daeb71bb6aac2f4b234fcf",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/RustboroCity_Gym/map.json"
+    },
+    {
+      "path": "data/layouts/Route108/map.bin",
+      "sha256": "ce26f4514773299ca502927ce59fa0fc2b70aba91be665f56c3d3bc8aa0bf886",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route108/map.bin"
+    },
+    {
+      "path": "data/maps/SootopolisCity_Gym_1F/map.json",
+      "sha256": "1aed3ac263e26614fe73ea346fe112a7c36e2c16afb4b0ac4207bca99692a132",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/SootopolisCity_Gym_1F/map.json"
+    },
+    {
+      "path": "data/maps/MauvilleCity_Gym/map.json",
+      "sha256": "7af7b1b03dcb9f6a988bfd9a784d3e275e7f0924d0e6f6f9935b286dcf3434e6",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/MauvilleCity_Gym/map.json"
+    },
+    {
+      "path": "data/maps/FortreeCity_Gym/map.json",
+      "sha256": "3e01027ebdc02779667b52d39315c47f436a0d2bc7aa3d15a19c52f53a449452",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/FortreeCity_Gym/map.json"
+    },
+    {
+      "path": "data/maps/DewfordTown_Gym/map.json",
+      "sha256": "2bf127803b6b5a856ba848cd7f36922a89a719cdf3ddeee67855ffb41f218a80",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/DewfordTown_Gym/map.json"
+    },
+    {
+      "path": "data/maps/MossdeepCity_Gym/map.json",
+      "sha256": "b3befcab8e8f232b83e71a159de9265289222e196bd2ecae9f73fa95720d98a3",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/MossdeepCity_Gym/map.json"
+    },
+    {
+      "path": "data/maps/LavaridgeTown_Gym_1F/map.json",
+      "sha256": "cbf2b1d344279b5fd9f43ad350df899eec2e15a52960ee48023941867834aaac",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/LavaridgeTown_Gym_1F/map.json"
+    },
+    {
+      "path": "data/maps/PetalburgCity_Gym/map.json",
+      "sha256": "a99a35b91e701a64e70f59a988a97816f57b6b4c4c6fd1705d67cfec37fb015e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/PetalburgCity_Gym/map.json"
     }
   ],
   "regionIcons": [
@@ -2847,9 +2892,9 @@
         "x": 0,
         "y": 0,
         "width": 176,
-        "height": 192
+        "height": 104
       },
-      "sha256": "dc232181a7fa03bd754383d47d54a91ad9a7264eac23942f5288cb1fc9da0734"
+      "sha256": "1d1b97f7a378c2e1ba4590d67ef2418a1c98c0efa55a46bbacffcec0ce8e0e25"
     },
     {
       "id": "route-3",
@@ -2905,11 +2950,11 @@
       "path": "emerald/scenes/cerulean-gym.png",
       "crop": {
         "x": 0,
-        "y": 32,
+        "y": 0,
         "width": 272,
-        "height": 192
+        "height": 160
       },
-      "sha256": "10fa523d0c280a05e51df70697d803fcbb6d1d43241ecbee7b1e636ca67770d3"
+      "sha256": "65c95ee71beaddef751d496b096a995066e7662248666601aeca4af74d78ce33"
     },
     {
       "id": "route-24",
@@ -2925,15 +2970,15 @@
     },
     {
       "id": "route-25",
-      "sourceMap": "Route104_Prototype",
+      "sourceMap": "Route108",
       "path": "emerald/scenes/route-25.png",
       "crop": {
-        "x": 0,
+        "x": 240,
         "y": 0,
-        "width": 16,
-        "height": 16
+        "width": 320,
+        "height": 192
       },
-      "sha256": "074ff38596ac95d9403dd696a8c59b4b5a107eda869efbf714c3aeba2d1ff9a5"
+      "sha256": "4cc23a679f3952ff1e6ea4238b55d787a58ee4849262f27d77646b40e1b2e27d"
     },
     {
       "id": "sea-cottage",
@@ -3015,9 +3060,9 @@
         "x": 0,
         "y": 0,
         "width": 144,
-        "height": 112
+        "height": 88
       },
-      "sha256": "22c9c5681c5fab2940b99bf3177a818545ceb980a6ac31e4a48817495200d36d"
+      "sha256": "be05ae2fea2897a14a6cae3ab27d3f673cc4a0e13e00a972cd9845e603a75ac4"
     },
     {
       "id": "vermilion-dock",
@@ -3048,12 +3093,12 @@
       "sourceMap": "MauvilleCity_Gym",
       "path": "emerald/scenes/vermilion-gym.png",
       "crop": {
-        "x": 0,
-        "y": 32,
-        "width": 160,
-        "height": 192
+        "x": 16,
+        "y": 24,
+        "width": 144,
+        "height": 88
       },
-      "sha256": "4f7d2c7e65d92514a4bcc86661b23afe22b076994a8db16fdde2401ffaee4e9d"
+      "sha256": "abc4db4986f4f94110454f0de9eb406b725b0fee0a3b1d398df39c8f94874c10"
     },
     {
       "id": "route-11",
@@ -3099,9 +3144,9 @@
         "x": 0,
         "y": 0,
         "width": 144,
-        "height": 144
+        "height": 88
       },
-      "sha256": "d235075a94bcb7402843f4aad9d2db05aee32414daa0039cd6fa85f851c90057"
+      "sha256": "d2803f30c9aeaf97fba9e09d3745d4e3c85dca9327b325a1d4ce0204f9f269b8"
     },
     {
       "id": "rock-tunnel",
@@ -3137,7 +3182,7 @@
         "width": 320,
         "height": 192
       },
-      "sha256": "2503ee01448d6a753075a261120a182a01fb2c0128d16ac90140ca1d6d723194"
+      "sha256": "455aff6e65528ba16bc12559f215f79cf13de529f5d339b20feb9e96d6fac5dd"
     },
     {
       "id": "name-raters-house",
@@ -3252,12 +3297,12 @@
       "sourceMap": "FortreeCity_Gym",
       "path": "emerald/scenes/celadon-gym.png",
       "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 320,
-        "height": 192
+        "x": 64,
+        "y": 16,
+        "width": 256,
+        "height": 152
       },
-      "sha256": "0073b16077e92fab1274d2e2b3c9db8d21d01ef8cc62fb9037a6cbcdc4df419d"
+      "sha256": "a7b737b4135eb82751d9316ea02e2dd7204af2e2ac57c891cd60f4f212e58617"
     },
     {
       "id": "route-12",
@@ -3397,11 +3442,11 @@
       "path": "emerald/scenes/fuchsia-gym.png",
       "crop": {
         "x": 0,
-        "y": 32,
+        "y": 0,
         "width": 288,
-        "height": 192
+        "height": 176
       },
-      "sha256": "eb7cdaaaf096be5d9472e220aa56eae3cb2a8cda5c61b02b2b0353a9a3289141"
+      "sha256": "53ba3b3d4d2ee968bd08ce6fa895c8fe9749b0e76b045eafe81c8dfcbd6c728e"
     },
     {
       "id": "saffron-city",
@@ -3444,12 +3489,12 @@
       "sourceMap": "MossdeepCity_Gym",
       "path": "emerald/scenes/saffron-gym.png",
       "crop": {
-        "x": 48,
-        "y": 384,
-        "width": 320,
-        "height": 192
+        "x": 256,
+        "y": 64,
+        "width": 160,
+        "height": 96
       },
-      "sha256": "6e819f09e52128b33315cf0f6afb71c2afa8a98e856ee223abd2488fa898ccaa"
+      "sha256": "3a852b79d0ac6afba1a638e7e1592ef38d720ba4cd4ccf58bf0f669a4eb76e27"
     },
     {
       "id": "copycats-house",
@@ -3480,12 +3525,12 @@
       "sourceMap": "NewMauville_Inside",
       "path": "emerald/scenes/power-plant.png",
       "crop": {
-        "x": 144,
-        "y": 224,
+        "x": 16,
+        "y": 272,
         "width": 320,
         "height": 192
       },
-      "sha256": "76b2ee5417077addb21ac8711cb4a10a8124326731ac3e5b38b37108d3c819cf"
+      "sha256": "f5ba3fdaa2ef6ba08261cde0dc8b95337ccd00d28e37b3c3381d3c5af71d0ebf"
     },
     {
       "id": "route-19",
@@ -3552,24 +3597,24 @@
       "sourceMap": "AbandonedShip_Rooms_B1F",
       "path": "emerald/scenes/pokemon-mansion.png",
       "crop": {
-        "x": 16,
+        "x": 32,
         "y": 0,
-        "width": 320,
+        "width": 216,
         "height": 128
       },
-      "sha256": "c8c28bfb0f71c1cb705e26739faba7fd2e42400254c2e5a0aeca5f727921e68a"
+      "sha256": "42414a5a459691e05d3a25e22e54e500eb95ba1e6394a9839784e28c82d31c4f"
     },
     {
       "id": "cinnabar-gym",
       "sourceMap": "LavaridgeTown_Gym_1F",
       "path": "emerald/scenes/cinnabar-gym.png",
       "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 272,
-        "height": 192
+        "x": 56,
+        "y": 64,
+        "width": 216,
+        "height": 128
       },
-      "sha256": "0fb8942c9a3f2d0d2174f3cef8a2ac43b6e55ab5dd01e647c086715bac3a0b20"
+      "sha256": "ab66c2cbb490885d70bd9f5634a789cbe452aab24a8aec68fddd0d07d3b14e5b"
     },
     {
       "id": "route-21",
@@ -3589,11 +3634,11 @@
       "path": "emerald/scenes/viridian-gym.png",
       "crop": {
         "x": 0,
-        "y": 1536,
+        "y": 0,
         "width": 144,
-        "height": 192
+        "height": 88
       },
-      "sha256": "6ffa00b929ee37a16f5c7973f76bd86b880ab0e3a8f708b303ef43b5a2b9469c"
+      "sha256": "7abe8eac00c5e336b24d85f168dbba17c6b6002a7c21856db86fe7fd4c0b236d"
     },
     {
       "id": "route-23",
@@ -3637,11 +3682,11 @@
       "path": "emerald/scenes/pokemon-league.png",
       "crop": {
         "x": 0,
-        "y": 0,
+        "y": 32,
         "width": 208,
-        "height": 192
+        "height": 128
       },
-      "sha256": "aa7ab188c506e7a63cc29505558a68ef4279a32c170385311019d98a95c3fd0b"
+      "sha256": "88b1b72e71ca0316522cfbb48ade5233d46ca0ab09888967e8f306a38b8d8049"
     },
     {
       "id": "cerulean-cave",
@@ -3651,9 +3696,9 @@
         "x": 0,
         "y": 0,
         "width": 304,
-        "height": 192
+        "height": 184
       },
-      "sha256": "e6cb08803d3c3a1e4e96a928e8bb23c31c81b9f3b5ee887b638d9c7655992340"
+      "sha256": "c9a3857f4d9723ae9b984f2c155c5f4fd9803c1ec8bb58b0e34039b8dcb47f4a"
     }
   ]
 }

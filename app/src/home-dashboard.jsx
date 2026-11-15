@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { ITEMS } from "../shared/items.js";
@@ -17,7 +17,6 @@ import { EggArt } from "./Eggs";
 import { eggStatus, eggSpeed } from "../shared/eggs.js";
 import { trainerLevel, trainerThreshold, newAreas } from "../shared/trainer-progress.js";
 import { CountUp } from "./premium";
-import { PartyCard } from "./PartyCard";
 import { FriendAvatar } from "./Friends";
 function JournalCountdown({ daily, weekly }) {
   const [now, setNow] = useState(Date.now());
@@ -509,6 +508,114 @@ function BattleRequests({ requests, busy, onAccept, onDecline }) {
     </section>
   );
 }
+// Customize Home: the same rows as the real Home, so Half cards sit side by side. Drag a card by its
+// title bar; it lands before or after whichever card the finger is over, and the rows re-pair live.
+function HomeEditGrid({ rows, sizeOf, onToggle, onHide, onMove }) {
+  const [drag, setDrag] = useState(null);
+  const state = useRef(null);
+  const scroller = (el) => {
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      const o = getComputedStyle(n).overflowY;
+      if ((o === "auto" || o === "scroll") && n.scrollHeight > n.clientHeight) return n;
+    }
+    return document.scrollingElement;
+  };
+  const start = (e, id, label) => {
+    if (e.button > 0) return;
+    const box = e.currentTarget.closest("[data-card]").getBoundingClientRect();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    state.current = { id, last: "", root: e.currentTarget.closest(".home-edit-grid"), y: e.clientY, raf: 0 };
+    setDrag({ id, label, x: e.clientX, y: e.clientY, w: Math.min(box.width, 220) });
+    const auto = () => {
+      const st = state.current;
+      if (!st) return;
+      const edge = 90;
+      const delta = st.y < edge ? -14 : st.y > innerHeight - edge ? 14 : 0;
+      if (delta) scroller(st.root).scrollBy(0, delta);
+      st.raf = requestAnimationFrame(auto);
+    };
+    state.current.raf = requestAnimationFrame(auto);
+  };
+  const move = (e) => {
+    const st = state.current;
+    if (!st) return;
+    st.y = e.clientY;
+    setDrag((d) => d && { ...d, x: e.clientX, y: e.clientY });
+    const hit = document.elementsFromPoint(e.clientX, e.clientY).find((n) => n.dataset?.card && n.dataset.card !== st.id);
+    if (!hit) return;
+    const r = hit.getBoundingClientRect();
+    const slot = hit.dataset.slot === "true";
+    // Side by side: left half is "before", right half is "after". Stacked full cards: top or bottom half.
+    const after = slot ? true : hit.dataset.half === "true" ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2;
+    const key = `${hit.dataset.card}:${after}`;
+    if (st.last === key) return;
+    st.last = key;
+    onMove(st.id, hit.dataset.card, after);
+  };
+  const end = () => {
+    if (state.current) cancelAnimationFrame(state.current.raf);
+    state.current = null;
+    setDrag(null);
+  };
+  const tile = ([id, label, node], lone) => {
+    const half = sizeOf(id) === "half";
+    return (
+      <div
+        key={id}
+        className="home-edit-tile"
+        data-card={id}
+        data-half={half}
+        data-lone={lone}
+        data-dragging={drag?.id === id}
+      >
+        <div
+          className="home-edit-controls"
+          onPointerDown={(e) => !e.target.closest("button") && start(e, id, label)}
+          onPointerMove={move}
+          onPointerUp={end}
+          onPointerCancel={end}
+        >
+          <span className="home-edit-grip" aria-hidden="true">
+            <i /><i /><i /><i /><i /><i />
+          </span>
+          <strong>{label}</strong>
+          <button type="button" className="home-edit-size" aria-label={`${label} is ${half ? "half" : "full"} width. Tap to change`} onClick={() => onToggle(id)}>
+            {half ? "Half" : "Full"}
+          </button>
+          <button type="button" aria-label={`Hide ${label}`} onClick={() => onHide(id)}>
+            <Icon name="eyeoff" size={18} />
+          </button>
+        </div>
+        <div className={`home-edit-preview${half ? " home-cell" : ""}`} aria-hidden="true">{node}</div>
+        {lone && <small className="home-edit-lone">Shows full width until another Half card sits beside it.</small>}
+      </div>
+    );
+  };
+  return (
+    <div className="home-edit-grid">
+      {rows.map((row) =>
+        row.length === 2 ? (
+          <div className="home-edit-row" key={row[0][0]}>
+            {row.map((r) => tile(r, false))}
+          </div>
+        ) : sizeOf(row[0][0]) === "half" ? (
+          <div className="home-edit-row" key={row[0][0]}>
+            {tile(row[0], true)}
+            <div className="home-edit-slot" data-card={row[0][0]} data-slot="true" aria-hidden="true">Drop a Half card here</div>
+          </div>
+        ) : (
+          <div className="home-edit-row single" key={row[0][0]}>{tile(row[0], false)}</div>
+        ),
+      )}
+      {drag && (
+        <div className="home-edit-ghost" style={{ left: drag.x, top: drag.y, width: drag.w }}>
+          {drag.label}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function HomeDashboard({
   battleRequests = [],
   onAcceptBattle,
@@ -938,6 +1045,15 @@ export function HomeDashboard({
     const rest = sequence.filter((x) => !ids.includes(x));
     saveLayout({ ...layout, order: [...ids, ...rest] });
   };
+  // Drop a card before or after another one.
+  const moveTo = (id, targetId, after) => {
+    if (id === targetId) return;
+    const ids = ordered.map((x) => x[0]).filter((x) => x !== id);
+    const at = ids.indexOf(targetId);
+    if (at < 0) return;
+    ids.splice(after ? at + 1 : at, 0, id);
+    saveLayout({ ...layout, order: [...ids, ...sequence.filter((x) => !ids.includes(x))] });
+  };
   const hide = (id) =>
     saveLayout({ ...layout, order: sequence, hidden: [...new Set([...layout.hidden, id])], added: layout.added.filter((x) => x !== id) });
   const show = (id) =>
@@ -979,46 +1095,8 @@ export function HomeDashboard({
             </button>
           </div>
         )}
-        {editing && (
-          <div className="home-map" aria-label="Your Home layout">
-            {rows.map((row) => (
-              <div className="home-map-row" key={row[0][0]} data-pair={row.length === 2}>
-                {row.map(([id, label]) => (
-                  <span key={id}>{label}</span>
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
         {editing ? (
-          <div className="home-edit-list">
-            {ordered.map(([id, label, node], pos) => (
-              <PartyCard
-                key={id}
-                index={pos}
-                enabled
-                onMove={reorder}
-                list=".home-edit-list"
-                entryClass="home-edit-entry"
-                cardClass="home-edit-item"
-                as="div"
-              >
-                <div className="home-edit-controls">
-                  <span className="home-edit-grip" aria-hidden="true">
-                    <i /><i /><i /><i /><i /><i />
-                  </span>
-                  <strong>{label}</strong>
-                  <button type="button" className="home-edit-size" aria-label={`${label} is ${sizeOf(id)} width. Tap to change`} onClick={() => toggleSize(id)}>
-                    {sizeOf(id) === "half" ? "Half" : "Full"}
-                  </button>
-                  <button aria-label={`Hide ${label}`} onClick={() => hide(id)}>
-                    <Icon name="eyeoff" size={18} />
-                  </button>
-                </div>
-                <div className="home-edit-preview" data-size={sizeOf(id)} aria-hidden="true">{node}</div>
-              </PartyCard>
-            ))}
-          </div>
+          <HomeEditGrid rows={rows} sizeOf={sizeOf} onToggle={toggleSize} onHide={hide} onMove={moveTo} />
         ) : (
           <>
             {battleRequests.length > 0 && !guest && !p.simulated && (

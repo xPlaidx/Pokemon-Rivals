@@ -2,6 +2,7 @@ import Pokedex from "./Pokedex";
 import AreaSightings from "./AreaSightings";
 import SafariZone from "./SafariZone";
 import { BackButton, AppSelect, SwipePage } from "./ui";
+import { InfoButton, TipPopup, useTip } from "./Tips";
 import { createPortal } from "react-dom";
 import IdleExpeditions from "./IdleExpeditions";
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
@@ -193,24 +194,37 @@ function LeagueRun({ player, blocked, onLeague }) {
 function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague }) {
   const now = Date.now(),
     list = trainerList(player, area.id, now).filter((t) => t.state !== "done");
+  const isGym = list.some((t) => t.kind === "gym" || t.kind === "gymtrainer"),
+    gymTip = useTip("gym", { ready: isGym, covers: ["trainers"] }),
+    trainerTip = useTip("trainers", { ready: !isGym && list.length > 0, covers: [] });
   if (!list.length) return null;
   return (
     <section className="trainer-battles" aria-label="Trainers">
-      <h2>Trainers</h2>
-      <p className="muted">
-        Battle trainers here for party EXP, Trainer EXP and items. Rematches
-        cost 1 ticket and need time to recover. Gym leaders award a badge that
-        opens more of Kanto.
-      </p>
+      <div className="section-title-row">
+        <h2>Trainers</h2>
+        <InfoButton onClick={isGym ? gymTip.show : trainerTip.show} label="How trainer battles work" />
+      </div>
+      <TipPopup
+        tip={trainerTip}
+        title="Trainer battles"
+        points={[
+          "Win for party EXP, Trainer EXP and items.",
+          "Rematches cost 1 ticket and need time to recover.",
+          "Gym leaders award a badge that opens more of Kanto.",
+        ]}
+      />
+      <TipPopup
+        tip={gymTip}
+        title="How Gyms work"
+        icon="shield"
+        points={[
+          "Beat the Gym's trainers in order, then the leader.",
+          "Your Pokémon keep their HP and PP between fights, so heal up if you need to.",
+          "Each trainer only has to be beaten once. The leader awards a badge that opens more of Kanto.",
+        ]}
+      />
       {area.id === "pokemon-league" && onLeague && (
         <LeagueRun player={player} blocked={blocked} onLeague={onLeague} />
-      )}
-      {list.some((t) => t.kind === "gymtrainer") && (
-        <p className="muted gym-gauntlet-note">
-          Beat this Gym's trainers in order before the leader. Your Pokémon keep
-          the HP and PP each fight leaves them, so heal up between battles if
-          you need to. Each trainer only has to be beaten once.
-        </p>
       )}
       <ul>
         {list.map((t) => {
@@ -298,15 +312,17 @@ export default function ExpeditionRegions({
     [selected, setSelected] = useState(() => initialArea?.areaId ?? null),
     [method, setMethod] = useState(null),
     [query, setQuery] = useState(""),
-    [filter, setFilter] = useState("All"),
-    [sort, setSort] = useState("order"),
-    [gapsOnly, setGapsOnly] = useState(false),
+    [view, setView] = useState("order"),
+    searchCache = useRef({}),
     [showLocked, setShowLockedState] = useState(() => localStorage.getItem(LOCKED_KEY) === "1"),
     [favorites, setFavorites] = useState(() => readList(FAVORITES_KEY)),
     [recents, setRecents] = useState(() => readList(RECENT_KEY)),
     [chapterOpen, setChapterOpen] = useState({}),
     [history, setHistory] = useState(false),
     [viewed, setViewed] = useState(null);
+  // One list menu: game order, "New Pokémon" (only places with Pokémon you have not caught), or a sort order.
+  const gapsOnly = view === "new",
+    sort = view === "recent" || view === "todo" ? view : "order";
   useEffect(() => {
     onPosition?.({ region, areaId: selected });
   }, [region, selected]);
@@ -364,7 +380,10 @@ export default function ExpeditionRegions({
   const back = () => {
     if (history) setHistory(false);
     else if (selected) setSelected(null);
-    else setRegion(null);
+    else {
+      setQuery("");
+      setRegion(null);
+    }
   };
   const shell = (children) => (
     <SwipePage
@@ -699,14 +718,35 @@ export default function ExpeditionRegions({
   const progress = Object.fromEntries(
     kantoAreas.map((x) => [x.id, areaProgress(player, x, now)]),
   );
-  const filtering = query.trim() !== "" || filter !== "All" || gapsOnly;
+  const filtering = query.trim() !== "" || gapsOnly;
+  // Search covers everything found at a place: its name, wild Pokémon, trainers, and Gym, leader and badge.
+  const clean = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const indexOf = (x) =>
+    (searchCache.current[x.id] ||= {
+      species: speciesAt(x),
+      trainers: trainerList(player, x.id).map((t) => ({ name: t.name, gym: t.kind === "gym", badge: t.badge?.name || "" })),
+      gym: !!gymAt(x.id),
+    });
+  const q = clean(query.trim());
+  // Why a place matched, other than its name.
+  const reasonFor = (x) => {
+    if (!q || clean(x.name).includes(q)) return "";
+    const idx = indexOf(x),
+      mons = idx.species.filter((n) => clean(n).includes(q)),
+      who = idx.trainers.filter((t) => clean(t.name).includes(q)),
+      badge = idx.trainers.find((t) => t.badge && clean(t.badge).includes(q));
+    if (mons.length) return `${mons.slice(0, 3).join(", ")} found here`;
+    if (who.length) return `${who[0].gym ? "Gym Leader" : "Trainer"}: ${who.slice(0, 2).map((t) => t.name.replace(/^Gym Leader /, "")).join(", ")}`;
+    if (badge) return `${badge.badge} Badge`;
+    if (idx.gym && "gym".includes(q)) return "Has a Gym";
+    return "";
+  };
   const matches = (x) =>
-    (filter === "All" || x.kind === filter) &&
-    x.name.toLowerCase().includes(query.trim().toLowerCase()) &&
+    (!q || clean(x.name).includes(q) || !!reasonFor({ ...x, name: "" })) &&
     (!gapsOnly || progress[x.id].missing > 0);
   // Locked places only show when asked for (or when searching for one by name).
   const eligible = kantoAreas.filter(
-    (x) => matches(x) && (showLocked || query.trim() || unlockedHere(x)),
+    (x) => matches(x) && (showLocked || unlockedHere(x)),
   );
   const hiddenLocked = kantoAreas.filter((x) => matches(x) && !unlockedHere(x)).length;
   const todo = (x) => progress[x.id].missing + 2 * progress[x.id].trainersLeft;
@@ -738,6 +778,7 @@ export default function ExpeditionRegions({
   const isOpen = (c) =>
     chapterOpen[c.badges] ?? (c.badges === badges || c.areas.some((x) => isNewArea(player, x)));
   const pickArea = (x) => {
+    setQuery("");
     setSelected(x.id);
     setMethod(null);
     if (isNewArea(player, x)) onSeen?.(x.id);
@@ -808,6 +849,7 @@ export default function ExpeditionRegions({
                     </>
                   )}
             </small>
+            {reasonFor(x) && <small className="match-reason">{reasonFor(x)}</small>}
             {unlockedHere(x) && (!isExplored(x) || g.total > 0 || g.trainersLeft > 0) && (
               <small className="area-progress">
                 {!isExplored(x) && <span className="unexplored">Not explored yet</span>}
@@ -841,47 +883,18 @@ export default function ExpeditionRegions({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Route, city or landmark"
+            placeholder="Place, Pokémon or trainer"
           />
         </label>
         <AppSelect
-          label="Location type"
+          label="Show"
           hideLabel
           fitContent
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          {["All", "Route", "City / town", "Landmark"].map((f) => (
-            <option key={f} value={f}>
-              {f === "Route"
-                ? "Routes"
-                : f === "City / town"
-                  ? "City / Town"
-                  : f === "Landmark"
-                    ? "Landmarks"
-                    : f}
-            </option>
-          ))}
-        </AppSelect>
-      </div>
-      <div className="location-options">
-        <button
-          className="chip-toggle ball-toggle"
-          aria-pressed={gapsOnly}
-          aria-label="Only places with Pokémon you have not caught"
-          title="New Pokémon here"
-          onClick={() => setGapsOnly(!gapsOnly)}
-        >
-          <Icon name="ball" size={24} />
-        </button>
-        <AppSelect
-          label="Sort"
-          hideLabel
-          fitContent
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
+          value={view}
+          onChange={(e) => setView(e.target.value)}
         >
           <option value="order">Game order</option>
+          <option value="new">New Pokémon</option>
           <option value="recent">Recently visited</option>
           <option value="todo">Most to do</option>
         </AppSelect>
@@ -932,7 +945,7 @@ export default function ExpeditionRegions({
             })
           : (flat || eligible).map(row)}
       </div>
-      {hiddenLocked > 0 && !query.trim() && (
+      {hiddenLocked > 0 && (
         <p className="locked-note">
           {showLocked ? (
             <button className="link-button" onClick={() => setShowLocked(false)}>
@@ -940,7 +953,7 @@ export default function ExpeditionRegions({
             </button>
           ) : (
             <>
-              {hiddenLocked} more location{hiddenLocked === 1 ? "" : "s"} locked.{" "}
+              {hiddenLocked} more {query.trim() || gapsOnly ? "matching " : ""}location{hiddenLocked === 1 ? "" : "s"} locked.{" "}
               <button className="link-button" onClick={() => setShowLocked(true)}>
                 Show locked
               </button>

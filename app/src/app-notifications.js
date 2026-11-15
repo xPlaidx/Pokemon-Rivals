@@ -1,4 +1,12 @@
 import { planNotifications } from "../shared/app-notifications.js";
+// The app icon chosen in Settings (the picture that goes with each phone notification).
+const activeIcon = () => {
+  try {
+    return localStorage.getItem("rivals.icon") || "classic";
+  } catch {
+    return "classic";
+  }
+};
 // Asks the phone which screen a tapped notification wants (and clears it).
 export async function takePendingScreen() {
   const native = handler();
@@ -17,7 +25,8 @@ export async function syncAppNotifications(p, prefs, now = Date.now()) {
   if (!native || !p) return false;
   const list = prefs.appNotices ? planNotifications(p, prefs, now) : [];
   // Skip the call when nothing changed (times are compared by the minute).
-  const key = JSON.stringify(list.map((n) => [n.id, Math.round(n.at / 60000), n.title]));
+  const icon = activeIcon();
+  const key = JSON.stringify([icon, ...list.map((n) => [n.id, Math.round(n.at / 60000), n.title])]);
   if (key === last) return false;
   last = key;
   try {
@@ -28,6 +37,7 @@ export async function syncAppNotifications(p, prefs, now = Date.now()) {
         title: n.title,
         body: n.body,
         screen: n.screen,
+        icon,
         delay: Math.max(1, Math.round((n.at - now) / 1000)),
       })),
     });
@@ -52,7 +62,7 @@ export async function sendTestNotification(kind) {
   }[kind];
   if (!text) return false;
   try {
-    await native.postMessage({ action: "schedule", items: [{ id: `test:${kind}`, title: text[0], body: text[1], screen: text[2], delay: 8 }] });
+    await native.postMessage({ action: "schedule", items: [{ id: `test:${kind}`, title: text[0], body: text[1], screen: text[2], icon: activeIcon(), delay: 8 }] });
     last = "";
     setTimeout(() => (last = ""), 20000);
     return true;

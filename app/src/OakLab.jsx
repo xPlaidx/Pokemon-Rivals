@@ -1,3 +1,4 @@
+import { InfoButton, TipPopup, useTip } from "./Tips";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -168,6 +169,7 @@ export default function OakLab({
   // button can close the exchange first.
   const [localExchange, setLocalExchange] = useState(!!exchangeRequest);
   const exchange = showExchange ?? localExchange;
+  const labTip = useTip("oak-lab");
   const setExchange = setShowExchange ?? setLocalExchange;
   const [confirmBuy, setConfirmBuy] = useState(null);
   useEffect(() => {
@@ -238,7 +240,17 @@ export default function OakLab({
               <img className="oak-portrait" src={`${import.meta.env.BASE_URL}emerald/professor-oak.png`} alt="" width="48" height="48" />
               Professor Oak’s Lab
             </h2>
+            <InfoButton onClick={labTip.show} label="How Oak's Lab works" />
           </header>
+          <TipPopup
+            tip={labTip}
+            title="Professor Oak's Lab"
+            points={[
+              "Oak's requests last 3 days, with one free skip a day. Finish them for rewards.",
+              "Research points fund projects that raise limits and unlock items.",
+              "Some items have daily or weekly limits, and projects can raise them. Item stacks hold 99 (tickets 10).",
+            ]}
+          />
           <button className="btn secondary open-exchange" onClick={() => setExchange(true)}>
             <Icon name="bag" size={20} /> Supply Exchange
             {newExchanges > 0 && (
@@ -357,10 +369,6 @@ export default function OakLab({
           <header className="lab-exchange-heading">
             <h2>Supply Exchange</h2>
           </header>
-          <p className="muted">
-            Some items have daily or weekly limits, and research projects can
-            raise them. Item stacks hold 99 (tickets 10).
-          </p>
           <div
             className="lab-exchanges"
           >

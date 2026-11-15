@@ -9333,8 +9333,7 @@ html[data-popup], html[data-popup] body { overflow: hidden; overscroll-behavior:
 
 /* The scrollbar of the rewards / level-up scroll area sits in its own gutter,
    clear of the inner card. */
-.battle-result-scroll, .battle-post-turn .battle-result-scroll { padding-right: 14px !important; scrollbar-gutter: stable; }
-.reward-popup .battle-result-scroll, .reward-popup-card { scrollbar-gutter: stable; }
+.battle-result-scroll, .battle-post-turn .battle-result-scroll { padding-right: 0 !important; }
 .reward-chip-text { display: inline; }
 
 /* ── Settings home ───────────────────────────────────────────────────────── */
@@ -10867,3 +10866,78 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .idle-bonus li small { color: var(--muted); font-weight: 400; }
 .idle-away { margin: 6px 0; }
 .away-chip { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, var(--well)); font-size: 0.7rem; font-weight: 700; }
+
+/* No visible scroll bars anywhere; scrolling still works. */
+* { scrollbar-width: none; -ms-overflow-style: none; scrollbar-gutter: auto !important; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Customize Home: real rows, drag by the title bar. */
+.home-edit-grid { display: grid; gap: 12px; }
+.home-edit-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.home-edit-row.single { grid-template-columns: minmax(0, 1fr); }
+.home-edit-tile { min-width: 0; display: grid; gap: 6px; align-content: start; padding: 8px; border-radius: 20px; border: 1.5px dashed rgba(255,255,255,0.28); background: rgba(255,255,255,0.02); animation: home-tile-in 0.22s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.home-edit-tile[data-dragging="true"] { opacity: 0.35; border-style: solid; border-color: var(--accent, #daf397); }
+.home-edit-tile .home-edit-controls { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.home-edit-tile .home-edit-controls strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-edit-tile .home-edit-preview { pointer-events: none; opacity: 0.85; min-width: 0; }
+.home-edit-tile[data-half="true"] .home-edit-controls { gap: 6px; }
+.home-edit-tile[data-half="true"] .home-edit-controls button { width: 32px; height: 32px; }
+.home-edit-tile[data-half="true"] .home-edit-size { width: auto; min-width: 44px; padding: 4px 8px; }
+.home-edit-lone { font-size: 0.7rem; opacity: 0.65; padding: 0 4px; }
+.home-edit-slot { display: grid; place-items: center; text-align: center; padding: 12px; border-radius: 20px; border: 1.5px dashed rgba(255,255,255,0.18); font-size: 0.78rem; opacity: 0.55; }
+.home-edit-ghost { position: fixed; z-index: 400; transform: translate(-50%, -60%); padding: 10px 14px; border-radius: 14px; background: var(--surface, #151e19); border: 1.5px solid var(--accent, #daf397); box-shadow: 0 12px 28px #0007; font-weight: 650; font-size: 0.85rem; text-align: center; pointer-events: none; }
+@keyframes home-tile-in { from { transform: scale(0.96); opacity: 0.6; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .home-edit-tile { animation: none; } }
+.kanto-location .match-reason { color: var(--accent); font-weight: 650; }
+
+/* Idle expedition plan */
+.ix-hero { display: grid; gap: 6px; padding: 14px; border-radius: 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, var(--well)), var(--well)); }
+.ix-place { font-size: 1.15rem; font-weight: 800; }
+.ix-meta { display: flex; gap: 14px; color: var(--muted); font-size: 0.85rem; }
+.ix-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.ix-what { margin: 10px 0; color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+.ix-party { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; border-radius: 18px; border: 2px dashed var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); color: var(--text); font: inherit; text-align: left; }
+.ix-party-title { font-weight: 800; flex: 1; }
+.ix-party small { color: var(--muted); }
+.ix-party-sprites { display: flex; align-items: center; }
+.ix-party-sprites .sprite { margin-left: -8px; }
+.ix-party-sprites b { margin-left: 6px; font-size: 0.8rem; }
+.ix-party:has(.ix-party-sprites) { border-style: solid; }
+.ix-bonus { display: grid; gap: 6px; margin: 10px 0; padding: 10px 12px; border-radius: 14px; background: var(--well); font-size: 0.85rem; }
+.ix-bonus-types { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 650; }
+.ix-bonus ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ix-bonus li { padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 20%, transparent); font-weight: 700; }
+.ix-bonus small { color: var(--muted); }
+.ix-balls { display: grid; gap: 8px; margin: 12px 0; }
+.ix-balls h3 { margin: 0; display: flex; justify-content: space-between; align-items: baseline; }
+.ix-balls h3 small { color: var(--muted); font-weight: 600; }
+.ix-ball { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 14px; background: var(--well); }
+.ix-ball > span { display: grid; flex: 1; min-width: 0; }
+.ix-ball small { color: var(--muted); }
+.ix-stepper { display: flex; align-items: center; gap: 4px; }
+.ix-stepper button { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--surface); color: var(--text); font-size: 1.2rem; font-weight: 700; }
+.ix-stepper button:disabled { opacity: 0.35; }
+.ix-stepper output { min-width: 30px; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ix-need { text-align: center; margin: 0 0 8px; }
+.ix-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--well); margin-bottom: 8px; }
+.ix-tabs button { min-height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-weight: 700; }
+.ix-tabs button.on { background: var(--surface); color: var(--text); }
+.ix-grid { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-height: 46vh; overflow-y: auto; }
+.ix-mon { position: relative; display: grid; justify-items: center; gap: 2px; width: 100%; padding: 8px 4px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: inherit; }
+.ix-mon strong { font-size: 0.78rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ix-mon small { color: var(--muted); }
+.ix-mon .type-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.ix-mon.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.ix-fit { font-style: normal; font-size: 0.66rem; font-weight: 800; color: var(--accent); }
+.ix-check { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #101810; }
+
+/* First-time tips */
+.section-title-row { display: flex; align-items: center; gap: 10px; }
+.section-title-row h2 { margin: 0; }
+.info-button { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); padding: 0; }
+.tip-popup { display: grid; gap: 12px; justify-items: center; text-align: center; max-width: 340px; }
+.tip-popup h2 { margin: 0; }
+.tip-popup ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; text-align: left; width: 100%; }
+.tip-popup li { padding: 10px 12px; border-radius: 14px; background: var(--well); font-size: 0.92rem; line-height: 1.35; }
+.tip-popup .btn { width: 100%; }
+.tip-badge { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--accent) 22%, var(--well)); color: var(--accent); }

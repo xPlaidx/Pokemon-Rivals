@@ -447,7 +447,7 @@ const withParty = (...species) => {
 test("idle sends the chosen Pokémon: they are away from active play, the rest stay home", () => {
   const p = withParty("Charmander", "Pidgey", "Rattata");
   assert.throws(() => startIdle(p, { region: "forest", team: ["m0", "m1", "m2"] }, 100, "s", 1), /Keep at least one/);
-  assert.throws(() => startIdle(p, { region: "forest", team: ["nope"] }, 100, "s", 1), /from your party/);
+  assert.throws(() => startIdle(p, { region: "forest", team: ["nope"] }, 100, "s", 1), /from your collection/);
   assert.throws(() => startIdle(p, { region: "forest", team: [] }, 100, "s", 1), /at least one/i);
   startIdle(p, { region: "forest", team: ["m0", "m1"] }, 100, "s", 1);
   assert.deepEqual([...awayIds(p)].sort(), ["m0", "m1"]);
@@ -463,6 +463,12 @@ test("idle sends the chosen Pokémon: they are away from active play, the rest s
   const solo = withParty("Charmander");
   startIdle(solo, { region: "forest", team: ["m0"] }, 100, "s", 1);
   assert.throws(() => battleTeam(solo, 200, engine.dex), /idle expedition/);
+});
+test("idle can send a Pokémon from the collection that is not in the party", () => {
+  const p = withParty("Charmander", "Pidgey");
+  p.teamIds = ["m0"];
+  startIdle(p, { region: "forest", team: ["m1"] }, 100, "s", 1);
+  assert.deepEqual([...awayIds(p)], ["m1"]);
 });
 test("an older app that sends no team still sends everyone and locks nobody away", () => {
   const p = withParty("Charmander", "Pidgey");
