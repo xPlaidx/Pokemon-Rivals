@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.26",
+    items: [
+      "Home: the Eggs card's incubators now spread evenly across the card and the text under them is gone. At full width each incubator shows its percentage and time remaining.",
+      "Home: the Journal card's Daily and Weekly rows are lined up, with the label on the left, the countdown on the right and full-width bars right under the title.",
+    ],
+  },
+  {
     version: "0.1.25",
     items: [
       "Home: a half-width Bag card spaces its 2 favorites evenly across the card.",

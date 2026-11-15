@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.26 (Nov 15, 2026)
+
+- Home: the Eggs card's incubators now spread evenly across the card and the text under them is gone. At full width each incubator shows its percentage and time remaining.
+- Home: the Journal card's Daily and Weekly rows are lined up, with the label on the left, the countdown on the right and full-width bars right under the title.
+
 ## Beta 0.1.25 (Nov 15, 2026)
 
 - Home: a half-width Bag card spaces its 2 favorites evenly across the card.

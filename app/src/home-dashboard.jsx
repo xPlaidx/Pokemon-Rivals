@@ -147,6 +147,11 @@ const CORE = {
   master: { name: "Master Balls", field: "master", item: "master" },
   candy: { name: "Rare Candy", item: "rarecandy", file: "rare_candy" },
 };
+// Time left on an egg: "3h 20m", "45m", "<1m".
+const eggTime = (ms) => {
+  const m = Math.ceil(ms / 60000);
+  return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : m > 0 ? `${m}m` : "<1m";
+};
 export function BagFavorites({ p, onItems, onItem, edit = false, limit = 3 }) {
   const key = `rivals.home-supplies.v1:${p.trainerId || p.name}`;
   const [slots, setSlots] = useState(() => {
@@ -936,8 +941,7 @@ export function HomeDashboard({
         slotsN = incubatorSlots(p),
         stats = list.map((egg) => ({ egg, s: eggStatus(egg, clock, sp) })),
         inside = stats.filter((x) => x.s.incubating),
-        ready = stats.filter((x) => x.s.ready).length,
-        waiting = stats.length - inside.length;
+        ready = stats.filter((x) => x.s.ready).length;
       return (
         <button className="panel home-mini home-eggs" aria-label="Eggs" onClick={onEggs}>
           <span className="home-card-label">
@@ -953,6 +957,9 @@ export function HomeDashboard({
                 <span className="home-incubator" data-ready={x.s.ready} key={x.egg.id ?? i}>
                   <EggArt tier={x.egg.tier} size={26} />
                   <span className="home-mini-bar" aria-hidden="true"><i style={{ width: `${Math.round(x.s.progress * 100)}%` }} /></span>
+                  <small className="home-incubator-info">
+                    {x.s.ready ? "Ready" : `${Math.round(x.s.progress * 100)}% · ${eggTime(x.s.remainingMs)}`}
+                  </small>
                 </span>
               ) : (
                 <span className="home-incubator empty" key={`e${i}`} aria-hidden="true">
@@ -960,16 +967,6 @@ export function HomeDashboard({
                 </span>
               );
             })}
-          </span>
-          <span className="home-mini-note">
-            {ready > 0
-              ? `${ready} ready to hatch`
-              : inside.length
-                ? `${Math.round(Math.max(...inside.map((x) => x.s.progress)) * 100)}% hatched`
-                : list.length
-                  ? "Nothing warming up"
-                  : "No eggs yet"}
-            {waiting > 0 && ` · ${waiting} waiting`}
           </span>
         </button>
       );

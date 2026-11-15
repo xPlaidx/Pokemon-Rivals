@@ -11033,3 +11033,17 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .home-incubator .egg-art { width: 26px !important; height: 30px !important; display: grid; place-items: center; }
 .home-incubator .egg-art img { width: 100%; height: 100%; object-fit: contain; }
 .home-incubator .home-mini-bar { width: 80%; max-width: 30px; }
+
+/* Eggs card: incubators fill the card evenly; the time left shows only at full width. */
+.home-eggs .home-incubators { width: 100%; justify-self: stretch; }
+.home-eggs .home-incubator { width: 100%; box-sizing: border-box; justify-items: center; }
+.home-incubator-info { color: var(--muted); font-size: 0.72rem; white-space: nowrap; }
+.home-cell .home-incubator-info { display: none; }
+.home-eggs:not(.home-cell *) .home-incubator { padding-bottom: 8px; }
+
+/* Journal card: Daily and Weekly rows line up (label left, time right, full-width bars), right under the title. */
+.home-quests-link { align-content: start; }
+.home-quests-link .journal-countdown { display: grid; gap: 10px; width: 100%; justify-self: stretch; align-self: start; margin-top: 8px; }
+.home-quests-link .journal-countdown > .journal-countdown-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; width: 100%; }
+.home-quests-link .journal-countdown-row > span { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; width: 100%; font-size: 0.72rem; }
+.home-quests-link .journal-bar { width: 100%; }
