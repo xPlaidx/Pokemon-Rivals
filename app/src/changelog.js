@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.24",
+    items: [
+      "The Expedition Party picker uses bigger tiles on pages of 9: a strip of your 6 chosen Pokémon along the top, each tile with its sprite, level and type chips, a Good fit tag, and a search box when the list is long.",
+      "Home: Party and Goals are always full width. The Shiny hunt card no longer overlaps at half width and shows the chain instead of the last shiny and shinies found. The Eggs card shows your incubators and their progress, the Pokédex card has a progress ring, and a half-width Bag card shows your top 2 favorites.",
+    ],
+  },
+  {
     version: "0.1.23",
     items: [
       "EXP now follows the cartridge's Exp. Share rule in active play and idle expeditions. Half of a win's EXP is split among the Pokémon that fought, and the other half is split equally among your whole standing party, so benched Pokémon earn a small share.",

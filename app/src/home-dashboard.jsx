@@ -14,7 +14,7 @@ import { conditionLater } from "../shared/condition.js";
 import { MILESTONES, milestoneReached } from "../shared/milestones.js";
 import { chainCountFor, shinyChanceFor, CHAIN_CAP } from "../shared/trainer-actions.js";
 import { EggArt } from "./Eggs";
-import { eggStatus, eggSpeed } from "../shared/eggs.js";
+import { eggStatus, eggSpeed, incubatorSlots } from "../shared/eggs.js";
 import { trainerLevel, trainerThreshold, newAreas } from "../shared/trainer-progress.js";
 import { CountUp } from "./premium";
 import { FriendAvatar } from "./Friends";
@@ -147,7 +147,7 @@ const CORE = {
   master: { name: "Master Balls", field: "master", item: "master" },
   candy: { name: "Rare Candy", item: "rarecandy", file: "rare_candy" },
 };
-export function BagFavorites({ p, onItems, onItem, edit = false }) {
+export function BagFavorites({ p, onItems, onItem, edit = false, limit = 3 }) {
   const key = `rivals.home-supplies.v1:${p.trainerId || p.name}`;
   const [slots, setSlots] = useState(() => {
       try {
@@ -202,7 +202,7 @@ export function BagFavorites({ p, onItems, onItem, edit = false }) {
             <Icon className="home-disclosure" name="chevron" size={16} />
           </button>
           <span className="bag-grid">
-            {slots.map((id) => (
+            {slots.slice(0, limit).map((id) => (
               <button
                 className="bag-item"
                 key={id}
@@ -298,6 +298,8 @@ const HOME_CARDS = [
 ];
 // Cards that start hidden: the player adds them from Customize Home. Cards that start half width.
 const DEFAULT_OFF = ["eggs", "pokedex", "friends"];
+// These always take the whole row.
+const FULL_ONLY = ["party", "goals"];
 const DEFAULT_HALF = ["research", "journal", "eggs", "pokedex", "friends"];
 function loadLayout() {
   try {
@@ -511,6 +513,7 @@ function BattleRequests({ requests, busy, onAccept, onDecline }) {
 // Customize Home: the same rows as the real Home, so Half cards sit side by side. Drag a card by its
 // title bar; it lands before or after whichever card the finger is over, and the rows re-pair live.
 function HomeEditGrid({ rows, sizeOf, onToggle, onHide, onMove }) {
+  const fixed = (id) => FULL_ONLY.includes(id);
   const [drag, setDrag] = useState(null);
   const state = useRef(null);
   const scroller = (el) => {
@@ -579,9 +582,13 @@ function HomeEditGrid({ rows, sizeOf, onToggle, onHide, onMove }) {
             <i /><i /><i /><i /><i /><i />
           </span>
           <strong>{label}</strong>
-          <button type="button" className="home-edit-size" aria-label={`${label} is ${half ? "half" : "full"} width. Tap to change`} onClick={() => onToggle(id)}>
-            {half ? "Half" : "Full"}
-          </button>
+          {fixed(id) ? (
+            <span className="home-edit-size fixed" title="Always full width">Full</span>
+          ) : (
+            <button type="button" className="home-edit-size" aria-label={`${label} is ${half ? "half" : "full"} width. Tap to change`} onClick={() => onToggle(id)}>
+              {half ? "Half" : "Full"}
+            </button>
+          )}
           <button type="button" aria-label={`Hide ${label}`} onClick={() => onHide(id)}>
             <Icon name="eyeoff" size={18} />
           </button>
@@ -906,16 +913,12 @@ export function HomeDashboard({
                   <strong>{target}</strong>
                   <small>{odds ? `1 in ${odds.toLocaleString()} per encounter${charm ? " · Charm" : ""}` : ""}</small>
                 </span>
-                <strong className="home-chain-count">
-                  {chain} <small>chain</small>
-                </strong>
               </span>
               <span className="home-chain-bar" aria-label={`Chain ${chain} of ${CHAIN_CAP}`}>
                 <i style={{ width: `${Math.min(100, (100 * chain) / CHAIN_CAP)}%` }} />
               </span>
               <span className="home-chain-stats">
-                <span><b>{hunt.sinceShiny || 0}</b> since last shiny</span>
-                <span><b>{hunt.shinies || 0}</b> shiny found</span>
+                <span>Chain <b>{chain}</b> / {CHAIN_CAP}</span>
               </span>
             </>
           ) : (
@@ -926,47 +929,57 @@ export function HomeDashboard({
         </button>
       );
     })(),
-    bag: <BagFavorites p={p} onItems={onItems} onItem={onItem} />,
+    bag: <BagFavorites p={p} onItems={onItems} onItem={onItem} limit={layout.sizes.bag === "half" ? 2 : 3} />,
     eggs: (() => {
       const list = p.eggs?.list || [],
         sp = eggSpeed(p),
+        slotsN = incubatorSlots(p),
         stats = list.map((egg) => ({ egg, s: eggStatus(egg, clock, sp) })),
+        inside = stats.filter((x) => x.s.incubating),
         ready = stats.filter((x) => x.s.ready).length,
-        warm = stats.filter((x) => x.s.incubating && !x.s.ready).sort((a, b) => b.s.progress - a.s.progress)[0],
-        top = stats.find((x) => x.s.ready) || warm || stats[0];
+        waiting = stats.length - inside.length;
       return (
         <button className="panel home-mini home-eggs" aria-label="Eggs" onClick={onEggs}>
           <span className="home-card-label">
-            <EggArt tier={top?.egg.tier || "common"} size={20} />
+            <EggArt tier={(inside[0] || stats[0])?.egg.tier || "common"} size={20} />
             Eggs
             <Icon className="home-disclosure" name="chevron" size={16} />
           </span>
           {ready > 0 && <span className="card-new-dot" role="status" aria-label={`${ready} ready to hatch`} />}
-          {list.length ? (
-            <>
-              <strong className="home-mini-big">
-                {list.length} <small>{list.length === 1 ? "egg" : "eggs"}</small>
-              </strong>
-              {ready > 0 ? (
-                <span className="home-mini-note">Ready to hatch</span>
-              ) : warm ? (
-                <>
-                  <span className="home-mini-bar" aria-hidden="true"><i style={{ width: `${Math.round(warm.s.progress * 100)}%` }} /></span>
-                  <span className="home-mini-note">{Math.round(warm.s.progress * 100)}% hatched</span>
-                </>
+          <span className="home-incubators" aria-label="Incubators">
+            {Array.from({ length: slotsN }, (_, i) => {
+              const x = inside[i];
+              return x ? (
+                <span className="home-incubator" data-ready={x.s.ready} key={x.egg.id ?? i}>
+                  <EggArt tier={x.egg.tier} size={30} />
+                  <span className="home-mini-bar" aria-hidden="true"><i style={{ width: `${Math.round(x.s.progress * 100)}%` }} /></span>
+                </span>
               ) : (
-                <span className="home-mini-note">None warming up</span>
-              )}
-            </>
-          ) : (
-            <span className="home-mini-note">No eggs yet</span>
-          )}
+                <span className="home-incubator empty" key={`e${i}`} aria-hidden="true">
+                  <span className="home-incubator-dot" />
+                </span>
+              );
+            })}
+          </span>
+          <span className="home-mini-note">
+            {ready > 0
+              ? `${ready} ready to hatch`
+              : inside.length
+                ? `${Math.round(Math.max(...inside.map((x) => x.s.progress)) * 100)}% hatched`
+                : list.length
+                  ? "Nothing warming up"
+                  : "No eggs yet"}
+            {waiting > 0 && ` · ${waiting} waiting`}
+          </span>
         </button>
       );
     })(),
     pokedex: (() => {
-      const caught = p.pokedex?.caught?.length || 0,
-        seen = p.pokedex?.seen?.length || 0;
+      const caughtIds = p.pokedex?.caught || [],
+        caught = caughtIds.length,
+        seen = p.pokedex?.seen?.length || 0,
+        pct = Math.round((100 * caught) / 151),
+        circ = 2 * Math.PI * 26;
       return (
         <button className="panel home-mini home-dex" aria-label="Pokédex progress" onClick={onPokedex}>
           <span className="home-card-label">
@@ -974,11 +987,18 @@ export function HomeDashboard({
             Pokédex
             <Icon className="home-disclosure" name="chevron" size={16} />
           </span>
-          <strong className="home-mini-big">
-            {caught} <small>/ 151</small>
-          </strong>
-          <span className="home-mini-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (100 * caught) / 151)}%` }} /></span>
-          <span className="home-mini-note">{seen} seen · {caught} caught</span>
+          <span className="home-dex-body">
+            <svg className="home-dex-ring" viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="32" cy="32" r="26" className="track" />
+              <circle cx="32" cy="32" r="26" className="fill" strokeDasharray={`${(circ * caught) / 151} ${circ}`} transform="rotate(-90 32 32)" />
+              <text x="32" y="37" textAnchor="middle">{pct}%</text>
+            </svg>
+            <span className="home-dex-count">
+              <strong>{caught}</strong>
+              <small>of 151 caught</small>
+              <small>{seen} seen</small>
+            </span>
+          </span>
         </button>
       );
     })(),
@@ -1026,7 +1046,7 @@ export function HomeDashboard({
     return !!n;
   };
   const isOff = (id) => layout.hidden.includes(id) || (DEFAULT_OFF.includes(id) && !layout.added.includes(id));
-  const sizeOf = (id) => layout.sizes[id] || (DEFAULT_HALF.includes(id) ? "half" : "full");
+  const sizeOf = (id) => FULL_ONLY.includes(id) ? "full" : layout.sizes[id] || (DEFAULT_HALF.includes(id) ? "half" : "full");
   const ordered = sequence.filter((id) => hasContent(id) && !isOff(id)).map((id) => [id, labels[id], cardNodes[id]]);
   const hiddenCards = sequence.filter((id) => isOff(id) && (layout.hidden.includes(id) || hasContent(id))).map((id) => [id, labels[id]]);
   // Two half-width cards in a row share the row; a half card with no half neighbour stays full width.

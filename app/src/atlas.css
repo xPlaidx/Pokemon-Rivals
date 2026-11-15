@@ -10987,3 +10987,41 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .ix-row .ix-fit { margin-left: auto; font-style: normal; font-size: 0.74rem; font-weight: 800; color: var(--accent); white-space: nowrap; }
 .ix-find { width: 100%; min-height: 40px; box-sizing: border-box; margin: 4px 0 2px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--well); color: var(--text); font: inherit; }
 .ix-row:disabled { opacity: 0.4; }
+
+/* Expedition Party picker: bigger tiles on pages, with the chosen six along the top */
+.ix-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 4px 0 8px; }
+.ix-slot { aspect-ratio: 1; display: grid; place-items: center; border-radius: 12px; border: 2px dashed var(--line); background: transparent; color: var(--muted); padding: 0; font-size: 1.1rem; }
+.ix-slot.on { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.ix-grid { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-height: none; overflow: visible; }
+.ix-mon { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; width: 100%; min-height: 128px; padding: 8px 4px 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: inherit; }
+.ix-mon:disabled { opacity: 0.4; }
+.ix-mon strong { font-size: 0.78rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ix-mon small { color: var(--muted); font-size: 0.72rem; }
+.ix-mon .type-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.ix-mon .type { font-size: 0.6rem; padding: 1px 6px; }
+.ix-mon.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.ix-mon .ix-fit { position: absolute; top: 5px; left: 6px; font-size: 0.58rem; margin: 0; }
+.ix-check { position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #101810; }
+.ix-none { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 16px 0; }
+.ix-pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 2px 0 8px; color: var(--muted); font-size: 0.85rem; }
+.ix-pager button { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--well); color: var(--text); display: grid; place-items: center; padding: 0; }
+.ix-pager button:disabled { opacity: 0.35; }
+
+/* Home cards: incubators, Pokédex, Shiny hunt, fixed-width tags */
+.home-edit-size.fixed { display: inline-grid; place-items: center; opacity: 0.45; pointer-events: none; }
+.home-chain-stats { display: flex; justify-content: flex-start; }
+.home-incubators { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 2px; }
+.home-incubator { display: grid; justify-items: center; gap: 4px; min-width: 34px; padding: 6px 6px 5px; border-radius: 12px; background: var(--well); }
+.home-incubator[data-ready="true"] { box-shadow: 0 0 0 2px var(--accent); }
+.home-incubator.empty { min-height: 46px; align-content: center; border: 1.5px dashed var(--line); background: transparent; }
+.home-incubator-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.home-incubator .home-mini-bar { width: 30px; }
+.home-dex-body { display: flex; align-items: center; gap: 12px; margin: 4px 0; }
+.home-dex-ring { width: 64px; height: 64px; flex: none; }
+.home-dex-ring .track { fill: none; stroke: var(--well); stroke-width: 7; }
+.home-dex-ring .fill { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; }
+.home-dex-ring text { fill: var(--text); font-size: 15px; font-weight: 800; }
+.home-dex-count { display: grid; min-width: 0; text-align: left; }
+.home-dex-count strong { font-size: 1.5rem; line-height: 1.1; }
+.home-dex-count small { color: var(--muted); }
+.home-dex-latest { display: flex; gap: 2px; justify-content: flex-start; }

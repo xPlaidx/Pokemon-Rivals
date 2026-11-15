@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.24 (Nov 15, 2026)
+
+- The Expedition Party picker uses bigger tiles on pages of 9: a strip of your 6 chosen Pokémon along the top, each tile with its sprite, level and type chips, a Good fit tag, and a search box when the list is long.
+- Home: Party and Goals are always full width. The Shiny hunt card no longer overlaps at half width and shows the chain instead of the last shiny and shinies found. The Eggs card shows your incubators and their progress, the Pokédex card has a progress ring, and a half-width Bag card shows your top 2 favorites.
+
 ## Beta 0.1.23 (Nov 15, 2026)
 
 - EXP now follows the cartridge's Exp. Share rule in active play and idle expeditions. Half of a win's EXP is split among the Pokémon that fought, and the other half is split equally among your whole standing party, so benched Pokémon earn a small share.

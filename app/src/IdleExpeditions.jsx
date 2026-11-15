@@ -87,6 +87,7 @@ export default function IdleExpeditions({
     [sent, setSent] = useState([]),
     [picking, setPicking] = useState(false),
     [find, setFind] = useState(""),
+    [page, setPage] = useState(0),
     [source, setSource] = useState("party");
   const squad = p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean);
   const collection = [...p.party].sort((a, b) => b.level - a.level || String(a.species).localeCompare(String(b.species)));
@@ -382,62 +383,97 @@ export default function IdleExpeditions({
                 <>
                   <div className="ix-tabs" role="tablist">
                     {[["party", "Party"], ["collection", "Collection"]].map(([id, label]) => (
-                      <button key={id} type="button" role="tab" aria-selected={source === id} className={source === id ? "on" : ""} onClick={() => setSource(id)}>
+                      <button key={id} type="button" role="tab" aria-selected={source === id} className={source === id ? "on" : ""} onClick={() => {
+                          setSource(id);
+                          setPage(0);
+                        }}>
                         {label}
                       </button>
                     ))}
                   </div>
+                  <div className="ix-strip" aria-label="Expedition Party">
+                    {Array.from({ length: IDLE_PARTY_MAX }, (_, i) => {
+                      const c = goers[i];
+                      return c ? (
+                        <button key={c.id} type="button" className="ix-slot on" aria-label={`Remove ${c.nickname || c.species}`} onClick={() => setSent((now) => now.filter((x) => x !== c.id))}>
+                          <Sprite species={c.species} shiny={c.shiny} size={40} />
+                        </button>
+                      ) : (
+                        <span key={i} className="ix-slot" aria-hidden="true">+</span>
+                      );
+                    })}
+                  </div>
                   <ExpeditionBonus bonus={bonus} place={areaFor(plannedId)?.name} count={sent.length} />
-                  {(source === "party" ? squad : collection).length > 8 && (
+                  {(source === "party" ? squad : collection).length > 9 && (
                     <input
                       type="search"
                       className="ix-find"
                       placeholder="Find by name or type"
                       value={find}
-                      onChange={(e) => setFind(e.target.value)}
+                      onChange={(e) => {
+                        setFind(e.target.value);
+                        setPage(0);
+                      }}
                     />
                   )}
-                  <ul className="ix-list">
-                    {[...(source === "party" ? squad : collection)]
-                      .filter((c) => {
-                        const q = find.trim().toLowerCase();
-                        return !q || [c.nickname, c.species, ...typesOf(c)].some((t) => String(t || "").toLowerCase().includes(q));
-                      })
-                      .sort((x, y) => Number(typesOf(y).some((t) => bonus.favored.includes(t))) - Number(typesOf(x).some((t) => bonus.favored.includes(t))))
-                      .map((c) => {
-                        const on = sent.includes(c.id),
-                          types = typesOf(c),
-                          fit = types.some((t) => bonus.favored.includes(t));
-                        return (
-                          <li key={c.id}>
-                            <button
-                              type="button"
-                              className={`ix-row${on ? " on" : ""}`}
-                              aria-pressed={on}
-                              disabled={!on && sent.length >= IDLE_PARTY_MAX}
-                              onClick={() => setSent((now) => (on ? now.filter((x) => x !== c.id) : now.length >= IDLE_PARTY_MAX ? now : [...now, c.id]))}
-                            >
-                              <Sprite species={c.species} shiny={c.shiny} size={44} />
-                              <span className="ix-row-name">
-                                <strong>{c.nickname || c.species}</strong>
-                                <small>
-                                  Lv. {c.level}
+                  {(() => {
+                    const PAGE = 9,
+                      q = find.trim().toLowerCase(),
+                      fits = (c) => typesOf(c).some((t) => bonus.favored.includes(t)),
+                      list = [...(source === "party" ? squad : collection)]
+                        .filter((c) => !q || [c.nickname, c.species, ...typesOf(c)].some((t) => String(t || "").toLowerCase().includes(q)))
+                        .sort((x, y) => Number(fits(y)) - Number(fits(x))),
+                      pages = Math.max(1, Math.ceil(list.length / PAGE)),
+                      at = Math.min(page, pages - 1);
+                    return (
+                      <>
+                        <ul className="ix-grid">
+                          {list.slice(at * PAGE, (at + 1) * PAGE).map((c) => {
+                            const on = sent.includes(c.id),
+                              types = typesOf(c);
+                            return (
+                              <li key={c.id}>
+                                <button
+                                  type="button"
+                                  className={`ix-mon${on ? " on" : ""}`}
+                                  aria-pressed={on}
+                                  disabled={!on && sent.length >= IDLE_PARTY_MAX}
+                                  onClick={() => setSent((now) => (on ? now.filter((x) => x !== c.id) : now.length >= IDLE_PARTY_MAX ? now : [...now, c.id]))}
+                                >
+                                  <Sprite species={c.species} shiny={c.shiny} size={52} />
+                                  <strong>{c.nickname || c.species}</strong>
+                                  <small>Lv. {c.level}</small>
                                   <span className="type-list">
                                     {types.map((t) => (
                                       <span className={`type ${t.toLowerCase()}`} key={t}>{t}</span>
                                     ))}
                                   </span>
-                                </small>
-                              </span>
-                              {fit && <em className="ix-fit">Good fit</em>}
-                              <span className="ix-radio" aria-hidden="true">
-                                {on && <Icon name="check" size={14} />}
-                              </span>
+                                  {fits(c) && <em className="ix-fit">Good fit</em>}
+                                  {on && (
+                                    <span className="ix-check" aria-hidden="true">
+                                      <Icon name="check" size={14} />
+                                    </span>
+                                  )}
+                                </button>
+                              </li>
+                            );
+                          })}
+                          {!list.length && <li className="ix-none">No Pokémon match.</li>}
+                        </ul>
+                        {pages > 1 && (
+                          <div className="ix-pager">
+                            <button type="button" aria-label="Previous page" disabled={at === 0} onClick={() => setPage(at - 1)}>
+                              <Icon name="back" size={18} />
                             </button>
-                          </li>
-                        );
-                      })}
-                  </ul>
+                            <span>Page {at + 1} of {pages}</span>
+                            <button type="button" aria-label="Next page" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>
+                              <Icon name="chevron" size={18} />
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                   <button className="btn primary" onClick={() => setPicking(false)}>
                     Done{sent.length ? ` · ${sent.length}/${IDLE_PARTY_MAX} selected` : ""}
                   </button>
