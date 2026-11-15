@@ -85,7 +85,14 @@ test("friend requests, the friends list, challenging a friend, and removing a fr
   const seen = (await call("rooms", undefined, bob)).data;
   assert.equal(seen.length, 1, "the invited friend sees the challenge");
   assert.equal(seen[0].id, made.data.id);
-  assert.deepEqual((await call("alerts", undefined, bob)).data.challenges, [{ id: made.data.id, host: "Alice", mode: "owned" }]);
+  assert.deepEqual((await call("alerts", undefined, bob)).data.challenges, [{ id: made.data.id, host: "Alice", mode: "owned", avatar: "brendan" }]);
+  // The chosen trainer picture is stored on the server and shows on friends' lists.
+  assert.equal((await call("avatar", { id: "nobody" }, alice)).status, 400);
+  assert.equal((await call("avatar", { id: "red" }, alice)).status, 204);
+  const aliceCard = (await call("friends", undefined, bob)).data.friends.find((f) => f.name === "Alice");
+  assert.equal(aliceCard.avatar, "red");
+  assert.ok(aliceCard.card.level >= 1 && Array.isArray(aliceCard.card.badgeIds) && typeof aliceCard.card.pokemon === "number");
+  assert.equal((await call("alerts", undefined, bob)).data.challenges[0].avatar, "red");
   assert.deepEqual((await call("alerts", undefined, alice)).data.challenges, [], "the challenger has nothing waiting");
   assert.equal((await call("rooms", undefined, cara)).data.length, 0, "other friends do not");
   assert.equal((await call("rooms/join", { code: made.data.id }, cara)).status, 403, "only the invited friend can join");

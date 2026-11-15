@@ -16,6 +16,7 @@ import { chainCountFor } from "../shared/trainer-actions.js";
 import { trainerLevel, trainerThreshold, newAreas } from "../shared/trainer-progress.js";
 import { CountUp } from "./premium";
 import { PartyCard } from "./PartyCard";
+import { FriendAvatar } from "./Friends";
 function JournalCountdown() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -453,7 +454,7 @@ function ReadyCard({ rows }) {
     </section>
   );
 }
-// Open friend challenges. They are time-sensitive, so this card sits above every other Home card.
+// Open friend battle requests. They are time-sensitive, so this card sits above every other Home card.
 function BattleRequests({ requests, busy, onAccept, onDecline }) {
   return (
     <section className="panel battle-requests" aria-label="Battle Requests">
@@ -464,9 +465,9 @@ function BattleRequests({ requests, busy, onAccept, onDecline }) {
       </span>
       {requests.map((r) => (
         <div className="battle-request-row" key={r.id}>
-          <span className="avatar" aria-hidden="true">{r.host[0]}</span>
+          <FriendAvatar name={r.host} avatar={r.avatar} />
           <span className="battle-request-text">
-            <strong>{r.host} challenged you!</strong>
+            <strong>{r.host} wants to battle!</strong>
             <small>{r.mode === "rental" ? "Level 50 rentals" : "Owned party"}</small>
           </span>
           <span className="battle-request-actions">

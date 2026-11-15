@@ -19,7 +19,7 @@ export default function SimulatedFriends({ busy, blocked, onBlocked, onChallenge
         <span className="status-chip">Simulated</span>
       </div>
       <p className="muted">
-        Two local test rivals. Challenges use the offline engine and award no
+        Two local test rivals. Battles use the offline engine and award no
         account rewards.
       </p>
       {friends.map((f) => (
@@ -37,13 +37,13 @@ export default function SimulatedFriends({ busy, blocked, onBlocked, onChallenge
             disabled={busy}
             onClick={() => setRival(f)}
           >
-            Challenge
+            Battle
           </button>
         </section>
       ))}
       {rival && (
         <section className="panel simulated-invite">
-          <h2>Challenge {rival.name}</h2>
+          <h2>Battle {rival.name}</h2>
           <div className="mode-options">
             <button
               className={!rental ? "selected" : ""}

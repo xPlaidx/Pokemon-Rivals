@@ -1,4 +1,4 @@
-// Remote (push) notifications: friend requests and battle challenges while the app is closed.
+// Remote (push) notifications: friend requests and battle requests while the app is closed.
 // The phone gives the app a device token; the server keeps it against the signed-in trainer.
 const handler = () => window.webkit?.messageHandlers?.rivalsNotifications;
 let current = "";

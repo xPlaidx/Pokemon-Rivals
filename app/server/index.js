@@ -41,6 +41,7 @@ import {
   ensureTrainer,
   assertApproach,
   markAreaSeen,
+  trainerLevel,
 } from "../shared/trainer-progress.js";
 import {
   ensureResearch,
@@ -525,16 +526,38 @@ app.post("/api/account/delete", (req, res) => {
   res.sendStatus(204);
 });
 // ── Friends: requests, list, and challenging a friend ──────────────────────────────────────────────────
+const AVATAR_IDS = ["brendan", "red", "leaf"];
 const MAX_FRIENDS = 50,
   MAX_PENDING = 25,
   ONLINE_WINDOW = 3 * 60_000;
 const canonicalName = db.prepare("SELECT name FROM users WHERE name=? COLLATE NOCASE");
 const lastSeen = db.prepare("SELECT MAX(last_used_at) AS t FROM sessions WHERE name=?");
+const hostAvatar = (name) => {
+  try {
+    const a = JSON.parse(db.prepare("SELECT data FROM users WHERE name=?").get(name)?.data || "{}").avatar;
+    return AVATAR_IDS.includes(a) ? a : "brendan";
+  } catch {
+    return "brendan";
+  }
+};
 const friendView = (name, p) => {
   const t = lastSeen.get(name)?.t || 0;
   const rec = p?.friendRecords?.[name];
+  // Their trainer card: picture, level, badges and Pokémon owned (read straight from their saved data).
+  let theirs = {};
+  try {
+    const row = db.prepare("SELECT data FROM users WHERE name=?").get(name);
+    theirs = row ? JSON.parse(row.data) : {};
+  } catch {}
   return {
     name,
+    avatar: AVATAR_IDS.includes(theirs.avatar) ? theirs.avatar : "brendan",
+    card: {
+      level: trainerLevel(theirs),
+      badges: (theirs.badges || []).length,
+      badgeIds: theirs.badges || [],
+      pokemon: (theirs.party || []).length,
+    },
     online: Date.now() - t < ONLINE_WINDOW,
     lastSeen: t || null,
     record: { wins: rec?.wins || 0, losses: rec?.losses || 0 },
@@ -587,7 +610,7 @@ app.get("/api/alerts", (req, res) => {
     requests: requestsOf(p).incoming,
     challenges: [...rooms.values()]
       .filter((r) => r.invited === p.name && r.names.length === 1 && !r.battle)
-      .map((r) => ({ id: r.id, host: r.names[0], mode: r.mode })),
+      .map((r) => ({ id: r.id, host: r.names[0], mode: r.mode, avatar: hostAvatar(r.names[0]) })),
   });
 });
 app.post("/api/friends/request", (req, res) => {
@@ -660,19 +683,19 @@ app.post("/api/friends/remove", (req, res) => {
 app.post("/api/friends/challenge", (req, res) => {
   const p = req.p;
   const name = String(req.body?.name ?? "");
-  if (!p.friends.includes(name)) return fail(res, 403, "You can only challenge your friends.");
+  if (!p.friends.includes(name)) return fail(res, 403, "You can only battle your friends.");
   if ((activeBattle(p.name) && !activeBattle(p.name).ended) || p.encounter)
     return fail(res, 409, "Finish your current battle first.");
   if ([...rooms.values()].some((r) => r.names.includes(p.name) && !r.battle))
-    return fail(res, 409, "Use or close your existing challenge first.");
+    return fail(res, 409, "Use or close your existing battle first.");
   const mode = req.body?.mode;
   if (!["owned", "rental"].includes(mode)) return fail(res, 400, "Choose owned or rental mode.");
   const id = randomBytes(4).toString("hex").toUpperCase();
   const r = { id, mode, names: [p.name], consents: [p.name], created: Date.now(), invited: name };
   rooms.set(id, r);
   push.notify(name, {
-    title: "Battle challenge",
-    body: `${p.name} challenged you to a ${mode === "rental" ? "Level 50 rental" : "friendly"} battle!`,
+    title: "Battle request",
+    body: `${p.name} wants to battle you in a ${mode === "rental" ? "Level 50 rental" : "friendly"} battle!`,
     screen: "friends",
   });
   res.json(roomData(r, p.name));
@@ -680,7 +703,7 @@ app.post("/api/friends/challenge", (req, res) => {
 app.post("/api/rooms/:id/decline", (req, res) => {
   const r = rooms.get(req.params.id);
   if (!r || r.invited !== req.p.name || r.names.includes(req.p.name))
-    return fail(res, 404, "Challenge not found.");
+    return fail(res, 404, "Battle not found.");
   delete r.invited;
   res.sendStatus(204);
 });
@@ -816,6 +839,14 @@ app.post("/api/starter", (req, res) => {
   } catch (error) {
     fail(res, 400, error.message);
   }
+});
+// The trainer picture is chosen on the phone; the server keeps it so friends see it too.
+app.post("/api/avatar", (req, res) => {
+  const id = String(req.body?.id ?? "");
+  if (!AVATAR_IDS.includes(id)) return fail(res, 400, "Unknown trainer picture.");
+  req.p.avatar = id;
+  save(req.p);
+  res.sendStatus(204);
 });
 app.post("/api/rival/name", (req, res) => {
   try {
@@ -1291,7 +1322,7 @@ app.post("/api/rooms", (req, res) => {
   if ((activeBattle(p.name) && !activeBattle(p.name).ended) || p.encounter)
     return fail(res, 409, "Finish your current battle first.");
   if ([...rooms.values()].some((r) => r.names.includes(p.name) && !r.battle))
-    return fail(res, 409, "Use or close your existing challenge first.");
+    return fail(res, 409, "Use or close your existing battle first.");
   const mode = req.body.mode;
   if (!["owned", "rental"].includes(mode))
     return fail(res, 400, "Choose owned or rental mode.");
@@ -1304,12 +1335,12 @@ app.post("/api/rooms/join", (req, res) => {
   const p = req.p;
   const r = rooms.get(String(req.body.code || "").toUpperCase());
   if (!r || Date.now() - r.created > 86400000)
-    return fail(res, 404, "Challenge not found or expired.");
+    return fail(res, 404, "Battle not found or expired.");
   if (r.names.includes(p.name)) return res.json(roomData(r, p.name));
   if (r.invited && r.invited !== p.name)
-    return fail(res, 403, "That challenge is for someone else.");
+    return fail(res, 403, "That battle is for someone else.");
   if (r.names.length === 2)
-    return fail(res, 409, "That challenge already has two players.");
+    return fail(res, 409, "That battle already has two players.");
   if (
     [...rooms.values()].some(
       (x) =>
@@ -1319,7 +1350,7 @@ app.post("/api/rooms/join", (req, res) => {
     return fail(
       res,
       409,
-      "Close your other challenge before joining this one.",
+      "Close your other battle before joining this one.",
     );
   if ((activeBattle(p.name) && !activeBattle(p.name).ended) || p.encounter)
     return fail(res, 409, "Finish your current battle first.");
@@ -1337,7 +1368,7 @@ app.post("/api/rooms/:id/accept", (req, res) => {
   const r = rooms.get(req.params.id),
     name = req.p.name;
   if (!r || !r.names.includes(name))
-    return fail(res, 404, "Challenge not found.");
+    return fail(res, 404, "Battle not found.");
   if (r.battle) return res.json(roomData(r, name));
   if (!r.consents.includes(name)) r.consents.push(name);
   if (r.names.length === 2 && r.names.every((n) => r.consents.includes(n))) {
@@ -1421,7 +1452,7 @@ app.post("/api/rooms/:id/leave", (req, res) => {
   const r = rooms.get(req.params.id),
     name = req.p.name;
   if (!r || !r.names.includes(name))
-    return fail(res, 404, "Challenge not found.");
+    return fail(res, 404, "Battle not found.");
   if (r.battle && !r.battle.ended) {
     r.pendingItems = {};
     r.forfeited = name;

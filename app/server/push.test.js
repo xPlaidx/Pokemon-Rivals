@@ -135,8 +135,8 @@ test("friend requests, accepts and challenges send pushes through the server", a
   await call("friends/challenge", { name: "Bobby", mode: "owned" }, alice);
   sent = await wait(3);
   assert.equal(sent[2].token, TOKEN_B);
-  assert.equal(sent[2].aps.alert.title, "Battle challenge");
-  assert.match(sent[2].aps.alert.body, /Alice challenged you to a friendly battle/);
+  assert.equal(sent[2].aps.alert.title, "Battle request");
+  assert.match(sent[2].aps.alert.body, /Alice wants to battle you in a friendly battle/);
 
   // a declined request sends nothing; unregistering stops pushes
   assert.equal((await call("push/unregister", { token: TOKEN_B }, bob)).status, 204);

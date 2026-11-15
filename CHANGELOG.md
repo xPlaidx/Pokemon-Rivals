@@ -2,9 +2,15 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.14 (Nov 14, 2026)
+
+- The Friends list is now at the top of the Friends card. Tap a friend's picture or name to open their trainer card (level, badges, Pokémon owned, your record) and remove them if you like.
+- Each trainer's chosen picture now shows on the friends list, battle requests and Home.
+- Friend battles now say "Battle" everywhere instead of "Challenge".
+
 ## Beta 0.1.13 (Nov 14, 2026)
 
-- Home has a new Battle Requests card at the very top when a friend challenges you, with Battle and Decline buttons.
+- Home has a new Battle Requests card at the very top when a friend wants to battle you, with Battle and Decline buttons.
 - Your record against each friend is shown under their name in words, like "1 win, 2 losses".
 - The Battles tab is tidier: Add a friend and Battle with a code fold away until you need them, and there is one rules switch.
 - Research: newly unlocked projects get the green dot, and Oak's requests now sit above the research projects since they are timed.

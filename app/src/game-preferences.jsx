@@ -7,7 +7,7 @@ const DEFAULTS = {
   // How fast battle animations and pauses play: 1, 1.5, 2 or 3 times.
   battleSpeed: 1,
   appNotices: false,
-  appFriends: true, // push: friend requests and challenges while the app is closed
+  appFriends: true, // push: friend requests and battle requests while the app is closed
   appUpdates: true, // push: a new version of Rivals is available
   inGameNotices: true,
   battleShortcut: "",
@@ -15,7 +15,7 @@ const DEFAULTS = {
   noticeDuration: 4000,
   generalNotices: true,
   levelNotices: true,
-  friendNotices: true, // a friend request or challenge arrived (shown while the app is open)
+  friendNotices: true, // a friend request or battle request arrived (shown while the app is open)
   skipIdlePlan: false,
   // One combined card after a battle; off brings back the older two-step result.
   singleResultCard: true,
@@ -119,7 +119,7 @@ export function NotificationSettings({ onTestPush = null }) {
         {p.appNotices && (
           <>
             <SettingSwitch
-              label="Friend requests & challenges"
+              label="Friend requests & battles"
               checked={p.appFriends !== false}
               onChange={(appFriends) => set({ appFriends })}
             />
@@ -195,7 +195,7 @@ export function NotificationSettings({ onTestPush = null }) {
           [
             ["generalNotices", "General updates"],
             ["levelNotices", "Level-up notices"],
-            ["friendNotices", "Friend requests & challenges"],
+            ["friendNotices", "Friend requests & battles"],
           ].map(([id, label]) => (
             <SettingSwitch
               key={id}

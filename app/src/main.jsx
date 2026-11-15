@@ -24,7 +24,7 @@ import {
 } from "./game-preferences";
 import MainTabs from "./MainTabs";
 import { readyGoals, QUEST_SPECIES, questSprite } from "./quest-ready";
-import { getAvatar } from "./avatar";
+import { getAvatar, useAvatar } from "./avatar";
 import { LEGENDARIES, questGoals, chainViews } from "../shared/research-quests.js";
 import CatchSummary from "./CatchSummary";
 import WhatsChanged from "./WhatsChanged";
@@ -770,7 +770,7 @@ function App() {
           const prefs = gamePreferences();
           for (const c of a.challenges)
             if (!alertsSeen.current.has(`c:${c.id}`) && prefs.friendNotices !== false)
-              pushNotice(`${c.host} challenged you to a ${c.mode === "rental" ? "Level 50 rental" : "friendly"} battle!`, { title: "Battle challenge", category: "social", action: "go:friends" });
+              pushNotice(`${c.host} wants to battle you in a ${c.mode === "rental" ? "Level 50 rental" : "friendly"} battle!`, { title: "Battle request", category: "social", action: "go:friends" });
           for (const n of a.requests)
             if (!alertsSeen.current.has(`r:${n}`) && prefs.friendNotices !== false)
               pushNotice(`${n} wants to be your friend.`, { title: "Friend request", category: "social", action: "go:friends" });
@@ -862,6 +862,11 @@ function App() {
     document.addEventListener("visibilitychange", again);
     return () => document.removeEventListener("visibilitychange", again);
   }, []);
+  // The chosen trainer picture is kept on the server so friends see it on their lists.
+  const myAvatar = useAvatar();
+  useEffect(() => {
+    if (p && !guest && !p.simulated) api("avatar", { id: myAvatar }).catch(() => {});
+  }, [myAvatar, !!p, guest]);
   // Push: while signed in to a server with notifications on, this phone is registered for friend requests and challenges.
   const pushFriends = prefs.appFriends !== false,
     pushUpdates = prefs.appUpdates !== false;
@@ -1466,7 +1471,7 @@ function App() {
       const r = await api("rooms", { mode: rental ? "rental" : "owned" });
       setRooms((prev) => [...prev, r]);
       setRoomId(r.id);
-      notify("Challenge created. Share the code with your friend.");
+      notify("Battle created. Share the code with your friend.");
     });
   }
   const refreshFriends = async () => {
@@ -1507,7 +1512,7 @@ function App() {
       const r = await api("friends/challenge", { name, mode: rental ? "rental" : "owned" });
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
       setRoomId(r.id);
-      notify(`Challenge sent to ${name}. The battle starts when they accept.`);
+      notify(`Battle request sent to ${name}. The battle starts when they accept.`);
     });
   // A friend's challenge: join it and agree in one step.
   const acceptInvite = (r) =>
@@ -3291,6 +3296,7 @@ function App() {
                     busy={busy}
                     onAccept={acceptInvite}
                     onDecline={declineInvite}
+                    avatarOf={(n) => friendsData.friends.find((f) => f.name === n)?.avatar}
                   />
                   <FriendsPanel
                     myName={p.name}
@@ -3324,7 +3330,7 @@ function App() {
                     <summary>Battle with a code</summary>
                   <div className="friends-layout">
                     <section className="challenge-panel">
-                      <h2>Create a challenge</h2>
+                      <h2>Create a battle</h2>
                       <p className="muted">
                         Share a private code. Both trainers must accept before the battle starts.
                       </p>
@@ -3339,7 +3345,7 @@ function App() {
                         disabled={busy}
                         onClick={createRoom}
                       >
-                        Create challenge
+                        Create battle
                       </Button>
                     </section>
                     <div>
@@ -3347,7 +3353,7 @@ function App() {
                         <h2>Join a friend</h2>
                         <form onSubmit={joinRoom}>
                           <label>
-                            Challenge code
+                            Battle code
                             <input
                               name="code"
                               value={code}
@@ -3366,7 +3372,7 @@ function App() {
                             icon="arrow"
                             disabled={busy}
                           >
-                            Join challenge
+                            Join battle
                           </Button>
                         </form>
                       </section>
@@ -3374,7 +3380,7 @@ function App() {
                   </div>
                   </details>
                   {myRooms.length > 0 && <section className="challenge-list">
-                    <h3>Your challenges</h3>
+                    <h3>Your battles</h3>
                     {!myRooms.length ? null : (
                       myRooms.map((r) => (
                         <section className="panel room-card" key={r.id}>
@@ -3411,7 +3417,7 @@ function App() {
                                   onClick={() =>
                                     run(async () => {
                                       await navigator.clipboard.writeText(r.id);
-                                      notify("Challenge code copied.");
+                                      notify("Battle code copied.");
                                     })
                                   }
                                 >
@@ -3440,7 +3446,7 @@ function App() {
                                     ? "Accepted · waiting"
                                     : r.mode === "rental"
                                       ? "Agree to rentals"
-                                      : "Accept challenge"}
+                                      : "Accept battle"}
                                 </Button>
                                 <Button
                                   variant="ghost"
