@@ -350,6 +350,8 @@ function App() {
   }, [islandPet]);
   const [palette, setPalette] = usePalette();
   const [colors, setColors] = useColors();
+  // Where the Bag goes back to when it was opened from a shortcut (My Pokémon) instead of Home.
+  const [bagReturn, setBagReturn] = useState(null);
   const [tint, setTint] = useTint();
   useLayoutEffect(() => applyBattleBorder(), []);
   const [bagPokemon, setBagPokemon] = useState(null),
@@ -576,10 +578,6 @@ function App() {
         ],
       });
   }, [p]);
-  // The current page, so "color by section" can tint headings and cards for where you are.
-  useEffect(() => {
-    document.documentElement.dataset.page = page;
-  }, [page]);
   // Notifications held back while a battle and its result screens are open.
   const deferredNotices = useRef([]);
   const [deferTick, setDeferTick] = useState(0);
@@ -1557,7 +1555,11 @@ function App() {
     "test-tools": () => setPage("account"),
     online: () => setPage("account"),
     "pokemon-detail": () => setPage(pokemonBack),
-    items: () => setPage(bagPokemon ? "pokemon-detail" : "home"),
+    items: () => {
+      const back = bagPokemon ? "pokemon-detail" : bagReturn || "home";
+      setBagReturn(null);
+      setPage(back);
+    },
     "research-points": () => (exchangeOpen ? setExchangeOpen(false) : setPage("home")),
     research: () => setPage("home"),
     "shiny-chain": () => setPage("home"),
@@ -2008,11 +2010,13 @@ function App() {
                   }}
                   onIdle={() => setIdleViewRequest((n) => n + 1)}
                   onItems={() => {
+                    setBagReturn(null);
                     setBagPokemon(null);
                     setBagCategory("All");
                     setPage("items");
                   }}
                   onItem={(id) => {
+                    setBagReturn(null);
                     setBagPokemon(null);
                     const coreCat = { basic: "Battle", great: "Battle", ultra: "Battle", master: "Battle", candy: "Growth" };
                     const cat = coreCat[id] || (ITEMS[id]?.kind
@@ -2100,7 +2104,11 @@ function App() {
                   blocked={
                     !!p.encounter || (!!activeBattle && !activeBattle.ended)
                   }
-                  back={() => setPage(bagPokemon ? "pokemon-detail" : "home")}
+                  back={() => {
+                    const to = bagPokemon ? "pokemon-detail" : bagReturn || "home";
+                    setBagReturn(null);
+                    setPage(to);
+                  }}
                   initialCategory={bagCategory}
                   recipient={p.party.find((c) => c.id === bagPokemon)}
                   onGive={(item) => {
@@ -2339,7 +2347,22 @@ function App() {
               {page === "collection" && !pendingGift && (
                 <>
                   <SectionHeading title="My Pokémon">
-                    <EggBadge player={p} onOpen={() => setPage("eggs")} />
+                    <span className="heading-shortcuts">
+                      <button
+                        type="button"
+                        className="egg-badge bag-badge"
+                        aria-label="Bag"
+                        onClick={() => {
+                          setBagReturn("collection");
+                          setBagPokemon(null);
+                          setBagCategory("All");
+                          setPage("items");
+                        }}
+                      >
+                        <Icon name="bag" size={22} />
+                      </button>
+                      <EggBadge player={p} onOpen={() => setPage("eggs")} />
+                    </span>
                   </SectionHeading>
                   <div
                     onClick={(e) => {
@@ -2403,7 +2426,6 @@ function App() {
                               }
                               onMove={reorderParty}
                               onOpen={() => openPokemon(c)}
-                              type={c.types?.[0]?.toLowerCase()}
                             >
                               <span className="pokemon-portrait">
                                 <Sprite
@@ -3486,14 +3508,6 @@ function App() {
                       ))
                     )}
                   </section>}
-                  <div className="info-bar">
-                    <Icon name="ticket" />
-                    <p>
-                      First five completed friend battles per UTC day: both
-                      trainers get a ticket and EXP; winners earn larger item and
-                      EXP rewards.
-                    </p>
-                  </div>
                 </>
               )}
               {page === "account" && (

@@ -3,6 +3,15 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.17",
+    items: [
+      "Background color: pick from 18 labeled colors in Settings > Appearance. The Color theme still controls buttons and highlights.",
+      "My Pokémon has a Bag shortcut in the header, next to Eggs.",
+      "Friend battles are just for fun now: they no longer pay tickets, EXP or items, and the reward note on the Battles tab is gone.",
+      "The Appearance changes from 0.1.16 other than the background colors (section colors, type tints, card contrast, button colors) have been removed.",
+    ],
+  },
+  {
     version: "0.1.16",
     items: [
       "New Colors options in Settings > Appearance: pick a background color and a button color separately, set card contrast (Standard, Strong or Bold), and turn on section colors and Pokémon type tints. \"Restore the previous look\" puts everything back.",

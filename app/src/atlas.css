@@ -10771,63 +10771,14 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .friend-card-confirm .btn { flex: 1; }
 .incoming-card > .friend-avatar, .battle-request-row > .friend-avatar { grid-row: auto; }
 
-/* ───────── Colors: section colors, card contrast, stronger highlights, Pokémon type tints, swatch pickers ───────── */
-:root {
-  --sec: var(--accent);
-  --sec-collection: #ffcb4d; --sec-pokedex: #ff8fc0; --sec-explore: #5fe0b0; --sec-friends: #ff8a6b; --sec-research: #b69bff;
-}
-:root[data-theme="light"] {
-  --sec-collection: #a86f00; --sec-pokedex: #b8366f; --sec-explore: #167a55; --sec-friends: #c4452a; --sec-research: #6a4fc4;
-}
-:root[data-sections="on"][data-page="collection"], :root[data-sections="on"][data-page="pokemon-detail"] { --sec: var(--sec-collection); }
-:root[data-sections="on"][data-page="pokedex"] { --sec: var(--sec-pokedex); }
-:root[data-sections="on"][data-page="explore"], :root[data-sections="on"][data-page="safari"] { --sec: var(--sec-explore); }
-:root[data-sections="on"][data-page="friends"] { --sec: var(--sec-friends); }
-:root[data-sections="on"][data-page="research"], :root[data-sections="on"][data-page="research-points"] { --sec: var(--sec-research); }
-/* Nav tabs wear their section color; the active one is brighter */
-:root[data-sections="on"] .bottom-nav button[data-tab="collection"] { color: color-mix(in srgb, var(--sec-collection) 62%, var(--muted)); }
-:root[data-sections="on"] .bottom-nav button[data-tab="pokedex"] { color: color-mix(in srgb, var(--sec-pokedex) 62%, var(--muted)); }
-:root[data-sections="on"] .bottom-nav button[data-tab="explore"] { color: color-mix(in srgb, var(--sec-explore) 62%, var(--muted)); }
-:root[data-sections="on"] .bottom-nav button[data-tab="friends"] { color: color-mix(in srgb, var(--sec-friends) 62%, var(--muted)); }
-:root[data-sections="on"] .bottom-nav button[data-tab="collection"].active { color: var(--sec-collection); }
-:root[data-sections="on"] .bottom-nav button[data-tab="pokedex"].active { color: var(--sec-pokedex); }
-:root[data-sections="on"] .bottom-nav button[data-tab="explore"].active { color: var(--sec-explore); }
-:root[data-sections="on"] .bottom-nav button[data-tab="friends"].active { color: var(--sec-friends); }
-/* Headings and the top edge of cards carry the section color (not on Home, which stays on the button color) */
-:root[data-sections="on"] .page-title svg, :root[data-sections="on"] .section-heading .eyebrow { color: var(--sec); }
-:root[data-sections="on"]:not([data-page="home"]) .panel { box-shadow: inset 0 2px 0 color-mix(in srgb, var(--sec) 55%, transparent); }
-:root[data-sections="on"][data-page="research"] .quest-card, :root[data-sections="on"][data-page="research"] .lab-project { border-color: color-mix(in srgb, var(--sec) 30%, var(--line)); }
-/* Card contrast */
-:root[data-contrast="strong"] { --line: color-mix(in srgb, var(--text) 18%, transparent); }
-:root[data-contrast="bold"] { --line: color-mix(in srgb, var(--text) 28%, transparent); }
-:root[data-contrast="bold"] .panel, :root[data-contrast="bold"] .pokemon-row, :root[data-contrast="bold"] .region-card { border-width: 1.5px; }
-/* Things that need you stand out: a tinted fill and a colored edge */
-.battle-requests, .incoming-card { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border: 1.5px solid var(--accent); }
-.quest-card[data-ready="true"] { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
-/* Pokémon type tints */
-:root[data-typetint="on"] .pokemon-row[data-type] { background: color-mix(in srgb, var(--tt) 14%, var(--surface)); border-color: color-mix(in srgb, var(--tt) 42%, var(--line)); }
-:root[data-typetint="on"] [data-type="normal"] { --tt: #a8a878; }
-:root[data-typetint="on"] [data-type="fighting"] { --tt: #c03028; }
-:root[data-typetint="on"] [data-type="flying"] { --tt: #a890f0; }
-:root[data-typetint="on"] [data-type="poison"] { --tt: #a040a0; }
-:root[data-typetint="on"] [data-type="ground"] { --tt: #e0c068; }
-:root[data-typetint="on"] [data-type="rock"] { --tt: #b8a038; }
-:root[data-typetint="on"] [data-type="bug"] { --tt: #a8b820; }
-:root[data-typetint="on"] [data-type="ghost"] { --tt: #705898; }
-:root[data-typetint="on"] [data-type="steel"] { --tt: #b8b8d0; }
-:root[data-typetint="on"] [data-type="fire"] { --tt: #f08030; }
-:root[data-typetint="on"] [data-type="water"] { --tt: #6890f0; }
-:root[data-typetint="on"] [data-type="grass"] { --tt: #78c850; }
-:root[data-typetint="on"] [data-type="electric"] { --tt: #f8d030; }
-:root[data-typetint="on"] [data-type="psychic"] { --tt: #f85888; }
-:root[data-typetint="on"] [data-type="ice"] { --tt: #98d8d8; }
-:root[data-typetint="on"] [data-type="dragon"] { --tt: #7038f8; }
-:root[data-typetint="on"] [data-type="dark"] { --tt: #705848; }
-/* Swatch pickers (Settings > Appearance > Colors) */
+/* Background color picker (Settings > Appearance > Colors): each color has a swatch and its name */
 .color-options { display: grid; gap: 10px; }
 .color-options .eyebrow { margin-top: 4px; }
-.color-swatches { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.color-swatch { width: 36px; height: 36px; min-width: 36px; padding: 0; border-radius: 50%; border: 2px solid var(--line); }
-.color-swatch.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
-.color-swatch-theme { width: auto; padding: 0 14px; border-radius: 999px; background: var(--surface); color: var(--text); font-size: 0.8rem; font-weight: 600; }
-.color-options .card-toggle-head { margin-top: 4px; }
+.color-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.color-choice { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px 6px 8px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 600; text-align: left; }
+.color-choice.active { border-color: var(--accent); }
+.color-choice i { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--text) 35%, transparent); }
+.color-choice .theme-dot { background: conic-gradient(var(--bg), var(--surface), var(--accent), var(--bg)); }
+
+/* My Pokémon header: Bag and Eggs shortcuts side by side */
+.heading-shortcuts { display: flex; align-items: center; gap: 8px; }

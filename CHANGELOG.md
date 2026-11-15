@@ -2,6 +2,13 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.17 (Nov 14, 2026)
+
+- Background color: pick from 18 labeled colors in Settings > Appearance. The Color theme still controls buttons and highlights.
+- My Pokémon has a Bag shortcut in the header, next to Eggs.
+- Friend battles are just for fun now: they no longer pay tickets, EXP or items, and the reward note on the Battles tab is gone.
+- The Appearance changes from 0.1.16 other than the background colors (section colors, type tints, card contrast, button colors) have been removed.
+
 ## Beta 0.1.16 (Nov 14, 2026)
 
 - New Colors options in Settings > Appearance: pick a background color and a button color separately, set card contrast (Standard, Strong or Bold), and turn on section colors and Pokémon type tints. "Restore the previous look" puts everything back.

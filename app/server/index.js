@@ -1291,16 +1291,7 @@ function settle(r) {
       save(p);
       continue;
     }
-    const won = r.battle.winner === name;
-    const today = p.friendRewardDay === day() ? p.friendRewardCount || 0 : 0;
-    if (today < 5) {
-      p.tickets = Math.min(10, p.tickets + 1);
-      gain(p, won ? 60 : 25);
-      p.balls += won ? 2 : 1;
-      if (won) p.great++;
-    }
-    p.friendRewardDay = day();
-    p.friendRewardCount = today + 1;
+    // Friend battles are just for fun: no tickets, EXP or items. Only the win/loss record above changes.
     p.rewards = [...p.rewards, r.id].slice(-100);
     save(p);
   }

@@ -321,6 +321,7 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   assert.equal((await call("me", undefined, a)).data.items.xattack, 0);
 
   const beforeForfeit = (await call("me", undefined, a)).data;
+  const beforeWin = (await call("me", undefined, b)).data;
   await call(`rooms/${room.id}/leave`, {}, a);
   const afterForfeit = (await call("me", undefined, a)).data;
   for (const key of ["tickets", "balls", "great", "research", "candies"])
@@ -329,18 +330,15 @@ test("persistent accounts, authoritative battles, private rentals and reward set
     afterForfeit.party.map((c) => [c.id, c.level, c.xp]),
     beforeForfeit.party.map((c) => [c.id, c.level, c.xp]),
   );
+  // Friend battles are just for fun: the winner gets no tickets, balls or EXP.
   let reward = (await call("me", undefined, b)).data;
-  assert.equal(reward.tickets, 8);
-  assert.equal(reward.balls, 12);
-  assert.equal(reward.great, 1);
-  assert.equal(
-    totalExperience(reward.party[0].species, reward.party[0].level) +
-      reward.party[0].xp -
-      totalExperience(reward.party[0].species, 5),
-    60,
-  );
+  assert.equal(reward.tickets, beforeWin.tickets);
+  assert.equal(reward.balls, beforeWin.balls);
+  assert.equal(reward.great, beforeWin.great);
+  assert.equal(reward.party[0].xp, beforeWin.party[0].xp);
+  assert.equal(reward.party[0].level, beforeWin.party[0].level);
   await call(`rooms/${room.id}/leave`, {}, a);
-  assert.equal((await call("me", undefined, b)).data.tickets, 8);
+  assert.equal((await call("me", undefined, b)).data.tickets, beforeWin.tickets);
   await stop();
   const lifetime = 60 * 24 * 60 * 60 * 1000;
   const hashToken = (token) => createHash("sha256").update(token).digest("hex");
@@ -372,13 +370,8 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   assert.equal((await call("me", undefined, expired)).status, 401);
   assert.ok(findSession.get(expiredHash).expires_at < Date.now());
   reward = (await call("me", undefined, again)).data;
-  assert.equal(reward.tickets, 8);
-  assert.equal(
-    totalExperience(reward.party[0].species, reward.party[0].level) +
-      reward.party[0].xp -
-      totalExperience(reward.party[0].species, 5),
-    60,
-  );
+  assert.equal(reward.tickets, beforeWin.tickets);
+  assert.equal(reward.party[0].xp, beforeWin.party[0].xp);
   assert.deepEqual(reward.friends, ["Alice"]);
   assert.equal((await call("me", undefined, b)).status, 401);
   const idle = await call(
@@ -387,7 +380,7 @@ test("persistent accounts, authoritative battles, private rentals and reward set
     again,
   );
   assert.equal(idle.status, 200);
-  assert.equal(idle.data.tickets, 7);
+  assert.equal(idle.data.tickets, beforeWin.tickets - 1);
   assert.equal(idle.data.balls, reward.balls - 5);
   assert.equal(idle.data.idleExpedition.seed, undefined);
   assert.ok(idle.data.idleExpedition.startedAt > 0);
@@ -398,7 +391,7 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   );
   const manual = await call("expedition", { region: "forest" }, again);
   assert.equal(manual.status, 200);
-  assert.equal(manual.data.player.tickets, 7);
+  assert.equal(manual.data.player.tickets, beforeWin.tickets - 1);
   assert.equal(manual.data.player.idleExpedition.endsAt, deadline);
   await call("flee", {}, again);
   // Only test fixture state is time-shifted; clients cannot supply the clock/seed.
