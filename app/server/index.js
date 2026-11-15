@@ -4,6 +4,7 @@ import {
   applyConditionToBattle,
   syncConditionFromBattle,
   healOutsideBattle,
+  awayIds,
 } from "../shared/condition.js";
 import { catalog } from "../shared/game-data.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
@@ -266,9 +267,20 @@ function save(p) {
   );
 }
 function ownTeam(p) {
+  const away = awayIds(p);
   return p.teamIds
+    .filter((id) => !away.has(id))
     .map((id) => p.party.find((c) => c.id === id))
     .filter(Boolean);
+}
+// A trainer's chosen battle team: 1 to 3 different Pokémon from their party (ids). Returns the ids, or throws.
+function pickTeam(p, ids) {
+  if (!Array.isArray(ids)) return null;
+  const chosen = [...new Set(ids.map(String))];
+  if (chosen.length < 1 || chosen.length > 3) throw Error("Pick 1 to 3 Pokémon for your team.");
+  if (!chosen.every((id) => p.teamIds.includes(id) && p.party.some((c) => c.id === id)))
+    throw Error("Choose Pokémon from your party.");
+  return chosen;
 }
 function details(c, simulated = false) {
   const s = dex.species.get(c.species);
@@ -690,8 +702,14 @@ app.post("/api/friends/challenge", (req, res) => {
     return fail(res, 409, "Use or close your existing battle first.");
   const mode = req.body?.mode;
   if (!["owned", "rental"].includes(mode)) return fail(res, 400, "Choose owned or rental mode.");
+  let picks = null;
+  try {
+    picks = mode === "owned" ? pickTeam(p, req.body?.team) : null;
+  } catch (error) {
+    return fail(res, 400, error.message);
+  }
   const id = randomBytes(4).toString("hex").toUpperCase();
-  const r = { id, mode, names: [p.name], consents: [p.name], created: Date.now(), invited: name };
+  const r = { id, mode, names: [p.name], consents: [p.name], created: Date.now(), invited: name, picks: picks ? { [p.name]: picks } : {} };
   rooms.set(id, r);
   push.notify(name, {
     title: "Battle request",
@@ -967,6 +985,18 @@ app.post("/api/idle/start", (req, res) => {
     return fail(res, 409, "Finish your battle before starting idle play.");
   try {
     changeIdle(p, req.body, { Battle, dex });
+    save(p);
+    res.json(player(p));
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
+// Bring the team home early: the expedition ends now with what it has found so far.
+app.post("/api/idle/recall", (req, res) => {
+  const p = req.p;
+  if (!p.idleExpedition) return fail(res, 400, "No idle expedition is running.");
+  try {
+    settleIdle(p, { Battle, dex }, Date.now(), "Recalled");
     save(p);
     res.json(player(p));
   } catch (error) {
@@ -1317,8 +1347,14 @@ app.post("/api/rooms", (req, res) => {
   const mode = req.body.mode;
   if (!["owned", "rental"].includes(mode))
     return fail(res, 400, "Choose owned or rental mode.");
+  let picks = null;
+  try {
+    picks = mode === "owned" ? pickTeam(p, req.body?.team) : null;
+  } catch (error) {
+    return fail(res, 400, error.message);
+  }
   const id = randomBytes(4).toString("hex").toUpperCase();
-  const r = { id, mode, names: [p.name], consents: [], created: Date.now() };
+  const r = { id, mode, names: [p.name], consents: [], created: Date.now(), picks: picks ? { [p.name]: picks } : {} };
   rooms.set(id, r);
   res.json(roomData(r, p.name));
 });
@@ -1361,6 +1397,13 @@ app.post("/api/rooms/:id/accept", (req, res) => {
   if (!r || !r.names.includes(name))
     return fail(res, 404, "Battle not found.");
   if (r.battle) return res.json(roomData(r, name));
+  if (r.mode === "owned" && req.body?.team !== undefined) {
+    try {
+      (r.picks ??= {})[name] = pickTeam(req.p, req.body.team);
+    } catch (error) {
+      return fail(res, 400, error.message);
+    }
+  }
   if (!r.consents.includes(name)) r.consents.push(name);
   if (r.names.length === 2 && r.names.every((n) => r.consents.includes(n))) {
     if (
@@ -1381,9 +1424,12 @@ app.post("/api/rooms/:id/accept", (req, res) => {
         ? ["Bulbasaur", "Charmander", "Squirtle"].map((species) =>
             set({ species, level: 50 }, true),
           )
-        : ownTeam(load(n))
-            .slice(0, 3)
-            .map((c) => set(c)),
+        : (() => {
+            const q = load(n),
+              team = ownTeam(q),
+              chosen = (r.picks?.[n] || []).map((id) => team.find((c) => c.id === id)).filter(Boolean);
+            return (chosen.length ? chosen : team.slice(0, 3)).map((c) => set(c));
+          })(),
     );
     r.battle = createBattle(r.names, teams);
   }

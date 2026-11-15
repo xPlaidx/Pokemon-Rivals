@@ -10771,14 +10771,99 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .friend-card-confirm .btn { flex: 1; }
 .incoming-card > .friend-avatar, .battle-request-row > .friend-avatar { grid-row: auto; }
 
-/* Background color picker (Settings > Appearance > Colors): each color has a swatch and its name */
-.color-options { display: grid; gap: 10px; }
-.color-options .eyebrow { margin-top: 4px; }
-.color-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.color-choice { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px 6px 8px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 600; text-align: left; }
-.color-choice.active { border-color: var(--accent); }
-.color-choice i { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--text) 35%, transparent); }
-.color-choice .theme-dot { background: conic-gradient(var(--bg), var(--surface), var(--accent), var(--bg)); }
+.swatch-theme { background: conic-gradient(var(--bg), var(--surface), var(--accent), var(--bg)); }
 
 /* My Pokémon header: Bag and Eggs shortcuts side by side */
 .heading-shortcuts { display: flex; align-items: center; gap: 8px; }
+
+/* Home Journal card: each countdown has a progress bar, and the card fills its height instead of leaving a gap */
+.home-quests-link { display: flex; flex-direction: column; justify-content: space-between; }
+.journal-countdown { gap: 9px; width: 100%; }
+.adaptive-home .journal-countdown { gap: 9px; }
+.journal-countdown > .journal-countdown-row { display: grid; gap: 4px; }
+.journal-countdown-row > span { display: flex; justify-content: space-between; gap: 6px; }
+.journal-bar { display: block; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--text) 14%, var(--well)); overflow: hidden; }
+.journal-bar s { display: block; height: 100%; border-radius: inherit; background: var(--accent); text-decoration: none; }
+
+/* My Pokémon party cards show the Pokémon's type(s) under the level */
+.party-types { display: flex; flex-wrap: wrap; gap: 5px; margin: 1px 0 2px; }
+.party-types .type { padding: 3px 8px; font-size: 9px; letter-spacing: 0.02em; }
+
+/* Battle setup popup: Party or Rental, then pick up to 3 Pokémon */
+.battle-setup { display: grid; gap: 12px; max-height: 86vh; overflow-y: auto; }
+.battle-setup h2 { margin: 0; }
+.battle-setup-modes { display: grid; gap: 10px; }
+.battle-setup-mode { display: grid; gap: 4px; padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface); color: var(--text); text-align: left; font: inherit; }
+.battle-setup-mode strong { font-size: 1.05rem; }
+.battle-setup-mode small { color: var(--muted); }
+.battle-setup-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.battle-setup-pick { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px 8px 8px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--text); text-align: left; font: inherit; }
+.battle-setup-pick.picked { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.battle-setup-pick:disabled { opacity: 0.45; }
+.battle-setup-order { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; }
+.battle-setup-pick.picked .battle-setup-order { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.battle-setup-name { display: grid; gap: 1px; min-width: 0; }
+.battle-setup-name small { color: var(--muted); }
+.battle-setup-actions { display: flex; gap: 8px; }
+.battle-setup-actions .btn.primary { flex: 1; min-height: 46px; font-weight: 800; }
+
+/* Home: cards can be full width or half width; two half cards in a row sit side by side */
+.home-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.home-cell { min-width: 0; display: grid; }
+.home-cell > * { min-width: 0; }
+.home-research-solo { grid-template-columns: 1fr; }
+.home-cell .home-party-card, .home-cell .panel { margin: 0; }
+.home-cell .home-party-circle, .home-cell .home-party-sprites { flex-wrap: wrap; }
+.home-cell .home-next-copy, .home-cell .home-goal-text { min-width: 0; }
+.home-cell strong, .home-cell small { overflow-wrap: break-word; }
+/* Heavier cards at half width: drop the artwork and counts so the text has room */
+.home-cell .home-goal-art, .home-cell .home-goal-count { display: none; }
+.home-cell .home-goal-row { gap: 0; }
+.home-cell .home-goal-text small { white-space: normal; }
+/* The small cards: Eggs, Pokédex progress, Friends online */
+.home-mini { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; text-align: left; border-radius: 20px; }
+.home-mini .home-card-label { width: 100%; }
+.home-mini-big { font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1; }
+.home-mini-big small { font-size: 0.75rem; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.home-mini-note { color: var(--muted); font-size: 0.78rem; }
+.home-mini-bar, .home-chain-bar { display: block; width: 100%; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--text) 14%, var(--well)); overflow: hidden; }
+.home-mini-bar i, .home-chain-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.home-mini .card-new-dot { top: 15px; right: 38px; }
+.home-friend-faces { display: flex; align-items: center; gap: 4px; }
+.home-friend-faces .friend-avatar { border: 2px solid var(--surface); margin-left: -8px; }
+.home-friend-faces .friend-avatar:first-child { margin-left: 0; }
+.home-friend-faces small { color: var(--muted); margin-left: 4px; }
+/* Shiny hunt card */
+.home-chain { display: grid; gap: 8px; }
+.home-chain-detail { display: flex; align-items: center; gap: 10px; width: 100%; }
+.home-chain-main { display: grid; gap: 2px; flex: 1; min-width: 0; text-align: left; }
+.home-chain-main small { color: var(--muted); font-size: 0.74rem; }
+.home-chain-count { margin-left: auto; font-size: 1.4rem; line-height: 1; text-align: right; }
+.home-chain-count small { display: block; font-size: 0.7rem; font-weight: 500; color: var(--muted); }
+.home-chain-stats { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 0.74rem; }
+.home-chain-stats b { color: var(--text); font-weight: 650; }
+/* Customize Home: size buttons and a map of the layout */
+.home-edit-size { min-width: 52px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 0.78rem; font-weight: 650; }
+.home-edit-preview[data-size="half"] { width: calc(50% - 6px); }
+.home-map { display: grid; gap: 6px; margin: 0 0 10px; padding: 10px; border-radius: 16px; border: 1px dashed var(--line); }
+.home-map-row { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.home-map-row[data-pair="true"] { grid-template-columns: 1fr 1fr; }
+.home-map-row span { padding: 6px 8px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 16%, var(--surface)); font-size: 0.72rem; font-weight: 600; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Idle expedition: who goes, and the type bonuses */
+.idle-team { display: grid; gap: 8px; margin: 10px 0; }
+.idle-team h3 { margin: 0; }
+.idle-team-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.idle-team-pick { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 12px 6px 8px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: inherit; text-align: left; }
+.idle-team-pick.picked { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.idle-team-name { display: grid; flex: 1; min-width: 0; }
+.idle-team-name small { color: var(--muted); }
+.idle-team-state { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+.idle-team-pick.picked .idle-team-state { color: var(--accent); }
+.idle-bonus { display: grid; gap: 4px; padding: 10px 12px; border-radius: 14px; background: var(--well); }
+.idle-bonus ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 0.85rem; }
+.idle-bonus li { color: var(--muted); }
+.idle-bonus li[data-on="true"] { color: var(--text); font-weight: 650; }
+.idle-bonus li small { color: var(--muted); font-weight: 400; }
+.idle-away { margin: 6px 0; }
+.away-chip { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, var(--well)); font-size: 0.7rem; font-weight: 700; }

@@ -4,6 +4,7 @@ import {
   applyConditionToBattle,
   syncConditionFromBattle,
   healOutsideBattle,
+  awayIds,
 } from "../shared/condition.js";
 import { catalog } from "../shared/game-data.js";
 import {
@@ -159,7 +160,9 @@ function details(p) {
   };
 }
 function team(p) {
+  const away = awayIds(p);
   return p.teamIds
+    .filter((id) => !away.has(id))
     .map((id) => p.party.find((c) => c.id === id))
     .filter(Boolean);
 }
@@ -335,6 +338,10 @@ export function createGuestClient(
         if (entry && !entry.battle.ended)
           throw Error("Finish your battle before starting idle play.");
         changeIdle(p, body, { Battle, dex });
+        result = details(p);
+      } else if (path === "idle/recall") {
+        if (!p.idleExpedition) throw Error("No idle expedition is running.");
+        settleIdle(p, { Battle, dex }, Date.now(), "Recalled");
         result = details(p);
       } else if (path === "idle/finish" && simulated && p.simulated) {
         if (!p.idleExpedition) throw Error("Start an idle expedition first.");

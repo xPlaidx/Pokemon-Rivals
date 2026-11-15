@@ -12,12 +12,14 @@ import { readyGoals } from "./quest-ready";
 import { areaFor } from "../shared/expeditions.js";
 import { conditionLater } from "../shared/condition.js";
 import { MILESTONES, milestoneReached } from "../shared/milestones.js";
-import { chainCountFor } from "../shared/trainer-actions.js";
+import { chainCountFor, shinyChanceFor, CHAIN_CAP } from "../shared/trainer-actions.js";
+import { EggArt } from "./Eggs";
+import { eggStatus, eggSpeed } from "../shared/eggs.js";
 import { trainerLevel, trainerThreshold, newAreas } from "../shared/trainer-progress.js";
 import { CountUp } from "./premium";
 import { PartyCard } from "./PartyCard";
 import { FriendAvatar } from "./Friends";
-function JournalCountdown() {
+function JournalCountdown({ daily, weekly }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -47,11 +49,17 @@ function JournalCountdown() {
       role="timer"
       aria-label="Journal refresh"
     >
-      <span>
-        Daily <b>{format(tomorrow)}</b>
+      <span className="journal-countdown-row">
+        <span>
+          Daily <b>{format(tomorrow)}</b>
+        </span>
+        {daily?.total > 0 && <i className="journal-bar" aria-hidden="true"><s style={{ width: `${(100 * daily.done) / daily.total}%` }} /></i>}
       </span>
-      <span>
-        Weekly <b>{format(+week)}</b>
+      <span className="journal-countdown-row">
+        <span>
+          Weekly <b>{format(+week)}</b>
+        </span>
+        {weekly?.total > 0 && <i className="journal-bar" aria-hidden="true"><s style={{ width: `${(100 * weekly.done) / weekly.total}%` }} /></i>}
       </span>
     </span>
   );
@@ -280,20 +288,38 @@ const HOME_CARDS = [
   ["next", "Up Next"],
   ["party", "Party"],
   ["idle", "Idle expedition"],
-  ["research", "Research and Journal"],
+  ["research", "Research"],
+  ["journal", "Journal"],
   ["goals", "Goals"],
-  ["chain", "Shiny Chain"],
+  ["chain", "Shiny hunt"],
   ["bag", "Bag shortcuts"],
+  ["eggs", "Eggs"],
+  ["pokedex", "Pokédex progress"],
+  ["friends", "Friends online"],
 ];
+// Cards that start hidden: the player adds them from Customize Home. Cards that start half width.
+const DEFAULT_OFF = ["eggs", "pokedex", "friends"];
+const DEFAULT_HALF = ["research", "journal", "eggs", "pokedex", "friends"];
 function loadLayout() {
   try {
     const s = JSON.parse(localStorage.getItem(HOME_KEY) || "{}");
+    const fix = (list) => {
+      const out = [];
+      for (const id of Array.isArray(list) ? list : []) {
+        const name = id === "cap" ? "next" : id;
+        out.push(name);
+        if (name === "research" && !list.includes("journal")) out.push("journal"); // Research and Journal became two cards
+      }
+      return out;
+    };
     return {
-      order: Array.isArray(s.order) ? s.order.map((id) => (id === "cap" ? "next" : id)) : [],
-      hidden: Array.isArray(s.hidden) ? s.hidden.map((id) => (id === "cap" ? "next" : id)) : [],
+      order: fix(s.order),
+      hidden: fix(s.hidden),
+      added: Array.isArray(s.added) ? s.added : [],
+      sizes: s.sizes && typeof s.sizes === "object" ? s.sizes : {},
     };
   } catch {
-    return { order: [], hidden: [] };
+    return { order: [], hidden: [], added: [], sizes: {} };
   }
 }
 const copyOf = (x) => JSON.parse(JSON.stringify(x));
@@ -507,6 +533,10 @@ export function HomeDashboard({
   onParty,
   onPokemon,
   onResumeEncounter,
+  onEggs,
+  onPokedex,
+  onFriends,
+  friends = [],
 }) {
   const chain = chainCountFor(p),
     team = p.teamIds
@@ -628,7 +658,7 @@ export function HomeDashboard({
       </>
     ),
     research: (
-        <div className="home-research-row">
+        <div className="home-research-row home-research-solo">
           <button
             className="panel research-summary research-wallet-link"
             aria-label="Open research"
@@ -648,7 +678,7 @@ export function HomeDashboard({
             )}
             <div className="research-card-body">
               <strong>
-                {p.simulated ? "∞" : <CountUp value={p.research || 0} duration={650} />}{" "}
+                {p.simulated ? "∞" : <CountUp value={p.research || 0} duration={650} memoKey="home-research" />}{" "}
                 <small>pts</small>
               </strong>
               <span className="research-trainer-level">
@@ -669,6 +699,10 @@ export function HomeDashboard({
               );
             })()}
           </button>
+        </div>
+    ),
+    journal: (
+        <div className="home-research-row home-research-solo">
           <button
             className="panel home-quests-link"
             aria-label="Open research quests"
@@ -679,11 +713,6 @@ export function HomeDashboard({
               Journal
               <Icon className="home-disclosure" name="chevron" size={16} />
             </span>
-            {ready > 0 ? (
-              <span className="journal-ready">
-                {ready} {ready === 1 ? "reward" : "rewards"} ready
-              </span>
-            ) : null}
             {(newQuests > 0 || ready > 0) && (
               <span
                 className="card-new-dot"
@@ -691,7 +720,16 @@ export function HomeDashboard({
                 aria-label={ready > 0 ? `${ready} reward${ready === 1 ? "" : "s"} ready` : `${newQuests} new quest${newQuests === 1 ? "" : "s"}`}
               />
             )}
-            <JournalCountdown />
+            <JournalCountdown
+              daily={(() => {
+                const g = questGoals(p, "daily");
+                return { done: g.filter((x) => x.value >= x.target).length, total: g.length };
+              })()}
+              weekly={(() => {
+                const g = questGoals(p, "weekly");
+                return { done: g.filter((x) => x.value >= x.target).length, total: g.length };
+              })()}
+            />
           </button>
         </div>
     ),
@@ -708,8 +746,7 @@ export function HomeDashboard({
             <Icon name="check" size={20} />
             Goals
             {ready > 0 && (
-              <span className="journal-ready">
-                {ready} ready
+              <span className="journal-ready" role="status" aria-label={`${ready} ready`}>
                 <span className="card-new-dot" aria-hidden="true" />
               </span>
             )}
@@ -741,27 +778,134 @@ export function HomeDashboard({
         </section>
       );
     })(),
-    chain: (
-        <button
-          className="panel home-party-card home-activity-card home-chain"
-          aria-label="Shiny Chain"
-          onClick={onChain}
-        >
+    chain: (() => {
+      const target = p.huntTarget,
+        chance = target ? shinyChanceFor(p, target) : 0,
+        odds = chance ? Math.round(1 / chance) : 0,
+        hunt = p.hunt || {},
+        charm = (p.items?.shinycharm || 0) > 0;
+      return (
+        <button className="panel home-party-card home-activity-card home-chain" aria-label="Shiny hunt" onClick={onChain}>
           <span className="home-card-label">
             <Icon name="shiny" size={20} />
-            Shiny Chain
+            Shiny hunt
             <Icon className="home-disclosure" name="chevron" size={16} />
           </span>
-          <span className="home-chain-detail">
-            {p.huntTarget && <Sprite species={p.huntTarget} shiny size={40} />}
-            <strong>{p.huntTarget || "Choose your Pokémon"}</strong>
-            <strong className="home-chain-count">
-              {chain} <small>caught</small>
-            </strong>
-          </span>
+          {target ? (
+            <>
+              <span className="home-chain-detail">
+                <Sprite species={target} shiny size={56} />
+                <span className="home-chain-main">
+                  <strong>{target}</strong>
+                  <small>{odds ? `1 in ${odds.toLocaleString()} per encounter${charm ? " · Charm" : ""}` : ""}</small>
+                </span>
+                <strong className="home-chain-count">
+                  {chain} <small>chain</small>
+                </strong>
+              </span>
+              <span className="home-chain-bar" aria-label={`Chain ${chain} of ${CHAIN_CAP}`}>
+                <i style={{ width: `${Math.min(100, (100 * chain) / CHAIN_CAP)}%` }} />
+              </span>
+              <span className="home-chain-stats">
+                <span><b>{hunt.sinceShiny || 0}</b> since last shiny</span>
+                <span><b>{hunt.shinies || 0}</b> shiny found</span>
+              </span>
+            </>
+          ) : (
+            <span className="home-chain-detail">
+              <strong>Choose your Pokémon</strong>
+            </span>
+          )}
         </button>
-    ),
+      );
+    })(),
     bag: <BagFavorites p={p} onItems={onItems} onItem={onItem} />,
+    eggs: (() => {
+      const list = p.eggs?.list || [],
+        sp = eggSpeed(p),
+        stats = list.map((egg) => ({ egg, s: eggStatus(egg, clock, sp) })),
+        ready = stats.filter((x) => x.s.ready).length,
+        warm = stats.filter((x) => x.s.incubating && !x.s.ready).sort((a, b) => b.s.progress - a.s.progress)[0],
+        top = stats.find((x) => x.s.ready) || warm || stats[0];
+      return (
+        <button className="panel home-mini home-eggs" aria-label="Eggs" onClick={onEggs}>
+          <span className="home-card-label">
+            <EggArt tier={top?.egg.tier || "common"} size={20} />
+            Eggs
+            <Icon className="home-disclosure" name="chevron" size={16} />
+          </span>
+          {ready > 0 && <span className="card-new-dot" role="status" aria-label={`${ready} ready to hatch`} />}
+          {list.length ? (
+            <>
+              <strong className="home-mini-big">
+                {list.length} <small>{list.length === 1 ? "egg" : "eggs"}</small>
+              </strong>
+              {ready > 0 ? (
+                <span className="home-mini-note">Ready to hatch</span>
+              ) : warm ? (
+                <>
+                  <span className="home-mini-bar" aria-hidden="true"><i style={{ width: `${Math.round(warm.s.progress * 100)}%` }} /></span>
+                  <span className="home-mini-note">{Math.round(warm.s.progress * 100)}% hatched</span>
+                </>
+              ) : (
+                <span className="home-mini-note">None warming up</span>
+              )}
+            </>
+          ) : (
+            <span className="home-mini-note">No eggs yet</span>
+          )}
+        </button>
+      );
+    })(),
+    pokedex: (() => {
+      const caught = p.pokedex?.caught?.length || 0,
+        seen = p.pokedex?.seen?.length || 0;
+      return (
+        <button className="panel home-mini home-dex" aria-label="Pokédex progress" onClick={onPokedex}>
+          <span className="home-card-label">
+            <Icon name="pokedex" size={20} />
+            Pokédex
+            <Icon className="home-disclosure" name="chevron" size={16} />
+          </span>
+          <strong className="home-mini-big">
+            {caught} <small>/ 151</small>
+          </strong>
+          <span className="home-mini-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (100 * caught) / 151)}%` }} /></span>
+          <span className="home-mini-note">{seen} seen · {caught} caught</span>
+        </button>
+      );
+    })(),
+    friends:
+      guest || p.simulated ? null : (() => {
+        const online = friends.filter((f) => f.online);
+        return (
+          <button className="panel home-mini home-friends" aria-label="Friends online" onClick={onFriends}>
+            <span className="home-card-label">
+              <Icon name="friends" size={20} />
+              Friends
+              <Icon className="home-disclosure" name="chevron" size={16} />
+            </span>
+            {friends.length ? (
+              <>
+                <strong className="home-mini-big">
+                  {online.length} <small>online</small>
+                </strong>
+                {online.length > 0 && (
+                  <span className="home-friend-faces">
+                    {online.slice(0, 4).map((f) => (
+                      <FriendAvatar key={f.name} name={f.name} avatar={f.avatar} size={30} />
+                    ))}
+                    {online.length > 4 && <small>+{online.length - 4}</small>}
+                  </span>
+                )}
+                <span className="home-mini-note">{friends.length} {friends.length === 1 ? "friend" : "friends"}</span>
+              </>
+            ) : (
+              <span className="home-mini-note">Add friends to battle them</span>
+            )}
+          </button>
+        );
+      })(),
   };
   const known = HOME_CARDS.map(([id]) => id);
   const sequence = [
@@ -774,13 +918,18 @@ export function HomeDashboard({
     if (id === "idle") return !!p.idleExpedition;
     return !!n;
   };
-  const ordered = sequence
-    .filter((id) => hasContent(id) && (editing || !layout.hidden.includes(id)))
-    .filter((id) => !editing || !layout.hidden.includes(id))
-    .map((id) => [id, labels[id], cardNodes[id]]);
-  const hiddenCards = sequence
-    .filter((id) => layout.hidden.includes(id))
-    .map((id) => [id, labels[id]]);
+  const isOff = (id) => layout.hidden.includes(id) || (DEFAULT_OFF.includes(id) && !layout.added.includes(id));
+  const sizeOf = (id) => layout.sizes[id] || (DEFAULT_HALF.includes(id) ? "half" : "full");
+  const ordered = sequence.filter((id) => hasContent(id) && !isOff(id)).map((id) => [id, labels[id], cardNodes[id]]);
+  const hiddenCards = sequence.filter((id) => isOff(id) && (layout.hidden.includes(id) || hasContent(id))).map((id) => [id, labels[id]]);
+  // Two half-width cards in a row share the row; a half card with no half neighbour stays full width.
+  const rows = [];
+  for (let i = 0; i < ordered.length; i++) {
+    if (sizeOf(ordered[i][0]) === "half" && i + 1 < ordered.length && sizeOf(ordered[i + 1][0]) === "half") {
+      rows.push([ordered[i], ordered[i + 1]]);
+      i++;
+    } else rows.push([ordered[i]]);
+  }
   const reorder = (from, to) => {
     const ids = ordered.map((x) => x[0]);
     if (to < 0 || to >= ids.length || from === to) return;
@@ -790,9 +939,10 @@ export function HomeDashboard({
     saveLayout({ ...layout, order: [...ids, ...rest] });
   };
   const hide = (id) =>
-    saveLayout({ order: sequence, hidden: [...layout.hidden, id] });
+    saveLayout({ ...layout, order: sequence, hidden: [...new Set([...layout.hidden, id])], added: layout.added.filter((x) => x !== id) });
   const show = (id) =>
-    saveLayout({ order: sequence, hidden: layout.hidden.filter((x) => x !== id) });
+    saveLayout({ ...layout, order: sequence, hidden: layout.hidden.filter((x) => x !== id), added: [...new Set([...layout.added, id])] });
+  const toggleSize = (id) => saveLayout({ ...layout, order: sequence, sizes: { ...layout.sizes, [id]: sizeOf(id) === "half" ? "full" : "half" } });
   return (
     <section className="iphone-home">
       <div className="home-body dashboard compact-home adaptive-home">
@@ -819,14 +969,25 @@ export function HomeDashboard({
           <div className="home-edit-banner" role="status">
             <span>
               <strong>Customize Home</strong>
-              <small>Hold and drag a card to move it, or hide ones you don't want.</small>
+              <small>Hold and drag to move a card. Tap Full or Half to resize it: two Half cards in a row sit side by side.</small>
             </span>
-            <button className="btn secondary" onClick={() => saveLayout({ order: [], hidden: [] })}>
+            <button className="btn secondary" onClick={() => saveLayout({ order: [], hidden: [], added: [], sizes: {} })}>
               Reset
             </button>
             <button className="btn" onClick={onEditDone}>
               Done
             </button>
+          </div>
+        )}
+        {editing && (
+          <div className="home-map" aria-label="Your Home layout">
+            {rows.map((row) => (
+              <div className="home-map-row" key={row[0][0]} data-pair={row.length === 2}>
+                {row.map(([id, label]) => (
+                  <span key={id}>{label}</span>
+                ))}
+              </div>
+            ))}
           </div>
         )}
         {editing ? (
@@ -847,11 +1008,14 @@ export function HomeDashboard({
                     <i /><i /><i /><i /><i /><i />
                   </span>
                   <strong>{label}</strong>
+                  <button type="button" className="home-edit-size" aria-label={`${label} is ${sizeOf(id)} width. Tap to change`} onClick={() => toggleSize(id)}>
+                    {sizeOf(id) === "half" ? "Half" : "Full"}
+                  </button>
                   <button aria-label={`Hide ${label}`} onClick={() => hide(id)}>
                     <Icon name="eyeoff" size={18} />
                   </button>
                 </div>
-                <div className="home-edit-preview" aria-hidden="true">{node}</div>
+                <div className="home-edit-preview" data-size={sizeOf(id)} aria-hidden="true">{node}</div>
               </PartyCard>
             ))}
           </div>
@@ -860,7 +1024,17 @@ export function HomeDashboard({
             {battleRequests.length > 0 && !guest && !p.simulated && (
               <BattleRequests requests={battleRequests} busy={busy} onAccept={onAcceptBattle} onDecline={onDeclineBattle} />
             )}
-            {ordered.map(([id, , node]) => <React.Fragment key={id}>{node}</React.Fragment>)}
+            {rows.map((row) =>
+              row.length === 2 ? (
+                <div className="home-pair" key={row[0][0]}>
+                  {row.map(([id, , node]) => (
+                    <div className="home-cell" key={id}>{node}</div>
+                  ))}
+                </div>
+              ) : (
+                <React.Fragment key={row[0][0]}>{row[0][2]}</React.Fragment>
+              ),
+            )}
           </>
         )}
         {editing && hiddenCards.length > 0 && (

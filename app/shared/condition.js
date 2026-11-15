@@ -128,7 +128,12 @@ const writeCond = (c, state, now, hold = false) => {
 // The battle team, in order, with Pokémon that can fight first. Throws when
 // nobody is ready.
 export function battleTeam(p, now, dex) {
-  const team = p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean);
+  const away = awayIds(p);
+  const all = p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean);
+  // Pokémon on an idle expedition are away: they cannot be used in active play until they are back.
+  const team = all.filter((c) => !away.has(c.id));
+  if (!team.length && all.length)
+    throw Error("Your Pokémon are out on an idle expedition. Recall them from the expedition screen, or wait for them to return.");
   if (p.simulated) return team;
   const states = new Map(team.map((c) => [c.id, conditionNow(c, now, dex)]));
   const ready = team.filter((c) => states.get(c.id).hp > 0);
@@ -182,7 +187,7 @@ export function syncConditionFromBattle(p, entry, now = Date.now()) {
       // Keep the original fall time while it stays down.
       // (A Pokémon whose 30 minutes down are over has revived, so a new faint starts a new clock.)
       const stillDown = c.cond && c.cond.hp === 0 && (c.cond.hold || now - c.cond.at < RECOVERY_MS);
-      if (!stillDown) c.cond = { hp: 0, maxhp: mon.maxhp, pp, at: now, ...(holding(p) ? { hold: true } : {}) };
+      if (!stillDown) c.cond = { hp: 0, maxhp: mon.maxhp, pp, at: now, ...(holding(p, c) ? { hold: true } : {}) };
       continue;
     }
     // A status keeps its original end time while it stays the same one.
@@ -192,7 +197,7 @@ export function syncConditionFromBattle(p, entry, now = Date.now()) {
         ? c.cond.statusUntil
         : now + STATUS_MS;
     c.cond = {
-      ...(holding(p) ? { hold: true } : {}),
+      ...(holding(p, c) ? { hold: true } : {}),
       hp: mon.hp,
       maxhp: mon.maxhp,
       pp,
@@ -259,17 +264,24 @@ export function healOutsideBattle(p, body, dex, now = Date.now()) {
       }
       if (!changed) throw Error("Its moves are already full.");
     }
-    writeCond(c, st, now, holding(p));
+    writeCond(c, st, now, holding(p, c));
   }
   p.items[body.item]--;
 }
 
-// Recovery is paused during a League run and while an idle expedition is out.
-export const holding = (p) => !!(p.leagueRun?.active || p.idleExpedition);
-// Freeze everyone as they are right now (an idle expedition leaves).
-export function freezeCondition(p, now, dex) {
+// The ids of Pokémon that are out on an idle expedition right now.
+// An expedition started with a chosen team (`away`) sends only those; one started without it (an older app) sends everyone.
+export const awayIds = (p) => new Set(p?.idleExpedition?.away || []);
+// Recovery is paused for everyone during a League run, and for the Pokémon that are out on an idle expedition.
+export const holding = (p, c) => {
+  const idle = p.idleExpedition;
+  return !!(p.leagueRun?.active || (idle && (!idle.away || (c && idle.away.includes(c.id)))));
+};
+// Freeze the Pokémon that are leaving on an idle expedition as they are right now (the rest keep recovering).
+export function freezeCondition(p, now, dex, ids) {
   if (p.simulated) return;
   for (const c of p.party || []) {
+    if (ids && !ids.includes(c.id)) continue;
     const st = conditionNow(c, now, dex);
     const hurt =
       st.hp < st.maxhp ||

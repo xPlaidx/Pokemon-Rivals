@@ -3,6 +3,23 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.18",
+    items: [
+      "Idle expeditions now send a chosen set of Pokémon. The ones you send are away from active play until the expedition ends or you tap Recall team now, and the ones at home keep healing.",
+      "Type bonuses on idle expeditions: Pokémon matching an area's wild types earn extra EXP, and Normal/Fighting, Grass/Water/Bug and Psychic/Flying Pokémon each add a perk (catch rate, extra finds, rarer Pokémon).",
+      "Friend battles: tapping Battle opens a popup to choose Party or Rental, and for Party you pick up to 3 Pokémon from your party.",
+      "Home: new optional cards for Eggs, Pokédex progress and Friends online (add them in Customize Home), and a richer Shiny hunt card.",
+      "Home cards can be resized between Full and Half width in Customize Home, so two Half cards sit side by side. Research and Journal are now separate cards.",
+      "My Pokémon party cards show each Pokémon's type(s).",
+      "Home's Journal card shows daily and weekly progress bars, and the Research points number no longer recounts every time you return to Home.",
+      "My Pokémon has a Bag shortcut next to Eggs.",
+      "New Background color dropdown in Settings > Appearance with 16 labeled colors.",
+      "Safari Zone is richer: 15 steps and 12 balls, hidden finds, a travel cost between areas, rustling grass and a Warden reward.",
+      "Friend battles no longer pay tickets, EXP or items.",
+      "Update messages show just the version, and notification wording says Pokemon Rivals.",
+    ],
+  },
+  {
     version: "0.1.17",
     items: [
       "Background color: pick from 18 labeled colors in Settings > Appearance. The Color theme still controls buttons and highlights.",

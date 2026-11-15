@@ -115,6 +115,20 @@ test("friend requests, the friends list, challenging a friend, and removing a fr
   assert.equal((await call(`rooms/${second.id}/decline`, {}, cara)).status, 204);
   assert.equal((await call("rooms", undefined, cara)).data.length, 0, "a declined challenge disappears for them");
 
+  // Party battles: the challenger picks up to 3 of their own party Pokémon
+  await call(`rooms/${second.id}/leave`, {}, alice);
+  const mine = (await call("me", undefined, alice)).data.party[0].id;
+  assert.equal((await call("friends/challenge", { name: "Cara", mode: "owned", team: ["not-mine"] }, alice)).status, 400, "only your own party");
+  assert.equal((await call("friends/challenge", { name: "Cara", mode: "owned", team: [] }, alice)).status, 400, "at least one");
+  const picked = await call("friends/challenge", { name: "Cara", mode: "owned", team: [mine, mine] }, alice);
+  assert.equal(picked.status, 200, "a valid pick (repeats collapse)");
+  assert.equal((await call("rooms/join", { code: picked.data.id }, cara)).status, 200);
+  assert.equal((await call(`rooms/${picked.data.id}/accept`, { team: ["nope"] }, cara)).status, 400, "the friend's pick is checked too");
+  const taken = await call(`rooms/${picked.data.id}/accept`, { team: [(await call("me", undefined, cara)).data.party[0].id] }, cara);
+  assert.equal(taken.status, 200);
+  assert.equal(taken.data.started, true, "a valid pick starts the battle");
+  await call(`rooms/${picked.data.id}/leave`, {}, alice);
+
   // Removing a friend removes both sides
   assert.equal((await call("friends/remove", { name: "Bob" }, alice)).status, 204);
   assert.deepEqual((await list(alice)).friends.map((f) => f.name), ["Cara"]);

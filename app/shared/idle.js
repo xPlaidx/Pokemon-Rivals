@@ -17,6 +17,7 @@ import {
 import { recordResearch, ensureResearch } from "./research-quests.js";
 import { oakIdleResolved } from "./oak-requests.js";
 import { idleEggRoll } from "./eggs.js";
+import { idleBonus, NO_BONUS, rarityShare } from "./idle-bonus.js";
 import { conditionNow, STATUS_MS, freezeCondition, releaseConditionHold, healWholeParty } from "./condition.js";
 import { assertArea, encounterFor, tablesFor } from "./expeditions.js";
 import { randomTraits, abilityFor, awardEVs } from "./individuals.js";
@@ -138,11 +139,20 @@ export function startIdle(
     throw Error("Choose an available ball allowance, up to 24 total.");
   if (ultra > 0 && !p.simulated && !projectReady(p, "ultra"))
     throw Error("Unlock Ultra Balls at Oak’s lab first.");
-  const team = p.teamIds
-    .map((id) => p.party.find((c) => c.id === id))
-    .filter(Boolean)
-    .map(copy);
-  if (!team.length) throw Error("Choose at least one party Pokémon.");
+  // Who goes: the Pokémon the player picked from the party (or everyone but the last one when none were picked).
+  // The ones that go are away from active play until they are back, so at least one has to stay home.
+  const inParty = p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean);
+  const picked = Array.isArray(body.team);
+  let chosen;
+  if (picked) {
+    const ids = [...new Set(body.team.map(String))];
+    if (!ids.every((id) => inParty.some((c) => c.id === id))) throw Error("Choose Pokémon from your party.");
+    chosen = ids.map((id) => inParty.find((c) => c.id === id));
+  } else chosen = inParty; // an older app sends no team: everyone goes and nobody is locked away
+  if (!chosen.length) throw Error("Choose at least one Pokémon to send.");
+  if (picked && inParty.length > 1 && chosen.length >= inParty.length) throw Error("Keep at least one Pokémon home to play with.");
+  const team = chosen.map(copy);
+  const bonus = idleBonus(team, body.region, body.method || area.defaultMethod);
   if (p.leagueRun?.active)
     throw Error("Finish or end your League run before starting an idle expedition.");
   // The team heads out with the HP, PP and status it has right now.
@@ -159,7 +169,7 @@ export function startIdle(
   ensureItems(p);
   delete p.idleHealPending;
   // Nobody in the party recovers while the expedition is out.
-  if (dex) freezeCondition(p, now, dex);
+  if (dex) freezeCondition(p, now, dex, picked ? team.map((c) => c.id) : undefined);
   p.tickets--;
   p.balls -= balls;
   p.great -= great;
@@ -172,6 +182,8 @@ export function startIdle(
     method: body.method || area.defaultMethod,
     startedAt: now,
     endsAt: now + IDLE_DURATION,
+    ...(picked ? { away: team.map((c) => c.id) } : {}),
+    bonus,
     balls,
     great,
     ultra,
@@ -265,6 +277,7 @@ export function settleIdle(
   const lootRand = randomSource(s.seed ^ 0xa53f019d),
     initialHeld = Object.fromEntries(s.team.map((c) => [c.id, c.heldItem]));
   const count = elapsedEncounters(s, now);
+  const bonus = s.bonus || NO_BONUS;
   const rand = randomSource(s.seed),
     team = s.team;
   const conditions = Object.fromEntries(
@@ -313,7 +326,12 @@ export function settleIdle(
       summary.reason = "Party fainted";
       break;
     }
-    const found = encounterFor(s.region, rand, { method: s.method });
+    let found = encounterFor(s.region, rand, { method: s.method });
+    // Scouts (Psychic and Flying) sometimes spot something rarer: take the rarer of two sightings.
+    if (bonus.rare > 0 && rand(100) < Math.round(bonus.rare * 100)) {
+      const other = encounterFor(s.region, rand, { method: s.method });
+      if (rarityShare(s.region, s.method, other.species) < rarityShare(s.region, s.method, found.species)) found = other;
+    }
     const species = found.species;
     registerDex(draft, species);
     recordAreaEncounter(draft, s.region, species, "idle");
@@ -386,7 +404,7 @@ export function settleIdle(
             summary.ultraSpent++;
           }
           const activeChance = catchChance(species, enemy, ball, wild.shiny);
-          caught = rand(100000) / 100000 < activeChance * 0.5;
+          caught = rand(100000) / 100000 < activeChance * 0.5 * bonus.catch;
           if (caught) break;
         }
         const oldTurn = b.turn;
@@ -447,6 +465,11 @@ export function settleIdle(
         const foundItem = discoverItem(draft, lootRand, true);
         if (foundItem)
           summary.items[foundItem] = (summary.items[foundItem] || 0) + 1;
+        // Foragers (Grass, Water and Bug) can turn up a second find.
+        if (bonus.find > 0 && lootRand(100) < Math.round(bonus.find * 100)) {
+          const extra = discoverItem(draft, lootRand, true);
+          if (extra) summary.items[extra] = (summary.items[extra] || 0) + 1;
+        }
       }
       if (caught || defeated)
         recordResearch(
@@ -478,7 +501,7 @@ export function settleIdle(
         awardEVs({ party: team }, species, [...participants]);
         awardEVs(draft, species, [...participants]);
       }
-      const xp = defeated || caught ? 30 : 0;
+      const xp = defeated || caught ? Math.round(30 * bonus.xp) : 0;
       summary.xp += xp;
       for (const c of team) {
         earned[c.id].push({

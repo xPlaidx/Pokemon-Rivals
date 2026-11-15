@@ -16,6 +16,8 @@ import {
   IDLE_INTERVAL,
 } from "../shared/idle.js";
 import { valuesFor } from "../shared/pokemon-details.js";
+import { awayIds, battleTeam, holding } from "../shared/condition.js";
+import { idleBonus, favoredTypes } from "../shared/idle-bonus.js";
 import { createGuestClient, GUEST_KEY } from "../src/guest.js";
 const online = createRequire(import.meta.url)("pokemon-showdown");
 const engine = { Battle, dex: Dex.mod("gen3") };
@@ -433,4 +435,76 @@ test("a review during a battle heals the party as soon as the battle is over", a
   const st = conditionNow(p.party[0], 2, engine.dex);
   assert.equal(st.hp, st.maxhp);
   assert.equal(applyPendingIdleHeal(p, false), false); // only once
+});
+
+const withParty = (...species) => {
+  const p = player();
+  p.simulated = true;
+  p.party = species.map((sp, i) => ({ id: `m${i}`, species: sp, level: 20, xp: 0 }));
+  p.teamIds = p.party.map((c) => c.id);
+  return p;
+};
+test("idle sends the chosen Pokémon: they are away from active play, the rest stay home", () => {
+  const p = withParty("Charmander", "Pidgey", "Rattata");
+  assert.throws(() => startIdle(p, { region: "forest", team: ["m0", "m1", "m2"] }, 100, "s", 1), /Keep at least one/);
+  assert.throws(() => startIdle(p, { region: "forest", team: ["nope"] }, 100, "s", 1), /from your party/);
+  assert.throws(() => startIdle(p, { region: "forest", team: [] }, 100, "s", 1), /at least one/i);
+  startIdle(p, { region: "forest", team: ["m0", "m1"] }, 100, "s", 1);
+  assert.deepEqual([...awayIds(p)].sort(), ["m0", "m1"]);
+  assert.deepEqual(p.idleExpedition.team.map((c) => c.id), ["m0", "m1"]);
+  assert.deepEqual(battleTeam(p, 200, engine.dex).map((c) => c.id), ["m2"], "only the Pokémon at home can battle");
+  assert.equal(holding(p, p.party[0]), true, "the ones away do not recover");
+  assert.equal(holding(p, p.party[2]), false, "the one at home keeps recovering");
+  // Active EXP never reaches the ones that are away
+  const q = withParty("Charmander", "Rattata");
+  startIdle(q, { region: "forest", team: ["m0"] }, 100, "s", 1);
+  assert.deepEqual(battleTeam(q, 200, engine.dex).map((c) => c.id), ["m1"]);
+  // Everyone away: nothing can battle, and the message says why
+  const solo = withParty("Charmander");
+  startIdle(solo, { region: "forest", team: ["m0"] }, 100, "s", 1);
+  assert.throws(() => battleTeam(solo, 200, engine.dex), /idle expedition/);
+});
+test("an older app that sends no team still sends everyone and locks nobody away", () => {
+  const p = withParty("Charmander", "Pidgey");
+  startIdle(p, { region: "forest" }, 100, "s", 1);
+  assert.equal(p.idleExpedition.team.length, 2);
+  assert.equal(p.idleExpedition.away, undefined);
+  assert.equal(awayIds(p).size, 0);
+  assert.equal(holding(p, p.party[1]), true, "nobody recovers, as before");
+});
+test("recalling ends the expedition now, and the Pokémon are back in active play", () => {
+  const p = withParty("Charmander", "Pidgey");
+  startIdle(p, { region: "forest", team: ["m0"] }, 0, "s", 1);
+  assert.ok(settleIdle(p, engine, 3 * IDLE_INTERVAL + 5, "Recalled"));
+  assert.equal(p.idleExpedition, null);
+  assert.equal(p.idleSummary.reason, "Recalled");
+  assert.equal(p.idleSummary.encounters.length, 3, "what was found so far is kept");
+  assert.equal(awayIds(p).size, 0);
+  assert.equal(battleTeam(p, 10 ** 9, engine.dex).length, 2);
+});
+test("types: area matches add EXP, and Normal/Grass/Psychic types bring their perks, all capped", () => {
+  const fav = favoredTypes("forest");
+  assert.equal(fav.length, 2);
+  const none = idleBonus([{ species: "Machop" }], "forest");
+  assert.equal(none.match, 0);
+  assert.equal(none.xp, 1);
+  const bug = idleBonus([{ species: "Caterpie" }, { species: "Weedle" }], "forest");
+  assert.ok(bug.match >= 1 && bug.xp > 1, "forest Pokémon match the area");
+  const team = idleBonus(Array.from({ length: 6 }, () => ({ species: "Pidgey" })), "forest");
+  assert.equal(team.perks.find((x) => x.id === "trainer").count, 3, "perks stop at three Pokémon");
+  assert.equal(team.perks.find((x) => x.id === "scout").count, 3);
+  assert.ok(Math.abs(team.catch - 1.18) < 1e-9 && Math.abs(team.rare - 0.45) < 1e-9);
+  assert.ok(team.xp <= 1.2 + 1e-9, "the area match stops at four Pokémon");
+});
+test("idle bonuses are applied when the expedition is settled and the result is stable", () => {
+  const make = (species) => {
+    const p = withParty(species, "Rattata");
+    startIdle(p, { region: "forest", team: ["m0"] }, 0, "s", 4242);
+    return p;
+  };
+  const a = make("Caterpie"), b = make("Caterpie");
+  settleIdle(a, engine, IDLE_DURATION + 1);
+  settleIdle(b, engine, IDLE_DURATION + 1);
+  assert.deepEqual(a.idleSummary.encounters.map((e) => e.species), b.idleSummary.encounters.map((e) => e.species), "same seed and team, same result");
+  assert.ok(a.idleExpedition === null && a.idleSummary.xp >= 0);
 });

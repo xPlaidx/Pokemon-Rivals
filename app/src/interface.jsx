@@ -251,24 +251,22 @@ export function TintOptions({ value, onChange }) {
 
 // ── Colors: choose the app's background color (the Color theme still sets the buttons and highlights) ─────────
 export const COLOR_BACKGROUNDS = [
-  ["navy", "Navy", "#0f1b2d"],
-  ["midnight", "Midnight blue", "#0a1024"],
-  ["royal", "Royal blue", "#0e1f45"],
-  ["slate", "Slate", "#17202a"],
-  ["teal", "Deep teal", "#0b2229"],
-  ["forest", "Forest green", "#101b17"],
-  ["pine", "Pine green", "#0c2018"],
-  ["olive", "Olive", "#1a1d0e"],
-  ["charcoal", "Charcoal", "#121214"],
-  ["graphite", "Graphite", "#1b1e24"],
+  ["navy", "Navy", "#12264a"],
+  ["royal", "Royal blue", "#1a3a8f"],
+  ["sky", "Ocean", "#0f4c75"],
+  ["teal", "Teal", "#0c5252"],
+  ["forest", "Forest", "#14472b"],
+  ["olive", "Olive", "#454c12"],
+  ["gold", "Mustard", "#5c4708"],
+  ["rust", "Rust", "#6b3010"],
+  ["brown", "Brown", "#46301c"],
+  ["crimson", "Crimson", "#6b1522"],
+  ["magenta", "Magenta", "#6b1a50"],
+  ["purple", "Purple", "#3f1f7a"],
+  ["indigo", "Indigo", "#262384"],
+  ["slate", "Slate", "#2e3948"],
+  ["charcoal", "Charcoal", "#1e1e22"],
   ["black", "Black", "#050506"],
-  ["brown", "Espresso brown", "#20170f"],
-  ["rust", "Rust", "#2a1710"],
-  ["wine", "Wine", "#261319"],
-  ["crimson", "Crimson", "#2a0f14"],
-  ["plum", "Plum", "#1d1530"],
-  ["violet", "Violet", "#25173f"],
-  ["indigo", "Indigo", "#181538"],
 ];
 export const COLOR_DEFAULTS = { bg: "palette" };
 const COLOR_VARS = ["--bg", "--surface", "--sheet", "--well", "--text", "--muted", "--nav"];
@@ -329,33 +327,19 @@ export function useColors() {
 }
 export function ColorOptions({ colors, onChange }) {
   return (
-    <section className="panel settings-card color-options">
-      <h2>Background color</h2>
-      <p className="muted">Pick any background. Theme keeps the background that comes with your Color theme.</p>
-      <div className="color-list" role="radiogroup" aria-label="Background color">
-        <button
-          type="button"
-          role="radio"
-          aria-checked={colors.bg === "palette"}
-          className={`color-choice${colors.bg === "palette" ? " active" : ""}`}
-          onClick={() => onChange({ bg: "palette" })}
-        >
-          <i className="theme-dot" aria-hidden="true" />
-          Theme
-        </button>
-        {COLOR_BACKGROUNDS.map(([id, name, hex]) => (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={colors.bg === id}
-            className={`color-choice${colors.bg === id ? " active" : ""}`}
-            onClick={() => onChange({ bg: id })}
-          >
-            <i style={{ background: hex }} aria-hidden="true" />
-            {name}
-          </button>
-        ))}
+    <section className="panel color-options settings-card color-card">
+      <div className="card-title-row">
+        <h2>Background color</h2>
+        <ColorSelect
+          hideLabel
+          label="Background color"
+          value={colors.bg}
+          onChange={(bg) => onChange({ bg })}
+          options={[
+            ["palette", "Theme", <span key="palette" className="swatch swatch-theme" />],
+            ...COLOR_BACKGROUNDS.map(([id, name, hex]) => [id, name, <span key={id} className="swatch" style={{ background: hex }} />]),
+          ]}
+        />
       </div>
     </section>
   );

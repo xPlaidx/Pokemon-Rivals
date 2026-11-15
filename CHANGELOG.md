@@ -2,6 +2,21 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.18 (Nov 14, 2026)
+
+- Idle expeditions now send a chosen set of Pokémon. The ones you send are away from active play until the expedition ends or you tap Recall team now, and the ones at home keep healing.
+- Type bonuses on idle expeditions: Pokémon matching an area's wild types earn extra EXP, and Normal/Fighting, Grass/Water/Bug and Psychic/Flying Pokémon each add a perk (catch rate, extra finds, rarer Pokémon).
+- Friend battles: tapping Battle opens a popup to choose Party or Rental, and for Party you pick up to 3 Pokémon from your party.
+- Home: new optional cards for Eggs, Pokédex progress and Friends online (add them in Customize Home), and a richer Shiny hunt card.
+- Home cards can be resized between Full and Half width in Customize Home, so two Half cards sit side by side. Research and Journal are now separate cards.
+- My Pokémon party cards show each Pokémon's type(s).
+- Home's Journal card shows daily and weekly progress bars, and the Research points number no longer recounts every time you return to Home.
+- My Pokémon has a Bag shortcut next to Eggs.
+- New Background color dropdown in Settings > Appearance with 16 labeled colors.
+- Safari Zone is richer: 15 steps and 12 balls, hidden finds, a travel cost between areas, rustling grass and a Warden reward.
+- Friend battles no longer pay tickets, EXP or items.
+- Update messages show just the version, and notification wording says Pokemon Rivals.
+
 ## Beta 0.1.17 (Nov 14, 2026)
 
 - Background color: pick from 18 labeled colors in Settings > Appearance. The Color theme still controls buttons and highlights.

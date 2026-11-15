@@ -3,6 +3,9 @@
 // and the server agree.
 import data from "./data/trainers.json" with { type: "json" };
 import { areaFor } from "./expeditions.js";
+import { awayIds } from "./condition.js";
+// Active-team Pokémon that are home (not out on an idle expedition).
+const homeTeamSize = (p) => (p.teamIds || []).filter((id) => !awayIds(p).has(id)).length;
 import { unregisterDex } from "./trainer-progress.js";
 import { awardBattleXp } from "./wild-result.js";
 import { awardEVs } from "./individuals.js";
@@ -106,7 +109,7 @@ export function leagueBlocked(p) {
   const before = rivalSteps.filter((r) => !isLeague(r));
   if (before.some((r) => !tb.rival.done.includes(r.id)))
     return "Win your earlier rival battles first.";
-  if ((p.teamIds?.length || 0) < MIN_BOSS_TEAM)
+  if (homeTeamSize(p) < MIN_BOSS_TEAM)
     return `Bring at least ${MIN_BOSS_TEAM} Pokémon in your active team.`;
   if (!(p.tickets > 0)) return "A League run costs 1 Expedition ticket.";
   return null;
@@ -320,7 +323,7 @@ export function assertTrainerBattle(p, id, now = Date.now()) {
   if (status.state === "locked") throw Error(status.reason);
   if (status.state === "cooldown")
     throw Error("This trainer needs more time before another battle.");
-  if (needsTeam(def) && (p.teamIds?.length || 0) < MIN_BOSS_TEAM)
+  if (needsTeam(def) && homeTeamSize(p) < MIN_BOSS_TEAM)
     throw Error(`Bring at least ${MIN_BOSS_TEAM} Pokémon in your active team.`);
   if (status.ticket && !p.tickets) throw Error("Rematches cost 1 Expedition ticket.");
   return { def, status };

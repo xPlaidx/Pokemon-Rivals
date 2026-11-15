@@ -124,7 +124,7 @@ function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose }
 }
 
 // Friends list first, then requests, battle rules and adding a friend. Tap a friend to see their trainer card.
-export function FriendsPanel({ myName, onCopyName, data, rental, setRental, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge }) {
+export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge }) {
   const [name, setName] = useState("");
   const [open, setOpen] = useState("");
   const { friends, incoming, outgoing, loaded = true } = data;
@@ -219,15 +219,6 @@ export function FriendsPanel({ myName, onCopyName, data, rental, setRental, busy
           ))}
         </div>
       )}
-
-      <div className="mode-pick" role="group" aria-label="Battle rules for friend battles">
-        <button type="button" className={!rental ? "active" : ""} aria-pressed={!rental} onClick={() => setRental(false)}>
-          Owned party
-        </button>
-        <button type="button" className={rental ? "active" : ""} aria-pressed={rental} onClick={() => setRental(true)}>
-          Level 50 rentals
-        </button>
-      </div>
 
       <details className="friends-add" open={loaded && friends.length === 0}>
         <summary>Add a friend</summary>

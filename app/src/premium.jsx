@@ -127,9 +127,13 @@ export function Celebration() {
 
 // ── Count-up numbers ─────────────────────────────────────────────────────────
 // <CountUp value={120}/> eases from its previous value (0 on first show).
-export function CountUp({ value, duration = 700, from = 0, locale = true }) {
-  const [shown, setShown] = useState(reduced() ? value : from);
-  const prev = useRef(reduced() ? value : from);
+// With memoKey, the number remembers where it last was: coming back to a screen shows it already at its value
+// and only counts when it really changes (for example after a reward).
+const countMemory = new Map();
+export function CountUp({ value, duration = 700, from = 0, locale = true, memoKey }) {
+  const start0 = reduced() ? value : memoKey && countMemory.has(memoKey) ? countMemory.get(memoKey) : from;
+  const [shown, setShown] = useState(start0);
+  const prev = useRef(start0);
   useEffect(() => {
     if (reduced()) {
       setShown(value);
@@ -146,6 +150,7 @@ export function CountUp({ value, duration = 700, from = 0, locale = true }) {
       const v = Math.round(a + (b - a) * eased);
       setShown(v);
       prev.current = v;
+      if (memoKey) countMemory.set(memoKey, v);
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

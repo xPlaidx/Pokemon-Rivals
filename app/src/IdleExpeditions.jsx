@@ -28,6 +28,7 @@ function hpTone(hp, maxhp) {
   const filled = Math.max(1, Math.floor((48 * hp) / maxhp));
   return filled > 24 ? "hp-green" : filled > 9 ? "hp-yellow" : "hp-red";
 }
+import { idleBonus, MATCH } from "../shared/idle-bonus.js";
 export default function IdleExpeditions({
   p,
   regions,
@@ -36,6 +37,7 @@ export default function IdleExpeditions({
   onStart,
   onAck,
   onFinish,
+  onRecall,
   busy,
   blocked,
   viewRequest,
@@ -47,7 +49,9 @@ export default function IdleExpeditions({
     [balls, setBalls] = useState(0),
     [great, setGreat] = useState(0),
     [ultra, setUltra] = useState(0),
+    [sent, setSent] = useState([]),
     [dontShow, setDontShow] = useState(false);
+  const squad = p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean);
   const [prefs, setPrefs] = useGamePreferences();
   const compact = !!prefs.skipIdlePlan;
   const panel = useRef(null);
@@ -56,12 +60,15 @@ export default function IdleExpeditions({
   const plannedId =
     typeof startRegion === "object" ? startRegion?.region : startRegion;
   const location = (id) => `Kanto: ${areaFor(id)?.name || id}`;
+  const bonus = idleBonus(squad.filter((c) => sent.includes(c.id)), plannedId, startRegion?.method);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
     if (startRegion) {
+      // Everyone but the last party member goes by default; the player can change who.
+      setSent(squad.length > 1 ? squad.slice(0, -1).map((c) => c.id) : squad.map((c) => c.id));
       setBalls(Math.min(10, p.balls));
       setGreat(0);
       setUltra(0);
@@ -333,8 +340,8 @@ export default function IdleExpeditions({
                   play. Results arrive at the end.
                 </p>
                 <p>
-                  Your team heads out with the HP and PP it has now, those carry
-                  between idle battles, and what is left is what your Pokémon
+                  The Pokémon you send head out with the HP and PP they have now, those carry
+                  between idle battles, and what is left is what they
                   come home with. Level-ups add HP; level evolutions fully heal
                   HP. If the entire idle party faints, its expedition ends.
                 </p>
@@ -349,6 +356,50 @@ export default function IdleExpeditions({
                 </div>
                   </>
                 )}
+                <section className="idle-team" aria-label="Who goes">
+                  <h3>Who goes</h3>
+                  <p className="fine-print">
+                    The Pokémon you send are away from active play until the expedition ends or you recall them.
+                    Keep at least one home.
+                  </p>
+                  <ul className="idle-team-list">
+                    {squad.map((c) => {
+                      const on = sent.includes(c.id);
+                      return (
+                        <li key={c.id}>
+                          <button
+                            type="button"
+                            className={`idle-team-pick${on ? " picked" : ""}`}
+                            aria-pressed={on}
+                            onClick={() => setSent((now) => (on ? now.filter((x) => x !== c.id) : [...now, c.id]))}
+                          >
+                            <Sprite species={c.species} shiny={c.shiny} size={36} />
+                            <span className="idle-team-name">
+                              <strong>{c.nickname || c.species}</strong>
+                              <small>Lv. {c.level}</small>
+                            </span>
+                            <span className="idle-team-state">{on ? "Going" : "Home"}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <div className="idle-bonus" role="status">
+                    <small>
+                      {areaFor(plannedId)?.name || "This area"} favors <b>{bonus.favored.join(" and ") || "no type"}</b>
+                    </small>
+                    <ul>
+                      <li data-on={bonus.match > 0}>
+                        EXP +{Math.round(bonus.match * MATCH.per * 100)}% <small>({bonus.match} matching, up to {MATCH.cap})</small>
+                      </li>
+                      {bonus.perks.map((pk) => (
+                        <li key={pk.id} data-on={pk.count > 0}>
+                          {pk.label} +{pk.percent}% <small>({pk.types.join(", ")}{pk.count ? `: ${pk.count}` : ""})</small>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </section>
                 <div className="idle-ball-inputs">
                   <label>
                     Poké Balls <small className="muted">(you have {p.balls})</small>{" "}
@@ -409,6 +460,8 @@ export default function IdleExpeditions({
                   disabled={
                     busy ||
                     !p.tickets ||
+                    sent.length < 1 ||
+                    (squad.length > 1 && sent.length >= squad.length) ||
                     !Number.isInteger(balls) ||
                     !Number.isInteger(great) ||
                     !Number.isInteger(ultra) ||
@@ -428,6 +481,7 @@ export default function IdleExpeditions({
                       balls,
                       great,
                       ultra,
+                      team: sent,
                     });
                   }}
                 >
@@ -538,6 +592,17 @@ export default function IdleExpeditions({
                 <>
                   {locationTitle}
                   {metrics}
+                  {session && (
+                    <p className="fine-print idle-away">
+                      Away: {(session.away ? session.team.filter((c) => session.away.includes(c.id)) : session.team).map((c) => c.nickname || c.species).join(", ")}
+                      {session.away ? ". They can't battle until they're back." : "."}
+                    </p>
+                  )}
+                  {session && onRecall && (
+                    <button className="btn secondary" disabled={busy} onClick={onRecall}>
+                      Recall team now
+                    </button>
+                  )}
                   {session && p.simulated && (
                     <button
                       className="btn primary"

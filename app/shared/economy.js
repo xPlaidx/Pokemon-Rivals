@@ -1,4 +1,5 @@
 import { gainExperience } from "./pokemon-growth.js";
+import { awayIds } from "./condition.js";
 import { speciesData } from "./game-data.js";
 export const DAILY_BALLS = 10;
 export const day = () => new Date().toISOString().slice(0, 10);
@@ -15,8 +16,9 @@ export function refresh(p) {
   return p;
 }
 export function gain(p, n) {
+  const away = awayIds(p);
   for (const c of p.party.filter(
-    (c) => !p.teamIds || p.teamIds.includes(c.id),
+    (c) => (!p.teamIds || p.teamIds.includes(c.id)) && !away.has(c.id),
   )) {
     gainExperience(p, c, n);
   }

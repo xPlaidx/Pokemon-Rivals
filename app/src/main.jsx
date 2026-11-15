@@ -124,6 +124,7 @@ import {
 import { getServerUrl, useServerUrl, useServerStatus } from "./server-connection";
 import AuthForms from "./AuthForms";
 import { FriendsPanel, IncomingChallenges } from "./Friends";
+import BattleSetup from "./BattleSetup";
 import { getToken, saveToken, clearToken, lastEmail, rememberEmail, resetLocalProgress } from "./session";
 import OnlineSettings from "./OnlineSettings";
 import UpdatePrompt from "./UpdatePrompt";
@@ -1469,9 +1470,12 @@ function App() {
       setP(await api("party", { ids }));
     });
   }
-  async function createRoom() {
+  // Tapping Battle opens a popup: Party or Rental, then which 3 Pokémon to bring. `setup` says what it is for.
+  const [setup, setSetup] = useState(null);
+  const createRoom = () => setSetup({ kind: "create", title: "Create a battle" });
+  async function createRoomWith({ mode, team }) {
     await run(async () => {
-      const r = await api("rooms", { mode: rental ? "rental" : "owned" });
+      const r = await api("rooms", { mode, team });
       setRooms((prev) => [...prev, r]);
       setRoomId(r.id);
       notify("Battle created. Share the code with your friend.");
@@ -1510,22 +1514,34 @@ function App() {
       await refreshFriends();
     });
   // One tap: opens a challenge only this friend can see. They accept from their Battles tab.
-  const challengeFriend = (name) =>
+  const challengeFriend = (name) => setSetup({ kind: "challenge", name, title: `Battle ${name}` });
+  const challengeFriendWith = (name, { mode, team }) =>
     run(async () => {
-      const r = await api("friends/challenge", { name, mode: rental ? "rental" : "owned" });
+      const r = await api("friends/challenge", { name, mode, team });
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
       setRoomId(r.id);
       notify(`Battle request sent to ${name}. The battle starts when they accept.`);
     });
-  // A friend's challenge: join it and agree in one step.
-  const acceptInvite = (r) =>
+  // Joins (if needed) and agrees to a battle, with the chosen team when it is a Party battle.
+  const acceptRoom = (r, team) =>
     run(async () => {
-      await api("rooms/join", { code: r.id });
-      const updated = await api(`rooms/${r.id}/accept`, {});
+      if (!r.names?.includes?.(p.name) && r.host !== p.name && r.guest !== p.name) await api("rooms/join", { code: r.id });
+      const updated = await api(`rooms/${r.id}/accept`, team ? { team } : {});
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), updated]);
+      setAlerts((a) => ({ ...a, challenges: a.challenges.filter((x) => x.id !== r.id) }));
       setRoomId(r.id);
       if (updated.battle) enterRoom(updated);
     });
+  // A friend's battle request: Party battles ask which 3 Pokémon to bring first; Rental needs no choice.
+  const acceptInvite = (r) =>
+    r.mode === "rental" ? acceptRoom(r) : setSetup({ kind: "accept", room: r, fixedMode: "owned", title: `Battle ${r.host}` });
+  const confirmSetup = async (choice) => {
+    const s = setup;
+    setSetup(null);
+    if (s.kind === "challenge") await challengeFriendWith(s.name, choice);
+    else if (s.kind === "create") await createRoomWith(choice);
+    else if (s.kind === "accept") await acceptRoom(s.room, choice.team);
+  };
   const declineInvite = (r) =>
     run(async () => {
       await api(`rooms/${r.id}/decline`, {});
@@ -1956,10 +1972,11 @@ function App() {
               {page === "home" && (
                 <HomeDashboard
                   battleRequests={alerts.challenges}
-                  onAcceptBattle={(c) => {
-                    setAlerts((a) => ({ ...a, challenges: a.challenges.filter((x) => x.id !== c.id) }));
-                    acceptInvite(c);
-                  }}
+                  onAcceptBattle={(c) => acceptInvite(c)}
+                  onEggs={() => setPage("eggs")}
+                  onPokedex={() => setPage("pokedex")}
+                  onFriends={() => setPage("friends")}
+                  friends={friendsData.friends}
                   onDeclineBattle={(c) => {
                     setAlerts((a) => ({ ...a, challenges: a.challenges.filter((x) => x.id !== c.id) }));
                     declineInvite(c);
@@ -2439,11 +2456,21 @@ function App() {
                                   {c.nickname || c.species}{" "}
                                   <GenderIcon gender={c.gender} />
                                   {c.shiny && " ✦"}
+                                  {p.idleExpedition?.away?.includes(c.id) && <span className="away-chip">On expedition</span>}
                                 </strong>
                                 <small>
                                   {c.nickname ? c.species + " · " : ""}Lv.{" "}
                                   {c.level}
                                 </small>
+                                {c.types?.length > 0 && (
+                                  <span className="type-list party-types">
+                                    {c.types.map((t) => (
+                                      <span className={`type ${t.toLowerCase()}`} key={t}>
+                                        {t}
+                                      </span>
+                                    ))}
+                                  </span>
+                                )}
                                 {(() => {
                                   const live = activeBattle && !activeBattle.ended ? activeBattle.party?.find((x) => x.id === c.id) : null,
                                     k = conditionLater(c.condition, clock),
@@ -3339,8 +3366,6 @@ function App() {
                       })
                     }
                     data={friendsData}
-                    rental={rental}
-                    setRental={setRental}
                     busy={busy}
                     canChallenge={
                       !rooms.some((r) => (r.host === p.name || r.guest === p.name) && !r.started) &&
@@ -3363,9 +3388,7 @@ function App() {
                         Share a private code. Both trainers must accept before the battle starts.
                       </p>
                       <p className="small muted mode-note">
-                        {rental
-                          ? "Equal level 50 starter teams. Both players opt in."
-                          : "Your first three party members, at their current levels."}
+                        You'll choose Party or Rental, and which Pokémon to bring, when you tap Create battle.
                       </p>
                       <Button
                         variant="primary"
@@ -3455,19 +3478,9 @@ function App() {
                                   variant="primary"
                                   disabled={busy || r.consent.includes(p.name)}
                                   onClick={() =>
-                                    run(async () => {
-                                      const updated = await api(
-                                        `rooms/${r.id}/accept`,
-                                        {},
-                                      );
-                                      setRooms((prev) =>
-                                        prev.map((x) =>
-                                          x.id === r.id ? updated : x,
-                                        ),
-                                      );
-                                      setRoomId(r.id);
-                                      if (updated.battle) enterRoom(updated);
-                                    })
+                                    r.mode === "rental"
+                                      ? acceptRoom(r)
+                                      : setSetup({ kind: "accept", room: r, fixedMode: "owned", title: "Join the battle" })
                                   }
                                 >
                                   {r.consent.includes(p.name)
@@ -3972,6 +3985,16 @@ function App() {
           onClose={() => setRewards((q) => q.slice(1))}
         />
       )}
+      {setup && p && (
+        <BattleSetup
+          title={setup.title}
+          fixedMode={setup.fixedMode}
+          team={p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean)}
+          busy={busy}
+          onConfirm={confirmSetup}
+          onClose={() => setSetup(null)}
+        />
+      )}
       {p && trainerCardOpen && (
         <TrainerCard
           p={p}
@@ -4080,6 +4103,7 @@ function App() {
             })
           }
           onFinish={() => run(async () => setP(await api("idle/finish", {})))}
+          onRecall={() => run(async () => setP(await api("idle/recall", {})))}
           onAck={(id) => run(async () => setP(await api("idle/ack", { id })))}
           busy={busy}
           blocked={
