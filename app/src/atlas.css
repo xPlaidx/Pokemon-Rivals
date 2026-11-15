@@ -11069,3 +11069,18 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 /* Reward chips: one consistent look for every kind (the icon says what it is), item names in full-strength text. */
 .reward-chip[data-kind="research"], .reward-chip[data-kind="perk"], .reward-chip[data-kind="egg"] { background: var(--well); border-color: var(--line); }
 .reward-chip-name { color: var(--text); font-weight: 600; }
+
+/* Icons on an accent-filled control (highlighted tab, primary button, active segment) take the control's contrast color,
+   never the theme's decorative symbol tint. */
+:root .battle-tabs button.active,
+:root .battle-tabs button.active svg,
+:root .battle-tabs button.active:disabled svg,
+:root .btn.primary svg,
+:root .segmented button.active svg,
+:root[data-tint]:not([data-tint="default"]) .battle-tabs button.active svg,
+:root[data-tint]:not([data-tint="default"]) .segmented button.active svg,
+:root[data-tint]:not([data-tint="default"]) .btn.primary svg {
+  color: var(--ink) !important;
+  stroke: currentColor;
+}
+:root .battle-tabs button.active { opacity: 1 !important; }

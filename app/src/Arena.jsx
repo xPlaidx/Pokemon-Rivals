@@ -623,7 +623,7 @@ export default function Arena({
           const trainer = e.kind === "entry" ? this.trainerSprites?.[who] : null;
           const mine = who === "self";
           const release = mine ? 480 : 320, // when the ball leaves the hand
-            leave = mine ? 560 : 420; // when the trainer starts walking away
+            leave = mine ? 330 : 200; // the trainer is already stepping out of the way when the ball leaves the hand
           const trainerLead = trainer && !this.reduced && !wild ? (mine ? 550 : 360) : 0;
           // When the next event may start: after the ball lands, the Pokémon pops out and its cry plays.
           let settle = null;
@@ -634,16 +634,18 @@ export default function Arena({
             this.time.delayedCall(launch, () => playBattleEffect("se_ball_throw"));
             if (trainer) {
               ref.current.dataset.trainerSendout = who;
+              // Every beat is measured from the same start as the ball (after any recall), so the arm,
+              // the ball and the sound always line up.
               if (mine)
                 for (const [frame, at] of [[1, 220], [2, release], [3, release + 140]])
                   this.time.delayedCall(
-                    at,
+                    recallDelay + at,
                     () => trainer.active && trainer.setFrame(frame),
                   );
               this.tweens.add({
                 targets: trainer,
                 x: mine ? -110 : 830,
-                delay: leave,
+                delay: recallDelay + leave,
                 duration: 650,
                 ease: "Linear",
                 onComplete: () => {
@@ -653,10 +655,12 @@ export default function Arena({
                 },
               });
             }
-            const startX = trainer ? (mine ? 291 : 495) : mine ? -30 : 750,
-              startY = trainer ? (mine ? 231 : 130) : 280,
+            let startX = trainer ? (mine ? 291 : 495) : mine ? -30 : 750,
+              startY = trainer ? (mine ? 231 : 130) : 280;
+            const
               endX = a.x + (mine ? 24 : -10),
               endY = a.y - 26;
+            const handDx = startX - (trainer ? trainer.x : 0), handDy = startY - (trainer ? trainer.y : 0);
             const ball = this.add
               .image(startX, startY, "poke-ball")
               .setDisplaySize(36, 36)
@@ -665,14 +669,18 @@ export default function Arena({
             // A short, natural lob: the height of the arc and the time in the air follow the distance to travel
             // (the ball starts in the trainer's hand and lands where the Pokémon will stand).
             const dist = Math.hypot(endX - startX, endY - startY),
-              apex = Math.max(34, Math.min(78, 22 + dist * 0.32)),
+              apex = Math.max(18, Math.min(40, 10 + dist * 0.16)),
               flight = Math.round(Math.max(330, Math.min(480, 250 + dist * 1.5)));
             this.tweens.addCounter({
               from: 0,
               to: 1,
               delay: launch,
               duration: flight,
-              onStart: () => ball.setAlpha(1),
+              onStart: () => {
+                // The ball leaves from wherever the hand is now, since the trainer is already walking off.
+                if (trainer?.active) { startX = trainer.x + handDx; startY = trainer.y + handDy; }
+                ball.setPosition(startX, startY).setAlpha(1);
+              },
               onUpdate: (t) => {
                 const f = t.getValue();
                 ball.setPosition(
@@ -680,8 +688,8 @@ export default function Arena({
                   // A parabola on top of the straight line: highest about midway, then falling onto the spot.
                   startY + (endY - startY) * f - 4 * apex * f * (1 - f),
                 );
-                // One smooth turn in the air that lands upright.
-                ball.setAngle(f * 360);
+                // A gentle half turn in the air.
+                ball.setAngle(f * 180);
               },
               onComplete: () => {
                 ball.destroy();

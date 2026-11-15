@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.28 (Nov 15, 2026)
+
+- The highlighted Fight, Bag, Pokémon and Run tabs now show their icon and label in a high-contrast color in every theme (the same fix applies to primary buttons and active toggles).
+- Trainer send-out: the trainer now steps out of the way as the ball leaves their hand, and the ball flies a lower, flatter arc with a gentler spin. The timing of the arm, ball and sound lines up even when a Pokémon is recalled first.
+
 ## Beta 0.1.27 (Nov 15, 2026)
 
 - My Pokémon: Nidoran no longer shows "-M" or "-F" next to its gender icon (and reads Nidoran♂ / Nidoran♀ where there is no icon). Type chips sit on the name line and can run to the card's edge, with the held item below, so HP bars stay the same length on every row.

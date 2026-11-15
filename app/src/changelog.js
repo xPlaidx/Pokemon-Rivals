@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.28",
+    items: [
+      "The highlighted Fight, Bag, Pokémon and Run tabs now show their icon and label in a high-contrast color in every theme (the same fix applies to primary buttons and active toggles).",
+      "Trainer send-out: the trainer now steps out of the way as the ball leaves their hand, and the ball flies a lower, flatter arc with a gentler spin. The timing of the arm, ball and sound lines up even when a Pokémon is recalled first.",
+    ],
+  },
+  {
     version: "0.1.27",
     items: [
       "My Pokémon: Nidoran no longer shows \"-M\" or \"-F\" next to its gender icon (and reads Nidoran♂ / Nidoran♀ where there is no icon). Type chips sit on the name line and can run to the card's edge, with the held item below, so HP bars stay the same length on every row.",
