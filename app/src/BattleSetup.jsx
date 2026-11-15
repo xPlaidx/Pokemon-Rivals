@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { speciesLabel } from "../shared/game-data.js";
 import { createPortal } from "react-dom";
 import { Icon, Sprite } from "./art";
 
@@ -51,7 +52,7 @@ export default function BattleSetup({ title, fixedMode, team, busy, onConfirm, o
                       <span className="battle-setup-order" aria-hidden="true">{at >= 0 ? at + 1 : ""}</span>
                       <Sprite species={c.species} shiny={c.shiny} size={44} />
                       <span className="battle-setup-name">
-                        <strong>{c.nickname || c.species}</strong>
+                        <strong>{c.nickname || speciesLabel(c.species)}</strong>
                         <small>Lv. {c.level}</small>
                         {c.types?.length > 0 && (
                           <span className="type-list party-types">

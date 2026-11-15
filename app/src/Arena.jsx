@@ -301,7 +301,8 @@ export default function Arena({
             return;
           }
           ref.current.dataset.capturePhase = "rocking";
-          const rocks = this.reduced ? 0 : 3;
+          // A Master Ball cannot fail, so it skips the rocking: the catch is instant.
+          const rocks = this.reduced || kind === "master" ? 0 : 3;
           for (let i = 0; i < rocks; i++) {
             ref.current.dataset.captureRocks = String(i + 1);
             await new Promise((resolve) =>
@@ -487,20 +488,26 @@ export default function Arena({
           });
           return;
         }
-        // Original Emerald's gold-star big/small tiles, encircling and diagonal passes.
-        for (let n = 0; n < 8; n++)
-          this.time.delayedCall(n * 67, () => {
+        // Emerald's gold stars, but as one twinkling burst scattered over the Pokémon (stars popping up one after
+        // another around a circle looks like a loading spinner).
+        const spots = [
+          [-58, -118, 3], [56, -132, 2], [-88, -62, 2], [84, -52, 3], [-30, -30, 2], [34, -148, 2], [8, -92, 3], [-70, -150, 2],
+        ];
+        const order = [3, 0, 6, 2, 5, 1, 7, 4];
+        order.forEach((i, n) => {
+          const [dx, dy, scale] = spots[i];
+          this.time.delayedCall(n * 45, () => {
             if (!a.active) return;
-            const theta = (n * Math.PI) / 4;
-            const fx = this.effect(
-              "gold_stars",
-              a.x + Math.cos(theta) * 75,
-              a.y - 80 + Math.sin(theta) * 65,
-              n ? 2 : 3,
-              { life: 450, frames: [[n ? 1 : 0, 450]] },
-            );
-            if (fx) this.tweens.add({ targets: fx, alpha: 0, duration: 450 });
+            const fx = this.effect("gold_stars", a.x + dx, a.y + dy, 0.4, {
+              life: 520,
+              frames: [[scale === 3 ? 0 : 1, 520]],
+            });
+            if (!fx) return;
+            fx.setAngle(-14 + Math.random() * 28);
+            this.tweens.add({ targets: fx, scale: scale * (scale === 3 ? 1 : 1.4), duration: 170, ease: "Back.easeOut" });
+            this.tweens.add({ targets: fx, y: fx.y - 14, alpha: 0, delay: 200, duration: 320 });
           });
+        });
       }
       playNext() {
         if (this.playing) return;
@@ -616,9 +623,10 @@ export default function Arena({
           const trainer = e.kind === "entry" ? this.trainerSprites?.[who] : null;
           const mine = who === "self";
           const release = mine ? 480 : 320, // when the ball leaves the hand
-            flight = mine ? 500 : 460,
             leave = mine ? 560 : 420; // when the trainer starts walking away
           const trainerLead = trainer && !this.reduced && !wild ? (mine ? 550 : 360) : 0;
+          // When the next event may start: after the ball lands, the Pokémon pops out and its cry plays.
+          let settle = null;
           if (this.reduced || wild) reveal();
           else {
             a.setVisible(false);
@@ -654,6 +662,11 @@ export default function Arena({
               .setDisplaySize(36, 36)
               .setDepth(6)
               .setAlpha(0);
+            // A short, natural lob: the height of the arc and the time in the air follow the distance to travel
+            // (the ball starts in the trainer's hand and lands where the Pokémon will stand).
+            const dist = Math.hypot(endX - startX, endY - startY),
+              apex = Math.max(34, Math.min(78, 22 + dist * 0.32)),
+              flight = Math.round(Math.max(330, Math.min(480, 250 + dist * 1.5)));
             this.tweens.addCounter({
               from: 0,
               to: 1,
@@ -664,22 +677,23 @@ export default function Arena({
                 const f = t.getValue();
                 ball.setPosition(
                   startX + (endX - startX) * f,
-                  startY + (endY - startY) * f - Math.sin(f * Math.PI) * 130,
+                  // A parabola on top of the straight line: highest about midway, then falling onto the spot.
+                  startY + (endY - startY) * f - 4 * apex * f * (1 - f),
                 );
-                ball.setAngle(f * 540);
+                // One smooth turn in the air that lands upright.
+                ball.setAngle(f * 360);
               },
               onComplete: () => {
                 ball.destroy();
                 reveal();
               },
             });
+            settle = launch + flight + (mon.shiny ? 1100 : 560);
           }
           this.complete(
             this.reduced
               ? 250
-              : (mon.shiny ? 1750 : 1100) +
-                  recallDelay +
-                  trainerLead,
+              : (settle ?? (mon.shiny ? 1750 : 1100) + recallDelay + trainerLead),
           );
           return;
         }

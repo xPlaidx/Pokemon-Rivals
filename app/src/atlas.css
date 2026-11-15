@@ -11047,3 +11047,25 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .home-quests-link .journal-countdown > .journal-countdown-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; width: 100%; }
 .home-quests-link .journal-countdown-row > span { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; width: 100%; font-size: 0.72rem; }
 .home-quests-link .journal-bar { width: 100%; }
+
+/* Customize Home: a Full card fills its tile (buttons otherwise shrink to their content). */
+.home-edit-preview { display: grid; grid-template-columns: minmax(0, 1fr); }
+.home-edit-preview > * { width: 100%; box-sizing: border-box; min-width: 0; }
+
+/* The name row (with the type chips) runs across the held-item and arrow columns to the card's edge; the held item sits
+   below it, so the HP bars keep the same length on every row. */
+.party-list-entry .pokemon-row { grid-template-columns: 58px minmax(0, 1fr) 28px 18px; }
+.party-list-entry .pokemon-name > strong { margin-right: -62px; }
+.party-list-entry .party-held-slot { align-self: center; justify-self: center; }
+.pokemon-name > strong .party-types .type { font-size: 0.64rem; padding: 2px 7px; }
+.pokemon-name > strong .party-types { gap: 3px; }
+
+/* The highlighted tab keeps its contrast even while the controls are briefly disabled. */
+.battle-tabs button.active:disabled, :root .battle-tabs button.active:disabled { opacity: 0.92; color: var(--ink); }
+.catch-summary .catch-sprite { display: grid; place-items: center; justify-self: center; }
+.catch-summary > .catch-sprite > .sprite { margin: 0 auto; filter: drop-shadow(0 7px 10px color-mix(in srgb, var(--accent) 42%, transparent)); }
+.shiny-mark { color: #f5c542; vertical-align: -0.12em; flex: none; }
+
+/* Reward chips: one consistent look for every kind (the icon says what it is), item names in full-strength text. */
+.reward-chip[data-kind="research"], .reward-chip[data-kind="perk"], .reward-chip[data-kind="egg"] { background: var(--well); border-color: var(--line); }
+.reward-chip-name { color: var(--text); font-weight: 600; }

@@ -15,7 +15,7 @@ import {
   areaFor,
 } from "../shared/expeditions.js";
 import { trainerList, gymAt, leagueInfo } from "../shared/trainers.js";
-import { speciesData } from "../shared/game-data.js";
+import { speciesData, speciesLabel } from "../shared/game-data.js";
 import {
   BADGES,
   badgeCount,
@@ -359,7 +359,7 @@ export default function ExpeditionRegions({
     <section className="panel resume-banner">
       <Sprite species={encounter.species} shiny={encounter.shiny} size={40} />
       <span>
-        <strong>A wild {encounter.species} is waiting!</strong>
+        <strong>A wild {speciesLabel(encounter.species)} is waiting!</strong>
       </span>
       <div className="resume-banner-actions">
         {onResume && (

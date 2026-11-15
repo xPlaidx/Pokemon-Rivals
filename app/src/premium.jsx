@@ -11,9 +11,10 @@ const reduced = () => {
 };
 
 // ── Fire-once helper: <Celebrate kind="levelup" /> plays on mount ────────────
-export function Celebrate({ kind = "reward" }) {
+export function Celebrate({ kind = "reward", anchor = null }) {
   useEffect(() => {
-    celebrate(kind);
+    // With an anchor, the burst comes from that element once its popup has settled.
+    celebrate(kind, anchor ? () => anchor.current : null, anchor ? 320 : 0);
   }, []);
   return null;
 }
@@ -47,8 +48,8 @@ export function Celebration() {
         const a = -Math.PI / 2 + (Math.random() - 0.5) * (big ? 2.6 : 1.9);
         const v = (big ? 9 : 7) + Math.random() * (big ? 9 : 6);
         parts.push({
-          x: innerWidth / 2 + (Math.random() - 0.5) * 80,
-          y: innerHeight * 0.55,
+          x: (detail.x ?? innerWidth / 2) + (Math.random() - 0.5) * 80,
+          y: detail.y ?? innerHeight * 0.55,
           vx: Math.cos(a) * v,
           vy: Math.sin(a) * v,
           w: 5 + Math.random() * 5,

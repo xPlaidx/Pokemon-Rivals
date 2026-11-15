@@ -1,6 +1,7 @@
 import React, { useState } from "react";
+import { speciesLabel } from "../shared/game-data.js";
 import { BackButton, SwipePage } from "./ui";
-import { Sprite, Icon } from "./art";
+import { Sprite, Icon, ShinyMark } from "./art";
 import { storageSlots, BOX_SIZE } from "../shared/storage.js";
 import { breedSpecies } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
@@ -41,7 +42,7 @@ export default function DayCarePicker({ player: p, pair, busy, back, onChoose })
       <Sprite species={c.species} shiny={c.shiny} size={52} />
       <small>
         Lv. {c.level}
-        {c.shiny ? " ✦" : ""}
+        {c.shiny && <> <ShinyMark /></>}
       </small>
     </button>
   );
@@ -53,7 +54,7 @@ export default function DayCarePicker({ player: p, pair, busy, back, onChoose })
       </header>
       <p className="muted daycare-pick-hint">
         {other
-          ? `Pick a partner for ${other.nickname || other.species}. Pokémon marked with an egg can make an egg together.`
+          ? `Pick a partner for ${other.nickname || speciesLabel(other.species)}. Pokémon marked with an egg can make an egg together.`
           : "Pick a Pokémon to train at the Day Care. A male and a female of one species, or a Ditto with anything else, can make eggs."}
       </p>
       <div className="storage-board">
@@ -96,7 +97,7 @@ export default function DayCarePicker({ player: p, pair, busy, back, onChoose })
       {chosen && (
         <section className="storage-selection daycare-pick-bar" aria-label="Selected Pokémon" role="status">
           <strong>
-            {chosen.nickname || chosen.species} · Lv. {chosen.level}
+            {chosen.nickname || speciesLabel(chosen.species)} · Lv. {chosen.level}
           </strong>
           <button type="button" className="btn primary" disabled={busy} onClick={() => onChoose(chosen.id)}>
             Leave at Day Care

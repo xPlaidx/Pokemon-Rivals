@@ -2,6 +2,17 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.27 (Nov 15, 2026)
+
+- My Pokémon: Nidoran no longer shows "-M" or "-F" next to its gender icon (and reads Nidoran♂ / Nidoran♀ where there is no icon). Type chips sit on the name line and can run to the card's edge, with the held item below, so HP bars stay the same length on every row.
+- Shiny Pokémon now use a gold dual-sparkle marker, and a shiny's send-out sparkle is one twinkling burst instead of a ring of stars.
+- Shiny hunting: after a few catches in a row of your tracked Pokémon, the game offers to skip the full Caught screen (a short notice shows instead) until you change location or stop tracking. A shiny always gets the full screen. The Shiny hunt card now shows your chain and exact odds.
+- Catch confetti now bursts from the Pokémon, and a Master Ball catch is instant with no rocking.
+- The trainer's Poké Ball throw has a shorter, more natural arc and tighter timing, and the highlighted Fight tab stays easy to read.
+- After a Pokémon learns a move, a popup says "[Pokémon] learned [move]!" (and which move it forgot).
+- Text, accent colors and buttons now keep strong contrast in every color theme, light or dark, and with every background color.
+- Customize Home: Full cards fill their tile. Journal reward chips share one consistent style.
+
 ## Beta 0.1.26 (Nov 15, 2026)
 
 - Home: the Eggs card's incubators now spread evenly across the card and the text under them is gone. At full width each incubator shows its percentage and time remaining.

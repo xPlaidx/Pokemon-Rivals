@@ -147,12 +147,18 @@ export function hapticPattern(name) {
 // Confetti is kept for catches and major achievements; ordinary level-ups and
 // rewards still play their sound and haptic but no confetti.
 const CONFETTI = { reward: 0, success: 0, levelup: 0, badge: 120, catch: 64, shiny: 60, evolve: 90, major: 100 };
-export function celebrate(kind = "reward") {
+// `anchor` (optional): a function returning the element the burst should come from, so the confetti starts at it
+// (read after `delay` ms, once a popup has finished appearing). Without it the burst starts mid-screen.
+export function celebrate(kind = "reward", anchor = null, delay = 0) {
   sound(SOUNDS[kind] ? kind : "reward");
   hapticPattern(PATTERNS[kind] ? kind : "reward");
   const count = CONFETTI[kind] ?? 0;
   if (reduced() || !count) return;
-  window.dispatchEvent(
-    new CustomEvent("rivals:celebrate", { detail: { kind, count } }),
-  );
+  const fire = () => {
+    const r = anchor?.()?.getBoundingClientRect?.();
+    const at = r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : {};
+    window.dispatchEvent(new CustomEvent("rivals:celebrate", { detail: { kind, count, ...at } }));
+  };
+  if (delay > 0) setTimeout(fire, delay);
+  else fire();
 }

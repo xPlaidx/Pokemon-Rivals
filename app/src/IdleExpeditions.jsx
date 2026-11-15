@@ -3,7 +3,7 @@ import { ITEMS, projectReady } from "../shared/items.js";
 import { ItemIcon } from "./item-art";
 import { areaFor } from "../shared/expeditions.js";
 import React, { useEffect, useRef, useState } from "react";
-import { Sprite, Icon, TrainerPic } from "./art";
+import { Sprite, Icon, TrainerPic, ShinyMark } from "./art";
 function duration(ms, remaining = false) {
   if (remaining) {
     const seconds = Math.max(0, Math.ceil(ms / 1000));
@@ -28,7 +28,7 @@ function hpTone(hp, maxhp) {
   return filled > 24 ? "hp-green" : filled > 9 ? "hp-yellow" : "hp-red";
 }
 import { idleBonus, MATCH, IDLE_PARTY_MAX } from "../shared/idle-bonus.js";
-import { speciesData } from "../shared/game-data.js";
+import { speciesData, speciesLabel } from "../shared/game-data.js";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 // Plain-language "what does sending these Pokémon do here".
 function ExpeditionBonus({ bonus, place, count }) {
@@ -395,7 +395,7 @@ export default function IdleExpeditions({
                     {Array.from({ length: IDLE_PARTY_MAX }, (_, i) => {
                       const c = goers[i];
                       return c ? (
-                        <button key={c.id} type="button" className="ix-slot on" aria-label={`Remove ${c.nickname || c.species}`} onClick={() => setSent((now) => now.filter((x) => x !== c.id))}>
+                        <button key={c.id} type="button" className="ix-slot on" aria-label={`Remove ${c.nickname || speciesLabel(c.species)}`} onClick={() => setSent((now) => now.filter((x) => x !== c.id))}>
                           <Sprite species={c.species} shiny={c.shiny} size={40} />
                         </button>
                       ) : (
@@ -441,7 +441,7 @@ export default function IdleExpeditions({
                                   onClick={() => setSent((now) => (on ? now.filter((x) => x !== c.id) : now.length >= IDLE_PARTY_MAX ? now : [...now, c.id]))}
                                 >
                                   <Sprite species={c.species} shiny={c.shiny} size={52} />
-                                  <strong>{c.nickname || c.species}</strong>
+                                  <strong>{c.nickname || speciesLabel(c.species)}</strong>
                                   <small>Lv. {c.level}</small>
                                   <span className="type-list">
                                     {types.map((t) => (
@@ -653,7 +653,7 @@ export default function IdleExpeditions({
                       <Sprite species={e.species} shiny={e.shiny} size={48} />
                       <strong>
                         {e.species}
-                        {e.shiny ? " ✦" : ""}
+                        {e.shiny && <> <ShinyMark /></>}
                       </strong>
                       {Number.isInteger(e.level) && <span>Lv. {e.level}</span>}
                     </li>
@@ -670,7 +670,7 @@ export default function IdleExpeditions({
                   {metrics}
                   {session && (
                     <p className="fine-print idle-away">
-                      Away: {(session.away ? session.team.filter((c) => session.away.includes(c.id)) : session.team).map((c) => c.nickname || c.species).join(", ")}
+                      Away: {(session.away ? session.team.filter((c) => session.away.includes(c.id)) : session.team).map((c) => c.nickname || speciesLabel(c.species)).join(", ")}
                       {session.away ? ". They can't battle until they're back." : "."}
                     </p>
                   )}

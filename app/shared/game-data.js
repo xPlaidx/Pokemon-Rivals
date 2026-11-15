@@ -1,5 +1,8 @@
 import catalog from "./data/gen3.json" with { type: "json" };
 export { catalog };
+// How a species name reads on screen: "Nidoran-M" becomes "Nidoran♂" (or plain "Nidoran" next to a gender icon).
+export const speciesLabel = (name, plain = false) =>
+  typeof name === "string" ? name.replace(/-([MF])$/, (_, g) => (plain ? "" : g === "M" ? "♂" : "♀")) : name;
 export function speciesData(name) {
   const id = name
     .toLowerCase()

@@ -76,7 +76,7 @@ import {
 } from "../shared/trainer-progress.js";
 import ResearchJournal from "./ResearchJournal";
 import { useNewness } from "./newness";
-import { catalog } from "../shared/game-data.js";
+import { catalog, speciesLabel } from "../shared/game-data.js";
 import ItemInfoHost from "./ItemInfo";
 import { STATUS_NAMES, conditionLater } from "../shared/condition.js";
 import { breedSpecies } from "../shared/eggs.js";
@@ -86,7 +86,7 @@ import ExpeditionRegions, { preloadRegionArt } from "./ExpeditionRegions";
 import { kantoAreas, areaFor } from "../shared/expeditions.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Landscape, Sprite, Icon, TrainerPortrait, TrainerPic, BadgeIcon } from "./art";
+import { Landscape, Sprite, Icon, TrainerPortrait, TrainerPic, BadgeIcon, ShinyMark } from "./art";
 import "./style.css";
 import "./modern.css";
 import "./atlas.css";
@@ -99,6 +99,7 @@ import BackupSettings from "./backup-settings";
 import Feedback from "./Feedback";
 import { runDailyBackup, backupStore } from "./backup";
 import { chainCountFor } from "../shared/trainer-actions.js";
+import { suppressCatch, huntOffer } from "./hunt-quiet.js";
 import BattleStage, { preloadBattle, warmForBattle } from "./BattleStage";
 import { BATTLE_BIOME_LABELS } from "../shared/battle-environment.js";
 import {
@@ -361,6 +362,37 @@ function App() {
     [bagCategory, setBagCategory] = useState("All");
   const [appIcon, setAppIcon] = useAppIcon();
   const shinyTip = useTip("shiny-hunt", { ready: false });
+  // Shiny hunting: after a few catches in a row of the tracked Pokémon the player is asked whether to skip the full
+  // "Caught" screen (a short notice shows instead) until they change location or stop tracking. A shiny always gets it.
+  const huntQuiet = useRef(null),
+    huntDeclined = useRef(new Set()),
+    huntAsk = useRef(null);
+  // Teach a move (replacing one if the Pokémon knows four) and say so: "[Pokémon] learned [move]!"
+  async function learnMove(id, body) {
+    const mon = p?.party.find((c) => c.id === id);
+    const next = await api("pokemon/moves", { id, ...body });
+    setP(next);
+    if (body.move && mon)
+      setMoveLearned({
+        name: mon.nickname || speciesLabel(mon.species),
+        move: catalog.moves[body.move]?.name || "a new move",
+        forgot: body.replace ? catalog.moves[body.replace]?.name : "",
+      });
+  }
+  function showCatch(receipt, pl) {
+    const mon = receipt?.pokemon,
+      q = huntQuiet.current;
+    if (!mon) return;
+    if (suppressCatch(q, mon, pl)) {
+      const chain = pl.huntTarget ? chainCountFor(pl) : 0;
+      pushNotice(`Caught ${mon.species} Lv. ${mon.level}${chain ? ` · chain ${chain}` : ""}`, { title: "Caught!", icon: "ball" });
+      return;
+    }
+    const offer = huntOffer(q, mon, pl, huntDeclined.current);
+    if (offer) huntAsk.current = offer;
+    setCatchSummary(receipt);
+  }
+
   const [guest, setGuest] = useState(() => {
     try {
       return ["guest", "simulated"].includes(
@@ -385,6 +417,8 @@ function App() {
     [busy, setBusy] = useState(false),
     [rewards, setRewards] = useState([]),
     [catchSummary, setCatchSummary] = useState(null),
+    [huntPrompt, setHuntPrompt] = useState(null),
+    [moveLearned, setMoveLearned] = useState(null),
     [trainerCardOpen, setTrainerCardOpen] = useState(false),
     [authMode, setAuthMode] = useState(IN_APP && !getServerUrl() ? "guest" : "register"),
     [devModes, setDevModes] = useState(false),
@@ -407,6 +441,14 @@ function App() {
     [settingsBack, setSettingsBack] = useState("friends"),
     [idleViewRequest, setIdleViewRequest] = useState(0),
     [lastExpeditionArea, setLastExpeditionArea] = useState(null);
+
+  useEffect(() => {
+    const q = huntQuiet.current;
+    if (q && (p?.huntTarget !== q.target || p?.expeditionLocation !== q.area)) {
+      huntQuiet.current = null;
+      pushNotice("Catch screens are back.", { icon: "ball" });
+    }
+  }, [p?.huntTarget, p?.expeditionLocation]);
   const online = useServerStatus();
   const serverUrl = useServerUrl();
   const onDevice = IN_APP && !serverUrl;
@@ -927,7 +969,7 @@ function App() {
                 .replace(/♂/g, "m")
                 .replace(/[^a-z0-9]/g, ""),
               shiny: !!leadPet.shiny,
-              name: leadPet.nickname || leadPet.species,
+              name: leadPet.nickname || speciesLabel(leadPet.species),
             }
           : {},
       );
@@ -1286,7 +1328,7 @@ function App() {
   }
   function finishBattleResult() {
     if (growth?.capture) {
-      setCatchSummary(growth.capture);
+      showCatch(growth.capture, p);
       setBattle(null);
       setPage("explore");
     } else {
@@ -1404,7 +1446,7 @@ function App() {
           if (currentPage.current === "battle") {
             setBattleResult({ outcome: "Pokémon caught!", step: 0 });
           } else {
-            setCatchSummary(receipt);
+            showCatch(receipt, d.player);
             setGrowth(null);
             setBattle(null);
           }
@@ -1412,7 +1454,7 @@ function App() {
           return;
         }
         setTimeout(playCatchFanfare, 80);
-        if (receipt) setCatchSummary(receipt);
+        if (receipt) showCatch(receipt, d.player);
       }
       if (d.battle) applyBattleUpdate(d);
       else {
@@ -2456,9 +2498,9 @@ function App() {
                               </span>
                               <span className="pokemon-name">
                                 <strong>
-                                  {c.nickname || c.species}{" "}
+                                  {c.nickname || speciesLabel(c.species, true)}{" "}
                                   <GenderIcon gender={c.gender} />
-                                  {c.shiny && " ✦"}
+                                  {c.shiny && <> <ShinyMark /></>}
                                   {p.idleExpedition?.away?.includes(c.id) && <span className="away-chip">On expedition</span>}
                                   {c.types?.length > 0 && (
                                     <span className="type-list party-types">
@@ -2572,7 +2614,7 @@ function App() {
                         className="shiny-detail-badge"
                         aria-label="Shiny Pokémon"
                       >
-                        ✦ Shiny
+                        <ShinyMark /> Shiny
                       </span>
                     )}
                   </div>
@@ -2854,7 +2896,7 @@ function App() {
                                           busy={busy}
                                           onMove={(id, body) =>
                                             run(async () =>
-                                              setP(await api("pokemon/moves", { id, ...body })),
+                                              await learnMove(id, body),
                                             )
                                           }
                                         />
@@ -2866,7 +2908,7 @@ function App() {
                                               {battleResult.rewardData.groups.xp.map(({ mon, amount }, i) => (
                                                 <li key={mon.id} style={{ "--i": i }}>
                                                   <Sprite species={mon.species} shiny={mon.shiny} size={40} />
-                                                  <span className="xp-mon-name">{mon.nickname || mon.species}</span>
+                                                  <span className="xp-mon-name">{mon.nickname || speciesLabel(mon.species)}</span>
                                                   <strong className="reward-bubble">+<CountUp value={amount} duration={800} /> EXP</strong>
                                                 </li>
                                               ))}
@@ -3941,7 +3983,7 @@ function App() {
                 className="panel modal detail-modal"
               >
                 <h2>
-                  {pokemon.nickname || pokemon.species} wants to learn{" "}
+                  {pokemon.nickname || speciesLabel(pokemon.species)} wants to learn{" "}
                   {catalog.moves[pokemon.pendingMoves[0]]?.name || "a new move"}
                 </h2>
                 <MoveManager
@@ -3951,9 +3993,7 @@ function App() {
                   busy={busy}
                   onChange={(body) =>
                     run(async () =>
-                      setP(
-                        await api("pokemon/moves", { id: pokemon.id, ...body }),
-                      ),
+                      await learnMove(pokemon.id, body),
                     )
                   }
                 />
@@ -4015,8 +4055,62 @@ function App() {
           message={catchSummary.message}
           rewards={catchSummary.rewards}
           groups={catchSummary.groups}
-          onClose={() => setCatchSummary(null)}
+          onClose={() => {
+            setCatchSummary(null);
+            if (huntAsk.current) {
+              setHuntPrompt(huntAsk.current);
+              huntAsk.current = null;
+            }
+          }}
         />
+      )}
+      {moveLearned && (
+        <div className="modal-backdrop" onClick={() => setMoveLearned(null)}>
+          <div className="panel modal tip-popup" role="dialog" aria-modal="true" aria-label="Move learned" onClick={(e) => e.stopPropagation()}>
+            <span className="tip-badge">
+              <Icon name="spark" size={26} />
+            </span>
+            <h2>
+              {moveLearned.name} learned {moveLearned.move}!
+            </h2>
+            {moveLearned.forgot && <p className="muted">It forgot {moveLearned.forgot}.</p>}
+            <button className="btn primary" autoFocus onClick={() => setMoveLearned(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      )}
+      {huntPrompt && !catchSummary && (
+        <div className="modal-backdrop">
+          <div className="panel modal tip-popup" role="dialog" aria-modal="true" aria-label="Shiny hunting">
+            <span className="tip-badge">
+              <Icon name="spark" size={26} />
+            </span>
+            <h2>Hunting a shiny?</h2>
+            <ul>
+              <li>Skip the full Caught screen for {huntPrompt.target} and other non-shiny catches until you change location or stop tracking it?</li>
+              <li>You'll still see a short notice for each catch, and a shiny always gets the full screen.</li>
+            </ul>
+            <button
+              className="btn primary"
+              onClick={() => {
+                huntQuiet.current = { target: huntPrompt.target, area: huntPrompt.area };
+                setHuntPrompt(null);
+              }}
+            >
+              Skip catch screens
+            </button>
+            <button
+              className="btn secondary"
+              onClick={() => {
+                huntDeclined.current.add(huntPrompt.key);
+                setHuntPrompt(null);
+              }}
+            >
+              Keep showing them
+            </button>
+          </div>
+        </div>
       )}
       {p && (
         <Welcome
@@ -4145,7 +4239,7 @@ function App() {
                 busy={busy}
                 onClose={() => setDetailPanel(null)}
                 onChange={(body) =>
-                  run(async () => setP(await api("pokemon/moves", { id: chosen.id, ...body })))
+                  run(async () => learnMove(chosen.id, body))
                 }
               />
             )}

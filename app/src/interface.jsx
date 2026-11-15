@@ -269,13 +269,65 @@ export const COLOR_BACKGROUNDS = [
   ["black", "Black", "#050506"],
 ];
 export const COLOR_DEFAULTS = { bg: "palette" };
-const COLOR_VARS = ["--bg", "--surface", "--sheet", "--well", "--text", "--muted", "--nav"];
+const COLOR_VARS = ["--bg", "--surface", "--sheet", "--well", "--text", "--muted", "--nav", "--accent", "--ink"];
 const toRgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 const mixHex = (a, b, t) =>
   "#" +
   toRgb(a)
     .map((v, i) => Math.round(v + (toRgb(b)[i] - v) * t).toString(16).padStart(2, "0"))
     .join("");
+// ---- Contrast guarantees (WCAG) ------------------------------------------------------------------------------------
+const lum = (hex) => {
+  const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  const [r, g, b] = toRgb(hex);
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+};
+export const contrastRatio = (a, b) => {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+// Any "rgb(...)" / "#rrggbb" colour as #rrggbb ("" if it cannot be read).
+const asHex = (c) => {
+  c = String(c || "").trim();
+  if (/^#[0-9a-f]{6}/i.test(c)) return c.slice(0, 7).toLowerCase();
+  const m = c.match(/[\d.]+/g);
+  return m && m.length >= 3 ? "#" + m.slice(0, 3).map((v) => Math.round(Number(v)).toString(16).padStart(2, "0")).join("") : "";
+};
+// Whatever palette and background are active, secondary text (4.5:1) and the accent (3:1) stay readable on every
+// surface, and the text on accent buttons (4.5:1) does too. Only values that fail are changed.
+export function ensureContrast(root = document.documentElement) {
+  // Resolve each variable through a real element so hsl(), rgb() and hex palettes all read the same way.
+  const probe = document.createElement("span");
+  probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none";
+  root.appendChild(probe);
+  const get = (k) => {
+    probe.style.color = "";
+    probe.style.color = `var(${k})`;
+    return asHex(getComputedStyle(probe).color);
+  };
+  const surfaces = ["--bg", "--surface", "--sheet", "--well"].map(get).filter(Boolean),
+    text = get("--text"),
+    light = root.dataset.theme === "light";
+  if (!surfaces.length || !text) return void probe.remove();
+  const worst = (color, list = surfaces) => Math.min(...list.map((s) => contrastRatio(color, s)));
+  let muted = get("--muted");
+  if (muted && worst(muted) < 4.5) {
+    for (let t = 0.05; t <= 1.0001 && worst(muted) < 4.6; t += 0.05) muted = mixHex(get("--muted"), text, t);
+    root.style.setProperty("--muted", muted);
+  }
+  let accent = get("--accent");
+  const base = ["--bg", "--surface", "--well"].map(get).filter(Boolean);
+  if (accent && base.length && worst(accent, base) < 3.2) {
+    for (let t = 0.05; t <= 1.0001 && worst(accent, base) < 3.2; t += 0.05) accent = mixHex(get("--accent"), light ? "#000000" : "#ffffff", t);
+    root.style.setProperty("--accent", accent);
+  }
+  const ink = get("--ink");
+  if (accent && (!ink || contrastRatio(ink, accent) < 4.5)) {
+    const pick = contrastRatio("#0d0f14", accent) >= contrastRatio("#ffffff", accent) ? "#0d0f14" : "#ffffff";
+    root.style.setProperty("--ink", pick);
+  }
+  probe.remove();
+}
 export function readColors() {
   try {
     const saved = JSON.parse(localStorage.getItem("rivals.colors") || "null");
@@ -289,7 +341,7 @@ export function applyColors(c, root = document.documentElement) {
   for (const k of COLOR_VARS) root.style.removeProperty(k);
   for (const k of ["sections", "typetint", "contrast", "page"]) delete root.dataset[k];
   const choice = COLOR_BACKGROUNDS.find((b) => b[0] === c.bg)?.[2];
-  if (!choice) return;
+  if (!choice) return ensureContrast(root);
   const set = (k, v) => root.style.setProperty(k, v);
   if (root.dataset.theme !== "light") {
     set("--bg", choice);
@@ -309,6 +361,7 @@ export function applyColors(c, root = document.documentElement) {
     set("--sheet", mixHex(bg, "#ffffff", 0.5));
     set("--well", mixHex(bg, "#000000", 0.07));
   }
+  ensureContrast(root);
 }
 export function useColors() {
   const [colors, setColors] = useState(readColors);

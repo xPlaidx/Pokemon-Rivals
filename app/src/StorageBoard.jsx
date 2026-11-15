@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Sprite, Icon } from "./art";
+import { Sprite, Icon, ShinyMark } from "./art";
 import { haptic } from "./haptics";
 import { storageSlots, planStorageDrop, BOX_SIZE } from "../shared/storage.js";
 export default function StorageBoard({
@@ -306,7 +306,7 @@ export default function StorageBoard({
                 <Sprite species={c.species} shiny={c.shiny} size={52} />
                 <small>
                   Lv. {c.level}
-                  {c.shiny ? " ✦" : ""}
+                  {c.shiny && <> <ShinyMark /></>}
                 </small>
               </button>
             ) : (

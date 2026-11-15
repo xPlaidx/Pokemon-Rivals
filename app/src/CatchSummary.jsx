@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
+import { speciesLabel } from "../shared/game-data.js";
 import { natureClass, NatureArrow } from "./NatureMark";
-import { Sprite, Icon, TrainerPortrait } from "./art";
+import { Sprite, Icon, TrainerPortrait, ShinyMark } from "./art";
 import { ItemIcon } from "./item-art";
 import { SwipePage } from "./ui";
 import GenderIcon from "./GenderIcon";
@@ -12,7 +13,8 @@ export default function CatchSummary({
   groups,
   onClose,
 }) {
-  const box = useRef();
+  const box = useRef(),
+    spriteBox = useRef();
   useEffect(() => {
     const previous = document.activeElement;
     box.current?.querySelector("button")?.focus();
@@ -40,7 +42,7 @@ export default function CatchSummary({
         aria-label="Pokémon caught"
         onClick={(e) => e.stopPropagation()}
       >
-        <Celebrate kind={c.shiny ? "shiny" : "catch"} />
+        <Celebrate kind={c.shiny ? "shiny" : "catch"} anchor={spriteBox} />
         <div className="catch-summary-heading">
           <span className="rewards-badge">
             <Icon name="check" size={22} />
@@ -54,11 +56,13 @@ export default function CatchSummary({
             <Icon name="close" />
           </button>
         </div>
-        <Sprite species={c.species} shiny={c.shiny} size={120} />
+        <span className="catch-sprite" ref={spriteBox}>
+          <Sprite species={c.species} shiny={c.shiny} size={120} />
+        </span>
         <h2>
           {c.species}
           <GenderIcon gender={c.gender} />
-          {c.shiny && <span aria-label="Shiny">✦</span>}
+          {c.shiny && <ShinyMark />}
         </h2>
         <p className="catch-pills">
           <strong className="reward-bubble">Lv. {c.level}</strong>
@@ -126,7 +130,7 @@ export default function CatchSummary({
                   {groups.xp.map(({ mon, amount }, i) => (
                     <li key={mon.id} style={{ "--i": i }}>
                       <Sprite species={mon.species} shiny={mon.shiny} size={40} />
-                      <span className="xp-mon-name">{mon.nickname || mon.species}</span>
+                      <span className="xp-mon-name">{mon.nickname || speciesLabel(mon.species)}</span>
                       <strong className="reward-bubble">+<CountUp value={amount} duration={800} /> EXP</strong>
                     </li>
                   ))}

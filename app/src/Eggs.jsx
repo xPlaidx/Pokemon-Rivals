@@ -5,7 +5,7 @@ import { SwipePage } from "./ui";
 import { Celebrate } from "./premium";
 import { TIERS, SELL_VALUE, eggStatus, incubatorSlots, breedSpecies, baseSpeciesOf, eggSpeed, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
-import { catalog } from "../shared/game-data.js";
+import { catalog, speciesLabel } from "../shared/game-data.js";
 import { EggMoveMark } from "./MoveManager";
 
 // Each rarity has its own colour, body and spots.
@@ -275,7 +275,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
     return c ? (
       <div className="daycare-slot" data-filled="true">
         <Sprite species={c.species} shiny={c.shiny} size={48} />
-        <strong>{c.nickname || c.species}</strong>
+        <strong>{c.nickname || speciesLabel(c.species)}</strong>
         <small>Lv. {c.level}</small>
         <button type="button" className="btn secondary" disabled={busy} onClick={() => onWithdraw(c.id)}>
           Take back

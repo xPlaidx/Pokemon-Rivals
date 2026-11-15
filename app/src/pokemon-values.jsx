@@ -3,7 +3,7 @@ import { ITEMS } from "../shared/items.js";
 import React from "react";
 import GenderIcon from "./GenderIcon";
 import { ItemIcon } from "./item-art";
-import { catalog, evolutionCondition } from "../shared/game-data.js";
+import { catalog, evolutionCondition, speciesLabel } from "../shared/game-data.js";
 import { Sprite, Icon } from "./art";
 import { natureClass, NatureArrow, NatureLegend } from "./NatureMark";
 const labels = {
@@ -31,9 +31,9 @@ export function PokemonValues({
         <Sprite species={c.species} shiny={c.shiny} size={132} />
         <div>
           <h2>
-            {c.nickname || c.species} <GenderIcon gender={c.gender} />
+            {c.nickname || speciesLabel(c.species, true)} <GenderIcon gender={c.gender} />
           </h2>
-          {c.nickname && <p className="species-name">{c.species}</p>}
+          {c.nickname && <p className="species-name">{speciesLabel(c.species, true)}</p>}
           <p>
             #{String(c.number).padStart(3, "0")} · Level {c.level} / 100
           </p>
@@ -65,7 +65,7 @@ export function PokemonValues({
                 name="nickname"
                 defaultValue={c.nickname || ""}
                 maxLength={12}
-                placeholder={c.species}
+                placeholder={speciesLabel(c.species, true)}
               />
             </label>
             <button className="btn secondary" disabled={busy}>
@@ -78,7 +78,7 @@ export function PokemonValues({
             >
               Cancel
             </button>
-            <small>Leave blank to use {c.species}.</small>
+            <small>Leave blank to use {speciesLabel(c.species, true)}.</small>
           </form>
         </div>
       )}

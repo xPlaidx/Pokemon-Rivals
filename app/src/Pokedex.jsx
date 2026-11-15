@@ -3,7 +3,7 @@ import { avatarPortrait } from "./avatar";
 import { kantoAreas } from "../shared/expeditions.js";
 import { LEGENDARIES } from "../shared/research-quests.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { catalog } from "../shared/game-data.js";
+import { catalog, speciesLabel } from "../shared/game-data.js";
 import dexData from "../shared/data/pokedex.json";
 import { Sprite, Icon } from "./art";
 import { playCry } from "./battle-audio";
@@ -88,7 +88,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
               <span aria-hidden="true" />
             </div>
             <div className="dex-specimen-name">
-              <h1>{s.name}</h1>
+              <h1>{speciesLabel(s.name)}</h1>
               <p>{owned ? `${info.category} Pokémon` : "Entry incomplete"}</p>
               {owned && (
                 <div className="type-list">
@@ -152,7 +152,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
                   </>
                 ) : (
                   <p className="dex-incomplete">
-                    Catch {s.name} to complete its entry, dimensions and size
+                    Catch {speciesLabel(s.name)} to complete its entry, dimensions and size
                     comparison.
                   </p>
                 )}
@@ -201,7 +201,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
                 </div>
                 <div className="dex-size-labels">
                   <span>
-                    {s.name} · {s.height.toFixed(1)} m
+                    {speciesLabel(s.name)} · {s.height.toFixed(1)} m
                   </span>
                   <span>Trainer</span>
                 </div>
@@ -217,7 +217,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
             onClick={() => setSelected(known[index - 1].id)}
           >
             <Icon name="back" size={16} />
-            <span>{known[index - 1]?.name || "Previous"}</span>
+            <span>{speciesLabel(known[index - 1]?.name) || "Previous"}</span>
           </button>
           <button
             className="btn secondary"
@@ -225,7 +225,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
             disabled={index >= known.length - 1}
             onClick={() => setSelected(known[index + 1].id)}
           >
-            <span>{known[index + 1]?.name || "Next"}</span>
+            <span>{speciesLabel(known[index + 1]?.name) || "Next"}</span>
             <Icon name="arrow" size={16} />
           </button>
         </nav>

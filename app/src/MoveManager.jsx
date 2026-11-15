@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
-import { catalog, speciesData } from "../shared/game-data.js";
+import { catalog, speciesData, speciesLabel } from "../shared/game-data.js";
 import { AppSelect, SwipePage } from "./ui";
 import { Sprite, Icon } from "./art";
 import { eggMovesOf, baseSpeciesOf } from "../shared/eggs.js";
@@ -43,7 +43,7 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
     <>
       {pendingOnly ? (
         <p>
-          {pokemon.nickname || pokemon.species} already knows four moves. Should
+          {pokemon.nickname || speciesLabel(pokemon.species)} already knows four moves. Should
           it forget one to learn {info?.name}?
         </p>
       ) : (
@@ -169,7 +169,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
   const learnMove = available.includes(learn) ? learn : "";
   const forgetMove = full && current.some((m) => m.id === forget) ? forget : "";
   const ready = !!learnMove && (!full || !!forgetMove);
-  const name = pokemon.nickname || pokemon.species;
+  const name = pokemon.nickname || speciesLabel(pokemon.species);
   const detail = (m) => `${m.power ? `${m.power} power` : "Status move"} · ${m.pp} PP`;
   const label = (m) => (
     <span>

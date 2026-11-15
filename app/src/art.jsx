@@ -137,6 +137,20 @@ export const iconPaths = {
   shield: "m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z",
   ball: "M3 12h18 M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0",
 };
+// The shiny marker: two four-point sparkles, a large one and a small one.
+const SPARKLE = "M12 0C12.9 7.3 16.7 11.1 24 12C16.7 12.9 12.9 16.7 12 24C11.1 16.7 7.3 12.9 0 12C7.3 11.1 11.1 7.3 12 0Z";
+export function ShinyMark({ size = "0.95em", title = "Shiny" }) {
+  return (
+    <svg className="shiny-mark" width={size} height={size} viewBox="0 0 24 24" role="img" aria-label={title}>
+      <g transform="translate(0 7) scale(0.7)">
+        <path d={SPARKLE} fill="currentColor" />
+      </g>
+      <g transform="translate(14 0) scale(0.4)">
+        <path d={SPARKLE} fill="currentColor" />
+      </g>
+    </svg>
+  );
+}
 export function Icon({ name, size = 20, ...props }) {
   const item = { ticket: "eon_ticket", ball: "poke_ball", spark: "rare_candy" }[
     name

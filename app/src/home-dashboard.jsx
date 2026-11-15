@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { speciesLabel } from "../shared/game-data.js";
 import { createPortal } from "react-dom";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { ITEMS } from "../shared/items.js";
@@ -738,7 +739,7 @@ export function HomeDashboard({
                   onClick={c ? () => onPokemon(c) : onParty}
                   aria-label={
                     c
-                      ? `${c.nickname || c.species}, level ${c.level}, ${down ? "fainted" : `${hp} of ${maxhp} HP`}`
+                      ? `${c.nickname || speciesLabel(c.species)}, level ${c.level}, ${down ? "fainted" : `${hp} of ${maxhp} HP`}`
                       : `Empty party slot ${i + 1}`
                   }
                 >
@@ -916,14 +917,14 @@ export function HomeDashboard({
                 <Sprite species={target} shiny size={56} />
                 <span className="home-chain-main">
                   <strong>{target}</strong>
-                  <small>{odds ? `1 in ${odds.toLocaleString()} per encounter${charm ? " · Charm" : ""}` : ""}</small>
+                  <small>{chain >= CHAIN_CAP ? `Chain ${chain} · max boost` : `Chain ${chain}`}</small>
                 </span>
               </span>
               <span className="home-chain-bar" aria-label={`Chain ${chain} of ${CHAIN_CAP}`}>
                 <i style={{ width: `${Math.min(100, (100 * chain) / CHAIN_CAP)}%` }} />
               </span>
               <span className="home-chain-stats">
-                <span>Chain <b>{chain}</b> / {CHAIN_CAP}</span>
+                <span>{odds ? <><b>1 in {odds.toLocaleString()}</b> per encounter{charm ? " · Charm" : ""}</> : ""}</span>
               </span>
             </>
           ) : (

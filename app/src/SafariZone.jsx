@@ -1,6 +1,6 @@
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import React, { useState } from "react";
-import { Icon } from "./art";
+import { Icon, ShinyMark } from "./art";
 import { spriteUrl } from "./sprites";
 import { speciesData } from "../shared/game-data.js";
 import {
@@ -145,7 +145,7 @@ function Encounter({ p, run, busy, onStep }) {
         </div>
         {enc.rustle && <span className="safari-cue bolt-1">Rustling grass</span>}
         <h2>
-          {enc.known ? nameOf(mon.species) : "???"} {enc.known && mon.shiny && <span aria-label="Shiny">✦</span>}
+          {enc.known ? nameOf(mon.species) : "???"} {enc.known && mon.shiny && <ShinyMark />}
         </h2>
         <p className="muted">{enc.known ? `Lv. ${mon.level}` : "An unfamiliar Pokémon"}</p>
         <div className="safari-cues" role="status" aria-live="polite">
@@ -215,7 +215,7 @@ function Report({ run, busy, onStep }) {
         render={(c, i) => (
           <li key={`c${i}`}>
             <Pic species={c.species} shiny={c.shiny} size={56} />
-            <strong>{nameOf(c.species)}{c.shiny ? " ✦" : ""}</strong>
+            <strong>{nameOf(c.species)}{c.shiny && <> <ShinyMark /></>}</strong>
             <small>{c.first ? "New to your Pokédex!" : `Lv. ${c.level}`}</small>
           </li>
         )}
@@ -226,7 +226,7 @@ function Report({ run, busy, onStep }) {
         render={(c, i) => (
           <li key={`s${i}`}>
             <Pic species={c.species} shiny={c.shiny} size={56} />
-            <strong>{nameOf(c.species)}{c.shiny ? " ✦" : ""}{count(c)}</strong>
+            <strong>{nameOf(c.species)}{c.shiny && <> <ShinyMark /></>}{count(c)}</strong>
             <small>Pokédex entry · {HOW[c.how] || "got away"}</small>
           </li>
         )}
@@ -237,7 +237,7 @@ function Report({ run, busy, onStep }) {
         render={(c, i) => (
           <li key={`e${i}`}>
             <Pic species={c.species} shiny={c.shiny} size={56} />
-            <strong>{nameOf(c.species)}{c.shiny ? " ✦" : ""}{count(c)}</strong>
+            <strong>{nameOf(c.species)}{c.shiny && <> <ShinyMark /></>}{count(c)}</strong>
             <small>{HOW[c.how] || "Got away"}</small>
           </li>
         )}

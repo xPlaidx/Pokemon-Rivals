@@ -3,6 +3,7 @@ import {
   experienceProgress,
   totalExperience,
 } from "../shared/pokemon-growth.js";
+import { speciesLabel } from "../shared/game-data.js";
 import React, { useEffect, useRef } from "react";
 import { ITEMS } from "../shared/items.js";
 import { INCUBATOR_GRADES } from "../shared/eggs.js";
@@ -50,7 +51,7 @@ export function rewardDetails(
   if (!omitBattleGroups) {
     rows.push(
       ...groups.xp.map(
-        ({ mon, amount }) => `${mon.nickname || mon.species}: +${amount} EXP`,
+        ({ mon, amount }) => `${mon.nickname || speciesLabel(mon.species)}: +${amount} EXP`,
       ),
     );
     rows.push(
@@ -114,7 +115,7 @@ export function battleRewardGroups(before, after, finisherId = null) {
 }
 export function CappedNote({ capped }) {
   if (!capped?.length) return null;
-  const names = capped.slice(0, 3).map((m) => m.nickname || m.species);
+  const names = capped.slice(0, 3).map((m) => m.nickname || speciesLabel(m.species));
   return (
     <p className="rewards-none level-cap-note">
       Level cap reached: {names.join(", ")}
@@ -221,7 +222,7 @@ export function PartyResults({ groups, stats, finisherId, party, busy, onMove })
             <li key={id} className="party-result-row">
               <div className="party-result-top">
                 <Sprite species={mon.species} shiny={mon.shiny} size={40} />
-                <span className="xp-mon-name">{mon.nickname || mon.species}</span>
+                <span className="xp-mon-name">{mon.nickname || speciesLabel(mon.species)}</span>
                 {xp && (
                   <strong className="reward-bubble">
                     +<CountUp value={xp.amount} duration={800} /> EXP
@@ -231,7 +232,7 @@ export function PartyResults({ groups, stats, finisherId, party, busy, onMove })
                   <button
                     className="party-result-toggle"
                     aria-expanded={expanded}
-                    aria-label={`${mon.nickname || mon.species} stat growth`}
+                    aria-label={`${mon.nickname || speciesLabel(mon.species)} stat growth`}
                     onClick={() => toggle(id)}
                   >
                     Lv. {g.before.level} → {g.after.level}
@@ -242,7 +243,7 @@ export function PartyResults({ groups, stats, finisherId, party, busy, onMove })
               {g && expanded && <StatGrowth before={g.before} after={g.after} />}
               {learned.map((name) => (
                 <p key={name} className="party-result-note">
-                  {mon.nickname || mon.species} learned {name}!
+                  {mon.nickname || speciesLabel(mon.species)} learned {name}!
                 </p>
               ))}
               {pending && (
@@ -276,7 +277,7 @@ export function BattleLevelStats({ stats }) {
             <header className="rewards-hero level-stats-header">
               <Sprite species={after.species} shiny={after.shiny} size={56} />
               <div>
-                <h3>{after.nickname || after.species}</h3>
+                <h3>{after.nickname || speciesLabel(after.species)}</h3>
                 <small>
                   Level up! Lv. {before.level} → Lv. {after.level}
                 </small>
@@ -404,7 +405,7 @@ export default function RewardPopup({ reward, onClose }) {
                       {reward.groups.xp.map(({ mon, amount }, i) => (
                         <li key={mon.id} style={{ "--i": i }}>
                           <Sprite species={mon.species} shiny={mon.shiny} size={40} />
-                          <span className="xp-mon-name">{mon.nickname || mon.species}</span>
+                          <span className="xp-mon-name">{mon.nickname || speciesLabel(mon.species)}</span>
                           <strong className="reward-bubble">+<CountUp value={amount} duration={800} /> EXP</strong>
                         </li>
                       ))}
