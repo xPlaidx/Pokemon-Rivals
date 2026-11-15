@@ -281,7 +281,7 @@ function App() {
   const [changedOpen, setChangedOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [friendsData, setFriendsData] = useState({ friends: [], incoming: [], outgoing: [] });
+  const [friendsData, setFriendsData] = useState({ friends: [], incoming: [], outgoing: [], loaded: false });
   // Friend requests and challenges waiting for this trainer (checked while the app is open).
   const [alerts, setAlerts] = useState({ requests: [], challenges: [] });
   const alertsSeen = useRef(null);
@@ -735,11 +735,9 @@ function App() {
           const ended = r.find((x) => x.id === roomId && x.battle?.ended);
           if (ended) setP(await api("me"));
         }
-        // The friends list and requests are only needed (and only fetched) on the Battles tab.
-        if (page === "friends") {
-          const f = await api("friends");
-          if (!cancelled) setFriendsData(f);
-        }
+        // Fetched once at launch too, so the Battles tab already has its friends the first time it opens.
+        const f = await api("friends");
+        if (!cancelled) setFriendsData({ ...f, loaded: true });
       } catch {}
     };
     poll();
@@ -770,7 +768,7 @@ function App() {
           const prefs = gamePreferences();
           for (const c of a.challenges)
             if (!alertsSeen.current.has(`c:${c.id}`) && prefs.friendNotices !== false)
-              pushNotice(`${c.host} wants to battle you in a ${c.mode === "rental" ? "Level 50 rental" : "friendly"} battle!`, { title: "Battle request", category: "social", action: "go:friends" });
+              pushNotice(`${c.host} wants to battle you in a ${c.mode === "rental" ? "rental" : "friendly"} battle!`, { title: "Battle request", category: "social", action: "go:friends" });
           for (const n of a.requests)
             if (!alertsSeen.current.has(`r:${n}`) && prefs.friendNotices !== false)
               pushNotice(`${n} wants to be your friend.`, { title: "Friend request", category: "social", action: "go:friends" });
@@ -1475,7 +1473,7 @@ function App() {
     });
   }
   const refreshFriends = async () => {
-    setFriendsData(await api("friends"));
+    setFriendsData({ ...(await api("friends")), loaded: true });
     setRooms(await api("rooms"));
   };
   // Sends a friend request (or becomes friends at once if they already asked). Returns true when it went through.

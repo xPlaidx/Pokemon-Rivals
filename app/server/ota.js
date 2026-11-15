@@ -87,7 +87,7 @@ export function createOta({ dataDir, env = process.env, now = () => Date.now() }
     const notes = r?.notes?.length ? `<ul>${r.notes.map((n) => `<li>${escapeXml(n)}</li>`).join("")}</ul>` : "";
     const head = r
       ? `<p class="meta version">${escapeXml(r.displayVersion)}</p>`
-      : `<p class="meta version">No build yet</p>`;
+      : `<p class="meta version">No version yet</p>`;
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Install Rivals</title>
 <style>:root{color-scheme:dark light;--bg:#101a14;--card:#1b2b22;--text:#eef6ef;--muted:#9db3a4;--accent:#d8f08c}@media(prefers-color-scheme:light){:root{--bg:#f2f6f1;--card:#fff;--text:#14221a;--muted:#5d7365;--accent:#2f6b3f}}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:max(24px,env(safe-area-inset-top)) 16px 40px}main{max-width:460px;margin:0 auto}
@@ -99,7 +99,7 @@ small,.note{color:var(--muted)}#err{color:#e5736a;min-height:0;margin:8px 0 0}#e
 ${
   ready
     ? `<div class="card"><label for="code">Install code</label><input id="code" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="From the person who invited you">
-<button class="btn" id="go" type="button">Get Rivals</button><p id="err" role="alert"></p>
+<button class="btn" id="go" type="button">Get Pokemon Rivals</button><p id="err" role="alert"></p>
 <a class="btn" id="install" href="#" hidden>Install Pokémon Rivals</a><ol class="note" id="after" hidden><li>Tap Install, then Install again when iOS asks.</li><li>Press the Home button or swipe up to go to your Home Screen.</li><li>Watch the Rivals icon fill up, then open it.</li></ol></div>`
     : `<div class="card"><p>${r ? "Installing from this page is not set up on the server yet." : "Check back soon."}</p></div>`
 }

@@ -84,13 +84,13 @@ export async function parseBackup(text) {
   try {
     data = JSON.parse(text);
   } catch {
-    throw Error("That file is not a Rivals backup.");
+    throw Error("That file is not a Pokemon Rivals backup.");
   }
   if (data?.format !== BACKUP_FORMAT || !data.save?.entries)
-    throw Error("That file is not a Rivals backup.");
+    throw Error("That file is not a Pokemon Rivals backup.");
   if (data.backupVersion > BACKUP_VERSION)
     throw Error(
-      "This backup was made by a newer version of Rivals. Update the app first.",
+      "This backup was made by a newer version of Pokemon Rivals. Update the app first.",
     );
   if ((await sha256(JSON.stringify(data.save))) !== data.checksum)
     throw Error("This backup is damaged and cannot be restored.");

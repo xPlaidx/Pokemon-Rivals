@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { Icon, TrainerPortrait, BadgeIcon } from "./art";
 import { BADGES } from "../shared/trainer-progress.js";
 
@@ -55,7 +56,8 @@ function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose }
   const [confirming, setConfirming] = useState(false);
   const c = f.card || {};
   const earned = c.badgeIds || [];
-  return (
+  // Rendered on the page itself (not inside the Friends card), so the card's own layout can't squash or clip it.
+  return createPortal(
     <div className="catch-summary-backdrop" onClick={onClose}>
       <div className="panel catch-summary trainer-card-popup trainer-id friend-card" role="dialog" aria-modal="true" aria-label={`${f.name}'s trainer card`} onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
@@ -116,7 +118,8 @@ function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose }
           </button>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -124,7 +127,7 @@ function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose }
 export function FriendsPanel({ myName, onCopyName, data, rental, setRental, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge }) {
   const [name, setName] = useState("");
   const [open, setOpen] = useState("");
-  const { friends, incoming, outgoing } = data;
+  const { friends, incoming, outgoing, loaded = true } = data;
   const selected = friends.find((f) => f.name === open);
   return (
     <section className="panel friends-panel">
@@ -162,6 +165,8 @@ export function FriendsPanel({ myName, onCopyName, data, rental, setRental, busy
               </div>
             ))}
         </div>
+      ) : !loaded ? (
+        <p className="muted friends-empty">Loading friends…</p>
       ) : (
         <p className="muted friends-empty">
           No friends yet. Share your name below, or add a friend by theirs, then battle them with one tap.
@@ -224,7 +229,7 @@ export function FriendsPanel({ myName, onCopyName, data, rental, setRental, busy
         </button>
       </div>
 
-      <details className="friends-add" open={friends.length === 0}>
+      <details className="friends-add" open={loaded && friends.length === 0}>
         <summary>Add a friend</summary>
         {myName && (
           <div className="my-friend-name">

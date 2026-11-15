@@ -47,8 +47,8 @@ export async function sendTestNotification(kind) {
   if (!native) return false;
   const text = {
     daycare: ["The Day Care has an egg", "Your Day Care Pokémon left an egg. Tap to collect it.", "eggs"],
-    egg: ["An egg is ready to hatch", "Open Rivals to see what is inside.", "eggs"],
-    idle: ["Idle expedition complete", "Your team is back. Tap to see what they found.", "explore"],
+    egg: ["An egg is ready to hatch", "Open Pokemon Rivals to see what is inside.", "eggs"],
+    idle: ["Idle expedition complete", "Your Party is back. Tap to see what they found.", "explore"],
   }[kind];
   if (!text) return false;
   try {

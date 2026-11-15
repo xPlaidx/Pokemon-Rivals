@@ -8,7 +8,7 @@ const DEFAULTS = {
   battleSpeed: 1,
   appNotices: false,
   appFriends: true, // push: friend requests and battle requests while the app is closed
-  appUpdates: true, // push: a new version of Rivals is available
+  appUpdates: true, // push: a new version of Pokemon Rivals is available
   inGameNotices: true,
   battleShortcut: "",
   catchShortcut: "basic",
@@ -97,7 +97,7 @@ export function NotificationSettings({ onTestPush = null }) {
       const native = window.webkit?.messageHandlers?.rivalsNotifications;
       if (native && !(await native.postMessage(enabled))) {
         set({ appNotices: false });
-        setPermissionNote("Allow notifications for Rivals in iOS Settings.");
+        setPermissionNote("Allow notifications for Pokemon Rivals in iOS Settings.");
         return;
       }
       set({ appNotices: enabled });
@@ -109,7 +109,7 @@ export function NotificationSettings({ onTestPush = null }) {
     <>
       <section className="panel compact-settings settings-card">
         <h2>Alerts</h2>
-        <p>Choose where Rivals can notify you.</p>
+        <p>Choose where Pokemon Rivals can notify you.</p>
         <SettingSwitch
           label="App Notifications"
           checked={p.appNotices}

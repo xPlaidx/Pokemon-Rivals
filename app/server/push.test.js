@@ -182,7 +182,7 @@ test("a new build is announced once; the first run and restarts announce nothing
   assert.equal(await a.check(), "sent");
   assert.equal(sent.length, 1);
   assert.equal(sent[0].m.title, "Beta 0.1.11 is available");
-  assert.equal(sent[0].m.body, "Goals pills fit.");
+  assert.equal(sent[0].m.body, "A new version of Pokemon Rivals is ready to install.");
   assert.equal(sent[0].m.build, 117);
   assert.equal(sent[0].o.collapseId, "update-117");
   assert.equal(await a.check(), "none");

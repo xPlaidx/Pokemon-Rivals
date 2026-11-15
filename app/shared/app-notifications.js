@@ -54,7 +54,7 @@ export function planNotifications(p, prefsIn, now = Date.now(), offsetMin = -new
     add(
       "idle", "idle", 1, p.idleExpedition.endsAt,
       "Idle expedition complete",
-      "Your team is back. Tap to see what they found.",
+      "Your Party is back. Tap to see what they found.",
       "explore",
     );
   if (prefs.appEggs) {
@@ -65,7 +65,7 @@ export function planNotifications(p, prefsIn, now = Date.now(), offsetMin = -new
       add(
         "egg", `egg:${egg.id}`, 1, s.timeReadyAt,
         "An egg is ready to hatch",
-        "Open Rivals to see what is inside.",
+        "Open Pokemon Rivals to see what is inside.",
         "eggs",
       );
     }
@@ -102,7 +102,7 @@ export function planNotifications(p, prefsIn, now = Date.now(), offsetMin = -new
     add(
       "tickets", "tickets", 3, nextUtcMidnight(now) + (days - 1) * DAY,
       "Tickets are full",
-      "You are back at 10 Expedition tickets. Send a team out so none go to waste.",
+      "You have 10 Expedition tickets, send a team out so none go to waste.",
       "explore",
     );
   }
@@ -123,7 +123,7 @@ export function planNotifications(p, prefsIn, now = Date.now(), offsetMin = -new
     add(
       "comeback", "comeback", 5, now + COMEBACK_MS,
       "Your team misses you",
-      "New goals and free Poké Balls are waiting in Rivals.",
+      "New goals and free Poké Balls are waiting in Pokemon Rivals.",
       "home",
     );
 

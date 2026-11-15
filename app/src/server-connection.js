@@ -44,7 +44,7 @@ export async function checkServer(url, { timeoutMs = 6000 } = {}) {
     const r = await fetch(`${url}/api/health`, { signal: ctl.signal, cache: "no-store" });
     if (!r.ok) return { status: "bad", detail: `The server answered with an error (${r.status}).` };
     const d = await r.json();
-    if (!d || d.ok !== true) return { status: "bad", detail: "That address is not a Rivals server." };
+    if (!d || d.ok !== true) return { status: "bad", detail: "That address is not a Pokemon Rivals server." };
     const server = Number(d.apiVersion ?? 1);
     const out = { status: "connected", ms: Date.now() - started, version: d.version, apiVersion: server };
     if (server > CLIENT_API_VERSION) return { ...out, status: "outdated-app", detail: "The server is newer than this app. Update the app." };
@@ -81,7 +81,7 @@ export const STATUS_TEXT = {
   checking: "Checking…",
   connected: "Connected",
   unreachable: "Can't reach it",
-  bad: "Not a Rivals server",
+  bad: "Not a Pokemon Rivals server",
   "outdated-app": "Update the app",
   "outdated-server": "Server needs an update",
 };

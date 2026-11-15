@@ -36,7 +36,7 @@ export default class ErrorBoundary extends React.Component {
         <div className="panel crash-card">
           <h1>Something went wrong</h1>
           <p>
-            Rivals hit a problem and had to stop. Your save has not been changed. Reload to carry on
+            Pokemon Rivals hit a problem and had to stop. Your save has not been changed. Reload to carry on
             where you left off.
           </p>
           <button className="btn primary" onClick={() => location.reload()}>

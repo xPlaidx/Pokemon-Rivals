@@ -40,7 +40,7 @@ export function createUpdateAnnouncer({ dataDir, ota, push, log = console }) {
         const results = await push.notifyUpdates(
           {
             title: `${latest.displayVersion || `Version ${latest.version}`} is available`,
-            body: latest.notes?.[0] ? String(latest.notes[0]).slice(0, 140) : "A new version of Rivals is ready to install.",
+            body: "A new version of Pokemon Rivals is ready to install.",
             screen: "update",
             kind: "update",
             build: latest.build,

@@ -2,6 +2,14 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.15 (Nov 14, 2026)
+
+- Update messages now show just the version, with no build number.
+- Fixed a flash the first time you open the Battles tab after launching the app.
+- A friend's trainer card now opens as a clean popup instead of being squashed inside the Friends card.
+- Claimed Professor Oak requests now disappear from the list.
+- Notification wording tidied: it now says "Pokemon Rivals", and battle requests no longer say "Level 50".
+
 ## Beta 0.1.14 (Nov 14, 2026)
 
 - The Friends list is now at the top of the Friends card. Tap a friend's picture or name to open their trainer card (level, badges, Pokémon owned, your record) and remove them if you like.

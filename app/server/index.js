@@ -695,7 +695,7 @@ app.post("/api/friends/challenge", (req, res) => {
   rooms.set(id, r);
   push.notify(name, {
     title: "Battle request",
-    body: `${p.name} wants to battle you in a ${mode === "rental" ? "Level 50 rental" : "friendly"} battle!`,
+    body: `${p.name} wants to battle you in a ${mode === "rental" ? "rental" : "friendly"} battle!`,
     screen: "friends",
   });
   res.json(roomData(r, p.name));
@@ -724,7 +724,7 @@ app.post("/api/push/test", async (req, res) => {
   if (!tokens.length) return res.json({ ok: false, reason: "no-device" });
   if (Date.now() - (lastPushTest.get(name) || 0) < 10000) return fail(res, 429, "Wait a few seconds before sending another test.");
   lastPushTest.set(name, Date.now());
-  const results = await push.notifyOwn(name, { title: "Rivals test", body: "Push notifications are working.", screen: "home" });
+  const results = await push.notifyOwn(name, { title: "Pokemon Rivals test", body: "Push notifications are working.", screen: "home" });
   // ok only when Apple accepted it for every registered phone, so a stale or rejected token is reported, not hidden.
   res.json({ ok: results.every((r) => r.status === 200), sent: results.length, failures: results.filter((r) => r.status !== 200).map((r) => r.reason || r.status) });
 });

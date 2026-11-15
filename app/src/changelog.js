@@ -3,6 +3,16 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.15",
+    items: [
+      "Update messages now show just the version, with no build number.",
+      "Fixed a flash the first time you open the Battles tab after launching the app.",
+      "A friend's trainer card now opens as a clean popup instead of being squashed inside the Friends card.",
+      "Claimed Professor Oak requests now disappear from the list.",
+      "Notification wording tidied: it now says \"Pokemon Rivals\", and battle requests no longer say \"Level 50\".",
+    ],
+  },
+  {
     version: "0.1.14",
     items: [
       "Friends list is now at the top of the Friends card. Tap a friend's picture or name to open their trainer card (level, badges, Pokémon owned, your record) and remove them if you like.",

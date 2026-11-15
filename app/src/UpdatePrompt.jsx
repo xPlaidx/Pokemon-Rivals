@@ -23,7 +23,7 @@ export default function UpdatePrompt({ prompt, onView, onLater }) {
               <h2>Update available</h2>
             </div>
             <p className="muted">
-              {u.displayVersion} (build {u.build}) is ready to install.
+              {u.displayVersion} is ready to install.
             </p>
             {u.notes.length > 0 && (
               <ul className="whats-changed-items">
@@ -45,7 +45,7 @@ export default function UpdatePrompt({ prompt, onView, onLater }) {
             </div>
             <p className="muted">
               {prompt.kind === "current"
-                ? "This is the newest build."
+                ? "This is the newest version."
                 : "The update server didn't answer. You can keep playing; try again later."}
             </p>
             <button type="button" className="btn primary" onClick={onLater}>OK</button>

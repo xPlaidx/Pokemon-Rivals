@@ -60,8 +60,8 @@ test("damaged, foreign and newer files are refused", async () => {
   const tampered = structuredClone(backup);
   tampered.save.entries["rivals.guest.v1"] += " ";
   await assert.rejects(parseBackup(JSON.stringify(tampered)), /damaged/);
-  await assert.rejects(parseBackup("not json"), /not a Rivals backup/);
-  await assert.rejects(parseBackup('{"format":"other"}'), /not a Rivals backup/);
+  await assert.rejects(parseBackup("not json"), /not a Pokemon Rivals backup/);
+  await assert.rejects(parseBackup('{"format":"other"}'), /not a Pokemon Rivals backup/);
   await assert.rejects(
     parseBackup(JSON.stringify({ ...backup, backupVersion: 99 })),
     /newer version/,

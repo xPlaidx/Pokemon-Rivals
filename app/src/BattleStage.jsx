@@ -27,7 +27,7 @@ function ArenaUnavailable() {
         className="btn secondary"
         onClick={() => window.location.reload()}
       >
-        Reload Rivals
+        Reload Pokemon Rivals
       </button>
     </div>
   );

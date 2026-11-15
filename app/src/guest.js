@@ -184,7 +184,7 @@ export function createGuestClient(
       raw = storage.getItem(key);
     } catch {
       throw Error(
-        "This device could not open your save. Close Rivals and open it again.",
+        "This device could not open your save. Close Pokemon Rivals and open it again.",
       );
     }
     if (!raw) return null;
