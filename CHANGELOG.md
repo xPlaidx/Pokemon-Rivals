@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.21 (Nov 15, 2026)
+
+- Idle expedition plan: each ball row now shows how many are left in your bag and counts down as you add balls to bring.
+- The info button for idle expeditions moved up beside the title.
+- The Expedition Party picker is a compact list: more Pokémon fit on screen, Pokémon that suit the place are listed first, and the explanation is shorter.
+
 ## Beta 0.1.20 (Nov 15, 2026)
 
 - Customize Home: Half cards now stay inside their half of the row (Shiny hunt, Bag, Friends and the others no longer spill past the edge or overlap the drop slot), and each Half tile's title is fully readable.

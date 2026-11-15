@@ -3,6 +3,14 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.21",
+    items: [
+      "Idle expedition plan: each ball row now shows how many are left in your bag and counts down as you add balls to bring.",
+      "The info button for idle expeditions moved up beside the title.",
+      "The Expedition Party picker is a compact list: more Pokémon fit on screen, Pokémon that suit the place are listed first, and the explanation is shorter.",
+    ],
+  },
+  {
     version: "0.1.20",
     items: [
       "Customize Home: Half cards now stay inside their half of the row (Shiny hunt, Bag, Friends and the others no longer spill past the edge or overlap the drop slot), and each Half tile's title is fully readable.",

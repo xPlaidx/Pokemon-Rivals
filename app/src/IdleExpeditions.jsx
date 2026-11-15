@@ -59,7 +59,7 @@ function ExpeditionBonus({ bonus, place, count }) {
         <small>
           {count > 0
             ? "None of your picks suit it. They still explore, with no bonus."
-            : `Send ${bonus.favored.join(" or ")} Pokémon for bonus EXP. Normal, Fighting, Grass, Water, Bug, Psychic and Flying types add other perks.`}
+            : `Send ${bonus.favored.join(" or ")} Pokémon for bonus EXP.`}
         </small>
       )}
     </div>
@@ -352,6 +352,9 @@ export default function IdleExpeditions({
                         ? "Expedition ended early"
                         : "Success!"}
               </h2>
+              {startRegion && !picking && (
+                <InfoButton onClick={idleTip.show} label="How idle expeditions work" />
+              )}
               <button
                 className="icon-button"
                 aria-label={
@@ -365,6 +368,18 @@ export default function IdleExpeditions({
                 <Icon name={result || picking ? "back" : "close"} />
               </button>
             </div>
+            {startRegion && !picking && (
+                    <TipPopup
+                      tip={idleTip}
+                      title="Idle expeditions"
+                      points={[
+                        "Your Expedition Party explores on its own for 4 hours, battling wild Pokémon and catching some with the balls you bring.",
+                        "They are away from active play until they return, or until you recall them early.",
+                        "Types that suit the place earn bonus EXP and other perks.",
+                        "Come back to see what they found.",
+                      ]}
+                    />
+            )}
             {startRegion ? (
               picking ? (
                 <>
@@ -376,37 +391,41 @@ export default function IdleExpeditions({
                     ))}
                   </div>
                   <ExpeditionBonus bonus={bonus} place={areaFor(plannedId)?.name} count={sent.length} />
-                  <ul className="ix-grid">
-                    {(source === "party" ? squad : collection).map((c) => {
-                      const on = sent.includes(c.id),
-                        types = typesOf(c),
-                        fit = types.some((t) => bonus.favored.includes(t));
-                      return (
-                        <li key={c.id}>
-                          <button
-                            type="button"
-                            className={`ix-mon${on ? " on" : ""}`}
-                            aria-pressed={on}
-                            onClick={() => setSent((now) => (on ? now.filter((x) => x !== c.id) : [...now, c.id]))}
-                          >
-                            <Sprite species={c.species} shiny={c.shiny} size={52} />
-                            <strong>{c.nickname || c.species}</strong>
-                            <small>Lv. {c.level}</small>
-                            <span className="type-list">
-                              {types.map((t) => (
-                                <span className={`type ${t.toLowerCase()}`} key={t}>{t}</span>
-                              ))}
-                            </span>
-                            {fit && <em className="ix-fit">Good fit</em>}
-                            {on && (
-                              <span className="ix-check" aria-hidden="true">
-                                <Icon name="check" size={14} />
+                  <ul className="ix-list">
+                    {[...(source === "party" ? squad : collection)]
+                      .sort((x, y) => Number(typesOf(y).some((t) => bonus.favored.includes(t))) - Number(typesOf(x).some((t) => bonus.favored.includes(t))))
+                      .map((c) => {
+                        const on = sent.includes(c.id),
+                          types = typesOf(c),
+                          fit = types.some((t) => bonus.favored.includes(t));
+                        return (
+                          <li key={c.id}>
+                            <button
+                              type="button"
+                              className={`ix-row${on ? " on" : ""}`}
+                              aria-pressed={on}
+                              onClick={() => setSent((now) => (on ? now.filter((x) => x !== c.id) : [...now, c.id]))}
+                            >
+                              <Sprite species={c.species} shiny={c.shiny} size={44} />
+                              <span className="ix-row-name">
+                                <strong>{c.nickname || c.species}</strong>
+                                <small>
+                                  Lv. {c.level}
+                                  {fit && <em className="ix-fit"> · Good fit</em>}
+                                </small>
                               </span>
-                            )}
-                          </button>
-                        </li>
-                      );
-                    })}
+                              <span className="type-list">
+                                {types.map((t) => (
+                                  <span className={`type ${t.toLowerCase()}`} key={t}>{t}</span>
+                                ))}
+                              </span>
+                              <span className="ix-radio" aria-hidden="true">
+                                {on && <Icon name="check" size={14} />}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
                   </ul>
                   <button className="btn primary" onClick={() => setPicking(false)}>
                     Done{sent.length ? ` · ${sent.length} selected` : ""}
@@ -416,17 +435,6 @@ export default function IdleExpeditions({
                 <>
                   <header className="ix-hero">
                     <span className="ix-place">{areaFor(plannedId)?.name || "Expedition"}</span>
-                    <InfoButton onClick={idleTip.show} label="How idle expeditions work" />
-                    <TipPopup
-                      tip={idleTip}
-                      title="Idle expeditions"
-                      points={[
-                        "Your Expedition Party explores on its own for 4 hours, battling wild Pokémon and catching some with the balls you bring.",
-                        "They are away from active play until they return, or until you recall them early.",
-                        "Types that suit the place earn bonus EXP and other perks.",
-                        "Come back to see what they found.",
-                      ]}
-                    />
                     <span className="ix-meta">
                       <span><Icon name="clock" size={14} /> 4 hours</span>
                       <span><ItemIcon id="ticket" size={18} /> 1 ticket</span>
@@ -467,7 +475,7 @@ export default function IdleExpeditions({
                           <ItemIcon id={id} size={32} />
                           <span>
                             <strong>{label}</strong>
-                            <small>{have} owned</small>
+                            <small className="ix-left" data-low={have - value <= 0}>{have - value} left in bag</small>
                           </span>
                           <div className="ix-stepper">
                             <button type="button" aria-label={`Fewer ${label}s`} disabled={value <= 0} onClick={() => set(value - 1)}>−</button>
