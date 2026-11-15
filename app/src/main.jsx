@@ -2379,6 +2379,7 @@ function App() {
                         }}
                       >
                         <Icon name="bag" size={22} />
+                        <span>Bag</span>
                       </button>
                       <EggBadge player={p} onOpen={() => setPage("eggs")} />
                     </span>
@@ -2459,20 +2460,20 @@ function App() {
                                   <GenderIcon gender={c.gender} />
                                   {c.shiny && " ✦"}
                                   {p.idleExpedition?.away?.includes(c.id) && <span className="away-chip">On expedition</span>}
+                                  {c.types?.length > 0 && (
+                                    <span className="type-list party-types">
+                                      {c.types.map((t) => (
+                                        <span className={`type ${t.toLowerCase()}`} key={t}>
+                                          {t}
+                                        </span>
+                                      ))}
+                                    </span>
+                                  )}
                                 </strong>
                                 <small>
                                   {c.nickname ? c.species + " · " : ""}Lv.{" "}
                                   {c.level}
                                 </small>
-                                {c.types?.length > 0 && (
-                                  <span className="type-list party-types">
-                                    {c.types.map((t) => (
-                                      <span className={`type ${t.toLowerCase()}`} key={t}>
-                                        {t}
-                                      </span>
-                                    ))}
-                                  </span>
-                                )}
                                 {(() => {
                                   const live = activeBattle && !activeBattle.ended ? activeBattle.party?.find((x) => x.id === c.id) : null,
                                     k = conditionLater(c.condition, clock),

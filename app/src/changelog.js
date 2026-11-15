@@ -3,6 +3,14 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.20",
+    items: [
+      "Customize Home: Half cards now stay inside their half of the row (Shiny hunt, Bag, Friends and the others no longer spill past the edge or overlap the drop slot), and each Half tile's title is fully readable.",
+      "My Pokémon: each Pokémon's types now sit on the name line next to its gender, so party cards are shorter.",
+      "My Pokémon: the Bag shortcut now says \"Bag\" next to its glyph, with more space between it and the Eggs button.",
+    ],
+  },
+  {
     version: "0.1.19",
     items: [
       "Idle expedition plan redone: one Expedition Party button to pick Pokémon from your party or your whole collection (nobody is pre-selected, at least one is required), a plain-language explanation of the type bonus, Poké Ball, Great Ball and Ultra Ball steppers with icons, and far less text.",
