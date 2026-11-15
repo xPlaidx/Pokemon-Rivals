@@ -7,7 +7,7 @@ import { awayIds } from "./condition.js";
 // Active-team Pokémon that are home (not out on an idle expedition).
 const homeTeamSize = (p) => (p.teamIds || []).filter((id) => !awayIds(p).has(id)).length;
 import { unregisterDex } from "./trainer-progress.js";
-import { awardBattleXp } from "./wild-result.js";
+import { awardBattleXp, faintedIds } from "./wild-result.js";
 import { awardEVs } from "./individuals.js";
 import {
   addTrainerXP,
@@ -375,7 +375,7 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
     boss = isBoss(def);
   let xp = 0;
   for (const mon of party) {
-    xp += awardBattleXp(p, mon, participants, TRAINER_XP_MULTIPLIER);
+    xp += awardBattleXp(p, mon, participants, TRAINER_XP_MULTIPLIER, faintedIds(entry.battle));
     awardEVs(p, mon.species, participants);
   }
   const avg = Math.round(party.reduce((n, m) => n + m.level, 0) / (party.length || 1));

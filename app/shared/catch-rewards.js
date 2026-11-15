@@ -1,6 +1,6 @@
 import { LEGENDARIES } from "./research-quests.js";
 import { awardWildResearch } from "./trainer-actions.js";
-import { awardBattleXp } from "./wild-result.js";
+import { awardBattleXp, faintedIds } from "./wild-result.js";
 import { CATCH_XP_MULTIPLIER } from "./idle-bonus.js";
 import { spendBudget } from "./active-budget.js";
 import { ensureItems } from "./items.js";
@@ -15,7 +15,7 @@ const isLegendary = (species) => LEGENDARIES.some((l) => l.species === species);
  * Every catch is kept with its own stats, except a second legendary (only one
  * of each can be owned), which pays the duplicate rewards instead.
  */
-export function applyCatchRewards(p, wild, participants = []) {
+export function applyCatchRewards(p, wild, participants = [], battle = null) {
   const owned = (species) =>
     p.party.some((c) => c.species === species) ||
     !!p.pokedex?.caught?.includes(species);
@@ -31,7 +31,7 @@ export function applyCatchRewards(p, wild, participants = []) {
   ensureItems(p);
   p.items.rarecandy = (p.items.rarecandy || 0) + candy;
   // A catch pays half the EXP of a win (so the Exp. Share on others is a quarter).
-  const xp = awardBattleXp(p, wild, participants, CATCH_XP_MULTIPLIER);
+  const xp = awardBattleXp(p, wild, participants, CATCH_XP_MULTIPLIER, faintedIds(battle));
   return { first, keep, research, candy, xp };
 }
 

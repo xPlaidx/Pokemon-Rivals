@@ -1241,7 +1241,7 @@ app.post("/api/catch", (req, res) => {
     caughtPokemon = { ...details(c), hp: wild.hp, maxhp: wild.maxhp };
     awardExpeditionBonus(p, randomInt);
     rememberParticipant(e);
-    const reward = applyCatchRewards(p, c, e.participants || []);
+    const reward = applyCatchRewards(p, c, e.participants || [], e.battle);
     recordCatch(p, c);
     recordResearch(p, {
       kind: "catch",

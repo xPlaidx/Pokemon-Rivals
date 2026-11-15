@@ -486,10 +486,11 @@ test("idle wild EXP follows the cartridge: base experience x wild level / 7 for 
   const s = p.idleSummary;
   const wins = s.encounters.filter((e) => e.result === "Caught" || e.result === "Defeated");
   assert.ok(wins.length > 0, "the test needs some wins");
-  const expected = wins.reduce(
-    (sum, e) => sum + Math.floor(((speciesData(e.species)?.baseExperience ?? 65) * e.level * bonus * (e.result === "Caught" ? 0.5 : 1)) / 7),
-    0,
-  );
+  // A lone fighter that is also the whole standing team: half of E as the fighter plus half of E as an Exp. Share holder.
+  const expected = wins.reduce((sum, e) => {
+    const E = Math.floor(((speciesData(e.species)?.baseExperience ?? 65) * e.level) / 7);
+    return sum + Math.floor((Math.floor(E / 2) * 2) * bonus * (e.result === "Caught" ? 0.5 : 1));
+  }, 0);
   const trainerXp = s.trainer?.won ? s.trainer.xp : 0;
   assert.ok(Math.abs(s.xp - trainerXp - expected) <= wins.length, `wild EXP ${s.xp - trainerXp} vs cartridge ${expected}`);
 });

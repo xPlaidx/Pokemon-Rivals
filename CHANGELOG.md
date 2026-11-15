@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.23 (Nov 15, 2026)
+
+- EXP now follows the cartridge's Exp. Share rule in active play and idle expeditions. Half of a win's EXP is split among the Pokémon that fought, and the other half is split equally among your whole standing party, so benched Pokémon earn a small share.
+- Pokémon that have fainted earn no EXP in active play (they also don't count in the split), matching the cartridge.
+
 ## Beta 0.1.22 (Nov 15, 2026)
 
 - Idle expedition EXP now follows the cartridge: base EXP x the wild Pokémon's level / (7 x the Pokémon that fought), with your type bonus on top. Only Pokémon still standing earn EXP, fainted ones get none, and standing Pokémon that did not fight get half a fighter's share.

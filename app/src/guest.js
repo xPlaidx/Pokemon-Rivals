@@ -656,7 +656,7 @@ export function createGuestClient(
           };
           awardExpeditionBonus(p, randomInt);
           rememberParticipant(entry);
-          const reward = applyCatchRewards(p, c, entry.participants || []);
+          const reward = applyCatchRewards(p, c, entry.participants || [], entry.battle);
           recordCatch(p, c);
           recordResearch(p, {
             kind: "catch",

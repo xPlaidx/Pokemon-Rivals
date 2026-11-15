@@ -16,30 +16,48 @@ export function awardExpeditionBonus(p, rand) {
 // Cartridge experience for a wild Pokémon: base experience x level / (7 x
 // participants), shared among the Pokémon that fought. EXP Share (always on)
 // gives the rest of the active team half of that amount.
-export function awardBattleXp(p, wild, participants = [], multiplier = 1) {
+// The ids of your Pokémon that have fainted in a battle. On the cartridge they earn no EXP and do not count in the split.
+export const faintedIds = (battle) =>
+  new Set(
+    (battle?.p1?.pokemon || [])
+      .filter((m) => m.fainted || m.hp <= 0)
+      .map((m) => m.set?.rivalsId)
+      .filter(Boolean),
+  );
+// Cartridge EXP (Gen III, Exp. Share built in for the whole party). The foe pays E = base EXP x level / 7. Half of E is
+// split equally among the Pokémon that fought and are still standing; the other half is split equally among every
+// standing party member (the Exp. Share holders). A Pokémon that did both gets both amounts. Fainted Pokémon get
+// nothing and do not count. `multiplier` covers trainer battles (x1.5), catches (x0.5) and idle type bonuses.
+export function splitExperience({ base, level, multiplier = 1, fighters = [], standing = [] }) {
+  const E = Math.floor((base * level) / 7),
+    half = Math.floor(E / 2),
+    each = (n) => (n > 0 ? Math.max(1, Math.floor(half / n)) : 0),
+    fightPart = each(fighters.length),
+    sharePart = each(standing.length);
+  const out = new Map();
+  for (const id of standing) {
+    const amount = Math.floor(((fighters.includes(id) ? fightPart : 0) + sharePart) * multiplier);
+    if (amount > 0) out.set(id, amount);
+  }
+  return out;
+}
+export function awardBattleXp(p, wild, participants = [], multiplier = 1, fainted = new Set()) {
   const away = awayIds(p);
   const { baseExperience = 65 } = speciesData(wild.species) || {};
-  const n = Math.max(1, participants.length);
-  const xpAmount = Math.floor(
-    (baseExperience * wild.level * multiplier) / (7 * n),
+  const team = p.party.filter(
+    (mon) => (!p.teamIds || p.teamIds.includes(mon.id)) && !away.has(mon.id) && !fainted.has(mon.id),
   );
-  const recipients =
-    participants.length > 0
-      ? p.party.filter((mon) => participants.includes(mon.id))
-      : p.party.filter((mon) => (!p.teamIds || p.teamIds.includes(mon.id)) && !away.has(mon.id));
-  for (const mon of recipients) gainExperience(p, mon, xpAmount);
-  // EXP Share is built in for every account: each other active-team member
-  // earns half of what a Pokémon that fought earned.
-  const share = Math.floor(xpAmount / 2);
-  if (share > 0)
-    for (const mon of p.party)
-      if (
-        (!p.teamIds || p.teamIds.includes(mon.id)) &&
-        !away.has(mon.id) &&
-        !recipients.includes(mon)
-      )
-        gainExperience(p, mon, share);
-  return xpAmount;
+  const standing = team.map((mon) => mon.id);
+  // The Pokémon that fought and are still standing (an older save with no record counts the whole team).
+  const fighters = participants.length ? standing.filter((id) => participants.includes(id)) : standing;
+  const amounts = splitExperience({ base: baseExperience, level: wild.level, multiplier, fighters, standing });
+  for (const mon of team) {
+    const amount = amounts.get(mon.id);
+    if (amount) gainExperience(p, mon, amount);
+  }
+  // What a Pokémon that fought earned (shown to the player).
+  const lead = fighters.find((id) => amounts.has(id));
+  return lead ? amounts.get(lead) : 0;
 }
 export function settleWildResult(p, e, rand) {
   if (!e || e.kind !== "wild") return false;
@@ -47,7 +65,7 @@ export function settleWildResult(p, e, rand) {
   if (!e.battle.ended || !p.encounter) return false;
   const c = p.encounter;
   if (e.battle.p2.pokemon.every((c) => c.fainted)) {
-    awardBattleXp(p, c, e.participants || []);
+    awardBattleXp(p, c, e.participants || [], 1, faintedIds(e.battle));
     awardExpeditionBonus(p, rand);
     awardWildResearch(p, "defeat", { active: true });
     awardEVs(p, c.species, e.participants || []);

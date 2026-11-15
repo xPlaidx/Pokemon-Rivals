@@ -30,6 +30,7 @@ import {
 } from "./trainer-actions.js";
 import { gainExperience, ownedMoves } from "./pokemon-growth.js";
 import { speciesData, catalog } from "./game-data.js";
+import { splitExperience } from "./wild-result.js";
 import { valuesFor } from "./pokemon-details.js";
 import { catchChance } from "./economy.js";
 import { storageSlots } from "./storage.js";
@@ -502,21 +503,26 @@ export function settleIdle(
         awardEVs({ party: team }, species, [...participants]);
         awardEVs(draft, species, [...participants]);
       }
-      // Cartridge experience, as in active play: base experience x the wild Pokémon's level / (7 x the Pokémon that
-      // fought), with the type bonus on top. Only Pokémon still standing earn it (and count in the split); the
-      // others on the team get half of a fighter's share (Exp. Share). Fainted Pokémon get nothing.
+      // Cartridge experience, exactly as in active play (see splitExperience): half split among the Pokémon that
+      // fought, half among the whole standing team. Fainted Pokémon get nothing. The type bonus and the catch
+      // discount multiply it.
       let xp = 0;
       if (defeated || caught) {
-        const base = speciesData(wild.species)?.baseExperience ?? 65,
-          standing = team.filter((c) => conditions[c.id].hp > 0),
-          fought = standing.filter((c) => participants.has(c.id)),
-          n = Math.max(1, fought.length);
-        xp = Math.floor((base * wild.level * bonus.xp * (caught ? CATCH_XP_MULTIPLIER : 1)) / (7 * n));
+        const standing = team.filter((c) => conditions[c.id].hp > 0).map((c) => c.id),
+          fighters = standing.filter((id) => participants.has(id)),
+          amounts = splitExperience({
+            base: speciesData(wild.species)?.baseExperience ?? 65,
+            level: wild.level,
+            multiplier: bonus.xp * (caught ? CATCH_XP_MULTIPLIER : 1),
+            fighters,
+            standing,
+          });
+        const lead = fighters.find((id) => amounts.has(id));
+        xp = lead ? amounts.get(lead) : 0;
         summary.xp += xp;
-        const share = Math.floor(xp / 2);
-        for (const c of standing) {
-          const amount = participants.has(c.id) || !fought.length ? xp : share;
-          if (amount <= 0) continue;
+        for (const c of team) {
+          const amount = amounts.get(c.id);
+          if (!amount) continue;
           earned[c.id].push({ xp: amount, encounter: index + 1, conscious: true });
           idleGrowth(c, amount, conditions[c.id], dex, summary.evolutions, index + 1);
         }
@@ -611,13 +617,19 @@ export function settleIdle(
         items: {},
       };
       if (won) {
-        report.xp = trainer.party.reduce((sum, m) => {
-          const base = speciesData(m.species)?.baseExperience ?? 65;
-          return (
+        const ids = fighters.map((c) => c.id);
+        report.xp = trainer.party.reduce(
+          (sum, m) =>
             sum +
-            Math.floor((base * m.level * TRAINER_XP_MULTIPLIER) / (7 * fighters.length))
-          );
-        }, 0);
+            (splitExperience({
+              base: speciesData(m.species)?.baseExperience ?? 65,
+              level: m.level,
+              multiplier: TRAINER_XP_MULTIPLIER,
+              fighters: ids,
+              standing: ids,
+            }).get(ids[0]) || 0),
+          0,
+        );
         report.trainerXp = trainerXpFor(trainer.party);
         addTrainerXP(draft, report.trainerXp, "trainers");
         report.items = awardItems(
