@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.25 (Nov 15, 2026)
+
+- Home: a half-width Bag card spaces its 2 favorites evenly across the card.
+- Home: the Eggs card's incubator slots stay inside the card, with smaller egg sprites.
+
 ## Beta 0.1.24 (Nov 15, 2026)
 
 - The Expedition Party picker uses bigger tiles on pages of 9: a strip of your 6 chosen Pokémon along the top, each tile with its sprite, level and type chips, a Good fit tag, and a search box when the list is long.

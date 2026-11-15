@@ -201,7 +201,7 @@ export function BagFavorites({ p, onItems, onItem, edit = false, limit = 3 }) {
             Bag
             <Icon className="home-disclosure" name="chevron" size={16} />
           </button>
-          <span className="bag-grid">
+          <span className="bag-grid" data-count={Math.min(limit, slots.length)}>
             {slots.slice(0, limit).map((id) => (
               <button
                 className="bag-item"
@@ -946,12 +946,12 @@ export function HomeDashboard({
             <Icon className="home-disclosure" name="chevron" size={16} />
           </span>
           {ready > 0 && <span className="card-new-dot" role="status" aria-label={`${ready} ready to hatch`} />}
-          <span className="home-incubators" aria-label="Incubators">
+          <span className="home-incubators" aria-label="Incubators" style={{ "--slots": Math.min(slotsN, 4) }}>
             {Array.from({ length: slotsN }, (_, i) => {
               const x = inside[i];
               return x ? (
                 <span className="home-incubator" data-ready={x.s.ready} key={x.egg.id ?? i}>
-                  <EggArt tier={x.egg.tier} size={30} />
+                  <EggArt tier={x.egg.tier} size={26} />
                   <span className="home-mini-bar" aria-hidden="true"><i style={{ width: `${Math.round(x.s.progress * 100)}%` }} /></span>
                 </span>
               ) : (

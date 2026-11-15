@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.25",
+    items: [
+      "Home: a half-width Bag card spaces its 2 favorites evenly across the card.",
+      "Home: the Eggs card's incubator slots stay inside the card, with smaller egg sprites.",
+    ],
+  },
+  {
     version: "0.1.24",
     items: [
       "The Expedition Party picker uses bigger tiles on pages of 9: a strip of your 6 chosen Pokémon along the top, each tile with its sprite, level and type chips, a Good fit tag, and a search box when the list is long.",

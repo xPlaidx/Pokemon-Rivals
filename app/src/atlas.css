@@ -11025,3 +11025,11 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .home-dex-count strong { font-size: 1.5rem; line-height: 1.1; }
 .home-dex-count small { color: var(--muted); }
 .home-dex-latest { display: flex; gap: 2px; justify-content: flex-start; }
+
+/* Bag half card: two favorites share the width evenly. Eggs: incubator slots stay inside the card. */
+.home-supplies .bag-grid[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: center; }
+.home-incubators { display: grid; grid-template-columns: repeat(var(--slots, 3), minmax(0, 1fr)); gap: 6px; }
+.home-incubator { min-width: 0; padding: 6px 3px 5px; overflow: hidden; }
+.home-incubator .egg-art { width: 26px !important; height: 30px !important; display: grid; place-items: center; }
+.home-incubator .egg-art img { width: 100%; height: 100%; object-fit: contain; }
+.home-incubator .home-mini-bar { width: 80%; max-width: 30px; }
