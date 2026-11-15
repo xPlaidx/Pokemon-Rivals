@@ -9,11 +9,20 @@ import { registerDex, assertAreaUnlocked } from "./trainer-progress.js";
 import { recordResearch } from "./research-quests.js";
 import { awardWildResearch, shinyChance, rollShiny, hasShinyCharm, SHINY_CHARM_MULTIPLIER } from "./trainer-actions.js";
 import { spendBudget } from "./active-budget.js";
-import { ensureItems } from "./items.js";
+import { ensureItems, ITEMS } from "./items.js";
+import { grantRewards } from "./rewards.js";
 import { recordAreaEncounter } from "./area-encounters.js";
 
-export const SAFARI_SEARCHES = 12;
-export const SAFARI_BALLS = 10;
+// A run is a budget of steps (each walk or cast spends one) and Safari Balls. Not every walk turns up a Pokémon:
+// some find something lying in the grass, some find nothing. Changing area costs one extra step to get there.
+export const SAFARI_SEARCHES = 15;
+export const SAFARI_BALLS = 12;
+export const SAFARI_TRAVEL = 1;
+// What a walk can turn up (out of 100): a Pokémon, then a hidden find, then nothing. Water is less generous with finds.
+export const SAFARI_ODDS = { grass: { pokemon: 60, find: 25 }, fishing: { pokemon: 72, find: 8 } };
+// Rustling grass: this share of Pokémon encounters comes from a pool that favours the rare ones.
+export const SAFARI_RUSTLE_PERCENT = 12;
+export const SAFARI_RUSTLE_BOOST = 4;
 export const SAFARI_AREA_ID = "safari-zone";
 // The four Safari Zone maps in the Kanto data, and the two ways to look around in each.
 export const SAFARI_AREAS = [
@@ -25,6 +34,42 @@ export const SAFARI_AREAS = [
 export const SAFARI_MODES = {
   grass: { label: "Grass", method: "land", verb: "Search the grass" },
   fishing: { label: "Fishing", method: "super-rod", verb: "Cast a line" },
+};
+
+// Things lying in the Safari Zone. The area adds its own stone to the usual finds.
+const AREA_STONE = { center: "leaf_stone", east: "thunder_stone", north: "fire_stone", west: "water_stone" };
+const FIND_TABLE = [
+  { weight: 5, reward: { great: 2 } },
+  { weight: 5, reward: { balls: 3 } },
+  { weight: 4, reward: { research: 150 } },
+  { weight: 2, reward: { items: { rarecandy: 1 } } },
+  { weight: 2, reward: "stone" },
+  { weight: 1, reward: { ultra: 1 } },
+  { weight: 1, reward: { items: { maxrevive: 1 } } },
+];
+const NOTHING = {
+  grass: ["You wandered through the tall grass, but nothing stirred.", "Only footprints here. Whatever made them is long gone.", "A cool breeze rustles the grass. Nothing else."],
+  fishing: ["No bites. The water is still.", "Your line comes back empty.", "Something swam past, but did not bite."],
+};
+const REWARD_NAMES = { balls: "Poké Ball", great: "Great Ball", ultra: "Ultra Ball", master: "Master Ball", tickets: "Expedition ticket" };
+const itemName = (id) => ITEMS[id]?.name || id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+// "2 Great Balls, 1 Rare Candy": what a reward was, for the log and the report.
+export function describeRewards(given = {}) {
+  const parts = [];
+  for (const [key, label] of Object.entries(REWARD_NAMES)) if (given[key]) parts.push(`${given[key]} ${label}${given[key] > 1 ? "s" : ""}`);
+  for (const [id, n] of Object.entries(given.items || {})) parts.push(`${n} ${itemName(id)}${n > 1 && !/s$/.test(itemName(id)) ? "s" : ""}`);
+  if (given.research) parts.push(`${given.research} research points`);
+  if (given.egg) parts.push("an egg");
+  return parts.join(", ");
+}
+const pickFind = (area, randomInt) => {
+  const total = FIND_TABLE.reduce((n, f) => n + f.weight, 0);
+  let roll = randomInt(total);
+  for (const f of FIND_TABLE) {
+    if (roll < f.weight) return f.reward === "stone" ? { items: { [AREA_STONE[area] || "leaf_stone"]: 1 } } : f.reward;
+    roll -= f.weight;
+  }
+  return FIND_TABLE[0].reward;
 };
 
 export const hasRun = (p) => !!p?.safari && !p.safari.ended;
@@ -55,9 +100,16 @@ export function safariFinds(areaId, mode) {
     })
     .sort((a, b) => b.share - a.share);
 }
-const draw = (areaId, mode, randomInt) => {
-  const pool = safariPool(areaId, mode),
-    sum = pool.reduce((n, s) => n + s.weight, 0);
+const draw = (areaId, mode, randomInt, rustle = false) => {
+  const pool = safariPool(areaId, mode).map((s) => ({ ...s })),
+    total = pool.reduce((n, s) => n + s.weight, 0);
+  // Rustling grass favours the rare species: the ones with under 15% of the encounters count extra.
+  if (rustle) {
+    const by = new Map();
+    for (const s of pool) by.set(s.species, (by.get(s.species) || 0) + s.weight);
+    for (const s of pool) if ((by.get(s.species) || 0) / total < 0.15) s.weight *= SAFARI_RUSTLE_BOOST;
+  }
+  const sum = pool.reduce((n, s) => n + s.weight, 0);
   let roll = randomInt(sum);
   for (const s of pool) {
     if (roll < s.weight) {
@@ -126,34 +178,60 @@ export function startSafari(p, { now = Date.now() } = {}) {
     encounter: null,
     log: "You entered the Safari Zone.",
     ended: false,
-    report: { catches: [], sightings: [], escaped: [], searches: 0, balls: 0 },
+    report: { catches: [], sightings: [], escaped: [], searches: 0, balls: 0, finds: [], warden: null },
   };
   return p.safari;
 }
 export function safariSearch(p, { area, mode }, { creature, randomInt }) {
   const run = must(p);
   if (run.encounter) throw Error("Deal with the Pokémon in front of you first.");
-  if (run.searches < 1) throw Error("You are out of searches.");
+  if (run.searches < 1) throw Error("You are out of steps.");
   const found = draw(area, mode, randomInt); // also checks the area and mode
-  const mon = creature(found.species, found.level, safariShinyChance(p));
+  // Walking to another area costs extra steps (the very first walk of the run is free to place).
+  const travel = run.report.searches > 0 && run.area !== area ? SAFARI_TRAVEL : 0;
+  if (travel && run.searches < 1 + travel) throw Error("Not enough steps left to reach that area. Stay where you are for the last one.");
+  run.searches -= 1 + travel;
+  run.report.searches += 1 + travel;
+  run.area = area;
+  run.mode = mode;
+  const odds = SAFARI_ODDS[mode],
+    outcome = randomInt(100);
+  const wayThere = travel ? `You made your way to the ${SAFARI_AREAS.find((a) => a.id === area).name} area. ` : "";
+  if (outcome >= odds.pokemon) {
+    if (outcome < odds.pokemon + odds.find) {
+      const reward = pickFind(area, randomInt),
+        given = grantRewards(p, reward),
+        text = describeRewards(given) || "something, but your bag was full";
+      run.report.finds.push(text);
+      run.log = `${wayThere}You spotted something in the ${mode === "fishing" ? "water" : "grass"}: ${text}!`;
+    } else {
+      const lines = NOTHING[mode];
+      run.log = wayThere + lines[randomInt(lines.length)];
+    }
+    if (run.searches < 1) endSafari(p, "searches");
+    return run;
+  }
+  // A Pokémon. In the grass, sometimes it is the rustling kind that favours rare species.
+  const rustle = mode === "grass" && randomInt(100) >= 100 - SAFARI_RUSTLE_PERCENT;
+  const pick = rustle ? draw(area, mode, randomInt, true) : found;
+  const mon = creature(pick.species, pick.level, safariShinyChance(p));
   mon.area = SAFARI_AREA_ID;
   mon.method = SAFARI_MODES[mode].method;
   mon.safari = true;
-  run.searches--;
-  run.report.searches++;
-  run.area = area;
-  run.mode = mode;
   // Unfamiliar species are silhouettes until the encounter is over (the same rule as the area sightings).
-  const known = !!p.pokedex?.seen?.includes(idOf(found.species));
-  run.encounter = { mon, known, mood: "calm", moodTurns: 0, turns: 0, area, mode };
-  recordAreaEncounter(p, SAFARI_AREA_ID, found.species, "active");
-  run.log = known
-    ? mode === "fishing"
-      ? `You got a bite! A wild ${nameOf(found.species)} appeared!`
-      : `A wild ${nameOf(found.species)} appeared!`
-    : mode === "fishing"
-      ? "You got a bite! Something is on the line."
-      : "Something is moving in the grass!";
+  const known = !!p.pokedex?.seen?.includes(idOf(pick.species));
+  run.encounter = { mon, known, mood: "calm", moodTurns: 0, turns: 0, area, mode, rustle };
+  recordAreaEncounter(p, SAFARI_AREA_ID, pick.species, "active");
+  run.log =
+    wayThere +
+    (rustle ? "The grass is rustling hard! " : "") +
+    (known
+      ? mode === "fishing"
+        ? `You got a bite! A wild ${nameOf(pick.species)} appeared!`
+        : `A wild ${nameOf(pick.species)} appeared!`
+      : mode === "fishing"
+        ? "You got a bite! Something is on the line."
+        : "Something is moving in the grass!");
   return run;
 }
 const them = (enc) => (enc.known ? nameOf(enc.mon.species) : "It");
@@ -176,6 +254,24 @@ function resolve(p, how, caught = false) {
   }
   if (run.searches < 1 || run.balls < 1) endSafari(p, run.balls < 1 ? "balls" : "searches");
 }
+// The Warden pays for what you caught: a little per Pokémon, more for a big haul or a rare one.
+function wardenReward(p, run) {
+  const caught = run.report.catches,
+    rare = caught.some((c) => safariFindsAnywhere(c.species) || c.shiny);
+  const reward = {};
+  if (caught.length) reward.research = 150 * caught.length;
+  if (caught.length >= 2) reward.great = 3;
+  if (caught.length >= 4 || rare) {
+    reward.ultra = 2;
+    reward.items = { rarecandy: 1 };
+  }
+  if (!Object.keys(reward).length) return { given: {}, text: "" };
+  const given = grantRewards(p, reward);
+  return { given, text: describeRewards(given) };
+}
+// A species counts as a rare catch if it is rare in any Safari area.
+const safariFindsAnywhere = (species) =>
+  SAFARI_AREAS.some((a) => ["grass", "fishing"].some((m) => safariFinds(a.id, m).some((f) => f.species === species && f.rarity === "rare")));
 export function endSafari(p, reason = "left") {
   const run = p.safari;
   if (!run || run.ended) return run;
@@ -189,8 +285,10 @@ export function endSafari(p, reason = "left") {
   }
   run.ended = true;
   run.endReason = reason;
+  run.report.warden = wardenReward(p, run);
+  const thanks = run.report.warden.text ? ` The Warden thanks you: ${run.report.warden.text}.` : "";
   run.log =
-    reason === "balls" ? "You are out of Safari Balls. The run is over." : reason === "searches" ? "You are out of searches. The run is over." : "You left the Safari Zone.";
+    (reason === "balls" ? "You are out of Safari Balls. The run is over." : reason === "searches" ? "You are out of steps. The run is over." : "You left the Safari Zone.") + thanks;
   return run;
 }
 // Caught: the Pokémon joins the collection. Repeat catches pay like regular ones, and the party gets no EXP.

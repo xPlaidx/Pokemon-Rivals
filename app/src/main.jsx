@@ -111,6 +111,8 @@ import { PokemonValues } from "./pokemon-values";
 import { installHaptics, hapticLevel, setHapticLevel } from "./haptics";
 import {
   usePalette,
+  useColors,
+  ColorOptions,
   useTint,
   TintOptions,
   PaletteOptions,
@@ -347,6 +349,7 @@ function App() {
     } catch {}
   }, [islandPet]);
   const [palette, setPalette] = usePalette();
+  const [colors, setColors] = useColors();
   const [tint, setTint] = useTint();
   useLayoutEffect(() => applyBattleBorder(), []);
   const [bagPokemon, setBagPokemon] = useState(null),
@@ -573,6 +576,10 @@ function App() {
         ],
       });
   }, [p]);
+  // The current page, so "color by section" can tint headings and cards for where you are.
+  useEffect(() => {
+    document.documentElement.dataset.page = page;
+  }, [page]);
   // Notifications held back while a battle and its result screens are open.
   const deferredNotices = useRef([]);
   const [deferTick, setDeferTick] = useState(0);
@@ -2396,6 +2403,7 @@ function App() {
                               }
                               onMove={reorderParty}
                               onOpen={() => openPokemon(c)}
+                              type={c.types?.[0]?.toLowerCase()}
                             >
                               <span className="pokemon-portrait">
                                 <Sprite
@@ -3732,6 +3740,7 @@ function App() {
                   <Appearance mode={appearance} onChange={setAppearance} />
                   <PaletteOptions value={palette} onChange={setPalette} />
                   <TintOptions value={tint} onChange={setTint} />
+                  <ColorOptions colors={colors} onChange={setColors} />
                   <section className="panel liquid-glass-card">
                     <div className="card-toggle-head">
                       <h2>Liquid Glass</h2>

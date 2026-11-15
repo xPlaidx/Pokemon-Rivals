@@ -3,6 +3,14 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.16",
+    items: [
+      "New Colors options in Settings > Appearance: pick a background color and a button color separately, set card contrast (Standard, Strong or Bold), and turn on section colors and Pokémon type tints. \"Restore the previous look\" puts everything back.",
+      "Safari Zone is richer: 15 steps and 12 Safari Balls. Walks can turn up hidden items or nothing, going to another area costs an extra step, rustling grass favours rare Pokémon, and the Warden rewards what you catch.",
+      "Battle Requests, incoming battles and ready quests now stand out with a tinted fill and a colored edge.",
+    ],
+  },
+  {
     version: "0.1.15",
     items: [
       "Update messages now show just the version, with no build number.",

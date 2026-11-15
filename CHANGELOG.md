@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.16 (Nov 14, 2026)
+
+- New Colors options in Settings > Appearance: pick a background color and a button color separately, set card contrast (Standard, Strong or Bold), and turn on section colors and Pokémon type tints. "Restore the previous look" puts everything back.
+- Safari Zone is richer: 15 steps and 12 Safari Balls. Walks can turn up hidden items or nothing, going to another area costs an extra step, rustling grass favours rare Pokémon, and the Warden rewards what you catch.
+- Battle Requests, incoming battles and ready quests now stand out with a tinted fill and a colored edge.
+
 ## Beta 0.1.15 (Nov 14, 2026)
 
 - Update messages now show just the version, with no build number.

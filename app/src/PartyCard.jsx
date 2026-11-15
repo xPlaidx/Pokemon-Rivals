@@ -12,6 +12,7 @@ export function PartyCard({
   entryClass = "party-list-entry",
   cardClass = "pokemon-row",
   as = "button",
+  type,
 }) {
   const card = useRef(null);
   const move = useRef(onMove);
@@ -275,7 +276,7 @@ export function PartyCard({
   if (as === "div")
     return (
       <div data-party-index={index} className={entryClass}>
-        <div ref={card} className={cardClass}>
+        <div ref={card} className={cardClass} data-type={type}>
           {children}
         </div>
       </div>
@@ -286,6 +287,7 @@ export function PartyCard({
         ref={card}
         type="button"
         className={cardClass}
+        data-type={type}
         aria-keyshortcuts={enabled ? "ArrowUp ArrowDown" : undefined}
         onClick={(event) => {
           if (event.detail === 0 || !suppressClick.current) onOpen();

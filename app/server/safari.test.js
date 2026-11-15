@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   startSafari, safariSearch, safariAct, endSafari, closeSafari, hasRun, safariPool, safariFinds, safariCatchChance,
-  fleeChance, safariCues, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_AREAS,
+  fleeChance, safariCues, describeRewards, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_AREAS,
 } from "../shared/safari.js";
 
 const BADGES = ["boulder", "cascade", "thunder", "rainbow"];
@@ -34,12 +34,12 @@ function searchFor(p, species, area = "north", mode = "grass") {
   return safariSearch(p, { area, mode }, deps(rolls(at)));
 }
 
-test("a ticket buys a run of 12 searches and 10 Safari Balls", () => {
+test("a ticket buys a run of 15 steps and 12 Safari Balls", () => {
   const p = player();
   const run = startSafari(p);
   assert.equal(p.tickets, 2);
   assert.deepEqual([run.searches, run.balls], [SAFARI_SEARCHES, SAFARI_BALLS]);
-  assert.deepEqual([SAFARI_SEARCHES, SAFARI_BALLS], [12, 10]);
+  assert.deepEqual([SAFARI_SEARCHES, SAFARI_BALLS], [15, 12]);
   assert.throws(() => startSafari(p), /already/);
   assert.throws(() => startSafari(player({ tickets: 0 })), /ticket/);
   assert.throws(() => startSafari(player({ badges: [] })), /Badge|badge|unlock|Rainbow/i, "it opens with the 4th badge");
@@ -61,30 +61,101 @@ test("each area has its own pool, so each has a reason to visit", () => {
   assert.ok(Math.abs(safariFinds("north", "grass").reduce((t, f) => t + f.share, 0) - 1) < 1e-9);
 });
 
-test("search spends one search, finds a Pokémon from that area, and switching areas is free", () => {
+test("a walk spends a step; a Pokémon comes from that area's pool; another area costs a step to reach", () => {
   const p = player();
   startSafari(p);
   for (const area of SAFARI_AREAS) {
     const allowed = new Set(safariPool(area.id, "grass").map((s) => s.species));
-    for (let i = 0; i < 40; i++) {
-      const before = p.safari.searches;
-      safariSearch(p, { area: area.id, mode: "grass" }, deps((max) => Math.floor(Math.random() * max)));
-      assert.ok(allowed.has(p.safari.encounter.mon.species));
-      assert.equal(p.safari.searches, before - 1);
+    let seen = 0;
+    for (let i = 0; i < 80; i++) {
+      p.safari.searches = 15;
       p.safari.encounter = null;
-      p.safari.searches = 12; // reset for the loop; the point is the pool
+      p.safari.area = area.id; // already there: no travel
+      safariSearch(p, { area: area.id, mode: "grass" }, deps((max) => Math.floor(Math.random() * max)));
+      assert.equal(p.safari.searches, 14, "one step per walk");
+      if (p.safari.encounter) {
+        seen++;
+        assert.ok(allowed.has(p.safari.encounter.mon.species));
+      }
     }
+    assert.ok(seen > 20, "most walks find a Pokémon");
   }
   const q = player();
   startSafari(q);
   searchFor(q, "Chansey", "north");
-  assert.equal(q.safari.searches, 11);
+  assert.equal(q.safari.searches, 14, "the very first walk has no travel cost");
   assert.throws(() => safariSearch(q, { area: "east", mode: "grass" }, deps()), /in front of you/);
   safariAct(q, "leave", deps());
-  assert.equal(q.safari.searches, 11, "leaving does not give a search back");
+  assert.equal(q.safari.searches, 14, "leaving does not give a step back");
   searchFor(q, "Kangaskhan", "east");
-  assert.equal(q.safari.area, "east", "the plan can change with no cost beyond the search");
-  assert.equal(q.safari.searches, 10);
+  assert.equal(q.safari.area, "east");
+  assert.equal(q.safari.searches, 12, "a new area costs one extra step to reach");
+  safariAct(q, "leave", deps());
+  q.safari.searches = 1;
+  assert.throws(() => safariSearch(q, { area: "north", mode: "grass" }, deps()), /Not enough steps/);
+  assert.equal(q.safari.searches, 1, "a refused walk costs nothing");
+  searchFor(q, "Kangaskhan", "east");
+  assert.equal(q.safari.ended, false);
+});
+
+test("not every walk finds a Pokémon: items lie in the grass, and some walks find nothing", () => {
+  const p = player();
+  startSafari(p);
+  const before = { great: p.great || 0 };
+  // outcome roll 60 to 84 = a hidden find; the next roll picks it (0 = 2 Great Balls)
+  safariSearch(p, { area: "north", mode: "grass" }, deps(rolls(0, 70, 0)));
+  assert.equal(p.safari.encounter, null);
+  assert.equal(p.safari.searches, 14);
+  assert.equal(p.great, before.great + 2);
+  assert.equal(p.safari.report.finds.length, 1);
+  assert.match(p.safari.log, /2 Great Balls/);
+  // outcome roll 90 = nothing at all
+  safariSearch(p, { area: "north", mode: "grass" }, deps(rolls(0, 90, 0)));
+  assert.equal(p.safari.encounter, null);
+  assert.equal(p.safari.searches, 13);
+  assert.equal(p.safari.report.finds.length, 1);
+  // a find or an empty walk on the last step ends the run
+  p.safari.searches = 1;
+  safariSearch(p, { area: "north", mode: "grass" }, deps(rolls(0, 90, 0)));
+  assert.equal(p.safari.ended, true);
+  assert.equal(p.safari.endReason, "searches");
+  assert.equal(describeRewards({ great: 2, items: { rarecandy: 1 }, research: 150 }), "2 Great Balls, 1 Rare Candy, 150 research points");
+});
+
+test("rustling grass favours the rare species", () => {
+  const rare = new Set(safariFinds("north", "grass").filter((f) => f.rarity !== "common").map((f) => f.species));
+  const share = (rustleRoll) => {
+    let hits = 0;
+    for (let i = 0; i < 400; i++) {
+      const p = player();
+      startSafari(p);
+      // calls in order: first draw, outcome (a Pokémon), rustle roll, then the redraw (when rustling)
+      let call = 0;
+      safariSearch(p, { area: "north", mode: "grass" }, deps((max) => (++call === 2 ? 0 : call === 3 ? rustleRoll : Math.floor(Math.random() * max))));
+      if (rare.has(p.safari.encounter.mon.species)) hits++;
+      assert.equal(p.safari.encounter.rustle, rustleRoll >= 88);
+    }
+    return hits / 400;
+  };
+  assert.ok(share(95) > share(0) + 0.1, "rustling grass shows rare species far more often");
+});
+
+test("the Warden pays for what you caught when the run ends", () => {
+  const none = player();
+  startSafari(none);
+  endSafari(none, "left");
+  assert.equal(none.safari.report.warden.text, "");
+  const p = player();
+  startSafari(p);
+  searchFor(p, "Chansey");
+  safariAct(p, "ball", deps(rolls(ALWAYS, ALWAYS, ALWAYS, ALWAYS)));
+  const research = p.research || 0;
+  endSafari(p, "left");
+  const w = p.safari.report.warden;
+  assert.ok(w.given.research >= 150 && w.given.ultra !== 0, "one catch pays research; a rare Chansey adds more");
+  assert.match(w.text, /research points/);
+  assert.match(p.safari.log, /The Warden thanks you/);
+  assert.ok((p.research || 0) > research);
 });
 
 test("bait makes it more likely to stay but harder to catch; rocks the opposite", () => {
@@ -114,13 +185,13 @@ test("throwing a ball: it can break free, or be caught and join the collection",
   searchFor(p, "Chansey");
   // 4 shake draws all fail at the first check
   safariAct(p, "ball", deps(rolls(NEVER, NEVER, NEVER, NEVER, NEVER)));
-  assert.equal(p.safari.balls, 9);
+  assert.equal(p.safari.balls, SAFARI_BALLS - 1);
   assert.ok(p.safari.encounter, "it broke free and is still there");
   assert.match(p.safari.log, /broke free/);
   const partyBefore = p.party.length,
     xpBefore = p.party[0].xp;
   safariAct(p, "ball", deps(rolls(ALWAYS, ALWAYS, ALWAYS, ALWAYS)));
-  assert.equal(p.safari.balls, 8);
+  assert.equal(p.safari.balls, SAFARI_BALLS - 2);
   assert.equal(p.safari.encounter, null);
   assert.equal(p.party.length, partyBefore + 1, "it joined the collection");
   assert.equal(p.party.at(-1).species, "Chansey");
@@ -226,7 +297,7 @@ test("the run ends when the balls or searches run out, or when you leave", () =>
   closeSafari(c);
   assert.equal(c.safari, null);
   startSafari(c);
-  assert.equal(c.safari.searches, 12);
+  assert.equal(c.safari.searches, SAFARI_SEARCHES);
 });
 
 test("repeat catches pay like regular ones and a legit second Chansey is kept", () => {

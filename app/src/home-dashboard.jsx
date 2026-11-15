@@ -545,7 +545,7 @@ export function HomeDashboard({
       id: "safari",
       icon: "ball",
       title: p.safari.ended ? "Safari field report" : "Safari run in progress",
-      text: p.safari.ended ? "See what you found" : `${p.safari.searches} searches · ${p.safari.balls} balls left`,
+      text: p.safari.ended ? "See what you found" : `${p.safari.searches} steps · ${p.safari.balls} balls left`,
       action: p.safari.ended ? "View" : "Resume",
       onClick: onSafari,
     },

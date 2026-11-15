@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ColorSelect } from "./ui";
+import { SettingSwitch } from "./game-preferences";
 export function useLiquidGlass() {
   const [enabled, setEnabled] = useState(() => {
     try {
@@ -245,6 +246,176 @@ export function TintOptions({ value, onChange }) {
         ])}
       />
       </div>
+    </section>
+  );
+}
+
+// ── Colors: background and button color chosen separately, card contrast, section colors, type tints ──────────
+export const COLOR_BACKGROUNDS = [
+  ["navy", "Navy", "#0f1b2d"],
+  ["forest", "Forest", "#101b17"],
+  ["plum", "Plum", "#1d1530"],
+  ["charcoal", "Charcoal", "#121214"],
+  ["teal", "Deep teal", "#0b2229"],
+  ["wine", "Wine", "#261319"],
+];
+export const COLOR_BUTTONS = [
+  ["sky", "Sky", "#8fc8ff"],
+  ["lime", "Lime", "#d3f27a"],
+  ["coral", "Coral", "#ff8a6b"],
+  ["gold", "Gold", "#ffcb4d"],
+  ["violet", "Violet", "#b69bff"],
+  ["mint", "Mint", "#5fe0b0"],
+  ["pink", "Pink", "#ff8fc0"],
+];
+export const CONTRASTS = [
+  ["standard", "Standard"],
+  ["strong", "Strong"],
+  ["bold", "Bold"],
+];
+// "palette" follows the Color theme. Defaults match the look before these options existed, except the two extras.
+export const COLOR_DEFAULTS = { bg: "palette", btn: "palette", contrast: "standard", sections: true, types: true };
+export const COLOR_PREVIOUS = { bg: "palette", btn: "palette", contrast: "standard", sections: false, types: false };
+const COLOR_VARS = ["--bg", "--surface", "--sheet", "--well", "--accent", "--ink", "--text", "--muted", "--nav"];
+const toRgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const mixHex = (a, b, t) =>
+  "#" +
+  toRgb(a)
+    .map((v, i) => Math.round(v + (toRgb(b)[i] - v) * t).toString(16).padStart(2, "0"))
+    .join("");
+export function readColors() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("rivals.colors") || "null");
+    return { ...COLOR_DEFAULTS, ...(saved || {}) };
+  } catch {
+    return { ...COLOR_DEFAULTS };
+  }
+}
+// Works out the page's background, card, button and text colors from the choices and sets them on the root.
+// With every choice left on "palette" and "standard", nothing is overridden: the Color theme shows exactly as before.
+export function applyColors(c, root = document.documentElement) {
+  for (const k of COLOR_VARS) root.style.removeProperty(k);
+  root.dataset.sections = c.sections ? "on" : "off";
+  root.dataset.typetint = c.types ? "on" : "off";
+  root.dataset.contrast = c.contrast;
+  if (c.bg === "palette" && c.btn === "palette" && c.contrast === "standard") return;
+  const dark = root.dataset.theme !== "light",
+    cs = getComputedStyle(root),
+    base = (name) => cs.getPropertyValue(name).trim().slice(0, 7);
+  const bgChoice = COLOR_BACKGROUNDS.find((b) => b[0] === c.bg)?.[2],
+    btnChoice = COLOR_BUTTONS.find((b) => b[0] === c.btn)?.[2];
+  const set = (k, v) => root.style.setProperty(k, v);
+  if (bgChoice || c.contrast !== "standard") {
+    const lift = { standard: 0.11, strong: 0.16, bold: 0.22 }[c.contrast];
+    if (dark) {
+      const bg = bgChoice || base("--bg");
+      if (bgChoice) {
+        set("--bg", bg);
+        set("--text", mixHex(bg, "#ffffff", 0.93));
+        set("--muted", mixHex(mixHex(bg, "#ffffff", 0.93), bg, 0.38));
+        set("--nav", bg + "ed");
+      }
+      set("--surface", mixHex(bg, "#ffffff", lift));
+      set("--sheet", mixHex(bg, "#ffffff", lift * 0.7));
+      set("--well", mixHex(bg, "#ffffff", lift + 0.07));
+    } else {
+      const col = bgChoice || base("--bg");
+      const bg = bgChoice ? mixHex(col, "#ffffff", 0.93) : col,
+        depth = { standard: 0.01, strong: 0.035, bold: 0.06 }[c.contrast];
+      if (bgChoice) {
+        set("--bg", bg);
+        set("--text", mixHex(col, "#000000", 0.15));
+        set("--muted", mixHex(mixHex(col, "#000000", 0.15), "#ffffff", 0.4));
+        set("--nav", mixHex(bg, "#ffffff", 0.5) + "ed");
+      }
+      set("--surface", mixHex(bg, "#000000", depth + 0.03));
+      set("--sheet", mixHex(bg, "#ffffff", 0.5));
+      set("--well", mixHex(bg, "#000000", depth + 0.06));
+    }
+  }
+  if (btnChoice) {
+    if (dark) {
+      set("--accent", btnChoice);
+      set("--ink", mixHex(bgChoice || base("--bg"), "#000000", 0.55));
+    } else {
+      set("--accent", mixHex(btnChoice, "#000000", 0.5));
+      set("--ink", "#fbfdff");
+    }
+  }
+}
+export function useColors() {
+  const [colors, setColors] = useState(readColors);
+  useEffect(() => {
+    const run = () => applyColors(colors);
+    run();
+    try {
+      localStorage.setItem("rivals.colors", JSON.stringify(colors));
+    } catch {}
+    // The Color theme and Light/Dark can change under us: recompute from the new palette.
+    const watch = new MutationObserver(run);
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-palette", "data-theme"] });
+    return () => watch.disconnect();
+  }, [colors]);
+  return [colors, setColors];
+}
+export function ColorOptions({ colors, onChange }) {
+  const set = (patch) => onChange({ ...colors, ...patch });
+  const swatches = (list, key, label) => (
+    <div className="color-swatches" role="radiogroup" aria-label={label}>
+      <button
+        type="button"
+        role="radio"
+        aria-checked={colors[key] === "palette"}
+        className={`color-swatch color-swatch-theme${colors[key] === "palette" ? " active" : ""}`}
+        onClick={() => set({ [key]: "palette" })}
+      >
+        Theme
+      </button>
+      {list.map(([id, name, hex]) => (
+        <button
+          key={id}
+          type="button"
+          role="radio"
+          aria-checked={colors[key] === id}
+          aria-label={name}
+          title={name}
+          className={`color-swatch${colors[key] === id ? " active" : ""}`}
+          style={{ background: hex }}
+          onClick={() => set({ [key]: id })}
+        />
+      ))}
+    </div>
+  );
+  const isPrevious = Object.keys(COLOR_PREVIOUS).every((k) => colors[k] === COLOR_PREVIOUS[k]);
+  return (
+    <section className="panel settings-card color-options">
+      <h2>Colors</h2>
+      <p className="muted">Mix a background with any button color. Pick Theme to follow your Color theme.</p>
+      <span className="eyebrow">BACKGROUND</span>
+      {swatches(COLOR_BACKGROUNDS, "bg", "Background color")}
+      <span className="eyebrow">BUTTONS AND HIGHLIGHTS</span>
+      {swatches(COLOR_BUTTONS, "btn", "Button color")}
+      <span className="eyebrow">CARD CONTRAST</span>
+      <div className="segmented" role="group" aria-label="Card contrast">
+        {CONTRASTS.map(([id, name]) => (
+          <button key={id} type="button" aria-pressed={colors.contrast === id} className={colors.contrast === id ? "active" : ""} onClick={() => set({ contrast: id })}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="card-toggle-head">
+        <h3>Color by section</h3>
+        <SettingSwitch hideLabel label="Color by section" checked={colors.sections} onChange={(sections) => set({ sections })} />
+      </div>
+      <p className="small muted">Pokémon, Pokédex, Expeditions, Battles and Research each get their own color.</p>
+      <div className="card-toggle-head">
+        <h3>Pokémon type tints</h3>
+        <SettingSwitch hideLabel label="Pokémon type tints" checked={colors.types} onChange={(types) => set({ types })} />
+      </div>
+      <p className="small muted">Pokémon cards pick up a soft tint from their type.</p>
+      <button type="button" className="btn ghost" disabled={isPrevious} onClick={() => onChange({ ...COLOR_PREVIOUS })}>
+        Restore the previous look
+      </button>
     </section>
   );
 }

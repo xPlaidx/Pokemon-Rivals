@@ -3,7 +3,7 @@ import { Icon } from "./art";
 import { spriteUrl } from "./sprites";
 import { speciesData } from "../shared/game-data.js";
 import {
-  SAFARI_AREAS, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, hasRun, safariFinds, safariCues,
+  SAFARI_AREAS, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_TRAVEL, hasRun, safariFinds, safariCues,
 } from "../shared/safari.js";
 
 const seenSet = (p) => new Set(p.pokedex?.seen || []);
@@ -26,9 +26,9 @@ const RARITY = { common: "Common", uncommon: "Uncommon", rare: "Rare" };
 function Hud({ run, onLeave, busy }) {
   return (
     <div className="safari-hud" role="status" aria-label="Safari run">
-      <span className="safari-stat" aria-label={`${run.searches} searches left`}>
+      <span className="safari-stat" aria-label={`${run.searches} steps left`}>
         <Icon name="explore" size={16} /> <b>{run.searches}</b>
-        <small>searches</small>
+        <small>steps</small>
       </span>
       <span className="safari-stat" aria-label={`${run.balls} Safari Balls left`}>
         <Icon name="ball" size={16} /> <b>{run.balls}</b>
@@ -49,8 +49,10 @@ function Entry({ p, busy, onStep }) {
       <h2>A short run, a few big decisions</h2>
       <ul className="safari-rules">
         <li><Icon name="ticket" size={18} /> One ticket buys a run.</li>
-        <li><Icon name="explore" size={18} /> {SAFARI_SEARCHES} searches: pick an area, search, switch areas any time.</li>
-        <li><Icon name="ball" size={18} /> {SAFARI_BALLS} Safari Balls. No battles: your party stays out of it.</li>
+        <li><Icon name="explore" size={18} /> {SAFARI_SEARCHES} steps. Every walk or cast spends one, and not every one turns up a Pokémon: you may find items lying around, or nothing.</li>
+        <li><Icon name="explore" size={18} /> Heading to a different area costs {SAFARI_TRAVEL} extra step.</li>
+        <li><Icon name="spark" size={18} /> Sometimes the grass rustles hard: a rarer Pokémon is more likely.</li>
+        <li><Icon name="ball" size={18} /> {SAFARI_BALLS} Safari Balls. No battles: your party stays out of it. The Warden rewards what you catch.</li>
         <li><Icon name="spark" size={18} /> Bait calms a Pokémon but makes it harder to catch. Rocks make it easier to catch but it may bolt.</li>
       </ul>
       <button type="button" className="btn primary" disabled={busy || noTicket} onClick={() => onStep("start")}>
@@ -68,6 +70,8 @@ function RunHome({ p, run, busy, onStep }) {
   const finds = safariFinds(area, mode);
   const seen = seenSet(p);
   const rareHere = finds.filter((f) => f.rarity === "rare");
+  const travel = run.report.searches > 0 && run.area !== area ? SAFARI_TRAVEL : 0,
+    cost = 1 + travel;
   return (
     <>
       <Hud run={run} busy={busy} onLeave={() => onStep("leave")} />
@@ -102,9 +106,10 @@ function RunHome({ p, run, busy, onStep }) {
         {rareHere.length > 0 && <p className="small safari-rare">Rare here: {rareHere.map((f) => (seen.has(speciesData(f.species)?.id) ? nameOf(f.species) : "???")).join(", ")}</p>}
       </section>
       <p className="safari-log" role="status">{run.log}</p>
-      <button type="button" className="btn primary safari-search" disabled={busy || run.searches < 1} onClick={() => onStep("search", { area, mode })}>
-        <Icon name="explore" size={18} /> {SAFARI_MODES[mode].verb} · {run.searches} left
+      <button type="button" className="btn primary safari-search" disabled={busy || run.searches < cost} onClick={() => onStep("search", { area, mode })}>
+        <Icon name="explore" size={18} /> {SAFARI_MODES[mode].verb} · {cost} {cost > 1 ? "steps" : "step"} · {run.searches} left
       </button>
+      {travel > 0 && <p className="small muted safari-travel">Going to {info.name} costs {SAFARI_TRAVEL} extra step.{run.searches < cost ? " Not enough steps left: stay in the current area for the last one." : ""}</p>}
     </>
   );
 }
@@ -126,6 +131,7 @@ function Encounter({ p, run, busy, onStep }) {
         <div className="safari-stage">
           <Pic species={mon.species} known={enc.known} shiny={mon.shiny} size={112} />
         </div>
+        {enc.rustle && <span className="safari-cue bolt-1">Rustling grass</span>}
         <h2>
           {enc.known ? nameOf(mon.species) : "???"} {enc.known && mon.shiny && <span aria-label="Shiny">✦</span>}
         </h2>
@@ -176,7 +182,7 @@ function Group({ title, items, render }) {
 }
 function Report({ run, busy, onStep }) {
   const r = run.report;
-  const reasons = { balls: "You ran out of Safari Balls.", searches: "You used all your searches.", left: "You left the Safari Zone." };
+  const reasons = { balls: "You ran out of Safari Balls.", searches: "You used all your steps.", left: "You left the Safari Zone." };
   // A Pokémon you had never seen is a new sighting; the rest that got away are listed separately.
   const sightings = grouped(r.escaped.filter((c) => c.sighting)),
     gotAway = grouped(r.escaped.filter((c) => !c.sighting));
@@ -187,7 +193,7 @@ function Report({ run, busy, onStep }) {
       <h2>Safari run complete</h2>
       <p className="muted">{reasons[run.endReason] || ""}</p>
       <dl className="safari-report-stats">
-        <div><dt>Searches</dt><dd>{r.searches}</dd></div>
+        <div><dt>Steps</dt><dd>{r.searches}</dd></div>
         <div><dt>Balls thrown</dt><dd>{r.balls}</dd></div>
         <div><dt>Caught</dt><dd>{r.catches.length}</dd></div>
       </dl>
@@ -224,7 +230,19 @@ function Report({ run, busy, onStep }) {
           </li>
         )}
       />
-      {!r.catches.length && !r.escaped.length && <p className="muted">Nothing turned up this time.</p>}
+      {r.finds?.length > 0 && (
+        <section className="safari-report-group">
+          <h3>Found along the way</h3>
+          <ul className="safari-report-list">{r.finds.map((t, i) => <li key={`f${i}`}><strong>{t}</strong></li>)}</ul>
+        </section>
+      )}
+      {r.warden?.text && (
+        <section className="safari-report-group">
+          <h3>From the Warden</h3>
+          <ul className="safari-report-list"><li><strong>{r.warden.text}</strong><small>A thank-you for your catches</small></li></ul>
+        </section>
+      )}
+      {!r.catches.length && !r.escaped.length && !r.finds?.length && <p className="muted">Nothing turned up this time.</p>}
       <button type="button" className="btn primary" disabled={busy} onClick={() => onStep("close")}>
         Done
       </button>

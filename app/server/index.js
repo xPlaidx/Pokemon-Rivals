@@ -1065,7 +1065,7 @@ app.post("/api/expedition", (req, res) => {
   const entry = beginWild(p);
   res.json({ player: player(p), battle: localView(entry) });
 });
-// ── Safari Zone: a short run (12 searches, 10 Safari Balls), no battles ──
+// ── Safari Zone: a short run (15 steps, 12 Safari Balls), no battles ──
 const safari = (work) => (req, res) => {
   try {
     work(req.p, req.body ?? {});
