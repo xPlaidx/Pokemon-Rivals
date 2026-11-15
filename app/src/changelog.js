@@ -3,6 +3,16 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.13",
+    items: [
+      "Home has a new Battle Requests card at the very top when a friend challenges you, with Battle and Decline buttons.",
+      "Your record against each friend is shown under their name in words, like \"1 win, 2 losses\".",
+      "The Battles tab is tidier: Add a friend and Battle with a code fold away until you need them, and there is one rules switch.",
+      "Research: newly unlocked projects get the green dot, and Oak's requests now sit above the research projects since they are timed.",
+      "The test notification button now shows the time it was sent.",
+    ],
+  },
+  {
     version: "0.1.12",
     items: [
       "Battles start faster: the screen wipe now begins the moment you tap while the battle is prepared behind it, and both Pokémon's pictures are loaded during the wipe.",

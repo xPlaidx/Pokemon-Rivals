@@ -9,7 +9,9 @@ const ago = (t, now = Date.now()) => {
   if (h < 48) return `Active ${h}h ago`;
   return `Active ${Math.round(h / 24)}d ago`;
 };
-const recordText = (r) => (r && r.wins + r.losses > 0 ? `${r.wins}W · ${r.losses}L` : "");
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+// "1 win, 2 losses" against one opponent; empty until they have battled.
+export const recordText = (r) => (r && r.wins + r.losses > 0 ? `${plural(r.wins, "win")}, ${plural(r.losses, "loss").replace("losss", "losses")}` : "");
 const modeLabel = (mode) => (mode === "rental" ? "Level 50 rentals" : "Owned party");
 
 // Challenges that friends have sent to this trainer: one tap to accept and battle.
@@ -43,17 +45,15 @@ export function FriendsPanel({ myName, onCopyName, data, rental, setRental, busy
   const [name, setName] = useState("");
   const [confirming, setConfirming] = useState("");
   const { friends, incoming, outgoing } = data;
-  const total = friends.reduce((t, f) => ({ wins: t.wins + (f.record?.wins || 0), losses: t.losses + (f.record?.losses || 0) }), { wins: 0, losses: 0 });
   return (
     <section className="panel friends-panel">
       <div className="panel-heading">
         <h3>Friends</h3>
-        <span className="friends-summary">
-          {recordText(total) && <small className="record" title="Your friend-battle record">{recordText(total)}</small>}
-          <span className="status-chip">{friends.length}</span>
-        </span>
+        <span className="status-chip">{friends.length}</span>
       </div>
 
+      <details className="friends-add" open={friends.length === 0}>
+        <summary>Add a friend</summary>
       {myName && (
         <div className="my-friend-name">
           <span>
@@ -95,6 +95,8 @@ export function FriendsPanel({ myName, onCopyName, data, rental, setRental, busy
         </label>
       </form>
 
+      </details>
+
       {incoming.length > 0 && (
         <div className="friend-requests" aria-label="Friend requests">
           <span className="eyebrow">FRIEND REQUESTS</span>
@@ -118,7 +120,7 @@ export function FriendsPanel({ myName, onCopyName, data, rental, setRental, busy
         </div>
       )}
 
-      {friends.length > 0 && (
+      {(
         <div className="mode-pick" role="group" aria-label="Battle rules for challenges">
           <button type="button" className={!rental ? "active" : ""} aria-pressed={!rental} onClick={() => setRental(false)}>
             Owned party
@@ -137,13 +139,11 @@ export function FriendsPanel({ myName, onCopyName, data, rental, setRental, busy
               <div className="friend-row" key={f.name}>
                 <span className="avatar" aria-hidden="true">{f.name[0]}</span>
                 <span className="friend-name">
-                  <strong>
-                    {f.name}
-                    {recordText(f.record) && <b className="record" title={`Your record against ${f.name}`}>{recordText(f.record)}</b>}
-                  </strong>
+                  <strong>{f.name}</strong>
                   <small className={f.online ? "presence online" : "presence"}>
                     <i aria-hidden="true" /> {f.online ? "Online" : ago(f.lastSeen)}
                   </small>
+                  <small className="record-line">{recordText(f.record) || "No battles yet"}</small>
                 </span>
                 <span className="friend-actions">
                   {confirming === f.name ? (

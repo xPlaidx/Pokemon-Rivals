@@ -1943,6 +1943,15 @@ function App() {
             <>
               {page === "home" && (
                 <HomeDashboard
+                  battleRequests={alerts.challenges}
+                  onAcceptBattle={(c) => {
+                    setAlerts((a) => ({ ...a, challenges: a.challenges.filter((x) => x.id !== c.id) }));
+                    acceptInvite(c);
+                  }}
+                  onDeclineBattle={(c) => {
+                    setAlerts((a) => ({ ...a, challenges: a.challenges.filter((x) => x.id !== c.id) }));
+                    declineInvite(c);
+                  }}
                   newExchanges={newExchanges}
                   newLab={newness.projects.length}
                   newQuests={newness.quests.length}
@@ -3311,23 +3320,14 @@ function App() {
                     onRemove={removeFriend}
                     onChallenge={challengeFriend}
                   />
+                  <details className="panel battle-code-card">
+                    <summary>Battle with a code</summary>
                   <div className="friends-layout">
-                    <section className="panel challenge-panel">
-                      <span className="eyebrow">
-                        MAKE IT A FRIENDLY RIVALRY
-                      </span>
+                    <section className="challenge-panel">
                       <h2>Create a challenge</h2>
                       <p className="muted">
                         Share a private code. Both trainers must accept before the battle starts.
                       </p>
-                      <div className="mode-pick" role="group" aria-label="Battle rules">
-                        <button type="button" className={!rental ? "active" : ""} aria-pressed={!rental} onClick={() => setRental(false)}>
-                          Owned party
-                        </button>
-                        <button type="button" className={rental ? "active" : ""} aria-pressed={rental} onClick={() => setRental(true)}>
-                          Level 50 rentals
-                        </button>
-                      </div>
                       <p className="small muted mode-note">
                         {rental
                           ? "Equal level 50 starter teams. Both players opt in."
@@ -3341,14 +3341,9 @@ function App() {
                       >
                         Create challenge
                       </Button>
-                      <p className="small muted">
-                        Rental teams use three preset starters in this alpha.
-                        Full unrestricted selection comes later.
-                      </p>
                     </section>
                     <div>
-                      <section className="panel join-panel">
-                        <span className="eyebrow">GOT AN INVITE?</span>
+                      <section className="join-panel">
                         <h2>Join a friend</h2>
                         <form onSubmit={joinRoom}>
                           <label>
@@ -3377,14 +3372,10 @@ function App() {
                       </section>
                     </div>
                   </div>
-                  <section className="challenge-list">
+                  </details>
+                  {myRooms.length > 0 && <section className="challenge-list">
                     <h3>Your challenges</h3>
-                    {!myRooms.length ? (
-                      <p className="muted">
-                        No open challenges yet. Your next rival is one code
-                        away.
-                      </p>
-                    ) : (
+                    {!myRooms.length ? null : (
                       myRooms.map((r) => (
                         <section className="panel room-card" key={r.id}>
                           <div>
@@ -3482,14 +3473,13 @@ function App() {
                         </section>
                       ))
                     )}
-                  </section>
+                  </section>}
                   <div className="info-bar">
                     <Icon name="ticket" />
                     <p>
                       First five completed friend battles per UTC day: both
                       trainers get a ticket and EXP; winners earn larger item and
-                      EXP rewards. Rooms and active battles reset when the server
-                      restarts.
+                      EXP rewards.
                     </p>
                   </div>
                 </>

@@ -44,7 +44,7 @@ export async function sendTestPush(api) {
     const r = await api("push/test", {});
     if (r?.reason === "not-configured") return "Push isn't set up on the game server yet.";
     if (r?.reason === "no-device") return "This phone isn't registered for push yet. Turn App Notifications on, allow notifications in iOS Settings, then try again.";
-    if (r?.ok) return "Sent. It should arrive in a few seconds (it won't show while Rivals is open, so leave the app first).";
+    if (r?.ok) return `Sent at ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}. It should arrive in a few seconds (it won't show while Rivals is open, so leave the app first).`;
     return `Apple didn't accept it${r?.failures?.length ? ` (${r.failures[0]})` : ""}. Check the server's push setup.`;
   } catch (e) {
     return e?.message || "Couldn't reach the server.";

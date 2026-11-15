@@ -127,7 +127,14 @@ const sessions = createSessionStore(db);
 const mail = configureEmailCodes(dataDir);
 const emailCodes = mail && createEmailCodes(db, mail);
 // Push notifications to phones (friend requests and challenges) when an APNs key is set up; see server/push.js.
-const push = createPush(db, configurePush(dataDir));
+// A mistake in the push settings must never take the game server down: report it and run without push.
+let pushConfig = null;
+try {
+  pushConfig = configurePush(dataDir);
+} catch (error) {
+  console.error(`Push notifications are off: ${error.message}`);
+}
+const push = createPush(db, pushConfig);
 const ota = createOta({ dataDir });
 // New builds published to Edith are announced to phones that asked for update pushes (see server/update-announcer.js).
 const announcer = createUpdateAnnouncer({ dataDir, ota, push });
@@ -681,6 +688,7 @@ app.post("/api/rooms/:id/decline", (req, res) => {
 app.post("/api/push/register", (req, res) => {
   const token = String(req.body?.token ?? "");
   if (!/^[0-9a-f]{64,200}$/i.test(token)) return fail(res, 400, "That is not a valid device token.");
+  console.log(`Push register from phone ...${token.slice(-6)}`);
   push.register(req.p.name, token.toLowerCase(), { friends: req.body?.friends !== false, updates: req.body?.updates !== false });
   res.sendStatus(204);
 });
@@ -694,7 +702,8 @@ app.post("/api/push/test", async (req, res) => {
   if (Date.now() - (lastPushTest.get(name) || 0) < 10000) return fail(res, 429, "Wait a few seconds before sending another test.");
   lastPushTest.set(name, Date.now());
   const results = await push.notifyOwn(name, { title: "Rivals test", body: "Push notifications are working.", screen: "home" });
-  res.json({ ok: results.some((r) => r.status === 200), sent: results.length, failures: results.filter((r) => r.status !== 200).map((r) => r.reason || r.status) });
+  // ok only when Apple accepted it for every registered phone, so a stale or rejected token is reported, not hidden.
+  res.json({ ok: results.every((r) => r.status === 200), sent: results.length, failures: results.filter((r) => r.status !== 200).map((r) => r.reason || r.status) });
 });
 app.post("/api/push/unregister", (req, res) => {
   const token = String(req.body?.token ?? "").toLowerCase();

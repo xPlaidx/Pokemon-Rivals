@@ -453,7 +453,40 @@ function ReadyCard({ rows }) {
     </section>
   );
 }
+// Open friend challenges. They are time-sensitive, so this card sits above every other Home card.
+function BattleRequests({ requests, busy, onAccept, onDecline }) {
+  return (
+    <section className="panel battle-requests" aria-label="Battle Requests">
+      <span className="home-card-label">
+        <Icon name="battle" size={20} />
+        Battle Requests
+        <span className="card-new-dot" aria-hidden="true" />
+      </span>
+      {requests.map((r) => (
+        <div className="battle-request-row" key={r.id}>
+          <span className="avatar" aria-hidden="true">{r.host[0]}</span>
+          <span className="battle-request-text">
+            <strong>{r.host} challenged you!</strong>
+            <small>{r.mode === "rental" ? "Level 50 rentals" : "Owned party"}</small>
+          </span>
+          <span className="battle-request-actions">
+            <button type="button" className="btn primary" disabled={busy} onClick={() => onAccept(r)}>
+              Battle
+            </button>
+            <button type="button" className="btn ghost" disabled={busy} onClick={() => onDecline(r)}>
+              Decline
+            </button>
+          </span>
+        </div>
+      ))}
+    </section>
+  );
+}
 export function HomeDashboard({
+  battleRequests = [],
+  onAcceptBattle,
+  onDeclineBattle,
+  busy,
   newExchanges = 0,
   newLab = 0,
   newQuests = 0,
@@ -822,7 +855,12 @@ export function HomeDashboard({
             ))}
           </div>
         ) : (
-          ordered.map(([id, , node]) => <React.Fragment key={id}>{node}</React.Fragment>)
+          <>
+            {battleRequests.length > 0 && !guest && !p.simulated && (
+              <BattleRequests requests={battleRequests} busy={busy} onAccept={onAcceptBattle} onDecline={onDeclineBattle} />
+            )}
+            {ordered.map(([id, , node]) => <React.Fragment key={id}>{node}</React.Fragment>)}
+          </>
         )}
         {editing && hiddenCards.length > 0 && (
           <section className="panel home-edit-hidden">

@@ -131,6 +131,8 @@ export function createPush(db, config, { now = Date.now, log = console } = {}) {
       rows.map(async ({ token }) => {
         try {
           const result = await transport(token, payload, token, { collapseId });
+          // One line per phone (only the last 6 characters of its token), so "sent but nothing arrived" can be traced.
+          log.log?.(`Push ${kind || "alert"} to ...${token.slice(-6)}: ${result.status}${result.reason ? ` ${result.reason}` : ""}`);
           if (result.status === 410 || DEAD.has(result.reason)) drop.run(token);
           else if (result.status !== 200) log.error?.(`Push failed (${result.status} ${result.reason || ""})`);
           return result;

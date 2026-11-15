@@ -247,8 +247,10 @@ export default function OakLab({
             )}
             <Icon name="chevron" size={16} />
           </button>
+          <OakRequests player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />
           {next && (
             <section className="panel lab-next" aria-label="Next up">
+            {freshNow.current.includes(next.id) && <span className="card-new-dot" role="status" aria-label="New research" />}
               <span className="quest-reward-label">Next up</span>
               <div className="lab-next-head">
                 <ProjectIcon g={next} size={40} />
@@ -278,7 +280,6 @@ export default function OakLab({
               )}
             </section>
           )}
-          <OakRequests player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />
           <h2 className="lab-section-title">Research projects</h2>
           <div className="lab-projects">
             {PROJECT_TRACKS.map((t) => {
@@ -307,6 +308,7 @@ export default function OakLab({
                     const funded = p.oak?.projects[g.id] || 0;
                     return (
                       <section className="panel lab-project" key={g.id}>
+                        {freshNow.current.includes(g.id) && <span className="card-new-dot" role="status" aria-label="New research" />}
                         <div className="lab-project-head">
                           <ProjectIcon g={g} size={34} />
                           <div>

@@ -2,6 +2,14 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.13 (Nov 14, 2026)
+
+- Home has a new Battle Requests card at the very top when a friend challenges you, with Battle and Decline buttons.
+- Your record against each friend is shown under their name in words, like "1 win, 2 losses".
+- The Battles tab is tidier: Add a friend and Battle with a code fold away until you need them, and there is one rules switch.
+- Research: newly unlocked projects get the green dot, and Oak's requests now sit above the research projects since they are timed.
+- The test notification button now shows the time it was sent.
+
 ## Beta 0.1.12 (Nov 14, 2026)
 
 - Battles start faster: the screen wipe now begins the moment you tap while the battle is prepared behind it, and both Pokémon's pictures are loaded during the wipe.
