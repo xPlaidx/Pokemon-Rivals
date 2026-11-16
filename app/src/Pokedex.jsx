@@ -12,7 +12,7 @@ const entries = Object.values(catalog.pokemon).sort(
 );
 const searchKey = (value) =>
   value.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
-export default function Pokedex({ player, initialSelected = null, onBack, onPosition }) {
+export default function Pokedex({ player, initialSelected = null, onBack, onPosition, switcher = null }) {
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState("All"),
     [selected, setSelected] = useState(initialSelected),
@@ -257,6 +257,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
           </span>
         </div>
       </header>
+      {switcher}
       <label className="dex-search">
         <span className="sr-only">Find a Pokémon</span>
         <input

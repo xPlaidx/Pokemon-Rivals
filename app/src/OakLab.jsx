@@ -213,15 +213,6 @@ export default function OakLab({
               "You buy with Pokédollars, earned from battles, Oak's requests and battle goals.",
             ]}
           />
-          <button className="btn secondary open-exchange" onClick={() => onOpenMart?.()}>
-            <Icon name="bag" size={20} /> Poké Mart
-            {newExchanges > 0 && (
-              <span className="exchange-new-badge" role="status">
-                {newExchanges} new
-              </span>
-            )}
-            <Icon name="chevron" size={16} />
-          </button>
           <OakRequests player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />
           {next && (
             <section className="panel lab-next" aria-label="Next up">

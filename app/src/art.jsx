@@ -115,6 +115,8 @@ export const iconPaths = {
     "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75",
   battle:
     "M4 3h4l11 11-4 4L4 7V3 M20 3h-4l-4 4 M20 3v4l-5 5 M5 14l5 5 M14 14l5 5 M3 21l4-4 M17 17l4 4 M3 18l3 3 M18 21l3-3",
+  // Poké Mart: a little shop front with an awning.
+  mart: "M4 9l1.5-5h13L20 9 M4 9a2.67 2.67 0 0 0 5.33 0 2.67 2.67 0 0 0 5.34 0 2.67 2.67 0 0 0 5.33 0 M5 11.5V20h14v-8.5 M10 20v-5h4v5",
   bag: "M8 6V5a4 4 0 0 1 8 0v1 M7 6h10a3 3 0 0 1 3 3v11H4V9a3 3 0 0 1 3-3 M8 12h8v5H8z M10 9h4",
   arrow: "M5 12h14 M13 6l6 6-6 6",
   ticket: "M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z M15 6v12",
@@ -129,7 +131,7 @@ export const iconPaths = {
   down: "m6 9 6 6 6-6",
   exit: "M9 4H4v16h5 M10 12h11 M16 7l5 5-5 5",
   shiny:
-    "m9 3 2 5 5 2-5 2-2 5-2-5-5-2 5-2z M18 14l1.3 3.2L22 18.5l-2.7 1.3L18 23l-1.3-3.2L14 18.5l2.7-1.3z",
+    "m9 4 2 5 5 2-5 2-2 5-2-5-5-2 5-2z M18 14l1.3 3.2L22 18.5l-2.7 1.3L18 23l-1.3-3.2L14 18.5l2.7-1.3z M19 1.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z",
   spark: "m12 3 2 6 7 3-7 2-2 7-2-7-7-2 7-3z",
   chevron: "m9 5 7 7-7 7",
   info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5 M12 7.5h.01",
@@ -137,15 +139,18 @@ export const iconPaths = {
   shield: "m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z",
   ball: "M3 12h18 M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0",
 };
-// The shiny marker: two four-point sparkles, a large one and a small one.
+// The shiny marker: three four-point sparkles, a large one, a medium one and a small one.
 const SPARKLE = "M12 0C12.9 7.3 16.7 11.1 24 12C16.7 12.9 12.9 16.7 12 24C11.1 16.7 7.3 12.9 0 12C7.3 11.1 11.1 7.3 12 0Z";
 export function ShinyMark({ size = "0.95em", title = "Shiny" }) {
   return (
     <svg className="shiny-mark" width={size} height={size} viewBox="0 0 24 24" role="img" aria-label={title}>
-      <g transform="translate(0 7) scale(0.7)">
+      <g transform="translate(0 6) scale(0.66)">
         <path d={SPARKLE} fill="currentColor" />
       </g>
-      <g transform="translate(14 0) scale(0.4)">
+      <g transform="translate(14 0) scale(0.42)">
+        <path d={SPARKLE} fill="currentColor" />
+      </g>
+      <g transform="translate(16.5 15.5) scale(0.3)">
         <path d={SPARKLE} fill="currentColor" />
       </g>
     </svg>

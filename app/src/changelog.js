@@ -3,6 +3,19 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.37",
+    items: [
+      "The Poké Mart has its own tab, and the Pokédex now lives in My Pokémon next to Party and Collection.",
+      "Poké Mart: just All, TMs, Vitamins and Sell, with Expedition Tickets at the top; compact one-line items, and you pick how many in the Buy/Sell popup.",
+      "Your Pokédollars now sit right beside your tickets, in the header and on every location.",
+      "Home: the Daily/Weekly rings are gone from the header; tap Daily or Weekly on the Journal card to jump straight to those quests. The Eggs card has bigger eggs and rings and no percentages.",
+      "Shiny hunting: \"Track\" is now \"Hunt\"; stop a hunt from the Shiny hunt card or page; the shiny icon has three sparkles.",
+      "Hunt mode: Explore says \"Hunt\" with your target's picture; running turns Hunt mode off instead of starting another battle; exploring somewhere your target can't be found asks before dropping the hunt; the Hunt mode marker is just the shiny icon.",
+      "The tab bar shrinks and grows more gently while scrolling.",
+      "Location pages: the name stays on one line and the spacing is even; while hunting, the places to find your target scroll sideways like Up next.",
+    ],
+  },
+  {
     version: "0.1.36",
     items: [
       "The tab bar now shrinks while you scroll down and comes back to full size when you scroll up, reach the top or change tab.",

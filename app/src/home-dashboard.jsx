@@ -19,7 +19,7 @@ import { eggStatus, eggSpeed, incubatorSlots } from "../shared/eggs.js";
 import { trainerLevel, trainerThreshold, newAreas } from "../shared/trainer-progress.js";
 import { CountUp } from "./premium";
 import { FriendAvatar } from "./Friends";
-function JournalCountdown({ daily, weekly }) {
+function JournalCountdown({ daily, weekly, onOpen }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -49,18 +49,26 @@ function JournalCountdown({ daily, weekly }) {
       role="timer"
       aria-label="Journal refresh"
     >
-      <span className="journal-countdown-row">
-        <span>
-          Daily <b>{format(tomorrow)}</b>
-        </span>
-        {daily?.total > 0 && <i className="journal-bar" aria-hidden="true"><s style={{ width: `${(100 * daily.done) / daily.total}%` }} /></i>}
-      </span>
-      <span className="journal-countdown-row">
-        <span>
-          Weekly <b>{format(+week)}</b>
-        </span>
-        {weekly?.total > 0 && <i className="journal-bar" aria-hidden="true"><s style={{ width: `${(100 * weekly.done) / weekly.total}%` }} /></i>}
-      </span>
+      {[
+        ["daily", "Daily", daily, format(tomorrow)],
+        ["weekly", "Weekly", weekly, format(+week)],
+      ].map(([id, label, q, left]) => (
+        <button
+          key={id}
+          type="button"
+          className="journal-countdown-row"
+          aria-label={`${label} quests: ${q?.done || 0} of ${q?.total || 0} done, refreshes in ${left}. Open ${label} quests`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpen?.(id);
+          }}
+        >
+          <span>
+            {label} <b>{left}</b>
+          </span>
+          {q?.total > 0 && <i className="journal-bar" aria-hidden="true"><s style={{ width: `${(100 * q.done) / q.total}%` }} /></i>}
+        </button>
+      ))}
     </span>
   );
 }
@@ -642,6 +650,7 @@ export function HomeDashboard({
   p,
   guest,
   onChain,
+  onStopHunt,
   onGoals,
   onNext,
   onSafari,
@@ -823,16 +832,12 @@ export function HomeDashboard({
     ),
     journal: (
         <div className="home-research-row home-research-solo">
-          <button
-            className="panel home-quests-link"
-            aria-label="Open research quests"
-            onClick={() => onQuests("daily")}
-          >
-            <span className="home-card-label">
+          <div className="panel home-quests-link" onClick={() => onQuests("daily")}>
+            <button type="button" className="home-card-label home-card-label-button" aria-label="Open the Journal" onClick={(e) => { e.stopPropagation(); onQuests("daily"); }}>
               <Icon name="journal" size={20} />
               Journal
               <Icon className="home-disclosure" name="chevron" size={16} />
-            </span>
+            </button>
             {(newQuests > 0 || ready > 0) && (
               <span
                 className="card-new-dot"
@@ -849,8 +854,9 @@ export function HomeDashboard({
                 const g = questGoals(p, "weekly");
                 return { done: g.filter((x) => x.value >= x.target).length, total: g.length };
               })()}
+              onOpen={onQuests}
             />
-          </button>
+          </div>
         </div>
     ),
     goals: (() => {
@@ -905,12 +911,17 @@ export function HomeDashboard({
         hunt = p.hunt || {},
         charm = (p.items?.shinycharm || 0) > 0;
       return (
-        <button className="panel home-party-card home-activity-card home-chain" aria-label="Shiny hunt" onClick={onChain}>
-          <span className="home-card-label">
+        <div className="panel home-party-card home-activity-card home-chain" onClick={onChain}>
+          <button type="button" className="home-card-label home-card-label-button" aria-label="Open Shiny hunt" onClick={(e) => { e.stopPropagation(); onChain(); }}>
             <Icon name="shiny" size={20} />
             Shiny hunt
             <Icon className="home-disclosure" name="chevron" size={16} />
-          </span>
+          </button>
+          {target && onStopHunt && (
+            <button type="button" className="home-chain-stop" aria-label={`Stop hunting ${target}`} onClick={(e) => { e.stopPropagation(); onStopHunt(); }}>
+              Stop
+            </button>
+          )}
           {target ? (
             <>
               <span className="home-chain-detail">
@@ -932,7 +943,7 @@ export function HomeDashboard({
               <strong>Choose your Pokémon</strong>
             </span>
           )}
-        </button>
+        </div>
       );
     })(),
     bag: <BagFavorites p={p} onItems={onItems} onItem={onItem} limit={layout.sizes.bag === "half" ? 2 : 3} />,
@@ -976,9 +987,9 @@ export function HomeDashboard({
                       <circle cx="22" cy="22" r="19" className="track" />
                       <circle cx="22" cy="22" r="19" className="fill" strokeDasharray={`${2 * Math.PI * 19 * x.s.progress} ${2 * Math.PI * 19}`} transform="rotate(-90 22 22)" />
                     </svg>
-                    <EggArt tier={x.egg.tier} size={26} />
+                    <EggArt tier={x.egg.tier} size={34} />
                   </span>
-                  <small className="home-incubator-info">{x.s.ready ? "Ready" : `${Math.round(x.s.progress * 100)}%`}</small>
+                  {x.s.ready && <small className="home-incubator-info">Ready</small>}
                 </span>
               ) : (
                 <span className="home-incubator empty" key={`e${i}`} aria-hidden="true">

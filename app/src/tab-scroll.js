@@ -1,7 +1,7 @@
-// When the tab bar shrinks (Instagram-style): after 12px of scrolling down it goes compact, after 12px
+// When the tab bar shrinks (Instagram-style): after 24px of scrolling down it goes compact, after 24px
 // back up it grows again, and it is always full size near the top. Settling back from the rubber-band
 // overscroll past the end of a page (iOS reports positions beyond the end) doesn't count as scrolling up.
-export const TAB_SCROLL_TRAVEL = 12;
+export const TAB_SCROLL_TRAVEL = 24;
 export const TAB_SCROLL_TOP = 24;
 export function tabScrollStep(state, y, end) {
   y = Math.max(0, y);

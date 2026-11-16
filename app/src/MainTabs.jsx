@@ -26,7 +26,8 @@ export default function MainTabs({ tabs, active, onSelect, badges = {}, live = {
   useEffect(() => setCompact(false), [active]);
   useLayoutEffect(() => {
     const state = spring.current;
-    const update = () => {
+    // `snap`: the bar itself is resizing (scroll shrink), so the highlight follows it exactly.
+    const update = (snap = false) => {
       if (gesture.current?.moving) return;
       const target = [...nav.current.querySelectorAll("[data-tab]")].find(
         (button) => button.dataset.tab === (preview || active),
@@ -42,6 +43,7 @@ export default function MainTabs({ tabs, active, onSelect, badges = {}, live = {
         lens.current.style.transform = `translate3d(${state.x}px,${y}px,0)`;
       };
       if (
+        snap === true ||
         state.x === null ||
         matchMedia("(prefers-reduced-motion: reduce)").matches
       ) {
@@ -67,7 +69,7 @@ export default function MainTabs({ tabs, active, onSelect, badges = {}, live = {
       state.frame = requestAnimationFrame(tick);
     };
     update();
-    const resize = new ResizeObserver(update);
+    const resize = new ResizeObserver(() => update(true));
     resize.observe(nav.current);
     return () => {
       resize.disconnect();

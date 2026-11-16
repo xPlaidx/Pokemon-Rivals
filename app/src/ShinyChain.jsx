@@ -8,7 +8,7 @@ import {
   SHINY_CHARM_MULTIPLIER,
 } from "../shared/trainer-actions.js";
 import { ItemIcon } from "./item-art";
-export default function ShinyChain({ player: p, busy, onTrack, back }) {
+export default function ShinyChain({ player: p, busy, onTrack, onStop, back }) {
   const [query, setQuery] = useState("");
   const [pending, setPending] = useState(null);
   const owned = [...new Set(p.party.map((c) => c.species))].sort((a, b) =>
@@ -28,13 +28,16 @@ export default function ShinyChain({ player: p, busy, onTrack, back }) {
           <>
             <Sprite species={p.huntTarget} shiny size={72} />
             <div>
-              <small>Currently tracking</small>
+              <small>Currently hunting</small>
               <h2>{p.huntTarget}</h2>
               <strong>{chainCountFor(p)} caught in this chain</strong>
             </div>
+            <button type="button" className="btn secondary chain-stop" disabled={busy || !!p.encounter} onClick={onStop}>
+              Stop hunting
+            </button>
           </>
         ) : (
-          <p>Choose a Pokémon you own to start tracking.</p>
+          <p>Choose a Pokémon you own to start hunting.</p>
         )}
       </section>
       {hasShinyCharm(p) && (
@@ -52,8 +55,8 @@ export default function ShinyChain({ player: p, busy, onTrack, back }) {
         </section>
       )}
       <p className="small muted">
-        Tap a Pokémon to track it. Changing species starts a new active chain.
-        Idle expeditions preserve it and share the tracked species’ boost.
+        Tap a Pokémon to hunt it. Changing species starts a new active chain.
+        Idle expeditions preserve it and share the hunted species’ boost.
       </p>
       <label>
         Find a Pokémon
@@ -83,7 +86,7 @@ export default function ShinyChain({ player: p, busy, onTrack, back }) {
               <strong>{species}</strong>
               {p.huntTarget === species && (
                 <span className="tracking-badge">
-                  <Icon name="check" size={15} /> Tracking
+                  <Icon name="check" size={15} /> Hunting
                 </span>
               )}
             </button>
@@ -91,7 +94,7 @@ export default function ShinyChain({ player: p, busy, onTrack, back }) {
       </div>
       <p className="small muted">
         Only active catches build the chain. Fleeing, an active encounter
-        without a catch, catching another species or changing tracking resets
+        without a catch, catching another species or changing your hunt resets
         it. Failed throws and practice battles preserve it.
       </p>
       {pending && (
@@ -106,9 +109,9 @@ export default function ShinyChain({ player: p, busy, onTrack, back }) {
             className="panel modal"
             role="dialog"
             aria-modal="true"
-            aria-label="Change tracked Pokémon"
+            aria-label="Change hunted Pokémon"
           >
-            <h2>Track {pending}?</h2>
+            <h2>Hunt {pending}?</h2>
             <p>This resets your current {p.huntTarget} chain.</p>
             <div className="button-row">
               <button
@@ -116,7 +119,7 @@ export default function ShinyChain({ player: p, busy, onTrack, back }) {
                 autoFocus
                 onClick={() => setPending(null)}
               >
-                Keep tracking
+                Keep hunting
               </button>
               <button
                 className="btn primary"

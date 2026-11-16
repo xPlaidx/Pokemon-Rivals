@@ -2,6 +2,17 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.37 (Nov 16, 2026)
+
+- The Poké Mart has its own tab, and the Pokédex now lives in My Pokémon next to Party and Collection.
+- Poké Mart: just All, TMs, Vitamins and Sell, with Expedition Tickets at the top; compact one-line items, and you pick how many in the Buy/Sell popup.
+- Your Pokédollars now sit right beside your tickets, in the header and on every location.
+- Home: the Daily/Weekly rings are gone from the header; tap Daily or Weekly on the Journal card to jump straight to those quests. The Eggs card has bigger eggs and rings and no percentages.
+- Shiny hunting: "Track" is now "Hunt"; stop a hunt from the Shiny hunt card or page; the shiny icon has three sparkles.
+- Hunt mode: Explore says "Hunt" with your target's picture; running turns Hunt mode off instead of starting another battle; exploring somewhere your target can't be found asks before dropping the hunt; the Hunt mode marker is just the shiny icon.
+- The tab bar shrinks and grows more gently while scrolling.
+- Location pages: the name stays on one line and the spacing is even; while hunting, the places to find your target scroll sideways like Up next.
+
 ## Beta 0.1.36 (Nov 16, 2026)
 
 - The tab bar now shrinks while you scroll down and comes back to full size when you scroll up, reach the top or change tab.

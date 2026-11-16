@@ -11328,15 +11328,15 @@ button.money-pill { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bottom-nav {
   bottom: max(10px, calc(var(--safe-bottom) - 12px));
   transition:
-    left 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
-    right 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
-    padding 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
-    border-radius 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+    left 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+    right 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+    padding 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+    border-radius 0.45s cubic-bezier(0.32, 0.72, 0, 1);
 }
 .bottom-nav button {
-  transition: min-height 0.34s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s ease, background-color 0.2s ease;
+  transition: min-height 0.45s cubic-bezier(0.32, 0.72, 0, 1), color 0.2s ease, background-color 0.2s ease;
 }
-.bottom-nav button > svg { transition: width 0.34s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.34s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.bottom-nav button > svg { transition: width 0.45s cubic-bezier(0.32, 0.72, 0, 1), height 0.45s cubic-bezier(0.32, 0.72, 0, 1); }
 @media (max-width: 649px), (min-height: 601px) {
   .bottom-nav[data-compact] {
     left: calc(max(16px, (100vw - 432px) / 2) + min(48px, 12vw));
@@ -11349,3 +11349,62 @@ button.money-pill { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .bottom-nav, .bottom-nav button, .bottom-nav button > svg { transition: none; }
 }
+
+/* Journal card: the Daily and Weekly rows open their own quests. */
+.home-quests-link { cursor: pointer; }
+.home-card-label-button { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
+.journal-countdown-row { background: none; border: 0; padding: 4px 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; display: grid; gap: 4px; -webkit-tap-highlight-color: transparent; border-radius: 8px; }
+.journal-countdown-row:active { opacity: 0.7; }
+/* Eggs card: bigger rings and eggs, no percentages. */
+.home-incubator-ring { max-width: 60px; }
+.home-incubator .egg-art { width: 34px !important; height: 40px !important; }
+/* Pokédollars always sit right beside the expedition tickets. */
+.wallet-pills { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.header-tickets .wallet-pills .money-pill { padding: 2px 8px; font-size: 0.8rem; }
+/* Poké Mart: compact one-line rows. */
+.mart-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-radius: 18px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+.mart-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 12px; min-height: 56px; border-top: 1px solid var(--line); }
+.mart-row:first-child { border-top: 0; }
+.mart-row .item-icon { image-rendering: pixelated; }
+.mart-row-text { min-width: 0; display: grid; gap: 1px; }
+.mart-row-text strong { font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mart-row-text small { color: var(--muted); font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mart-row .mart-price { color: var(--text); font-weight: 700; }
+.mart-row .mart-price.is-short { color: var(--error, #f24444); }
+.mart-row .mart-buy { min-height: 36px; min-width: 64px; padding: 0 14px; margin: 0; font-size: 0.85rem; }
+.mart-row.is-locked { opacity: 0.6; }
+.mart-row.is-locked .item-icon { filter: grayscale(1); }
+.mart-empty { padding: 16px; }
+.mart-sheet .buy-confirm-item p { margin: 4px 0 0; font-size: 0.85rem; }
+.mart-sheet-qty { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 4px; }
+.mart-sheet-qty strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.mart-sheet .quantity-stepper { margin: 0; gap: 6px; }
+.mart-sheet .quantity-stepper .icon-button { display: grid; place-items: center; }
+.mart-sheet .quantity-stepper .icon-button svg { display: block; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.mart-badge .money-glyph { font-size: 1.15rem; width: 22px; text-align: center; }
+/* Shiny hunt: stop hunting from the Home card and the Shiny Chain page. */
+.home-chain { position: relative; cursor: pointer; }
+.home-chain-stop {
+  position: absolute; top: 10px; right: 40px; min-height: 30px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--well); color: var(--text); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+}
+.chain-status .chain-stop { margin: 10px 0 0; grid-column: 1 / -1; }
+
+/* Location header: the title keeps one line; tickets and Pokédollars stack on the right. */
+.expedition-heading { flex-wrap: nowrap; align-items: center; gap: 8px; }
+.expedition-heading .expedition-title-row { flex: 1 1 auto; min-width: 0; }
+.expedition-heading .expedition-title-row > div { min-width: 0; }
+.expedition-heading .page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(1.15rem, 5.4vw, 1.6rem); }
+.expedition-heading .wallet-pills { flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.expedition-heading .wallet-pills > * { font-size: 0.78rem; padding: 2px 8px; }
+.expedition-heading .hunt-header-toggle { flex: none; }
+@media (max-width: 400px) {
+  .expedition-heading .expedition-title-row > svg { display: none; }
+}
+/* Even 12px rhythm between the sections of a location page. */
+.expedition-area-page > * { margin-top: 0; margin-bottom: 0; }
+.expedition-area-page > * + * { margin-top: 12px; }
+.expedition-area-page > .area-sightings, .expedition-area-page > .trainer-battles { margin-top: 20px; }
+/* Header: the Pokédollar pill matches the ticket pill beside it. */
+.header-tickets .wallet-pills .money-pill { min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; font-size: 0.85rem; gap: 5px; }
+.header-tickets .wallet-pills .money-pill .money-glyph { font-size: 1rem; }

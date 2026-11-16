@@ -543,7 +543,7 @@ function App() {
   const [goalFocus, setGoalFocus] = useState(null);
   // The Poké Mart: the page it was opened from (Back returns there) and the section it opens on.
   const [martReturn, setMartReturn] = useState(null);
-  const [martSection, setMartSection] = useState("balls");
+  const [martSection, setMartSection] = useState("all");
   const currentRoom = rooms.find((r) => r.id === roomId);
   useEffect(() => {
     if (page !== "home") setHomeEdit(false);
@@ -1001,7 +1001,32 @@ function App() {
     saveSeenExchanges(ids);
     setSeenExchanges(ids);
   }
-  function openMart(section = "balls", from = currentPage.current) {
+  // My Pokémon's three views: Party, Collection and the Pokédex (its own page, same tab).
+  function pokemonSwitch(current) {
+    const go = (mode) => {
+      if (mode === "dex") {
+        setSelected(null);
+        setPage("pokedex");
+        return;
+      }
+      setCollectionMode(mode);
+      setPage("collection");
+    };
+    return (
+      <div className="segmented my-pokemon-switch" role="tablist" aria-label="My Pokémon">
+        {[
+          ["party", "Party"],
+          ["all", "Collection"],
+          ["dex", "Pokédex"],
+        ].map(([mode, label]) => (
+          <button key={mode} role="tab" aria-selected={current === mode} className={current === mode ? "active" : ""} onClick={() => go(mode)}>
+            {label}
+          </button>
+        ))}
+      </div>
+    );
+  }
+  function openMart(section = "all", from = currentPage.current) {
     if (!!p?.encounter || (activeBattle && !activeBattle.ended)) {
       setEncounterBlock(true);
       return;
@@ -1436,6 +1461,12 @@ function App() {
     }
     await applyHunt(stopping ? null : species, areaId, method);
   }
+  // Stop shiny hunting (from the Shiny Hunt card or page). A running chain asks first.
+  function stopHunt() {
+    const chain = chainCountFor(p);
+    if (chain > 0) setHuntSwitch({ species: null, chain, from: p.huntTarget });
+    else applyHunt(null);
+  }
   async function applyHunt(species, areaId, method) {
     await run(async () => {
       setP(await api("track", { species }));
@@ -1483,19 +1514,21 @@ function App() {
     setGrowth(null);
     setTimeout(huntNext, 60);
   }
-  // Run from a wild Pokémon and go straight to the next one, with no confirmation (that is the whole hunt).
+  // Running in Hunt mode ends the hunt: no next battle, back to the location with Hunt mode off.
   async function huntRun() {
     await run(async () => {
       setP(await api("flee", {}));
       setBattle(null);
     });
-    await huntNext();
+    setHuntMode(false);
+    pushNotice("Hunt mode is off", { title: "You ran away", icon: "battle" });
+    setPage("explore");
   }
-  // A live chain only survives encounters with the Pokémon it is for, so starting a wild encounter where that
-  // Pokémon can't be found ends it. Ask before the encounter starts, not after it ends.
+  // Exploring where your shiny hunt Pokémon can't be found ends the hunt: the chain breaks and the target is
+  // dropped. Ask before the encounter starts, not after it ends.
   function chainEndsHere(areaId, method) {
     const target = String(p?.huntTarget || "").toLowerCase();
-    if (!target || !chainCountFor(p)) return false;
+    if (!target) return false;
     return !tablesFor(areaId, method).some((t) => t.slots.some((sl) => String(sl.species).toLowerCase() === target));
   }
   async function explore(areaId, method, opts) {
@@ -1706,6 +1739,8 @@ function App() {
       } else {
         setP(await api("flee", {}));
         setBattle(null);
+        // Running ends Hunt mode (it never starts another battle).
+        if (battle?.kind === "wild") setHuntMode(false);
       }
       setConfirm(null);
       setPage(["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends");
@@ -1826,7 +1861,7 @@ function App() {
       setPage(back);
     },
     "research-points": () => setPage("home"),
-    mart: () => setPage(martReturn || "home"),
+    mart: () => martReturn && setPage(martReturn),
     research: () => setPage("home"),
     "shiny-chain": () => setPage("home"),
     goals: () => setPage("home"),
@@ -1896,7 +1931,7 @@ function App() {
   const navs = [
     ["home", "Home"],
     ["collection", "Pokémon"],
-    ["pokedex", "Pokédex"],
+    ["mart", "Poké Mart"],
     ["explore", "Expeditions"],
     ["friends", "Battles"],
   ];
@@ -2033,26 +2068,16 @@ function App() {
               ? "Battle arena"
               : navs.find((n) => n[0] === page)?.[1] || "Welcome"}
           </div>
-          {p && page === "home" && (
-            <div className="header-rings">
-              <QuestRings
-                p={p}
-                onOpen={(tab) => {
-                  setJournalTab(tab === "weekly" ? "weekly" : "daily");
-                  setPage("research");
-                }}
-              />
-            </div>
-          )}
           {p && (
             <div className="trainer-meta">
               <div className="header-tickets">
+                <div className="wallet-pills">
                 <button
                   type="button"
                   className="ticket-pill ticket-pill-button"
                   aria-label="Buy tickets in the Poké Mart"
                   disabled={!!p.simulated}
-                  onClick={() => openMart("travel")}
+                  onClick={() => openMart("all")}
                 >
                   <Icon name="ticket" size={18} />
                   <b>
@@ -2061,11 +2086,12 @@ function App() {
                     )}
                   </b>
                 </button>
+                <MoneyPill money={p.money} simulated={p.simulated} className="header-money" onClick={() => openMart()} />
+                </div>
                 <TicketRefresh
                   savedDay={p.day}
                   onRefresh={() => api("me").then(setP)}
                 />
-                <MoneyPill money={p.money} simulated={p.simulated} className="header-money" onClick={() => openMart()} />
               </div>
             </div>
           )}
@@ -2240,6 +2266,7 @@ function App() {
                   api={api}
                   setP={setP}
                   onChain={chooseChainPokemon}
+                  onStopHunt={() => stopHunt()}
                   onGoals={(id) => {
                     setGoalFocus(typeof id === "string" ? id : null);
                     setPage("goals");
@@ -2264,7 +2291,7 @@ function App() {
                     setPage("collection");
                   }}
                   onResearch={() => setPage("research-points")}
-                  onMart={() => openMart("balls", "home")}
+                  onMart={() => openMart("all", "home")}
                   onQuests={(tab) => {
                     setJournalTab(tab === "weekly" ? "weekly" : "daily");
                     setPage("research");
@@ -2355,6 +2382,7 @@ function App() {
                     onTrack={(species) =>
                       run(async () => setP(await api("track", { species })))
                     }
+                    onStop={() => stopHunt()}
                   />
                 </>
               )}
@@ -2407,7 +2435,7 @@ function App() {
                       notify(`${mon?.nickname || mon?.species} learned ${ITEMS[item].name.replace(/^TM\d+ /, "")}!`);
                     })
                   }
-                  onShop={() => openMart("balls", "items")}
+                  onShop={() => openMart("all", "items")}
                   onHeal={(id, item, move) =>
                     run(async () =>
                       setP(await api("items/heal", { id, item, move })),
@@ -2421,7 +2449,7 @@ function App() {
                   freshProjects={newness.projects}
                   onProjectsSeen={newness.markProjects}
                   newExchanges={newExchanges}
-                  onOpenMart={() => openMart("balls", "research-points")}
+                  onOpenMart={() => openMart("all", "research-points")}
                   onBlocked={() => setEncounterBlock(true)}
                   back={() => setPage("home")}
                   busy={busy}
@@ -2452,8 +2480,8 @@ function App() {
                   blocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
                   onBlocked={() => setEncounterBlock(true)}
                   initialSection={martSection}
-                  backLabel={martReturn === "items" ? "Back to Bag" : martReturn === "research-points" ? "Back to Oak's Lab" : "Back to Home"}
-                  back={() => setPage(martReturn || "home")}
+                  backLabel={martReturn === "items" ? "Back to Bag" : martReturn === "collection" ? "Back to My Pokémon" : "Back to Home"}
+                  back={martReturn ? () => setPage(martReturn) : null}
                   onBuy={(item, quantity) =>
                     run(async () => {
                       const next = await api("mart/buy", { item, quantity });
@@ -2639,20 +2667,7 @@ function App() {
                     className={`collection-layout ${collectionMode === "all" ? "storage-mode" : ""} ${selected ? "has-selection" : ""}`}
                   >
                     <section className="collection-list-section">
-                      <div className="segmented">
-                        <button
-                          className={collectionMode === "party" ? "active" : ""}
-                          onClick={() => setCollectionMode("party")}
-                        >
-                          Party
-                        </button>
-                        <button
-                          className={collectionMode === "all" ? "active" : ""}
-                          onClick={() => setCollectionMode("all")}
-                        >
-                          Collection
-                        </button>
-                      </div>
+                      {pokemonSwitch(collectionMode)}
                       {collectionMode === "all" ? (
                         <StorageBoard
                           player={p}
@@ -2814,7 +2829,7 @@ function App() {
                         })
                       }
                     >
-                      Track
+                      Hunt
                     </Button>
                     {chosen.shiny && (
                       <span
@@ -2952,6 +2967,7 @@ function App() {
                 <Pokedex
                   key={tabReset}
                   player={p}
+                  switcher={pokemonSwitch("dex")}
                   initialSelected={tabMemory.current.pokedex || null}
                   onPosition={(id) => {
                     if (id) tabMemory.current.pokedex = id;
@@ -2983,7 +2999,7 @@ function App() {
                   >
                     {huntMode && battle?.kind === "wild" && !friendBattle && (
                       <button type="button" className="hunt-badge" onClick={() => setHuntMode(false)} aria-label="Hunt mode is on. Tap to turn it off.">
-                        <ShinyMark /> Hunt mode
+                        <ShinyMark />
                       </button>
                     )}
                   </SectionHeading>
@@ -4071,12 +4087,14 @@ function App() {
             tabs={navs}
             onLongPress={{ friends: openSettings }}
             live={{ friends: battleInProgress }}
-            badges={{ home: readyGoals(p).length + newExchanges + newness.projects.length + newness.quests.length, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length }}
+            badges={{ home: readyGoals(p).length + newness.projects.length + newness.quests.length, mart: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length }}
             active={(() => {
               // Which tab a page belongs to. Settings pages keep the tab they were opened from.
               const tabOf = (pg) =>
                 pg === "mart"
-                  ? martReturn && martReturn !== "mart" ? tabOf(martReturn) : "home"
+                  ? martReturn && martReturn !== "mart" ? tabOf(martReturn) : "mart"
+                  : pg === "pokedex"
+                    ? "collection"
                   : ["research", "research-points", "shiny-chain", "goals"].includes(pg) ||
                 (pg === "items" && !bagPokemon && bagReturn !== "collection")
                   ? "home"
@@ -4120,11 +4138,18 @@ function App() {
                 setLastExpeditionArea(null);
                 if (!tabMemory.current.explore) setTabReset((value) => value + 1);
               }
-              if (id === "pokedex" && !tabMemory.current.pokedex)
-                setTabReset((value) => value + 1);
+              if (id === "mart") {
+                if (!!p.encounter || (activeBattle && !activeBattle.ended)) {
+                  setEncounterBlock(true);
+                  return;
+                }
+                setMartReturn(null);
+                setMartSection("all");
+                markExchangesSeen();
+              }
               setPendingGift(null);
               setBagPokemon(null);
-              if (["explore", "pokedex", "collection"].includes(id)) {
+              if (["explore", "collection"].includes(id)) {
                 restoreScroll.current = true;
                 setTimeout(() => (restoreScroll.current = false), 600);
               }
@@ -4257,7 +4282,7 @@ function App() {
         title="Shiny hunting"
         icon="spark"
         points={[
-          "Track a Pokémon, then catch it again and again to build a chain.",
+          "Hunt a Pokémon, then catch it again and again to build a chain.",
           "Every catch in the chain makes a shiny more likely, up to a chain of 40 (about 1 in 100).",
           "Catching anything else, or letting it get away, resets the chain.",
         ]}
@@ -4795,24 +4820,25 @@ function App() {
         <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setChainWarn(null)}>
           <SwipePage back={() => setChainWarn(null)} className="panel modal" role="dialog" aria-modal="true" aria-labelledby="chain-warn-title">
             <span className="eyebrow">JUST CHECKING</span>
-            <h2 id="chain-warn-title">End your chain?</h2>
+            <h2 id="chain-warn-title">Stop hunting {chainWarn.species}?</h2>
             <p className="muted">
-              Your chain of {chainWarn.chain} {chainWarn.species} ends if you explore here, because {chainWarn.species} can't be
-              found in this place. Any wild battle here ends it.
+              {chainWarn.species} can't be found here. Exploring here {chainWarn.chain > 0 ? `ends your chain of ${chainWarn.chain} and ` : ""}drops {chainWarn.species} as your shiny hunt.
             </p>
             <div className="button-row">
               <Button autoFocus variant="secondary" onClick={() => setChainWarn(null)}>
-                Keep my chain
+                Keep hunting
               </Button>
               <Button
                 variant="danger"
-                onClick={() => {
+                onClick={async () => {
                   const w = chainWarn;
                   setChainWarn(null);
+                  await run(async () => setP(await api("track", { species: null })));
+                  setHuntMode(false);
                   explore(w.areaId, w.method, { confirmed: true });
                 }}
               >
-                Explore anyway
+                Stop hunting and explore
               </Button>
             </div>
           </SwipePage>

@@ -5,6 +5,7 @@ import { BackButton, AppSelect, SwipePage } from "./ui";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import { createPortal } from "react-dom";
 import IdleExpeditions from "./IdleExpeditions";
+import { MoneyPill } from "./PokeMart";
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { Icon, Sprite, TrainerPic, BadgeIcon, ShinyMark } from "./art";
 import {
@@ -348,6 +349,7 @@ export default function ExpeditionRegions({
     window.scrollTo(0, goingBack ? scrollMemory.current[viewKey] || 0 : 0);
   }, [viewKey]);
   const ticketBadge = (
+    <span className="wallet-pills">
     <span className="ticket-pill">
       <Icon name="ticket" size={18} />
       <b>
@@ -356,6 +358,8 @@ export default function ExpeditionRegions({
         )}
       </b>
       {!player?.simulated && <span>/ 10</span>}
+    </span>
+    <MoneyPill money={player?.money} simulated={player?.simulated} />
     </span>
   );
   const resumeBanner = encounter && (
@@ -580,7 +584,6 @@ export default function ExpeditionRegions({
         onClick={() => onHuntMode?.(!huntMode)}
       >
         <ShinyMark />
-        <span>Hunt</span>
       </button>
     );
     return shell(
@@ -708,9 +711,17 @@ export default function ExpeditionRegions({
                 onClick={() =>
                   encounter ? onBlocked?.() : onExplore(area.id, chosenMethod)
                 }
-                aria-label={`Explore ${area.name}`}
+                aria-label={huntMode && player?.huntTarget ? `Hunt ${player.huntTarget} at ${area.name}` : `Explore ${area.name}`}
               >
-                <Icon name="explore" size={16} /> Explore
+                {huntMode && player?.huntTarget ? (
+                  <>
+                    <Sprite species={player.huntTarget} size={28} /> Hunt
+                  </>
+                ) : (
+                  <>
+                    <Icon name="explore" size={16} /> Explore
+                  </>
+                )}
               </button>
             </div>
           </>
@@ -929,11 +940,19 @@ export default function ExpeditionRegions({
         </AppSelect>
       </div>
       {huntPlaces.length > 0 && (
-        <section className="hunt-places" aria-label={`Where to find ${huntName}`}>
+        <section className="up-next hunt-places" aria-label={`Where to find ${huntName}`}>
           <h2>
             <ShinyMark /> Hunting {huntName}
           </h2>
-          {huntPlaces.map(row)}
+          <div className="up-next-strip" data-gesture-lock>
+            {huntPlaces.map((x) => (
+              <button key={x.id} className="up-next-tile" onClick={() => pickArea(x)}>
+                <Avatar area={x} />
+                <strong>{x.name}</strong>
+                <small data-tag="hunt">{range(x, player)}</small>
+              </button>
+            ))}
+          </div>
         </section>
       )}
       {upNext.length > 0 && (
