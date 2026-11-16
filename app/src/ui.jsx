@@ -174,6 +174,10 @@ export function SwipePage({
   const suppressClick = useRef(false);
   const history = useRef({ stack: [], last: null, key: gestureKey });
   latest.current = back;
+  const backFromSwipe = () => {
+    window.dispatchEvent(new Event("rivals:swipe-back"));
+    latest.current?.();
+  };
   if (Component === "main") {
     mainHistory = history;
     mainBackKey = backKey;
@@ -315,7 +319,7 @@ export function SwipePage({
         node.style.transform = `translate3d(${(cur.dx / dist) * innerWidth * 1.1}px, ${(cur.dy / dist) * innerHeight * 1.1}px, 0)`;
         node.style.opacity = "0";
         setTimeout(() => {
-          latest.current?.();
+          backFromSwipe();
           setTimeout(reset, 80);
         }, 190);
       } else {
@@ -497,7 +501,7 @@ export function SwipePage({
           velocity,
           () => {
             lastCommit = performance.now();
-            latest.current?.();
+            backFromSwipe();
           },
           offset + distance,
         );
@@ -520,7 +524,7 @@ export function SwipePage({
         root.dataset.noStagger = "";
         setTimeout(() => delete root.dataset.noStagger, 1000);
         lastCommit = performance.now();
-        flushSync(() => latest.current?.());
+        flushSync(backFromSwipe);
         paint(0);
       });
       const current = transition;
@@ -629,7 +633,7 @@ export function SwipePage({
           Math.min(110, current.width * 0.28);
       suppressClick.current = true;
       if (reduced.matches) {
-        if (commit) latest.current?.();
+        if (commit) backFromSwipe();
         return;
       }
       paint(current.dx);
@@ -640,7 +644,7 @@ export function SwipePage({
         );
       } else {
         settle(0, velocity);
-        if (commit) latest.current?.();
+        if (commit) backFromSwipe();
       }
     }
     const pointerEnd = (event) => {

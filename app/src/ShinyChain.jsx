@@ -22,7 +22,7 @@ export default function ShinyChain({ player: p, busy, onTrack, onStop, back }) {
           <Icon name="shiny" size={28} />
           Shiny Chain
         </h1>
-        {p.huntTarget && <button type="button" className="btn danger chain-stop" disabled={busy || !!p.encounter} onClick={onStop}>
+        {p.huntTarget && <button type="button" className="btn danger chain-stop" disabled={busy} onClick={onStop}>
               Stop hunting
             </button>}
       </header>

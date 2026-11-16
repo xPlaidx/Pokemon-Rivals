@@ -84,7 +84,7 @@ import { breedSpecies } from "../shared/eggs.js";
 import { inDaycare } from "../shared/daycare.js";
 import { MILESTONES } from "../shared/milestones.js";
 import { formatMoney } from "../shared/money.js";
-import PokeMart, { MoneyPill, WalletPills, martName } from "./PokeMart";
+import PokeMart, { WalletPills, martName } from "./PokeMart";
 import TradeScreen, { TradeAnimation } from "./Trade";
 import { priceOf, sellPrice } from "../shared/mart-data.js";
 import ExpeditionRegions, { preloadRegionArt } from "./ExpeditionRegions";
@@ -180,7 +180,7 @@ function SectionHeading({ eyebrow, title, subtitle, children }) {
     }[title] || "battle";
   return (
     <div className="section-heading">
-      <div>
+      <div className="section-heading-copy">
         {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h1 className="page-title">
           <Icon name={icon} size={26} />
@@ -1507,7 +1507,7 @@ function App() {
   function finishBattleResult(opts) {
     // A Hunt mode catch: its rewards were shown; go to the next battle without the catch screen.
     if (growth?.hunt) {
-      if (opts?.next === true) huntAdvanceCatch();
+      if (opts?.next === true && huntMode) huntAdvanceCatch();
       else {
         // Leaving (back swipe) instead: back to the location, still without the catch screen.
         setBattle(null);
@@ -1545,10 +1545,14 @@ function App() {
     }
     await applyHunt(species);
   }
-  // Stop shiny hunting (from the Shiny Hunt card or page). A running chain asks first.
+  // Leaving Hunt Mode clears its target and any current chain after confirmation.
   function stopHunt() {
-    const chain = chainCountFor(p);
-    if (chain > 0) setHuntSwitch({ species: null, chain, from: p.huntTarget });
+    if (!p?.huntTarget) return setHuntMode(false);
+    setHuntSwitch({ species: null, chain: chainCountFor(p), from: p.huntTarget });
+  }
+  function toggleHuntMode(on) {
+    if (on || !p?.huntTarget) setHuntMode(on);
+    else if (chainCountFor(p) > 0) stopHunt();
     else applyHunt(null);
   }
   async function applyHunt(species) {
@@ -1598,10 +1602,11 @@ function App() {
     await run(async () => {
       setP(await api("flee", {}));
       setBattle(null);
+      setPage("explore");
+      if (p.huntTarget) setP(await api("track", { species: null }));
+      setHuntMode(false);
+      pushNotice("Hunt mode is off", { title: "You ran away", icon: "battle" });
     });
-    setHuntMode(false);
-    pushNotice("Hunt mode is off", { title: "You ran away", icon: "battle" });
-    setPage("explore");
   }
   // Exploring where your shiny hunt Pokémon can't be found ends the hunt: the chain breaks and the target is
   // dropped. Ask before the encounter starts, not after it ends.
@@ -1739,6 +1744,7 @@ function App() {
           setGrowth(null);
           setBattleResult(null);
           if (mon.shiny) {
+            if (d.player.huntTarget) setP(await api("track", { species: null }));
             setHuntMode(false);
             setBattle(null);
             setPage("explore");
@@ -1819,7 +1825,10 @@ function App() {
         setP(await api("flee", {}));
         setBattle(null);
         // Running ends Hunt mode (it never starts another battle).
-        if (battle?.kind === "wild") setHuntMode(false);
+        if (battle?.kind === "wild" && huntMode) {
+          if (p.huntTarget) setP(await api("track", { species: null }));
+          setHuntMode(false);
+        }
       }
       setConfirm(null);
       setPage(["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends");
@@ -2159,7 +2168,7 @@ function App() {
               </span>
               {p && (
                 <span className="trainer-name brand-trainer-name">
-                  {p.name} <span className="trainer-level-pill" aria-label={`Trainer level ${trainerLevel(p)}`}>{trainerLevel(p)}</span>
+                  {p.name} <span className="trainer-level-pill" aria-label={`Trainer level ${trainerLevel(p)}`}>lvl {trainerLevel(p)}</span>
                 </span>
               )}
             </a>
@@ -2174,7 +2183,7 @@ function App() {
           {p && (
             <div className="trainer-meta">
               <div className="header-tickets">
-                <WalletPills player={p} onMart={() => openMart()} onTickets={() => openMart("all")}
+                <WalletPills player={p} onMart={() => openMart("all", null)} onTickets={() => openMart("all")}
                   ticketFooter={<TicketRefresh savedDay={p.day} onRefresh={() => api("me").then(setP)} />}
                 />
               </div>
@@ -2335,7 +2344,7 @@ function App() {
                   onAcceptBattle={(c) => acceptInvite(c)}
                   onEggs={() => setPage("eggs")}
                   onFriends={() => setPage("friends")}
-                  friends={p.simulated ? [{ name: TEST_TRAINER, online: true }] : friendsData.friends}
+                  friends={p.simulated ? [{ name: TEST_TRAINER, avatar: "red", online: true }] : friendsData.friends}
                   friendActivity={p.simulated ? p.friendActivity : alerts.friendActivity}
                   onDeclineBattle={(c) => {
                     setAlerts((a) => ({ ...a, challenges: a.challenges.filter((x) => x.id !== c.id) }));
@@ -3002,7 +3011,7 @@ function App() {
                   onExplore={explore}
                   onHunt={huntFromArea}
                   huntMode={huntMode}
-                  onHuntMode={setHuntMode}
+                  onHuntMode={toggleHuntMode}
                   onTrainer={startTrainer}
                   onLeague={leagueAction}
                   onSeen={markSeen}
@@ -3062,11 +3071,20 @@ function App() {
                             : null
                     }
                   >
+                    <div className="battle-heading-actions">
                     {battle?.kind === "wild" && !friendBattle && (
-                      <button type="button" className="hunt-badge" onClick={() => setHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">
+                      <button type="button" className="hunt-badge" onClick={() => toggleHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">
                         <ShinyMark />
                       </button>
                     )}
+                      <button type="button" className="icon-button battle-sound-toggle" aria-label={sound ? "Mute battle sound" : "Unmute battle sound"}
+                        onClick={() => {
+                          setSound(!sound);
+                          setBattleAudioEnabled(!sound);
+                        }}>
+                        <Icon name={sound ? "sound" : "muted"} size={20} />
+                      </button>
+                    </div>
                   </SectionHeading>
                   {!activeBattle ? (
                     <section className="battle-empty panel">
@@ -4224,6 +4242,7 @@ function App() {
         {p && (
           <MainTabs
             tabs={navs}
+            screen={page}
             onLongPress={{ friends: openSettings }}
             live={{ friends: battleInProgress }}
             badges={{ home: readyGoals(p).length + newness.projects.length + newness.quests.length, mart: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) }}
@@ -4934,15 +4953,17 @@ function App() {
         <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setHuntSwitch(null)}>
           <SwipePage back={() => setHuntSwitch(null)} className="panel modal" role="dialog" aria-modal="true" aria-labelledby="hunt-switch-title">
             <span className="eyebrow">JUST CHECKING</span>
-            <h2 id="hunt-switch-title">End your chain?</h2>
+            <h2 id="hunt-switch-title">{huntSwitch.chain ? "End your chain?" : "Stop hunting?"}</h2>
             <p className="muted">
               {huntSwitch.species
                 ? `Hunting ${huntSwitch.species} instead ends your chain of ${huntSwitch.chain} ${huntSwitch.from}.`
-                : `Stopping the hunt ends your chain of ${huntSwitch.chain} ${huntSwitch.from}.`}
+                : huntSwitch.chain
+                  ? `Stopping the hunt ends your chain of ${huntSwitch.chain} ${huntSwitch.from}.`
+                  : `Stop hunting ${huntSwitch.from}?`}
             </p>
             <div className="button-row">
               <Button autoFocus variant="secondary" onClick={() => setHuntSwitch(null)}>
-                Keep my chain
+                Keep hunting
               </Button>
               <Button
                 variant="danger"

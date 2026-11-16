@@ -3,6 +3,15 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.41",
+    items: [
+      "Poké Mart prices sit below item names. See your owned count in the purchase dialog, and search in place of the shop tabs.",
+      "Aligned Home and battle headers, added a battle mute button, and made the Battles glyph red during an active battle.",
+      "Stopping Hunt Mode asks before clearing the target. Home Pokédollars open the Mart tab, and swipe-back restores the full tab bar.",
+      "Recent friend activity now shows trainer portraits and the Pokémon involved in trades.",
+    ],
+  },
+  {
     version: "0.1.40",
     items: [
       "Friendship fills hearts under a Pokémon’s types. Tap a known or level-up move to see its details.",

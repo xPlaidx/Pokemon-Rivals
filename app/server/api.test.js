@@ -239,7 +239,11 @@ test("persistent accounts, authoritative battles, private rentals and reward set
     ),
     1,
   );
-  assert.equal((await call("track", { species: null }, a)).status, 409);
+  assert.equal((await call("track", { species: "Bulbasaur" }, a)).status, 409);
+  const stopHunt = await call("track", { species: null }, a);
+  assert.equal(stopHunt.status, 200);
+  assert.equal(stopHunt.data.huntTarget, null);
+  assert.equal(stopHunt.data.encounter.id, wild.data.player.encounter.id);
 
   assert.equal((await call("expedition", { region: "forest" }, a)).status, 409);
   assert.equal(

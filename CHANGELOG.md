@@ -2,6 +2,14 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.41 (Nov 16, 2026)
+
+- Poké Mart prices appear below item names, owned counts appear in the buy dialog, and search replaces the category buttons while open.
+- Aligned the Home and battle headers, added battle mute, and made the Battles glyph red during an active battle.
+- Stop Hunting asks for confirmation. Turning off Hunt Mode clears the target while keeping the current encounter open.
+- Home Pokédollars open the Mart tab directly, and swiping back restores the full tab bar.
+- Recent friend activity shows trainer portraits and Pokémon trade sprites.
+
 ## Beta 0.1.40 (Nov 16, 2026)
 
 - Friendship fills hearts below Pokémon types. Tap a known move or a level-up move for details.

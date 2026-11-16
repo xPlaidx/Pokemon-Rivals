@@ -401,7 +401,7 @@ export function createGuestClient(
         begin("wild", p.encounter);
         result = { player: details(p), battle: view(entry) };
       } else if (path === "track") {
-        if (p.encounter || (entry && !entry.battle.ended))
+        if (!(body.species === null && p.huntTarget) && (p.encounter || (entry && !entry.battle.ended)))
           throw Error(
             "Finish your battle before changing tracking or training.",
           );

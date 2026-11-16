@@ -1122,9 +1122,9 @@ app.post("/api/research", (_req, res) =>
 for (const path of ["track"]) {
   app.post(`/api/${path}`, (req, res) => {
     if (
-      occupied(req.p.name) ||
-      req.p.encounter ||
-      (battles.get(req.p.name) && !battles.get(req.p.name).battle.ended)
+      !(req.body?.species === null && req.p.huntTarget) &&
+      (occupied(req.p.name) || req.p.encounter ||
+        (battles.get(req.p.name) && !battles.get(req.p.name).battle.ended))
     )
       return fail(
         res,

@@ -550,3 +550,18 @@ All 334 unit and API tests passed. Mobile Chrome verified the shared Pokémon ta
 - IPA SHA-256 `a64ae1d6250b84ae00ba2bbdbb507cec4603b2253eebcceabfe4c40838b563ee`
 
 This is a local signed build. Beta 0.1.39 remains the last recorded published build, and the server package awaits deployment.
+
+## Beta 0.1.40 OTA publication, November 16, 2026
+
+GitHub tag v0.1.40 and Edith’s OTA feed serve build 146 from source commit 247eb158895c212d3b1950f1fb0e49d268048975. The release build passed 334 tests. GitHub’s IPA digest matches the published artifact at SHA-256 f41b91ebca98a01983f054ec6ac822f6828ec68f24f93ebae317d2e308b55397. Edith’s manifest and IPA were probed before promotion, and the live feed reports build 146. The separate online friend activity server update awaits deployment.
+
+## Beta 0.1.41 local signed build (147), November 16, 2026
+
+- Mart stock rows show price below the name and omit owned counts. Buy dialogs show owned quantity in the title. Search replaces the category controls while open.
+- Aligned Home and battle headings, added mute and unmute in battle, and made the live Battles glyph red. The Home Trainer pill uses the lvl label. Home Pokédollars open the Mart root.
+- Stop Hunting asks for confirmation in Shiny Chain. Turning Hunt Mode off clears the target without ending the active encounter. Account battles need the server update for this path.
+- Swipe-back resets the tab bar to full size. Recent Friends activity uses trainer portraits and trade sprites.
+
+All 334 unit and API tests passed. Production mobile Chrome verified the Mart and Home shortcut, heading alignment, mute, red glyph, Hunt controls, Friends sprites, and the tab bar reset after a touch swipe. The final build launched on the iPhone 17 Pro Simulator. Ad Hoc signature, clean archive structure, and all 1,642 web files verified. Physical iPhone installation remains unverified.
+
+The signed IPA, SideStore ZIP, and server ZIP are in `continuation/outputs/`. IPA SHA-256 `c8efb2e0355c2728fd6dc899b3c4e0a97b4a62b2929a8ebbde1ce1cba314e079`. Beta 0.1.40 remains the published OTA version.

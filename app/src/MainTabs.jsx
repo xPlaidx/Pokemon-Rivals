@@ -4,7 +4,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "./art";
 import { tabScrollStep } from "./tab-scroll";
 
-export default function MainTabs({ tabs, active, onSelect, badges = {}, live = {}, onLongPress = {} }) {
+export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, live = {}, onLongPress = {} }) {
   const longPressed = useRef(false);
   const nav = useRef(null);
   const lens = useRef(null);
@@ -30,13 +30,17 @@ export default function MainTabs({ tabs, active, onSelect, badges = {}, live = {
       setCompact(scroll.current.compact);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("rivals:swipe-back", restoreSize);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("rivals:swipe-back", restoreSize);
+    };
   }, []);
-  // Every tab change brings the bar back to full size; a tab never remembers a smaller bar.
-  useEffect(() => {
+  function restoreSize() {
     scroll.current = { last: Math.max(0, window.scrollY), travel: 0, compact: false, quietUntil: performance.now() + 700 };
     setCompact(false);
-  }, [active]);
+  }
+  useLayoutEffect(restoreSize, [active, screen]);
   useLayoutEffect(() => {
     const state = spring.current;
     // `snap`: the bar itself is resizing (scroll shrink), so the highlight follows it exactly.

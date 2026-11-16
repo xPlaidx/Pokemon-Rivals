@@ -1,3 +1,4 @@
+import { FriendAvatar } from "./Friends";
 import { readFavorites, onFavoritesChange } from "./bag-favorites";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { speciesLabel } from "../shared/game-data.js";
@@ -1004,10 +1005,13 @@ export function HomeDashboard({
           <span className="home-friend-activity">
             {friendActivity.slice(0, 3).map((event, index) => (
               <span className="home-friend-event" key={`${event.at}-${index}`}>
-                <Icon name={event.kind === "battle" ? "battle" : "friends"} size={16} />
+                <FriendAvatar name={event.friend} avatar={friends.find((friend) => friend.name === event.friend)?.avatar} size={28} />
                 <span>
                   <strong>{event.kind === "battle" ? (event.won ? "Won" : "Lost") : "Trade"}</strong>
-                  <small>{event.friend}{event.kind === "trade" && ` · ${event.sent} for ${event.received}`}</small>
+                  <small>{event.friend}</small>
+                  {event.kind === "trade" && <small className="home-friend-trade">
+                    <Sprite species={event.sent} size={18} /> {event.sent} <span aria-label="for">⇄</span> <Sprite species={event.received} size={18} /> {event.received}
+                  </small>}
                 </span>
               </span>
             ))}

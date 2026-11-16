@@ -96,6 +96,8 @@ export const iconPaths = {
   journal: "M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5",
   lock: "M7 10V7a5 5 0 0 1 10 0v3 M5 10h14v11H5z M12 14v3",
   check: "m5 12 4 4L19 6",
+  search: "M16 16l5 5 M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z",
+  muted: "M4 9h4l5-4v14l-5-4H4z M16 9l5 6m0-6-5 6",
   sound: "M4 9h4l5-4v14l-5-4H4z M17 8q5 4 0 8",
   back: "M19 12H5 M11 6l-6 6 6 6",
   refresh: "M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7",

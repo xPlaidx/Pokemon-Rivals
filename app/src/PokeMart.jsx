@@ -196,7 +196,7 @@ export default function PokeMart({
         ? null
         : it.owned >= cap
           ? it.id === "ticket"
-            ? "You hold 10"
+            ? "Ticket wallet full"
             : "Bag full"
           : !it.remaining
             ? "Limit reached"
@@ -217,22 +217,34 @@ export default function PokeMart({
         <WalletPills player={p} />
       </header>
       <div className="mart-toolbar">
-        <nav className="mart-tabs" aria-label="Poké Mart sections">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className={tab === t.id ? "active" : ""}
-              aria-pressed={tab === t.id}
-              onClick={() => setTab(t.id)}
-            >
-              {t.name}
-            </button>
-          ))}
-        </nav>
+        {searchOpen ? (
+          <input
+            className="mart-search"
+            type="search"
+            autoFocus
+            aria-label="Filter items"
+            placeholder="Search items"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        ) : (
+          <nav className="mart-tabs" aria-label="Poké Mart sections">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={tab === t.id ? "active" : ""}
+                aria-pressed={tab === t.id}
+                onClick={() => setTab(t.id)}
+              >
+                {t.name}
+              </button>
+            ))}
+          </nav>
+        )}
         <button
           type="button"
-          className="icon-button mart-search-toggle"
+          className="btn secondary mart-search-toggle"
           aria-label={searchOpen ? "Close item search" : "Search items"}
           aria-expanded={searchOpen}
           onClick={() => {
@@ -240,31 +252,10 @@ export default function PokeMart({
             setQuery("");
           }}
         >
-          <svg
-            viewBox="0 0 24 24"
-            width="20"
-            height="20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden="true"
-          >
-            <circle cx="10.5" cy="10.5" r="6" />
-            <path d="m15 15 5 5" />
-          </svg>
+          <Icon name={searchOpen ? "close" : "search"} size={20} />
+          {!searchOpen && <span>Search</span>}
         </button>
       </div>
-      {searchOpen && (
-        <input
-          className="mart-search"
-          type="search"
-          autoFocus
-          aria-label="Filter items"
-          placeholder="Search items"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      )}
       {tab !== "sell" && (
         <ul
           className="mart-list"
@@ -286,19 +277,15 @@ export default function PokeMart({
               >
                 <ItemIcon id={it.id} size={40} />
                 <div className="mart-row-text">
-                  <strong>
-                    {it.name}{" "}
-                    <span className={`mart-price${poor ? " is-short" : ""}`}>
-                      {formatMoney(it.price)}
-                    </span>
-                  </strong>
-                  <small>
-                    <span>
-                      ×{unlimited && it.id === "ticket" ? "∞" : it.owned}
-                    </span>
-                    {it.limit && <span> · {it.limit}</span>}
-                    {reason && <span> · {reason}</span>}
-                  </small>
+                  <strong>{it.name}</strong>
+                  <span className={`mart-price${poor ? " is-short" : ""}`}>
+                    {formatMoney(it.price)}
+                  </span>
+                  {(it.limit || reason) && (
+                    <small>
+                      {[it.limit, reason].filter(Boolean).join(" · ")}
+                    </small>
+                  )}
                 </div>
                 <button
                   className="btn primary mart-buy"
@@ -312,6 +299,7 @@ export default function PokeMart({
                         id: it.id,
                         name: it.name,
                         text: it.text,
+                        owned: it.owned,
                         unit: it.price,
                         max,
                         quantity: 1,
@@ -343,13 +331,10 @@ export default function PokeMart({
             >
               <ItemIcon id={r.id} size={40} />
               <div className="mart-row-text">
-                <strong>
-                  {r.name}{" "}
-                  <span className="mart-price">
-                    {formatMoney(sellPrice(r.id))}
-                  </span>
-                </strong>
-                <small>×{r.owned}</small>
+                <strong>{r.name}</strong>
+                <span className="mart-price">
+                  {formatMoney(sellPrice(r.id))}
+                </span>
               </div>
               <button
                 className="btn secondary mart-buy"
@@ -392,7 +377,11 @@ export default function PokeMart({
               <div className="buy-confirm-item">
                 <ItemIcon id={sheet.id} size={48} />
                 <div>
-                  <h2 id="mart-sheet-title">{sheet.name}</h2>
+                  <h2 id="mart-sheet-title">
+                    {sheet.name}
+                    {sheet.kind === "buy" &&
+                      ` x${unlimited && sheet.id === "ticket" ? "∞" : sheet.owned}`}
+                  </h2>
                   {sheet.text && <p className="muted">{sheet.text}</p>}
                 </div>
               </div>
