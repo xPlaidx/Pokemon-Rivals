@@ -1417,15 +1417,25 @@ function App() {
     setBattleResult(null);
     setGrowth(null);
     huntStarted.current = false;
-    await explore(l.areaId, l.method, { confirmed: true, fast: true });
+    // The finished battle stays on screen (controls hidden) until the next one arrives, so the screen never
+    // flashes the empty "Ready to make your move?" state or rebuilds between battles.
+    document.documentElement.dataset.huntSwitch = "1";
+    try {
+      await explore(l.areaId, l.method, { confirmed: true, fast: true });
+    } finally {
+      delete document.documentElement.dataset.huntSwitch;
+    }
     // If the next battle could not start (for example the whole team is out), land on the location page.
-    if (!huntStarted.current) setPage("explore");
+    if (!huntStarted.current) {
+      setBattle(null);
+      setPage("explore");
+    }
   }
   // Hunt mode after a won wild battle: no result card, straight into the next battle.
   function huntAdvanceWin() {
     const foe = activeBattle?.opponent?.species || "Pokémon";
     pushNotice(`Defeated the wild ${foe}`, { title: "Hunt mode", icon: "battle" });
-    setBattle(null);
+    document.documentElement.dataset.huntSwitch = "1";
     setBattleResult(null);
     setGrowth(null);
     setTimeout(huntNext, 60);
@@ -1553,17 +1563,18 @@ function App() {
         if (huntMode && !friendBattle && receipt) {
           setTimeout(playCatchFanfare, 80);
           setP(d.player);
-          setBattle(null);
           setGrowth(null);
           setBattleResult(null);
           const mon = receipt.pokemon;
           if (mon.shiny) {
             setHuntMode(false);
+            setBattle(null);
             setPage("explore");
             setCatchSummary(receipt);
           } else {
             const chain = d.player.huntTarget ? chainCountFor(d.player) : 0;
             pushNotice(`Caught ${mon.species} Lv. ${mon.level}${chain ? ` · chain ${chain}` : ""}`, { title: "Caught!", icon: "ball" });
+            document.documentElement.dataset.huntSwitch = "1";
             setTimeout(huntNext, 60);
           }
           return;

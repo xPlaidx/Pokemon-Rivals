@@ -2,6 +2,10 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.33 (Nov 15, 2026)
+
+- Hunt mode no longer flashes between battles: the finished battle stays on screen (controls hidden) until the next one loads, instead of dropping to the empty "Ready to make your move?" screen and rebuilding.
+
 ## Beta 0.1.32 (Nov 15, 2026)
 
 - Hunt mode now runs on its own: winning a wild battle or catching a Pokémon (a shiny excepted) goes straight into the next battle with no result or Caught screen, with a short notice of what happened. The next battle skips the opening so it starts at once.

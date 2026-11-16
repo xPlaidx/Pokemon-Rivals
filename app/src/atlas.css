@@ -11166,3 +11166,11 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .area-hunt:disabled { opacity: 0.55; }
 .area-hunt.on { background: color-mix(in srgb, var(--accent) 30%, var(--well)); border-color: var(--accent); }
 .area-hunt small { font-size: 0.66rem; font-weight: 600; color: var(--muted); }
+
+/* Between Hunt mode battles the finished arena stays put and its controls are hidden until the next battle loads. */
+:root[data-hunt-switch] .battle-command-row,
+:root[data-hunt-switch] .battle-quick-actions,
+:root[data-hunt-switch] .battle-controls,
+:root[data-hunt-switch] .battle-post-turn,
+:root[data-hunt-switch] .battle-switch-list,
+:root[data-hunt-switch] .move-grid { visibility: hidden; }

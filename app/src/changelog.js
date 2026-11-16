@@ -3,6 +3,12 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.33",
+    items: [
+      "Hunt mode no longer flashes between battles: the finished battle stays on screen (controls hidden) until the next one loads, instead of dropping to the empty \"Ready to make your move?\" screen and rebuilding.",
+    ],
+  },
+  {
     version: "0.1.32",
     items: [
       "Hunt mode now runs on its own: winning a wild battle or catching a Pokémon (a shiny excepted) goes straight into the next battle with no result or Caught screen, with a short notice of what happened. The next battle skips the opening so it starts at once.",
