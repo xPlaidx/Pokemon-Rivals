@@ -3,6 +3,14 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.42",
+    items: [
+      "Every Hunt Mode battle plays its full opening, including the battle music, text and animations.",
+      "The Hunt Mode control sits next to Levels, Idle and Explore. Expedition headers and battle location subtitles line up with their titles.",
+      "The Mart search button uses only its search icon.",
+    ],
+  },
+  {
     version: "0.1.41",
     items: [
       "Poké Mart prices sit below item names. See your owned count in the purchase dialog, and search in place of the shop tabs.",

@@ -9654,8 +9654,6 @@ small.area-progress { display: flex !important; flex-wrap: wrap; gap: 4px 10px; 
 .location-identity-hero { position: relative; }
 .kanto-star.hero-star { top: 10px; right: 10px; width: auto; height: 40px; padding: 0 14px 0 10px; gap: 6px; display: flex; align-items: center; border-radius: 999px; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--text); opacity: 1; font: inherit; font-size: 0.82rem; font-weight: 600; }
 .kanto-star.hero-star[aria-pressed="true"] { color: #ffd45e; }
-.expedition-title-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.expedition-title-row svg { flex: none; }
 .league-run { margin: 0 0 14px; display: grid; gap: 8px; }
 .league-run h3 { margin: 0; font-size: 1rem; }
 .league-run p { margin: 0; }
@@ -9840,7 +9838,6 @@ small.area-progress { display: flex !important; flex-wrap: wrap; gap: 4px 10px; 
 .home-quests-link .card-new-dot { top: 15px; right: 38px; }
 /* Expeditions headings: the map glyph lines up with the title; the subtitle sits under the title */
 .expedition-title-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 0; align-items: center; }
-.expedition-title-row > div { display: contents; }
 .expedition-title-row > svg { grid-column: 1; grid-row: 1; }
 .expedition-title-row .page-title { grid-column: 2; grid-row: 1; margin: 0; }
 .expedition-title-row small { grid-column: 2; grid-row: 2; }
@@ -11176,12 +11173,11 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 :root[data-hunt-switch] .move-grid { visibility: hidden; }
 
 /* Hunt mode switch in the location header, beside the tickets. */
-.hunt-header-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; margin-inline-start: auto; flex: none; border-radius: 999px; border: 1px solid var(--line); background: var(--well); color: var(--muted); font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-.hunt-header-toggle[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--well)); color: var(--text); }
-.hunt-header-toggle:not([aria-pressed="true"]) svg { opacity: 0.55; }
-.hunt-header-toggle:active { transform: translateY(1px); }
-.hunt-header-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.expedition-navigation .subpage-heading .hunt-header-toggle + .ticket-pill { margin-inline-start: 0; }
+.location-hunt-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; margin-inline-start: auto; flex: none; border-radius: 999px; border: 1px solid var(--line); background: var(--well); color: var(--muted); font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+.location-hunt-toggle[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--well)); color: var(--text); }
+.location-hunt-toggle:not([aria-pressed="true"]) svg { opacity: 0.55; }
+.location-hunt-toggle:active { transform: translateY(1px); }
+.location-hunt-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Places to find the shiny-hunt target, at the top of the Kanto list. */
 .hunt-places { display: grid; gap: 8px; margin-bottom: 16px; }
 .hunt-places h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; }
@@ -11228,7 +11224,8 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 /* Battle heading: place / trainer on its own line under the title */
 .section-heading .page-subtitle {
   display: block;
-  margin: 2px 0 0 34px;
+  align-self: flex-start;
+  margin: 2px 0 0 36px;
   color: var(--muted);
   font-size: 0.82rem;
   font-weight: 600;
@@ -11393,12 +11390,7 @@ button.money-pill { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Location header with room for the title and wallet. */
 .expedition-heading { flex-wrap: nowrap; align-items: center; gap: 8px; }
 .expedition-heading .expedition-title-row { flex: 1 1 auto; min-width: 0; }
-.expedition-heading .expedition-title-row > div { min-width: 0; }
 .expedition-heading .page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(1.15rem, 5.4vw, 1.6rem); }
-.expedition-heading .hunt-header-toggle { flex: none; }
-@media (max-width: 400px) {
-  .expedition-heading .expedition-title-row > svg { display: none; }
-}
 /* Even 12px rhythm between the sections of a location page. */
 .expedition-area-page > * { margin-top: 0; margin-bottom: 0; }
 .expedition-area-page > * + * { margin-top: 12px; }
@@ -11503,7 +11495,6 @@ html body .items-bag .subpage-heading .bag-shop {
 html body .wallet-pills > .header-pill b { font-weight: 700; font-variant-numeric: tabular-nums; }
 html body .wallet-pills .ticket-max { color: var(--muted); font-weight: 600; margin-left: 1px; }
 html body .wallet-pills .money-glyph { font-size: 1rem; }
-html body .expedition-heading .hunt-header-toggle,
 html body .heading-shortcuts > .egg-badge:not(.bag-badge) { width: 40px; height: 40px; min-width: 40px; padding: 0; border-radius: 20px; }
 /* The Poké Mart heading keeps the two pills on the right. */
 .poke-mart .subpage-heading .wallet-pills { margin-left: auto; }
@@ -11530,7 +11521,7 @@ html body .app .screen-battle > .section-heading {
   text-align: start;
 }
 .screen-battle .section-heading .page-title { justify-content: flex-start; }
-.section-heading .hunt-badge, .expedition-heading .hunt-header-toggle {
+.section-heading .hunt-badge {
   display: grid;
   place-items: center;
   width: 40px;
@@ -11542,8 +11533,6 @@ html body .app .screen-battle > .section-heading {
 .hunt-badge[aria-pressed="false"] { background: var(--surface); border-color: var(--line); color: var(--muted); }
 .hunt-badge svg { display: block; }
 html body .expedition-heading .wallet-pills { flex-direction: row; margin-inline-start: auto; }
-.expedition-heading .hunt-header-toggle { margin-inline-start: 0; }
-.expedition-heading .hunt-header-toggle + .wallet-pills { margin-inline-start: 0; }
 .expedition-heading .expedition-title-row { min-width: 0; }
 html body .page-home .topbar {
   padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right));
@@ -11665,7 +11654,7 @@ html body .app .screen-battle > .section-heading > .section-heading-copy {
   margin: 0;
   border: 1px solid var(--line);
 }
-.mart-toolbar .mart-search-toggle[aria-expanded="true"] { width: 44px; flex: none; }
+.mart-toolbar .mart-search-toggle { width: 44px; flex: none; }
 .mart-toolbar .mart-search { flex: 1; width: auto; min-width: 0; margin: 0; min-height: 44px; }
 .mart-row-text > .mart-price { justify-self: start; }
 .home-friend-event > .friend-avatar { display: grid; flex: none; }
@@ -11675,9 +11664,25 @@ html body .app .screen-battle > .section-heading > .section-heading-copy {
     --heading-inset-start: max(16px, env(safe-area-inset-left));
     --heading-inset-end: max(16px, env(safe-area-inset-right));
   }
-  .mart-toolbar .mart-search-toggle > span { display: none; }
 }
 @media (min-width: 650px) and (max-height: 600px) {
   html body .app { --heading-inset-end: max(110px, calc(env(safe-area-inset-right) + 100px)); }
   html body .app.page-battle.has-battle main { padding-inline: var(--battle-inset-left) var(--battle-inset-right); }
+}
+
+.expedition-navigation .expedition-heading {
+  align-items: center;
+  justify-content: flex-start;
+  padding-inline: 0;
+}
+html body .expedition-area-page .location-expedition-facts.has-hunt {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+}
+.location-hunt-fact .location-hunt-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  margin: 0;
 }

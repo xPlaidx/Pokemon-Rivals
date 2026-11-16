@@ -565,3 +565,13 @@ GitHub tag v0.1.40 and Edith’s OTA feed serve build 146 from source commit 247
 All 334 unit and API tests passed. Production mobile Chrome verified the Mart and Home shortcut, heading alignment, mute, red glyph, Hunt controls, Friends sprites, and the tab bar reset after a touch swipe. The final build launched on the iPhone 17 Pro Simulator. Ad Hoc signature, clean archive structure, and all 1,642 web files verified. Physical iPhone installation remains unverified.
 
 The signed IPA, SideStore ZIP, and server ZIP are in `continuation/outputs/`. IPA SHA-256 `c8efb2e0355c2728fd6dc899b3c4e0a97b4a62b2929a8ebbde1ce1cba314e079`. Beta 0.1.40 remains the published OTA version.
+
+## Beta 0.1.41 OTA publication, November 16, 2026
+
+GitHub and Edith serve build 147 from commit f6f13380341c5906bc843a18b1e5dc1f2e716e9e. All 334 release tests passed. GitHub’s uploaded IPA digest matches the signed release at SHA-256 3ca9a530699e0739c6502d31dee97b7fcd626ca13765c7ecef994bdf1ae2dcea. Edith’s manifest and IPA passed staging probes and the live feed reports build 147. The owner reports the server update is deployed.
+
+## Beta 0.1.42 local signed build (148), November 16, 2026
+
+Each Hunt Mode encounter starts a fresh battle presentation, including the opening text, music and sprite entry. Mart search is icon-only. The Battle location subtitle lines up under its title. Expedition subpages share an aligned header, and Hunt Mode is in the location facts row.
+
+All 334 tests passed. Mobile Chrome verified both full openings in consecutive Hunt battles and the updated layout. The iPhone 17 Pro Simulator launched. The signed IPA and SideStore ZIP in `continuation/outputs/` passed signature, archive, and 1,642 web-file checks. Physical iPhone installation is unverified. IPA SHA-256 `90a13ab8c278e02da132efc172e8aec6ff097b029419673f862e8507bd1ee00c`. No server changes. Beta 0.1.41 remains current on OTA.

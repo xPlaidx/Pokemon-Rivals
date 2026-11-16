@@ -380,6 +380,17 @@ export default function ExpeditionRegions({
       setRegion(null);
     }
   };
+  const heading = (title, label, parent = "Expeditions", { icon = "explore", wallet = true } = {}) => (
+    <header className="subpage-heading expedition-heading">
+      <BackButton label={label} onClick={back} />
+      <div className="expedition-title-row">
+        <Icon name={icon} size={26} />
+        <h1 className="page-title">{title}</h1>
+        <small>{parent}</small>
+      </div>
+      {wallet && ticketBadge}
+    </header>
+  );
   const shell = (children) => (
     <SwipePage
       back={region || history ? back : null}
@@ -415,15 +426,7 @@ export default function ExpeditionRegions({
         : "";
     return shell(
       <section className="expedition-history">
-        <header className="subpage-heading expedition-heading">
-          <BackButton label="Back to Expeditions" onClick={back} />
-          <div>
-            <h1 className="page-title">
-              <Icon name="journal" size={26} /> Expedition History
-            </h1>
-            <small>Idle expeditions</small>
-          </div>
-        </header>
+        {heading("Expedition History", "Back to Expeditions", "Idle expeditions", { icon: "journal", wallet: false })}
         {entries.length === 0 && (
           <p className="muted">No completed idle expeditions yet.</p>
         )}
@@ -534,20 +537,6 @@ export default function ExpeditionRegions({
         </button>
       </div>,
     );
-  const heading = (title, label, parent = "Expeditions", extra = null) => (
-    <header className="subpage-heading expedition-heading">
-      <BackButton label={label} onClick={back} />
-      <div className="expedition-title-row">
-        <Icon name="explore" size={26} />
-        <div>
-          <h1 className="page-title">{title}</h1>
-          <small>{parent}</small>
-        </div>
-      </div>
-      {extra}
-      {ticketBadge}
-    </header>
-  );
   const toggleFavorite = (id) => {
     const next = favorites.includes(id) ? favorites.filter((f) => f !== id) : [id, ...favorites];
     setFavorites(next);
@@ -560,13 +549,13 @@ export default function ExpeditionRegions({
       : availableMethods[0];
     const locked = !chosenMethod;
     const idleHere = idle && areaFor(idle.region)?.id === area.id;
-    // Hunt mode lives in the header: only where wild battles can start (not Gyms, the Safari Zone or locked places).
+    // Show Hunt Mode in the facts row where wild battles can start.
     const canHunt =
       !locked && areaUnlocked(player, area) && !gymAt(area.id) && area.tables.length > 0 && area.id !== "safari-zone";
     const huntToggle = canHunt && (
       <button
         type="button"
-        className="hunt-header-toggle"
+        className="location-hunt-toggle"
         aria-pressed={!!huntMode}
         aria-label={huntMode ? "Hunt mode is on. Tap to turn it off." : "Turn on Hunt mode"}
         onClick={() => onHuntMode?.(!huntMode)}
@@ -576,7 +565,7 @@ export default function ExpeditionRegions({
     );
     return shell(
       <section className="expedition-area-page">
-        {heading(area.name, "Back to Kanto", "Kanto", huntToggle)}
+        {heading(area.name, "Back to Kanto", "Kanto")}
         {resumeBanner}
         {/* During a Safari run the controls come first, so the scenery steps aside. */}
         {!(area.id === "safari-zone" && player?.safari) && (
@@ -636,7 +625,7 @@ export default function ExpeditionRegions({
                 {player.repel.left === 1 ? "" : "s"}.
               </p>
             )}
-            <dl className="location-expedition-facts">
+            <dl className={`location-expedition-facts${canHunt ? " has-hunt" : ""}`}>
               <div>
                 <dt>Levels</dt>
                 <dd>{range(area, player).replace(/^Lv\. /, "")}</dd>
@@ -649,6 +638,12 @@ export default function ExpeditionRegions({
                 <dt>Explore</dt>
                 <dd>Free</dd>
               </div>
+              {huntToggle && (
+                <div className="location-hunt-fact">
+                  <dt className="sr-only">Hunt Mode</dt>
+                  <dd>{huntToggle}</dd>
+                </div>
+              )}
             </dl>
             <section className="panel location-method-panel">
               {availableMethods.length === 1 && (

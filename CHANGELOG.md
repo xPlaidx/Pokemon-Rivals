@@ -2,6 +2,13 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.42 (Nov 16, 2026)
+
+- Consecutive Hunt Mode battles each replay the opening music, dialogue, and Pokémon entry animations.
+- The Hunt Mode button sits beside Levels, Idle, and Explore below the location image.
+- Expedition subpage headers align, and the battle location subtitle sits beneath the title text.
+- The Poké Mart search button shows only the magnifying glass.
+
 ## Beta 0.1.41 (Nov 16, 2026)
 
 - Poké Mart prices appear below item names, owned counts appear in the buy dialog, and search replaces the category buttons while open.

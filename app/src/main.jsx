@@ -255,6 +255,7 @@ function App() {
   const [prefs, setPrefs] = useGamePreferences();
   const enteredRooms = useRef(new Set());
   const [battleIntro, setBattleIntro] = useState(false);
+  const [wildBattleSequence, setWildBattleSequence] = useState(0);
   const [growth, setGrowth] = useState(null);
   const [battleResult, setBattleResult] = useState(null);
   const previousResearchPlayer = useRef(null);
@@ -1571,7 +1572,7 @@ function App() {
     // flashes the empty "Ready to make your move?" state or rebuilds between battles.
     document.documentElement.dataset.huntSwitch = "1";
     try {
-      await explore(l.areaId, l.method, { confirmed: true, fast: true });
+      await explore(l.areaId, l.method, { confirmed: true });
     } finally {
       delete document.documentElement.dataset.huntSwitch;
     }
@@ -1625,8 +1626,8 @@ function App() {
       setLastExpeditionArea({ region: "kanto", areaId });
       await enterBattle((d) => {
         huntStarted.current = true;
-        // Between hunt battles the opening is skipped so the next Pokémon is there at once.
-        setBattleIntro(!opts?.fast);
+        setWildBattleSequence((sequence) => sequence + 1);
+        setBattleIntro(true);
         setGrowth(null);
         setP(d.player);
         setBattle(d.battle);
@@ -3112,6 +3113,7 @@ function App() {
                   ) : (
                     <div className="battle-layout">
                       <BattleStage
+                        key={wildBattleSequence}
                         battle={activeBattle}
                         playIntro={battleIntro}
                         onIntroStarted={() => setBattleIntro(false)}

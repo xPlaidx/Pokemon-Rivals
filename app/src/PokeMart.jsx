@@ -253,7 +253,6 @@ export default function PokeMart({
           }}
         >
           <Icon name={searchOpen ? "close" : "search"} size={20} />
-          {!searchOpen && <span>Search</span>}
         </button>
       </div>
       {tab !== "sell" && (
