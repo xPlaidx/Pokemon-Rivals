@@ -3,7 +3,7 @@ import { sound } from "./polish";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "./art";
 
-export default function MainTabs({ tabs, active, onSelect, badges = {}, onLongPress = {} }) {
+export default function MainTabs({ tabs, active, onSelect, badges = {}, live = {}, onLongPress = {} }) {
   const longPressed = useRef(false);
   const nav = useRef(null);
   const lens = useRef(null);
@@ -152,7 +152,7 @@ export default function MainTabs({ tabs, active, onSelect, badges = {}, onLongPr
         <button
           key={id}
           data-tab={id}
-          className={(preview || active) === id ? "active" : ""}
+          className={[(preview || active) === id && "active", live[id] && "live"].filter(Boolean).join(" ")}
           aria-current={active === id ? "page" : undefined}
           onClick={() => {
             // The release after a long press must not also select the tab.
@@ -165,9 +165,11 @@ export default function MainTabs({ tabs, active, onSelect, badges = {}, onLongPr
           }}
           onContextMenu={(e) => e.preventDefault()}
         >
+          {live[id] && <span className="tab-live" aria-hidden="true" />}
           <Icon name={id === "friends" ? "battle" : id} size={22} />
           <span className="sr-only">
             {label}
+            {live[id] ? ", battle in progress" : ""}
             {badges[id] > 0 ? `, ${badges[id]} ready` : ""}
           </span>
           {badges[id] > 0 && <span className="tab-badge" aria-hidden="true" />}

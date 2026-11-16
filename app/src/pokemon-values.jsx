@@ -168,10 +168,15 @@ export function PokemonValues({
           <div key={m.id}>
             <strong>{m.name}</strong>
             <span>
-              {m.type} · {m.category} ·{" "}
-              {m.power ? `${m.power} power` : "— power"} ·{" "}
-              {m.accuracy === true ? "Always hits" : `${m.accuracy}% accuracy`}{" "}
-              · {m.pp} base PP
+              {[
+                m.type,
+                m.category,
+                m.power ? `${m.power} power` : null,
+                m.accuracy === true ? "Always hits" : `${m.accuracy}% accuracy`,
+                `${m.pp} base PP`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </span>
           </div>
         ))}

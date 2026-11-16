@@ -11174,3 +11174,86 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 :root[data-hunt-switch] .battle-post-turn,
 :root[data-hunt-switch] .battle-switch-list,
 :root[data-hunt-switch] .move-grid { visibility: hidden; }
+
+/* Hunt mode switch in the location header, beside the tickets. */
+.hunt-header-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; margin-inline-start: auto; flex: none; border-radius: 999px; border: 1px solid var(--line); background: var(--well); color: var(--muted); font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+.hunt-header-toggle[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--well)); color: var(--text); }
+.hunt-header-toggle:not([aria-pressed="true"]) svg { opacity: 0.55; }
+.hunt-header-toggle:active { transform: translateY(1px); }
+.hunt-header-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.expedition-navigation .subpage-heading .hunt-header-toggle + .ticket-pill { margin-inline-start: 0; }
+/* Places to find the shiny-hunt target, at the top of the Kanto list. */
+.hunt-places { display: grid; gap: 8px; margin-bottom: 16px; }
+.hunt-places h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; }
+
+/* Releasing Pokémon: Collection pick mode and the confirmation. */
+.storage-release-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.storage-release-bar.is-active { justify-content: space-between; padding: 8px 10px; border-radius: 16px; background: var(--well); border: 1px solid var(--line); }
+.storage-release-bar .release-count { margin-inline-end: auto; color: var(--muted); }
+.storage-release-bar .release-count strong { color: var(--text); font-size: 1.05rem; }
+.storage-release-bar .btn { min-height: 44px; }
+.release-hint { margin: 0 0 8px; color: var(--muted); font-size: 0.85rem; }
+.box-slot.release-picked { outline: 3px solid var(--error, #f24444); outline-offset: -3px; background: color-mix(in srgb, var(--error, #f24444) 18%, var(--well)); }
+.detail-actions .release-button { margin-top: 4px; }
+.release-sprites { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; margin: 8px 0; }
+.release-warning { display: flex; align-items: center; gap: 6px; color: var(--warning, #f2b544); font-weight: 600; }
+
+/* Battle tab: live indicator while a battle is underway */
+.bottom-nav button[data-tab].live > svg {
+  color: #ff6b6b;
+  position: relative;
+  z-index: 1;
+}
+.tab-live {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ff6b6b33 0%, #ff6b6b00 70%);
+  box-shadow: 0 0 0 2px #ff6b6b;
+  pointer-events: none;
+  animation: tab-live-pulse 1.6s ease-in-out infinite;
+}
+@keyframes tab-live-pulse {
+  0%, 100% { transform: scale(0.82); opacity: 1; }
+  50% { transform: scale(1); opacity: 0.45; }
+}
+@media (prefers-reduced-motion: reduce) { .tab-live { animation: none; } }
+:root[data-theme="light"] .bottom-nav button[data-tab].live > svg { color: #d63a3a; }
+:root[data-theme="light"] .tab-live { box-shadow: 0 0 0 2px #d63a3a; }
+
+/* Battle heading: place / trainer on its own line under the title */
+.section-heading .page-subtitle {
+  display: block;
+  margin: 2px 0 0 34px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.section-heading > div:has(> .page-subtitle) {
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.section-heading > div:has(> .page-subtitle) .page-title {
+  white-space: nowrap;
+}
+
+/* Pokémon details: keep the gender symbol on the name's line */
+.values-hero h2 {
+  flex-wrap: nowrap;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+@media (max-width: 430px) {
+  .pokemon-detail-page .values-hero h2 {
+    font-size: clamp(1.05rem, 5vw, 1.55rem);
+  }
+}
+.values-hero h2 > .gender-symbol {
+  flex: none;
+}

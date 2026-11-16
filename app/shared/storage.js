@@ -131,3 +131,39 @@ export function renameBox(p, index, name) {
     throw Error("Use a box name between 1 and 20 characters.");
   p.boxNames = { ...(p.boxNames || {}), [index]: clean };
 }
+
+// Release Pokémon back to the wild (one from its details page, or many from the Collection).
+// Held items go back to the Bag; Pokédex entries are kept. Returns how many were released.
+export function releasePokemon(p, ids) {
+  if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length)
+    throw Error("Choose Pokémon to release.");
+  const mons = ids.map((id) => p.party.find((c) => c.id === id));
+  if (mons.some((c) => !c)) throw Error("Choose owned Pokémon to release.");
+  if (mons.length >= p.party.length) throw Error("You can't release every Pokémon you own.");
+  const away = new Set([
+    ...(p.idleExpedition?.team || []).map((c) => c.id),
+    ...(p.idleExpedition?.away || []),
+  ]);
+  if (ids.some((id) => away.has(id))) throw Error("A Pokémon on an expedition can't be released.");
+  if (ids.some((id) => daycareIds(p).includes(id)))
+    throw Error("Take Pokémon back from the Day Care before releasing them.");
+  if (p.leagueRun?.active && ids.some((id) => p.teamIds.includes(id)))
+    throw Error("Finish or end your League run first.");
+  const team = p.teamIds.filter((id) => !ids.includes(id));
+  if (!team.length) throw Error("Keep at least one Pokémon in your party.");
+  // Held items return to the Bag (validated before anything changes).
+  p.items ||= {};
+  const returning = {};
+  for (const c of mons) if (c.heldItem) returning[c.heldItem] = (returning[c.heldItem] || 0) + 1;
+  for (const [item, count] of Object.entries(returning))
+    if (!p.simulated && (p.items[item] || 0) + count > 99)
+      throw Error("Make room in your Bag for their held items first.");
+  for (const c of mons)
+    if (c.heldItem) p.items[c.heldItem] = Math.min(99, (p.items[c.heldItem] || 0) + 1);
+  const gone = new Set(ids);
+  p.party = p.party.filter((c) => !gone.has(c.id));
+  p.teamIds = team;
+  if (Array.isArray(p.boxSlots)) p.boxSlots = p.boxSlots.map((id) => (gone.has(id) ? null : id));
+  p.boxSlots = storageSlots(p);
+  return ids.length;
+}

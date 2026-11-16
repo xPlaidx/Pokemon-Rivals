@@ -6,7 +6,7 @@ import { InfoButton, TipPopup, useTip } from "./Tips";
 import { createPortal } from "react-dom";
 import IdleExpeditions from "./IdleExpeditions";
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { Icon, Sprite, TrainerPic, BadgeIcon } from "./art";
+import { Icon, Sprite, TrainerPic, BadgeIcon, ShinyMark } from "./art";
 import {
   expeditionRegions,
   kantoAreas,
@@ -542,7 +542,7 @@ export default function ExpeditionRegions({
         </button>
       </div>,
     );
-  const heading = (title, label, parent = "Expeditions") => (
+  const heading = (title, label, parent = "Expeditions", extra = null) => (
     <header className="subpage-heading expedition-heading">
       <BackButton label={label} onClick={back} />
       <div className="expedition-title-row">
@@ -552,6 +552,7 @@ export default function ExpeditionRegions({
           <small>{parent}</small>
         </div>
       </div>
+      {extra}
       {ticketBadge}
     </header>
   );
@@ -567,9 +568,24 @@ export default function ExpeditionRegions({
       : availableMethods[0];
     const locked = !chosenMethod;
     const idleHere = idle && areaFor(idle.region)?.id === area.id;
+    // Hunt mode lives in the header: only where wild battles can start (not Gyms, the Safari Zone or locked places).
+    const canHunt =
+      !locked && areaUnlocked(player, area) && !gymAt(area.id) && area.tables.length > 0 && area.id !== "safari-zone";
+    const huntToggle = canHunt && (
+      <button
+        type="button"
+        className="hunt-header-toggle"
+        aria-pressed={!!huntMode}
+        aria-label={huntMode ? "Hunt mode is on. Tap to turn it off." : "Turn on Hunt mode: go straight from battle to battle here."}
+        onClick={() => onHuntMode?.(!huntMode)}
+      >
+        <ShinyMark />
+        <span>Hunt</span>
+      </button>
+    );
     return shell(
       <section className="expedition-area-page">
-        {heading(area.name, "Back to Kanto", "Kanto")}
+        {heading(area.name, "Back to Kanto", "Kanto", huntToggle)}
         {resumeBanner}
         {/* During a Safari run the controls come first, so the scenery steps aside. */}
         {!(area.id === "safari-zone" && player?.safari) && (
@@ -629,12 +645,12 @@ export default function ExpeditionRegions({
                 <dd>{range(area, player).replace(/^Lv\. /, "")}</dd>
               </div>
               <div>
-                <dt>Explore</dt>
-                <dd>Free</dd>
-              </div>
-              <div>
                 <dt>Idle</dt>
                 <dd>1 Ticket</dd>
+              </div>
+              <div>
+                <dt>Explore</dt>
+                <dd>Free</dd>
               </div>
             </dl>
             <section className="panel location-method-panel">
@@ -669,16 +685,6 @@ export default function ExpeditionRegions({
             </section>
             <div className="area-actions">
               <button
-                className="btn primary"
-                disabled={busy || locked}
-                onClick={() =>
-                  encounter ? onBlocked?.() : onExplore(area.id, chosenMethod)
-                }
-                aria-label={`Explore ${area.name}`}
-              >
-                <Icon name="explore" size={16} /> Explore
-              </button>
-              <button
                 className="btn secondary"
                 disabled={
                   busy ||
@@ -696,16 +702,17 @@ export default function ExpeditionRegions({
               >
                 <Icon name="journal" size={16} /> Idle
               </button>
+              <button
+                className="btn secondary"
+                disabled={busy || locked}
+                onClick={() =>
+                  encounter ? onBlocked?.() : onExplore(area.id, chosenMethod)
+                }
+                aria-label={`Explore ${area.name}`}
+              >
+                <Icon name="explore" size={16} /> Explore
+              </button>
             </div>
-            {!locked && (
-              <label className="hunt-toggle">
-                <input type="checkbox" checked={!!huntMode} onChange={(e) => onHuntMode?.(e.target.checked)} />
-                <span>
-                  <strong>Hunt mode</strong>
-                  <small>Go straight from battle to battle here. Run and Next encounter start a new battle at once.</small>
-                </span>
-              </label>
-            )}
           </>
         )}
         {areaUnlocked(player, area) && (
@@ -835,6 +842,16 @@ export default function ExpeditionRegions({
       .slice(0, 8)
       .map(([x, kind]) => [x, label(x, kind), kind]);
   })();
+  // While shiny hunting, the places the target can be found (that you can open) come first.
+  const huntName = player?.huntTarget ? speciesLabel(player.huntTarget) : "";
+  const huntPlaces =
+    player?.huntTarget && !filtering
+      ? kantoAreas.filter(
+          (x) =>
+            unlockedHere(x) &&
+            speciesAt(x).some((n) => n.toLowerCase() === String(player.huntTarget).toLowerCase()),
+        )
+      : [];
   const row = (x) => {
     const g = progress[x.id];
     return (
@@ -911,6 +928,14 @@ export default function ExpeditionRegions({
           <option value="todo">Most to do</option>
         </AppSelect>
       </div>
+      {huntPlaces.length > 0 && (
+        <section className="hunt-places" aria-label={`Where to find ${huntName}`}>
+          <h2>
+            <ShinyMark /> Hunting {huntName}
+          </h2>
+          {huntPlaces.map(row)}
+        </section>
+      )}
       {upNext.length > 0 && (
         <section className="up-next" aria-label="Up next">
           <h2>Up next</h2>

@@ -20,6 +20,7 @@ export default function ItemsBag({
   onGive,
   recipient,
   initialCategory = "All",
+  backLabel = "Back to Home",
 }) {
   const [healMove, setHealMove] = useState("");
   const [filter, setFilter] = useState(recipient ? "Held" : initialCategory),
@@ -225,7 +226,7 @@ export default function ItemsBag({
               ? "Back to Bag"
               : recipient
                 ? "Back to Pokémon"
-                : "Back to Home"
+                : backLabel
           }
           onClick={action ? () => setAction(null) : back}
         />

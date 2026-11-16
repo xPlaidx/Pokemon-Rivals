@@ -41,7 +41,7 @@ export default function ResearchWallet({
           Research
         </h1>
         <strong className="research-points-total" role="status">
-          {p.simulated ? "∞" : (p.research || 0).toLocaleString()}pts
+          {p.simulated ? "∞" : (p.research || 0).toLocaleString()} pts
         </strong>
       </header>
       <OakLab

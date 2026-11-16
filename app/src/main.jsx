@@ -165,7 +165,7 @@ function Button({
     </button>
   );
 }
-function SectionHeading({ eyebrow, title, children }) {
+function SectionHeading({ eyebrow, title, subtitle, children }) {
   const icon =
     {
       "My Pokémon": "collection",
@@ -181,6 +181,7 @@ function SectionHeading({ eyebrow, title, children }) {
           <Icon name={icon} size={26} />
           {title}
         </h1>
+        {subtitle && <small className="page-subtitle">{subtitle}</small>}
       </div>
       {children}
     </div>
@@ -356,6 +357,8 @@ function App() {
   const [colors, setColors] = useColors();
   // Where the Bag goes back to when it was opened from a shortcut (My Pokémon) instead of Home.
   const [bagReturn, setBagReturn] = useState(null);
+  // Releasing Pokémon asks first: { ids, done } (done runs after a successful release).
+  const [releaseAsk, setReleaseAsk] = useState(null);
   const [tint, setTint] = useTint();
   useLayoutEffect(() => applyBattleBorder(), []);
   const [bagPokemon, setBagPokemon] = useState(null),
@@ -386,7 +389,7 @@ function App() {
     if (!mon) return false;
     if (suppressCatch(q, mon, pl)) {
       const chain = pl.huntTarget ? chainCountFor(pl) : 0;
-      pushNotice(`Caught ${mon.species} Lv. ${mon.level}${chain ? ` · chain ${chain}` : ""}`, { title: "Caught!", icon: "ball" });
+      pushNotice(`${mon.species} Lv. ${mon.level}${chain ? ` · chain ${chain}` : ""}`, { title: "Caught!", icon: "ball" });
       return false;
     }
     const offer = huntOffer(q, mon, pl, huntDeclined.current);
@@ -1362,6 +1365,10 @@ function App() {
     setPage("battle");
   }
   function advanceBattleResult() {
+    if (growth?.hunt && battleResult?.huntRewards) {
+      setBattleResult({ ...battleResult, showingRewards: true, rewardData: battleResult.huntRewards });
+      return;
+    }
     if (growth && !growth.capture) {
       const details = rewardDetails(growth.before, growth.after, { omitBattleGroups: true });
       const groups = battleRewardGroups(growth.before, growth.after, battleResult?.finisherId);
@@ -1372,6 +1379,18 @@ function App() {
   }
   // `next`: hunt mode's "Next encounter" button, which starts another battle in the same place.
   function finishBattleResult(opts) {
+    // A Hunt mode catch: its rewards were shown; go to the next battle without the catch screen.
+    if (growth?.hunt) {
+      if (opts?.next === true) huntAdvanceCatch();
+      else {
+        // Leaving (back swipe) instead: back to the location, still without the catch screen.
+        setBattle(null);
+        setPage("explore");
+        setBattleResult(null);
+        setGrowth(null);
+      }
+      return;
+    }
     const next = opts?.next === true && huntMode && battle?.kind === "wild" && !friendBattle;
     if (growth?.capture) {
       const shown = showCatch(growth.capture, p);
@@ -1435,6 +1454,13 @@ function App() {
   function huntAdvanceWin() {
     const foe = activeBattle?.opponent?.species || "Pokémon";
     pushNotice(`Defeated the wild ${foe}`, { title: "Hunt mode", icon: "battle" });
+    document.documentElement.dataset.huntSwitch = "1";
+    setBattleResult(null);
+    setGrowth(null);
+    setTimeout(huntNext, 60);
+  }
+  // Hunt mode after a catch: its rewards card was shown; "Next Encounter" skips the catch screen.
+  function huntAdvanceCatch() {
     document.documentElement.dataset.huntSwitch = "1";
     setBattleResult(null);
     setGrowth(null);
@@ -1558,14 +1584,31 @@ function App() {
           rewards: rewardDetails(p, d.player, { omitBattleGroups: true }),
           groups: battleRewardGroups(p, d.player),
         };
-        // Hunt mode: no catch screen and no result card; the next battle starts. A shiny ends the hunt instead,
-        // with the full catch screen.
+        // Hunt mode: the battle rewards still show, then "Next Encounter" starts the next battle (no catch
+        // screen). A shiny ends the hunt instead, with the full catch screen.
         if (huntMode && !friendBattle && receipt) {
           setTimeout(playCatchFanfare, 80);
+          const mon = receipt.pokemon;
+          if (!mon.shiny && currentPage.current === "battle") {
+            const chain = d.player.huntTarget ? chainCountFor(d.player) : 0;
+            setGrowth({ ...result, capture: receipt, hunt: true });
+            setP(d.player);
+            pushNotice(`${mon.species} Lv. ${mon.level}${chain ? ` · chain ${chain}` : ""}`, { title: "Caught!", icon: "ball" });
+            if (result.animate) await new Promise((resolve) => setTimeout(resolve, 920));
+            if (currentPage.current === "battle") {
+              const rewards = { details: receipt.rewards, groups: receipt.groups };
+              // Level-ups get their own step first (unless results are one card); then the rewards card.
+              setBattleResult(
+                result.stats.length && !prefs.singleResultCard
+                  ? { outcome: "Pokémon caught!", step: 0, huntRewards: rewards }
+                  : { outcome: "Pokémon caught!", step: 0, showingRewards: true, rewardData: rewards },
+              );
+            }
+            return;
+          }
           setP(d.player);
           setGrowth(null);
           setBattleResult(null);
-          const mon = receipt.pokemon;
           if (mon.shiny) {
             setHuntMode(false);
             setBattle(null);
@@ -1573,7 +1616,7 @@ function App() {
             setCatchSummary(receipt);
           } else {
             const chain = d.player.huntTarget ? chainCountFor(d.player) : 0;
-            pushNotice(`Caught ${mon.species} Lv. ${mon.level}${chain ? ` · chain ${chain}` : ""}`, { title: "Caught!", icon: "ball" });
+            pushNotice(`${mon.species} Lv. ${mon.level}${chain ? ` · chain ${chain}` : ""}`, { title: "Caught!", icon: "ball" });
             document.documentElement.dataset.huntSwitch = "1";
             setTimeout(huntNext, 60);
           }
@@ -1813,8 +1856,13 @@ function App() {
           ? "account"
           : // Pages opened from Home always go back to Home, even when they
             // were reached from another tab (the ticket pill, a notification).
-            ["research", "research-points", "shiny-chain", "goals"].includes(page) || (page === "items" && !bagPokemon)
+            ["research", "research-points", "shiny-chain", "goals"].includes(page)
             ? "home"
+            : // The Bag goes back to wherever it was opened: a Pokémon, My Pokémon, or Home.
+              page === "items"
+              ? bagPokemon
+                ? "pokemon-detail"
+                : bagReturn || "home"
             : page === "eggs"
               ? "collection"
               : page === "daycare"
@@ -2315,6 +2363,7 @@ function App() {
                     setPage(to);
                   }}
                   initialCategory={bagCategory}
+                  backLabel={bagReturn === "collection" ? "Back to My Pokémon" : "Back to Home"}
                   recipient={p.party.find((c) => c.id === bagPokemon)}
                   onGive={(item) => {
                     setBagCategory("Held");
@@ -2605,7 +2654,9 @@ function App() {
                             )
                           }
                           onError={notify}
+                          onRelease={(ids, done) => setReleaseAsk({ ids, done })}
                           busy={busy || (!!activeBattle && !activeBattle.ended)}
+                          lockNote={activeBattle && !activeBattle.ended ? "Finish your battle to move or release Pokémon." : null}
                         />
                       ) : (
                         <div className="pokemon-list">
@@ -2821,10 +2872,12 @@ function App() {
                               variant="secondary"
                               disabled={busy || !target}
                               onClick={() =>
-                                run(async () => {
-                                  setP(await api("daycare/deposit", { id: chosen.id, pair: target.i }));
-                                  setPage("daycare");
-                                })
+                                !!p.encounter || (!!activeBattle && !activeBattle.ended)
+                                  ? setEncounterBlock(true)
+                                  : run(async () => {
+                                      setP(await api("daycare/deposit", { id: chosen.id, pair: target.i }));
+                                      setPage("daycare");
+                                    })
                               }
                             >
                               {target ? "Send to Day Care" : "Day Care is full"}
@@ -2832,6 +2885,18 @@ function App() {
                           );
                         })()
                       ))}
+                    <Button
+                      variant="danger"
+                      className="release-button"
+                      disabled={busy}
+                      onClick={() =>
+                        !!p.encounter || (!!activeBattle && !activeBattle.ended)
+                          ? setEncounterBlock(true)
+                          : setReleaseAsk({ ids: [chosen.id] })
+                      }
+                    >
+                      Release
+                    </Button>
                   </div>
                 </SwipePage>
               )}
@@ -2888,10 +2953,19 @@ function App() {
                       friendBattle || battle?.kind === "simulated-friend"
                         ? "Friend battle"
                         : battle?.kind === "trainer"
-                          ? `Trainer battle · ${activeBattle?.opponent?.trainer || "Trainer"}`
+                          ? "Trainer battle"
                           : battle?.kind === "wild"
-                          ? `${BATTLE_BIOME_LABELS[activeBattle?.environment?.background] || "Tall grass"} · ${activeBattle?.environment?.location || location?.name || "Wild encounter"}`
+                          ? BATTLE_BIOME_LABELS[activeBattle?.environment?.background] || "Tall grass"
                           : "Battle arena"
+                    }
+                    subtitle={
+                      friendBattle || battle?.kind === "simulated-friend"
+                        ? null
+                        : battle?.kind === "trainer"
+                          ? activeBattle?.opponent?.trainer || "Trainer"
+                          : battle?.kind === "wild"
+                            ? activeBattle?.environment?.location || location?.name || "Wild encounter"
+                            : null
                     }
                   >
                     {huntMode && battle?.kind === "wild" && !friendBattle && (
@@ -2955,7 +3029,7 @@ function App() {
                                   )}
                                   onClick={() => finishBattleResult({ next: true })}
                                 >
-                                  {huntMode && battle?.kind === "wild" && !friendBattle ? "Next encounter" : "Return to Expeditions"}
+                                  {huntMode && battle?.kind === "wild" && !friendBattle ? "Next Encounter" : "Return to Expeditions"}
                                 </Button>
                                 <div className="battle-result-scroll">
                                   <section className="panel battle-rewards-card">
@@ -3108,7 +3182,7 @@ function App() {
                                     )
                               }
                             >
-                              {huntMode && battle?.kind === "wild" && !friendBattle ? "Next encounter" : "Return to Expeditions"}
+                              {huntMode && battle?.kind === "wild" && !friendBattle ? "Next Encounter" : "Return to Expeditions"}
                             </Button>
                           )
                         ) : (
@@ -3983,21 +4057,29 @@ function App() {
           <MainTabs
             tabs={navs}
             onLongPress={{ friends: openSettings }}
+            live={{ friends: battleInProgress }}
             badges={{ home: readyGoals(p).length + newExchanges + newness.projects.length + newness.quests.length, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length }}
-            active={
-              ["research", "research-points", "items", "shiny-chain", "goals"].includes(
-                page,
-              )
-                ? "home"
-                : page === "eggs" || page === "daycare" || page === "daycare-pick"
-                  ? "collection"
-                : page === "pokemon-detail"
-                  ? pokemonBack
-                  : page === "battle" ||
-                      (page === "battle-settings" && settingsBack === "battle")
-                    ? "friends"
-                    : page
-            }
+            active={(() => {
+              // Which tab a page belongs to. Settings pages keep the tab they were opened from.
+              const tabOf = (pg) =>
+                ["research", "research-points", "shiny-chain", "goals"].includes(pg) ||
+                (pg === "items" && !bagPokemon && bagReturn !== "collection")
+                  ? "home"
+                  : pg === "items"
+                    ? bagPokemon
+                      ? pokemonBack
+                      : "collection"
+                  : pg === "eggs" || pg === "daycare" || pg === "daycare-pick"
+                    ? "collection"
+                  : pg === "pokemon-detail"
+                    ? pokemonBack
+                    : pg === "battle"
+                      ? "friends"
+                      : pg;
+              return SETTINGS_PAGES.includes(page) && settingsBack && !SETTINGS_PAGES.includes(settingsBack)
+                ? tabOf(settingsBack)
+                : tabOf(page);
+            })()}
             onSelect={(id) => {
               if (page === "battle" && battleResult) finishBattleResult();
               if (id === "friends" && battleInProgress) {
@@ -4721,6 +4803,65 @@ function App() {
           </SwipePage>
         </div>
       )}
+      {releaseAsk && (() => {
+        const mons = releaseAsk.ids.map((id) => p?.party.find((c) => c.id === id)).filter(Boolean),
+          one = mons.length === 1 ? mons[0] : null,
+          shinies = mons.filter((c) => c.shiny).length,
+          held = mons.filter((c) => c.heldItem).length,
+          name = one ? one.nickname || speciesLabel(one.species) : `${mons.length} Pokémon`;
+        const close = () => !busy && setReleaseAsk(null);
+        return (
+          <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>
+            <SwipePage back={close} className="panel modal release-modal" role="dialog" aria-modal="true" aria-labelledby="release-title">
+              <span className="eyebrow">JUST CHECKING</span>
+              <h2 id="release-title">Release {name}?</h2>
+              {mons.length > 1 && (
+                <div className="release-sprites" aria-hidden="true">
+                  {mons.slice(0, 12).map((c) => (
+                    <Sprite key={c.id} species={c.species} shiny={c.shiny} size={40} />
+                  ))}
+                  {mons.length > 12 && <small>+{mons.length - 12}</small>}
+                </div>
+              )}
+              <p className="muted">
+                {one ? "It goes back to the wild" : "They go back to the wild"} and can't be brought back.
+                {held > 0 && ` ${held === 1 && one ? "Its held item goes" : "Held items go"} back to your Bag.`} Your Pokédex keeps{" "}
+                {one ? "its entry" : "their entries"}.
+              </p>
+              {shinies > 0 && (
+                <p className="release-warning">
+                  <ShinyMark /> {one ? "This Pokémon is shiny." : `${shinies} of them ${shinies === 1 ? "is" : "are"} shiny.`}
+                </p>
+              )}
+              <div className="button-row">
+                <Button autoFocus variant="secondary" onClick={close}>
+                  Keep
+                </Button>
+                <Button
+                  variant="danger"
+                  disabled={busy}
+                  onClick={() =>
+                    run(async () => {
+                      const next = await api("pokemon/release", { ids: releaseAsk.ids });
+                      const done = releaseAsk.done;
+                      setReleaseAsk(null);
+                      if (page === "pokemon-detail" && releaseAsk.ids.includes(selected)) {
+                        setSelected(null);
+                        setPage(pokemonBack === "home" ? "home" : "collection");
+                      }
+                      setP(next);
+                      done?.();
+                      pushNotice(`Released ${name}.`, { icon: "collection" });
+                    })
+                  }
+                >
+                  Release
+                </Button>
+              </div>
+            </SwipePage>
+          </div>
+        );
+      })()}
       {confirm && (
         <div
           className="modal-backdrop"

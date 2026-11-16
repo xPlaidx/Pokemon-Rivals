@@ -78,7 +78,7 @@ import {
   idleView,
   checkpointIdleChain,
 } from "../shared/idle.js";
-import { applyParty, renameBox } from "../shared/storage.js";
+import { applyParty, renameBox, releasePokemon } from "../shared/storage.js";
 import {
   pools,
   shinyChanceFor,
@@ -420,11 +420,16 @@ export function createGuestClient(
           "eggs/sell",
           "pokemon/moves",
           "pokemon/evolution-seen",
+          "pokemon/release",
         ].includes(path)
       ) {
         if (p.encounter || (entry && !entry.battle.ended))
           throw Error(
-            "Finish your battle before using the lab or changing items.",
+            path.startsWith("lab/") || path.startsWith("oak/")
+              ? "Finish your battle before using the lab."
+              : path.startsWith("items/")
+                ? "Finish your battle before changing items."
+                : "Finish your battle first.",
           );
         if (path === "lab/donate") donateResearch(p, body);
         else if (path === "lab/exchange")
@@ -447,6 +452,7 @@ export function createGuestClient(
         else if (path === "league/start") startLeagueRun(p);
         else if (path === "league/abandon") endLeagueRun(p, "abandoned");
         else if (path === "pokemon/moves") manageMoves(p, body);
+        else if (path === "pokemon/release") releasePokemon(p, body.ids);
         else if (path === "pokemon/evolution-seen")
           p.evolutionEvents = (p.evolutionEvents || []).filter(
             (event) => event.eventId !== body.eventId,

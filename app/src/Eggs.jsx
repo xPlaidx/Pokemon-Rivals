@@ -292,7 +292,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
     <>
       {dayPopup}
       <div className="section-title-row daycare-title-row">
-        <small className="muted">Day Care</small>
+        <small className="muted">Pairs</small>
         <InfoButton onClick={dayTip.show} label="How the Day Care works" />
       </div>
       {pairs.map((pair, i) => {

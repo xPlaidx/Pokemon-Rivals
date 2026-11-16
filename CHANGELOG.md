@@ -2,6 +2,16 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.34 (Nov 16, 2026)
+
+- Release Pokémon: a Release button on a Pokémon's details page, and Release Pokémon in the Collection box view to pick several (or a whole box). It asks first, held items go back to your Bag and the Pokédex keeps its entries.
+- Hunt mode catches now show their rewards (Trainer EXP, items, EXP and level-ups) with a Next Encounter button that starts the next battle.
+- While shiny hunting, the Kanto list opens with every unlocked place your target can be found, and the Hunt mode switch is now a Hunt pill in the location header.
+- The Battle tab turns red with a pulsing ring while a battle is in progress.
+- On a location, Idle is now on the left and Explore on the right, and both buttons look the same.
+- The Bag opened from My Pokémon now goes back to My Pokémon instead of Home.
+- Fixes: the battle title no longer wraps (the place is a smaller line under it), Day Care and Release explain that you need to finish your battle first, the Collection says why it is locked during a battle, Settings keeps its tab highlighted, the gender symbol stays beside a Pokémon's name, status moves no longer show "— power", and the catch message no longer says "Caught! Caught".
+
 ## Beta 0.1.33 (Nov 15, 2026)
 
 - Hunt mode no longer flashes between battles: the finished battle stays on screen (controls hidden) until the next one loads, instead of dropping to the empty "Ready to make your move?" screen and rebuilding.

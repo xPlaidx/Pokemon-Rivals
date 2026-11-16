@@ -78,7 +78,7 @@ import {
   idleView,
   checkpointIdleChain,
 } from "../shared/idle.js";
-import { applyParty, renameBox } from "../shared/storage.js";
+import { applyParty, renameBox, releasePokemon } from "../shared/storage.js";
 import {
   pools,
   shinyChanceFor,
@@ -777,6 +777,7 @@ for (const path of [
   "eggs/sell",
   "pokemon/moves",
   "pokemon/evolution-seen",
+  "pokemon/release",
 ])
   app.post("/api/" + path, (req, res) => {
     const p = req.p;
@@ -784,7 +785,11 @@ for (const path of [
       return fail(
         res,
         409,
-        "Finish your battle before using the lab or changing items.",
+        path.startsWith("lab/") || path.startsWith("oak/")
+          ? "Finish your battle before using the lab."
+          : path.startsWith("items/")
+            ? "Finish your battle before changing items."
+            : "Finish your battle first.",
       );
     try {
       if (path === "lab/donate") donateResearch(p, req.body);
@@ -808,6 +813,7 @@ for (const path of [
       else if (path === "league/start") startLeagueRun(p);
       else if (path === "league/abandon") endLeagueRun(p, "abandoned");
       else if (path === "pokemon/moves") manageMoves(p, req.body);
+      else if (path === "pokemon/release") releasePokemon(p, req.body.ids);
       else if (path === "pokemon/evolution-seen")
         p.evolutionEvents = (p.evolutionEvents || []).filter(
           (event) => event.eventId !== req.body.eventId,
