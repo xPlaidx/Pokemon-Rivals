@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.32 (Nov 15, 2026)
+
+- Hunt mode now runs on its own: winning a wild battle or catching a Pokémon (a shiny excepted) goes straight into the next battle with no result or Caught screen, with a short notice of what happened. The next battle skips the opening so it starts at once.
+- A shiny catch in Hunt mode turns Hunt mode off and shows the full Caught screen.
+- You now get a "Chain ended" notice whenever a shiny chain ends: running, knocking the Pokémon out instead of catching it, losing, catching something else or switching your target.
+
 ## Beta 0.1.31 (Nov 15, 2026)
 
 - Every Kanto location picture is now drawn from the real FireRed map: Pallet Town, Route 1, Viridian Forest, Mt. Moon, the Safari Zone and the rest, instead of look-alike places from another region.

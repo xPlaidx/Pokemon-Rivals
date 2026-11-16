@@ -3,6 +3,14 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.32",
+    items: [
+      "Hunt mode now runs on its own: winning a wild battle or catching a Pokémon (a shiny excepted) goes straight into the next battle with no result or Caught screen, with a short notice of what happened. The next battle skips the opening so it starts at once.",
+      "A shiny catch in Hunt mode turns Hunt mode off and shows the full Caught screen.",
+      "You now get a \"Chain ended\" notice whenever a shiny chain ends: running, knocking the Pokémon out instead of catching it, losing, catching something else or switching your target.",
+    ],
+  },
+  {
     version: "0.1.31",
     items: [
       "Every Kanto location picture is now drawn from the real FireRed map: Pallet Town, Route 1, Viridian Forest, Mt. Moon, the Safari Zone and the rest, instead of look-alike places from another region.",

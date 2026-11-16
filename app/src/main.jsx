@@ -453,6 +453,7 @@ function App() {
       }
     }),
     lastExplore = useRef(null),
+    huntStarted = useRef(false),
     huntAfterCatch = useRef(false),
     [chainWarn, setChainWarn] = useState(null),
     [huntSwitch, setHuntSwitch] = useState(null);
@@ -475,6 +476,17 @@ function App() {
       pushNotice("Catch screens are back.", { icon: "ball" });
     }
   }, [p?.huntTarget, p?.expeditionLocation]);
+  // Tell the player when a shiny chain ends (running, knocking the Pokémon out, losing, catching something else or
+  // switching target), whatever screen they are on, so it never ends silently.
+  const prevChain = useRef(null);
+  useEffect(() => {
+    const n = p?.huntTarget ? chainCountFor(p) : 0,
+      prev = prevChain.current;
+    if (prev && prev.id === p?.trainerId && prev.n > 0 && n === 0) {
+      pushNotice(`Your chain of ${prev.n} ${prev.species} ended.`, { title: "Chain ended", icon: "battle" });
+    }
+    prevChain.current = p ? { id: p.trainerId, n, species: p.huntTarget } : null;
+  }, [p?.huntChain?.count, p?.huntChain?.species, p?.huntTarget, p?.trainerId]);
   const online = useServerStatus();
   const serverUrl = useServerUrl();
   const onDevice = IN_APP && !serverUrl;
@@ -1281,6 +1293,11 @@ function App() {
     if (page !== "battle" || busy || presenting || resultShown.current) return;
     const timer = setTimeout(
       () => {
+        if (huntMode && battle?.kind === "wild" && !friendBattle && !growth?.capture && activeBattle.winner === p.name) {
+          resultShown.current = true;
+          huntAdvanceWin();
+          return;
+        }
         resultShown.current = true;
         const outcome =
           activeBattle.winner === p.name
@@ -1319,6 +1336,7 @@ function App() {
     activeBattle?.winner,
     page,
     prefs.singleResultCard,
+    huntMode,
   ]);
   useLayoutEffect(() => {
     if (!battleResult) return;
@@ -1398,7 +1416,19 @@ function App() {
     if (!l) return;
     setBattleResult(null);
     setGrowth(null);
-    await explore(l.areaId, l.method, { confirmed: true });
+    huntStarted.current = false;
+    await explore(l.areaId, l.method, { confirmed: true, fast: true });
+    // If the next battle could not start (for example the whole team is out), land on the location page.
+    if (!huntStarted.current) setPage("explore");
+  }
+  // Hunt mode after a won wild battle: no result card, straight into the next battle.
+  function huntAdvanceWin() {
+    const foe = activeBattle?.opponent?.species || "Pokémon";
+    pushNotice(`Defeated the wild ${foe}`, { title: "Hunt mode", icon: "battle" });
+    setBattle(null);
+    setBattleResult(null);
+    setGrowth(null);
+    setTimeout(huntNext, 60);
   }
   // Run from a wild Pokémon and go straight to the next one, with no confirmation (that is the whole hunt).
   async function huntRun() {
@@ -1424,7 +1454,9 @@ function App() {
     await run(async () => {
       setLastExpeditionArea({ region: "kanto", areaId });
       await enterBattle((d) => {
-        setBattleIntro(true);
+        huntStarted.current = true;
+        // Between hunt battles the opening is skipped so the next Pokémon is there at once.
+        setBattleIntro(!opts?.fast);
         setGrowth(null);
         setP(d.player);
         setBattle(d.battle);
@@ -1516,6 +1548,26 @@ function App() {
           rewards: rewardDetails(p, d.player, { omitBattleGroups: true }),
           groups: battleRewardGroups(p, d.player),
         };
+        // Hunt mode: no catch screen and no result card; the next battle starts. A shiny ends the hunt instead,
+        // with the full catch screen.
+        if (huntMode && !friendBattle && receipt) {
+          setTimeout(playCatchFanfare, 80);
+          setP(d.player);
+          setBattle(null);
+          setGrowth(null);
+          setBattleResult(null);
+          const mon = receipt.pokemon;
+          if (mon.shiny) {
+            setHuntMode(false);
+            setPage("explore");
+            setCatchSummary(receipt);
+          } else {
+            const chain = d.player.huntTarget ? chainCountFor(d.player) : 0;
+            pushNotice(`Caught ${mon.species} Lv. ${mon.level}${chain ? ` · chain ${chain}` : ""}`, { title: "Caught!", icon: "ball" });
+            setTimeout(huntNext, 60);
+          }
+          return;
+        }
         if (
           receipt &&
           result.stats.length &&
