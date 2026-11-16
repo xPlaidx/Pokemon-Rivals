@@ -390,12 +390,12 @@ export default function StorageBoard({
           {releasing ? (
             <>
               <span className="release-count">
-                <strong>{picked.size}</strong> picked
+                <strong>{picked.size}</strong> selected
               </span>
               <button
                 type="button"
-                className="btn ghost"
-                disabled={busy}
+                className="btn ghost release-select-box"
+                disabled={busy || !slots.slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE).some(Boolean)}
                 onClick={() => {
                   const here = slots
                     .slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE)
@@ -412,8 +412,8 @@ export default function StorageBoard({
                   .slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE)
                   .filter(Boolean)
                   .every((id) => picked.has(id)) && slots.slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE).some(Boolean)
-                  ? "Unpick box"
-                  : "Whole box"}
+                  ? "Deselect box"
+                  : "Select box"}
               </button>
               <button type="button" className="btn secondary" disabled={busy} onClick={endRelease}>
                 Cancel

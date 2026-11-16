@@ -22,6 +22,9 @@ export default function ShinyChain({ player: p, busy, onTrack, onStop, back }) {
           <Icon name="shiny" size={28} />
           Shiny Chain
         </h1>
+        {p.huntTarget && <button type="button" className="btn danger chain-stop" disabled={busy || !!p.encounter} onClick={onStop}>
+              Stop hunting
+            </button>}
       </header>
       <section className="panel chain-status">
         {p.huntTarget ? (
@@ -32,9 +35,7 @@ export default function ShinyChain({ player: p, busy, onTrack, onStop, back }) {
               <h2>{p.huntTarget}</h2>
               <strong>{chainCountFor(p)} caught in this chain</strong>
             </div>
-            <button type="button" className="btn secondary chain-stop" disabled={busy || !!p.encounter} onClick={onStop}>
-              Stop hunting
-            </button>
+
           </>
         ) : (
           <p>Choose a Pokémon you own to start hunting.</p>

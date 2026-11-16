@@ -1,9 +1,22 @@
+import { TEST_TRAINER } from "../shared/friend-activity.js";
 import React, { useState } from "react";
 import { Sprite, Icon } from "./art";
-export default function SimulatedFriends({ busy, blocked, onBlocked, onChallenge }) {
+export default function SimulatedFriends({
+  busy,
+  blocked,
+  onBlocked,
+  onChallenge,
+  onTrade,
+}) {
   const [rival, setRival] = useState(null),
     [rental, setRental] = useState(false);
   const friends = [
+    {
+      id: "test",
+      name: TEST_TRAINER,
+      partner: "Pikachu",
+      status: "Ready to battle or trade",
+    },
     {
       id: "maya",
       name: "Maya",
@@ -18,10 +31,7 @@ export default function SimulatedFriends({ busy, blocked, onBlocked, onChallenge
         <h2>Your rivals</h2>
         <span className="status-chip">Simulated</span>
       </div>
-      <p className="muted">
-        Two local test rivals. Battles use the offline engine and award no
-        account rewards.
-      </p>
+      <p className="muted">Local test rivals for offline battles and trades.</p>
       {friends.map((f) => (
         <section className="panel simulated-friend" key={f.id}>
           <Sprite species={f.partner} size={56} />
@@ -32,13 +42,24 @@ export default function SimulatedFriends({ busy, blocked, onBlocked, onChallenge
               {f.status}
             </small>
           </div>
-          <button
-            className="btn secondary"
-            disabled={busy}
-            onClick={() => setRival(f)}
-          >
-            Battle
-          </button>
+          <div className="simulated-friend-actions">
+            {f.id === "test" && (
+              <button
+                className="btn secondary"
+                disabled={busy}
+                onClick={() => (blocked ? onBlocked?.() : onTrade())}
+              >
+                Trade
+              </button>
+            )}
+            <button
+              className="btn secondary"
+              disabled={busy}
+              onClick={() => setRival(f)}
+            >
+              Battle
+            </button>
+          </div>
         </section>
       ))}
       {rival && (

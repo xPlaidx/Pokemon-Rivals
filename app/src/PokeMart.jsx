@@ -1,6 +1,3 @@
-// The Poké Mart: buy with Pokédollars, sell for half price. Locked stock stays visible, grayed out, with what
-// opens it, so the Mart doubles as a preview of what's coming. Rows are one line (picture, name, price,
-// Buy); the quantity is chosen in the sheet that Buy or Sell opens.
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { martView, ownedCount, sellable, martName } from "../shared/mart.js";
@@ -17,8 +14,17 @@ const TABS = [
   { id: "vitamins", name: "Vitamins" },
   { id: "sell", name: "Sell" },
 ];
-// "All" lists everything: tickets first, then balls, medicine, battle items, stones, held items, vitamins, TMs.
-const ALL_ORDER = ["travel", "balls", "medicine", "battle", "evolution", "held", "vitamins", "tms"];
+// All puts the ticket first, followed by stock in section order.
+const ALL_ORDER = [
+  "travel",
+  "balls",
+  "medicine",
+  "battle",
+  "evolution",
+  "held",
+  "vitamins",
+  "tms",
+];
 const BALLS = [
   ["basic", "Poké Ball"],
   ["great", "Great Ball"],
@@ -27,14 +33,30 @@ const BALLS = [
 
 function Stepper({ name, value, max, onChange, busy }) {
   return (
-    <div className="quantity-stepper" role="group" aria-label={`${name} quantity`}>
-      <button className="icon-button" type="button" aria-label={`Decrease ${name} quantity`} disabled={busy || value <= 1} onClick={() => onChange(value - 1)}>
+    <div
+      className="quantity-stepper"
+      role="group"
+      aria-label={`${name} quantity`}
+    >
+      <button
+        className="icon-button"
+        type="button"
+        aria-label={`Decrease ${name} quantity`}
+        disabled={busy || value <= 1}
+        onClick={() => onChange(value - 1)}
+      >
         <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
           <path d="M2 6h8" />
         </svg>
       </button>
       <output aria-label={`${name} quantity`}>×{value}</output>
-      <button className="icon-button" type="button" aria-label={`Increase ${name} quantity`} disabled={busy || value >= max} onClick={() => onChange(value + 1)}>
+      <button
+        className="icon-button"
+        type="button"
+        aria-label={`Increase ${name} quantity`}
+        disabled={busy || value >= max}
+        onClick={() => onChange(value + 1)}
+      >
         <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
           <path d="M2 6h8M6 2v8" />
         </svg>
@@ -46,69 +68,141 @@ function Stepper({ name, value, max, onChange, busy }) {
 export function MoneyPill({ money, simulated, onClick, className = "" }) {
   const Tag = onClick ? "button" : "strong";
   return (
-    <Tag type={onClick ? "button" : undefined} className={`money-pill ${className}`.trim()} onClick={onClick} aria-label={`${simulated ? "Unlimited money" : formatMoney(money)}${onClick ? ", open the Poké Mart" : ""}`}>
-      <span className="money-glyph" aria-hidden="true">₽</span>
-      <b>{simulated ? "∞" : Math.max(0, Math.floor(money || 0)).toLocaleString("en-US")}</b>
+    <Tag
+      type={onClick ? "button" : undefined}
+      className={`money-pill ${className}`.trim()}
+      onClick={onClick}
+      aria-label={`${simulated ? "Unlimited money" : formatMoney(money)}${onClick ? ", open the Poké Mart" : ""}`}
+    >
+      <span className="money-glyph" aria-hidden="true">
+        ₽
+      </span>
+      <b>
+        {simulated
+          ? "∞"
+          : Math.max(0, Math.floor(money || 0)).toLocaleString("en-US")}
+      </b>
     </Tag>
   );
 }
 
 // Pokédollars (left) and expedition tickets (right), the same size in every heading.
-export function WalletPills({ player: p, onMart, onTickets, className = "" }) {
+export function WalletPills({
+  player: p,
+  onMart,
+  onTickets,
+  ticketFooter,
+  className = "",
+}) {
   const TicketTag = onTickets ? "button" : "span";
   return (
     <span className={`wallet-pills ${className}`.trim()}>
-      <MoneyPill money={p?.money} simulated={p?.simulated} onClick={onMart} className="header-pill" />
+      <MoneyPill
+        money={p?.money}
+        simulated={p?.simulated}
+        onClick={onMart}
+        className="header-pill"
+      />
       <TicketTag
         type={onTickets ? "button" : undefined}
         className="ticket-pill header-pill"
         disabled={onTickets ? !!p?.simulated : undefined}
         onClick={onTickets}
-        aria-label={`${p?.simulated ? "Unlimited" : p?.tickets ?? 0} expedition tickets${onTickets ? ", buy more in the Poké Mart" : ""}`}
+        aria-label={`${p?.simulated ? "Unlimited" : (p?.tickets ?? 0)} expedition tickets${onTickets ? ", buy more in the Poké Mart" : ""}`}
       >
         <Icon name="ticket" size={18} />
         <b>
-          {p?.simulated ? "∞" : <span style={p?.tickets === 0 ? { color: "var(--error, #f24444)" } : undefined}>{p?.tickets ?? 0}</span>}
+          {p?.simulated ? (
+            "∞"
+          ) : (
+            <span
+              style={
+                p?.tickets === 0
+                  ? { color: "var(--error, #f24444)" }
+                  : undefined
+              }
+            >
+              {p?.tickets ?? 0}
+            </span>
+          )}
           {!p?.simulated && <span className="ticket-max">/10</span>}
         </b>
       </TicketTag>
+      {ticketFooter}
     </span>
   );
 }
 
-export default function PokeMart({ player: p, busy, blocked, onBlocked, back, backLabel = "Back", initialSection = "all", onBuy, onSell }) {
+export default function PokeMart({
+  player: p,
+  busy,
+  blocked,
+  onBlocked,
+  back,
+  backLabel = "Back",
+  initialSection = "all",
+  onBuy,
+  onSell,
+}) {
   const sections = martView(p);
-  const [tab, setTab] = useState(TABS.some((t) => t.id === initialSection) ? initialSection : "all");
+  const [tab, setTab] = useState(
+    TABS.some((t) => t.id === initialSection) ? initialSection : "all",
+  );
   const [sheet, setSheet] = useState(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const matches = (item) =>
+    item.name.toLowerCase().includes(query.trim().toLowerCase());
   const money = p.money || 0;
   const unlimited = p.simulated;
   const act = (fn) => (blocked ? onBlocked?.() : fn());
 
   const bySection = Object.fromEntries(sections.map((s) => [s.id, s.items]));
-  const buyRows = tab === "all" ? ALL_ORDER.flatMap((id) => bySection[id] || []) : tab === "sell" ? [] : bySection[tab] || [];
+  const buyRows = (
+    tab === "all"
+      ? ALL_ORDER.flatMap((id) => bySection[id] || []).sort(
+          (a, b) => Number(b.id === "ticket") - Number(a.id === "ticket"),
+        )
+      : bySection[tab] || []
+  ).filter((item) => !item.lock && matches(item));
   const sellRows =
     tab === "sell"
       ? [
-          ...BALLS.map(([id, name]) => ({ id, name, owned: ownedCount(p, id) })),
-          ...Object.entries(ITEMS).map(([id, i]) => ({ id, name: i.name, owned: p.items?.[id] || 0 })),
-        ].filter((r) => r.owned > 0 && sellable(r.id))
+          ...BALLS.map(([id, name]) => ({
+            id,
+            name,
+            owned: ownedCount(p, id),
+          })),
+          ...Object.entries(ITEMS).map(([id, i]) => ({
+            id,
+            name: i.name,
+            owned: p.items?.[id] || 0,
+          })),
+        ].filter((r) => r.owned > 0 && sellable(r.id) && matches(r))
       : [];
   // How many of an item can be bought right now, and why not when it's none.
   const buyable = (it) => {
     const cap = it.id === "ticket" ? 10 : 99;
-    const max = Math.max(0, Math.min(it.remaining, cap - it.owned, unlimited ? 99 : Math.floor(money / it.price)));
+    const max = Math.max(
+      0,
+      Math.min(
+        it.remaining,
+        cap - it.owned,
+        unlimited ? 99 : Math.floor(money / it.price),
+      ),
+    );
     const reason =
       unlimited && it.id === "ticket"
         ? null
         : it.owned >= cap
-        ? it.id === "ticket"
-          ? "You hold 10"
-          : "Bag full"
-        : !it.remaining
-          ? "Limit reached"
-          : !unlimited && money < it.price
-            ? null // the price shows in red instead
-            : null;
+          ? it.id === "ticket"
+            ? "You hold 10"
+            : "Bag full"
+          : !it.remaining
+            ? "Limit reached"
+            : !unlimited && money < it.price
+              ? null // the price shows in red instead
+              : null;
     return { max, reason };
   };
 
@@ -122,50 +216,111 @@ export default function PokeMart({ player: p, busy, blocked, onBlocked, back, ba
         </h1>
         <WalletPills player={p} />
       </header>
-      <nav className="mart-tabs" aria-label="Poké Mart sections">
-        {TABS.map((t) => (
-          <button key={t.id} type="button" className={tab === t.id ? "active" : ""} aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
-            {t.name}
-          </button>
-        ))}
-      </nav>
+      <div className="mart-toolbar">
+        <nav className="mart-tabs" aria-label="Poké Mart sections">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={tab === t.id ? "active" : ""}
+              aria-pressed={tab === t.id}
+              onClick={() => setTab(t.id)}
+            >
+              {t.name}
+            </button>
+          ))}
+        </nav>
+        <button
+          type="button"
+          className="icon-button mart-search-toggle"
+          aria-label={searchOpen ? "Close item search" : "Search items"}
+          aria-expanded={searchOpen}
+          onClick={() => {
+            setSearchOpen(!searchOpen);
+            setQuery("");
+          }}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <circle cx="10.5" cy="10.5" r="6" />
+            <path d="m15 15 5 5" />
+          </svg>
+        </button>
+      </div>
+      {searchOpen && (
+        <input
+          className="mart-search"
+          type="search"
+          autoFocus
+          aria-label="Filter items"
+          placeholder="Search items"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      )}
       {tab !== "sell" && (
-        <ul className="mart-list" aria-label={TABS.find((t) => t.id === tab)?.name}>
+        <ul
+          className="mart-list"
+          aria-label={TABS.find((t) => t.id === tab)?.name}
+        >
+          {!buyRows.length && (
+            <li className="muted mart-empty">
+              {query.trim() ? "No matching items." : "No items unlocked yet."}
+            </li>
+          )}
           {buyRows.map((it) => {
             const { max, reason } = buyable(it);
-            const poor = !it.lock && !unlimited && money < it.price;
+            const poor = !unlimited && money < it.price;
             return (
-              <li key={it.id} className={`panel inventory-item mart-card${it.lock ? " is-locked" : ""}`} data-item-id={it.id}>
+              <li
+                key={it.id}
+                className={`panel inventory-item mart-card${it.id === "ticket" && tab === "all" && buyRows.length > 1 ? " mart-travel" : ""}`}
+                data-item-id={it.id}
+              >
                 <ItemIcon id={it.id} size={40} />
                 <div className="mart-row-text">
                   <strong>
-                    {it.name} - <span className={`mart-price${poor ? " is-short" : ""}`}>{formatMoney(it.price)}</span>
+                    {it.name}{" "}
+                    <span className={`mart-price${poor ? " is-short" : ""}`}>
+                      {formatMoney(it.price)}
+                    </span>
                   </strong>
                   <small>
-                    {it.lock ? (
-                      <span className="mart-lock">
-                        <Icon name="lock" size={11} /> {it.lock}
-                      </span>
-                    ) : (
-                      <>
-                        <span>×{unlimited && it.id === "ticket" ? "∞" : it.owned}</span>
-                        {it.limit && <span> · {it.limit}</span>}
-                        {reason && <span> · {reason}</span>}
-                      </>
-                    )}
+                    <span>
+                      ×{unlimited && it.id === "ticket" ? "∞" : it.owned}
+                    </span>
+                    {it.limit && <span> · {it.limit}</span>}
+                    {reason && <span> · {reason}</span>}
                   </small>
                 </div>
-                {!it.lock && (
-                  <button
-                    className="btn primary mart-buy"
-                    type="button"
-                    disabled={busy || max < 1}
-                    aria-label={`Buy ${it.name}, ${formatMoney(it.price)} each`}
-                    onClick={() => act(() => setSheet({ kind: "buy", id: it.id, name: it.name, text: it.text, unit: it.price, max, quantity: 1 }))}
-                  >
-                    Buy
-                  </button>
-                )}
+                <button
+                  className="btn primary mart-buy"
+                  type="button"
+                  disabled={busy || max < 1}
+                  aria-label={`Buy ${it.name}, ${formatMoney(it.price)} each`}
+                  onClick={() =>
+                    act(() =>
+                      setSheet({
+                        kind: "buy",
+                        id: it.id,
+                        name: it.name,
+                        text: it.text,
+                        unit: it.price,
+                        max,
+                        quantity: 1,
+                      }),
+                    )
+                  }
+                >
+                  Buy
+                </button>
               </li>
             );
           })}
@@ -173,13 +328,26 @@ export default function PokeMart({ player: p, busy, blocked, onBlocked, back, ba
       )}
       {tab === "sell" && (
         <ul className="mart-list" aria-label="Sell">
-          {!sellRows.length && <li className="muted mart-empty">Nothing to sell. Items sell for half their price.</li>}
+          {!sellRows.length && (
+            <li className="muted mart-empty">
+              {query.trim()
+                ? "No matching items."
+                : "Nothing to sell. Items sell for half their price."}
+            </li>
+          )}
           {sellRows.map((r) => (
-            <li key={r.id} className="panel inventory-item mart-card" data-item-id={r.id}>
+            <li
+              key={r.id}
+              className="panel inventory-item mart-card"
+              data-item-id={r.id}
+            >
               <ItemIcon id={r.id} size={40} />
               <div className="mart-row-text">
                 <strong>
-                  {r.name} - <span className="mart-price">{formatMoney(sellPrice(r.id))}</span>
+                  {r.name}{" "}
+                  <span className="mart-price">
+                    {formatMoney(sellPrice(r.id))}
+                  </span>
                 </strong>
                 <small>×{r.owned}</small>
               </div>
@@ -188,7 +356,19 @@ export default function PokeMart({ player: p, busy, blocked, onBlocked, back, ba
                 type="button"
                 disabled={busy}
                 aria-label={`Sell ${r.name}, ${formatMoney(sellPrice(r.id))} each`}
-                onClick={() => act(() => setSheet({ kind: "sell", id: r.id, name: r.name, text: ITEMS[r.id]?.text, unit: sellPrice(r.id), max: r.owned, quantity: 1 }))}
+                onClick={() =>
+                  act(() =>
+                    setSheet({
+                      kind: "sell",
+                      id: r.id,
+                      name: r.name,
+                      text: ITEMS[r.id]?.text,
+                      unit: sellPrice(r.id),
+                      max: r.owned,
+                      quantity: 1,
+                    }),
+                  )
+                }
               >
                 Sell
               </button>
@@ -198,8 +378,17 @@ export default function PokeMart({ player: p, busy, blocked, onBlocked, back, ba
       )}
       {sheet &&
         createPortal(
-          <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setSheet(null)}>
-            <SwipePage back={() => setSheet(null)} className="panel modal buy-confirm mart-sheet" role="dialog" aria-modal="true" aria-labelledby="mart-sheet-title">
+          <div
+            className="modal-backdrop"
+            onClick={(e) => e.target === e.currentTarget && setSheet(null)}
+          >
+            <SwipePage
+              back={() => setSheet(null)}
+              className="panel modal buy-confirm mart-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="mart-sheet-title"
+            >
               <div className="buy-confirm-item">
                 <ItemIcon id={sheet.id} size={48} />
                 <div>
@@ -208,7 +397,13 @@ export default function PokeMart({ player: p, busy, blocked, onBlocked, back, ba
                 </div>
               </div>
               <div className="mart-sheet-qty">
-                <Stepper name={sheet.name} value={sheet.quantity} max={sheet.max} busy={busy} onChange={(quantity) => setSheet({ ...sheet, quantity })} />
+                <Stepper
+                  name={sheet.name}
+                  value={sheet.quantity}
+                  max={sheet.max}
+                  busy={busy}
+                  onChange={(quantity) => setSheet({ ...sheet, quantity })}
+                />
                 <strong>{formatMoney(sheet.unit * sheet.quantity)}</strong>
               </div>
               {!unlimited && (
@@ -219,12 +414,21 @@ export default function PokeMart({ player: p, busy, blocked, onBlocked, back, ba
                   </div>
                   <div>
                     <dt>After this</dt>
-                    <dd>{formatMoney(sheet.kind === "buy" ? money - sheet.unit * sheet.quantity : money + sheet.unit * sheet.quantity)}</dd>
+                    <dd>
+                      {formatMoney(
+                        sheet.kind === "buy"
+                          ? money - sheet.unit * sheet.quantity
+                          : money + sheet.unit * sheet.quantity,
+                      )}
+                    </dd>
                   </div>
                 </dl>
               )}
               <div className="button-row">
-                <button className="btn secondary" onClick={() => setSheet(null)}>
+                <button
+                  className="btn secondary"
+                  onClick={() => setSheet(null)}
+                >
                   Cancel
                 </button>
                 <button

@@ -1,10 +1,17 @@
 import { experienceNeeded } from "../shared/pokemon-growth.js";
 import { ITEMS } from "../shared/items.js";
 import { friendshipOf, friendshipMood } from "../shared/friendship.js";
-import React from "react";
+import React, { useState } from "react";
+import { createPortal } from "react-dom";
+import { BackButton, SwipePage } from "./ui";
+import descriptions from "./move-descriptions.json";
 import GenderIcon from "./GenderIcon";
 import { ItemIcon } from "./item-art";
-import { catalog, evolutionCondition, speciesLabel } from "../shared/game-data.js";
+import {
+  catalog,
+  evolutionCondition,
+  speciesLabel,
+} from "../shared/game-data.js";
 import { Sprite, Icon } from "./art";
 import { natureClass, NatureArrow, NatureLegend } from "./NatureMark";
 const labels = {
@@ -26,15 +33,21 @@ export function PokemonValues({
   onCloseNickname,
   busy,
 }) {
+  const [move, setMove] = useState(null);
+  const friendship = friendshipOf(c);
+  const inspect = (m) => setMove(m);
   return (
-    <div className="pokemon-values">
+    <div className="pokemon-values pokemon-detail-values">
       <div className="values-hero">
         <Sprite species={c.species} shiny={c.shiny} size={132} />
         <div>
           <h2>
-            {c.nickname || speciesLabel(c.species, true)} <GenderIcon gender={c.gender} />
+            {c.nickname || speciesLabel(c.species, true)}{" "}
+            <GenderIcon gender={c.gender} />
           </h2>
-          {c.nickname && <p className="species-name">{speciesLabel(c.species, true)}</p>}
+          {c.nickname && (
+            <p className="species-name">{speciesLabel(c.species, true)}</p>
+          )}
           <p>
             #{String(c.number).padStart(3, "0")} · Level {c.level} / 100
           </p>
@@ -42,6 +55,24 @@ export function PokemonValues({
             {c.types.map((t) => (
               <span className={`type ${t.toLowerCase()}`} key={t}>
                 {t}
+              </span>
+            ))}
+          </div>
+          <div
+            className="friendship-hearts"
+            role="img"
+            aria-label={`Friendship ${friendship} of 255. ${friendshipMood(friendship)}`}
+          >
+            {Array.from({ length: 5 }, (_, i) => (
+              <span className="friendship-heart" key={i} aria-hidden="true">
+                <Icon name="heart" size={18} />
+                <span
+                  style={{
+                    width: `${Math.min(100, Math.max(0, ((friendship / 255) * 5 - i) * 100))}%`,
+                  }}
+                >
+                  <Icon name="heart" size={18} />
+                </span>
               </span>
             ))}
           </div>
@@ -90,7 +121,16 @@ export function PokemonValues({
           ["Nature", c.nature],
           ["Ability", c.ability],
           // Pokérus (Emerald): shown while infected and after; either way it doubles the EVs it gains.
-          ...(c.pokerus ? [["Pokérus", Date.now() < c.pokerus.until ? "Infected · double EVs" : "Cured · still double EVs"]] : []),
+          ...(c.pokerus
+            ? [
+                [
+                  "Pokérus",
+                  Date.now() < c.pokerus.until
+                    ? "Infected · double EVs"
+                    : "Cured · still double EVs",
+                ],
+              ]
+            : []),
           ...(!onHeldItem
             ? [["Held item", ITEMS[c.heldItem]?.name || "None"]]
             : []),
@@ -107,32 +147,25 @@ export function PokemonValues({
           </div>
         ))}
       </dl>
-      {(() => {
-        const f = friendshipOf(c);
-        return (
-          <section className="friendship-meter" aria-label={`Friendship ${f} of 255. ${friendshipMood(f)}`}>
-            <div className="friendship-head">
-              <strong>
-                <Icon name="heart" size={16} /> Friendship
-              </strong>
-              <span>{f} / 255</span>
-            </div>
-            <i className="friendship-bar" aria-hidden="true">
-              <s style={{ width: `${(100 * f) / 255}%` }} />
-            </i>
-            <small>{friendshipMood(f)}</small>
-          </section>
-        );
-      })()}
       {(onHeldItem || onMoves) && (
         <div className="detail-links">
           {onMoves && (
-            <button className="panel held-item-link moves-link" onClick={onMoves} aria-label="Moves">
+            <button
+              className="panel held-item-link moves-link"
+              onClick={onMoves}
+              aria-label="Moves"
+            >
               <Icon name="battle" size={28} />
               <span>
                 <strong>Moves</strong>
               </span>
-              {c.pendingMoves?.length > 0 && <span className="card-new-dot" role="status" aria-label="Wants to learn a move" />}
+              {c.pendingMoves?.length > 0 && (
+                <span
+                  className="card-new-dot"
+                  role="status"
+                  aria-label="Wants to learn a move"
+                />
+              )}
               <Icon name="chevron" />
             </button>
           )}
@@ -142,9 +175,17 @@ export function PokemonValues({
               onClick={onHeldItem}
               aria-label={`Held item: ${ITEMS[c.heldItem]?.name || "None"}`}
             >
-              {c.heldItem ? <ItemIcon id={c.heldItem} size={36} /> : <Icon name="bag" size={28} />}
+              {c.heldItem ? (
+                <ItemIcon id={c.heldItem} size={36} />
+              ) : (
+                <Icon name="bag" size={28} />
+              )}
               <span>
-                <strong>{c.heldItem ? ITEMS[c.heldItem]?.name || "Held Item" : "Held Item"}</strong>
+                <strong>
+                  {c.heldItem
+                    ? ITEMS[c.heldItem]?.name || "Held Item"
+                    : "Held Item"}
+                </strong>
               </span>
               <Icon name="chevron" />
             </button>
@@ -173,7 +214,9 @@ export function PokemonValues({
                   {label}
                   <NatureArrow nature={c.nature} stat={id} />
                 </th>
-                <td className={natureClass(c.nature, id)}>{c.stats?.[id] ?? "—"}</td>
+                <td className={natureClass(c.nature, id)}>
+                  {c.stats?.[id] ?? "—"}
+                </td>
                 <td>{c.baseStats?.[id] ?? "—"}</td>
                 <td>{c.ivs?.[id] ?? "—"}</td>
                 <td>{c.evs?.[id] ?? "—"}</td>
@@ -186,7 +229,12 @@ export function PokemonValues({
       <h3>Moves</h3>
       <div className="learned-moves">
         {c.moves?.map((m) => (
-          <div key={m.id}>
+          <button
+            type="button"
+            className="detail-move-row"
+            key={m.id}
+            onClick={() => inspect(m)}
+          >
             <strong>{m.name}</strong>
             <span>
               {[
@@ -199,7 +247,7 @@ export function PokemonValues({
                 .filter(Boolean)
                 .join(" · ")}
             </span>
-          </div>
+          </button>
         ))}
       </div>
       {c.referenceData && (
@@ -228,13 +276,18 @@ export function PokemonValues({
             <summary>Level-Up Learnset</summary>
             <div className="learned-moves">
               {c.referenceData.levelUp.map((m, i) => (
-                <div key={i}>
+                <button
+                  type="button"
+                  className="detail-move-row"
+                  key={i}
+                  onClick={() => inspect(catalog.moves[m.move])}
+                >
                   <strong>{catalog.moves[m.move].name}</strong>
                   <span>
                     Level {m.level}
                     {m.level > 100 ? " · Above the current level cap" : ""}
                   </span>
-                </div>
+                </button>
               ))}
             </div>
           </details>
@@ -258,6 +311,51 @@ export function PokemonValues({
           </p>
         </>
       )}
+      {move &&
+        createPortal(
+          <div className="move-info-backdrop" onClick={() => setMove(null)}>
+            <SwipePage
+              back={() => setMove(null)}
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${move.name} move details`}
+              className="panel move-info"
+              onClick={(event) => event.stopPropagation()}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setMove(null);
+              }}
+            >
+              <BackButton
+                label="Close move details"
+                onClick={() => setMove(null)}
+              />
+              <h2>{move.name}</h2>
+              <span className={`type ${move.type.toLowerCase()}`}>
+                {move.type}
+              </span>
+              {descriptions[move.id] && <p>{descriptions[move.id]}</p>}
+              <dl className="values-facts">
+                {[
+                  ["Category", move.category],
+                  ["Power", move.power || "—"],
+                  [
+                    "Accuracy",
+                    move.accuracy === true
+                      ? "Always hits"
+                      : `${move.accuracy}%`,
+                  ],
+                  ["Base PP", move.pp],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </SwipePage>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

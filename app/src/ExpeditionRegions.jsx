@@ -568,7 +568,7 @@ export default function ExpeditionRegions({
         type="button"
         className="hunt-header-toggle"
         aria-pressed={!!huntMode}
-        aria-label={huntMode ? "Hunt mode is on. Tap to turn it off." : "Turn on Hunt mode: go straight from battle to battle here."}
+        aria-label={huntMode ? "Hunt mode is on. Tap to turn it off." : "Turn on Hunt mode"}
         onClick={() => onHuntMode?.(!huntMode)}
       >
         <ShinyMark />
@@ -709,7 +709,7 @@ export default function ExpeditionRegions({
               >
                 {huntMode && player?.huntTarget ? (
                   <>
-                    <Sprite species={player.huntTarget} size={28} /> Hunt
+                    <Sprite species={player.huntTarget} size={20} /> {speciesLabel(player.huntTarget)}
                   </>
                 ) : (
                   <>
@@ -731,7 +731,7 @@ export default function ExpeditionRegions({
         />
         )}
         {!(area.id === "safari-zone" && player?.safari && !player.safari.ended) && (
-          <AreaSightings player={player} area={area} onSelect={setDexEntry} onHunt={onHunt} method={chosenMethod} methods={availableMethods} huntBusy={busy || !!encounter || !!battleActive} />
+          <AreaSightings player={player} area={area} onSelect={setDexEntry} onHunt={(species, huntMethod) => { setMethod(huntMethod); onHunt?.(species); }} method={chosenMethod} methods={availableMethods} huntBusy={busy || !!encounter || !!battleActive} />
         )}
       </section>,
     );

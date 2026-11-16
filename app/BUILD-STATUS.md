@@ -532,3 +532,21 @@ Thirteen AppNotes Batch 2 bugs fixed without new gameplay or feature changes.
 13. `src/atlas.css` — Added `margin-left: auto` to `.detail-header-track` for right-alignment
 
 **Build result:** Vite production build (9.09s), Capacitor sync and Xcode Release arm64 archive all passed. 2,593 production dist files. IPA: `continuation/outputs/Rivals-Emerald-Decomp-Batch2.ipa`, 24,951,667 bytes, SHA-256 `5efcd6fc7ee7746b845421fcc388059bdf484bc8fd6a09b9985dde493770a159`. Physical iPhone installation unverified. No new unit/API test suite run for this batch (all fixes are UI/visual with no logic changes except the `gain` import restoration).
+
+## Signed local build 0.1.40 (146), November 16, 2026
+
+- Friendship hearts appear under Pokémon types. Known moves and level-up learnset entries open move details.
+- Party, Collection, and Pokédex share header placement. Home, location, and battle headings use aligned title and action positions. The ticket countdown sits below its pill.
+- The Mart puts Expedition Tickets first with a divider, shows prices in pills, and searches unlocked stock. A root Mart tab has no swipe-back.
+- Selecting an Area Sightings hunt target enables Hunt Mode without spending an encounter. The location button shows the target and the battle header shows Hunt Mode stars.
+- Bag, Journal, and Research use the shared back action to restore the saved Home scroll. Box release has separate selection and confirmation controls.
+- Simulated mode includes a Test Trainer for offline battles and trades. The Home Friends card shows recent outcomes. Real account history requires the server update and starts recording after deployment.
+
+All 334 unit and API tests passed. Mobile Chrome verified the shared Pokémon tab position, friendship and move details, search and locked stock, box selection and cancel, Test Trainer battle and trade activity, the two-step Hunt flow, and touch swipes from the Mart root and from Bag, Journal, and Research back to scrolled Home. The iPhone 17 Pro Simulator built and launched version 0.1.40. Ad Hoc signature, clean IPA structure, and all 1,642 bundled web files verified after extraction. The SideStore ZIP contains a byte-identical IPA. Physical iPhone installation is unverified.
+
+- IPA in `continuation/outputs/Rivals-Beta-0.1.40.ipa`
+- SideStore ZIP in `continuation/outputs/Rivals-Beta-0.1.40-SideStore.zip`
+- Server ZIP in `continuation/outputs/Rivals-Beta-0.1.40-server.zip`
+- IPA SHA-256 `a64ae1d6250b84ae00ba2bbdbb507cec4603b2253eebcceabfe4c40838b563ee`
+
+This is a local signed build. Beta 0.1.39 remains the last recorded published build, and the server package awaits deployment.

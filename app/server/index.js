@@ -1,3 +1,4 @@
+import { recordFriendActivity, recordTradeActivity } from "../shared/friend-activity.js";
 import {
   conditionNow,
   battleTeam,
@@ -622,8 +623,10 @@ app.get("/api/friends", (req, res) => {
 // A small check the app makes while it is open: new friend requests and challenges waiting for this trainer.
 app.get("/api/alerts", (req, res) => {
   const p = req.p;
+  const friendActivity = (p.friendActivity || []).filter((event) => p.friends.includes(event.friend));
   res.json({
     requests: requestsOf(p).incoming,
+    ...(friendActivity.length && { friendActivity }),
     challenges: [...rooms.values()]
       .filter((r) => r.invited === p.name && r.names.length === 1 && !r.battle)
       .map((r) => ({ id: r.id, host: r.names[0], mode: r.mode, avatar: hostAvatar(r.names[0]) })),
@@ -735,6 +738,8 @@ app.post("/api/trades/confirm", (req, res) => {
     const [a, b] = t.names[0] === p.name ? [p, q] : [q, p];
     t.result = executeTrade(a, t.picks[a.name], b, t.picks[b.name]);
     t.status = "done";
+    recordTradeActivity(a, b.name, t.result[a.name]);
+    recordTradeActivity(b, a.name, t.result[b.name]);
     save(p);
     save(q);
     push.notify(other, { title: "Trade complete!", body: `Your trade with ${p.name} is done.`, screen: "friends" });
@@ -1479,6 +1484,7 @@ function settle(r) {
       if (r.battle.winner === name) rec.wins++;
       else rec.losses++;
       rec.last = Date.now();
+      recordFriendActivity(p, { kind: "battle", friend: opponent, won: r.battle.winner === name });
     }
     if (r.forfeited === name) {
       p.rewards = [...p.rewards, r.id].slice(-100);

@@ -143,8 +143,9 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
         ]}
       />
       <div className="panel-heading">
-        <h3>Friends</h3>
-        <InfoButton onClick={tip.show} label="How friends and battles work" />
+        <div className="friends-title"><h3>Friends</h3>
+          <InfoButton onClick={tip.show} label="How friends and battles work" />
+        </div>
         <span className="status-chip">{friends.length}</span>
       </div>
 

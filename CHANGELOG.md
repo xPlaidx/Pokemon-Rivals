@@ -2,6 +2,14 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.40 (Nov 16, 2026)
+
+- Friendship fills hearts below Pokémon types. Tap a known move or a level-up move for details.
+- The Poké Mart has live search, price pills, and a separate Expedition Ticket row. Locked stock stays hidden.
+- Picking a Hunt target at a location sets up the Hunt. Tap the target button when you’re ready for an encounter.
+- Home shows recent friend battle results and trades. Simulated mode has a local Test Trainer for battles and trades.
+- Aligned headers and Pokémon tabs, cleaned up box release controls, and fixed swipe-back on the Mart and when returning to scrolled Home.
+
 ## Beta 0.1.39 (Nov 16, 2026)
 
 - Surf now opens with the Soul Badge (and HM03 Surf) instead of a Trainer level.

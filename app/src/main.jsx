@@ -1,3 +1,4 @@
+import { TEST_TRAINER } from "../shared/friend-activity.js";
 import MoveManager, { MovesPanel } from "./MoveManager";
 import EvolutionPopup from "./EvolutionPopup";
 import { installButtonMotion } from "./button-motion";
@@ -427,7 +428,7 @@ function App() {
   });
   const [token, setToken] = useState(getToken),
     [p, setP] = useState(null),
-    [page, setPage] = useState("home"),
+    [page, setPageState] = useState("home"),
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
     [rewards, setRewards] = useState([]),
@@ -515,13 +516,13 @@ function App() {
   const scrollMemory = useRef({});
   const pageNow = useRef(page);
   const restoreScroll = useRef(false);
-  useEffect(() => {
-    const onScroll = () => {
-      scrollMemory.current[pageNow.current] = window.scrollY;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  function setPage(next) {
+    const current = pageNow.current;
+    // A queued scroll event can arrive after the next page has changed the
+    // document height. Save the outgoing position before React swaps pages.
+    if (next !== current) scrollMemory.current[current] = window.scrollY;
+    setPageState(next);
+  }
   useLayoutEffect(() => {
     pageNow.current = page;
     window.scrollTo(
@@ -1024,11 +1025,17 @@ function App() {
   function openTrade(name) {
     setTradeWith(name);
     setPage("trade");
-    loadTrades();
+    if (!p.simulated) loadTrades();
   }
   const currentTrade = trades.find((t) => t.with === tradeWith && (t.status === "open" || (t.status === "done" && !t.seen)));
   async function tradeChoose(mon) {
     await run(async () => {
+      if (p.simulated) {
+        const c = p.party.find((item) => item.id === mon);
+        const t = { id: "test-trade", with: TEST_TRAINER, status: "open", mine: c, theirs: { species: "Abra", level: c.level }, theyConfirmed: true };
+        setTrades((list) => [...list.filter((x) => x.id !== t.id), t]);
+        return;
+      }
       const t = currentTrade
         ? await api("trades/choose", { id: currentTrade.id, mon })
         : await api("trades/offer", { name: tradeWith, id: mon });
@@ -1037,6 +1044,14 @@ function App() {
   }
   async function tradeConfirm() {
     await run(async () => {
+      if (p.simulated) {
+        const { player, receipt } = await api("simulated/trade", { mon: currentTrade.mine.id });
+        tradeAfter.current = player;
+        setTrades((list) => list.map((t) => t.id === currentTrade.id
+          ? { ...t, status: "done", mine: receipt.sent, theirs: receipt.received, evolved: receipt.evolved }
+          : t));
+        return;
+      }
       const r = await api("trades/confirm", { id: currentTrade.id });
       if (r.trade.status === "done") tradeAfter.current = r.player;
       else setP(r.player);
@@ -1045,14 +1060,14 @@ function App() {
   }
   async function tradeCancel() {
     await run(async () => {
-      await api("trades/cancel", { id: currentTrade.id });
+      if (!p.simulated) await api("trades/cancel", { id: currentTrade.id });
       setTrades((list) => list.filter((x) => x.id !== currentTrade.id));
       setPage("friends");
     });
   }
   async function tradeAnimationDone(t) {
     try {
-      await api("trades/seen", { id: t.id });
+      if (!p.simulated) await api("trades/seen", { id: t.id });
     } catch {}
     setTrades((list) => list.map((x) => (x.id === t.id ? { ...x, seen: true } : x)));
     const next = tradeAfter.current || (await api("me"));
@@ -1519,16 +1534,16 @@ function App() {
     setBattleResult(null);
     setGrowth(null);
   }
-  // The Hunt button on Area sightings: track that Pokémon, turn on Hunt mode and start the first battle here.
+  // The Hunt button on Area Sightings selects a target without starting an encounter.
   // Switching or stopping while a chain is running asks first, because a new target starts a new chain.
-  async function huntFromArea(species, areaId, method) {
-    const stopping = p?.huntTarget === species;
+  async function huntFromArea(species) {
+    if (p?.huntTarget === species) { setHuntMode(true); return; }
     const chain = chainCountFor(p);
-    if (chain > 0 && (stopping || p?.huntTarget !== species)) {
-      setHuntSwitch({ species: stopping ? null : species, areaId, method, chain, from: p.huntTarget });
+    if (chain > 0) {
+      setHuntSwitch({ species, chain, from: p.huntTarget });
       return;
     }
-    await applyHunt(stopping ? null : species, areaId, method);
+    await applyHunt(species);
   }
   // Stop shiny hunting (from the Shiny Hunt card or page). A running chain asks first.
   function stopHunt() {
@@ -1536,16 +1551,11 @@ function App() {
     if (chain > 0) setHuntSwitch({ species: null, chain, from: p.huntTarget });
     else applyHunt(null);
   }
-  async function applyHunt(species, areaId, method) {
+  async function applyHunt(species) {
     await run(async () => {
       setP(await api("track", { species }));
+      setHuntMode(!!species);
     });
-    if (!species) {
-      setHuntMode(false);
-      return;
-    }
-    setHuntMode(true);
-    await explore(areaId, method, { confirmed: true });
   }
   async function huntNext() {
     const l = lastExplore.current;
@@ -1931,7 +1941,7 @@ function App() {
     },
     "research-points": () => setPage("home"),
     trade: () => setPage("friends"),
-    mart: () => martReturn && setPage(martReturn),
+    mart: martReturn ? () => setPage(martReturn) : null,
     research: () => setPage("home"),
     "shiny-chain": () => setPage("home"),
     goals: () => setPage("home"),
@@ -1954,7 +1964,7 @@ function App() {
       if (growth?.capture) return;
       if (activeBattle && !activeBattle.ended)
         setConfirm(
-          friendBattle
+          friendBattle || battle?.kind === "simulated-friend"
             ? "Forfeit this battle? Your friend will win."
             : battle?.kind === "trainer"
               ? "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle."
@@ -1982,7 +1992,9 @@ function App() {
             ["research", "research-points", "shiny-chain", "goals"].includes(page)
             ? "home"
             : // The Bag goes back to wherever it was opened: a Pokémon, My Pokémon, or Home.
-              page === "items"
+              page === "mart"
+              ? martReturn
+              : page === "items"
               ? bagPokemon
                 ? "pokemon-detail"
                 : bagReturn || "home"
@@ -1998,6 +2010,27 @@ function App() {
     setTimeout(() => (restoreScroll.current = false), 600);
     pageBackRaw();
   });
+  const pokemonHeading = p && (
+    <SectionHeading title="My Pokémon">
+      <span className="heading-shortcuts">
+        <button
+          type="button"
+          className="egg-badge bag-badge"
+          aria-label="Bag"
+          onClick={() => {
+            setBagReturn("collection");
+            setBagPokemon(null);
+            setBagCategory("All");
+            setPage("items");
+          }}
+        >
+          <Icon name="bag" size={22} />
+          <span>Bag</span>
+        </button>
+        <EggBadge player={p} onOpen={() => setPage("eggs")} />
+      </span>
+    </SectionHeading>
+  );
   const navs = [
     ["home", "Home"],
     ["collection", "Pokémon"],
@@ -2126,7 +2159,7 @@ function App() {
               </span>
               {p && (
                 <span className="trainer-name brand-trainer-name">
-                  {p.name} · Lv. {trainerLevel(p)}
+                  {p.name} <span className="trainer-level-pill" aria-label={`Trainer level ${trainerLevel(p)}`}>{trainerLevel(p)}</span>
                 </span>
               )}
             </a>
@@ -2141,10 +2174,8 @@ function App() {
           {p && (
             <div className="trainer-meta">
               <div className="header-tickets">
-                <WalletPills player={p} onMart={() => openMart()} onTickets={() => openMart("all")} />
-                <TicketRefresh
-                  savedDay={p.day}
-                  onRefresh={() => api("me").then(setP)}
+                <WalletPills player={p} onMart={() => openMart()} onTickets={() => openMart("all")}
+                  ticketFooter={<TicketRefresh savedDay={p.day} onRefresh={() => api("me").then(setP)} />}
                 />
               </div>
             </div>
@@ -2304,7 +2335,8 @@ function App() {
                   onAcceptBattle={(c) => acceptInvite(c)}
                   onEggs={() => setPage("eggs")}
                   onFriends={() => setPage("friends")}
-                  friends={friendsData.friends}
+                  friends={p.simulated ? [{ name: TEST_TRAINER, online: true }] : friendsData.friends}
+                  friendActivity={p.simulated ? p.friendActivity : alerts.friendActivity}
                   onDeclineBattle={(c) => {
                     setAlerts((a) => ({ ...a, challenges: a.challenges.filter((x) => x.id !== c.id) }));
                     declineInvite(c);
@@ -2448,11 +2480,7 @@ function App() {
                   blocked={
                     !!p.encounter || (!!activeBattle && !activeBattle.ended)
                   }
-                  back={() => {
-                    const to = bagPokemon ? "pokemon-detail" : bagReturn || "home";
-                    setBagReturn(null);
-                    setPage(to);
-                  }}
+                  back={pageBack}
                   initialCategory={bagCategory}
                   backLabel={bagReturn === "collection" ? "Back to My Pokémon" : "Back to Home"}
                   recipient={p.party.find((c) => c.id === bagPokemon)}
@@ -2505,7 +2533,7 @@ function App() {
                   newExchanges={newExchanges}
                   onOpenMart={() => openMart("all", "research-points")}
                   onBlocked={() => setEncounterBlock(true)}
-                  back={() => setPage("home")}
+                  back={pageBack}
                   busy={busy}
                   blocked={
                     !!p.encounter || (!!activeBattle && !activeBattle.ended)
@@ -2535,7 +2563,7 @@ function App() {
                   onBlocked={() => setEncounterBlock(true)}
                   initialSection={martSection}
                   backLabel={martReturn === "items" ? "Back to Bag" : martReturn === "collection" ? "Back to My Pokémon" : "Back to Home"}
-                  back={martReturn ? () => setPage(martReturn) : null}
+                  back={pageBack}
                   onBuy={(item, quantity) =>
                     run(async () => {
                       const next = await api("mart/buy", { item, quantity });
@@ -2558,7 +2586,7 @@ function App() {
                   freshQuests={newness.quests}
                   onQuestsSeen={newness.markQuests}
                   player={p}
-                  back={() => setPage("home")}
+                  back={pageBack}
                   busy={busy}
                   onBlocked={() => setEncounterBlock(true)}
                   blocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
@@ -2633,7 +2661,7 @@ function App() {
                 <Goals
                   focusId={goalFocus}
                   player={p}
-                  back={() => setPage("home")}
+                  back={pageBack}
                   busy={busy}
                   freshQuests={newness.quests}
                   onQuestsSeen={newness.markQuests}
@@ -2694,25 +2722,7 @@ function App() {
               )}
               {page === "collection" && !pendingGift && (
                 <>
-                  <SectionHeading title="My Pokémon">
-                    <span className="heading-shortcuts">
-                      <button
-                        type="button"
-                        className="egg-badge bag-badge"
-                        aria-label="Bag"
-                        onClick={() => {
-                          setBagReturn("collection");
-                          setBagPokemon(null);
-                          setBagCategory("All");
-                          setPage("items");
-                        }}
-                      >
-                        <Icon name="bag" size={22} />
-                        <span>Bag</span>
-                      </button>
-                      <EggBadge player={p} onOpen={() => setPage("eggs")} />
-                    </span>
-                  </SectionHeading>
+                  {pokemonHeading}
                   <div
                     onClick={(e) => {
                       if (!e.target.closest("button,input,select,a"))
@@ -3021,6 +3031,7 @@ function App() {
                 <Pokedex
                   key={tabReset}
                   player={p}
+                  heading={pokemonHeading}
                   switcher={pokemonSwitch("dex")}
                   initialSelected={tabMemory.current.pokedex || null}
                   onPosition={(id) => {
@@ -3051,8 +3062,8 @@ function App() {
                             : null
                     }
                   >
-                    {huntMode && battle?.kind === "wild" && !friendBattle && (
-                      <button type="button" className="hunt-badge" onClick={() => setHuntMode(false)} aria-label="Hunt mode is on. Tap to turn it off.">
+                    {battle?.kind === "wild" && !friendBattle && (
+                      <button type="button" className="hunt-badge" onClick={() => setHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">
                         <ShinyMark />
                       </button>
                     )}
@@ -3311,7 +3322,7 @@ function App() {
                                             ? huntMode && battle?.kind === "wild" && !friendBattle && !chainAtRisk
                                               ? huntRun()
                                               : setConfirm(
-                                                friendBattle
+                                                friendBattle || battle?.kind === "simulated-friend"
                                                   ? "Forfeit this battle? Your friend will win."
                                                   : battle?.kind === "trainer"
                                                     ? "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle."
@@ -3668,6 +3679,7 @@ function App() {
               )}
               {page === "friends" && p.simulated && (
                 <SimulatedFriends
+                  onTrade={() => openTrade(TEST_TRAINER)}
                   onBlocked={() => setEncounterBlock(true)}
                   busy={busy}
                   blocked={
@@ -4254,6 +4266,7 @@ function App() {
               }
               const onDetail = page === "pokemon-detail" && pokemonBack === "collection";
               if (page === id) {
+                if (id === "mart") { setMartReturn(null); setMartSection("all"); }
                 // Tapping the tab you are already on goes back to its root.
                 delete tabMemory.current[id];
                 if (id === "explore") setLastExpeditionArea(null);
@@ -4936,7 +4949,7 @@ function App() {
                 onClick={() => {
                   const w = huntSwitch;
                   setHuntSwitch(null);
-                  applyHunt(w.species, w.areaId, w.method);
+                  applyHunt(w.species);
                 }}
               >
                 {huntSwitch.species ? "Switch hunt" : "Stop hunting"}

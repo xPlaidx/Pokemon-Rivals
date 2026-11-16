@@ -3,6 +3,16 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.40",
+    items: [
+      "Friendship fills hearts under a Pokémon’s types. Tap a known or level-up move to see its details.",
+      "The Poké Mart has searchable unlocked stock, price pills, and a separate Expedition Ticket row.",
+      "Choose a target at a location to enable Hunt Mode. Tap Explore or the target button when you’re ready to battle.",
+      "Home shows recent friend battles and trades. Simulated mode has a local Test Trainer to battle or trade with.",
+      "Aligned the headers and Pokémon tabs, tidied box release controls, and fixed back gestures on the Mart and returning to a scrolled Home.",
+    ],
+  },
+  {
     version: "0.1.39",
     items: [
       "Surf now opens with the Soul Badge (and HM03 Surf) instead of a Trainer level.",

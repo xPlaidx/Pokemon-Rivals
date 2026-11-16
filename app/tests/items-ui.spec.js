@@ -180,7 +180,7 @@ test("compact hero, collection corners, Dex region filter and two simulated frie
   await expect(
     page.getByRole("heading", { name: "Battles", exact: true }),
   ).toBeVisible();
-  await expect(page.locator(".simulated-friend")).toHaveCount(2);
+  await expect(page.locator(".simulated-friend")).toHaveCount(3);
   await expect(
     page.getByRole("button", { name: "Settings", exact: true }),
   ).toBeVisible();

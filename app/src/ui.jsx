@@ -354,13 +354,13 @@ export function SwipePage({
     // finishing must not skip a level.
     let lastCommit = 0;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const showPeek = () => {
+    const destinationSnapshot = () => {
       // A page nested inside the main page (Journal, Lab, Bag...) has no
       // history of its own on its first screen; the screen it came from is
       // the main page's previous screen.
       const stack = history.current.stack;
       // `backKey` names the screen back really goes to; show that one.
-      const snap = backKey
+      return backKey
         ? [...stack].reverse().find((s) => s.key === backKey)
         : stack.at(-1) ||
           (Component === "main"
@@ -368,7 +368,11 @@ export function SwipePage({
             : mainBackKey
               ? [...(mainHistory?.current.stack || [])].reverse().find((x) => x.key === mainBackKey)
               : mainHistory?.current.stack.at(-1));
-      if (peek || !snap || snap.key === history.current.key || reduced.matches)
+    };
+    const scrolledHome = (snap) => snap?.key === "home" && snap.scroll > 0;
+    const showPeek = () => {
+      const snap = destinationSnapshot();
+      if (peek || !snap || snap.key === history.current.key || scrolledHome(snap) || reduced.matches)
         return;
       peek = buildPeek(snap);
       const left = node.getBoundingClientRect().left - offset;
@@ -482,6 +486,7 @@ export function SwipePage({
       // can start, which is the stall seen leaving the Kanto list.
       if (
         peek ||
+        scrolledHome(destinationSnapshot()) ||
         !document.startViewTransition ||
         document.documentElement.hasAttribute("data-swipe-transition")
       ) {

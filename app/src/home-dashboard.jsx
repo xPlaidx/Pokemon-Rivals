@@ -19,7 +19,6 @@ import { EggArt } from "./Eggs";
 import { eggStatus, eggSpeed, incubatorSlots } from "../shared/eggs.js";
 import { trainerLevel, trainerThreshold, newAreas } from "../shared/trainer-progress.js";
 import { CountUp } from "./premium";
-import { FriendAvatar } from "./Friends";
 function JournalCountdown({ daily, weekly, onOpen }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -299,10 +298,10 @@ const HOME_CARDS = [
   ["chain", "Shiny hunt"],
   ["bag", "Bag shortcuts"],
   ["eggs", "Eggs"],
-  ["friends", "Friends online"],
+  ["friends", "Friends"],
 ];
 // Cards that start hidden: the player adds them from Customize Home. Cards that start half width.
-const DEFAULT_OFF = ["eggs", "friends"];
+const DEFAULT_OFF = ["eggs"];
 // These always take the whole row.
 const FULL_ONLY = ["party", "goals"];
 const DEFAULT_HALF = ["research", "journal", "eggs", "friends"];
@@ -657,6 +656,7 @@ export function HomeDashboard({
   onEggs,
   onFriends,
   friends = [],
+  friendActivity = [],
 }) {
   const chain = chainCountFor(p),
     team = p.teamIds
@@ -993,37 +993,30 @@ export function HomeDashboard({
         </button>
       );
     })(),
-    friends:
-      guest || p.simulated ? null : (() => {
-        const online = friends.filter((f) => f.online);
-        return (
-          <button className="panel home-mini home-friends" aria-label="Friends online" onClick={onFriends}>
-            <span className="home-card-label">
-              <Icon name="friends" size={20} />
-              Friends
-              <Icon className="home-disclosure" name="chevron" size={16} />
-            </span>
-            {friends.length ? (
-              <>
-                <strong className="home-mini-big">
-                  {online.length} <small>online</small>
-                </strong>
-                {online.length > 0 && (
-                  <span className="home-friend-faces">
-                    {online.slice(0, 4).map((f) => (
-                      <FriendAvatar key={f.name} name={f.name} avatar={f.avatar} size={30} />
-                    ))}
-                    {online.length > 4 && <small>+{online.length - 4}</small>}
-                  </span>
-                )}
-                <span className="home-mini-note">{friends.length} {friends.length === 1 ? "friend" : "friends"}</span>
-              </>
-            ) : (
-              <span className="home-mini-note">Add friends to battle them</span>
-            )}
-          </button>
-        );
-      })(),
+    friends: (!guest || p.simulated) && (
+      <button className="panel home-mini home-friends" aria-label="Friends" onClick={onFriends}>
+        <span className="home-card-label">
+          <Icon name="friends" size={20} />
+          Friends
+          <Icon className="home-disclosure" name="chevron" size={16} />
+        </span>
+        {friendActivity.length > 0 ? (
+          <span className="home-friend-activity">
+            {friendActivity.slice(0, 3).map((event, index) => (
+              <span className="home-friend-event" key={`${event.at}-${index}`}>
+                <Icon name={event.kind === "battle" ? "battle" : "friends"} size={16} />
+                <span>
+                  <strong>{event.kind === "battle" ? (event.won ? "Won" : "Lost") : "Trade"}</strong>
+                  <small>{event.friend}{event.kind === "trade" && ` · ${event.sent} for ${event.received}`}</small>
+                </span>
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span className="home-mini-note">{friends.length ? "No recent battles or trades" : "Add friends to battle and trade"}</span>
+        )}
+      </button>
+    ),
   };
   const known = HOME_CARDS.map(([id]) => id);
   const sequence = [

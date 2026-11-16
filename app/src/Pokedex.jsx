@@ -12,7 +12,7 @@ const entries = Object.values(catalog.pokemon).sort(
 );
 const searchKey = (value) =>
   value.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
-export default function Pokedex({ player, initialSelected = null, onBack, onPosition, switcher = null }) {
+export default function Pokedex({ player, initialSelected = null, onBack, onPosition, switcher = null, heading = null }) {
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState("All"),
     [selected, setSelected] = useState(initialSelected),
@@ -243,21 +243,16 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
   );
   return (
     <section className="pokedex">
-      <header className="dex-heading">
-        <h1 className="page-title">
-          <Icon name="pokedex" size={26} />
-          Pokédex
-        </h1>
-        <div className="dex-counts dex-pills">
-          <span className="dex-pill">
-            Seen <strong>{seen.size}</strong>
-          </span>
-          <span className="dex-pill">
-            Caught <strong>{caught.size} / 151</strong>
-          </span>
-        </div>
-      </header>
+      {heading || (
+        <header className="dex-heading">
+          <h1 className="page-title"><Icon name="pokedex" size={26} /> Pokédex</h1>
+        </header>
+      )}
       {switcher}
+      <div className="dex-counts dex-pills">
+        <span className="dex-pill">Seen <strong>{seen.size}</strong></span>
+        <span className="dex-pill">Caught <strong>{caught.size} / 151</strong></span>
+      </div>
       <label className="dex-search">
         <span className="sr-only">Find a Pokémon</span>
         <input

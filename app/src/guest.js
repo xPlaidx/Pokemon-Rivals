@@ -1,3 +1,5 @@
+import { TEST_TRAINER, recordFriendActivity, recordTradeActivity } from "../shared/friend-activity.js";
+import { executeTrade, tradeBlock } from "../shared/trades.js";
 import {
   conditionNow,
   battleTeam,
@@ -6,7 +8,7 @@ import {
   healOutsideBattle,
   awayIds,
 } from "../shared/condition.js";
-import { catalog } from "../shared/game-data.js";
+import { catalog, speciesData } from "../shared/game-data.js";
 import {
   manageMoves,
   normalizeGrowth,
@@ -157,6 +159,7 @@ function details(p) {
         types: s.types,
         ability: abilityFor(c, dex),
         number: s.num,
+        referenceData: speciesData(c.species),
         nature: c.nature || "Serious",
         moves: ownedMoves(c).map((id) => catalog.moves[id]),
         condition: conditionNow(c, Date.now(), dex, p.simulated),
@@ -298,6 +301,7 @@ export function createGuestClient(
               ? battleEnvironment(p.encounter)
               : null),
           participants: data.battle.participants || [],
+          settled: data.battle.settled,
           battle: Battle.fromJSON(data.battle.state),
           ...(data.battle.kind === "trainer"
             ? {
@@ -580,10 +584,21 @@ export function createGuestClient(
         };
         rememberParticipant(entry);
         result = { player: details(p), battle: view(entry) };
+      } else if (path === "simulated/trade" && simulated && p.simulated) {
+        if (p.encounter || (entry && !entry.battle.ended)) throw Error("Finish your current battle first.");
+        const block = tradeBlock(p, body.mon);
+        if (block) throw Error(block);
+        const mon = p.party.find((c) => c.id === body.mon);
+        const received = creature("Abra", mon.level);
+        const backup = creature("Pikachu", 5);
+        const trainer = { name: TEST_TRAINER, party: [received, backup], teamIds: [received.id, backup.id] };
+        const receipt = executeTrade(p, mon.id, trainer, received.id)[p.name];
+        recordTradeActivity(p, TEST_TRAINER, receipt);
+        result = { player: details(p), receipt };
       } else if (path === "simulated/friend" && simulated && p.simulated) {
         if (p.encounter || (entry && !entry.battle.ended))
           throw Error("Finish your current battle first.");
-        if (!["maya", "ethan"].includes(body.rival))
+        if (!["maya", "ethan", "test"].includes(body.rival))
           throw Error("Choose a simulated rival.");
         const b = new Battle({ formatid: "gen3customgame" }),
           level = body.rental
@@ -597,7 +612,7 @@ export function createGuestClient(
         const species =
           body.rival === "maya"
             ? ["Squirtle", "Pikachu", "Bulbasaur"]
-            : ["Charmander", "Pidgey", "Squirtle"];
+            : body.rival === "ethan" ? ["Charmander", "Pidgey", "Squirtle"] : ["Pikachu", "Abra", "Bulbasaur"];
         const own = body.rental
           ? ["Bulbasaur", "Charmander", "Squirtle"].map((s) =>
               toSet({ ...creature(s, 50), shiny: false }),
@@ -607,7 +622,7 @@ export function createGuestClient(
               .map((c) => ({ ...toSet(c), item: battleHeld(p, c) }));
         b.setPlayer("p1", { name: p.name, team: own });
         b.setPlayer("p2", {
-          name: body.rival === "maya" ? "Maya" : "Ethan",
+          name: body.rival === "maya" ? "Maya" : body.rival === "ethan" ? "Ethan" : TEST_TRAINER,
           team: species.map((s) =>
             toSet({ ...creature(s, level), shiny: false }),
           ),
@@ -711,6 +726,8 @@ export function createGuestClient(
         };
       } else if (path === "flee") {
         forfeitTrainer(p, entry);
+        if (entry?.kind === "simulated-friend" && !entry.battle.ended)
+          recordFriendActivity(p, { kind: "battle", friend: entry.battle.p2.name, won: false });
         if (p.encounter) breakChain(p);
         p.encounter = null;
         entry?.battle.destroy();
@@ -720,6 +737,13 @@ export function createGuestClient(
         throw Error(
           "Friend battles require an account. Guest progress stays on this device.",
         );
+      if (entry?.kind === "simulated-friend" && entry.battle.ended && !entry.settled) {
+        entry.settled = true;
+        if (entry.battle.winner) {
+          recordFriendActivity(p, { kind: "battle", friend: entry.battle.p2.name, won: entry.battle.winner === p.name });
+          if (result?.player) result.player = details(p);
+        }
+      }
       refillSimulated(p);
       syncConditionFromBattle(p, entry);
       // A review that happened mid-battle heals the party as soon as the battle is over.
@@ -734,6 +758,7 @@ export function createGuestClient(
               kind: entry.kind,
               environment: entry.environment,
               participants: entry.participants,
+              settled: entry.settled,
               ...(entry.kind === "trainer"
                 ? {
                     trainerId: entry.trainerId,

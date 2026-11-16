@@ -109,6 +109,13 @@ test("friend requests, the friends list, challenging a friend, and removing a fr
   assert.deepEqual((await list(alice)).friends.find((f) => f.name === "Bob").record, { wins: 0, losses: 1 });
   assert.deepEqual((await list(bob)).friends.find((f) => f.name === "Alice").record, { wins: 1, losses: 0 });
 
+  for (const [token, friend, won] of [[alice, "Bob", false], [bob, "Alice", true]]) {
+    const [activity] = (await call("alerts", undefined, token)).data.friendActivity;
+    assert.deepEqual({ kind: activity.kind, friend: activity.friend, won: activity.won }, { kind: "battle", friend, won });
+    assert.ok(Number.isFinite(activity.at));
+  }
+
+
   // Declining a challenge
   const second = (await call("friends/challenge", { name: "Cara", mode: "owned" }, alice)).data;
   assert.equal((await call(`rooms/${second.id}/decline`, {}, bob)).status, 404, "only the invited friend can decline");

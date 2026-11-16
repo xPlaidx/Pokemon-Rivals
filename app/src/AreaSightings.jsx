@@ -6,7 +6,7 @@ import { spriteUrl } from "./sprites";
 import { Icon, ShinyMark } from "./art";
 import { chainCountFor } from "../shared/trainer-actions.js";
 // A Hunt button beside each Pokémon you can find here: it makes that Pokémon your shiny target, turns on Hunt
-// mode and starts the first battle. You can only hunt a Pokémon you already own (a species with at least one caught).
+// mode. You can hunt species you own.
 export default function AreaSightings({ player: p, area, onSelect, onHunt, method, methods = [], huntBusy }) {
   const counts = areaEncounterCounts(p, area.id),
     seen = new Set(p.pokedex?.seen),
@@ -87,9 +87,9 @@ export default function AreaSightings({ player: p, area, onSelect, onHunt, metho
                 disabled={huntBusy || (!mine && true)}
                 aria-pressed={hunting}
                 aria-label={
-                  !mine ? `Catch a ${speciesLabel(s.name, true)} first to hunt it` : hunting ? `Stop hunting ${s.name}` : `Hunt shiny ${s.name}`
+                  !mine ? `Catch a ${speciesLabel(s.name, true)} first to hunt it` : hunting ? `Enable Hunt Mode for ${s.name}` : `Hunt shiny ${s.name}`
                 }
-                onClick={() => onHunt(mine.species, area.id, hm)}
+                onClick={() => onHunt(mine.species, hm)}
               >
                 <ShinyMark />
                 <span>{!mine ? "Catch first" : hunting ? "Hunting" : "Hunt"}</span>
