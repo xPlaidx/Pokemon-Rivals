@@ -3,6 +3,16 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.48",
+    items: [
+      "Trainer levels now top out at 50 for Kanto, and the level curve is retuned so Lv. 36 (Champion) and Lv. 50 take less grinding. Your Trainer ID card shows \"Lv. N / 50\".",
+      "Daily and weekly goal targets and rewards now scale up to Lv. 50.",
+      "Johto and Hoenn stay hidden until you unlock them: their starters show as silhouettes and the Pokédex region filter only lists unlocked regions.",
+      "Brendan is locked until Hoenn; Red is the default trainer picture, and anyone who had picked Brendan shows as Red.",
+      "Every Pokémon now remembers the region it was caught, hatched or started in.",
+    ],
+  },
+  {
     version: "0.1.47",
     items: [
       "Timeline: a new Timeline button at the bottom of your Trainer ID card shows your big moments, newest first: new Pokédex entries, shinies, hatches, evolutions, Trainer levels, badges, trades and more.",

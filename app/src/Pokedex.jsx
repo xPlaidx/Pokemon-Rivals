@@ -284,12 +284,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
         >
           <option value="all">All</option>
           <option value="kanto">Kanto</option>
-          <option value="johto" disabled>
-            Johto · Coming soon
-          </option>
-          <option value="hoenn" disabled>
-            Hoenn · Coming soon
-          </option>
+          {/* Future regions stay hidden until the trainer unlocks them. */}
         </AppSelect>
       </div>
       <div className="dex-list">

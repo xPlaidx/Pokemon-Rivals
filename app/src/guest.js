@@ -237,7 +237,7 @@ export function createGuestClient(
     if (previous) return details(refresh(previous.player));
     if (!["Bulbasaur", "Charmander", "Squirtle"].includes(starter))
       throw Error("Choose a starter.");
-    const first = { ...creature(starter), shiny: false };
+    const first = { ...creature(starter), shiny: false, region: "kanto" };
     const p = {
       starter: starter.toLowerCase(),
       starterPending: true,

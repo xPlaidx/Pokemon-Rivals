@@ -79,7 +79,7 @@ function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose }
         <dl className="values-facts">
           <div>
             <dt>Trainer level</dt>
-            <dd>{c.level ?? "—"} / 100</dd>
+            <dd>{c.level ?? "—"} / {c.levelCap ?? 50}</dd>
           </div>
           <div>
             <dt>Pokémon owned</dt>

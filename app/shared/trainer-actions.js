@@ -1,4 +1,5 @@
 import { logMoment } from "./timeline.js";
+import { stampRegion } from "./caught-region.js";
 import { registerDex, addTrainerXP } from "./trainer-progress.js";
 import { kantoAreas } from "./expeditions.js";
 import { spendBudget } from "./active-budget.js";
@@ -34,6 +35,7 @@ export function chainCountFor(p, species = p.huntTarget) {
     : 0;
 }
 export function recordCatch(p, c) {
+  stampRegion(p, c, c.area || p.expeditionLocation);
   registerDex(p, c.species, true);
   if (c.shiny) logMoment(p, "shiny", { species: c.species });
   if (c.species === p.huntTarget) {

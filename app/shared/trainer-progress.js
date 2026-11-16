@@ -113,19 +113,39 @@ export function firstUnlockLevel(area) {
   return needs.length ? Math.min(...needs) : null;
 }
 // Deliberately slower than Pokémon growth: level 5 needs 1,800 EXP; level 100 needs 514,800.
-export const trainerThreshold = (level) =>
-  50 * (level - 1) ** 2 + 250 * (level - 1);
+// Trainer levels come 50 per region: Kanto Lv. 1-50, Johto 51-100, Hoenn 101-150. Each region's 50 levels
+// use the same curve, sized to Kanto's content: everything Kanto offers once (trainers ~15k, Pokédex ~15k,
+// goal chains ~10k, exploring and levelling ~6k) plus daily and weekly goals. Gym 8 asks Lv. 28 (~35k),
+// the Champion Lv. 36 (~56k) and Lv. 50 (~106k) means Kanto is done with a few weeks of daily play.
+export const LEVELS_PER_REGION = 50;
+const regionCurve = (n) => 40 * (n - 1) ** 2 + 200 * (n - 1); // n = 1-50 within a region
+export const trainerThreshold = (level) => {
+  const region = Math.floor((level - 1) / LEVELS_PER_REGION),
+    within = level - region * LEVELS_PER_REGION;
+  return region * regionCurve(LEVELS_PER_REGION) + regionCurve(within);
+};
+// How many regions are open to this trainer: Kanto, then each next one once it exists in the app and the
+// trainer is Champion of the one before. The Trainer level cap is 50 per region.
+export function regionsUnlocked(p) {
+  let n = 1;
+  const champion = !!p?.trainerBattles?.rival?.done?.includes("champion");
+  if (champion && (p?.regionsOpen || []).includes("johto")) n = 2;
+  return n;
+}
+export const trainerLevelCap = (p) => LEVELS_PER_REGION * regionsUnlocked(p);
 export function trainerLevel(p) {
   let level = 1;
-  const xp = p.trainer?.xp || 0;
-  while (level < 100 && xp >= trainerThreshold(level + 1)) level++;
+  const xp = p.trainer?.xp || 0,
+    cap = trainerLevelCap(p);
+  while (level < cap && xp >= trainerThreshold(level + 1)) level++;
   return level;
 }
 export function addTrainerXP(p, amount, source) {
   ensureTrainer(p);
   if (!Number.isSafeInteger(amount) || amount <= 0) return;
   const before = trainerLevel(p);
-  p.trainer.xp = Math.min(trainerThreshold(100), p.trainer.xp + amount);
+  // Trainer EXP stops at the current region's cap (Lv. 50 in Kanto) until the next region opens.
+  p.trainer.xp = Math.min(trainerThreshold(trainerLevelCap(p)), p.trainer.xp + amount);
   const after = trainerLevel(p);
   if (after > before && !p.simulated) logMoment(p, "level", { level: after });
   p.trainer.sources[source] = (p.trainer.sources[source] || 0) + amount;

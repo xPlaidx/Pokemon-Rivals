@@ -51,7 +51,7 @@ test("Trainer/Dex migration is stable; permanent entries, earned research and le
   assert.ok(p.pokedex.caught.includes("bulbasaur"));
   assert.ok(p.pokedex.caught.includes("ivysaur"));
 });
-test("Trainer rewards use real quest claims/exploration, cap at 100, and do not reward repeat claims", () => {
+test("Trainer rewards use real quest claims/exploration, cap at Lv. 50 per region, and do not reward repeat claims", () => {
   const p = player();
   ensureTrainer(p);
   recordResearch(p, {
@@ -78,7 +78,7 @@ test("Trainer rewards use real quest claims/exploration, cap at 100, and do not 
     claimResearch(p, { period: "daily", key: q.daily.key, id: "explore" }),
   );
   assert.equal(p.trainer.xp, 110);
-  for (let level = 1; level <= 100; level++) {
+  for (let level = 1; level <= 50; level++) {
     p.trainer.xp = trainerThreshold(level);
     assert.equal(trainerLevel(p), level);
     if (level > 1) {
@@ -86,10 +86,17 @@ test("Trainer rewards use real quest claims/exploration, cap at 100, and do not 
       assert.equal(trainerLevel(p), level - 1);
     }
   }
-  p.trainer.xp = trainerThreshold(100);
+  // Kanto caps Trainer level at 50 (50 levels per region unlocked).
+  p.trainer.xp = trainerThreshold(50);
   awardWildResearch(p, "catch");
-  assert.equal(p.trainer.xp, trainerThreshold(100));
-  assert.equal(trainerLevel(p), 100);
+  assert.equal(p.trainer.xp, trainerThreshold(50));
+  assert.equal(trainerLevel(p), 50);
+  p.trainer.xp = trainerThreshold(80);
+  assert.equal(trainerLevel(p), 50, "XP past the cap doesn't raise the level until the next region opens");
+  // A second region (Johto, once it exists and you are Kanto Champion) raises the cap to 100.
+  p.trainerBattles = { rival: { done: ["champion"] } };
+  p.regionsOpen = ["johto"];
+  assert.equal(trainerLevel(p), 80);
 });
 test("Guest active/idle fishing and Surf locks reject before tickets, balls or idle location changes", () => {
   const m = new Map(),

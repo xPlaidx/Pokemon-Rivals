@@ -45,8 +45,8 @@ function warmBattleAssets() {
     ...["tall-grass", "building", "cave", "rock", "sand", "water"].map(
       (name) => `battle/${name}.png`,
     ),
-    "brendan-sendout.png",
-    "brendan-portrait.png",
+    "avatars/red-sendout.png",
+    "avatars/red-portrait.png",
     "items/poke_ball.png",
     "items/great_ball.png",
     "inventory/ultra_ball.png",

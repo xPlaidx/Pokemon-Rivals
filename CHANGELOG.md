@@ -2,6 +2,14 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.48 (Nov 16, 2026)
+
+- Trainer levels now top out at 50 for Kanto, and the level curve is retuned so Lv. 36 (Champion) and Lv. 50 take less grinding. Your Trainer ID card shows "Lv. N / 50".
+- Daily and weekly goal targets and rewards now scale up to Lv. 50.
+- Johto and Hoenn stay hidden until you unlock them: their starters show as silhouettes and the Pokédex region filter only lists unlocked regions.
+- Brendan is locked until Hoenn; Red is the default trainer picture, and anyone who had picked Brendan shows as Red.
+- Every Pokémon now remembers the region it was caught, hatched or started in.
+
 ## Beta 0.1.47 (Nov 16, 2026)
 
 - Timeline: a new Timeline button at the bottom of your Trainer ID card shows your big moments, newest first: new Pokédex entries, shinies, hatches, evolutions, Trainer levels, badges, trades and more.

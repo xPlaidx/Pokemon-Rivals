@@ -4,6 +4,7 @@
 // This is kept apart from the regular Shiny Chain on purpose: nothing here breaks or builds a chain, because
 // leaving or losing an encounter is part of managing a Safari budget.
 import { areaFor } from "./expeditions.js";
+import { stampRegion } from "./caught-region.js";
 import { speciesData } from "./game-data.js";
 import { registerDex, assertAreaUnlocked } from "./trainer-progress.js";
 import { recordResearch } from "./research-quests.js";
@@ -328,6 +329,7 @@ function award(p, mon) {
   p.items.rarecandy = (p.items.rarecandy || 0) + candy;
   registerDex(p, mon.species, true);
   recordResearch(p, { kind: "catch", species: mon.species, level: mon.level, area: SAFARI_AREA_ID, active: true });
+  stampRegion(p, mon, SAFARI_AREA_ID);
   p.party.push(mon);
   if (p.teamIds && p.teamIds.length < 6) p.teamIds.push(mon.id);
   return { first, research, candy };

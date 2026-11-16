@@ -95,10 +95,11 @@ function chapterOf(areas, badges) {
     title: !list.length ? "" : first === last ? first : `${first} to ${last}`,
   };
 }
-function Avatar({ area, region }) {
+function Avatar({ area, region, locked = false }) {
+  // A locked region keeps its Pokémon secret: its starters show as silhouettes until it opens.
   if (region)
     return (
-      <span className="region-starters">
+      <span className={`region-starters${locked ? " is-locked" : ""}`}>
         {{
           kanto: ["Bulbasaur", "Charmander", "Squirtle"],
           johto: ["Chikorita", "Cyndaquil", "Totodile"],
@@ -513,7 +514,7 @@ export default function ExpeditionRegions({
                   : "Coming soon"}
               </span>
             </div>
-            <Avatar region={r.id} />
+            <Avatar region={r.id} locked={!r.available} />
             <span className="region-card-footer">
               <span>
                 <Icon name={r.available ? "explore" : "lock"} size={16} />

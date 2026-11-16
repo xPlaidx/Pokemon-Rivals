@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { Icon, TrainerPortrait, BadgeIcon } from "./art";
 import { SwipePage } from "./ui";
 import { AVATARS, useAvatar, setAvatar } from "./avatar";
-import { trainerLevel, trainerThreshold, BADGES } from "../shared/trainer-progress.js";
+import { trainerLevel, trainerThreshold, trainerLevelCap, BADGES } from "../shared/trainer-progress.js";
 
 // The Trainer ID card, opened from the trainer avatar in the header.
 export default function TrainerCard({ p, guest, onRename, onClose, onSettings, onTimeline }) {
@@ -50,9 +50,9 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
             <h2>Trainer Lv. {trainerLevel(p)}</h2>
             <span className="trainer-xp">
               EXP {(p.trainer?.xp || 0).toLocaleString()}
-              {trainerLevel(p) < 100
+              {trainerLevel(p) < trainerLevelCap(p)
                 ? ` / ${trainerThreshold(trainerLevel(p) + 1).toLocaleString()}`
-                : " · Max"}
+                : ` · Max for Kanto (Lv. ${trainerLevelCap(p)})`}
             </span>
           </div>
           <div className="avatar-picker" role="radiogroup" aria-label="Trainer picture">
@@ -105,7 +105,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
             </div>
             <div>
               <dt>Trainer Level</dt>
-              <dd>{trainerLevel(p)} / 100</dd>
+              <dd>{trainerLevel(p)} / {trainerLevelCap(p)}</dd>
             </div>
             <div>
               <dt>Account type</dt>

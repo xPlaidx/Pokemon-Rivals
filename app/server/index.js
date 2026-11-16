@@ -47,7 +47,7 @@ import {
   ensureTrainer,
   assertApproach,
   markAreaSeen,
-  trainerLevel,
+  trainerLevel, trainerLevelCap,
 } from "../shared/trainer-progress.js";
 import {
   ensureResearch,
@@ -407,7 +407,7 @@ app.post("/api/auth", (req, res) => {
     if (!["Bulbasaur", "Charmander", "Squirtle"].includes(starter))
       return fail(res, 400, "Choose a starter.");
     const salt = randomBytes(16).toString("hex");
-    const first = { ...creature(starter), shiny: false };
+    const first = { ...creature(starter), shiny: false, region: "kanto" };
     const p = {
       starter: starter.toLowerCase(),
       starterPending: true,
@@ -543,7 +543,8 @@ app.post("/api/account/delete", (req, res) => {
   res.sendStatus(204);
 });
 // ── Friends: requests, list, and challenging a friend ──────────────────────────────────────────────────
-const AVATAR_IDS = ["brendan", "red", "leaf"];
+// Trainer pictures players can pick: Kanto's (Red, Leaf). Brendan joins when Hoenn opens. Red is the default.
+const AVATAR_IDS = ["red", "leaf"];
 const MAX_FRIENDS = 50,
   MAX_PENDING = 25,
   ONLINE_WINDOW = 3 * 60_000;
@@ -552,9 +553,9 @@ const lastSeen = db.prepare("SELECT MAX(last_used_at) AS t FROM sessions WHERE n
 const hostAvatar = (name) => {
   try {
     const a = JSON.parse(db.prepare("SELECT data FROM users WHERE name=?").get(name)?.data || "{}").avatar;
-    return AVATAR_IDS.includes(a) ? a : "brendan";
+    return AVATAR_IDS.includes(a) ? a : "red";
   } catch {
-    return "brendan";
+    return "red";
   }
 };
 const friendView = (name, p) => {
@@ -568,9 +569,10 @@ const friendView = (name, p) => {
   } catch {}
   return {
     name,
-    avatar: AVATAR_IDS.includes(theirs.avatar) ? theirs.avatar : "brendan",
+    avatar: AVATAR_IDS.includes(theirs.avatar) ? theirs.avatar : "red",
     card: {
       level: trainerLevel(theirs),
+      levelCap: trainerLevelCap(theirs),
       badges: (theirs.badges || []).length,
       badgeIds: theirs.badges || [],
       pokemon: (theirs.party || []).length,

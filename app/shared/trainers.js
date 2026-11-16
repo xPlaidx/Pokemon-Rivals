@@ -3,6 +3,7 @@
 // and the server agree.
 import data from "./data/trainers.json" with { type: "json" };
 import { areaFor } from "./expeditions.js";
+import { stampRegion } from "./caught-region.js";
 import { awayIds } from "./condition.js";
 // Active-team Pokémon that are home (not out on an idle expedition).
 const homeTeamSize = (p) => (p.teamIds || []).filter((id) => !awayIds(p).has(id)).length;
@@ -184,7 +185,7 @@ export function chooseStarter(p, starter, fresh) {
       throw Error("Your partner can't be changed any more.");
     // The placeholder partner was never really caught: take it back out of the Pokédex.
     const placeholder = p.party[0]?.species;
-    p.party = [fresh];
+    p.party = [stampRegion(p, fresh)];
     p.teamIds = [fresh.id];
     if (placeholder) unregisterDex(p, placeholder);
     p.starter = starter.toLowerCase();

@@ -1,4 +1,5 @@
 import { logMoment } from "./timeline.js";
+import { stampRegion } from "./caught-region.js";
 // Eggs. An egg is a Pokémon waiting to hatch. Time and wins work together: an
 // egg in an incubator fills up with real time (leave the game closed and it still
 // hatches), and every wild catch or defeat while it is in there adds a slice,
@@ -304,6 +305,7 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
     mon.moveIds = [...base, ...picks].slice(-4);
     mon.learnedMoveIds = [...new Set([...base, ...picks])];
   }
+  stampRegion(p, mon);
   p.party.push(mon);
   if ((p.teamIds || []).length < 6) p.teamIds.push(mon.id);
   registerDex(p, species, true);

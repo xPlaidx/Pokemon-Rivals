@@ -85,7 +85,7 @@ test("friend requests, the friends list, challenging a friend, and removing a fr
   const seen = (await call("rooms", undefined, bob)).data;
   assert.equal(seen.length, 1, "the invited friend sees the challenge");
   assert.equal(seen[0].id, made.data.id);
-  assert.deepEqual((await call("alerts", undefined, bob)).data.challenges, [{ id: made.data.id, host: "Alice", mode: "owned", avatar: "brendan" }]);
+  assert.deepEqual((await call("alerts", undefined, bob)).data.challenges, [{ id: made.data.id, host: "Alice", mode: "owned", avatar: "red" }]);
   // The chosen trainer picture is stored on the server and shows on friends' lists.
   assert.equal((await call("avatar", { id: "nobody" }, alice)).status, 400);
   assert.equal((await call("avatar", { id: "red" }, alice)).status, 204);

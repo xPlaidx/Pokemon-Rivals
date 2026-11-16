@@ -1,4 +1,5 @@
 import { recordAreaEncounter } from "./area-encounters.js";
+import { stampRegion } from "./caught-region.js";
 import { useBasePP } from "./battle.js";
 import {
   ensureItems,
@@ -465,6 +466,7 @@ export function settleIdle(
           draft.items.rarecandy = (draft.items.rarecandy || 0) + 1;
           summary.candies++;
         }
+        stampRegion(draft, wild, s.region);
         draft.party.push(wild);
         if (wild.shiny) logMoment(draft, "shiny", { species: wild.species, idle: true });
         summary.catches.push({ ...wild, duplicate });

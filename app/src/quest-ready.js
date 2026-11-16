@@ -77,7 +77,7 @@ export function questSprite(id, avatarId, seed = "") {
   if (a.image) return { image: a.image };
   if (a.item)
     return { image: `items/${{ basic: "poke_ball", great: "great_ball", ultra: "ultra_ball" }[a.item] || "poke_ball"}.png` };
-  if (a.avatar) return { image: avatarId === "red" || avatarId === "leaf" ? `avatars/${avatarId}-portrait.png` : "brendan-portrait.png" };
+  if (a.avatar) return { image: `avatars/${avatarId === "leaf" ? "leaf" : "red"}-portrait.png` };
   return { species: a.species, shiny: !!a.shiny };
 }
 

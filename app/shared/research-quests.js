@@ -202,12 +202,12 @@ export function questGoals(p, period, now = Date.now()) {
       return { tier: g.tier, ...goal, rewards: shownRewards(p, MONEY_GOALS.has(g.id) ? payInMoney(p, tuned) : tuned) };
     });
 }
-// Rewards grow with the trainer: research and party EXP up to 2.5x by Lv. 76, Poké
+// Rewards grow with the trainer: research and party EXP up to 2.5x by Lv. 50, Poké
 // Balls turn into Great Balls from Lv. 30, the bigger goals add Rare Candy from Lv. 40,
 // and the hardest goals pay Ultra Balls (and weekly tickets) as the trainer climbs.
 export function tunedRewards(rewards, level, tier, period = "daily") {
   const r = { ...rewards },
-    mult = 1 + Math.min(1.5, (level - 1) / 50);
+    mult = 1 + 1.5 * Math.min(1, (level - 1) / 49);
   if (r.research) r.research = Math.round(r.research * mult);
   if (r.xp) r.xp = Math.round(r.xp * mult);
   if (level >= 30 && r.balls) {
@@ -261,7 +261,7 @@ export const EXTRA_GOALS = {
       id: "veteran",
       level: 20,
       make: (s, lv) => {
-        const target = Math.min(10, 5 + Math.floor((lv - 20) / 10));
+        const target = Math.min(10, 5 + Math.floor((lv - 20) / 6));
         return {
           id: "veteran",
           title: "Veteran's round",
@@ -279,7 +279,7 @@ export const EXTRA_GOALS = {
       id: "marathon",
       level: 15,
       make: (s, lv) => {
-        const target = Math.min(30, 15 + 5 * Math.floor((lv - 15) / 15));
+        const target = Math.min(30, 15 + 5 * Math.floor((lv - 15) / 11));
         return {
           id: "marathon",
           title: "Field marathon",
@@ -295,7 +295,7 @@ export const EXTRA_GOALS = {
       id: "campaign",
       level: 22,
       make: (s, lv) => {
-        const target = Math.min(80, 40 + 10 * Math.floor((lv - 22) / 10));
+        const target = Math.min(80, 40 + 10 * Math.floor((lv - 22) / 7));
         return {
           id: "campaign",
           title: "Wild campaign",
@@ -323,9 +323,10 @@ export const EXTRA_GOALS = {
   ],
 };
 function baseGoals(period, s, dailyVariant, level = 1) {
-  // Count goals grow with the trainer: catches every 20 levels, defeats every 12.
-  const catchN = Math.min(5, 1 + dailyVariant + Math.floor((level - 1) / 20)),
-    defeatN = Math.min(8, 2 + dailyVariant + Math.floor((level - 1) / 12));
+  // Count goals grow with the trainer and reach their most by Trainer Lv. 50 (Kanto's cap): catches every
+  // 12 levels, defeats every 8.
+  const catchN = Math.min(5, 1 + dailyVariant + Math.floor((level - 1) / 12)),
+    defeatN = Math.min(8, 2 + dailyVariant + Math.floor((level - 1) / 8));
   if (period === "daily")
     return [
       {

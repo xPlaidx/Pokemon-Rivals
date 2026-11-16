@@ -135,8 +135,8 @@ test("level-gated daily and weekly objectives open and grow with the trainer", a
   assert.ok(gate("daily", "sweep") === 8 && gate("daily", "specialist") === 12 && gate("daily", "veteran") === 20);
   assert.ok(gate("weekly", "marathon") === 15 && gate("weekly", "survey") === 30);
   assert.equal(make("daily", "veteran", 20).target, 5);
-  assert.equal(make("daily", "veteran", 40).target, 7);
-  assert.equal(make("weekly", "marathon", 40).target, 20);
+  assert.equal(make("daily", "veteran", 40).target, 8, "grows faster now that Kanto tops out at Trainer Lv. 50");
+  assert.equal(make("weekly", "marathon", 40).target, 25);
   // An extra objective can be completed and claimed like any other.
   p = player({ trainer: level(12) });
   ensureResearch(p, monday);

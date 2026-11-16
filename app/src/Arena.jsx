@@ -42,7 +42,7 @@ export default function Arena({
         const opponentPic = this.game.registry.get("battle")?.trainer?.pic;
         this.load.image(
           "trainer-front",
-          `${import.meta.env.BASE_URL}emerald/${opponentPic ? `trainers/${opponentPic}` : "brendan-portrait"}.png`,
+          `${import.meta.env.BASE_URL}emerald/${opponentPic ? `trainers/${opponentPic}` : "avatars/red-portrait"}.png`,
         );
         this.load.image(
           "poke-ball",

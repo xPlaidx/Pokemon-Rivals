@@ -1,18 +1,22 @@
-// The player's trainer picture. Brendan (Emerald) is the original; Red and
-// Leaf are the FireRed / LeafGreen (Gen 1 remake) trainers.
+// The player's trainer picture. Each region's trainers unlock with that region: Red and Leaf (FireRed /
+// LeafGreen) for Kanto; Brendan (Emerald) stays hidden until Hoenn opens. Red is the default.
 import { useEffect, useState } from "react";
 const KEY = "rivals.avatar";
-export const AVATARS = [
-  { id: "brendan", name: "Brendan" },
-  { id: "red", name: "Red" },
-  { id: "leaf", name: "Leaf" },
+export const ALL_AVATARS = [
+  { id: "red", name: "Red", region: "kanto" },
+  { id: "leaf", name: "Leaf", region: "kanto" },
+  { id: "brendan", name: "Brendan", region: "hoenn" },
 ];
+// Regions whose trainer pictures can be chosen. Only Kanto until another region is unlocked.
+const OPEN_REGIONS = new Set(["kanto"]);
+export const AVATARS = ALL_AVATARS.filter((a) => OPEN_REGIONS.has(a.region));
+export const DEFAULT_AVATAR = "red";
 export function getAvatar() {
   try {
     const v = localStorage.getItem(KEY);
-    return AVATARS.some((a) => a.id === v) ? v : "brendan";
+    return AVATARS.some((a) => a.id === v) ? v : DEFAULT_AVATAR;
   } catch {
-    return "brendan";
+    return DEFAULT_AVATAR;
   }
 }
 export function setAvatar(id) {

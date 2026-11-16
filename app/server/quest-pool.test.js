@@ -128,8 +128,8 @@ test("count goals grow with the trainer, others stay fixed", () => {
   };
   const catchAt = (lvl) => goal(lvl, "catch").target;
   const defeatAt = (lvl) => goal(lvl, "defeat").target;
-  assert.ok(catchAt(1) <= 2 && catchAt(100) === 5);
-  assert.ok(defeatAt(1) <= 3 && defeatAt(100) === 8);
+  assert.ok(catchAt(1) <= 2 && catchAt(50) === 5, "the most by Trainer Lv. 50 (Kanto's cap)");
+  assert.ok(defeatAt(1) <= 3 && defeatAt(50) === 8);
   assert.ok(catchAt(41) >= catchAt(1) + 2 - 1);
   assert.equal(goal(1, "water").target, goal(100, "water").target);
   assert.equal(goal(1, "normalfoe").target, goal(100, "normalfoe").target);
@@ -142,8 +142,8 @@ test("rewards grow with level, balls become Great Balls from Lv. 30 and Rare Can
   const mid = tunedRewards(small, 31, "S");
   assert.equal(mid.balls, undefined);
   assert.equal(mid.great, 2);
-  assert.equal(mid.research, 24); // 1.6x
-  const high = tunedRewards({ great: 3, research: 50 }, 76, "L");
+  assert.equal(mid.research, 29); // 1.9x
+  const high = tunedRewards({ great: 3, research: 50 }, 50, "L");
   assert.equal(high.research, 125); // 2.5x
   assert.equal(high.items.rarecandy, 2);
   assert.equal(tunedRewards({ great: 2, research: 25 }, 45, "M").items.rarecandy, 1);
