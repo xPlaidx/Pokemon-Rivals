@@ -61,7 +61,7 @@ The initial inventory uses original Emerald item graphics/palettes decoded by sc
 
 ### Expedition scenery and original Rivals app marks (November 4 refinement)
 
-public/emerald/expedition-scenes.json records pinned Emerald map/tileset/palette inputs, per-location crops, region-trio composition and output hashes. These terrain/purpose-matched vignettes do not reproduce literal Kanto map layouts. Regenerate using scripts/import-expedition-scenes.mjs against the preserved pinned pokeemerald source.
+public/emerald/expedition-scenes.json records pinned Emerald map/tileset/palette inputs, per-location crops, region-trio composition and output hashes. As of Nov 15, 2026 the Kanto location scenes are rendered from the real pokefirered maps (pinned ce6406d8…) with scripts/import-kanto-scenes.mjs; the region trio icons keep their Emerald provenance (regionIconsSource). The earlier Emerald vignette script (scripts/import-expedition-scenes.mjs) is kept for reference. Johto (pokeheartgold 6d294730…) and Hoenn (pokeemerald) backend data are documented in REGIONS.md.
 
 Rivals Crest and Rivals Horizon are original geometric app-icon marks authored in scripts/build-custom-icons.mjs. They contain no imported Pokémon image pixels. The five earlier app icons retain their original Emerald sprite/item provenance in public/app-icons/sources.json. All existing Pokémon rights notices remain applicable to game artwork.
 

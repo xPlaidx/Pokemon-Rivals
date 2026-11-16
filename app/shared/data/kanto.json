@@ -1,25 +1,5 @@
 {
   "notice": "FireRed and LeafGreen encounter slots for Kanto (LeafGreen tables are added where they differ). Rivals selects grouped maps uniformly, supports its existing encounter methods, and excludes species outside the original 151. LeafGreen Safari Zone exclusives live on Route 15 until the Safari Zone is playable.",
-  "regions": [
-    {
-      "id": "kanto",
-      "name": "Kanto",
-      "generation": "Gen I",
-      "available": true
-    },
-    {
-      "id": "johto",
-      "name": "Johto",
-      "generation": "Gen II",
-      "available": false
-    },
-    {
-      "id": "hoenn",
-      "name": "Hoenn",
-      "generation": "Gen III",
-      "available": false
-    }
-  ],
   "areas": [
     {
       "id": "pallet-town",

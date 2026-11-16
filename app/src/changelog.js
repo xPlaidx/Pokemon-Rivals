@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.31",
+    items: [
+      "Every Kanto location picture is now drawn from the real FireRed map: Pallet Town, Route 1, Viridian Forest, Mt. Moon, the Safari Zone and the rest, instead of look-alike places from another region.",
+      "Gym pictures are framed on the real Gym leader, with Brock, Misty, Lt. Surge, Erika, Koga, Sabrina, Blaine and Giovanni standing in their Gyms.",
+    ],
+  },
+  {
     version: "0.1.30",
     items: [
       "New Hunt button on Area sightings: tap it beside a Pokémon you own to make it your shiny target, turn on Hunt mode and start the first battle. Switching or stopping while a chain is running asks first.",

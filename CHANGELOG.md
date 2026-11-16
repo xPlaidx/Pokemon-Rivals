@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.31 (Nov 15, 2026)
+
+- Every Kanto location picture is now drawn from the real FireRed map: Pallet Town, Route 1, Viridian Forest, Mt. Moon, the Safari Zone and the rest, instead of look-alike places from another region.
+- Gym pictures are framed on the real Gym leader, with Brock, Misty, Lt. Surge, Erika, Koga, Sabrina, Blaine and Giovanni standing in their Gyms.
+
 ## Beta 0.1.30 (Nov 15, 2026)
 
 - New Hunt button on Area sightings: tap it beside a Pokémon you own to make it your shiny target, turn on Hunt mode and start the first battle. Switching or stopping while a chain is running asks first.

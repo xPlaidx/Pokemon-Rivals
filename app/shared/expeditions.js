@@ -1,5 +1,8 @@
 import data from "./data/kanto.json" with { type: "json" };
-export const expeditionRegions = data.regions;
+import registry from "./data/regions.json" with { type: "json" };
+// Region registry (Kanto open; Johto and Hoenn locked). Locked regions' data lives in shared/regions.js,
+// kept out of this file so the app bundle does not carry it until they unlock.
+export const expeditionRegions = registry.regions;
 // Authored in Kanto game order (see scripts/import-kanto.mjs); `order` is that order.
 export const kantoAreas = [...data.areas].sort((a, b) => a.order - b.order);
 export const METHOD_NAMES = {
@@ -8,6 +11,7 @@ export const METHOD_NAMES = {
   "old-rod": "Old Rod",
   "good-rod": "Good Rod",
   "super-rod": "Super Rod",
+  "rock-smash": "Rock Smash",
 };
 export function areaFor(id) {
   return kantoAreas.find((a) => a.id === (id === "coast" ? "route-19" : id));
@@ -52,6 +56,8 @@ export function encounterFor(id, randomInt, { method, target } = {}) {
 export function assertArea(id, method) {
   const area = areaFor(id);
   if (!area) throw Error("Unknown region or location.");
+  const region = expeditionRegions.find((r) => r.id === area.region);
+  if (region && !region.available) throw Error(`${region.name} is coming soon.`);
   if (!tablesFor(id, method).length)
     throw Error("No Pokémon can be found here.");
   return area;

@@ -4,7 +4,7 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Next up
 
-- **Real FireRed region art.** Location pictures are rendered from stand-in Emerald maps (the Pewter Gym picture is Rustboro's Gym). The next pass rebuilds Kanto's pictures from the FireRed cartridge data, and prepares the same pipeline for Johto and Hoenn.
+- **Region art (Kanto done, Johto and Hoenn next).** Kanto's location pictures now come from the real FireRed maps (Beta 0.1.31). Johto (HeartGold) and Hoenn (Emerald) data is imported behind the scenes; they stay "Coming soon" until their Pokémon, art and Gyms are finished.
 - **Accounts and online play.** Finish sign-in and registration for people outside the invited testers: sessions that survive restarts, change password, and secure hosting.
 - **Balance passes.** Ticket prices and limits, Poké Ball income, level caps and reward numbers are still tuned from play.
 

@@ -1,0 +1,29 @@
+{
+  "notice": "Region registry. `available` is the only switch that opens a region to players; Johto and Hoenn stay false until their roster, art and gameplay are finished (see ROADMAP / REGIONS.md).",
+  "regions": [
+    {
+      "id": "kanto",
+      "name": "Kanto",
+      "generation": "Gen I",
+      "game": "FireRed / LeafGreen",
+      "available": true,
+      "data": "kanto.json"
+    },
+    {
+      "id": "johto",
+      "name": "Johto",
+      "generation": "Gen II",
+      "game": "HeartGold / SoulSilver",
+      "available": false,
+      "data": "johto.json"
+    },
+    {
+      "id": "hoenn",
+      "name": "Hoenn",
+      "generation": "Gen III",
+      "game": "Emerald",
+      "available": false,
+      "data": "hoenn.json"
+    }
+  ]
+}
