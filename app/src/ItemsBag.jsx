@@ -75,12 +75,15 @@ export default function ItemsBag({
       : KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind),
   );
   const eligible = (c, item) =>
-    HEAL_ITEMS[item]
+    HEAL_ITEMS[item]?.ppUp
+      ? (c.moves || []).some((m) => (c.ppUps?.[m.id] || 0) < 3)
+      : HEAL_ITEMS[item]
       ? (() => {
           const k = c.condition,
             rule = HEAL_ITEMS[item];
           if (!k || p.simulated) return false;
-          if (rule.cure) return !!k.status;
+          if (rule.cure && !rule.hp) return rule.cure === true ? !!k.status : k.status === rule.cure || (rule.cure === "psn" && k.status === "tox");
+          if (rule.hp && rule.cure && k.status) return k.hp > 0;
           if (rule.revive) return k.hp <= 0;
           if (k.hp <= 0) return false;
           if (rule.hp) return k.hp < k.maxhp;

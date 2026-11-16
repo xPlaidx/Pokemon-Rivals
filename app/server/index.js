@@ -20,6 +20,8 @@ import { renamePokemon } from "../shared/pokemon-identity.js";
 import { buyItem, sellItem, teachTM } from "../shared/mart.js";
 import { friendshipOf } from "../shared/friendship.js";
 import { tradeBlock, tradeCard, executeTrade } from "../shared/trades.js";
+import { isBallId, ballCount, spendBall, ballMultiplier } from "../shared/balls.js";
+import { repelMinLevel, spendRepel } from "../shared/repel.js";
 import {
   ensureItems,
   projectReady,
@@ -1061,6 +1063,7 @@ function set(c, rental = false) {
     ivs: c.ivs,
     evs: c.evs,
     happiness: rental ? 255 : friendshipOf(c), // Return and Frustration
+    rivalsPpUps: rental ? null : c.ppUps || null,
     shiny: c.shiny,
     item: rental ? "" : c.heldItem ? ITEMS[c.heldItem]?.name || "" : "",
   };
@@ -1224,10 +1227,17 @@ app.post("/api/expedition", (req, res) => {
   }
   if (p.idleExpedition && p.idleExpedition.region !== req.body.region)
     settleIdle(p, { Battle, dex }, Date.now(), "Location changed");
-  const found = encounterFor(req.body.region, randomInt, {
-    method: req.body.method,
-    target: p.huntTarget,
-  });
+  let found;
+  try {
+    found = encounterFor(req.body.region, randomInt, {
+      method: req.body.method,
+      target: p.huntTarget,
+      minLevel: repelMinLevel(p),
+    });
+  } catch (error) {
+    return fail(res, 400, error.message);
+  }
+  spendRepel(p);
   p.encounter = creature(
     found.species,
     found.level,
@@ -1374,23 +1384,24 @@ app.post("/api/catch", (req, res) => {
     return fail(res, 409, "Switch to a healthy Pokémon first.");
   if (req.body.ball === "ultra" && !p.simulated && !projectReady(p, "ultra"))
     return fail(res, 400, "Unlock Ultra Balls at Oak’s lab first.");
-  const key =
-    req.body.ball === "master"
-      ? "master"
-      : req.body.ball === "ultra"
-        ? "ultra"
-        : req.body.ball === "great"
-          ? "great"
-          : "balls";
-  if (p[key] < 1) return fail(res, 400, "You have no balls of that type.");
-  p[key]--;
+  const ballId = isBallId(req.body.ball) ? req.body.ball : "basic";
+  if (ballCount(p, ballId) < 1) return fail(res, 400, "You have no balls of that type.");
+  spendBall(p, ballId);
   const wild = e.battle.p2.active[0];
-  const chance = catchChance(p.encounter.species, wild, key, p.encounter.shiny);
+  const mult = ballMultiplier(ballId, {
+    species: p.encounter.species,
+    level: p.encounter.level,
+    method: p.encounter.method,
+    turns: e.battle.turn,
+    caughtBefore: !!p.pokedex?.caught?.includes(String(p.encounter.species).toLowerCase().replace(/[^a-z0-9]/g, "")),
+  });
+  const chance = catchChance(p.encounter.species, wild, ballId, p.encounter.shiny, mult);
   const caught = randomInt(100000) / 100000 < chance;
   let message,
     caughtPokemon = null;
   if (caught) {
     const c = p.encounter;
+    c.ball = ballId;
     caughtPokemon = { ...details(c), hp: wild.hp, maxhp: wild.maxhp };
     awardExpeditionBonus(p, randomInt);
     rememberParticipant(e);

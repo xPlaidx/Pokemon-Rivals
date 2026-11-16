@@ -84,6 +84,12 @@ export function buyItem(p, id, quantity = 1, now = Date.now()) {
   if (!p.simulated || p.finiteSupplies) spendMoney(p, e.price * quantity);
   if (FIELD[id]) p[FIELD[id]] = ownedCount(p, id) + quantity;
   else p.items[id] = ownedCount(p, id) + quantity;
+  // Gen 3: buy 10 or more Poké Balls at once and the clerk adds a Premier Ball.
+  let premier = 0;
+  if (id === "basic" && quantity >= 10 && (p.items.premierball || 0) < 99) {
+    p.items.premierball = (p.items.premierball || 0) + 1;
+    premier = 1;
+  }
   if (e.limit) {
     p.mart ??= {};
     const key = periodKey(id, e, now),
@@ -91,7 +97,7 @@ export function buyItem(p, id, quantity = 1, now = Date.now()) {
     // Keep only this period's counts.
     p.mart.bought = Object.fromEntries(Object.entries(bought).filter(([k]) => k.endsWith(day(now)) || k.endsWith(week(now))));
   }
-  return { item: id, quantity, cost: e.price * quantity };
+  return { item: id, quantity, cost: e.price * quantity, premier };
 }
 // What can be sold: Bag items with a value, and Poké/Great/Ultra Balls. Not tickets, Master Balls or charms.
 export const sellable = (id) => sellPrice(id) > 0 && id !== "ticket" && ITEMS[id]?.kind !== "charm";

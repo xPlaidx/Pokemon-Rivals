@@ -107,6 +107,20 @@ const icons = [
   // HM discs for the types FireRed's HMs use.
   ...["normal", "flying", "water", "fighting"].map((t) => [`hm_${t}`, "hm", `${t}_tm_hm`]),
 ];
+// Items looked up by their Emerald constant through src/data/item_icon_table.h (graphic + palette).
+const table = (await readFile(resolve(src, "src/data/item_icon_table.h"), "utf8")),
+  gfx = await readFile(resolve(src, "src/data/graphics/items.h"), "utf8");
+const pathOf = (symbol) => gfx.match(new RegExp(`${symbol}\\[\\] = INCGFX_U32\\("graphics/items/(icons|icon_palettes)/([a-z0-9_]+)\\.`))?.[2];
+for (const [name, constant] of [
+  ["antidote", "ANTIDOTE"], ["paralyze_heal", "PARALYZE_HEAL"], ["awakening", "AWAKENING"], ["burn_heal", "BURN_HEAL"], ["ice_heal", "ICE_HEAL"],
+  ["max_potion", "MAX_POTION"], ["full_restore", "FULL_RESTORE"], ["max_ether", "MAX_ETHER"], ["pp_up", "PP_UP"], ["pp_max", "PP_MAX"],
+  ["repel", "REPEL"], ["super_repel", "SUPER_REPEL"], ["max_repel", "MAX_REPEL"], ["x_special", "X_SPECIAL"], ["dire_hit", "DIRE_HIT"], ["guard_spec", "GUARD_SPEC"],
+  ["net_ball", "NET_BALL"], ["dive_ball", "DIVE_BALL"], ["nest_ball", "NEST_BALL"], ["repeat_ball", "REPEAT_BALL"], ["timer_ball", "TIMER_BALL"], ["luxury_ball", "LUXURY_BALL"], ["premier_ball", "PREMIER_BALL"],
+]) {
+  const m = table.match(new RegExp(`\\[ITEM_${constant}\\] = \\{(gItemIcon_\\w+), (gItemIconPalette_\\w+)\\}`));
+  if (!m) throw Error(`No icon for ITEM_${constant}`);
+  icons.push([name, pathOf(m[1]), pathOf(m[2])]);
+}
 for (const [name, graphic, pal] of icons)
   await save(
     `inventory/${name}.png`,

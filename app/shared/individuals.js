@@ -57,10 +57,12 @@ export function awardEVs(p, species, ids) {
       0,
       510 - Object.values(c.evs).reduce((a, b) => a + b, 0),
     );
+    // Pokérus (now or ever) doubles the EVs gained, as in Emerald.
+    const mult = c.pokerus ? 2 : 1;
     for (const k of STAT_KEYS) {
       const amount = Math.max(
         0,
-        Math.min(yieldEV[k] ?? 0, 255 - c.evs[k], remaining),
+        Math.min((yieldEV[k] ?? 0) * mult, 255 - c.evs[k], remaining),
       );
       c.evs[k] += amount;
       remaining -= amount;

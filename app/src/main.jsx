@@ -1356,7 +1356,7 @@ function App() {
         ]),
       ]
     : [];
-  const isBall = (id) => ["basic", "great", "ultra", "master"].includes(id);
+  const isBall = (id) => ["basic", "great", "ultra", "master"].includes(id) || ITEMS[id]?.kind === "ball";
   const allowedShortcuts = battleItems.filter(
     ([id]) => isBall(id) || battleUsable(id),
   );
@@ -2540,7 +2540,7 @@ function App() {
                     run(async () => {
                       const next = await api("mart/buy", { item, quantity });
                       setP(next);
-                      notify(`Bought ${quantity} ${martName(item)} for ${formatMoney(priceOf(item) * quantity)}.`);
+                      notify(`Bought ${quantity} ${martName(item)} for ${formatMoney(priceOf(item) * quantity)}.${item === "basic" && quantity >= 10 ? " The clerk added a Premier Ball!" : ""}`);
                     })
                   }
                   onSell={(item, quantity) =>
@@ -3558,6 +3558,18 @@ function App() {
                                                 <ItemIcon id="master" /><span>Master Ball<small>x{p.master}</small></span>
                                               </Button>
                                             )}
+                                            {/* Gen 3 specialty balls (Net, Dive, Nest, Repeat, Timer, Luxury, Premier). */}
+                                            {Object.entries(ITEMS)
+                                              .filter(([id, item]) => item.kind === "ball" && (p.items?.[id] || 0) > 0)
+                                              .map(([id, item]) => (
+                                                <Button key={id} variant="secondary" disabled={busy || presenting} onClick={() => doCatch(id)}>
+                                                  <ItemIcon id={id} />
+                                                  <span>
+                                                    {item.name}
+                                                    <small>x{p.items[id]}</small>
+                                                  </span>
+                                                </Button>
+                                              ))}
                                           </>
                                         )}
                                       {Object.entries(ITEMS)

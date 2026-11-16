@@ -24,9 +24,10 @@ export function gain(p, n) {
   }
 }
 // Emerald Cmd_handleballthrow, with Rivals' shiny bonus applied to the result.
-export function catchChance(species, wild, ball, shiny = false) {
+// `mult` (tenths) is the ball's multiplier from balls.js; without it the name decides (Poké/Great/Ultra).
+export function catchChance(species, wild, ball, shiny = false, mult = null) {
   if (ball === "master") return 1; // a Master Ball never fails
-  const multiplier = ball === "ultra" ? 20 : ball === "great" ? 15 : 10;
+  const multiplier = mult ?? (ball === "ultra" ? 20 : ball === "great" ? 15 : 10);
   const rate = Math.floor((speciesData(species).catchRate * multiplier) / 10);
   let odds = Math.floor(
     (rate * (3 * wild.maxhp - 2 * wild.hp)) / (3 * wild.maxhp),

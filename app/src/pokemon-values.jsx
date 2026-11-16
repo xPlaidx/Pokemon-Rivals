@@ -89,6 +89,8 @@ export function PokemonValues({
           ["Original trainer", c.ot || owner],
           ["Nature", c.nature],
           ["Ability", c.ability],
+          // Pokérus (Emerald): shown while infected and after; either way it doubles the EVs it gains.
+          ...(c.pokerus ? [["Pokérus", Date.now() < c.pokerus.until ? "Infected · double EVs" : "Cured · still double EVs"]] : []),
           ...(!onHeldItem
             ? [["Held item", ITEMS[c.heldItem]?.name || "None"]]
             : []),

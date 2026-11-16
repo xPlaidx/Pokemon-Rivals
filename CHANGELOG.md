@@ -2,17 +2,23 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.39 (Nov 16, 2026)
+
+- Surf now opens with the Soul Badge (and HM03 Surf) instead of a Trainer level.
+- New items in the Poké Mart: Antidote, Paralyze Heal, Awakening, Burn Heal, Ice Heal, Max Potion, Full Restore, Max Ether, PP Up, PP Max, Repel, Super Repel, Max Repel, X Special, Dire Hit and Guard Spec.
+- New Poké Balls: Net, Dive, Nest, Repeat, Timer and Luxury Balls. Buy 10 Poké Balls at once for a free Premier Ball.
+- Pokérus: a rare virus that doubles the EVs your Pokémon gain, shown on its details page.
+
 ## Beta 0.1.38 (Nov 16, 2026)
 
-- TMs and HMs: FireRed's TM01-50 unlock through Oak's TM research and your Trainer level, and wild wins can drop one once you can buy them; HM01-07 come with Gym badges, never run out, and are taught from the Bag.
-- Friendship: it rises and falls like the cartridge (level-ups, vitamins, battles, exploring, fainting) and shows on a Pokémon's details page with a mood; Return and Frustration use it.
-- Trading: friends with online accounts can trade Pokémon, with the Gen III trade animation; Kadabra, Machoke, Graveler and Haunter evolve when traded.
-- Bag: tap the star in an item's popup to put it on the Home Bag card; Use, Give and Teach moved into the popup; the Favorites header button is gone.
-- Poké Mart: Bag-style item cards with the price on one line.
-- Headers: Pokédollars and tickets are the same size everywhere, and every header button is the same height.
-- Collection: Release Pokémon is a red button under the box.
-- The Kanto list spacing is even, and changing tabs always brings the tab bar back to full size.
-- Battles tab and Home: friend battle requests sit at the top of Home, friend records read "1 win, 2 losses" under each name, and newly unlocked research is marked with a green dot.
+- Trading: trade Pokémon with your friends (both of you confirm), with the Game Boy Advance trade animation. Kadabra, Machoke, Graveler and Haunter evolve when traded.
+- Friendship: every Pokémon now has friendship, shown on its details page. It grows with levels, vitamins, TMs and Gym battles, drops when it faints, and powers Return and Frustration.
+- TMs open with Oak's research and your Trainer level, and you can find TMs in wild battles. HMs come with Gym badges (Flash, Cut, Fly, Strength, Surf, Rock Smash, Waterfall). Surf now opens with the Soul Badge.
+- New items in the Poké Mart: Antidote, Paralyze Heal, Awakening, Burn Heal, Ice Heal, Max Potion, Full Restore, Max Ether, PP Up, PP Max, Repel, Super Repel, Max Repel, X Special, Dire Hit and Guard Spec.
+- New Poké Balls: Net, Dive, Nest, Repeat, Timer and Luxury Balls. Buy 10 Poké Balls at once for a free Premier Ball.
+- Pokérus: a rare virus that doubles the EVs your Pokémon gain.
+- Bag: tap an item to use it or star it for the Home Bag card. The Shop uses item cards with the price beside the name.
+- Pokédollars and tickets sit side by side at the same size in every header; Release Pokémon is now at the bottom of the box; tidier location list; the tab bar comes back to full size when you return to a tab.
 
 ## Beta 0.1.37 (Nov 16, 2026)
 

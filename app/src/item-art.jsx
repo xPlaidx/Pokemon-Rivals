@@ -62,6 +62,12 @@ export const itemFiles = {
 };
 // TMs use the disc tinted by the move's type; vitamins their own bottles (from pokeemerald).
 for (const [id, i] of Object.entries(ITEMS)) if (i.kind === "tm" || i.kind === "hm") itemFiles[id] = `${i.kind}_${i.moveType.toLowerCase()}`;
+Object.assign(itemFiles, {
+  antidote: "antidote", paralyzeheal: "paralyze_heal", awakening: "awakening", burnheal: "burn_heal", iceheal: "ice_heal",
+  maxpotion: "max_potion", fullrestore: "full_restore", maxether: "max_ether", ppup: "pp_up", ppmax: "pp_max",
+  repel: "repel", superrepel: "super_repel", maxrepel: "max_repel", xspecial: "x_special", direhit: "dire_hit", guardspec: "guard_spec",
+  netball: "net_ball", diveball: "dive_ball", nestball: "nest_ball", repeatball: "repeat_ball", timerball: "timer_ball", luxuryball: "luxury_ball", premierball: "premier_ball",
+});
 Object.assign(itemFiles, { hpup: "hp_up", protein: "protein", iron: "iron", calcium: "calcium", zinc: "zinc", carbos: "carbos" });
 export function ItemIcon({ id, size = 32 }) {
   return (

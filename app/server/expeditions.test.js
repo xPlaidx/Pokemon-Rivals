@@ -202,13 +202,14 @@ for (const [label, Engine] of [
   });
 
 test("a location's wild level range widens as the trainer unlocks rods and Surf", () => {
-  const at = (id, level) =>
-      unlockedLevelRange(areaFor(id), { trainer: { xp: trainerThreshold(level) } }),
+  const at = (id, level, badges = []) =>
+      unlockedLevelRange(areaFor(id), { trainer: { xp: trainerThreshold(level) }, badges }),
     route22 = (level) => at("route-22", level);
   assert.deepEqual(route22(1), { min: 2, max: 5 });
   assert.deepEqual(route22(5), { min: 2, max: 5 }); // Old Rod only finds level 5s here
   assert.deepEqual(route22(15), { min: 2, max: 15 }); // Good Rod
-  assert.deepEqual(route22(20), { min: 2, max: 40 }); // Surf
+  assert.deepEqual(route22(20), { min: 2, max: 15 }, "Surf needs the Soul Badge, not a level");
+  assert.deepEqual(at("route-22", 20, ["boulder", "cascade", "thunder", "rainbow", "soul"]), { min: 2, max: 40 }); // Surf
   assert.equal(at("pallet-town", 1), null); // water only, nothing unlocked yet
   assert.deepEqual(at("route-1", 50), { min: 2, max: 5 }); // land only never widens
   assert.deepEqual(unlockedLevelRange(areaFor("route-22"), { simulated: true }), {

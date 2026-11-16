@@ -7,7 +7,7 @@ import { valuesFor } from "./pokemon-details.js";
 import { ownedMoves } from "./pokemon-growth.js";
 import { catalog } from "./game-data.js";
 import { useBasePP } from "./battle.js";
-import { ensureItems } from "./items.js";
+import { ensureItems, ITEMS } from "./items.js";
 
 export const RECOVERY_MS = 30 * 60 * 1000;
 // A status condition (burn, paralysis, poison, sleep, freeze) lasts for the
@@ -21,7 +21,7 @@ export const STATUS_NAMES = {
   slp: "Asleep",
   frz: "Frozen",
 };
-const ppMaxOf = (id) => catalog.moves[id]?.pp ?? 5;
+const ppMaxOf = (id, c) => ppWithUps(catalog.moves[id]?.pp ?? 5, c?.ppUps?.[id]);
 
 function full(c, dex) {
   const maxhp = valuesFor(c, dex).stats.hp;
@@ -29,8 +29,8 @@ function full(c, dex) {
   return {
     hp: maxhp,
     maxhp,
-    pp: Object.fromEntries(moves.map((id) => [id, ppMaxOf(id)])),
-    ppMax: Object.fromEntries(moves.map((id) => [id, ppMaxOf(id)])),
+    pp: Object.fromEntries(moves.map((id) => [id, ppMaxOf(id, c)])),
+    ppMax: Object.fromEntries(moves.map((id) => [id, ppMaxOf(id, c)])),
     fainted: false,
     downMs: 0,
     fullInMs: 0,
@@ -225,12 +225,49 @@ export const HEAL_ITEMS = {
   sacredash: { party: "revive" },
   centervoucher: { party: "all" },
   fullheal: { cure: true },
+  antidote: { cure: "psn" },
+  paralyzeheal: { cure: "par" },
+  awakening: { cure: "slp" },
+  burnheal: { cure: "brn" },
+  iceheal: { cure: "frz" },
+  maxpotion: { hp: 9999 },
+  fullrestore: { hp: 9999, cure: true },
+  maxether: { pp: "all", one: true },
+  ppup: { ppUp: 1, one: true },
+  ppmax: { ppUp: 3, one: true },
+  repel: { repel: 10, party: "repel" },
+  superrepel: { repel: 20, party: "repel" },
+  maxrepel: { repel: 25, party: "repel" },
 };
+// A status cure matches the condition (an Antidote also cures bad poison); `true` cures anything.
+export const curesStatus = (cure, status) => !!status && (cure === true || cure === status || (cure === "psn" && status === "tox"));
+export const MAX_PP_UPS = 3;
+// FireRed's PP with PP Ups: base PP plus a fifth of it per PP Up (pokemon.c CalculatePPWithBonus).
+export const ppWithUps = (base, ups = 0) => base + Math.floor((base * Math.min(MAX_PP_UPS, ups)) / 5);
 export function healOutsideBattle(p, body, dex, now = Date.now()) {
   ensureItems(p);
   const rule = HEAL_ITEMS[body.item];
   if (!rule) throw Error("Choose a healing item.");
   if (!(p.items?.[body.item] > 0)) throw Error("You do not have that item.");
+  // Repels: the next explores skip wild Pokémon weaker than the lead (see repelMinLevel).
+  if (rule.repel) {
+    if ((p.repel?.left || 0) > 0) throw Error(`Your ${ITEMS[p.repel.item]?.name || "Repel"} is still working (${p.repel.left} explores left).`);
+    p.repel = { left: rule.repel, item: body.item };
+    p.items[body.item]--;
+    return;
+  }
+  // PP Up / PP Max: a permanent change, so it works on simulated saves too.
+  if (rule.ppUp) {
+    const c = p.party.find((x) => x.id === body.id);
+    if (!c) throw Error("Choose a Pokémon.");
+    if (!ownedMoves(c).includes(body.move)) throw Error("Choose a move.");
+    c.ppUps ??= {};
+    const now = c.ppUps[body.move] || 0;
+    if (now >= MAX_PP_UPS) throw Error("That move's PP can't go any higher.");
+    c.ppUps[body.move] = Math.min(MAX_PP_UPS, now + rule.ppUp);
+    p.items[body.item]--;
+    return;
+  }
   if (p.simulated) throw Error("Simulated accounts are always at full strength.");
   if (rule.party) {
     for (const c of p.party) {
@@ -241,14 +278,20 @@ export function healOutsideBattle(p, body, dex, now = Date.now()) {
     const c = p.party.find((x) => x.id === body.id);
     if (!c) throw Error("Choose a Pokémon.");
     const st = conditionNow(c, now, dex);
-    if (rule.cure) {
+    if (rule.cure && !rule.hp) {
       if (!st.status) throw Error("That Pokémon has no status condition.");
+      if (!curesStatus(rule.cure, st.status)) throw Error("It won't have any effect.");
       st.status = null;
       st.statusMs = 0;
     } else if (rule.hp) {
       if (st.hp <= 0) throw Error("That Pokémon has fainted. Use a Revive.");
-      if (st.hp >= st.maxhp) throw Error("That Pokémon is already at full HP.");
+      const cures = rule.cure && curesStatus(rule.cure, st.status);
+      if (st.hp >= st.maxhp && !cures) throw Error("That Pokémon is already at full HP.");
       st.hp = Math.min(st.maxhp, st.hp + rule.hp);
+      if (cures) {
+        st.status = null;
+        st.statusMs = 0;
+      }
     } else if (rule.revive) {
       if (st.hp > 0) throw Error("That Pokémon has not fainted.");
       st.hp = Math.max(1, Math.ceil(st.maxhp * rule.revive));

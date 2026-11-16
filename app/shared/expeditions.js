@@ -23,15 +23,19 @@ export function tablesFor(id, method) {
     []
   );
 }
-export function encounterFor(id, randomInt, { method, target } = {}) {
+// `minLevel` (a Repel): only Pokémon at least that level, as in Gen 3.
+export function encounterFor(id, randomInt, { method, target, minLevel = 0 } = {}) {
   const tables = tablesFor(id, method)
     .map((t) => ({
       ...t,
-      slots: target ? t.slots.filter((s) => s.species === target) : t.slots,
+      slots: (target ? t.slots.filter((s) => s.species === target) : t.slots)
+        .filter((s) => s.maxLevel >= minLevel)
+        .map((s) => (minLevel > s.minLevel ? { ...s, minLevel } : s)),
     }))
     .filter((t) => t.slots.length);
   if (!tables.length) {
-    if (target) return encounterFor(id, randomInt, { method });
+    if (target) return encounterFor(id, randomInt, { method, minLevel });
+    if (minLevel) throw Error("Your Repel is keeping every wild Pokémon here away.");
     throw Error("No Pokémon can be found here.");
   }
   const table = tables[randomInt(tables.length)],

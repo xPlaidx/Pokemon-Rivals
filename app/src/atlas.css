@@ -11524,3 +11524,4 @@ html body .heading-shortcuts > .egg-badge:not(.bag-badge) { width: 40px; height:
 .kanto-locations .kanto-location { margin: 0; }
 .kanto-locations .kanto-row + .kanto-row { margin-top: 0; }
 .kanto-locations .kanto-chapter, .kanto-locations { gap: 8px; }
+.repel-note { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 14px; background: var(--well); color: var(--muted); font-size: 0.85rem; }

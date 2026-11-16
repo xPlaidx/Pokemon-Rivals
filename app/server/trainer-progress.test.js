@@ -105,7 +105,7 @@ test("Guest active/idle fishing and Surf locks reject before tickets, balls or i
     d.player.badges = ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth"];
     storage.setItem(GUEST_KEY, JSON.stringify(d));
   }
-  for (const method of ["old-rod", "good-rod", "super-rod", "surf"]) {
+  for (const method of ["old-rod", "good-rod", "super-rod"]) {
     const before = storage.getItem(GUEST_KEY);
     assert.throws(
       () => c.api("expedition", { region: "route-19", method }),
@@ -116,6 +116,15 @@ test("Guest active/idle fishing and Surf locks reject before tickets, balls or i
       /Trainer Lv/,
     );
     assert.equal(storage.getItem(GUEST_KEY), before);
+  }
+  {
+    // Surf needs the Soul Badge (badge 5), whatever the Trainer level.
+    const d = JSON.parse(storage.getItem(GUEST_KEY));
+    d.player.badges = ["boulder", "cascade", "thunder", "rainbow"];
+    storage.setItem(GUEST_KEY, JSON.stringify(d));
+    assert.throws(() => c.api("expedition", { region: "route-22", method: "surf" }), /Soul Badge/);
+    d.player.badges.push("soul", "marsh", "volcano", "earth");
+    storage.setItem(GUEST_KEY, JSON.stringify(d));
   }
   const data = JSON.parse(storage.getItem(GUEST_KEY));
   data.player.trainer.xp = trainerThreshold(20);

@@ -37,6 +37,7 @@ import { storageSlots } from "./storage.js";
 import { addMoney, loseMoney, wildPrize, trainerPrize, IDLE_LOSS_SHARE } from "./money.js";
 import { findTM } from "./mart.js";
 import { adjustFriendship, friendshipOf } from "./friendship.js";
+import { afterBattlePokerus } from "./pokerus.js";
 import {
   pickIdleTrainer,
   displayName,
@@ -220,6 +221,7 @@ function asSet(c, dex) {
     ivs: c.ivs,
     evs: c.evs,
     happiness: friendshipOf(c),
+    rivalsPpUps: c.ppUps || null,
     shiny: !!c.shiny,
   };
 }
@@ -692,6 +694,13 @@ export function settleIdle(
     // Pokémon that fainted out there loses a little.
     for (let i = 0; i < Math.floor(summary.encounters.length / 4); i++) adjustFriendship(live, "walking", lootRand);
     if (conditions[c.id]?.hp <= 0) adjustFriendship(live, "faintSmall");
+  }
+  // Pokérus: one roll per idle battle for the expedition team (Emerald rolls after every battle).
+  for (let i = 0; i < summary.encounters.length; i++)
+    afterBattlePokerus(draft, lootRand, Number.isFinite(now) ? now : Date.now(), team.map((c) => c.id));
+  for (const c of team) {
+    const live = draft.party.find((mon) => mon.id === c.id);
+    if (!live) continue;
     // What the expedition left is what the Pokémon has now (and recovers from).
     const k0 = s.start?.[c.id];
     const changed =

@@ -1,0 +1,45 @@
+// Poké Balls. The first four are counters on the player (p.balls, p.great, p.ultra, p.master); the Gen 3
+// specialty balls are Bag items. Catch multipliers are Emerald's (pokeemerald battle_script_commands.c,
+// Cmd_handleballthrow; 10 = x1).
+import { speciesData } from "./game-data.js";
+
+export const BALL_FIELDS = { basic: "balls", great: "great", ultra: "ultra", master: "master" };
+export const SPECIAL_BALLS = {
+  netball: { name: "Net Ball", text: "Works especially well on Water- and Bug-type Pokémon (x3)." },
+  diveball: { name: "Dive Ball", text: "Works especially well on Pokémon found by Surfing or fishing (x3.5)." },
+  nestball: { name: "Nest Ball", text: "Works better the lower the wild Pokémon's level (up to x3 below Lv. 10)." },
+  repeatball: { name: "Repeat Ball", text: "Works especially well on Pokémon you've already caught (x3)." },
+  timerball: { name: "Timer Ball", text: "Works better the longer the battle goes on (up to x4 after 30 turns)." },
+  luxuryball: { name: "Luxury Ball", text: "A comfortable ball: a Pokémon caught in it grows friendly faster." },
+  premierball: { name: "Premier Ball", text: "A rare ball made in honor of an event. Works like a Poké Ball." },
+};
+export const isBallId = (id) => !!BALL_FIELDS[id] || !!SPECIAL_BALLS[id];
+export const ballCount = (p, id) => (BALL_FIELDS[id] ? p[BALL_FIELDS[id]] || 0 : p.items?.[id] || 0);
+export function spendBall(p, id) {
+  if (!isBallId(id) || ballCount(p, id) < 1) throw Error("You have no balls of that type.");
+  if (BALL_FIELDS[id]) p[BALL_FIELDS[id]]--;
+  else p.items[id]--;
+}
+const WATERY = new Set(["surf", "old-rod", "good-rod", "super-rod"]);
+// The ball's multiplier in tenths. ctx: { species, level, method, turns, caughtBefore }.
+export function ballMultiplier(id, ctx = {}) {
+  switch (id) {
+    case "great":
+      return 15;
+    case "ultra":
+      return 20;
+    case "netball":
+      return (speciesData(ctx.species)?.types || []).some((t) => t === "Water" || t === "Bug") ? 30 : 10;
+    // Emerald: x3.5 underwater. Kanto has no diving, so here it is Surfing and fishing.
+    case "diveball":
+      return WATERY.has(ctx.method) ? 35 : 10;
+    case "nestball":
+      return ctx.level < 40 ? Math.max(10, 40 - ctx.level) : 10;
+    case "repeatball":
+      return ctx.caughtBefore ? 30 : 10;
+    case "timerball":
+      return Math.min(40, (ctx.turns || 0) + 10);
+    default:
+      return 10; // Poké, Luxury, Premier
+  }
+}

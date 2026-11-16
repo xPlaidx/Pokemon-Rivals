@@ -450,7 +450,7 @@ export function recordTrainerLoss(p, entry, now = Date.now()) {
 export function settleTrainerResult(p, e, rand, now = Date.now()) {
   if (!e || e.kind !== "trainer" || !e.battle.ended || e.settled) return false;
   e.settled = true;
-  battleFriendship(p, e, Math.max(...(e.party || []).map((m) => m.level), 1));
+  battleFriendship(p, e, Math.max(...(e.party || []).map((m) => m.level), 1), rand);
   if (e.battle.p2.pokemon.every((mon) => mon.fainted))
     e.result = awardTrainerWin(p, e, e.participants || [], rand, now);
   else e.result = recordTrainerLoss(p, e, now);

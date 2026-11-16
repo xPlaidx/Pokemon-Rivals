@@ -13,6 +13,7 @@ import { grantRewards, creditOverflow } from "./rewards.js";
 import { catalog } from "./game-data.js";
 import { TMS, tmId, HMS, hmId, VITAMINS } from "./mart-data.js";
 import { STAT_KEYS } from "./individuals.js";
+import { SPECIAL_BALLS } from "./balls.js";
 import { adjustFriendship } from "./friendship.js";
 const STAT_NAMES = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Atk", spd: "Sp. Def", spe: "Speed" };
 const evolutionItems = {
@@ -254,6 +255,25 @@ export const ITEMS = {
       { name: v.name, kind: "vitamin", stat: v.stat, weight: 0, text: `Raises ${STAT_NAMES[v.stat]} EVs by 10 (up to 100).` },
     ]),
   ),
+  // Status heals, the strongest medicine and the other Gen 3 battle items.
+  antidote: { name: "Antidote", kind: "battle", cure: "psn", weight: 0, text: "Cures poison." },
+  paralyzeheal: { name: "Paralyze Heal", kind: "battle", cure: "par", weight: 0, text: "Cures paralysis." },
+  awakening: { name: "Awakening", kind: "battle", cure: "slp", weight: 0, text: "Wakes a sleeping Pokémon." },
+  burnheal: { name: "Burn Heal", kind: "battle", cure: "brn", weight: 0, text: "Heals a burn." },
+  iceheal: { name: "Ice Heal", kind: "battle", cure: "frz", weight: 0, text: "Thaws a frozen Pokémon." },
+  maxpotion: { name: "Max Potion", kind: "battle", heal: 9999, weight: 0, text: "Fully restores HP." },
+  fullrestore: { name: "Full Restore", kind: "battle", heal: 9999, cure: true, weight: 0, text: "Fully restores HP and cures any status condition." },
+  xspecial: { name: "X Special", kind: "battle", boost: "spa", weight: 0, text: "Raises Sp. Atk by one stage for this battle." },
+  direhit: { name: "Dire Hit", kind: "battle", crit: true, weight: 0, text: "Makes critical hits more likely for this battle." },
+  guardspec: { name: "Guard Spec.", kind: "battle", mist: true, weight: 0, text: "Stops the foe lowering your stats for 5 turns." },
+  maxether: { name: "Max Ether", kind: "healing", weight: 0, text: "Fully restores the PP of one move." },
+  ppup: { name: "PP Up", kind: "healing", weight: 0, text: "Raises one move's maximum PP by a fifth of its base PP (up to 3 times)." },
+  ppmax: { name: "PP Max", kind: "healing", weight: 0, text: "Raises one move's maximum PP as far as it can go." },
+  repel: { name: "Repel", kind: "healing", weight: 0, text: "For the next 10 explores, wild Pokémon weaker than your lead stay away." },
+  superrepel: { name: "Super Repel", kind: "healing", weight: 0, text: "For the next 20 explores, wild Pokémon weaker than your lead stay away." },
+  maxrepel: { name: "Max Repel", kind: "healing", weight: 0, text: "For the next 25 explores, wild Pokémon weaker than your lead stay away." },
+  // Gen 3 specialty balls (catch multipliers in balls.js).
+  ...Object.fromEntries(Object.entries(SPECIAL_BALLS).map(([id, b]) => [id, { name: b.name, kind: "ball", weight: 0, text: b.text }])),
   // HMs (FireRed): handed out with Gym badges, never used up or sold.
   ...Object.fromEntries(
     HMS.map(([n, move, badge]) => {
@@ -769,10 +789,15 @@ export function prepareBattleItem(p, b, sideId, body) {
   if (!mon || mon.fainted || mon.hp <= 0)
     throw Error("Choose a conscious party Pokémon.");
   if (!(p.items[body.item] > 0)) throw Error("You do not own that item.");
-  const { heal, cure, boost } = berryActions[body.item] || item;
-  if (heal && mon.hp >= mon.maxhp)
+  const { heal, cure, boost, crit, mist } = berryActions[body.item] || item;
+  const cures = cure === true ? !!mon.status : cure === "psn" ? ["psn", "tox"].includes(mon.status) : !!cure && mon.status === cure;
+  if (heal && !cure && mon.hp >= mon.maxhp)
     throw Error("This Pokémon already has full HP.");
-  if (cure && !mon.status) throw Error("This Pokémon has no status to cure.");
+  if (heal && cure && mon.hp >= mon.maxhp && !cures) throw Error("It won't have any effect.");
+  if (cure && !heal && !mon.status) throw Error("This Pokémon has no status to cure.");
+  if (cure && !heal && !cures) throw Error("It won't have any effect.");
+  if (crit && mon.volatiles?.focusenergy) throw Error("It's already getting pumped.");
+  if (mist && b[sideId].sideConditions?.mist) throw Error("Guard Spec. is already working.");
   if (boost && (!mon.isActive || mon.boosts[boost] >= 6))
     throw Error("Choose your active Pokémon with room for a stat boost.");
   return () => {
@@ -786,7 +811,10 @@ export function prepareBattleItem(p, b, sideId, body) {
       mon.heal(heal);
       b.add("-heal", mon, mon.getHealth, "[from] item: " + item.name);
     }
-    if (cure) mon.cureStatus();
+    if (cure && cures) mon.cureStatus();
+    // Dire Hit works like Focus Energy, as in Gen 3; Guard Spec. sets up Mist for 5 turns.
+    if (crit) mon.addVolatile("focusenergy");
+    if (mist) b[sideId].addSideCondition("mist", mon);
     if (boost)
       b.boost({ [boost]: 1 }, mon, mon, {
         id: body.item,

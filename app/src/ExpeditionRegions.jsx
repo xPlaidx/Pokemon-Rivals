@@ -6,6 +6,7 @@ import { InfoButton, TipPopup, useTip } from "./Tips";
 import { createPortal } from "react-dom";
 import IdleExpeditions from "./IdleExpeditions";
 import { WalletPills } from "./PokeMart";
+import { ItemIcon } from "./item-art";
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { Icon, Sprite, TrainerPic, BadgeIcon, ShinyMark } from "./art";
 import {
@@ -629,6 +630,12 @@ export default function ExpeditionRegions({
           <SafariZone player={player} busy={busy} onStep={onSafari} />
         ) : (
           <>
+            {(player?.repel?.left || 0) > 0 && (
+              <p className="repel-note" role="status">
+                <ItemIcon id={player.repel.item} size={20} /> Repel: wild Pokémon weaker than your lead stay away for {player.repel.left} more explore
+                {player.repel.left === 1 ? "" : "s"}.
+              </p>
+            )}
             <dl className="location-expedition-facts">
               <div>
                 <dt>Levels</dt>

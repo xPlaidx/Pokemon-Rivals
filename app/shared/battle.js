@@ -18,7 +18,10 @@ export function useBasePP(b) {
   for (const side of b.sides.filter(Boolean))
     for (const mon of side.pokemon) {
       for (const slot of new Set([...mon.baseMoveSlots, ...mon.moveSlots])) {
-        const base = b.dex.moves.get(slot.id).pp;
+        // FireRed PP: base plus a fifth per PP Up (the set carries the Pokémon's PP Ups).
+        const raw = b.dex.moves.get(slot.id).pp,
+          ups = Math.min(3, mon.set?.rivalsPpUps?.[slot.id] || 0),
+          base = raw + Math.floor((raw * ups) / 5);
         if (slot.maxpp > base) {
           slot.pp = Math.max(0, base - (slot.maxpp - slot.pp));
           slot.maxpp = base;

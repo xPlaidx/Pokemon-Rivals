@@ -81,6 +81,24 @@ export const MART = {
   basic: { section: "balls", price: 200 },
   great: { section: "balls", price: 600, badges: 3 },
   ultra: { section: "balls", price: 1200, badges: 4, project: "ultra" },
+  // Gen 3 specialty balls open with Trainer level (the Premier Ball is never sold: buy 10 Poké Balls at once).
+  netball: { section: "balls", price: 1000, level: 15 },
+  nestball: { section: "balls", price: 1000, level: 15 },
+  repeatball: { section: "balls", price: 1000, level: 20 },
+  diveball: { section: "balls", price: 1000, level: 20 },
+  timerball: { section: "balls", price: 1000, level: 25 },
+  luxuryball: { section: "balls", price: 1000, level: 30 },
+  // Status heals, Max Potion, Full Restore, Max Ether, PP Up / PP Max (Emerald prices).
+  antidote: { section: "medicine", price: 100 },
+  paralyzeheal: { section: "medicine", price: 200 },
+  awakening: { section: "medicine", price: 250, badges: 1 },
+  burnheal: { section: "medicine", price: 250, badges: 1 },
+  iceheal: { section: "medicine", price: 250, badges: 2 },
+  maxpotion: { section: "medicine", price: 2500, badges: 6 },
+  fullrestore: { section: "medicine", price: 3000, badges: 7 },
+  maxether: { section: "medicine", price: 2000, project: "fieldkit", level: 25 },
+  ppup: { section: "vitamins", price: 9800, project: "vitamins" },
+  ppmax: { section: "vitamins", price: 9800, project: "vitamins", level: 35 },
   // Medicine.
   potion: { section: "medicine", price: 300 },
   superpotion: { section: "medicine", price: 700, badges: 1 },
@@ -98,6 +116,13 @@ export const MART = {
   xattack: { section: "battle", price: 500, level: 10 },
   xdefend: { section: "battle", price: 550, project: "fieldkit" },
   xspeed: { section: "battle", price: 350, project: "fieldkit" },
+  xspecial: { section: "battle", price: 350, level: 10 },
+  direhit: { section: "battle", price: 650, badges: 2 },
+  guardspec: { section: "battle", price: 700, badges: 2 },
+  // Repels.
+  repel: { section: "travel", price: 350 },
+  superrepel: { section: "travel", price: 500, badges: 2 },
+  maxrepel: { section: "travel", price: 700, badges: 4 },
   // Evolution stones (and the Linking Cord, which stands in for trading).
   ...Object.fromEntries(stones.map((id) => [id, { section: "evolution", price: 2100, project: "stones" }])),
   // Vitamins.
@@ -135,6 +160,7 @@ export const UNSOLD_PRICES = {
   lumberry: 400,
   master: 0,
   shinycharm: 0,
+  premierball: 200,
 };
 export const priceOf = (id) => MART[id]?.price ?? UNSOLD_PRICES[id] ?? 0;
 // Selling pays half, as in the cartridges. Items worth nothing (the Master Ball, the Shiny Charm) can't be sold.

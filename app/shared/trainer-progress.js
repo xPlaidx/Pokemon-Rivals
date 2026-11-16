@@ -5,9 +5,14 @@ export const APPROACH_LEVELS = {
   land: 1,
   "old-rod": 5,
   "good-rod": 15,
-  surf: 20,
   "super-rod": 30,
 };
+// Surf opens with a Gym badge instead, as in FireRed: the Soul Badge (badge 5), which also gives HM03 Surf.
+export const APPROACH_BADGES = { surf: 5 };
+const APPROACH_ORDER = { land: 1, "old-rod": 5, "good-rod": 15, surf: 20, "super-rod": 30 };
+const approachOpen = (p, m) =>
+  !!p?.simulated ||
+  (trainerLevel(p || {}) >= (APPROACH_LEVELS[m] || 1) && (!APPROACH_BADGES[m] || badgeCount(p || {}) >= APPROACH_BADGES[m]));
 // Gym badges unlock Kanto in story order (see `badges` on each location).
 export const BADGES = trainerData.gyms.map((g) => ({
   id: g.badge,
@@ -82,11 +87,10 @@ export function markAreaSeen(p, id) {
 }
 // Encounter methods a trainer can use at a location, earliest unlock first.
 export function unlockedMethods(area, p) {
-  const level = trainerLevel(p || {});
   return Object.keys(METHOD_NAMES)
     .filter((m) => tablesFor(area.id, m).length > 0)
-    .filter((m) => p?.simulated || level >= (APPROACH_LEVELS[m] || 1))
-    .sort((a, b) => (APPROACH_LEVELS[a] || 1) - (APPROACH_LEVELS[b] || 1));
+    .filter((m) => approachOpen(p, m))
+    .sort((a, b) => (APPROACH_ORDER[a] || 1) - (APPROACH_ORDER[b] || 1));
 }
 // Wild level range across every method the trainer has unlocked there, so
 // unlocking a rod (or Surf) widens the range. null when nothing is unlocked.
@@ -190,4 +194,6 @@ export function assertApproach(p, id, method) {
   const required = APPROACH_LEVELS[chosen];
   if (required && trainerLevel(p) < required && !p.simulated)
     throw Error(`${METHOD_NAMES[chosen]} unlocks at Trainer Lv. ${required}.`);
+  if (APPROACH_BADGES[chosen] && badgeCount(p) < APPROACH_BADGES[chosen] && !p.simulated)
+    throw Error(`${METHOD_NAMES[chosen]} needs the ${BADGES[APPROACH_BADGES[chosen] - 1]?.name || "fifth Gym badge"}.`);
 }

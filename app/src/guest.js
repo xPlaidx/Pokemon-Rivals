@@ -17,6 +17,8 @@ import { recordAreaEncounter } from "../shared/area-encounters.js";
 import { renamePokemon } from "../shared/pokemon-identity.js";
 import { buyItem, sellItem, teachTM } from "../shared/mart.js";
 import { friendshipOf } from "../shared/friendship.js";
+import { isBallId, spendBall, ballMultiplier } from "../shared/balls.js";
+import { repelMinLevel, spendRepel } from "../shared/repel.js";
 import {
   ensureItems,
   projectReady,
@@ -133,6 +135,7 @@ function toSet(c) {
     ivs: c.ivs,
     evs: c.evs,
     happiness: friendshipOf(c), // Return and Frustration
+    rivalsPpUps: c.ppUps || null,
     shiny: c.shiny,
   };
 }
@@ -506,7 +509,9 @@ export function createGuestClient(
         const found = encounterFor(body.region, randomInt, {
           method: body.method,
           target: p.huntTarget,
+          minLevel: repelMinLevel(p),
         });
+        spendRepel(p);
         p.encounter = creature(
           found.species,
           found.level,
@@ -639,22 +644,21 @@ export function createGuestClient(
           throw Error("Switch to a healthy Pokémon first.");
         if (body.ball === "ultra" && !p.simulated && !projectReady(p, "ultra"))
           throw Error("Unlock Ultra Balls at Oak’s lab first.");
-        const key =
-          body.ball === "master"
-            ? "master"
-            : body.ball === "ultra"
-              ? "ultra"
-              : body.ball === "great"
-                ? "great"
-                : "balls";
-        if (!p[key]) throw Error("You have no balls of that type.");
-        p[key]--;
+        const ballId = isBallId(body.ball) ? body.ball : "basic";
+        spendBall(p, ballId);
         const wild = entry.battle.p2.active[0];
         const chance = catchChance(
           p.encounter.species,
           wild,
-          key,
+          ballId,
           p.encounter.shiny,
+          ballMultiplier(ballId, {
+            species: p.encounter.species,
+            level: p.encounter.level,
+            method: p.encounter.method,
+            turns: entry.battle.turn,
+            caughtBefore: !!p.pokedex?.caught?.includes(String(p.encounter.species).toLowerCase().replace(/[^a-z0-9]/g, "")),
+          }),
         );
         const caught = randomInt(100000) / 100000 < chance;
         let caughtPokemon = null;
@@ -662,6 +666,7 @@ export function createGuestClient(
           "It broke free. You can try another ball, fight or leave.";
         if (caught) {
           const c = p.encounter;
+          c.ball = ballId;
           caughtPokemon = {
             ...c,
             ...valuesFor(c, dex),

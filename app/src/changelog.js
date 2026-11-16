@@ -3,6 +3,15 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.39",
+    items: [
+      "Surf now opens with the Soul Badge (and HM03 Surf) instead of a Trainer level.",
+      "New items in the Poké Mart: Antidote, Paralyze Heal, Awakening, Burn Heal, Ice Heal, Max Potion, Full Restore, Max Ether, PP Up, PP Max, Repel, Super Repel, Max Repel, X Special, Dire Hit and Guard Spec.",
+      "New Poké Balls: Net, Dive, Nest, Repeat, Timer and Luxury Balls. Buy 10 Poké Balls at once for a free Premier Ball.",
+      "Pokérus: a rare virus that doubles the EVs your Pokémon gain, shown on its details page.",
+    ],
+  },
+  {
     version: "0.1.38",
     items: [
       "TMs and HMs: FireRed's TM01-50 unlock through Oak's TM research and your Trainer level, and wild wins can drop one once you can buy them; HM01-07 come with Gym badges, never run out, and are taught from the Bag.",

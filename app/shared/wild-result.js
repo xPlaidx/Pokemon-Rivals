@@ -10,6 +10,7 @@ import { spendBudget } from "./active-budget.js";
 import { addMoney, wildPrize } from "./money.js";
 import { findTM } from "./mart.js";
 import { adjustFriendship, faintEvent } from "./friendship.js";
+import { afterBattlePokerus } from "./pokerus.js";
 export function awardExpeditionBonus(p, rand) {
   if (!p.encounter?.expeditionBonusPending) return;
   delete p.encounter.expeditionBonusPending;
@@ -70,6 +71,7 @@ export function battleFriendship(p, e, foeLevel, rand) {
     const mon = p.party.find((c) => c.id === id);
     if (mon) adjustFriendship(mon, faintEvent(mon.level, foeLevel));
   }
+  if (rand) afterBattlePokerus(p, rand); // Emerald rolls Pokérus after every battle
   if (e.kind !== "wild" || !rand) return;
   for (const id of e.participants || [])
     if (!fainted.has(id)) adjustFriendship(p.party.find((c) => c.id === id), "walking", rand);
