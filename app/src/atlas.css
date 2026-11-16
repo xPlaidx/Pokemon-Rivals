@@ -11496,8 +11496,7 @@ html body .wallet-pills > .header-pill b { font-weight: 700; font-variant-numeri
 html body .wallet-pills .ticket-max { color: var(--muted); font-weight: 600; margin-left: 1px; }
 html body .wallet-pills .money-glyph { font-size: 1rem; }
 html body .heading-shortcuts > .egg-badge:not(.bag-badge) { width: 40px; height: 40px; min-width: 40px; padding: 0; border-radius: 20px; }
-/* The Poké Mart heading keeps the two pills on the right. */
-.poke-mart .subpage-heading .wallet-pills { margin-left: auto; }
+
 
 /* Locations: "Hunting <Pokémon>" uses the same heading as Up next. */
 .hunt-places.up-next h2 { font-size: 0.8rem; letter-spacing: 0.08em; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
@@ -11532,7 +11531,6 @@ html body .app .screen-battle > .section-heading {
 }
 .hunt-badge[aria-pressed="false"] { background: var(--surface); border-color: var(--line); color: var(--muted); }
 .hunt-badge svg { display: block; }
-html body .expedition-heading .wallet-pills { flex-direction: row; margin-inline-start: auto; }
 .expedition-heading .expedition-title-row { min-width: 0; }
 html body .page-home .topbar {
   padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right));
@@ -11561,9 +11559,7 @@ html body .header-tickets .wallet-pills {
 .friends-panel .friends-title + .status-chip { margin-inline-start: auto; }
 
 .mart-toolbar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-.mart-toolbar .mart-tabs { flex: 1; min-width: 0; margin: 0; }
 .mart-toolbar .mart-search-toggle { flex: none; display: grid; place-items: center; margin-inline-start: auto; }
-.mart-search { width: 100%; margin-bottom: 10px; }
 .mart-price { font-size: 0.78rem; white-space: nowrap; }
 .mart-price.is-short { color: var(--error, #f24444); }
 .poke-mart .mart-card.mart-travel { margin-bottom: 16px; position: relative; }
@@ -11654,8 +11650,7 @@ html body .app .screen-battle > .section-heading > .section-heading-copy {
   margin: 0;
   border: 1px solid var(--line);
 }
-.mart-toolbar .mart-search-toggle { width: 44px; flex: none; }
-.mart-toolbar .mart-search { flex: 1; width: auto; min-width: 0; margin: 0; min-height: 44px; }
+.mart-toolbar .mart-search-toggle { box-sizing: border-box; width: 44px; height: 44px; padding-block: 0; flex: none; }
 .mart-row-text > .mart-price { justify-self: start; }
 .home-friend-event > .friend-avatar { display: grid; flex: none; }
 .home-friend-trade { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
@@ -11685,4 +11680,41 @@ html body .expedition-area-page .location-expedition-facts.has-hunt {
   width: 44px;
   padding: 0;
   margin: 0;
+}
+
+/* Use the same header inset and pill baseline in the Mart and Expeditions. */
+html body .app .wallet-heading {
+  animation: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.wallet-heading > :is(.page-title, .expedition-title-row) { flex: 1 1 auto; min-width: 0; }
+.wallet-heading > .wallet-pills { margin-inline-start: auto; align-self: center; }
+html body .wallet-heading .wallet-pills > .ticket-pill.header-pill { margin-inline-start: 0; }
+
+/* Both panels move within the same clipped row. The list and toggle keep their positions. */
+.mart-toolbar-content {
+  display: grid;
+  grid-template-rows: 44px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.mart-toolbar-content > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: transform 210ms cubic-bezier(.2, .75, .25, 1);
+}
+.mart-toolbar-content .mart-tabs { margin: 0; padding: 0; align-items: center; }
+.mart-search-panel { transform: translateY(100%); }
+.mart-toolbar-content[data-search-open="true"] .mart-tabs { transform: translateY(-100%); }
+.mart-toolbar-content[data-search-open="true"] .mart-search-panel { transform: translateY(0); }
+.mart-search-panel .mart-search { display: block; box-sizing: border-box; width: 100%; height: 44px; min-width: 0; min-height: 0; margin: 0; padding-block: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .mart-toolbar-content > * { transition: none; }
 }

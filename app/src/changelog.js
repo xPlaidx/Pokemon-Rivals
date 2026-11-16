@@ -3,6 +3,14 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.44",
+    items: [
+      "Poké Mart search slides within its own row and stays aligned with the item list.",
+      "Tap the active Hunt button again to stop hunting that Pokémon.",
+      "Pokédollars and tickets line up across Expedition headers.",
+    ],
+  },
+  {
     version: "0.1.43",
     items: ["Battle music fades out quickly when you leave the battle screen."],
   },

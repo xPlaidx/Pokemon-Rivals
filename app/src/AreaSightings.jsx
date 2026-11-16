@@ -87,7 +87,7 @@ export default function AreaSightings({ player: p, area, onSelect, onHunt, metho
                 disabled={huntBusy || (!mine && true)}
                 aria-pressed={hunting}
                 aria-label={
-                  !mine ? `Catch a ${speciesLabel(s.name, true)} first to hunt it` : hunting ? `Enable Hunt Mode for ${s.name}` : `Hunt shiny ${s.name}`
+                  !mine ? `Catch a ${speciesLabel(s.name, true)} first to hunt it` : hunting ? `Stop hunting ${s.name}` : `Hunt shiny ${s.name}`
                 }
                 onClick={() => onHunt(mine.species, hm)}
               >

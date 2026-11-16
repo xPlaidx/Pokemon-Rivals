@@ -1549,7 +1549,7 @@ function App() {
   // The Hunt button on Area Sightings selects a target without starting an encounter.
   // Switching or stopping while a chain is running asks first, because a new target starts a new chain.
   async function huntFromArea(species) {
-    if (p?.huntTarget === species) { setHuntMode(true); return; }
+    if (p?.huntTarget === species) return toggleHuntMode(false);
     const chain = chainCountFor(p);
     if (chain > 0) {
       setHuntSwitch({ species, chain, from: p.huntTarget });

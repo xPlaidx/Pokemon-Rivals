@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.44 (Nov 16, 2026)
+
+- The Poké Mart search field slides in and out within the toolbar, with a fixed position for the toggle and item list.
+- Tap a Pokémon’s active Hunt button again to stop hunting it. An active chain asks for confirmation.
+- Pokédollar and ticket pills align across the Mart, Home and Expedition headers.
+
 ## Beta 0.1.43 (Nov 16, 2026)
 
 - Battle music fades out in 200 ms when you leave the battle screen.

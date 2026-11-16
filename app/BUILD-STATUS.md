@@ -579,3 +579,7 @@ All 334 tests passed. Mobile Chrome verified both full openings in consecutive H
 ## Beta 0.1.42 OTA publication, November 16, 2026
 
 GitHub and Edith serve build 148 from commit 143378087a0c590c280f7ff47bdd2af4e5b2ef38. All 334 release tests passed. GitHub’s IPA digest matches the signed release at SHA-256 55fdb1b837082eb9ef8409941723c4f3696bdd3eba3c4d5ed818e6e6bcde7ac5. Edith’s staged manifest and IPA were verified before promotion and the live feed reports build 148.
+
+## Beta 0.1.43 OTA publication, November 16, 2026
+
+The 200 ms battle music fade starts at navigation. Mobile Chrome verified Web Audio and mocked iOS bridge behavior, including resuming music on return. All 334 release tests passed. GitHub and Edith serve build 149 from commit bad85156f04fb3d7fb5d2a855d22820ab8dd50dc. GitHub’s IPA digest matches SHA-256 5ab58e9c8d39f20b6b8e0cc5262248f16a5e5806c6654b1673091bbc18264b8c. Edith’s staged manifest and IPA passed probes, and the live feed reports build 149. Physical iPhone audio is unverified.

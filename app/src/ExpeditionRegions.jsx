@@ -381,7 +381,7 @@ export default function ExpeditionRegions({
     }
   };
   const heading = (title, label, parent = "Expeditions", { icon = "explore", wallet = true } = {}) => (
-    <header className="subpage-heading expedition-heading">
+    <header className={`subpage-heading expedition-heading${wallet ? " wallet-heading" : ""}`}>
       <BackButton label={label} onClick={back} />
       <div className="expedition-title-row">
         <Icon name={icon} size={26} />
@@ -485,7 +485,7 @@ export default function ExpeditionRegions({
   if (!region)
     return shell(
       <div className="region-browser">
-        <header className="section-heading">
+        <header className="section-heading wallet-heading">
           <h1 className="page-title">
             <Icon name="explore" size={26} /> Expeditions
           </h1>
@@ -726,7 +726,7 @@ export default function ExpeditionRegions({
         />
         )}
         {!(area.id === "safari-zone" && player?.safari && !player.safari.ended) && (
-          <AreaSightings player={player} area={area} onSelect={setDexEntry} onHunt={(species, huntMethod) => { setMethod(huntMethod); onHunt?.(species); }} method={chosenMethod} methods={availableMethods} huntBusy={busy || !!encounter || !!battleActive} />
+          <AreaSightings player={player} area={area} onSelect={setDexEntry} onHunt={(species, huntMethod) => { if (species !== player.huntTarget) setMethod(huntMethod); onHunt?.(species); }} method={chosenMethod} methods={availableMethods} huntBusy={busy || !!encounter || !!battleActive} />
         )}
       </section>,
     );

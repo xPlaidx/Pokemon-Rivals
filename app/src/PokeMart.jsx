@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { martView, ownedCount, sellable, martName } from "../shared/mart.js";
 import { sellPrice } from "../shared/mart-data.js";
@@ -151,6 +151,16 @@ export default function PokeMart({
   const [sheet, setSheet] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const searchField = useRef(null);
+  const searchToggle = useRef(null);
+  useLayoutEffect(() => {
+    if (searchOpen) searchField.current?.focus({ preventScroll: true });
+  }, [searchOpen]);
+  const closeSearch = () => {
+    searchToggle.current?.focus({ preventScroll: true });
+    setSearchOpen(false);
+    setQuery("");
+  };
   const matches = (item) =>
     item.name.toLowerCase().includes(query.trim().toLowerCase());
   const money = p.money || 0;
@@ -208,7 +218,7 @@ export default function PokeMart({
 
   return (
     <SwipePage back={back} className="poke-mart">
-      <header className="subpage-heading">
+      <header className="subpage-heading wallet-heading">
         {back && <BackButton label={backLabel} onClick={back} />}
         <h1 className="page-title">
           <Icon name="bag" size={26} />
@@ -217,18 +227,12 @@ export default function PokeMart({
         <WalletPills player={p} />
       </header>
       <div className="mart-toolbar">
-        {searchOpen ? (
-          <input
-            className="mart-search"
-            type="search"
-            autoFocus
-            aria-label="Filter items"
-            placeholder="Search items"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        ) : (
-          <nav className="mart-tabs" aria-label="Poké Mart sections">
+        <div className="mart-toolbar-content" data-search-open={searchOpen}>
+          <nav
+            className="mart-tabs"
+            aria-label="Poké Mart sections"
+            inert={searchOpen}
+          >
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -241,16 +245,28 @@ export default function PokeMart({
               </button>
             ))}
           </nav>
-        )}
+          <div className="mart-search-panel" inert={!searchOpen}>
+            <input
+              ref={searchField}
+              className="mart-search"
+              type="search"
+              aria-label="Filter items"
+              placeholder="Search items"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") closeSearch();
+              }}
+            />
+          </div>
+        </div>
         <button
           type="button"
+          ref={searchToggle}
           className="btn secondary mart-search-toggle"
           aria-label={searchOpen ? "Close item search" : "Search items"}
           aria-expanded={searchOpen}
-          onClick={() => {
-            setSearchOpen(!searchOpen);
-            setQuery("");
-          }}
+          onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
         >
           <Icon name={searchOpen ? "close" : "search"} size={20} />
         </button>
