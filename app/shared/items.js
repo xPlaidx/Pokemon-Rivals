@@ -7,12 +7,13 @@ import {
 } from "./pokemon-growth.js";
 import { trainerLevel, levelCap } from "./trainer-progress.js";
 import { advanceAI } from "./battle.js";
-import { badgeCount } from "./trainer-progress.js";
+import { badgeCount, BADGES } from "./trainer-progress.js";
 import { milestoneReached, MILESTONES } from "./milestones.js";
 import { grantRewards, creditOverflow } from "./rewards.js";
 import { catalog } from "./game-data.js";
-import { TMS, tmId, VITAMINS } from "./mart-data.js";
+import { TMS, tmId, HMS, hmId, VITAMINS } from "./mart-data.js";
 import { STAT_KEYS } from "./individuals.js";
+import { adjustFriendship } from "./friendship.js";
 const STAT_NAMES = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Atk", spd: "Sp. Def", spe: "Speed" };
 const evolutionItems = {
   fire_stone: "Fire Stone",
@@ -253,7 +254,25 @@ export const ITEMS = {
       { name: v.name, kind: "vitamin", stat: v.stat, weight: 0, text: `Raises ${STAT_NAMES[v.stat]} EVs by 10 (up to 100).` },
     ]),
   ),
-  // TMs 01-50 (Emerald). Each teaches its move once and is used up.
+  // HMs (FireRed): handed out with Gym badges, never used up or sold.
+  ...Object.fromEntries(
+    HMS.map(([n, move, badge]) => {
+      const m = catalog.moves[move];
+      return [
+        hmId(n),
+        {
+          name: `HM${String(n).padStart(2, "0")} ${m.name}`,
+          kind: "hm",
+          move,
+          moveType: m.type,
+          badge,
+          weight: 0,
+          text: `Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Never used up.`,
+        },
+      ];
+    }),
+  ),
+  // TMs 01-50 (Gen 3, as in FireRed). Each teaches its move once and is used up.
   ...Object.fromEntries(
     TMS.map(([n, move]) => {
       const m = catalog.moves[move];
@@ -552,6 +571,7 @@ export function ensureItems(p) {
   p.oak.trades ??= {};
   p.ultra ??= 0;
   p.master ??= 0;
+  grantBadgeHMs(p);
   // A finished research project pays its completion bonus once (old saves get theirs too).
   if (!p.simulated) {
     p.oak.bonuses ??= {};
@@ -692,6 +712,21 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1) {
 }
 
 export const useRareCandy = useGrowthItem;
+// Every HM whose Gym badge the player holds (FireRed: badge 1 Flash, 2 Cut, 3 Fly, 4 Strength, 5 Surf,
+// 6 Rock Smash, 7 Waterfall). Returns the HM ids newly given.
+export function grantBadgeHMs(p) {
+  const given = [];
+  const held = (n) => (p.badges || []).includes(BADGES[n - 1]?.id);
+  for (const [n, , badge] of HMS) {
+    const id = hmId(n);
+    if (held(badge) && !(p.items?.[id] > 0)) {
+      p.items ??= {};
+      p.items[id] = 1;
+      given.push(id);
+    }
+  }
+  return given;
+}
 // +10 EVs in the vitamin's stat, only while that stat has under 100 EVs and the total is under 510 (Emerald).
 export function vitaminRoom(c, item) {
   const stat = ITEMS[item]?.stat,
@@ -705,6 +740,7 @@ export function useVitamin(c, item) {
   if (add <= 0) throw Error("It won't have any effect.");
   c.evs = Object.fromEntries(STAT_KEYS.map((k) => [k, c.evs?.[k] ?? 0]));
   c.evs[ITEMS[item].stat] += add;
+  adjustFriendship(c, "vitamin");
   return add;
 }
 const berryActions = {
@@ -762,6 +798,11 @@ export function prepareBattleItem(p, b, sideId, body) {
 export function lockBattleItem(p, b, side, body) {
   const apply = prepareBattleItem(p, b, side, body);
   p.items[body.item]--;
+  // X items raise the friendship of the Pokémon they're used on (FireRed's BATTLE_ITEM event).
+  if (ITEMS[body.item]?.boost) {
+    const mon = b[side].pokemon.find((m) => (body.id ? m.set.rivalsId === body.id : m.isActive));
+    adjustFriendship(p.party.find((c) => c.id === mon?.set?.rivalsId), "battleItem");
+  }
   b[side].choice.actions = [{ choice: "pass" }];
   b[side].choice.cantUndo = true;
   return apply;

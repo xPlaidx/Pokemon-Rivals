@@ -2,6 +2,18 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.38 (Nov 16, 2026)
+
+- TMs and HMs: FireRed's TM01-50 unlock through Oak's TM research and your Trainer level, and wild wins can drop one once you can buy them; HM01-07 come with Gym badges, never run out, and are taught from the Bag.
+- Friendship: it rises and falls like the cartridge (level-ups, vitamins, battles, exploring, fainting) and shows on a Pokémon's details page with a mood; Return and Frustration use it.
+- Trading: friends with online accounts can trade Pokémon, with the Gen III trade animation; Kadabra, Machoke, Graveler and Haunter evolve when traded.
+- Bag: tap the star in an item's popup to put it on the Home Bag card; Use, Give and Teach moved into the popup; the Favorites header button is gone.
+- Poké Mart: Bag-style item cards with the price on one line.
+- Headers: Pokédollars and tickets are the same size everywhere, and every header button is the same height.
+- Collection: Release Pokémon is a red button under the box.
+- The Kanto list spacing is even, and changing tabs always brings the tab bar back to full size.
+- Battles tab and Home: friend battle requests sit at the top of Home, friend records read "1 win, 2 losses" under each name, and newly unlocked research is marked with a green dot.
+
 ## Beta 0.1.37 (Nov 16, 2026)
 
 - The Poké Mart has its own tab, and the Pokédex now lives in My Pokémon next to Party and Collection.

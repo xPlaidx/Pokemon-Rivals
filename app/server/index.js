@@ -18,6 +18,8 @@ import { battleEnvironment } from "../shared/battle-environment.js";
 import { recordAreaEncounter } from "../shared/area-encounters.js";
 import { renamePokemon } from "../shared/pokemon-identity.js";
 import { buyItem, sellItem, teachTM } from "../shared/mart.js";
+import { friendshipOf } from "../shared/friendship.js";
+import { tradeBlock, tradeCard, executeTrade } from "../shared/trades.js";
 import {
   ensureItems,
   projectReady,
@@ -623,7 +625,145 @@ app.get("/api/alerts", (req, res) => {
     challenges: [...rooms.values()]
       .filter((r) => r.invited === p.name && r.names.length === 1 && !r.battle)
       .map((r) => ({ id: r.id, host: r.names[0], mode: r.mode, avatar: hostAvatar(r.names[0]) })),
+    // Trades waiting on this trainer: a new offer to answer, or a finished trade to watch.
+    trades: [...trades.values()]
+      .filter((t) => t.names.includes(p.name) && tradeWaitingOn(t, p.name))
+      .map((t) => ({ id: t.id, with: t.names.find((n) => n !== p.name), status: t.status })),
   });
+});
+// ── Trading between friends ────────────────────────────────────────────────────────────────────────────
+// Open trades live in memory (like battle rooms). A trade: { id, names: [from, to], picks: {name: monId},
+// confirmed: [names], status: "open" | "done" | "cancelled", result, seen: [names], updated }.
+const trades = new Map();
+const TRADE_TTL = 30 * 60 * 1000;
+const tradeWaitingOn = (t, name) =>
+  t.status === "done" ? !t.seen.includes(name) : t.status === "open" && (!t.picks[name] || !t.confirmed.includes(name));
+function tradeView(t, name, p) {
+  const other = t.names.find((n) => n !== name);
+  const theirs = t.picks[other] ? load(other)?.party.find((c) => c.id === t.picks[other]) : null;
+  const mine = t.picks[name] ? p.party.find((c) => c.id === t.picks[name]) : null;
+  return {
+    id: t.id,
+    with: other,
+    startedBy: t.names[0],
+    status: t.status,
+    mine: t.status === "done" ? t.result?.[name]?.sent : tradeCard(mine),
+    theirs: t.status === "done" ? t.result?.[name]?.received : tradeCard(theirs),
+    evolved: t.status === "done" ? t.result?.[name]?.evolved || null : null,
+    iConfirmed: t.confirmed.includes(name),
+    theyConfirmed: t.confirmed.includes(other),
+    seen: t.seen.includes(name),
+  };
+}
+function sweepTrades() {
+  const now = Date.now();
+  for (const [id, t] of trades)
+    if ((t.status !== "done" && now - t.updated > TRADE_TTL) || (t.status === "done" && (t.seen.length >= 2 || now - t.updated > 24 * 3600000)))
+      trades.delete(id);
+}
+const myTrade = (req) => {
+  const t = trades.get(String(req.body?.id ?? ""));
+  if (!t || !t.names.includes(req.p.name)) throw Error("That trade is no longer open.");
+  return t;
+};
+const busyBattling = (p) => !!p.encounter || (!!activeBattle(p.name) && !activeBattle(p.name).ended);
+app.get("/api/trades", (req, res) => {
+  sweepTrades();
+  res.json({ trades: [...trades.values()].filter((t) => t.names.includes(req.p.name) && t.status !== "cancelled").map((t) => tradeView(t, req.p.name, req.p)) });
+});
+// Offer one of your Pokémon to a friend. One open trade per pair of friends.
+app.post("/api/trades/offer", (req, res) => {
+  const p = req.p,
+    name = String(req.body?.name ?? ""),
+    id = String(req.body?.id ?? "");
+  if (p.simulated) return fail(res, 403, "Simulated saves can't trade.");
+  if (!p.friends.includes(name)) return fail(res, 403, "You can only trade with your friends.");
+  if (busyBattling(p)) return fail(res, 409, "Finish your battle first.");
+  const block = tradeBlock(p, id);
+  if (block) return fail(res, 400, block);
+  sweepTrades();
+  if ([...trades.values()].some((t) => t.status === "open" && t.names.includes(p.name) && t.names.includes(name)))
+    return fail(res, 409, `You already have a trade open with ${name}.`);
+  const t = { id: randomBytes(4).toString("hex").toUpperCase(), names: [p.name, name], picks: { [p.name]: id }, confirmed: [], status: "open", seen: [], updated: Date.now() };
+  trades.set(t.id, t);
+  const c = p.party.find((x) => x.id === id);
+  push.notify(name, { title: "Trade offer", body: `${p.name} wants to trade their ${c.nickname || c.species}.`, screen: "friends" });
+  res.json(tradeView(t, p.name, p));
+});
+// Choose (or change) the Pokémon you put in. Changing either side clears both confirmations.
+app.post("/api/trades/choose", (req, res) => {
+  try {
+    const p = req.p,
+      t = myTrade(req),
+      id = String(req.body?.mon ?? "");
+    if (t.status !== "open") throw Error("That trade is no longer open.");
+    const block = tradeBlock(p, id);
+    if (block) throw Error(block);
+    t.picks[p.name] = id;
+    t.confirmed = [];
+    t.updated = Date.now();
+    const other = t.names.find((n) => n !== p.name);
+    const c = p.party.find((x) => x.id === id);
+    push.notify(other, { title: "Trade", body: `${p.name} put in their ${c.nickname || c.species}.`, screen: "friends" });
+    res.json(tradeView(t, p.name, p));
+  } catch (e) {
+    fail(res, 400, e.message);
+  }
+});
+// Both trainers confirm; the second confirmation makes the swap.
+app.post("/api/trades/confirm", (req, res) => {
+  try {
+    const p = req.p,
+      t = myTrade(req);
+    if (t.status !== "open") throw Error("That trade is no longer open.");
+    const other = t.names.find((n) => n !== p.name);
+    if (!t.picks[p.name] || !t.picks[other]) throw Error("Both trainers need to choose a Pokémon first.");
+    if (busyBattling(p)) return fail(res, 409, "Finish your battle first.");
+    if (!t.confirmed.includes(p.name)) t.confirmed.push(p.name);
+    t.updated = Date.now();
+    if (t.confirmed.length < 2) {
+      push.notify(other, { title: "Trade", body: `${p.name} confirmed the trade. Your turn!`, screen: "friends" });
+      return res.json({ trade: tradeView(t, p.name, p), player: player(p) });
+    }
+    const q = load(other);
+    if (!q || busyBattling(q)) {
+      t.confirmed = t.confirmed.filter((n) => n !== p.name);
+      throw Error(`${other} is in a battle. Try again in a moment.`);
+    }
+    const [a, b] = t.names[0] === p.name ? [p, q] : [q, p];
+    t.result = executeTrade(a, t.picks[a.name], b, t.picks[b.name]);
+    t.status = "done";
+    save(p);
+    save(q);
+    push.notify(other, { title: "Trade complete!", body: `Your trade with ${p.name} is done.`, screen: "friends" });
+    res.json({ trade: tradeView(t, p.name, p), player: player(p) });
+  } catch (e) {
+    fail(res, 400, e.message);
+  }
+});
+app.post("/api/trades/cancel", (req, res) => {
+  try {
+    const t = myTrade(req);
+    if (t.status === "open") {
+      t.status = "cancelled";
+      trades.delete(t.id);
+      push.notify(t.names.find((n) => n !== req.p.name), { title: "Trade cancelled", body: `${req.p.name} cancelled the trade.`, screen: "friends" });
+    }
+    res.sendStatus(204);
+  } catch (e) {
+    fail(res, 400, e.message);
+  }
+});
+// The trade animation has been shown to this trainer.
+app.post("/api/trades/seen", (req, res) => {
+  try {
+    const t = myTrade(req);
+    if (!t.seen.includes(req.p.name)) t.seen.push(req.p.name);
+    sweepTrades();
+    res.sendStatus(204);
+  } catch (e) {
+    fail(res, 400, e.message);
+  }
 });
 app.post("/api/friends/request", (req, res) => {
   const p = req.p;
@@ -920,6 +1060,7 @@ function set(c, rental = false) {
     nature: c.nature || "Serious",
     ivs: c.ivs,
     evs: c.evs,
+    happiness: rental ? 255 : friendshipOf(c), // Return and Frustration
     shiny: c.shiny,
     item: rental ? "" : c.heldItem ? ITEMS[c.heldItem]?.name || "" : "",
   };

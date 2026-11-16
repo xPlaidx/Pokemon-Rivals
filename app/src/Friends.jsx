@@ -125,7 +125,7 @@ function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose }
 }
 
 // Friends list first, then requests, battle rules and adding a friend. Tap a friend to see their trainer card.
-export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge }) {
+export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade }) {
   const [name, setName] = useState("");
   const [open, setOpen] = useState("");
   const { friends, incoming, outgoing, loaded = true } = data;
@@ -173,6 +173,11 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
                   >
                     {openChallengeWith === f.name ? "Waiting…" : "Battle"}
                   </button>
+                  {onTrade && (
+                    <button type="button" className="btn secondary trade-button" disabled={busy} onClick={() => onTrade(f.name)}>
+                      Trade
+                    </button>
+                  )}
                 </span>
               </div>
             ))}

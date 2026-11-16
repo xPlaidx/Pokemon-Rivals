@@ -1,3 +1,4 @@
+import { readFavorites, onFavoritesChange } from "./bag-favorites";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { speciesLabel } from "../shared/game-data.js";
 import { createPortal } from "react-dom";
@@ -163,20 +164,10 @@ const eggTime = (ms) => {
 };
 export function BagFavorites({ p, onItems, onItem, edit = false, limit = 3 }) {
   const key = `rivals.home-supplies.v1:${p.trainerId || p.name}`;
-  const [slots, setSlots] = useState(() => {
-      try {
-        const s = JSON.parse(localStorage.getItem(key));
-        if (
-          Array.isArray(s) &&
-          s.length === 3 &&
-          new Set(s).size === 3 &&
-          s.every((id) => CORE[id] || ITEMS[id])
-        )
-          return s;
-      } catch {}
-      return DEFAULT_SLOTS;
-    }),
+  // Starred from an item's popup (bag-favorites.js); the editor below is kept for older layouts.
+  const [slots, setSlots] = useState(() => readFavorites(p)),
     [customizing, setCustomizing] = useState(false);
+  useEffect(() => onFavoritesChange(() => setSlots(readFavorites(p))), [p.trainerId, p.name]);
   useEffect(() => {
     if (!customizing) return;
     const close = (e) => {

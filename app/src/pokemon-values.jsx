@@ -1,5 +1,6 @@
 import { experienceNeeded } from "../shared/pokemon-growth.js";
 import { ITEMS } from "../shared/items.js";
+import { friendshipOf, friendshipMood } from "../shared/friendship.js";
 import React from "react";
 import GenderIcon from "./GenderIcon";
 import { ItemIcon } from "./item-art";
@@ -84,7 +85,8 @@ export function PokemonValues({
       )}
       <dl className="values-facts">
         {[
-          ["Original trainer", owner],
+          // A traded Pokémon keeps its first trainer's name (c.ot).
+          ["Original trainer", c.ot || owner],
           ["Nature", c.nature],
           ["Ability", c.ability],
           ...(!onHeldItem
@@ -103,6 +105,23 @@ export function PokemonValues({
           </div>
         ))}
       </dl>
+      {(() => {
+        const f = friendshipOf(c);
+        return (
+          <section className="friendship-meter" aria-label={`Friendship ${f} of 255. ${friendshipMood(f)}`}>
+            <div className="friendship-head">
+              <strong>
+                <Icon name="heart" size={16} /> Friendship
+              </strong>
+              <span>{f} / 255</span>
+            </div>
+            <i className="friendship-bar" aria-hidden="true">
+              <s style={{ width: `${(100 * f) / 255}%` }} />
+            </i>
+            <small>{friendshipMood(f)}</small>
+          </section>
+        );
+      })()}
       {(onHeldItem || onMoves) && (
         <div className="detail-links">
           {onMoves && (

@@ -14,16 +14,29 @@ export default function MainTabs({ tabs, active, onSelect, badges = {}, live = {
   // Like Instagram: the bar shrinks while you scroll down and grows back as soon as you scroll up
   // (or reach the top, or change tab).
   const [compact, setCompact] = useState(false);
+  const scroll = useRef({ last: 0, travel: 0, compact: false, quietUntil: 0 });
   useEffect(() => {
-    let state = { last: Math.max(0, window.scrollY), travel: 0, compact: false };
+    scroll.current.last = Math.max(0, window.scrollY);
     const onScroll = () => {
-      state = tabScrollStep(state, window.scrollY, document.documentElement.scrollHeight - window.innerHeight);
-      setCompact(state.compact);
+      const st = scroll.current;
+      // Right after a tab change the page restores its old scroll position: that jump isn't the player
+      // scrolling, so the bar stays full size and the new position becomes the starting point.
+      if (performance.now() < st.quietUntil) {
+        st.last = Math.max(0, window.scrollY);
+        st.travel = 0;
+        return;
+      }
+      scroll.current = { ...tabScrollStep(st, window.scrollY, document.documentElement.scrollHeight - window.innerHeight), quietUntil: st.quietUntil };
+      setCompact(scroll.current.compact);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  useEffect(() => setCompact(false), [active]);
+  // Every tab change brings the bar back to full size; a tab never remembers a smaller bar.
+  useEffect(() => {
+    scroll.current = { last: Math.max(0, window.scrollY), travel: 0, compact: false, quietUntil: performance.now() + 700 };
+    setCompact(false);
+  }, [active]);
   useLayoutEffect(() => {
     const state = spring.current;
     // `snap`: the bar itself is resizing (scroll shrink), so the highlight follows it exactly.

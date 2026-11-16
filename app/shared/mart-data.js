@@ -17,8 +17,10 @@ export const MART_SECTIONS = [
   { id: "travel", name: "Travel" },
 ];
 
-// Emerald's TMs 01-50: [number, move id, Emerald price, Oak project that stocks it].
-// TM research I has the early utility moves, II the mid-game attacks, III the strongest ones.
+// The Gen 3 TMs 01-50 as in FireRed (pokefirered src/data/items.json; the same moves and prices as Emerald):
+// [number, move id, price, Oak project that stocks it]. TM research I has the early utility moves, II the
+// mid-game attacks, III the strongest ones. Each TM also needs a Trainer level (TM_LEVELS below). New regions
+// can add their own TMs and items here later.
 export const TMS = [
   [1, "focuspunch", 3000, "tm2"], [2, "dragonclaw", 3000, "tm2"], [3, "waterpulse", 3000, "tm1"],
   [4, "calmmind", 3000, "tm2"], [5, "roar", 1000, "tm1"], [6, "toxic", 3000, "tm1"], [7, "hail", 3000, "tm2"],
@@ -39,6 +41,28 @@ export const TMS = [
   [50, "overheat", 3000, "tm3"],
 ];
 export const tmId = (n) => `tm${String(n).padStart(2, "0")}`;
+// Within each research batch TMs open with Trainer level, cheapest first: research I from Lv. 12 (two a level),
+// II from Lv. 20 (two a level), III from Lv. 30 (one a level).
+const BATCH = { tm1: [12, 2], tm2: [20, 2], tm3: [30, 1] };
+export const TM_LEVELS = Object.fromEntries(
+  Object.entries(BATCH).flatMap(([project, [base, perLevel]]) =>
+    TMS.filter((t) => t[3] === project)
+      .sort((a, b) => a[2] - b[2] || a[0] - b[0])
+      .map((t, i) => [tmId(t[0]), base + Math.floor(i / perLevel)]),
+  ),
+);
+// FireRed's HMs and the badge that grants each (party_menu.c: field move n needs badge n + 1). HMs are never
+// used up and never sold. HM08 Dive is Hoenn-only.
+export const HMS = [
+  [1, "cut", 2],
+  [2, "fly", 3],
+  [3, "surf", 5],
+  [4, "strength", 4],
+  [5, "flash", 1],
+  [6, "rocksmash", 6],
+  [7, "waterfall", 7],
+];
+export const hmId = (n) => `hm${String(n).padStart(2, "0")}`;
 
 // Vitamins: +10 EVs in one stat, only while that stat has fewer than 100 EVs (Emerald's EV_ITEM_RAISE_LIMIT),
 // and never past 510 in total.
@@ -79,7 +103,7 @@ export const MART = {
   // Vitamins.
   ...Object.fromEntries(Object.keys(VITAMINS).map((id) => [id, { section: "vitamins", price: 9800, project: "vitamins" }])),
   // TMs.
-  ...Object.fromEntries(TMS.map(([n, , price, project]) => [tmId(n), { section: "tms", price, project }])),
+  ...Object.fromEntries(TMS.map(([n, , price, project]) => [tmId(n), { section: "tms", price, project, level: TM_LEVELS[tmId(n)] }])),
   // Held items (our prices).
   ...Object.fromEntries(["charcoal", "mysticwater", "miracleseed"].map((id) => [id, { section: "held", price: 1000, project: "curios" }])),
   leftovers: { section: "held", price: 5000, project: "curios", limit: 1, period: "week" },

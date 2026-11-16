@@ -1,0 +1,202 @@
+// Trading with a friend: pick a Pokémon, see theirs, both confirm, then the Gen III trade animation plays.
+// The animation follows pokefirered's trade_scene.c with its own art (public/emerald/trade, made by
+// scripts/import-trade-art.py): your Pokémon goes into its Poké Ball, the ball leaves, the glowing orb runs
+// up the link cable from your GBA, passes the other one in the cable, comes back down, and the new Pokémon
+// comes out of its ball.
+import React, { useEffect, useRef, useState } from "react";
+import { BackButton, SwipePage } from "./ui";
+import { Sprite, Icon, ShinyMark } from "./art";
+import { ItemIcon } from "./item-art";
+import { ITEMS } from "../shared/items.js";
+import { tradeBlock } from "../shared/trades.js";
+import { speciesLabel } from "../shared/game-data.js";
+
+const art = (f) => `${import.meta.env.BASE_URL}emerald/trade/${f}`;
+const nameOf = (c) => (c ? c.nickname || speciesLabel(c.species) : "");
+
+function MonCard({ c, empty, label }) {
+  return (
+    <div className={`trade-slot${c ? "" : " is-empty"}`}>
+      <small className="eyebrow">{label}</small>
+      {c ? (
+        <>
+          <Sprite species={c.species} shiny={c.shiny} size={88} />
+          <strong>
+            {nameOf(c)} {c.shiny && <ShinyMark />}
+          </strong>
+          <small>
+            Lv. {c.level}
+            {c.nature ? ` · ${c.nature}` : ""}
+          </small>
+          {c.heldItem && (
+            <small className="trade-held">
+              <ItemIcon id={c.heldItem} size={16} /> {ITEMS[c.heldItem]?.name || c.heldItem}
+            </small>
+          )}
+          {c.ot && <small className="muted">OT {c.ot}</small>}
+        </>
+      ) : (
+        <p className="muted">{empty}</p>
+      )}
+    </div>
+  );
+}
+
+// The Gen III trade sequence. `phase` steps through it on a timer; tapping skips to the end.
+const PHASES = [
+  ["send", 1300], // your Pokémon glows and goes into its ball
+  ["ball-up", 1000], // the ball spins and flies up
+  ["cable-up", 1500], // the orb runs up the cable from your GBA
+  ["tube", 1400], // the two orbs pass in the cable
+  ["cable-down", 1500], // the orb comes back down to your GBA
+  ["ball-down", 1100], // the new ball drops in and opens
+  ["receive", 1300], // the new Pokémon appears
+  ["done", 0],
+];
+export function TradeAnimation({ sent, received, partner, onDone }) {
+  const [i, setI] = useState(0);
+  const phase = PHASES[i][0];
+  useEffect(() => {
+    if (phase === "done") return;
+    const t = setTimeout(() => setI((n) => n + 1), PHASES[i][1]);
+    return () => clearTimeout(t);
+  }, [i]);
+  const skip = () => setI(PHASES.length - 1);
+  const ball = ["ball-up", "ball-down"].includes(phase);
+  const cable = ["cable-up", "cable-down"].includes(phase);
+  return (
+    <div className="trade-anim" data-phase={phase} role="dialog" aria-modal="true" aria-label={`Trading ${nameOf(sent)} for ${nameOf(received)}`} onClick={phase === "done" ? undefined : skip}>
+      <div className="trade-stage">
+        {(phase === "send" || phase === "receive" || phase === "done") && (
+          <>
+            <img className="trade-light" src={art("light.png")} alt="" />
+            <span className="trade-mon">
+              <Sprite species={(phase === "send" ? sent : received).species} shiny={(phase === "send" ? sent : received).shiny} size={112} />
+            </span>
+          </>
+        )}
+        {(phase === "send" || ball) && <span className="trade-ball" style={{ backgroundImage: `url(${art("pokeball.png")})` }} />}
+        {cable && (
+          <span className="trade-gba">
+            <img src={art("gba-cable.png")} alt="" />
+            <img className="trade-orb" src={art("glow.png")} alt="" />
+          </span>
+        )}
+        {phase === "tube" && (
+          <span className="trade-tube">
+            <img src={art("cable.png")} alt="" />
+            <img className="trade-orb up" src={art("glow.png")} alt="" />
+            <img className="trade-orb down" src={art("glow.png")} alt="" />
+          </span>
+        )}
+      </div>
+      <p className="trade-text" aria-live="polite">
+        {phase === "send" || phase === "ball-up"
+          ? `Sending ${nameOf(sent)} to ${partner}…`
+          : phase === "receive" || phase === "done"
+            ? `${partner} sent over ${nameOf(received)}!`
+            : "Trading…"}
+      </p>
+      {phase === "done" ? (
+        <div className="trade-finish">
+          <p>Take good care of {nameOf(received)}!</p>
+          <button type="button" className="btn primary" onClick={onDone} autoFocus>
+            Done
+          </button>
+        </div>
+      ) : (
+        <small className="trade-skip">Tap to skip</small>
+      )}
+    </div>
+  );
+}
+
+// The trade screen with one friend.
+export default function TradeScreen({ player: p, trade, partner, busy, onChoose, onConfirm, onCancel, onAnimationDone, back }) {
+  const [picking, setPicking] = useState(!trade?.mine);
+  const [query, setQuery] = useState("");
+  const pickRef = useRef(null);
+  useEffect(() => {
+    if (trade?.mine) setPicking(false);
+  }, [trade?.mine?.id]);
+  if (trade?.status === "done" && !trade.seen)
+    return <TradeAnimation sent={trade.mine} received={trade.theirs} partner={trade.with} onDone={() => onAnimationDone(trade)} />;
+  const mons = [...p.party]
+    .filter((c) => !query || nameOf(c).toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => Number(p.teamIds.includes(b.id)) - Number(p.teamIds.includes(a.id)) || a.species.localeCompare(b.species));
+  const ready = trade?.mine && trade?.theirs;
+  return (
+    <SwipePage back={back} className="trade-screen">
+      <header className="subpage-heading">
+        <BackButton label="Back to Battles" onClick={back} />
+        <h1 className="page-title">
+          <Icon name="friends" size={26} />
+          Trade with {partner}
+        </h1>
+      </header>
+      <section className="trade-pair">
+        <MonCard c={trade?.mine} label="You send" empty="Choose a Pokémon to offer." />
+        <span className="trade-arrows" aria-hidden="true">
+          ⇄
+        </span>
+        <MonCard c={trade?.theirs} label={`${partner} sends`} empty={trade ? `Waiting for ${partner} to choose…` : `${partner} chooses after your offer.`} />
+      </section>
+      {trade && (
+        <p className="trade-status" role="status">
+          {!ready
+            ? trade.mine
+              ? `Waiting for ${partner} to choose a Pokémon.`
+              : `${partner} offered a Pokémon. Choose one to trade back.`
+            : trade.iConfirmed
+              ? `Waiting for ${partner} to confirm.`
+              : trade.theyConfirmed
+                ? `${partner} confirmed. Your turn!`
+                : "Both Pokémon are in. Confirm to trade."}
+        </p>
+      )}
+      <div className="button-row trade-actions">
+        {trade && (
+          <button type="button" className="btn secondary" disabled={busy} onClick={onCancel}>
+            Cancel trade
+          </button>
+        )}
+        {ready && (
+          <button type="button" className="btn primary" disabled={busy || trade.iConfirmed} onClick={onConfirm}>
+            {trade.iConfirmed ? "Confirmed" : "Confirm trade"}
+          </button>
+        )}
+        {trade?.mine && !trade.iConfirmed && (
+          <button type="button" className="btn ghost" disabled={busy} onClick={() => setPicking(true)}>
+            Change
+          </button>
+        )}
+      </div>
+      {picking && (
+        <section className="panel trade-picker" ref={pickRef}>
+          <h2>Choose a Pokémon to {trade?.theirs || trade?.mine ? "send" : "offer"}</h2>
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a Pokémon" aria-label="Find a Pokémon" />
+          <ul className="trade-pick-list">
+            {mons.map((c) => {
+              const block = tradeBlock(p, c.id);
+              return (
+                <li key={c.id}>
+                  <button type="button" className="trade-pick" disabled={busy || !!block} title={block || undefined} onClick={() => onChoose(c.id)}>
+                    <Sprite species={c.species} shiny={c.shiny} size={40} />
+                    <span>
+                      <strong>{nameOf(c)}</strong>
+                      <small>{block || `Lv. ${c.level}${p.teamIds.includes(c.id) ? " · Party" : ""}`}</small>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      <p className="small muted trade-note">
+        Trades are with friends only and both of you must confirm. Kadabra, Machoke, Graveler and Haunter evolve when traded. A traded Pokémon keeps its
+        original trainer, moves, friendship and held item.
+      </p>
+    </SwipePage>
+  );
+}

@@ -8,6 +8,8 @@ import { recordResearch } from "./research-quests.js";
 import { discoverItem, consumeHeld } from "./items.js";
 import { spendBudget } from "./active-budget.js";
 import { addMoney, wildPrize } from "./money.js";
+import { findTM } from "./mart.js";
+import { adjustFriendship, faintEvent } from "./friendship.js";
 export function awardExpeditionBonus(p, rand) {
   if (!p.encounter?.expeditionBonusPending) return;
   delete p.encounter.expeditionBonusPending;
@@ -60,11 +62,24 @@ export function awardBattleXp(p, wild, participants = [], multiplier = 1, fainte
   const lead = fighters.find((id) => amounts.has(id));
   return lead ? amounts.get(lead) : 0;
 }
+// After a battle: Pokémon that fainted lose a little friendship (more if the foe was 30+ levels higher), and
+// exploring counts as walking for the ones that fought (a 50% chance of +1 each).
+export function battleFriendship(p, e, foeLevel, rand) {
+  const fainted = faintedIds(e.battle);
+  for (const id of fainted) {
+    const mon = p.party.find((c) => c.id === id);
+    if (mon) adjustFriendship(mon, faintEvent(mon.level, foeLevel));
+  }
+  if (e.kind !== "wild" || !rand) return;
+  for (const id of e.participants || [])
+    if (!fainted.has(id)) adjustFriendship(p.party.find((c) => c.id === id), "walking", rand);
+}
 export function settleWildResult(p, e, rand) {
   if (!e || e.kind !== "wild") return false;
   consumeHeld(p, e.battle);
   if (!e.battle.ended || !p.encounter) return false;
   const c = p.encounter;
+  battleFriendship(p, e, c.level, rand);
   if (e.battle.p2.pokemon.every((c) => c.fainted)) {
     awardBattleXp(p, c, e.participants || [], 1, faintedIds(e.battle));
     awardExpeditionBonus(p, rand);
@@ -81,6 +96,7 @@ export function settleWildResult(p, e, rand) {
       legendary: c.legendaryQuest,
     });
     discoverItem(p, rand, false, () => spendBudget(p, "items"));
+    findTM(p, rand); // a small chance of a TM the player can already buy
     // A small trickle of Poké Balls from active wins.
     if (rand(3) === 0 && spendBudget(p, "balls"))
       p.balls = Math.min(99, (p.balls || 0) + 1);

@@ -1,6 +1,7 @@
 import { speciesData } from "./game-data.js";
 import { movesFor } from "./battle.js";
 import { registerDex, levelCap } from "./trainer-progress.js";
+import { adjustFriendship } from "./friendship.js";
 
 // Species growth groups and cumulative EXP follow Emerald's experience tables.
 export function totalExperience(species, level) {
@@ -107,6 +108,8 @@ export function gainExperience(
     amount -= experienceNeeded(c) - c.xp;
     c.xp = 0;
     c.level++;
+    // Friendship grows with each level (only on the live Pokémon; idle replays its EXP there).
+    if (p) adjustFriendship(c, "levelUp");
     learnAtLevel(c);
     const evolution =
       allowEvolution &&

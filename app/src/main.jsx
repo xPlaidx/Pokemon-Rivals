@@ -83,7 +83,8 @@ import { breedSpecies } from "../shared/eggs.js";
 import { inDaycare } from "../shared/daycare.js";
 import { MILESTONES } from "../shared/milestones.js";
 import { formatMoney } from "../shared/money.js";
-import PokeMart, { MoneyPill, martName } from "./PokeMart";
+import PokeMart, { MoneyPill, WalletPills, martName } from "./PokeMart";
+import TradeScreen, { TradeAnimation } from "./Trade";
 import { priceOf, sellPrice } from "../shared/mart-data.js";
 import ExpeditionRegions, { preloadRegionArt } from "./ExpeditionRegions";
 import { kantoAreas, areaFor } from "../shared/expeditions.js";
@@ -293,7 +294,13 @@ function App() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [friendsData, setFriendsData] = useState({ friends: [], incoming: [], outgoing: [], loaded: false });
   // Friend requests and challenges waiting for this trainer (checked while the app is open).
-  const [alerts, setAlerts] = useState({ requests: [], challenges: [] });
+  const [alerts, setAlerts] = useState({ requests: [], challenges: [], trades: [] });
+  // Trading: open trades (from the server), the friend on the trade screen, and the save to show after a
+  // finished trade's animation (so a trade evolution plays after it, not on top of it).
+  const [trades, setTrades] = useState([]);
+  const [tradeWith, setTradeWith] = useState(null);
+  const tradeAfter = useRef(null);
+  const [tradeDemo, setTradeDemo] = useState(false);
   const alertsSeen = useRef(null);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteError, setDeleteError] = useState("");
@@ -855,7 +862,8 @@ function App() {
         const a = await api("alerts");
         if (cancelled) return;
         setAlerts(a);
-        const keys = [...a.requests.map((n) => `r:${n}`), ...a.challenges.map((c) => `c:${c.id}`)];
+        const keys = [...a.requests.map((n) => `r:${n}`), ...a.challenges.map((c) => `c:${c.id}`), ...(a.trades || []).map((t) => `t:${t.id}:${t.status}`)];
+        if ((a.trades || []).length) loadTrades();
         // The first check only records what is already waiting; after that, anything new is announced.
         if (alertsSeen.current) {
           const prefs = gamePreferences();
@@ -865,6 +873,9 @@ function App() {
           for (const n of a.requests)
             if (!alertsSeen.current.has(`r:${n}`) && prefs.friendNotices !== false)
               pushNotice(`${n} wants to be your friend.`, { title: "Friend request", category: "social", action: "go:friends" });
+          for (const t of a.trades || [])
+            if (!alertsSeen.current.has(`t:${t.id}:${t.status}`) && prefs.friendNotices !== false)
+              pushNotice(t.status === "done" ? `Your trade with ${t.with} is done!` : `${t.with} wants to trade.`, { title: "Trade", category: "social", action: "go:friends" });
         }
         alertsSeen.current = new Set(keys);
       } catch {}
@@ -1001,6 +1012,64 @@ function App() {
     saveSeenExchanges(ids);
     setSeenExchanges(ids);
   }
+  async function loadTrades() {
+    try {
+      const r = await api("trades");
+      setTrades(r.trades || []);
+      return r.trades || [];
+    } catch {
+      return [];
+    }
+  }
+  function openTrade(name) {
+    setTradeWith(name);
+    setPage("trade");
+    loadTrades();
+  }
+  const currentTrade = trades.find((t) => t.with === tradeWith && (t.status === "open" || (t.status === "done" && !t.seen)));
+  async function tradeChoose(mon) {
+    await run(async () => {
+      const t = currentTrade
+        ? await api("trades/choose", { id: currentTrade.id, mon })
+        : await api("trades/offer", { name: tradeWith, id: mon });
+      setTrades((list) => [...list.filter((x) => x.id !== t.id), t]);
+    });
+  }
+  async function tradeConfirm() {
+    await run(async () => {
+      const r = await api("trades/confirm", { id: currentTrade.id });
+      if (r.trade.status === "done") tradeAfter.current = r.player;
+      else setP(r.player);
+      setTrades((list) => [...list.filter((x) => x.id !== r.trade.id), r.trade]);
+    });
+  }
+  async function tradeCancel() {
+    await run(async () => {
+      await api("trades/cancel", { id: currentTrade.id });
+      setTrades((list) => list.filter((x) => x.id !== currentTrade.id));
+      setPage("friends");
+    });
+  }
+  async function tradeAnimationDone(t) {
+    try {
+      await api("trades/seen", { id: t.id });
+    } catch {}
+    setTrades((list) => list.map((x) => (x.id === t.id ? { ...x, seen: true } : x)));
+    const next = tradeAfter.current || (await api("me"));
+    tradeAfter.current = null;
+    setP(next);
+    setPage("friends");
+  }
+  // The Battles tab lists open trades.
+  useEffect(() => {
+    if (page === "friends" && !guest && p && !p.simulated) loadTrades();
+  }, [page, guest, !!p]);
+  // While the trade screen is open, follow the other trainer's choices every 3 seconds.
+  useEffect(() => {
+    if (page !== "trade" || guest || !p || p.simulated) return;
+    const id = setInterval(loadTrades, 3000);
+    return () => clearInterval(id);
+  }, [page, guest, !!p]);
   // My Pokémon's three views: Party, Collection and the Pokédex (its own page, same tab).
   function pokemonSwitch(current) {
     const go = (mode) => {
@@ -1861,6 +1930,7 @@ function App() {
       setPage(back);
     },
     "research-points": () => setPage("home"),
+    trade: () => setPage("friends"),
     mart: () => martReturn && setPage(martReturn),
     research: () => setPage("home"),
     "shiny-chain": () => setPage("home"),
@@ -2071,23 +2141,7 @@ function App() {
           {p && (
             <div className="trainer-meta">
               <div className="header-tickets">
-                <div className="wallet-pills">
-                <button
-                  type="button"
-                  className="ticket-pill ticket-pill-button"
-                  aria-label="Buy tickets in the Poké Mart"
-                  disabled={!!p.simulated}
-                  onClick={() => openMart("all")}
-                >
-                  <Icon name="ticket" size={18} />
-                  <b>
-                    {p.simulated ? "∞" : (
-                      <><span style={p.tickets === 0 ? {color: "var(--error, #f24444)"} : undefined}>{p.tickets}</span>{" / 10"}</>
-                    )}
-                  </b>
-                </button>
-                <MoneyPill money={p.money} simulated={p.simulated} className="header-money" onClick={() => openMart()} />
-                </div>
+                <WalletPills player={p} onMart={() => openMart()} onTickets={() => openMart("all")} />
                 <TicketRefresh
                   savedDay={p.day}
                   onRefresh={() => api("me").then(setP)}
@@ -2307,7 +2361,7 @@ function App() {
                     setBagReturn(null);
                     setBagPokemon(null);
                     const coreCat = { basic: "Battle", great: "Battle", ultra: "Battle", master: "Battle", candy: "Growth" };
-                    const kindLabel = { tm: "TMs", vitamin: "Vitamins" };
+                    const kindLabel = { tm: "TMs", hm: "TMs", vitamin: "Vitamins" };
                     const cat = coreCat[id] || (ITEMS[id]?.kind
                       ? kindLabel[ITEMS[id].kind] || ITEMS[id].kind.charAt(0).toUpperCase() + ITEMS[id].kind.slice(1)
                       : "Battle");
@@ -2432,7 +2486,7 @@ function App() {
                       const next = await api("items/teach", { id, item, replace });
                       setP(next);
                       const mon = next.party.find((c) => c.id === id);
-                      notify(`${mon?.nickname || mon?.species} learned ${ITEMS[item].name.replace(/^TM\d+ /, "")}!`);
+                      notify(`${mon?.nickname || mon?.species} learned ${ITEMS[item].name.replace(/^[TH]M\d+ /, "")}!`);
                     })
                   }
                   onShop={() => openMart("all", "items")}
@@ -3647,6 +3701,51 @@ function App() {
                   </section>
                 </>
               )}
+              {page === "friends" && !guest && !p.simulated && trades.some((t) => t.status === "open" || (t.status === "done" && !t.seen)) && (
+                <section className="panel trades-panel" aria-label="Trades">
+                  <div className="panel-heading">
+                    <h3>Trades</h3>
+                  </div>
+                  {trades
+                    .filter((t) => t.status === "open" || (t.status === "done" && !t.seen))
+                    .map((t) => (
+                      <div className="friend-row" key={t.id}>
+                        <span className="friend-name">
+                          <strong>{t.with}</strong>
+                          <small className="muted">
+                            {t.status === "done"
+                              ? "Trade complete. Tap to watch."
+                              : !t.mine
+                                ? `Offers ${t.theirs ? speciesLabel(t.theirs.species) : "a Pokémon"}`
+                                : !t.theirs
+                                  ? `Waiting for ${t.with} to choose`
+                                  : t.iConfirmed
+                                    ? `Waiting for ${t.with} to confirm`
+                                    : "Ready to confirm"}
+                          </small>
+                        </span>
+                        <span className="friend-actions">
+                          <button type="button" className="btn primary" onClick={() => openTrade(t.with)}>
+                            Open
+                          </button>
+                        </span>
+                      </div>
+                    ))}
+                </section>
+              )}
+              {page === "trade" && tradeWith && (
+                <TradeScreen
+                  player={p}
+                  partner={tradeWith}
+                  trade={currentTrade}
+                  busy={busy}
+                  onChoose={tradeChoose}
+                  onConfirm={tradeConfirm}
+                  onCancel={tradeCancel}
+                  onAnimationDone={tradeAnimationDone}
+                  back={() => setPage("friends")}
+                />
+              )}
               {page === "friends" && !guest && (
                 <>
                   <IncomingChallenges
@@ -3681,6 +3780,7 @@ function App() {
                     onCancel={cancelFriendRequest}
                     onRemove={removeFriend}
                     onChallenge={challengeFriend}
+                    onTrade={p.simulated ? null : openTrade}
                   />
                   <details className="panel battle-code-card">
                     <summary>Battle with a code</summary>
@@ -3982,6 +4082,21 @@ function App() {
                     <h1 className="page-title">Test tools</h1>
                   </header>
                   {crashTest && <CrashTest />}
+                  <section className="panel">
+                    <h2>Trade animation</h2>
+                    <p className="small muted">Plays the Gen III trade sequence with two of your Pokémon. Nothing is traded.</p>
+                    <button type="button" className="btn secondary" onClick={() => setTradeDemo(true)}>
+                      Preview the trade animation
+                    </button>
+                  </section>
+                  {tradeDemo && p.party.length > 1 && (
+                    <TradeAnimation
+                      sent={p.party[0]}
+                      received={p.party[p.party.length - 1]}
+                      partner="Gary"
+                      onDone={() => setTradeDemo(false)}
+                    />
+                  )}
                   <TestTools
                     busy={busy}
                     onCrash={() => setCrashTest(true)}
@@ -4087,7 +4202,7 @@ function App() {
             tabs={navs}
             onLongPress={{ friends: openSettings }}
             live={{ friends: battleInProgress }}
-            badges={{ home: readyGoals(p).length + newness.projects.length + newness.quests.length, mart: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length }}
+            badges={{ home: readyGoals(p).length + newness.projects.length + newness.quests.length, mart: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) }}
             active={(() => {
               // Which tab a page belongs to. Settings pages keep the tab they were opened from.
               const tabOf = (pg) =>
@@ -4095,6 +4210,8 @@ function App() {
                   ? martReturn && martReturn !== "mart" ? tabOf(martReturn) : "mart"
                   : pg === "pokedex"
                     ? "collection"
+                  : pg === "trade"
+                    ? "friends"
                   : ["research", "research-points", "shiny-chain", "goals"].includes(pg) ||
                 (pg === "items" && !bagPokemon && bagReturn !== "collection")
                   ? "home"

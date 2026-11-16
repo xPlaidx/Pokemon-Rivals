@@ -1,11 +1,12 @@
 // The Poké Mart: buy with Pokédollars, sell for half price. Stock opens with Gym badges, Trainer level and
 // Oak's Lab projects (see mart-data.js). Also teaching TMs. Shared by the server and the guest client.
-import { MART, MART_SECTIONS, TMS, tmId, priceOf, sellPrice } from "./mart-data.js";
+import { MART, MART_SECTIONS, TMS, tmId, HMS, hmId, priceOf, sellPrice } from "./mart-data.js";
 import { ITEMS, PROJECTS, projectReady, ensureItems, idleReserved } from "./items.js";
 import { badgeCount, trainerLevel } from "./trainer-progress.js";
 import { spendMoney, addMoney } from "./money.js";
 import { speciesData } from "./game-data.js";
 import { ownedMoves } from "./pokemon-growth.js";
+import { adjustFriendship } from "./friendship.js";
 
 export { MART, MART_SECTIONS };
 const day = (now) => new Date(now).toISOString().slice(0, 10);
@@ -28,8 +29,8 @@ export function martLock(p, id) {
   if (!e) return "Not sold here";
   if (p.simulated) return null;
   if (e.badges && badgeCount(p) < e.badges) return `Badge ${e.badges}`;
-  if (e.level && trainerLevel(p) < e.level) return `Trainer Lv. ${e.level}`;
   if (e.project && !projectReady(p, e.project)) return `Oak: ${PROJECTS.find((g) => g.id === e.project)?.name || e.project}`;
+  if (e.level && trainerLevel(p) < e.level) return `Trainer Lv. ${e.level}`;
   return null;
 }
 export function martLimit(p, id) {
@@ -106,17 +107,20 @@ export function sellItem(p, id, quantity = 1) {
 }
 
 // ── TMs ─────────────────────────────────────────────────────────────────────────────────────────────────
-export const TM_MOVES = Object.fromEntries(TMS.map(([n, move]) => [tmId(n), move]));
+export const TM_MOVES = Object.fromEntries([
+  ...TMS.map(([n, move]) => [tmId(n), move]),
+  ...HMS.map(([n, move]) => [hmId(n), move]),
+]);
 // Whether a species can learn a TM's move (Emerald's TM/HM compatibility, "machine" in the learnset data).
 export function canLearnTM(species, tm) {
   const move = TM_MOVES[tm];
   return !!move && !!speciesData(species)?.gen3Learnable?.some((l) => l.move === move && l.methods.includes("machine"));
 }
-// Teaches a TM (used up, as in Gen 3). With four moves, `replace` names the move to forget.
+// Teaches a TM (used up, as in Gen 3) or an HM (kept). With four moves, `replace` names the move to forget.
 export function teachTM(p, monId, tm, replace = null) {
   ensureItems(p);
   const move = TM_MOVES[tm];
-  if (!move || !(p.items[tm] > 0)) throw Error("You don't have that TM.");
+  if (!move || !(p.items[tm] > 0)) throw Error(`You don't have that ${tm.startsWith("hm") ? "HM" : "TM"}.`);
   const c = p.party.find((x) => x.id === monId);
   if (!c || idleReserved(p, monId)) throw Error("Choose an owned Pokémon that is available.");
   if (!canLearnTM(c.species, tm)) throw Error(`${c.nickname || c.species} can't learn that move.`);
@@ -129,7 +133,19 @@ export function teachTM(p, monId, tm, replace = null) {
     c.moveIds[i] = move;
   } else c.moveIds.push(move);
   if (!c.learnedMoveIds.includes(move)) c.learnedMoveIds.push(move);
-  p.items[tm]--;
+  if (!tm.startsWith("hm")) p.items[tm]--;
+  adjustFriendship(c, "learnTMHM");
   return move;
+}
+// Wild battles can turn up a TM the player can already buy: about 1 in 60 active wins, 1 in 90 idle ones.
+export const TM_FIND_ODDS = { active: 60, idle: 90 };
+export function findTM(p, rand, idle = false) {
+  if (rand(idle ? TM_FIND_ODDS.idle : TM_FIND_ODDS.active) !== 0) return null;
+  const open = TMS.map(([n]) => tmId(n)).filter((id) => !martLock(p, id) && (p.items?.[id] || 0) < 99);
+  if (!open.length) return null;
+  const id = open[rand(open.length)];
+  p.items ??= {};
+  p.items[id] = (p.items[id] || 0) + 1;
+  return id;
 }
 export { priceOf, sellPrice };

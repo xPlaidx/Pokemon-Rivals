@@ -217,68 +217,6 @@ export default function StorageBoard({
           })}
         </div>
       </section>
-      {lockNote && <p className="release-hint storage-lock-note">{lockNote}</p>}
-      {onRelease && (
-        <div className={`storage-release-bar${releasing ? " is-active" : ""}`}>
-          {releasing ? (
-            <>
-              <span className="release-count">
-                <strong>{picked.size}</strong> picked
-              </span>
-              <button
-                type="button"
-                className="btn ghost"
-                disabled={busy}
-                onClick={() => {
-                  const here = slots
-                    .slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE)
-                    .filter(Boolean);
-                  const all = here.every((id) => picked.has(id));
-                  setPicked((prev) => {
-                    const next = new Set(prev);
-                    for (const id of here) all ? next.delete(id) : next.add(id);
-                    return next;
-                  });
-                }}
-              >
-                {slots
-                  .slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE)
-                  .filter(Boolean)
-                  .every((id) => picked.has(id)) && slots.slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE).some(Boolean)
-                  ? "Unpick box"
-                  : "Whole box"}
-              </button>
-              <button type="button" className="btn secondary" disabled={busy} onClick={endRelease}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="btn danger"
-                disabled={busy || !picked.size}
-                onClick={() => onRelease([...picked], endRelease)}
-              >
-                Release
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              className="btn ghost release-start"
-              disabled={busy || !slots.some(Boolean)}
-              onClick={() => {
-                onSelect(null);
-                setEditing(false);
-                setReleasing(true);
-              }}
-            >
-              <Icon name="close" size={16} /> Release Pokémon
-            </button>
-          )}
-        </div>
-      )}
-      {releasing && (
-        <p className="release-hint">Tap boxed Pokémon to pick them. Party Pokémon can be released from their details page.</p>
-      )}
       <p className="sr-only box-hint" id="storage-instructions">
         Drag a Pokémon to move it. Tap to select, then tap again for details.
       </p>
@@ -444,6 +382,69 @@ export default function StorageBoard({
             </>
           ) : null}
         </section>
+      )}
+      {/* Release always sits at the very bottom, under the box. */}
+      {lockNote && <p className="release-hint storage-lock-note">{lockNote}</p>}
+      {onRelease && (
+        <div className={`storage-release-bar${releasing ? " is-active" : ""}`}>
+          {releasing ? (
+            <>
+              <span className="release-count">
+                <strong>{picked.size}</strong> picked
+              </span>
+              <button
+                type="button"
+                className="btn ghost"
+                disabled={busy}
+                onClick={() => {
+                  const here = slots
+                    .slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE)
+                    .filter(Boolean);
+                  const all = here.every((id) => picked.has(id));
+                  setPicked((prev) => {
+                    const next = new Set(prev);
+                    for (const id of here) all ? next.delete(id) : next.add(id);
+                    return next;
+                  });
+                }}
+              >
+                {slots
+                  .slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE)
+                  .filter(Boolean)
+                  .every((id) => picked.has(id)) && slots.slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE).some(Boolean)
+                  ? "Unpick box"
+                  : "Whole box"}
+              </button>
+              <button type="button" className="btn secondary" disabled={busy} onClick={endRelease}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn danger"
+                disabled={busy || !picked.size}
+                onClick={() => onRelease([...picked], endRelease)}
+              >
+                Release
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn danger release-start"
+              disabled={busy || !slots.some(Boolean)}
+              onClick={() => {
+                onSelect(null);
+                setEditing(false);
+                setReleasing(true);
+              }}
+            >
+              Release Pokémon
+            </button>
+          )}
+        </div>
+      )}
+      {releasing && (
+        <p className="release-hint">Tap boxed Pokémon to pick them. Party Pokémon can be released from their details page.</p>
       )}
       {dragged &&
         createPortal(

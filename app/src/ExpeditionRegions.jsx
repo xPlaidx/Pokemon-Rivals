@@ -5,7 +5,7 @@ import { BackButton, AppSelect, SwipePage } from "./ui";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import { createPortal } from "react-dom";
 import IdleExpeditions from "./IdleExpeditions";
-import { MoneyPill } from "./PokeMart";
+import { WalletPills } from "./PokeMart";
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { Icon, Sprite, TrainerPic, BadgeIcon, ShinyMark } from "./art";
 import {
@@ -348,20 +348,7 @@ export default function ExpeditionRegions({
     const goingBack = previous && depthOf(viewKey) < depthOf(previous);
     window.scrollTo(0, goingBack ? scrollMemory.current[viewKey] || 0 : 0);
   }, [viewKey]);
-  const ticketBadge = (
-    <span className="wallet-pills">
-    <span className="ticket-pill">
-      <Icon name="ticket" size={18} />
-      <b>
-        {player?.simulated ? "∞" : (
-          <><span style={tickets === 0 ? {color: "var(--error, #f24444)"} : undefined}>{tickets}</span></>
-        )}
-      </b>
-      {!player?.simulated && <span>/ 10</span>}
-    </span>
-    <MoneyPill money={player?.money} simulated={player?.simulated} />
-    </span>
-  );
+  const ticketBadge = <WalletPills player={player} />;
   const resumeBanner = encounter && (
     <section className="panel resume-banner">
       <Sprite species={encounter.species} shiny={encounter.shiny} size={40} />

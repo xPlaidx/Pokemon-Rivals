@@ -104,6 +104,8 @@ const icons = [
   // Poké Mart: vitamins and one TM disc per move type (the HM icon set's palettes).
   ...["hp_up", "protein", "iron", "calcium", "zinc", "carbos"].map((v) => [v, v === "hp_up" ? "hp_up" : "vitamin", v]),
   ...["normal", "fighting", "flying", "poison", "ground", "rock", "ghost", "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "dark"].map((t) => [`tm_${t}`, "tm", `${t}_tm_hm`]),
+  // HM discs for the types FireRed's HMs use.
+  ...["normal", "flying", "water", "fighting"].map((t) => [`hm_${t}`, "hm", `${t}_tm_hm`]),
 ];
 for (const [name, graphic, pal] of icons)
   await save(

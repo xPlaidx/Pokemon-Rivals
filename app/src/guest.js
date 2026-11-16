@@ -16,6 +16,7 @@ import { battleEnvironment } from "../shared/battle-environment.js";
 import { recordAreaEncounter } from "../shared/area-encounters.js";
 import { renamePokemon } from "../shared/pokemon-identity.js";
 import { buyItem, sellItem, teachTM } from "../shared/mart.js";
+import { friendshipOf } from "../shared/friendship.js";
 import {
   ensureItems,
   projectReady,
@@ -131,6 +132,7 @@ function toSet(c) {
     nature: c.nature || "Serious",
     ivs: c.ivs,
     evs: c.evs,
+    happiness: friendshipOf(c), // Return and Frustration
     shiny: c.shiny,
   };
 }

@@ -3,6 +3,19 @@ import { createPortal } from "react-dom";
 import { ITEMS } from "../shared/items.js";
 import { SwipePage } from "./ui";
 import { ItemIcon } from "./item-art";
+import { Icon } from "./art";
+import { isFavorite, toggleFavorite } from "./bag-favorites";
+// The Bag puts its Use / Give action in this popup: while the Bag is open it registers a function that
+// returns { label, run } for an item (or null).
+let actionFor = null;
+export function useItemActions(provider) {
+  useEffect(() => {
+    actionFor = provider;
+    return () => {
+      if (actionFor === provider) actionFor = null;
+    };
+  });
+}
 // Tapping any item picture (Supply Exchange, rewards, finds...) opens this
 // description. Pictures inside buttons keep doing what their button does.
 const COUNTERS = {
@@ -56,6 +69,7 @@ export function itemInfo(id, p) {
 }
 export default function ItemInfoHost({ player: p }) {
   const [id, setId] = useState(null);
+  const [, redraw] = useState(0);
   useEffect(() => {
     const open = (e) => {
       const node = e.target.closest?.("[data-item-id]");
@@ -71,6 +85,8 @@ export default function ItemInfoHost({ player: p }) {
   }, [p]);
   const info = id && p ? itemInfo(id, p) : null;
   if (!info) return null;
+  const action = actionFor?.(id) || null;
+  const starred = isFavorite(p, id);
   return createPortal(
     <div
       className="modal-backdrop item-info-backdrop"
@@ -86,6 +102,20 @@ export default function ItemInfoHost({ player: p }) {
         aria-labelledby="item-info-title"
       >
         <span className="eyebrow">{info.kind.toUpperCase()}</span>
+        {id !== "ticket" && (
+          <button
+            type="button"
+            className={`item-favorite${starred ? " is-on" : ""}`}
+            aria-pressed={starred}
+            aria-label={starred ? `Remove ${info.name} from the Home Bag card` : `Show ${info.name} on the Home Bag card`}
+            onClick={() => {
+              toggleFavorite(p, id);
+              redraw((n) => n + 1);
+            }}
+          >
+            <Icon name="star" size={20} />
+          </button>
+        )}
         <div className="item-info-head">
           <ItemIcon id={id} size={56} />
           <div>
@@ -100,9 +130,28 @@ export default function ItemInfoHost({ player: p }) {
           <p className="muted">Used up when it triggers.</p>
         )}
         <div className="button-row">
-          <button className="btn primary" autoFocus onClick={() => setId(null)}>
-            Done
-          </button>
+          {action ? (
+            <>
+              <button className="btn secondary" onClick={() => setId(null)}>
+                Close
+              </button>
+              <button
+                className="btn primary"
+                autoFocus
+                disabled={action.disabled}
+                onClick={() => {
+                  setId(null);
+                  action.run();
+                }}
+              >
+                {action.label}
+              </button>
+            </>
+          ) : (
+            <button className="btn primary" autoFocus onClick={() => setId(null)}>
+              Done
+            </button>
+          )}
         </div>
       </SwipePage>
     </div>,

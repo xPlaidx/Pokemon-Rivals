@@ -7,7 +7,8 @@ import { awayIds } from "./condition.js";
 // Active-team Pokémon that are home (not out on an idle expedition).
 const homeTeamSize = (p) => (p.teamIds || []).filter((id) => !awayIds(p).has(id)).length;
 import { unregisterDex } from "./trainer-progress.js";
-import { awardBattleXp, faintedIds } from "./wild-result.js";
+import { awardBattleXp, faintedIds, battleFriendship } from "./wild-result.js";
+import { adjustFriendship } from "./friendship.js";
 import { awardEVs } from "./individuals.js";
 import {
   addTrainerXP,
@@ -19,7 +20,7 @@ import {
   BADGES,
 } from "./trainer-progress.js";
 import { recordResearch } from "./research-quests.js";
-import { ensureItems, discoverItem } from "./items.js";
+import { ensureItems, discoverItem, grantBadgeHMs } from "./items.js";
 import { grantRewards } from "./rewards.js";
 import { releaseConditionHold, healWholeParty } from "./condition.js";
 import { trainerPrize, addMoney, loseMoney, LOSS_SHARE } from "./money.js";
@@ -333,6 +334,9 @@ export function assertTrainerBattle(p, id, now = Date.now()) {
 export function beginTrainerBattle(p, id, now = Date.now()) {
   const { def, status } = assertTrainerBattle(p, id, now);
   if (status.ticket) p.tickets--;
+  // FireRed: a Gym Leader, Elite Four or Champion battle raises the whole team's friendship as it starts.
+  if (["gym", "elite", "champion"].includes(def.kind))
+    for (const id of p.teamIds || []) adjustFriendship(p.party.find((c) => c.id === id), "leagueBattle");
   return { def, party: partyFor(p, def, status.rematch), rematch: status.rematch };
 }
 
@@ -423,6 +427,9 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
         p.badges.push(def.badge);
         badge = { id: def.badge, name: def.badgeName };
         grantRewards(p, BADGE_BONUS[def.number]);
+        // FireRed hands out HMs with the badges (Flash with the first, Cut with the second, …).
+        const hms = grantBadgeHMs(p);
+        if (hms.length) badge.hms = hms;
       }
     }
   }
@@ -443,6 +450,7 @@ export function recordTrainerLoss(p, entry, now = Date.now()) {
 export function settleTrainerResult(p, e, rand, now = Date.now()) {
   if (!e || e.kind !== "trainer" || !e.battle.ended || e.settled) return false;
   e.settled = true;
+  battleFriendship(p, e, Math.max(...(e.party || []).map((m) => m.level), 1));
   if (e.battle.p2.pokemon.every((mon) => mon.fainted))
     e.result = awardTrainerWin(p, e, e.participants || [], rand, now);
   else e.result = recordTrainerLoss(p, e, now);

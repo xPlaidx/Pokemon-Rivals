@@ -2,7 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { trainerPrize, wildPrize, addMoney, loseMoney, MONEY_CAP, payInMoney, pointsToMoney, classValue } from "../shared/money.js";
 import { MART, buyItem, sellItem, martLock, martView, teachTM, canLearnTM, TM_MOVES } from "../shared/mart.js";
-import { TMS, tmId } from "../shared/mart-data.js";
+import { TMS, tmId, TM_LEVELS, HMS, hmId } from "../shared/mart-data.js";
+import { grantBadgeHMs } from "../shared/items.js";
+import { BADGES } from "../shared/trainer-progress.js";
+import { findTM } from "../shared/mart.js";
 import { ITEMS, ensureItems, useGrowthItem, vitaminRoom } from "../shared/items.js";
 import { awardTrainerWin, recordTrainerLoss, gymLeaders } from "../shared/trainers.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
@@ -158,4 +161,46 @@ test("battle goals and Gym Road / Trainer Circuit pay ₽; big milestones pay bo
   assert.ok(chains.find((c) => c.id === "road").rewards.money > 0);
   assert.ok(chains.find((c) => c.id === "notes").rewards.research > 0);
   assert.equal(chains.find((c) => c.id === "away").rewards.money, undefined, "idle expeditions pay research");
+});
+
+test("TMs open with Oak's research and then Trainer level, cheapest first in each batch", () => {
+  assert.equal(Object.keys(TM_LEVELS).length, 50);
+  assert.equal(TM_LEVELS.tm05, 12, "Roar (₽1,000) is the first of research I");
+  assert.equal(TM_LEVELS.tm15, 39, "Hyper Beam (₽7,500) is the last of research III");
+  const p = player({ money: 99999, pokedex: { caught: Array(30).fill("x"), seen: [] }, badges: ["a"] });
+  p.oak.projects.supplies = 600;
+  p.oak.projects.tm1 = 1500;
+  p.trainer = { xp: trainerThreshold(12) };
+  assert.equal(martLock(p, "tm05"), null);
+  assert.equal(martLock(p, "tm44"), `Trainer Lv. ${TM_LEVELS.tm44}`);
+  p.trainer = { xp: trainerThreshold(25) };
+  assert.equal(martLock(p, "tm44"), null);
+});
+
+test("HMs come with Gym badges as in FireRed, are never used up and never sold", () => {
+  const p = player({ badges: [BADGES[0].id] });
+  assert.deepEqual(grantBadgeHMs(p), [], "already given by ensureItems");
+  assert.equal(p.items.hm05, 1, "Flash with the first badge");
+  assert.equal(p.items.hm01, undefined);
+  p.badges.push(BADGES[1].id, BADGES[2].id, BADGES[3].id, BADGES[4].id);
+  assert.deepEqual(grantBadgeHMs(p).sort(), ["hm01", "hm02", "hm03", "hm04"]);
+  const c = p.party[0];
+  c.moveIds = ["thundershock", "growl", "tailwhip", "quickattack"];
+  teachTM(p, "a", "hm05", "growl");
+  assert.ok(c.moveIds.includes("flash"));
+  assert.equal(p.items.hm05, 1, "an HM is kept");
+  assert.throws(() => sellItem(p, "hm05", 1), /can't be sold/);
+  assert.equal(MART.hm05, undefined);
+  assert.equal(HMS.length, 7);
+});
+
+test("wild battles can turn up a TM the player can already buy", () => {
+  const p = player();
+  p.simulated = true; // every TM is open
+  let calls = 0;
+  const id = findTM(p, (n) => (calls++ === 0 ? 0 : n - 1), false);
+  assert.ok(id && id.startsWith("tm"));
+  assert.equal(p.items[id], 1);
+  const q = player(); // nothing open yet: no TM research
+  assert.equal(findTM(q, () => 0, true), null);
 });

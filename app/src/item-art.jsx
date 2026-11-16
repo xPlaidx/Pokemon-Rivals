@@ -61,7 +61,7 @@ export const itemFiles = {
   ticket: "eon_ticket",
 };
 // TMs use the disc tinted by the move's type; vitamins their own bottles (from pokeemerald).
-for (const [id, i] of Object.entries(ITEMS)) if (i.kind === "tm") itemFiles[id] = `tm_${i.moveType.toLowerCase()}`;
+for (const [id, i] of Object.entries(ITEMS)) if (i.kind === "tm" || i.kind === "hm") itemFiles[id] = `${i.kind}_${i.moveType.toLowerCase()}`;
 Object.assign(itemFiles, { hpup: "hp_up", protein: "protein", iron: "iron", calcium: "calcium", zinc: "zinc", carbos: "carbos" });
 export function ItemIcon({ id, size = 32 }) {
   return (

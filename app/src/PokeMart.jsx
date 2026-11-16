@@ -53,6 +53,29 @@ export function MoneyPill({ money, simulated, onClick, className = "" }) {
   );
 }
 
+// Pokédollars (left) and expedition tickets (right), the same size in every heading.
+export function WalletPills({ player: p, onMart, onTickets, className = "" }) {
+  const TicketTag = onTickets ? "button" : "span";
+  return (
+    <span className={`wallet-pills ${className}`.trim()}>
+      <MoneyPill money={p?.money} simulated={p?.simulated} onClick={onMart} className="header-pill" />
+      <TicketTag
+        type={onTickets ? "button" : undefined}
+        className="ticket-pill header-pill"
+        disabled={onTickets ? !!p?.simulated : undefined}
+        onClick={onTickets}
+        aria-label={`${p?.simulated ? "Unlimited" : p?.tickets ?? 0} expedition tickets${onTickets ? ", buy more in the Poké Mart" : ""}`}
+      >
+        <Icon name="ticket" size={18} />
+        <b>
+          {p?.simulated ? "∞" : <span style={p?.tickets === 0 ? { color: "var(--error, #f24444)" } : undefined}>{p?.tickets ?? 0}</span>}
+          {!p?.simulated && <span className="ticket-max">/10</span>}
+        </b>
+      </TicketTag>
+    </span>
+  );
+}
+
 export default function PokeMart({ player: p, busy, blocked, onBlocked, back, backLabel = "Back", initialSection = "all", onBuy, onSell }) {
   const sections = martView(p);
   const [tab, setTab] = useState(TABS.some((t) => t.id === initialSection) ? initialSection : "all");
@@ -75,7 +98,9 @@ export default function PokeMart({ player: p, busy, blocked, onBlocked, back, ba
     const cap = it.id === "ticket" ? 10 : 99;
     const max = Math.max(0, Math.min(it.remaining, cap - it.owned, unlimited ? 99 : Math.floor(money / it.price)));
     const reason =
-      it.owned >= cap
+      unlimited && it.id === "ticket"
+        ? null
+        : it.owned >= cap
         ? it.id === "ticket"
           ? "You hold 10"
           : "Bag full"
@@ -95,7 +120,7 @@ export default function PokeMart({ player: p, busy, blocked, onBlocked, back, ba
           <Icon name="bag" size={26} />
           Poké Mart
         </h1>
-        <MoneyPill money={money} simulated={unlimited} />
+        <WalletPills player={p} />
       </header>
       <nav className="mart-tabs" aria-label="Poké Mart sections">
         {TABS.map((t) => (
@@ -110,10 +135,12 @@ export default function PokeMart({ player: p, busy, blocked, onBlocked, back, ba
             const { max, reason } = buyable(it);
             const poor = !it.lock && !unlimited && money < it.price;
             return (
-              <li key={it.id} className={`mart-row${it.lock ? " is-locked" : ""}`} data-item-id={it.id}>
-                <ItemIcon id={it.id} size={32} />
+              <li key={it.id} className={`panel inventory-item mart-card${it.lock ? " is-locked" : ""}`} data-item-id={it.id}>
+                <ItemIcon id={it.id} size={40} />
                 <div className="mart-row-text">
-                  <strong>{it.name}</strong>
+                  <strong>
+                    {it.name} - <span className={`mart-price${poor ? " is-short" : ""}`}>{formatMoney(it.price)}</span>
+                  </strong>
                   <small>
                     {it.lock ? (
                       <span className="mart-lock">
@@ -121,8 +148,7 @@ export default function PokeMart({ player: p, busy, blocked, onBlocked, back, ba
                       </span>
                     ) : (
                       <>
-                        <span className={`mart-price${poor ? " is-short" : ""}`}>{formatMoney(it.price)}</span>
-                        {it.owned > 0 && !(unlimited && it.id === "ticket") && <span> · Have {it.owned}</span>}
+                        <span>×{unlimited && it.id === "ticket" ? "∞" : it.owned}</span>
                         {it.limit && <span> · {it.limit}</span>}
                         {reason && <span> · {reason}</span>}
                       </>
@@ -149,14 +175,13 @@ export default function PokeMart({ player: p, busy, blocked, onBlocked, back, ba
         <ul className="mart-list" aria-label="Sell">
           {!sellRows.length && <li className="muted mart-empty">Nothing to sell. Items sell for half their price.</li>}
           {sellRows.map((r) => (
-            <li key={r.id} className="mart-row" data-item-id={r.id}>
-              <ItemIcon id={r.id} size={32} />
+            <li key={r.id} className="panel inventory-item mart-card" data-item-id={r.id}>
+              <ItemIcon id={r.id} size={40} />
               <div className="mart-row-text">
-                <strong>{r.name}</strong>
-                <small>
-                  <span className="mart-price">{formatMoney(sellPrice(r.id))}</span>
-                  <span> · Have {r.owned}</span>
-                </small>
+                <strong>
+                  {r.name} - <span className="mart-price">{formatMoney(sellPrice(r.id))}</span>
+                </strong>
+                <small>×{r.owned}</small>
               </div>
               <button
                 className="btn secondary mart-buy"

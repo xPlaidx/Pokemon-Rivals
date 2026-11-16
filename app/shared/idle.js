@@ -35,6 +35,8 @@ import { valuesFor } from "./pokemon-details.js";
 import { catchChance } from "./economy.js";
 import { storageSlots } from "./storage.js";
 import { addMoney, loseMoney, wildPrize, trainerPrize, IDLE_LOSS_SHARE } from "./money.js";
+import { findTM } from "./mart.js";
+import { adjustFriendship, friendshipOf } from "./friendship.js";
 import {
   pickIdleTrainer,
   displayName,
@@ -217,6 +219,7 @@ function asSet(c, dex) {
     nature: c.nature || "Serious",
     ivs: c.ivs,
     evs: c.evs,
+    happiness: friendshipOf(c),
     shiny: !!c.shiny,
   };
 }
@@ -471,6 +474,8 @@ export function settleIdle(
         const foundItem = discoverItem(draft, lootRand, true);
         if (foundItem)
           summary.items[foundItem] = (summary.items[foundItem] || 0) + 1;
+        const tm = findTM(draft, lootRand, true);
+        if (tm) summary.items[tm] = (summary.items[tm] || 0) + 1;
         // Foragers (Grass, Water and Bug) can turn up a second find.
         if (bonus.find > 0 && lootRand(100) < Math.round(bonus.find * 100)) {
           const extra = discoverItem(draft, lootRand, true);
@@ -683,6 +688,10 @@ export function settleIdle(
       live.heldItem = null;
     for (const { xp, encounter, conscious } of earned[c.id])
       gainExperience(draft, live, xp, summary.evolutions, encounter, conscious);
+    // Friendship: the expedition counts as walking (a 50% chance of +1 for every 4 encounters), and a
+    // Pokémon that fainted out there loses a little.
+    for (let i = 0; i < Math.floor(summary.encounters.length / 4); i++) adjustFriendship(live, "walking", lootRand);
+    if (conditions[c.id]?.hp <= 0) adjustFriendship(live, "faintSmall");
     // What the expedition left is what the Pokémon has now (and recovers from).
     const k0 = s.start?.[c.id];
     const changed =
