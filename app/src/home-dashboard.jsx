@@ -1037,13 +1037,22 @@ export function HomeDashboard({
   const sizeOf = (id) => FULL_ONLY.includes(id) ? "full" : layout.sizes[id] || (DEFAULT_HALF.includes(id) ? "half" : "full");
   const ordered = sequence.filter((id) => hasContent(id) && !isOff(id)).map((id) => [id, labels[id], cardNodes[id]]);
   const hiddenCards = sequence.filter((id) => isOff(id) && (layout.hidden.includes(id) || hasContent(id))).map((id) => [id, labels[id]]);
-  // Two half-width cards in a row share the row; a half card with no half neighbour stays full width.
+  // Two half-width cards share a row. A half card with no half neighbour pairs with the next half card further
+  // down, so saving a tile as Half always shows it half width whenever another Half card exists.
   const rows = [];
+  const paired = new Set();
   for (let i = 0; i < ordered.length; i++) {
-    if (sizeOf(ordered[i][0]) === "half" && i + 1 < ordered.length && sizeOf(ordered[i + 1][0]) === "half") {
-      rows.push([ordered[i], ordered[i + 1]]);
-      i++;
-    } else rows.push([ordered[i]]);
+    if (paired.has(i)) continue;
+    if (sizeOf(ordered[i][0]) === "half") {
+      let j = i + 1;
+      while (j < ordered.length && (paired.has(j) || sizeOf(ordered[j][0]) !== "half")) j++;
+      if (j < ordered.length) {
+        paired.add(j);
+        rows.push([ordered[i], ordered[j]]);
+        continue;
+      }
+    }
+    rows.push([ordered[i]]);
   }
   const reorder = (from, to) => {
     const ids = ordered.map((x) => x[0]);

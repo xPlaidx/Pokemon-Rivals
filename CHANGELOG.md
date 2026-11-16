@@ -2,6 +2,15 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.45 (Nov 16, 2026)
+
+- The Home greeting scrolls away with the page instead of staying under the header.
+- A Home card saved as Half now always shows half width, pairing with the next Half card.
+- The Research card lines up with the other Home cards.
+- Pokémon details: Trainer, Nature, Ability and the rest are pills under the picture.
+- The Pokémon you're hunting shows larger on the Explore button.
+- The first time you turn on Hunt Mode, a short popup explains how it works.
+
 ## Beta 0.1.44 (Nov 16, 2026)
 
 - The Poké Mart search field slides in and out within the toolbar, with a fixed position for the toggle and item list.

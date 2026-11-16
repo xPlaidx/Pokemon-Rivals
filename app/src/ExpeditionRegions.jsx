@@ -695,7 +695,7 @@ export default function ExpeditionRegions({
                 <Icon name="journal" size={16} /> Idle
               </button>
               <button
-                className="btn secondary"
+                className={`btn secondary${huntMode && player?.huntTarget ? " area-hunt-go" : ""}`}
                 disabled={busy || locked}
                 onClick={() =>
                   encounter ? onBlocked?.() : onExplore(area.id, chosenMethod)
@@ -704,7 +704,7 @@ export default function ExpeditionRegions({
               >
                 {huntMode && player?.huntTarget ? (
                   <>
-                    <Sprite species={player.huntTarget} size={20} /> {speciesLabel(player.huntTarget)}
+                    <Sprite species={player.huntTarget} size={48} /> {speciesLabel(player.huntTarget)}
                   </>
                 ) : (
                   <>

@@ -478,8 +478,20 @@ function App() {
     !!p?.huntTarget &&
     chainCountFor(p) > 0 &&
     String(p.encounter?.species || "").toLowerCase() === String(p.huntTarget).toLowerCase();
+  const [huntIntro, setHuntIntro] = useState(false);
+  const closeHuntIntro = () => {
+    setHuntIntro(false);
+    try {
+      localStorage.setItem("rivals.huntIntroSeen", "1");
+    } catch {}
+  };
   const setHuntMode = (on) => {
     setHuntModeState(on);
+    if (on) {
+      try {
+        if (!localStorage.getItem("rivals.huntIntroSeen")) setHuntIntro(true);
+      } catch {}
+    }
     try {
       localStorage.setItem("rivals.huntMode", on ? "on" : "off");
     } catch {}
@@ -4963,6 +4975,24 @@ function App() {
               >
                 Reset account
               </Button>
+            </div>
+          </SwipePage>
+        </div>
+      )}
+      {huntIntro && (
+        <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && closeHuntIntro()}>
+          <SwipePage back={closeHuntIntro} className="panel modal" role="dialog" aria-modal="true" aria-labelledby="hunt-intro-title">
+            <span className="eyebrow">HUNT MODE</span>
+            <h2 id="hunt-intro-title">Battle after battle, no detours</h2>
+            <ul className="hunt-intro-list">
+              <li>Tap Explore (or your target's button) and the next wild battle starts right after the last one, so you can keep a shiny chain going.</li>
+              <li>Catch and result screens are skipped while you hunt.</li>
+              <li>Only catching your target keeps the chain. Knocking it out, running or catching something else ends it, and you'll be told.</li>
+              <li>Hunt a different Pokémon or leave to a place it can't be found, and the game asks first.</li>
+              <li>Turn Hunt Mode off from the toggle by Explore at any time.</li>
+            </ul>
+            <div className="button-row">
+              <Button autoFocus onClick={closeHuntIntro}>Got it</Button>
             </div>
           </SwipePage>
         </div>

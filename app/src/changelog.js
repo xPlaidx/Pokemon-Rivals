@@ -3,6 +3,17 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.45",
+    items: [
+      "The Home greeting scrolls away with the page instead of staying under the header.",
+      "A Home card saved as Half now always shows half width, pairing with the next Half card.",
+      "The Research card lines up with the other Home cards.",
+      "Pokémon details: Trainer, Nature, Ability and the rest are pills under the picture.",
+      "The Pokémon you're hunting shows larger on the Explore button.",
+      "The first time you turn on Hunt Mode, a short popup explains how it works.",
+    ],
+  },
+  {
     version: "0.1.44",
     items: [
       "Poké Mart search slides within its own row and stays aligned with the item list.",

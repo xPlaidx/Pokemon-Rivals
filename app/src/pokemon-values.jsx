@@ -79,6 +79,39 @@ export function PokemonValues({
         </div>
         {actions && <div className="pokemon-hero-actions">{actions}</div>}
       </div>
+      <div className="values-pills">
+        {[
+          // A traded Pokémon keeps its first trainer's name (c.ot).
+          ["Trainer", c.ot || owner],
+          ["Nature", c.nature],
+          ["Ability", c.ability],
+          // Pokérus (Emerald): shown while infected and after; either way it doubles the EVs it gains.
+          ...(c.pokerus
+            ? [
+                [
+                  "Pokérus",
+                  Date.now() < c.pokerus.until
+                    ? "Infected · double EVs"
+                    : "Cured · still double EVs",
+                ],
+              ]
+            : []),
+          ...(!onHeldItem
+            ? [["Held item", ITEMS[c.heldItem]?.name || "None"]]
+            : []),
+          [
+            "Experience",
+            c.level === 100 ? "Max level" : `${c.xp} / ${experienceNeeded(c)}`,
+          ],
+          ["Height", `${c.height} m`],
+          ["Weight", `${c.weight} kg`],
+        ].map(([label, value]) => (
+          <span className="values-pill" key={label}>
+            <small>{label}</small>
+            <strong>{value}</strong>
+          </span>
+        ))}
+      </div>
       {onNickname && editingNickname && (
         <div className="nickname-control">
           <form
@@ -114,39 +147,6 @@ export function PokemonValues({
           </form>
         </div>
       )}
-      <dl className="values-facts">
-        {[
-          // A traded Pokémon keeps its first trainer's name (c.ot).
-          ["Original trainer", c.ot || owner],
-          ["Nature", c.nature],
-          ["Ability", c.ability],
-          // Pokérus (Emerald): shown while infected and after; either way it doubles the EVs it gains.
-          ...(c.pokerus
-            ? [
-                [
-                  "Pokérus",
-                  Date.now() < c.pokerus.until
-                    ? "Infected · double EVs"
-                    : "Cured · still double EVs",
-                ],
-              ]
-            : []),
-          ...(!onHeldItem
-            ? [["Held item", ITEMS[c.heldItem]?.name || "None"]]
-            : []),
-          [
-            "Experience",
-            c.level === 100 ? "Max level" : `${c.xp} / ${experienceNeeded(c)}`,
-          ],
-          ["Height", `${c.height} m`],
-          ["Weight", `${c.weight} kg`],
-        ].map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
       {(onHeldItem || onMoves) && (
         <div className="detail-links">
           {onMoves && (

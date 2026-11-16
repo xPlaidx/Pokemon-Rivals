@@ -11718,3 +11718,26 @@ html body .wallet-heading .wallet-pills > .ticket-pill.header-pill { margin-inli
 @media (prefers-reduced-motion: reduce) {
   .mart-toolbar-content > * { transition: none; }
 }
+
+/* Home greeting scrolls away with the page instead of sticking under the header */
+.compact-home .dashboard-heading { position: static; z-index: auto; background: transparent; }
+
+/* Research card: same padding and top-aligned layout as the other Home cards */
+.iphone-home .adaptive-home .home-research-row > button.panel.research-summary {
+  padding: 20px;
+  min-height: 0;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+/* Pokémon details: trainer, nature, ability and the rest as pills under the hero */
+.values-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.values-pill { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--well, rgba(255,255,255,.06)); border: 1px solid var(--line); font-size: 0.82rem; line-height: 1.2; max-width: 100%; }
+.values-pill small { color: var(--muted); font-size: 0.7rem; font-weight: 650; letter-spacing: .03em; text-transform: uppercase; }
+.values-pill strong { font-weight: 650; overflow-wrap: anywhere; }
+
+/* Hunting: the target's picture replaces the Explore icon, bigger */
+.area-actions > .btn.area-hunt-go { padding-block: 0; min-height: 56px; overflow: visible; }
+.area-actions > .btn.area-hunt-go .sprite, .area-actions > .btn.area-hunt-go img, .area-actions > .btn.area-hunt-go canvas { margin-block: -4px; }
+.hunt-intro-list { margin: 8px 0 14px; padding-left: 18px; display: grid; gap: 8px; font-size: 0.9rem; color: var(--muted); }
+.area-actions > .btn.area-hunt-go svg { width: 48px !important; height: 48px !important; flex: 0 0 auto; }
