@@ -4,24 +4,25 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Next up
 
-- **Friend challenge notifications.** The one iPhone notification not built yet: it needs the game server to send it.
-- **Accounts and online play.** Finish sign-in and registration: a server address setting, sessions that survive restarts and app launches, case-insensitive usernames, change password and delete account, and secure hosting (HTTPS).
-- **Friend battles.** Level-50 battles with no rewards, your own validated party or rental teams, and a win/loss record (overall and against each opponent) kept on the server.
-- **Balance passes.** Ticket prices and limits, Poké Ball income, level caps and reward numbers are first guesses and will be tuned from play.
+- **Real FireRed region art.** Location pictures are rendered from stand-in Emerald maps (the Pewter Gym picture is Rustboro's Gym). The next pass rebuilds Kanto's pictures from the FireRed cartridge data, and prepares the same pipeline for Johto and Hoenn.
+- **Accounts and online play.** Finish sign-in and registration for people outside the invited testers: sessions that survive restarts, change password, and secure hosting.
+- **Balance passes.** Ticket prices and limits, Poké Ball income, level caps and reward numbers are still tuned from play.
 
 ## Planned
 
-- **More regions.** Johto and Hoenn are in the app as "Coming soon".
-- **More Kanto story.** More of the Kanto story, such as the Safari Zone. (Route trainer and Gym leader rematches with stronger teams are already in the game.)
-- **More quests.** More quest goals and counters, and more legendary research. (The larger daily and weekly pool, Oak requests and seven chains are already in the game.)
+- **More regions.** Johto and Hoenn are in the app as "Coming soon". When they arrive you will pick which region the Home Up Next card follows.
+- **More Kanto story and quests.** More goals and counters, and more legendary research.
 - **Sturdier saves.** Move the on-device save out of web storage into a native file, and optionally upload daily backups for signed-in players.
-- **More polish.** Further animation, sound and art passes.
+- **More polish.** Further animation, sound and art passes, including the Pokémon send-out and battle introduction.
 
 ## Recently shipped
 
-- **Eggs** (0.0.61): hatch with real time plus wins, four rarities, breeding, incubators from Oak, and selling to Oak.
-- **iPhone notifications** (0.0.61).
-- **Gym trainers, the Elite Four run, lasting HP on idle expeditions, Oak requests and a bigger quest pool** (0.0.59 and 0.0.60).
+- **Cartridge-style battle introduction** (0.1.29): trainers slide in, throw their Poké Ball in an arc, and the Pokémon grows out of the ball.
+- **Customize Home** (0.1.18 to 0.1.29): drag cards, Full or Half width, and new Eggs, Pokédex and Friends cards.
+- **Expedition Party and type bonuses** (0.1.18 to 0.1.24): pick up to 6 Pokémon from your collection, with cartridge-style Exp. Share EXP.
+- **Friends, friend battles and push notifications** (0.1.12 to 0.1.18).
+- **Safari Zone**, **shiny hunting quiet mode**, **Kanto search** and **first-time tips** (0.1.16 to 0.1.27).
+- **Eggs** (0.0.61), **iPhone notifications** (0.0.61), **Gym trainers, the Elite Four run and Oak requests** (0.0.59 and 0.0.60).
 
 ## Ideas being considered
 

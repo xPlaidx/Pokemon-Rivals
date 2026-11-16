@@ -11084,3 +11084,38 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
   stroke: currentColor;
 }
 :root .battle-tabs button.active { opacity: 1 !important; }
+
+/* Eggs card: each incubator is a progress ring around its egg with the percentage under it. */
+.home-incubator { padding: 8px 2px 7px; gap: 3px; }
+.home-incubator-ring { position: relative; display: grid; place-items: center; width: 100%; max-width: 46px; aspect-ratio: 1; justify-self: center; }
+.home-incubator { grid-template-columns: minmax(0, 1fr); }
+.home-cell .home-incubator-info { font-size: 0.66rem; }
+.home-cell .home-incubator.empty .home-incubator-info { visibility: hidden; height: 0; }
+.home-incubator-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.home-incubator-ring .track { fill: none; stroke: color-mix(in srgb, var(--muted) 28%, transparent); stroke-width: 3.5; }
+.home-incubator-ring .fill { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
+.home-incubator .egg-art { width: 58% !important; height: 58% !important; }
+.home-incubator-info { font-size: 0.78rem; font-weight: 800; color: var(--text); }
+.home-incubator.empty .home-incubator-info { color: var(--muted); font-weight: 600; }
+.home-incubator.empty { border: 1.5px dashed var(--line); min-height: 0; }
+.home-cell .home-incubator-info { display: block; font-size: 0.7rem; }
+.home-eggs:not(.home-cell *) .home-incubator { padding-bottom: 8px; }
+
+/* Pokédex card: ring + counts on top, a mosaic of all 151 entries below (caught / seen / not yet seen). */
+.home-dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6px, 1fr)); gap: 2px; margin-top: 8px; }
+.home-dex-grid i { aspect-ratio: 1; border-radius: 2px; background: color-mix(in srgb, var(--muted) 22%, transparent); }
+.home-dex-grid i[data-state="seen"] { background: color-mix(in srgb, var(--accent) 38%, var(--well)); }
+.home-dex-grid i[data-state="caught"] { background: var(--accent); }
+.home-dex-count strong small { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.home-dex-ring { width: 50px; height: 50px; }
+.home-dex-body { gap: 10px; }
+.home-dex-count strong { font-size: 1.35rem; white-space: nowrap; display: block; }
+.home-dex-count strong small { display: block; font-size: 0.72rem; font-weight: 600; margin-top: -2px; }
+.home-dex .home-dex-grid { width: 100%; justify-self: stretch; align-self: start; }
+.home-dex-count small { white-space: nowrap; }
+/* Eggs: the incubator tiles stretch to the card's height so the space is used, with the egg and percentage centered. */
+.home-eggs { display: flex; flex-direction: column; }
+.home-eggs .home-incubators { flex: 1; align-items: stretch; }
+.home-eggs .home-incubator { align-content: center; }
+.home-eggs .home-incubators { align-items: center; align-content: center; }
+.home-eggs .home-incubator { min-height: 84px; align-content: center; }

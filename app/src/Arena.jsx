@@ -201,12 +201,23 @@ export default function Arena({
         }
         this.paint();
         if (!this.load.isLoading()) this.reveal();
+        // Cartridge opening: each trainer slides in from their own edge before anyone is sent out.
+        const slideIn = this.intro && !this.reduced ? 650 : 0;
+        if (slideIn)
+          for (const who of ["self", "opponent"]) {
+            const sprite = this.trainerSprites?.[who];
+            if (!sprite) continue;
+            const home = sprite.x;
+            sprite.setX(who === "self" ? -150 : 870);
+            this.tweens.add({ targets: sprite, x: home, duration: slideIn, ease: "Cubic.easeOut" });
+          }
         if (this.intro) {
           this.pending.push(
             { kind: "entry", target: "opponent" },
             { kind: "entry", target: "self" },
           );
-          this.playNext();
+          if (slideIn) this.time.delayedCall(slideIn + 150, () => this.playNext());
+          else this.playNext();
         } else this.playNext();
         this.catchListener = (event) => this.capture(event.detail);
         window.addEventListener("rivals:throw-ball", this.catchListener);
@@ -605,6 +616,11 @@ export default function Arena({
             playCry(mon.species);
             if (!this.reduced && !wild) a.setScale(0.1);
             a.setVisible(true).setAlpha(1);
+            // The cartridge shows a pink-white silhouette that grows out of the ball, then fills in with color.
+            if (!this.reduced && !wild) {
+              a.setTint(0xf7b6d6);
+              this.time.delayedCall(260, () => a.active && a.clearTint());
+            }
             if (who === "opponent") this.playEntryFrames(mon, a);
             if (!this.reduced && !wild) {
               this.tweens.add({
@@ -622,8 +638,10 @@ export default function Arena({
           // bursts open; the trainer then walks off while the Pokémon appears.
           const trainer = e.kind === "entry" ? this.trainerSprites?.[who] : null;
           const mine = who === "self";
-          const release = mine ? 480 : 320, // when the ball leaves the hand
-            leave = mine ? 330 : 200; // the trainer is already stepping out of the way when the ball leaves the hand
+          // Measured from the cartridge: the trainer winds up and starts sliding off at once, the arm swings through
+          // about 0.2 s later and the ball leaves the hand while the trainer is still half on screen.
+          const release = mine ? 200 : 220, // when the ball leaves the hand
+            leave = 0; // the trainer starts sliding away immediately
           const trainerLead = trainer && !this.reduced && !wild ? (mine ? 550 : 360) : 0;
           // When the next event may start: after the ball lands, the Pokémon pops out and its cry plays.
           let settle = null;
@@ -637,7 +655,7 @@ export default function Arena({
               // Every beat is measured from the same start as the ball (after any recall), so the arm,
               // the ball and the sound always line up.
               if (mine)
-                for (const [frame, at] of [[1, 220], [2, release], [3, release + 140]])
+                for (const [frame, at] of [[1, 0], [2, release], [3, release + 150]])
                   this.time.delayedCall(
                     recallDelay + at,
                     () => trainer.active && trainer.setFrame(frame),
@@ -646,12 +664,31 @@ export default function Arena({
                 targets: trainer,
                 x: mine ? -110 : 830,
                 delay: recallDelay + leave,
-                duration: 650,
-                ease: "Linear",
+                duration: 480,
+                ease: "Quad.easeIn",
                 onComplete: () => {
                   trainer.destroy();
                   delete this.trainerSprites[who];
                   delete this.trainerStanding[who];
+                },
+              });
+            }
+            if (trainer && !this.reduced) {
+              // A short motion-blur trail while the trainer slides off.
+              const tex = who === "self" ? "trainer-back" : "trainer-front";
+              this.time.addEvent({
+                delay: 40,
+                startAt: -(recallDelay + leave + 40),
+                repeat: 7,
+                callback: () => {
+                  if (!trainer.active) return;
+                  const ghost = this.add
+                    .sprite(trainer.x, trainer.y, tex, trainer.frame.name)
+                    .setOrigin(0.5, 1)
+                    .setDisplaySize(192, 192)
+                    .setDepth(4)
+                    .setAlpha(0.3);
+                  this.tweens.add({ targets: ghost, alpha: 0, duration: 140, onComplete: () => ghost.destroy() });
                 },
               });
             }
@@ -666,30 +703,28 @@ export default function Arena({
               .setDisplaySize(36, 36)
               .setDepth(6)
               .setAlpha(0);
-            // A short, natural lob: the height of the arc and the time in the air follow the distance to travel
-            // (the ball starts in the trainer's hand and lands where the Pokémon will stand).
-            const dist = Math.hypot(endX - startX, endY - startY),
-              apex = Math.max(18, Math.min(40, 10 + dist * 0.16)),
-              flight = Math.round(Math.max(330, Math.min(480, 250 + dist * 1.5)));
+            // The cartridge ball goes only a little up (the hand is already high), then falls like a dropped ball onto the
+            // spot where the Pokémon will stand, turning slowly as it drops.
+            const flight = 380;
             this.tweens.addCounter({
               from: 0,
               to: 1,
               delay: launch,
               duration: flight,
               onStart: () => {
-                // The ball leaves from wherever the hand is now, since the trainer is already walking off.
+                // The ball leaves from wherever the hand is now, since the trainer is already sliding off.
                 if (trainer?.active) { startX = trainer.x + handDx; startY = trainer.y + handDy; }
                 ball.setPosition(startX, startY).setAlpha(1);
               },
               onUpdate: (t) => {
-                const f = t.getValue();
+                const f = t.getValue(),
+                  kick = -(endY - startY) * 1.1;
                 ball.setPosition(
                   startX + (endX - startX) * f,
-                  // A parabola on top of the straight line: highest about midway, then falling onto the spot.
-                  startY + (endY - startY) * f - 4 * apex * f * (1 - f),
+                  // Constant gravity with a small upward push: peaks early (about a quarter of the way), then speeds up.
+                  startY + (endY - startY - kick) * f * f + kick * f,
                 );
-                // A gentle half turn in the air.
-                ball.setAngle(f * 180);
+                ball.setAngle(f * 270);
               },
               onComplete: () => {
                 ball.destroy();

@@ -3018,16 +3018,11 @@ function App() {
                                       {shortcuts.map((item, index) => {
                                         const [id, name, count] = item || [];
                                         const ball = isBall(id);
-                                        const catchBall = index === 0 && ball;
                                         return (
                                           <button
                                             key={index}
                                             className="btn battle-shortcut"
-                                            aria-label={
-                                              catchBall
-                                                ? `Catch · Throw ${name}`
-                                                : name || "Shortcut +"
-                                            }
+                                            aria-label={name || "Shortcut +"}
                                             disabled={
                                               busy ||
                                               presenting ||
@@ -3051,7 +3046,7 @@ function App() {
                                           >
                                             {item ? (
                                               <>
-                                                {catchBall ? "Catch" : name}{" "}
+                                                {name}{" "}
                                                 <ItemIcon id={id} size={20} />
                                               </>
                                             ) : (

@@ -19,10 +19,10 @@
 > **Private beta.** Pokémon Rivals is an unofficial fan project in active development. It is shared privately with testers and is not on the App Store. Features, numbers and screens change from build to build. See [Credits & legal](docs/CREDITS.md).
 
 <p align="center">
-  <img src="docs/images/01-home.jpg" width="190" alt="Home tab">
-  <img src="docs/images/05-battle.jpg" width="190" alt="Battle">
-  <img src="docs/images/04-location.jpg" width="190" alt="Location">
-  <img src="docs/images/06-journal.jpg" width="190" alt="Research Journal">
+  <img src="docs/images/01-home.jpg" width="190" alt="Home tab with Eggs, Pokédex, Party and Research cards">
+  <img src="docs/images/05-battle.jpg" width="190" alt="A wild battle">
+  <img src="docs/images/04-location.jpg" width="190" alt="A location page">
+  <img src="docs/images/11-expedition-party.jpg" width="190" alt="Choosing an Expedition Party">
 </p>
 
 ## What is it?
@@ -35,23 +35,30 @@ Pokémon Rivals takes the classic Kanto journey (starters, routes, wild encounte
 - **All 151 Kanto Pokémon.** Real encounter tables for 53 locations, grouped into chapters by Gym progress, with shiny hunting (a shiny chain and the Shiny Charm), evolutions, EXP Share, Rare Candy and held items.
 - **Trainers, Gyms and a rival.** 73 route trainers, 8 Gym leaders, the Elite Four and the Champion, and your rival Blue, with badges that open new locations.
 - **Free active play with lasting HP.** Wild encounters cost nothing and Poké Balls are the limit on catching. Pokémon keep the HP, PP and status a battle leaves them and recover over 30 minutes, with potions, drinks and a Pokémon Center Voucher to speed it up.
-- **Idle expeditions.** Send your team away for 4 hours and collect catches, EXP and items when you return.
+- **Idle expeditions.** Pick an Expedition Party of up to 6 Pokémon from your whole collection, choose which balls to bring and send them away for 4 hours. Pokémon whose types suit the place earn bonus EXP and perks, and EXP follows the cartridge's Exp. Share rules.
+- **Friend battles.** Add friends, then battle them with your own party or a rental team. They are just for fun, so they pay no rewards.
+- **Safari Zone.** A short active run with a step and ball limit, hidden finds and a Warden who rewards what you catch.
 - **Research & the Journal.** Daily and weekly objectives that grow with your level, quest chains, legendary investigations and milestones, plus Professor Oak's Lab with ten research projects and the Supply Exchange.
-- **Polish.** Haptics, interface sounds, confetti for big moments, springy animations, a Dynamic Island companion, Ocean (default) and nine other colour themes, tints, app icons, landscape layouts and automatic backups.
+- **Your Home, your way.** Customize Home lets you drag cards into any order and make them Full or Half width, with optional Eggs, Pokédex mosaic, Shiny hunt and Friends cards.
+- **Polish.** Haptics, interface sounds, confetti for big moments, springy animations, a Dynamic Island companion, Ocean (default) and nine other colour themes, 16 background colours, app icons that also show on phone notifications, 120 Hz on ProMotion iPhones, landscape layouts and automatic backups.
 
 <p align="center">
-  <img src="docs/images/02-party.jpg" width="150" alt="Party">
-  <img src="docs/images/03-kanto.jpg" width="150" alt="Kanto locations">
-  <img src="docs/images/07-pokedex.jpg" width="150" alt="Pokédex">
-  <img src="docs/images/09-bag.jpg" width="150" alt="Bag">
-  <img src="docs/images/08-supply-exchange.jpg" width="150" alt="Supply Exchange">
+  <img src="docs/images/02-party.jpg" width="130" alt="Party">
+  <img src="docs/images/03-kanto.jpg" width="130" alt="Kanto locations">
+  <img src="docs/images/10-idle-expedition.jpg" width="130" alt="Idle expedition plan">
+  <img src="docs/images/13-customize-home.jpg" width="130" alt="Customize Home">
+  <img src="docs/images/06-journal.jpg" width="130" alt="Research Journal">
+  <img src="docs/images/12-oaks-lab.jpg" width="130" alt="Professor Oak's Lab">
+  <img src="docs/images/08-supply-exchange.jpg" width="130" alt="Supply Exchange">
+  <img src="docs/images/07-pokedex.jpg" width="130" alt="Pokédex">
+  <img src="docs/images/09-bag.jpg" width="130" alt="Bag">
 </p>
 
 ## Get the app
 
 1. Send the project owner your iPhone's **UDID** privately (the [installation guide](docs/INSTALLATION.md#step-1-get-your-device-id-udid-and-send-it-to-the-owner) shows how to find it). The IPA only installs on registered devices.
 2. Open the [latest release](https://github.com/xPlaidx/Pokemon-Rivals/releases/latest) and download the `.ipa` file.
-3. Install it with **Sideloadly → Advanced Options → Normal Install**. See the [installation guide](docs/INSTALLATION.md) for every step and other methods.
+3. Install it with **Sideloadly → Advanced Options → Normal Install**. See the [installation guide](docs/INSTALLATION.md) for every step and other methods. Once it is installed, the app tells you when a new build is available.
 
 Requires iOS 15 or later (iPhone and iPad). Your progress is stored on your device, with automatic backups you can keep in iCloud Drive or Files.
 
@@ -69,7 +76,7 @@ Requires iOS 15 or later (iPhone and iPad). Your progress is stored on your devi
 
 ## Feedback and bugs
 
-In the app, go to **Settings → Feedback** to email a message with screenshots. You can also [open an issue](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose) here. Please include your build number (shown at the bottom of Settings, for example "Beta 0.1.06") and your iOS version.
+In the app, go to **Settings → Feedback** to email a message with screenshots. You can also [open an issue](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose) here. Please include your build number (shown at the bottom of Settings, for example "Beta 0.1.29") and your iOS version.
 
 ## Status
 

@@ -883,7 +883,7 @@ export default function ExpeditionRegions({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Place, Pokémon or trainer"
+            placeholder="Search Kanto"
           />
         </label>
         <AppSelect

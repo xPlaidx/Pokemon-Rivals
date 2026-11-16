@@ -1,9 +1,9 @@
 # Game guide
 
-How to play Pokémon Rivals. Numbers below are accurate for the current alpha and may change while the game is balanced. The in-app **Welcome tour** (Settings → Welcome tour) gives a short version of this page.
+How to play Pokémon Rivals. Numbers below are accurate for the current beta and may change while the game is balanced. The in-app **Welcome tour** (Settings → Welcome tour) gives a short version of this page.
 
 **Contents**
-[Getting started](#getting-started) · [The five tabs](#the-five-tabs) · [Battles](#battles) · [Catching](#catching-pokémon) · [Expeditions](#expeditions) · [Idle expeditions](#idle-expeditions) · [Tickets](#tickets) · [Trainers, Gyms and the rival](#trainers-gyms-and-your-rival) · [Level caps](#level-caps) · [Poké Balls](#poké-balls) · [Research](#research-the-journal-and-professor-oaks-lab) · [Shiny chain](#shiny-chain) · [Growing your team](#growing-your-team) · [HP, PP and healing](#hp-pp-and-healing) · [Items](#items) · [Settings](#settings) · [Backups](#backups) · [Accounts](#accounts-and-online-play)
+[Getting started](#getting-started) · [The five tabs](#the-five-tabs) · [Battles](#battles) · [Catching](#catching-pokémon) · [Expeditions](#expeditions) · [Safari Zone](#safari-zone) · [Idle expeditions](#idle-expeditions) · [Tickets](#tickets) · [Trainers, Gyms and the rival](#trainers-gyms-and-your-rival) · [Level caps](#level-caps) · [Poké Balls](#poké-balls) · [Research](#research-the-journal-and-professor-oaks-lab) · [Shiny chain](#shiny-chain) · [Growing your team](#growing-your-team) · [HP, PP and healing](#hp-pp-and-healing) · [Items](#items) · [Settings](#settings) · [Backups](#backups) · [Accounts](#accounts-and-online-play)
 
 ---
 
@@ -31,13 +31,21 @@ You pick a starter: **Bulbasaur**, **Charmander** or **Squirtle**. New players a
 
 | Tab | What you do there |
 | --- | --- |
-| **Home** | Your overview: a level cap strip, a Ready card when something is waiting, party, research points, Journal timers, shiny chain, and your Bag. A green dot on the Research or Journal card means something new has opened. The header shows Daily and Weekly quest rings (tap one for the Journal). Tap the trainer avatar for your **Trainer ID** card, or press and hold it to drag Home cards into a new order or hide them. |
+| **Home** | Your overview, with a time-of-day greeting. Cards for Battle Requests (when a friend wants to battle), the Up Next / Getting started guide, Party, Research, Journal, Goals, Shiny hunt, Bag and, if you add them, Eggs, Pokédex and Friends. A green dot on a card means something new has opened. The header shows Daily and Weekly quest rings (tap one for the Journal). Tap the trainer avatar for your **Trainer ID** card, or press and hold it to open **Customize Home** (see below). |
 | **Pokémon** | Your **Party** (six Pokémon) and your **Collection** (everything you've caught). Each card shows live HP and how long until it has recovered (see [HP, PP and healing](#hp-pp-and-healing)). Drag cards to reorder your team. Tap a Pokémon for stats, moves, held items and evolution info. |
 | **Pokédex** | All 151 Kanto Pokémon: seen, caught, habitats and details. Search by name or number. |
 | **Expeditions** | The world map. Pick a location to explore, battle trainers, or send an idle expedition. |
 | **Battle** | Practice battles, resuming a battle in progress, and friend battles. Press and hold this tab to jump to **Settings**. |
 
 At the top of every page you'll see your **ticket count**. Tap it to buy more at Professor Oak's Lab.
+
+### Customize Home
+
+<img src="images/13-customize-home.jpg" width="200" align="right" alt="Customize Home">
+
+Press and hold your trainer avatar on Home. Cards show in their real rows: **hold and drag a card by its title bar** to move it, tap **Full** or **Half** to resize it (two Half cards sit side by side), and tap the eye to hide it. **Party** and **Goals** are always full width. The **Eggs** card shows each incubator as a progress ring with its percentage, the **Pokédex** card shows your progress ring plus a mosaic of all 151 entries (caught, seen and not yet seen), and a Half **Bag** card shows your top 2 favorites. Eggs, Pokédex and Friends start hidden: add them here. **Reset** puts everything back.
+
+<br clear="right">
 
 ## Battles
 
@@ -47,7 +55,7 @@ Battles use the Generation III battle layout: your Pokémon at the bottom left, 
 - **Bag**: use healing items, battle items and berries (some items aren't allowed in friend battles).
 - **Pokémon**: switch to another team member.
 - **Run**: leave a wild battle. A confirmation protects you from leaving by accident.
-- **Catch**: throw a ball at a wild Pokémon. A shortcut button lets you choose which ball is on top.
+- **Shortcuts**: the pills beside the tabs throw a Poké Ball (shown by its name) or use an item in one tap. Pick what they hold in **Settings → Battle Settings**.
 
 After a win you get one **result card** that holds everything:
 
@@ -60,7 +68,7 @@ Prefer the older two-screen flow? Turn off **Single result card** in **Settings 
 
 Status effects are narrated ("fell asleep", "is fast asleep", "woke up", "is paralyzed", "is frozen", and so on). Research and milestone notices wait until the battle is over instead of interrupting it. Practice battles don't award progression rewards.
 
-**EXP Share** is built in: your active team members who didn't fight earn half of the EXP the fighters earn. Pokémon in storage earn none.
+**EXP follows the cartridge** (Generation III with the Exp. Share built in): a win's EXP is base EXP × the foe's level ÷ 7, then half of it is split among the Pokémon that fought and the other half among your whole standing party. Pokémon that have fainted earn nothing, and Pokémon in storage earn none. Trainer wins pay 1.5×, and **catching a wild Pokémon pays half** of what defeating it would. Idle expeditions use the same rules.
 
 Losing a wild or trainer battle costs nothing extra, but your Pokémon stay as hurt as the battle left them (see [HP, PP and healing](#hp-pp-and-healing)).
 
@@ -71,7 +79,9 @@ Losing a wild or trainer battle costs nothing extra, but your Pokémon stay as h
 - **First time you catch a species** pays 20 research points.
 - **A repeat catch** of an owned species pays 10 research points and 1 Rare Candy.
 - Only **one of each legendary** can be caught, and legendaries appear at their cartridge levels (Articuno, Zapdos and Moltres Lv. 50, Mewtwo Lv. 70, Mew Lv. 30).
-- Shiny catches burst into twinkling stars instead of confetti.
+- Shiny catches burst into twinkling stars instead of confetti. Shiny Pokémon wear a gold dual-sparkle mark.
+- A **Master Ball** catches instantly.
+- **Quiet shiny hunting.** After a few catches in a row of the Pokémon you are hunting, the game offers to skip the full Caught screen (a short notice shows instead) until you change location or stop tracking. A shiny always gets the full screen.
 - In wild battles, a small **Poké Ball** next to the opponent's name means you've already caught that species (gender doesn't matter).
 
 ## Expeditions
@@ -83,30 +93,41 @@ Open the **Expeditions** tab and choose **Kanto**. Johto and Hoenn are locked ("
 Each location page shows its scenery, the wild level range, and the encounter method (land, fishing and so on as you unlock rods and Surf). Tap **Explore** for a wild encounter, or **Idle** to send an [idle expedition](#idle-expeditions). Below that, **Area sightings** lists the Pokémon found there, and **Trainers** lists the trainers you can fight.
 
 - **Active exploring is free.** It never costs tickets. Your limit is Poké Balls.
-- 53 places are available, covering every location with wild Pokémon, the 8 Gyms and the Pokémon League.
+- 53 places are available, covering every location with wild Pokémon, the 8 Gyms and the Pokémon League. Location pictures are rendered from stand-in Emerald maps for now; real FireRed art is on the [roadmap](ROADMAP.md).
 - The Kanto list is grouped into **chapters** by Gym progress (for example "Route 3 to Cerulean Gym"). Your current chapter is open and earlier ones are collapsed; each chapter header shows how many places you have explored. A place counts as explored once you catch or beat a wild Pokémon there (a Gym once you earn its badge), and unexplored places say "Not explored yet".
 - Locations are locked behind **Gym badges** in story order. Locked places are hidden until you tap **Show locked** at the bottom of the list (or search for one); **Hide locked locations** puts them away again. A chapter that is fully locked shows a lock. Locked places show what to beat to open them. Newly opened places get a green **New** marker and a dot on the Expeditions tab.
 - A **badge case** at the top of the Kanto list shows your progress.
 - An **Up next** strip lists your pinned places first, then places you haven't visited, then places with the most to catch or beat. Open a location and tap **Pin** (top right of the scenery) to pin it.
 - Each location shows how many of its Pokémon you have **caught** (for example "Caught 4/6", turning green when complete) and how many **trainers** are left to fight.
-- Search by name, filter by kind, tap the **Poké Ball** button to see only places with Pokémon you haven't caught, and sort by **game order**, **recently visited** or **most to do**.
+- **Search Kanto** finds places by name, by the Pokémon that live there, and by the trainers and Gym leaders you'll meet there, and each result says why it matched. Locked places only appear when **Show locked** is on. One dropdown beside the search box sorts the list: **Game order**, **New Pokémon** (places with Pokémon you haven't caught), **Recently visited** or **Most to do**.
 
 <br clear="right">
 
+## Safari Zone
+
+The Safari Zone is a short active run instead of the usual Explore or Idle. **One ticket buys a run of 15 steps and 12 Safari Balls.** Every walk through the grass or cast of a line spends a step, and not every one finds a Pokémon: some turn up a hidden item (Great Balls, Rare Candy, a stone, research points and more) and some find nothing. Travelling to another area (Center, East, North or West) costs an extra step, and rustling grass favours rare Pokémon. There is no battle: you read each Pokémon's mood from cues such as "Eating" or "Looks ready to bolt" and decide how long to risk staying. The Warden rewards what you catch. The Safari Zone never builds or breaks your shiny chain.
+
 ## Idle expeditions
+
+<img src="images/11-expedition-party.jpg" width="200" align="right" alt="Choosing an Expedition Party">
 
 Idle expeditions let you progress while you're away.
 
-- Tap **Idle** on a location, choose how many **Poké Balls** and **Great Balls** to reserve (up to 24 total, Ultra Balls once unlocked), and start.
+- Tap **Idle** on a location. The plan screen has an **Expedition Party** button and **Balls to bring**.
+- **Expedition Party.** Choose **1 to 6 Pokémon** from your party *or your whole collection* (nobody is pre-selected, and at least one is required). The picker shows big tiles with each Pokémon's sprite, level and types, lists the ones that suit the place first with a **Good fit** tag, and has a search box when the list is long. The Pokémon you send are away from active play until the expedition ends or you tap **Recall team now**; the ones at home keep healing.
+- **Type bonus.** Each place favours certain wild types. Pokémon that match earn extra EXP, and Normal or Fighting, Grass, Water or Bug, and Psychic or Flying Pokémon each add a perk (better catch rate, extra finds, rarer Pokémon). The plan screen tells you which types suit the place.
+- **Balls to bring.** Poké Ball, Great Ball (and Ultra Ball once unlocked) steppers show how many you have left in the bag and count down as you add them, up to 24 in total. Unused balls come back. With no balls your party keeps battling but won't catch.
 - The expedition lasts **4 hours**: one wild encounter every ten minutes, up to 24. Your party battles automatically and catches are a little less effective than active play.
-- Your team heads out with the HP, PP and status it has right now, and HP and PP carry from one idle battle to the next. If your whole idle party faints, the expedition ends early. Nobody in the party recovers while an expedition is out, and an idle expedition can't start if every team member is out of energy.
-- Unused balls come back at the end. With no balls your party keeps battling but won't catch.
+- Your team heads out with the HP, PP and status it has right now, and HP and PP carry from one idle battle to the next. If the whole Expedition Party faints, the expedition ends early.
+- **EXP** follows the same cartridge rules as active play (see [Battles](#battles)), with your type bonus on top. Only standing Pokémon earn EXP, and a catch pays half.
 - **Idle catches never build or break your active shiny chain.** Your tracked Pokémon's chain boost still applies.
 - Some expeditions end with a trainer battle, resolved automatically.
 - Results arrive at the end in a summary, including a **Trainers fought** card that shows the trainer you faced, the result, rewards and their Pokémon. The Home tab shows the Pokémon caught so far on the running expedition.
 - An idle expedition uses **1 ticket**.
 
-A *Plan idle expedition* screen explains all this the first time. Tick **Don't show this again** to get a short **Start idle expedition** popup with just your balls. Turn the full explanation back on in **Settings → Battle**.
+A short first-time tip explains the screen. Tap the (i) button beside the title to read it again. The idle screens can't be swiped away by accident.
+
+<br clear="right">
 
 ## Tickets
 
@@ -186,9 +207,9 @@ Poké Balls are the real limit on catching:
 
 **Research points** come from catches, the Journal and idle expeditions. Open the **Research** card on Home to reach **Professor Oak's Lab**.
 
-**The Journal** (Home → Journal) has four tabs:
+**The Journal** (Home → Journal) has three tabs, **Daily**, **Weekly** and **Legendary**, and the **Goals** card holds your chains:
 
-- **Daily** and **Weekly** objectives: each shows **4 goals** drawn from a larger pool, such as catching a Water, Grass, Bug or Flying type, defeating Normal types, having an idle expedition catch a Pokémon, catching 8 different species or exploring a route, a town and a landmark. Only goals your Trainer level allows are drawn, one is always easy, and the set is picked by date, stays the same all day and avoids repeating yesterday's. Count goals (catch N, defeat N) and rewards grow with your level. Rewards are Poké Balls (Great Balls from Lv. 30), research points and party EXP, with Rare Candy on bigger goals from Lv. 40 and Ultra Balls (and weekly tickets) on the hardest. These always pay out in full. Reset times are shown in your own time zone.
+- **Daily** and **Weekly** objectives (reward chips show Poké Balls, research points and party EXP the same way everywhere): each shows **4 goals** drawn from a larger pool, such as catching a Water, Grass, Bug or Flying type, defeating Normal types, having an idle expedition catch a Pokémon, catching 8 different species or exploring a route, a town and a landmark. Only goals your Trainer level allows are drawn, one is always easy, and the set is picked by date, stays the same all day and avoids repeating yesterday's. Count goals (catch N, defeat N) and rewards grow with your level. Rewards are Poké Balls (Great Balls from Lv. 30), research points and party EXP, with Rare Candy on bigger goals from Lv. 40 and Ultra Balls (and weekly tickets) on the hardest. These always pay out in full. Reset times are shown in your own time zone.
 - **Chains** (on the **Goals** page, a card on Home) are long goals where each step opens after you claim the last: **Field Notes** (register Pokémon in the Pokédex), **Trailblazer** (explore new locations), **Gym Road** (earn badges), **Trainer Rank** (reach Trainer levels), **Away Team** (finish idle expeditions), **Trainer Circuit** (win trainer battles) **Shiny Hunter** (own shiny Pokémon), plus Oak's **Egg Study** (better egg odds) and **Incubator Trials** (Magma Armor, then Flame Body incubators, which hatch eggs faster). Each step pays more than the one before, with Ultra Balls on the later steps. Finishing Field Notes (all 151) earns the **Shiny Charm**, and rare healing items are chain rewards.
 - **Legendary** investigations for Articuno, Zapdos, Moltres, Mewtwo and Mew. Discover an investigation, finish its objectives, then finish its permit research to earn a **permit** (you hold one at a time). Permit research needs Gym badges: 6 for Articuno and Zapdos, 8 for Moltres, Mewtwo and Mew. A challenge costs 1 permit plus 1 ticket. After an unsuccessful attempt, a retry permit opens 24 hours later. Mewtwo's investigation counts Pokédex registrations.
 
@@ -223,7 +244,9 @@ Tap any item (in the Exchange, the Bag, rewards and finds) to read what it does.
 
 ## Shiny chain
 
-Pick a Pokémon to track from the **Shiny Chain** card on Home. Catching or defeating the tracked species in active play builds a chain that raises shiny odds. Idle expeditions use your tracked Pokémon's boost but never change the chain.
+Pick a Pokémon to track from the **Shiny hunt** card on Home. Catching or defeating the tracked species in active play builds a chain that raises shiny odds. Idle expeditions use your tracked Pokémon's boost but never change the chain. The card shows your **chain** and the exact odds ("1 in X per encounter").
+
+The odds climb with the chain, up to a chain of 40: 1 in 2048 with no chain, about 1 in 1100 at a chain of 20 and 1 in 100 at a chain of 40, where it stops growing (the Shiny Charm then makes it 1 in 50). Each encounter is rolled exactly, so the number on the card is the real odds.
 
 The **Shiny Charm** doubles your final shiny odds (1 in 2048 becomes 1 in 1024, and it stacks with the chain), in active play and on idle expeditions. Earn it by finishing the Field Notes chain; it then appears in the Bag's **Charm** category.
 
@@ -277,9 +300,9 @@ The top of Settings has your profile card and quick switches for **Interface sou
 
 | Section | Contents |
 | --- | --- |
-| **Game: Battle Settings** | Text speed, **Battle speed** (0.5x to 3x), haptic strength, battle border style and colour, catch and battle shortcuts, **Single result card**, and the idle plan popup. |
-| **Game: Notifications** | In-game notice toggles and durations, plus **App Notifications** for iPhone alerts: an idle expedition finishing, an egg ready to hatch, an egg waiting at the Day Care, new daily and weekly goals, Expedition tickets full, a trainer ready for a rematch, and a nudge after 3 days away. Each has its own switch, there are quiet hours (10 PM to 8 AM by default), and there is no daily limit. Tapping one opens the matching screen. |
-| **Look and feel: Appearance** | System, Light or Dark mode, **Color theme** (**Ocean** by default; also Emerald, Amethyst, Sunset, Ruby, Rose, Amber, Mint, Slate and Midnight), symbol tint, Liquid Glass and app icon. |
+| **Game: Battle Settings** | Text speed, **Battle speed** (0.5x to 3x), haptic strength, battle border style and colour, battle shortcuts, and **Single result card**. |
+| **Game: Notifications** | In-game notice toggles and durations, plus **App Notifications** for iPhone alerts: an idle expedition finishing, an egg ready to hatch, an egg waiting at the Day Care, new daily and weekly goals, Expedition tickets full, a trainer ready for a rematch, and a nudge after 3 days away. Each has its own switch, there are quiet hours (10 PM to 8 AM by default), and there is no daily limit. Tapping one opens the matching screen. Phone alerts the app schedules carry your chosen **app icon** as their picture. **New app versions** (on by default) notifies you when a new build is published, and **Send a test notification** checks that push works. |
+| **Look and feel: Appearance** | System, Light or Dark mode, **Color theme** (**Ocean** by default; also Emerald, Amethyst, Sunset, Ruby, Rose, Amber, Mint, Slate and Midnight), **Background color** (16 labeled colors), symbol tint, Liquid Glass and app icon. Text, buttons and highlights automatically keep strong contrast with whatever you pick. |
 | **Your data: Backup** | Backup folder, daily backups, back up now, export a copy, restore. |
 | **Help** | **What's New** (notes for the latest builds), **Welcome tour** (replay the introduction) and **Feedback** (email with screenshots). |
 
@@ -296,6 +319,7 @@ The app makes a **daily backup** the first time you open it each day and keeps t
 Guest and Simulated play is fully offline, and a fresh install works with no server. **Accounts and friend battles** need a Rivals game server, which is not public. If you were given a server address by the project owner, accounts offer:
 
 - Usernames of 3 to 24 letters, numbers or underscores, and passwords of 10 to 128 characters.
-- Friend battles with challenge codes and rental teams.
+- Friends: add a friend by trainer name, see who is online, and open their trainer card (level, badges, Pokémon owned, your record against them). A friend's request shows on Home with **Battle** and **Decline** buttons.
+- **Friend battles** are just for fun: tap **Battle**, choose **Party** (pick up to 3 Pokémon) or **Rental**, and play. They pay no tickets, EXP or items.
 
 Account creation and the server address setting are still being finished, so guest play is the recommended way to test today.

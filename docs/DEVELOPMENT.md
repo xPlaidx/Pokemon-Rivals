@@ -41,9 +41,11 @@ How Pokémon Rivals is built. The app (frontend), the game server (backend) and 
 
 ## Versioning
 
-Versions are **three whole numbers**: alpha builds are `0.0.x` (0.0.39, 0.0.40, …), betas will be `0.x.x` and final releases `x.x.x` (1.0.0 and up). Each part can have several digits. Earlier alphas used two decimals (`0.01` to `0.38`). Every IPA gets the next number. `MARKETING_VERSION` holds the version and `CURRENT_PROJECT_VERSION` is a separate, always increasing build counter. Each build adds an entry to the in-app changelog (`src/changelog.js`), which powers the **What's Changed** popup.
+Versions are **three whole numbers**: alpha builds were `0.0.x` (0.0.39 and up), betas are `0.x.x` (0.1.00 and up) and final releases will be `x.x.x` (1.0.0 and up). Each part can have several digits. Earlier alphas used two decimals (`0.01` to `0.38`). Every IPA gets the next number. `MARKETING_VERSION` holds the version and `CURRENT_PROJECT_VERSION` is a separate, always increasing build counter. Each build adds an entry to the in-app changelog (`src/changelog.js`), which powers the **What's Changed** popup.
 
 ## Building an IPA
+
+`scripts/release-to-edith.sh --release <version>` does all of this in one command (build, Ad Hoc signing, GitHub release and the over-the-air install page); see `docs/RELEASING.md` in `app/`. The manual steps are:
 
 1. Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `ios/App/App.xcodeproj/project.pbxproj`.
 2. Add the build's entry to `src/changelog.js`.
@@ -69,7 +71,7 @@ Versions are **three whole numbers**: alpha builds are `0.0.x` (0.0.39, 0.0.40, 
    `export-options.plist` uses `<key>method</key><string>ad-hoc</string>`, the team ID and `signingStyle` automatic (or `manual` with the profile name `Pokemon Rivals`, the distribution certificate's SHA-1 as `signingCertificate` and the bundle ID `dev.rivals.prototype` in `provisioningProfiles`). Friends install the result with Sideloadly's **Normal Install**, which keeps this signature.
 
 5. Verify: version and build in `Info.plist`, `codesign --verify --deep --strict`, and compare the app's web files with `dist/`.
-6. Publish a GitHub release (tag `v0.0.NN`) with the IPA attached and the changelog as the notes.
+6. Publish a GitHub release (tag `v0.1.NN`) with the IPA attached and the changelog as the notes.
 
 ## Running locally
 

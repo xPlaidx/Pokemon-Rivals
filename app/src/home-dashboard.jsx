@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { speciesLabel } from "../shared/game-data.js";
+import { speciesLabel, speciesData } from "../shared/game-data.js";
 import { createPortal } from "react-dom";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { ITEMS } from "../shared/items.js";
@@ -956,15 +956,19 @@ export function HomeDashboard({
               const x = inside[i];
               return x ? (
                 <span className="home-incubator" data-ready={x.s.ready} key={x.egg.id ?? i}>
-                  <EggArt tier={x.egg.tier} size={26} />
-                  <span className="home-mini-bar" aria-hidden="true"><i style={{ width: `${Math.round(x.s.progress * 100)}%` }} /></span>
-                  <small className="home-incubator-info">
-                    {x.s.ready ? "Ready" : `${Math.round(x.s.progress * 100)}% · ${eggTime(x.s.remainingMs)}`}
-                  </small>
+                  <span className="home-incubator-ring">
+                    <svg viewBox="0 0 44 44" aria-hidden="true">
+                      <circle cx="22" cy="22" r="19" className="track" />
+                      <circle cx="22" cy="22" r="19" className="fill" strokeDasharray={`${2 * Math.PI * 19 * x.s.progress} ${2 * Math.PI * 19}`} transform="rotate(-90 22 22)" />
+                    </svg>
+                    <EggArt tier={x.egg.tier} size={26} />
+                  </span>
+                  <small className="home-incubator-info">{x.s.ready ? "Ready" : `${Math.round(x.s.progress * 100)}%`}</small>
                 </span>
               ) : (
                 <span className="home-incubator empty" key={`e${i}`} aria-hidden="true">
-                  <span className="home-incubator-dot" />
+                  <span className="home-incubator-ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" className="track" /></svg></span>
+                  <small className="home-incubator-info">Empty</small>
                 </span>
               );
             })}
@@ -976,6 +980,8 @@ export function HomeDashboard({
       const caughtIds = p.pokedex?.caught || [],
         caught = caughtIds.length,
         seen = p.pokedex?.seen?.length || 0,
+        caughtSet = new Set(caughtIds.map((n) => speciesData(String(n))?.number)),
+        seenSet = new Set((p.pokedex?.seen || []).map((n) => speciesData(String(n))?.number)),
         pct = Math.round((100 * caught) / 151),
         circ = 2 * Math.PI * 26;
       return (
@@ -992,10 +998,14 @@ export function HomeDashboard({
               <text x="32" y="37" textAnchor="middle">{pct}%</text>
             </svg>
             <span className="home-dex-count">
-              <strong>{caught}</strong>
-              <small>of 151 caught</small>
+              <strong>{caught}<small>of 151</small></strong>
               <small>{seen} seen</small>
             </span>
+          </span>
+          <span className="home-dex-grid" aria-hidden="true">
+            {Array.from({ length: 151 }, (_, i) => (
+              <i key={i} data-state={caughtSet.has(i + 1) ? "caught" : seenSet.has(i + 1) ? "seen" : "none"} />
+            ))}
           </span>
         </button>
       );

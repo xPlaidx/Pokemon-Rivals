@@ -3,6 +3,16 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.29",
+    items: [
+      "Battle introduction rebuilt from the cartridge: each trainer slides in from their own side, then the trainer slides away as they throw. The ball leaves the hand and drops onto the spot with only a small rise, and the Pokémon grows out of the ball as a pink-white silhouette that fills in with color.",
+      "Home Eggs card: each incubator is a progress ring around its egg with just the percentage underneath (the time to hatch is gone), and the incubators use the card's height.",
+      "Home Pokédex card redone: a progress ring with your caught and seen counts, plus a mosaic of all 151 entries that fills in as you catch and see Pokémon.",
+      "The first battle shortcut now shows the Poké Ball's name (for example Poké Ball) instead of \"Catch\".",
+      "The Kanto search box now reads \"Search Kanto\" so it no longer cuts off.",
+    ],
+  },
+  {
     version: "0.1.28",
     items: [
       "The highlighted Fight, Bag, Pokémon and Run tabs now show their icon and label in a high-contrast color in every theme (the same fix applies to primary buttons and active toggles).",

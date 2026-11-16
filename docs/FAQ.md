@@ -41,7 +41,7 @@ You have already caught that species.
 Open **Home → Bag** and set **Show** to **Growth**. Candies from catches and idle expeditions land in your Bag and can be used there.
 
 **How do idle expeditions work?**
-Choose a location, reserve some balls and start. Four hours later your team's catches, EXP and items are waiting. See [Idle expeditions](GAME_GUIDE.md#idle-expeditions).
+Choose a location, pick an Expedition Party of up to 6 Pokémon, reserve some balls and start. Four hours later your team's catches, EXP and items are waiting. See [Idle expeditions](GAME_GUIDE.md#idle-expeditions).
 
 **Can I get the full explanation popup back after I chose "Don't show this again"?**
 Yes: **Settings → Battle Settings → Idle plan popup**.
