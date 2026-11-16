@@ -783,20 +783,25 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
     </section>
   );
 }
-// Like the game: the egg jerks from side to side in small steps (no swaying), a crack opens each time,
-// then a flash and the Pokémon appears. Rarer eggs add a glow before the flash and a bigger reveal.
+// Like the Emerald hatch scene (timed about 1.4x slower than the cartridge): a black screen, the egg on a sand
+// platform, a chip of shell flies off each time it rocks, then a gray-to-white flash, a burst of shell and the
+// Pokémon fades in from a white silhouette and hops. Rarer eggs add a glow before the flash.
 const HATCH_BASE = [
-  { ms: 700, level: 0, move: "still" },
-  { ms: 600, level: 3, move: "jerk" },
-  { ms: 650, level: 3, move: "still" },
-  { ms: 600, level: 4, move: "jerk" },
-  { ms: 650, level: 4, move: "still" },
-  { ms: 900, level: 5, move: "jerk" },
+  { ms: 1100, level: 0, move: "still", chips: 0 },
+  { ms: 800, level: 3, move: "wobble", chips: 1 },
+  { ms: 1100, level: 3, move: "still", chips: 0 },
+  { ms: 800, level: 4, move: "wobble", chips: 2 },
+  { ms: 1100, level: 4, move: "still", chips: 0 },
+  { ms: 900, level: 5, move: "wobble", chips: 2 },
 ];
-const HATCH_GLOW = { uncommon: [], common: [], rare: [{ ms: 800, level: 5, move: "glow" }], legendary: [{ ms: 900, level: 5, move: "glow" }, { ms: 1100, level: 5, move: "glow-strong" }] };
-const hatchSteps = (tier) => [...HATCH_BASE, ...(HATCH_GLOW[tier] || []), { ms: tier === "legendary" ? 700 : 500, level: 5, move: "flash" }];
-const HATCH_SPARKS = { common: 0, uncommon: 8, rare: 16, legendary: 30 };
-const HATCH_RINGS = { common: 1, uncommon: 1, rare: 2, legendary: 4 };
+const HATCH_GLOW = { uncommon: [], common: [], rare: [{ ms: 800, level: 5, move: "glow", chips: 0 }], legendary: [{ ms: 900, level: 5, move: "glow", chips: 0 }, { ms: 1100, level: 5, move: "glow-strong", chips: 0 }] };
+const hatchSteps = (tier) => [...HATCH_BASE, ...(HATCH_GLOW[tier] || []), { ms: tier === "legendary" ? 1500 : 1200, level: 5, move: "flash", chips: 0 }];
+// Shell pieces: [side, rise]. One flies off at a time, then pairs, then a fountain at the end.
+const CHIP_PATHS = {
+  1: [[-1, 46]],
+  2: [[-1, 54], [1, 54]],
+};
+const BURST_PIECES = Array.from({ length: 16 }, (_, i) => ({ dx: ((i % 8) - 3.5) * 22 + (i < 8 ? -4 : 6), rise: 70 + ((i * 29) % 50), delay: (i % 4) * 0.04, turn: 140 + ((i * 53) % 220) }));
 const moveByName = (name) => Object.values(catalog.moves).find((m) => m.name === name);
 export function HatchPopup({ event, onClose }) {
   const tier = event.tier || "common";
@@ -804,50 +809,61 @@ export function HatchPopup({ event, onClose }) {
     last = steps.length - 1;
   const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [step, setStep] = useState(reduce ? steps.length : 0);
+  const [talk, setTalk] = useState(reduce);
   const done = step >= steps.length;
   useEffect(() => {
     if (done) return;
     const t = setTimeout(() => setStep((n) => n + 1), steps[step].ms);
     return () => clearTimeout(t);
   }, [step, done]);
+  // After the Pokémon has appeared and hopped, the message box says what hatched.
+  useEffect(() => {
+    if (!done || talk) return;
+    const t = setTimeout(() => setTalk(true), 1700);
+    return () => clearTimeout(t);
+  }, [done, talk]);
   const now = steps[Math.min(step, last)];
   const flashing = step >= last;
   const glowing = !done && (now.move === "glow" || now.move === "glow-strong" || now.move === "flash") && tier !== "common" && tier !== "uncommon";
-  const sparks = Array.from({ length: HATCH_SPARKS[tier] }, (_, i) => ({
-    a: (i * 360) / HATCH_SPARKS[tier] + (i % 2 ? 7 : 0),
-    d: 70 + ((i * 37) % 60) + (tier === "legendary" ? 30 : 0),
-    s: 0.6 + ((i * 13) % 10) / 10,
-    delay: (i % 5) * 0.05,
-  }));
+  const chips = !done && !flashing ? CHIP_PATHS[now.chips] || [] : [];
+  const name = String(event.species || "").toUpperCase();
+  const skip = () => {
+    setStep(steps.length);
+    setTalk(true);
+  };
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && done && onClose()}>
-      <SwipePage back={done ? onClose : () => setStep(steps.length)} className="panel modal hatch-popup" role="dialog" aria-modal="true" aria-labelledby="hatch-title">
-        {flashing && <Celebrate kind={event.shiny || tier === "legendary" || tier === "rare" ? "shiny" : "evolve"} />}
-        <div className="hatch-stage" data-tier={tier} data-glow={glowing} data-strong={now.move === "glow-strong"} aria-hidden="true" onClick={() => setStep(steps.length)}>
-          {glowing && <span className="hatch-rays" />}
-          {!done && (
-            <span className="hatch-egg" data-move={now.move} key={`m${step}`}>
-              <EggArt tier={tier} size={110} level={now.level >= 5 ? 0 : now.level} hatching={now.level >= 5} />
-            </span>
-          )}
-          {flashing && <span className="hatch-flash" />}
-          {flashing &&
-            Array.from({ length: HATCH_RINGS[tier] }, (_, i) => <span key={i} className="hatch-ring" style={{ animationDelay: `${i * 0.18}s` }} />)}
-          {flashing && sparks.map((k, i) => <i key={i} className="hatch-spark" style={{ "--a": `${k.a}deg`, "--d": `${k.d}px`, "--s": k.s, animationDelay: `${k.delay}s` }} />)}
-          {done && (
-            <span className="hatch-mon" data-tier={tier}>
-              <Sprite species={event.species} shiny={event.shiny} size={112} />
-            </span>
-          )}
+      <SwipePage back={done ? onClose : skip} className="panel modal hatch-popup" role="dialog" aria-modal="true" aria-labelledby="hatch-title">
+        {flashing && (event.shiny || tier === "legendary" || tier === "rare") && <Celebrate kind="shiny" />}
+        <div className="hatch-stage" data-tier={tier} data-glow={glowing} data-strong={now.move === "glow-strong"} onClick={skip}>
+          <div className="hatch-scene" aria-hidden="true">
+            {glowing && <span className="hatch-rays" />}
+            <span className="hatch-platform" />
+            {!done && (
+              <span className="hatch-egg" data-move={now.move} key={`m${step}`}>
+                <EggArt tier={tier} size={84} level={now.level >= 5 ? 0 : now.level} hatching={now.level >= 5} />
+              </span>
+            )}
+            {chips.map(([side, rise], i) => (
+              <i key={`c${step}-${i}`} className="hatch-shell" style={{ "--dx": `${side * 46}px`, "--dy": `${-rise}px` }} />
+            ))}
+            {flashing && <span className="hatch-flash" data-out={done ? "true" : "false"} />}
+            {flashing && !done && BURST_PIECES.map((k, i) => <i key={`b${i}`} className="hatch-shell burst" style={{ "--dx": `${k.dx}px`, "--dy": `${-k.rise}px`, "--turn": `${k.turn}deg`, animationDelay: `${0.12 + k.delay}s` }} />)}
+            {done && (
+              <span className="hatch-mon" data-tier={tier}>
+                <Sprite species={event.species} shiny={event.shiny} size={104} />
+              </span>
+            )}
+          </div>
+          <h2 id="hatch-title" className="hatch-dialog">
+            {talk
+              ? `${name} hatched from the EGG!${event.shiny ? " ✦" : ""}`
+              : done
+                ? ""
+                : "\u00a0"}
+          </h2>
         </div>
-        <h2 id="hatch-title">
-          {done
-            ? `Oh? Your ${TIERS[tier].label.toLowerCase()} egg hatched into ${event.shiny ? "a shiny " : "a "}${event.species}!`
-            : tier === "legendary"
-              ? "Oh? Something incredible is happening…"
-              : "Oh? Something is happening…"}
-        </h2>
-        {done && event.eggMoves?.length > 0 && (
+        {done && talk && event.eggMoves?.length > 0 && (
           <div className="hatch-moves">
             <small>Born knowing</small>
             <ul className="move-pills">
@@ -868,7 +884,7 @@ export function HatchPopup({ event, onClose }) {
             Continue
           </button>
         ) : (
-          <button type="button" className="btn ghost" onClick={() => setStep(steps.length)}>
+          <button type="button" className="btn ghost" onClick={skip}>
             Skip
           </button>
         )}

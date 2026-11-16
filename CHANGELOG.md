@@ -2,6 +2,17 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.30 (Nov 15, 2026)
+
+- New Hunt button on Area sightings: tap it beside a Pokémon you own to make it your shiny target, turn on Hunt mode and start the first battle. Switching or stopping while a chain is running asks first.
+- Hunt mode lets you go from battle to battle without returning to the location page: Run starts the next wild battle in the same place at once, and after a battle the result card's button says Next encounter. Turn it off from the badge on the battle screen or the switch under Explore.
+- Shiny chain warnings now come before an encounter starts: exploring somewhere your chained Pokémon can't be found asks "End your chain?" first, and Run in Hunt mode asks if it would end a running chain.
+- Egg hatching rebuilt from the Emerald scene: a black screen, the egg on a sand platform, chips of shell flying off as it rocks, a flash, then the Pokémon fades in from a white silhouette, hops, and the message box says what hatched.
+- Home: the egg inside each incubator ring is smaller, and the Pokédex card is gone.
+- The Rival name step now starts with Blue filled in.
+- Phone notifications no longer carry an extra picture on the right (iOS always shows the app icon on the left).
+- The trainer's slide away in battle no longer leaves a see-through trail.
+
 ## Beta 0.1.29 (Nov 15, 2026)
 
 - Battle introduction rebuilt from the cartridge: each trainer slides in from their own side, then the trainer slides away as they throw. The ball leaves the hand and drops onto the spot with only a small rise, and the Pokémon grows out of the ball as a pink-white silhouette that fills in with color.

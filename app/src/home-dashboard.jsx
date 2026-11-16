@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { speciesLabel, speciesData } from "../shared/game-data.js";
+import { speciesLabel } from "../shared/game-data.js";
 import { createPortal } from "react-dom";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { ITEMS } from "../shared/items.js";
@@ -299,14 +299,13 @@ const HOME_CARDS = [
   ["chain", "Shiny hunt"],
   ["bag", "Bag shortcuts"],
   ["eggs", "Eggs"],
-  ["pokedex", "Pokédex progress"],
   ["friends", "Friends online"],
 ];
 // Cards that start hidden: the player adds them from Customize Home. Cards that start half width.
-const DEFAULT_OFF = ["eggs", "pokedex", "friends"];
+const DEFAULT_OFF = ["eggs", "friends"];
 // These always take the whole row.
 const FULL_ONLY = ["party", "goals"];
-const DEFAULT_HALF = ["research", "journal", "eggs", "pokedex", "friends"];
+const DEFAULT_HALF = ["research", "journal", "eggs", "friends"];
 function loadLayout() {
   try {
     const s = JSON.parse(localStorage.getItem(HOME_KEY) || "{}");
@@ -654,7 +653,6 @@ export function HomeDashboard({
   onPokemon,
   onResumeEncounter,
   onEggs,
-  onPokedex,
   onFriends,
   friends = [],
 }) {
@@ -972,40 +970,6 @@ export function HomeDashboard({
                 </span>
               );
             })}
-          </span>
-        </button>
-      );
-    })(),
-    pokedex: (() => {
-      const caughtIds = p.pokedex?.caught || [],
-        caught = caughtIds.length,
-        seen = p.pokedex?.seen?.length || 0,
-        caughtSet = new Set(caughtIds.map((n) => speciesData(String(n))?.number)),
-        seenSet = new Set((p.pokedex?.seen || []).map((n) => speciesData(String(n))?.number)),
-        pct = Math.round((100 * caught) / 151),
-        circ = 2 * Math.PI * 26;
-      return (
-        <button className="panel home-mini home-dex" aria-label="Pokédex progress" onClick={onPokedex}>
-          <span className="home-card-label">
-            <Icon name="pokedex" size={20} />
-            Pokédex
-            <Icon className="home-disclosure" name="chevron" size={16} />
-          </span>
-          <span className="home-dex-body">
-            <svg className="home-dex-ring" viewBox="0 0 64 64" aria-hidden="true">
-              <circle cx="32" cy="32" r="26" className="track" />
-              <circle cx="32" cy="32" r="26" className="fill" strokeDasharray={`${(circ * caught) / 151} ${circ}`} transform="rotate(-90 32 32)" />
-              <text x="32" y="37" textAnchor="middle">{pct}%</text>
-            </svg>
-            <span className="home-dex-count">
-              <strong>{caught}<small>of 151</small></strong>
-              <small>{seen} seen</small>
-            </span>
-          </span>
-          <span className="home-dex-grid" aria-hidden="true">
-            {Array.from({ length: 151 }, (_, i) => (
-              <i key={i} data-state={caughtSet.has(i + 1) ? "caught" : seenSet.has(i + 1) ? "seen" : "none"} />
-            ))}
           </span>
         </button>
       );

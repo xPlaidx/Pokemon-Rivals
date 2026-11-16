@@ -304,16 +304,7 @@ final class RivalsNotifier: NSObject, UNUserNotificationCenterDelegate {
                     content.sound = .default
                     content.threadIdentifier = "rivals"
                     content.userInfo = ["screen": item["screen"] as? String ?? "home"]
-                    // The app icon chosen in Settings rides along as the notification's picture.
-                    if let icon = item["icon"] as? String, icon.range(of: "^[a-z-]+$", options: .regularExpression) != nil,
-                       let source = Bundle.main.url(forResource: "public/app-icons/" + icon, withExtension: "png") {
-                        let copy = FileManager.default.temporaryDirectory.appendingPathComponent("\(id)-\(icon).png")
-                        try? FileManager.default.removeItem(at: copy)
-                        if (try? FileManager.default.copyItem(at: source, to: copy)) != nil,
-                           let picture = try? UNNotificationAttachment(identifier: "icon", url: copy, options: nil) {
-                            content.attachments = [picture]
-                        }
-                    }
+                    // iOS draws the notification's icon itself, from the installed app, so the app does not add a picture.
                     let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
                     center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger)) { _ in }
                     scheduled += 1

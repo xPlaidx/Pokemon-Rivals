@@ -673,25 +673,6 @@ export default function Arena({
                 },
               });
             }
-            if (trainer && !this.reduced) {
-              // A short motion-blur trail while the trainer slides off.
-              const tex = who === "self" ? "trainer-back" : "trainer-front";
-              this.time.addEvent({
-                delay: 40,
-                startAt: -(recallDelay + leave + 40),
-                repeat: 7,
-                callback: () => {
-                  if (!trainer.active) return;
-                  const ghost = this.add
-                    .sprite(trainer.x, trainer.y, tex, trainer.frame.name)
-                    .setOrigin(0.5, 1)
-                    .setDisplaySize(192, 192)
-                    .setDepth(4)
-                    .setAlpha(0.3);
-                  this.tweens.add({ targets: ghost, alpha: 0, duration: 140, onComplete: () => ghost.destroy() });
-                },
-              });
-            }
             let startX = trainer ? (mine ? 291 : 495) : mine ? -30 : 750,
               startY = trainer ? (mine ? 231 : 130) : 280;
             const

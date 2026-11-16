@@ -295,6 +295,9 @@ export default function ExpeditionRegions({
   idle,
   pendingSummary,
   onExplore,
+  onHunt,
+  huntMode,
+  onHuntMode,
   onTrainer,
   onLeague,
   onSeen,
@@ -694,6 +697,15 @@ export default function ExpeditionRegions({
                 <Icon name="journal" size={16} /> Idle
               </button>
             </div>
+            {!locked && (
+              <label className="hunt-toggle">
+                <input type="checkbox" checked={!!huntMode} onChange={(e) => onHuntMode?.(e.target.checked)} />
+                <span>
+                  <strong>Hunt mode</strong>
+                  <small>Go straight from battle to battle here. Run and Next encounter start a new battle at once.</small>
+                </span>
+              </label>
+            )}
           </>
         )}
         {areaUnlocked(player, area) && (
@@ -707,7 +719,7 @@ export default function ExpeditionRegions({
         />
         )}
         {!(area.id === "safari-zone" && player?.safari && !player.safari.ended) && (
-          <AreaSightings player={player} area={area} onSelect={setDexEntry} />
+          <AreaSightings player={player} area={area} onSelect={setDexEntry} onHunt={onHunt} method={chosenMethod} methods={availableMethods} huntBusy={busy || !!encounter || !!battleActive} />
         )}
       </section>,
     );

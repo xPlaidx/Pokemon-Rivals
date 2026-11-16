@@ -473,7 +473,8 @@ export default function Welcome({
     // When setup is required the player makes a real choice: nothing is preselected.
     setPartnerChosen(false);
     setPick(force && pending ? null : cap(p?.starter) || "Bulbasaur");
-    setRival(force && p?.rivalPending ? "" : p?.rivalName || DEFAULT_RIVAL_NAME);
+    // Blue is filled in already; tapping the field selects it so typing replaces it.
+    setRival(p?.rivalName || DEFAULT_RIVAL_NAME);
     setStep(0);
     setOpen(true);
   }

@@ -99,6 +99,7 @@ import BackupSettings from "./backup-settings";
 import Feedback from "./Feedback";
 import { runDailyBackup, backupStore } from "./backup";
 import { chainCountFor } from "../shared/trainer-actions.js";
+import { tablesFor } from "../shared/expeditions.js";
 import { suppressCatch, huntOffer } from "./hunt-quiet.js";
 import BattleStage, { preloadBattle, warmForBattle } from "./BattleStage";
 import { BATTLE_BIOME_LABELS } from "../shared/battle-environment.js";
@@ -382,15 +383,16 @@ function App() {
   function showCatch(receipt, pl) {
     const mon = receipt?.pokemon,
       q = huntQuiet.current;
-    if (!mon) return;
+    if (!mon) return false;
     if (suppressCatch(q, mon, pl)) {
       const chain = pl.huntTarget ? chainCountFor(pl) : 0;
       pushNotice(`Caught ${mon.species} Lv. ${mon.level}${chain ? ` · chain ${chain}` : ""}`, { title: "Caught!", icon: "ball" });
-      return;
+      return false;
     }
     const offer = huntOffer(q, mon, pl, huntDeclined.current);
     if (offer) huntAsk.current = offer;
     setCatchSummary(receipt);
+    return true;
   }
 
   const [guest, setGuest] = useState(() => {
@@ -440,7 +442,31 @@ function App() {
     [idleChange, setIdleChange] = useState(null),
     [settingsBack, setSettingsBack] = useState("friends"),
     [idleViewRequest, setIdleViewRequest] = useState(0),
-    [lastExpeditionArea, setLastExpeditionArea] = useState(null);
+    [lastExpeditionArea, setLastExpeditionArea] = useState(null),
+    // Hunt mode: Run and "Next encounter" start another wild battle in the same place, so a shiny hunt goes from
+    // battle to battle without going back to the location page.
+    [huntMode, setHuntModeState] = useState(() => {
+      try {
+        return localStorage.getItem("rivals.huntMode") === "on";
+      } catch {
+        return false;
+      }
+    }),
+    lastExplore = useRef(null),
+    huntAfterCatch = useRef(false),
+    [chainWarn, setChainWarn] = useState(null),
+    [huntSwitch, setHuntSwitch] = useState(null);
+  // Running from the Pokémon you are chaining ends the chain, so Hunt mode asks before doing that.
+  const chainAtRisk =
+    !!p?.huntTarget &&
+    chainCountFor(p) > 0 &&
+    String(p.encounter?.species || "").toLowerCase() === String(p.huntTarget).toLowerCase();
+  const setHuntMode = (on) => {
+    setHuntModeState(on);
+    try {
+      localStorage.setItem("rivals.huntMode", on ? "on" : "off");
+    } catch {}
+  };
 
   useEffect(() => {
     const q = huntQuiet.current;
@@ -1326,19 +1352,75 @@ function App() {
     }
     finishBattleResult();
   }
-  function finishBattleResult() {
+  // `next`: hunt mode's "Next encounter" button, which starts another battle in the same place.
+  function finishBattleResult(opts) {
+    const next = opts?.next === true && huntMode && battle?.kind === "wild" && !friendBattle;
     if (growth?.capture) {
-      showCatch(growth.capture, p);
+      const shown = showCatch(growth.capture, p);
       setBattle(null);
       setPage("explore");
+      if (next) {
+        if (shown) huntAfterCatch.current = true;
+        else huntNext();
+      }
     } else {
       setBattle(null);
       setPage(["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends");
+      if (next) huntNext();
     }
     setBattleResult(null);
     setGrowth(null);
   }
-  async function explore(areaId, method) {
+  // The Hunt button on Area sightings: track that Pokémon, turn on Hunt mode and start the first battle here.
+  // Switching or stopping while a chain is running asks first, because a new target starts a new chain.
+  async function huntFromArea(species, areaId, method) {
+    const stopping = p?.huntTarget === species;
+    const chain = chainCountFor(p);
+    if (chain > 0 && (stopping || p?.huntTarget !== species)) {
+      setHuntSwitch({ species: stopping ? null : species, areaId, method, chain, from: p.huntTarget });
+      return;
+    }
+    await applyHunt(stopping ? null : species, areaId, method);
+  }
+  async function applyHunt(species, areaId, method) {
+    await run(async () => {
+      setP(await api("track", { species }));
+    });
+    if (!species) {
+      setHuntMode(false);
+      return;
+    }
+    setHuntMode(true);
+    await explore(areaId, method, { confirmed: true });
+  }
+  async function huntNext() {
+    const l = lastExplore.current;
+    if (!l) return;
+    setBattleResult(null);
+    setGrowth(null);
+    await explore(l.areaId, l.method, { confirmed: true });
+  }
+  // Run from a wild Pokémon and go straight to the next one, with no confirmation (that is the whole hunt).
+  async function huntRun() {
+    await run(async () => {
+      setP(await api("flee", {}));
+      setBattle(null);
+    });
+    await huntNext();
+  }
+  // A live chain only survives encounters with the Pokémon it is for, so starting a wild encounter where that
+  // Pokémon can't be found ends it. Ask before the encounter starts, not after it ends.
+  function chainEndsHere(areaId, method) {
+    const target = String(p?.huntTarget || "").toLowerCase();
+    if (!target || !chainCountFor(p)) return false;
+    return !tablesFor(areaId, method).some((t) => t.slots.some((sl) => String(sl.species).toLowerCase() === target));
+  }
+  async function explore(areaId, method, opts) {
+    if (!opts?.confirmed && chainEndsHere(areaId, method)) {
+      setChainWarn({ areaId, method, chain: chainCountFor(p), species: p.huntTarget });
+      return;
+    }
+    lastExplore.current = { areaId, method };
     await run(async () => {
       setLastExpeditionArea({ region: "kanto", areaId });
       await enterBattle((d) => {
@@ -2018,7 +2100,6 @@ function App() {
                   battleRequests={alerts.challenges}
                   onAcceptBattle={(c) => acceptInvite(c)}
                   onEggs={() => setPage("eggs")}
-                  onPokedex={() => setPage("pokedex")}
                   onFriends={() => setPage("friends")}
                   friends={friendsData.friends}
                   onDeclineBattle={(c) => {
@@ -2699,6 +2780,9 @@ function App() {
                   tickets={p.tickets}
                   encounter={p.encounter}
                   onExplore={explore}
+                  onHunt={huntFromArea}
+                  huntMode={huntMode}
+                  onHuntMode={setHuntMode}
                   onTrainer={startTrainer}
                   onLeague={leagueAction}
                   onSeen={markSeen}
@@ -2746,7 +2830,13 @@ function App() {
                           ? `${BATTLE_BIOME_LABELS[activeBattle?.environment?.background] || "Tall grass"} · ${activeBattle?.environment?.location || location?.name || "Wild encounter"}`
                           : "Battle arena"
                     }
-                  ></SectionHeading>
+                  >
+                    {huntMode && battle?.kind === "wild" && !friendBattle && (
+                      <button type="button" className="hunt-badge" onClick={() => setHuntMode(false)} aria-label="Hunt mode is on. Tap to turn it off.">
+                        <ShinyMark /> Hunt mode
+                      </button>
+                    )}
+                  </SectionHeading>
                   {!activeBattle ? (
                     <section className="battle-empty panel">
                       <div className="empty-arena">
@@ -2800,9 +2890,9 @@ function App() {
                                   ).some((id) =>
                                     p.party.find((c) => c.id === id)?.pendingMoves?.length,
                                   )}
-                                  onClick={finishBattleResult}
+                                  onClick={() => finishBattleResult({ next: true })}
                                 >
-                                  Return to Expeditions
+                                  {huntMode && battle?.kind === "wild" && !friendBattle ? "Next encounter" : "Return to Expeditions"}
                                 </Button>
                                 <div className="battle-result-scroll">
                                   <section className="panel battle-rewards-card">
@@ -2948,12 +3038,14 @@ function App() {
                             <Button
                               variant="primary"
                               onClick={() =>
-                                setPage(
-                                  ["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends",
-                                )
+                                huntMode && battle?.kind === "wild" && !friendBattle
+                                  ? finishBattleResult({ next: true })
+                                  : setPage(
+                                      ["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends",
+                                    )
                               }
                             >
-                              Return to Expeditions
+                              {huntMode && battle?.kind === "wild" && !friendBattle ? "Next encounter" : "Return to Expeditions"}
                             </Button>
                           )
                         ) : (
@@ -2996,13 +3088,17 @@ function App() {
                                         }
                                         onClick={() =>
                                           id === "run"
-                                            ? setConfirm(
+                                            ? huntMode && battle?.kind === "wild" && !friendBattle && !chainAtRisk
+                                              ? huntRun()
+                                              : setConfirm(
                                                 friendBattle
                                                   ? "Forfeit this battle? Your friend will win."
                                                   : battle?.kind === "trainer"
                                                     ? "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle."
                                                   : battle?.kind === "wild"
-                                                    ? "Leave this encounter? You won’t be able to catch this Pokémon afterward."
+                                                    ? chainAtRisk
+                                                      ? `Run away? Your chain of ${chainCountFor(p)} ends if you do. Only catching keeps it going.`
+                                                      : "Leave this encounter? You won’t be able to catch this Pokémon afterward."
                                                     : "End this practice battle?",
                                               )
                                             : openBattleMenu(id)
@@ -4056,6 +4152,10 @@ function App() {
               setHuntPrompt(huntAsk.current);
               huntAsk.current = null;
             }
+            if (huntAfterCatch.current) {
+              huntAfterCatch.current = false;
+              huntNext();
+            }
           }}
         />
       )}
@@ -4498,6 +4598,61 @@ function App() {
                 disabled={busy}
               >
                 Reset account
+              </Button>
+            </div>
+          </SwipePage>
+        </div>
+      )}
+      {huntSwitch && (
+        <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setHuntSwitch(null)}>
+          <SwipePage back={() => setHuntSwitch(null)} className="panel modal" role="dialog" aria-modal="true" aria-labelledby="hunt-switch-title">
+            <span className="eyebrow">JUST CHECKING</span>
+            <h2 id="hunt-switch-title">End your chain?</h2>
+            <p className="muted">
+              {huntSwitch.species
+                ? `Hunting ${huntSwitch.species} instead ends your chain of ${huntSwitch.chain} ${huntSwitch.from}.`
+                : `Stopping the hunt ends your chain of ${huntSwitch.chain} ${huntSwitch.from}.`}
+            </p>
+            <div className="button-row">
+              <Button autoFocus variant="secondary" onClick={() => setHuntSwitch(null)}>
+                Keep my chain
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  const w = huntSwitch;
+                  setHuntSwitch(null);
+                  applyHunt(w.species, w.areaId, w.method);
+                }}
+              >
+                {huntSwitch.species ? "Switch hunt" : "Stop hunting"}
+              </Button>
+            </div>
+          </SwipePage>
+        </div>
+      )}
+      {chainWarn && (
+        <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setChainWarn(null)}>
+          <SwipePage back={() => setChainWarn(null)} className="panel modal" role="dialog" aria-modal="true" aria-labelledby="chain-warn-title">
+            <span className="eyebrow">JUST CHECKING</span>
+            <h2 id="chain-warn-title">End your chain?</h2>
+            <p className="muted">
+              Your chain of {chainWarn.chain} {chainWarn.species} ends if you explore here, because {chainWarn.species} can't be
+              found in this place. Any wild battle here ends it.
+            </p>
+            <div className="button-row">
+              <Button autoFocus variant="secondary" onClick={() => setChainWarn(null)}>
+                Keep my chain
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  const w = chainWarn;
+                  setChainWarn(null);
+                  explore(w.areaId, w.method, { confirmed: true });
+                }}
+              >
+                Explore anyway
               </Button>
             </div>
           </SwipePage>
