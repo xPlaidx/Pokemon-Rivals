@@ -11768,3 +11768,7 @@ html body .app .wallet-heading > .hunt-header-toggle { align-self: flex-start; m
 .timeline-body small, .timeline-time { color: var(--muted); font-size: 0.78rem; }
 .timeline-item[data-kind="shiny"], .timeline-item[data-kind="champion"], .timeline-item[data-kind="badge"] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .region-starters.is-locked img { filter: brightness(0) opacity(0.55); }
+
+.values-pill { flex-direction: column; gap: 2px; border-radius: 18px; padding: 8px 12px; }
+.values-pill small { font-size: 0.68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted, rgba(255,255,255,.6)); }
+.values-pill b { font-weight: 650; font-size: 0.9rem; }

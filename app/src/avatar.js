@@ -10,11 +10,15 @@ export const ALL_AVATARS = [
 // Regions whose trainer pictures can be chosen. Only Kanto until another region is unlocked.
 const OPEN_REGIONS = new Set(["kanto"]);
 export const AVATARS = ALL_AVATARS.filter((a) => OPEN_REGIONS.has(a.region));
+// Simulated accounts have every trainer picture unlocked.
+let allOpen = false;
+export const setAllAvatarsOpen = (on) => { allOpen = !!on; };
+export const openAvatars = () => (allOpen ? ALL_AVATARS : AVATARS);
 export const DEFAULT_AVATAR = "red";
 export function getAvatar() {
   try {
     const v = localStorage.getItem(KEY);
-    return AVATARS.some((a) => a.id === v) ? v : DEFAULT_AVATAR;
+    return openAvatars().some((a) => a.id === v) ? v : DEFAULT_AVATAR;
   } catch {
     return DEFAULT_AVATAR;
   }

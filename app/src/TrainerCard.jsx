@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { Icon, TrainerPortrait, BadgeIcon } from "./art";
 import { SwipePage } from "./ui";
-import { AVATARS, useAvatar, setAvatar } from "./avatar";
+import { ALL_AVATARS, AVATARS, useAvatar, setAvatar } from "./avatar";
 import { trainerLevel, trainerThreshold, trainerLevelCap, BADGES } from "../shared/trainer-progress.js";
 
 // The Trainer ID card, opened from the trainer avatar in the header.
@@ -56,7 +56,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
             </span>
           </div>
           <div className="avatar-picker" role="radiogroup" aria-label="Trainer picture">
-            {AVATARS.map((a) => (
+            {(p.simulated ? ALL_AVATARS : AVATARS).map((a) => (
               <button
                 key={a.id}
                 role="radio"
@@ -142,7 +142,6 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
           {onTimeline && (
             <button type="button" className="btn secondary trainer-timeline-button" onClick={onTimeline}>
               <Icon name="journal" size={18} /> Timeline
-              {(p.timeline?.length || 0) > 0 && <small>{p.timeline.length} moment{p.timeline.length === 1 ? "" : "s"}</small>}
             </button>
           )}
         </>

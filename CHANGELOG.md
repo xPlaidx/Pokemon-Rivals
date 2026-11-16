@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.49 (Nov 16, 2026)
+
+- The Timeline button on your Trainer ID card now just says Timeline.
+- Pokémon details: each pill has its label back (Trainer, Nature, Ability, Experience, Height, Weight) above the value.
+- Simulated accounts now have everything unlocked, including every region, the Pokédex region filter and all trainer pictures.
+
 ## Beta 0.1.48 (Nov 16, 2026)
 
 - Trainer levels now top out at 50 for Kanto, and the level curve is retuned so Lv. 36 (Champion) and Lv. 50 take less grinding. Your Trainer ID card shows "Lv. N / 50".

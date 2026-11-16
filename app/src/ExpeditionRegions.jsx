@@ -514,7 +514,7 @@ export default function ExpeditionRegions({
                   : "Coming soon"}
               </span>
             </div>
-            <Avatar region={r.id} locked={!r.available} />
+            <Avatar region={r.id} locked={!r.available && !player.simulated} />
             <span className="region-card-footer">
               <span>
                 <Icon name={r.available ? "explore" : "lock"} size={16} />

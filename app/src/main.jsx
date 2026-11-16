@@ -26,7 +26,7 @@ import {
 } from "./game-preferences";
 import MainTabs from "./MainTabs";
 import { readyGoals, QUEST_SPECIES, questSprite } from "./quest-ready";
-import { getAvatar, useAvatar } from "./avatar";
+import { getAvatar, useAvatar, setAllAvatarsOpen } from "./avatar";
 import { LEGENDARIES, questGoals, chainViews } from "../shared/research-quests.js";
 import CatchSummary from "./CatchSummary";
 import WhatsChanged from "./WhatsChanged";
@@ -500,6 +500,7 @@ function App() {
     } catch {}
   };
 
+  setAllAvatarsOpen(p?.simulated); // simulated accounts have every trainer picture unlocked
   useEffect(() => {
     const q = huntQuiet.current;
     if (q && (p?.huntTarget !== q.target || p?.expeditionLocation !== q.area)) {

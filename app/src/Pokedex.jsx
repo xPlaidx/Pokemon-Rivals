@@ -284,7 +284,8 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
         >
           <option value="all">All</option>
           <option value="kanto">Kanto</option>
-          {/* Future regions stay hidden until the trainer unlocks them. */}
+          {/* Future regions stay hidden until the trainer unlocks them (simulated accounts see all). */}
+          {player.simulated && <><option value="johto">Johto</option><option value="hoenn">Hoenn</option></>}
         </AppSelect>
       </div>
       <div className="dex-list">

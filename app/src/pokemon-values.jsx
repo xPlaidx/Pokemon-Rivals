@@ -141,8 +141,9 @@ export function PokemonValues({
           ["Height", `${c.height} m`],
           ["Weight", `${c.weight} kg`],
         ].map(([label, value]) => (
-          <span className="values-pill" key={label} title={label} aria-label={`${label}: ${value}`}>
-            {value}
+          <span className="values-pill" key={label} aria-label={`${label}: ${value}`}>
+            <small>{label}</small>
+            <b>{value}</b>
           </span>
         ))}
       </div>

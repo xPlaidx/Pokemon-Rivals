@@ -3,6 +3,14 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.49",
+    items: [
+      "The Timeline button on your Trainer ID card now just says Timeline.",
+      "Pokémon details: each pill has its label back (Trainer, Nature, Ability, Experience, Height, Weight) above the value.",
+      "Simulated accounts now have everything unlocked, including every region, the Pokédex region filter and all trainer pictures.",
+    ],
+  },
+  {
     version: "0.1.48",
     items: [
       "Trainer levels now top out at 50 for Kanto, and the level curve is retuned so Lv. 36 (Champion) and Lv. 50 take less grinding. Your Trainer ID card shows \"Lv. N / 50\".",
