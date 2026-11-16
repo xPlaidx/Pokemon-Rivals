@@ -38,6 +38,7 @@ import { addMoney, loseMoney, wildPrize, trainerPrize, IDLE_LOSS_SHARE } from ".
 import { findTM } from "./mart.js";
 import { adjustFriendship, friendshipOf } from "./friendship.js";
 import { afterBattlePokerus } from "./pokerus.js";
+import { logMoment } from "./timeline.js";
 import {
   pickIdleTrainer,
   displayName,
@@ -280,6 +281,7 @@ export function settleIdle(
   checkpointIdleChain(p, now);
   const draft = copy(p),
     s = draft.idleExpedition;
+  draft.momentClock = Math.min(Number.isFinite(now) ? now : Date.now(), s.endsAt);
   ensureTrainer(draft);
   ensureItems(draft);
   const lootRand = randomSource(s.seed ^ 0xa53f019d),
@@ -464,6 +466,7 @@ export function settleIdle(
           summary.candies++;
         }
         draft.party.push(wild);
+        if (wild.shiny) logMoment(draft, "shiny", { species: wild.species, idle: true });
         summary.catches.push({ ...wild, duplicate });
       } else {
         if (defeated) {
@@ -756,6 +759,7 @@ export function settleIdle(
   draft.idleSummary = summary;
   draft.idleExpedition = null;
   syncTrainer(draft);
+  delete draft.momentClock;
   Object.assign(p, draft);
   return true;
 }

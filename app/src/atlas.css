@@ -11750,3 +11750,20 @@ html body .wallet-heading .wallet-pills > .ticket-pill.header-pill { margin-inli
 .home-cell .home-incubators { grid-auto-rows: auto; }
 .home-cell .home-incubator { align-self: start; min-height: 0 !important; height: auto; }
 .home-cell .home-incubator.empty .home-incubator-info { display: none; }
+/* Pills sit at the same spot in every heading: pinned 2 px from the top of the 44 px row (where a centered
+   pill lands), so a two-line title (Kanto / Expeditions, a place / Kanto) can't push them down. */
+html body .app .wallet-heading > .wallet-pills { align-self: flex-start; margin-top: 2px; margin-bottom: 0; }
+html body .app .wallet-heading > .hunt-header-toggle { align-self: flex-start; margin-top: 2px; }
+/* Trainer ID: the Timeline button at the bottom. */
+.trainer-timeline-button { width: 100%; margin: 14px 0 0; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.trainer-timeline-button small { color: var(--muted); font-weight: 500; }
+/* Timeline page. */
+.timeline-day { margin-top: 16px; }
+.timeline-day h2 { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.timeline-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.timeline-item { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.timeline-mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--well); overflow: hidden; }
+.timeline-body { min-width: 0; display: grid; gap: 2px; }
+.timeline-body strong { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.timeline-body small, .timeline-time { color: var(--muted); font-size: 0.78rem; }
+.timeline-item[data-kind="shiny"], .timeline-item[data-kind="champion"], .timeline-item[data-kind="badge"] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }

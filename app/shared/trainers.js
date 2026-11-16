@@ -9,6 +9,7 @@ const homeTeamSize = (p) => (p.teamIds || []).filter((id) => !awayIds(p).has(id)
 import { unregisterDex } from "./trainer-progress.js";
 import { awardBattleXp, faintedIds, battleFriendship } from "./wild-result.js";
 import { adjustFriendship } from "./friendship.js";
+import { logMoment } from "./timeline.js";
 import { awardEVs } from "./individuals.js";
 import {
   addTrainerXP,
@@ -408,6 +409,7 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
       if (def.kind === "champion") {
         if (!tb.rival.done.includes("champion")) {
           tb.rival.done.push("champion");
+          logMoment(p, "champion", {}, now);
           grantRewards(p, CHAMPION_BONUS);
         }
         tb.rival.last = now;
@@ -427,6 +429,7 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
         p.badges.push(def.badge);
         badge = { id: def.badge, name: def.badgeName };
         grantRewards(p, BADGE_BONUS[def.number]);
+        logMoment(p, "badge", { badge: def.badge, name: def.badgeName, leader: def.name }, now);
         // FireRed hands out HMs with the badges (Flash with the first, Cut with the second, …).
         const hms = grantBadgeHMs(p);
         if (hms.length) badge.hms = hms;

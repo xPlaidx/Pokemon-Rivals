@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.47 (Nov 16, 2026)
+
+- Timeline: a new Timeline button at the bottom of your Trainer ID card shows your big moments, newest first: new Pokédex entries, shinies, hatches, evolutions, Trainer levels, badges, trades and more.
+- The Pokédollar and ticket pills now sit in exactly the same spot in every header, including Kanto and location pages.
+
 ## Beta 0.1.46 (Nov 16, 2026)
 
 - Pokémon details: the facts are back in a grid, each value in its own pill.

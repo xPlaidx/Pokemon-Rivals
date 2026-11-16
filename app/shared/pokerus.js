@@ -5,6 +5,7 @@
 //
 // Emerald's chance is 3 in 65,536 per battle (about 1 in 21,845). Players battle far less here than on a
 // cartridge, so it's 1 in 4,096: still rare, about five times the cartridge rate.
+import { logMoment } from "./timeline.js";
 export const POKERUS_ODDS = 4096;
 const DAY = 24 * 3600 * 1000;
 export const hasHadPokerus = (c) => !!c?.pokerus;
@@ -34,5 +35,6 @@ export function afterBattlePokerus(p, rand, now = Date.now(), ids = p.teamIds ||
         }
       }
     }
+  for (const id of caught) logMoment(p, "pokerus", { species: p.party.find((c) => c.id === id)?.species }, now);
   return caught;
 }

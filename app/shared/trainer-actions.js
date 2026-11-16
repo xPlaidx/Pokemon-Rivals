@@ -1,3 +1,4 @@
+import { logMoment } from "./timeline.js";
 import { registerDex, addTrainerXP } from "./trainer-progress.js";
 import { kantoAreas } from "./expeditions.js";
 import { spendBudget } from "./active-budget.js";
@@ -34,6 +35,7 @@ export function chainCountFor(p, species = p.huntTarget) {
 }
 export function recordCatch(p, c) {
   registerDex(p, c.species, true);
+  if (c.shiny) logMoment(p, "shiny", { species: c.species });
   if (c.species === p.huntTarget) {
     p.huntChain = {
       species: c.species,

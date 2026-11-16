@@ -15,6 +15,7 @@ import { TMS, tmId, HMS, hmId, VITAMINS } from "./mart-data.js";
 import { STAT_KEYS } from "./individuals.js";
 import { SPECIAL_BALLS } from "./balls.js";
 import { adjustFriendship } from "./friendship.js";
+import { ensureTimeline } from "./timeline.js";
 const STAT_NAMES = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Atk", spd: "Sp. Def", spe: "Speed" };
 const evolutionItems = {
   fire_stone: "Fire Stone",
@@ -591,6 +592,7 @@ export function ensureItems(p) {
   p.oak.trades ??= {};
   p.ultra ??= 0;
   p.master ??= 0;
+  ensureTimeline(p);
   grantBadgeHMs(p);
   // A finished research project pays its completion bonus once (old saves get theirs too).
   if (!p.simulated) {

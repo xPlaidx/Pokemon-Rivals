@@ -10,6 +10,7 @@ import { evolvePokemon } from "./pokemon-growth.js";
 import { registerDex } from "./trainer-progress.js";
 import { daycareIds } from "./daycare.js";
 import { storageSlots } from "./storage.js";
+import { logMoment } from "./timeline.js";
 
 // Why a Pokémon can't be traded right now (null when it can).
 export function tradeBlock(p, id) {
@@ -86,6 +87,8 @@ export function executeTrade(a, aId, b, bId) {
     cardB = tradeCard(fromB.c);
   const aEvolved = give(a, fromB.c, b.name, fromA),
     bEvolved = give(b, fromA.c, a.name, fromB);
+  logMoment(a, "trade", { with: b.name, gave: cardA.species, got: cardB.species, evolved: aEvolved?.to || null });
+  logMoment(b, "trade", { with: a.name, gave: cardB.species, got: cardA.species, evolved: bEvolved?.to || null });
   return {
     [a.name]: { sent: cardA, received: cardB, evolved: aEvolved },
     [b.name]: { sent: cardB, received: cardA, evolved: bEvolved },

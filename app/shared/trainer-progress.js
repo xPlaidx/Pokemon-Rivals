@@ -1,6 +1,7 @@
 import { speciesData } from "./game-data.js";
 import { areaFor, kantoAreas, tablesFor, METHOD_NAMES } from "./expeditions.js";
 import trainerData from "./data/trainers.json" with { type: "json" };
+import { logMoment } from "./timeline.js";
 export const APPROACH_LEVELS = {
   land: 1,
   "old-rod": 5,
@@ -123,7 +124,10 @@ export function trainerLevel(p) {
 export function addTrainerXP(p, amount, source) {
   ensureTrainer(p);
   if (!Number.isSafeInteger(amount) || amount <= 0) return;
+  const before = trainerLevel(p);
   p.trainer.xp = Math.min(trainerThreshold(100), p.trainer.xp + amount);
+  const after = trainerLevel(p);
+  if (after > before && !p.simulated) logMoment(p, "level", { level: after });
   p.trainer.sources[source] = (p.trainer.sources[source] || 0) + amount;
 }
 export function ensureTrainer(p) {
@@ -153,6 +157,7 @@ export function registerDex(p, species, caught = false, reward = true) {
   if (!p.pokedex.seen.includes(s.id)) p.pokedex.seen.push(s.id);
   if (caught && !p.pokedex.caught.includes(s.id)) {
     p.pokedex.caught.push(s.id);
+    if (reward) logMoment(p, "dex", { species: s.name, number: p.pokedex.caught.length });
     if (reward) addTrainerXP(p, 100, "pokedex");
   }
 }

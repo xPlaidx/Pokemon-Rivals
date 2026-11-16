@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.47",
+    items: [
+      "Timeline: a new Timeline button at the bottom of your Trainer ID card shows your big moments, newest first: new Pokédex entries, shinies, hatches, evolutions, Trainer levels, badges, trades and more.",
+      "The Pokédollar and ticket pills now sit in exactly the same spot in every header, including Kanto and location pages.",
+    ],
+  },
+  {
     version: "0.1.46",
     items: [
       "Pokémon details: the facts are back in a grid, each value in its own pill.",

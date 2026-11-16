@@ -1,3 +1,4 @@
+import { logMoment } from "./timeline.js";
 // Eggs. An egg is a Pokémon waiting to hatch. Time and wins work together: an
 // egg in an incubator fills up with real time (leave the game closed and it still
 // hatches), and every wild catch or defeat while it is in there adds a slice,
@@ -306,6 +307,7 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
   p.party.push(mon);
   if ((p.teamIds || []).length < 6) p.teamIds.push(mon.id);
   registerDex(p, species, true);
+  logMoment(p, "hatch", { species, shiny: !!mon.shiny, tier: egg.tier }, now);
   state.list = state.list.filter((e) => e.id !== egg.id);
   state.hatchedTotal = (state.hatchedTotal || 0) + 1;
   if (egg.tier === "rare" || egg.tier === "legendary") state.hatchedRare = (state.hatchedRare || 0) + 1;

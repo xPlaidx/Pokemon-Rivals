@@ -5,7 +5,7 @@ import { AVATARS, useAvatar, setAvatar } from "./avatar";
 import { trainerLevel, trainerThreshold, BADGES } from "../shared/trainer-progress.js";
 
 // The Trainer ID card, opened from the trainer avatar in the header.
-export default function TrainerCard({ p, guest, onRename, onClose, onSettings }) {
+export default function TrainerCard({ p, guest, onRename, onClose, onSettings, onTimeline }) {
   const box = useRef();
   const avatar = useAvatar();
   useEffect(() => {
@@ -139,6 +139,12 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings })
               </dd>
             </div>
           </dl>
+          {onTimeline && (
+            <button type="button" className="btn secondary trainer-timeline-button" onClick={onTimeline}>
+              <Icon name="journal" size={18} /> Timeline
+              {(p.timeline?.length || 0) > 0 && <small>{p.timeline.length} moment{p.timeline.length === 1 ? "" : "s"}</small>}
+            </button>
+          )}
         </>
       </SwipePage>
     </div>

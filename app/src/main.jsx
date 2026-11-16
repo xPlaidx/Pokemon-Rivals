@@ -86,6 +86,7 @@ import { MILESTONES } from "../shared/milestones.js";
 import { formatMoney } from "../shared/money.js";
 import PokeMart, { WalletPills, martName } from "./PokeMart";
 import TradeScreen, { TradeAnimation } from "./Trade";
+import Timeline from "./Timeline";
 import { priceOf, sellPrice } from "../shared/mart-data.js";
 import ExpeditionRegions, { preloadRegionArt } from "./ExpeditionRegions";
 import { kantoAreas, areaFor } from "../shared/expeditions.js";
@@ -304,6 +305,8 @@ function App() {
   const [tradeWith, setTradeWith] = useState(null);
   const tradeAfter = useRef(null);
   const [tradeDemo, setTradeDemo] = useState(false);
+  // The Timeline page (from the Trainer ID card) goes back to the page it was opened from.
+  const [timelineBack, setTimelineBack] = useState("home");
   const alertsSeen = useRef(null);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteError, setDeleteError] = useState("");
@@ -1975,6 +1978,7 @@ function App() {
     },
     "research-points": () => setPage("home"),
     trade: () => setPage("friends"),
+    timeline: () => setPage(timelineBack || "home"),
     mart: martReturn ? () => setPage(martReturn) : null,
     research: () => setPage("home"),
     "shiny-chain": () => setPage("home"),
@@ -3801,6 +3805,7 @@ function App() {
                     ))}
                 </section>
               )}
+              {page === "timeline" && <Timeline player={p} back={() => setPage(timelineBack || "home")} />}
               {page === "trade" && tradeWith && (
                 <TradeScreen
                   player={p}
@@ -4281,6 +4286,8 @@ function App() {
                     ? "collection"
                   : pg === "trade"
                     ? "friends"
+                  : pg === "timeline"
+                    ? timelineBack && timelineBack !== "timeline" ? tabOf(timelineBack) : "home"
                   : ["research", "research-points", "shiny-chain", "goals"].includes(pg) ||
                 (pg === "items" && !bagPokemon && bagReturn !== "collection")
                   ? "home"
@@ -4505,6 +4512,11 @@ function App() {
           p={p}
           guest={guest}
           onClose={() => setTrainerCardOpen(false)}
+          onTimeline={() => {
+            setTrainerCardOpen(false);
+            setTimelineBack(currentPage.current === "timeline" ? "home" : currentPage.current);
+            setPage("timeline");
+          }}
           onSettings={() => {
             setTrainerCardOpen(false);
             openSettings();

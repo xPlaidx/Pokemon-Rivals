@@ -2,6 +2,7 @@ import { speciesData } from "./game-data.js";
 import { movesFor } from "./battle.js";
 import { registerDex, levelCap } from "./trainer-progress.js";
 import { adjustFriendship } from "./friendship.js";
+import { logMoment } from "./timeline.js";
 
 // Species growth groups and cumulative EXP follow Emerald's experience tables.
 export function totalExperience(species, level) {
@@ -62,6 +63,7 @@ export function evolvePokemon(p, c, target, evolutions, encounter) {
   };
   evolutions?.push({ ...event, encounter });
   if (p) {
+    logMoment(p, "evolve", { from, to: target, shiny: !!c.shiny });
     oakEvolved(p);
     registerDex(p, target, true);
     (p.evolutionEvents ??= []).push({
