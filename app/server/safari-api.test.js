@@ -70,8 +70,11 @@ test("the Safari endpoints run a whole run on the server", async (t) => {
   assert.equal((await call("safari/act", { action: "dance" }, token)).status, 400);
   const baited = await call("safari/act", { action: "bait" }, token);
   assert.equal(baited.status, 200);
-  const left = await call("safari/act", { action: "leave" }, token);
-  assert.equal(left.data.player.safari.encounter, null);
+  // Bait can make it flee, which ends the encounter on its own.
+  if (baited.data.player.safari.encounter) {
+    const left = await call("safari/act", { action: "leave" }, token);
+    assert.equal(left.data.player.safari.encounter, null);
+  }
   const out = await call("safari/leave", {}, token);
   assert.equal(out.data.player.safari.ended, true);
   assert.ok(out.data.player.safari.report.searches >= 1);
