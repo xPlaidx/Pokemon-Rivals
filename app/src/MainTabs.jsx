@@ -1,7 +1,8 @@
 import { haptic } from "./haptics";
 import { sound } from "./polish";
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "./art";
+import { tabScrollStep } from "./tab-scroll";
 
 export default function MainTabs({ tabs, active, onSelect, badges = {}, live = {}, onLongPress = {} }) {
   const longPressed = useRef(false);
@@ -10,6 +11,19 @@ export default function MainTabs({ tabs, active, onSelect, badges = {}, live = {
   const gesture = useRef(null);
   const spring = useRef({ x: null, velocity: 0, frame: 0 });
   const [preview, setPreview] = useState(null);
+  // Like Instagram: the bar shrinks while you scroll down and grows back as soon as you scroll up
+  // (or reach the top, or change tab).
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    let state = { last: Math.max(0, window.scrollY), travel: 0, compact: false };
+    const onScroll = () => {
+      state = tabScrollStep(state, window.scrollY, document.documentElement.scrollHeight - window.innerHeight);
+      setCompact(state.compact);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  useEffect(() => setCompact(false), [active]);
   useLayoutEffect(() => {
     const state = spring.current;
     const update = () => {
@@ -66,6 +80,7 @@ export default function MainTabs({ tabs, active, onSelect, badges = {}, live = {
     <nav
       ref={nav}
       className="bottom-nav"
+      data-compact={compact || undefined}
       aria-label="Main navigation"
       onPointerDown={(e) => {
         if (!e.isPrimary || e.button !== 0) return;

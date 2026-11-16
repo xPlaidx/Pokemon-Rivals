@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.36",
+    items: [
+      "The tab bar now shrinks while you scroll down and comes back to full size when you scroll up, reach the top or change tab.",
+      "The tab bar sits lower on the screen, closer to the bottom edge.",
+    ],
+  },
+  {
     version: "0.1.35",
     items: [
       "New Poké Mart: buy balls, medicine, battle items, TMs, evolution stones, vitamins, held items and expedition tickets with Pokédollars, and sell items for half price. Open it from the ₽ in the header, the Poké Mart card on Home, the Shop button in the Bag or Oak's Lab. Items you can't buy yet show what unlocks them.",

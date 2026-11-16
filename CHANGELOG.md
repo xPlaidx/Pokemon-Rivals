@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.36 (Nov 16, 2026)
+
+- The tab bar now shrinks while you scroll down and comes back to full size when you scroll up, reach the top or change tab.
+- The tab bar sits lower on the screen, closer to the bottom edge.
+
 ## Beta 0.1.35 (Nov 16, 2026)
 
 - New Poké Mart: buy balls, medicine, battle items, TMs, evolution stones, vitamins, held items and expedition tickets with Pokédollars, and sell items for half price. Open it from the ₽ in the header, the Poké Mart card on Home, the Shop button in the Bag or Oak's Lab. Items you can't buy yet show what unlocks them.
