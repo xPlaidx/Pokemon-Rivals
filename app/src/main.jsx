@@ -112,6 +112,7 @@ import {
   playBattleEffect,
   playCatchFanfare,
   installBattleAudio,
+  stopBattleAudio,
   battleAudioEnabled,
   setBattleAudioEnabled,
 } from "./battle-audio";
@@ -516,12 +517,22 @@ function App() {
   // instead of jumping to the top.
   const scrollMemory = useRef({});
   const pageNow = useRef(page);
+  const catchFanfareTimer = useRef(null);
+  const battleTabDeparture = useRef(0);
+  function scheduleCatchFanfare(departure) {
+    if (departure !== battleTabDeparture.current) return;
+    clearTimeout(catchFanfareTimer.current);
+    catchFanfareTimer.current = setTimeout(playCatchFanfare, 80);
+  }
   const restoreScroll = useRef(false);
   function setPage(next) {
     const current = pageNow.current;
     // A queued scroll event can arrive after the next page has changed the
     // document height. Save the outgoing position before React swaps pages.
-    if (next !== current) scrollMemory.current[current] = window.scrollY;
+    if (next !== current) {
+      scrollMemory.current[current] = window.scrollY;
+      if (current === "battle") stopBattleAudio();
+    }
     setPageState(next);
   }
   useLayoutEffect(() => {
@@ -1688,6 +1699,7 @@ function App() {
       const outcome = new Promise((resolve) => {
         resolveOutcome = resolve;
       });
+      const departure = battleTabDeparture.current;
       let finishVisual;
       const visual = new Promise((resolve) => {
         finishVisual = resolve;
@@ -1722,7 +1734,7 @@ function App() {
         // Hunt mode: the battle rewards still show, then "Next Encounter" starts the next battle (no catch
         // screen). A shiny ends the hunt instead, with the full catch screen.
         if (huntMode && !friendBattle && receipt) {
-          setTimeout(playCatchFanfare, 80);
+          scheduleCatchFanfare(departure);
           const mon = receipt.pokemon;
           if (!mon.shiny && currentPage.current === "battle") {
             const chain = d.player.huntTarget ? chainCountFor(d.player) : 0;
@@ -1774,10 +1786,10 @@ function App() {
             setGrowth(null);
             setBattle(null);
           }
-          setTimeout(playCatchFanfare, 80);
+          scheduleCatchFanfare(departure);
           return;
         }
-        setTimeout(playCatchFanfare, 80);
+        scheduleCatchFanfare(departure);
         if (receipt) showCatch(receipt, d.player);
       }
       if (d.battle) applyBattleUpdate(d);
@@ -4276,6 +4288,10 @@ function App() {
                 : tabOf(page);
             })()}
             onSelect={(id) => {
+              if (page === "battle" && id !== "friends" && (id !== "mart" || !battleInProgress)) {
+                battleTabDeparture.current++;
+                clearTimeout(catchFanfareTimer.current);
+              }
               if (page === "battle" && battleResult) finishBattleResult();
               if (id === "friends" && battleInProgress) {
                 setBattleIntro(false);

@@ -3,6 +3,10 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.43",
+    items: ["Battle music fades out quickly when you leave the battle screen."],
+  },
+  {
     version: "0.1.42",
     items: [
       "Every Hunt Mode battle plays its full opening, including the battle music, text and animations.",

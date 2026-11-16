@@ -9,6 +9,7 @@ let context,
   cryStarting = false,
   crySource = null;
 let nativeSequence = 0;
+const EXIT_FADE_SECONDS = 0.2;
 const nativeAudio = () => window.webkit?.messageHandlers?.rivalsAudio;
 const buffers = new Map(),
   sources = new Set(),
@@ -49,10 +50,10 @@ export function stopBattleAudio() {
   generation++;
   musicStarting = false;
   for (const source of [...sources]) {
-    if (source === musicSource && source.fadeOut) {
-      source.fadeOut();
+    if (source.fadeOut) {
+      source.fadeOut(EXIT_FADE_SECONDS);
       fadingSources.add(source);
-      setTimeout(() => fadingSources.delete(source), 500);
+      setTimeout(() => fadingSources.delete(source), EXIT_FADE_SECONDS * 1000 + 50);
     } else {
       try {
         source.stop();
@@ -142,6 +143,7 @@ async function play(
 ) {
   if (!enabled || document.hidden) return;
   const bridge = nativeAudio();
+  const soundtrack = type === "music" || type === "fanfare";
   if (!bridge && (!context || context.state !== "running")) return;
   const token = generation;
   try {
@@ -158,10 +160,10 @@ async function play(
       });
       const source = {
         stop: () => bridge.postMessage({ action: "stop", id }).catch(() => {}),
-        fadeOut: () =>
-          bridge
-            .postMessage({ action: "fade", id, duration: 0.45 })
-            .catch(() => {}),
+        ...(soundtrack && {
+          fadeOut: (duration) =>
+            bridge.postMessage({ action: "fade", id, duration }).catch(() => {}),
+        }),
       };
       if (token !== generation || !enabled || document.hidden) {
         source.stop();
@@ -201,15 +203,15 @@ async function play(
     source.loopStart = loopStart;
     source.loopEnd = loopEnd || b.duration;
     gain.gain.value = volume;
-    source.fadeOut = () => {
+    if (soundtrack) source.fadeOut = (duration) => {
       const now = context.currentTime;
       gain.gain.cancelScheduledValues(now);
       gain.gain.setValueAtTime(gain.gain.value, now);
-      gain.gain.linearRampToValueAtTime(0, now + 0.45);
-      source.stop(now + 0.46);
+      gain.gain.linearRampToValueAtTime(0, now + duration);
+      source.stop(now + duration + 0.01);
       window.dispatchEvent(
         new CustomEvent("rivals:audio", {
-          detail: { type: "fade", path, duration: 0.45 },
+          detail: { type: "fade", path, duration },
         }),
       );
     };
@@ -280,13 +282,14 @@ async function startMusic() {
     const manifest = await manifestPromise;
     const meta = manifest.assets.find((a) => a.song === name);
     if (token !== generation || wantedMusic !== name) return;
-    musicSource = await play(`battle/${name}.wav`, {
+    const source = await play(`battle/${name}.wav`, {
       volume: 0.35,
       loop: true,
       loopStart: meta?.loopStart || 0,
       loopEnd: meta?.loopEnd || 0,
       type: "music",
     });
+    if (token === generation) musicSource = source;
   } catch (e) {
     manifestPromise = null;
     console.warn("Battle music unavailable:", e.message);

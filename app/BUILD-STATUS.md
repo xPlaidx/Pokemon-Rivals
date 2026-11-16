@@ -575,3 +575,7 @@ GitHub and Edith serve build 147 from commit f6f13380341c5906bc843a18b1e5dc1f2e7
 Each Hunt Mode encounter starts a fresh battle presentation, including the opening text, music and sprite entry. Mart search is icon-only. The Battle location subtitle lines up under its title. Expedition subpages share an aligned header, and Hunt Mode is in the location facts row.
 
 All 334 tests passed. Mobile Chrome verified both full openings in consecutive Hunt battles and the updated layout. The iPhone 17 Pro Simulator launched. The signed IPA and SideStore ZIP in `continuation/outputs/` passed signature, archive, and 1,642 web-file checks. Physical iPhone installation is unverified. IPA SHA-256 `90a13ab8c278e02da132efc172e8aec6ff097b029419673f862e8507bd1ee00c`. No server changes. Beta 0.1.41 remains current on OTA.
+
+## Beta 0.1.42 OTA publication, November 16, 2026
+
+GitHub and Edith serve build 148 from commit 143378087a0c590c280f7ff47bdd2af4e5b2ef38. All 334 release tests passed. GitHub’s IPA digest matches the signed release at SHA-256 55fdb1b837082eb9ef8409941723c4f3696bdd3eba3c4d5ed818e6e6bcde7ac5. Edith’s staged manifest and IPA were verified before promotion and the live feed reports build 148.
