@@ -7,6 +7,7 @@ import { awardWildResearch, breakChain } from "./trainer-actions.js";
 import { recordResearch } from "./research-quests.js";
 import { discoverItem, consumeHeld } from "./items.js";
 import { spendBudget } from "./active-budget.js";
+import { addMoney, wildPrize } from "./money.js";
 export function awardExpeditionBonus(p, rand) {
   if (!p.encounter?.expeditionBonusPending) return;
   delete p.encounter.expeditionBonusPending;
@@ -68,6 +69,7 @@ export function settleWildResult(p, e, rand) {
     awardBattleXp(p, c, e.participants || [], 1, faintedIds(e.battle));
     awardExpeditionBonus(p, rand);
     awardWildResearch(p, "defeat", { active: true });
+    addMoney(p, wildPrize(c.level));
     awardEVs(p, c.species, e.participants || []);
     recordResearch(p, {
       kind: "defeat",

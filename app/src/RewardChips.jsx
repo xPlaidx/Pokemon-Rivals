@@ -8,6 +8,7 @@ import { EggArt, IncubatorArt } from "./Eggs";
 export function rewardParts(r = {}) {
   const parts = [];
   const add = (kind, label, amount, icon) => parts.push({ kind, label, amount, icon });
+  if (r.money) add("money", "Pokédollars", r.money.toLocaleString("en-US"), <span className="money-glyph" aria-hidden="true">₽</span>);
   if (r.balls) add("ball", "Poké Balls", `×${r.balls}`, <ItemIcon id="basic" size={22} />);
   if (r.great) add("ball", "Great Balls", `×${r.great}`, <ItemIcon id="great" size={22} />);
   if (r.ultra) add("ball", "Ultra Balls", `×${r.ultra}`, <ItemIcon id="ultra" size={22} />);

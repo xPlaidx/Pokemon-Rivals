@@ -53,7 +53,7 @@ function Entry({ p, busy, onStep }) {
         points={[
           `One ticket buys a run of ${SAFARI_SEARCHES} steps. Every walk or cast spends one, and some turn up items or nothing.`,
           `Going to a different area costs ${SAFARI_TRAVEL} extra step. Sometimes the grass rustles hard, and a rarer Pokémon is more likely.`,
-          `You get ${SAFARI_BALLS} Safari Balls, and no battles. Bait calms a Pokémon but makes it harder to catch. Rocks make it easier to catch but it may bolt.`,
+          `You get ${SAFARI_BALLS} Safari Balls, and no battles. Bait makes a Pokémon less likely to run, but harder to catch unless it is very rare (it can even help with Chansey). Rocks make it easier to catch but much more likely to run on the next turn.`,
           "The Warden rewards what you catch.",
         ]}
       />
@@ -128,14 +128,14 @@ function RunHome({ p, run, busy, onStep }) {
 
 const ACTIONS = [
   { id: "ball", label: "Throw Ball", icon: "ball", primary: true },
-  { id: "bait", label: "Bait", note: "Calmer, harder to catch" },
+  { id: "bait", label: "Bait", note: "Less likely to run" },
   { id: "rock", label: "Rock", note: "Easier to catch, may bolt" },
   { id: "leave", label: "Leave", note: "Let it go" },
 ];
 function Encounter({ p, run, busy, onStep }) {
   const enc = run.encounter,
     mon = enc.mon,
-    cues = safariCues(mon.species, enc.mood);
+    cues = safariCues(mon.species, enc);
   return (
     <>
       <Hud run={run} busy={busy} onLeave={() => onStep("leave")} />

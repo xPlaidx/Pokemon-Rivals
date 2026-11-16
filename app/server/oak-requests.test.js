@@ -1,3 +1,4 @@
+import { pointsToMoney } from "../shared/money.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -59,9 +60,10 @@ test("a type request completes from a catch at its location, and pays once", () 
   assert.equal(oakRequestViews(p, t0)[0].done, false);
   recordResearch(p, { kind: "catch", species: "Pidgey", level: 3, area: "route-1", active: true, expeditionId: "x" }, t0);
   assert.equal(oakRequestViews(p, t0)[0].done, true);
-  const before = p.research;
+  const before = p.research, cash = p.money || 0;
   claimOakRequest(p, "oak-x", t0);
-  assert.equal(p.research, before + 40);
+  assert.equal(p.research, before, "Oak's requests pay Pokédollars, not research");
+  assert.equal(p.money, cash + pointsToMoney(p, 40), "40 points in Pokédollars, scaled by badges");
   assert.throws(() => claimOakRequest(p, "oak-x", t0), /already claimed/);
 });
 

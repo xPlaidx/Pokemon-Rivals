@@ -101,6 +101,9 @@ const icons = [
   ["master_ball", "master_ball", "master_ball"],
   // The Shiny Charm has no Emerald icon; the Star Piece stands in for it.
   ["shiny_charm", "star_piece", "star"],
+  // Poké Mart: vitamins and one TM disc per move type (the HM icon set's palettes).
+  ...["hp_up", "protein", "iron", "calcium", "zinc", "carbos"].map((v) => [v, v === "hp_up" ? "hp_up" : "vitamin", v]),
+  ...["normal", "fighting", "flying", "poison", "ground", "rock", "ghost", "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "dark"].map((t) => [`tm_${t}`, "tm", `${t}_tm_hm`]),
 ];
 for (const [name, graphic, pal] of icons)
   await save(

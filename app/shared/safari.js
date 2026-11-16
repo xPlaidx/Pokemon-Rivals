@@ -121,40 +121,67 @@ const draw = (areaId, mode, randomInt, rustle = false) => {
   throw Error("Invalid Safari table.");
 };
 
-// ── Catching and fleeing (Emerald's formulas, with the Safari Ball and the Pokémon's mood) ──────────────────
-// A Safari Ball is 1.5x. Bait halves the catch rate and rocks double it; the Pokémon is at full health.
-export function safariOdds(species, mood = "calm") {
-  const rate = Math.floor((speciesData(species).catchRate * 15) / 10);
-  let odds = Math.floor(rate / 3);
-  if (mood === "eating") odds = Math.floor(odds / 2);
-  if (mood === "angry") odds *= 2;
-  return odds;
+// ── Catching and fleeing: FireRed's Safari rules (pokefirered battle_main.c, battle_ai_script_commands.c) ──
+// Each Pokémon has a catch factor (catch rate x 100 / 1275, so 0-20) and an escape factor (its Safari flee
+// rate x 100 / 1275, at least 2). A Rock doubles the catch factor (max 20) and makes it angry for 2-6 turns
+// (added up, max 6), which doubles its flee chance (max 100%); when the anger wears off the catch factor goes
+// back to normal. Bait halves the catch factor but never below 3 (so for Chansey, Tauros, Scyther, Dratini and
+// the like it doesn't lower it, and for Chansey it raises it) and makes it eat for 2-6 turns, which cuts its
+// flee chance to a quarter; the halved catch factor stays after it stops eating. Bait and Rock cancel each other.
+// It decides whether to run at the start of the turn, so your Bait or Rock changes its odds from the next turn.
+export const SAFARI_FLEE_RATES = {
+  nidoranf: 50, nidorina: 75, nidoranm: 50, nidorino: 75, paras: 50, parasect: 75, venonat: 50, venomoth: 75,
+  psyduck: 50, poliwag: 50, slowpoke: 50, doduo: 50, exeggcute: 75, rhyhorn: 75, chansey: 125, kangaskhan: 125,
+  goldeen: 50, seaking: 75, scyther: 125, pinsir: 125, tauros: 125, magikarp: 25, dratini: 100, dragonair: 125,
+};
+export const baseCatchFactor = (species) => Math.floor(((speciesData(species)?.catchRate ?? 45) * 100) / 1275);
+export const escapeFactor = (species) => Math.max(2, Math.floor(((SAFARI_FLEE_RATES[idOf(species)] || 0) * 100) / 1275));
+// The current state of an encounter (older saves only kept a mood, so fill in from that).
+function safariState(species, s = {}) {
+  const base = baseCatchFactor(species);
+  return {
+    catchFactor: s.catchFactor ?? (s.mood === "angry" ? Math.min(20, base * 2) : s.mood === "eating" ? Math.max(3, base >> 1) : base),
+    rock: s.rock ?? (s.mood === "angry" ? s.moodTurns || 1 : 0),
+    bait: s.bait ?? (s.mood === "eating" ? s.moodTurns || 1 : 0),
+  };
+}
+const moodOf = (s) => (s.rock ? "angry" : s.bait ? "eating" : "calm");
+// The "odds" value of Gen 3's catch formula for a Safari Ball (1.5x) at full health.
+export function safariOdds(species, state) {
+  const { catchFactor } = safariState(species, state);
+  const rate = Math.min(255, Math.floor((catchFactor * 1275) / 100));
+  return Math.floor(Math.floor((rate * 15) / 10) / 3);
 }
 // The chance that one Safari Ball catches it (all four shakes succeed).
-export function safariCatchChance(species, { mood = "calm", shiny = false } = {}) {
-  const odds = safariOdds(species, mood);
+export function safariCatchChance(species, { shiny = false, ...state } = {}) {
+  const odds = safariOdds(species, state);
   if (odds >= 255) return 1;
   if (!odds) return 0;
   const root = Math.floor(Math.sqrt(Math.floor(Math.sqrt(Math.floor(16711680 / odds)))));
   const check = Math.floor(1048560 / root);
   return Math.min(1, (check / 65536) ** 4 * (shiny ? 2 : 1));
 }
-// The chance it bolts after each of your moves: faster Pokémon are jumpier; bait calms it, rocks rile it.
-export function fleeChance(species, mood = "calm") {
-  const speed = speciesData(species)?.baseStats?.spe ?? 60;
-  let f = Math.min(0.4, Math.max(0.12, 0.1 + speed / 500));
-  if (mood === "eating") f *= 0.3;
-  if (mood === "angry") f = Math.min(0.85, f * 2);
-  return f;
+// The chance it runs on its turn: its escape factor x 5%, doubled while angry, a quarter while eating.
+export function fleeChance(species, state) {
+  const s = safariState(species, typeof state === "string" ? { mood: state } : state);
+  const e = escapeFactor(species);
+  const rate = s.rock ? Math.min(20, e * 2) : s.bait ? Math.max(1, Math.floor(e / 4)) : e;
+  return (rate * 5) / 100;
 }
 // What the player can see: the mood, and how close it is to running. (The numbers stay hidden.)
-export function safariCues(species, mood = "calm") {
-  const f = fleeChance(species, mood);
+export function safariCues(species, state) {
+  const s = safariState(species, typeof state === "string" ? { mood: state } : state);
+  const mood = moodOf(s),
+    f = fleeChance(species, s),
+    base = baseCatchFactor(species);
+  const catchNote = s.catchFactor > base ? "Easier to catch" : s.catchFactor < base ? "Harder to catch" : "";
+  const fleeNote = mood === "eating" ? "less likely to leave" : mood === "angry" ? "more likely to leave" : "";
+  const hint = [catchNote, fleeNote].filter(Boolean).join(", ");
   return {
     mood: mood === "eating" ? "Eating" : mood === "angry" ? "Angry" : "Watching you",
-    bolt: f >= 0.45 ? "Looks ready to bolt" : f >= 0.28 ? "Restless" : f <= 0.1 ? "Settled" : "Wary",
-    boltLevel: f >= 0.45 ? 3 : f >= 0.28 ? 2 : f <= 0.1 ? 0 : 1,
-    hint: mood === "eating" ? "Harder to catch, less likely to leave." : mood === "angry" ? "Easier to catch, more likely to leave." : "",
+    bolt: f >= 0.45 ? "Looks ready to bolt" : f >= 0.25 ? "Restless" : f <= 0.1 ? "Settled" : "Wary",
+    boltLevel: f >= 0.45 ? 3 : f >= 0.25 ? 2 : f <= 0.1 ? 0 : 1,
+    hint: hint ? hint[0].toUpperCase() + hint.slice(1) + "." : "",
   };
 }
 // The shiny chance here ignores the regular chain on purpose (the Shiny Charm still counts).
@@ -220,7 +247,7 @@ export function safariSearch(p, { area, mode }, { creature, randomInt }) {
   mon.safari = true;
   // Unfamiliar species are silhouettes until the encounter is over (the same rule as the area sightings).
   const known = !!p.pokedex?.seen?.includes(idOf(pick.species));
-  run.encounter = { mon, known, mood: "calm", moodTurns: 0, turns: 0, area, mode, rustle };
+  run.encounter = { mon, known, mood: "calm", catchFactor: baseCatchFactor(pick.species), rock: 0, bait: 0, turns: 0, area, mode, rustle };
   recordAreaEncounter(p, SAFARI_AREA_ID, pick.species, "active");
   run.log =
     wayThere +
@@ -317,13 +344,18 @@ export function safariAct(p, action, { randomInt }) {
     resolve(p, "left");
     return run;
   }
+  if (!["ball", "bait", "rock"].includes(action)) throw Error("Choose Throw Ball, Bait, Rock or Leave.");
   enc.turns++;
+  Object.assign(enc, safariState(species, enc));
+  delete enc.moodTurns;
+  // It makes up its mind to run (or stay) at the start of the turn, before your move.
+  const flees = chance(fleeChance(species, enc));
   let message = "";
   if (action === "ball") {
     if (run.balls < 1) throw Error("You have no Safari Balls.");
     run.balls--;
     run.report.balls++;
-    const odds = safariCatchChance(species, { mood: enc.mood, shiny: mon.shiny });
+    const odds = safariCatchChance(species, { ...enc, shiny: mon.shiny });
     // Four shake checks; together they are the catch chance.
     const shake = odds ** 0.25;
     let shakes = 0;
@@ -342,22 +374,27 @@ export function safariAct(p, action, { randomInt }) {
     }
   } else if (action === "bait") {
     run.report.bait = (run.report.bait || 0) + 1;
-    enc.mood = "eating";
-    enc.moodTurns = 2 + randomInt(3);
-    message = `You tossed some bait. ${them(enc)} began eating!`;
-  } else if (action === "rock") {
+    enc.bait = Math.min(6, enc.bait + 2 + randomInt(5));
+    enc.rock = 0;
+    enc.catchFactor = Math.max(3, enc.catchFactor >> 1);
+    message = `You tossed some bait. ${them(enc)} is eating!`;
+  } else {
     run.report.rocks = (run.report.rocks || 0) + 1;
-    enc.mood = "angry";
-    enc.moodTurns = 2 + randomInt(3);
-    message = `You threw a rock. ${them(enc)} got angry!`;
-  } else throw Error("Choose Throw Ball, Bait, Rock or Leave.");
-  // After your move it may bolt (while its mood from this move is in effect), then the mood wears off a turn.
-  if (chance(fleeChance(species, enc.mood))) {
+    enc.rock = Math.min(6, enc.rock + 2 + randomInt(5));
+    enc.bait = 0;
+    enc.catchFactor = Math.min(20, enc.catchFactor << 1);
+    message = `You threw a rock. ${them(enc)} is angry!`;
+  }
+  // Its turn: it runs if it decided to, or else watches, and its anger or appetite wears off by one turn.
+  if (flees) {
     run.log = `${message} ${theirs(enc)} ran away!`;
     resolve(p, "fled");
     return run;
   }
-  if (enc.moodTurns > 0 && --enc.moodTurns === 0) enc.mood = "calm";
+  if (enc.rock) {
+    if (--enc.rock === 0) enc.catchFactor = baseCatchFactor(species);
+  } else if (enc.bait) enc.bait--;
+  enc.mood = moodOf(enc);
   run.log = message;
   return run;
 }

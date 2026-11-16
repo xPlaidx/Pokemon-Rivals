@@ -34,6 +34,7 @@ import { splitExperience } from "./wild-result.js";
 import { valuesFor } from "./pokemon-details.js";
 import { catchChance } from "./economy.js";
 import { storageSlots } from "./storage.js";
+import { addMoney, loseMoney, wildPrize, trainerPrize, IDLE_LOSS_SHARE } from "./money.js";
 import {
   pickIdleTrainer,
   displayName,
@@ -309,6 +310,8 @@ export function settleIdle(
     items: {},
     itemsUsed: {},
     research: 0,
+    money: 0,
+    moneyLost: 0,
     candies: 0,
     xp: 0,
     ballsSpent: 0,
@@ -461,6 +464,7 @@ export function settleIdle(
         if (defeated) {
           awardWildResearch(draft, "defeat");
           summary.research += 6;
+          summary.money += addMoney(draft, wildPrize(wild.level));
         }
       }
       if (caught || defeated) {
@@ -638,6 +642,8 @@ export function settleIdle(
           Math.round(trainer.party.reduce((n, m) => n + m.level, 0) / trainer.party.length),
           false,
         );
+        report.money = addMoney(draft, trainerPrize(trainer, trainer.party));
+        summary.money += report.money;
         summary.xp += report.xp;
         // Only the Pokémon that fought earn it (fainted ones get nothing).
         for (const c of fighters)
@@ -659,6 +665,11 @@ export function settleIdle(
             },
             Number.isFinite(now) ? now : Date.now(),
           );
+      }
+      if (!won) {
+        // Losing an idle trainer fight costs 5% of your money (never below zero).
+        report.moneyLost = loseMoney(draft, IDLE_LOSS_SHARE);
+        summary.moneyLost = report.moneyLost;
       }
       summary.trainer = report;
     }

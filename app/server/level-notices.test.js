@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { levelNotices, progressSnapshot } from "../shared/level-notices.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
-import { exchangeItem, ensureItems } from "../shared/items.js";
+import { ensureItems } from "../shared/items.js";
+import { buyItem } from "../shared/mart.js";
 test("level notifications report crossed approaches, legal learnsets and actual evolution once without reporting new catches", () => {
   const before = {
     level: 4,
@@ -50,43 +51,39 @@ test("a level-up move notice says learned when there is room, and asks when the 
   const asks = levelNotices(before, full)[0].unlocks;
   assert.ok(asks.some((x) => /wants to learn/.test(x)), asks.join("|"));
 });
-test("single-item exchanges apply bounded quantities and quotas atomically at authoritative unit prices", () => {
+test("Mart purchases apply bounded quantities and limits atomically at authoritative unit prices", () => {
   const p = {
     research: 1000,
+    money: 10000,
     party: [],
+    badges: ["boulder", "cascade"],
     trainer: { xp: trainerThreshold(30) },
     pokedex: { caught: Array(40).fill("seen") },
   };
   ensureItems(p);
   p.oak.projects = { supplies: 600, ultra: 1000, curios: 2000 };
   p.oak.bonuses = { supplies: true, ultra: true, curios: true }; // completion bonuses are tested in rewards.test.js
-  exchangeItem(p, "potion", 0);
+  buyItem(p, "potion", 1, 0);
   assert.equal(p.items.potion, 1);
-  assert.equal(p.research, 990);
-  exchangeItem(p, "fullheal", 0, 3);
+  assert.equal(p.money, 9700);
+  buyItem(p, "fullheal", 3, 0);
   assert.equal(p.items.fullheal, 3);
-  assert.equal(p.research, 945);
-  exchangeItem(p, "rarecandy", 0, 3);
-  assert.equal(p.items.rarecandy, 3);
+  assert.equal(p.money, 7900);
+  assert.equal(p.research, 1000, "the Mart never touches research points");
   for (const n of [0, -1, 1.2, 100, "3", NaN]) {
     const before = structuredClone(p);
-    assert.throws(() => exchangeItem(p, "potion", 0, n));
+    assert.throws(() => buyItem(p, "potion", n, 0));
     assert.deepEqual(p, before);
   }
   let before = structuredClone(p);
-  assert.throws(() => exchangeItem(p, "rarecandy", 0, 1));
+  assert.throws(() => buyItem(p, "rarecandy", 1, 0), /doesn't sell/);
   assert.deepEqual(p, before);
   p.items.potion = 98;
   before = structuredClone(p);
-  assert.throws(() => exchangeItem(p, "potion", 0, 2));
+  assert.throws(() => buyItem(p, "potion", 2, 0));
   assert.deepEqual(p, before);
-  p.ultra = 98;
-  p.idleExpedition = { ultra: 1 };
+  p.money = 1;
   before = structuredClone(p);
-  assert.throws(() => exchangeItem(p, "ultra", 0, 1));
-  assert.deepEqual(p, before);
-  p.research = 1;
-  before = structuredClone(p);
-  assert.throws(() => exchangeItem(p, "fullheal", 0, 2));
+  assert.throws(() => buyItem(p, "fullheal", 2, 0), /enough money/);
   assert.deepEqual(p, before);
 });

@@ -155,9 +155,11 @@ test("a tuned reward with Rare Candy is paid when the goal is claimed", () => {
   ensureResearch(p, day(0));
   p.quests.daily.picks = ["level20", "catch", "defeat", "water"];
   p.quests.daily.stats.defeats20 = 1;
-  const before = p.research;
+  const before = p.research, cash = p.money || 0;
   const goal = questGoals(p, "daily", day(0)).find((g) => g.id === "level20");
+  assert.equal(goal.rewards.research, undefined, "a battle goal pays Pokédollars");
   claimResearch(p, { period: "daily", id: "level20", key: p.quests.daily.key }, day(0));
-  assert.equal(p.research, before + goal.rewards.research);
+  assert.equal(p.research, before);
+  assert.equal(p.money, cash + goal.rewards.money);
   assert.equal(p.items.rarecandy, 1);
 });

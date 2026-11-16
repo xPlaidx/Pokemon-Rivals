@@ -5,6 +5,7 @@ import { kantoAreas, areaFor, tablesFor } from "./expeditions.js";
 import { speciesData } from "./game-data.js";
 import { areaUnlocked, trainerLevel, levelCap, unlockedMethods } from "./trainer-progress.js";
 import { grantRewards, shownRewards } from "./rewards.js";
+import { payInMoney } from "./money.js";
 
 export const REQUEST_SLOTS = 2;
 export const REQUEST_MS = 3 * 86400000;
@@ -239,7 +240,7 @@ export function oakRequestViews(p, now = Date.now()) {
       done: value >= r.target,
       claimed: r.claimed,
       expiresAt: r.expiresAt,
-      reward: shownRewards(p, r.reward),
+      reward: shownRewards(p, payInMoney(p, r.reward)),
       canSkip: !r.claimed && state.skipDay !== dayKey(now),
     };
   });
@@ -251,7 +252,8 @@ export function claimOakRequest(p, id, now = Date.now()) {
   if (r.claimed) throw Error("You already claimed this request.");
   if (progressOf(p, r) < r.target) throw Error("Finish the request first.");
   r.claimed = true;
-  return grantRewards(p, r.reward);
+  // Oak pays his requests in Pokédollars (tuned in research points, scaled by badges).
+  return grantRewards(p, payInMoney(p, r.reward));
 }
 // Simulated (test) accounts can finish every open request at once.
 export function simulateOakRequests(p, now = Date.now()) {

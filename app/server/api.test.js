@@ -588,7 +588,7 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   assert.equal(
     (
       await call(
-        "lab/exchange",
+        "mart/buy",
         { item: "ultra", price: 0, unlocked: true },
         questSession,
       )
@@ -639,6 +639,7 @@ test("persistent accounts, authoritative battles, private rentals and reward set
     quantityDb.prepare("SELECT data FROM users WHERE name=?").get("Bobby").data,
   );
   quantityPlayer.research = 500;
+  quantityPlayer.money = 1000;
   quantityPlayer.trainer.xp = 514800;
   quantityPlayer.pokedex.caught = Array.from(
     { length: 40 },
@@ -654,51 +655,27 @@ test("persistent accounts, authoritative battles, private rentals and reward set
     .run(JSON.stringify(quantityPlayer), "Bobby");
   quantityDb.close();
   const purchase = await call(
-    "lab/exchange",
+    "mart/buy",
     { item: "potion", quantity: 2, price: 0, cost: 0 },
     questSession,
   );
   assert.equal(purchase.status, 200);
   assert.equal(purchase.data.items.potion, 2);
-  assert.equal(purchase.data.research, 480);
+  assert.equal(purchase.data.money, 400, "the server's price (₽300 each), not the client's");
+  assert.equal(purchase.data.research, 500);
   for (const quantity of [0, -1, 1.5, 100, "2", null]) {
     assert.equal(
-      (await call("lab/exchange", { item: "potion", quantity }, questSession))
+      (await call("mart/buy", { item: "potion", quantity }, questSession))
         .status,
       400,
     );
   }
-  assert.equal((await call("me", undefined, questSession)).data.research, 480);
-  assert.equal(
-    (
-      await call(
-        "lab/exchange",
-        { item: "rarecandy", quantity: 4 },
-        questSession,
-      )
-    ).status,
-    400,
-  );
-  assert.equal(
-    (
-      await call(
-        "lab/exchange",
-        { item: "rarecandy", quantity: 3 },
-        questSession,
-      )
-    ).status,
-    200,
-  );
-  assert.equal(
-    (
-      await call(
-        "lab/exchange",
-        { item: "rarecandy", quantity: 1 },
-        questSession,
-      )
-    ).status,
-    400,
-  );
+  assert.equal((await call("me", undefined, questSession)).data.money, 400);
+  assert.equal((await call("mart/buy", { item: "rarecandy", quantity: 1 }, questSession)).status, 400);
+  assert.equal((await call("mart/buy", { item: "potion", quantity: 2 }, questSession)).status, 400, "not enough money");
+  const sold = await call("mart/sell", { item: "potion", quantity: 2 }, questSession);
+  assert.equal(sold.status, 200);
+  assert.equal(sold.data.money, 700, "sold back at half price");
   const wrong = await call("auth", { name: "Alice", password: "incorrect-password" });
   assert.equal(wrong.status, 401);
   assert.equal((await call("auth", { ...registration, name: "NewPlayer" })).status, 403);

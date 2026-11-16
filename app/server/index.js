@@ -17,11 +17,11 @@ import {
 import { battleEnvironment } from "../shared/battle-environment.js";
 import { recordAreaEncounter } from "../shared/area-encounters.js";
 import { renamePokemon } from "../shared/pokemon-identity.js";
+import { buyItem, sellItem, teachTM } from "../shared/mart.js";
 import {
   ensureItems,
   projectReady,
   donateResearch,
-  exchangeItem,
   equipItem,
   useRareCandy,
   useBattleItem,
@@ -757,7 +757,9 @@ app.get("/api/me", (req, res) => {
 });
 for (const path of [
   "lab/donate",
-  "lab/exchange",
+  "mart/buy",
+  "mart/sell",
+  "items/teach",
   "items/equip",
   "items/candy",
   "items/heal",
@@ -789,12 +791,15 @@ for (const path of [
           ? "Finish your battle before using the lab."
           : path.startsWith("items/")
             ? "Finish your battle before changing items."
+            : path.startsWith("mart/")
+              ? "Finish your battle before shopping."
             : "Finish your battle first.",
       );
     try {
       if (path === "lab/donate") donateResearch(p, req.body);
-      else if (path === "lab/exchange")
-        exchangeItem(p, req.body.item, Date.now(), req.body.quantity);
+      else if (path === "mart/buy") buyItem(p, req.body.item, req.body.quantity === undefined ? 1 : req.body.quantity);
+      else if (path === "mart/sell") sellItem(p, req.body.item, req.body.quantity === undefined ? 1 : req.body.quantity);
+      else if (path === "items/teach") teachTM(p, req.body.id, req.body.item, req.body.replace ?? null);
       else if (path === "items/equip")
         equipItem(p, req.body.id, req.body.item ?? null);
       else if (path === "items/heal") healOutsideBattle(p, req.body, dex);
@@ -931,6 +936,7 @@ function localView(entry) {
     kind: entry.kind,
     environment: entry.environment,
     ...(entry.kind === "trainer" ? { trainer: trainerCard(entry.trainerId, entry.trainerName) } : {}),
+    ...(entry.kind === "trainer" && entry.result?.moneyLost ? { moneyLost: entry.result.moneyLost } : {}),
   };
 }
 function beginWild(p, resume = false) {

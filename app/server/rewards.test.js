@@ -141,45 +141,45 @@ test("Oak requests that are hard pay rare rewards more often", async () => {
   assert.ok(hardRare / hard > 0.25, `${hardRare}/${hard}`);
 });
 
-test("anything that does not fit is paid back as research at the Supply Exchange price", async () => {
+test("anything that does not fit is paid out in Pokédollars at the Mart sell price (half)", async () => {
   const { overflowValue, creditOverflow } = await import("../shared/rewards.js");
-  const { EXCHANGES } = await import("../shared/items.js");
-  assert.equal(overflowValue("tickets"), EXCHANGES.ticket.cost); // 60
-  assert.equal(overflowValue("balls"), EXCHANGES.basic.cost); // 5
-  assert.equal(overflowValue("great"), EXCHANGES.great.cost); // 15
-  assert.equal(overflowValue("ultra"), EXCHANGES.ultra.cost); // 20
-  assert.equal(overflowValue("rarecandy"), EXCHANGES.rarecandy.cost); // 40
-  assert.equal(overflowValue("revive"), EXCHANGES.revive.cost);
-  assert.equal(overflowValue("master"), EXCHANGES.master.cost);
+  assert.equal(overflowValue("tickets"), 750); // ₽1,500 ticket
+  assert.equal(overflowValue("balls"), 100); // ₽200 Poké Ball
+  assert.equal(overflowValue("great"), 300);
+  assert.equal(overflowValue("ultra"), 600);
+  assert.equal(overflowValue("rarecandy"), 2400); // Emerald's ₽4,800, never sold in the Mart
+  assert.equal(overflowValue("revive"), 750);
+  assert.equal(overflowValue("master"), 0);
   assert.ok(overflowValue("maxrevive") > 0); // never sold, but not worthless
-  const p = ultraReady(player({ tickets: 9, balls: 97, ultra: 98, research: 100 }));
+  const p = ultraReady(player({ tickets: 9, balls: 97, ultra: 98, research: 100, money: 0 }));
   p.items = { rarecandy: 98, revive: 99 };
   const given = grantRewards(p, { tickets: 3, balls: 5, ultra: 4, items: { rarecandy: 3, revive: 2 } });
   // 2 tickets, 3 balls, 3 ultra, 2 candy, 2 revive did not fit
-  const back = 2 * 60 + 3 * 5 + 3 * 20 + 2 * 40 + 2 * EXCHANGES.revive.cost;
+  const back = 2 * 750 + 3 * 100 + 3 * 600 + 2 * 2400 + 2 * 750;
   assert.equal(p.tickets, 10);
   assert.equal(p.balls, 99);
   assert.equal(p.ultra, 99);
   assert.equal(p.items.rarecandy, 99);
   assert.equal(p.items.revive, 99);
-  assert.equal(p.research, 100 + back);
-  assert.equal(given.research, back);
+  assert.equal(p.research, 100, "research is untouched");
+  assert.equal(p.money, back);
+  assert.equal(given.money, back);
   assert.equal(creditOverflow(p, "ticket", 0), 0);
 });
 
 test("overflow also covers battle drops and found items", async () => {
   const { awardItems } = await import("../shared/trainers.js");
   const { discoverItem } = await import("../shared/items.js");
-  const p = player({ balls: 98, great: 99, research: 0 });
+  const p = player({ balls: 98, great: 99, money: 0 });
   p.items = {};
   awardItems(p, () => 0, 30, false); // 2 balls, a Great Ball (rand 0)
   assert.equal(p.balls, 99);
-  assert.ok(p.research >= 5 + 15); // 1 ball and 1 Great Ball did not fit
-  const q = player({ research: 0 });
+  assert.ok(p.money >= 100 + 300); // 1 ball and 1 Great Ball did not fit
+  const q = player({ money: 0 });
   q.items = { potion: 99 };
   const found = discoverItem(q, () => 0, false);
   assert.equal(found, null);
-  assert.ok(q.research > 0, "a full stack is paid back");
+  assert.ok(q.money > 0, "a full stack is paid back");
 });
 
 test("a Master Ball never fails and is used from the Master count", async () => {
@@ -202,8 +202,9 @@ test("a Master Ball never fails and is used from the Master count", async () => 
   assert.throws(() => { edit((x) => (x.player.master = 0)); c.api("expedition", { region: "route-1" }); c.api("catch", { ball: "master" }); }, /no balls of that type/);
 });
 
-test("Master Balls come only from the rarest rewards, and the exchange is a very long goal", async () => {
-  const { EXCHANGES, PROJECT_BONUS, PROJECTS } = await import("../shared/items.js");
+test("Master Balls come only from the rarest rewards and are never sold", async () => {
+  const { PROJECT_BONUS } = await import("../shared/items.js");
+  const { MART, buyItem } = await import("../shared/mart.js");
   const { CHAMPION_BONUS, BADGE_BONUS } = await import("../shared/trainers.js");
   const { CHAINS } = await import("../shared/research-quests.js");
   assert.equal(CHAMPION_BONUS.master, 1);
@@ -212,17 +213,9 @@ test("Master Balls come only from the rarest rewards, and the exchange is a very
   const finals = CHAINS.filter((c) => c.steps.at(-1).rewards.master).map((c) => c.id).sort();
   assert.deepEqual(finals, ["notes", "rank", "sparkle"]);
   for (const c of CHAINS) for (const s of c.steps.slice(0, -1)) assert.ok(!s.rewards.master, c.id);
-  assert.equal(EXCHANGES.master.cost, 30000);
-  assert.equal(EXCHANGES.master.limit, 1);
-  assert.equal(EXCHANGES.master.period, "week");
-  assert.ok(PROJECTS.some((g) => g.id === EXCHANGES.master.project));
-  // The exchange spends the points and adds one.
-  const { exchangeItem } = await import("../shared/items.js");
-  const p = player({ research: 40000 });
-  p.oak = { projects: { mastery: 6000 }, trades: {} };
-  p.simulated = true; // lets the test skip the project's level and dex gates
-  assert.throws(() => exchangeItem(p, "master", 0, 2), /limit/);
-  exchangeItem(p, "master", 0, 1);
-  assert.equal(p.master, 1);
-  assert.equal(p.research, 10000);
+  assert.equal(MART.master, undefined);
+  assert.equal(MART.rarecandy, undefined, "Rare Candy is a reward only too");
+  const p = player({ money: 999999 });
+  p.simulated = true;
+  assert.throws(() => buyItem(p, "master", 1, 0), /doesn't sell/);
 });

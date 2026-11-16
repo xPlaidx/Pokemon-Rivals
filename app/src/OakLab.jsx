@@ -5,12 +5,11 @@ import {
   PROJECTS,
   PROJECT_TRACKS,
   PROJECT_BONUS,
-  EXCHANGES,
   ITEMS,
   projectReady,
   projectAvailable,
-  exchangeRemaining,
 } from "../shared/items.js";
+import { MART, martLock } from "../shared/mart.js";
 import { MILESTONES, milestoneReached } from "../shared/milestones.js";
 import { oakRequestViews } from "../shared/oak-requests.js";
 import { shownRewards } from "../shared/rewards.js";
@@ -22,12 +21,9 @@ import { IncubatorArt } from "./Eggs";
 import RewardChips from "./RewardChips";
 import { QuestCard } from "./ResearchJournal";
 const SEEN_KEY = "rivals.exchangeSeen";
-// Exchange items the player can currently buy from (hidden ones are locked
-// behind a research project).
+// Poké Mart items the player can buy now (the rest are locked behind badges, level or a project).
 export function unlockedExchanges(p) {
-  return Object.entries(EXCHANGES)
-    .filter(([id, e]) => (!e.project || projectReady(p, e.project)) && !(id === "ticket" && p.simulated))
-    .map(([id]) => id);
+  return Object.keys(MART).filter((id) => !martLock(p, id) && !(id === "ticket" && p.simulated));
 }
 export function readSeenExchanges() {
   try {
@@ -149,14 +145,10 @@ export default function OakLab({
   onBlocked,
   onDonate,
   onRequest,
-  onExchange,
+  onOpenMart,
   newExchanges = 0,
   freshProjects = [],
   onProjectsSeen,
-  onExchangesSeen,
-  exchangeRequest = 0,
-  showExchange,
-  setShowExchange,
 }) {
   // Projects that opened since the player last looked keep a "New" badge for
   // this visit.
@@ -164,32 +156,7 @@ export default function OakLab({
   useEffect(() => {
     onProjectsSeen?.();
   }, []);
-  const [quantities, setQuantities] = useState({});
-  // Controlled by the Research page when it provides the state, so its Back
-  // button can close the exchange first.
-  const [localExchange, setLocalExchange] = useState(!!exchangeRequest);
-  const exchange = showExchange ?? localExchange;
   const labTip = useTip("oak-lab");
-  const setExchange = setShowExchange ?? setLocalExchange;
-  const [confirmBuy, setConfirmBuy] = useState(null);
-  useEffect(() => {
-    if (exchangeRequest) setExchange(true);
-  }, [exchangeRequest]);
-  // Items that were unseen when the exchange opened keep a green dot until
-  // the player leaves it.
-  const [fresh, setFresh] = useState([]);
-  useEffect(() => {
-    if (!exchange) {
-      setFresh([]);
-      return;
-    }
-    const seen = readSeenExchanges();
-    if (seen) {
-      const unseen = unlockedExchanges(p).filter((id) => !seen.includes(id));
-      if (unseen.length) setFresh((f) => [...new Set([...f, ...unseen])]);
-    }
-    onExchangesSeen?.();
-  }, [exchange, newExchanges]);
   const open = PROJECTS.filter(
     (g) => projectAvailable(p, g) && !projectReady(p, g.id),
   );
@@ -228,12 +195,7 @@ export default function OakLab({
     ) : null;
   };
   return (
-    <SwipePage
-      back={exchange ? () => setExchange(false) : null}
-      gestureKey={exchange}
-      className="oak-lab"
-    >
-      {!exchange ? (
+    <SwipePage back={null} className="oak-lab">
         <>
           <header className="lab-intro">
             <h2 className="illustrated-objective">
@@ -247,12 +209,12 @@ export default function OakLab({
             title="Professor Oak's Lab"
             points={[
               "Oak's requests last 3 days, with one free skip a day. Finish them for rewards.",
-              "Research points fund projects that raise limits and unlock items.",
-              "Some items have daily or weekly limits, and projects can raise them. Item stacks hold 99 (tickets 10).",
+              "Research points fund projects. Finishing one puts new items on sale in the Poké Mart.",
+              "You buy with Pokédollars, earned from battles, Oak's requests and battle goals.",
             ]}
           />
-          <button className="btn secondary open-exchange" onClick={() => setExchange(true)}>
-            <Icon name="bag" size={20} /> Supply Exchange
+          <button className="btn secondary open-exchange" onClick={() => onOpenMart?.()}>
+            <Icon name="bag" size={20} /> Poké Mart
             {newExchanges > 0 && (
               <span className="exchange-new-badge" role="status">
                 {newExchanges} new
@@ -364,199 +326,6 @@ export default function OakLab({
             })}
           </div>
         </>
-      ) : (
-        <>
-          <header className="lab-exchange-heading">
-            <h2>Supply Exchange</h2>
-          </header>
-          <div
-            className="lab-exchanges"
-          >
-            {Object.entries(EXCHANGES)
-              .filter(([id, e]) => (!e.project || projectReady(p, e.project)) && !(id === "ticket" && p.simulated))
-              // Expedition Tickets and Rare Candy come first.
-              .sort(([a], [b]) => {
-                const rank = (id) => (id === "ticket" ? 0 : id === "rarecandy" ? 1 : 2);
-                return rank(a) - rank(b);
-              })
-              .map(([id, e], index, list) => {
-                const cap = id === "ticket" ? 10 : 99;
-                const requested = quantities[id] || 1,
-                  name =
-                    { ultra: "Ultra Ball", master: "Master Ball", basic: "Poké Ball", great: "Great Ball", ticket: "Expedition Ticket" }[id] ||
-                    ITEMS[id].name;
-                const count =
-                  id === "ticket"
-                    ? p.tickets || 0
-                    : id === "ultra"
-                    ? (p.ultra || 0) + (p.idleExpedition?.ultra || 0)
-                    : id === "master"
-                    ? p.master || 0
-
-                    : id === "basic"
-                      ? p.balls || 0
-                      : id === "great"
-                        ? p.great || 0
-                        : p.items?.[id] || 0;
-                const remaining = exchangeRemaining(p, id);
-                const max = Math.max(
-                  0,
-                  Math.min(
-                    remaining,
-                    cap - count,
-                    Math.floor(p.research / e.cost),
-                  ),
-                );
-                const reason =
-                  count >= cap
-                    ? id === "ticket"
-                      ? "You hold the maximum 10"
-                      : "Bag stack is full"
-                    : !remaining
-                      ? "Exchange limit reached"
-                      : null;
-                const quantity = Math.min(requested, Math.max(1, max));
-                const cannotBuy =
-                  p.research < e.cost * quantity ||
-                  remaining < quantity ||
-                  count + quantity > cap;
-                return (
-                  <React.Fragment key={id}>
-                  <section className="panel lab-exchange" key={id} data-item-id={id}>
-                    {fresh.includes(id) && (
-                      <span
-                        className="exchange-new-dot"
-                        role="img"
-                        aria-label={`New: ${name}`}
-                      />
-                    )}
-                    <ItemIcon id={id} />
-                    <div className="exchange-description">
-                      <strong>{name}</strong>
-                      <small>{e.cost * quantity} pts</small>
-                      {reason && <small>{reason}</small>}
-                      <div
-                        className="quantity-stepper"
-                        role="group"
-                        aria-label={`${name} quantity`}
-                      >
-                        <button
-                          className="icon-button"
-                          aria-label={`Decrease ${name} quantity`}
-                          disabled={busy || quantity <= 1}
-                          onClick={() =>
-                            setQuantities((q) => ({ ...q, [id]: quantity - 1 }))
-                          }
-                        >
-                          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                            <path d="M2 6h8" />
-                          </svg>
-                        </button>
-                        <output aria-label={`${name} quantity`}>
-                          ×{quantity}
-                        </output>
-                        <button
-                          className="icon-button"
-                          aria-label={`Increase ${name} quantity`}
-                          disabled={busy || quantity >= max}
-                          onClick={() =>
-                            setQuantities((q) => ({ ...q, [id]: quantity + 1 }))
-                          }
-                        >
-                          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                            <path d="M2 6h8M6 2v8" />
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-                    <button
-                      className={`btn secondary${cannotBuy ? " cannot-buy" : ""}`}
-                      disabled={busy || cannotBuy}
-                      aria-label={`Buy ${name === "Ultra Ball" ? "Ultra Balls" : name}`}
-                      onClick={() =>
-                        blocked
-                          ? onBlocked?.()
-                          : setConfirmBuy({ id, quantity, name, cost: e.cost * quantity })
-                      }
-                    >
-                      Buy
-                    </button>
-                  </section>
-                  {/* A line between the two daily exchanges and everything else */}
-                  {["ticket", "rarecandy"].includes(id) &&
-                    !["ticket", "rarecandy"].includes(list[index + 1]?.[0]) && (
-                      <div className="lab-exchange-divider" role="separator" />
-                    )}
-                  </React.Fragment>
-                );
-              })}
-          </div>
-        </>
-      )}
-      {confirmBuy &&
-        createPortal(
-          <div
-            className="modal-backdrop"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setConfirmBuy(null);
-            }}
-          >
-            <SwipePage
-              back={() => setConfirmBuy(null)}
-              className="panel modal buy-confirm"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="buy-confirm-title"
-            >
-              <span className="eyebrow">CONFIRM EXCHANGE</span>
-              <div className="buy-confirm-item">
-                <ItemIcon id={confirmBuy.id} size={52} />
-                <div>
-                  <h2 id="buy-confirm-title">
-                    {confirmBuy.name}
-                    {confirmBuy.quantity > 1 ? ` ×${confirmBuy.quantity}` : ""}
-                  </h2>
-                  <p className="muted">
-                    {p.simulated ? "Free in simulated accounts" : `${confirmBuy.cost} research points`}
-                  </p>
-                </div>
-              </div>
-              {!p.simulated && (
-                <dl className="buy-confirm-balance">
-                  <div>
-                    <dt>Your research points</dt>
-                    <dd>{(p.research || 0).toLocaleString()}</dd>
-                  </div>
-                  <div>
-                    <dt>After this exchange</dt>
-                    <dd>{Math.max(0, (p.research || 0) - confirmBuy.cost).toLocaleString()}</dd>
-                  </div>
-                </dl>
-              )}
-              <div className="button-row">
-                <button
-                  className="btn secondary"
-                  autoFocus
-                  onClick={() => setConfirmBuy(null)}
-                >
-                  Cancel
-                </button>
-                <button
-                  className="btn primary"
-                  disabled={busy}
-                  onClick={() => {
-                    const { id, quantity } = confirmBuy;
-                    setConfirmBuy(null);
-                    onExchange(id, quantity);
-                  }}
-                >
-                  Confirm
-                </button>
-              </div>
-            </SwipePage>
-          </div>,
-          document.body,
-        )}
     </SwipePage>
   );
 }

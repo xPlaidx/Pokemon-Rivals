@@ -1,5 +1,5 @@
 import OakLab from "./OakLab";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Icon } from "./art";
 import { BackButton, SwipePage } from "./ui";
 export default function ResearchWallet({
@@ -10,32 +10,15 @@ export default function ResearchWallet({
   onBlocked,
   onDonate,
   onRequest,
-  onExchange,
+  onOpenMart,
   newExchanges,
   freshProjects,
   onProjectsSeen,
-  onExchangesSeen,
-  exchangeRequest,
-  showExchange: shownOutside,
-  setShowExchange: setShownOutside,
 }) {
-  // The Supply Exchange sits inside Oak's Lab, so Back leaves the exchange
-  // first and only then the Research page.
-  // The page can own this state so the edge swipe knows about it too.
-  const [shownHere, setShownHere] = useState(!!exchangeRequest);
-  const showExchange = shownOutside ?? shownHere,
-    setShowExchange = setShownOutside ?? setShownHere;
-  useEffect(() => {
-    if (exchangeRequest) setShowExchange(true);
-  }, [exchangeRequest]);
-  const leave = showExchange ? () => setShowExchange(false) : back;
   return (
-    <SwipePage back={leave} gestureKey={showExchange} className="research-wallet">
+    <SwipePage back={back} className="research-wallet">
       <header className="subpage-heading">
-        <BackButton
-          label={showExchange ? "Back to Oak's Lab" : "Back to Home"}
-          onClick={leave}
-        />
+        <BackButton label="Back to Home" onClick={back} />
         <h1 className="page-title">
           <Icon name="research" size={26} />
           Research
@@ -51,14 +34,10 @@ export default function ResearchWallet({
         onBlocked={onBlocked}
         onDonate={onDonate}
         onRequest={onRequest}
-        onExchange={onExchange}
+        onOpenMart={onOpenMart}
         newExchanges={newExchanges}
         freshProjects={freshProjects}
         onProjectsSeen={onProjectsSeen}
-        onExchangesSeen={onExchangesSeen}
-        exchangeRequest={exchangeRequest}
-        showExchange={showExchange}
-        setShowExchange={setShowExchange}
       />
     </SwipePage>
   );

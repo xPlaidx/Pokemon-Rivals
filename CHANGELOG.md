@@ -2,6 +2,16 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.35 (Nov 16, 2026)
+
+- New Poké Mart: buy balls, medicine, battle items, TMs, evolution stones, vitamins, held items and expedition tickets with Pokédollars, and sell items for half price. Open it from the ₽ in the header, the Poké Mart card on Home, the Shop button in the Bag or Oak's Lab. Items you can't buy yet show what unlocks them.
+- Pokédollars: trainer and Gym wins pay prize money (Emerald's formula), wild wins pay a little, and Oak's requests and battle goals pay ₽. Losing to a trainer costs 10% of your money (5% if an idle expedition loses its trainer fight); wild and friend battles never cost money.
+- Research points now go only to Oak's Lab projects, which add new stock to the Poké Mart. The Supply Exchange is gone. New projects: Evolution stone studies, TM research I–III and Vitamin research.
+- TMs 01–50 from Emerald: teach them from the Bag to any Pokémon that can learn the move (each TM is used up).
+- Vitamins: HP Up, Protein, Iron, Calcium, Zinc and Carbos each add 10 EVs, up to 100 per stat.
+- Safari Zone Bait and Rock now work exactly like FireRed: each Pokémon has its own flee rate, a Rock makes it easier to catch but much more likely to run next turn, and Bait keeps it around and doesn't lower the catch rate of rare Pokémon like Chansey, Tauros and Scyther.
+- Pokémon details: Send to Day Care sits beside Move to box, and Release is full width.
+
 ## Beta 0.1.34 (Nov 16, 2026)
 
 - Release Pokémon: a Release button on a Pokémon's details page, and Release Pokémon in the Collection box view to pick several (or a whole box). It asks first, held items go back to your Bag and the Pokédex keeps its entries.

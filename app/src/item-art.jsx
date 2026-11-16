@@ -1,4 +1,5 @@
 import React from "react";
+import { ITEMS } from "../shared/items.js";
 export const itemFiles = {
   fire_stone: "fire_stone",
   water_stone: "water_stone",
@@ -59,6 +60,9 @@ export const itemFiles = {
   centervoucher: "center_voucher",
   ticket: "eon_ticket",
 };
+// TMs use the disc tinted by the move's type; vitamins their own bottles (from pokeemerald).
+for (const [id, i] of Object.entries(ITEMS)) if (i.kind === "tm") itemFiles[id] = `tm_${i.moveType.toLowerCase()}`;
+Object.assign(itemFiles, { hpup: "hp_up", protein: "protein", iron: "iron", calcium: "calcium", zinc: "zinc", carbos: "carbos" });
 export function ItemIcon({ id, size = 32 }) {
   return (
     <img

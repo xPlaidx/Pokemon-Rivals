@@ -1,0 +1,117 @@
+// What the Poké Mart sells, at what price, and what opens each item. Plain data with no imports, so the
+// reward code can read prices without a circular import. The rules live in mart.js.
+//
+// Prices are Emerald's (pokeemerald src/data/items.h) wherever Emerald sells the item. Emerald never sold
+// held items, Elixirs or Pokémon Center Vouchers, so those prices are ours.
+// Gates: `badges` (Gym badges), `level` (Trainer level) and `project` (an Oak's Lab project, finished).
+// `limit`/`period`: at most that many a day or week; `boost`: a finished project that raises the limit.
+
+export const MART_SECTIONS = [
+  { id: "balls", name: "Balls" },
+  { id: "medicine", name: "Medicine" },
+  { id: "battle", name: "Battle" },
+  { id: "tms", name: "TMs" },
+  { id: "evolution", name: "Evolution" },
+  { id: "vitamins", name: "Vitamins" },
+  { id: "held", name: "Held items" },
+  { id: "travel", name: "Travel" },
+];
+
+// Emerald's TMs 01-50: [number, move id, Emerald price, Oak project that stocks it].
+// TM research I has the early utility moves, II the mid-game attacks, III the strongest ones.
+export const TMS = [
+  [1, "focuspunch", 3000, "tm2"], [2, "dragonclaw", 3000, "tm2"], [3, "waterpulse", 3000, "tm1"],
+  [4, "calmmind", 3000, "tm2"], [5, "roar", 1000, "tm1"], [6, "toxic", 3000, "tm1"], [7, "hail", 3000, "tm2"],
+  [8, "bulkup", 3000, "tm2"], [9, "bulletseed", 3000, "tm1"], [10, "hiddenpower", 3000, "tm1"],
+  [11, "sunnyday", 2000, "tm1"], [12, "taunt", 3000, "tm2"], [13, "icebeam", 3000, "tm3"],
+  [14, "blizzard", 5500, "tm3"], [15, "hyperbeam", 7500, "tm3"], [16, "lightscreen", 3000, "tm2"],
+  [17, "protect", 3000, "tm1"], [18, "raindance", 2000, "tm1"], [19, "gigadrain", 3000, "tm2"],
+  [20, "safeguard", 3000, "tm2"], [21, "frustration", 1000, "tm1"], [22, "solarbeam", 3000, "tm3"],
+  [23, "irontail", 3000, "tm2"], [24, "thunderbolt", 3000, "tm3"], [25, "thunder", 5500, "tm3"],
+  [26, "earthquake", 3000, "tm3"], [27, "return", 1000, "tm1"], [28, "dig", 2000, "tm1"],
+  [29, "psychic", 2000, "tm2"], [30, "shadowball", 3000, "tm2"], [31, "brickbreak", 3000, "tm2"],
+  [32, "doubleteam", 2000, "tm1"], [33, "reflect", 3000, "tm2"], [34, "shockwave", 3000, "tm1"],
+  [35, "flamethrower", 3000, "tm3"], [36, "sludgebomb", 1000, "tm2"], [37, "sandstorm", 2000, "tm2"],
+  [38, "fireblast", 5500, "tm3"], [39, "rocktomb", 3000, "tm1"], [40, "aerialace", 3000, "tm1"],
+  [41, "torment", 3000, "tm2"], [42, "facade", 3000, "tm2"], [43, "secretpower", 3000, "tm1"],
+  [44, "rest", 3000, "tm1"], [45, "attract", 3000, "tm1"], [46, "thief", 3000, "tm1"],
+  [47, "steelwing", 3000, "tm1"], [48, "skillswap", 3000, "tm2"], [49, "snatch", 3000, "tm2"],
+  [50, "overheat", 3000, "tm3"],
+];
+export const tmId = (n) => `tm${String(n).padStart(2, "0")}`;
+
+// Vitamins: +10 EVs in one stat, only while that stat has fewer than 100 EVs (Emerald's EV_ITEM_RAISE_LIMIT),
+// and never past 510 in total.
+export const VITAMINS = {
+  hpup: { name: "HP Up", stat: "hp" },
+  protein: { name: "Protein", stat: "atk" },
+  iron: { name: "Iron", stat: "def" },
+  calcium: { name: "Calcium", stat: "spa" },
+  zinc: { name: "Zinc", stat: "spd" },
+  carbos: { name: "Carbos", stat: "spe" },
+};
+
+const stones = ["fire_stone", "water_stone", "thunder_stone", "leaf_stone", "moon_stone", "linking_cord"];
+export const MART = {
+  // Balls (stored as p.balls, p.great and p.ultra).
+  basic: { section: "balls", price: 200 },
+  great: { section: "balls", price: 600, badges: 3 },
+  ultra: { section: "balls", price: 1200, badges: 4, project: "ultra" },
+  // Medicine.
+  potion: { section: "medicine", price: 300 },
+  superpotion: { section: "medicine", price: 700, badges: 1 },
+  fullheal: { section: "medicine", price: 600, badges: 2 },
+  revive: { section: "medicine", price: 1500, badges: 3 },
+  hyperpotion: { section: "medicine", price: 1200, badges: 4, project: "fieldkit" },
+  freshwater: { section: "medicine", price: 200, project: "supplies" },
+  sodapop: { section: "medicine", price: 300, project: "supplies" },
+  lemonade: { section: "medicine", price: 350, project: "supplies" },
+  moomoomilk: { section: "medicine", price: 500, project: "supplies" },
+  ether: { section: "medicine", price: 1200, project: "supplies" },
+  elixir: { section: "medicine", price: 3000, project: "fieldkit" },
+  centervoucher: { section: "medicine", price: 3000, project: "center", limit: 2, period: "day" },
+  // Battle items.
+  xattack: { section: "battle", price: 500, level: 10 },
+  xdefend: { section: "battle", price: 550, project: "fieldkit" },
+  xspeed: { section: "battle", price: 350, project: "fieldkit" },
+  // Evolution stones (and the Linking Cord, which stands in for trading).
+  ...Object.fromEntries(stones.map((id) => [id, { section: "evolution", price: 2100, project: "stones" }])),
+  // Vitamins.
+  ...Object.fromEntries(Object.keys(VITAMINS).map((id) => [id, { section: "vitamins", price: 9800, project: "vitamins" }])),
+  // TMs.
+  ...Object.fromEntries(TMS.map(([n, , price, project]) => [tmId(n), { section: "tms", price, project }])),
+  // Held items (our prices).
+  ...Object.fromEntries(["charcoal", "mysticwater", "miracleseed"].map((id) => [id, { section: "held", price: 1000, project: "curios" }])),
+  leftovers: { section: "held", price: 5000, project: "curios", limit: 1, period: "week" },
+  ...Object.fromEntries(
+    ["magnet", "nevermeltice", "hardstone", "softsand", "sharpbeak", "silverpowder"].map((id) => [id, { section: "held", price: 1000, project: "elemental" }]),
+  ),
+  ...Object.fromEntries(
+    ["blackglasses", "blackbelt", "poisonbarb", "spelltag", "twistedspoon", "dragonfang", "metalcoat"].map((id) => [
+      id,
+      { section: "held", price: 1500, project: "rare" },
+    ]),
+  ),
+  ...Object.fromEntries(["shellbell", "scopelens", "quickclaw", "focusband"].map((id) => [id, { section: "held", price: 3000, project: "gear" }])),
+  choiceband: { section: "held", price: 10000, project: "mastery", limit: 1, period: "week" },
+  // Expedition tickets: never above the 10 you can hold.
+  ticket: { section: "travel", price: 1500, limit: 3, period: "day", boost: { logistics: 5 } },
+};
+
+// What items the Mart never sells are worth, for selling them back (half of this) and for rewards that do
+// not fit in the Bag. Emerald's price where it has one.
+export const UNSOLD_PRICES = {
+  rarecandy: 4800,
+  maxrevive: 4000,
+  revivalherb: 2800,
+  sacredash: 6000,
+  maxelixir: 4500,
+  oranberry: 40,
+  sitrusberry: 400,
+  lumberry: 400,
+  master: 0,
+  shinycharm: 0,
+};
+export const priceOf = (id) => MART[id]?.price ?? UNSOLD_PRICES[id] ?? 0;
+// Selling pays half, as in the cartridges. Items worth nothing (the Master Ball, the Shiny Charm) can't be sold.
+export const sellPrice = (id) => Math.floor(priceOf(id) / 2);

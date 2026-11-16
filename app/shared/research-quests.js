@@ -8,6 +8,7 @@ import {
 import { areaFor } from "./expeditions.js";
 import { oakEvent } from "./oak-requests.js";
 import { grantRewards, shownRewards } from "./rewards.js";
+import { payInMoney } from "./money.js";
 import { eggWin } from "./eggs.js";
 import { speciesData } from "./game-data.js";
 export const LEGENDARIES = [
@@ -197,7 +198,8 @@ export function questGoals(p, period, now = Date.now()) {
     .filter(Boolean)
     .map((g) => {
       const goal = g.make(s, level, dailyVariant);
-      return { tier: g.tier, ...goal, rewards: shownRewards(p, tunedRewards(goal.rewards, level, g.tier, period)) };
+      const tuned = tunedRewards(goal.rewards, level, g.tier, period);
+      return { tier: g.tier, ...goal, rewards: shownRewards(p, MONEY_GOALS.has(g.id) ? payInMoney(p, tuned) : tuned) };
     });
 }
 // Rewards grow with the trainer: research and party EXP up to 2.5x by Lv. 76, Poké
@@ -670,6 +672,14 @@ export const CHAINS = [
     ],
   },
 ];
+// Battle-themed goals pay Pokédollars; catching, Pokédex, exploring and idle ones pay Research Points.
+export const MONEY_GOALS = new Set(["defeat", "veteran", "campaign", "survey", "normalfoe", "level20", "level40"]);
+export const MONEY_CHAINS = new Set(["road", "circuit"]);
+// Chains: Gym Road and Trainer Circuit pay money; the big steps (250+ points) of every chain pay both.
+function chainPay(p, chain, rewards) {
+  const big = (rewards.research || 0) >= 250;
+  return big || MONEY_CHAINS.has(chain.id) ? payInMoney(p, rewards, big) : rewards;
+}
 export function chainViews(p, now = Date.now()) {
   const q = ensureResearch(p, now);
   q.chains ??= {};
@@ -692,7 +702,7 @@ export function chainViews(p, now = Date.now()) {
       value,
       target: step?.target,
       text: step?.text,
-      rewards: step ? shownRewards(p, step.rewards) : step?.rewards,
+      rewards: step ? shownRewards(p, chainPay(p, c, step.rewards)) : step?.rewards,
       ready: !!step && value >= step.target,
     };
   });
@@ -707,7 +717,7 @@ function claimChain(p, body, now) {
   const rewards = view.rewards;
   q.chains[view.id] = { claimed: view.claimed + 1 };
   addTrainerXP(p, 100, "quests");
-  addTrainerXP(p, rewards.research || 0, "research");
+  addTrainerXP(p, rewards.xpBasis ?? rewards.research ?? 0, "research");
   // The Shiny Charm is only ever held once; Ultra Balls become Great Balls until they are usable.
   return grantRewards(p, rewards);
 }
@@ -727,7 +737,7 @@ export function claimResearch(p, body, now = Date.now()) {
     throw Error("Complete the research objectives first.");
   period.claimed.push(goal.id);
   addTrainerXP(p, body.period === "weekly" ? 250 : 50, "quests");
-  addTrainerXP(p, goal.rewards.research || 0, "research");
+  addTrainerXP(p, goal.rewards.xpBasis ?? goal.rewards.research ?? 0, "research");
   const given = grantRewards(p, goal.rewards);
   if (goal.rewards.xp) gain(p, goal.rewards.xp);
   if (body.period === "daily") q.weekly.stats.dailyClaims++;

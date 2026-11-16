@@ -2,6 +2,7 @@ import { SwipePage } from "./ui";
 import { ITEMS, projectReady } from "../shared/items.js";
 import { ItemIcon } from "./item-art";
 import { areaFor } from "../shared/expeditions.js";
+import { formatMoney } from "../shared/money.js";
 import React, { useEffect, useRef, useState } from "react";
 import { Sprite, Icon, TrainerPic, ShinyMark } from "./art";
 function duration(ms, remaining = false) {
@@ -229,6 +230,7 @@ export default function IdleExpeditions({
       {!session && (
         <ul className="battle-inline-reward-list rewards-chips idle-reward-chips">
           {[
+            [summary.money, "Pokédollars", "money"],
             [summary.research, "Research points", "research"],
             [summary.xp, "Party EXP", "party"],
             [summary.candies, "Candy", "candy"],
@@ -240,10 +242,12 @@ export default function IdleExpeditions({
                   <ItemIcon id="candy" size={20} />
                 ) : icon === "party" ? (
                   <Icon name="collection" size={18} />
+                ) : icon === "money" ? (
+                  <span className="money-glyph" aria-hidden="true">₽</span>
                 ) : (
                   <Icon name={icon} size={18} />
                 )}
-                +{n} {label}
+                {icon === "money" ? `+${formatMoney(n)}` : `+${n} ${label}`}
               </li>
             ))}
         </ul>
@@ -263,8 +267,8 @@ export default function IdleExpeditions({
             <small>
               A trainer challenged your team at the end of the expedition.
               {summary.trainer.won
-                ? ` +${summary.trainer.trainerXp} Trainer EXP · +${summary.trainer.xp} Party EXP`
-                : " Your team fought on its remaining strength."}
+                ? ` +${formatMoney(summary.trainer.money)} · +${summary.trainer.trainerXp} Trainer EXP · +${summary.trainer.xp} Party EXP`
+                : ` Your team fought on its remaining strength.${summary.trainer.moneyLost ? ` You paid ${formatMoney(summary.trainer.moneyLost)}.` : ""}`}
               {summary.trainer.won && summary.trainer.items?.balls
                 ? ` · +${summary.trainer.items.balls} Poké Balls`
                 : ""}
@@ -580,12 +584,12 @@ export default function IdleExpeditions({
                       </strong>
                       <small>
                         {summary.trainer.won
-                          ? `+${summary.trainer.trainerXp} Trainer EXP · +${summary.trainer.xp} Party EXP${
+                          ? `+${formatMoney(summary.trainer.money)} · +${summary.trainer.trainerXp} Trainer EXP · +${summary.trainer.xp} Party EXP${
                               summary.trainer.items?.balls
                                 ? ` · +${summary.trainer.items.balls} Poké Balls`
                                 : ""
                             }`
-                          : "Your team fought on its remaining strength."}
+                          : `Your team fought on its remaining strength.${summary.trainer.moneyLost ? ` You paid ${formatMoney(summary.trainer.moneyLost)}.` : ""}`}
                       </small>
                       <span className="idle-trainer-party">
                         {(summary.trainer.party || []).map((m, i) => (

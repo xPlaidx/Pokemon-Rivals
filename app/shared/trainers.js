@@ -22,6 +22,7 @@ import { recordResearch } from "./research-quests.js";
 import { ensureItems, discoverItem } from "./items.js";
 import { grantRewards } from "./rewards.js";
 import { releaseConditionHold, healWholeParty } from "./condition.js";
+import { trainerPrize, addMoney, loseMoney, LOSS_SHARE } from "./money.js";
 
 // One-time rewards for the first win over each Gym leader and for becoming Champion.
 export const BADGE_BONUS = {
@@ -382,6 +383,8 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
   const trainerXp = trainerXpFor(party, boss);
   addTrainerXP(p, trainerXp, "trainers");
   const items = awardItems(p, rand, avg, boss);
+  // Emerald's prize money: 4 x the last Pokémon's level x the trainer class's value.
+  const money = addMoney(p, trainerPrize(def, party));
   const expeditionId = `trainer:${def.id}:${now}`;
   for (const mon of party)
     recordResearch(p, {
@@ -423,15 +426,18 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
       }
     }
   }
-  return { xp, trainerXp, items, ...(badge ? { badge } : {}) };
+  return { xp, trainerXp, items, money, ...(badge ? { badge } : {}) };
 }
 export function recordTrainerLoss(p, entry, now = Date.now()) {
   const def = trainerDef(entry.trainerId);
-  if (!def) return;
+  if (!def) return null;
+  // Losing to a trainer costs 10% of your money (rounded down, never below zero).
+  const moneyLost = loseMoney(p, LOSS_SHARE);
   // No waiting after a loss; the trainer can be challenged again right away.
   ensureTrainerBattles(p);
   // Losing (or leaving) a League battle ends the run; a new attempt costs a ticket.
   if (isLeague(def)) endLeagueRun(p, "lost", now);
+  return { lost: true, moneyLost };
 }
 // Call after each turn: awards or records the result once the battle is over.
 export function settleTrainerResult(p, e, rand, now = Date.now()) {
@@ -439,13 +445,13 @@ export function settleTrainerResult(p, e, rand, now = Date.now()) {
   e.settled = true;
   if (e.battle.p2.pokemon.every((mon) => mon.fainted))
     e.result = awardTrainerWin(p, e, e.participants || [], rand, now);
-  else recordTrainerLoss(p, e, now);
+  else e.result = recordTrainerLoss(p, e, now);
   return true;
 }
 // Leaving a trainer battle early counts as a loss.
 export function forfeitTrainer(p, e, now = Date.now()) {
   if (e?.kind === "trainer" && !e.battle.ended && !e.settled) {
     e.settled = true;
-    recordTrainerLoss(p, e, now);
+    e.result = recordTrainerLoss(p, e, now);
   }
 }

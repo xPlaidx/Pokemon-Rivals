@@ -2,12 +2,15 @@ import { evolutionFor } from "../shared/pokemon-growth.js";
 import { levelCap } from "../shared/trainer-progress.js";
 import { BagFavorites } from "./home-dashboard";
 import React, { useState } from "react";
-import { ITEMS, idleReserved } from "../shared/items.js";
+import { ITEMS, idleReserved, vitaminRoom } from "../shared/items.js";
+import { canLearnTM } from "../shared/mart.js";
 import { HEAL_ITEMS } from "../shared/condition.js";
 import { Sprite, Icon } from "./art";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { ItemIcon } from "./item-art";
-const KIND_ORDER = ["ball", "battle", "healing", "held", "growth", "charm"];
+const KIND_ORDER = ["ball", "battle", "healing", "held", "growth", "vitamin", "tm", "charm"];
+// Filter labels and the item kind each one shows.
+const FILTER_KIND = { Battle: "battle", Held: "held", Growth: "growth", Healing: "healing", Charm: "charm", Vitamins: "vitamin", TMs: "tm" };
 export default function ItemsBag({
   player: p,
   busy,
@@ -18,11 +21,14 @@ export default function ItemsBag({
   onCandy,
   onHeal,
   onGive,
+  onTeach,
+  onShop,
   recipient,
   initialCategory = "All",
   backLabel = "Back to Home",
 }) {
   const [healMove, setHealMove] = useState("");
+  const [forget, setForget] = useState("");
   const [filter, setFilter] = useState(recipient ? "Held" : initialCategory),
     [sort, setSortState] = useState(() => {
       try {
@@ -56,7 +62,7 @@ export default function ItemsBag({
     ...Object.entries(ITEMS)
       .filter(
         ([id, i]) =>
-          (filter === "All" || i.kind === filter.toLowerCase()) &&
+          (filter === "All" || i.kind === FILTER_KIND[filter]) &&
           (p.items?.[id] || 0) > 0,
       )
       .map(([id, i]) => ({ id, name: i.name, kind: i.kind, item: i })),
@@ -80,7 +86,13 @@ export default function ItemsBag({
       : !idleReserved(p, c.id) &&
     (item === "rarecandy"
       ? c.level < Math.min(100, levelCap(p))
-      : !!evolutionFor(c, item));
+      : ITEMS[item]?.kind === "vitamin"
+        ? vitaminRoom(c, item) > 0
+        : ITEMS[item]?.kind === "tm"
+          ? canLearnTM(c.species, item) && !(c.moves || []).some((m) => m.id === ITEMS[item].move)
+          : !!evolutionFor(c, item));
+  const targetMon = p.party.find((c) => c.id === target);
+  const needsForget = ITEMS[action]?.kind === "tm" && (targetMon?.moves?.length || 0) >= 4;
   const candyMax = Math.min(
     p.items?.rarecandy || 0,
     Math.min(100, levelCap(p)) -
@@ -136,6 +148,18 @@ export default function ItemsBag({
               })}
             </AppSelect>
           )}
+          {needsForget && (
+            <AppSelect label="Forget a move" value={forget} onChange={(e) => setForget(e.target.value)}>
+              <option value="" disabled>
+                Choose a move to forget
+              </option>
+              {targetMon.moves.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </AppSelect>
+          )}
           {action === "rarecandy" && candyMax > 0 && (
             <div
               className="quantity-stepper"
@@ -170,7 +194,11 @@ export default function ItemsBag({
               ? "One held item per Pokémon. Replacing it returns the previous item to your bag. Items taken into idle stay reserved until settlement."
               : action === "rarecandy"
                 ? "Each Rare Candy raises the selected Pokémon by one level."
-                : "Uses one item to evolve the selected Pokémon."}
+                : ITEMS[action].kind === "vitamin"
+                  ? `${ITEMS[action].text} Pokémon that can't gain more of these EVs are grayed out.`
+                  : ITEMS[action].kind === "tm"
+                    ? `${ITEMS[action].text} Pokémon that can't learn it are grayed out.`
+                    : "Uses one item to evolve the selected Pokémon."}
           </p>
           <div className="button-row">
             <button className="btn secondary" onClick={() => setAction(null)}>
@@ -182,7 +210,8 @@ export default function ItemsBag({
                 busy ||
                 !target ||
                 !p.items?.[action] ||
-                (HEAL_ITEMS[action]?.one && !healMove)
+                (HEAL_ITEMS[action]?.one && !healMove) ||
+                (needsForget && !forget)
               }
               onClick={async () => {
                 if (blocked) {
@@ -191,6 +220,7 @@ export default function ItemsBag({
                   return;
                 }
                 if (HEAL_ITEMS[action]) await onHeal(target, action, healMove);
+                else if (ITEMS[action].kind === "tm") await onTeach(target, action, needsForget ? forget : null);
                 else if (ITEMS[action].kind === "held")
                   await onEquip(target, action);
                 else
@@ -208,7 +238,9 @@ export default function ItemsBag({
                 ? "Give item"
                 : action === "rarecandy"
                   ? `Use ${quantity} Rare ${quantity === 1 ? "Candy" : "Candies"}`
-                  : `Use 1 ${ITEMS[action].name}`}
+                  : ITEMS[action].kind === "tm"
+                    ? `Teach ${ITEMS[action].name.replace(/^TM\d+ /, "")}`
+                    : `Use 1 ${ITEMS[action].name}`}
             </button>
           </div>
         </section>
@@ -235,6 +267,11 @@ export default function ItemsBag({
           Bag
         </h1>
         <BagFavorites p={p} edit />
+        {onShop && (
+          <button type="button" className="btn secondary bag-shop" onClick={onShop}>
+            <Icon name="bag" size={18} /> Shop
+          </button>
+        )}
       </header>
       {recipient && (
         <section className="panel bag-recipient">
@@ -279,7 +316,7 @@ export default function ItemsBag({
           setAction(null);
         }}
       >
-        {["All", "Battle", "Held", "Growth", ...(Object.entries(ITEMS).some(([id, i]) => i.kind === "healing" && (p.items?.[id] || 0) > 0) ? ["Healing"] : []), ...((p.items?.shinycharm || 0) > 0 ? ["Charm"] : [])].map(
+        {["All", "Battle", "Held", "Growth", ...["Healing", "Vitamins", "TMs"].filter((f) => Object.entries(ITEMS).some(([id, i]) => i.kind === FILTER_KIND[f] && (p.items?.[id] || 0) > 0)), ...((p.items?.shinycharm || 0) > 0 ? ["Charm"] : [])].map(
           (category) => (
             <option key={category} value={category}>
               {category === "All" ? "All items" : category}
@@ -351,6 +388,7 @@ export default function ItemsBag({
                       return;
                     }
                     setHealMove("");
+                    setForget("");
                     setQuantity(1);
                     setAction(id);
                     setTarget(p.party.find((c) => eligible(c, id))?.id || "");

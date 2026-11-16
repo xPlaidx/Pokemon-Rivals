@@ -10,6 +10,10 @@ import { advanceAI } from "./battle.js";
 import { badgeCount } from "./trainer-progress.js";
 import { milestoneReached, MILESTONES } from "./milestones.js";
 import { grantRewards, creditOverflow } from "./rewards.js";
+import { catalog } from "./game-data.js";
+import { TMS, tmId, VITAMINS } from "./mart-data.js";
+import { STAT_KEYS } from "./individuals.js";
+const STAT_NAMES = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Atk", spd: "Sp. Def", spe: "Speed" };
 const evolutionItems = {
   fire_stone: "Fire Stone",
   water_stone: "Water Stone",
@@ -242,6 +246,30 @@ export const ITEMS = {
     weight: 1,
     text: "Raises an owned Pokémon by one level. Cannot exceed level 100.",
   },
+  // Vitamins: +10 EVs in one stat, up to 100 from vitamins (Emerald's rule) and 510 in total.
+  ...Object.fromEntries(
+    Object.entries(VITAMINS).map(([id, v]) => [
+      id,
+      { name: v.name, kind: "vitamin", stat: v.stat, weight: 0, text: `Raises ${STAT_NAMES[v.stat]} EVs by 10 (up to 100).` },
+    ]),
+  ),
+  // TMs 01-50 (Emerald). Each teaches its move once and is used up.
+  ...Object.fromEntries(
+    TMS.map(([n, move]) => {
+      const m = catalog.moves[move];
+      return [
+        tmId(n),
+        {
+          name: `TM${String(n).padStart(2, "0")} ${m.name}`,
+          kind: "tm",
+          move,
+          moveType: m.type,
+          weight: 0,
+          text: `Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Used up when taught.`,
+        },
+      ];
+    }),
+  ),
 };
 // Professor Oak's research projects. Some are open from the start; others
 // follow on from an earlier project (`requires`) and open at a Trainer level,
@@ -256,7 +284,7 @@ export const PROJECTS = [
     level: 5,
     dex: 10,
     icon: "potion",
-    text: "Supply exchanges and Rare Candy synthesis.",
+    text: "Fresh Water, Soda Pop, Lemonade, Moomoo Milk and Ethers in the Poké Mart.",
   },
   {
     id: "ultra",
@@ -265,7 +293,7 @@ export const PROJECTS = [
     level: 10,
     dex: 20,
     icon: "ultra",
-    text: "Unlock Ultra Ball exchanges and expedition finds.",
+    text: "Ultra Balls in the Poké Mart (from badge 4) and on expeditions.",
   },
   {
     id: "curios",
@@ -274,7 +302,7 @@ export const PROJECTS = [
     level: 15,
     dex: 40,
     icon: "leftovers",
-    text: "Reliable exchanges for rare held items.",
+    text: "Charcoal, Mystic Water, Miracle Seed and Leftovers (one a week) in the Poké Mart.",
   },
   {
     id: "fieldkit",
@@ -285,7 +313,7 @@ export const PROJECTS = [
     badges: 2,
     requires: "supplies",
     icon: "hyperpotion",
-    text: "Hyper Potions, X Defend and X Speed for the Supply Exchange.",
+    text: "Hyper Potions (from badge 4), Elixirs, X Defend and X Speed in the Poké Mart.",
   },
   {
     id: "center",
@@ -296,7 +324,7 @@ export const PROJECTS = [
     badges: 3,
     requires: "supplies",
     icon: "centervoucher",
-    text: "Pokémon Center Vouchers: fully heal your whole party at once. Up to 2 a day.",
+    text: "Pokémon Center Vouchers in the Poké Mart: fully heal your whole party at once. Up to 2 a day.",
   },
   {
     id: "daycare",
@@ -367,7 +395,7 @@ export const PROJECTS = [
     requires: "ultra",
     milestone: "explorer10",
     icon: "ticket",
-    text: "Higher daily limits: 5 tickets, 30 Poké Balls and 10 Great Balls.",
+    text: "Buy up to 5 expedition tickets a day in the Poké Mart (instead of 3).",
   },
   {
     id: "gear",
@@ -402,7 +430,62 @@ export const PROJECTS = [
     requires: "gear",
     milestone: "lv50",
     icon: "choiceband",
-    text: "The Choice Band, one a week.",
+    text: "The Choice Band in the Poké Mart, one a week.",
+  },
+  {
+    id: "stones",
+    name: "Evolution stone studies",
+    cost: 800,
+    level: 8,
+    dex: 15,
+    badges: 1,
+    requires: "supplies",
+    icon: "fire_stone",
+    text: "Fire, Water, Thunder, Leaf and Moon Stones and the Linking Cord in the Poké Mart.",
+  },
+  {
+    id: "tm1",
+    name: "TM research I",
+    cost: 1500,
+    level: 12,
+    dex: 20,
+    badges: 1,
+    requires: "supplies",
+    icon: "tm06",
+    text: "20 TMs in the Poké Mart: Toxic, Protect, Dig, Aerial Ace, Rest, Return and more.",
+  },
+  {
+    id: "tm2",
+    name: "TM research II",
+    cost: 3000,
+    level: 20,
+    dex: 40,
+    badges: 3,
+    requires: "tm1",
+    icon: "tm29",
+    text: "20 more TMs: Psychic, Shadow Ball, Brick Break, Calm Mind, Bulk Up, Reflect and more.",
+  },
+  {
+    id: "tm3",
+    name: "TM research III",
+    cost: 5000,
+    level: 30,
+    dex: 70,
+    badges: 5,
+    requires: "tm2",
+    icon: "tm24",
+    text: "The strongest TMs: Thunderbolt, Ice Beam, Flamethrower, Earthquake, Hyper Beam and more.",
+  },
+  {
+    id: "vitamins",
+    name: "Vitamin research",
+    cost: 3000,
+    level: 18,
+    dex: 30,
+    badges: 2,
+    requires: "supplies",
+    icon: "protein",
+    text: "HP Up, Protein, Iron, Calcium, Zinc and Carbos in the Poké Mart.",
   },
 ];
 // Projects are shown in tracks, in the order they open.
@@ -410,6 +493,7 @@ export const PROJECT_TRACKS = [
   { id: "supplies", name: "Supplies and balls", ids: ["supplies", "ultra", "fieldkit", "center", "logistics"] },
   { id: "eggs", name: "Eggs and Day Care", ids: ["daycare", "incubator1", "incubator2", "daycare2"] },
   { id: "gear", name: "Held items and gear", ids: ["curios", "elemental", "gear", "rare", "mastery"] },
+  { id: "training", name: "Moves and training", ids: ["stones", "tm1", "vitamins", "tm2", "tm3"] },
 ];
 // Why a project has not opened yet (null when it is available). Simulated
 // accounts skip every gate.
@@ -497,142 +581,12 @@ export const PROJECT_BONUS = {
   daycare2: { egg: "uncommon", items: { rarecandy: 2 } },
   incubator1: { egg: "common" },
   incubator2: { egg: "uncommon" },
+  stones: { great: 3 },
+  tm1: { ultra: 3 },
+  tm2: { ultra: 5, items: { rarecandy: 2 } },
+  tm3: { ultra: 8, items: { rarecandy: 3 } },
+  vitamins: { ultra: 3, items: { protein: 1 } },
 };
-export const EXCHANGES = {
-  ...Object.fromEntries(
-    Object.keys(evolutionItems).map((id) => [id, { cost: 120, quantity: 1 }]),
-  ),
-  potion: { cost: 10, quantity: 1, project: "supplies" },
-  superpotion: { cost: 20, quantity: 1, project: "supplies" },
-  fullheal: { cost: 15, quantity: 1, project: "supplies" },
-  rarecandy: {
-    cost: 40,
-    quantity: 1,
-    limit: 3,
-    period: "day",
-  },
-  // Expedition tickets (idle expeditions, rematches). Never beyond the 10 held cap.
-  // The "Expedition logistics" project raises these daily limits (`boost`).
-  ticket: { cost: 60, quantity: 1, limit: 3, period: "day", boost: { logistics: 5 } },
-  // Poké Balls are the limit on active catching: research buys more.
-  basic: { cost: 5, quantity: 1, limit: 20, period: "day", boost: { logistics: 30 } },
-  great: { cost: 15, quantity: 1, limit: 5, period: "day", boost: { logistics: 10 } },
-  ultra: { cost: 20, quantity: 1, project: "ultra" },
-  // The Master Ball: never fails. Priced so it is a long goal, once a week at most.
-  master: { cost: 30000, quantity: 1, project: "mastery", limit: 1, period: "week" },
-  hyperpotion: { cost: 35, quantity: 1, project: "fieldkit" },
-  // Lasting HP and PP: drinks, PP items, Revive and the Center Voucher.
-  freshwater: { cost: 8, quantity: 1, project: "supplies" },
-  sodapop: { cost: 12, quantity: 1, project: "supplies" },
-  lemonade: { cost: 18, quantity: 1, project: "supplies" },
-  moomoomilk: { cost: 25, quantity: 1, project: "supplies" },
-  ether: { cost: 30, quantity: 1, project: "supplies" },
-  elixir: { cost: 90, quantity: 1, project: "fieldkit" },
-  revive: { cost: 120, quantity: 1, project: "fieldkit" },
-  centervoucher: { cost: 200, quantity: 1, project: "center", limit: 2, period: "day" },
-  xdefend: { cost: 25, quantity: 1, project: "fieldkit" },
-  xspeed: { cost: 25, quantity: 1, project: "fieldkit" },
-  ...Object.fromEntries(
-    ["magnet", "nevermeltice", "hardstone", "softsand", "sharpbeak", "silverpowder"].map(
-      (id) => [id, { cost: 150, quantity: 1, project: "elemental" }],
-    ),
-  ),
-  ...Object.fromEntries(
-    [
-      "blackglasses",
-      "blackbelt",
-      "poisonbarb",
-      "spelltag",
-      "twistedspoon",
-      "dragonfang",
-      "metalcoat",
-    ].map((id) => [id, { cost: 200, quantity: 1, project: "rare" }]),
-  ),
-  shellbell: { cost: 250, quantity: 1, project: "gear" },
-  scopelens: { cost: 250, quantity: 1, project: "gear" },
-  quickclaw: { cost: 250, quantity: 1, project: "gear" },
-  focusband: { cost: 250, quantity: 1, project: "gear" },
-  choiceband: {
-    cost: 500,
-    quantity: 1,
-    project: "mastery",
-    limit: 1,
-    period: "week",
-  },
-  charcoal: { cost: 120, quantity: 1, project: "curios" },
-  mysticwater: { cost: 120, quantity: 1, project: "curios" },
-  miracleseed: { cost: 120, quantity: 1, project: "curios" },
-  leftovers: {
-    cost: 300,
-    quantity: 1,
-    project: "curios",
-    limit: 1,
-    period: "week",
-  },
-};
-// The limit in force for an exchange: its base limit, or the best one a
-// completed project grants.
-export function exchangeLimit(p, id) {
-  const e = EXCHANGES[id];
-  if (!e?.limit) return 0;
-  let limit = e.limit;
-  for (const [project, boosted] of Object.entries(e.boost || {}))
-    if (projectReady(p, project)) limit = Math.max(limit, boosted);
-  return limit;
-}
-export function exchangeRemaining(p, id, now = Date.now()) {
-  const e = EXCHANGES[id];
-  if (!e) return 0;
-  const key = id + ":" + (e.period === "week" ? week(now) : day(now));
-  return e.limit
-    ? Math.max(0, exchangeLimit(p, id) - (p.oak?.trades?.[key] || 0))
-    : 99;
-}
-export function exchangeItem(p, id, now = Date.now(), quantity = 1) {
-  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99)
-    throw Error("Choose a quantity between 1 and 99.");
-  ensureItems(p);
-  const e = EXCHANGES[id];
-  if (!e || (e.project && !projectReady(p, e.project)))
-    throw Error("Complete the matching lab project and milestones first.");
-  if (id === "ticket") {
-    if (p.simulated) throw Error("Simulated accounts have unlimited tickets.");
-    if ((p.tickets || 0) + quantity > 10)
-      throw Error("You can hold at most 10 tickets.");
-  }
-  const key = id + ":" + (e.period === "week" ? week(now) : day(now));
-  if (e.limit && (p.oak.trades[key] || 0) + quantity > exchangeLimit(p, id))
-    throw Error("This exchange has reached its current limit.");
-  if (p.research < e.cost * quantity)
-    throw Error("Not enough research points.");
-  const count =
-    id === "ticket"
-      ? p.tickets || 0
-      : id === "ultra"
-      ? p.ultra
-      : id === "master"
-      ? p.master || 0
-      : id === "basic"
-        ? p.balls || 0
-        : id === "great"
-          ? p.great || 0
-          : p.items[id] || 0;
-  const reserved = id === "ultra" ? p.idleExpedition?.ultra || 0 : 0;
-  if (id !== "ticket" && count + reserved + quantity > 99)
-    throw Error("This item stack is full (99).");
-  p.research -= e.cost * quantity;
-  if (id === "ticket") p.tickets = count + quantity;
-  else if (id === "ultra") p.ultra = Math.min(99, p.ultra + quantity);
-  else if (id === "master") p.master = Math.min(99, (p.master || 0) + quantity);
-  else if (id === "basic") p.balls = Math.min(99, count + quantity);
-  else if (id === "great") p.great = Math.min(99, count + quantity);
-  else p.items[id] = Math.min(99, count + quantity);
-  p.oak.trades[key] = (p.oak.trades[key] || 0) + quantity;
-  const keep = Object.keys(p.oak.trades).filter(
-    (k) => k.endsWith(day(now)) || k.endsWith(week(now)),
-  );
-  p.oak.trades = Object.fromEntries(keep.map((k) => [k, p.oak.trades[k]]));
-}
 export function discoverItem(p, rand, idle = false, gate = null) {
   ensureItems(p);
   if (rand(idle ? 4 : 20) !== 0) return null;
@@ -706,8 +660,14 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1) {
   const c = p.party.find((c) => c.id === id);
   if (!c || idleReserved(p, id))
     throw Error("Choose an owned Pokémon that is available.");
-  if (!(p.items[item] > 0) || ITEMS[item]?.kind !== "growth")
+  if (!(p.items[item] > 0) || !["growth", "vitamin"].includes(ITEMS[item]?.kind))
     throw Error("You do not own that growth item.");
+  if (ITEMS[item].kind === "vitamin") {
+    if (quantity !== 1) throw Error("Use one vitamin at a time.");
+    useVitamin(c, item);
+    p.items[item]--;
+    return;
+  }
   if (item === "rarecandy" && c.level >= levelCap(p))
     throw Error("Level cap reached. Earn the next Gym badge to level up further.");
   const max =
@@ -732,6 +692,21 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1) {
 }
 
 export const useRareCandy = useGrowthItem;
+// +10 EVs in the vitamin's stat, only while that stat has under 100 EVs and the total is under 510 (Emerald).
+export function vitaminRoom(c, item) {
+  const stat = ITEMS[item]?.stat,
+    evs = Object.fromEntries(STAT_KEYS.map((k) => [k, c.evs?.[k] ?? 0])),
+    total = Object.values(evs).reduce((a, b) => a + b, 0);
+  if (!stat || evs[stat] >= 100) return 0;
+  return Math.min(10, 100 - evs[stat], 510 - total);
+}
+export function useVitamin(c, item) {
+  const add = vitaminRoom(c, item);
+  if (add <= 0) throw Error("It won't have any effect.");
+  c.evs = Object.fromEntries(STAT_KEYS.map((k) => [k, c.evs?.[k] ?? 0]));
+  c.evs[ITEMS[item].stat] += add;
+  return add;
+}
 const berryActions = {
   oranberry: { heal: 10 },
   sitrusberry: { heal: 30 },
@@ -810,6 +785,7 @@ export function refillItems(p) {
     for (const id of Object.keys(ITEMS)) p.items[id] = 50;
     p.ultra = Math.max(0, 50 - (p.idleExpedition?.ultra || 0));
     p.master = 50;
+    p.money = 999999; // simulated saves can buy anything
   }
   return p;
 }

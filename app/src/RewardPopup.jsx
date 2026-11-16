@@ -45,6 +45,8 @@ export function rewardDetails(
     const g = INCUBATOR_GRADES[after.eggs.incubator];
     rows.push(`${g.name} incubators: eggs hatch ${g.speed >= 2 ? "twice as fast" : `${Math.round((g.speed - 1) * 100)}% faster`}`);
   }
+  const cash = (after.money || 0) - (before.money || 0);
+  if (cash > 0) rows.push(`+₽${cash.toLocaleString("en-US")}`);
   const tx = (after.trainer?.xp || 0) - (before.trainer?.xp || 0);
   if (tx > 0) rows.push(`+${tx} Trainer EXP`);
   const groups = battleRewardGroups(before, after);

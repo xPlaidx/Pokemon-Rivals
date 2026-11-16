@@ -82,6 +82,9 @@ import { STATUS_NAMES, conditionLater } from "../shared/condition.js";
 import { breedSpecies } from "../shared/eggs.js";
 import { inDaycare } from "../shared/daycare.js";
 import { MILESTONES } from "../shared/milestones.js";
+import { formatMoney } from "../shared/money.js";
+import PokeMart, { MoneyPill, martName } from "./PokeMart";
+import { priceOf, sellPrice } from "../shared/mart-data.js";
 import ExpeditionRegions, { preloadRegionArt } from "./ExpeditionRegions";
 import { kantoAreas, areaFor } from "../shared/expeditions.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -538,10 +541,9 @@ function App() {
   const [daycarePair, setDaycarePair] = useState(0);
   const [crashTest, setCrashTest] = useState(false);
   const [goalFocus, setGoalFocus] = useState(null);
-  const [exchangeOpen, setExchangeOpen] = useState(false);
-  useEffect(() => {
-    if (page !== "research-points") setExchangeOpen(false);
-  }, [page]);
+  // The Poké Mart: the page it was opened from (Back returns there) and the section it opens on.
+  const [martReturn, setMartReturn] = useState(null);
+  const [martSection, setMartSection] = useState("balls");
   const currentRoom = rooms.find((r) => r.id === roomId);
   useEffect(() => {
     if (page !== "home") setHomeEdit(false);
@@ -999,6 +1001,16 @@ function App() {
     saveSeenExchanges(ids);
     setSeenExchanges(ids);
   }
+  function openMart(section = "balls", from = currentPage.current) {
+    if (!!p?.encounter || (activeBattle && !activeBattle.ended)) {
+      setEncounterBlock(true);
+      return;
+    }
+    setMartSection(section);
+    setMartReturn(from === "mart" ? martReturn : from);
+    markExchangesSeen();
+    setPage("mart");
+  }
   useEffect(() => {
     try {
       window.webkit?.messageHandlers?.rivalsPet?.postMessage(
@@ -1078,9 +1090,10 @@ function App() {
     ids.splice(to, 0, ids.splice(from, 1)[0]);
     transferStorage({ ids });
   }
-  const transferControls = chosen && (
+  // `side` (the Day Care button, when there is one) sits to the right of Move to box.
+  const transferControls = (side) => chosen && (
     <div className="transfer-controls">
-      {" "}
+      <div className={side ? "transfer-row has-side" : "transfer-row"}>
       <Button
         variant="primary"
         className="party-transfer"
@@ -1096,6 +1109,8 @@ function App() {
       >
         {p.teamIds.includes(chosen.id) ? "Move to box" : "Add to party"}
       </Button>
+      {side}
+      </div>
       <p className="transfer-note">
         {p.teamIds.includes(chosen.id) && team.length <= 1
             ? "Keep at least one Pokémon in your party."
@@ -1310,10 +1325,12 @@ function App() {
                 ? `${activeBattle.winner} won the battle.`
                 : `${p.name} blacked out!`
               : "The battle ended in a draw.";
+        // Losing to a trainer costs 10% of your money; say what was paid.
+        const paid = battle?.moneyLost ? ` You paid ${formatMoney(battle.moneyLost)}.` : "";
         // The Pokémon that was out when the battle ended gets named in the
         // result; everyone else is covered by one shared-EXP line.
         const finisherId = activeBattle.self?.id || null;
-        const first = { outcome, step: 0, finisherId };
+        const first = { outcome: outcome + paid, step: 0, finisherId };
         // One result card: rewards, items, EXP and level-ups together.
         if (growth && !growth.capture && (prefs.singleResultCard || !growth.stats?.length))
           setBattleResult({
@@ -1808,7 +1825,8 @@ function App() {
       setBagReturn(null);
       setPage(back);
     },
-    "research-points": () => (exchangeOpen ? setExchangeOpen(false) : setPage("home")),
+    "research-points": () => setPage("home"),
+    mart: () => setPage(martReturn || "home"),
     research: () => setPage("home"),
     "shiny-chain": () => setPage("home"),
     goals: () => setPage("home"),
@@ -2032,16 +2050,9 @@ function App() {
                 <button
                   type="button"
                   className="ticket-pill ticket-pill-button"
-                  aria-label="Buy tickets at Professor Oak's Lab"
+                  aria-label="Buy tickets in the Poké Mart"
                   disabled={!!p.simulated}
-                  onClick={() => {
-                    if (!!p.encounter || (activeBattle && !activeBattle.ended)) {
-                      setEncounterBlock(true);
-                      return;
-                    }
-                    setExchangeRequest((n) => n + 1);
-                    setPage("research-points");
-                  }}
+                  onClick={() => openMart("travel")}
                 >
                   <Icon name="ticket" size={18} />
                   <b>
@@ -2054,13 +2065,14 @@ function App() {
                   savedDay={p.day}
                   onRefresh={() => api("me").then(setP)}
                 />
+                <MoneyPill money={p.money} simulated={p.simulated} className="header-money" onClick={() => openMart()} />
               </div>
             </div>
           )}
         </header>
         <SwipePage
           as="main"
-          gestureKey={page === "research-points" && exchangeOpen ? "research-points:exchange" : page}
+          gestureKey={page}
           backKey={settingsBackKey}
           confirmBack={page === "battle"}
           back={p ? pageBack : null}
@@ -2251,12 +2263,8 @@ function App() {
                     setCollectionMode("party");
                     setPage("collection");
                   }}
-                  onResearch={() => {
-                    // A ticket-pill tap leaves a pending "open the exchange"
-                    // request; the Research card always opens Oak's Lab itself.
-                    setExchangeRequest(0);
-                    setPage("research-points");
-                  }}
+                  onResearch={() => setPage("research-points")}
+                  onMart={() => openMart("balls", "home")}
                   onQuests={(tab) => {
                     setJournalTab(tab === "weekly" ? "weekly" : "daily");
                     setPage("research");
@@ -2272,8 +2280,9 @@ function App() {
                     setBagReturn(null);
                     setBagPokemon(null);
                     const coreCat = { basic: "Battle", great: "Battle", ultra: "Battle", master: "Battle", candy: "Growth" };
+                    const kindLabel = { tm: "TMs", vitamin: "Vitamins" };
                     const cat = coreCat[id] || (ITEMS[id]?.kind
-                      ? ITEMS[id].kind.charAt(0).toUpperCase() + ITEMS[id].kind.slice(1)
+                      ? kindLabel[ITEMS[id].kind] || ITEMS[id].kind.charAt(0).toUpperCase() + ITEMS[id].kind.slice(1)
                       : "Battle");
                     setBagCategory(cat);
                     setPage("items");
@@ -2390,6 +2399,15 @@ function App() {
                       setP(await api("items/candy", { id, item, quantity })),
                     )
                   }
+                  onTeach={(id, item, replace) =>
+                    run(async () => {
+                      const next = await api("items/teach", { id, item, replace });
+                      setP(next);
+                      const mon = next.party.find((c) => c.id === id);
+                      notify(`${mon?.nickname || mon?.species} learned ${ITEMS[item].name.replace(/^TM\d+ /, "")}!`);
+                    })
+                  }
+                  onShop={() => openMart("balls", "items")}
                   onHeal={(id, item, move) =>
                     run(async () =>
                       setP(await api("items/heal", { id, item, move })),
@@ -2399,15 +2417,12 @@ function App() {
               )}
               {page === "research-points" && (
                 <ResearchWallet
-                  showExchange={exchangeOpen}
-                  setShowExchange={setExchangeOpen}
                   player={p}
                   freshProjects={newness.projects}
                   onProjectsSeen={newness.markProjects}
                   newExchanges={newExchanges}
-                  exchangeRequest={exchangeRequest}
+                  onOpenMart={() => openMart("balls", "research-points")}
                   onBlocked={() => setEncounterBlock(true)}
-                  onExchangesSeen={markExchangesSeen}
                   back={() => setPage("home")}
                   busy={busy}
                   blocked={
@@ -2427,33 +2442,30 @@ function App() {
                         showRewards(p, next, "Oak's reward", [], null, [{ image: "professor-oak.png" }]);
                     })
                   }
-                  onExchange={(item, quantity) =>
+                />
+              )}
+              {page === "mart" && (
+                <PokeMart
+                  key={martSection}
+                  player={p}
+                  busy={busy}
+                  blocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
+                  onBlocked={() => setEncounterBlock(true)}
+                  initialSection={martSection}
+                  backLabel={martReturn === "items" ? "Back to Bag" : martReturn === "research-points" ? "Back to Oak's Lab" : "Back to Home"}
+                  back={() => setPage(martReturn || "home")}
+                  onBuy={(item, quantity) =>
                     run(async () => {
-                      const next = await api("lab/exchange", {
-                        item,
-                        quantity,
-                      });
+                      const next = await api("mart/buy", { item, quantity });
                       setP(next);
-                      const name =
-                        {
-                          ultra: "Ultra Ball",
-                          basic: "Poké Ball",
-                          great: "Great Ball",
-                          ticket: "Expedition Ticket",
-                        }[item] || ITEMS[item].name;
-                      const plural = name.endsWith("Berry")
-                        ? name.slice(0, -1) + "ies"
-                        : name.endsWith("s") ||
-                            ["Charcoal", "Mystic Water"].includes(name)
-                          ? name
-                          : name + "s";
-                      showRewards(
-                        p,
-                        next,
-                        `+${quantity} ${quantity === 1 ? name : plural}`,
-                        [],
-                        item,
-                      );
+                      notify(`Bought ${quantity} ${martName(item)} for ${formatMoney(priceOf(item) * quantity)}.`);
+                    })
+                  }
+                  onSell={(item, quantity) =>
+                    run(async () => {
+                      const next = await api("mart/sell", { item, quantity });
+                      setP(next);
+                      notify(`Sold ${quantity} ${martName(item)} for ${formatMoney(sellPrice(item) * quantity)}.`);
                     })
                   }
                 />
@@ -2847,9 +2859,8 @@ function App() {
                       </div>
                     }
                   />
-                  {transferControls}
-                  <div className="detail-actions">
-                    {(p.daycare?.pairs?.length || 0) > 0 &&
+                  {transferControls(
+                    (p.daycare?.pairs?.length || 0) > 0 &&
                       (inDaycare(p, chosen.id) ? (
                         <Button
                           variant="secondary"
@@ -2884,7 +2895,9 @@ function App() {
                             </Button>
                           );
                         })()
-                      ))}
+                      )),
+                  )}
+                  <div className="detail-actions detail-actions-release">
                     <Button
                       variant="danger"
                       className="release-button"
@@ -4062,7 +4075,9 @@ function App() {
             active={(() => {
               // Which tab a page belongs to. Settings pages keep the tab they were opened from.
               const tabOf = (pg) =>
-                ["research", "research-points", "shiny-chain", "goals"].includes(pg) ||
+                pg === "mart"
+                  ? martReturn && martReturn !== "mart" ? tabOf(martReturn) : "home"
+                  : ["research", "research-points", "shiny-chain", "goals"].includes(pg) ||
                 (pg === "items" && !bagPokemon && bagReturn !== "collection")
                   ? "home"
                   : pg === "items"

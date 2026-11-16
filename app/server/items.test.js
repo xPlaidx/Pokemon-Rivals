@@ -1,3 +1,4 @@
+import { buyItem } from "../shared/mart.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -6,7 +7,6 @@ import {
   ITEMS,
   ensureItems,
   donateResearch,
-  exchangeItem,
   projectReady,
   equipItem,
   useRareCandy,
@@ -82,22 +82,19 @@ test("Oak projects and exchanges spend points atomically, respect milestones, ca
   assert.throws(() => donateResearch(p, { id: "ultra", amount: -1 }));
   assert.deepEqual(p, before);
   const now = Date.parse("2026-11-04T23:59:59Z");
-  for (let i = 0; i < 3; i++) exchangeItem(p, "rarecandy", now);
-  assert.equal(p.items.rarecandy, 3);
-  assert.throws(() => exchangeItem(p, "rarecandy", now));
-  exchangeItem(p, "rarecandy", now + 1000);
-  assert.equal(p.items.rarecandy, 4);
-  assert.throws(() => exchangeItem(p, "ultra", now));
+  p.money = 100000;
+  p.badges = ["a", "b", "c", "d"];
+  assert.throws(() => buyItem(p, "ultra", 1, now), /Ultra Ball research/);
   for (let i = 0; i < 4; i++) donateResearch(p, { id: "ultra", amount: 250 });
   assert.ok(projectReady(p, "ultra"));
   ensureItems(p);
   assert.equal(p.ultra, 10); // Ultra Ball research pays 10 Ultra Balls when it finishes
-  exchangeItem(p, "ultra", now);
+  buyItem(p, "ultra", 1, now);
   assert.equal(p.ultra, 11);
   p.items.potion = 98;
-  const balance = p.research;
-  assert.throws(() => exchangeItem(p, "potion", now, 2));
-  assert.equal(p.research, balance);
+  const balance = p.money;
+  assert.throws(() => buyItem(p, "potion", 2, now));
+  assert.equal(p.money, balance);
   p.trainer.xp = 0;
   assert.equal(projectReady(p, "ultra"), false); // No client-supplied price/unlock path.
 });
@@ -309,7 +306,9 @@ test("reserved Ultra Balls count toward capacity and infinite Simulated stacks a
     12345,
   );
   assert.equal(p.ultra, 75);
-  assert.throws(() => exchangeItem(p, "ultra", 0), /stack is full/);
+  p.money = 5000;
+  p.badges = ["a", "b", "c", "d"];
+  assert.throws(() => buyItem(p, "ultra", 1, 0), /at most 99/);
   assert.equal(
     discoverItem(p, () => 0, true),
     null,
@@ -326,17 +325,17 @@ test("reserved Ultra Balls count toward capacity and infinite Simulated stacks a
   assert.equal(sim.items.oranberry, 99);
 });
 
-test("expedition tickets can be bought with research: 3 a day, never above 10 held", () => {
+test("expedition tickets can be bought in the Mart: 3 a day, never above 10 held", () => {
   const p = player();
-  p.research = 1000;
+  p.money = 10000;
   p.tickets = 7;
   const now = Date.parse("2026-11-09T12:00:00Z");
-  exchangeItem(p, "ticket", now, 3);
+  buyItem(p, "ticket", 3, now);
   assert.equal(p.tickets, 10);
-  assert.equal(p.research, 1000 - 180);
-  assert.throws(() => exchangeItem(p, "ticket", now), /at most 10/);
+  assert.equal(p.money, 10000 - 4500);
+  assert.throws(() => buyItem(p, "ticket", 1, now), /limit/);
   p.tickets = 0;
-  assert.throws(() => exchangeItem(p, "ticket", now), /limit/);
-  exchangeItem(p, "ticket", now + 86400000, 1);
+  assert.throws(() => buyItem(p, "ticket", 1, now), /limit/);
+  buyItem(p, "ticket", 1, now + 86400000);
   assert.equal(p.tickets, 1);
 });

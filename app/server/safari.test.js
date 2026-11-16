@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   startSafari, safariSearch, safariAct, endSafari, closeSafari, hasRun, safariPool, safariFinds, safariCatchChance,
-  fleeChance, safariCues, describeRewards, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_AREAS,
+  fleeChance, safariCues, describeRewards, baseCatchFactor, escapeFactor, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_AREAS,
 } from "../shared/safari.js";
 
 const BADGES = ["boulder", "cascade", "thunder", "rainbow"];
@@ -158,15 +158,17 @@ test("the Warden pays for what you caught when the run ends", () => {
   assert.ok((p.research || 0) > research);
 });
 
-test("bait makes it more likely to stay but harder to catch; rocks the opposite", () => {
+test("bait makes it more likely to stay; rocks make it easier to catch but likelier to run", () => {
   for (const s of ["Chansey", "Tauros", "Dratini", "Venonat"]) {
     const calm = safariCatchChance(s),
       eating = safariCatchChance(s, { mood: "eating" }),
       angry = safariCatchChance(s, { mood: "angry" });
-    assert.ok(eating < calm && calm < angry, `${s} catch: bait < plain < rock`);
+    assert.ok(calm < angry, `${s} catch: rock helps`);
     assert.ok(fleeChance(s, "eating") < fleeChance(s) && fleeChance(s) < fleeChance(s, "angry"), `${s} flee: bait < plain < rock`);
+    if (s === "Venonat") assert.ok(eating < calm, "bait lowers a common Pokémon's catch rate");
+    else assert.ok(eating >= calm, `bait doesn't lower ${s}'s (already at the floor)`);
   }
-  assert.ok(fleeChance("Tauros") > fleeChance("Rhyhorn"), "fast Pokémon are jumpier");
+  assert.ok(fleeChance("Tauros") > fleeChance("Rhyhorn"), "Tauros is jumpier than Rhyhorn (Safari flee rate 125 vs 75)");
   assert.ok(safariCatchChance("Chansey") < safariCatchChance("Venonat"), "rare Pokémon are harder to catch");
 });
 
@@ -175,8 +177,10 @@ test("the cues tell the player what to do", () => {
   assert.equal(safariCues("Chansey", "eating").bolt, "Settled");
   assert.equal(safariCues("Tauros", "angry").bolt, "Looks ready to bolt");
   assert.equal(safariCues("Tauros", "calm").mood, "Watching you");
-  assert.match(safariCues("Tauros", "angry").hint, /Easier to catch/);
-  assert.match(safariCues("Tauros", "eating").hint, /Harder to catch/);
+  assert.match(safariCues("Tauros", "angry").hint, /Easier to catch, more likely to leave/);
+  assert.equal(safariCues("Tauros", "eating").hint, "Less likely to leave.", "bait doesn't lower Tauros's catch rate");
+  assert.match(safariCues("Chansey", "eating").hint, /Easier to catch/, "bait raises Chansey's");
+  assert.match(safariCues("Venonat", "eating").hint, /Harder to catch, less likely to leave/);
 });
 
 test("throwing a ball: it can break free, or be caught and join the collection", () => {
@@ -207,7 +211,7 @@ test("the regular Shiny Chain is untouched by anything in a Safari run", () => {
   const snapshot = JSON.stringify([p.huntTarget, p.huntChain, p.huntCatches, p.hunt]);
   startSafari(p);
   searchFor(p, "Chansey");
-  safariAct(p, "rock", deps(rolls(0, NEVER))); // angry, stays
+  safariAct(p, "rock", deps(rolls(NEVER, 0))); // angry, stays
   safariAct(p, "ball", deps(rolls(ALWAYS, ALWAYS, ALWAYS, ALWAYS))); // caught: the hunt target itself
   searchFor(p, "Tauros");
   safariAct(p, "leave", deps()); // leaving an encounter
@@ -235,19 +239,54 @@ test("unfamiliar species are silhouettes until the encounter is over, then they 
   assert.equal(p.safari.report.escaped[1].sighting, false);
 });
 
-test("moods: bait and rocks last a few turns, then it settles back", () => {
+test("moods: bait and rocks last 2-6 turns (added up, max 6), then it settles back", () => {
+  const p = player({ pokedex: { seen: ["squirtle", "tauros"], caught: ["squirtle"] } });
+  startSafari(p);
+  searchFor(p, "Tauros");
+  const enc = () => p.safari.encounter;
+  safariAct(p, "bait", deps(rolls(NEVER, 0)));
+  assert.equal(enc().mood, "eating");
+  assert.equal(enc().bait, 1, "2 turns, one already used up by its turn");
+  safariAct(p, "ball", deps(rolls(NEVER, NEVER, NEVER, NEVER, NEVER)));
+  assert.equal(enc().mood, "calm", "the bait is gone");
+  assert.equal(enc().catchFactor, 3, "the halved catch factor stays (Tauros: 3, already the floor)");
+  safariAct(p, "rock", deps(rolls(NEVER, 1)));
+  assert.equal(enc().mood, "angry");
+  assert.equal([enc().rock, enc().catchFactor].join(), "2,6");
+  safariAct(p, "rock", deps(rolls(NEVER, 4)));
+  assert.equal([enc().rock, enc().catchFactor].join(), "5,12", "rocks add up (capped at 6) and double again");
+  safariAct(p, "bait", deps(rolls(NEVER, 0)));
+  assert.equal(enc().mood, "eating", "bait calms an angry Pokémon (and the other way round)");
+  assert.equal([enc().rock, enc().bait, enc().catchFactor].join(), "0,1,6", "bait cancels the anger and halves the current factor (12 -> 6)");
+  safariAct(p, "rock", deps(rolls(NEVER, 0)));
+  safariAct(p, "ball", deps(rolls(NEVER, NEVER, NEVER, NEVER, NEVER)));
+  assert.equal([enc().mood, enc().catchFactor].join(), "calm,3", "when the anger wears off the catch factor goes back to normal");
+});
+
+test("FireRed's numbers: catch and escape factors, the bait floor, flee odds", () => {
+  // Catch factor = catch rate x 100 / 1275; escape factor = Safari flee rate x 100 / 1275 (at least 2).
+  assert.equal([baseCatchFactor("Chansey"), escapeFactor("Chansey")].join(), "2,9");
+  assert.equal([baseCatchFactor("Venonat"), escapeFactor("Venonat")].join(), "14,3");
+  assert.equal(escapeFactor("Magikarp"), 2);
+  // Flee: escape factor x 5%, doubled when angry (max 100%), a quarter when eating (at least 5%).
+  assert.equal(fleeChance("Chansey", {}), 0.45);
+  assert.equal(fleeChance("Chansey", { rock: 1 }), 0.9);
+  assert.equal(fleeChance("Chansey", { bait: 1 }), 0.1);
+  assert.equal(fleeChance("Venonat", { bait: 1 }), 0.05);
+  // Bait halves the catch factor but never below 3, so it raises Chansey's (2 -> 3).
+  assert.ok(safariCatchChance("Chansey", { bait: 1, catchFactor: 3 }) > safariCatchChance("Chansey"));
+});
+
+test("it decides to run at the start of the turn, before your move", () => {
   const p = player({ pokedex: { seen: ["squirtle", "chansey"], caught: ["squirtle"] } });
   startSafari(p);
   searchFor(p, "Chansey");
-  safariAct(p, "bait", deps(rolls(0, NEVER)));
-  assert.equal(p.safari.encounter.mood, "eating");
-  assert.equal(p.safari.encounter.moodTurns, 1, "2 turns, one already used up by the move");
-  safariAct(p, "ball", deps(rolls(NEVER, NEVER, NEVER, NEVER, NEVER)));
-  assert.equal(p.safari.encounter.mood, "calm", "the bait is gone");
-  safariAct(p, "rock", deps(rolls(1, NEVER)));
+  // 0.5 is above the calm 45% flee chance, so it stays even though the rock makes it angry this turn.
+  safariAct(p, "rock", deps(rolls(50000, 0)));
   assert.equal(p.safari.encounter.mood, "angry");
-  safariAct(p, "bait", deps(rolls(0, NEVER)));
-  assert.equal(p.safari.encounter.mood, "eating", "bait calms an angry Pokémon (and the other way round)");
+  // Next turn it is angry (90%), so the same roll now makes it run.
+  safariAct(p, "rock", deps(rolls(50000, 0)));
+  assert.equal(p.safari.encounter, null);
 });
 
 test("it can bolt after your move, and that ends the encounter", () => {

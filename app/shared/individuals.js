@@ -98,6 +98,7 @@ export function refillSimulated(p) {
       p.finiteSupplies = true;
     }
     p.research = 999999;
+    p.money = 999999; // shown as ∞, like research points
   }
   return p;
 }

@@ -295,6 +295,7 @@ const HOME_CARDS = [
   ["idle", "Idle expedition"],
   ["research", "Research"],
   ["journal", "Journal"],
+  ["mart", "Poké Mart"],
   ["goals", "Goals"],
   ["chain", "Shiny hunt"],
   ["bag", "Bag shortcuts"],
@@ -645,6 +646,7 @@ export function HomeDashboard({
   onNext,
   onSafari,
   onResearch,
+  onMart,
   onQuests,
   onIdle,
   onItems,
@@ -787,11 +789,11 @@ export function HomeDashboard({
               Research
               <Icon className="home-disclosure" name="chevron" size={16} />
             </span>
-            {newExchanges + newLab > 0 && (
+            {newLab > 0 && (
               <span
                 className="card-new-dot"
                 role="status"
-                aria-label={`${newExchanges + newLab} new in research`}
+                aria-label={`${newLab} new in research`}
               />
             )}
             <div className="research-card-body">
@@ -934,6 +936,21 @@ export function HomeDashboard({
       );
     })(),
     bag: <BagFavorites p={p} onItems={onItems} onItem={onItem} limit={layout.sizes.bag === "half" ? 2 : 3} />,
+    mart: onMart ? (
+      <button className="panel home-mini home-mart" aria-label="Open the Poké Mart" onClick={onMart}>
+        <span className="home-card-label">
+          <Icon name="bag" size={20} />
+          Poké Mart
+          <Icon className="home-disclosure" name="chevron" size={16} />
+        </span>
+        {newExchanges > 0 && <span className="card-new-dot" role="status" aria-label={`${newExchanges} new in the Poké Mart`} />}
+        <strong className="home-mart-money">
+          <span className="money-glyph" aria-hidden="true">₽</span>
+          {p.simulated ? "∞" : <CountUp value={p.money || 0} duration={650} memoKey="home-money" />}
+        </strong>
+        <span className="home-mini-note">{newExchanges > 0 ? `${newExchanges} new item${newExchanges === 1 ? "" : "s"} on sale` : "Balls, medicine, TMs and more"}</span>
+      </button>
+    ) : null,
     eggs: (() => {
       const list = p.eggs?.list || [],
         sp = eggSpeed(p),

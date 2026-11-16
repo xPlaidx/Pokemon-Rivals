@@ -297,7 +297,7 @@ test("hidden active-play budgets run dry quietly and refill every 12 hours; Jour
   assert.equal(awardWildResearch(q, "defeat"), 6); // idle is paid in full
 });
 
-test("active play is free, the daily gift is 10 Poké Balls, and research buys balls", async () => {
+test("active play is free, the daily gift is 10 Poké Balls, and the Mart sells balls", async () => {
   const { refresh, DAILY_BALLS } = await import("../shared/economy.js");
   assert.equal(DAILY_BALLS, 10);
   const old = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
@@ -305,11 +305,12 @@ test("active play is free, the daily gift is 10 Poké Balls, and research buys b
   refresh(p);
   assert.equal(p.tickets, 7);
   assert.equal(p.balls, 15);
-  const { exchangeItem } = await import("../shared/items.js");
-  const q = { research: 100, balls: 3, great: 0, items: {}, oak: { projects: {}, trades: {} } };
-  exchangeItem(q, "basic", Date.now(), 4);
+  const { buyItem } = await import("../shared/mart.js");
+  const q = { money: 1000, research: 100, balls: 3, great: 0, items: {}, party: [], oak: { projects: {}, trades: {} } };
+  buyItem(q, "basic", 4, Date.now());
   assert.equal(q.balls, 7);
-  assert.equal(q.research, 80);
+  assert.equal(q.money, 200);
+  assert.equal(q.research, 100);
   const g = guest();
   const before = g.read().tickets;
   g.c.api("expedition", { region: "route-1" });

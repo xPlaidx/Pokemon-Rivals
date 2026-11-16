@@ -15,11 +15,11 @@ import {
 import { battleEnvironment } from "../shared/battle-environment.js";
 import { recordAreaEncounter } from "../shared/area-encounters.js";
 import { renamePokemon } from "../shared/pokemon-identity.js";
+import { buyItem, sellItem, teachTM } from "../shared/mart.js";
 import {
   ensureItems,
   projectReady,
   donateResearch,
-  exchangeItem,
   equipItem,
   useRareCandy,
   useBattleItem,
@@ -173,6 +173,7 @@ function view(e) {
         kind: e.kind,
         environment: e.environment,
         ...(e.kind === "trainer" ? { trainer: trainerCard(e.trainerId, e.trainerName) } : {}),
+        ...(e.kind === "trainer" && e.result?.moneyLost ? { moneyLost: e.result.moneyLost } : {}),
       }
     : null;
 }
@@ -400,7 +401,9 @@ export function createGuestClient(
       } else if (
         [
           "lab/donate",
-          "lab/exchange",
+          "mart/buy",
+          "mart/sell",
+          "items/teach",
           "items/equip",
           "items/candy",
           "items/heal",
@@ -429,11 +432,14 @@ export function createGuestClient(
               ? "Finish your battle before using the lab."
               : path.startsWith("items/")
                 ? "Finish your battle before changing items."
+                : path.startsWith("mart/")
+                  ? "Finish your battle before shopping."
                 : "Finish your battle first.",
           );
         if (path === "lab/donate") donateResearch(p, body);
-        else if (path === "lab/exchange")
-          exchangeItem(p, body.item, Date.now(), body.quantity);
+        else if (path === "mart/buy") buyItem(p, body.item, body.quantity === undefined ? 1 : body.quantity);
+        else if (path === "mart/sell") sellItem(p, body.item, body.quantity === undefined ? 1 : body.quantity);
+        else if (path === "items/teach") teachTM(p, body.id, body.item, body.replace ?? null);
         else if (path === "items/equip")
           equipItem(p, body.id, body.item ?? null);
         else if (path === "items/heal") healOutsideBattle(p, body, dex);

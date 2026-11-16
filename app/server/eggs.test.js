@@ -6,7 +6,8 @@ import {
   swapEgg, breedSpecies, daycareNextEgg, eggSpeed, incubatorGrade, eggLuck, depositDaycare, withdrawDaycare, collectDaycareEgg, daycareTick, ensureDaycare, idleEggRoll, dismissHatch, ensureEggState, hatchEgg, eggMovesOf, rollTier,
 } from "../shared/eggs.js";
 import { grantRewards } from "../shared/rewards.js";
-import { EXCHANGES, PROJECTS, PROJECT_BONUS } from "../shared/items.js";
+import { PROJECTS, PROJECT_BONUS } from "../shared/items.js";
+import { MART } from "../shared/mart.js";
 import { recordResearch } from "../shared/research-quests.js";
 import { BADGE_BONUS, CHAMPION_BONUS } from "../shared/trainers.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
@@ -290,8 +291,8 @@ test("surprise eggs are mostly common and rarer ones are, well, rarer; badges nu
   assert.ok(all.legendary > none.legendary && all.common < none.common);
 });
 
-test("eggs are not sold at the Supply Exchange", () => {
-  assert.ok(!Object.keys(EXCHANGES).some((id) => id.startsWith("egg")));
+test("eggs are not sold in the Poké Mart", () => {
+  assert.ok(!Object.keys(MART).some((id) => id.startsWith("egg")));
 });
 
 test("Gym badges, the Champion and the incubator projects pay eggs", () => {
@@ -347,7 +348,7 @@ test("eggs can be sold to Professor Oak for research by rarity, but never bought
   }
   assert.equal(p.eggs.list.length, 0);
   assert.throws(() => sellEgg(p, eggs[0].id), /not found/);
-  assert.ok(!Object.keys(EXCHANGES).some((id) => id.startsWith("egg"))); // nothing to buy
+  assert.ok(!Object.keys(MART).some((id) => id.startsWith("egg"))); // nothing to buy
   // Through the guest game.
   const { createGuestClient } = await import("../src/guest.js");
   let raw;

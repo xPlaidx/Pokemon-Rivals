@@ -11257,3 +11257,68 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .values-hero h2 > .gender-symbol {
   flex: none;
 }
+
+/* Details page: Move to box with Day Care beside it, Release full width below. */
+.transfer-row { margin-top: 14px; }
+.transfer-row.has-side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
+.transfer-row > .party-transfer, .collection-layout .pokemon-detail .transfer-row > .party-transfer { margin-top: 0; }
+.transfer-row.has-side > .btn { min-height: 50px; padding-inline: 8px; }
+.transfer-row.has-side > .btn:not(.party-transfer) { font-size: 13px; }
+.detail-actions-release { grid-template-columns: 1fr; }
+.detail-actions-release .release-button { width: 100%; margin-top: 0; }
+
+/* ── Pokédollars and the Poké Mart ─────────────────────────────────────────── */
+.money-glyph { font-weight: 800; color: var(--money, #e8c35a); line-height: 1; }
+:root[data-theme="light"] .money-glyph { --money: #a77a12; }
+.money-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--line);
+  font: inherit; font-size: 0.8rem; white-space: nowrap;
+}
+button.money-pill { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.money-pill b { font-variant-numeric: tabular-nums; }
+.header-tickets .header-money { justify-self: end; }
+.subpage-heading .money-pill { font-size: 0.95rem; padding: 4px 10px; }
+
+.mart-tabs {
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  margin: 4px -16px 12px; padding: 2px 16px 4px; scroll-padding-inline: 16px;
+}
+.mart-tabs::-webkit-scrollbar { display: none; }
+.mart-tabs button {
+  flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+}
+.mart-tabs button.active { background: var(--accent); color: var(--bg, #10251a); border-color: transparent; }
+.mart-tabs button[data-empty]:not(.active) { color: var(--muted); }
+
+.mart-list { display: grid; gap: 10px; }
+.mart-item {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px;
+  align-items: start; padding: 14px; position: relative;
+}
+.mart-item .item-icon { image-rendering: pixelated; align-self: center; }
+.mart-item-body strong { display: block; }
+.mart-item-body p { margin: 2px 0 6px; color: var(--muted); font-size: 0.85rem; line-height: 1.35; }
+.mart-item-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 0.82rem; }
+.mart-price { font-weight: 700; font-variant-numeric: tabular-nums; }
+.mart-owned, .mart-limit, .mart-reason { color: var(--muted); }
+.mart-lock {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px;
+  background: var(--well); color: var(--muted); font-weight: 600;
+}
+.mart-item-actions {
+  grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 6px;
+}
+.mart-item-actions .btn { min-height: 44px; min-width: 96px; margin: 0; }
+.mart-item.is-locked { opacity: 0.62; }
+.mart-item.is-locked .item-icon { filter: grayscale(1); }
+
+.home-mart .home-mart-money { display: flex; align-items: baseline; gap: 4px; font-size: 1.35rem; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.items-bag .subpage-heading .bag-shop { min-height: 36px; padding: 0 12px; margin: 0; display: inline-flex; gap: 6px; align-items: center; }
+.reward-chip[data-kind="money"] .money-glyph { font-size: 1rem; }
+.mart-item .quantity-stepper { margin: 0; gap: 4px; }
+.mart-item .quantity-stepper .icon-button { display: grid; place-items: center; line-height: 1; }
+.mart-item .quantity-stepper .icon-button svg { display: block; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }

@@ -2,16 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   PROJECTS,
-  EXCHANGES,
   ITEMS,
   projectAvailable,
   projectLock,
   projectReady,
   donateResearch,
-  exchangeItem,
-  exchangeLimit,
-  exchangeRemaining,
 } from "../shared/items.js";
+import { MART, buyItem, martLimit, martRemaining } from "../shared/mart.js";
 import { MILESTONES, milestoneReached } from "../shared/milestones.js";
 import {
   questGoals,
@@ -43,10 +40,10 @@ const fund = (p, id) => {
   p.oak = { projects: { ...(p.oak?.projects || {}), [id]: g.cost }, trades: {} };
 };
 
-test("every exchange item has art, text and a real project", () => {
-  for (const [id, e] of Object.entries(EXCHANGES)) {
+test("every Mart item has text and a real project", () => {
+  for (const [id, e] of Object.entries(MART)) {
     // Tickets and balls are counters on the player, not bag items.
-    if (!["ticket", "basic", "great", "ultra", "master"].includes(id))
+    if (!["ticket", "basic", "great", "ultra"].includes(id))
       assert.ok(ITEMS[id], `${id} is a defined item`);
     if (e.project) assert.ok(PROJECTS.some((g) => g.id === e.project), id);
   }
@@ -85,27 +82,27 @@ test("a milestone can gate a project", () => {
   p.quests = { totals: { areas: Array.from({ length: 10 }, (_, i) => "a" + i) } };
   assert.equal(projectLock(p, logistics), null);
 });
-test("a funded follow-up unlocks its exchange items", () => {
-  const p = player({ trainer: level(20), pokedex: dex(60), badges: ["a", "b"] });
-  assert.throws(() => exchangeItem(p, "magnet", monday), /lab project/);
+test("a funded follow-up puts its items on sale in the Mart", () => {
+  const p = player({ trainer: level(20), pokedex: dex(60), badges: ["a", "b"], money: 5000 });
+  assert.throws(() => buyItem(p, "magnet", 1, monday), /Oak: Elemental charms/);
   fund(p, "curios");
   fund(p, "elemental");
   assert.equal(projectReady(p, "elemental"), true);
-  exchangeItem(p, "magnet", monday);
+  buyItem(p, "magnet", 1, monday);
   assert.equal(p.items.magnet, 1);
-  assert.equal(p.research, 100000 - 150);
+  assert.equal(p.money, 4000);
+  assert.equal(p.research, 100000, "research is spent on projects only");
 });
 
-test("Expedition logistics raises the daily ticket and ball limits", () => {
+test("Expedition logistics raises the daily ticket limit", () => {
   const p = player({ trainer: level(25), pokedex: dex(60), badges: ["a", "b", "c"] });
   p.quests = { totals: { areas: Array.from({ length: 12 }, (_, i) => "a" + i) } };
-  assert.equal(exchangeLimit(p, "ticket"), 3);
+  assert.equal(martLimit(p, "ticket"), 3);
   fund(p, "ultra");
   fund(p, "logistics");
   assert.equal(projectReady(p, "logistics"), true);
-  assert.equal(exchangeLimit(p, "ticket"), 5);
-  assert.equal(exchangeLimit(p, "basic"), 30);
-  assert.equal(exchangeRemaining(p, "great", monday), 10);
+  assert.equal(martLimit(p, "ticket"), 5);
+  assert.equal(martRemaining(p, "basic", monday), 99, "balls have no daily limit; money is the limit");
 });
 
 test("milestones are read from the save", () => {
