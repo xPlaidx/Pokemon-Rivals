@@ -2,6 +2,12 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.46 (Nov 16, 2026)
+
+- Pokémon details: the facts are back in a grid, each value in its own pill.
+- The Poké Mart card is gone from Home; the Mart tab is unchanged.
+- The Eggs card in half width shows roomy rings two to a row instead of squeezed tiles.
+
 ## Beta 0.1.45 (Nov 16, 2026)
 
 - The Home greeting scrolls away with the page instead of staying under the header.

@@ -294,7 +294,6 @@ const HOME_CARDS = [
   ["idle", "Idle expedition"],
   ["research", "Research"],
   ["journal", "Journal"],
-  ["mart", "Poké Mart"],
   ["goals", "Goals"],
   ["chain", "Shiny hunt"],
   ["bag", "Bag shortcuts"],

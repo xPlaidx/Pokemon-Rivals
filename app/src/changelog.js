@@ -3,6 +3,14 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.46",
+    items: [
+      "Pokémon details: the facts are back in a grid, each value in its own pill.",
+      "The Poké Mart card is gone from Home; the Mart tab is unchanged.",
+      "The Eggs card in half width shows roomy rings two to a row instead of squeezed tiles.",
+    ],
+  },
+  {
     version: "0.1.45",
     items: [
       "The Home greeting scrolls away with the page instead of staying under the header.",

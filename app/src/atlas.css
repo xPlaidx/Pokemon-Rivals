@@ -11730,14 +11730,23 @@ html body .wallet-heading .wallet-pills > .ticket-pill.header-pill { margin-inli
   gap: 10px;
 }
 
-/* Pokémon details: trainer, nature, ability and the rest as pills under the hero */
-.values-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
-.values-pill { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--well, rgba(255,255,255,.06)); border: 1px solid var(--line); font-size: 0.82rem; line-height: 1.2; max-width: 100%; }
-.values-pill small { color: var(--muted); font-size: 0.7rem; font-weight: 650; letter-spacing: .03em; text-transform: uppercase; }
-.values-pill strong { font-weight: 650; overflow-wrap: anywhere; }
+/* Pokémon details: the facts grid, each value in a pill (no titles) */
+.values-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 22px; }
+.values-pill { display: flex; align-items: center; justify-content: center; text-align: center; padding: 9px 12px; border-radius: 999px; background: var(--well, rgba(255,255,255,.06)); border: 1px solid var(--line); font-size: 0.9rem; font-weight: 650; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
 
 /* Hunting: the target's picture replaces the Explore icon, bigger */
 .area-actions > .btn.area-hunt-go { padding-block: 0; min-height: 56px; overflow: visible; }
 .area-actions > .btn.area-hunt-go .sprite, .area-actions > .btn.area-hunt-go img, .area-actions > .btn.area-hunt-go canvas { margin-block: -4px; }
 .hunt-intro-list { margin: 8px 0 14px; padding-left: 18px; display: grid; gap: 8px; font-size: 0.9rem; color: var(--muted); }
 .area-actions > .btn.area-hunt-go svg { width: 48px !important; height: 48px !important; flex: 0 0 auto; }
+
+/* Eggs, half width: roomy rings two per row, no boxes around them */
+.home-cell .home-incubators { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; justify-items: center; align-content: center; flex: 1; }
+.home-cell .home-incubators[style*="--slots: 1"] { grid-template-columns: minmax(0, 1fr); }
+.home-cell .home-incubator { background: none; border: 0 !important; box-shadow: none; padding: 0; gap: 4px; width: 100%; }
+.home-cell .home-incubator[data-ready="true"] .home-incubator-ring { filter: drop-shadow(0 0 5px var(--accent)); }
+.home-cell .home-incubator-ring { max-width: 48px; }
+.home-cell .home-incubator-info { font-size: 0.7rem; }
+.home-cell .home-incubators { grid-auto-rows: auto; }
+.home-cell .home-incubator { align-self: start; min-height: 0 !important; height: auto; }
+.home-cell .home-incubator.empty .home-incubator-info { display: none; }
