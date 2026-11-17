@@ -586,7 +586,10 @@ function App() {
     // document height. Save the outgoing position before React swaps pages.
     if (target !== current) {
       scrollMemory.current[current] = window.scrollY;
-      if (current === "battle") stopBattleAudio();
+      // Leaving any page fades out whatever battle music or catch fanfare is still going (after a win or a catch the app
+      // may already be on another page while it plays), and cancels a fanfare that has not started yet.
+      clearTimeout(catchFanfareTimer.current);
+      stopBattleAudio();
     }
     pageNow.current = target;
     setPageState(target);

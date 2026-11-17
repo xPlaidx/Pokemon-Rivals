@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.62 (Nov 17, 2026)
+
+- Battle music and the catch fanfare now fade out quickly when you leave the battle screen or switch tabs.
+- Swiping back inside Expeditions no longer flashes the wrong screen underneath (Home or the place you just left).
+
 ## Beta 0.1.61 (Nov 17, 2026)
 
 - Level caps now apply in every region, Kanto included, based on the badges you hold. A Pokémon is capped by the region it came from, and one above the cap can't explore or go on idle expeditions there.

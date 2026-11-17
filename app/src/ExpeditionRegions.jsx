@@ -522,6 +522,8 @@ export default function ExpeditionRegions({
     <SwipePage
       back={region || history ? back : null}
       gestureKey={`${region}-${selected}-${history}`}
+      depth={history ? 1 : region ? (selected ? 2 : 1) : 0}
+      internalBack
       className="expedition-navigation"
     >
       {children}

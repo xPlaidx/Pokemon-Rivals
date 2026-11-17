@@ -167,12 +167,18 @@ export function SwipePage({
   inheritPeek = false,
   anywhere = false,
   backKey,
+  // For a page that steps through screens of its own (depth 0, 1, 2...): the depth of the screen shown, so a step back
+  // drops the screens after it from the history instead of treating the way back as a new step forward.
+  depth,
+  // This page's Back goes to one of its own screens, never to the app's previous page: with no screen of its own to
+  // reveal it shows none, rather than a screen from outside.
+  internalBack = false,
   ...props
 }) {
   const el = useRef(null);
   const latest = useRef(back);
   const suppressClick = useRef(false);
-  const history = useRef({ stack: [], last: null, key: gestureKey });
+  const history = useRef({ stack: [], last: null, key: gestureKey, depth });
   latest.current = back;
   const backFromSwipe = () => {
     window.dispatchEvent(new Event("rivals:swipe-back"));
@@ -193,19 +199,24 @@ export function SwipePage({
     const h = history.current;
     if (h.key !== gestureKey) {
       const top = h.stack.at(-1);
-      if (top && top.key === gestureKey) h.stack.pop();
+      if (depth !== undefined && h.depth !== undefined && depth < h.depth) {
+        // A step back: the screens at this depth or deeper are no longer behind us.
+        while (h.stack.length && (h.stack.at(-1).depth ?? Infinity) >= depth) h.stack.pop();
+      } else if (top && top.key === gestureKey) h.stack.pop();
       else if (h.last && h.last.key === h.key) {
         h.stack.push(h.last);
         if (h.stack.length > 6) h.stack.shift();
       }
       h.key = gestureKey;
+      h.depth = depth;
       h.last = null;
     }
     const node = el.current;
     if (!node) return;
+    const snapshotAt = (n) => Object.assign(snapshotOf(n, gestureKey), { depth });
     const timer = setTimeout(() => {
       if (el.current && history.current.key === gestureKey)
-        history.current.last = snapshotOf(el.current, gestureKey);
+        history.current.last = snapshotAt(el.current);
     }, 250);
     // A quick tap that opens another screen can land before the timer above.
     // Capture this screen the moment it is touched, so the back swipe always
@@ -214,14 +225,14 @@ export function SwipePage({
     const capture = () => {
       const h = history.current;
       if (el.current && h.key === gestureKey && (!h.last || h.last.key !== gestureKey))
-        h.last = snapshotOf(el.current, gestureKey);
+        h.last = snapshotAt(el.current);
     };
     // A tap may open another screen: take a fresh copy first, so the back
     // swipe shows this screen as it was left (scrolled, with current numbers)
     // and not as it looked when it first opened.
     const recapture = () => {
       const h = history.current;
-      if (el.current && h.key === gestureKey) h.last = snapshotOf(el.current, gestureKey);
+      if (el.current && h.key === gestureKey) h.last = snapshotAt(el.current);
     };
     node.addEventListener("click", recapture, true);
     node.addEventListener("pointerdown", capture, true);
@@ -367,7 +378,7 @@ export function SwipePage({
       return backKey
         ? [...stack].reverse().find((s) => s.key === backKey)
         : stack.at(-1) ||
-          (Component === "main"
+          (Component === "main" || internalBack
             ? null
             : mainBackKey
               ? [...(mainHistory?.current.stack || [])].reverse().find((x) => x.key === mainBackKey)

@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.62",
+    items: [
+      "Battle music and the catch fanfare now fade out quickly when you leave the battle screen or switch tabs.",
+      "Swiping back inside Expeditions no longer flashes the wrong screen underneath (Home or the place you just left).",
+    ],
+  },
+  {
     version: "0.1.61",
     items: [
       "Level caps now apply in every region, Kanto included, based on the badges you hold. A Pokémon is capped by the region it came from, and one above the cap can't explore or go on idle expeditions there.",
