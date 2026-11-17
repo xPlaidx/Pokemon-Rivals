@@ -1,10 +1,13 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import font from "./emerald-battle-font.json";
 
 const art = import.meta.env.BASE_URL + "emerald/battle/hud/";
-let images;
-export function loadArt() {
-  images ??= Promise.all(
+// Battles in Johto places use Heart & Soul's Gen IV-style interface (hud/johto/); friend battles and Kanto use Emerald's.
+export const BattleThemeContext = createContext(null);
+const sets = {};
+export function loadArt(theme = null) {
+  const folder = theme === "johto" ? art + "johto/" : art;
+  return (sets[theme || "emerald"] ??= Promise.all(
     [
       "player",
       "opponent",
@@ -17,26 +20,26 @@ export function loadArt() {
       "small",
     ].map(async (name) => {
       const image = new Image();
-      image.src = art + name + ".png";
+      image.src = folder + name + ".png";
       await image.decode();
       return [name, image];
     }),
-  ).then(Object.fromEntries);
-  return images;
+  ).then(Object.fromEntries));
 }
 
 export function CartridgeCanvas({ width, height, draw }) {
   const ref = useRef(null);
   const [assets, setAssets] = useState(null);
+  const theme = useContext(BattleThemeContext);
   useEffect(() => {
     let mounted = true;
-    loadArt()
+    loadArt(theme)
       .then((loaded) => mounted && setAssets(loaded))
       .catch(console.error);
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [theme]);
   useLayoutEffect(() => {
     if (!assets) return;
     const ctx = ref.current.getContext("2d");

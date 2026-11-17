@@ -26,7 +26,7 @@ export const BADGES = trainerData.gyms.map((g) => ({
 }));
 // Level caps: Pokémon cannot level past the strongest Pokémon of the next Gym
 // leader you have not beaten (then the Champion; no cap once the League is won).
-// Simulated accounts are not capped.
+// Simulated accounts are capped the same way, by the badges they hold.
 const aceLevel = (party) => Math.max(...party.map((m) => m.level));
 const GYM_CAPS = trainerData.gyms.map((g) => aceLevel(g.party));
 const champion = trainerData.rival.find((r) => r.kind === "champion");
@@ -34,14 +34,14 @@ const CHAMPION_CAP = Math.max(
   ...Object.values(champion.parties).map((party) => aceLevel(party)),
 );
 export function levelCap(p) {
-  if (!p || p.simulated) return 100;
+  if (!p) return 100;
   if (p.trainerBattles?.rival?.done?.includes("champion")) return 100;
   const next = trainerData.gyms.findIndex((g) => !(p.badges || []).includes(g.badge));
   return next < 0 ? CHAMPION_CAP : GYM_CAPS[next];
 }
 // What the level cap is now and what beating the next leader raises it to.
 export function capInfo(p) {
-  if (!p || p.simulated) return null;
+  if (!p) return null;
   if (p.trainerBattles?.rival?.done?.includes("champion")) return null;
   const next = trainerData.gyms.findIndex((g) => !(p.badges || []).includes(g.badge));
   if (next < 0)

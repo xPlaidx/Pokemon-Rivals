@@ -1,4 +1,5 @@
 import { spriteId } from "./sprites";
+import { gamePreferences, masterVolume } from "./game-preferences";
 let context,
   enabled = true,
   generation = 0,
@@ -15,7 +16,7 @@ const buffers = new Map(),
   sources = new Set(),
   fadingSources = new Set();
 try {
-  enabled = localStorage.getItem("rivals.battleAudio") !== "off";
+  enabled = localStorage.getItem("rivals.battleAudio") !== "off" && !gamePreferences().muteByDefault;
 } catch {}
 export const battleAudioEnabled = () => enabled;
 export function setBattleAudioEnabled(value) {
@@ -142,6 +143,8 @@ async function play(
   } = {},
 ) {
   if (!enabled || document.hidden) return;
+  volume *= masterVolume();
+  if (volume <= 0) return;
   const bridge = nativeAudio();
   const soundtrack = type === "music" || type === "fanfare";
   if (!bridge && (!context || context.state !== "running")) return;

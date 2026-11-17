@@ -32,7 +32,7 @@ export default function ItemsBag({
 }) {
   const [healMove, setHealMove] = useState("");
   const [forget, setForget] = useState("");
-  const [filter, setFilter] = useState(recipient ? "Held" : initialCategory),
+  const [filter, setFilter] = useState(recipient ? (initialCategory === "Use" ? "All" : "Held") : initialCategory),
     [sort, setSortState] = useState(() => {
       try {
         return localStorage.getItem("rivals.bagSort") === "name" ? "name" : "type";
@@ -42,7 +42,7 @@ export default function ItemsBag({
     }),
     [action, setAction] = useState(null),
     [quantity, setQuantity] = useState(1),
-    [target, setTarget] = useState(p.party[0]?.id || "");
+    [target, setTarget] = useState(recipient?.id || p.party[0]?.id || "");
   const setSort = (value) => {
     setSortState(value);
     try {
@@ -69,11 +69,17 @@ export default function ItemsBag({
           (p.items?.[id] || 0) > 0,
       )
       .map(([id, i]) => ({ id, name: i.name, kind: i.kind, item: i })),
-  ].sort((a, b) =>
-    sort === "name"
-      ? a.name.localeCompare(b.name)
-      : KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind),
-  );
+  ]
+    .map((r) => ({ ...r, top: !r.ball && (r.id === "rarecandy" || /ticket/i.test(r.name)) }))
+    .sort(
+      (a, b) =>
+        // Tickets and Rare Candies lead the list, whatever the sort.
+        Number(b.top) - Number(a.top) ||
+        (sort === "name"
+          ? a.name.localeCompare(b.name)
+          : KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind)),
+    );
+  const topCount = rows.filter((r) => r.top).length;
   const eligible = (c, item) =>
     HEAL_ITEMS[item]?.ppUp
       ? (c.moves || []).some((m) => (c.ppUps?.[m.id] || 0) < 3)
@@ -371,7 +377,7 @@ export default function ItemsBag({
       </div>
       <div className="inventory-list">
         {rows.length === 0 && <p className="muted">Nothing here yet.</p>}
-        {rows.map((row) => {
+        {rows.map((row, rowIndex) => {
           if (row.ball)
             return (
               <section className="panel inventory-item" key={row.id} data-item-id={row.id}>
@@ -408,6 +414,7 @@ export default function ItemsBag({
               )}
             </section>
             {action === id && actionPanel}
+            {topCount > 0 && rowIndex === topCount - 1 && rowIndex < rows.length - 1 && <hr className="bag-divider" aria-hidden="true" />}
             </React.Fragment>
           );
         })}

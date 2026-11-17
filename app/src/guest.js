@@ -291,7 +291,7 @@ export function createGuestClient(
         kind,
         battle: b,
         participants: [],
-        environment: kind === "wild" ? battleEnvironment(p.encounter) : null,
+        environment: kind === "wild" ? battleEnvironment(p.encounter, p) : null,
       };
       rememberParticipant(entry);
     }
@@ -591,7 +591,7 @@ export function createGuestClient(
           kind: "trainer",
           battle: b,
           participants: [],
-          environment: battleEnvironment({ area: def.area, method: "land" }),
+          environment: battleEnvironment({ area: def.area, method: "land" }, p),
           trainerId: def.id,
           trainerName: displayName(def, p),
           party,

@@ -6118,7 +6118,8 @@ button:active:not(:disabled) {
 }
 .battle-field .cartridge-health.hp-panel.ally {
   top: auto;
-  bottom: 0;
+  /* The cartridge keeps the player's box low, just above the text box (its art ends about 4px above it). */
+  bottom: calc(2 / 112 * 100%);
   left: calc(126 / 240 * 100%);
   right: auto;
 }
@@ -11877,3 +11878,23 @@ html body .app .wallet-heading > .hunt-header-toggle { align-self: flex-start; m
 .region-swap h3 { margin: 0; }
 .region-swap-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .region-swap-row small { opacity: .75; }
+
+/* Bag: Shop sits at the right of the heading; tickets and Rare Candies are set apart at the top. */
+html body .items-bag .subpage-heading .bag-shop { margin-left: auto; }
+.bag-divider { border: 0; border-top: 1px solid var(--line, rgba(255,255,255,.18)); margin: 6px 0 10px; }
+
+/* Sound settings: the max-volume slider. */
+.volume-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; }
+.volume-row input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent, #5aa9ff); min-height: 32px; }
+.volume-row output { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* The Pokémon's name is a button: tap it to change the nickname. */
+.pokemon-detail-values h2 .name-edit { all: unset; cursor: pointer; border-bottom: 1px dashed color-mix(in srgb, currentColor 45%, transparent); }
+.pokemon-detail-values h2 .name-edit:focus-visible { outline: 2px solid var(--accent, #5aa9ff); outline-offset: 2px; }
+
+/* Johto battles: Heart & Soul's grey interface frame (only while the player keeps the default battle border). */
+html[data-battle-border="cartridge"] .cartridge-viewport[data-frame="johto"] {
+  border-color: #a9b1c0;
+  box-shadow: 0 0 0 2px #e6e9ef inset, 0 2px 8px rgba(0,0,0,0.5);
+  outline-color: #4a5160;
+}

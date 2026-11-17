@@ -2,6 +2,8 @@
 // split it: morning 4-9, day 10-19, night 20-3. Used by Johto's wild tables and by day/night evolutions.
 export const timeOfDay = (hour = new Date().getHours()) => (hour >= 4 && hour < 10 ? "morning" : hour >= 10 && hour < 20 ? "day" : "night");
 export const isDaytime = (hour) => timeOfDay(hour) !== "night";
+// The backdrop's light, as Heart & Soul sets it: 7-17 day, 5-7 and 17-19 twilight, 19-5 night.
+export const battlePhase = (hour = new Date().getHours()) => (hour >= 7 && hour < 17 ? "day" : (hour >= 5 && hour < 7) || (hour >= 17 && hour < 19) ? "twilight" : "night");
 // The player's local hour at `ts`. The app sends the phone's UTC offset (Date#getTimezoneOffset: minutes behind
 // UTC, so UTC-6 is 360) with every request, and the server keeps it as `p.tzOffset`; without one (a guest
 // save, which runs on the device) the runtime's own clock is the player's.

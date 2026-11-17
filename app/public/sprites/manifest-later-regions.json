@@ -2,7 +2,7 @@
   "source": "pret/pokeemerald",
   "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
   "range": "152-386",
-  "notice": "Original Emerald sprite pixels rendered with original normal/shiny palettes. Third-party Pokémon IP. Not used by the app until the region opens.",
+  "notice": "Original Emerald sprite pixels rendered with original normal/shiny palettes. Third-party Pok\u00e9mon IP. Not used by the app until the region opens.",
   "gaps": [],
   "sprites": [
     {
@@ -355,7 +355,7 @@
     },
     {
       "path": "gen3-shiny/totodile.png",
-      "sha256": "f6e8a5c31b36d40c27db85b9038783433f118a4781049b69e4baefe089c874b0",
+      "sha256": "e86211d7beae93ac162115113605343fb89c5b7a9a8fb33de763a51f63356b54",
       "width": 96,
       "height": 96,
       "id": "totodile",
@@ -379,7 +379,7 @@
     },
     {
       "path": "gen3-back-shiny/totodile.png",
-      "sha256": "ed23245880088466682924250931cb2f0b957b181faee7300d39292e878c722b",
+      "sha256": "c9ee03469261c5f426cece39a14d30b66246599e97a6e6b3a3c26a9122990c6f",
       "width": 96,
       "height": 96,
       "id": "totodile",
@@ -403,7 +403,7 @@
     },
     {
       "path": "gen3-shiny/croconaw.png",
-      "sha256": "fce03c448181630868bb390b5190053c5ef69b190c6153fa018493123590ca13",
+      "sha256": "ee4a90482bdb6e7ba1b01b103cd7a32d4131514ac7be5ccc8bd8fb9dc6e8ab19",
       "width": 96,
       "height": 96,
       "id": "croconaw",
@@ -499,7 +499,7 @@
     },
     {
       "path": "gen3-shiny/igglybuff.png",
-      "sha256": "dc5193d3245cb7ebad9b455eb7c26b782d608e4a7899107d20a1c1bb258c6157",
+      "sha256": "cc60431423f1ff5824dbd24cf9b1c0f5d53f6e47dc8271f61cc0ae626cc23d5e",
       "width": 96,
       "height": 96,
       "id": "igglybuff",
@@ -919,7 +919,7 @@
     },
     {
       "path": "gen3/snubbull.png",
-      "sha256": "60de6a04cbaf4bfe062a252968e7c6c98c6cfee3b39a2d89b1f72cecf6341b77",
+      "sha256": "adb40fcba43c7079fcd5a717173df37cf7b7276f3401f6e4bf2116cdb2c21e41",
       "width": 96,
       "height": 96,
       "id": "snubbull",
@@ -931,7 +931,7 @@
     },
     {
       "path": "gen3-shiny/snubbull.png",
-      "sha256": "c090e86940592c7633559d673f3766d2d150e83c8498918c9c1b230e56c9c2ff",
+      "sha256": "92cad973e00e897b85a979613eb2f88676d3929dfd5beaf9b8fd55d45d6ab6ce",
       "width": 96,
       "height": 96,
       "id": "snubbull",
@@ -943,7 +943,7 @@
     },
     {
       "path": "gen3-back/snubbull.png",
-      "sha256": "11fb5fb202c01c052c95b58dd4ebd07e82c99881e62c0f0fec8344484141a336",
+      "sha256": "6201785d1a1fba43001542f7a7ca8516189417780f1af0faf4d839ab01cc57a6",
       "width": 96,
       "height": 96,
       "id": "snubbull",
@@ -955,7 +955,7 @@
     },
     {
       "path": "gen3-back-shiny/snubbull.png",
-      "sha256": "81462d9004517aee42ff19c56a8eb1e1a90c215596bbfb6acc890643018a3cc2",
+      "sha256": "49b50272b647b5810e66c07156a5574c4b26094cfa71e673c11e108811fe275f",
       "width": 96,
       "height": 96,
       "id": "snubbull",
@@ -1027,7 +1027,7 @@
     },
     {
       "path": "gen3-shiny/tyrogue.png",
-      "sha256": "4b970b4b0c00567cf900cf914c8cb2121424f8b3f6ddf79cc2fc845718eff038",
+      "sha256": "4bfcdbd7ba1bab42eb22a015aaca42bac3a80c7c2d49dc7788f27f1c6f465181",
       "width": 96,
       "height": 96,
       "id": "tyrogue",
@@ -1783,7 +1783,7 @@
     },
     {
       "path": "gen3/azurill.png",
-      "sha256": "4fb2bfbfa14d5768e5885f5f18d0e7fc2e03b1781038671fcd625226ce33ae30",
+      "sha256": "ab73f5af11e629d54f019c43ae6eced6f7054b717ed05d99ed3ca1cf93d468c0",
       "width": 96,
       "height": 96,
       "id": "azurill",
@@ -1795,7 +1795,7 @@
     },
     {
       "path": "gen3-shiny/azurill.png",
-      "sha256": "e3d123989912220e748cb65f92b504dd34471ec2ade6a940c8ab2e12e14ce23c",
+      "sha256": "febf077d5e666e189f4790dfed21d95485f493f485a73b754a4876e6584af5d7",
       "width": 96,
       "height": 96,
       "id": "azurill",
@@ -1807,7 +1807,7 @@
     },
     {
       "path": "gen3-back/azurill.png",
-      "sha256": "963b6ef566005f59f64e17115279addda7f2790aaa4ddfa8ffcec9d87d8d0186",
+      "sha256": "3f84e732a661c9a8c34a7ec3f5a9e6d344e334a539a7a228192186521b08e676",
       "width": 96,
       "height": 96,
       "id": "azurill",
@@ -1819,7 +1819,7 @@
     },
     {
       "path": "gen3-back-shiny/azurill.png",
-      "sha256": "b401fb838dab44ce4c087beb980da7b54140b9b13623e8e07ae0a06025906853",
+      "sha256": "0dfad8cc2cb03f61e7aacdbaf484de94c8e4fa4c3ac2227ef8283e4546a79d1f",
       "width": 96,
       "height": 96,
       "id": "azurill",
@@ -2119,7 +2119,7 @@
     },
     {
       "path": "gen3/dusclops.png",
-      "sha256": "3cf0849ffa4269817e71c674e0c0ea3898c49196e8fc8b45b88baf7c96e75fb0",
+      "sha256": "d6cdd9cc911ecf6f0e3dcd110c691de8e9edc32137b97dd5e42e2f5d2417693a",
       "width": 96,
       "height": 96,
       "id": "dusclops",
@@ -2131,7 +2131,7 @@
     },
     {
       "path": "gen3-shiny/dusclops.png",
-      "sha256": "3194d43aa9ab25feaae28cebf27d30f59c4895875f76cb8d8738c1a611e95b17",
+      "sha256": "ef3bd2a4fbbb950a6e3232f6da9fb83fe8168aee17c1f1f837654a67591de6f6",
       "width": 96,
       "height": 96,
       "id": "dusclops",
@@ -2143,7 +2143,7 @@
     },
     {
       "path": "gen3-back/dusclops.png",
-      "sha256": "3cdd20daf49a4167af8cf809c837a0d6f4d0e27f329a3d811d520ed736e95fa5",
+      "sha256": "28b42f6ef1270d26321a11ff701716fac6b1e3286a3d0c220c86ee7a74f40087",
       "width": 96,
       "height": 96,
       "id": "dusclops",
@@ -2155,7 +2155,7 @@
     },
     {
       "path": "gen3-back-shiny/dusclops.png",
-      "sha256": "bf13fa45613038c45b52abcdda4556f7b9576b94e47d40662effdf7a357ada58",
+      "sha256": "9a66e977ac792d47aae6d908f70ec403c2edeaecddea01b0627896b9bacce7e2",
       "width": 96,
       "height": 96,
       "id": "dusclops",
@@ -2515,7 +2515,7 @@
     },
     {
       "path": "gen3-shiny/corsola.png",
-      "sha256": "87e6d214d5dbaf7d035132dc359d967a83a6e990ce6c587e92e7867350bcc8d6",
+      "sha256": "3afba729043e2c5db930dc91a31463c676d9fe0b50cb106367632c43b963f617",
       "width": 96,
       "height": 96,
       "id": "corsola",
@@ -2539,7 +2539,7 @@
     },
     {
       "path": "gen3-back-shiny/corsola.png",
-      "sha256": "21e8283df6d77100741ed0ced41449a3045f01212347e365edf7c0dadb47ed99",
+      "sha256": "2fa350b77313e16122a29772eee9bd77933e3a80d760476986494fb985bd111c",
       "width": 96,
       "height": 96,
       "id": "corsola",
@@ -2887,7 +2887,7 @@
     },
     {
       "path": "gen3/masquerain.png",
-      "sha256": "78eec87ad018e67ce9473eb50ba137096e6f9e42ad99d71a365476a59d5b244d",
+      "sha256": "01062537c09eb732b27a4e6caae1f75483c397187a982482830c2e824a71cc1a",
       "width": 96,
       "height": 96,
       "id": "masquerain",
@@ -2899,7 +2899,7 @@
     },
     {
       "path": "gen3-shiny/masquerain.png",
-      "sha256": "be46c5f23eb853199aca54d4b92c1e84d6116c4761d0cbd708cce6087e040af9",
+      "sha256": "b4eb24dd1156f6251c339fe5c28a63afca44550f8158f5d5a49dd63ef00ddc7c",
       "width": 96,
       "height": 96,
       "id": "masquerain",
@@ -2911,7 +2911,7 @@
     },
     {
       "path": "gen3-back/masquerain.png",
-      "sha256": "a2965393a5a624423b6d2ab9e33c0fb33b22910ded99af77b4f70b4f0a14c7bc",
+      "sha256": "cdb9a8248957c41137b8071bb2a3c8ca033be6e9f4b33dff63f93c12091ad533",
       "width": 96,
       "height": 96,
       "id": "masquerain",
@@ -2923,7 +2923,7 @@
     },
     {
       "path": "gen3-back-shiny/masquerain.png",
-      "sha256": "6d2eaac66af0c59c399cba93e0797943fbec15c259184a5640743b8e66cd3ee9",
+      "sha256": "dfad4b311dd873ae6ae9f00b16de64fbdb027c35fa282b7a7a334f361275379c",
       "width": 96,
       "height": 96,
       "id": "masquerain",
@@ -3235,7 +3235,7 @@
     },
     {
       "path": "gen3-shiny/castform.png",
-      "sha256": "29d023d7ac0eeda85a59da69bcbcc425a67858d72953c2d24a4f414a071761c9",
+      "sha256": "27c86f165efbb23478d7a9245a633a9d57ab4ba6c9b88cc7e3adebeac703fbd4",
       "width": 96,
       "height": 96,
       "id": "castform",
@@ -3259,7 +3259,7 @@
     },
     {
       "path": "gen3-back-shiny/castform.png",
-      "sha256": "3904e7309f300cc6beeb8cfdc5786093630158afb7280d2ead98cc63ef776f7b",
+      "sha256": "ec97a193baad66226c621bb7d9e8edf6d71fbf0ad02f9691e7ce744f2aaf76ab",
       "width": 96,
       "height": 96,
       "id": "castform",
@@ -4819,7 +4819,7 @@
     },
     {
       "path": "gen3-shiny/slowking.png",
-      "sha256": "ff61263c6cb930b9c9c3c338fdb02292434647b22a1b0da29a6c9502845340cf",
+      "sha256": "29ee87c6900db5f89e3bc9f885f23b1d1b86d4f76d2b0eb61ed122bf08c370eb",
       "width": 96,
       "height": 96,
       "id": "slowking",
@@ -4843,7 +4843,7 @@
     },
     {
       "path": "gen3-back-shiny/slowking.png",
-      "sha256": "058f1de93d232f5cab523d211d30a677ef2393f4d42e7c8c096b57d2ac68b058",
+      "sha256": "aaf542e87d590e1a73b69179ae7e2399729854ed8ae63f00604dea233eb03b8b",
       "width": 96,
       "height": 96,
       "id": "slowking",
@@ -5587,7 +5587,7 @@
     },
     {
       "path": "gen3-shiny/slugma.png",
-      "sha256": "cebff6809af7f3d6966a6c458a84e5fa3c5cf9e131aba1e127397e0058753489",
+      "sha256": "4d41b4618416d8c4816cd1c83438580b0b8c4fea2995268f5b292ecf9053b3e7",
       "width": 96,
       "height": 96,
       "id": "slugma",
@@ -5611,7 +5611,7 @@
     },
     {
       "path": "gen3-back-shiny/slugma.png",
-      "sha256": "f4fc3735761b4448e329a11c3292d25bd192a893e05b8194231e1b5ae2b5a2d1",
+      "sha256": "10279babd4aff5616dcb1ecaa7fa236fde8945a2a40b35c60403cd9cb86be85b",
       "width": 96,
       "height": 96,
       "id": "slugma",
@@ -6499,7 +6499,7 @@
     },
     {
       "path": "gen3-shiny/blissey.png",
-      "sha256": "70251a3b6e1d8761befcc20e8a10cfa0cab9bf569e744e355e7e450062c0094c",
+      "sha256": "feebfc1291ad632b2e5367d57cccd1d7cc220aa2a31e388de4db087ad7dc03fa",
       "width": 96,
       "height": 96,
       "id": "blissey",
@@ -6523,7 +6523,7 @@
     },
     {
       "path": "gen3-back-shiny/blissey.png",
-      "sha256": "c9f019940054f7a6dac31e300227af657aa00823784d612a968364de5310bd83",
+      "sha256": "501597af6490668520fb49fa988e0bcc43ed10fc405305f4ff9dc41729474a35",
       "width": 96,
       "height": 96,
       "id": "blissey",
@@ -6691,7 +6691,7 @@
     },
     {
       "path": "gen3-shiny/lugia.png",
-      "sha256": "0091f828ce0ebd43fabd54e1818e91167dd7e03d5cb981127a05696f7330f24c",
+      "sha256": "16b6e7c9f7e98c68943fa06583416bd2b4d37a37c42831b39571dd7cfceed660",
       "width": 96,
       "height": 96,
       "id": "lugia",
@@ -6715,7 +6715,7 @@
     },
     {
       "path": "gen3-back-shiny/lugia.png",
-      "sha256": "cc51d1d5989f6007080ef8c2f984da238bb566f89a0628d3b1705987fd56ed50",
+      "sha256": "452f76196a80f7777ef2a106c1299e4ee8b905e6a3ae4e8361e3ac2ecee0c552",
       "width": 96,
       "height": 96,
       "id": "lugia",
@@ -6787,7 +6787,7 @@
     },
     {
       "path": "gen3-shiny/celebi.png",
-      "sha256": "4eaf1c4d97eff07820b842f834c203f4e154681fded17579e8788bb875dc30cd",
+      "sha256": "028d7e98f52fb4ce65a4c9ffc0df0a4c3644ae71bf4b26cefe8f2827a28236eb",
       "width": 96,
       "height": 96,
       "id": "celebi",
@@ -6811,7 +6811,7 @@
     },
     {
       "path": "gen3-back-shiny/celebi.png",
-      "sha256": "06f478c272fba5c68b7d3b7aa870eaf02dcf4716ba2d4c9e20fe999e5e7c0fc5",
+      "sha256": "73486e3bd2da3cca3ed0fc793e27919614a502eed96c93feb3de5c18deb3a368",
       "width": 96,
       "height": 96,
       "id": "celebi",
@@ -7255,7 +7255,7 @@
     },
     {
       "path": "gen3/lombre.png",
-      "sha256": "d1ca6bed1338ee98ecdf0c00506cb62067a876de2591c212b53c2af244afbf0d",
+      "sha256": "7ad622c0dfe93f17654d63d3e9a60840e4505505bcbefbe57a9a13dd873c242a",
       "width": 96,
       "height": 96,
       "id": "lombre",
@@ -7267,7 +7267,7 @@
     },
     {
       "path": "gen3-shiny/lombre.png",
-      "sha256": "9a2f5d527f7c179bac1bd07d0c48b9423cae8235cbb80ec0cd7b433cdcd2b8cf",
+      "sha256": "bc7fe217a525231f8329dc969d9ae27c37ae5fc262a7eb410fab661e175c3cc8",
       "width": 96,
       "height": 96,
       "id": "lombre",
@@ -7279,7 +7279,7 @@
     },
     {
       "path": "gen3-back/lombre.png",
-      "sha256": "4133c8f4dec6f061a7b32cc9e7e90beba42a3304d29d0f0c1acb04a01234f179",
+      "sha256": "e1c1867a0db90adcb66534eac0426c62447271b6314a52d3683a945fde093162",
       "width": 96,
       "height": 96,
       "id": "lombre",
@@ -7291,7 +7291,7 @@
     },
     {
       "path": "gen3-back-shiny/lombre.png",
-      "sha256": "505545f4479654ffa5c5a804848b6c509950a3ffc89f6756c3850c8a9918fd27",
+      "sha256": "874092176e6bfebeaef4447a8b3bfff822c0af4af63a080a8b0869f28b01f79e",
       "width": 96,
       "height": 96,
       "id": "lombre",
@@ -7351,7 +7351,7 @@
     },
     {
       "path": "gen3/seedot.png",
-      "sha256": "74ec41bad428e9e194abea39406d25e15d6926eb7c9eb8b208e059b027f4f8ee",
+      "sha256": "f978d964e45a22bd7f400a5292402acfb3061629a5b36345c14b159acab4a922",
       "width": 96,
       "height": 96,
       "id": "seedot",
@@ -7363,7 +7363,7 @@
     },
     {
       "path": "gen3-shiny/seedot.png",
-      "sha256": "16199d1b485a2a411be51939ba47ce5d84fb10e456fefebb7f6bfe14c780b34d",
+      "sha256": "f1ffbf480dccf7df707239130700d8ab5149677376222aefc289e03c03a0b82e",
       "width": 96,
       "height": 96,
       "id": "seedot",
@@ -7375,7 +7375,7 @@
     },
     {
       "path": "gen3-back/seedot.png",
-      "sha256": "324f6c1b0e606b7ca02be07485b26bb47b9b79a2a6d26861423ddd1aafe075fd",
+      "sha256": "482308876977b0ae456fb3b7251e3bc1d052300f7589c5dbff03d86c0122f9de",
       "width": 96,
       "height": 96,
       "id": "seedot",
@@ -7387,7 +7387,7 @@
     },
     {
       "path": "gen3-back-shiny/seedot.png",
-      "sha256": "5412fa0f5973b83598fc7813fec538520186c93de92a9c0907d1cbb1dd1a0fec",
+      "sha256": "c1d5314cc305ca4dbc8a1a3d6f91cde4892578739d658864becd3de558b8c435",
       "width": 96,
       "height": 96,
       "id": "seedot",
@@ -7495,7 +7495,7 @@
     },
     {
       "path": "gen3/surskit.png",
-      "sha256": "9a23038ee4c67e96028ffd78c05288acee797d5f60259a80e90500a406f2d323",
+      "sha256": "4b9607b247bdf863670af7eb00315b5174ed3304e67a69ac9343973b6e702742",
       "width": 96,
       "height": 96,
       "id": "surskit",
@@ -7507,7 +7507,7 @@
     },
     {
       "path": "gen3-shiny/surskit.png",
-      "sha256": "ea6585b32bfdbdbddee32bc135d758b34718171ef9b2504ac4159f6101e533cd",
+      "sha256": "7e1947bb5992eea89e076a126ccb6d5daa903abaddfe9ae86b6e0b7cd411efa1",
       "width": 96,
       "height": 96,
       "id": "surskit",
@@ -7519,7 +7519,7 @@
     },
     {
       "path": "gen3-back/surskit.png",
-      "sha256": "108e3fd62d72e150401f5a54af5d5bad28396d88bc8bcb259ab25c6bcf2e4b2d",
+      "sha256": "148b6d681c9cf84001677efee8ae2834825ca844b0a5d9e849099a22006b4a25",
       "width": 96,
       "height": 96,
       "id": "surskit",
@@ -7531,7 +7531,7 @@
     },
     {
       "path": "gen3-back-shiny/surskit.png",
-      "sha256": "c3804f49b1e72f621ab8999861426809a14066198e34e7067993365854c69b5c",
+      "sha256": "9f90579ee884a3fa1256a3d825bcd9241b524fa547db460f9f8d3c6575f017ff",
       "width": 96,
       "height": 96,
       "id": "surskit",
@@ -7915,7 +7915,7 @@
     },
     {
       "path": "gen3-back-shiny/shedinja.png",
-      "sha256": "a53590d16ee2cc56f39a5a0bacc15259d4fdd5ebe8ab7fff375f3096493b92d4",
+      "sha256": "a570f51d7c74ee47e21e3cc123bea24c4e5afdb75347f1bd535fe2498a4867ac",
       "width": 96,
       "height": 96,
       "id": "shedinja",
@@ -8119,7 +8119,7 @@
     },
     {
       "path": "gen3/nosepass.png",
-      "sha256": "232efed5700a803ddae78cbb4d23a901afea2864bd88398246d13f0912fe55d1",
+      "sha256": "2940d88741428b9c1b9dd251d48afed281a53404950b1e8d417cf95b2f4f4831",
       "width": 96,
       "height": 96,
       "id": "nosepass",
@@ -8131,7 +8131,7 @@
     },
     {
       "path": "gen3-shiny/nosepass.png",
-      "sha256": "1ea9f6209d4e5642ebde41a21cc74501033b55c3ade68cc40a1c3262039cbc8f",
+      "sha256": "9a7882f476e563dbe71660593558ff212303b87e61499dfdf797b46e3df42583",
       "width": 96,
       "height": 96,
       "id": "nosepass",
@@ -8143,7 +8143,7 @@
     },
     {
       "path": "gen3-back/nosepass.png",
-      "sha256": "280832c3ce5356dcf68a9cbc87fed71cfc9f69dead161cd10b8df28463e2d58e",
+      "sha256": "27e3420be7f54f0786be7f90b584f6e02985064c52117d35ec20c0270d724f64",
       "width": 96,
       "height": 96,
       "id": "nosepass",
@@ -8155,7 +8155,7 @@
     },
     {
       "path": "gen3-back-shiny/nosepass.png",
-      "sha256": "efdf18e673f532699dc33dbcb27e70d5315f681c8a7dcb3c682603e873a40eb0",
+      "sha256": "aa50f40ae959af15ce70c345e564d585707f148596ffb7f0ee2c6f19cd86c226",
       "width": 96,
       "height": 96,
       "id": "nosepass",
@@ -9655,7 +9655,7 @@
     },
     {
       "path": "gen3/baltoy.png",
-      "sha256": "7726e68516e74cea46d0d4bd9eca84ff81fe6115a55f56fbaffed5822f83f4fd",
+      "sha256": "9713edb9da23b98010aad0b774541572a5f2c1d3a0b0fef0af2a0a9fd006de3c",
       "width": 96,
       "height": 96,
       "id": "baltoy",
@@ -9667,7 +9667,7 @@
     },
     {
       "path": "gen3-shiny/baltoy.png",
-      "sha256": "1eaeeea9778fd65ae30012f6148b079e75160d83591e2160b7671b14ff6cf798",
+      "sha256": "4b6bd5f8022863cbf376e7d96d123af4c4ddc9ff59564162969e06a16400b2e1",
       "width": 96,
       "height": 96,
       "id": "baltoy",
@@ -9679,7 +9679,7 @@
     },
     {
       "path": "gen3-back/baltoy.png",
-      "sha256": "a6ae9c1d9e42deacfeecda22c5f4e3e8599929cbd16a695feb6a2b6b7f3134f6",
+      "sha256": "a121c631f033c5fe91f856f106fbaec6f895c85a0c603883c539852490b15009",
       "width": 96,
       "height": 96,
       "id": "baltoy",
@@ -9691,7 +9691,7 @@
     },
     {
       "path": "gen3-back-shiny/baltoy.png",
-      "sha256": "b20c4fca8922078e47b329ac090b46c072d6945b7c1bc7f303fadfaf6a0ede98",
+      "sha256": "e2dd1427a4b9d19ddb6599dd04c58f19c1ee273dbe83afd2e0804873aad7aa11",
       "width": 96,
       "height": 96,
       "id": "baltoy",
@@ -9703,7 +9703,7 @@
     },
     {
       "path": "gen3/claydol.png",
-      "sha256": "dbb79ab253c905f6a799a5a5f8402f6e3e3c91a9c9455e06e4b5a32549ac42ec",
+      "sha256": "33fc650d1adfd112a212e219c1de0d68da5189cc4b81db2e017106d306e542b6",
       "width": 96,
       "height": 96,
       "id": "claydol",
@@ -9715,7 +9715,7 @@
     },
     {
       "path": "gen3-shiny/claydol.png",
-      "sha256": "115553c5980e46c9c1517577d5e240021b2e62e43a289f73feefa62aa5041f4e",
+      "sha256": "cb8e86186e41c61829218f3e27e58edbf3a7b622f4bd44e1c2126ba32ecdb5f7",
       "width": 96,
       "height": 96,
       "id": "claydol",
@@ -9727,7 +9727,7 @@
     },
     {
       "path": "gen3-back/claydol.png",
-      "sha256": "938fb852abc526559640fb1b4a48bb8874c377d3a32dfa3055183fa1d33884b2",
+      "sha256": "5013823892147c8b34242e868dfc9f8c0fd5cb488f3e8df2e465eb03cd628473",
       "width": 96,
       "height": 96,
       "id": "claydol",
@@ -9739,7 +9739,7 @@
     },
     {
       "path": "gen3-back-shiny/claydol.png",
-      "sha256": "5f958d4e5bbfc2fe077117b19348d5e8bc1513f9da76ecc744c78d89db59a521",
+      "sha256": "e112bcbb2bee56aa5ff241ac5d8d594dbc2f32c8050e5432d9a1de13588cdd06",
       "width": 96,
       "height": 96,
       "id": "claydol",
@@ -10183,7 +10183,7 @@
     },
     {
       "path": "gen3/snorunt.png",
-      "sha256": "7f72303c47d5e8bf0fd002e3d5d2507a4aa69144862bdc52ecfc05059e3a3fd2",
+      "sha256": "2744fc8aa6c457d601599d8e2bae228b16ba8133763b226bf55e5a25739bf51f",
       "width": 96,
       "height": 96,
       "id": "snorunt",
@@ -10195,7 +10195,7 @@
     },
     {
       "path": "gen3-shiny/snorunt.png",
-      "sha256": "ecbd6b483aab49c2e2c3abf8b85010de2a7bfb809dcbedd538f89ae984b3f253",
+      "sha256": "3034106fc1f5cde191b7317aa5d72186fb89f0e492c431faaa13907ac0c06f1e",
       "width": 96,
       "height": 96,
       "id": "snorunt",
@@ -10207,7 +10207,7 @@
     },
     {
       "path": "gen3-back/snorunt.png",
-      "sha256": "95fe785a197d743ec652b03b014d02483e19ec2cd9d1a393f854b0194ed7b032",
+      "sha256": "9b860efbe69b1923fa7bf30865e48d99e5a15c1287ab418c1bec381d9ebba93c",
       "width": 96,
       "height": 96,
       "id": "snorunt",
@@ -10219,7 +10219,7 @@
     },
     {
       "path": "gen3-back-shiny/snorunt.png",
-      "sha256": "425f8bece0ccbd811b6fcb51c6816d27a0f812663bc489ccbc1949257836ac42",
+      "sha256": "6b8dca49760efcbbcebb23e1ff8bafcf2041b95a1a94833326c7200e3115c6ca",
       "width": 96,
       "height": 96,
       "id": "snorunt",
@@ -11394,7 +11394,7 @@
     },
     {
       "path": "sprites/pet-shiny/totodile.png",
-      "sha256": "fe2c2bca5d4527d5bb7bcf71025aca4cb2d084b6d935e385da9dc7ea515f23b4",
+      "sha256": "9783794406a1c69981c68841bd9e0f2124eb0dc29591ab17cce38caeb42dcaf4",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/totodile/anim_front.png"
@@ -11408,7 +11408,7 @@
     },
     {
       "path": "sprites/pet-shiny/croconaw.png",
-      "sha256": "968ab25b86c2955f26bd0006f26f0c805878bebe5c8109e46e02c691f7ab8cb1",
+      "sha256": "882bd80a971f3c99b95b38b3d5e351ed5d4c1e4ec06b9cc1224bc70f2372debf",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/croconaw/anim_front.png"
@@ -11436,7 +11436,7 @@
     },
     {
       "path": "sprites/pet-shiny/igglybuff.png",
-      "sha256": "560d13610bd0d751f5acc6b5911eef6e7ae2d110ca424025445473757386b208",
+      "sha256": "45feb0b1391b6179cf1846c4eecb8382a7c9eab506befbdc73a13d3182d57f83",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/igglybuff/anim_front.png"
@@ -11555,14 +11555,14 @@
     },
     {
       "path": "sprites/pet/snubbull.png",
-      "sha256": "3c49f279ba63e8276afeb39d7b5abcdb8abee785776c6a0c7abe3d8850a7a4ab",
+      "sha256": "2e32428eeb9b62390a2be2f0dc84e4bef6afa1f121604e7e688660b575785119",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/snubbull/anim_front.png"
     },
     {
       "path": "sprites/pet-shiny/snubbull.png",
-      "sha256": "ea21836aed24391a2fa9b0bc3881fca1005850fbac73350aa29e262c8f679918",
+      "sha256": "4272aee9b6dc75b31424071f340a19724e0e9104c83417957cf3748c16fd7655",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/snubbull/anim_front.png"
@@ -11590,7 +11590,7 @@
     },
     {
       "path": "sprites/pet-shiny/tyrogue.png",
-      "sha256": "5eebc9863cee5676def4890979401c4ef897ed720c42979ce06d46456d051d30",
+      "sha256": "1aeeef4df2e0619b3fc1efcd30304cc7c6fbf631573705c0cdeb5a9e27620c8d",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/tyrogue/anim_front.png"
@@ -11807,14 +11807,14 @@
     },
     {
       "path": "sprites/pet/azurill.png",
-      "sha256": "7a0fdcf84c6ee753bed2aa19b386a3981a6c9f6416164078c32f3a6c2a4c5f30",
+      "sha256": "9311ab93b7ea11d262ae49a1dc387bb6901c6b4cb92401979d78babf6d7629da",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/azurill/anim_front.png"
     },
     {
       "path": "sprites/pet-shiny/azurill.png",
-      "sha256": "b07635e33d932cbe7f6ad8289ba18beff083227ffd3a96b140229f5e09763b64",
+      "sha256": "e11df231e460ba9f3380d3599c7026ac601e2dce1388382c10c78bcae51df24a",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/azurill/anim_front.png"
@@ -11905,14 +11905,14 @@
     },
     {
       "path": "sprites/pet/dusclops.png",
-      "sha256": "bfd89c3e222b03f918d4bf6fe5bf1c72527e57265881c12a6a882ded34ca16ab",
+      "sha256": "1a807bd063f3370994b88f78353992fba377e4e7f112a9ff31af6bdab40ffbc0",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/dusclops/anim_front.png"
     },
     {
       "path": "sprites/pet-shiny/dusclops.png",
-      "sha256": "703ef7cf0d5f1e301bbaf37c5a1ec65f48a5f63d42ce49c01f5d1511bfde0fe5",
+      "sha256": "5ae5adf8d9cdf94258ad6652ed331895290b5ffc687881b4bad136995aee79d7",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/dusclops/anim_front.png"
@@ -12024,7 +12024,7 @@
     },
     {
       "path": "sprites/pet-shiny/corsola.png",
-      "sha256": "5c382831e253734d9fb4800c4c5fa7644e29182b12667abad2488b6fa8543629",
+      "sha256": "c2266c228f5a4a2646b8fcf8677b91f96ad61ec43830ad16830c2289c0898e25",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/corsola/anim_front.png"
@@ -12129,14 +12129,14 @@
     },
     {
       "path": "sprites/pet/masquerain.png",
-      "sha256": "4657f20de55a59082e167dbf3bd90338c27c45c0e6746b02560578e37fd01e78",
+      "sha256": "22ac2a9374e5158a6a49305504525d2c6825e53c78e2f603e5b1a0f4c0b24fd6",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/masquerain/anim_front.png"
     },
     {
       "path": "sprites/pet-shiny/masquerain.png",
-      "sha256": "d0d248e1a84d5337779384124a67e420834197cdd4e803e2f7e73c1f738f7757",
+      "sha256": "a884291b845ca73179ab9fbcadce904ab3d71ada83fce0e04a7769741365e131",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/masquerain/anim_front.png"
@@ -12234,7 +12234,7 @@
     },
     {
       "path": "sprites/pet-shiny/castform.png",
-      "sha256": "7b76dcc256e8746bd8608eb6e0a16cf9af4c664f4c314bb88f186eba0bc38ef7",
+      "sha256": "1e139639d84807164ca0074e6227a36ecc6311c4faf77cb279e59fa16f4c74f9",
       "width": 64,
       "height": 64,
       "source": "graphics/pokemon/castform/normal/anim_front.png"
@@ -12696,7 +12696,7 @@
     },
     {
       "path": "sprites/pet-shiny/slowking.png",
-      "sha256": "408c462bbfdd0bc155ed3b24a8f06d8a9e20925114413b3a8b234be545371b81",
+      "sha256": "ae8ba1fbf6faf44468a83dc1932ecd415fec9085fc2d218f5054082547554456",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/slowking/anim_front.png"
@@ -12920,7 +12920,7 @@
     },
     {
       "path": "sprites/pet-shiny/slugma.png",
-      "sha256": "6f5bceb202f4231c399dfcd1f77d6c4326134113a1b11b332353a2b9dc09e3f5",
+      "sha256": "c2c0a123f92e9d4d99b3da1a55120e0adc6bd58d138499939e6fa6401a685fb6",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/slugma/anim_front.png"
@@ -13186,7 +13186,7 @@
     },
     {
       "path": "sprites/pet-shiny/blissey.png",
-      "sha256": "7f120c1c60f6df828e0e3ff9a4622735d63e60a03d1e8df568d3b2f2c4eab3b1",
+      "sha256": "6a3186ab824d9b66e7a8c900280baddc8357b7d9f320019d645dfa6d87a669e4",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/blissey/anim_front.png"
@@ -13242,7 +13242,7 @@
     },
     {
       "path": "sprites/pet-shiny/lugia.png",
-      "sha256": "76def9b6ab4eaab6a26ca48ae0880fa6c8d643f76bbcac830486185f2126d872",
+      "sha256": "48c222e007dadc55f5500edac49986d3ac4fd6d6383016281f3219bd8db9411b",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/lugia/anim_front.png"
@@ -13270,7 +13270,7 @@
     },
     {
       "path": "sprites/pet-shiny/celebi.png",
-      "sha256": "b35aad55a4cdbf1e3c9a36a285fe606869d72a3a0d3af8bafe6b0a3fe16746a8",
+      "sha256": "44ececc23d797ca387f0c2dea579c3c3e40f9d93b63316e39b6eab6def05e8d9",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/celebi/anim_front.png"
@@ -13403,14 +13403,14 @@
     },
     {
       "path": "sprites/pet/lombre.png",
-      "sha256": "bb8b2ae47ccf4479f5f9e118fdac33752b4949f9d8a693e9f12b27995d7fe8ca",
+      "sha256": "862548ce3ae25409ea1fccc2db76bdbd36047e77eaf06eac1e56211087dcca3b",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/lombre/anim_front.png"
     },
     {
       "path": "sprites/pet-shiny/lombre.png",
-      "sha256": "875788076f101c40c183fcfda071784e1d6978bab59e47eb413e9006d7265c09",
+      "sha256": "e202e3ca8d1de274a7da1ed3bba593433f718038c23c9f14b9881a77a3b4892d",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/lombre/anim_front.png"
@@ -13431,14 +13431,14 @@
     },
     {
       "path": "sprites/pet/seedot.png",
-      "sha256": "7897bd5d81ac6aad8c785795f1ff3be6433df11aef52f4153571f00d4560251a",
+      "sha256": "54781b49d51981dd77b01e7f6d006da622bb02d1f1f785c6b7619545f8aa94de",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/seedot/anim_front.png"
     },
     {
       "path": "sprites/pet-shiny/seedot.png",
-      "sha256": "7e851e7ff2f320e2df448b4dbaa1743c3fd3d30d52270684b968975d1bb31f58",
+      "sha256": "355b020145cb3c671f175256b5a0c92854cfdbe66928177a349d04f4eb011371",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/seedot/anim_front.png"
@@ -13473,14 +13473,14 @@
     },
     {
       "path": "sprites/pet/surskit.png",
-      "sha256": "4d1260300af7e2eb1bd76c2fa57c5828bc4fa0ef05d3b58d4ebb63e443844041",
+      "sha256": "0e99e7410759d874b2d89d956841dadaa0a48112d248d1f20fca6f0300600f44",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/surskit/anim_front.png"
     },
     {
       "path": "sprites/pet-shiny/surskit.png",
-      "sha256": "1949aea195af55e5323bc3ea62a22512e77086e7a5df3cec500fb6d341df850c",
+      "sha256": "05026288fd4ecb2b2ac82af632f3fd74915ac103290ca71de1114635fb792523",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/surskit/anim_front.png"
@@ -13655,14 +13655,14 @@
     },
     {
       "path": "sprites/pet/nosepass.png",
-      "sha256": "0fc1b5173c6d7af425e20b02ea72d0fc236eceea1c695141872972be7ab17f83",
+      "sha256": "eb3371d8eca4ca2bce2b52f9d38d0f0ad157d98bedc5af6e2992f80a389c7ad1",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/nosepass/anim_front.png"
     },
     {
       "path": "sprites/pet-shiny/nosepass.png",
-      "sha256": "2531c7420fc47afe0cf1f93f5f2b1334fcda8418c4d265dd9aea027cb6cc9e11",
+      "sha256": "eb23bdd6741bcc9ca8b9ff1025f9bcb398947d8e6c5ca65271f2cb8d70fdff3a",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/nosepass/anim_front.png"
@@ -14103,28 +14103,28 @@
     },
     {
       "path": "sprites/pet/baltoy.png",
-      "sha256": "3795ac24449e786c4ddee2a2d193e459ccf0c9e0b5c2e8735d19aaeaf4f3ccf8",
+      "sha256": "0f36b2b76e5ee2811dba2724f8c6632d8aaeec0157f02243836020e6cae43e49",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/baltoy/anim_front.png"
     },
     {
       "path": "sprites/pet-shiny/baltoy.png",
-      "sha256": "e8b29667c9094617f3143e6e1a4bd30bfc03c16578bbac9d240b8f8e898da239",
+      "sha256": "91c40de681a929662365ad2e9f97a9acbf5db2f3b3f67ed0afbad27d72f9e2ce",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/baltoy/anim_front.png"
     },
     {
       "path": "sprites/pet/claydol.png",
-      "sha256": "4ffe7a3f6fb9e974086007818a537270d8ece5d07dccad265ccf43a8b5e82087",
+      "sha256": "f9159c85a89bcb60e46018924a33f5f08156e6ca6b454e974fe7026a887c1440",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/claydol/anim_front.png"
     },
     {
       "path": "sprites/pet-shiny/claydol.png",
-      "sha256": "2427b7f3c14199ec74aa90839e6b67972ca21868275be784787e7c986e5d2d72",
+      "sha256": "33e1eb99e13a81f269d05f6a444cf648a1b51c6b3338071d5fdb329b21380441",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/claydol/anim_front.png"
@@ -14257,14 +14257,14 @@
     },
     {
       "path": "sprites/pet/snorunt.png",
-      "sha256": "1c66d843b6794d631c74b705e1f646011fdcbd2e339425e675c573a75b55609f",
+      "sha256": "b5c5904454300b12532d43c59a508b7cf984f4d7a165640de76e274addc4e5cd",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/snorunt/anim_front.png"
     },
     {
       "path": "sprites/pet-shiny/snorunt.png",
-      "sha256": "fdf36ab932073bd5498fefcc89c112eaa8498e002070125be41bbe0c61f8c811",
+      "sha256": "016ef7c53eeaf7d47596e67c11d642aac4d2f9a172fbb0ef9124fb47e5ea8c10",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/snorunt/anim_front.png"

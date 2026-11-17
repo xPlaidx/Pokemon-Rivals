@@ -2,6 +2,16 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.59 (Nov 17, 2026)
+
+- Tap a Pokémon's name on its details page to change its nickname. The Nickname button is now Give Item, which opens the Bag with that Pokémon's usable items.
+- Bag: the Shop button is on the right, and Rare Candy and tickets are listed first with a line under them.
+- New Sound settings in Battle Settings: Mute by default, and a Max game volume slider.
+- Fixed sprites with a solid box or stray grey pixels behind them (Surskit, Baltoy, Seedot, Claydol, Charizard and others).
+- Your Pokémon's health card in battle sits lower, closer to where the cartridge puts it.
+- Swiping back no longer leaves the wrong screen showing for a moment when Back opens a different screen.
+- Simulator accounts now follow the level caps from the badges they hold.
+
 ## Beta 0.1.58 (Nov 17, 2026)
 
 - Trainers now battle like Emerald's: they pick better moves, send out the teammate that matches up best, can switch Pokémon mid-battle, and Gym leaders, the Elite Four and the Champion use items such as Full Restore.

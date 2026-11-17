@@ -2958,6 +2958,7 @@ function App() {
                     busy={busy}
                     editingNickname={nicknameEditing}
                     onCloseNickname={() => setNicknameEditing(false)}
+                    onEditNickname={() => setNicknameEditing((editing) => !editing)}
                     onNickname={async (name) => {
                       let okay = false;
                       await run(async () => {
@@ -2978,10 +2979,13 @@ function App() {
                       <div className="selected-hunt-controls">
                         <button
                           className="btn ghost nickname-header-button"
-                          aria-expanded={nicknameEditing}
-                          onClick={() => setNicknameEditing((editing) => !editing)}
+                          onClick={() => {
+                            setBagPokemon(chosen.id);
+                            setBagCategory("Use");
+                            setPage("items");
+                          }}
                         >
-                          Nickname
+                          Give Item
                         </button>
                       </div>
                     }
@@ -4083,6 +4087,28 @@ function App() {
                   ) : (
                     <>
                       <BattleBorderOptions />
+                      <section className="panel compact-settings settings-card sound-card">
+                        <h2>Sound</h2>
+                        <p>Start every session muted, and cap how loud the game can be.</p>
+                        <SettingSwitch
+                          label="Mute by default"
+                          checked={!!prefs.muteByDefault}
+                          onChange={(muteByDefault) => setPrefs({ muteByDefault })}
+                        />
+                        <label className="volume-row">
+                          <strong>Max game volume</strong>
+                          <input
+                            type="range"
+                            min="0"
+                            max="100"
+                            step="5"
+                            value={prefs.maxVolume}
+                            aria-label="Max game volume"
+                            onChange={(e) => setPrefs({ maxVolume: Number(e.target.value) })}
+                          />
+                          <output>{prefs.maxVolume}%</output>
+                        </label>
+                      </section>
                       <section className="panel compact-settings settings-card battle-controls-card">
                         <h2>Battle Controls</h2>
                         <p>Text speed, battle speed, haptics and quick-throw shortcuts.</p>

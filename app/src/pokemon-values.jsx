@@ -33,6 +33,7 @@ export function PokemonValues({
   onNickname,
   editingNickname,
   onCloseNickname,
+  onEditNickname,
   busy,
 }) {
   const [move, setMove] = useState(null);
@@ -65,7 +66,19 @@ export function PokemonValues({
         <Sprite species={c.species} shiny={c.shiny} size={132} />
         <div>
           <h2>
-            {c.nickname || speciesLabel(c.species, true)}{" "}
+            {onEditNickname ? (
+              <button
+                type="button"
+                className="name-edit"
+                aria-label={`${c.nickname || speciesLabel(c.species, true)}: change nickname`}
+                aria-expanded={!!editingNickname}
+                onClick={onEditNickname}
+              >
+                {c.nickname || speciesLabel(c.species, true)}
+              </button>
+            ) : (
+              c.nickname || speciesLabel(c.species, true)
+            )}{" "}
             <GenderIcon gender={c.gender} />
             {c.pokerus && (
               <svg

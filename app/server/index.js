@@ -1120,7 +1120,7 @@ function beginWild(p, resume = false) {
     battle: b,
     kind: "wild",
     participants: [],
-    environment: battleEnvironment(p.encounter),
+    environment: battleEnvironment(p.encounter, p),
   };
   rememberParticipant(entry);
   battles.get(p.name)?.battle.destroy();
@@ -1384,7 +1384,7 @@ app.post("/api/trainer/battle", (req, res) => {
     battle: b,
     kind: "trainer",
     participants: [],
-    environment: battleEnvironment({ area: def.area, method: "land" }),
+    environment: battleEnvironment({ area: def.area, method: "land" }, p),
     trainerId: def.id,
     trainerName: displayName(def, p),
     party,

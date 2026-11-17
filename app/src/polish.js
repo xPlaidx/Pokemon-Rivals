@@ -1,3 +1,4 @@
+import { gamePreferences, masterVolume } from "./game-preferences";
 // Shared "premium feel" layer: interface sounds (synthesised, no assets),
 // haptic patterns and the celebrate() event that drives confetti.
 import { haptic, hapticLevel } from "./haptics";
@@ -5,7 +6,7 @@ import { haptic, hapticLevel } from "./haptics";
 const SOUND_KEY = "rivals.uiSounds";
 let soundsOn = true;
 try {
-  soundsOn = localStorage.getItem(SOUND_KEY) !== "off";
+  soundsOn = localStorage.getItem(SOUND_KEY) !== "off" && !gamePreferences().muteByDefault;
 } catch {}
 export const uiSoundsEnabled = () => soundsOn;
 export function setUiSoundsEnabled(value) {
@@ -46,7 +47,7 @@ function note(c, freq, start, length, { type = "sine", gain = 0.05 } = {}) {
   osc.type = type;
   osc.frequency.setValueAtTime(freq, t);
   amp.gain.setValueAtTime(0.0001, t);
-  amp.gain.exponentialRampToValueAtTime(gain, t + 0.012);
+  amp.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * masterVolume()), t + 0.012);
   amp.gain.exponentialRampToValueAtTime(0.0001, t + length);
   osc.connect(amp).connect(c.destination);
   osc.start(t);

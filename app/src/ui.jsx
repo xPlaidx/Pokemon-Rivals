@@ -439,9 +439,20 @@ export function SwipePage({
             setTimeout(() => delete root.dataset.noStagger, 1000);
             // Swapping the screens can tear the revealed copy out of the page
             // (its parent re-renders), so hold on to it and put it back.
-            const held = peek;
+            let held = peek;
             const heldParent = held?.parentNode;
+            const peekKey = held ? destinationSnapshot()?.key : null;
             flushSync(done);
+            // If the screen that really opened is not the one that was revealed (the page's Back went elsewhere
+            // than the screen history expected), drop the copy at once instead of letting it linger on screen.
+            if (held && Component === "main" && peekKey && peekKey !== "__previous__") {
+              const liveKey = mainHistory?.current?.key;
+              if (liveKey && liveKey !== peekKey) {
+                held.remove();
+                held = null;
+                peek = null;
+              }
+            }
             // Same parent as before: a fixed box is positioned against its
             // parent's containing block, so moving it shifts the picture.
             if (held && !held.isConnected)

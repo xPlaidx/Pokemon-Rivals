@@ -38,7 +38,7 @@ describe("level-up evolutions from the later regions", () => {
   it("evolves on a level-up in play", () => {
     const c = mon("Chikorita", { level: 15, xp: 0, ivs: {}, evs: {} });
     const events = [];
-    growth.gainExperience({ simulated: true, pokedex: { seen: [], caught: [] } }, c, 99999, events, 1);
+    growth.gainExperience({ simulated: true, trainerBattles: { rival: { done: ["champion"] } }, pokedex: { seen: [], caught: [] } }, c, 99999, events, 1);
     assert.ok(["Bayleef", "Meganium"].includes(c.species));
     assert.ok(events.length >= 1);
   });

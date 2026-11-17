@@ -26,7 +26,7 @@ test("Johto has its own eight badges and caps from its Gym leaders", () => {
   const all = p({ badges: regionBadges("johto").map((b) => b.id) });
   assert.equal(levelCapIn(all, "johto"), 50); // Lance
   assert.equal(levelCapIn({ ...all, regionChampions: ["johto"] }, "johto"), 100);
-  assert.equal(levelCapIn(p({ simulated: true }), "johto"), 100);
+  assert.equal(levelCapIn(p({ simulated: true }), "johto"), 13, "simulated accounts are capped by their badges too");
   assert.equal(regionBadgeCount(p({ badges: ["boulder", "zephyr", "hive"] }), "johto"), 2, "Kanto badges do not count toward Johto");
   assert.equal(championBeaten(p({ regionChampions: ["johto"] }), "johto"), true);
 });

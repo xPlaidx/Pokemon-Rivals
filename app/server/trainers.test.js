@@ -269,7 +269,8 @@ test("level caps follow the next Gym leader's strongest Pokémon and lift after 
   assert.equal(levelCap({ badges: ["boulder"] }), 21);
   assert.equal(levelCap({ badges: BADGES.map((b) => b.id) }), 63); // the Champion
   assert.equal(levelCap({ badges: BADGES.map((b) => b.id), trainerBattles: { rival: { done: ["champion"] } } }), 100);
-  assert.equal(levelCap({ simulated: true }), 100);
+  assert.equal(levelCap({ simulated: true }), levelCap({}), "simulated accounts are capped by their badges like any other");
+  assert.equal(levelCap({ simulated: true, trainerBattles: { rival: { done: ["champion"] } } }), 100);
   const c = { id: "a", species: "Rattata", level: 13, xp: 0, growthVersion: 1 };
   const p = { party: [c] };
   gainExperience(p, c, totalExperience("Rattata", 40));

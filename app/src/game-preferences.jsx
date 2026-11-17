@@ -19,8 +19,16 @@ const DEFAULTS = {
   skipIdlePlan: false,
   // One combined card after a battle; off brings back the older two-step result.
   singleResultCard: true,
+  // Sound: start every session muted, and cap how loud the game can get (percent of the phone's volume).
+  muteByDefault: false,
+  maxVolume: 100,
   battleBorder: "cartridge",
   battleBorderColor: "#3a7a5a",
+};
+// 0 to 1: the loudest the game plays (battle sounds, music, cries and interface sounds).
+export const masterVolume = () => {
+  const v = Number(gamePreferences().maxVolume);
+  return Number.isFinite(v) ? Math.max(0, Math.min(1, v / 100)) : 1;
 };
 export const BATTLE_SPEEDS = [0.5, 1, 2, 3];
 export function gamePreferences() {
@@ -33,6 +41,7 @@ export function gamePreferences() {
     return {
       ...DEFAULTS,
       ...p,
+      maxVolume: Number.isFinite(Number(p.maxVolume)) ? Math.max(0, Math.min(100, Number(p.maxVolume))) : 100,
       textSpeed: ["slow", "normal", "fast", "instant"].includes(p.textSpeed)
         ? p.textSpeed
         : "normal",

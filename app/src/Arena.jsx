@@ -31,7 +31,7 @@ export default function Arena({
       preload() {
         this.load.image(
           "emerald-field",
-          `${import.meta.env.BASE_URL}emerald/battle/${this.game.registry.get("battle")?.environment?.background || "tall-grass"}.png`,
+          `${import.meta.env.BASE_URL}emerald/battle/${this.game.registry.get("battle")?.environment?.backdrop || this.game.registry.get("battle")?.environment?.background || "tall-grass"}.png`,
         );
         this.load.spritesheet(
           "trainer-back",

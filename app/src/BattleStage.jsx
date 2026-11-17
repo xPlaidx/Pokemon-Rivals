@@ -18,6 +18,7 @@ import {
   drawDialogue,
   drawHealth,
   loadArt,
+  BattleThemeContext,
 } from "./CartridgeBattleArt";
 function ArenaUnavailable() {
   return (
@@ -75,7 +76,8 @@ export function warmForBattle(battle) {
   }
   if (self) urls.push(spriteUrl(self.species, { back: true, shiny: self.shiny }));
   if (battle?.trainer?.pic) urls.push(`${base}emerald/trainers/${battle.trainer.pic}`.replace(/(\.png)?$/, ".png"));
-  urls.push(`${base}emerald/battle/${battle?.environment?.background || "tall-grass"}.png`);
+  urls.push(`${base}emerald/battle/${battle?.environment?.backdrop || battle?.environment?.background || "tall-grass"}.png`);
+  if (battle?.environment?.theme === "johto") loadArt("johto").catch(() => {});
   return Promise.all(
     urls.map(
       (url) =>
@@ -372,15 +374,21 @@ export default function BattleStage({
   function impact(side, kind = "hit") {
     setShown((s) => applyImpact(s, latest.current, side, kind, awaiting.current));
   }
-  const environment = battle.environment?.background || "tall-grass";
+  const environment = battle.environment?.background || "tall-grass",
+    // Johto battles in Johto places use Heart & Soul's backdrops for the time of day; everything else the Emerald ones.
+    backdrop = battle.environment?.backdrop || environment;
+  // Johto battles get Heart & Soul's grey frame, unless the player has picked their own battle border.
+  const [framePrefs] = useGamePreferences(),
+    johtoFrame = battle.environment?.theme === "johto" && framePrefs.battleBorder === "cartridge" && framePrefs.battleBorderColor === "#3a7a5a";
   return (
+    <BattleThemeContext.Provider value={battle.environment?.theme || null}>
     <div className="battle-stage cartridge-stage">
-      <div className="cartridge-viewport">
+      <div className="cartridge-viewport" data-frame={johtoFrame ? "johto" : undefined}>
         <div
           className="battle-field"
           data-environment={environment}
           style={{
-            "--battle-backdrop": `url("${import.meta.env.BASE_URL}emerald/battle/${environment}.png")`,
+            "--battle-backdrop": `url("${import.meta.env.BASE_URL}emerald/battle/${backdrop}.png")`,
           }}
         >
           <Suspense
@@ -395,7 +403,7 @@ export default function BattleStage({
             }
           >
             <Arena
-              key={environment}
+              key={backdrop}
               battle={battle}
               playIntro={intro.current}
               onIntroStarted={() => {
@@ -426,5 +434,6 @@ export default function BattleStage({
         <BattleText text={text} />
       </div>
     </div>
+    </BattleThemeContext.Provider>
   );
 }

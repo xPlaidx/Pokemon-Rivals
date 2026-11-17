@@ -2352,7 +2352,7 @@
     },
     {
       "path": "sprites/pet/charizard.png",
-      "sha256": "dd37ce0d6132eaa471d1dd5b540f803ffa8123c0d880cadcf0a61f0510c319ed",
+      "sha256": "f1169139b736f295c837f56d55a8a48c02b7b8d13ebfbc287d6f5ddc79be0026",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/charizard/anim_front.png",
@@ -2360,7 +2360,7 @@
     },
     {
       "path": "sprites/pet-shiny/charizard.png",
-      "sha256": "8b0d98ce1ab2a65cc2b0c93bd2dd51f242a6b0b557b698cecd5a9eaa93caaf0a",
+      "sha256": "8ba36693f43f488cb814667ac20d65dd272ac337bd8b1b80511062b9cc407e9a",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/charizard/anim_front.png",
@@ -2576,7 +2576,7 @@
     },
     {
       "path": "sprites/pet/wigglytuff.png",
-      "sha256": "3f289036539002882aab1c8a4c5a6fea42f8574bab9f7232ab3ccbe859029c4e",
+      "sha256": "c2a2a03804936652f26383bebc005cfcc603f64bd2babd905264a9a6d8c6cfe1",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/wigglytuff/anim_front.png",
@@ -2584,7 +2584,7 @@
     },
     {
       "path": "sprites/pet-shiny/wigglytuff.png",
-      "sha256": "e62639923da43ddd00bf976b1afedac0ec7a55b2a98be7f928b6456dd0a49900",
+      "sha256": "de7934aa301f427df67905d9a0a1ca93f50216c3f551f6ce247c1b570b1d7b75",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/wigglytuff/anim_front.png",
@@ -2680,7 +2680,7 @@
     },
     {
       "path": "sprites/pet-shiny/mrmime.png",
-      "sha256": "162f9c7856daee083e3b6dc0b67b05ef5823c8e67c49d81f1157e4ef26ee6b95",
+      "sha256": "bce7178f344e0f45491dd93ec3e62f244e57da0da89bcc219c926ef7995592b3",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/mr_mime/anim_front.png",
@@ -2800,7 +2800,7 @@
     },
     {
       "path": "sprites/pet/farfetchd.png",
-      "sha256": "991507edee2ed7e61daf0d76a794637b70c13e01c24e50c06c5d67aab1f4a5cb",
+      "sha256": "e7d33b8709474287f773891a406c5f58415de8095486391bc9394a02bb118086",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/farfetchd/anim_front.png",
@@ -2808,7 +2808,7 @@
     },
     {
       "path": "sprites/pet-shiny/farfetchd.png",
-      "sha256": "479971ed0381b4c3dd0e6776309692c275d7decdd5b9a5a2683aad8339db7774",
+      "sha256": "3d7fea7387bba1d7fe0c0ff30f5e8ad10b53691fa70f4c90ba93f146a6b80781",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/farfetchd/anim_front.png",
@@ -2952,7 +2952,7 @@
     },
     {
       "path": "sprites/pet-shiny/weedle.png",
-      "sha256": "a08fbbcb0000b1850c32e5c1b043688d04bd716f4ee13c541884115b1b78d489",
+      "sha256": "25be821812b1d0383b0e0abaad4880251e101a8fa943e694da240ec535316ccf",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/weedle/anim_front.png",
@@ -3064,7 +3064,7 @@
     },
     {
       "path": "sprites/pet-shiny/fearow.png",
-      "sha256": "31fcb0884ffe2d502484bc20446edcec87b6bbecdb3035e7f1b9efa174ddf042",
+      "sha256": "a9f22ab7c3ef4b6e7051f4918d54e12d963f4d338d10a2b944b8fdcd184fa132",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/fearow/anim_front.png",
@@ -3424,7 +3424,7 @@
     },
     {
       "path": "sprites/pet/mankey.png",
-      "sha256": "aac57bee101336329259e2c50121cfef221ae536a5c955c40ab8fc59fd20b2a6",
+      "sha256": "0ae81af9ea5eca375c8499faff07099ffa6f0f3ffdc0aa750d67706a6b248227",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/mankey/anim_front.png",
@@ -3432,7 +3432,7 @@
     },
     {
       "path": "sprites/pet-shiny/mankey.png",
-      "sha256": "03d74642568282bcb9c773c11decd92de64ae844bc13bf408700930e4f0d6868",
+      "sha256": "4b1d45416df893912cae57b34cfdf3cf4a24e34a5d06a49e9d00e2b7a720e5fb",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/mankey/anim_front.png",
@@ -3440,7 +3440,7 @@
     },
     {
       "path": "sprites/pet/primeape.png",
-      "sha256": "16b143c9ee214555d174996dbb332130d5d5bb8daa57f6ae3f39f65024ed94bf",
+      "sha256": "e891296b89f6d5c04bd500fb19e3fb37f6cb2deb03c2d69a0f485de1236d217b",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/primeape/anim_front.png",
@@ -3448,7 +3448,7 @@
     },
     {
       "path": "sprites/pet-shiny/primeape.png",
-      "sha256": "cbf3dadc7d87a625e83a38726d8f01a0c9c6155acd5b641aee6422622dcf2d2f",
+      "sha256": "561a5bcfa18c7d8f1bf68f73949997cdf9870bdae3275e464ebf4894ad7c1f51",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/primeape/anim_front.png",
@@ -3736,7 +3736,7 @@
     },
     {
       "path": "sprites/pet-shiny/slowpoke.png",
-      "sha256": "d59e7800d31e982c14ecd19c3878cac7d852b8e03ae113fd9c259db26ca336d3",
+      "sha256": "ad8b2f7e2c4fdabb8c35b944f94d7c6bcbaeccb9cae5faec857495c483dc3d8c",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/slowpoke/anim_front.png",
@@ -3752,7 +3752,7 @@
     },
     {
       "path": "sprites/pet-shiny/slowbro.png",
-      "sha256": "32889f3c0023c26334e3aced80f142e9459a92f07aa2b4ac8e5099a00ee45172",
+      "sha256": "414cfacf5e350147596230fb43257dc9e25a72aa092468b63d676335a018bb37",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/slowbro/anim_front.png",
@@ -3760,7 +3760,7 @@
     },
     {
       "path": "sprites/pet/magnemite.png",
-      "sha256": "dc30c304956f7a20975308cecf81873eeec76c9f0a331e00368c7e34c3385ba1",
+      "sha256": "8ab45f879ff696544e581eb76ad316ee2727aea52b686b01ca87892533e8a043",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/magnemite/anim_front.png",
@@ -3768,7 +3768,7 @@
     },
     {
       "path": "sprites/pet-shiny/magnemite.png",
-      "sha256": "3381c70ddc4f6507f6a710a923e249249380def7d0a01e07b7811acea4aef46d",
+      "sha256": "1dfbdc0a883bd8452055f3937385b0e050affb059be53817a1095da464c02c7c",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/magnemite/anim_front.png",
@@ -3776,7 +3776,7 @@
     },
     {
       "path": "sprites/pet/magneton.png",
-      "sha256": "0daa42f814629b264cdc19ec95715d5380c8e0d312e0c177f8be1e621bbafddb",
+      "sha256": "9833ad43fdadd972eb2937a6342d0603c6e162495d92afb12e384b780634f51b",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/magneton/anim_front.png",
@@ -3784,7 +3784,7 @@
     },
     {
       "path": "sprites/pet-shiny/magneton.png",
-      "sha256": "0582cedc6ca609e34519f93e92c78b0cc2b5060bec17de70588417f1cae18929",
+      "sha256": "839bbb27466f73c4595f07b8d170dad9ec7bd91dcb10c701abb71f79bcebeade",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/magneton/anim_front.png",
@@ -3904,7 +3904,7 @@
     },
     {
       "path": "sprites/pet/gastly.png",
-      "sha256": "419420a7a9dca7e5a6d7f4c74c3d7ded38207e3f1ea5cdd77e7d6ce3eeab283b",
+      "sha256": "a77d4e4d6966cbde3327253723c91e4f2ddc2cbfc06cf8df563adee8f4804205",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/gastly/anim_front.png",
@@ -3912,7 +3912,7 @@
     },
     {
       "path": "sprites/pet-shiny/gastly.png",
-      "sha256": "9bf35bba26f4a30ade72e03c047dff75126d84cabe811c82fecc3566d619900c",
+      "sha256": "91cc62896ffc4155698c1ba173fccad114a49bb6e2bd6134ac603cd6b4314d23",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/gastly/anim_front.png",
@@ -4136,7 +4136,7 @@
     },
     {
       "path": "sprites/pet-shiny/chansey.png",
-      "sha256": "e44d675b0ffca49b19076c8518e156902867af8e67dfbb98c73dbbd3ec17f81c",
+      "sha256": "9ebc877c42198ae6ef3cdd6fc8c17282575187fd085a1ce43a8eef6039cbb674",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/chansey/anim_front.png",
@@ -4216,7 +4216,7 @@
     },
     {
       "path": "sprites/pet-shiny/goldeen.png",
-      "sha256": "8230f8ceda21118dab8aad97ce0f4340e6ea55529417e2e337db1eacd0b8bf8f",
+      "sha256": "f854623496290ef4a8aa408f72847d99ce27d2a9f0871215e00ebbabd2c53c75",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/goldeen/anim_front.png",
@@ -4232,7 +4232,7 @@
     },
     {
       "path": "sprites/pet-shiny/seaking.png",
-      "sha256": "115b693aaba20f5fb2aa52ef25bc117f253a9f837200ba56f974a17bccd99d44",
+      "sha256": "d20734f15bc486b6ac2ec491faae285d6ab505250bde8e79c008cafabab4892e",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/seaking/anim_front.png",
@@ -4280,7 +4280,7 @@
     },
     {
       "path": "sprites/pet-shiny/scyther.png",
-      "sha256": "a726b6b2738801c8c74e7c74537df9018cfeee24922bd504495e9e207444fba3",
+      "sha256": "979f6cdeed6c86f905326703105930b37743f33d75b98f3eec39f671464980a5",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/scyther/anim_front.png",
@@ -4304,7 +4304,7 @@
     },
     {
       "path": "sprites/pet/electabuzz.png",
-      "sha256": "a3d85b1d5f40cb9fada6f72dd6c42e0ad910e86d5c0249aff25d36247512d10d",
+      "sha256": "16b6cf8a6abc3428dd47cb721ad90a1f263f7aa7d2f358c0cf24b25b1a91c4a9",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/electabuzz/anim_front.png",
@@ -4312,7 +4312,7 @@
     },
     {
       "path": "sprites/pet-shiny/electabuzz.png",
-      "sha256": "3bf8bcd4a28caafc1599507e11506c2e0d6d47ca11dbd9fa3673227c38f0ccde",
+      "sha256": "11f7ecbdf364ab1871c2f0d7cae45364255a2bce5ebe73ffd4c217f701ad3555",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/electabuzz/anim_front.png",
@@ -4320,7 +4320,7 @@
     },
     {
       "path": "sprites/pet/magmar.png",
-      "sha256": "7400766d1c08b40eaf4e32fe8d77662f1481f6c85b56f78406712e0df22327e7",
+      "sha256": "3bb20f5c9149bde1143898a6d5fd15a984e4ecb9bf7afac3919147ff11541ced",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/magmar/anim_front.png",
@@ -4328,7 +4328,7 @@
     },
     {
       "path": "sprites/pet-shiny/magmar.png",
-      "sha256": "bf71f2ed478e4ada77bdbefac0442799fdffe7f287a1a6553fb2d6b21b3da2db",
+      "sha256": "671a75afb78f0c3e6d0218a41d8391f3e73c11596bfb3005ea8f86994abbca19",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/magmar/anim_front.png",
@@ -4376,7 +4376,7 @@
     },
     {
       "path": "sprites/pet-shiny/magikarp.png",
-      "sha256": "b24c3f862b59ab18c41b22144ebb897c69b8a3d184203f8b27277519c02bf068",
+      "sha256": "6a540c6b0463683ab5145e3bda587eb9ce6d8377fc2640b61c03467bdc224153",
       "width": 64,
       "height": 128,
       "source": "graphics/pokemon/magikarp/anim_front.png",

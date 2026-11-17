@@ -18,7 +18,7 @@ export const championBeaten = (p, region) =>
 // The level cap in a region: the ace of the next Gym leader not yet beaten, then the Champion's, then none.
 export function levelCapIn(p, region) {
   if (region === "kanto") return levelCap(p);
-  if (p?.simulated || championBeaten(p, region)) return 100;
+  if (championBeaten(p, region)) return 100;
   const info = progress[region];
   if (!info) return 100;
   const next = info.badges.find((b) => !(p?.badges || []).includes(b.id));

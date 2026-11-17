@@ -245,7 +245,7 @@
     },
     {
       "path": "gen3/charizard.png",
-      "sha256": "3e806f3273a62d00457b33982c0f7961593209cef36dbdff6ed4ed2e11f7f745",
+      "sha256": "0b9b0212df7ffd94c102cf56c29114e5ed57d956a21b16b75edc6a697f1b6898",
       "width": 96,
       "height": 96,
       "id": "charizard",
@@ -258,7 +258,7 @@
     },
     {
       "path": "gen3-shiny/charizard.png",
-      "sha256": "2cc690ce5807eb3b04c29ee9be2134f807c9546dd536b754bc8ef31b315880af",
+      "sha256": "ab471a155b3529a7a17191a886fa4d6a10b43da489552d74d263098d01d29f47",
       "width": 96,
       "height": 96,
       "id": "charizard",
@@ -271,7 +271,7 @@
     },
     {
       "path": "gen3-back/charizard.png",
-      "sha256": "881fe876053f0268f2e5253093b534f917741adcf818d8d56ad41ee162b64cd5",
+      "sha256": "eabbf437a29ad0cfaebf3b6d6d58f1fd1fa9e53963dc891538767c22ad24c66e",
       "width": 96,
       "height": 96,
       "id": "charizard",
@@ -284,7 +284,7 @@
     },
     {
       "path": "gen3-back-shiny/charizard.png",
-      "sha256": "9a663f73e02a9411374169f4d21e4d1d1a24d83d634bf1dd4b91ba572f0877d7",
+      "sha256": "1ef853b17f33ec71adaf7098a23d486a1ef1b4b59d93d413d7174b780d9c880b",
       "width": 96,
       "height": 96,
       "id": "charizard",
@@ -1225,7 +1225,7 @@
     },
     {
       "path": "gen3-shiny/mrmime.png",
-      "sha256": "c7537ffc0f705a832d6aa9b53cd319dbba281409f4e27259da3132a55a65348f",
+      "sha256": "020976390b7b89cbee711814eb09525501dd6fc75ebb53f5c42a80c6b357da86",
       "width": 96,
       "height": 96,
       "id": "mrmime",
@@ -1597,7 +1597,7 @@
     },
     {
       "path": "gen3/farfetchd.png",
-      "sha256": "9adf328b45290fbda2736820251837f733657f34ab0719881d1ea2f3b2b0e2aa",
+      "sha256": "c75be8ba03bcef3e77e6ae16e3a83c59f8a72dbfc13b8a4929a003aee7b9af23",
       "width": 96,
       "height": 96,
       "id": "farfetchd",
@@ -1610,7 +1610,7 @@
     },
     {
       "path": "gen3-shiny/farfetchd.png",
-      "sha256": "ff6463de97c5f0608e05d145cb3eac9215f52011a889ed3f320d5cecc7b62bab",
+      "sha256": "e9b1fe7df62378c90d35b1f1c7b478ae33ee3ca23c87eeae0aba27984e5a2dcb",
       "width": 96,
       "height": 96,
       "id": "farfetchd",
@@ -1623,7 +1623,7 @@
     },
     {
       "path": "gen3-back/farfetchd.png",
-      "sha256": "85848de507b0ac01b0bedc4f04e561a79ef0a28e75ee68fdcd32e51c4aff93f4",
+      "sha256": "7f6cec541372d80e5f817edc1aeefc8fa1cd867ac25381c4bab4aa0a1db62ee5",
       "width": 96,
       "height": 96,
       "id": "farfetchd",
@@ -1636,7 +1636,7 @@
     },
     {
       "path": "gen3-back-shiny/farfetchd.png",
-      "sha256": "1d77a34461d5da49353b438d452bdcdadc4ae7547bcfae992ba2be1637979d0a",
+      "sha256": "1116f9603a4a89cd6b291a2401c141870178566872799482e71e1db162a681da",
       "width": 96,
       "height": 96,
       "id": "farfetchd",
@@ -2045,7 +2045,7 @@
     },
     {
       "path": "gen3-shiny/weedle.png",
-      "sha256": "a619c698d1e9bb12349d2278e8853f90e2060b450393083c0e99584ecd508963",
+      "sha256": "83cc0273437a72673ff543bac69cd6cfbae34683049b93a2ac03ac54dc5fb6d1",
       "width": 96,
       "height": 96,
       "id": "weedle",
@@ -2069,7 +2069,7 @@
     },
     {
       "path": "gen3-back-shiny/weedle.png",
-      "sha256": "078d13989909d89cc9c535f646064978fc179a248bc370a89306567b85e7309b",
+      "sha256": "d7a6eb24c6a20cabd1a4098a0697cd40d2d762ea895b7cbd1478dfee48c08a8b",
       "width": 96,
       "height": 96,
       "id": "weedle",
@@ -2381,7 +2381,7 @@
     },
     {
       "path": "gen3-shiny/fearow.png",
-      "sha256": "e94f955f363df425b8e00ad93f1aa921cf872f8175688b8ea85377124bbfc04b",
+      "sha256": "7d5c4ccc57c991c5c0c1ef849a353e7652053007eaa088964af242dc30405769",
       "width": 96,
       "height": 96,
       "id": "fearow",
@@ -2405,7 +2405,7 @@
     },
     {
       "path": "gen3-back-shiny/fearow.png",
-      "sha256": "068bdc43441c232c8dead889b15a7143c21919724e6f8cc0ea9caf204e4e224a",
+      "sha256": "7c41e02aebb4d2df81b730183ae1d9d562f5ba610873616cbaa34bf6cc64ccc1",
       "width": 96,
       "height": 96,
       "id": "fearow",
@@ -3477,7 +3477,7 @@
     },
     {
       "path": "gen3/mankey.png",
-      "sha256": "513dcac9171080c6d3567dae27967f5c251ac39234785eba6b37dd5bf32a6abe",
+      "sha256": "6ced1cf108c77f095c31cf2b8547789e9204c8ff3c1e3c572959547ee7aee366",
       "width": 96,
       "height": 96,
       "id": "mankey",
@@ -3490,7 +3490,7 @@
     },
     {
       "path": "gen3-shiny/mankey.png",
-      "sha256": "0c2738571b25ea7f3f985b9b85d77dc2edcfa6b3903b767238ff6fc3c2a4b4e2",
+      "sha256": "1fcee1e024bb99bebde914c80e4ebac1dfa58002e81e732eb0d6eb640f74aebf",
       "width": 96,
       "height": 96,
       "id": "mankey",
@@ -3503,7 +3503,7 @@
     },
     {
       "path": "gen3-back/mankey.png",
-      "sha256": "d2c0750f81c0081825942591bbe409668674768c11f3a849b1ab4c02994645ea",
+      "sha256": "0c2ee6eb18f3f4193aee310e96b7c1a842d56779de3b177e578d74503933bff1",
       "width": 96,
       "height": 96,
       "id": "mankey",
@@ -3516,7 +3516,7 @@
     },
     {
       "path": "gen3-back-shiny/mankey.png",
-      "sha256": "b0c55b2c87faf3a5663cb1fe791586d4b28a48e1bba7026d7c5f2a03781b47c8",
+      "sha256": "53f40704c969c3c803f28af821613e6061336d675458f87ccc7c6668d5ecbcbc",
       "width": 96,
       "height": 96,
       "id": "mankey",
@@ -4409,7 +4409,7 @@
     },
     {
       "path": "gen3-shiny/slowpoke.png",
-      "sha256": "11efdc8181b0adecaf56cfa75eb2b00da7447c971d904858312787629a4c662e",
+      "sha256": "b0f1ea3d1b1bc37c643dcf0f9e8db939f5735b67aeb0aa93d27c674ed41409c6",
       "width": 96,
       "height": 96,
       "id": "slowpoke",
@@ -4457,7 +4457,7 @@
     },
     {
       "path": "gen3-shiny/slowbro.png",
-      "sha256": "b6c25067bfe81477162da2354faf2106e64b61cb285f2d7882259aab2e806d33",
+      "sha256": "16cad1ceb3959539af1c091c0fac13aff75dbe70341c5f3d1e543a45b9a1f263",
       "width": 96,
       "height": 96,
       "id": "slowbro",
@@ -4493,7 +4493,7 @@
     },
     {
       "path": "gen3/magnemite.png",
-      "sha256": "0626dc5b250667b464a5dce94e06cead0e99540d5755e4096d76a45cc85bd31e",
+      "sha256": "99cf99772191509251a9a690cd76c348dd1ff937f2cd1e33bf98761ae964aace",
       "width": 96,
       "height": 96,
       "id": "magnemite",
@@ -4506,7 +4506,7 @@
     },
     {
       "path": "gen3-shiny/magnemite.png",
-      "sha256": "64541f1f9475938decb43495081fa408ec87850fea7887a222be0a438c1a5a34",
+      "sha256": "32b548872fde36087245d13cccc8a79da168e67d1f5773ccd34953ea0e83a9f6",
       "width": 96,
       "height": 96,
       "id": "magnemite",
@@ -4545,7 +4545,7 @@
     },
     {
       "path": "gen3/magneton.png",
-      "sha256": "e93af442a2bfc6d4ec1ceda042d4c958097f679e852a21aac4f4f1c5cff06a5c",
+      "sha256": "373dd365b05f595b768816d6696c77b5311708312c0b0a9b4d3e20b6542041fa",
       "width": 96,
       "height": 96,
       "id": "magneton",
@@ -4558,7 +4558,7 @@
     },
     {
       "path": "gen3-shiny/magneton.png",
-      "sha256": "3387baa4680b9eeb699ab3dc2eb4ad2546988772c5e1e790950278df75083172",
+      "sha256": "aaa426805274f87b0ebc8e050c055b4035e0dd2f6ec445b55d7cabff84b4fafa",
       "width": 96,
       "height": 96,
       "id": "magneton",
@@ -4571,7 +4571,7 @@
     },
     {
       "path": "gen3-back/magneton.png",
-      "sha256": "77521c7c490a54a3b6045ac467de0efeb755f793de6390423372ca0461570165",
+      "sha256": "c130605c61f74c34de9c8940eff9b6583b31a57d17b202306bdbe8916dcee75f",
       "width": 96,
       "height": 96,
       "id": "magneton",
@@ -4584,7 +4584,7 @@
     },
     {
       "path": "gen3-back-shiny/magneton.png",
-      "sha256": "f19478f8d11573f1d7989fc0feb457542bbc16eb27f9b3e7730642386d76a063",
+      "sha256": "f69dfb48978ed443bf2f06a98cef7ea3b17adf10401c939dc72d92713839e0d1",
       "width": 96,
       "height": 96,
       "id": "magneton",
@@ -4933,7 +4933,7 @@
     },
     {
       "path": "gen3/gastly.png",
-      "sha256": "4d35a7710f86c056d8c55022edefc817cd60a4517959188b6ef7cfc2b749c749",
+      "sha256": "8b9211128606f7501b6b8de46871bd4cf3fc314d07cfb445f724d491d6ef0293",
       "width": 96,
       "height": 96,
       "id": "gastly",
@@ -4946,7 +4946,7 @@
     },
     {
       "path": "gen3-shiny/gastly.png",
-      "sha256": "c0bfc4390c0624a4ed617192eb71e90ec8a5c541fdcf7a8f87a96b0ec31dee5b",
+      "sha256": "42bcf83e4de682cc59a2f3396270434566ee1fe4adce9c260eb4878fbf4b335d",
       "width": 96,
       "height": 96,
       "id": "gastly",
@@ -4959,7 +4959,7 @@
     },
     {
       "path": "gen3-back/gastly.png",
-      "sha256": "df1c2b5e0f8e866910181b72dd72f53c9bd6ee2ed55444c2d92bd6b3c7e81c08",
+      "sha256": "58ee6cbb2ad1fb4efcad82e6e9f0f2942c60b8dd981f29f323ce4b56d24f7980",
       "width": 96,
       "height": 96,
       "id": "gastly",
@@ -4972,7 +4972,7 @@
     },
     {
       "path": "gen3-back-shiny/gastly.png",
-      "sha256": "09214112cdee45d719a61160f3d0e1404b27a7b64c3da8037f6085b93f5a65eb",
+      "sha256": "29ca4455421217d03166352cc08c6b9c017cfea8d58a995e8659c584bb4357c8",
       "width": 96,
       "height": 96,
       "id": "gastly",
@@ -5621,7 +5621,7 @@
     },
     {
       "path": "gen3-shiny/chansey.png",
-      "sha256": "69f066982cb6290adbfa579e71c2c44c36a080421d7fe84c54dd83d88a33f402",
+      "sha256": "d80fd8c1b10f502a789ba6ac67ddd2cf9ba777cd10ded52e890e6ab8e31c8bb4",
       "width": 96,
       "height": 96,
       "id": "chansey",
@@ -5865,7 +5865,7 @@
     },
     {
       "path": "gen3-shiny/goldeen.png",
-      "sha256": "fbad0a859d436962431e091fd8dbc241eae103e02ae17333ef160ac3b93cd2d6",
+      "sha256": "978c0be73d9d2ef4de15e9b5447a64afa42dbc2fd6ff003986f312dae8811ca9",
       "width": 96,
       "height": 96,
       "id": "goldeen",
@@ -5889,7 +5889,7 @@
     },
     {
       "path": "gen3-back-shiny/goldeen.png",
-      "sha256": "ce163092e576f68bb6d69bc5ef0d9bd11544bc663347ba2eb125a1e6f51d2ec3",
+      "sha256": "ae84f75d057994e128cbdef93733632a7cd564101bd9815bb3a06ce8c7fba761",
       "width": 96,
       "height": 96,
       "id": "goldeen",
@@ -5913,7 +5913,7 @@
     },
     {
       "path": "gen3-shiny/seaking.png",
-      "sha256": "d5e09e53b8f517eec72e467ca08ca2d317b578af69ff4cc0fd904a71968fc764",
+      "sha256": "f70f5d7753c2dddac7f9b85c8c738664cc30b99e75ee3d8d4e3db0b183d14b2b",
       "width": 96,
       "height": 96,
       "id": "seaking",
@@ -5937,7 +5937,7 @@
     },
     {
       "path": "gen3-back-shiny/seaking.png",
-      "sha256": "f461e639550e9aff6d34b6d2e17986caa43fc171b38c37adea887d184986062b",
+      "sha256": "0955eaa97bcd2d02655d774b1d3370a3fa2972764c04d8ca3eeaca42b6a8660d",
       "width": 96,
       "height": 96,
       "id": "seaking",
@@ -6057,7 +6057,7 @@
     },
     {
       "path": "gen3-shiny/scyther.png",
-      "sha256": "a350dba3a52357bb380ad57a4e31085aeeef80badbfecdc19dee1d7cb337b6d2",
+      "sha256": "3d29cffbb76d5f589f94be9a4db2985bf68b31c5a81ec26b02e38b2ac7c9ef7e",
       "width": 96,
       "height": 96,
       "id": "scyther",
@@ -6081,7 +6081,7 @@
     },
     {
       "path": "gen3-back-shiny/scyther.png",
-      "sha256": "e866106f21ddbe9d0b5a3f5b43845b5bdaeaede8b9d724e945ab687e27c99ef7",
+      "sha256": "4f8558d94d18a25403be27c1968369ef520b85805f60bc1b27632f6a5c19772f",
       "width": 96,
       "height": 96,
       "id": "scyther",
@@ -6141,7 +6141,7 @@
     },
     {
       "path": "gen3/electabuzz.png",
-      "sha256": "35d792e45571ba0cad6cbff77f02cb56f202c8f8cc26078dd729aa7085e92b76",
+      "sha256": "6f4ada928a32e7845b00c5cbfaafc8682bb9ea22018d988450ba67e260825541",
       "width": 96,
       "height": 96,
       "id": "electabuzz",
@@ -6154,7 +6154,7 @@
     },
     {
       "path": "gen3-shiny/electabuzz.png",
-      "sha256": "4301682f5bf1a8407654f53df6a6ad6d8af08c92434261818a5defc7ea9fbbb9",
+      "sha256": "437a1227807dd6cf2ff15d9f87ab6e222230a2aaefbc5024b4c2452934f5e6a8",
       "width": 96,
       "height": 96,
       "id": "electabuzz",
@@ -6193,7 +6193,7 @@
     },
     {
       "path": "gen3/magmar.png",
-      "sha256": "726b340c629484078c84c861bfb5851f476d12664f6f8ff95c3ca3c783f9c027",
+      "sha256": "018f85ef573802f2e86e1448321a30bd9617c6efb92299122cee769c7afdc6b6",
       "width": 96,
       "height": 96,
       "id": "magmar",
@@ -6206,7 +6206,7 @@
     },
     {
       "path": "gen3-shiny/magmar.png",
-      "sha256": "fa5c27b29cd8db641039af2bee59a20d0ddef925c3ee06af9b835093445f08d5",
+      "sha256": "1e7b343dfcb747746f2b9ed0ca8601f80eb2115fdd078e3fd867e1487dd619f5",
       "width": 96,
       "height": 96,
       "id": "magmar",
@@ -6353,7 +6353,7 @@
     },
     {
       "path": "gen3-shiny/magikarp.png",
-      "sha256": "a592d281e2f832c69fdd89c49680bf7746c885feabb225131b7910a5b456314b",
+      "sha256": "6a183b4a8fdad26e2156d69f80f35655fa825037ead45e52071d4113375f5e54",
       "width": 96,
       "height": 96,
       "id": "magikarp",
