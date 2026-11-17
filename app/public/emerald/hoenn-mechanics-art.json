@@ -1,0 +1,164 @@
+{
+  "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "notice": "Original Emerald pixels and palettes. Third-party Pokemon IP.",
+  "inputs": {
+    "src/data/pokemon/species_info.h": "1aac881bb02361339dc4dd33c7a5804a7127c0367426b77b982ee213a713e0af",
+    "graphics/pokemon/castform/sunny/front.png": "cddd66c8e5b861c1874682f1e18759aa923208db08594ba67ec074c15d7c5b76",
+    "graphics/pokemon/castform/sunny/normal.pal": "9294c4b68ffdb00659c9504e1f34968ddee779734da939f9d0b3c4cbcf6a63a1",
+    "graphics/pokemon/castform/sunny/shiny.pal": "9294c4b68ffdb00659c9504e1f34968ddee779734da939f9d0b3c4cbcf6a63a1",
+    "graphics/pokemon/castform/sunny/back.png": "d96ec5028ab70bde666a5036b22ac2ad1a0f38745816ee505dbcaca56ca8fcef",
+    "graphics/pokemon/castform/rainy/front.png": "d206083b0f6b7671cdcfa3771f2660baa27814781913d75b27b4e39ceec872b0",
+    "graphics/pokemon/castform/rainy/normal.pal": "a5278bf32c924f6eec4a6f3f7f4a969f780d53a231b7bd83912c48420bf7730b",
+    "graphics/pokemon/castform/rainy/shiny.pal": "a5278bf32c924f6eec4a6f3f7f4a969f780d53a231b7bd83912c48420bf7730b",
+    "graphics/pokemon/castform/rainy/back.png": "fe7961232b3e1b16934c61acd667ed74bcd77a0733f3350f0cd78e408de3fdb8",
+    "graphics/pokemon/castform/snowy/front.png": "d8cb15b37d61988ff24d039e5347200e5ac0d376acc414fc47d370d31a0e6797",
+    "graphics/pokemon/castform/snowy/normal.pal": "356dbaa7748bdbe7ecbf6fd350823295ba92d50aaa389dce36de031ac8c63988",
+    "graphics/pokemon/castform/snowy/shiny.pal": "356dbaa7748bdbe7ecbf6fd350823295ba92d50aaa389dce36de031ac8c63988",
+    "graphics/pokemon/castform/snowy/back.png": "d7030b8fdd73e1a09aba713c18e8c629d6eab9e4ad86866c127fce1e66675855",
+    "graphics/items/icons/sea_incense.png": "8752030d628cb75f1ce159acf2215e3dcbb9d5a53e194c3249306ff8ee44c071",
+    "graphics/items/icon_palettes/sea_incense.pal": "035b2a3f44007d42c80088750f6da4a43d8710be6e986cefa2a9cf981714a18c",
+    "graphics/items/icons/lax_incense.png": "c161793602442eddd747581725c592bdc1e7f4760e87e6b4725f4a179f2d1759",
+    "graphics/items/icon_palettes/lax_incense.pal": "61d62c4c39761213cec2aec1f4933ef9eff822c9880c22b23a60ec1fe8c4a71c",
+    "graphics/items/icons/deep_sea_tooth.png": "f7a8e3cd9794248d19e47d6747eadcaddeed003a843e6e0df6d135103171300d",
+    "graphics/items/icon_palettes/deep_sea_tooth.pal": "0a5502ce80a96fc4946c39af2955ff53ab1b635178ca0de167f265f5db4b2d99",
+    "graphics/items/icons/deep_sea_scale.png": "5bf15e240dff7d356bfbf182b4c82ee6a1b551487d6d166a01b0eea30aa0f11c",
+    "graphics/items/icon_palettes/deep_sea_scale.pal": "01b42dcb00d7e3a00d5597a52c5235cd15f9ec576d600486e9c1742327dcdf3c",
+    "graphics/items/icons/soul_dew.png": "eeb68286dd84088625c4de2b40fcbddc1c68b5291c61da1142e583a625d92089",
+    "graphics/items/icon_palettes/soul_dew.pal": "9f51d5afe7c7775f219242665b24dd3d6c43bb89b4bd7e27260d4133acc5033f",
+    "graphics/items/icons/in_battle_herb.png": "b6588c9a4dadf2c50e1ac8211bfce5be90eacf0429c63a56175e93a34f79a41f",
+    "graphics/items/icon_palettes/white_herb.pal": "84399b5532c5a4cdaf3422bc2076360cc5ed7eec55f5ec93cd3c0ee08c5ef3c8",
+    "graphics/items/icon_palettes/mental_herb.pal": "27ded239580dc7e3bb8dc8ce1db6407302c9c105218c62eb645889255c781287",
+    "graphics/items/icons/everstone.png": "8f854a45d636408a44c91ee99d53448a229f1cbdef91fc8f6747de34a85cc438",
+    "graphics/items/icon_palettes/everstone.pal": "5064889b7cb685e948248b11475e86f3660fa9c2d70c9c689aca27a973949841",
+    "graphics/items/icons/pokeblock_case.png": "86fdc224f4e8bc98c8e0f20832eeba7fc1482cd4e0639494c0a2d846d6f49faf",
+    "graphics/items/icon_palettes/pokeblock_case.pal": "b052e371c60fead60656f30fb1ac1b53f13f65663b475bccb7e79a748150fdb6"
+  },
+  "outputs": [
+    {
+      "path": "sprites/gen3/castformsunny.png",
+      "source": "graphics/pokemon/castform/sunny/front.png",
+      "palette": "graphics/pokemon/castform/sunny/normal.pal",
+      "sha256": "9a075e6b73d66cef7a7a9ea72a1e8149a316c77c19250f1a6524ed3e04096bc2"
+    },
+    {
+      "path": "sprites/gen3-shiny/castformsunny.png",
+      "source": "graphics/pokemon/castform/sunny/front.png",
+      "palette": "graphics/pokemon/castform/sunny/shiny.pal",
+      "sha256": "9a075e6b73d66cef7a7a9ea72a1e8149a316c77c19250f1a6524ed3e04096bc2"
+    },
+    {
+      "path": "sprites/gen3-back/castformsunny.png",
+      "source": "graphics/pokemon/castform/sunny/back.png",
+      "palette": "graphics/pokemon/castform/sunny/normal.pal",
+      "sha256": "77a9964c112e8d48511fe2a52812a35112fe926518d0494af853865e780bca1f"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/castformsunny.png",
+      "source": "graphics/pokemon/castform/sunny/back.png",
+      "palette": "graphics/pokemon/castform/sunny/shiny.pal",
+      "sha256": "77a9964c112e8d48511fe2a52812a35112fe926518d0494af853865e780bca1f"
+    },
+    {
+      "path": "sprites/gen3/castformrainy.png",
+      "source": "graphics/pokemon/castform/rainy/front.png",
+      "palette": "graphics/pokemon/castform/rainy/normal.pal",
+      "sha256": "db2067ced770d9d8d17007203aac8cf34db8e0517a26033ba157f89dacdf5baf"
+    },
+    {
+      "path": "sprites/gen3-shiny/castformrainy.png",
+      "source": "graphics/pokemon/castform/rainy/front.png",
+      "palette": "graphics/pokemon/castform/rainy/shiny.pal",
+      "sha256": "db2067ced770d9d8d17007203aac8cf34db8e0517a26033ba157f89dacdf5baf"
+    },
+    {
+      "path": "sprites/gen3-back/castformrainy.png",
+      "source": "graphics/pokemon/castform/rainy/back.png",
+      "palette": "graphics/pokemon/castform/rainy/normal.pal",
+      "sha256": "d9003b75f7ec98dc9cedce25d38476dcd6bfb86b714fc032845dd32c49f76f19"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/castformrainy.png",
+      "source": "graphics/pokemon/castform/rainy/back.png",
+      "palette": "graphics/pokemon/castform/rainy/shiny.pal",
+      "sha256": "d9003b75f7ec98dc9cedce25d38476dcd6bfb86b714fc032845dd32c49f76f19"
+    },
+    {
+      "path": "sprites/gen3/castformsnowy.png",
+      "source": "graphics/pokemon/castform/snowy/front.png",
+      "palette": "graphics/pokemon/castform/snowy/normal.pal",
+      "sha256": "4869dca7e665329032ec4bf0ae832e0074b1f890a094e770a3bbb66f0b5bdb40"
+    },
+    {
+      "path": "sprites/gen3-shiny/castformsnowy.png",
+      "source": "graphics/pokemon/castform/snowy/front.png",
+      "palette": "graphics/pokemon/castform/snowy/shiny.pal",
+      "sha256": "4869dca7e665329032ec4bf0ae832e0074b1f890a094e770a3bbb66f0b5bdb40"
+    },
+    {
+      "path": "sprites/gen3-back/castformsnowy.png",
+      "source": "graphics/pokemon/castform/snowy/back.png",
+      "palette": "graphics/pokemon/castform/snowy/normal.pal",
+      "sha256": "35c0d4d948878b1b66a2dab49e3cfe6b31f425a60dc5a48ba91e6ec24a0478a3"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/castformsnowy.png",
+      "source": "graphics/pokemon/castform/snowy/back.png",
+      "palette": "graphics/pokemon/castform/snowy/shiny.pal",
+      "sha256": "35c0d4d948878b1b66a2dab49e3cfe6b31f425a60dc5a48ba91e6ec24a0478a3"
+    },
+    {
+      "path": "emerald/inventory/sea_incense.png",
+      "source": "graphics/items/icons/sea_incense.png",
+      "palette": "graphics/items/icon_palettes/sea_incense.pal",
+      "sha256": "bf8791eb835eec0fe70b6b6a108d5e4bd95877c9206544a4f84cfd89fbf25dac"
+    },
+    {
+      "path": "emerald/inventory/lax_incense.png",
+      "source": "graphics/items/icons/lax_incense.png",
+      "palette": "graphics/items/icon_palettes/lax_incense.pal",
+      "sha256": "a185cbff5e1793695e4b8c6caaaa38e2272e679943e4d9574f5bdc41bd2ee39e"
+    },
+    {
+      "path": "emerald/inventory/deep_sea_tooth.png",
+      "source": "graphics/items/icons/deep_sea_tooth.png",
+      "palette": "graphics/items/icon_palettes/deep_sea_tooth.pal",
+      "sha256": "eb10e2220eb7d897f7acac22f29f632804b58fa8628a24f9e074c3f1d1b81be7"
+    },
+    {
+      "path": "emerald/inventory/deep_sea_scale.png",
+      "source": "graphics/items/icons/deep_sea_scale.png",
+      "palette": "graphics/items/icon_palettes/deep_sea_scale.pal",
+      "sha256": "1701374029c05b0df9645617608ef69aa63eca8345b1c3bb9e00bb128949a78e"
+    },
+    {
+      "path": "emerald/inventory/soul_dew.png",
+      "source": "graphics/items/icons/soul_dew.png",
+      "palette": "graphics/items/icon_palettes/soul_dew.pal",
+      "sha256": "06ebe65bf385fda1f82802169172a3cf72068a6d66b420e07dd1e6e4bd04d093"
+    },
+    {
+      "path": "emerald/inventory/white_herb.png",
+      "source": "graphics/items/icons/in_battle_herb.png",
+      "palette": "graphics/items/icon_palettes/white_herb.pal",
+      "sha256": "139e015572d5291e351ce8383220bd58b19f11f51daa84f392d34916dd265f73"
+    },
+    {
+      "path": "emerald/inventory/mental_herb.png",
+      "source": "graphics/items/icons/in_battle_herb.png",
+      "palette": "graphics/items/icon_palettes/mental_herb.pal",
+      "sha256": "5a77a35bae4cfd0449bbdacf7c680035634a869149ccb81751031fa70e17c73a"
+    },
+    {
+      "path": "emerald/inventory/everstone.png",
+      "source": "graphics/items/icons/everstone.png",
+      "palette": "graphics/items/icon_palettes/everstone.pal",
+      "sha256": "65cc98fec8f4f13cc2d615a0d3d60b7f9e352a26ac33f09503b4b8f1a03f91da"
+    },
+    {
+      "path": "emerald/inventory/pokeblock_case.png",
+      "source": "graphics/items/icons/pokeblock_case.png",
+      "palette": "graphics/items/icon_palettes/pokeblock_case.pal",
+      "sha256": "c1b2c033001a1863f4c5233b2b41ec77e8754234cd44baa8124a9851369a0bc8"
+    }
+  ]
+}

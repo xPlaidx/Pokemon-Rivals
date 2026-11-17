@@ -33,11 +33,10 @@ export default function Arena({
           "emerald-field",
           `${import.meta.env.BASE_URL}emerald/battle/${this.game.registry.get("battle")?.environment?.backdrop || this.game.registry.get("battle")?.environment?.background || "tall-grass"}.png`,
         );
-        this.load.spritesheet(
-          "trainer-back",
-          avatarSendout(),
-          { frameWidth: 64, frameHeight: 64 },
-        );
+        this.load.spritesheet("trainer-back", avatarSendout(), {
+          frameWidth: 64,
+          frameHeight: 64,
+        });
         // The opponent trainer's own FireRed picture when fighting a Kanto trainer.
         const opponentPic = this.game.registry.get("battle")?.trainer?.pic;
         this.load.image(
@@ -209,14 +208,20 @@ export default function Arena({
             if (!sprite) continue;
             const home = sprite.x;
             sprite.setX(who === "self" ? -150 : 870);
-            this.tweens.add({ targets: sprite, x: home, duration: slideIn, ease: "Cubic.easeOut" });
+            this.tweens.add({
+              targets: sprite,
+              x: home,
+              duration: slideIn,
+              ease: "Cubic.easeOut",
+            });
           }
         if (this.intro) {
           this.pending.push(
             { kind: "entry", target: "opponent" },
             { kind: "entry", target: "self" },
           );
-          if (slideIn) this.time.delayedCall(slideIn + 150, () => this.playNext());
+          if (slideIn)
+            this.time.delayedCall(slideIn + 150, () => this.playNext());
           else this.playNext();
         } else this.playNext();
         this.catchListener = (event) => this.capture(event.detail);
@@ -366,7 +371,7 @@ export default function Arena({
           const e = events[i];
           if (
             e.id <= this.lastEventId ||
-            !["move", "switch", "faint", "message"].includes(e.kind)
+            !["move", "switch", "faint", "message", "form"].includes(e.kind)
           )
             continue;
           const next = events.findIndex(
@@ -500,7 +505,14 @@ export default function Arena({
         // Emerald's gold stars, but as one twinkling burst scattered over the Pokémon (stars popping up one after
         // another around a circle looks like a loading spinner).
         const spots = [
-          [-58, -118, 3], [56, -132, 2], [-88, -62, 2], [84, -52, 3], [-30, -30, 2], [34, -148, 2], [8, -92, 3], [-70, -150, 2],
+          [-58, -118, 3],
+          [56, -132, 2],
+          [-88, -62, 2],
+          [84, -52, 3],
+          [-30, -30, 2],
+          [34, -148, 2],
+          [8, -92, 3],
+          [-70, -150, 2],
         ];
         const order = [3, 0, 6, 2, 5, 1, 7, 4];
         order.forEach((i, n) => {
@@ -513,8 +525,19 @@ export default function Arena({
             });
             if (!fx) return;
             fx.setAngle(-14 + Math.random() * 28);
-            this.tweens.add({ targets: fx, scale: scale * (scale === 3 ? 1 : 1.4), duration: 170, ease: "Back.easeOut" });
-            this.tweens.add({ targets: fx, y: fx.y - 14, alpha: 0, delay: 200, duration: 320 });
+            this.tweens.add({
+              targets: fx,
+              scale: scale * (scale === 3 ? 1 : 1.4),
+              duration: 170,
+              ease: "Back.easeOut",
+            });
+            this.tweens.add({
+              targets: fx,
+              y: fx.y - 14,
+              alpha: 0,
+              delay: 200,
+              duration: 320,
+            });
           });
         });
       }
@@ -558,6 +581,18 @@ export default function Arena({
           return;
         }
         this.playing = true;
+        if (e.kind === "form") {
+          this.announce(
+            `${(state[who]?.name || "CASTFORM").toUpperCase()} transformed!`,
+          );
+          if (!this.reduced) {
+            a.setTintFill(0xffffff);
+            this.time.delayedCall(180, () => a.active && a.clearTint());
+          }
+          callbacks.current.onImpact(who);
+          this.complete(this.reduced ? 180 : 650);
+          return;
+        }
         if (e.kind === "entry" || e.kind === "switch") {
           this.hiddenMons[who] = false;
           const mon = state[who];
@@ -633,26 +668,34 @@ export default function Arena({
           // Cartridge-style send-out: the trainer winds up, throws on the arm-forward
           // frame, and the ball arcs up and drops where the Pokémon will stand and
           // bursts open; the trainer then walks off while the Pokémon appears.
-          const trainer = e.kind === "entry" ? this.trainerSprites?.[who] : null;
+          const trainer =
+            e.kind === "entry" ? this.trainerSprites?.[who] : null;
           const mine = who === "self";
           // Measured from the cartridge: the trainer winds up and starts sliding off at once, the arm swings through
           // about 0.2 s later and the ball leaves the hand while the trainer is still half on screen.
           const release = mine ? 200 : 220, // when the ball leaves the hand
             leave = 0; // the trainer starts sliding away immediately
-          const trainerLead = trainer && !this.reduced && !wild ? (mine ? 550 : 360) : 0;
+          const trainerLead =
+            trainer && !this.reduced && !wild ? (mine ? 550 : 360) : 0;
           // When the next event may start: after the ball lands, the Pokémon pops out and its cry plays.
           let settle = null;
           if (this.reduced || wild) reveal();
           else {
             a.setVisible(false);
             const launch = recallDelay + (trainer ? release : 0);
-            this.time.delayedCall(launch, () => playBattleEffect("se_ball_throw"));
+            this.time.delayedCall(launch, () =>
+              playBattleEffect("se_ball_throw"),
+            );
             if (trainer) {
               ref.current.dataset.trainerSendout = who;
               // Every beat is measured from the same start as the ball (after any recall), so the arm,
               // the ball and the sound always line up.
               if (mine)
-                for (const [frame, at] of [[1, 0], [2, release], [3, release + 150]])
+                for (const [frame, at] of [
+                  [1, 0],
+                  [2, release],
+                  [3, release + 150],
+                ])
                   this.time.delayedCall(
                     recallDelay + at,
                     () => trainer.active && trainer.setFrame(frame),
@@ -672,10 +715,10 @@ export default function Arena({
             }
             let startX = trainer ? (mine ? 291 : 495) : mine ? -30 : 750,
               startY = trainer ? (mine ? 231 : 130) : 280;
-            const
-              endX = a.x + (mine ? 24 : -10),
+            const endX = a.x + (mine ? 24 : -10),
               endY = a.y - 26;
-            const handDx = startX - (trainer ? trainer.x : 0), handDy = startY - (trainer ? trainer.y : 0);
+            const handDx = startX - (trainer ? trainer.x : 0),
+              handDy = startY - (trainer ? trainer.y : 0);
             const ball = this.add
               .image(startX, startY, "poke-ball")
               .setDisplaySize(36, 36)
@@ -691,7 +734,10 @@ export default function Arena({
               duration: flight,
               onStart: () => {
                 // The ball leaves from wherever the hand is now, since the trainer is already sliding off.
-                if (trainer?.active) { startX = trainer.x + handDx; startY = trainer.y + handDy; }
+                if (trainer?.active) {
+                  startX = trainer.x + handDx;
+                  startY = trainer.y + handDy;
+                }
                 ball.setPosition(startX, startY).setAlpha(1);
               },
               onUpdate: (t) => {
@@ -714,7 +760,8 @@ export default function Arena({
           this.complete(
             this.reduced
               ? 250
-              : (settle ?? (mon.shiny ? 1750 : 1100) + recallDelay + trainerLead),
+              : (settle ??
+                  (mon.shiny ? 1750 : 1100) + recallDelay + trainerLead),
           );
           return;
         }
@@ -810,7 +857,14 @@ export default function Arena({
           const key = spriteKey(mon.species, { back, shiny: mon.shiny });
           const side = back ? "self" : "opponent",
             prior = this.presented?.[side];
-          if (prior && (prior.key !== key || prior.id !== mon.id))
+          if (
+            prior &&
+            (prior.id !== mon.id ||
+              (prior.key !== key &&
+                !(
+                  prior.key.includes("/castform") && key.includes("/castform")
+                )))
+          )
             this.departing[side] = prior;
           this.presented[side] = {
             key,

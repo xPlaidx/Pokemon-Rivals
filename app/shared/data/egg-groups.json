@@ -1,0 +1,1550 @@
+{
+  "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "source": "src/data/pokemon/species_info.h",
+  "groups": {
+    "bulbasaur": [
+      "MONSTER",
+      "GRASS"
+    ],
+    "ivysaur": [
+      "MONSTER",
+      "GRASS"
+    ],
+    "venusaur": [
+      "MONSTER",
+      "GRASS"
+    ],
+    "charmander": [
+      "MONSTER",
+      "DRAGON"
+    ],
+    "charmeleon": [
+      "MONSTER",
+      "DRAGON"
+    ],
+    "charizard": [
+      "MONSTER",
+      "DRAGON"
+    ],
+    "squirtle": [
+      "MONSTER",
+      "WATER_1"
+    ],
+    "wartortle": [
+      "MONSTER",
+      "WATER_1"
+    ],
+    "blastoise": [
+      "MONSTER",
+      "WATER_1"
+    ],
+    "caterpie": [
+      "BUG",
+      "BUG"
+    ],
+    "metapod": [
+      "BUG",
+      "BUG"
+    ],
+    "butterfree": [
+      "BUG",
+      "BUG"
+    ],
+    "weedle": [
+      "BUG",
+      "BUG"
+    ],
+    "kakuna": [
+      "BUG",
+      "BUG"
+    ],
+    "beedrill": [
+      "BUG",
+      "BUG"
+    ],
+    "pidgey": [
+      "FLYING",
+      "FLYING"
+    ],
+    "pidgeotto": [
+      "FLYING",
+      "FLYING"
+    ],
+    "pidgeot": [
+      "FLYING",
+      "FLYING"
+    ],
+    "rattata": [
+      "FIELD",
+      "FIELD"
+    ],
+    "raticate": [
+      "FIELD",
+      "FIELD"
+    ],
+    "spearow": [
+      "FLYING",
+      "FLYING"
+    ],
+    "fearow": [
+      "FLYING",
+      "FLYING"
+    ],
+    "ekans": [
+      "FIELD",
+      "DRAGON"
+    ],
+    "arbok": [
+      "FIELD",
+      "DRAGON"
+    ],
+    "pikachu": [
+      "FIELD",
+      "FAIRY"
+    ],
+    "raichu": [
+      "FIELD",
+      "FAIRY"
+    ],
+    "sandshrew": [
+      "FIELD",
+      "FIELD"
+    ],
+    "sandslash": [
+      "FIELD",
+      "FIELD"
+    ],
+    "nidoranf": [
+      "MONSTER",
+      "FIELD"
+    ],
+    "nidorina": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "nidoqueen": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "nidoranm": [
+      "MONSTER",
+      "FIELD"
+    ],
+    "nidorino": [
+      "MONSTER",
+      "FIELD"
+    ],
+    "nidoking": [
+      "MONSTER",
+      "FIELD"
+    ],
+    "clefairy": [
+      "FAIRY",
+      "FAIRY"
+    ],
+    "clefable": [
+      "FAIRY",
+      "FAIRY"
+    ],
+    "vulpix": [
+      "FIELD",
+      "FIELD"
+    ],
+    "ninetales": [
+      "FIELD",
+      "FIELD"
+    ],
+    "jigglypuff": [
+      "FAIRY",
+      "FAIRY"
+    ],
+    "wigglytuff": [
+      "FAIRY",
+      "FAIRY"
+    ],
+    "zubat": [
+      "FLYING",
+      "FLYING"
+    ],
+    "golbat": [
+      "FLYING",
+      "FLYING"
+    ],
+    "oddish": [
+      "GRASS",
+      "GRASS"
+    ],
+    "gloom": [
+      "GRASS",
+      "GRASS"
+    ],
+    "vileplume": [
+      "GRASS",
+      "GRASS"
+    ],
+    "paras": [
+      "BUG",
+      "GRASS"
+    ],
+    "parasect": [
+      "BUG",
+      "GRASS"
+    ],
+    "venonat": [
+      "BUG",
+      "BUG"
+    ],
+    "venomoth": [
+      "BUG",
+      "BUG"
+    ],
+    "diglett": [
+      "FIELD",
+      "FIELD"
+    ],
+    "dugtrio": [
+      "FIELD",
+      "FIELD"
+    ],
+    "meowth": [
+      "FIELD",
+      "FIELD"
+    ],
+    "persian": [
+      "FIELD",
+      "FIELD"
+    ],
+    "psyduck": [
+      "WATER_1",
+      "FIELD"
+    ],
+    "golduck": [
+      "WATER_1",
+      "FIELD"
+    ],
+    "mankey": [
+      "FIELD",
+      "FIELD"
+    ],
+    "primeape": [
+      "FIELD",
+      "FIELD"
+    ],
+    "growlithe": [
+      "FIELD",
+      "FIELD"
+    ],
+    "arcanine": [
+      "FIELD",
+      "FIELD"
+    ],
+    "poliwag": [
+      "WATER_1",
+      "WATER_1"
+    ],
+    "poliwhirl": [
+      "WATER_1",
+      "WATER_1"
+    ],
+    "poliwrath": [
+      "WATER_1",
+      "WATER_1"
+    ],
+    "abra": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "kadabra": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "alakazam": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "machop": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "machoke": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "machamp": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "bellsprout": [
+      "GRASS",
+      "GRASS"
+    ],
+    "weepinbell": [
+      "GRASS",
+      "GRASS"
+    ],
+    "victreebel": [
+      "GRASS",
+      "GRASS"
+    ],
+    "tentacool": [
+      "WATER_3",
+      "WATER_3"
+    ],
+    "tentacruel": [
+      "WATER_3",
+      "WATER_3"
+    ],
+    "geodude": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "graveler": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "golem": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "ponyta": [
+      "FIELD",
+      "FIELD"
+    ],
+    "rapidash": [
+      "FIELD",
+      "FIELD"
+    ],
+    "slowpoke": [
+      "MONSTER",
+      "WATER_1"
+    ],
+    "slowbro": [
+      "MONSTER",
+      "WATER_1"
+    ],
+    "magnemite": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "magneton": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "farfetchd": [
+      "FLYING",
+      "FIELD"
+    ],
+    "doduo": [
+      "FLYING",
+      "FLYING"
+    ],
+    "dodrio": [
+      "FLYING",
+      "FLYING"
+    ],
+    "seel": [
+      "WATER_1",
+      "FIELD"
+    ],
+    "dewgong": [
+      "WATER_1",
+      "FIELD"
+    ],
+    "grimer": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "muk": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "shellder": [
+      "WATER_3",
+      "WATER_3"
+    ],
+    "cloyster": [
+      "WATER_3",
+      "WATER_3"
+    ],
+    "gastly": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "haunter": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "gengar": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "onix": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "drowzee": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "hypno": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "krabby": [
+      "WATER_3",
+      "WATER_3"
+    ],
+    "kingler": [
+      "WATER_3",
+      "WATER_3"
+    ],
+    "voltorb": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "electrode": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "exeggcute": [
+      "GRASS",
+      "GRASS"
+    ],
+    "exeggutor": [
+      "GRASS",
+      "GRASS"
+    ],
+    "cubone": [
+      "MONSTER",
+      "MONSTER"
+    ],
+    "marowak": [
+      "MONSTER",
+      "MONSTER"
+    ],
+    "hitmonlee": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "hitmonchan": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "lickitung": [
+      "MONSTER",
+      "MONSTER"
+    ],
+    "koffing": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "weezing": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "rhyhorn": [
+      "MONSTER",
+      "FIELD"
+    ],
+    "rhydon": [
+      "MONSTER",
+      "FIELD"
+    ],
+    "chansey": [
+      "FAIRY",
+      "FAIRY"
+    ],
+    "tangela": [
+      "GRASS",
+      "GRASS"
+    ],
+    "kangaskhan": [
+      "MONSTER",
+      "MONSTER"
+    ],
+    "horsea": [
+      "WATER_1",
+      "DRAGON"
+    ],
+    "seadra": [
+      "WATER_1",
+      "DRAGON"
+    ],
+    "goldeen": [
+      "WATER_2",
+      "WATER_2"
+    ],
+    "seaking": [
+      "WATER_2",
+      "WATER_2"
+    ],
+    "staryu": [
+      "WATER_3",
+      "WATER_3"
+    ],
+    "starmie": [
+      "WATER_3",
+      "WATER_3"
+    ],
+    "mrmime": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "scyther": [
+      "BUG",
+      "BUG"
+    ],
+    "jynx": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "electabuzz": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "magmar": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "pinsir": [
+      "BUG",
+      "BUG"
+    ],
+    "tauros": [
+      "FIELD",
+      "FIELD"
+    ],
+    "magikarp": [
+      "WATER_2",
+      "DRAGON"
+    ],
+    "gyarados": [
+      "WATER_2",
+      "DRAGON"
+    ],
+    "lapras": [
+      "MONSTER",
+      "WATER_1"
+    ],
+    "ditto": [
+      "DITTO",
+      "DITTO"
+    ],
+    "eevee": [
+      "FIELD",
+      "FIELD"
+    ],
+    "vaporeon": [
+      "FIELD",
+      "FIELD"
+    ],
+    "jolteon": [
+      "FIELD",
+      "FIELD"
+    ],
+    "flareon": [
+      "FIELD",
+      "FIELD"
+    ],
+    "porygon": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "omanyte": [
+      "WATER_1",
+      "WATER_3"
+    ],
+    "omastar": [
+      "WATER_1",
+      "WATER_3"
+    ],
+    "kabuto": [
+      "WATER_1",
+      "WATER_3"
+    ],
+    "kabutops": [
+      "WATER_1",
+      "WATER_3"
+    ],
+    "aerodactyl": [
+      "FLYING",
+      "FLYING"
+    ],
+    "snorlax": [
+      "MONSTER",
+      "MONSTER"
+    ],
+    "articuno": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "zapdos": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "moltres": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "dratini": [
+      "WATER_1",
+      "DRAGON"
+    ],
+    "dragonair": [
+      "WATER_1",
+      "DRAGON"
+    ],
+    "dragonite": [
+      "WATER_1",
+      "DRAGON"
+    ],
+    "mewtwo": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "mew": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "chikorita": [
+      "MONSTER",
+      "GRASS"
+    ],
+    "bayleef": [
+      "MONSTER",
+      "GRASS"
+    ],
+    "meganium": [
+      "MONSTER",
+      "GRASS"
+    ],
+    "cyndaquil": [
+      "FIELD",
+      "FIELD"
+    ],
+    "quilava": [
+      "FIELD",
+      "FIELD"
+    ],
+    "typhlosion": [
+      "FIELD",
+      "FIELD"
+    ],
+    "totodile": [
+      "MONSTER",
+      "WATER_1"
+    ],
+    "croconaw": [
+      "MONSTER",
+      "WATER_1"
+    ],
+    "feraligatr": [
+      "MONSTER",
+      "WATER_1"
+    ],
+    "sentret": [
+      "FIELD",
+      "FIELD"
+    ],
+    "furret": [
+      "FIELD",
+      "FIELD"
+    ],
+    "hoothoot": [
+      "FLYING",
+      "FLYING"
+    ],
+    "noctowl": [
+      "FLYING",
+      "FLYING"
+    ],
+    "ledyba": [
+      "BUG",
+      "BUG"
+    ],
+    "ledian": [
+      "BUG",
+      "BUG"
+    ],
+    "spinarak": [
+      "BUG",
+      "BUG"
+    ],
+    "ariados": [
+      "BUG",
+      "BUG"
+    ],
+    "crobat": [
+      "FLYING",
+      "FLYING"
+    ],
+    "chinchou": [
+      "WATER_2",
+      "WATER_2"
+    ],
+    "lanturn": [
+      "WATER_2",
+      "WATER_2"
+    ],
+    "pichu": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "cleffa": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "igglybuff": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "togepi": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "togetic": [
+      "FLYING",
+      "FAIRY"
+    ],
+    "natu": [
+      "FLYING",
+      "FLYING"
+    ],
+    "xatu": [
+      "FLYING",
+      "FLYING"
+    ],
+    "mareep": [
+      "MONSTER",
+      "FIELD"
+    ],
+    "flaaffy": [
+      "MONSTER",
+      "FIELD"
+    ],
+    "ampharos": [
+      "MONSTER",
+      "FIELD"
+    ],
+    "bellossom": [
+      "GRASS",
+      "GRASS"
+    ],
+    "marill": [
+      "WATER_1",
+      "FAIRY"
+    ],
+    "azumarill": [
+      "WATER_1",
+      "FAIRY"
+    ],
+    "sudowoodo": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "politoed": [
+      "WATER_1",
+      "WATER_1"
+    ],
+    "hoppip": [
+      "FAIRY",
+      "GRASS"
+    ],
+    "skiploom": [
+      "FAIRY",
+      "GRASS"
+    ],
+    "jumpluff": [
+      "FAIRY",
+      "GRASS"
+    ],
+    "aipom": [
+      "FIELD",
+      "FIELD"
+    ],
+    "sunkern": [
+      "GRASS",
+      "GRASS"
+    ],
+    "sunflora": [
+      "GRASS",
+      "GRASS"
+    ],
+    "yanma": [
+      "BUG",
+      "BUG"
+    ],
+    "wooper": [
+      "WATER_1",
+      "FIELD"
+    ],
+    "quagsire": [
+      "WATER_1",
+      "FIELD"
+    ],
+    "espeon": [
+      "FIELD",
+      "FIELD"
+    ],
+    "umbreon": [
+      "FIELD",
+      "FIELD"
+    ],
+    "murkrow": [
+      "FLYING",
+      "FLYING"
+    ],
+    "slowking": [
+      "MONSTER",
+      "WATER_1"
+    ],
+    "misdreavus": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "unown": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "wobbuffet": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "girafarig": [
+      "FIELD",
+      "FIELD"
+    ],
+    "pineco": [
+      "BUG",
+      "BUG"
+    ],
+    "forretress": [
+      "BUG",
+      "BUG"
+    ],
+    "dunsparce": [
+      "FIELD",
+      "FIELD"
+    ],
+    "gligar": [
+      "BUG",
+      "BUG"
+    ],
+    "steelix": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "snubbull": [
+      "FIELD",
+      "FAIRY"
+    ],
+    "granbull": [
+      "FIELD",
+      "FAIRY"
+    ],
+    "qwilfish": [
+      "WATER_2",
+      "WATER_2"
+    ],
+    "scizor": [
+      "BUG",
+      "BUG"
+    ],
+    "shuckle": [
+      "BUG",
+      "BUG"
+    ],
+    "heracross": [
+      "BUG",
+      "BUG"
+    ],
+    "sneasel": [
+      "FIELD",
+      "FIELD"
+    ],
+    "teddiursa": [
+      "FIELD",
+      "FIELD"
+    ],
+    "ursaring": [
+      "FIELD",
+      "FIELD"
+    ],
+    "slugma": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "magcargo": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "swinub": [
+      "FIELD",
+      "FIELD"
+    ],
+    "piloswine": [
+      "FIELD",
+      "FIELD"
+    ],
+    "corsola": [
+      "WATER_1",
+      "WATER_3"
+    ],
+    "remoraid": [
+      "WATER_1",
+      "WATER_2"
+    ],
+    "octillery": [
+      "WATER_1",
+      "WATER_2"
+    ],
+    "delibird": [
+      "WATER_1",
+      "FIELD"
+    ],
+    "mantine": [
+      "WATER_1",
+      "WATER_1"
+    ],
+    "skarmory": [
+      "FLYING",
+      "FLYING"
+    ],
+    "houndour": [
+      "FIELD",
+      "FIELD"
+    ],
+    "houndoom": [
+      "FIELD",
+      "FIELD"
+    ],
+    "kingdra": [
+      "WATER_1",
+      "DRAGON"
+    ],
+    "phanpy": [
+      "FIELD",
+      "FIELD"
+    ],
+    "donphan": [
+      "FIELD",
+      "FIELD"
+    ],
+    "porygon2": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "stantler": [
+      "FIELD",
+      "FIELD"
+    ],
+    "smeargle": [
+      "FIELD",
+      "FIELD"
+    ],
+    "tyrogue": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "hitmontop": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "smoochum": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "elekid": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "magby": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "miltank": [
+      "FIELD",
+      "FIELD"
+    ],
+    "blissey": [
+      "FAIRY",
+      "FAIRY"
+    ],
+    "raikou": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "entei": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "suicune": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "larvitar": [
+      "MONSTER",
+      "MONSTER"
+    ],
+    "pupitar": [
+      "MONSTER",
+      "MONSTER"
+    ],
+    "tyranitar": [
+      "MONSTER",
+      "MONSTER"
+    ],
+    "lugia": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "hooh": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "celebi": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "treecko": [
+      "MONSTER",
+      "DRAGON"
+    ],
+    "grovyle": [
+      "MONSTER",
+      "DRAGON"
+    ],
+    "sceptile": [
+      "MONSTER",
+      "DRAGON"
+    ],
+    "torchic": [
+      "FIELD",
+      "FIELD"
+    ],
+    "combusken": [
+      "FIELD",
+      "FIELD"
+    ],
+    "blaziken": [
+      "FIELD",
+      "FIELD"
+    ],
+    "mudkip": [
+      "MONSTER",
+      "WATER_1"
+    ],
+    "marshtomp": [
+      "MONSTER",
+      "WATER_1"
+    ],
+    "swampert": [
+      "MONSTER",
+      "WATER_1"
+    ],
+    "poochyena": [
+      "FIELD",
+      "FIELD"
+    ],
+    "mightyena": [
+      "FIELD",
+      "FIELD"
+    ],
+    "zigzagoon": [
+      "FIELD",
+      "FIELD"
+    ],
+    "linoone": [
+      "FIELD",
+      "FIELD"
+    ],
+    "wurmple": [
+      "BUG",
+      "BUG"
+    ],
+    "silcoon": [
+      "BUG",
+      "BUG"
+    ],
+    "beautifly": [
+      "BUG",
+      "BUG"
+    ],
+    "cascoon": [
+      "BUG",
+      "BUG"
+    ],
+    "dustox": [
+      "BUG",
+      "BUG"
+    ],
+    "lotad": [
+      "WATER_1",
+      "GRASS"
+    ],
+    "lombre": [
+      "WATER_1",
+      "GRASS"
+    ],
+    "ludicolo": [
+      "WATER_1",
+      "GRASS"
+    ],
+    "seedot": [
+      "FIELD",
+      "GRASS"
+    ],
+    "nuzleaf": [
+      "FIELD",
+      "GRASS"
+    ],
+    "shiftry": [
+      "FIELD",
+      "GRASS"
+    ],
+    "nincada": [
+      "BUG",
+      "BUG"
+    ],
+    "ninjask": [
+      "BUG",
+      "BUG"
+    ],
+    "shedinja": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "taillow": [
+      "FLYING",
+      "FLYING"
+    ],
+    "swellow": [
+      "FLYING",
+      "FLYING"
+    ],
+    "shroomish": [
+      "FAIRY",
+      "GRASS"
+    ],
+    "breloom": [
+      "FAIRY",
+      "GRASS"
+    ],
+    "spinda": [
+      "FIELD",
+      "HUMAN_LIKE"
+    ],
+    "wingull": [
+      "WATER_1",
+      "FLYING"
+    ],
+    "pelipper": [
+      "WATER_1",
+      "FLYING"
+    ],
+    "surskit": [
+      "WATER_1",
+      "BUG"
+    ],
+    "masquerain": [
+      "WATER_1",
+      "BUG"
+    ],
+    "wailmer": [
+      "FIELD",
+      "WATER_2"
+    ],
+    "wailord": [
+      "FIELD",
+      "WATER_2"
+    ],
+    "skitty": [
+      "FIELD",
+      "FAIRY"
+    ],
+    "delcatty": [
+      "FIELD",
+      "FAIRY"
+    ],
+    "kecleon": [
+      "FIELD",
+      "FIELD"
+    ],
+    "baltoy": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "claydol": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "nosepass": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "torkoal": [
+      "FIELD",
+      "FIELD"
+    ],
+    "sableye": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "barboach": [
+      "WATER_2",
+      "WATER_2"
+    ],
+    "whiscash": [
+      "WATER_2",
+      "WATER_2"
+    ],
+    "luvdisc": [
+      "WATER_2",
+      "WATER_2"
+    ],
+    "corphish": [
+      "WATER_1",
+      "WATER_3"
+    ],
+    "crawdaunt": [
+      "WATER_1",
+      "WATER_3"
+    ],
+    "feebas": [
+      "WATER_1",
+      "DRAGON"
+    ],
+    "milotic": [
+      "WATER_1",
+      "DRAGON"
+    ],
+    "carvanha": [
+      "WATER_2",
+      "WATER_2"
+    ],
+    "sharpedo": [
+      "WATER_2",
+      "WATER_2"
+    ],
+    "trapinch": [
+      "BUG",
+      "BUG"
+    ],
+    "vibrava": [
+      "BUG",
+      "BUG"
+    ],
+    "flygon": [
+      "BUG",
+      "BUG"
+    ],
+    "makuhita": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "hariyama": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "electrike": [
+      "FIELD",
+      "FIELD"
+    ],
+    "manectric": [
+      "FIELD",
+      "FIELD"
+    ],
+    "numel": [
+      "FIELD",
+      "FIELD"
+    ],
+    "camerupt": [
+      "FIELD",
+      "FIELD"
+    ],
+    "spheal": [
+      "WATER_1",
+      "FIELD"
+    ],
+    "sealeo": [
+      "WATER_1",
+      "FIELD"
+    ],
+    "walrein": [
+      "WATER_1",
+      "FIELD"
+    ],
+    "cacnea": [
+      "GRASS",
+      "HUMAN_LIKE"
+    ],
+    "cacturne": [
+      "GRASS",
+      "HUMAN_LIKE"
+    ],
+    "snorunt": [
+      "FAIRY",
+      "MINERAL"
+    ],
+    "glalie": [
+      "FAIRY",
+      "MINERAL"
+    ],
+    "lunatone": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "solrock": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "azurill": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "spoink": [
+      "FIELD",
+      "FIELD"
+    ],
+    "grumpig": [
+      "FIELD",
+      "FIELD"
+    ],
+    "plusle": [
+      "FAIRY",
+      "FAIRY"
+    ],
+    "minun": [
+      "FAIRY",
+      "FAIRY"
+    ],
+    "mawile": [
+      "FIELD",
+      "FAIRY"
+    ],
+    "meditite": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "medicham": [
+      "HUMAN_LIKE",
+      "HUMAN_LIKE"
+    ],
+    "swablu": [
+      "FLYING",
+      "DRAGON"
+    ],
+    "altaria": [
+      "FLYING",
+      "DRAGON"
+    ],
+    "wynaut": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "duskull": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "dusclops": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "roselia": [
+      "FAIRY",
+      "GRASS"
+    ],
+    "slakoth": [
+      "FIELD",
+      "FIELD"
+    ],
+    "vigoroth": [
+      "FIELD",
+      "FIELD"
+    ],
+    "slaking": [
+      "FIELD",
+      "FIELD"
+    ],
+    "gulpin": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "swalot": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "tropius": [
+      "MONSTER",
+      "GRASS"
+    ],
+    "whismur": [
+      "MONSTER",
+      "FIELD"
+    ],
+    "loudred": [
+      "MONSTER",
+      "FIELD"
+    ],
+    "exploud": [
+      "MONSTER",
+      "FIELD"
+    ],
+    "clamperl": [
+      "WATER_1",
+      "WATER_1"
+    ],
+    "huntail": [
+      "WATER_1",
+      "WATER_1"
+    ],
+    "gorebyss": [
+      "WATER_1",
+      "WATER_1"
+    ],
+    "absol": [
+      "FIELD",
+      "FIELD"
+    ],
+    "shuppet": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "banette": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "seviper": [
+      "FIELD",
+      "DRAGON"
+    ],
+    "zangoose": [
+      "FIELD",
+      "FIELD"
+    ],
+    "relicanth": [
+      "WATER_1",
+      "WATER_2"
+    ],
+    "aron": [
+      "MONSTER",
+      "MONSTER"
+    ],
+    "lairon": [
+      "MONSTER",
+      "MONSTER"
+    ],
+    "aggron": [
+      "MONSTER",
+      "MONSTER"
+    ],
+    "castform": [
+      "FAIRY",
+      "AMORPHOUS"
+    ],
+    "volbeat": [
+      "BUG",
+      "HUMAN_LIKE"
+    ],
+    "illumise": [
+      "BUG",
+      "HUMAN_LIKE"
+    ],
+    "lileep": [
+      "WATER_3",
+      "WATER_3"
+    ],
+    "cradily": [
+      "WATER_3",
+      "WATER_3"
+    ],
+    "anorith": [
+      "WATER_3",
+      "WATER_3"
+    ],
+    "armaldo": [
+      "WATER_3",
+      "WATER_3"
+    ],
+    "ralts": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "kirlia": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "gardevoir": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ],
+    "bagon": [
+      "DRAGON",
+      "DRAGON"
+    ],
+    "shelgon": [
+      "DRAGON",
+      "DRAGON"
+    ],
+    "salamence": [
+      "DRAGON",
+      "DRAGON"
+    ],
+    "beldum": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "metang": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "metagross": [
+      "MINERAL",
+      "MINERAL"
+    ],
+    "regirock": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "regice": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "registeel": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "kyogre": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "groudon": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "rayquaza": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "latias": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "latios": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "jirachi": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "deoxys": [
+      "NO_EGGS_DISCOVERED",
+      "NO_EGGS_DISCOVERED"
+    ],
+    "chimecho": [
+      "AMORPHOUS",
+      "AMORPHOUS"
+    ]
+  }
+}

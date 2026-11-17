@@ -1,6 +1,12 @@
 // Shared battle rules and presentation; online authority remains on the server.
 import { speciesData } from "./game-data.js";
-import { chooseMove, chooseSendOut, shouldSwitch, shouldUseItem, useTrainerItem } from "./trainer-ai.js";
+import {
+  chooseMove,
+  chooseSendOut,
+  shouldSwitch,
+  shouldUseItem,
+  useTrainerItem,
+} from "./trainer-ai.js";
 // Initial/caught moves: the last four distinct Emerald level-up moves at this level.
 export function movesFor(species, level = 5) {
   const record = speciesData(species);
@@ -73,6 +79,27 @@ export function snapshot(b, side = "p1") {
       .flatMap((line, id) => {
         const parts = line.split("|"),
           kind = parts[1];
+        if (kind === "-formechange")
+          return [
+            {
+              id,
+              kind: "form",
+              actor: parts[2]?.slice(0, 2),
+              target: parts[2]?.slice(0, 2),
+              species: parts[3],
+            },
+          ];
+        if (kind === "-weather") {
+          if (parts.includes("[upkeep]")) return [];
+          const weather = {
+            SunnyDay: "The sunlight turned harsh!",
+            RainDance: "It started to rain!",
+            Hail: "It started to hail!",
+            Sandstorm: "A sandstorm brewed!",
+            none: "The weather returned to normal.",
+          }[parts[2]];
+          return weather ? [{ id, kind: "message", text: weather }] : [];
+        }
         if (kind === "message" && parts[2])
           return [{ id, kind: "message", text: parts[2] }];
         if (kind === "-enditem" && parts.includes("[eat]")) {
@@ -132,6 +159,7 @@ export function snapshot(b, side = "p1") {
       ? {
           id: a.set.rivalsId,
           species: a.species.name,
+          types: a.getTypes(),
           name: a.name,
           trainer: s.name,
           gender: a.gender,
@@ -146,6 +174,7 @@ export function snapshot(b, side = "p1") {
       ? {
           id: e.set.rivalsId,
           species: e.species.name,
+          types: e.getTypes(),
           name: e.name,
           trainer: enemy.name,
           gender: e.gender,

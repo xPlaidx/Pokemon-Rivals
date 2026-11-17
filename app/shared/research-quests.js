@@ -12,7 +12,7 @@ import { payInMoney } from "./money.js";
 import { eggWin } from "./eggs.js";
 import { speciesData } from "./game-data.js";
 import { kantoCaught } from "./kanto-dex.js";
-import { withResearchGain } from "./research-gain.js";
+import { withResearchGain, toFive } from "./research-gain.js";
 import { regionOpen } from "./region-content.js";
 import { JOHTO_CHAINS, JOHTO_RANK_STEPS, JOHTO_MONEY_CHAINS, noteJohtoCatch } from "./johto-journal.js";
 export const LEGENDARIES = [
@@ -207,6 +207,7 @@ export function questGoals(p, period, now = Date.now()) {
       let rewards = MONEY_GOALS.has(g.id) ? payInMoney(p, tuned) : withResearchGain(tuned, period, g.tier);
       // A Large daily goal pays its research (75 at the base) as well as its Pokédollars, which keep their old values.
       if (MONEY_GOALS.has(g.id) && period === "daily" && g.tier === "L") rewards = { ...rewards, research: withResearchGain(tuned, period, g.tier).research };
+      if (rewards.research) rewards = { ...rewards, research: toFive(rewards.research) }; // always a multiple of 5
       return { tier: g.tier, ...goal, rewards: shownRewards(p, rewards) };
     });
 }

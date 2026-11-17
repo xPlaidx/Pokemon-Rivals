@@ -10,12 +10,31 @@ import { HEAL_ITEMS } from "../shared/condition.js";
 import { Sprite, Icon } from "./art";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { ItemIcon } from "./item-art";
-const KIND_ORDER = ["ball", "battle", "healing", "held", "growth", "vitamin", "hm", "tm", "charm"];
+const KIND_ORDER = [
+  "ball",
+  "battle",
+  "healing",
+  "held",
+  "growth",
+  "vitamin",
+  "hm",
+  "tm",
+  "charm",
+];
 // TMs and HMs are taught the same way and share the "TMs" filter.
 const teaches = (id) => ["tm", "hm"].includes(ITEMS[id]?.kind);
-const kindMatches = (kind, filter) => kind === FILTER_KIND[filter] || (filter === "TMs" && kind === "hm");
+const kindMatches = (kind, filter) =>
+  kind === FILTER_KIND[filter] || (filter === "TMs" && kind === "hm");
 // Filter labels and the item kind each one shows.
-const FILTER_KIND = { Battle: "battle", Held: "held", Growth: "growth", Healing: "healing", Charm: "charm", Vitamins: "vitamin", TMs: "tm" };
+const FILTER_KIND = {
+  Battle: "battle",
+  Held: "held",
+  Growth: "growth",
+  Healing: "healing",
+  Charm: "charm",
+  Vitamins: "vitamin",
+  TMs: "tm",
+};
 export default function ItemsBag({
   player: p,
   busy,
@@ -34,10 +53,18 @@ export default function ItemsBag({
 }) {
   const [healMove, setHealMove] = useState("");
   const [forget, setForget] = useState("");
-  const [filter, setFilter] = useState(recipient ? (initialCategory === "Use" ? "All" : "Held") : initialCategory),
+  const [filter, setFilter] = useState(
+      recipient
+        ? initialCategory === "Use"
+          ? "All"
+          : "Held"
+        : initialCategory,
+    ),
     [sort, setSortState] = useState(() => {
       try {
-        return localStorage.getItem("rivals.bagSort") === "name" ? "name" : "type";
+        return localStorage.getItem("rivals.bagSort") === "name"
+          ? "name"
+          : "type";
       } catch {
         return "type";
       }
@@ -62,7 +89,14 @@ export default function ItemsBag({
           ["master", "Master Ball", p.master, "master_ball"],
         ]
           .filter(([, , n]) => n > 0)
-          .map(([id, name, n, file]) => ({ ball: true, id, name, n, file, kind: "ball" }))
+          .map(([id, name, n, file]) => ({
+            ball: true,
+            id,
+            name,
+            n,
+            file,
+            kind: "ball",
+          }))
       : []),
     ...Object.entries(ITEMS)
       .filter(
@@ -72,7 +106,10 @@ export default function ItemsBag({
       )
       .map(([id, i]) => ({ id, name: i.name, kind: i.kind, item: i })),
   ]
-    .map((r) => ({ ...r, top: !r.ball && (r.id === "rarecandy" || /ticket/i.test(r.name)) }))
+    .map((r) => ({
+      ...r,
+      top: !r.ball && (r.id === "rarecandy" || /ticket/i.test(r.name)),
+    }))
     .sort(
       (a, b) =>
         // Tickets and Rare Candies lead the list, whatever the sort.
@@ -86,31 +123,42 @@ export default function ItemsBag({
     HEAL_ITEMS[item]?.ppUp
       ? (c.moves || []).some((m) => (c.ppUps?.[m.id] || 0) < 3)
       : HEAL_ITEMS[item]
-      ? (() => {
-          const k = c.condition,
-            rule = HEAL_ITEMS[item];
-          if (!k || p.simulated) return false;
-          if (rule.cure && !rule.hp) return rule.cure === true ? !!k.status : k.status === rule.cure || (rule.cure === "psn" && k.status === "tox");
-          if (rule.hp && rule.cure && k.status) return k.hp > 0;
-          if (rule.revive) return k.hp <= 0;
-          if (k.hp <= 0) return false;
-          if (rule.hp) return k.hp < k.maxhp;
-          return Object.keys(k.pp).some((id) => k.pp[id] < k.ppMax[id]);
-        })()
-      : !idleReserved(p, c.id) &&
-    (item === "rarecandy"
-      ? c.level < 100 // at the cap a Pokémon can still be picked: the alert explains why it cannot level up
-      : ITEMS[item]?.kind === "vitamin"
-        ? vitaminRoom(c, item) > 0
-        : teaches(item)
-          ? canLearnTM(c.species, item) && !(c.moves || []).some((m) => m.id === ITEMS[item].move)
-          : !!evolutionFor(c, item));
+        ? (() => {
+            const k = c.condition,
+              rule = HEAL_ITEMS[item];
+            if (!k || p.simulated) return false;
+            if (rule.cure && !rule.hp)
+              return rule.cure === true
+                ? !!k.status
+                : k.status === rule.cure ||
+                    (rule.cure === "psn" && k.status === "tox");
+            if (rule.hp && rule.cure && k.status) return k.hp > 0;
+            if (rule.revive) return k.hp <= 0;
+            if (k.hp <= 0) return false;
+            if (rule.hp) return k.hp < k.maxhp;
+            return Object.keys(k.pp).some((id) => k.pp[id] < k.ppMax[id]);
+          })()
+        : !idleReserved(p, c.id) &&
+          (item === "beautytreat"
+            ? c.species === "Feebas" && (c.beauty || 0) < 255
+            : item === "rarecandy"
+              ? c.level < 100 // at the cap a Pokémon can still be picked: the alert explains why it cannot level up
+              : ITEMS[item]?.kind === "vitamin"
+                ? vitaminRoom(c, item) > 0
+                : teaches(item)
+                  ? canLearnTM(c.species, item) &&
+                    !(c.moves || []).some((m) => m.id === ITEMS[item].move)
+                  : !!evolutionFor(c, item));
   const targetMon = p.party.find((c) => c.id === target);
   const needsForget = teaches(action) && (targetMon?.moves?.length || 0) >= 4;
   // Rare Candies stop at the level cap of the region the Pokémon was acquired in.
   const candyCap = targetMon ? Math.min(100, capForMon(p, targetMon)) : 100,
-    candyRoom = targetMon ? Math.min(p.items?.rarecandy || 0, 100 - targetMon.level) : 0,
-    candyMax = targetMon ? Math.max(0, Math.min(candyRoom, candyCap - targetMon.level)) : 0,
+    candyRoom = targetMon
+      ? Math.min(p.items?.rarecandy || 0, 100 - targetMon.level)
+      : 0,
+    candyMax = targetMon
+      ? Math.max(0, Math.min(candyRoom, candyCap - targetMon.level))
+      : 0,
     capLimited = !!targetMon && candyMax < candyRoom;
   const capAlertText = targetMon
     ? `${targetMon.nickname || targetMon.species} is at the level cap for ${REGION_NAMES[targetMon.region || "kanto"] || "its region"} (Lv. ${candyCap}). Earn the next Gym badge to raise it further.`
@@ -119,7 +167,9 @@ export default function ItemsBag({
   // What the item popup's button does for a Bag item (Use, Give or Teach), or null when it has none.
   const canAct = (id) => {
     const i = ITEMS[id];
-    return !!i && i.kind !== "charm" && (i.kind !== "battle" || !!HEAL_ITEMS[id]);
+    return (
+      !!i && i.kind !== "charm" && (i.kind !== "battle" || !!HEAL_ITEMS[id])
+    );
   };
   const startAction = (id) => {
     const i = ITEMS[id];
@@ -141,113 +191,135 @@ export default function ItemsBag({
     setQuantity(1);
     setAction(id);
     setTarget(p.party.find((c) => eligible(c, id))?.id || "");
-    setTimeout(() => document.querySelector(".inventory-action")?.scrollIntoView({ block: "center", behavior: "smooth" }), 60);
+    setTimeout(
+      () =>
+        document
+          .querySelector(".inventory-action")
+          ?.scrollIntoView({ block: "center", behavior: "smooth" }),
+      60,
+    );
   };
   useItemActions((id) =>
     canAct(id)
       ? {
-          label: ITEMS[id].kind === "held" ? "Give" : teaches(id) ? "Teach" : "Use",
+          label:
+            ITEMS[id].kind === "held" ? "Give" : teaches(id) ? "Teach" : "Use",
           disabled:
             busy ||
-            (ITEMS[id].kind === "held" && recipient && (idleReserved(p, recipient.id) || !p.items?.[id])) ||
+            (ITEMS[id].kind === "held" &&
+              recipient &&
+              (idleReserved(p, recipient.id) || !p.items?.[id])) ||
             (ITEMS[id].kind !== "held" && !(p.items?.[id] > 0)),
           run: () => startAction(id),
         }
       : null,
   );
   const actionPanel = action ? (
-        <section className="panel inventory-action">
-          <h2>{ITEMS[action].name}</h2>
-          {action === "rarecandy" && targetMon && (candyMax === 0 || capAlert) && capLimited && (
-            <p className="level-cap-alert" role="alert">
-              {capAlertText}
-            </p>
-          )}
-          <AppSelect
-            label="Pokémon"
-            value={target}
-            onChange={(e) => {
-              setTarget(e.target.value);
-              setQuantity(1);
-              setCapAlert(false);
-            }}
-          >
-            <option value="" disabled>
-              Choose a Pokémon
+    <section className="panel inventory-action">
+      <h2>{ITEMS[action].name}</h2>
+      {action === "rarecandy" &&
+        targetMon &&
+        (candyMax === 0 || capAlert) &&
+        capLimited && (
+          <p className="level-cap-alert" role="alert">
+            {capAlertText}
+          </p>
+        )}
+      <AppSelect
+        label="Pokémon"
+        value={target}
+        onChange={(e) => {
+          setTarget(e.target.value);
+          setQuantity(1);
+          setCapAlert(false);
+        }}
+      >
+        <option value="" disabled>
+          Choose a Pokémon
+        </option>
+        {p.party.map((c) => (
+          <option key={c.id} value={c.id} disabled={!eligible(c, action)}>
+            {c.species} · Lv. {c.level}
+            {HEAL_ITEMS[action] && c.condition
+              ? ` · ${c.condition.hp}/${c.condition.maxhp} HP`
+              : ""}
+            {idleReserved(p, c.id) ? " · On expedition" : ""}
+          </option>
+        ))}
+      </AppSelect>
+      {HEAL_ITEMS[action]?.one && (
+        <AppSelect
+          label="Move"
+          value={healMove}
+          onChange={(e) => setHealMove(e.target.value)}
+        >
+          <option value="" disabled>
+            Choose a move
+          </option>
+          {(p.party.find((c) => c.id === target)?.moves || []).map((m) => {
+            const k = p.party.find((c) => c.id === target)?.condition;
+            return (
+              <option key={m.id} value={m.id}>
+                {m.name} · {k?.pp?.[m.id] ?? m.pp}/{k?.ppMax?.[m.id] ?? m.pp} PP
+              </option>
+            );
+          })}
+        </AppSelect>
+      )}
+      {needsForget && (
+        <AppSelect
+          label="Forget a move"
+          value={forget}
+          onChange={(e) => setForget(e.target.value)}
+        >
+          <option value="" disabled>
+            Choose a move to forget
+          </option>
+          {targetMon.moves.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
             </option>
-            {p.party.map((c) => (
-              <option key={c.id} value={c.id} disabled={!eligible(c, action)}>
-                {c.species} · Lv. {c.level}
-                {HEAL_ITEMS[action] && c.condition
-                  ? ` · ${c.condition.hp}/${c.condition.maxhp} HP`
-                  : ""}
-                {idleReserved(p, c.id) ? " · On expedition" : ""}
-              </option>
-            ))}
-          </AppSelect>
-          {HEAL_ITEMS[action]?.one && (
-            <AppSelect
-              label="Move"
-              value={healMove}
-              onChange={(e) => setHealMove(e.target.value)}
-            >
-              <option value="" disabled>
-                Choose a move
-              </option>
-              {(p.party.find((c) => c.id === target)?.moves || []).map((m) => {
-                const k = p.party.find((c) => c.id === target)?.condition;
-                return (
-                  <option key={m.id} value={m.id}>
-                    {m.name} · {k?.pp?.[m.id] ?? m.pp}/{k?.ppMax?.[m.id] ?? m.pp} PP
-                  </option>
-                );
-              })}
-            </AppSelect>
-          )}
-          {needsForget && (
-            <AppSelect label="Forget a move" value={forget} onChange={(e) => setForget(e.target.value)}>
-              <option value="" disabled>
-                Choose a move to forget
-              </option>
-              {targetMon.moves.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </AppSelect>
-          )}
-          {action === "rarecandy" && candyMax > 0 && (
-            <div
-              className="quantity-stepper"
-              role="group"
-              aria-label="Rare Candy quantity"
-            >
-              <button
-                className="icon-button"
-                type="button"
-                aria-label="Decrease Rare Candy quantity"
-                disabled={busy || quantity <= 1}
-                onClick={() => setQuantity(quantity - 1)}
-              >
-                −
-              </button>
-              <output aria-label="Rare Candy quantity">×{quantity}</output>
-              <button
-                className="icon-button"
-                type="button"
-                aria-label="Increase Rare Candy quantity"
-                disabled={busy || (quantity >= candyMax && !capLimited)}
-                onClick={() => (quantity >= candyMax ? setCapAlert(true) : setQuantity(quantity + 1))}
-              >
-                +
-              </button>
-            </div>
-          )}
-          <p>
-            {HEAL_ITEMS[action]
-              ? `${ITEMS[action].text} HP and PP then recover on their own over 30 minutes.`
-              : ITEMS[action].kind === "held"
-              ? "One held item per Pokémon. Replacing it returns the previous item to your bag. Items taken into idle stay reserved until settlement."
+          ))}
+        </AppSelect>
+      )}
+      {action === "rarecandy" && candyMax > 0 && (
+        <div
+          className="quantity-stepper"
+          role="group"
+          aria-label="Rare Candy quantity"
+        >
+          <button
+            className="icon-button"
+            type="button"
+            aria-label="Decrease Rare Candy quantity"
+            disabled={busy || quantity <= 1}
+            onClick={() => setQuantity(quantity - 1)}
+          >
+            −
+          </button>
+          <output aria-label="Rare Candy quantity">×{quantity}</output>
+          <button
+            className="icon-button"
+            type="button"
+            aria-label="Increase Rare Candy quantity"
+            disabled={busy || (quantity >= candyMax && !capLimited)}
+            onClick={() =>
+              quantity >= candyMax
+                ? setCapAlert(true)
+                : setQuantity(quantity + 1)
+            }
+          >
+            +
+          </button>
+        </div>
+      )}
+      <p>
+        {HEAL_ITEMS[action]
+          ? `${ITEMS[action].text} HP and PP then recover on their own over 30 minutes.`
+          : ITEMS[action].kind === "held"
+            ? "One held item per Pokémon. Replacing it returns the previous item to your bag. Items taken into idle stay reserved until settlement."
+            : action === "beautytreat"
+              ? `${ITEMS[action].text} Beauty: ${targetMon?.beauty || 0}/255.`
               : action === "rarecandy"
                 ? "Each Rare Candy raises the selected Pokémon by one level."
                 : ITEMS[action].kind === "vitamin"
@@ -255,52 +327,53 @@ export default function ItemsBag({
                   : teaches(action)
                     ? `${ITEMS[action].text} Pokémon that can't learn it are grayed out.`
                     : "Uses one item to evolve the selected Pokémon."}
-          </p>
-          <div className="button-row">
-            <button className="btn secondary" onClick={() => setAction(null)}>
-              Cancel
-            </button>
-            <button
-              className="btn primary"
-              disabled={
-                busy ||
-                !target ||
-                !p.items?.[action] ||
-                (action === "rarecandy" && candyMax < 1) ||
-                (HEAL_ITEMS[action]?.one && !healMove) ||
-                (needsForget && !forget)
-              }
-              onClick={async () => {
-                if (blocked) {
-                  setAction(null);
-                  onBlocked?.();
-                  return;
-                }
-                if (HEAL_ITEMS[action]) await onHeal(target, action, healMove);
-                else if (teaches(action)) await onTeach(target, action, needsForget ? forget : null);
-                else if (ITEMS[action].kind === "held")
-                  await onEquip(target, action);
-                else
-                  await onCandy(
-                    target,
-                    action,
-                    action === "rarecandy" ? quantity : 1,
-                  );
-                setAction(null);
-              }}
-            >
-              {HEAL_ITEMS[action]
-                ? `Use ${ITEMS[action].name}`
-                : ITEMS[action].kind === "held"
-                ? "Give item"
-                : action === "rarecandy"
-                  ? `Use ${quantity} Rare ${quantity === 1 ? "Candy" : "Candies"}`
-                  : teaches(action)
-                    ? `Teach ${ITEMS[action].name.replace(/^[TH]M\d+ /, "")}`
-                    : `Use 1 ${ITEMS[action].name}`}
-            </button>
-          </div>
-        </section>
+      </p>
+      <div className="button-row">
+        <button className="btn secondary" onClick={() => setAction(null)}>
+          Cancel
+        </button>
+        <button
+          className="btn primary"
+          disabled={
+            busy ||
+            !target ||
+            !p.items?.[action] ||
+            (action === "rarecandy" && candyMax < 1) ||
+            (HEAL_ITEMS[action]?.one && !healMove) ||
+            (needsForget && !forget)
+          }
+          onClick={async () => {
+            if (blocked) {
+              setAction(null);
+              onBlocked?.();
+              return;
+            }
+            if (HEAL_ITEMS[action]) await onHeal(target, action, healMove);
+            else if (teaches(action))
+              await onTeach(target, action, needsForget ? forget : null);
+            else if (ITEMS[action].kind === "held")
+              await onEquip(target, action);
+            else
+              await onCandy(
+                target,
+                action,
+                action === "rarecandy" ? quantity : 1,
+              );
+            setAction(null);
+          }}
+        >
+          {HEAL_ITEMS[action]
+            ? `Use ${ITEMS[action].name}`
+            : ITEMS[action].kind === "held"
+              ? "Give item"
+              : action === "rarecandy"
+                ? `Use ${quantity} Rare ${quantity === 1 ? "Candy" : "Candies"}`
+                : teaches(action)
+                  ? `Teach ${ITEMS[action].name.replace(/^[TH]M\d+ /, "")}`
+                  : `Use 1 ${ITEMS[action].name}`}
+        </button>
+      </div>
+    </section>
   ) : null;
   return (
     <SwipePage
@@ -311,11 +384,7 @@ export default function ItemsBag({
       <header className="subpage-heading">
         <BackButton
           label={
-            action
-              ? "Back to Bag"
-              : recipient
-                ? "Back to Pokémon"
-                : backLabel
+            action ? "Back to Bag" : recipient ? "Back to Pokémon" : backLabel
           }
           onClick={action ? () => setAction(null) : back}
         />
@@ -324,8 +393,15 @@ export default function ItemsBag({
           Bag
         </h1>
         {onShop && (
-          <button type="button" className="btn secondary bag-shop" onClick={onShop}>
-            <span className="money-glyph" aria-hidden="true">₽</span> Shop
+          <button
+            type="button"
+            className="btn secondary bag-shop"
+            onClick={onShop}
+          >
+            <span className="money-glyph" aria-hidden="true">
+              ₽
+            </span>{" "}
+            Shop
           </button>
         )}
       </header>
@@ -364,29 +440,42 @@ export default function ItemsBag({
           <option value="type">Type</option>
           <option value="name">Name</option>
         </AppSelect>
-      <AppSelect
-        label="Show"
-        value={filter}
-        onChange={(e) => {
-          setFilter(e.target.value);
-          setAction(null);
-        }}
-      >
-        {["All", "Battle", "Held", "Growth", ...["Healing", "Vitamins", "TMs"].filter((f) => Object.entries(ITEMS).some(([id, i]) => kindMatches(i.kind, f) && (p.items?.[id] || 0) > 0)), ...((p.items?.shinycharm || 0) > 0 ? ["Charm"] : [])].map(
-          (category) => (
+        <AppSelect
+          label="Show"
+          value={filter}
+          onChange={(e) => {
+            setFilter(e.target.value);
+            setAction(null);
+          }}
+        >
+          {[
+            "All",
+            "Battle",
+            "Held",
+            "Growth",
+            ...["Healing", "Vitamins", "TMs"].filter((f) =>
+              Object.entries(ITEMS).some(
+                ([id, i]) => kindMatches(i.kind, f) && (p.items?.[id] || 0) > 0,
+              ),
+            ),
+            ...((p.items?.shinycharm || 0) > 0 ? ["Charm"] : []),
+          ].map((category) => (
             <option key={category} value={category}>
               {category === "All" ? "All items" : category}
             </option>
-          ),
-        )}
-      </AppSelect>
+          ))}
+        </AppSelect>
       </div>
       <div className="inventory-list">
         {rows.length === 0 && <p className="muted">Nothing here yet.</p>}
         {rows.map((row, rowIndex) => {
           if (row.ball)
             return (
-              <section className="panel inventory-item" key={row.id} data-item-id={row.id}>
+              <section
+                className="panel inventory-item"
+                key={row.id}
+                data-item-id={row.id}
+              >
                 {row.id === "ultra" || row.id === "master" ? (
                   <ItemIcon id={row.id} size={40} />
                 ) : (
@@ -399,7 +488,11 @@ export default function ItemsBag({
                 )}
                 <div>
                   <strong>{row.name}</strong>
-                  <p>{row.id === "master" ? "Never fails to catch a wild Pokémon." : "Used to catch wild Pokémon."}</p>
+                  <p>
+                    {row.id === "master"
+                      ? "Never fails to catch a wild Pokémon."
+                      : "Used to catch wild Pokémon."}
+                  </p>
                 </div>
                 <small className="inventory-count">×{row.n}</small>
               </section>
@@ -407,27 +500,34 @@ export default function ItemsBag({
           const { id, item: i } = row;
           return (
             <React.Fragment key={id}>
-            <section className="panel inventory-item" data-item-id={id}>
-              <ItemIcon id={id} size={40} />
-              <div>
-                <strong>{i.name}</strong>
-                <p>{i.text}</p>
-              </div>
-              {i.kind === "charm" ? (
-                <small className="inventory-count">Active</small>
-              ) : (
-                <small className="inventory-count">×{p.items?.[id] || 0}</small>
-              )}
-            </section>
-            {action === id && actionPanel}
-            {topCount > 0 && rowIndex === topCount - 1 && rowIndex < rows.length - 1 && <hr className="bag-divider" aria-hidden="true" />}
+              <section className="panel inventory-item" data-item-id={id}>
+                <ItemIcon id={id} size={40} />
+                <div>
+                  <strong>{i.name}</strong>
+                  <p>{i.text}</p>
+                </div>
+                {i.kind === "charm" ? (
+                  <small className="inventory-count">Active</small>
+                ) : (
+                  <small className="inventory-count">
+                    ×{p.items?.[id] || 0}
+                  </small>
+                )}
+              </section>
+              {action === id && actionPanel}
+              {topCount > 0 &&
+                rowIndex === topCount - 1 &&
+                rowIndex < rows.length - 1 && (
+                  <hr className="bag-divider" aria-hidden="true" />
+                )}
             </React.Fragment>
           );
         })}
       </div>
       <p className="small muted bag-footnote">
-        Tap an item to see it, use it, or star it for the Home Bag card. Wild and idle battles use up berries. Held items come back after
-        practice battles.
+        Tap an item to see it, use it, or star it for the Home Bag card. Wild
+        and idle battles use up berries. Held items come back after practice
+        battles.
       </p>
     </SwipePage>
   );

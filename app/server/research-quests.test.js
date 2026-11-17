@@ -60,7 +60,7 @@ test("UTC daily/Monday resets preserve permanent investigations and permits; rew
     { period: "daily", id: "explore", key: periodKeys(monday).day },
     monday,
   );
-  assert.equal(p.research, before + 17); // the daily explore goal pays 10 research, x1.67 for a daily goal of its tier
+  assert.equal(p.research, before + 15); // the daily explore goal pays 10 research, x1.67 for its tier, rounded to a multiple of 5
   assert.equal(p.quests.weekly.stats.dailyClaims, 1);
   assert.equal(p.party[0].xp, 10);
   assert.throws(
@@ -285,4 +285,25 @@ test("permit research needs Gym badges: an extra objective and a clear message u
   sim.badges = [];
   birdReady(sim);
   assert.ok(!legendaryGoals(sim, "zapdos", monday).some((g) => /Gym badges/.test(g.text)));
+});
+
+import { CHAINS, questGoals as goalsOf, ensureResearch as ensureR, EXTRA_GOALS } from "../shared/research-quests.js";
+import { RESEARCH_REWARDS } from "../shared/trainer-actions.js";
+import { requestResearch } from "../shared/research-gain.js";
+import { trainerThreshold as thresholdOf } from "../shared/trainer-progress.js";
+test("research rewards are always multiples of 5: goals at every Trainer level, chain steps, wild rewards and Oak's requests", () => {
+  const day0 = Date.parse("2026-11-02T12:00:00Z");
+  for (const level of [1, 3, 7, 12, 18, 23, 29, 34, 41, 47, 50, 63, 88, 100]) {
+    for (let i = 0; i < 20; i++) {
+      const p = { name: "m", trainerId: `m${level}-${i}`, party: [{ id: "a", species: "Bulbasaur", level: 20, xp: 0 }], teamIds: ["a"], research: 0, badges: ["boulder"], pokedex: { seen: [], caught: [] }, trainer: { xp: thresholdOf(level), sources: {}, areas: [], monLevels: {} }, regionsOpen: ["johto"] };
+      const now = day0 + i * 86400000;
+      ensureR(p, now);
+      for (const period of ["daily", "weekly"])
+        for (const g of goalsOf(p, period, now))
+          if (g.rewards.research) assert.equal(g.rewards.research % 5, 0, `${g.id} at Lv. ${level} pays ${g.rewards.research}`);
+    }
+  }
+  for (const c of CHAINS) for (const s of c.steps) assert.equal((s.rewards.research || 0) % 5, 0, `${c.id}:${s.target}`);
+  for (const n of Object.values(RESEARCH_REWARDS)) assert.equal(n % 5, 0);
+  for (const base of [30, 35, 40, 45, 50, 55, 60, 65]) assert.equal(requestResearch(base) % 5, 0);
 });

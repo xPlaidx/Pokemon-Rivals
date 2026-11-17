@@ -1,12 +1,44 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  TIERS, TIER_ORDER, HOUR, DAY_MS, BASE_SPECIES, SPECIES_BY_TIER, baseSpeciesOf, tierOfSpecies,
-  addEgg, incubateEgg, removeEgg, eggWin, eggStatus, ensureEggs, incubatorSlots, winCredit,
-  swapEgg, breedSpecies, daycareNextEgg, eggSpeed, incubatorGrade, eggLuck, depositDaycare, daycareSlotBlock, withdrawDaycare, collectDaycareEgg, daycareTick, ensureDaycare, idleEggRoll, dismissHatch, ensureEggState, hatchEgg, eggMovesOf, rollTier,
+  TIERS,
+  TIER_ORDER,
+  HOUR,
+  DAY_MS,
+  BASE_SPECIES,
+  SPECIES_BY_TIER,
+  baseSpeciesOf,
+  tierOfSpecies,
+  addEgg,
+  incubateEgg,
+  removeEgg,
+  eggWin,
+  eggStatus,
+  ensureEggs,
+  incubatorSlots,
+  winCredit,
+  swapEgg,
+  breedSpecies,
+  daycareNextEgg,
+  eggSpeed,
+  incubatorGrade,
+  eggLuck,
+  depositDaycare,
+  daycareSlotBlock,
+  withdrawDaycare,
+  collectDaycareEgg,
+  daycareTick,
+  ensureDaycare,
+  idleEggRoll,
+  dismissHatch,
+  ensureEggState,
+  hatchEgg,
+  eggMovesOf,
+  rollTier,
 } from "../shared/eggs.js";
 import { grantRewards } from "../shared/rewards.js";
 import { isJohtoNative, speciesAvailable } from "../shared/johto-species.js";
+import { isHoennNative } from "../shared/species-availability.js";
 import { PROJECTS, PROJECT_BONUS } from "../shared/items.js";
 import { MART } from "../shared/mart.js";
 import { recordResearch } from "../shared/research-quests.js";
@@ -14,13 +46,26 @@ import { BADGE_BONUS, CHAMPION_BONUS } from "../shared/trainers.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
 
 const t0 = Date.parse("2026-11-02T12:00:00Z");
-const mon = (id, species, gender, extra = {}) => ({ id, species, gender, level: 20, xp: 0, nature: "Jolly", ...extra });
+const mon = (id, species, gender, extra = {}) => ({
+  id,
+  species,
+  gender,
+  level: 20,
+  xp: 0,
+  nature: "Jolly",
+  ...extra,
+});
 const player = (extra = {}) => ({
   name: "Egg",
   trainerId: "egg-1",
   party: [mon("a", "Bulbasaur", "M")],
   teamIds: ["a"],
-  tickets: 5, balls: 5, great: 0, ultra: 0, research: 5000, candies: 0,
+  tickets: 5,
+  balls: 5,
+  great: 0,
+  ultra: 0,
+  research: 5000,
+  candies: 0,
   badges: [],
   pokedex: { seen: [], caught: ["bulbasaur"] },
   trainer: { xp: trainerThreshold(30), sources: {}, areas: [], monLevels: {} },
@@ -29,28 +74,65 @@ const player = (extra = {}) => ({
 
 test("four rarities hatch in about 1, 3, 5 and 7 to 10 days, and get better each step", () => {
   assert.deepEqual(TIER_ORDER, ["common", "uncommon", "rare", "legendary"]);
-  assert.deepEqual(TIER_ORDER.map((t) => TIERS[t].days), [[1, 1], [3, 3], [5, 5], [7, 10]]);
+  assert.deepEqual(
+    TIER_ORDER.map((t) => TIERS[t].days),
+    [
+      [1, 1],
+      [3, 3],
+      [5, 5],
+      [7, 10],
+    ],
+  );
   const stat = (k) => TIER_ORDER.map((t) => TIERS[t][k]);
   assert.deepEqual(stat("shiny"), [1.25, 1.5, 2.5, 4]);
   assert.deepEqual(stat("eggMoves"), [0.5, 1, 2, 3]);
   for (const k of ["ivFloor", "shiny", "eggMoves", "winsToHatch"])
-    assert.deepEqual(stat(k), [...stat(k)].sort((a, b) => a - b), k); // never worse as rarity climbs
+    assert.deepEqual(
+      stat(k),
+      [...stat(k)].sort((a, b) => a - b),
+      k,
+    ); // never worse as rarity climbs
   assert.ok(TIERS.legendary.perfect >= 1);
   const p = player();
-  const needs = TIER_ORDER.map((t) => addEgg(p, { species: "Pidgey", tier: t, now: t0 }).needMs / DAY_MS);
+  const needs = TIER_ORDER.map(
+    (t) => addEgg(p, { species: "Pidgey", tier: t, now: t0 }).needMs / DAY_MS,
+  );
   assert.equal(needs[0], 1);
   assert.equal(needs[1], 3);
   assert.equal(needs[2], 5);
   assert.ok(needs[3] >= 7 && needs[3] <= 10, `${needs[3]}`);
-  const spread = new Set(Array.from({ length: 30 }, () => addEgg(player(), { species: "Pidgey", tier: "legendary", now: t0 }).needMs));
+  const spread = new Set(
+    Array.from(
+      { length: 30 },
+      () =>
+        addEgg(player(), { species: "Pidgey", tier: "legendary", now: t0 })
+          .needMs,
+    ),
+  );
   assert.ok(spread.size > 5, "legendary eggs vary between 7 and 10 days");
 });
 
 test("species: 72 first stages (the Gen II babies replace Pikachu, Clefairy and the like), no legendaries or Ditto, and reward eggs draw from matching pools", () => {
-  assert.equal(BASE_SPECIES.filter((n) => !isJohtoNative(n)).length, 72);
-  for (const baby of ["Pichu", "Cleffa", "Igglybuff", "Tyrogue", "Smoochum", "Elekid", "Magby"]) assert.ok(BASE_SPECIES.includes(baby), baby);
+  assert.equal(
+    BASE_SPECIES.filter((n) => !isJohtoNative(n) && !isHoennNative(n)).length,
+    72,
+  );
+  for (const baby of [
+    "Pichu",
+    "Cleffa",
+    "Igglybuff",
+    "Tyrogue",
+    "Smoochum",
+    "Elekid",
+    "Magby",
+  ])
+    assert.ok(BASE_SPECIES.includes(baby), baby);
   assert.equal(baseSpeciesOf("Raichu"), "Pichu");
-  assert.ok(!BASE_SPECIES.some((n) => ["Mewtwo", "Mew", "Articuno", "Ditto", "Venusaur"].includes(n)));
+  assert.ok(
+    !BASE_SPECIES.some((n) =>
+      ["Mewtwo", "Mew", "Articuno", "Ditto", "Venusaur"].includes(n),
+    ),
+  );
   for (const t of TIER_ORDER) assert.ok(SPECIES_BY_TIER[t].length >= 20, t);
   assert.equal(baseSpeciesOf("Venusaur"), "Bulbasaur");
   assert.equal(tierOfSpecies("Dragonite"), "rare");
@@ -58,7 +140,8 @@ test("species: 72 first stages (the Gen II babies replace Pikachu, Clefairy and 
 
 test("there is no limit on how many eggs you hold, and they never need to be in the team", () => {
   const p = player();
-  for (let i = 0; i < 40; i++) assert.ok(addEgg(p, { tier: "common", now: t0 }));
+  for (let i = 0; i < 40; i++)
+    assert.ok(addEgg(p, { tier: "common", now: t0 }));
   assert.equal(p.eggs.list.length, 40);
   assert.equal(grantRewards(p, { egg: "rare" }).egg, "rare");
   assert.equal(p.eggs.list.length, 41);
@@ -75,7 +158,8 @@ test("there is no limit on how many eggs you hold, and they never need to be in 
 test("incubators: one to start, more from Oak's projects, and the time is kept when an egg is taken out", () => {
   const p = player();
   assert.equal(incubatorSlots(p), 1);
-  const a = addEgg(p, { tier: "common", now: t0 }), b = addEgg(p, { tier: "common", now: t0 });
+  const a = addEgg(p, { tier: "common", now: t0 }),
+    b = addEgg(p, { tier: "common", now: t0 });
   incubateEgg(p, a.id, t0);
   assert.throws(() => incubateEgg(p, b.id, t0), /incubator/);
   assert.throws(() => incubateEgg(p, a.id, t0), /already/);
@@ -106,7 +190,18 @@ test("time and wins add together: wait, grind, or mix", () => {
   for (let i = 0; i < 99; i++) eggWin(p);
   assert.equal(ensureEggs(p, t0).list.length, 1);
   assert.ok(eggStatus(egg, t0).progress > 0.98);
-  recordResearch(p, { kind: "defeat", species: "Rattata", level: 3, area: "route-1", active: true, expeditionId: "x" }, t0);
+  recordResearch(
+    p,
+    {
+      kind: "defeat",
+      species: "Rattata",
+      level: 3,
+      area: "route-1",
+      active: true,
+      expeditionId: "x",
+    },
+    t0,
+  );
   assert.equal(ensureEggs(p, t0).list.length, 0, "the 100th win hatches it");
   // Mixed: half the wins plus half the time.
   ({ p, egg } = base());
@@ -119,7 +214,18 @@ test("time and wins add together: wait, grind, or mix", () => {
   eggWin(p);
   assert.equal(egg.winsDone, 0);
   incubateEgg(p, egg.id, t0);
-  recordResearch(p, { kind: "defeat", species: "Rattata", level: 3, area: "route-1", active: false, expeditionId: "y" }, t0);
+  recordResearch(
+    p,
+    {
+      kind: "defeat",
+      species: "Rattata",
+      level: 3,
+      area: "route-1",
+      active: false,
+      expeditionId: "y",
+    },
+    t0,
+  );
   assert.equal(egg.winsDone, 1);
   assert.equal(winCredit(egg), DAY_MS / 100);
 });
@@ -138,27 +244,41 @@ test("a hatchling is better the rarer the egg: stat floor, perfect stats, egg mo
     return { p, mon: hatchEgg(p, egg, t0), event: p.eggs.hatched.at(-1) };
   };
   for (let n = 0; n < 20; n++) {
-    const u = born("uncommon").mon, r = born("rare").mon, l = born("legendary").mon;
+    const u = born("uncommon").mon,
+      r = born("rare").mon,
+      l = born("legendary").mon;
     assert.ok(Object.values(u.ivs).every((v) => v >= TIERS.uncommon.ivFloor));
     assert.ok(Object.values(r.ivs).every((v) => v >= TIERS.rare.ivFloor));
     assert.ok(Object.values(l.ivs).every((v) => v >= TIERS.legendary.ivFloor));
-    assert.ok(Object.values(l.ivs).filter((v) => v === 31).length >= 2, "legendary eggs have 2 perfect stats");
+    assert.ok(
+      Object.values(l.ivs).filter((v) => v === 31).length >= 2,
+      "legendary eggs have 2 perfect stats",
+    );
   }
   const pool = eggMovesOf("Dratini");
   assert.ok(pool.length >= 3);
   const counts = TIER_ORDER.slice(1).map((t) => born(t).event.eggMoves.length);
   assert.deepEqual(counts, [1, 2, 3]);
   // Common eggs: a 50-50 chance of one egg move.
-  const commons = Array.from({ length: 400 }, () => born("common").event.eggMoves.length);
+  const commons = Array.from(
+    { length: 400 },
+    () => born("common").event.eggMoves.length,
+  );
   assert.ok(commons.every((n) => n === 0 || n === 1));
   const ones = commons.filter((n) => n === 1).length;
-  assert.ok(ones > 140 && ones < 260, `about half of common eggs know one: ${ones}/400`);
+  assert.ok(
+    ones > 140 && ones < 260,
+    `about half of common eggs know one: ${ones}/400`,
+  );
   const l = born("legendary");
   assert.equal(l.mon.moveIds.length, 4);
   assert.ok(l.event.eggMoves.every((n) => l.mon.moveIds.length && n));
   assert.ok(l.mon.learnedMoveIds.length >= 4);
   // Species with no egg moves just get none.
-  assert.equal(born("legendary", "Farfetch’d").event.eggMoves.length <= 3, true);
+  assert.equal(
+    born("legendary", "Farfetch’d").event.eggMoves.length <= 3,
+    true,
+  );
   // Shiny odds: count hatches over many tries with a boosted base chance.
   const odds = (tier) => {
     let n = 0;
@@ -169,7 +289,8 @@ test("a hatchling is better the rarer the egg: stat floor, perfect stats, egg mo
     }
     return n;
   };
-  const c = odds("common"), lg = odds("legendary");
+  const c = odds("common"),
+    lg = odds("legendary");
   assert.ok(lg > c, `legendary ${lg} should beat common ${c}`);
 });
 
@@ -193,7 +314,10 @@ test("a hatched egg is Lv. 5, registered in the Pokédex, and joins the collecti
 });
 
 test("who can breed: a male and a female of one species, or a Ditto with anything else", () => {
-  const m = mon("a", "Pidgeotto", "M"), f = mon("b", "Pidgeotto", "F"), r = mon("c", "Rattata", "M"), d = mon("d", "Ditto", "N");
+  const m = mon("a", "Pidgeotto", "M"),
+    f = mon("b", "Pidgeotto", "F"),
+    r = mon("c", "Rattata", "M"),
+    d = mon("d", "Ditto", "N");
   assert.equal(breedSpecies(m, f), "Pidgeotto");
   assert.equal(breedSpecies(m, r), null);
   assert.equal(breedSpecies(m, mon("e", "Pidgeotto", "M")), null);
@@ -204,7 +328,11 @@ test("who can breed: a male and a female of one species, or a Ditto with anythin
 
 test("the Day Care needs Oak's research, takes Pokémon out of the team, and gives them back", () => {
   const p = player();
-  p.party = [mon("a", "Pidgeotto", "M"), mon("b", "Pidgeotto", "F"), mon("c", "Rattata", "M")];
+  p.party = [
+    mon("a", "Pidgeotto", "M"),
+    mon("b", "Pidgeotto", "F"),
+    mon("c", "Rattata", "M"),
+  ];
   p.teamIds = ["a", "b", "c"];
   assert.throws(() => depositDaycare(p, "a", 0, t0), /research/);
   p.simulated = true;
@@ -222,20 +350,31 @@ test("the Day Care needs Oak's research, takes Pokémon out of the team, and giv
 
 test("Day Care Pokémon train while they are there", () => {
   const p = player({ simulated: true });
-  p.party = [mon("a", "Pidgeotto", "M", { level: 10 }), mon("c", "Rattata", "M")];
+  p.party = [
+    mon("a", "Pidgeotto", "M", { level: 10 }),
+    mon("c", "Rattata", "M"),
+  ];
   p.teamIds = ["c"];
   depositDaycare(p, "a", 0, t0);
   ensureEggs(p, t0 + 6 * HOUR);
   const a = p.party.find((c) => c.id === "a");
   assert.ok(a.level > 10 || a.xp > 0, "it gained experience");
-  assert.equal(p.party.find((c) => c.id === "c").xp, 0, "the one in the team did not");
+  assert.equal(
+    p.party.find((c) => c.id === "c").xp,
+    0,
+    "the one in the team did not",
+  );
 });
 
 test("a Day Care pair makes at most one egg, a small chance each real hour, and it waits to be collected", () => {
   const found = [];
   for (let n = 0; n < 40; n++) {
     const p = player({ trainerId: `b${n}`, simulated: true });
-    p.party = [mon("a", "Pidgeotto", "M"), mon("b", "Pidgeotto", "F", { nature: "Bold" }), mon("c", "Rattata", "M")];
+    p.party = [
+      mon("a", "Pidgeotto", "M"),
+      mon("b", "Pidgeotto", "F", { nature: "Bold" }),
+      mon("c", "Rattata", "M"),
+    ];
     p.teamIds = ["c"];
     depositDaycare(p, "a", 0, t0);
     depositDaycare(p, "b", 0, t0);
@@ -258,26 +397,47 @@ test("a Day Care pair makes at most one egg, a small chance each real hour, and 
     }
   }
   const total = found.reduce((a, b) => a + b, 0);
-  assert.ok(total > 10 && total < 40, `about 2% an hour over 48 hours: ${total}/40`);
+  assert.ok(
+    total > 10 && total < 40,
+    `about 2% an hour over 48 hours: ${total}/40`,
+  );
 });
 
 test("idle expeditions find an egg 4% to 6% of the time, of something from that place", () => {
   const trials = 4000;
-  let full = 0, short = 0;
+  let full = 0,
+    short = 0;
   for (let n = 0; n < trials; n++) {
-    const a = idleEggRoll(player({ simulated: true }), "forest", 24, `full${n}`, t0);
+    const a = idleEggRoll(
+      player({ simulated: true }),
+      "forest",
+      24,
+      `full${n}`,
+      t0,
+    );
     if (a) {
       full++;
       assert.equal(a.source, "idle");
       assert.ok(BASE_SPECIES.includes(a.species));
       assert.ok(TIER_ORDER.includes(a.tier));
     }
-    if (idleEggRoll(player({ simulated: true }), "forest", 1, `short${n}`, t0)) short++;
-    assert.equal(idleEggRoll(player({ simulated: true }), "forest", 0, `none${n}`, t0), null);
+    if (idleEggRoll(player({ simulated: true }), "forest", 1, `short${n}`, t0))
+      short++;
+    assert.equal(
+      idleEggRoll(player({ simulated: true }), "forest", 0, `none${n}`, t0),
+      null,
+    );
   }
-  assert.ok(full / trials > 0.05 && full / trials < 0.07, `a full run: ${full / trials}`);
-  assert.ok(short / trials > 0.035 && short / trials < 0.05, `a short run: ${short / trials}`);
-  const x = idleEggRoll(player({ simulated: true }), "forest", 24, "fixed", t0), y = idleEggRoll(player({ simulated: true }), "forest", 24, "fixed", t0);
+  assert.ok(
+    full / trials > 0.05 && full / trials < 0.07,
+    `a full run: ${full / trials}`,
+  );
+  assert.ok(
+    short / trials > 0.035 && short / trials < 0.05,
+    `a short run: ${short / trials}`,
+  );
+  const x = idleEggRoll(player({ simulated: true }), "forest", 24, "fixed", t0),
+    y = idleEggRoll(player({ simulated: true }), "forest", 24, "fixed", t0);
   assert.equal(x?.species, y?.species);
 });
 
@@ -285,12 +445,19 @@ test("surprise eggs are mostly common and rarer ones are, well, rarer; badges nu
   const tally = (badges) => {
     const t = { common: 0, uncommon: 0, rare: 0, legendary: 0 };
     let seed = 7;
-    const rand = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
-    for (let i = 0; i < 20000; i++) t[rollTier({ badges: Array(badges).fill("b") }, rand)]++;
+    const rand = () =>
+      (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+    for (let i = 0; i < 20000; i++)
+      t[rollTier({ badges: Array(badges).fill("b") }, rand)]++;
     return t;
   };
-  const none = tally(0), all = tally(8);
-  assert.ok(none.common > none.uncommon && none.uncommon > none.rare && none.rare > none.legendary);
+  const none = tally(0),
+    all = tally(8);
+  assert.ok(
+    none.common > none.uncommon &&
+      none.uncommon > none.rare &&
+      none.rare > none.legendary,
+  );
   assert.ok(all.legendary > none.legendary && all.common < none.common);
 });
 
@@ -317,8 +484,19 @@ test("eggs work through the guest game: incubate, take out, and a hatch pops up 
   const store = { getItem: () => raw || null, setItem: (k, v) => (raw = v) };
   const c = createGuestClient(store);
   c.start("Bulbasaur");
-  const edit = (fn) => { const d = JSON.parse(raw); fn(d); raw = JSON.stringify(d); };
-  edit((d) => { ensureEggState(d.player); addEgg(d.player, { species: "Rattata", tier: "common", now: Date.now() - 2 * DAY_MS }); });
+  const edit = (fn) => {
+    const d = JSON.parse(raw);
+    fn(d);
+    raw = JSON.stringify(d);
+  };
+  edit((d) => {
+    ensureEggState(d.player);
+    addEgg(d.player, {
+      species: "Rattata",
+      tier: "common",
+      now: Date.now() - 2 * DAY_MS,
+    });
+  });
   const id = JSON.parse(raw).player.eggs.list[0].id;
   assert.equal(c.api("me", undefined).eggs.list.length, 1);
   c.api("eggs/incubate", { id });
@@ -327,21 +505,38 @@ test("eggs work through the guest game: incubate, take out, and a hatch pops up 
   assert.equal(JSON.parse(raw).player.eggs.list[0].since, null);
   assert.throws(() => c.api("eggs/remove", { id }), /not in an incubator/);
   c.api("eggs/incubate", { id });
-  edit((d) => { d.player.eggs.list[0].since = Date.now() - 2 * DAY_MS; });
+  edit((d) => {
+    d.player.eggs.list[0].since = Date.now() - 2 * DAY_MS;
+  });
   const hatched = c.api("me", undefined);
   assert.equal(hatched.eggs.list.length, 0);
   assert.equal(hatched.eggs.hatched.length, 1);
-  assert.equal(hatched.party.some((m) => m.hatched), true);
-  const after = c.api("eggs/seen", { eventId: hatched.eggs.hatched[0].eventId });
+  assert.equal(
+    hatched.party.some((m) => m.hatched),
+    true,
+  );
+  const after = c.api("eggs/seen", {
+    eventId: hatched.eggs.hatched[0].eventId,
+  });
   assert.equal(after.eggs.hatched.length, 0);
 });
 
 test("eggs can be sold to Professor Oak for research by rarity, but never bought", async () => {
   const { SELL_VALUE, sellEgg } = await import("../shared/eggs.js");
-  assert.deepEqual(TIER_ORDER.map((t) => SELL_VALUE[t]), [100, 300, 800, 2500]);
-  assert.ok(TIER_ORDER.every((t, i) => i === 0 || SELL_VALUE[t] > SELL_VALUE[TIER_ORDER[i - 1]]), "rarer sells for more");
+  assert.deepEqual(
+    TIER_ORDER.map((t) => SELL_VALUE[t]),
+    [100, 300, 800, 2500],
+  );
+  assert.ok(
+    TIER_ORDER.every(
+      (t, i) => i === 0 || SELL_VALUE[t] > SELL_VALUE[TIER_ORDER[i - 1]],
+    ),
+    "rarer sells for more",
+  );
   const p = player();
-  const eggs = TIER_ORDER.map((t) => addEgg(p, { species: "Pidgey", tier: t, now: t0 }));
+  const eggs = TIER_ORDER.map((t) =>
+    addEgg(p, { species: "Pidgey", tier: t, now: t0 }),
+  );
   incubateEgg(p, eggs[3].id, t0); // an egg in an incubator can be sold too
   let research = p.research;
   for (const [i, egg] of eggs.entries()) {
@@ -378,15 +573,33 @@ test("simulated accounts get two eggs of every rarity once", async () => {
 });
 
 test("reorderEggs puts waiting eggs in order and swapEgg trades slots", async () => {
-  const { reorderEggs, swapEgg, incubateEgg, ensureEggState } = await import("../shared/eggs.js");
-  const p = { name: "t", eggs: { list: [], counter: 0, breed: { key: null }, hatched: [] }, projects: {} };
-  const mk = (id, tier = "common") => ({ id, tier, since: null, needMs: 1e9, doneMs: 0, winsDone: 0 });
+  const { reorderEggs, swapEgg, incubateEgg, ensureEggState } =
+    await import("../shared/eggs.js");
+  const p = {
+    name: "t",
+    eggs: { list: [], counter: 0, breed: { key: null }, hatched: [] },
+    projects: {},
+  };
+  const mk = (id, tier = "common") => ({
+    id,
+    tier,
+    since: null,
+    needMs: 1e9,
+    doneMs: 0,
+    winsDone: 0,
+  });
   p.eggs.list = [mk("a"), mk("b"), mk("c"), mk("d")];
   reorderEggs(p, ["c", "a", "b", "d"]);
-  assert.deepEqual(ensureEggState(p).list.map((e) => e.id), ["c", "a", "b", "d"]);
+  assert.deepEqual(
+    ensureEggState(p).list.map((e) => e.id),
+    ["c", "a", "b", "d"],
+  );
   incubateEgg(p, "c");
   reorderEggs(p, ["d", "b", "a"]);
-  assert.deepEqual(p.eggs.list.map((e) => e.id), ["c", "d", "b", "a"]);
+  assert.deepEqual(
+    p.eggs.list.map((e) => e.id),
+    ["c", "d", "b", "a"],
+  );
   swapEgg(p, "d", "c");
   assert.equal(p.eggs.list.find((e) => e.id === "d").since != null, true);
   assert.equal(p.eggs.list.find((e) => e.id === "c").since, null);
@@ -395,7 +608,11 @@ test("reorderEggs puts waiting eggs in order and swapEgg trades slots", async ()
 
 test("the next Day Care egg time is known ahead and matches what the tick makes", () => {
   const p = player({ simulated: true, trainerId: "next1" });
-  p.party = [mon("a", "Pidgeotto", "M"), mon("b", "Pidgeotto", "F"), mon("c", "Rattata", "M")];
+  p.party = [
+    mon("a", "Pidgeotto", "M"),
+    mon("b", "Pidgeotto", "F"),
+    mon("c", "Rattata", "M"),
+  ];
   p.teamIds = ["c"];
   depositDaycare(p, "a", 0, t0);
   depositDaycare(p, "b", 0, t0);
@@ -403,12 +620,16 @@ test("the next Day Care egg time is known ahead and matches what the tick makes"
   daycareTick(p, t0 + HOUR);
   const next = daycareNextEgg(p, 0, t0 + HOUR, 24 * 14);
   assert.ok(next, "an egg is due within two weeks");
-  assert.equal(next.species, "Pidgeotto");
+  assert.equal(next.species, "Pidgey");
   daycareTick(p, next.at - HOUR);
   assert.equal(p.daycare.pairs[0].egg, null);
   daycareTick(p, next.at + 1000);
   assert.ok(p.daycare.pairs[0].egg, "the egg appears at the predicted hour");
-  assert.equal(daycareNextEgg(p, 0, next.at + 1000), null, "none predicted while one is waiting");
+  assert.equal(
+    daycareNextEgg(p, 0, next.at + 1000),
+    null,
+    "none predicted while one is waiting",
+  );
 });
 
 test("Oak's egg quests: luck raises rarity a little, incubator grades hatch faster", async () => {
@@ -429,22 +650,37 @@ test("Oak's egg quests: luck raises rarity a little, incubator grades hatch fast
   const slow = eggStatus(egg, t0 + egg.needMs / 2 + 1000, 1).progress,
     fast = eggStatus(egg, t0 + egg.needMs / 2 + 1000, 2);
   assert.ok(slow < 1 && fast.ready);
-  assert.ok(Math.abs(eggStatus(egg, t0, 2).timeReadyAt - (t0 + egg.needMs / 2)) < 1000);
+  assert.ok(
+    Math.abs(eggStatus(egg, t0, 2).timeReadyAt - (t0 + egg.needMs / 2)) < 1000,
+  );
   // Luck shifts the odds slightly and never past level 3.
   const count = (luck) => {
     const q = player({ trainerId: `luck${luck}` });
     q.eggs = { list: [], counter: 0, breed: {}, hatched: [], luck };
     let hits = 0;
-    for (let n = 0; n < 20000; n++) if (rollTier(q, Math.random) !== "common") hits++;
+    for (let n = 0; n < 20000; n++)
+      if (rollTier(q, Math.random) !== "common") hits++;
     return hits / 20000;
   };
-  assert.ok(count(3) > count(0) + 0.03, "level 3 adds roughly 4.5 + 3 + 1.2 points");
+  assert.ok(
+    count(3) > count(0) + 0.03,
+    "level 3 adds roughly 4.5 + 3 + 1.2 points",
+  );
   assert.equal(eggLuck({ eggs: { luck: 9 } }), 3);
   // Both quests are long: they need many hatches.
-  const study = CHAINS.find((c) => c.id === "eggstudy"), trials = CHAINS.find((c) => c.id === "incubatortrials");
-  assert.deepEqual(study.steps.map((s) => s.rewards.eggLuck), [1, 2, 3]);
-  assert.deepEqual(trials.steps.map((s) => s.rewards.incubator), [1, 2]);
-  assert.ok(study.steps.at(-1).target >= 100 && trials.steps.at(-1).target >= 25);
+  const study = CHAINS.find((c) => c.id === "eggstudy"),
+    trials = CHAINS.find((c) => c.id === "incubatortrials");
+  assert.deepEqual(
+    study.steps.map((s) => s.rewards.eggLuck),
+    [1, 2, 3],
+  );
+  assert.deepEqual(
+    trials.steps.map((s) => s.rewards.incubator),
+    [1, 2],
+  );
+  assert.ok(
+    study.steps.at(-1).target >= 100 && trials.steps.at(-1).target >= 25,
+  );
 });
 
 test("hatching counts toward Oak's egg quests, rare and legendary separately", () => {
@@ -455,7 +691,9 @@ test("hatching counts toward Oak's egg quests, rare and legendary separately", (
     e.needMs = 1;
     return e;
   };
-  mk("common"); mk("rare"); mk("legendary");
+  mk("common");
+  mk("rare");
+  mk("legendary");
   ensureEggs(p, t0 + HOUR);
   assert.equal(p.eggs.hatchedTotal, 3);
   assert.equal(p.eggs.hatchedRare, 2);
@@ -465,14 +703,21 @@ test("test tools: skip time hatches and trains, and only work on simulated accou
   const { runTestTool } = await import("../shared/test-tools.js");
   const { depositDaycare } = await import("../shared/eggs.js");
   const p = player({ simulated: true, trainerId: "tt1" });
-  p.party = [mon("a", "Pidgeotto", "M", { level: 10 }), mon("b", "Pidgeotto", "F"), mon("c", "Rattata", "M")];
+  p.party = [
+    mon("a", "Pidgeotto", "M", { level: 10 }),
+    mon("b", "Pidgeotto", "F"),
+    mon("c", "Rattata", "M"),
+  ];
   p.teamIds = ["c"];
   depositDaycare(p, "a", 0, t0);
   depositDaycare(p, "b", 0, t0);
   const egg = addEgg(p, { tier: "common", now: Date.now(), rand: () => 0.5 });
   incubateEgg(p, egg.id, Date.now());
   assert.match(runTestTool(p, "skip-time", { hours: 72 }), /3 days/);
-  assert.ok(p.party.find((c) => c.id === "a").level > 10, "the Day Care trained while time passed");
+  assert.ok(
+    p.party.find((c) => c.id === "a").level > 10,
+    "the Day Care trained while time passed",
+  );
   assert.ok(p.eggs.hatched.length >= 1, "the incubating egg hatched");
   assert.match(runTestTool(p, "daycare-egg"), /ready to collect/);
   assert.ok(p.daycare.pairs[0].egg);
@@ -481,49 +726,119 @@ test("test tools: skip time hatches and trains, and only work on simulated accou
   const e2 = addEgg(p, { tier: "rare", now: Date.now(), rand: () => 0.5 });
   incubateEgg(p, e2.id, Date.now());
   runTestTool(p, "hatch-shiny");
-  assert.ok(p.party.some((c) => c.shiny), "a shiny hatched");
-  assert.throws(() => runTestTool({ ...p, simulated: false }, "add-eggs"), /Simulated/);
+  assert.ok(
+    p.party.some((c) => c.shiny),
+    "a shiny hatched",
+  );
+  assert.throws(
+    () => runTestTool({ ...p, simulated: false }, "add-eggs"),
+    /Simulated/,
+  );
 });
 
 test("an egg placed in the second incubator stays there, and swapping keeps the slot", () => {
   const p = player({ simulated: true });
-  const mk = (id) => ({ id, tier: "common", since: null, needMs: 1e12, doneMs: 0, winsDone: 0 });
-  p.eggs = { list: [mk("a"), mk("b"), mk("c")], counter: 3, breed: {}, hatched: [] };
+  const mk = (id) => ({
+    id,
+    tier: "common",
+    since: null,
+    needMs: 1e12,
+    doneMs: 0,
+    winsDone: 0,
+  });
+  p.eggs = {
+    list: [mk("a"), mk("b"), mk("c")],
+    counter: 3,
+    breed: {},
+    hatched: [],
+  };
   incubateEgg(p, "a", t0, 1);
-  assert.equal(p.eggs.list.find((e) => e.id === "a").slot, 1, "slot 2 holds it; slot 1 stays empty");
+  assert.equal(
+    p.eggs.list.find((e) => e.id === "a").slot,
+    1,
+    "slot 2 holds it; slot 1 stays empty",
+  );
   incubateEgg(p, "b", t0);
-  assert.equal(p.eggs.list.find((e) => e.id === "b").slot, 0, "with no slot given, the first free one is used");
+  assert.equal(
+    p.eggs.list.find((e) => e.id === "b").slot,
+    0,
+    "with no slot given, the first free one is used",
+  );
   assert.throws(() => incubateEgg(p, "c", t0, 1), /in use/);
   removeEgg(p, "a", t0 + HOUR);
   assert.equal(p.eggs.list.find((e) => e.id === "a").slot, undefined);
   incubateEgg(p, "a", t0 + HOUR, 2);
   swapEgg(p, "c", "a", t0 + 2 * HOUR);
-  assert.equal(p.eggs.list.find((e) => e.id === "c").slot, 2, "the swapped egg takes the slot of the one it replaced");
+  assert.equal(
+    p.eggs.list.find((e) => e.id === "c").slot,
+    2,
+    "the swapped egg takes the slot of the one it replaced",
+  );
   // An older save (incubating eggs with no slot) gets slots in list order.
   const old = player({ simulated: true });
-  old.eggs = { list: [{ ...mk("x"), since: t0 }, { ...mk("y"), since: t0 }], counter: 2, breed: {}, hatched: [], testSeeded: true };
+  old.eggs = {
+    list: [
+      { ...mk("x"), since: t0 },
+      { ...mk("y"), since: t0 },
+    ],
+    counter: 2,
+    breed: {},
+    hatched: [],
+    testSeeded: true,
+  };
   ensureEggs(old, t0 + 1000);
-  assert.deepEqual(old.eggs.list.map((e) => e.slot), [0, 1]);
+  assert.deepEqual(
+    old.eggs.list.map((e) => e.slot),
+    [0, 1],
+  );
 });
 
 test("Johto's own species are never given as eggs until Johto is open", () => {
-  const closed = player(), open = { ...player(), regionsOpen: ["johto"] };
-  for (let i = 0; i < 400; i++) assert.ok(!isJohtoNative(addEgg(closed, { tier: "common", now: t0 }).species));
-  assert.ok(!speciesAvailable(closed, "Chikorita") && speciesAvailable(open, "Chikorita") && speciesAvailable(closed, "Pidgey"));
+  const closed = player(),
+    open = { ...player(), regionsOpen: ["johto"] };
+  for (let i = 0; i < 400; i++)
+    assert.ok(
+      !isJohtoNative(addEgg(closed, { tier: "common", now: t0 }).species),
+    );
+  assert.ok(
+    !speciesAvailable(closed, "Chikorita") &&
+      speciesAvailable(open, "Chikorita") &&
+      speciesAvailable(closed, "Pidgey"),
+  );
   const seen = new Set();
-  for (let i = 0; i < 600; i++) seen.add(isJohtoNative(addEgg(open, { tier: "common", now: t0 }).species));
+  for (let i = 0; i < 600; i++)
+    seen.add(isJohtoNative(addEgg(open, { tier: "common", now: t0 }).species));
   assert.ok(seen.has(true), "an opened Johto offers its own species");
 });
 
 test("the Day Care's first slot is for a male, the second for a female, and a Ditto fits either", () => {
   const p = player();
   p.simulated = true;
-  p.party = [mon("m", "Pidgeotto", "M"), mon("f", "Pidgeotto", "F"), mon("d", "Ditto", "N"), mon("r", "Rattata", "M"), mon("x", "Rattata", "F"), mon("k", "Rattata", "F")];
+  p.party = [
+    mon("m", "Pidgeotto", "M"),
+    mon("f", "Pidgeotto", "F"),
+    mon("d", "Ditto", "N"),
+    mon("r", "Rattata", "M"),
+    mon("x", "Rattata", "F"),
+    mon("k", "Rattata", "F"),
+  ];
   p.teamIds = ["m", "f", "d", "r", "x", "k"];
   const pair = ensureDaycare(p).pairs[0];
-  assert.match(daycareSlotBlock(p, pair, "a", p.party[1]), /male/, "a female cannot take the male slot");
-  assert.match(daycareSlotBlock(p, pair, "b", p.party[0]), /female/, "a male cannot take the female slot");
-  assert.equal(daycareSlotBlock(p, pair, "a", p.party[2]), null, "a Ditto takes either");
+  assert.match(
+    daycareSlotBlock(p, pair, "a", p.party[1]),
+    /male/,
+    "a female cannot take the male slot",
+  );
+  assert.match(
+    daycareSlotBlock(p, pair, "b", p.party[0]),
+    /female/,
+    "a male cannot take the female slot",
+  );
+  assert.equal(
+    daycareSlotBlock(p, pair, "a", p.party[2]),
+    null,
+    "a Ditto takes either",
+  );
   assert.equal(daycareSlotBlock(p, pair, "b", p.party[2]), null);
   assert.throws(() => depositDaycare(p, "f", 0, t0, "a"), /male/);
   assert.throws(() => depositDaycare(p, "m", 0, t0, "b"), /female/);
@@ -536,10 +851,18 @@ test("the Day Care's first slot is for a male, the second for a female, and a Di
   // Next to a Ditto any Pokémon fits, in either slot.
   const q = player();
   q.simulated = true;
-  q.party = [mon("d", "Ditto", "N"), mon("r", "Rattata", "M"), mon("s", "Rattata", "M"), mon("t", "Rattata", "F")];
+  q.party = [
+    mon("d", "Ditto", "N"),
+    mon("r", "Rattata", "M"),
+    mon("s", "Rattata", "M"),
+    mon("t", "Rattata", "F"),
+  ];
   q.teamIds = ["d", "r", "s", "t"];
   depositDaycare(q, "d", 0, t0, "a");
-  assert.equal(daycareSlotBlock(q, ensureDaycare(q).pairs[0], "b", q.party[1]), null);
+  assert.equal(
+    daycareSlotBlock(q, ensureDaycare(q).pairs[0], "b", q.party[1]),
+    null,
+  );
   depositDaycare(q, "r", 0, t0, "b");
   assert.equal(q.daycare.pairs[0].b, "r");
 });

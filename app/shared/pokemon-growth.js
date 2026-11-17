@@ -46,6 +46,9 @@ export function evolvePokemon(p, c, target, evolutions, encounter) {
   c.moveIds ??= ownedMoves(c);
   c.learnedMoveIds ??= [...c.moveIds];
   c.species = target;
+  c.ability =
+    speciesData(target).abilities[c.abilitySlot || 0] ||
+    speciesData(target).abilities[0];
   c.xp = Math.floor(progress * experienceNeeded(c));
   learnAtLevel(c);
   const event = {
@@ -65,6 +68,41 @@ export function evolvePokemon(p, c, target, evolutions, encounter) {
       ...event,
       eventId: (p.evolutionSequence = (p.evolutionSequence || 0) + 1),
     });
+  }
+  // Emerald copies the newly evolved Ninjask when the party has a free slot.
+  // Unlike later games, Emerald does not require or consume a Poké Ball.
+  if (
+    p &&
+    from === "Nincada" &&
+    target === "Ninjask" &&
+    (p.teamIds || []).length < 6
+  ) {
+    const shedinja = structuredClone(c);
+    shedinja.id = crypto.randomUUID();
+    shedinja.species = "Shedinja";
+    shedinja.gender = "N";
+    shedinja.abilitySlot = 0;
+    shedinja.ability = "Wonder Guard";
+    shedinja.heldItem = null;
+    delete shedinja.nickname;
+    delete shedinja.cond;
+    p.party.push(shedinja);
+    (p.teamIds ??= []).push(shedinja.id);
+    registerDex(p, "Shedinja", true);
+    const extra = {
+      id: shedinja.id,
+      from: "Nincada",
+      to: "Shedinja",
+      level: c.level,
+      shiny: !!c.shiny,
+      appeared: true,
+    };
+    evolutions?.push({ ...extra, encounter });
+    (p.evolutionEvents ??= []).push({
+      ...extra,
+      eventId: (p.evolutionSequence = (p.evolutionSequence || 0) + 1),
+    });
+    logMoment(p, "evolve", { from, to: "Shedinja", shiny: !!shedinja.shiny });
   }
 }
 
@@ -108,7 +146,8 @@ export function gainExperience(
     // Friendship grows with each level (only on the live Pokémon; idle replays its EXP there).
     if (p) adjustFriendship(c, "levelUp");
     learnAtLevel(c);
-    const evolution = allowEvolution && levelUpEvolution(c, localHour(Date.now(), p?.tzOffset));
+    const evolution =
+      allowEvolution && levelUpEvolution(c, localHour(Date.now(), p?.tzOffset));
     if (evolution) evolvePokemon(p, c, evolution.target, evolutions, encounter);
   }
   if (c.level >= 100) c.xp = 0;
@@ -119,32 +158,69 @@ export function gainExperience(
 export const FRIENDSHIP_EVOLUTION = 220;
 // Gen 3 stat formula pieces needed to compare Attack and Defense (Tyrogue's three evolutions).
 const NATURE_STATS = {
-  Lonely: ["atk", "def"], Brave: ["atk", "spe"], Adamant: ["atk", "spa"], Naughty: ["atk", "spd"],
-  Bold: ["def", "atk"], Relaxed: ["def", "spe"], Impish: ["def", "spa"], Lax: ["def", "spd"],
-  Timid: ["spe", "atk"], Hasty: ["spe", "def"], Jolly: ["spe", "spa"], Naive: ["spe", "spd"],
-  Modest: ["spa", "atk"], Mild: ["spa", "def"], Quiet: ["spa", "spe"], Rash: ["spa", "spd"],
-  Calm: ["spd", "atk"], Gentle: ["spd", "def"], Sassy: ["spd", "spe"], Careful: ["spd", "spa"],
+  Lonely: ["atk", "def"],
+  Brave: ["atk", "spe"],
+  Adamant: ["atk", "spa"],
+  Naughty: ["atk", "spd"],
+  Bold: ["def", "atk"],
+  Relaxed: ["def", "spe"],
+  Impish: ["def", "spa"],
+  Lax: ["def", "spd"],
+  Timid: ["spe", "atk"],
+  Hasty: ["spe", "def"],
+  Jolly: ["spe", "spa"],
+  Naive: ["spe", "spd"],
+  Modest: ["spa", "atk"],
+  Mild: ["spa", "def"],
+  Quiet: ["spa", "spe"],
+  Rash: ["spa", "spd"],
+  Calm: ["spd", "atk"],
+  Gentle: ["spd", "def"],
+  Sassy: ["spd", "spe"],
+  Careful: ["spd", "spa"],
 };
 function battleStat(c, key) {
   const base = speciesData(c.species).baseStats[key],
     iv = c.ivs?.[key] ?? 31,
     ev = c.evs?.[key] ?? 0,
-    core = Math.floor(((2 * base + iv + Math.floor(ev / 4)) * Math.min(100, c.level)) / 100) + 5,
+    core =
+      Math.floor(
+        ((2 * base + iv + Math.floor(ev / 4)) * Math.min(100, c.level)) / 100,
+      ) + 5,
     [plus, minus] = NATURE_STATS[c.nature] || [];
-  return Math.floor(core * (plus === key && minus !== key ? 1.1 : minus === key && plus !== key ? 0.9 : 1));
+  return Math.floor(
+    core *
+      (plus === key && minus !== key
+        ? 1.1
+        : minus === key && plus !== key
+          ? 0.9
+          : 1),
+  );
 }
 /**
  * The evolution a level-up causes, if any: a level, a friendship of 220+ (any time, by day or by night) or Tyrogue's
  * Attack-versus-Defense rule. `hour` is the phone's clock hour (only day/night evolutions read it).
  */
 export function levelUpEvolution(c, hour = new Date().getHours()) {
+  if (c.heldItem === "everstone") return undefined;
   const friendly = friendshipOf(c) >= FRIENDSHIP_EVOLUTION;
   return speciesData(c.species)?.evolutions.find((e) => {
     if (!evolutionLive(e)) return false;
     const level = c.level >= Number(e.parameter);
     switch (e.method) {
       case "level":
+      case "level_ninjask":
         return level;
+      case "level_silcoon":
+        return (
+          level && c.personality != null && (c.personality >>> 16) % 10 <= 4
+        );
+      case "level_cascoon":
+        return (
+          level && c.personality != null && (c.personality >>> 16) % 10 > 4
+        );
+      case "beauty":
+        return (c.beauty || 0) >= Number(e.parameter);
       case "friendship":
         return friendly;
       case "friendship_day":
@@ -168,7 +244,10 @@ export function evolutionFor(c, item) {
     (e) =>
       evolutionLive(e) &&
       ((e.method === "item" && e.parameter === item) ||
-        (e.method === "trade" && item === "linking_cord")),
+        (e.method === "trade" && item === "linking_cord") ||
+        (e.method === "trade_item" &&
+          item === "linking_cord" &&
+          c.heldItem === e.parameter.replaceAll("_", ""))),
   );
 }
 

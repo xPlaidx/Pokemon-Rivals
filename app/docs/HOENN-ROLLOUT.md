@@ -8,7 +8,7 @@ Approved November 17, 2026. Follow the Johto integration process, with the pinne
 | 2 | Connect the 76 imported destinations, encounter tables/methods, progression gates, active/idle encounters and location imagery | Complete, Beta 0.1.67 (173), GitHub and Edith verified |
 | 3 | Unlock after Johto Champion, Oak introduction, starter selection, Brendan/May portraits, trainer ceiling 150 and regional badge/level-cap progression | Complete, Beta 0.1.68 (174), GitHub and Edith verified |
 | 4 | Gym trainers/leaders, rivals, Elite Four, Wallace and Steven with Emerald teams, moves, items, rewards and progression, using singles | Complete, Beta 0.1.70 (176), GitHub and Edith verified |
-| 5 | Wurmple split, Nincada/Shedinja acquisition, Feebas Beauty, incense breeding, Hoenn egg families and reward eligibility, Castform weather forms, Hoenn items/HMs | Awaiting go-ahead |
+| 5 | Wurmple split, Nincada/Shedinja acquisition, Feebas Beauty, incense breeding, Hoenn egg families and reward eligibility, Castform weather forms, Hoenn items/HMs | Implemented, final release verification in progress |
 | 6 | Complete regional art, regional Pokédex, research/journal objectives and Home next-goal guidance | Awaiting go-ahead |
 | 7 | End-to-end region journey, encounters, evolution cases, save compatibility, restrictions and final release | Awaiting go-ahead |
 
@@ -78,3 +78,16 @@ Step 3 is complete and verified in Beta 0.1.68 (174), source 3d61de1, with 439 p
 - Beta 0.1.70 (176), source `3db9a895cbfd3619de8e30accec508ea1586a9ab`, is published on GitHub and Edith. IPA SHA-256 `340ebeb2c1d3b4c46dfb044169ed5eb36c25c00fe08217486b951476bc49fa2b`; all 3,840 bundled web files match the release build. Server package is prepared, not deployed.
 
 Step 4 is complete. Step 5 requires Jared's explicit go-ahead. Double battles remain deferred.
+
+
+## Step 5 implementation, November 17, 2026
+
+- Wurmple persists a 32-bit personality once, including migration of older Wurmple. Its upper word modulo 10 determines Silcoon/Cascoon at level 7. Other species retain their existing RNG draws so seeded Kanto idle sessions remain stable.
+- Nincada evolves into Ninjask at level 20. With a free current party slot, a distinct Shedinja appears once, copying traits/moves/shininess with Wonder Guard, genderless identity, no held item/nickname and healthy 1 HP. Emerald’s CreateShedinja requires no Poké Ball. Active, candy and authoritative idle replay share this path. Day Care training never evolves Pokémon.
+- Approved Rivals adaptation: Beauty Treats cost ₽1,000, raise Feebas Beauty by 40 to 255 and are spent through the existing growth-item UI/API. Milotic requires Beauty >=170 and a subsequent level-up, as Emerald does. This does not implement contests or Pokéblock blending.
+- Imported Emerald egg groups exclude legends/Unown from eggs and undiscovered parents from breeding. Hoenn reward families are region-gated; Marill/Wobbuffet rewards retain their pre-Hoenn identity/tiers. Sea/Lax Incense on either parent yields Azurill/Wynaut, otherwise Marill/Wobbuffet; offspring is fixed at egg creation and retained at collection. Existing Rivals same-species/Ditto compatibility, parent-nature inheritance, egg tiers/timing and egg moves remain.
+- Forecast/Weather Ball use both engines’ Gen III rules. Original sunny/rainy/snowy front/back and shiny sprites plus source item art have pinned input/output hashes. Weather/form narration and HUD/cry identity support form changes without ball send-outs. Owned Castform remains its normal species outside battle.
+- Added region-gated Sea/Lax Incense, Deep Sea Tooth/Scale, Soul Dew, White/Mental Herb, Everstone, Beauty Treat and HM08 Dive. Non-cartridge Mart prices are Rivals choices. Clamperl uses a Linking Cord while holding Tooth/Scale, consuming both evolution items. Hoenn badges grant its field HMs using shared move IDs, with Mind granting Dive. Earlier regional stock/HMs remain intact.
+- Mechanics and real account API checks cover evolution thresholds, slot limits, no equipment cloning, save migration/reload, no-spend rejection, duplicate idle settlement, incense collection, egg exclusions, regional stock/HMs, both battle engines’ weather types/Weather Ball power and source art hashes. Production iPhone-sized browser checks passed Beauty detail/use/stock/reload, held item art and all 12 form sprite URLs without page errors or missing assets. Simulator compilation passed; launch timed out and native runtime is not claimed.
+
+Step 6 remains unstarted. Double battles remain deferred. Final release/test evidence is recorded in BUILD-STATUS.md.

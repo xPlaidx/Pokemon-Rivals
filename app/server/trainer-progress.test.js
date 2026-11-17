@@ -73,11 +73,11 @@ test("Trainer rewards use real quest claims/exploration, cap at Lv. 50 per regio
   const q = ensureResearch(p);
   q.daily.picks = ["explore", "catch", "defeat", "water"];
   claimResearch(p, { period: "daily", key: q.daily.key, id: "explore" });
-  assert.equal(p.trainer.xp, 117); // 50 for the claim plus the goal's 17 research
+  assert.equal(p.trainer.xp, 115); // 50 for the claim plus the goal's 15 research
   assert.throws(() =>
     claimResearch(p, { period: "daily", key: q.daily.key, id: "explore" }),
   );
-  assert.equal(p.trainer.xp, 117);
+  assert.equal(p.trainer.xp, 115);
   for (let level = 1; level <= 50; level++) {
     p.trainer.xp = trainerThreshold(level);
     assert.equal(trainerLevel(p), level);

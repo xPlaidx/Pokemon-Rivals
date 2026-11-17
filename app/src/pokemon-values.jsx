@@ -40,24 +40,24 @@ export function PokemonValues({
   const friendship = friendshipOf(c);
   const inspect = (m) => setMove(m);
   const hearts = (
-        <div
-          className="friendship-hearts"
-          role="img"
-          aria-label={`Friendship ${friendship} of 255. ${friendshipMood(friendship)}`}
-        >
-          {Array.from({ length: 5 }, (_, i) => (
-            <span className="friendship-heart" key={i} aria-hidden="true">
-              <Icon name="heart" size={18} />
-              <span
-                style={{
-                  width: `${Math.min(100, Math.max(0, ((friendship / 255) * 5 - i) * 100))}%`,
-                }}
-              >
-                <Icon name="heart" size={18} />
-              </span>
-            </span>
-          ))}
-        </div>
+    <div
+      className="friendship-hearts"
+      role="img"
+      aria-label={`Friendship ${friendship} of 255. ${friendshipMood(friendship)}`}
+    >
+      {Array.from({ length: 5 }, (_, i) => (
+        <span className="friendship-heart" key={i} aria-hidden="true">
+          <Icon name="heart" size={18} />
+          <span
+            style={{
+              width: `${Math.min(100, Math.max(0, ((friendship / 255) * 5 - i) * 100))}%`,
+            }}
+          >
+            <Icon name="heart" size={18} />
+          </span>
+        </span>
+      ))}
+    </div>
   );
   const pokerusActive = c.pokerus && Date.now() < c.pokerus.until;
   return (
@@ -91,10 +91,24 @@ export function PokemonValues({
                 stroke="currentColor"
                 strokeWidth="1.8"
                 strokeLinecap="round"
-                aria-label={pokerusActive ? "Pokérus: infected, double EVs" : "Pokérus: cured, still double EVs"}
+                aria-label={
+                  pokerusActive
+                    ? "Pokérus: infected, double EVs"
+                    : "Pokérus: cured, still double EVs"
+                }
               >
-                <title>{pokerusActive ? "Pokérus: infected, double EVs" : "Pokérus: cured, still double EVs"}</title>
-                <circle cx="12" cy="12" r="5" fill="currentColor" stroke="none" />
+                <title>
+                  {pokerusActive
+                    ? "Pokérus: infected, double EVs"
+                    : "Pokérus: cured, still double EVs"}
+                </title>
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="5"
+                  fill="currentColor"
+                  stroke="none"
+                />
                 <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
               </svg>
             )}
@@ -161,6 +175,9 @@ export function PokemonValues({
           // A traded Pokémon keeps its first trainer's name (c.ot).
           ["Trainer", c.ot || owner],
           ["Friendship", hearts],
+          ...(c.species === "Feebas"
+            ? [["Beauty", `${c.beauty || 0}/255`]]
+            : []),
           ["Caught in", caughtRegion(c).replace(/^./, (x) => x.toUpperCase())],
           ...(!onHeldItem
             ? [["Held item", ITEMS[c.heldItem]?.name || "None"]]

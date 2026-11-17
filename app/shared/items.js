@@ -14,12 +14,20 @@ import { grantRewards, creditOverflow } from "./rewards.js";
 import { catalog } from "./game-data.js";
 import { TMS, tmId, HMS, hmId, VITAMINS } from "./mart-data.js";
 import { WHIRLPOOL_ID, WHIRLPOOL_BADGE } from "./johto-hms.js";
-import { regionOpen } from "./region-content.js";
+import { HOENN_HMS } from "./hoenn-hms.js";
+import { regionOpen, itemAvailable } from "./region-content.js";
 import { STAT_KEYS } from "./individuals.js";
 import { SPECIAL_BALLS } from "./balls.js";
 import { adjustFriendship } from "./friendship.js";
 import { ensureTimeline } from "./timeline.js";
-const STAT_NAMES = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Atk", spd: "Sp. Def", spe: "Speed" };
+const STAT_NAMES = {
+  hp: "HP",
+  atk: "Attack",
+  def: "Defense",
+  spa: "Sp. Atk",
+  spd: "Sp. Def",
+  spe: "Speed",
+};
 const evolutionItems = {
   fire_stone: "Fire Stone",
   water_stone: "Water Stone",
@@ -30,6 +38,71 @@ const evolutionItems = {
   linking_cord: "Linking Cord",
 };
 export const ITEMS = {
+  beautytreat: {
+    name: "Beauty Treat",
+    kind: "growth",
+    weight: 0,
+    text: "Raises Feebas’s Beauty by 40, up to 255. At 170 Beauty, level up to evolve. A Rivals alternative to Pokéblocks.",
+  },
+  seaincense: {
+    name: "Sea Incense",
+    kind: "held",
+    weight: 0,
+    text: "Boosts Water moves by 5%. A Marill-family parent holding it can produce Azurill eggs.",
+  },
+  laxincense: {
+    name: "Lax Incense",
+    kind: "held",
+    weight: 0,
+    text: "Lowers incoming move accuracy by 5%. A Wobbuffet parent holding it can produce Wynaut eggs.",
+  },
+  deepseatooth: {
+    name: "Deep Sea Tooth",
+    kind: "held",
+    weight: 0,
+    text: "Doubles Clamperl’s Sp. Atk. Use a Linking Cord while held to evolve into Huntail.",
+  },
+  deepseascale: {
+    name: "Deep Sea Scale",
+    kind: "held",
+    weight: 0,
+    text: "Doubles Clamperl’s Sp. Def. Use a Linking Cord while held to evolve into Gorebyss.",
+  },
+  souldew: {
+    name: "Soul Dew",
+    kind: "held",
+    weight: 0,
+    text: "Raises Latias’s and Latios’s Sp. Atk and Sp. Def by 50%.",
+  },
+  whiteherb: {
+    name: "White Herb",
+    kind: "held",
+    consumable: true,
+    weight: 0,
+    text: "Restores lowered stats once.",
+  },
+  mentalherb: {
+    name: "Mental Herb",
+    kind: "held",
+    consumable: true,
+    weight: 0,
+    text: "Cures infatuation once.",
+  },
+  everstone: {
+    name: "Everstone",
+    kind: "held",
+    weight: 0,
+    text: "Prevents the holder from evolving on level-up.",
+  },
+  hm08: {
+    name: "HM08 Dive",
+    kind: "hm",
+    move: "dive",
+    moveType: "Water",
+    badge: "mind",
+    weight: 0,
+    text: "Teaches Dive. Never used up. Earned with Hoenn’s Mind Badge.",
+  },
   ...Object.fromEntries(
     Object.entries(evolutionItems).map(([id, name]) => [
       id,
@@ -221,17 +294,72 @@ export const ITEMS = {
     text: "Teaches Whirlpool (Water, Special, 15 power). Never used up. Earned with the Glacier Badge.",
   },
   // Johto held items (hidden and unobtainable until Johto opens; see region-content.js).
-  kingsrock: { name: "King's Rock", kind: "held", weight: 0, text: "Evolves Poliwhirl and Slowpoke when traded while held." },
-  dragonscale: { name: "Dragon Scale", kind: "held", weight: 0, text: "Evolves Seadra when traded while held." },
-  upgrade: { name: "Up-Grade", kind: "held", weight: 0, text: "Evolves Porygon when traded while held." },
-  luckyegg: { name: "Lucky Egg", kind: "held", weight: 0, text: "The holder gains 50% more EXP from battles." },
-  amuletcoin: { name: "Amulet Coin", kind: "held", weight: 0, text: "Doubles the prize money from a trainer battle when the holder is on the team." },
-  soothebell: { name: "Soothe Bell", kind: "held", weight: 0, text: "The holder's friendship rises 50% faster." },
-  lightball: { name: "Light Ball", kind: "held", weight: 0, text: "Doubles Pikachu's Attack and Sp. Atk." },
-  thickclub: { name: "Thick Club", kind: "held", weight: 0, text: "Doubles Cubone's and Marowak's Attack." },
-  stick: { name: "Stick", kind: "held", weight: 0, text: "Raises Farfetch'd's critical hit ratio." },
-  luckypunch: { name: "Lucky Punch", kind: "held", weight: 0, text: "Raises Chansey's critical hit ratio." },
-  metalpowder: { name: "Metal Powder", kind: "held", weight: 0, text: "Raises Ditto's Defense." },
+  kingsrock: {
+    name: "King's Rock",
+    kind: "held",
+    weight: 0,
+    text: "Evolves Poliwhirl and Slowpoke when traded while held.",
+  },
+  dragonscale: {
+    name: "Dragon Scale",
+    kind: "held",
+    weight: 0,
+    text: "Evolves Seadra when traded while held.",
+  },
+  upgrade: {
+    name: "Up-Grade",
+    kind: "held",
+    weight: 0,
+    text: "Evolves Porygon when traded while held.",
+  },
+  luckyegg: {
+    name: "Lucky Egg",
+    kind: "held",
+    weight: 0,
+    text: "The holder gains 50% more EXP from battles.",
+  },
+  amuletcoin: {
+    name: "Amulet Coin",
+    kind: "held",
+    weight: 0,
+    text: "Doubles the prize money from a trainer battle when the holder is on the team.",
+  },
+  soothebell: {
+    name: "Soothe Bell",
+    kind: "held",
+    weight: 0,
+    text: "The holder's friendship rises 50% faster.",
+  },
+  lightball: {
+    name: "Light Ball",
+    kind: "held",
+    weight: 0,
+    text: "Doubles Pikachu's Attack and Sp. Atk.",
+  },
+  thickclub: {
+    name: "Thick Club",
+    kind: "held",
+    weight: 0,
+    text: "Doubles Cubone's and Marowak's Attack.",
+  },
+  stick: {
+    name: "Stick",
+    kind: "held",
+    weight: 0,
+    text: "Raises Farfetch'd's critical hit ratio.",
+  },
+  luckypunch: {
+    name: "Lucky Punch",
+    kind: "held",
+    weight: 0,
+    text: "Raises Chansey's critical hit ratio.",
+  },
+  metalpowder: {
+    name: "Metal Powder",
+    kind: "held",
+    weight: 0,
+    text: "Raises Ditto's Defense.",
+  },
   shellbell: {
     name: "Shell Bell",
     kind: "held",
@@ -279,28 +407,130 @@ export const ITEMS = {
   ...Object.fromEntries(
     Object.entries(VITAMINS).map(([id, v]) => [
       id,
-      { name: v.name, kind: "vitamin", stat: v.stat, weight: 0, text: `Raises ${STAT_NAMES[v.stat]} EVs by 10 (up to 100).` },
+      {
+        name: v.name,
+        kind: "vitamin",
+        stat: v.stat,
+        weight: 0,
+        text: `Raises ${STAT_NAMES[v.stat]} EVs by 10 (up to 100).`,
+      },
     ]),
   ),
   // Status heals, the strongest medicine and the other Gen 3 battle items.
-  antidote: { name: "Antidote", kind: "battle", cure: "psn", weight: 0, text: "Cures poison." },
-  paralyzeheal: { name: "Paralyze Heal", kind: "battle", cure: "par", weight: 0, text: "Cures paralysis." },
-  awakening: { name: "Awakening", kind: "battle", cure: "slp", weight: 0, text: "Wakes a sleeping Pokémon." },
-  burnheal: { name: "Burn Heal", kind: "battle", cure: "brn", weight: 0, text: "Heals a burn." },
-  iceheal: { name: "Ice Heal", kind: "battle", cure: "frz", weight: 0, text: "Thaws a frozen Pokémon." },
-  maxpotion: { name: "Max Potion", kind: "battle", heal: 9999, weight: 0, text: "Fully restores HP." },
-  fullrestore: { name: "Full Restore", kind: "battle", heal: 9999, cure: true, weight: 0, text: "Fully restores HP and cures any status condition." },
-  xspecial: { name: "X Special", kind: "battle", boost: "spa", weight: 0, text: "Raises Sp. Atk by one stage for this battle." },
-  direhit: { name: "Dire Hit", kind: "battle", crit: true, weight: 0, text: "Makes critical hits more likely for this battle." },
-  guardspec: { name: "Guard Spec.", kind: "battle", mist: true, weight: 0, text: "Stops the foe lowering your stats for 5 turns." },
-  maxether: { name: "Max Ether", kind: "healing", weight: 0, text: "Fully restores the PP of one move." },
-  ppup: { name: "PP Up", kind: "healing", weight: 0, text: "Raises one move's maximum PP by a fifth of its base PP (up to 3 times)." },
-  ppmax: { name: "PP Max", kind: "healing", weight: 0, text: "Raises one move's maximum PP as far as it can go." },
-  repel: { name: "Repel", kind: "healing", weight: 0, text: "For the next 10 explores, wild Pokémon weaker than your lead stay away." },
-  superrepel: { name: "Super Repel", kind: "healing", weight: 0, text: "For the next 20 explores, wild Pokémon weaker than your lead stay away." },
-  maxrepel: { name: "Max Repel", kind: "healing", weight: 0, text: "For the next 25 explores, wild Pokémon weaker than your lead stay away." },
+  antidote: {
+    name: "Antidote",
+    kind: "battle",
+    cure: "psn",
+    weight: 0,
+    text: "Cures poison.",
+  },
+  paralyzeheal: {
+    name: "Paralyze Heal",
+    kind: "battle",
+    cure: "par",
+    weight: 0,
+    text: "Cures paralysis.",
+  },
+  awakening: {
+    name: "Awakening",
+    kind: "battle",
+    cure: "slp",
+    weight: 0,
+    text: "Wakes a sleeping Pokémon.",
+  },
+  burnheal: {
+    name: "Burn Heal",
+    kind: "battle",
+    cure: "brn",
+    weight: 0,
+    text: "Heals a burn.",
+  },
+  iceheal: {
+    name: "Ice Heal",
+    kind: "battle",
+    cure: "frz",
+    weight: 0,
+    text: "Thaws a frozen Pokémon.",
+  },
+  maxpotion: {
+    name: "Max Potion",
+    kind: "battle",
+    heal: 9999,
+    weight: 0,
+    text: "Fully restores HP.",
+  },
+  fullrestore: {
+    name: "Full Restore",
+    kind: "battle",
+    heal: 9999,
+    cure: true,
+    weight: 0,
+    text: "Fully restores HP and cures any status condition.",
+  },
+  xspecial: {
+    name: "X Special",
+    kind: "battle",
+    boost: "spa",
+    weight: 0,
+    text: "Raises Sp. Atk by one stage for this battle.",
+  },
+  direhit: {
+    name: "Dire Hit",
+    kind: "battle",
+    crit: true,
+    weight: 0,
+    text: "Makes critical hits more likely for this battle.",
+  },
+  guardspec: {
+    name: "Guard Spec.",
+    kind: "battle",
+    mist: true,
+    weight: 0,
+    text: "Stops the foe lowering your stats for 5 turns.",
+  },
+  maxether: {
+    name: "Max Ether",
+    kind: "healing",
+    weight: 0,
+    text: "Fully restores the PP of one move.",
+  },
+  ppup: {
+    name: "PP Up",
+    kind: "healing",
+    weight: 0,
+    text: "Raises one move's maximum PP by a fifth of its base PP (up to 3 times).",
+  },
+  ppmax: {
+    name: "PP Max",
+    kind: "healing",
+    weight: 0,
+    text: "Raises one move's maximum PP as far as it can go.",
+  },
+  repel: {
+    name: "Repel",
+    kind: "healing",
+    weight: 0,
+    text: "For the next 10 explores, wild Pokémon weaker than your lead stay away.",
+  },
+  superrepel: {
+    name: "Super Repel",
+    kind: "healing",
+    weight: 0,
+    text: "For the next 20 explores, wild Pokémon weaker than your lead stay away.",
+  },
+  maxrepel: {
+    name: "Max Repel",
+    kind: "healing",
+    weight: 0,
+    text: "For the next 25 explores, wild Pokémon weaker than your lead stay away.",
+  },
   // Gen 3 specialty balls (catch multipliers in balls.js).
-  ...Object.fromEntries(Object.entries(SPECIAL_BALLS).map(([id, b]) => [id, { name: b.name, kind: "ball", weight: 0, text: b.text }])),
+  ...Object.fromEntries(
+    Object.entries(SPECIAL_BALLS).map(([id, b]) => [
+      id,
+      { name: b.name, kind: "ball", weight: 0, text: b.text },
+    ]),
+  ),
   // HMs (FireRed): handed out with Gym badges, never used up or sold.
   ...Object.fromEntries(
     HMS.map(([n, move, badge]) => {
@@ -616,14 +846,35 @@ export const PROJECTS = [
   },
 ];
 // The projects a player can see: Johto's only once Johto is open.
-export const projectsFor = (p) => PROJECTS.filter((g) => !g.region || regionOpen(p, g.region));
+export const projectsFor = (p) =>
+  PROJECTS.filter((g) => !g.region || regionOpen(p, g.region));
 // Projects are shown in tracks, in the order they open.
 export const PROJECT_TRACKS = [
-  { id: "supplies", name: "Supplies and balls", ids: ["supplies", "ultra", "fieldkit", "center", "logistics"] },
-  { id: "eggs", name: "Eggs and Day Care", ids: ["daycare", "incubator1", "incubator2", "daycare2"] },
-  { id: "gear", name: "Held items and gear", ids: ["curios", "elemental", "gear", "rare", "mastery"] },
-  { id: "training", name: "Moves and training", ids: ["stones", "tm1", "vitamins", "tm2", "tm3"] },
-  { id: "johto", name: "Johto research", ids: ["jstones", "jitems", "jgear", "jlucky", "daycare3"] },
+  {
+    id: "supplies",
+    name: "Supplies and balls",
+    ids: ["supplies", "ultra", "fieldkit", "center", "logistics"],
+  },
+  {
+    id: "eggs",
+    name: "Eggs and Day Care",
+    ids: ["daycare", "incubator1", "incubator2", "daycare2"],
+  },
+  {
+    id: "gear",
+    name: "Held items and gear",
+    ids: ["curios", "elemental", "gear", "rare", "mastery"],
+  },
+  {
+    id: "training",
+    name: "Moves and training",
+    ids: ["stones", "tm1", "vitamins", "tm2", "tm3"],
+  },
+  {
+    id: "johto",
+    name: "Johto research",
+    ids: ["jstones", "jitems", "jgear", "jlucky", "daycare3"],
+  },
 ];
 // Why a project has not opened yet (null when it is available). Simulated
 // accounts skip every gate.
@@ -633,7 +884,10 @@ export function projectLock(p, g) {
   if (g.requires && !projectReady(p, g.requires))
     return `Finish ${PROJECTS.find((x) => x.id === g.requires)?.name}`;
   if (trainerLevel(p) < g.level) return `Trainer Lv. ${g.level}`;
-  if (g.badges && (g.region ? badgeCountIn(p, g.region) : badgeCount(p)) < g.badges)
+  if (
+    g.badges &&
+    (g.region ? badgeCountIn(p, g.region) : badgeCount(p)) < g.badges
+  )
     return `${g.badges} ${g.region ? "Johto " : "Gym "}badge${g.badges > 1 ? "s" : ""}`;
   if (g.milestone && !milestoneReached(p, g.milestone))
     return MILESTONES.find((m) => m.id === g.milestone)?.title;
@@ -710,7 +964,12 @@ export const PROJECT_BONUS = {
   logistics: { ultra: 8, tickets: 2 },
   gear: { ultra: 8, items: { rarecandy: 5 } },
   rare: { ultra: 10, tickets: 2, items: { maxrevive: 1 } },
-  mastery: { ultra: 20, master: 1, tickets: 3, items: { rarecandy: 10, maxrevive: 2 } },
+  mastery: {
+    ultra: 20,
+    master: 1,
+    tickets: 3,
+    items: { rarecandy: 10, maxrevive: 2 },
+  },
   daycare: { egg: "common", items: { rarecandy: 2 } },
   daycare2: { egg: "uncommon", items: { rarecandy: 2 } },
   incubator1: { egg: "common" },
@@ -774,6 +1033,8 @@ export function equipItem(p, id, item) {
     throw Error(
       "This Pokémon’s held item is reserved for its idle expedition.",
     );
+  if (item && !itemAvailable(p, item))
+    throw Error("Open that item’s region first.");
   if (item !== null && ITEMS[item]?.kind !== "held")
     throw Error("Choose a supported held item.");
   if (c.heldItem === item) return;
@@ -791,7 +1052,8 @@ export function consumeHeld(p, b) {
     const c = p.party.find((c) => c.id === mon.set.rivalsId);
     if (!c || !ITEMS[c.heldItem]?.consumable) continue;
     const initial = mon.set.item?.toLowerCase().replace(/[^a-z]/g, "");
-    if (mon.ateBerry && initial === c.heldItem) c.heldItem = null;
+    if (initial === c.heldItem && (mon.ateBerry || !mon.item))
+      c.heldItem = null;
   }
 }
 export function useGrowthItem(p, id, item = "rarecandy", quantity = 1) {
@@ -799,8 +1061,20 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1) {
   const c = p.party.find((c) => c.id === id);
   if (!c || idleReserved(p, id))
     throw Error("Choose an owned Pokémon that is available.");
-  if (!(p.items[item] > 0) || !["growth", "vitamin"].includes(ITEMS[item]?.kind))
+  if (
+    !(p.items[item] > 0) ||
+    !["growth", "vitamin"].includes(ITEMS[item]?.kind)
+  )
     throw Error("You do not own that growth item.");
+  if (!itemAvailable(p, item)) throw Error("Open that item’s region first.");
+  if (item === "beautytreat") {
+    if (quantity !== 1) throw Error("Use one Beauty Treat at a time.");
+    if (c.species !== "Feebas" || (c.beauty || 0) >= 255)
+      throw Error("It won’t have any effect.");
+    c.beauty = Math.min(255, (c.beauty || 0) + 40);
+    p.items[item]--;
+    return;
+  }
   if (ITEMS[item].kind === "vitamin") {
     if (quantity !== 1) throw Error("Use one vitamin at a time.");
     useVitamin(c, item);
@@ -808,13 +1082,22 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1) {
     return;
   }
   if (item === "rarecandy" && c.level >= capForMon(p, c))
-    throw Error(`${c.nickname || c.species} is at the level cap for ${REGION_LABELS[c.region || "kanto"] || "its region"} (Lv. ${capForMon(p, c)}). Earn the next Gym badge to level up further.`);
+    throw Error(
+      `${c.nickname || c.species} is at the level cap for ${REGION_LABELS[c.region || "kanto"] || "its region"} (Lv. ${capForMon(p, c)}). Earn the next Gym badge to level up further.`,
+    );
   const max =
     item === "rarecandy"
       ? Math.min(p.items[item], 100 - c.level, capForMon(p, c) - c.level)
       : 1;
-  if (item === "rarecandy" && Number.isSafeInteger(quantity) && quantity > max && quantity <= Math.min(p.items[item], 100 - c.level))
-    throw Error(`${c.nickname || c.species} can only go up to the level cap for ${REGION_LABELS[c.region || "kanto"] || "its region"} (Lv. ${capForMon(p, c)}). Earn the next Gym badge to level up further.`);
+  if (
+    item === "rarecandy" &&
+    Number.isSafeInteger(quantity) &&
+    quantity > max &&
+    quantity <= Math.min(p.items[item], 100 - c.level)
+  )
+    throw Error(
+      `${c.nickname || c.species} can only go up to the level cap for ${REGION_LABELS[c.region || "kanto"] || "its region"} (Lv. ${capForMon(p, c)}). Earn the next Gym badge to level up further.`,
+    );
   if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > max)
     throw Error(
       "Choose a quantity within your stock and the Pokémon’s remaining levels.",
@@ -827,6 +1110,7 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1) {
     const evolution = evolutionFor(c, item);
     if (!evolution) throw Error("This Pokémon cannot evolve with that item.");
     normalizeGrowth(c);
+    if (evolution.method === "trade_item") c.heldItem = null;
     evolvePokemon(p, c, evolution.target);
   }
   p.items[item] -= quantity;
@@ -851,10 +1135,22 @@ export function grantBadgeHMs(p) {
 }
 // Johto's HM Whirlpool arrives with the Glacier Badge, once Johto is open. Returns the HM ids newly given.
 export function grantRegionHMs(p) {
-  if (!regionOpen(p, "johto") || !(p.simulated || (p.badges || []).includes(WHIRLPOOL_BADGE)) || p.items?.[WHIRLPOOL_ID] > 0) return [];
-  p.items ??= {};
-  p.items[WHIRLPOOL_ID] = 1;
-  return [WHIRLPOOL_ID];
+  const given = [];
+  const give = (id) => {
+    if (p.items?.[id] > 0) return;
+    p.items ??= {};
+    p.items[id] = 1;
+    given.push(id);
+  };
+  if (
+    regionOpen(p, "johto") &&
+    (p.simulated || (p.badges || []).includes(WHIRLPOOL_BADGE))
+  )
+    give(WHIRLPOOL_ID);
+  if (regionOpen(p, "hoenn"))
+    for (const [id, badge] of HOENN_HMS)
+      if (p.simulated || (p.badges || []).includes(badge)) give(id);
+  return given;
 }
 // +10 EVs in the vitamin's stat, only while that stat has under 100 EVs and the total is under 510 (Emerald).
 export function vitaminRoom(c, item) {
@@ -899,14 +1195,23 @@ export function prepareBattleItem(p, b, sideId, body) {
     throw Error("Choose a conscious party Pokémon.");
   if (!(p.items[body.item] > 0)) throw Error("You do not own that item.");
   const { heal, cure, boost, crit, mist } = berryActions[body.item] || item;
-  const cures = cure === true ? !!mon.status : cure === "psn" ? ["psn", "tox"].includes(mon.status) : !!cure && mon.status === cure;
+  const cures =
+    cure === true
+      ? !!mon.status
+      : cure === "psn"
+        ? ["psn", "tox"].includes(mon.status)
+        : !!cure && mon.status === cure;
   if (heal && !cure && mon.hp >= mon.maxhp)
     throw Error("This Pokémon already has full HP.");
-  if (heal && cure && mon.hp >= mon.maxhp && !cures) throw Error("It won't have any effect.");
-  if (cure && !heal && !mon.status) throw Error("This Pokémon has no status to cure.");
+  if (heal && cure && mon.hp >= mon.maxhp && !cures)
+    throw Error("It won't have any effect.");
+  if (cure && !heal && !mon.status)
+    throw Error("This Pokémon has no status to cure.");
   if (cure && !heal && !cures) throw Error("It won't have any effect.");
-  if (crit && mon.volatiles?.focusenergy) throw Error("It's already getting pumped.");
-  if (mist && b[sideId].sideConditions?.mist) throw Error("Guard Spec. is already working.");
+  if (crit && mon.volatiles?.focusenergy)
+    throw Error("It's already getting pumped.");
+  if (mist && b[sideId].sideConditions?.mist)
+    throw Error("Guard Spec. is already working.");
   if (boost && (!mon.isActive || mon.boosts[boost] >= 6))
     throw Error("Choose your active Pokémon with room for a stat boost.");
   return () => {
@@ -937,8 +1242,13 @@ export function lockBattleItem(p, b, side, body) {
   p.items[body.item]--;
   // X items raise the friendship of the Pokémon they're used on (FireRed's BATTLE_ITEM event).
   if (ITEMS[body.item]?.boost) {
-    const mon = b[side].pokemon.find((m) => (body.id ? m.set.rivalsId === body.id : m.isActive));
-    adjustFriendship(p.party.find((c) => c.id === mon?.set?.rivalsId), "battleItem");
+    const mon = b[side].pokemon.find((m) =>
+      body.id ? m.set.rivalsId === body.id : m.isActive,
+    );
+    adjustFriendship(
+      p.party.find((c) => c.id === mon?.set?.rivalsId),
+      "battleItem",
+    );
   }
   b[side].choice.actions = [{ choice: "pass" }];
   b[side].choice.cantUndo = true;

@@ -26,7 +26,13 @@ export default function EvolutionPopup({ event, onClose }) {
           </span>
         </div>
         <h2 id="evolution-title">
-          Congrats, your {event.from} evolved into {event.to}!
+          {event.appeared ? (
+            "A Shedinja appeared in your party!"
+          ) : (
+            <>
+              Congrats, your {event.from} evolved into {event.to}!
+            </>
+          )}
         </h2>
         <button
           type="button"

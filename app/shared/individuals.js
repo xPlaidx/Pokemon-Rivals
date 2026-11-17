@@ -34,6 +34,9 @@ export function randomTraits(species, randomInt) {
   if (!data) throw Error("Unknown Pokémon.");
   const abilitySlot = randomInt(data.abilities.length);
   return {
+    ...(data.id === "wurmple"
+      ? { personality: randomInt(0x100000000) >>> 0 }
+      : {}),
     gender: randomGender(species, randomInt),
     ivs: Object.fromEntries(STAT_KEYS.map((k) => [k, randomInt(32)])),
     evs: Object.fromEntries(STAT_KEYS.map((k) => [k, 0])),
@@ -77,6 +80,9 @@ export function rememberParticipant(entry) {
   }
 }
 export function ensureTraits(c, randomInt) {
+  // Save once, including for older Pokémon. Wurmple never rerolls its branch.
+  if (speciesData(c.species)?.id === "wurmple")
+    c.personality ??= randomInt(0x100000000) >>> 0;
   c.gender ??= randomGender(c.species, randomInt);
   if (c.ivs && c.nature && c.ability !== undefined) return;
   const rolled = randomTraits(c.species, randomInt);

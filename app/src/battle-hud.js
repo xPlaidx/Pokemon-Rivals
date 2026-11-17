@@ -4,7 +4,11 @@
 // damage updates the Pokémon on stage, a faint empties its bar, and the HUD
 // switches only when the replacement is sent out.
 export const sameMon = (a, b) =>
-  !!a && !!b && a.id === b.id && a.species === b.species;
+  !!a &&
+  !!b &&
+  a.id === b.id &&
+  (a.species === b.species ||
+    (a.species.startsWith("Castform") && b.species.startsWith("Castform")));
 // `awaiting` is mutated: side -> true while a fainted Pokémon is still shown.
 export function applyImpact(shown, latest, side, kind, awaiting) {
   const next = latest[side],

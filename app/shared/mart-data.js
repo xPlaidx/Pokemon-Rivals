@@ -22,22 +22,55 @@ export const MART_SECTIONS = [
 // mid-game attacks, III the strongest ones. Each TM also needs a Trainer level (TM_LEVELS below). New regions
 // can add their own TMs and items here later.
 export const TMS = [
-  [1, "focuspunch", 3000, "tm2"], [2, "dragonclaw", 3000, "tm2"], [3, "waterpulse", 3000, "tm1"],
-  [4, "calmmind", 3000, "tm2"], [5, "roar", 1000, "tm1"], [6, "toxic", 3000, "tm1"], [7, "hail", 3000, "tm2"],
-  [8, "bulkup", 3000, "tm2"], [9, "bulletseed", 3000, "tm1"], [10, "hiddenpower", 3000, "tm1"],
-  [11, "sunnyday", 2000, "tm1"], [12, "taunt", 3000, "tm2"], [13, "icebeam", 3000, "tm3"],
-  [14, "blizzard", 5500, "tm3"], [15, "hyperbeam", 7500, "tm3"], [16, "lightscreen", 3000, "tm2"],
-  [17, "protect", 3000, "tm1"], [18, "raindance", 2000, "tm1"], [19, "gigadrain", 3000, "tm2"],
-  [20, "safeguard", 3000, "tm2"], [21, "frustration", 1000, "tm1"], [22, "solarbeam", 3000, "tm3"],
-  [23, "irontail", 3000, "tm2"], [24, "thunderbolt", 3000, "tm3"], [25, "thunder", 5500, "tm3"],
-  [26, "earthquake", 3000, "tm3"], [27, "return", 1000, "tm1"], [28, "dig", 2000, "tm1"],
-  [29, "psychic", 2000, "tm2"], [30, "shadowball", 3000, "tm2"], [31, "brickbreak", 3000, "tm2"],
-  [32, "doubleteam", 2000, "tm1"], [33, "reflect", 3000, "tm2"], [34, "shockwave", 3000, "tm1"],
-  [35, "flamethrower", 3000, "tm3"], [36, "sludgebomb", 1000, "tm2"], [37, "sandstorm", 2000, "tm2"],
-  [38, "fireblast", 5500, "tm3"], [39, "rocktomb", 3000, "tm1"], [40, "aerialace", 3000, "tm1"],
-  [41, "torment", 3000, "tm2"], [42, "facade", 3000, "tm2"], [43, "secretpower", 3000, "tm1"],
-  [44, "rest", 3000, "tm1"], [45, "attract", 3000, "tm1"], [46, "thief", 3000, "tm1"],
-  [47, "steelwing", 3000, "tm1"], [48, "skillswap", 3000, "tm2"], [49, "snatch", 3000, "tm2"],
+  [1, "focuspunch", 3000, "tm2"],
+  [2, "dragonclaw", 3000, "tm2"],
+  [3, "waterpulse", 3000, "tm1"],
+  [4, "calmmind", 3000, "tm2"],
+  [5, "roar", 1000, "tm1"],
+  [6, "toxic", 3000, "tm1"],
+  [7, "hail", 3000, "tm2"],
+  [8, "bulkup", 3000, "tm2"],
+  [9, "bulletseed", 3000, "tm1"],
+  [10, "hiddenpower", 3000, "tm1"],
+  [11, "sunnyday", 2000, "tm1"],
+  [12, "taunt", 3000, "tm2"],
+  [13, "icebeam", 3000, "tm3"],
+  [14, "blizzard", 5500, "tm3"],
+  [15, "hyperbeam", 7500, "tm3"],
+  [16, "lightscreen", 3000, "tm2"],
+  [17, "protect", 3000, "tm1"],
+  [18, "raindance", 2000, "tm1"],
+  [19, "gigadrain", 3000, "tm2"],
+  [20, "safeguard", 3000, "tm2"],
+  [21, "frustration", 1000, "tm1"],
+  [22, "solarbeam", 3000, "tm3"],
+  [23, "irontail", 3000, "tm2"],
+  [24, "thunderbolt", 3000, "tm3"],
+  [25, "thunder", 5500, "tm3"],
+  [26, "earthquake", 3000, "tm3"],
+  [27, "return", 1000, "tm1"],
+  [28, "dig", 2000, "tm1"],
+  [29, "psychic", 2000, "tm2"],
+  [30, "shadowball", 3000, "tm2"],
+  [31, "brickbreak", 3000, "tm2"],
+  [32, "doubleteam", 2000, "tm1"],
+  [33, "reflect", 3000, "tm2"],
+  [34, "shockwave", 3000, "tm1"],
+  [35, "flamethrower", 3000, "tm3"],
+  [36, "sludgebomb", 1000, "tm2"],
+  [37, "sandstorm", 2000, "tm2"],
+  [38, "fireblast", 5500, "tm3"],
+  [39, "rocktomb", 3000, "tm1"],
+  [40, "aerialace", 3000, "tm1"],
+  [41, "torment", 3000, "tm2"],
+  [42, "facade", 3000, "tm2"],
+  [43, "secretpower", 3000, "tm1"],
+  [44, "rest", 3000, "tm1"],
+  [45, "attract", 3000, "tm1"],
+  [46, "thief", 3000, "tm1"],
+  [47, "steelwing", 3000, "tm1"],
+  [48, "skillswap", 3000, "tm2"],
+  [49, "snatch", 3000, "tm2"],
   [50, "overheat", 3000, "tm3"],
 ];
 export const tmId = (n) => `tm${String(n).padStart(2, "0")}`;
@@ -75,8 +108,25 @@ export const VITAMINS = {
   carbos: { name: "Carbos", stat: "spe" },
 };
 
-const stones = ["fire_stone", "water_stone", "thunder_stone", "leaf_stone", "moon_stone", "linking_cord"];
+const stones = [
+  "fire_stone",
+  "water_stone",
+  "thunder_stone",
+  "leaf_stone",
+  "moon_stone",
+  "linking_cord",
+];
 export const MART = {
+  // Rivals availability/prices for Hoenn items not sold in the cartridge.
+  beautytreat: { section: "evolution", price: 1000 },
+  seaincense: { section: "held", price: 3000 },
+  laxincense: { section: "held", price: 3000 },
+  deepseatooth: { section: "held", price: 5000 },
+  deepseascale: { section: "held", price: 5000 },
+  souldew: { section: "held", price: 10000, limit: 1, period: "week" },
+  whiteherb: { section: "held", price: 3000 },
+  mentalherb: { section: "held", price: 3000 },
+  everstone: { section: "held", price: 2000 },
   // Balls (stored as p.balls, p.great and p.ultra).
   basic: { section: "balls", price: 200 },
   great: { section: "balls", price: 600, badges: 3 },
@@ -96,7 +146,12 @@ export const MART = {
   iceheal: { section: "medicine", price: 250, badges: 2 },
   maxpotion: { section: "medicine", price: 2500, badges: 6 },
   fullrestore: { section: "medicine", price: 3000, badges: 7 },
-  maxether: { section: "medicine", price: 2000, project: "fieldkit", level: 25 },
+  maxether: {
+    section: "medicine",
+    price: 2000,
+    project: "fieldkit",
+    level: 25,
+  },
   ppup: { section: "vitamins", price: 9800, project: "vitamins" },
   ppmax: { section: "vitamins", price: 9800, project: "vitamins", level: 35 },
   // Medicine.
@@ -104,14 +159,25 @@ export const MART = {
   superpotion: { section: "medicine", price: 700, badges: 1 },
   fullheal: { section: "medicine", price: 600, badges: 2 },
   revive: { section: "medicine", price: 1500, badges: 3 },
-  hyperpotion: { section: "medicine", price: 1200, badges: 4, project: "fieldkit" },
+  hyperpotion: {
+    section: "medicine",
+    price: 1200,
+    badges: 4,
+    project: "fieldkit",
+  },
   freshwater: { section: "medicine", price: 200, project: "supplies" },
   sodapop: { section: "medicine", price: 300, project: "supplies" },
   lemonade: { section: "medicine", price: 350, project: "supplies" },
   moomoomilk: { section: "medicine", price: 500, project: "supplies" },
   ether: { section: "medicine", price: 1200, project: "supplies" },
   elixir: { section: "medicine", price: 3000, project: "fieldkit" },
-  centervoucher: { section: "medicine", price: 3000, project: "center", limit: 2, period: "day" },
+  centervoucher: {
+    section: "medicine",
+    price: 3000,
+    project: "center",
+    limit: 2,
+    period: "day",
+  },
   // Battle items.
   xattack: { section: "battle", price: 500, level: 10 },
   xdefend: { section: "battle", price: 550, project: "fieldkit" },
@@ -124,37 +190,122 @@ export const MART = {
   superrepel: { section: "travel", price: 500, badges: 2 },
   maxrepel: { section: "travel", price: 700, badges: 4 },
   // Evolution stones (and the Linking Cord, which stands in for trading).
-  ...Object.fromEntries(stones.map((id) => [id, { section: "evolution", price: 2100, project: "stones" }])),
+  ...Object.fromEntries(
+    stones.map((id) => [
+      id,
+      { section: "evolution", price: 2100, project: "stones" },
+    ]),
+  ),
   // Johto stock: only listed once Johto is open (region-content.js).
   sun_stone: { section: "evolution", price: 2100, project: "jstones" },
   ...Object.fromEntries(
-    [["kingsrock", 3000], ["dragonscale", 5000], ["upgrade", 5000]].map(([id, price]) => [id, { section: "held", price, project: "jitems" }]),
+    [
+      ["kingsrock", 3000],
+      ["dragonscale", 5000],
+      ["upgrade", 5000],
+    ].map(([id, price]) => [id, { section: "held", price, project: "jitems" }]),
   ),
   ...Object.fromEntries(
-    ["soothebell", "lightball", "thickclub", "stick", "luckypunch", "metalpowder"].map((id) => [id, { section: "held", price: id === "soothebell" ? 3000 : 2000, project: "jgear" }]),
-  ),
-  luckyegg: { section: "held", price: 10000, project: "jlucky", limit: 1, period: "week" },
-  amuletcoin: { section: "held", price: 10000, project: "jlucky", limit: 1, period: "week" },
-  // Vitamins.
-  ...Object.fromEntries(Object.keys(VITAMINS).map((id) => [id, { section: "vitamins", price: 9800, project: "vitamins" }])),
-  // TMs.
-  ...Object.fromEntries(TMS.map(([n, , price, project]) => [tmId(n), { section: "tms", price, project, level: TM_LEVELS[tmId(n)] }])),
-  // Held items (our prices).
-  ...Object.fromEntries(["charcoal", "mysticwater", "miracleseed"].map((id) => [id, { section: "held", price: 1000, project: "curios" }])),
-  leftovers: { section: "held", price: 5000, project: "curios", limit: 1, period: "week" },
-  ...Object.fromEntries(
-    ["magnet", "nevermeltice", "hardstone", "softsand", "sharpbeak", "silverpowder"].map((id) => [id, { section: "held", price: 1000, project: "elemental" }]),
-  ),
-  ...Object.fromEntries(
-    ["blackglasses", "blackbelt", "poisonbarb", "spelltag", "twistedspoon", "dragonfang", "metalcoat"].map((id) => [
+    [
+      "soothebell",
+      "lightball",
+      "thickclub",
+      "stick",
+      "luckypunch",
+      "metalpowder",
+    ].map((id) => [
       id,
-      { section: "held", price: 1500, project: "rare" },
+      {
+        section: "held",
+        price: id === "soothebell" ? 3000 : 2000,
+        project: "jgear",
+      },
     ]),
   ),
-  ...Object.fromEntries(["shellbell", "scopelens", "quickclaw", "focusband"].map((id) => [id, { section: "held", price: 3000, project: "gear" }])),
-  choiceband: { section: "held", price: 10000, project: "mastery", limit: 1, period: "week" },
+  luckyegg: {
+    section: "held",
+    price: 10000,
+    project: "jlucky",
+    limit: 1,
+    period: "week",
+  },
+  amuletcoin: {
+    section: "held",
+    price: 10000,
+    project: "jlucky",
+    limit: 1,
+    period: "week",
+  },
+  // Vitamins.
+  ...Object.fromEntries(
+    Object.keys(VITAMINS).map((id) => [
+      id,
+      { section: "vitamins", price: 9800, project: "vitamins" },
+    ]),
+  ),
+  // TMs.
+  ...Object.fromEntries(
+    TMS.map(([n, , price, project]) => [
+      tmId(n),
+      { section: "tms", price, project, level: TM_LEVELS[tmId(n)] },
+    ]),
+  ),
+  // Held items (our prices).
+  ...Object.fromEntries(
+    ["charcoal", "mysticwater", "miracleseed"].map((id) => [
+      id,
+      { section: "held", price: 1000, project: "curios" },
+    ]),
+  ),
+  leftovers: {
+    section: "held",
+    price: 5000,
+    project: "curios",
+    limit: 1,
+    period: "week",
+  },
+  ...Object.fromEntries(
+    [
+      "magnet",
+      "nevermeltice",
+      "hardstone",
+      "softsand",
+      "sharpbeak",
+      "silverpowder",
+    ].map((id) => [id, { section: "held", price: 1000, project: "elemental" }]),
+  ),
+  ...Object.fromEntries(
+    [
+      "blackglasses",
+      "blackbelt",
+      "poisonbarb",
+      "spelltag",
+      "twistedspoon",
+      "dragonfang",
+      "metalcoat",
+    ].map((id) => [id, { section: "held", price: 1500, project: "rare" }]),
+  ),
+  ...Object.fromEntries(
+    ["shellbell", "scopelens", "quickclaw", "focusband"].map((id) => [
+      id,
+      { section: "held", price: 3000, project: "gear" },
+    ]),
+  ),
+  choiceband: {
+    section: "held",
+    price: 10000,
+    project: "mastery",
+    limit: 1,
+    period: "week",
+  },
   // Expedition tickets: never above the 10 you can hold.
-  ticket: { section: "travel", price: 1500, limit: 3, period: "day", boost: { logistics: 5 } },
+  ticket: {
+    section: "travel",
+    price: 1500,
+    limit: 3,
+    period: "day",
+    boost: { logistics: 5 },
+  },
 };
 
 // What items the Mart never sells are worth, for selling them back (half of this) and for rewards that do

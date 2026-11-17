@@ -2,6 +2,13 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.71 (Nov 17, 2026)
+
+- Hoenn Step 5 adds Wurmple’s fixed personality evolution, Nincada/Shedinja with party-space checks, and Feebas’s 170-Beauty evolution on level-up. Rivals Beauty Treats provide the approved alternative to Pokéblocks.
+- Hoenn egg families and reward eligibility are connected. Incense determines Azurill/Wynaut breeding, with Emerald breeding groups excluding babies and legends as parents. Existing Rivals same-species/Ditto pairing and hatch timing remain.
+- Castform has original normal/shiny front/back weather forms, weather dialogue and transformation feedback, backed by both Gen III battle engines.
+- Hoenn held items and HM08 Dive are available, with badge-based HM grants and Linking Cord plus Deep Sea Tooth/Scale for Clamperl.
+
 ## Beta 0.1.70 (Nov 17, 2026)
 
 - Hoenn Gym trainers, leaders, rivals, Elite Four, Wallace and Steven join regional singles progression, using Emerald teams, moves, held items and trainer supplies.

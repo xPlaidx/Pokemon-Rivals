@@ -1,7 +1,22 @@
 // The Poké Mart: buy with Pokédollars, sell for half price. Stock opens with Gym badges, Trainer level and
 // Oak's Lab projects (see mart-data.js). Also teaching TMs. Shared by the server and the guest client.
-import { MART, MART_SECTIONS, TMS, tmId, HMS, hmId, priceOf, sellPrice } from "./mart-data.js";
-import { ITEMS, PROJECTS, projectReady, ensureItems, idleReserved } from "./items.js";
+import {
+  MART,
+  MART_SECTIONS,
+  TMS,
+  tmId,
+  HMS,
+  hmId,
+  priceOf,
+  sellPrice,
+} from "./mart-data.js";
+import {
+  ITEMS,
+  PROJECTS,
+  projectReady,
+  ensureItems,
+  idleReserved,
+} from "./items.js";
 import { badgeCount, trainerLevel } from "./trainer-progress.js";
 import { spendMoney, addMoney } from "./money.js";
 import { speciesData } from "./game-data.js";
@@ -17,9 +32,15 @@ const week = (now) => {
   d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
   return day(d);
 };
-const periodKey = (id, e, now) => `${id}:${e.period === "week" ? week(now) : day(now)}`;
+const periodKey = (id, e, now) =>
+  `${id}:${e.period === "week" ? week(now) : day(now)}`;
 // Where each kind of stock is kept on the player.
-const FIELD = { basic: "balls", great: "great", ultra: "ultra", ticket: "tickets" };
+const FIELD = {
+  basic: "balls",
+  great: "great",
+  ultra: "ultra",
+  ticket: "tickets",
+};
 export function ownedCount(p, id) {
   return FIELD[id] ? p[FIELD[id]] || 0 : p.items?.[id] || 0;
 }
@@ -31,7 +52,8 @@ export function martLock(p, id) {
   if (!e) return "Not sold here";
   if (p.simulated) return null;
   if (e.badges && badgeCount(p) < e.badges) return `Badge ${e.badges}`;
-  if (e.project && !projectReady(p, e.project)) return `Oak: ${PROJECTS.find((g) => g.id === e.project)?.name || e.project}`;
+  if (e.project && !projectReady(p, e.project))
+    return `Oak: ${PROJECTS.find((g) => g.id === e.project)?.name || e.project}`;
   if (e.level && trainerLevel(p) < e.level) return `Trainer Lv. ${e.level}`;
   return null;
 }
@@ -39,7 +61,8 @@ export function martLimit(p, id) {
   const e = MART[id];
   if (!e?.limit) return 0;
   let limit = e.limit;
-  for (const [project, boosted] of Object.entries(e.boost || {})) if (projectReady(p, project)) limit = Math.max(limit, boosted);
+  for (const [project, boosted] of Object.entries(e.boost || {}))
+    if (projectReady(p, project)) limit = Math.max(limit, boosted);
   return limit;
 }
 // How many more can be bought this day/week (99 when there is no limit).
@@ -47,10 +70,22 @@ export function martRemaining(p, id, now = Date.now()) {
   const e = MART[id];
   if (!e) return 0;
   if (!e.limit) return 99;
-  return Math.max(0, martLimit(p, id) - (p.mart?.bought?.[periodKey(id, e, now)] || 0));
+  return Math.max(
+    0,
+    martLimit(p, id) - (p.mart?.bought?.[periodKey(id, e, now)] || 0),
+  );
 }
 export function martName(id) {
-  return { basic: "Poké Ball", great: "Great Ball", ultra: "Ultra Ball", ticket: "Expedition Ticket" }[id] || ITEMS[id]?.name || id;
+  return (
+    {
+      basic: "Poké Ball",
+      great: "Great Ball",
+      ultra: "Ultra Ball",
+      ticket: "Expedition Ticket",
+    }[id] ||
+    ITEMS[id]?.name ||
+    id
+  );
 }
 // Everything the Mart shows, in section order: price, lock, how many you own and can still buy.
 export function martView(p, now = Date.now()) {
@@ -61,7 +96,10 @@ export function martView(p, now = Date.now()) {
       .map(([id, e]) => ({
         id,
         name: martName(id),
-        text: id === "ticket" ? "One idle expedition, rematch or Safari Zone run. You can hold 10." : ITEMS[id]?.text || "Used to catch wild Pokémon.",
+        text:
+          id === "ticket"
+            ? "One idle expedition, rematch or Safari Zone run. You can hold 10."
+            : ITEMS[id]?.text || "Used to catch wild Pokémon.",
         price: e.price,
         lock: martLock(p, id),
         owned: ownedCount(p, id),
@@ -71,17 +109,25 @@ export function martView(p, now = Date.now()) {
   }));
 }
 export function buyItem(p, id, quantity = 1, now = Date.now()) {
-  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) throw Error("Choose a quantity between 1 and 99.");
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99)
+    throw Error("Choose a quantity between 1 and 99.");
   ensureItems(p);
   const e = MART[id];
-  if (!e || !itemAvailable(p, id)) throw Error("The Poké Mart doesn't sell that.");
+  if (!e || !itemAvailable(p, id))
+    throw Error("The Poké Mart doesn't sell that.");
   const lock = martLock(p, id);
   if (lock) throw Error(`Not on sale yet (${lock}).`);
-  if (quantity > martRemaining(p, id, now)) throw Error("You've reached the limit for this item. Come back later.");
-  if (id === "ticket" && p.simulated) throw Error("Simulated accounts have unlimited tickets.");
+  if (quantity > martRemaining(p, id, now))
+    throw Error("You've reached the limit for this item. Come back later.");
+  if (id === "ticket" && p.simulated)
+    throw Error("Simulated accounts have unlimited tickets.");
   const reserved = id === "ultra" ? p.idleExpedition?.ultra || 0 : 0;
   if (ownedCount(p, id) + reserved + quantity > capOf(id))
-    throw Error(id === "ticket" ? "You can hold at most 10 tickets." : "You can carry at most 99 of an item.");
+    throw Error(
+      id === "ticket"
+        ? "You can hold at most 10 tickets."
+        : "You can carry at most 99 of an item.",
+    );
   // Simulated (test) saves shop for free, like their unlimited tickets.
   if (!p.simulated || p.finiteSupplies) spendMoney(p, e.price * quantity);
   if (FIELD[id]) p[FIELD[id]] = ownedCount(p, id) + quantity;
@@ -95,16 +141,25 @@ export function buyItem(p, id, quantity = 1, now = Date.now()) {
   if (e.limit) {
     p.mart ??= {};
     const key = periodKey(id, e, now),
-      bought = { ...(p.mart.bought || {}), [key]: (p.mart.bought?.[key] || 0) + quantity };
+      bought = {
+        ...(p.mart.bought || {}),
+        [key]: (p.mart.bought?.[key] || 0) + quantity,
+      };
     // Keep only this period's counts.
-    p.mart.bought = Object.fromEntries(Object.entries(bought).filter(([k]) => k.endsWith(day(now)) || k.endsWith(week(now))));
+    p.mart.bought = Object.fromEntries(
+      Object.entries(bought).filter(
+        ([k]) => k.endsWith(day(now)) || k.endsWith(week(now)),
+      ),
+    );
   }
   return { item: id, quantity, cost: e.price * quantity, premier };
 }
 // What can be sold: Bag items with a value, and Poké/Great/Ultra Balls. Not tickets, Master Balls or charms.
-export const sellable = (id) => sellPrice(id) > 0 && id !== "ticket" && ITEMS[id]?.kind !== "charm";
+export const sellable = (id) =>
+  sellPrice(id) > 0 && id !== "ticket" && ITEMS[id]?.kind !== "charm";
 export function sellItem(p, id, quantity = 1) {
-  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) throw Error("Choose a quantity between 1 and 99.");
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99)
+    throw Error("Choose a quantity between 1 and 99.");
   ensureItems(p);
   if (!sellable(id)) throw Error("That can't be sold.");
   if (ownedCount(p, id) < quantity) throw Error("You don't have that many.");
@@ -119,24 +174,35 @@ export const TM_MOVES = Object.fromEntries([
   ...TMS.map(([n, move]) => [tmId(n), move]),
   ...HMS.map(([n, move]) => [hmId(n), move]),
   [WHIRLPOOL_ID, "whirlpool"],
+  ["hm08", "dive"],
 ]);
 // Whether a species can learn a TM's move (Emerald's TM/HM compatibility, "machine" in the learnset data).
 export function canLearnTM(species, tm) {
   const move = TM_MOVES[tm];
   if (tm === WHIRLPOOL_ID) return canLearnWhirlpool(species);
-  return !!move && !!speciesData(species)?.gen3Learnable?.some((l) => l.move === move && l.methods.includes("machine"));
+  return (
+    !!move &&
+    !!speciesData(species)?.gen3Learnable?.some(
+      (l) => l.move === move && l.methods.includes("machine"),
+    )
+  );
 }
 // Teaches a TM (used up, as in Gen 3) or an HM (kept). With four moves, `replace` names the move to forget.
 export function teachTM(p, monId, tm, replace = null) {
   ensureItems(p);
   const move = TM_MOVES[tm];
-  if (!move || !(p.items[tm] > 0)) throw Error(`You don't have that ${tm.startsWith("hm") ? "HM" : "TM"}.`);
+  if (!move || !(p.items[tm] > 0))
+    throw Error(`You don't have that ${tm.startsWith("hm") ? "HM" : "TM"}.`);
+  if (!itemAvailable(p, tm)) throw Error("Open that item’s region first.");
   const c = p.party.find((x) => x.id === monId);
-  if (!c || idleReserved(p, monId)) throw Error("Choose an owned Pokémon that is available.");
-  if (!canLearnTM(c.species, tm)) throw Error(`${c.nickname || c.species} can't learn that move.`);
+  if (!c || idleReserved(p, monId))
+    throw Error("Choose an owned Pokémon that is available.");
+  if (!canLearnTM(c.species, tm))
+    throw Error(`${c.nickname || c.species} can't learn that move.`);
   c.moveIds ??= ownedMoves(c);
   c.learnedMoveIds ??= [...c.moveIds];
-  if (c.moveIds.includes(move)) throw Error(`${c.nickname || c.species} already knows that move.`);
+  if (c.moveIds.includes(move))
+    throw Error(`${c.nickname || c.species} already knows that move.`);
   if (c.moveIds.length >= 4) {
     const i = c.moveIds.indexOf(replace);
     if (i < 0) throw Error("Choose a move to forget.");
@@ -151,7 +217,9 @@ export function teachTM(p, monId, tm, replace = null) {
 export const TM_FIND_ODDS = { active: 60, idle: 90 };
 export function findTM(p, rand, idle = false) {
   if (rand(idle ? TM_FIND_ODDS.idle : TM_FIND_ODDS.active) !== 0) return null;
-  const open = TMS.map(([n]) => tmId(n)).filter((id) => !martLock(p, id) && (p.items?.[id] || 0) < 99);
+  const open = TMS.map(([n]) => tmId(n)).filter(
+    (id) => !martLock(p, id) && (p.items?.[id] || 0) < 99,
+  );
   if (!open.length) return null;
   const id = open[rand(open.length)];
   p.items ??= {};

@@ -2,6 +2,11 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.71", items: [
+    "Hoenn special evolutions are ready: Wurmple’s fixed personality branch, Nincada and Shedinja, and Feebas’s Beauty evolution. Beauty Treats in the Mart provide Rivals’ item-based alternative to Pokéblocks.",
+    "Hoenn families can hatch from eggs after the region opens. Sea Incense and Lax Incense enable Azurill and Wynaut breeding; legendary Pokémon cannot hatch or breed.",
+    "Castform now displays its original Emerald weather forms. Hoenn held items, Clamperl’s Linking Cord evolutions and HM08 Dive are available."
+  ] },
   {version: "0.1.70", items: ["Hoenn Gym trainers, leaders, rival battles, the Elite Four, Wallace and Steven are now available through the regional singles progression.", "Hoenn trainers use Emerald teams, explicit moves, held items and trainer supplies."]},
   {
     version: "0.1.69",

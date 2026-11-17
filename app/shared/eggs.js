@@ -11,6 +11,8 @@ import { stampRegion } from "./caught-region.js";
 // real hour. There is no limit on how many eggs you can hold, and they do not
 // need to be in your team to hatch.
 import { catalog, speciesData, evolutionLive } from "./game-data.js";
+import eggGroups from "./data/egg-groups.json" with { type: "json" };
+import { regionOpen } from "./region-content.js";
 import { speciesAvailable, isHoennNative } from "./species-availability.js";
 import { noteBabyHatched } from "./johto-journal.js";
 import { tablesFor } from "./expeditions.js";
@@ -18,7 +20,11 @@ import { randomTraits } from "./individuals.js";
 import { registerDex } from "./trainer-progress.js";
 import { projectReady } from "./items.js";
 import { daycareIds } from "./daycare.js";
-import { normalizeGrowth, experienceNeeded, gainExperience } from "./pokemon-growth.js";
+import {
+  normalizeGrowth,
+  experienceNeeded,
+  gainExperience,
+} from "./pokemon-growth.js";
 import { shinyChanceFor, rollShiny } from "./trainer-actions.js";
 import { movesFor } from "./battle.js";
 
@@ -29,10 +35,39 @@ export const DAY_MS = 24 * HOUR;
 // odds) and how many egg moves it knows (0.5 means a 50-50 chance of one). "Legendary" is the best egg, not a
 // legendary Pokémon.
 export const TIERS = {
-  common: { label: "Common", days: [1, 1], winsToHatch: 100, ivFloor: 0, shiny: 1.25, eggMoves: 0.5 },
-  uncommon: { label: "Uncommon", days: [3, 3], winsToHatch: 250, ivFloor: 8, shiny: 1.5, eggMoves: 1 },
-  rare: { label: "Rare", days: [5, 5], winsToHatch: 400, ivFloor: 16, shiny: 2.5, eggMoves: 2 },
-  legendary: { label: "Legendary", days: [7, 10], winsToHatch: 600, ivFloor: 24, shiny: 4, eggMoves: 3, perfect: 2 },
+  common: {
+    label: "Common",
+    days: [1, 1],
+    winsToHatch: 100,
+    ivFloor: 0,
+    shiny: 1.25,
+    eggMoves: 0.5,
+  },
+  uncommon: {
+    label: "Uncommon",
+    days: [3, 3],
+    winsToHatch: 250,
+    ivFloor: 8,
+    shiny: 1.5,
+    eggMoves: 1,
+  },
+  rare: {
+    label: "Rare",
+    days: [5, 5],
+    winsToHatch: 400,
+    ivFloor: 16,
+    shiny: 2.5,
+    eggMoves: 2,
+  },
+  legendary: {
+    label: "Legendary",
+    days: [7, 10],
+    winsToHatch: 600,
+    ivFloor: 24,
+    shiny: 4,
+    eggMoves: 3,
+    perfect: 2,
+  },
 };
 export const TIER_ORDER = Object.keys(TIERS);
 // Oak can upgrade every incubator twice, which makes eggs hatch faster by the clock. Magma Armor and
@@ -42,16 +77,44 @@ export const INCUBATOR_GRADES = [
   { id: "silver", name: "Magma Armor", speed: 1.25 },
   { id: "gold", name: "Flame Body", speed: 2 },
 ];
-export const incubatorGrade = (p) => Math.min(INCUBATOR_GRADES.length - 1, Math.max(0, p?.eggs?.incubator || 0));
+export const incubatorGrade = (p) =>
+  Math.min(INCUBATOR_GRADES.length - 1, Math.max(0, p?.eggs?.incubator || 0));
 export const eggSpeed = (p) => INCUBATOR_GRADES[incubatorGrade(p)].speed;
 // Oak's egg studies slightly improve the rarity of the eggs you get (up to 3 levels).
 export const LUCK_STEP = { legendary: 0.004, rare: 0.01, uncommon: 0.015 };
 export const eggLuck = (p) => Math.min(3, Math.max(0, p?.eggs?.luck || 0));
 // What Professor Oak pays (research points) for an egg you sell him. Eggs cannot be bought.
-export const SELL_VALUE = { common: 100, uncommon: 300, rare: 800, legendary: 2500 };
+export const SELL_VALUE = {
+  common: 100,
+  uncommon: 300,
+  rare: 800,
+  legendary: 2500,
+};
 export const BREED_CHANCE_PER_HOUR = 0.02;
 export const BREED_COOLDOWN_MS = 12 * HOUR;
-const NEVER = new Set(["Articuno", "Zapdos", "Moltres", "Mewtwo", "Mew"]);
+// Undiscovered includes babies, which can hatch but cannot breed.
+const BABIES = new Set([
+  "Pichu",
+  "Cleffa",
+  "Igglybuff",
+  "Togepi",
+  "Tyrogue",
+  "Smoochum",
+  "Elekid",
+  "Magby",
+  "Azurill",
+  "Wynaut",
+]);
+const groupsOf = (name) =>
+  eggGroups.groups[speciesData(name)?.id] || ["NO_EGGS_DISCOVERED"];
+const NEVER = new Set(
+  Object.values(catalog.pokemon)
+    .filter(
+      (s) =>
+        groupsOf(s.name).includes("NO_EGGS_DISCOVERED") && !BABIES.has(s.name),
+    )
+    .map((s) => s.name),
+);
 const randomInt = (n) => {
   const a = new Uint32Array(1);
   crypto.getRandomValues(a);
@@ -74,38 +137,67 @@ function seeded(text) {
 }
 
 // ---- species and tiers ------------------------------------------------------
-// Hoenn egg families join with its mechanics step (incense, breeding and acquisition rules).
-// Loading its catalog must not change existing Marill/Wobbuffet families or add legendary reward eggs.
-const all = Object.values(catalog.pokemon).filter((s) => !isHoennNative(s.name));
+const all = Object.values(catalog.pokemon);
 const evolvedInto = new Set(
-  all.flatMap((s) => (s.evolutions || []).filter(evolutionLive).map((e) => e.target)),
+  all.flatMap((s) =>
+    (s.evolutions || []).filter(evolutionLive).map((e) => e.target),
+  ),
 );
 // The first stage of every family; legendaries and Ditto do not hatch.
 export const BASE_SPECIES = all
-  .filter((s) => !evolvedInto.has(s.name) && !NEVER.has(s.name) && s.name !== "Ditto")
+  .filter(
+    (s) =>
+      (!evolvedInto.has(s.name) || ["Marill", "Wobbuffet"].includes(s.name)) &&
+      !NEVER.has(s.name) &&
+      !["Ditto", "Shedinja"].includes(s.name),
+  )
   .map((s) => s.name);
+const parentOf = new Map();
+for (const s of all)
+  for (const e of s.evolutions || [])
+    if (evolutionLive(e) && !parentOf.has(e.target))
+      parentOf.set(e.target, s.name);
 const baseOfName = (name) => {
   let cur = name;
   for (let i = 0; i < 4; i++) {
-    const parent = all.find((s) => (s.evolutions || []).some((e) => evolutionLive(e) && e.target === cur));
+    const parent = parentOf.get(cur);
     if (!parent) break;
-    cur = parent.name;
+    cur = parent;
   }
   return cur;
 };
-export const baseSpeciesOf = (name) => baseOfName(speciesData(name)?.name || name);
+export const baseSpeciesOf = (name) =>
+  baseOfName(speciesData(name)?.name || name);
+// Preserve Johto-only reward families until Hoenn opens.
+const rewardBase = (p, name) => {
+  const base = baseSpeciesOf(name);
+  return !regionOpen(p, "hoenn")
+    ? { Azurill: "Marill", Wynaut: "Wobbuffet" }[base] || base
+    : base;
+};
 // How hard a family is to catch, for choosing what a reward egg holds.
 export const tierOfSpecies = (name) => {
-  const rate = speciesData(baseSpeciesOf(name))?.catchRate ?? 255;
+  const base = ["Marill", "Wobbuffet"].includes(name)
+    ? name
+    : baseSpeciesOf(name);
+  const rate = speciesData(base)?.catchRate ?? 255;
   return rate >= 200 ? "common" : rate >= 120 ? "uncommon" : "rare";
 };
 const POOLS = Object.fromEntries(
-  ["common", "uncommon", "rare"].map((t) => [t, BASE_SPECIES.filter((n) => tierOfSpecies(n) === t)]),
+  ["common", "uncommon", "rare"].map((t) => [
+    t,
+    BASE_SPECIES.filter((n) => tierOfSpecies(n) === t),
+  ]),
 );
 // Reward eggs: the harder the family to catch, the rarer the egg (legendary eggs draw from the hardest).
 export const SPECIES_BY_TIER = { ...POOLS, legendary: POOLS.rare };
 // What this player may be given: Johto's own species only once Johto is open.
-const poolFor = (p, tier) => SPECIES_BY_TIER[tier].filter((n) => speciesAvailable(p, n));
+const poolFor = (p, tier) =>
+  SPECIES_BY_TIER[tier].filter(
+    (n) =>
+      speciesAvailable(p, n) &&
+      !(regionOpen(p, "hoenn") && ["Marill", "Wobbuffet"].includes(n)),
+  );
 
 // ---- state ------------------------------------------------------------------
 export function ensureEggState(p) {
@@ -132,15 +224,22 @@ export function ensureEggState(p) {
   return p.eggs;
 }
 export const incubatorSlots = (p) =>
-  p.simulated ? 3 : 1 + (projectReady(p, "incubator1") ? 1 : 0) + (projectReady(p, "incubator2") ? 1 : 0);
+  p.simulated
+    ? 3
+    : 1 +
+      (projectReady(p, "incubator1") ? 1 : 0) +
+      (projectReady(p, "incubator2") ? 1 : 0);
 export const eggCount = (p) => p.eggs?.list?.length || 0;
-export const incubating = (p) => (p.eggs?.list || []).filter((e) => e.since != null);
+export const incubating = (p) =>
+  (p.eggs?.list || []).filter((e) => e.since != null);
 
 // Hatch progress: real time in an incubator plus a slice for every win.
 export const winCredit = (egg) => egg.needMs / TIERS[egg.tier].winsToHatch;
 export function eggStatus(egg, now = Date.now(), speed = 1) {
   const t = TIERS[egg.tier],
-    timeMs = (egg.doneMs || 0) + (egg.since != null ? Math.max(0, now - egg.since) * speed : 0),
+    timeMs =
+      (egg.doneMs || 0) +
+      (egg.since != null ? Math.max(0, now - egg.since) * speed : 0),
     winMs = Math.min(egg.needMs, (egg.winsDone || 0) * winCredit(egg)),
     doneMs = Math.min(egg.needMs, timeMs + winMs),
     remainingMs = Math.max(0, egg.needMs - doneMs);
@@ -164,22 +263,51 @@ export function eggStatus(egg, now = Date.now(), speed = 1) {
 export function rollTier(p, rand) {
   const badges = p.badges?.length || 0,
     luck = eggLuck(p),
-    legendary = Math.min(0.08, 0.02 + 0.004 * badges) + LUCK_STEP.legendary * luck,
+    legendary =
+      Math.min(0.08, 0.02 + 0.004 * badges) + LUCK_STEP.legendary * luck,
     rare = Math.min(0.2, 0.08 + 0.01 * badges) + LUCK_STEP.rare * luck,
     uncommon = Math.min(0.45, 0.25 + 0.02 * badges) + LUCK_STEP.uncommon * luck,
     r = rand();
-  return r < legendary ? "legendary" : r < legendary + rare ? "rare" : r < legendary + rare + uncommon ? "uncommon" : "common";
+  return r < legendary
+    ? "legendary"
+    : r < legendary + rare
+      ? "rare"
+      : r < legendary + rare + uncommon
+        ? "uncommon"
+        : "common";
 }
 const needFor = (tier, rand) => {
   const [lo, hi] = TIERS[tier].days;
   return Math.round((lo + (hi - lo) * rand()) * DAY_MS);
 };
 // Adds an egg. There is no limit on how many you hold.
-export function addEgg(p, { species, tier, source = "reward", nature = null, now = Date.now(), rand = Math.random } = {}) {
+export function addEgg(
+  p,
+  {
+    species,
+    tier,
+    source = "reward",
+    nature = null,
+    now = Date.now(),
+    rand = Math.random,
+    exactSpecies = false,
+  } = {},
+) {
   const state = ensureEggState(p);
   const t = tier || rollTier(p, rand),
     pool = poolFor(p, t),
-    name = species ? baseSpeciesOf(species) : pool[Math.floor(rand() * pool.length)];
+    name = species
+      ? exactSpecies
+        ? species
+        : rewardBase(p, species)
+      : pool[Math.floor(rand() * pool.length)];
+  if (
+    !speciesData(name) ||
+    NEVER.has(name) ||
+    ["Ditto", "Shedinja"].includes(name) ||
+    !speciesAvailable(p, name)
+  )
+    throw Error("That species cannot be received as an egg.");
   const egg = {
     id: `egg-${++state.counter}-${Math.floor(now / 1000).toString(36)}`,
     species: name,
@@ -211,12 +339,20 @@ export function incubateEgg(p, id, now = Date.now(), slot) {
         ? "Every incubator is in use. Oak's Lab can unlock more."
         : "Every incubator is in use.",
     );
-  const used = new Set(state.list.filter((e) => e.since != null).map((e) => e.slot));
+  const used = new Set(
+    state.list.filter((e) => e.since != null).map((e) => e.slot),
+  );
   let at = slot;
   if (at == null) {
     at = 0;
     while (used.has(at)) at++;
-  } else if (!Number.isInteger(at) || at < 0 || at >= incubatorSlots(p) || used.has(at)) throw Error("That incubator is in use.");
+  } else if (
+    !Number.isInteger(at) ||
+    at < 0 ||
+    at >= incubatorSlots(p) ||
+    used.has(at)
+  )
+    throw Error("That incubator is in use.");
   egg.since = now;
   egg.slot = at;
   return egg;
@@ -237,7 +373,11 @@ export function reorderEggs(p, ids) {
     waiting = state.list.filter((e) => e.since == null),
     first = ids.map((id) => waiting.find((e) => e.id === id)).filter(Boolean),
     rest = waiting.filter((e) => !first.includes(e));
-  state.list = [...state.list.filter((e) => e.since != null), ...first, ...rest];
+  state.list = [
+    ...state.list.filter((e) => e.since != null),
+    ...first,
+    ...rest,
+  ];
 }
 // Takes one egg out of an incubator and puts a waiting one in, in the same slot.
 export function swapEgg(p, inId, outId, now = Date.now()) {
@@ -258,7 +398,11 @@ export function swapEgg(p, inId, outId, now = Date.now()) {
 // A wild catch or defeat resolved (active or idle): one win for each egg in an incubator.
 export function eggWin(p) {
   for (const egg of p.eggs?.list || [])
-    if (egg.since != null) egg.winsDone = Math.min(TIERS[egg.tier].winsToHatch, (egg.winsDone || 0) + 1);
+    if (egg.since != null)
+      egg.winsDone = Math.min(
+        TIERS[egg.tier].winsToHatch,
+        (egg.winsDone || 0) + 1,
+      );
 }
 
 // Sells an egg (even one in an incubator) to Professor Oak for research points by rarity.
@@ -287,7 +431,8 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
   const keys = Object.keys(traits.ivs);
   for (const k of keys) traits.ivs[k] = Math.max(traits.ivs[k], t.ivFloor);
   const open = [...keys];
-  for (let i = 0; i < (t.perfect || 0) && open.length; i++) traits.ivs[open.splice(randomInt(open.length), 1)[0]] = 31;
+  for (let i = 0; i < (t.perfect || 0) && open.length; i++)
+    traits.ivs[open.splice(randomInt(open.length), 1)[0]] = 31;
   noteBabyHatched(p, species); // Johto's Baby Pokémon Study counts it
   const chance = Math.min(1, shinyChanceFor(p, species) * t.shiny);
   const mon = {
@@ -302,7 +447,8 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
   // Egg moves: known from birth (and always available to relearn).
   const pool = eggMovesOf(species),
     picks = [];
-  const wanted = Math.floor(t.eggMoves) + (randomInt(1000) / 1000 < t.eggMoves % 1 ? 1 : 0);
+  const wanted =
+    Math.floor(t.eggMoves) + (randomInt(1000) / 1000 < t.eggMoves % 1 ? 1 : 0);
   while (picks.length < wanted && pool.length > picks.length) {
     const m = pool[randomInt(pool.length)];
     if (!picks.includes(m)) picks.push(m);
@@ -319,7 +465,8 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
   logMoment(p, "hatch", { species, shiny: !!mon.shiny, tier: egg.tier }, now);
   state.list = state.list.filter((e) => e.id !== egg.id);
   state.hatchedTotal = (state.hatchedTotal || 0) + 1;
-  if (egg.tier === "rare" || egg.tier === "legendary") state.hatchedRare = (state.hatchedRare || 0) + 1;
+  if (egg.tier === "rare" || egg.tier === "legendary")
+    state.hatchedRare = (state.hatchedRare || 0) + 1;
   state.hatched.push({
     eventId: (state.hatchSequence = (state.hatchSequence || 0) + 1),
     id: mon.id,
@@ -339,23 +486,48 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
 // collected.
 export const TRAIN_EXP_PER_HOUR = 0.08; // of the EXP the next level needs
 const TRAIN_CATCHUP_HOURS = 72;
-const breedable = (c) => c && !NEVER.has(c.species);
+const breedable = (c) =>
+  c && !groupsOf(c.species).includes("NO_EGGS_DISCOVERED");
 export const daycarePairs = (p) =>
-  p.simulated ? 3 : (projectReady(p, "daycare") ? 1 : 0) + (projectReady(p, "daycare2") ? 1 : 0) + (projectReady(p, "daycare3") ? 1 : 0);
+  p.simulated
+    ? 3
+    : (projectReady(p, "daycare") ? 1 : 0) +
+      (projectReady(p, "daycare2") ? 1 : 0) +
+      (projectReady(p, "daycare3") ? 1 : 0);
 // Can these two make an egg together? Returns the species of the egg, or null.
 export function breedSpecies(x, y) {
   if (!breedable(x) || !breedable(y) || x.id === y.id) return null;
   if (x.species === "Ditto" && y.species === "Ditto") return null;
   if (x.species === "Ditto") return y.species;
   if (y.species === "Ditto") return x.species;
-  if (x.species === y.species && ((x.gender === "M" && y.gender === "F") || (x.gender === "F" && y.gender === "M")))
+  if (
+    x.species === y.species &&
+    ((x.gender === "M" && y.gender === "F") ||
+      (x.gender === "F" && y.gender === "M"))
+  )
     return x.species;
   return null;
+}
+export function offspringSpecies(x, y) {
+  const species = breedSpecies(x, y);
+  if (!species) return null;
+  const base = baseSpeciesOf(species);
+  const held = [x.heldItem, y.heldItem];
+  if (base === "Azurill" && !held.includes("seaincense")) return "Marill";
+  if (base === "Wynaut" && !held.includes("laxincense")) return "Wobbuffet";
+  return base;
 }
 export function ensureDaycare(p) {
   p.daycare ??= { pairs: [] };
   p.daycare.pairs ??= [];
-  while (p.daycare.pairs.length < daycarePairs(p)) p.daycare.pairs.push({ a: null, b: null, last: null, cooldownUntil: 0, egg: null });
+  while (p.daycare.pairs.length < daycarePairs(p))
+    p.daycare.pairs.push({
+      a: null,
+      b: null,
+      last: null,
+      cooldownUntil: 0,
+      egg: null,
+    });
   return p.daycare;
 }
 const ownedIn = (p, id) => p.party.find((c) => c.id === id);
@@ -363,7 +535,8 @@ const ownedIn = (p, id) => p.party.find((c) => c.id === id);
 export function pairInfo(p, pair) {
   const x = ownedIn(p, pair.a),
     y = ownedIn(p, pair.b),
-    species = x && y ? breedSpecies(x, y) : null;
+    candidate = x && y ? offspringSpecies(x, y) : null,
+    species = candidate && speciesAvailable(p, candidate) ? candidate : null;
   return { x, y, species };
 }
 // A pair's first slot is for a male and its second for a female. A Ditto fits either, and next to a Ditto any Pokémon fits.
@@ -373,26 +546,54 @@ export function daycareSlotBlock(p, pair, slot, c) {
   if (!c || c.species === "Ditto") return null;
   const other = ownedIn(p, slot === "a" ? pair.b : pair.a);
   if (other?.species === "Ditto") return null;
-  const need = other?.gender === "M" ? "F" : other?.gender === "F" ? "M" : other ? null : slot === "a" ? "M" : "F";
-  if (!need || c.gender === need || (c.gender !== "M" && c.gender !== "F")) return null;
-  return need === "M" ? "Needs a male (or a Ditto)." : "Needs a female (or a Ditto).";
+  const need =
+    other?.gender === "M"
+      ? "F"
+      : other?.gender === "F"
+        ? "M"
+        : other
+          ? null
+          : slot === "a"
+            ? "M"
+            : "F";
+  if (!need || c.gender === need || (c.gender !== "M" && c.gender !== "F"))
+    return null;
+  return need === "M"
+    ? "Needs a male (or a Ditto)."
+    : "Needs a female (or a Ditto).";
 }
 export function depositDaycare(p, id, index, now = Date.now(), side = null) {
   const state = ensureDaycare(p);
-  if (!state.pairs.length) throw Error("Oak's Day Care research is not finished yet.");
+  if (!state.pairs.length)
+    throw Error("Oak's Day Care research is not finished yet.");
   const c = ownedIn(p, id);
   if (!c) throw Error("Choose an owned Pokémon.");
-  if (daycareIds(p).includes(id)) throw Error("That Pokémon is already at the Day Care.");
-  if (p.idleExpedition?.team.some((x) => x.id === id)) throw Error("That Pokémon is on an expedition.");
+  if (daycareIds(p).includes(id))
+    throw Error("That Pokémon is already at the Day Care.");
+  if (p.idleExpedition?.team.some((x) => x.id === id))
+    throw Error("That Pokémon is on an expedition.");
   if (p.leagueRun?.active) throw Error("Finish or end your League run first.");
-  if (p.teamIds.includes(id) && p.teamIds.length <= 1) throw Error("Keep at least one Pokémon in your party.");
-  const pair = Number.isInteger(index) ? state.pairs[index] : state.pairs.find((x) => !x.a || !x.b);
+  if (p.teamIds.includes(id) && p.teamIds.length <= 1)
+    throw Error("Keep at least one Pokémon in your party.");
+  const pair = Number.isInteger(index)
+    ? state.pairs[index]
+    : state.pairs.find((x) => !x.a || !x.b);
   if (!pair) throw Error("That Day Care pair does not exist.");
-  if (side && !["a", "b"].includes(side)) throw Error("Choose the male or the female slot.");
+  if (side && !["a", "b"].includes(side))
+    throw Error("Choose the male or the female slot.");
   // Without a side (the Pokémon's own Send to Day Care button) it takes the first free slot that suits its gender.
   const free = ["a", "b"].filter((k) => !pair[k]);
-  const slot = side || free.find((k) => !daycareSlotBlock(p, pair, k, c)) || free[0] || null;
-  if (!slot || pair[slot]) throw Error(free.length ? `The ${slot === "a" ? "male" : "female"} slot is already taken.` : "That pair is full.");
+  const slot =
+    side ||
+    free.find((k) => !daycareSlotBlock(p, pair, k, c)) ||
+    free[0] ||
+    null;
+  if (!slot || pair[slot])
+    throw Error(
+      free.length
+        ? `The ${slot === "a" ? "male" : "female"} slot is already taken.`
+        : "That pair is full.",
+    );
   const why = daycareSlotBlock(p, pair, slot, c);
   if (why) throw Error(why);
   settleTraining(p, now);
@@ -418,7 +619,14 @@ export function collectDaycareEgg(p, index, now = Date.now()) {
   if (!pair?.egg) throw Error("There is no egg to collect.");
   const e = pair.egg;
   pair.egg = null;
-  return addEgg(p, { species: e.species, tier: e.tier, source: "breeding", nature: e.nature, now });
+  return addEgg(p, {
+    species: e.species,
+    tier: e.tier,
+    source: "breeding",
+    nature: e.nature,
+    now,
+    exactSpecies: true,
+  });
 }
 // Trains the Pokémon at the Day Care for the hours since they were last counted.
 function settleTraining(p, now) {
@@ -429,7 +637,9 @@ function settleTraining(p, now) {
       const c = id && ownedIn(p, id);
       if (!c || hours <= 0) continue;
       normalizeGrowth(c);
-      const amount = Math.floor(experienceNeeded(c) * TRAIN_EXP_PER_HOUR * hours);
+      const amount = Math.floor(
+        experienceNeeded(c) * TRAIN_EXP_PER_HOUR * hours,
+      );
       if (amount > 0) gainExperience(p, c, amount, undefined, undefined, false);
     }
     pair.expAt = now;
@@ -453,13 +663,24 @@ export function daycareTick(p, now = Date.now()) {
       continue;
     }
     const from = Math.max(pair.last || now, now - 48 * HOUR);
-    for (let hour = Math.floor(from / HOUR) + 1; hour <= Math.floor(now / HOUR); hour++) {
+    for (
+      let hour = Math.floor(from / HOUR) + 1;
+      hour <= Math.floor(now / HOUR);
+      hour++
+    ) {
       if (pair.cooldownUntil > hour * HOUR) continue;
-      const rand = seeded(`${p.trainerId || p.name || ""}:daycare:${i}:${hour}:${key}`);
+      const rand = seeded(
+        `${p.trainerId || p.name || ""}:daycare:${i}:${hour}:${key}`,
+      );
       if (rand() >= BREED_CHANCE_PER_HOUR) continue;
       const parents = [x, y].filter((c) => c.species !== "Ditto"),
         parent = parents[Math.floor(rand() * parents.length)];
-      pair.egg = { species: baseSpeciesOf(species), tier: rollTier(p, rand), nature: parent?.nature || null, madeAt: hour * HOUR };
+      pair.egg = {
+        species,
+        tier: rollTier(p, rand),
+        nature: parent?.nature || null,
+        madeAt: hour * HOUR,
+      };
       pair.cooldownUntil = hour * HOUR + BREED_COOLDOWN_MS;
       break;
     }
@@ -469,7 +690,12 @@ export function daycareTick(p, now = Date.now()) {
 
 // When a pair's next egg will appear if nothing changes (the rolls are deterministic), or
 // null: no compatible pair, an egg already waiting, or none within the horizon.
-export function daycareNextEgg(p, index, now = Date.now(), horizonHours = 7 * 24) {
+export function daycareNextEgg(
+  p,
+  index,
+  now = Date.now(),
+  horizonHours = 7 * 24,
+) {
   const pair = p.daycare?.pairs?.[index];
   if (!pair || pair.egg) return null;
   const { species } = pairInfo(p, pair);
@@ -477,9 +703,15 @@ export function daycareNextEgg(p, index, now = Date.now(), horizonHours = 7 * 24
   const key = `${pair.a}+${pair.b}`;
   // A pair that has not been checked yet starts counting from now.
   const from = pair.key === key ? Math.max(pair.last || now, now) : now;
-  for (let hour = Math.floor(from / HOUR) + 1; hour <= Math.floor(from / HOUR) + horizonHours; hour++) {
+  for (
+    let hour = Math.floor(from / HOUR) + 1;
+    hour <= Math.floor(from / HOUR) + horizonHours;
+    hour++
+  ) {
     if (pair.cooldownUntil > hour * HOUR) continue;
-    const rand = seeded(`${p.trainerId || p.name || ""}:daycare:${index}:${hour}:${key}`);
+    const rand = seeded(
+      `${p.trainerId || p.name || ""}:daycare:${index}:${hour}:${key}`,
+    );
     if (rand() < BREED_CHANCE_PER_HOUR) return { at: hour * HOUR, species };
   }
   return null;
@@ -493,11 +725,25 @@ export function idleEggRoll(p, region, encounters, seed, now = Date.now()) {
   const rand = seeded(`${seed}:egg`),
     chance = 0.04 + 0.02 * Math.min(1, encounters / 24);
   if (rand() >= chance) return null;
-  const here = [...new Set(tablesFor(region).flatMap((t) => t.slots.map((s) => baseSpeciesOf(s.species))))].filter(
-    (n) => BASE_SPECIES.includes(n),
-  );
-  const pool = (here.length ? here : BASE_SPECIES).filter((n) => speciesAvailable(p, n));
-  return addEgg(p, { species: pool[Math.floor(rand() * pool.length)], tier: rollTier(p, rand), source: "idle", now, rand });
+  const here = [
+    ...new Set(
+      tablesFor(region).flatMap((t) =>
+        t.slots.map((s) => rewardBase(p, s.species)),
+      ),
+    ),
+  ].filter((n) => BASE_SPECIES.includes(n));
+  const pool = [
+    ...new Set(
+      (here.length ? here : BASE_SPECIES).map((n) => rewardBase(p, n)),
+    ),
+  ].filter((n) => speciesAvailable(p, n));
+  return addEgg(p, {
+    species: pool[Math.floor(rand() * pool.length)],
+    tier: rollTier(p, rand),
+    source: "idle",
+    now,
+    rand,
+  });
 }
 
 // ---- keeping it all up to date ---------------------------------------------
@@ -507,9 +753,12 @@ export function ensureEggs(p, now = Date.now()) {
   // Simulated accounts start with two eggs of every rarity for testing.
   if (p.simulated && !state.testSeeded) {
     state.testSeeded = true;
-    for (const tier of Object.keys(TIERS)) for (let i = 0; i < 2; i++) addEgg(p, { tier, source: "reward", now });
+    for (const tier of Object.keys(TIERS))
+      for (let i = 0; i < 2; i++) addEgg(p, { tier, source: "reward", now });
   }
-  for (const egg of [...state.list]) if (egg.since != null && eggStatus(egg, now, eggSpeed(p)).ready) hatchEgg(p, egg, now);
+  for (const egg of [...state.list])
+    if (egg.since != null && eggStatus(egg, now, eggSpeed(p)).ready)
+      hatchEgg(p, egg, now);
   daycareTick(p, now);
   return state;
 }

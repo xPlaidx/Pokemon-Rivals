@@ -16,7 +16,9 @@ const buffers = new Map(),
   sources = new Set(),
   fadingSources = new Set();
 try {
-  enabled = localStorage.getItem("rivals.battleAudio") !== "off" && !gamePreferences().muteByDefault;
+  enabled =
+    localStorage.getItem("rivals.battleAudio") !== "off" &&
+    !gamePreferences().muteByDefault;
 } catch {}
 export const battleAudioEnabled = () => enabled;
 export function setBattleAudioEnabled(value) {
@@ -54,7 +56,10 @@ export function stopBattleAudio() {
     if (source.fadeOut) {
       source.fadeOut(EXIT_FADE_SECONDS);
       fadingSources.add(source);
-      setTimeout(() => fadingSources.delete(source), EXIT_FADE_SECONDS * 1000 + 50);
+      setTimeout(
+        () => fadingSources.delete(source),
+        EXIT_FADE_SECONDS * 1000 + 50,
+      );
     } else {
       try {
         source.stop();
@@ -165,7 +170,9 @@ async function play(
         stop: () => bridge.postMessage({ action: "stop", id }).catch(() => {}),
         ...(soundtrack && {
           fadeOut: (duration) =>
-            bridge.postMessage({ action: "fade", id, duration }).catch(() => {}),
+            bridge
+              .postMessage({ action: "fade", id, duration })
+              .catch(() => {}),
         }),
       };
       if (token !== generation || !enabled || document.hidden) {
@@ -206,18 +213,19 @@ async function play(
     source.loopStart = loopStart;
     source.loopEnd = loopEnd || b.duration;
     gain.gain.value = volume;
-    if (soundtrack) source.fadeOut = (duration) => {
-      const now = context.currentTime;
-      gain.gain.cancelScheduledValues(now);
-      gain.gain.setValueAtTime(gain.gain.value, now);
-      gain.gain.linearRampToValueAtTime(0, now + duration);
-      source.stop(now + duration + 0.01);
-      window.dispatchEvent(
-        new CustomEvent("rivals:audio", {
-          detail: { type: "fade", path, duration },
-        }),
-      );
-    };
+    if (soundtrack)
+      source.fadeOut = (duration) => {
+        const now = context.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(gain.gain.value, now);
+        gain.gain.linearRampToValueAtTime(0, now + duration);
+        source.stop(now + duration + 0.01);
+        window.dispatchEvent(
+          new CustomEvent("rivals:audio", {
+            detail: { type: "fade", path, duration },
+          }),
+        );
+      };
     source.connect(gain);
     gain.connect(context.destination);
     sources.add(source);
@@ -242,7 +250,9 @@ export async function playCry(species) {
     unlock();
     return;
   }
-  const id = spriteId(species);
+  const id = spriteId(
+    species.replace(/^Castform-(Sunny|Rainy|Snowy)$/, "Castform"),
+  );
   if (!id) return;
   cryStarting = true;
   try {

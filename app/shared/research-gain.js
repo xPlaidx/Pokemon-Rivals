@@ -7,6 +7,8 @@ const DAILY_RATIO = { S: 25 / 15, M: 40 / 25, L: 75 / 40 };
 // Weekly goals: +40% (40 / 70 / 100 became 56 / 98 / 140).
 const WEEKLY_RATIO = 1.4;
 export const goalResearchRatio = (period, tier) => (period === "weekly" ? WEEKLY_RATIO : DAILY_RATIO[tier] ?? 1.4);
+// Research is always paid in multiples of 5 (never below 5).
+export const toFive = (points) => Math.max(5, Math.round(points / 5) * 5);
 // The same goal rewards with their research raised.
 export const withResearchGain = (rewards, period = "daily", tier = "S") =>
   rewards?.research ? { ...rewards, research: Math.round(rewards.research * goalResearchRatio(period, tier)) } : rewards;
