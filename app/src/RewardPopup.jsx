@@ -11,7 +11,7 @@ import { ItemIcon } from "./item-art";
 import { Icon, Sprite, TrainerPortrait } from "./art";
 import { SwipePage } from "./ui";
 import { Celebrate, CountText, CountUp } from "./premium";
-import { levelCap } from "../shared/trainer-progress.js";
+import { capForMon } from "../shared/region-progress.js";
 import MoveManager from "./MoveManager";
 import { natureClass, NatureArrow } from "./NatureMark";
 export function rewardDetails(
@@ -101,14 +101,10 @@ export function battleRewardGroups(before, after, finisherId = null) {
     })),
   ].filter(({ amount }) => amount > 0);
   // Team Pokémon stuck at the badge level cap (they earn no EXP until the next badge).
-  const cap = levelCap(after);
-  const capped =
-    cap >= 100
-      ? []
-      : (after.party || []).filter(
-          (mon) =>
-            mon.level >= cap && (!after.teamIds || after.teamIds.includes(mon.id)),
-        );
+  const capped = (after.party || []).filter((mon) => {
+    const cap = capForMon(after, mon);
+    return cap < 100 && mon.level >= cap && (!after.teamIds || after.teamIds.includes(mon.id));
+  });
   // EXP Share gives everyone a cut, so the result names only the Pokémon that
   // was out when the battle ended; the rest are covered by one line.
   const finisher = finisherId ? xp.find((x) => x.mon.id === finisherId) || null : null;

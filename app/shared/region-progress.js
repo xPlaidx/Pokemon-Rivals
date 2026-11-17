@@ -24,15 +24,18 @@ export function levelCapIn(p, region) {
   const next = info.badges.find((b) => !(p?.badges || []).includes(b.id));
   return next ? next.ace : info.championCap;
 }
+// The cap a Pokémon levels up to: its own region's (where it was caught, hatched or started), set by that region's badges.
+export const capForMon = (p, c) => levelCapIn(p, c?.region || "kanto");
 // Why a Pokémon cannot explore or go on idle expeditions in a region (null when it can): it is above the region's cap.
+// This holds in every region, Kanto included: a Pokémon raised past the cap sits out until the next badge.
 export function explorationBlock(p, c, region) {
-  if (region === "kanto") return null; // Kanto's cap only limits levelling; its own Pokémon are never above it
+  if (!region) return null;
   const cap = levelCapIn(p, region);
   return c && c.level > cap ? `Above the level cap here (Lv. ${cap})` : null;
 }
 // Exploring needs at least one team member that can go (decision 13: otherwise swap one in from the box).
 export function assertTeamCanExplore(p, region) {
-  if (!region || region === "kanto") return;
+  if (!region) return;
   const team = (p?.teamIds || []).map((id) => (p.party || []).find((c) => c.id === id)).filter(Boolean);
   if (!team.length || team.some((c) => !explorationBlock(p, c, region))) return;
   throw Error(`None of your team can explore here. Swap in a Pokémon at or below Lv. ${levelCapIn(p, region)}.`);

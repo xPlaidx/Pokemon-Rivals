@@ -189,6 +189,7 @@ test("first catches award twenty research, repeat catches ten and a rare candy; 
   client.start("Bulbasaur");
   const data = JSON.parse(saved);
   data.player.party[0].level = 50;
+  data.player.trainerBattles = { version: 1, trainers: {}, rival: { done: ["champion"] } }; // above any badge cap
   storage.setItem(GUEST_KEY, JSON.stringify(data));
   const original = crypto.getRandomValues;
   try {

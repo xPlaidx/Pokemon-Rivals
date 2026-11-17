@@ -11906,3 +11906,25 @@ html[data-battle-border="cartridge"] .cartridge-viewport[data-frame="johto"] {
 .cap-popup { display: grid; gap: 12px; max-width: 420px; }
 .cap-popup h2 { margin: 0; }
 .cap-popup .btn { width: 100%; }
+
+/* Level cap popup: the Pokémon above the cap, each with a Swap button, and the chooser. */
+.cap-popup .cap-level { margin: -6px 0 0; color: var(--muted); }
+.cap-popup .cap-level strong { color: var(--text); }
+.cap-list, .cap-collection { display: grid; gap: 8px; max-height: 46vh; overflow-y: auto; }
+.cap-row { display: flex; align-items: center; gap: 10px; }
+.cap-row > span { flex: 1; display: grid; }
+.cap-row .btn { width: auto; min-width: 84px; margin: 0; }
+.cap-over { color: #ff5a5f; font-weight: 700; }
+.cap-collection { grid-template-columns: repeat(3, 1fr); }
+.cap-mon { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--line, rgba(255,255,255,.15)); background: var(--surface, rgba(255,255,255,.05)); color: inherit; text-align: center; }
+.cap-mon strong { font-size: .8rem; }
+.cap-mon.is-disabled { opacity: .45; }
+.cap-popup .btn.danger { background: #e5484d; color: #fff; border-color: transparent; }
+.cap-popup .btn.cap-continue { background: #2fb457; color: #fff; border-color: transparent; font-weight: 800; }
+/* The player's health card sits half as far above the text box as before (all regions). */
+.battle-field .cartridge-health.hp-panel.ally { bottom: calc(-3.5 / 112 * 100%); }
+
+.level-cap-alert { margin: 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, #e5484d 18%, var(--surface, #1d2738)); border: 1px solid color-mix(in srgb, #e5484d 55%, transparent); color: var(--text); font-size: .9rem; }
+html body .modal.cap-popup .btn.cap-continue { background: #2fb457 !important; color: #fff !important; border-color: transparent !important; font-weight: 800; }
+html body .modal.cap-popup .btn.danger { background: #e5484d !important; color: #fff !important; border-color: transparent !important; font-weight: 800; }
+html body .modal.cap-popup .btn.danger:disabled { opacity: .5; }

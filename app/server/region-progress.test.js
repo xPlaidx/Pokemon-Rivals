@@ -35,7 +35,8 @@ test("Pokémon above a region's cap cannot go there", () => {
   assert.match(explorationBlock(team, team.party[0], "johto"), /Above the level cap here \(Lv\. 13\)/);
   assert.equal(explorationBlock(team, team.party[1], "johto"), null);
   assert.deepEqual(overCapMembers(team, "johto").map((c) => c.id), ["a"]);
-  assert.equal(explorationBlock(team, team.party[0], "kanto"), null, "Kanto's own cap decides Kanto");
+  assert.match(explorationBlock(team, team.party[0], "kanto"), /Above the level cap here \(Lv\. 14\)/, "Kanto holds Pokémon above its cap back too");
+  assert.equal(explorationBlock({ ...team, trainerBattles: { rival: { done: ["champion"] } } }, team.party[0], "kanto"), null, "no cap once the League is won");
 });
 test("regional Pokédexes: Kanto 151, Johto 251 known (256 in the games), shared species count in both", () => {
   assert.equal(regionalDex("kanto").length, 151);
@@ -52,10 +53,10 @@ test("only opened regions show a Pokédex", () => {
   assert.deepEqual(visibleDexRegions(p({ regionsOpen: ["johto"] })), ["kanto", "johto"]);
 });
 
-test("exploring a later region needs a team member under its cap; Kanto is never blocked", () => {
+test("exploring needs a team member under the region's cap, in every region", () => {
   const strong = p({ party: [{ id: "a", level: 50 }], teamIds: ["a"] });
   assert.throws(() => assertTeamCanExplore(strong, "johto"), /None of your team can explore here\. Swap in a Pokémon at or below Lv\. 13/);
-  assert.doesNotThrow(() => assertTeamCanExplore(strong, "kanto"));
+  assert.throws(() => assertTeamCanExplore(strong, "kanto"), /at or below Lv\. 14/);
   const mixed = p({ party: [{ id: "a", level: 50 }, { id: "b", level: 5 }], teamIds: ["a", "b"] });
   assert.doesNotThrow(() => assertTeamCanExplore(mixed, "johto"));
 });
@@ -104,7 +105,7 @@ test("the swap popup offers box Pokémon under the cap, strongest first", () => 
   const [only] = swapSuggestions(q, "johto");
   assert.equal(only.blocked.id, "a");
   assert.deepEqual(only.options.map((c) => c.id), ["b", "c"], "d is over the cap, so it cannot be swapped in");
-  assert.deepEqual(swapSuggestions(q, "kanto"), []);
+  assert.deepEqual(swapSuggestions(q, "kanto").map((s) => s.blocked.id), ["a"], "Kanto asks for swaps too");
 });
 test("a new region's starter joins at Lv. 5, once, and only in an opened region", () => {
   Object.assign(catalog.pokemon, later.pokemon);
@@ -122,4 +123,20 @@ test("a new region's starter joins at Lv. 5, once, and only in an opened region"
   } finally {
     for (const id of Object.keys(later.pokemon)) delete catalog.pokemon[id];
   }
+});
+
+import { capForMon } from "../shared/region-progress.js";
+import { gainExperience } from "../shared/pokemon-growth.js";
+import { useGrowthItem } from "../shared/items.js";
+test("a Pokémon levels up to the cap of the region it was acquired in, and Rare Candy says so", () => {
+  const q = p({ badges: [], items: { rarecandy: 5 }, party: [{ id: "k", species: "Charmander", level: 13, xp: 0, region: "kanto" }, { id: "j", species: "Pidgey", level: 12, xp: 0, region: "johto" }], teamIds: ["k", "j"] });
+  assert.equal(capForMon(q, q.party[0]), 14, "Kanto: Brock's ace");
+  assert.equal(capForMon(q, q.party[1]), 13, "Johto: Falkner's ace");
+  assert.throws(() => useGrowthItem(q, "k", "rarecandy", 3), /level cap/);
+  useGrowthItem(q, "k", "rarecandy", 1);
+  assert.equal(q.party[0].level, 14);
+  assert.throws(() => useGrowthItem(q, "k", "rarecandy", 1), /Charmander is at the level cap for Kanto \(Lv\. 14\)/);
+  assert.throws(() => useGrowthItem(q, "j", "rarecandy", 2), /level cap/);
+  useGrowthItem(q, "j", "rarecandy", 1);
+  assert.throws(() => useGrowthItem(q, "j", "rarecandy", 1), /for Johto \(Lv\. 13\)/);
 });

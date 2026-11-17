@@ -1,7 +1,8 @@
 import { speciesData, evolutionLive } from "./game-data.js";
 import { isDaytime, localHour } from "./time-of-day.js";
 import { movesFor } from "./battle.js";
-import { registerDex, levelCap } from "./trainer-progress.js";
+import { registerDex } from "./trainer-progress.js";
+import { capForMon } from "./region-progress.js";
 import { adjustFriendship, friendshipOf } from "./friendship.js";
 import { logMoment } from "./timeline.js";
 
@@ -105,8 +106,8 @@ export function gainExperience(
   normalizeGrowth(c);
   c.moveIds ??= ownedMoves(c);
   c.learnedMoveIds ??= [...c.moveIds];
-  // Levels stop at the badge level cap; EXP past it is not stored.
-  const cap = Math.min(100, levelCap(p));
+  // Levels stop at the badge level cap of the Pokémon's region; EXP past it is not stored.
+  const cap = Math.min(100, capForMon(p, c));
   while (c.level < cap && amount >= experienceNeeded(c) - c.xp) {
     amount -= experienceNeeded(c) - c.xp;
     c.xp = 0;

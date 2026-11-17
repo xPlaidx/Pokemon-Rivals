@@ -164,51 +164,99 @@ function CapBanner({ player, region }) {
     </div>
   );
 }
-// Shown when Explore or Idle is tapped while team members are above this region's level cap (Johto's is lower than Kanto's).
+// Shown when Explore or Idle is tapped while team members are above this region's level cap.
 function CapPopup({ player, region, onTeam, onGo, onClose, busy }) {
-  const over = overCapMembers(player, region);
-  useEffect(() => {
-    if (!over.length) onClose();
-  }, [over.length]);
-  if (!over.length) return null;
-  const cap = levelCapIn(player, region),
-    suggestions = swapSuggestions(player, region, awayIds(player)),
-    canGo = (player.teamIds || []).length > over.length;
+  const [swapFor, setSwapFor] = useState(null);
+  const over = overCapMembers(player, region),
+    cap = levelCapIn(player, region),
+    team = player.teamIds || [],
+    canGo = team.length > over.length,
+    away = awayIds(player);
+  // Everything owned that is not on the team: what a Swap can bring in.
+  const spare = (player.party || [])
+    .filter((c) => !team.includes(c.id))
+    .sort((a, b) => b.level - a.level || String(a.species).localeCompare(String(b.species)));
+  const swapTarget = swapFor && player.party.find((c) => c.id === swapFor);
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <SwipePage back={onClose} className="panel modal cap-popup" role="dialog" aria-modal="true" aria-labelledby="cap-popup-title">
-        <h2 id="cap-popup-title">Above the level cap</h2>
-        <p className="muted">
-          {canGo
-            ? `Pokémon above Lv. ${cap} stay home here. The rest of your team can go, or swap one in first.`
-            : `Pokémon above Lv. ${cap} cannot go here until you earn more badges. Swap in a Pokémon from your box to go.`}
-        </p>
-        {suggestions.map(({ blocked, options }) => (
-          <div className="region-swap-row" key={blocked.id}>
-            <span>
-              <strong>{blocked.nickname || speciesLabel(blocked.species)}</strong> <small>Lv. {blocked.level}</small>
-            </span>
-            {options[0] ? (
-              <button
-                className="btn secondary"
-                disabled={busy}
-                onClick={() => onTeam(player.teamIds.map((id) => (id === blocked.id ? options[0].id : id)))}
-              >
-                Swap in {options[0].nickname || speciesLabel(options[0].species)} · Lv. {options[0].level}
+      <SwipePage back={swapFor ? () => setSwapFor(null) : onClose} className="panel modal cap-popup" role="dialog" aria-modal="true" aria-labelledby="cap-popup-title">
+        {swapTarget ? (
+          <>
+            <h2 id="cap-popup-title">Swap out {swapTarget.nickname || speciesLabel(swapTarget.species)}</h2>
+            <p className="cap-level">
+              Level cap <strong>Lv. {cap}</strong>
+            </p>
+            <div className="cap-collection" role="list">
+              {spare.length === 0 && <p className="muted">You have no other Pokémon.</p>}
+              {spare.map((c) => {
+                const tooHigh = c.level > cap,
+                  gone = away.has(c.id),
+                  disabled = busy || tooHigh || gone;
+                return (
+                  <button
+                    key={c.id}
+                    role="listitem"
+                    type="button"
+                    className={`cap-mon${disabled ? " is-disabled" : ""}`}
+                    disabled={disabled}
+                    onClick={() => {
+                      onTeam(team.map((id) => (id === swapTarget.id ? c.id : id)));
+                      setSwapFor(null);
+                    }}
+                  >
+                    <Sprite species={c.species} shiny={c.shiny} size={56} />
+                    <strong>{c.nickname || speciesLabel(c.species)}</strong>
+                    <small className={tooHigh ? "cap-over" : undefined}>
+                      Lv. {c.level}
+                      {tooHigh ? " · over the cap" : gone ? " · on an expedition" : ""}
+                    </small>
+                  </button>
+                );
+              })}
+            </div>
+            <button className="btn secondary" onClick={() => setSwapFor(null)}>
+              Back
+            </button>
+          </>
+        ) : (
+          <>
+            <h2 id="cap-popup-title">Pokémon Above Level Cap</h2>
+            <p className="cap-level">
+              Level cap <strong>Lv. {cap}</strong>
+            </p>
+            {over.length === 0 ? (
+              <p className="muted">Everyone on your team is at or under the cap.</p>
+            ) : (
+              <div className="cap-list">
+                {over.map((c) => (
+                  <div className="cap-row" key={c.id}>
+                    <Sprite species={c.species} shiny={c.shiny} size={56} />
+                    <span>
+                      <strong>{c.nickname || speciesLabel(c.species)}</strong>
+                      <small className="cap-over">Lv. {c.level}</small>
+                    </span>
+                    <button className="btn secondary" disabled={busy} onClick={() => setSwapFor(c.id)}>
+                      Swap
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {over.length === 0 ? (
+              <button className="btn cap-continue" disabled={busy} onClick={onGo}>
+                Continue
               </button>
             ) : (
-              !canGo && <small>No box Pokémon under the cap</small>
+              <button className="btn danger" disabled={busy || !canGo} onClick={onGo}>
+                Go without them
+              </button>
             )}
-          </div>
-        ))}
-        {canGo && (
-          <button className="btn primary" disabled={busy} onClick={onGo}>
-            Go without them
-          </button>
+            {over.length > 0 && !canGo && <small className="muted">None of your team can go. Swap at least one Pokémon first.</small>}
+            <button className="btn secondary" onClick={onClose}>
+              Cancel
+            </button>
+          </>
         )}
-        <button className="btn secondary" onClick={onClose}>
-          Cancel
-        </button>
       </SwipePage>
     </div>
   );
@@ -443,10 +491,10 @@ export default function ExpeditionRegions({
   );
   const placesHere = areasOf(region || "kanto"),
     regionName = expeditionRegions.find((r) => r.id === (region || "kanto"))?.name || "Kanto";
-  // Going out with team members above the region's level cap asks first (Kanto's cap never holds anyone back).
+  // Going out with team members above the region's level cap asks first.
   const [capGo, setCapGo] = useState(null);
   const tryGo = (go) => {
-    if (region && region !== "kanto" && onTeam && overCapMembers(player, region).length) setCapGo(() => go);
+    if (region && onTeam && overCapMembers(player, region).length) setCapGo(() => go);
     else go();
   };
   const area = placesHere.find((a) => a.id === selected),

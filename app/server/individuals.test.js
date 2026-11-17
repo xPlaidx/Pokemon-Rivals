@@ -107,6 +107,7 @@ test("defeating wild Pokémon awards EVs once and keeps generated attributes sta
     id = first.party[0].id;
   let data = JSON.parse(store.getItem(GUEST_KEY));
   data.player.party[0].level = 50;
+  data.player.trainerBattles = { version: 1, trainers: {}, rival: { done: ["champion"] } }; // above any badge cap
   store.setItem(GUEST_KEY, JSON.stringify(data));
   c.api("expedition", { region: "forest" });
   const state = JSON.parse(store.getItem(GUEST_KEY)),

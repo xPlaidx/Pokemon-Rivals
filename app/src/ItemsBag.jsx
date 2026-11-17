@@ -1,5 +1,7 @@
 import { evolutionFor } from "../shared/pokemon-growth.js";
-import { levelCap } from "../shared/trainer-progress.js";
+import { capForMon } from "../shared/region-progress.js";
+
+const REGION_NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn" };
 import { useItemActions } from "./ItemInfo";
 import React, { useState } from "react";
 import { ITEMS, idleReserved, vitaminRoom } from "../shared/items.js";
@@ -97,7 +99,7 @@ export default function ItemsBag({
         })()
       : !idleReserved(p, c.id) &&
     (item === "rarecandy"
-      ? c.level < Math.min(100, levelCap(p))
+      ? c.level < 100 // at the cap a Pokémon can still be picked: the alert explains why it cannot level up
       : ITEMS[item]?.kind === "vitamin"
         ? vitaminRoom(c, item) > 0
         : teaches(item)
@@ -105,11 +107,15 @@ export default function ItemsBag({
           : !!evolutionFor(c, item));
   const targetMon = p.party.find((c) => c.id === target);
   const needsForget = teaches(action) && (targetMon?.moves?.length || 0) >= 4;
-  const candyMax = Math.min(
-    p.items?.rarecandy || 0,
-    Math.min(100, levelCap(p)) -
-      (p.party.find((c) => c.id === target)?.level ?? 100),
-  );
+  // Rare Candies stop at the level cap of the region the Pokémon was acquired in.
+  const candyCap = targetMon ? Math.min(100, capForMon(p, targetMon)) : 100,
+    candyRoom = targetMon ? Math.min(p.items?.rarecandy || 0, 100 - targetMon.level) : 0,
+    candyMax = targetMon ? Math.max(0, Math.min(candyRoom, candyCap - targetMon.level)) : 0,
+    capLimited = !!targetMon && candyMax < candyRoom;
+  const capAlertText = targetMon
+    ? `${targetMon.nickname || targetMon.species} is at the level cap for ${REGION_NAMES[targetMon.region || "kanto"] || "its region"} (Lv. ${candyCap}). Earn the next Gym badge to raise it further.`
+    : "";
+  const [capAlert, setCapAlert] = useState(false);
   // What the item popup's button does for a Bag item (Use, Give or Teach), or null when it has none.
   const canAct = (id) => {
     const i = ITEMS[id];
@@ -152,19 +158,18 @@ export default function ItemsBag({
   const actionPanel = action ? (
         <section className="panel inventory-action">
           <h2>{ITEMS[action].name}</h2>
-          {action === "rarecandy" &&
-            !p.party.some((c) => eligible(c, "rarecandy")) && (
-              <p className="small muted">
-                Every Pokémon is at the level cap ({levelCap(p)}). Earn the next
-                Gym badge to use Rare Candies.
-              </p>
-            )}
+          {action === "rarecandy" && targetMon && (candyMax === 0 || capAlert) && capLimited && (
+            <p className="level-cap-alert" role="alert">
+              {capAlertText}
+            </p>
+          )}
           <AppSelect
             label="Pokémon"
             value={target}
             onChange={(e) => {
               setTarget(e.target.value);
               setQuantity(1);
+              setCapAlert(false);
             }}
           >
             <option value="" disabled>
@@ -231,8 +236,8 @@ export default function ItemsBag({
                 className="icon-button"
                 type="button"
                 aria-label="Increase Rare Candy quantity"
-                disabled={busy || quantity >= candyMax}
-                onClick={() => setQuantity(quantity + 1)}
+                disabled={busy || (quantity >= candyMax && !capLimited)}
+                onClick={() => (quantity >= candyMax ? setCapAlert(true) : setQuantity(quantity + 1))}
               >
                 +
               </button>
@@ -261,6 +266,7 @@ export default function ItemsBag({
                 busy ||
                 !target ||
                 !p.items?.[action] ||
+                (action === "rarecandy" && candyMax < 1) ||
                 (HEAL_ITEMS[action]?.one && !healMove) ||
                 (needsForget && !forget)
               }

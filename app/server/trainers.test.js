@@ -18,7 +18,7 @@ import {
 import { areaFor } from "../shared/expeditions.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
 
-function guest({ simulated = false, level = 100, xp = 0, starter = "Bulbasaur" } = {}) {
+function guest({ simulated = false, level = 100, xp = 0, starter = "Bulbasaur", keepCap = false } = {}) {
   let raw;
   const store = { getItem: () => raw || null, setItem: (k, v) => (raw = v) },
     c = createGuestClient(store, { simulated });
@@ -30,6 +30,9 @@ function guest({ simulated = false, level = 100, xp = 0, starter = "Bulbasaur" }
   };
   edit((d) => {
     d.player.party[0].level = level;
+    // Levels above the badge cap keep a Pokémon out of exploring: these tests are not about the cap, so the helper's
+    // strong Pokémon belong to a Champion unless the test is about badges.
+    if (level > 14 && !keepCap) d.player.trainerBattles = { version: 1, trainers: {}, rival: { done: ["champion"] } };
     d.player.trainer = { ...d.player.trainer, xp };
   });
   const read = () => JSON.parse(raw).player;

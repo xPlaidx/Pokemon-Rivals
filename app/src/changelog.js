@@ -3,6 +3,15 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.61",
+    items: [
+      "Level caps now apply in every region, Kanto included, based on the badges you hold. A Pokémon is capped by the region it came from, and one above the cap can't explore or go on idle expeditions there.",
+      "Using Rare Candies on a Pokémon at its level cap now shows an alert naming the region and the cap.",
+      "The level cap popup is now \"Pokémon Above Level Cap\": it lists the Pokémon above the cap with their sprites and red levels, each with a Swap button that opens your collection, and a red Go without them button that turns into a green Continue once everyone is under the cap.",
+      "Your Pokémon's health card in battle sits half as far above the text box.",
+    ],
+  },
+  {
     version: "0.1.60",
     items: [
       "Back now always returns to the page you opened the current page from, in every part of the app, and the \"Back to …\" labels and swipe preview match.",
