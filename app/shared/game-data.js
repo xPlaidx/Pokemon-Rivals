@@ -11,13 +11,19 @@ export function speciesData(name) {
     .replace(/[^a-z0-9]/g, "");
   return catalog.pokemon[id];
 }
+// An evolution is live once its target species is in the catalog (Johto and Hoenn species join when the region opens).
+export const evolutionLive = (e) => !!speciesData(e.target);
 export function evolutionCondition(e) {
   if (e.method === "level") return `Level ${e.parameter}`;
   if (e.method === "item") return e.parameter.replaceAll("_", " ");
   if (e.method === "trade_item")
     return `Trade holding ${e.parameter.replaceAll("_", " ")}`;
-  if (e.method === "trade") return e.inRoster ? "Linking Cord" : "Trade";
+  if (e.method === "trade") return evolutionLive(e) ? "Linking Cord" : "Trade";
   if (e.method === "friendship") return "High friendship";
+  if (e.method === "level_atk_gt_def") return `Level ${e.parameter}, Attack higher than Defense`;
+  if (e.method === "level_atk_lt_def") return `Level ${e.parameter}, Defense higher than Attack`;
+  if (e.method === "level_atk_eq_def") return `Level ${e.parameter}, Attack equal to Defense`;
+  if (e.method === "beauty") return "High Beauty";
   if (e.method === "friendship_day") return "High friendship during daytime";
   if (e.method === "friendship_night") return "High friendship at night";
   return e.method.replaceAll("_", " ");

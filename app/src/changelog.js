@@ -3,6 +3,16 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.57",
+    items: [
+      "Pokémon details: Friendship hearts and Caught in are now chips (replacing Height and Weight), and the hearts no longer sit under the types.",
+      "A Pokérus symbol now sits next to the gender sign instead of a Pokérus chip.",
+      "The Shiny hunt card no longer has a Stop button (stop from inside the Shiny page), and Chain lines up with the Pokémon's name.",
+      "Home Eggs card: eggs fit inside their rings, and three incubators sit in a diamond at half width.",
+      "Simulator accounts can open a Johto preview on Expeditions to browse places and the Pokémon found there.",
+    ],
+  },
+  {
     version: "0.1.56",
     items: [
       "Poké Ball throws are back to the original arc and speed, for trainer send-outs and Pokémon switches.",

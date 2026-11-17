@@ -10,7 +10,7 @@ import { stampRegion } from "./caught-region.js";
 // of one species (or a Ditto and anything) left there have a small chance each
 // real hour. There is no limit on how many eggs you can hold, and they do not
 // need to be in your team to hatch.
-import { catalog, speciesData } from "./game-data.js";
+import { catalog, speciesData, evolutionLive } from "./game-data.js";
 import { tablesFor } from "./expeditions.js";
 import { randomTraits } from "./individuals.js";
 import { registerDex } from "./trainer-progress.js";
@@ -74,7 +74,7 @@ function seeded(text) {
 // ---- species and tiers ------------------------------------------------------
 const all = Object.values(catalog.pokemon);
 const evolvedInto = new Set(
-  all.flatMap((s) => (s.evolutions || []).filter((e) => e.inRoster).map((e) => e.target)),
+  all.flatMap((s) => (s.evolutions || []).filter(evolutionLive).map((e) => e.target)),
 );
 // The first stage of every family; legendaries and Ditto do not hatch.
 export const BASE_SPECIES = all
@@ -83,7 +83,7 @@ export const BASE_SPECIES = all
 const baseOfName = (name) => {
   let cur = name;
   for (let i = 0; i < 4; i++) {
-    const parent = all.find((s) => (s.evolutions || []).some((e) => e.inRoster && e.target === cur));
+    const parent = all.find((s) => (s.evolutions || []).some((e) => evolutionLive(e) && e.target === cur));
     if (!parent) break;
     cur = parent.name;
   }

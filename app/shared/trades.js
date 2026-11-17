@@ -5,7 +5,7 @@
 // The Pokémon you receive keeps its first trainer's name (`ot`), its stats, moves, nature, friendship and
 // held item, takes the place of the one you sent (in your party or box), and evolves if trading evolves it
 // (Kadabra, Machoke, Graveler and Haunter in Kanto; held-item trades like Onix with a Metal Coat later).
-import { speciesData } from "./game-data.js";
+import { speciesData, evolutionLive } from "./game-data.js";
 import { evolvePokemon } from "./pokemon-growth.js";
 import { registerDex } from "./trainer-progress.js";
 import { daycareIds } from "./daycare.js";
@@ -45,7 +45,7 @@ const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 export function tradeEvolution(c) {
   return (
     speciesData(c.species)?.evolutions?.find(
-      (e) => e.inRoster && (e.method === "trade" || (e.method === "trade_item" && norm(e.parameter) === norm(c.heldItem))),
+      (e) => evolutionLive(e) && (e.method === "trade" || (e.method === "trade_item" && norm(e.parameter) === norm(c.heldItem))),
     ) || null
   );
 }

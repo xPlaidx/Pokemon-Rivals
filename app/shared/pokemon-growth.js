@@ -1,7 +1,8 @@
-import { speciesData } from "./game-data.js";
+import { speciesData, evolutionLive } from "./game-data.js";
+import { isDaytime } from "./time-of-day.js";
 import { movesFor } from "./battle.js";
 import { registerDex, levelCap } from "./trainer-progress.js";
-import { adjustFriendship } from "./friendship.js";
+import { adjustFriendship, friendshipOf } from "./friendship.js";
 import { logMoment } from "./timeline.js";
 
 // Species growth groups and cumulative EXP follow Emerald's experience tables.
@@ -113,22 +114,65 @@ export function gainExperience(
     // Friendship grows with each level (only on the live Pokémon; idle replays its EXP there).
     if (p) adjustFriendship(c, "levelUp");
     learnAtLevel(c);
-    const evolution =
-      allowEvolution &&
-      speciesData(c.species).evolutions.find(
-        (e) =>
-          e.inRoster && e.method === "level" && c.level >= Number(e.parameter),
-      );
+    const evolution = allowEvolution && levelUpEvolution(c);
     if (evolution) evolvePokemon(p, c, evolution.target, evolutions, encounter);
   }
   if (c.level >= 100) c.xp = 0;
   else if (c.level < cap) c.xp += amount;
 }
 
+// Friendship evolutions happen on a level-up at 220 friendship or more (Gen 3's rule).
+export const FRIENDSHIP_EVOLUTION = 220;
+// Gen 3 stat formula pieces needed to compare Attack and Defense (Tyrogue's three evolutions).
+const NATURE_STATS = {
+  Lonely: ["atk", "def"], Brave: ["atk", "spe"], Adamant: ["atk", "spa"], Naughty: ["atk", "spd"],
+  Bold: ["def", "atk"], Relaxed: ["def", "spe"], Impish: ["def", "spa"], Lax: ["def", "spd"],
+  Timid: ["spe", "atk"], Hasty: ["spe", "def"], Jolly: ["spe", "spa"], Naive: ["spe", "spd"],
+  Modest: ["spa", "atk"], Mild: ["spa", "def"], Quiet: ["spa", "spe"], Rash: ["spa", "spd"],
+  Calm: ["spd", "atk"], Gentle: ["spd", "def"], Sassy: ["spd", "spe"], Careful: ["spd", "spa"],
+};
+function battleStat(c, key) {
+  const base = speciesData(c.species).baseStats[key],
+    iv = c.ivs?.[key] ?? 31,
+    ev = c.evs?.[key] ?? 0,
+    core = Math.floor(((2 * base + iv + Math.floor(ev / 4)) * Math.min(100, c.level)) / 100) + 5,
+    [plus, minus] = NATURE_STATS[c.nature] || [];
+  return Math.floor(core * (plus === key && minus !== key ? 1.1 : minus === key && plus !== key ? 0.9 : 1));
+}
+/**
+ * The evolution a level-up causes, if any: a level, a friendship of 220+ (any time, by day or by night) or Tyrogue's
+ * Attack-versus-Defense rule. `hour` is the phone's clock hour (only day/night evolutions read it).
+ */
+export function levelUpEvolution(c, hour = new Date().getHours()) {
+  const friendly = friendshipOf(c) >= FRIENDSHIP_EVOLUTION;
+  return speciesData(c.species)?.evolutions.find((e) => {
+    if (!evolutionLive(e)) return false;
+    const level = c.level >= Number(e.parameter);
+    switch (e.method) {
+      case "level":
+        return level;
+      case "friendship":
+        return friendly;
+      case "friendship_day":
+        return friendly && isDaytime(hour);
+      case "friendship_night":
+        return friendly && !isDaytime(hour);
+      case "level_atk_gt_def":
+        return level && battleStat(c, "atk") > battleStat(c, "def");
+      case "level_atk_lt_def":
+        return level && battleStat(c, "atk") < battleStat(c, "def");
+      case "level_atk_eq_def":
+        return level && battleStat(c, "atk") === battleStat(c, "def");
+      default:
+        return false;
+    }
+  });
+}
+
 export function evolutionFor(c, item) {
   return speciesData(c.species)?.evolutions.find(
     (e) =>
-      e.inRoster &&
+      evolutionLive(e) &&
       ((e.method === "item" && e.parameter === item) ||
         (e.method === "trade" && item === "linking_cord")),
   );

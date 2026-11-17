@@ -12,6 +12,7 @@ import johto from "./data/johto.json" with { type: "json" };
 import hoenn from "./data/hoenn.json" with { type: "json" };
 import kantoTrainers from "./data/trainers.json" with { type: "json" };
 import { catalog } from "./game-data.js";
+import later from "./data/gen3-later.json" with { type: "json" };
 import { METHOD_NAMES } from "./expeditions.js";
 
 export const REGION_DATA = {
@@ -83,14 +84,16 @@ export function drawEncounter(area, randomInt, { method, target, time, version }
   throw Error("Invalid encounter table.");
 }
 
-const inRoster = (name) => {
-  const id = name
+const speciesId = (name) =>
+  name
     .toLowerCase()
     .replace("♀", "f")
     .replace("♂", "m")
     .replace(/[^a-z0-9]/g, "");
-  return !!catalog.pokemon[id];
-};
+const inRoster = (name) => !!catalog.pokemon[speciesId(name)];
+// Species data for the later regions (#152-386) is imported into data/gen3-later.json and joins the live
+// catalog when the region opens.
+const hasLaterData = (name) => !!later.pokemon[speciesId(name)];
 /** Every species a region's wild tables and trainers use that the Rivals roster does not have yet. */
 export function rosterGaps(id) {
   const data = REGION_DATA[id];
@@ -108,6 +111,8 @@ export function rosterGaps(id) {
     for (const t of set || []) for (const p of t.party || (t.parties ? Object.values(t.parties).flat() : [])) used.add(p.species);
   return [...used].filter((n) => !inRoster(n)).sort();
 }
+/** Species a region uses that are in neither the live roster nor the imported later-region data. */
+export const speciesWithoutData = (id) => rosterGaps(id).filter((n) => !hasLaterData(n));
 /** What still blocks a region from opening. Used by tests and the future unlock checklist. */
 export function unlockReadiness(id) {
   const info = regionInfo(id);
@@ -122,6 +127,7 @@ export function unlockReadiness(id) {
     gyms: regionGyms(id).length,
     methodsWithoutNames: methods.filter((m) => !METHOD_NAMES[m]),
     speciesMissingFromRoster: gaps,
+    speciesWithoutData: gaps.filter((n) => !hasLaterData(n)),
     ready: !!info && gaps.length === 0,
   };
 }

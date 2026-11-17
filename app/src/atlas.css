@@ -11825,3 +11825,31 @@ html body .app .wallet-heading > .hunt-header-toggle { align-self: flex-start; m
 .pokemon-detail-facts [data-fact="Weight"] { --fact-color: #e181a2; }
 .pokemon-detail-facts [data-fact="Pokérus"] { --fact-color: #ea746a; }
 .pokemon-detail-facts [data-fact="Held item"] { --fact-color: #de9563; }
+
+.pokerus-symbol { display: inline-block; vertical-align: -2px; margin-inline-start: 6px; color: #b06be0; }
+.pokemon-detail-facts [data-fact="Friendship"] { --fact-color: #ed6179; }
+.pokemon-detail-facts [data-fact="Caught in"] { --fact-color: #50becb; }
+.pokemon-detail-facts dd .friendship-hearts { margin: 0; gap: 1px; }
+.pokemon-detail-facts dd .friendship-heart, .pokemon-detail-facts dd .friendship-heart > span svg, .pokemon-detail-facts dd .friendship-heart svg { width: 13px; height: 13px; }
+
+/* Shiny card: Chain sits under the Pokémon's name, left aligned with it. */
+.home-chain .home-chain-main { display: grid; justify-items: start; text-align: start; align-self: center; gap: 2px; }
+.home-chain .home-chain-main small { justify-self: start; text-align: start; }
+/* Eggs: the egg fits inside its ring. */
+.home-incubator-ring .egg-art { width: 56% !important; height: 64% !important; }
+/* Eggs card at half width with three slots: a diamond, one on top and two below, nested together. */
+.home-cell .home-incubators[style*="--slots: 3"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 0; row-gap: 0; }
+.home-cell .home-incubators[style*="--slots: 3"] .home-incubator:nth-child(1) { grid-column: 2 / 4; }
+.home-cell .home-incubators[style*="--slots: 3"] .home-incubator:nth-child(2) { grid-column: 1 / 3; margin-top: -8px; }
+.home-cell .home-incubators[style*="--slots: 3"] .home-incubator:nth-child(3) { grid-column: 3 / 5; margin-top: -8px; }
+.home-cell .home-incubators[style*="--slots: 3"] .home-incubator-ring { max-width: 46px; }
+
+.johto-preview { display: grid; gap: 10px; }
+.johto-note { margin: 0; font-size: 0.85rem; }
+.johto-search { width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--well); color: var(--text); font: inherit; }
+.johto-row { text-align: start; }
+.johto-group h3 { margin: 0 0 8px; font-size: 0.9rem; }
+.johto-mons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.johto-mon { display: grid; justify-items: center; gap: 1px; text-align: center; font-size: 0.8rem; }
+.johto-mon small { color: var(--muted); }
+.johto-unknown { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--well); color: var(--muted); font-weight: 700; }

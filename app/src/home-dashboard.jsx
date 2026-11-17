@@ -909,11 +909,6 @@ export function HomeDashboard({
             Shiny hunt
             <Icon className="home-disclosure" name="chevron" size={16} />
           </button>
-          {target && onStopHunt && (
-            <button type="button" className="home-chain-stop" aria-label={`Stop hunting ${target}`} onClick={(e) => { e.stopPropagation(); onStopHunt(); }}>
-              Stop
-            </button>
-          )}
           {target ? (
             <>
               <span className="home-chain-detail">

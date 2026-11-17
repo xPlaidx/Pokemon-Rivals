@@ -4,6 +4,11 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { Dex } from "@pkmn/sim";
 const source = process.argv[2];
+// Optional: `node scripts/import-game-data.mjs <pokeemerald> 152-386 gen3-later` writes only that national-number
+// range to shared/data/gen3-later.json (Johto and Hoenn species, kept out of the live catalog until the region opens).
+const [rangeFrom, rangeTo] = (process.argv[3] || "1-151").split("-").map(Number);
+const outName = process.argv[4] || "gen3";
+const later = outName !== "gen3";
 if (!source)
   throw Error(
     "Usage: node scripts/import-game-data.mjs /path/to/pinned/pokeemerald",
@@ -131,12 +136,12 @@ const evoBlocks = Object.fromEntries(
 );
 const info = Object.fromEntries(
   [
-    ...inputs[2].matchAll(/\[SPECIES_(\w+)\]\s*=\s*\{\n([\s\S]*?)\n    \},/g),
+    ...inputs[2].matchAll(/\[SPECIES_(\w+)\]\s*=\s*\{\n([\s\S]*?)\n    \},?\n/g),
   ].map(([, name, body]) => [key(name), body]),
 );
 const roster = dex.species
   .all()
-  .filter((s) => s.num >= 1 && s.num <= 151 && !s.forme);
+  .filter((s) => s.num >= rangeFrom && s.num <= rangeTo && !s.forme);
 const all = new Map(dex.species.all().map((s) => [speciesKey(s.name), s]));
 const moves = Object.fromEntries(
   [...inputs[6].matchAll(/\[MOVE_(\w+)\]\s*=\s*\{([^}]+)\}/g)]
@@ -228,7 +233,7 @@ for (const s of roster) {
       const item = dex.items.get(key(e.parameter));
       items[item.id] = { id: item.id, name: item.name };
     }
-    return { ...e, target: target.name, inRoster: target.num <= 151 };
+    return { ...e, target: target.name, inRoster: !later && target.num <= 151 };
   });
   const slug =
     s.name === "Nidoran♀"
@@ -317,7 +322,7 @@ const catalog = {
   schema: 1,
   rules: "emerald",
   generation: 3,
-  roster: "national-1-151",
+  roster: later ? `national-${rangeFrom}-${rangeTo}` : "national-1-151",
   levelCap: 100,
   provenance: {
     reference: "https://pokemondb.net/",
@@ -338,12 +343,11 @@ const catalog = {
       "Emerald level-up, TM/HM, tutor and egg tables. Non-level-up entries describe compatibility.",
   },
   pokemon,
-  moves,
-  abilities,
-  items,
+  // The later-region file holds species only; moves and items live in gen3.json.
+  ...(later ? { abilities } : { moves, abilities, items }),
 };
 writeFileSync(
-  new URL("../shared/data/gen3.json", import.meta.url),
+  new URL(`../shared/data/${outName}.json`, import.meta.url),
   JSON.stringify(catalog, null, 2) + "\n",
 );
 console.log(

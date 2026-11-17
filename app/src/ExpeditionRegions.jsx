@@ -1,6 +1,7 @@
 import Pokedex from "./Pokedex";
 import AreaSightings from "./AreaSightings";
 import SafariZone from "./SafariZone";
+import JohtoPreview from "./JohtoPreview";
 import { BackButton, AppSelect, SwipePage } from "./ui";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import { createPortal } from "react-dom";
@@ -497,7 +498,7 @@ export default function ExpeditionRegions({
           <button
             key={r.id}
             className="panel expedition-region"
-            disabled={!r.available}
+            disabled={!r.available && !(player.simulated && r.id === "johto")}
             onClick={() => setRegion(r.id)}
           >
             <img
@@ -511,18 +512,22 @@ export default function ExpeditionRegions({
               <span className="region-card-caption">
                 {r.available
                   ? `${kantoAreas.length} destinations${newAreas(player).length ? ` · ${newAreas(player).length} new` : ""}`
-                  : "Coming soon"}
+                  : player.simulated && r.id === "johto"
+                    ? "Preview"
+                    : "Coming soon"}
               </span>
             </div>
             <Avatar region={r.id} locked={!r.available && !player.simulated} />
             <span className="region-card-footer">
               <span>
-                <Icon name={r.available ? "explore" : "lock"} size={16} />
+                <Icon name={r.available || (player.simulated && r.id === "johto") ? "explore" : "lock"} size={16} />
                 {r.available
                   ? "Where the first 151 began"
-                  : "A new region awaits"}
+                  : player.simulated && r.id === "johto"
+                    ? "Browse Johto's places"
+                    : "A new region awaits"}
               </span>
-              {r.available && (
+              {(r.available || (player.simulated && r.id === "johto")) && (
                 <span className="region-card-enter">
                   <Icon name="arrow" size={20} />
                 </span>
@@ -538,6 +543,8 @@ export default function ExpeditionRegions({
         </button>
       </div>,
     );
+  if (region === "johto" && player.simulated)
+    return shell(<JohtoPreview onBack={() => setRegion(null)} />);
   const toggleFavorite = (id) => {
     const next = favorites.includes(id) ? favorites.filter((f) => f !== id) : [id, ...favorites];
     setFavorites(next);

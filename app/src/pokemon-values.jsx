@@ -1,6 +1,7 @@
 import { experienceNeeded } from "../shared/pokemon-growth.js";
 import { ITEMS } from "../shared/items.js";
 import { friendshipOf, friendshipMood } from "../shared/friendship.js";
+import { caughtRegion } from "../shared/caught-region.js";
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { BackButton, SwipePage } from "./ui";
@@ -10,6 +11,7 @@ import { ItemIcon } from "./item-art";
 import {
   catalog,
   evolutionCondition,
+  evolutionLive,
   speciesLabel,
 } from "../shared/game-data.js";
 import { Sprite, Icon } from "./art";
@@ -36,6 +38,27 @@ export function PokemonValues({
   const [move, setMove] = useState(null);
   const friendship = friendshipOf(c);
   const inspect = (m) => setMove(m);
+  const hearts = (
+        <div
+          className="friendship-hearts"
+          role="img"
+          aria-label={`Friendship ${friendship} of 255. ${friendshipMood(friendship)}`}
+        >
+          {Array.from({ length: 5 }, (_, i) => (
+            <span className="friendship-heart" key={i} aria-hidden="true">
+              <Icon name="heart" size={18} />
+              <span
+                style={{
+                  width: `${Math.min(100, Math.max(0, ((friendship / 255) * 5 - i) * 100))}%`,
+                }}
+              >
+                <Icon name="heart" size={18} />
+              </span>
+            </span>
+          ))}
+        </div>
+  );
+  const pokerusActive = c.pokerus && Date.now() < c.pokerus.until;
   return (
     <div className="pokemon-values pokemon-detail-values">
       <div className="values-hero">
@@ -44,6 +67,24 @@ export function PokemonValues({
           <h2>
             {c.nickname || speciesLabel(c.species, true)}{" "}
             <GenderIcon gender={c.gender} />
+            {c.pokerus && (
+              <svg
+                className="pokerus-symbol"
+                role="img"
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                aria-label={pokerusActive ? "Pokérus: infected, double EVs" : "Pokérus: cured, still double EVs"}
+              >
+                <title>{pokerusActive ? "Pokérus: infected, double EVs" : "Pokérus: cured, still double EVs"}</title>
+                <circle cx="12" cy="12" r="5" fill="currentColor" stroke="none" />
+                <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
+              </svg>
+            )}
           </h2>
           {c.nickname && (
             <p className="species-name">{speciesLabel(c.species, true)}</p>
@@ -55,24 +96,6 @@ export function PokemonValues({
             {c.types.map((t) => (
               <span className={`type ${t.toLowerCase()}`} key={t}>
                 {t}
-              </span>
-            ))}
-          </div>
-          <div
-            className="friendship-hearts"
-            role="img"
-            aria-label={`Friendship ${friendship} of 255. ${friendshipMood(friendship)}`}
-          >
-            {Array.from({ length: 5 }, (_, i) => (
-              <span className="friendship-heart" key={i} aria-hidden="true">
-                <Icon name="heart" size={18} />
-                <span
-                  style={{
-                    width: `${Math.min(100, Math.max(0, ((friendship / 255) * 5 - i) * 100))}%`,
-                  }}
-                >
-                  <Icon name="heart" size={18} />
-                </span>
               </span>
             ))}
           </div>
@@ -124,19 +147,8 @@ export function PokemonValues({
           ],
           // A traded Pokémon keeps its first trainer's name (c.ot).
           ["Trainer", c.ot || owner],
-          ["Height", `${c.height} m`],
-          ["Weight", `${c.weight} kg`],
-          // Pokérus (Emerald): shown while infected and after; either way it doubles the EVs it gains.
-          ...(c.pokerus
-            ? [
-                [
-                  "Pokérus",
-                  Date.now() < c.pokerus.until
-                    ? "Infected · double EVs"
-                    : "Cured · still double EVs",
-                ],
-              ]
-            : []),
+          ["Friendship", hearts],
+          ["Caught in", caughtRegion(c).replace(/^./, (x) => x.toUpperCase())],
           ...(!onHeldItem
             ? [["Held item", ITEMS[c.heldItem]?.name || "None"]]
             : []),
@@ -260,7 +272,7 @@ export function PokemonValues({
                   <strong>{e.target}</strong>
                   <span>
                     {evolutionCondition(e)}
-                    {!e.inRoster
+                    {!evolutionLive(e)
                       ? " · Beyond the current roster"
                       : e.method === "level" && Number(e.parameter) > 100
                         ? " · Above the current level cap"

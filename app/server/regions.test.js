@@ -93,6 +93,9 @@ for (const id of ["johto", "hoenn"])
       assert.deepEqual(r.speciesMissingFromRoster, rosterGaps(id));
       assert.ok(r.speciesMissingFromRoster.length > 0);
     });
+    it("has the imported species data for every species the region uses", () => {
+      assert.deepEqual(unlockReadiness(id).speciesWithoutData, []);
+    });
   });
 
 describe("Johto specifics", () => {
