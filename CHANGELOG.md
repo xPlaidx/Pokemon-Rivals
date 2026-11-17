@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.70 (Nov 17, 2026)
+
+- Hoenn Gym trainers, leaders, rivals, Elite Four, Wallace and Steven join regional singles progression, using Emerald teams, moves, held items and trainer supplies.
+- Original trainer portraits and Hoenn League controls are connected.
+
 ## Beta 0.1.69 (Nov 17, 2026)
 
 - Research points are easier to earn: daily goals pay more (and the big ones now pay research too), weekly goals pay 40% more, a first catch pays 30, a repeat catch 15 and a defeat 5.

@@ -16867,6 +16867,63 @@
   },
   "rival": [
     {
+      "id": "wally_vr_1",
+      "class": "Rival",
+      "name": "Wally",
+      "party": [
+        {
+          "species": "Altaria",
+          "level": 44,
+          "moves": [
+            "aerial_ace",
+            "safeguard",
+            "dragon_breath",
+            "dragon_dance"
+          ]
+        },
+        {
+          "species": "Delcatty",
+          "level": 43,
+          "moves": [
+            "sing",
+            "assist",
+            "charm",
+            "faint_attack"
+          ]
+        },
+        {
+          "species": "Roselia",
+          "level": 44,
+          "moves": [
+            "magical_leaf",
+            "leech_seed",
+            "giga_drain",
+            "toxic"
+          ]
+        },
+        {
+          "species": "Magneton",
+          "level": 41,
+          "moves": [
+            "supersonic",
+            "thunderbolt",
+            "tri_attack",
+            "screech"
+          ]
+        },
+        {
+          "species": "Gardevoir",
+          "level": 45,
+          "moves": [
+            "double_team",
+            "calm_mind",
+            "psychic",
+            "future_sight"
+          ]
+        }
+      ]
+    },
+    {
       "id": "brendan_route_103_mudkip",
       "class": "Rival",
       "name": "Brendan",
@@ -17267,6 +17324,246 @@
           "species": "Treecko",
           "level": 15,
           "moves": []
+        }
+      ]
+    },
+    {
+      "id": "wally_mauville",
+      "class": "Rival",
+      "name": "Wally",
+      "party": [
+        {
+          "species": "Ralts",
+          "level": 16,
+          "moves": []
+        }
+      ]
+    },
+    {
+      "id": "wally_vr_2",
+      "class": "Rival",
+      "name": "Wally",
+      "party": [
+        {
+          "species": "Altaria",
+          "level": 47,
+          "moves": [
+            "aerial_ace",
+            "safeguard",
+            "dragon_breath",
+            "dragon_dance"
+          ]
+        },
+        {
+          "species": "Delcatty",
+          "level": 46,
+          "moves": [
+            "sing",
+            "assist",
+            "charm",
+            "faint_attack"
+          ]
+        },
+        {
+          "species": "Roselia",
+          "level": 47,
+          "moves": [
+            "magical_leaf",
+            "leech_seed",
+            "giga_drain",
+            "toxic"
+          ]
+        },
+        {
+          "species": "Magneton",
+          "level": 44,
+          "moves": [
+            "supersonic",
+            "thunderbolt",
+            "tri_attack",
+            "screech"
+          ]
+        },
+        {
+          "species": "Gardevoir",
+          "level": 48,
+          "moves": [
+            "double_team",
+            "calm_mind",
+            "psychic",
+            "future_sight"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wally_vr_3",
+      "class": "Rival",
+      "name": "Wally",
+      "party": [
+        {
+          "species": "Altaria",
+          "level": 50,
+          "moves": [
+            "aerial_ace",
+            "safeguard",
+            "dragon_breath",
+            "dragon_dance"
+          ]
+        },
+        {
+          "species": "Delcatty",
+          "level": 49,
+          "moves": [
+            "sing",
+            "assist",
+            "charm",
+            "faint_attack"
+          ]
+        },
+        {
+          "species": "Roselia",
+          "level": 50,
+          "moves": [
+            "magical_leaf",
+            "leech_seed",
+            "giga_drain",
+            "toxic"
+          ]
+        },
+        {
+          "species": "Magneton",
+          "level": 47,
+          "moves": [
+            "supersonic",
+            "thunderbolt",
+            "tri_attack",
+            "screech"
+          ]
+        },
+        {
+          "species": "Gardevoir",
+          "level": 51,
+          "moves": [
+            "double_team",
+            "calm_mind",
+            "psychic",
+            "future_sight"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wally_vr_4",
+      "class": "Rival",
+      "name": "Wally",
+      "party": [
+        {
+          "species": "Altaria",
+          "level": 53,
+          "moves": [
+            "aerial_ace",
+            "safeguard",
+            "dragon_breath",
+            "dragon_dance"
+          ]
+        },
+        {
+          "species": "Delcatty",
+          "level": 52,
+          "moves": [
+            "sing",
+            "assist",
+            "charm",
+            "faint_attack"
+          ]
+        },
+        {
+          "species": "Roselia",
+          "level": 53,
+          "moves": [
+            "magical_leaf",
+            "leech_seed",
+            "giga_drain",
+            "toxic"
+          ]
+        },
+        {
+          "species": "Magneton",
+          "level": 50,
+          "moves": [
+            "supersonic",
+            "thunderbolt",
+            "tri_attack",
+            "screech"
+          ]
+        },
+        {
+          "species": "Gardevoir",
+          "level": 54,
+          "moves": [
+            "double_team",
+            "calm_mind",
+            "psychic",
+            "future_sight"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wally_vr_5",
+      "class": "Rival",
+      "name": "Wally",
+      "party": [
+        {
+          "species": "Altaria",
+          "level": 56,
+          "moves": [
+            "aerial_ace",
+            "safeguard",
+            "dragon_breath",
+            "dragon_dance"
+          ]
+        },
+        {
+          "species": "Delcatty",
+          "level": 55,
+          "moves": [
+            "sing",
+            "assist",
+            "charm",
+            "faint_attack"
+          ]
+        },
+        {
+          "species": "Roselia",
+          "level": 56,
+          "moves": [
+            "magical_leaf",
+            "leech_seed",
+            "giga_drain",
+            "toxic"
+          ]
+        },
+        {
+          "species": "Magneton",
+          "level": 53,
+          "moves": [
+            "supersonic",
+            "thunderbolt",
+            "tri_attack",
+            "screech"
+          ]
+        },
+        {
+          "species": "Gardevoir",
+          "level": 57,
+          "moves": [
+            "double_team",
+            "calm_mind",
+            "psychic",
+            "future_sight"
+          ]
         }
       ]
     },

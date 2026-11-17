@@ -1,0 +1,191 @@
+{
+  "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "notice": "Original Emerald trainer sprites and palettes. Third-party Pokemon IP.",
+  "outputs": [
+    {
+      "path": "emerald/trainers/hoenn_battle_girl.png",
+      "source": "graphics/trainers/front_pics/battle_girl.png",
+      "sha256": "4bd3d7a3d5f0e50c0f9024a8fe04f684254171c4085aaf89f6b0ac7f1c823bc4"
+    },
+    {
+      "path": "emerald/trainers/hoenn_beauty.png",
+      "source": "graphics/trainers/front_pics/beauty.png",
+      "sha256": "937ae231caffa701801e937136517b119e53e9c197b3579a340fbf6251d91bb1"
+    },
+    {
+      "path": "emerald/trainers/hoenn_bird_keeper.png",
+      "source": "graphics/trainers/front_pics/bird_keeper.png",
+      "sha256": "265d2de2818c802af9d3797ca82f7acb95b71330599ef541c44708167d7a61d4"
+    },
+    {
+      "path": "emerald/trainers/hoenn_black_belt.png",
+      "source": "graphics/trainers/front_pics/black_belt.png",
+      "sha256": "f18ececbaa96bd3f80ecd2d79d629108dc2f92f4ae8046f5e2a7d506a53976c2"
+    },
+    {
+      "path": "emerald/trainers/hoenn_bug_maniac.png",
+      "source": "graphics/trainers/front_pics/bug_maniac.png",
+      "sha256": "cd6da64bddb4b1a0bd17c65eb73127b55a578574681e52a0990d7a675f07d520"
+    },
+    {
+      "path": "emerald/trainers/hoenn_camper.png",
+      "source": "graphics/trainers/front_pics/camper.png",
+      "sha256": "bf0931923007fc78c19bd0f0aeb34b2e38e85c80b5682f38b0de2d1bd4d25288"
+    },
+    {
+      "path": "emerald/trainers/hoenn_champion_wallace.png",
+      "source": "graphics/trainers/front_pics/champion_wallace.png",
+      "sha256": "bdbff6dcb988a2497a2f03edafaa59eeb1678a956e74d7347b2d326f4e837f54"
+    },
+    {
+      "path": "emerald/trainers/hoenn_cooltrainer_f.png",
+      "source": "graphics/trainers/front_pics/cooltrainer_f.png",
+      "sha256": "250156471dfad322af9a0ef7f73be9344482d82e6c4479842b25eb8e1baba355"
+    },
+    {
+      "path": "emerald/trainers/hoenn_cooltrainer_m.png",
+      "source": "graphics/trainers/front_pics/cooltrainer_m.png",
+      "sha256": "6597fa9d7124e67aa10f8ea3163ed9ccea6c62016c6603a6659ef9ffd4b6894e"
+    },
+    {
+      "path": "emerald/trainers/hoenn_elite_four_drake.png",
+      "source": "graphics/trainers/front_pics/elite_four_drake.png",
+      "sha256": "2b5025a79abd006c86a11998f04df15cc4f2fa5b94e69e9ee87dce419f78a3ba"
+    },
+    {
+      "path": "emerald/trainers/hoenn_elite_four_glacia.png",
+      "source": "graphics/trainers/front_pics/elite_four_glacia.png",
+      "sha256": "cc5ef35b8dd5735358dd9401629c1b0678adc764d9e6c41c6c45bf1128ec791f"
+    },
+    {
+      "path": "emerald/trainers/hoenn_elite_four_phoebe.png",
+      "source": "graphics/trainers/front_pics/elite_four_phoebe.png",
+      "sha256": "d53a2b18abe943687a36ffa48883a221c09e8494d3bcfca639ef7c0bf442d25c"
+    },
+    {
+      "path": "emerald/trainers/hoenn_elite_four_sidney.png",
+      "source": "graphics/trainers/front_pics/elite_four_sidney.png",
+      "sha256": "86da29fcf9b0f0aa80df638cbbbdca61ceb50b2973d10aa13d251cbb57c3dbdf"
+    },
+    {
+      "path": "emerald/trainers/hoenn_gentleman.png",
+      "source": "graphics/trainers/front_pics/gentleman.png",
+      "sha256": "01172c222f8fb89d4c1147dc5c9f668d07f13b9ed2f6082b22257473c0449d11"
+    },
+    {
+      "path": "emerald/trainers/hoenn_guitarist.png",
+      "source": "graphics/trainers/front_pics/guitarist.png",
+      "sha256": "436979ec03ec7020bfc784fcb85dcaae794281593f2a8d24a759eb93c5e884fc"
+    },
+    {
+      "path": "emerald/trainers/hoenn_hex_maniac.png",
+      "source": "graphics/trainers/front_pics/hex_maniac.png",
+      "sha256": "e5da6fd9baddf81ab3166e5ab056c4f90f949d5c2c5d5d869caab25203613bbe"
+    },
+    {
+      "path": "emerald/trainers/hoenn_hiker.png",
+      "source": "graphics/trainers/front_pics/hiker.png",
+      "sha256": "f04051365a9cd0f2ac46f3b4df739c66e0514283f36ce79467b5e970ec1b56b4"
+    },
+    {
+      "path": "emerald/trainers/hoenn_kindler.png",
+      "source": "graphics/trainers/front_pics/kindler.png",
+      "sha256": "5feadb9d8684e5c8289d58322f430201064d3b18aada86f1667ad8c096434785"
+    },
+    {
+      "path": "emerald/trainers/hoenn_lady.png",
+      "source": "graphics/trainers/front_pics/lady.png",
+      "sha256": "2dd2741bc1216d9ea3089dbdd540e7d33f3a5a941dcf32d731af075c48113672"
+    },
+    {
+      "path": "emerald/trainers/hoenn_lass.png",
+      "source": "graphics/trainers/front_pics/lass.png",
+      "sha256": "6c0632424010ee9ae2733f28a4dad96d02f23abd03fce97518e520b120628eb4"
+    },
+    {
+      "path": "emerald/trainers/hoenn_leader_brawly.png",
+      "source": "graphics/trainers/front_pics/leader_brawly.png",
+      "sha256": "3d97bd2154455baf2acfd9d9a6e9a54d51732f32af94066af45da81dae06d610"
+    },
+    {
+      "path": "emerald/trainers/hoenn_leader_flannery.png",
+      "source": "graphics/trainers/front_pics/leader_flannery.png",
+      "sha256": "78bb7863780cea285c62dc02bff183b1a1c95bce4bf1d476a56cc700b4d758b3"
+    },
+    {
+      "path": "emerald/trainers/hoenn_leader_juan.png",
+      "source": "graphics/trainers/front_pics/leader_juan.png",
+      "sha256": "79ce6a22c7c5724f9ef00888df54d5fee57cc88b61d2e337f01244959685050b"
+    },
+    {
+      "path": "emerald/trainers/hoenn_leader_norman.png",
+      "source": "graphics/trainers/front_pics/leader_norman.png",
+      "sha256": "7b2a998330839adc52d8dae7e77ab1f281aed6eb3a86592087c9ced33f7adbe7"
+    },
+    {
+      "path": "emerald/trainers/hoenn_leader_roxanne.png",
+      "source": "graphics/trainers/front_pics/leader_roxanne.png",
+      "sha256": "06f86392046db6e1a8ac05a1ad3713290b48f3539328ef89b3cbf4fce6c3127d"
+    },
+    {
+      "path": "emerald/trainers/hoenn_leader_tate_and_liza.png",
+      "source": "graphics/trainers/front_pics/leader_tate_and_liza.png",
+      "sha256": "594e5b8e81c99692bcbd7c148d32e9c32a3b33fbca80b959b1cf1a6e8e8d638f"
+    },
+    {
+      "path": "emerald/trainers/hoenn_leader_wattson.png",
+      "source": "graphics/trainers/front_pics/leader_wattson.png",
+      "sha256": "0f156f5b222d3bab496cd6da5638cf11c51cde3d983da7a5ce4843a4639805b2"
+    },
+    {
+      "path": "emerald/trainers/hoenn_leader_winona.png",
+      "source": "graphics/trainers/front_pics/leader_winona.png",
+      "sha256": "757a914a446405ba0058248d21a6bb1e66306859e09ac73c86f3c8201db5f5c8"
+    },
+    {
+      "path": "emerald/trainers/hoenn_may.png",
+      "source": "graphics/trainers/front_pics/may.png",
+      "sha256": "6dc587032b5e9cc290af65150a1a3ef9d5c91b632e2428fbd5be99a98d42201b"
+    },
+    {
+      "path": "emerald/trainers/hoenn_picnicker.png",
+      "source": "graphics/trainers/front_pics/picnicker.png",
+      "sha256": "ceb57f66b8e4d38b3783fbb9378ca598287b949917ae4b2fef9b5c0768674e94"
+    },
+    {
+      "path": "emerald/trainers/hoenn_pokefan_f.png",
+      "source": "graphics/trainers/front_pics/pokefan_f.png",
+      "sha256": "20dcad8473d19a8bb1f27a0cf1bc483a9c833b529138ceb18bda71a94d74869e"
+    },
+    {
+      "path": "emerald/trainers/hoenn_psychic_f.png",
+      "source": "graphics/trainers/front_pics/psychic_f.png",
+      "sha256": "060ccf6e42350afc18c36fee57244d76edf7579d57808214b26df68218917a2e"
+    },
+    {
+      "path": "emerald/trainers/hoenn_psychic_m.png",
+      "source": "graphics/trainers/front_pics/psychic_m.png",
+      "sha256": "b339b4ed645fef79dfc45834280473802777b35a802c0cf772e588b047bf3226"
+    },
+    {
+      "path": "emerald/trainers/hoenn_sailor.png",
+      "source": "graphics/trainers/front_pics/sailor.png",
+      "sha256": "697161bea7e959c829684e2c394d413364c86a698023f719a52e27ecc4e86cfc"
+    },
+    {
+      "path": "emerald/trainers/hoenn_steven.png",
+      "source": "graphics/trainers/front_pics/steven.png",
+      "sha256": "8781f730ba7cba5e91f85e8e2417723710cc3a62885843fa8d1b6f14d62f329a"
+    },
+    {
+      "path": "emerald/trainers/hoenn_wally.png",
+      "source": "graphics/trainers/front_pics/wally.png",
+      "sha256": "efa23b5a778c681b2a6d6ca6adb7d08d5b0d2be35d71513c30d2505aa9796c17"
+    },
+    {
+      "path": "emerald/trainers/hoenn_youngster.png",
+      "source": "graphics/trainers/front_pics/youngster.png",
+      "sha256": "67302468534e3cb33b45cdc3d0d2c2eb1f476ef5c8a31748799e3c0e2fb97ab9"
+    }
+  ]
+}

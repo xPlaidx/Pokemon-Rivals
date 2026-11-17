@@ -29,7 +29,7 @@ export const SIMULATED_FRIEND_AI = SMART;
 
 import trainerItemData from "./data/trainer-items.json" with { type: "json" };
 // The items a trainer carries into battle (up to four), from the cartridges' trainer data. Returns a fresh list.
-export const trainerItems = (def) => [...(trainerItemData.kanto[def?.id] || trainerItemData.johto[def?.id] || trainerItemData.johto[String(def?.id).replace(/-johto$/, "")] || [])];
+export const trainerItems = (def) => [...(def?.items || trainerItemData.kanto[def?.id] || trainerItemData.johto[def?.id] || trainerItemData.johto[String(def?.id).replace(/-johto$/, "")] || [])];
 
 const pct = (mon) => Math.floor((mon.hp * 100) / mon.maxhp);
 const typesOf = (mon) => mon.getTypes();

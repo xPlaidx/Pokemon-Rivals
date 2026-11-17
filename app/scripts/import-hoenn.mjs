@@ -280,7 +280,7 @@ const eliteFour = ["SIDNEY", "PHOEBE", "GLACIA", "DRAKE"].map(trainer);
 const champion = trainer("WALLACE");
 const steven = trainer("STEVEN");
 const rival = [...trainerDefs.keys()]
-  .filter((k) => /^TRAINER_(BRENDAN|MAY)_/.test(k))
+  .filter((k) => /^TRAINER_(BRENDAN|MAY|WALLY)_/.test(k))
   .map((k) => trainer(k.slice(8)));
 
 const data = {

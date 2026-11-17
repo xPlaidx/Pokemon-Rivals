@@ -4,6 +4,7 @@ const source = JSON.parse(await readFile(new URL("../shared/data/hoenn.json", im
 const postgame = new Set(["hoenn-desert-underpass", "hoenn-artisan-cave", "hoenn-altering-cave"]);
 const areas = source.areas.map((a) => ({
   ...a,
+  badges: ({ "hoenn-route-103": 0, "hoenn-route-116": 0, "hoenn-granite-cave": 1 })[a.id] ?? a.badges,
   ...(postgame.has(a.id) ? { requiresChampion: true } : {}),
   tables: a.tables.map((t) => ({
     ...t,

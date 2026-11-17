@@ -2,6 +2,7 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  {version: "0.1.70", items: ["Hoenn Gym trainers, leaders, rival battles, the Elite Four, Wallace and Steven are now available through the regional singles progression.", "Hoenn trainers use Emerald teams, explicit moves, held items and trainer supplies."]},
   {
     version: "0.1.69",
     items: [

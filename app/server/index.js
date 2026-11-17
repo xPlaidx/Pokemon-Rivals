@@ -1079,6 +1079,7 @@ function set(c, rental = false) {
     level: rental ? 50 : Math.min(100, c.level),
     ability: abilityFor(c, dex),
     moves: ownedMoves(c),
+    item: c.heldItem || undefined,
     nature: c.nature || "Serious",
     ivs: c.ivs,
     evs: c.evs,
@@ -1377,7 +1378,7 @@ app.post("/api/trainer/battle", (req, res) => {
     [p.name, displayName(def, p)],
     [
       lineup.map((c) => ({ ...set(c), item: battleHeld(p, c) })),
-      party.map((m) => set({ ...creature(m.species, m.level), shiny: false })),
+      party.map((m) => set({ ...creature(m.species, m.level), ...m, shiny: false })),
     ],
   );
   applyConditionToBattle(b, p, now, dex);

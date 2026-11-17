@@ -2,6 +2,7 @@
 // from pret/pokefirered). Battles are manual; rules live here so the guest client
 // and the server agree.
 import data from "./data/trainers.json" with { type: "json" };
+import hoennData from "./data/hoenn-trainers.json" with { type: "json" };
 import johtoData from "./data/johto-trainers.json" with { type: "json" };
 import { areaFor } from "./expeditions.js";
 import { stampRegion, currentRegion } from "./caught-region.js";
@@ -69,20 +70,20 @@ const johtoGymTrainers = Object.fromEntries(Object.entries(johtoData.gymTrainers
 const johtoRivals = johtoData.rival.map((r) => ({ ...johtoTag(r), area: JOHTO_RIVAL_PLACE[r.stage - 1], minBadges: JOHTO_RIVAL_BADGES[r.stage - 1] }));
 const johtoLeague = johtoData.league.map((d) => ({ ...johtoTag(d), area: "johto-pokemon-league", minBadges: 8 }));
 const johtoSteps = [...johtoRivals.slice(0, 6), ...johtoLeague, ...johtoRivals.slice(6)];
-const allGyms = [...data.gyms, ...johtoGyms];
+const allGyms = [...data.gyms, ...johtoGyms, ...hoennData.gyms];
 
 export const routeTrainers = data.areas;
 export const gymLeaders = data.gyms;
 export const gymLeadersOf = (region = "kanto") => allGyms.filter((g) => regionOf(g) === region);
 // Trainers inside each Gym, beaten once (weakest first) before the leader can be challenged.
 export const gymTrainers = data.gymTrainers || {};
-const allGymTrainers = { ...gymTrainers, ...johtoGymTrainers };
+const allGymTrainers = { ...gymTrainers, ...johtoGymTrainers, ...hoennData.gymTrainers };
 // The story ladder: rival fights, then the Elite Four and the Champion, in order (Kanto's; `rivalStepsOf` has any region's).
 export const rivalSteps = data.rival;
-const STEPS = { kanto: data.rival, johto: johtoSteps };
+const STEPS = { kanto: data.rival, johto: johtoSteps, hoenn: [...hoennData.rival, ...hoennData.league, ...hoennData.post] };
 export const rivalStepsOf = (region = "kanto") => STEPS[region] || [];
 // The id recorded on the player when a region's Champion is beaten.
-const CHAMPION_ID = { kanto: "champion", johto: "champion-johto" };
+const CHAMPION_ID = { kanto: "champion", johto: "champion-johto", hoenn: "champion-hoenn" };
 const regionOf = (def) => def?.region || "kanto";
 const byId = new Map([
   ...Object.entries(data.areas).flatMap(([area, list]) =>
@@ -97,6 +98,9 @@ const byId = new Map([
   ...Object.entries(johtoGymTrainers).flatMap(([gym, list]) =>
     list.map((t, i) => [t.id, { ...t, area: gym, gym, order: i, kind: "gymtrainer" }]),
   ),
+  ...hoennData.gyms.map(g => [g.id, g]),
+  ...Object.entries(hoennData.gymTrainers).flatMap(([gym, list]) => list.map((t, order) => [t.id, {...t, area:gym, gym, order}])),
+  ...[...hoennData.rival,...hoennData.league,...hoennData.post].map(t => [t.id,t]),
   ...johtoSteps.map((r) => [r.id, { ...r }]),
 ]);
 const isStory = (def) => ["rival", "elite", "champion"].includes(def.kind);
@@ -232,7 +236,7 @@ export function chooseStarter(p, starter, fresh) {
   return p.starter;
 }
 export function displayName(def, p) {
-  const name = def.kind === "rival" || def.kind === "champion" ? rivalNameOf(p) : def.name;
+  const name = regionOf(def) === "kanto" && (def.kind === "rival" || def.kind === "champion") ? rivalNameOf(p) : def.name;
   return [def.class, name].filter(Boolean).join(" ");
 }
 // Parties of repeat opponents grow with the trainer's level; Gym leaders come back stronger.
@@ -242,9 +246,10 @@ export function levelBonus(p, def) {
 }
 export function partyFor(p, def, rematch) {
   // Kanto's rival picks the starter that beats yours; Silver's parties are listed by the starter you chose in Johto.
-  const base = def.parties ? def.parties[regionOf(def) === "johto" ? String(p.regionStarters?.johto || "Chikorita").toLowerCase() : RIVAL_COUNTER[starterOf(p)]] : def.party;
+  const base = def.parties ? def.parties[regionOf(def) === "hoenn" ? String(p.regionStarters?.hoenn || "Treecko").toLowerCase() : regionOf(def) === "johto" ? String(p.regionStarters?.johto || "Chikorita").toLowerCase() : RIVAL_COUNTER[starterOf(p)]] : def.party;
   const bonus = (def.kind === "route" || def.kind === "gym") && rematch ? levelBonus(p, def) : 0;
   return base.map((m) => ({
+    ...m,
     species: m.species,
     level: Math.min(100, m.level + bonus),
   }));

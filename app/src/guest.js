@@ -137,6 +137,7 @@ function toSet(c) {
     level: Math.min(100, c.level),
     ability: abilityFor(c, dex),
     moves: ownedMoves(c),
+    item: c.heldItem || undefined,
     nature: c.nature || "Serious",
     ivs: c.ivs,
     evs: c.evs,
@@ -581,7 +582,7 @@ export function createGuestClient(
         b.setPlayer("p2", {
           name: displayName(def, p),
           team: party.map((m) =>
-            toSet({ ...creature(m.species, m.level), shiny: false }),
+            toSet({ ...creature(m.species, m.level), ...m, shiny: false }),
           ),
         });
         applyConditionToBattle(b, p, now, dex);

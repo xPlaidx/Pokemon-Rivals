@@ -341,7 +341,7 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague })
           "Each trainer only has to be beaten once. The leader awards a badge that opens more of Kanto.",
         ]}
       />
-      {(area.id === "pokemon-league" || area.id === "johto-pokemon-league") && onLeague && (
+      {(area.id === "pokemon-league" || area.id === "johto-pokemon-league" || area.id === "hoenn-pokemon-league") && onLeague && (
         <LeagueRun player={player} blocked={blocked} onLeague={onLeague} region={area.region} />
       )}
       <ul>
@@ -946,7 +946,7 @@ export default function ExpeditionRegions({
     if (wildDone.has(x.id)) return true;
     const gym = gymAt(x.id);
     if (gym) return (player?.badges || []).includes(gym.badge);
-    if (x.id === "pokemon-league" || x.id === "johto-pokemon-league") return championBeaten(player, x.region || "kanto");
+    if (x.id === "pokemon-league" || x.id === "johto-pokemon-league" || x.id === "hoenn-pokemon-league") return championBeaten(player, x.region || "kanto");
     return false;
   };
   const explored = { has: (id) => isExplored(placesHere.find((a) => a.id === id)) };

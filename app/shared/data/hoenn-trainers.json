@@ -1,0 +1,3187 @@
+{
+  "gyms": [
+    {
+      "id": "rustboro-gym",
+      "class": "Gym Leader",
+      "name": "Roxanne",
+      "party": [
+        {
+          "species": "Geodude",
+          "level": 12,
+          "moves": [
+            "tackle",
+            "defense_curl",
+            "rock_throw",
+            "rock_tomb"
+          ],
+          "moveIds": [
+            "tackle",
+            "defensecurl",
+            "rockthrow",
+            "rocktomb"
+          ]
+        },
+        {
+          "species": "Geodude",
+          "level": 12,
+          "moves": [
+            "tackle",
+            "defense_curl",
+            "rock_throw",
+            "rock_tomb"
+          ],
+          "moveIds": [
+            "tackle",
+            "defensecurl",
+            "rockthrow",
+            "rocktomb"
+          ]
+        },
+        {
+          "species": "Nosepass",
+          "level": 15,
+          "item": "oran_berry",
+          "moves": [
+            "block",
+            "harden",
+            "tackle",
+            "rock_tomb"
+          ],
+          "moveIds": [
+            "block",
+            "harden",
+            "tackle",
+            "rocktomb"
+          ],
+          "heldItem": "oranberry"
+        }
+      ],
+      "area": "rustboro-gym",
+      "badge": "stone",
+      "badgeName": "Stone Badge",
+      "number": 1,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_roxanne",
+      "sourcePic": "leader_roxanne",
+      "items": [
+        "potion",
+        "potion"
+      ]
+    },
+    {
+      "id": "dewford-gym",
+      "class": "Gym Leader",
+      "name": "Brawly",
+      "party": [
+        {
+          "species": "Machop",
+          "level": 16,
+          "moves": [
+            "karate_chop",
+            "low_kick",
+            "seismic_toss",
+            "bulk_up"
+          ],
+          "moveIds": [
+            "karatechop",
+            "lowkick",
+            "seismictoss",
+            "bulkup"
+          ]
+        },
+        {
+          "species": "Meditite",
+          "level": 16,
+          "moves": [
+            "focus_punch",
+            "light_screen",
+            "reflect",
+            "bulk_up"
+          ],
+          "moveIds": [
+            "focuspunch",
+            "lightscreen",
+            "reflect",
+            "bulkup"
+          ]
+        },
+        {
+          "species": "Makuhita",
+          "level": 19,
+          "item": "sitrus_berry",
+          "moves": [
+            "arm_thrust",
+            "vital_throw",
+            "reversal",
+            "bulk_up"
+          ],
+          "moveIds": [
+            "armthrust",
+            "vitalthrow",
+            "reversal",
+            "bulkup"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "area": "dewford-gym",
+      "badge": "knuckle",
+      "badgeName": "Knuckle Badge",
+      "number": 2,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_brawly",
+      "sourcePic": "leader_brawly",
+      "items": [
+        "superpotion",
+        "superpotion"
+      ]
+    },
+    {
+      "id": "mauville-gym",
+      "class": "Gym Leader",
+      "name": "Wattson",
+      "party": [
+        {
+          "species": "Voltorb",
+          "level": 20,
+          "moves": [
+            "rollout",
+            "spark",
+            "self_destruct",
+            "shock_wave"
+          ],
+          "moveIds": [
+            "rollout",
+            "spark",
+            "selfdestruct",
+            "shockwave"
+          ]
+        },
+        {
+          "species": "Electrike",
+          "level": 20,
+          "moves": [
+            "shock_wave",
+            "leer",
+            "quick_attack",
+            "howl"
+          ],
+          "moveIds": [
+            "shockwave",
+            "leer",
+            "quickattack",
+            "howl"
+          ]
+        },
+        {
+          "species": "Magneton",
+          "level": 22,
+          "moves": [
+            "supersonic",
+            "shock_wave",
+            "thunder_wave",
+            "sonic_boom"
+          ],
+          "moveIds": [
+            "supersonic",
+            "shockwave",
+            "thunderwave",
+            "sonicboom"
+          ]
+        },
+        {
+          "species": "Manectric",
+          "level": 24,
+          "item": "sitrus_berry",
+          "moves": [
+            "quick_attack",
+            "thunder_wave",
+            "shock_wave",
+            "howl"
+          ],
+          "moveIds": [
+            "quickattack",
+            "thunderwave",
+            "shockwave",
+            "howl"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "area": "mauville-gym",
+      "badge": "dynamo",
+      "badgeName": "Dynamo Badge",
+      "number": 3,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_wattson",
+      "sourcePic": "leader_wattson",
+      "items": [
+        "superpotion",
+        "superpotion"
+      ]
+    },
+    {
+      "id": "lavaridge-gym",
+      "class": "Gym Leader",
+      "name": "Flannery",
+      "party": [
+        {
+          "species": "Numel",
+          "level": 24,
+          "moves": [
+            "overheat",
+            "take_down",
+            "magnitude",
+            "sunny_day"
+          ],
+          "moveIds": [
+            "overheat",
+            "takedown",
+            "magnitude",
+            "sunnyday"
+          ]
+        },
+        {
+          "species": "Slugma",
+          "level": 24,
+          "moves": [
+            "overheat",
+            "smog",
+            "light_screen",
+            "sunny_day"
+          ],
+          "moveIds": [
+            "overheat",
+            "smog",
+            "lightscreen",
+            "sunnyday"
+          ]
+        },
+        {
+          "species": "Camerupt",
+          "level": 26,
+          "moves": [
+            "overheat",
+            "tackle",
+            "sunny_day",
+            "attract"
+          ],
+          "moveIds": [
+            "overheat",
+            "tackle",
+            "sunnyday",
+            "attract"
+          ]
+        },
+        {
+          "species": "Torkoal",
+          "level": 29,
+          "item": "white_herb",
+          "moves": [
+            "overheat",
+            "sunny_day",
+            "body_slam",
+            "attract"
+          ],
+          "moveIds": [
+            "overheat",
+            "sunnyday",
+            "bodyslam",
+            "attract"
+          ],
+          "heldItem": "whiteherb"
+        }
+      ],
+      "area": "lavaridge-gym",
+      "badge": "heat",
+      "badgeName": "Heat Badge",
+      "number": 4,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_flannery",
+      "sourcePic": "leader_flannery",
+      "items": [
+        "hyperpotion",
+        "hyperpotion"
+      ]
+    },
+    {
+      "id": "petalburg-gym",
+      "class": "Gym Leader",
+      "name": "Norman",
+      "party": [
+        {
+          "species": "Spinda",
+          "level": 27,
+          "moves": [
+            "teeter_dance",
+            "psybeam",
+            "facade",
+            "encore"
+          ],
+          "moveIds": [
+            "teeterdance",
+            "psybeam",
+            "facade",
+            "encore"
+          ]
+        },
+        {
+          "species": "Vigoroth",
+          "level": 27,
+          "moves": [
+            "slash",
+            "facade",
+            "encore",
+            "faint_attack"
+          ],
+          "moveIds": [
+            "slash",
+            "facade",
+            "encore",
+            "faintattack"
+          ]
+        },
+        {
+          "species": "Linoone",
+          "level": 29,
+          "moves": [
+            "slash",
+            "belly_drum",
+            "facade",
+            "headbutt"
+          ],
+          "moveIds": [
+            "slash",
+            "bellydrum",
+            "facade",
+            "headbutt"
+          ]
+        },
+        {
+          "species": "Slaking",
+          "level": 31,
+          "item": "sitrus_berry",
+          "moves": [
+            "counter",
+            "yawn",
+            "facade",
+            "faint_attack"
+          ],
+          "moveIds": [
+            "counter",
+            "yawn",
+            "facade",
+            "faintattack"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "area": "petalburg-gym",
+      "badge": "balance",
+      "badgeName": "Balance Badge",
+      "number": 5,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_norman",
+      "sourcePic": "leader_norman",
+      "items": [
+        "hyperpotion",
+        "hyperpotion"
+      ]
+    },
+    {
+      "id": "fortree-gym",
+      "class": "Gym Leader",
+      "name": "Winona",
+      "party": [
+        {
+          "species": "Swablu",
+          "level": 29,
+          "moves": [
+            "perish_song",
+            "mirror_move",
+            "safeguard",
+            "aerial_ace"
+          ],
+          "moveIds": [
+            "perishsong",
+            "mirrormove",
+            "safeguard",
+            "aerialace"
+          ]
+        },
+        {
+          "species": "Tropius",
+          "level": 29,
+          "moves": [
+            "sunny_day",
+            "aerial_ace",
+            "solar_beam",
+            "synthesis"
+          ],
+          "moveIds": [
+            "sunnyday",
+            "aerialace",
+            "solarbeam",
+            "synthesis"
+          ]
+        },
+        {
+          "species": "Pelipper",
+          "level": 30,
+          "moves": [
+            "water_gun",
+            "supersonic",
+            "protect",
+            "aerial_ace"
+          ],
+          "moveIds": [
+            "watergun",
+            "supersonic",
+            "protect",
+            "aerialace"
+          ]
+        },
+        {
+          "species": "Skarmory",
+          "level": 31,
+          "moves": [
+            "sand_attack",
+            "fury_attack",
+            "steel_wing",
+            "aerial_ace"
+          ],
+          "moveIds": [
+            "sandattack",
+            "furyattack",
+            "steelwing",
+            "aerialace"
+          ]
+        },
+        {
+          "species": "Altaria",
+          "level": 33,
+          "item": "oran_berry",
+          "moves": [
+            "earthquake",
+            "dragon_breath",
+            "dragon_dance",
+            "aerial_ace"
+          ],
+          "moveIds": [
+            "earthquake",
+            "dragonbreath",
+            "dragondance",
+            "aerialace"
+          ],
+          "heldItem": "oranberry"
+        }
+      ],
+      "area": "fortree-gym",
+      "badge": "feather",
+      "badgeName": "Feather Badge",
+      "number": 6,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_winona",
+      "sourcePic": "leader_winona",
+      "items": [
+        "hyperpotion",
+        "hyperpotion"
+      ]
+    },
+    {
+      "id": "mossdeep-gym",
+      "class": "Gym Leader",
+      "name": "Tate & Liza",
+      "double": true,
+      "party": [
+        {
+          "species": "Claydol",
+          "level": 41,
+          "moves": [
+            "earthquake",
+            "ancient_power",
+            "psychic",
+            "light_screen"
+          ],
+          "moveIds": [
+            "earthquake",
+            "ancientpower",
+            "psychic",
+            "lightscreen"
+          ]
+        },
+        {
+          "species": "Xatu",
+          "level": 41,
+          "moves": [
+            "psychic",
+            "sunny_day",
+            "confuse_ray",
+            "calm_mind"
+          ],
+          "moveIds": [
+            "psychic",
+            "sunnyday",
+            "confuseray",
+            "calmmind"
+          ]
+        },
+        {
+          "species": "Lunatone",
+          "level": 42,
+          "item": "sitrus_berry",
+          "moves": [
+            "light_screen",
+            "psychic",
+            "hypnosis",
+            "calm_mind"
+          ],
+          "moveIds": [
+            "lightscreen",
+            "psychic",
+            "hypnosis",
+            "calmmind"
+          ],
+          "heldItem": "sitrusberry"
+        },
+        {
+          "species": "Solrock",
+          "level": 42,
+          "item": "sitrus_berry",
+          "moves": [
+            "sunny_day",
+            "solar_beam",
+            "psychic",
+            "flamethrower"
+          ],
+          "moveIds": [
+            "sunnyday",
+            "solarbeam",
+            "psychic",
+            "flamethrower"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "area": "mossdeep-gym",
+      "badge": "mind",
+      "badgeName": "Mind Badge",
+      "number": 7,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_tate_and_liza",
+      "sourcePic": "leader_tate_and_liza",
+      "items": [
+        "hyperpotion",
+        "hyperpotion",
+        "hyperpotion",
+        "hyperpotion"
+      ]
+    },
+    {
+      "id": "sootopolis-gym",
+      "class": "Gym Leader",
+      "name": "Juan",
+      "party": [
+        {
+          "species": "Luvdisc",
+          "level": 41,
+          "moves": [
+            "water_pulse",
+            "attract",
+            "sweet_kiss",
+            "flail"
+          ],
+          "moveIds": [
+            "waterpulse",
+            "attract",
+            "sweetkiss",
+            "flail"
+          ]
+        },
+        {
+          "species": "Whiscash",
+          "level": 41,
+          "moves": [
+            "rain_dance",
+            "water_pulse",
+            "amnesia",
+            "earthquake"
+          ],
+          "moveIds": [
+            "raindance",
+            "waterpulse",
+            "amnesia",
+            "earthquake"
+          ]
+        },
+        {
+          "species": "Sealeo",
+          "level": 43,
+          "moves": [
+            "encore",
+            "body_slam",
+            "aurora_beam",
+            "water_pulse"
+          ],
+          "moveIds": [
+            "encore",
+            "bodyslam",
+            "aurorabeam",
+            "waterpulse"
+          ]
+        },
+        {
+          "species": "Crawdaunt",
+          "level": 43,
+          "moves": [
+            "water_pulse",
+            "crabhammer",
+            "taunt",
+            "leer"
+          ],
+          "moveIds": [
+            "waterpulse",
+            "crabhammer",
+            "taunt",
+            "leer"
+          ]
+        },
+        {
+          "species": "Kingdra",
+          "level": 46,
+          "item": "chesto_berry",
+          "moves": [
+            "water_pulse",
+            "double_team",
+            "ice_beam",
+            "rest"
+          ],
+          "moveIds": [
+            "waterpulse",
+            "doubleteam",
+            "icebeam",
+            "rest"
+          ],
+          "heldItem": "chestoberry"
+        }
+      ],
+      "area": "sootopolis-gym",
+      "badge": "rain",
+      "badgeName": "Rain Badge",
+      "number": 8,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_juan",
+      "sourcePic": "leader_juan",
+      "items": [
+        "hyperpotion",
+        "hyperpotion"
+      ]
+    }
+  ],
+  "gymTrainers": {
+    "rustboro-gym": [
+      {
+        "id": "hoenn-josh",
+        "class": "Youngster",
+        "name": "Josh",
+        "party": [
+          {
+            "species": "Geodude",
+            "level": 10,
+            "moves": [
+              "tackle"
+            ],
+            "moveIds": [
+              "tackle"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_youngster",
+        "sourcePic": "youngster",
+        "items": []
+      },
+      {
+        "id": "hoenn-tommy",
+        "class": "Youngster",
+        "name": "Tommy",
+        "party": [
+          {
+            "species": "Geodude",
+            "level": 8,
+            "moves": []
+          },
+          {
+            "species": "Geodude",
+            "level": 8,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_youngster",
+        "sourcePic": "youngster",
+        "items": []
+      },
+      {
+        "id": "hoenn-marc",
+        "class": "Hiker",
+        "name": "Marc",
+        "party": [
+          {
+            "species": "Geodude",
+            "level": 8,
+            "moves": []
+          },
+          {
+            "species": "Geodude",
+            "level": 8,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_hiker",
+        "sourcePic": "hiker",
+        "items": []
+      }
+    ],
+    "dewford-gym": [
+      {
+        "id": "hoenn-takao",
+        "class": "Black Belt",
+        "name": "Takao",
+        "party": [
+          {
+            "species": "Machop",
+            "level": 13,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_black_belt",
+        "sourcePic": "black_belt",
+        "items": []
+      },
+      {
+        "id": "hoenn-jocelyn",
+        "class": "Battle Girl",
+        "name": "Jocelyn",
+        "party": [
+          {
+            "species": "Meditite",
+            "level": 13,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_battle_girl",
+        "sourcePic": "battle_girl",
+        "items": []
+      },
+      {
+        "id": "hoenn-laura",
+        "class": "Battle Girl",
+        "name": "Laura",
+        "party": [
+          {
+            "species": "Meditite",
+            "level": 13,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_battle_girl",
+        "sourcePic": "battle_girl",
+        "items": []
+      },
+      {
+        "id": "hoenn-brenden",
+        "class": "Sailor",
+        "name": "Brenden",
+        "party": [
+          {
+            "species": "Machop",
+            "level": 13,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_sailor",
+        "sourcePic": "sailor",
+        "items": []
+      },
+      {
+        "id": "hoenn-cristian",
+        "class": "Black Belt",
+        "name": "Cristian",
+        "party": [
+          {
+            "species": "Makuhita",
+            "level": 13,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_black_belt",
+        "sourcePic": "black_belt",
+        "items": []
+      },
+      {
+        "id": "hoenn-lilith",
+        "class": "Battle Girl",
+        "name": "Lilith",
+        "party": [
+          {
+            "species": "Meditite",
+            "level": 13,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_battle_girl",
+        "sourcePic": "battle_girl",
+        "items": []
+      }
+    ],
+    "mauville-gym": [
+      {
+        "id": "hoenn-kirk",
+        "class": "Guitarist",
+        "name": "Kirk",
+        "party": [
+          {
+            "species": "Electrike",
+            "level": 17,
+            "moves": [
+              "quick_attack",
+              "thunder_wave",
+              "spark",
+              "leer"
+            ],
+            "moveIds": [
+              "quickattack",
+              "thunderwave",
+              "spark",
+              "leer"
+            ]
+          },
+          {
+            "species": "Voltorb",
+            "level": 17,
+            "moves": [
+              "charge",
+              "shock_wave",
+              "screech"
+            ],
+            "moveIds": [
+              "charge",
+              "shockwave",
+              "screech"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_guitarist",
+        "sourcePic": "guitarist",
+        "items": []
+      },
+      {
+        "id": "hoenn-shawn",
+        "class": "Guitarist",
+        "name": "Shawn",
+        "party": [
+          {
+            "species": "Voltorb",
+            "level": 17,
+            "moves": []
+          },
+          {
+            "species": "Magnemite",
+            "level": 17,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_guitarist",
+        "sourcePic": "guitarist",
+        "items": []
+      },
+      {
+        "id": "hoenn-ben",
+        "class": "Youngster",
+        "name": "Ben",
+        "party": [
+          {
+            "species": "Zigzagoon",
+            "level": 17,
+            "moves": [
+              "headbutt",
+              "sand_attack",
+              "growl",
+              "thunderbolt"
+            ],
+            "moveIds": [
+              "headbutt",
+              "sandattack",
+              "growl",
+              "thunderbolt"
+            ]
+          },
+          {
+            "species": "Gulpin",
+            "level": 17,
+            "moves": [
+              "amnesia",
+              "sludge",
+              "yawn",
+              "pound"
+            ],
+            "moveIds": [
+              "amnesia",
+              "sludge",
+              "yawn",
+              "pound"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_youngster",
+        "sourcePic": "youngster",
+        "items": []
+      },
+      {
+        "id": "hoenn-vivian",
+        "class": "Battle Girl",
+        "name": "Vivian",
+        "party": [
+          {
+            "species": "Meditite",
+            "level": 17,
+            "moves": [
+              "bide",
+              "detect",
+              "confusion",
+              "thunder_punch"
+            ],
+            "moveIds": [
+              "bide",
+              "detect",
+              "confusion",
+              "thunderpunch"
+            ]
+          },
+          {
+            "species": "Meditite",
+            "level": 17,
+            "moves": [
+              "thunder_punch",
+              "detect",
+              "confusion",
+              "meditate"
+            ],
+            "moveIds": [
+              "thunderpunch",
+              "detect",
+              "confusion",
+              "meditate"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_battle_girl",
+        "sourcePic": "battle_girl",
+        "items": []
+      },
+      {
+        "id": "hoenn-angelo",
+        "class": "Bug Maniac",
+        "name": "Angelo",
+        "party": [
+          {
+            "species": "Illumise",
+            "level": 17,
+            "moves": [
+              "shock_wave",
+              "quick_attack",
+              "charm"
+            ],
+            "moveIds": [
+              "shockwave",
+              "quickattack",
+              "charm"
+            ]
+          },
+          {
+            "species": "Volbeat",
+            "level": 17,
+            "moves": [
+              "shock_wave",
+              "quick_attack",
+              "confuse_ray"
+            ],
+            "moveIds": [
+              "shockwave",
+              "quickattack",
+              "confuseray"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_bug_maniac",
+        "sourcePic": "bug_maniac",
+        "items": []
+      }
+    ],
+    "lavaridge-gym": [
+      {
+        "id": "hoenn-cole",
+        "class": "Kindler",
+        "name": "Cole",
+        "party": [
+          {
+            "species": "Numel",
+            "level": 23,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_kindler",
+        "sourcePic": "kindler",
+        "items": []
+      },
+      {
+        "id": "hoenn-axle",
+        "class": "Kindler",
+        "name": "Axle",
+        "party": [
+          {
+            "species": "Numel",
+            "level": 23,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_kindler",
+        "sourcePic": "kindler",
+        "items": []
+      },
+      {
+        "id": "hoenn-keegan",
+        "class": "Kindler",
+        "name": "Keegan",
+        "party": [
+          {
+            "species": "Slugma",
+            "level": 23,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_kindler",
+        "sourcePic": "kindler",
+        "items": []
+      },
+      {
+        "id": "hoenn-danielle",
+        "class": "Battle Girl",
+        "name": "Danielle",
+        "party": [
+          {
+            "species": "Meditite",
+            "level": 23,
+            "moves": [
+              "bide",
+              "detect",
+              "confusion",
+              "fire_punch"
+            ],
+            "moveIds": [
+              "bide",
+              "detect",
+              "confusion",
+              "firepunch"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_battle_girl",
+        "sourcePic": "battle_girl",
+        "items": []
+      },
+      {
+        "id": "hoenn-gerald",
+        "class": "Cooltrainer",
+        "name": "Gerald",
+        "party": [
+          {
+            "species": "Kecleon",
+            "level": 23,
+            "moves": [
+              "flamethrower",
+              "fury_swipes",
+              "faint_attack",
+              "bind"
+            ],
+            "moveIds": [
+              "flamethrower",
+              "furyswipes",
+              "faintattack",
+              "bind"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_m",
+        "sourcePic": "cooltrainer_m",
+        "items": [
+          "hyperpotion"
+        ]
+      },
+      {
+        "id": "hoenn-jace",
+        "class": "Kindler",
+        "name": "Jace",
+        "party": [
+          {
+            "species": "Slugma",
+            "level": 23,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_kindler",
+        "sourcePic": "kindler",
+        "items": []
+      },
+      {
+        "id": "hoenn-jeff",
+        "class": "Kindler",
+        "name": "Jeff",
+        "party": [
+          {
+            "species": "Slugma",
+            "level": 22,
+            "moves": []
+          },
+          {
+            "species": "Slugma",
+            "level": 22,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_kindler",
+        "sourcePic": "kindler",
+        "items": []
+      },
+      {
+        "id": "hoenn-eli",
+        "class": "Hiker",
+        "name": "Eli",
+        "party": [
+          {
+            "species": "Numel",
+            "level": 23,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_hiker",
+        "sourcePic": "hiker",
+        "items": []
+      }
+    ],
+    "petalburg-gym": [
+      {
+        "id": "hoenn-randall",
+        "class": "Cooltrainer",
+        "name": "Randall",
+        "party": [
+          {
+            "species": "Swellow",
+            "level": 26,
+            "moves": [
+              "quick_attack",
+              "agility",
+              "wing_attack"
+            ],
+            "moveIds": [
+              "quickattack",
+              "agility",
+              "wingattack"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_m",
+        "sourcePic": "cooltrainer_m",
+        "items": [
+          "hyperpotion"
+        ]
+      },
+      {
+        "id": "hoenn-parker",
+        "class": "Cooltrainer",
+        "name": "Parker",
+        "party": [
+          {
+            "species": "Spinda",
+            "level": 26,
+            "moves": [
+              "teeter_dance",
+              "dizzy_punch",
+              "focus_punch"
+            ],
+            "moveIds": [
+              "teeterdance",
+              "dizzypunch",
+              "focuspunch"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_m",
+        "sourcePic": "cooltrainer_m",
+        "items": [
+          "hyperpotion"
+        ]
+      },
+      {
+        "id": "hoenn-george",
+        "class": "Cooltrainer",
+        "name": "George",
+        "party": [
+          {
+            "species": "Slakoth",
+            "level": 26,
+            "item": "sitrus_berry",
+            "moves": [
+              "slack_off",
+              "counter",
+              "shadow_ball"
+            ],
+            "moveIds": [
+              "slackoff",
+              "counter",
+              "shadowball"
+            ],
+            "heldItem": "sitrusberry"
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_m",
+        "sourcePic": "cooltrainer_m",
+        "items": [
+          "hyperpotion"
+        ]
+      },
+      {
+        "id": "hoenn-berke",
+        "class": "Cooltrainer",
+        "name": "Berke",
+        "party": [
+          {
+            "species": "Vigoroth",
+            "level": 26,
+            "moves": [
+              "focus_energy",
+              "slash"
+            ],
+            "moveIds": [
+              "focusenergy",
+              "slash"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_m",
+        "sourcePic": "cooltrainer_m",
+        "items": [
+          "hyperpotion"
+        ]
+      },
+      {
+        "id": "hoenn-mary",
+        "class": "Cooltrainer",
+        "name": "Mary",
+        "party": [
+          {
+            "species": "Delcatty",
+            "level": 26,
+            "moves": [
+              "faint_attack",
+              "shock_wave"
+            ],
+            "moveIds": [
+              "faintattack",
+              "shockwave"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_f",
+        "sourcePic": "cooltrainer_f",
+        "items": [
+          "hyperpotion"
+        ]
+      },
+      {
+        "id": "hoenn-alexia",
+        "class": "Cooltrainer",
+        "name": "Alexia",
+        "party": [
+          {
+            "species": "Wigglytuff",
+            "level": 26,
+            "moves": [
+              "defense_curl",
+              "double_edge",
+              "shadow_ball"
+            ],
+            "moveIds": [
+              "defensecurl",
+              "doubleedge",
+              "shadowball"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_f",
+        "sourcePic": "cooltrainer_f",
+        "items": [
+          "hyperpotion"
+        ]
+      },
+      {
+        "id": "hoenn-jody",
+        "class": "Cooltrainer",
+        "name": "Jody",
+        "party": [
+          {
+            "species": "Zangoose",
+            "level": 26,
+            "moves": [
+              "swords_dance",
+              "slash"
+            ],
+            "moveIds": [
+              "swordsdance",
+              "slash"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_f",
+        "sourcePic": "cooltrainer_f",
+        "items": [
+          "hyperpotion"
+        ]
+      }
+    ],
+    "fortree-gym": [
+      {
+        "id": "hoenn-jared",
+        "class": "Bird Keeper",
+        "name": "Jared",
+        "party": [
+          {
+            "species": "Doduo",
+            "level": 27,
+            "moves": []
+          },
+          {
+            "species": "Skarmory",
+            "level": 27,
+            "moves": []
+          },
+          {
+            "species": "Tropius",
+            "level": 27,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_bird_keeper",
+        "sourcePic": "bird_keeper",
+        "items": []
+      },
+      {
+        "id": "hoenn-edwardo",
+        "class": "Bird Keeper",
+        "name": "Edwardo",
+        "party": [
+          {
+            "species": "Doduo",
+            "level": 29,
+            "moves": []
+          },
+          {
+            "species": "Pelipper",
+            "level": 29,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_bird_keeper",
+        "sourcePic": "bird_keeper",
+        "items": []
+      },
+      {
+        "id": "hoenn-flint",
+        "class": "Camper",
+        "name": "Flint",
+        "party": [
+          {
+            "species": "Swellow",
+            "level": 29,
+            "moves": []
+          },
+          {
+            "species": "Xatu",
+            "level": 29,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_camper",
+        "sourcePic": "camper",
+        "items": []
+      },
+      {
+        "id": "hoenn-ashley",
+        "class": "Picnicker",
+        "name": "Ashley",
+        "party": [
+          {
+            "species": "Swablu",
+            "level": 27,
+            "moves": []
+          },
+          {
+            "species": "Swablu",
+            "level": 27,
+            "moves": []
+          },
+          {
+            "species": "Swablu",
+            "level": 27,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_picnicker",
+        "sourcePic": "picnicker",
+        "items": []
+      },
+      {
+        "id": "hoenn-humberto",
+        "class": "Bird Keeper",
+        "name": "Humberto",
+        "party": [
+          {
+            "species": "Skarmory",
+            "level": 30,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_bird_keeper",
+        "sourcePic": "bird_keeper",
+        "items": []
+      },
+      {
+        "id": "hoenn-darius",
+        "class": "Bird Keeper",
+        "name": "Darius",
+        "party": [
+          {
+            "species": "Tropius",
+            "level": 30,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_bird_keeper",
+        "sourcePic": "bird_keeper",
+        "items": []
+      }
+    ],
+    "mossdeep-gym": [
+      {
+        "id": "hoenn-preston",
+        "class": "Psychic",
+        "name": "Preston",
+        "party": [
+          {
+            "species": "Kirlia",
+            "level": 36,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_m",
+        "sourcePic": "psychic_m",
+        "items": []
+      },
+      {
+        "id": "hoenn-virgil",
+        "class": "Psychic",
+        "name": "Virgil",
+        "party": [
+          {
+            "species": "Ralts",
+            "level": 36,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_m",
+        "sourcePic": "psychic_m",
+        "items": []
+      },
+      {
+        "id": "hoenn-blake",
+        "class": "Psychic",
+        "name": "Blake",
+        "party": [
+          {
+            "species": "Girafarig",
+            "level": 36,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_m",
+        "sourcePic": "psychic_m",
+        "items": []
+      },
+      {
+        "id": "hoenn-hannah",
+        "class": "Psychic",
+        "name": "Hannah",
+        "party": [
+          {
+            "species": "Kirlia",
+            "level": 36,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_f",
+        "sourcePic": "psychic_f",
+        "items": []
+      },
+      {
+        "id": "hoenn-samantha",
+        "class": "Psychic",
+        "name": "Samantha",
+        "party": [
+          {
+            "species": "Xatu",
+            "level": 36,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_f",
+        "sourcePic": "psychic_f",
+        "items": []
+      },
+      {
+        "id": "hoenn-maura",
+        "class": "Psychic",
+        "name": "Maura",
+        "party": [
+          {
+            "species": "Kadabra",
+            "level": 36,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_f",
+        "sourcePic": "psychic_f",
+        "items": []
+      },
+      {
+        "id": "hoenn-sylvia",
+        "class": "Hex Maniac",
+        "name": "Sylvia",
+        "party": [
+          {
+            "species": "Meditite",
+            "level": 36,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_hex_maniac",
+        "sourcePic": "hex_maniac",
+        "items": []
+      },
+      {
+        "id": "hoenn-nate",
+        "class": "Gentleman",
+        "name": "Nate",
+        "party": [
+          {
+            "species": "Spoink",
+            "level": 36,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_gentleman",
+        "sourcePic": "gentleman",
+        "items": []
+      },
+      {
+        "id": "hoenn-macey",
+        "class": "Psychic",
+        "name": "Macey",
+        "party": [
+          {
+            "species": "Natu",
+            "level": 36,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_f",
+        "sourcePic": "psychic_f",
+        "items": []
+      },
+      {
+        "id": "hoenn-clifford",
+        "class": "Gentleman",
+        "name": "Clifford",
+        "party": [
+          {
+            "species": "Girafarig",
+            "level": 36,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_gentleman",
+        "sourcePic": "gentleman",
+        "items": []
+      },
+      {
+        "id": "hoenn-nicholas",
+        "class": "Psychic",
+        "name": "Nicholas",
+        "party": [
+          {
+            "species": "Wobbuffet",
+            "level": 36,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_m",
+        "sourcePic": "psychic_m",
+        "items": []
+      },
+      {
+        "id": "hoenn-kathleen",
+        "class": "Hex Maniac",
+        "name": "Kathleen",
+        "party": [
+          {
+            "species": "Kadabra",
+            "level": 36,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_hex_maniac",
+        "sourcePic": "hex_maniac",
+        "items": []
+      }
+    ],
+    "sootopolis-gym": [
+      {
+        "id": "hoenn-andrea",
+        "class": "Lass",
+        "name": "Andrea",
+        "party": [
+          {
+            "species": "Luvdisc",
+            "level": 40,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_lass",
+        "sourcePic": "lass",
+        "items": []
+      },
+      {
+        "id": "hoenn-crissy",
+        "class": "Lass",
+        "name": "Crissy",
+        "party": [
+          {
+            "species": "Goldeen",
+            "level": 39,
+            "moves": []
+          },
+          {
+            "species": "Wailmer",
+            "level": 39,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_lass",
+        "sourcePic": "lass",
+        "items": []
+      },
+      {
+        "id": "hoenn-brianna",
+        "class": "Lady",
+        "name": "Brianna",
+        "party": [
+          {
+            "species": "Seaking",
+            "level": 40,
+            "item": "nugget",
+            "moves": [],
+            "heldItem": "nugget"
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_lady",
+        "sourcePic": "lady",
+        "items": [
+          "fullrestore"
+        ]
+      },
+      {
+        "id": "hoenn-connie",
+        "class": "Beauty",
+        "name": "Connie",
+        "party": [
+          {
+            "species": "Goldeen",
+            "level": 40,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_beauty",
+        "sourcePic": "beauty",
+        "items": []
+      },
+      {
+        "id": "hoenn-bridget",
+        "class": "Beauty",
+        "name": "Bridget",
+        "party": [
+          {
+            "species": "Azumarill",
+            "level": 40,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_beauty",
+        "sourcePic": "beauty",
+        "items": []
+      },
+      {
+        "id": "hoenn-olivia",
+        "class": "Beauty",
+        "name": "Olivia",
+        "party": [
+          {
+            "species": "Clamperl",
+            "level": 35,
+            "moves": [
+              "iron_defense",
+              "whirlpool",
+              "rain_dance",
+              "water_pulse"
+            ],
+            "moveIds": [
+              "irondefense",
+              "whirlpool",
+              "raindance",
+              "waterpulse"
+            ]
+          },
+          {
+            "species": "Corphish",
+            "level": 37,
+            "moves": [
+              "taunt",
+              "crabhammer",
+              "water_pulse"
+            ],
+            "moveIds": [
+              "taunt",
+              "crabhammer",
+              "waterpulse"
+            ]
+          },
+          {
+            "species": "Lombre",
+            "level": 39,
+            "moves": [
+              "uproar",
+              "fury_swipes",
+              "fake_out",
+              "water_pulse"
+            ],
+            "moveIds": [
+              "uproar",
+              "furyswipes",
+              "fakeout",
+              "waterpulse"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_beauty",
+        "sourcePic": "beauty",
+        "items": []
+      },
+      {
+        "id": "hoenn-tiffany",
+        "class": "Beauty",
+        "name": "Tiffany",
+        "party": [
+          {
+            "species": "Carvanha",
+            "level": 39,
+            "moves": []
+          },
+          {
+            "species": "Sharpedo",
+            "level": 39,
+            "moves": []
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_beauty",
+        "sourcePic": "beauty",
+        "items": []
+      },
+      {
+        "id": "hoenn-bethany",
+        "class": "Pokefan",
+        "name": "Bethany",
+        "party": [
+          {
+            "species": "Azurill",
+            "level": 35,
+            "item": "oran_berry",
+            "moves": [],
+            "heldItem": "oranberry"
+          },
+          {
+            "species": "Marill",
+            "level": 37,
+            "item": "oran_berry",
+            "moves": [],
+            "heldItem": "oranberry"
+          },
+          {
+            "species": "Azumarill",
+            "level": 39,
+            "item": "oran_berry",
+            "moves": [],
+            "heldItem": "oranberry"
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_pokefan_f",
+        "sourcePic": "pokefan_f",
+        "items": []
+      },
+      {
+        "id": "hoenn-annika",
+        "class": "Pokefan",
+        "name": "Annika",
+        "party": [
+          {
+            "species": "Feebas",
+            "level": 39,
+            "item": "oran_berry",
+            "moves": [
+              "flail",
+              "water_pulse",
+              "return",
+              "attract"
+            ],
+            "moveIds": [
+              "flail",
+              "waterpulse",
+              "return",
+              "attract"
+            ],
+            "heldItem": "oranberry"
+          },
+          {
+            "species": "Feebas",
+            "level": 39,
+            "item": "oran_berry",
+            "moves": [
+              "flail",
+              "water_pulse",
+              "return",
+              "attract"
+            ],
+            "moveIds": [
+              "flail",
+              "waterpulse",
+              "return",
+              "attract"
+            ],
+            "heldItem": "oranberry"
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_pokefan_f",
+        "sourcePic": "pokefan_f",
+        "items": []
+      },
+      {
+        "id": "hoenn-daphne",
+        "class": "Lady",
+        "name": "Daphne",
+        "party": [
+          {
+            "species": "Luvdisc",
+            "level": 39,
+            "item": "nugget",
+            "moves": [
+              "attract",
+              "sweet_kiss",
+              "flail",
+              "water_pulse"
+            ],
+            "moveIds": [
+              "attract",
+              "sweetkiss",
+              "flail",
+              "waterpulse"
+            ],
+            "heldItem": "nugget"
+          },
+          {
+            "species": "Luvdisc",
+            "level": 39,
+            "item": "nugget",
+            "moves": [
+              "attract",
+              "safeguard",
+              "take_down",
+              "water_pulse"
+            ],
+            "moveIds": [
+              "attract",
+              "safeguard",
+              "takedown",
+              "waterpulse"
+            ],
+            "heldItem": "nugget"
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_lady",
+        "sourcePic": "lady",
+        "items": [
+          "fullrestore"
+        ]
+      }
+    ]
+  },
+  "rival": [
+    {
+      "id": "rival-hoenn-1",
+      "class": "Rival",
+      "name": "May",
+      "party": [
+        {
+          "species": "Torchic",
+          "level": 5,
+          "moves": []
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_may",
+      "sourcePic": "may",
+      "items": [],
+      "area": "hoenn-route-103",
+      "minBadges": 0,
+      "parties": {
+        "treecko": [
+          {
+            "species": "Torchic",
+            "level": 5,
+            "moves": []
+          }
+        ],
+        "torchic": [
+          {
+            "species": "Mudkip",
+            "level": 5,
+            "moves": []
+          }
+        ],
+        "mudkip": [
+          {
+            "species": "Treecko",
+            "level": 5,
+            "moves": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "rival-hoenn-2",
+      "class": "Rival",
+      "name": "May",
+      "party": [
+        {
+          "species": "Lotad",
+          "level": 13,
+          "moves": []
+        },
+        {
+          "species": "Torchic",
+          "level": 15,
+          "moves": []
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_may",
+      "sourcePic": "may",
+      "items": [],
+      "area": "hoenn-rustboro-city",
+      "minBadges": 0,
+      "parties": {
+        "treecko": [
+          {
+            "species": "Lotad",
+            "level": 13,
+            "moves": []
+          },
+          {
+            "species": "Torchic",
+            "level": 15,
+            "moves": []
+          }
+        ],
+        "torchic": [
+          {
+            "species": "Torkoal",
+            "level": 13,
+            "moves": []
+          },
+          {
+            "species": "Mudkip",
+            "level": 15,
+            "moves": []
+          }
+        ],
+        "mudkip": [
+          {
+            "species": "Wingull",
+            "level": 13,
+            "moves": []
+          },
+          {
+            "species": "Treecko",
+            "level": 15,
+            "moves": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "hoenn-wally_mauville",
+      "class": "Rival",
+      "name": "Wally",
+      "party": [
+        {
+          "species": "Ralts",
+          "level": 16,
+          "moves": []
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_wally",
+      "sourcePic": "wally",
+      "items": [],
+      "area": "hoenn-mauville-city",
+      "minBadges": 2
+    },
+    {
+      "id": "rival-hoenn-3",
+      "class": "Rival",
+      "name": "May",
+      "party": [
+        {
+          "species": "Wingull",
+          "level": 18,
+          "moves": []
+        },
+        {
+          "species": "Lombre",
+          "level": 18,
+          "moves": []
+        },
+        {
+          "species": "Combusken",
+          "level": 20,
+          "moves": []
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_may",
+      "sourcePic": "may",
+      "items": [],
+      "area": "hoenn-route-110",
+      "minBadges": 2,
+      "parties": {
+        "treecko": [
+          {
+            "species": "Wingull",
+            "level": 18,
+            "moves": []
+          },
+          {
+            "species": "Lombre",
+            "level": 18,
+            "moves": []
+          },
+          {
+            "species": "Combusken",
+            "level": 20,
+            "moves": []
+          }
+        ],
+        "torchic": [
+          {
+            "species": "Lombre",
+            "level": 18,
+            "moves": []
+          },
+          {
+            "species": "Slugma",
+            "level": 18,
+            "moves": []
+          },
+          {
+            "species": "Marshtomp",
+            "level": 20,
+            "moves": []
+          }
+        ],
+        "mudkip": [
+          {
+            "species": "Wingull",
+            "level": 18,
+            "moves": []
+          },
+          {
+            "species": "Slugma",
+            "level": 18,
+            "moves": []
+          },
+          {
+            "species": "Grovyle",
+            "level": 20,
+            "moves": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "rival-hoenn-4",
+      "class": "Rival",
+      "name": "May",
+      "party": [
+        {
+          "species": "Pelipper",
+          "level": 29,
+          "moves": []
+        },
+        {
+          "species": "Lombre",
+          "level": 29,
+          "moves": []
+        },
+        {
+          "species": "Combusken",
+          "level": 31,
+          "moves": []
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_may",
+      "sourcePic": "may",
+      "items": [],
+      "area": "hoenn-route-119",
+      "minBadges": 5,
+      "parties": {
+        "treecko": [
+          {
+            "species": "Pelipper",
+            "level": 29,
+            "moves": []
+          },
+          {
+            "species": "Lombre",
+            "level": 29,
+            "moves": []
+          },
+          {
+            "species": "Combusken",
+            "level": 31,
+            "moves": []
+          }
+        ],
+        "torchic": [
+          {
+            "species": "Lombre",
+            "level": 29,
+            "moves": []
+          },
+          {
+            "species": "Slugma",
+            "level": 29,
+            "moves": []
+          },
+          {
+            "species": "Marshtomp",
+            "level": 31,
+            "moves": []
+          }
+        ],
+        "mudkip": [
+          {
+            "species": "Slugma",
+            "level": 29,
+            "moves": []
+          },
+          {
+            "species": "Lombre",
+            "level": 29,
+            "moves": []
+          },
+          {
+            "species": "Grovyle",
+            "level": 31,
+            "moves": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "rival-hoenn-5",
+      "class": "Rival",
+      "name": "May",
+      "party": [
+        {
+          "species": "Tropius",
+          "level": 31,
+          "moves": []
+        },
+        {
+          "species": "Pelipper",
+          "level": 32,
+          "moves": []
+        },
+        {
+          "species": "Ludicolo",
+          "level": 32,
+          "moves": []
+        },
+        {
+          "species": "Combusken",
+          "level": 34,
+          "moves": []
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_may",
+      "sourcePic": "may",
+      "items": [],
+      "area": "hoenn-lilycove-city",
+      "minBadges": 6,
+      "parties": {
+        "treecko": [
+          {
+            "species": "Tropius",
+            "level": 31,
+            "moves": []
+          },
+          {
+            "species": "Pelipper",
+            "level": 32,
+            "moves": []
+          },
+          {
+            "species": "Ludicolo",
+            "level": 32,
+            "moves": []
+          },
+          {
+            "species": "Combusken",
+            "level": 34,
+            "moves": []
+          }
+        ],
+        "torchic": [
+          {
+            "species": "Tropius",
+            "level": 31,
+            "moves": []
+          },
+          {
+            "species": "Ludicolo",
+            "level": 32,
+            "moves": []
+          },
+          {
+            "species": "Slugma",
+            "level": 32,
+            "moves": []
+          },
+          {
+            "species": "Marshtomp",
+            "level": 34,
+            "moves": []
+          }
+        ],
+        "mudkip": [
+          {
+            "species": "Tropius",
+            "level": 31,
+            "moves": []
+          },
+          {
+            "species": "Slugma",
+            "level": 32,
+            "moves": []
+          },
+          {
+            "species": "Pelipper",
+            "level": 32,
+            "moves": []
+          },
+          {
+            "species": "Grovyle",
+            "level": 34,
+            "moves": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "hoenn-wally_vr_1",
+      "class": "Rival",
+      "name": "Wally",
+      "party": [
+        {
+          "species": "Altaria",
+          "level": 44,
+          "moves": [
+            "aerial_ace",
+            "safeguard",
+            "dragon_breath",
+            "dragon_dance"
+          ],
+          "moveIds": [
+            "aerialace",
+            "safeguard",
+            "dragonbreath",
+            "dragondance"
+          ]
+        },
+        {
+          "species": "Delcatty",
+          "level": 43,
+          "moves": [
+            "sing",
+            "assist",
+            "charm",
+            "faint_attack"
+          ],
+          "moveIds": [
+            "sing",
+            "assist",
+            "charm",
+            "faintattack"
+          ]
+        },
+        {
+          "species": "Roselia",
+          "level": 44,
+          "moves": [
+            "magical_leaf",
+            "leech_seed",
+            "giga_drain",
+            "toxic"
+          ],
+          "moveIds": [
+            "magicalleaf",
+            "leechseed",
+            "gigadrain",
+            "toxic"
+          ]
+        },
+        {
+          "species": "Magneton",
+          "level": 41,
+          "moves": [
+            "supersonic",
+            "thunderbolt",
+            "tri_attack",
+            "screech"
+          ],
+          "moveIds": [
+            "supersonic",
+            "thunderbolt",
+            "triattack",
+            "screech"
+          ]
+        },
+        {
+          "species": "Gardevoir",
+          "level": 45,
+          "moves": [
+            "double_team",
+            "calm_mind",
+            "psychic",
+            "future_sight"
+          ],
+          "moveIds": [
+            "doubleteam",
+            "calmmind",
+            "psychic",
+            "futuresight"
+          ]
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_wally",
+      "sourcePic": "wally",
+      "items": [
+        "fullrestore",
+        "fullrestore"
+      ],
+      "area": "hoenn-victory-road",
+      "minBadges": 8
+    }
+  ],
+  "league": [
+    {
+      "id": "hoenn-sidney",
+      "class": "Elite Four",
+      "name": "Sidney",
+      "party": [
+        {
+          "species": "Mightyena",
+          "level": 46,
+          "moves": [
+            "roar",
+            "double_edge",
+            "sand_attack",
+            "crunch"
+          ],
+          "moveIds": [
+            "roar",
+            "doubleedge",
+            "sandattack",
+            "crunch"
+          ]
+        },
+        {
+          "species": "Shiftry",
+          "level": 48,
+          "moves": [
+            "torment",
+            "double_team",
+            "swagger",
+            "extrasensory"
+          ],
+          "moveIds": [
+            "torment",
+            "doubleteam",
+            "swagger",
+            "extrasensory"
+          ]
+        },
+        {
+          "species": "Cacturne",
+          "level": 46,
+          "moves": [
+            "leech_seed",
+            "faint_attack",
+            "needle_arm",
+            "cotton_spore"
+          ],
+          "moveIds": [
+            "leechseed",
+            "faintattack",
+            "needlearm",
+            "cottonspore"
+          ]
+        },
+        {
+          "species": "Crawdaunt",
+          "level": 48,
+          "moves": [
+            "surf",
+            "swords_dance",
+            "strength",
+            "facade"
+          ],
+          "moveIds": [
+            "surf",
+            "swordsdance",
+            "strength",
+            "facade"
+          ]
+        },
+        {
+          "species": "Absol",
+          "level": 49,
+          "item": "sitrus_berry",
+          "moves": [
+            "aerial_ace",
+            "rock_slide",
+            "swords_dance",
+            "slash"
+          ],
+          "moveIds": [
+            "aerialace",
+            "rockslide",
+            "swordsdance",
+            "slash"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "region": "hoenn",
+      "kind": "elite",
+      "pic": "hoenn_elite_four_sidney",
+      "sourcePic": "elite_four_sidney",
+      "items": [
+        "fullrestore",
+        "fullrestore"
+      ],
+      "area": "hoenn-pokemon-league",
+      "minBadges": 8
+    },
+    {
+      "id": "hoenn-phoebe",
+      "class": "Elite Four",
+      "name": "Phoebe",
+      "party": [
+        {
+          "species": "Dusclops",
+          "level": 48,
+          "moves": [
+            "shadow_punch",
+            "confuse_ray",
+            "curse",
+            "protect"
+          ],
+          "moveIds": [
+            "shadowpunch",
+            "confuseray",
+            "curse",
+            "protect"
+          ]
+        },
+        {
+          "species": "Banette",
+          "level": 49,
+          "moves": [
+            "shadow_ball",
+            "grudge",
+            "will_o_wisp",
+            "faint_attack"
+          ],
+          "moveIds": [
+            "shadowball",
+            "grudge",
+            "willowisp",
+            "faintattack"
+          ]
+        },
+        {
+          "species": "Sableye",
+          "level": 50,
+          "moves": [
+            "shadow_ball",
+            "double_team",
+            "night_shade",
+            "faint_attack"
+          ],
+          "moveIds": [
+            "shadowball",
+            "doubleteam",
+            "nightshade",
+            "faintattack"
+          ]
+        },
+        {
+          "species": "Banette",
+          "level": 49,
+          "moves": [
+            "shadow_ball",
+            "psychic",
+            "thunderbolt",
+            "facade"
+          ],
+          "moveIds": [
+            "shadowball",
+            "psychic",
+            "thunderbolt",
+            "facade"
+          ]
+        },
+        {
+          "species": "Dusclops",
+          "level": 51,
+          "item": "sitrus_berry",
+          "moves": [
+            "shadow_ball",
+            "ice_beam",
+            "rock_slide",
+            "earthquake"
+          ],
+          "moveIds": [
+            "shadowball",
+            "icebeam",
+            "rockslide",
+            "earthquake"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "region": "hoenn",
+      "kind": "elite",
+      "pic": "hoenn_elite_four_phoebe",
+      "sourcePic": "elite_four_phoebe",
+      "items": [
+        "fullrestore",
+        "fullrestore"
+      ],
+      "area": "hoenn-pokemon-league",
+      "minBadges": 8
+    },
+    {
+      "id": "hoenn-glacia",
+      "class": "Elite Four",
+      "name": "Glacia",
+      "party": [
+        {
+          "species": "Sealeo",
+          "level": 50,
+          "moves": [
+            "encore",
+            "body_slam",
+            "hail",
+            "ice_ball"
+          ],
+          "moveIds": [
+            "encore",
+            "bodyslam",
+            "hail",
+            "iceball"
+          ]
+        },
+        {
+          "species": "Glalie",
+          "level": 50,
+          "moves": [
+            "light_screen",
+            "crunch",
+            "icy_wind",
+            "ice_beam"
+          ],
+          "moveIds": [
+            "lightscreen",
+            "crunch",
+            "icywind",
+            "icebeam"
+          ]
+        },
+        {
+          "species": "Sealeo",
+          "level": 52,
+          "moves": [
+            "attract",
+            "double_edge",
+            "hail",
+            "blizzard"
+          ],
+          "moveIds": [
+            "attract",
+            "doubleedge",
+            "hail",
+            "blizzard"
+          ]
+        },
+        {
+          "species": "Glalie",
+          "level": 52,
+          "moves": [
+            "shadow_ball",
+            "explosion",
+            "hail",
+            "ice_beam"
+          ],
+          "moveIds": [
+            "shadowball",
+            "explosion",
+            "hail",
+            "icebeam"
+          ]
+        },
+        {
+          "species": "Walrein",
+          "level": 53,
+          "item": "sitrus_berry",
+          "moves": [
+            "surf",
+            "body_slam",
+            "ice_beam",
+            "sheer_cold"
+          ],
+          "moveIds": [
+            "surf",
+            "bodyslam",
+            "icebeam",
+            "sheercold"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "region": "hoenn",
+      "kind": "elite",
+      "pic": "hoenn_elite_four_glacia",
+      "sourcePic": "elite_four_glacia",
+      "items": [
+        "fullrestore",
+        "fullrestore"
+      ],
+      "area": "hoenn-pokemon-league",
+      "minBadges": 8
+    },
+    {
+      "id": "hoenn-drake",
+      "class": "Elite Four",
+      "name": "Drake",
+      "party": [
+        {
+          "species": "Shelgon",
+          "level": 52,
+          "moves": [
+            "rock_tomb",
+            "dragon_claw",
+            "protect",
+            "double_edge"
+          ],
+          "moveIds": [
+            "rocktomb",
+            "dragonclaw",
+            "protect",
+            "doubleedge"
+          ]
+        },
+        {
+          "species": "Altaria",
+          "level": 54,
+          "moves": [
+            "double_edge",
+            "dragon_breath",
+            "dragon_dance",
+            "aerial_ace"
+          ],
+          "moveIds": [
+            "doubleedge",
+            "dragonbreath",
+            "dragondance",
+            "aerialace"
+          ]
+        },
+        {
+          "species": "Kingdra",
+          "level": 53,
+          "moves": [
+            "smokescreen",
+            "dragon_dance",
+            "surf",
+            "body_slam"
+          ],
+          "moveIds": [
+            "smokescreen",
+            "dragondance",
+            "surf",
+            "bodyslam"
+          ]
+        },
+        {
+          "species": "Flygon",
+          "level": 53,
+          "moves": [
+            "flamethrower",
+            "crunch",
+            "dragon_breath",
+            "earthquake"
+          ],
+          "moveIds": [
+            "flamethrower",
+            "crunch",
+            "dragonbreath",
+            "earthquake"
+          ]
+        },
+        {
+          "species": "Salamence",
+          "level": 55,
+          "item": "sitrus_berry",
+          "moves": [
+            "flamethrower",
+            "dragon_claw",
+            "rock_slide",
+            "crunch"
+          ],
+          "moveIds": [
+            "flamethrower",
+            "dragonclaw",
+            "rockslide",
+            "crunch"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "region": "hoenn",
+      "kind": "elite",
+      "pic": "hoenn_elite_four_drake",
+      "sourcePic": "elite_four_drake",
+      "items": [
+        "fullrestore",
+        "fullrestore"
+      ],
+      "area": "hoenn-pokemon-league",
+      "minBadges": 8
+    },
+    {
+      "id": "champion-hoenn",
+      "class": "Champion",
+      "name": "Wallace",
+      "party": [
+        {
+          "species": "Wailord",
+          "level": 57,
+          "moves": [
+            "rain_dance",
+            "water_spout",
+            "double_edge",
+            "blizzard"
+          ],
+          "moveIds": [
+            "raindance",
+            "waterspout",
+            "doubleedge",
+            "blizzard"
+          ]
+        },
+        {
+          "species": "Tentacruel",
+          "level": 55,
+          "moves": [
+            "toxic",
+            "hydro_pump",
+            "sludge_bomb",
+            "ice_beam"
+          ],
+          "moveIds": [
+            "toxic",
+            "hydropump",
+            "sludgebomb",
+            "icebeam"
+          ]
+        },
+        {
+          "species": "Ludicolo",
+          "level": 56,
+          "moves": [
+            "giga_drain",
+            "surf",
+            "leech_seed",
+            "double_team"
+          ],
+          "moveIds": [
+            "gigadrain",
+            "surf",
+            "leechseed",
+            "doubleteam"
+          ]
+        },
+        {
+          "species": "Whiscash",
+          "level": 56,
+          "moves": [
+            "earthquake",
+            "surf",
+            "amnesia",
+            "hyper_beam"
+          ],
+          "moveIds": [
+            "earthquake",
+            "surf",
+            "amnesia",
+            "hyperbeam"
+          ]
+        },
+        {
+          "species": "Gyarados",
+          "level": 56,
+          "moves": [
+            "dragon_dance",
+            "earthquake",
+            "hyper_beam",
+            "surf"
+          ],
+          "moveIds": [
+            "dragondance",
+            "earthquake",
+            "hyperbeam",
+            "surf"
+          ]
+        },
+        {
+          "species": "Milotic",
+          "level": 58,
+          "item": "sitrus_berry",
+          "moves": [
+            "recover",
+            "surf",
+            "ice_beam",
+            "toxic"
+          ],
+          "moveIds": [
+            "recover",
+            "surf",
+            "icebeam",
+            "toxic"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "region": "hoenn",
+      "kind": "champion",
+      "pic": "hoenn_champion_wallace",
+      "sourcePic": "champion_wallace",
+      "items": [
+        "fullrestore",
+        "fullrestore",
+        "fullrestore",
+        "fullrestore"
+      ],
+      "area": "hoenn-pokemon-league",
+      "minBadges": 8
+    }
+  ],
+  "post": [
+    {
+      "id": "hoenn-steven",
+      "class": "Rival",
+      "name": "Steven",
+      "party": [
+        {
+          "species": "Skarmory",
+          "level": 77,
+          "moves": [
+            "toxic",
+            "aerial_ace",
+            "spikes",
+            "steel_wing"
+          ],
+          "moveIds": [
+            "toxic",
+            "aerialace",
+            "spikes",
+            "steelwing"
+          ]
+        },
+        {
+          "species": "Claydol",
+          "level": 75,
+          "moves": [
+            "reflect",
+            "light_screen",
+            "ancient_power",
+            "earthquake"
+          ],
+          "moveIds": [
+            "reflect",
+            "lightscreen",
+            "ancientpower",
+            "earthquake"
+          ]
+        },
+        {
+          "species": "Aggron",
+          "level": 76,
+          "moves": [
+            "thunder",
+            "earthquake",
+            "solar_beam",
+            "dragon_claw"
+          ],
+          "moveIds": [
+            "thunder",
+            "earthquake",
+            "solarbeam",
+            "dragonclaw"
+          ]
+        },
+        {
+          "species": "Cradily",
+          "level": 76,
+          "moves": [
+            "giga_drain",
+            "ancient_power",
+            "ingrain",
+            "confuse_ray"
+          ],
+          "moveIds": [
+            "gigadrain",
+            "ancientpower",
+            "ingrain",
+            "confuseray"
+          ]
+        },
+        {
+          "species": "Armaldo",
+          "level": 76,
+          "moves": [
+            "water_pulse",
+            "ancient_power",
+            "aerial_ace",
+            "slash"
+          ],
+          "moveIds": [
+            "waterpulse",
+            "ancientpower",
+            "aerialace",
+            "slash"
+          ]
+        },
+        {
+          "species": "Metagross",
+          "level": 78,
+          "item": "sitrus_berry",
+          "moves": [
+            "earthquake",
+            "psychic",
+            "meteor_mash",
+            "shadow_ball"
+          ],
+          "moveIds": [
+            "earthquake",
+            "psychic",
+            "meteormash",
+            "shadowball"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_steven",
+      "sourcePic": "steven",
+      "items": [
+        "fullrestore",
+        "fullrestore",
+        "fullrestore",
+        "fullrestore"
+      ],
+      "area": "hoenn-meteor-falls",
+      "minBadges": 8
+    }
+  ]
+}
