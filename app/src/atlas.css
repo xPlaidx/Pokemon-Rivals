@@ -11931,3 +11931,7 @@ html body .modal.cap-popup .btn.danger:disabled { opacity: .5; }
 
 /* Most to do, Recently visited and search results are one flat list: the same gap the chapters use between places. */
 .kanto-locations.is-flat { display: grid; gap: 10px; }
+
+/* Day Care: the first slot is the male's, the second the female's. */
+.daycare-role { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.daycare-slot .gender-icon { width: 14px; height: 14px; vertical-align: -2px; }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   TIERS, TIER_ORDER, HOUR, DAY_MS, BASE_SPECIES, SPECIES_BY_TIER, baseSpeciesOf, tierOfSpecies,
   addEgg, incubateEgg, removeEgg, eggWin, eggStatus, ensureEggs, incubatorSlots, winCredit,
-  swapEgg, breedSpecies, daycareNextEgg, eggSpeed, incubatorGrade, eggLuck, depositDaycare, withdrawDaycare, collectDaycareEgg, daycareTick, ensureDaycare, idleEggRoll, dismissHatch, ensureEggState, hatchEgg, eggMovesOf, rollTier,
+  swapEgg, breedSpecies, daycareNextEgg, eggSpeed, incubatorGrade, eggLuck, depositDaycare, daycareSlotBlock, withdrawDaycare, collectDaycareEgg, daycareTick, ensureDaycare, idleEggRoll, dismissHatch, ensureEggState, hatchEgg, eggMovesOf, rollTier,
 } from "../shared/eggs.js";
 import { grantRewards } from "../shared/rewards.js";
 import { isJohtoNative, speciesAvailable } from "../shared/johto-species.js";
@@ -513,4 +513,33 @@ test("Johto's own species are never given as eggs until Johto is open", () => {
   const seen = new Set();
   for (let i = 0; i < 600; i++) seen.add(isJohtoNative(addEgg(open, { tier: "common", now: t0 }).species));
   assert.ok(seen.has(true), "an opened Johto offers its own species");
+});
+
+test("the Day Care's first slot is for a male, the second for a female, and a Ditto fits either", () => {
+  const p = player();
+  p.simulated = true;
+  p.party = [mon("m", "Pidgeotto", "M"), mon("f", "Pidgeotto", "F"), mon("d", "Ditto", "N"), mon("r", "Rattata", "M"), mon("x", "Rattata", "F"), mon("k", "Rattata", "F")];
+  p.teamIds = ["m", "f", "d", "r", "x", "k"];
+  const pair = ensureDaycare(p).pairs[0];
+  assert.match(daycareSlotBlock(p, pair, "a", p.party[1]), /male/, "a female cannot take the male slot");
+  assert.match(daycareSlotBlock(p, pair, "b", p.party[0]), /female/, "a male cannot take the female slot");
+  assert.equal(daycareSlotBlock(p, pair, "a", p.party[2]), null, "a Ditto takes either");
+  assert.equal(daycareSlotBlock(p, pair, "b", p.party[2]), null);
+  assert.throws(() => depositDaycare(p, "f", 0, t0, "a"), /male/);
+  assert.throws(() => depositDaycare(p, "m", 0, t0, "b"), /female/);
+  depositDaycare(p, "m", 0, t0, "a");
+  assert.equal(pair.a, "m");
+  // With a male in, the other parent must be female wherever it goes; and the Pokémon's own button picks the slot.
+  assert.match(daycareSlotBlock(p, pair, "b", p.party[3]), /female/);
+  depositDaycare(p, "f", 0, t0);
+  assert.equal(pair.b, "f");
+  // Next to a Ditto any Pokémon fits, in either slot.
+  const q = player();
+  q.simulated = true;
+  q.party = [mon("d", "Ditto", "N"), mon("r", "Rattata", "M"), mon("s", "Rattata", "M"), mon("t", "Rattata", "F")];
+  q.teamIds = ["d", "r", "s", "t"];
+  depositDaycare(q, "d", 0, t0, "a");
+  assert.equal(daycareSlotBlock(q, ensureDaycare(q).pairs[0], "b", q.party[1]), null);
+  depositDaycare(q, "r", 0, t0, "b");
+  assert.equal(q.daycare.pairs[0].b, "r");
 });

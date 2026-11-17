@@ -362,7 +362,18 @@ export function pairInfo(p, pair) {
     species = x && y ? breedSpecies(x, y) : null;
   return { x, y, species };
 }
-export function depositDaycare(p, id, index, now = Date.now()) {
+// A pair's first slot is for a male and its second for a female. A Ditto fits either, and next to a Ditto any Pokémon fits.
+// Once one gendered Pokémon is in, the other must be the opposite gender, whichever slot that is (older saves put them in
+// either slot). Returns why `c` cannot go in `slot` ("a" or "b"), or null.
+export function daycareSlotBlock(p, pair, slot, c) {
+  if (!c || c.species === "Ditto") return null;
+  const other = ownedIn(p, slot === "a" ? pair.b : pair.a);
+  if (other?.species === "Ditto") return null;
+  const need = other?.gender === "M" ? "F" : other?.gender === "F" ? "M" : other ? null : slot === "a" ? "M" : "F";
+  if (!need || c.gender === need || (c.gender !== "M" && c.gender !== "F")) return null;
+  return need === "M" ? "Needs a male (or a Ditto)." : "Needs a female (or a Ditto).";
+}
+export function depositDaycare(p, id, index, now = Date.now(), side = null) {
   const state = ensureDaycare(p);
   if (!state.pairs.length) throw Error("Oak's Day Care research is not finished yet.");
   const c = ownedIn(p, id);
@@ -373,8 +384,13 @@ export function depositDaycare(p, id, index, now = Date.now()) {
   if (p.teamIds.includes(id) && p.teamIds.length <= 1) throw Error("Keep at least one Pokémon in your party.");
   const pair = Number.isInteger(index) ? state.pairs[index] : state.pairs.find((x) => !x.a || !x.b);
   if (!pair) throw Error("That Day Care pair does not exist.");
-  const slot = !pair.a ? "a" : !pair.b ? "b" : null;
-  if (!slot) throw Error("That pair is full.");
+  if (side && !["a", "b"].includes(side)) throw Error("Choose the male or the female slot.");
+  // Without a side (the Pokémon's own Send to Day Care button) it takes the first free slot that suits its gender.
+  const free = ["a", "b"].filter((k) => !pair[k]);
+  const slot = side || free.find((k) => !daycareSlotBlock(p, pair, k, c)) || free[0] || null;
+  if (!slot || pair[slot]) throw Error(free.length ? `The ${slot === "a" ? "male" : "female"} slot is already taken.` : "That pair is full.");
+  const why = daycareSlotBlock(p, pair, slot, c);
+  if (why) throw Error(why);
   settleTraining(p, now);
   pair[slot] = id;
   p.teamIds = p.teamIds.filter((x) => x !== id);

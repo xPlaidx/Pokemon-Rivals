@@ -3,6 +3,12 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.64",
+    items: [
+      "Day Care pairs now have a Male slot and a Female slot. Choosing a Pokémon for a slot greys out the wrong gender, a Ditto fits either slot, and Pokémon tiles show their gender sign.",
+    ],
+  },
+  {
     version: "0.1.63",
     items: [
       "Swiping back after a battle ends now shows the real previous screen instead of a black one.",

@@ -2,6 +2,10 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.64 (Nov 17, 2026)
+
+- Day Care pairs now have a Male slot and a Female slot. Choosing a Pokémon for a slot greys out the wrong gender, a Ditto fits either slot, and Pokémon tiles show their gender sign.
+
 ## Beta 0.1.63 (Nov 17, 2026)
 
 - Swiping back after a battle ends now shows the real previous screen instead of a black one.

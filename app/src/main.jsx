@@ -630,6 +630,7 @@ function App() {
   const lock = useRef(false);
   const [nicknameEditing, setNicknameEditing] = useState(false);
   const [daycarePair, setDaycarePair] = useState(0);
+  const [daycareSide, setDaycareSide] = useState(null);
   const [crashTest, setCrashTest] = useState(false);
   const [goalFocus, setGoalFocus] = useState(null);
   // The Poké Mart: the page it was opened from (Back returns there) and the section it opens on.
@@ -2540,8 +2541,9 @@ function App() {
                   <DayCare
                     player={p}
                     busy={busy}
-                    onPick={(pair) => {
+                    onPick={(pair, side) => {
                       setDaycarePair(pair);
+                      setDaycareSide(side || null);
                       setPage("daycare-pick");
                     }}
                     onWithdraw={(id) => run(async () => setP(await api("daycare/withdraw", { id })))}
@@ -2553,11 +2555,12 @@ function App() {
                 <DayCarePicker
                   player={p}
                   pair={daycarePair}
+                  side={daycareSide}
                   busy={busy}
                   back={pageBack}
                   onChoose={(id) =>
                     run(async () => {
-                      setP(await api("daycare/deposit", { id, pair: daycarePair }));
+                      setP(await api("daycare/deposit", { id, pair: daycarePair, slot: daycareSide }));
                       setPage("daycare");
                     })
                   }

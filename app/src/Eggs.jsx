@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
+import GenderIcon from "./GenderIcon";
 import { Sprite, Icon } from "./art";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import { SwipePage } from "./ui";
@@ -265,26 +266,30 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
       title="How the Day Care works"
       points={[
         "Leave Pokémon here and they train while you are away.",
-        "A male and a female of one species, or a Ditto with anything else, can make an egg. About a 2% chance every hour.",
+        "Put a male in the Male slot and a female in the Female slot. A male and a female of one species, or a Ditto (in either slot) with anything else, can make an egg. About a 2% chance every hour.",
         "Collect the egg here, then hatch it from the Eggs page.",
       ]}
     />
   );
-  const slot = (index, id) => {
+  // The first slot of a pair is the male's, the second the female's (a Ditto fits either).
+  const slot = (index, id, side) => {
     const c = id && mon(id);
+    const role = side === "a" ? "Male" : "Female";
     return c ? (
       <div className="daycare-slot" data-filled="true">
+        <small className="daycare-role">{c.gender === "M" ? "Male" : c.gender === "F" ? "Female" : role}</small>
         <Sprite species={c.species} shiny={c.shiny} size={48} />
-        <strong>{c.nickname || speciesLabel(c.species)}</strong>
+        <strong>{c.nickname || speciesLabel(c.species)} <GenderIcon gender={c.gender} /></strong>
         <small>Lv. {c.level}</small>
         <button type="button" className="btn secondary" disabled={busy} onClick={() => onWithdraw(c.id)}>
           Take back
         </button>
       </div>
     ) : (
-      <button type="button" className="daycare-slot" data-filled="false" disabled={busy} onClick={() => onPick(index)}>
+      <button type="button" className="daycare-slot" data-filled="false" disabled={busy} onClick={() => onPick(index, side)}>
+        <small className="daycare-role">{role}</small>
         <span className="daycare-plus">+</span>
-        <small>Add Pokémon</small>
+        <small>{side === "a" ? "Add a male" : "Add a female"}</small>
       </button>
     );
   };
@@ -302,8 +307,8 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
         return (
           <article className="panel daycare-pair" key={i}>
             <div className="daycare-slots">
-              {slot(i, pair.a)}
-              {slot(i, pair.b)}
+              {slot(i, pair.a, "a")}
+              {slot(i, pair.b, "b")}
             </div>
             <p className="muted daycare-note">
               {pair.egg
@@ -314,7 +319,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
                       ? `They can make a ${baseOf(species)} egg. About a 2% chance every hour.`
                       : x && y
                         ? "These two train together, but cannot make an egg."
-                        : "Add a second Pokémon. A male and a female of one species, or a Ditto with anything else, can make an egg."}
+                        : "Add the other parent: a male and a female of one species, or a Ditto with anything else, can make an egg."}
             </p>
             {pair.egg && (
               <button type="button" className="btn primary daycare-egg" disabled={busy} onClick={() => onCollect(i)}>

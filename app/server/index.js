@@ -964,7 +964,7 @@ for (const path of [
       else if (path === "eggs/remove") removeEgg(p, req.body.id);
       else if (path === "eggs/reorder") reorderEggs(p, req.body.ids || []);
       else if (path === "eggs/swap") swapEgg(p, req.body.inId, req.body.outId);
-      else if (path === "daycare/deposit") depositDaycare(p, req.body.id, req.body.pair);
+      else if (path === "daycare/deposit") depositDaycare(p, req.body.id, req.body.pair, Date.now(), req.body.slot || null);
       else if (path === "daycare/withdraw") withdrawDaycare(p, req.body.id);
       else if (path === "daycare/collect") collectDaycareEgg(p, req.body.pair);
       else if (path === "eggs/seen") dismissHatch(p, req.body.eventId);

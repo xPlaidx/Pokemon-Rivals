@@ -3,12 +3,13 @@ import { speciesLabel } from "../shared/game-data.js";
 import { BackButton, SwipePage } from "./ui";
 import { Sprite, Icon, ShinyMark } from "./art";
 import { storageSlots, BOX_SIZE } from "../shared/storage.js";
-import { breedSpecies } from "../shared/eggs.js";
+import { breedSpecies, daycareSlotBlock } from "../shared/eggs.js";
+import GenderIcon from "./GenderIcon";
 import { daycareIds } from "../shared/daycare.js";
 
 // Choose a Pokémon for the Day Care from your party and boxes. It looks like the
 // Collection, but a tap picks a Pokémon instead of moving it.
-export default function DayCarePicker({ player: p, pair, busy, back, onChoose }) {
+export default function DayCarePicker({ player: p, pair, side, busy, back, onChoose }) {
   const [box, setBox] = useState(0),
     [selected, setSelected] = useState(null);
   const slots = storageSlots(p),
@@ -17,7 +18,8 @@ export default function DayCarePicker({ player: p, pair, busy, back, onChoose })
   const mon = (id) => p.party.find((c) => c.id === id);
   const there = daycareIds(p);
   const state = p.daycare?.pairs?.[pair];
-  const other = mon(state?.a || state?.b);
+  const other = mon(side === "a" ? state?.b : side === "b" ? state?.a : state?.a || state?.b);
+  const wanted = side === "a" ? "Male" : side === "b" ? "Female" : null;
   // Why a Pokémon cannot go in (null when it can).
   const blocked = (c) =>
     p.idleExpedition?.team.some((x) => x.id === c.id)
@@ -26,7 +28,9 @@ export default function DayCarePicker({ player: p, pair, busy, back, onChoose })
         ? "Your only party Pokémon"
         : there.includes(c.id)
           ? "Already at the Day Care"
-          : null;
+          : state && side
+            ? daycareSlotBlock(p, state, side, c)
+            : null;
   const matches = (c) => !!other && !!breedSpecies(other, c);
   const chosen = mon(selected);
   const tile = (c, key, className) => (
@@ -35,13 +39,13 @@ export default function DayCarePicker({ player: p, pair, busy, back, onChoose })
       type="button"
       disabled={busy || !!blocked(c)}
       className={`${className}${selected === c.id ? " selected" : ""}${matches(c) ? " daycare-match" : ""}`}
-      aria-label={`${c.species}, level ${c.level}${matches(c) ? ", can make an egg" : ""}${blocked(c) ? `, ${blocked(c)}` : ""}`}
+      aria-label={`${c.species}${c.gender === "M" ? ", male" : c.gender === "F" ? ", female" : ""}, level ${c.level}${matches(c) ? ", can make an egg" : ""}${blocked(c) ? `, ${blocked(c)}` : ""}`}
       aria-pressed={selected === c.id}
       onClick={() => setSelected(selected === c.id ? null : c.id)}
     >
       <Sprite species={c.species} shiny={c.shiny} size={52} />
       <small>
-        Lv. {c.level}
+        Lv. {c.level} <GenderIcon gender={c.gender} />
         {c.shiny && <> <ShinyMark /></>}
       </small>
     </button>
@@ -50,12 +54,14 @@ export default function DayCarePicker({ player: p, pair, busy, back, onChoose })
     <SwipePage back={back} className="eggs-page daycare-pick-page">
       <header className="subpage-heading">
         <BackButton label="Back to Day Care" onClick={back} />
-        <h1 className="page-title">Choose a Pokémon</h1>
+        <h1 className="page-title">{wanted ? `Choose a ${wanted === "Male" ? "male" : "female"}` : "Choose a Pokémon"}</h1>
       </header>
       <p className="muted daycare-pick-hint">
-        {other
-          ? `Pick a partner for ${other.nickname || speciesLabel(other.species)}. Pokémon marked with an egg can make an egg together.`
-          : "Pick a Pokémon to train at the Day Care. A male and a female of one species, or a Ditto with anything else, can make eggs."}
+        {wanted
+          ? `This is the ${wanted} slot: only ${wanted === "Male" ? "males" : "females"} and Dittos can go in, the others are greyed out.${other ? ` Pokémon marked with an egg can make an egg with ${other.nickname || speciesLabel(other.species)}.` : ""}`
+          : other
+            ? `Pick a partner for ${other.nickname || speciesLabel(other.species)}. Pokémon marked with an egg can make an egg together.`
+            : "Pick a Pokémon to train at the Day Care. A male and a female of one species, or a Ditto with anything else, can make eggs."}
       </p>
       <div className="storage-board">
         <section className="box-party" aria-label="Party">

@@ -467,7 +467,7 @@ export function createGuestClient(
         else if (path === "eggs/remove") removeEgg(p, body.id);
         else if (path === "eggs/reorder") reorderEggs(p, body.ids || []);
         else if (path === "eggs/swap") swapEgg(p, body.inId, body.outId);
-        else if (path === "daycare/deposit") depositDaycare(p, body.id, body.pair);
+        else if (path === "daycare/deposit") depositDaycare(p, body.id, body.pair, Date.now(), body.slot || null);
         else if (path === "daycare/withdraw") withdrawDaycare(p, body.id);
         else if (path === "daycare/collect") collectDaycareEgg(p, body.pair);
         else if (path === "eggs/seen") dismissHatch(p, body.eventId);
