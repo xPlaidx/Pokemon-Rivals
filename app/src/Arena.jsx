@@ -670,7 +670,7 @@ export default function Arena({
               });
             }
             const endX = a.x + (mine ? 24 : -10),
-              endY = a.y - 26;
+              endY = Math.min(a.y - 26, this.scale.gameSize.height - 28);
             let startX = trainer ? (mine ? 291 : 495) : mine ? -24 : 744,
               startY = trainer ? (mine ? 231 : 130) : endY - 42;
             const handDx = trainer ? startX - trainer.x : 0,
