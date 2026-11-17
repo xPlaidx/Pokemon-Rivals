@@ -672,7 +672,7 @@ export default function Arena({
             const endX = a.x + (mine ? 24 : -10),
               endY = a.y - 26;
             let startX = trainer ? (mine ? 291 : 495) : mine ? -24 : 744,
-              startY = trainer ? (mine ? 231 : 130) : endY + 38;
+              startY = trainer ? (mine ? 231 : 130) : endY - 42;
             const handDx = trainer ? startX - trainer.x : 0,
               handDy = trainer ? startY - trainer.y : 0;
             const ball = this.add
@@ -680,7 +680,8 @@ export default function Arena({
               .setDisplaySize(36, 36)
               .setDepth(6)
               .setAlpha(0);
-            const flight = trainer ? 380 : 300;
+            const flight = trainer ? 380 : 340;
+            const arcHeight = mine ? 126 : 92;
             this.tweens.addCounter({
               from: 0,
               to: 1,
@@ -696,10 +697,8 @@ export default function Arena({
               },
               onUpdate: (t) => {
                 const f = t.getValue();
-                const rise = -(endY - startY) * 1.1;
-                const y = trainer
-                  ? startY + (endY - startY - rise) * f * f + rise * f
-                  : startY + (endY - startY) * f - Math.sin(Math.PI * f) * 62;
+                const y =
+                  startY + (endY - startY) * f - Math.sin(Math.PI * f) * arcHeight;
                 ball.setPosition(startX + (endX - startX) * f, y);
                 if (trainer) ball.setAngle(f * 270);
               },

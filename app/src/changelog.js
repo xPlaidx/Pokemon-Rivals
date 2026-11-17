@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.53",
+    items: [
+      "Poké Balls fly higher when sending out or switching Pokémon.",
+      "Pokémon detail value pills have distinct colors.",
+    ],
+  },
+  {
     version: "0.1.52",
     items: [
       "Switching Pokémon throws a Poké Ball before the new Pokémon appears.",

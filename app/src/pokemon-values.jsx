@@ -141,7 +141,7 @@ export function PokemonValues({
           ["Height", `${c.height} m`],
           ["Weight", `${c.weight} kg`],
         ].map(([label, value]) => (
-          <div key={label}>
+          <div key={label} data-fact={label}>
             <dt>{label}</dt>
             <dd>{value}</dd>
           </div>

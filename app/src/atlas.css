@@ -11808,11 +11808,20 @@ html body .app .wallet-heading > .hunt-header-toggle { align-self: flex-start; m
   max-width: 100%;
   margin: 0;
   padding: 5px 10px;
-  border: 1px solid color-mix(in srgb, var(--accent) 46%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--fact-color, var(--accent)) 46%, var(--line));
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 24%, var(--well));
+  background: color-mix(in srgb, var(--fact-color, var(--accent)) 24%, var(--well));
   color: var(--text);
   font-size: .7rem;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
+
+.pokemon-detail-facts [data-fact="Trainer"] { --fact-color: #6a9eff; }
+.pokemon-detail-facts [data-fact="Nature"] { --fact-color: #68c592; }
+.pokemon-detail-facts [data-fact="Ability"] { --fact-color: #ad8aef; }
+.pokemon-detail-facts [data-fact="Experience"] { --fact-color: #e6ae49; }
+.pokemon-detail-facts [data-fact="Height"] { --fact-color: #50becb; }
+.pokemon-detail-facts [data-fact="Weight"] { --fact-color: #e181a2; }
+.pokemon-detail-facts [data-fact="Pokérus"] { --fact-color: #ea746a; }
+.pokemon-detail-facts [data-fact="Held item"] { --fact-color: #de9563; }
