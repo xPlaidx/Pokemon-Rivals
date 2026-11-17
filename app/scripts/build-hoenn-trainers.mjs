@@ -7,7 +7,7 @@ function trainer(t,kind,constant=t.id){
  const body=blocks.get(constant.toLowerCase());if(!body)throw Error('Missing trainer '+constant);
  const pic=body.match(/trainerPic = TRAINER_PIC_(\w+)/)[1].toLowerCase();
  const items=[...(body.match(/\.items = \{([^}]*)\}/)?.[1] || '').matchAll(/ITEM_(\w+)/g)].map(m=>id(m[1])).filter(x=>x!=='none');
- return {...t,id:'hoenn-'+t.id,region:'hoenn',kind,pic:'hoenn_'+pic,sourcePic:pic,items,party:t.party.map(m=>({...m,...(m.moves?.length?{moveIds:m.moves.map(id)}:{}),...(m.item?{heldItem:id(m.item)}:{})}))};
+ return {...t,id:'hoenn-'+t.id,region:'hoenn',kind,pic:'hoenn_'+pic,sourcePic:pic,items,party:t.party.map(m=>({...m,...(m.moves?.length?{moveIds:m.moves.map(move => id(move) === 'faintattack' ? 'feintattack' : id(move))}:{}),...(m.item?{heldItem:id(m.item)}:{})}))};
 }
 const constants=['roxanne_1','brawly_1','wattson_1','flannery_1','norman_1','winona_1','tate_and_liza_1','juan_1'];
 const gyms=h.gyms.map((g,i)=>({...trainer(g,'gym',constants[i]),id:g.id}));

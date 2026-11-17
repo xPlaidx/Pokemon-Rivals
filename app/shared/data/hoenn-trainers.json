@@ -342,7 +342,7 @@
             "slash",
             "facade",
             "encore",
-            "faintattack"
+            "feintattack"
           ]
         },
         {
@@ -375,7 +375,7 @@
             "counter",
             "yawn",
             "facade",
-            "faintattack"
+            "feintattack"
           ],
           "heldItem": "sitrusberry"
         }
@@ -1150,7 +1150,7 @@
             "moveIds": [
               "flamethrower",
               "furyswipes",
-              "faintattack",
+              "feintattack",
               "bind"
             ]
           }
@@ -1346,7 +1346,7 @@
               "shock_wave"
             ],
             "moveIds": [
-              "faintattack",
+              "feintattack",
               "shockwave"
             ]
           }
@@ -2486,7 +2486,7 @@
             "sing",
             "assist",
             "charm",
-            "faintattack"
+            "feintattack"
           ]
         },
         {
@@ -2599,7 +2599,7 @@
           ],
           "moveIds": [
             "leechseed",
-            "faintattack",
+            "feintattack",
             "needlearm",
             "cottonspore"
           ]
@@ -2684,7 +2684,7 @@
             "shadowball",
             "grudge",
             "willowisp",
-            "faintattack"
+            "feintattack"
           ]
         },
         {
@@ -2700,7 +2700,7 @@
             "shadowball",
             "doubleteam",
             "nightshade",
-            "faintattack"
+            "feintattack"
           ]
         },
         {
