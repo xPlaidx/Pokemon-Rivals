@@ -3,6 +3,17 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.50",
+    items: [
+      "Switching Pokémon in battle no longer shows a small spinning ball at the edge of the battlefield; the new Pokémon just appears.",
+      "Pokémon details: the six facts are now bolder tiles with an accent bar, a coloured label and a larger value.",
+      "The Hunt button on a Pokémon's details now has the shiny icon.",
+      "Tapping Claim on the Home Ready card collects your daily and weekly rewards right there instead of opening the Journal.",
+      "The Friends card on Home uses the full width when it is wide.",
+      "Your Trainer ID card now lists your permanent upgrades: Shiny Charm, extra incubators, Day Care and other finished projects.",
+    ],
+  },
+  {
     version: "0.1.49",
     items: [
       "The Timeline button on your Trainer ID card now just says Timeline.",

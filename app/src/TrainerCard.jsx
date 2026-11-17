@@ -2,6 +2,8 @@ import React, { useEffect, useRef } from "react";
 import { Icon, TrainerPortrait, BadgeIcon } from "./art";
 import { SwipePage } from "./ui";
 import { ALL_AVATARS, AVATARS, useAvatar, setAvatar } from "./avatar";
+import { PROJECTS, projectReady } from "../shared/items.js";
+import { hasShinyCharm } from "../shared/trainer-actions.js";
 import { trainerLevel, trainerThreshold, trainerLevelCap, BADGES } from "../shared/trainer-progress.js";
 
 // The Trainer ID card, opened from the trainer avatar in the header.
@@ -139,6 +141,30 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               </dd>
             </div>
           </dl>
+          {(() => {
+            // Permanent upgrades: the Shiny Charm and every finished Oak project (incubators, Day Care, and so on).
+            const upgrades = [
+              ...(hasShinyCharm(p) ? [{ id: "shinycharm", name: "Shiny Charm", text: "Doubles your shiny chances." }] : []),
+              ...PROJECTS.filter((g) => projectReady(p, g.id)),
+            ];
+            return (
+              <div className="trainer-upgrades">
+                <h3>Permanent upgrades · {upgrades.length}</h3>
+                {upgrades.length ? (
+                  <ul>
+                    {upgrades.map((g) => (
+                      <li key={g.id}>
+                        <strong>{g.name}</strong>
+                        <small>{g.text}</small>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <small>None yet. Fund Oak's projects to unlock them.</small>
+                )}
+              </div>
+            );
+          })()}
           {onTimeline && (
             <button type="button" className="btn secondary trainer-timeline-button" onClick={onTimeline}>
               <Icon name="journal" size={18} /> Timeline

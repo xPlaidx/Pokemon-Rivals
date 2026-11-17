@@ -2,6 +2,15 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.50 (Nov 16, 2026)
+
+- Switching Pokémon in battle no longer shows a small spinning ball at the edge of the battlefield; the new Pokémon just appears.
+- Pokémon details: the six facts are now bolder tiles with an accent bar, a coloured label and a larger value.
+- The Hunt button on a Pokémon's details now has the shiny icon.
+- Tapping Claim on the Home Ready card collects your daily and weekly rewards right there instead of opening the Journal.
+- The Friends card on Home uses the full width when it is wide.
+- Your Trainer ID card now lists your permanent upgrades: Shiny Charm, extra incubators, Day Care and other finished projects.
+
 ## Beta 0.1.49 (Nov 16, 2026)
 
 - The Timeline button on your Trainer ID card now just says Timeline.

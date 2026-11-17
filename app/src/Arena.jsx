@@ -649,7 +649,7 @@ export default function Arena({
           else {
             a.setVisible(false);
             const launch = recallDelay + (trainer ? release : 0);
-            this.time.delayedCall(launch, () => playBattleEffect("se_ball_throw"));
+            if (trainer) this.time.delayedCall(launch, () => playBattleEffect("se_ball_throw"));
             if (trainer) {
               ref.current.dataset.trainerSendout = who;
               // Every beat is measured from the same start as the ball (after any recall), so the arm,
@@ -679,6 +679,12 @@ export default function Arena({
               endX = a.x + (mine ? 24 : -10),
               endY = a.y - 26;
             const handDx = startX - (trainer ? trainer.x : 0), handDy = startY - (trainer ? trainer.y : 0);
+            // A switch has no trainer on screen: the ball would pop up at the screen's edge and spin like a
+            // loading circle, so the new Pokémon simply grows out right after the recall.
+            if (!trainer) {
+              this.time.delayedCall(launch + 120, reveal);
+              settle = launch + 120 + (mon.shiny ? 1100 : 560);
+            } else {
             const ball = this.add
               .image(startX, startY, "poke-ball")
               .setDisplaySize(36, 36)
@@ -713,6 +719,7 @@ export default function Arena({
               },
             });
             settle = launch + flight + (mon.shiny ? 1100 : 560);
+            }
           }
           this.complete(
             this.reduced

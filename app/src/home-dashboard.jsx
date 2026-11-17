@@ -647,6 +647,7 @@ export function HomeDashboard({
   onResearch,
   onMart,
   onQuests,
+  onClaimQuests,
   onIdle,
   onItems,
   onItem,
@@ -705,7 +706,7 @@ export function HomeDashboard({
       title: ready === 1 ? "1 quest reward" : `${ready} quest rewards`,
       text: "Daily and weekly",
       action: "Claim",
-      onClick: () => onQuests(readyGoals(p)[0]?.period === "weekly" ? "weekly" : "daily"),
+      onClick: () => (onClaimQuests ? onClaimQuests() : onQuests(readyGoals(p)[0]?.period === "weekly" ? "weekly" : "daily")),
     },
   ].filter(Boolean);
   const cardNodes = {

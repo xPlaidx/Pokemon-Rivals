@@ -11772,3 +11772,24 @@ html body .app .wallet-heading > .hunt-header-toggle { align-self: flex-start; m
 .values-pill { flex-direction: column; gap: 2px; border-radius: 18px; padding: 8px 12px; }
 .values-pill small { font-size: 0.68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted, rgba(255,255,255,.6)); }
 .values-pill b { font-weight: 650; font-size: 0.9rem; }
+
+.trainer-upgrades { margin: 14px 0 6px; }
+.trainer-upgrades h3 { margin: 0 0 8px; font-size: 0.8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.trainer-upgrades ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.trainer-upgrades li { display: grid; gap: 1px; padding: 8px 12px; border-radius: 14px; background: var(--well, rgba(255,255,255,.06)); border: 1px solid var(--line); }
+.trainer-upgrades li small { color: var(--muted); }
+/* Friends card in full width: events sit side by side instead of stacked. */
+.home-friends .home-friend-activity { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.home-pair .home-friends .home-friend-activity { grid-template-columns: 1fr; }
+
+/* Pokémon details tiles: label in the accent colour on top, value large and bright below, so they read apart. */
+.values-facts { gap: 10px; }
+.values-pill {
+  align-items: flex-start; justify-content: flex-start; text-align: start; gap: 5px;
+  position: relative; padding: 12px 14px 12px 18px; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 14%, var(--well, #232a38)), var(--well, #232a38));
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+}
+.values-pill::before { content: ""; position: absolute; inset-block: 10px; inset-inline-start: 0; width: 4px; border-radius: 0 4px 4px 0; background: var(--accent); }
+.values-pill small { font-size: 0.66rem; font-weight: 800; letter-spacing: .09em; color: var(--accent); opacity: .95; }
+.values-pill b { font-size: 1.12rem; font-weight: 750; letter-spacing: -.01em; color: var(--text, #fff); line-height: 1.15; }

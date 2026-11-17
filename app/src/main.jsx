@@ -500,6 +500,34 @@ function App() {
     } catch {}
   };
 
+  function claimReadyQuests() {
+    return run(async () => {
+        // Collect every ready daily and weekly reward, then
+        // show one combined result.
+        const fresh = (x) => JSON.parse(JSON.stringify(x));
+        let cur = p;
+        const sprites = [];
+        for (const period of ["daily", "weekly"]) {
+          const ready = questGoals(fresh(cur), period).filter(
+            (g) =>
+              g.value >= g.target &&
+              !cur.quests[period].claimed.includes(g.id),
+          );
+          for (const g of ready) {
+            cur = await api("quests/claim", {
+              period,
+              key: cur.quests[period].key,
+              id: g.id,
+            });
+            sprites.push(questSprite(g.id, getAvatar(), `${period}:${cur.quests[period].key}`));
+          }
+        }
+        if (cur === p) return;
+        setP(cur);
+        showRewards(p, cur, "Research rewards", [], null, sprites.slice(0, 6));
+      });
+  }
+
   setAllAvatarsOpen(p?.simulated); // simulated accounts have every trainer picture unlocked
   useEffect(() => {
     const q = huntQuiet.current;
@@ -2417,6 +2445,7 @@ function App() {
                   }}
                   onResearch={() => setPage("research-points")}
                   onMart={() => openMart("all", "home")}
+                  onClaimQuests={claimReadyQuests}
                   onQuests={(tab) => {
                     setJournalTab(tab === "weekly" ? "weekly" : "daily");
                     setPage("research");
@@ -2638,33 +2667,7 @@ function App() {
                       ]);
                     })
                   }
-                  onClaimAll={() =>
-                    run(async () => {
-                      // Collect every ready daily and weekly reward, then
-                      // show one combined result.
-                      const fresh = (x) => JSON.parse(JSON.stringify(x));
-                      let cur = p;
-                      const sprites = [];
-                      for (const period of ["daily", "weekly"]) {
-                        const ready = questGoals(fresh(cur), period).filter(
-                          (g) =>
-                            g.value >= g.target &&
-                            !cur.quests[period].claimed.includes(g.id),
-                        );
-                        for (const g of ready) {
-                          cur = await api("quests/claim", {
-                            period,
-                            key: cur.quests[period].key,
-                            id: g.id,
-                          });
-                          sprites.push(questSprite(g.id, getAvatar(), `${period}:${cur.quests[period].key}`));
-                        }
-                      }
-                      if (cur === p) return;
-                      setP(cur);
-                      showRewards(p, cur, "Research rewards", [], null, sprites.slice(0, 6));
-                    })
-                  }
+                  onClaimAll={claimReadyQuests}
                   onPermit={(id) =>
                     run(async () => {
                       const next = await api("quests/permit", { id });
@@ -2932,7 +2935,7 @@ function App() {
                         })
                       }
                     >
-                      Hunt
+                      <ShinyMark /> Hunt
                     </Button>
                     {chosen.shiny && (
                       <span
