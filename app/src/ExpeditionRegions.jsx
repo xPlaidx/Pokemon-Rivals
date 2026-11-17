@@ -524,6 +524,7 @@ export default function ExpeditionRegions({
       gestureKey={`${region}-${selected}-${history}`}
       depth={history ? 1 : region ? (selected ? 2 : 1) : 0}
       internalBack
+      historyKey="expeditions"
       className="expedition-navigation"
     >
       {children}
@@ -1114,7 +1115,7 @@ export default function ExpeditionRegions({
           </div>
         </section>
       )}
-      <div className="kanto-locations">
+      <div className={`kanto-locations${grouped ? "" : " is-flat"}`}>
         {grouped
           ? chapters.map((c) => {
               const open = isOpen(c),

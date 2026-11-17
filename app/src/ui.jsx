@@ -156,6 +156,8 @@ function inScrollable(target, root) {
   }
   return false;
 }
+// Screen histories kept for pages that ask (`historyKey`) while they are closed.
+const savedHistories = new Map();
 export function SwipePage({
   back,
   children,
@@ -173,12 +175,30 @@ export function SwipePage({
   // This page's Back goes to one of its own screens, never to the app's previous page: with no screen of its own to
   // reveal it shows none, rather than a screen from outside.
   internalBack = false,
+  // Keeps the page's screen history when it is closed and gives it back when the same page opens again (for a page that is
+  // left for a battle and restored on its way back), so its back swipe still shows the real screen before it.
+  historyKey,
   ...props
 }) {
   const el = useRef(null);
   const latest = useRef(back);
   const suppressClick = useRef(false);
-  const history = useRef({ stack: [], last: null, key: gestureKey, depth });
+  const history = useRef(null);
+  if (!history.current) {
+    const saved = historyKey ? savedHistories.get(historyKey) : null;
+    if (historyKey) savedHistories.delete(historyKey);
+    // Only the screens before the one that opens (a restored page starts partway in).
+    const earlier = saved && depth !== undefined ? saved.filter((snap) => (snap.depth ?? Infinity) < depth) : [];
+    history.current = { stack: earlier, last: null, key: gestureKey, depth };
+  }
+  useLayoutEffect(
+    () => () => {
+      const h = history.current;
+      if (historyKey && h)
+        savedHistories.set(historyKey, [...h.stack, ...(h.last && h.last.key === h.key ? [h.last] : [])]);
+    },
+    [],
+  );
   latest.current = back;
   const backFromSwipe = () => {
     window.dispatchEvent(new Event("rivals:swipe-back"));

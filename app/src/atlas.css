@@ -11928,3 +11928,6 @@ html[data-battle-border="cartridge"] .cartridge-viewport[data-frame="johto"] {
 html body .modal.cap-popup .btn.cap-continue { background: #2fb457 !important; color: #fff !important; border-color: transparent !important; font-weight: 800; }
 html body .modal.cap-popup .btn.danger { background: #e5484d !important; color: #fff !important; border-color: transparent !important; font-weight: 800; }
 html body .modal.cap-popup .btn.danger:disabled { opacity: .5; }
+
+/* Most to do, Recently visited and search results are one flat list: the same gap the chapters use between places. */
+.kanto-locations.is-flat { display: grid; gap: 10px; }

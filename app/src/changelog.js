@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.63",
+    items: [
+      "Swiping back after a battle ends now shows the real previous screen instead of a black one.",
+      "Most to do and Recently visited lists now have spacing between locations.",
+    ],
+  },
+  {
     version: "0.1.62",
     items: [
       "Battle music and the catch fanfare now fade out quickly when you leave the battle screen or switch tabs.",
