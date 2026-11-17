@@ -1,14 +1,9 @@
 // The player's trainer picture. Each region's trainers unlock with that region: Red and Leaf (FireRed /
 // LeafGreen) for Kanto; Brendan (Emerald) stays hidden until Hoenn opens. Red is the default.
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+import { ALL_AVATARS } from "../shared/trainer-portraits.js";
+export { ALL_AVATARS } from "../shared/trainer-portraits.js";
 const KEY = "rivals.avatar";
-export const ALL_AVATARS = [
-  { id: "red", name: "Red", region: "kanto" },
-  { id: "leaf", name: "Leaf", region: "kanto" },
-  { id: "ethan", name: "Ethan", region: "johto" },
-  { id: "lyra", name: "Lyra", region: "johto" },
-  { id: "brendan", name: "Brendan", region: "hoenn" },
-];
 // Regions whose trainer pictures can be chosen. Only Kanto until another region is unlocked.
 const OPEN_REGIONS = new Set(["kanto"]);
 export const AVATARS = ALL_AVATARS.filter((a) => OPEN_REGIONS.has(a.region));
@@ -31,14 +26,13 @@ export function setAvatar(id) {
   } catch {}
   window.dispatchEvent(new Event("rivals:avatar"));
 }
+const subscribeAvatar = (sync) => {
+  window.addEventListener("rivals:avatar", sync);
+  return () => window.removeEventListener("rivals:avatar", sync);
+};
 export function useAvatar() {
-  const [id, setId] = useState(getAvatar);
-  useEffect(() => {
-    const sync = () => setId(getAvatar());
-    window.addEventListener("rivals:avatar", sync);
-    return () => window.removeEventListener("rivals:avatar", sync);
-  }, []);
-  return id;
+  // Recheck the saved choice after regional availability changes, including a cold launch.
+  return useSyncExternalStore(subscribeAvatar, getAvatar, () => DEFAULT_AVATAR);
 }
 const base = () => `${import.meta.env.BASE_URL}emerald/`;
 export const avatarPortrait = (id = getAvatar()) =>

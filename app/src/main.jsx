@@ -91,7 +91,7 @@ import Timeline from "./Timeline";
 import { priceOf, sellPrice } from "../shared/mart-data.js";
 import ExpeditionRegions, { preloadRegionArt } from "./ExpeditionRegions";
 import RegionUnlock from "./RegionUnlock";
-import { regionReady } from "../shared/region-progress.js";
+import { nextRegionReady } from "../shared/region-progress.js";
 import { createNavHistory } from "../shared/nav-history.js";
 import { kantoAreas, areaFor } from "../shared/expeditions.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -1931,7 +1931,9 @@ function App() {
   // Tapping Battle opens a popup: Party or Rental, then which 3 Pokémon to bring. `setup` says what it is for.
   const [setup, setSetup] = useState(null);
   // Professor Oak's offer of Johto (once Kanto's Champion is beaten): shown once a session unless put off.
-  const [offerLater, setOfferLater] = useState(false);
+  const [offerLater, setOfferLater] = useState(null);
+  const offeredRegion = nextRegionReady(p);
+  useEffect(() => setOfferLater(null), [p?.trainerId]);
   const createRoom = () => setSetup({ kind: "create", title: "Create a battle" });
   async function createRoomWith({ mode, team }) {
     await run(async () => {
@@ -3078,7 +3080,7 @@ function App() {
                   key={tabReset}
                   player={p}
                   onRegion={(region) => run(async () => setP(await api("region", { region })))}
-                  onUnlock={() => setOfferLater(false)}
+                  onUnlock={() => setOfferLater(null)}
                   onTeam={(ids) => run(async () => setP(await api("party", { ids })))}
                   busy={busy}
                   tickets={p.tickets}
@@ -4479,8 +4481,8 @@ function App() {
           />
         )}
       {p &&
-        regionReady(p, "johto") &&
-        !offerLater &&
+        offeredRegion &&
+        offerLater !== offeredRegion &&
         !p.evolutionEvents?.length &&
         !p.eggs?.hatched?.length &&
         !changedOpen &&
@@ -4492,12 +4494,19 @@ function App() {
         (!activeBattle || activeBattle.ended) &&
         (!p.idleSummary || p.idleSummary.acknowledged) && (
           <RegionUnlock
+            key={offeredRegion}
+            region={offeredRegion}
             player={p}
             busy={busy}
-            onClose={() => setOfferLater(true)}
+            onClose={() => setOfferLater(offeredRegion)}
             onChoose={(starter) =>
               run(async () => {
-                setP(await api("region/open", { region: "johto", starter }));
+                setP(await api("region/open", { region: offeredRegion, starter }));
+                const position = { region: offeredRegion, areaId: null };
+                setLastExpeditionArea(position);
+                tabMemory.current.explore = position;
+                setTabReset((value) => value + 1);
+                setOfferLater(null);
                 setPage("explore");
               })
             }

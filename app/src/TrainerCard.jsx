@@ -56,7 +56,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               EXP {(p.trainer?.xp || 0).toLocaleString()}
               {trainerLevel(p) < trainerLevelCap(p)
                 ? ` / ${trainerThreshold(trainerLevel(p) + 1).toLocaleString()}`
-                : ` · Max for Kanto (Lv. ${trainerLevelCap(p)})`}
+                : ` · Trainer level cap (Lv. ${trainerLevelCap(p)})`}
             </span>
           </div>
           <div className="avatar-picker" role="radiogroup" aria-label="Trainer picture">

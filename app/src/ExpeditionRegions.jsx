@@ -140,8 +140,6 @@ function waitText(ms) {
 }
 // The eight Kanto Gym badges, dark until earned.
 function BadgeCase({ player, region = "kanto" }) {
-  // Hoenn badge presentation joins with its regional progression step; keep the location preview free of missing art.
-  if (region === "hoenn") return null;
   const all = regionBadges(region),
     have = (player?.badges || []).filter((id) => all.some((b) => b.id === id));
   return (

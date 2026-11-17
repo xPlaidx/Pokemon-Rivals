@@ -1,3 +1,4 @@
+import { ALL_AVATARS, avatarAvailable, avatarRegion } from "../shared/trainer-portraits.js";
 import { recordFriendActivity, recordTradeActivity } from "../shared/friend-activity.js";
 import {
   conditionNow,
@@ -552,7 +553,7 @@ app.post("/api/account/delete", (req, res) => {
 });
 // ── Friends: requests, list, and challenging a friend ──────────────────────────────────────────────────
 // Trainer pictures players can pick: Kanto's (Red, Leaf). Brendan joins when Hoenn opens. Red is the default.
-const AVATAR_IDS = ["red", "leaf", "ethan", "lyra"]; // Ethan and Lyra need Johto to be open
+const AVATAR_IDS = ALL_AVATARS.map((a) => a.id);
 const MAX_FRIENDS = 50,
   MAX_PENDING = 25,
   ONLINE_WINDOW = 3 * 60_000;
@@ -1030,7 +1031,10 @@ app.post("/api/starter", (req, res) => {
 app.post("/api/avatar", (req, res) => {
   const id = String(req.body?.id ?? "");
   if (!AVATAR_IDS.includes(id)) return fail(res, 400, "Unknown trainer picture.");
-  if (["ethan", "lyra"].includes(id) && !regionOpen(req.p, "johto")) return fail(res, 400, "That trainer picture unlocks with Johto.");
+  if (!avatarAvailable(req.p, id)) {
+    const region = avatarRegion(id);
+    return fail(res, 400, `That trainer picture unlocks with ${region[0].toUpperCase() + region.slice(1)}.`);
+  }
   req.p.avatar = id;
   save(req.p);
   res.sendStatus(204);
@@ -1133,6 +1137,7 @@ app.post("/api/research", (_req, res) =>
 // Moves the player to a region they have opened (Kanto is always open).
 // Professor Oak's offer once Kanto's Champion is beaten: opens Johto and gives the chosen starter.
 app.post("/api/region/open", (req, res) => {
+  if (busyBattling(req.p)) return fail(res, 409, "Finish your battle before opening a new region.");
   try {
     const starter = String(req.body?.starter || "");
     openRegion(req.p, String(req.body?.region || ""), starter, { ...creature(starter), shiny: false });

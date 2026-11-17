@@ -6,7 +6,7 @@ Approved November 17, 2026. Follow the Johto integration process, with the pinne
 | --- | --- | --- |
 | 1 | Load the 135 Hoenn species, Emerald stats, learnsets, standard evolutions, EXP, sprites, cries and Pokédex descriptions | Complete, Beta 0.1.66 (172), GitHub and Edith verified |
 | 2 | Connect the 76 imported destinations, encounter tables/methods, progression gates, active/idle encounters and location imagery | Complete, Beta 0.1.67 (173), GitHub and Edith verified |
-| 3 | Unlock after Johto Champion, Oak introduction, starter selection, Brendan/May portraits, trainer ceiling 150 and regional badge/level-cap progression | Awaiting go-ahead |
+| 3 | Unlock after Johto Champion, Oak introduction, starter selection, Brendan/May portraits, trainer ceiling 150 and regional badge/level-cap progression | Implemented, release verification in progress |
 | 4 | Gym trainers/leaders, rivals, Elite Four, Wallace and Steven with Emerald teams, moves, items, rewards and progression, using singles | Awaiting go-ahead |
 | 5 | Wurmple split, Nincada/Shedinja acquisition, Feebas Beauty, incense breeding, Hoenn egg families and reward eligibility, Castform weather forms, Hoenn items/HMs | Awaiting go-ahead |
 | 6 | Complete regional art, regional Pokédex, research/journal objectives and Home next-goal guidance | Awaiting go-ahead |
@@ -52,3 +52,16 @@ Emerald repository https://github.com/pret/pokeemerald at `731ad5bfd6e6f265508d0
 - Hoenn badge artwork/presentation is held for Step 3 so the Step 2 simulation preview does not request missing badge images. Native Simulator compilation passed; no native runtime or physical-device validation is claimed.
 
 Step 2 verification is complete. All 431 release tests passed; the signed GitHub/Edith build and bundled web files were verified. Step 3 is awaiting explicit go-ahead.
+
+
+## Step 3 implementation
+
+- Hoenn is offered after Johto is open and its Champion has been beaten. Oak's introduction and the Expeditions offer use the same sequential flow as Johto, with region-specific text and Treecko/Torchic/Mudkip selection. Later can be resumed from the region card.
+- One free normal level-5 partner is created authoritatively by Guest/account code, stamped as acquired in Hoenn and registered in the Dex. Full teams retain all six members; the partner is stored in Collection. Duplicate grants, invalid choices, duplicate IDs and active battles/runs reject before the region opens.
+- Accepting the offer opens Hoenn, moves the current region there and opens its location list. Earlier regions remain open. The trainer ceiling becomes 150 only after the sequential unlock; no pre-unlock EXP is fabricated.
+- Brendan and May become selectable on unlock. The server validates portrait permissions using the same regional catalog as the client. May's original Emerald front portrait and four-frame back/send-out sheet are imported. The existing Brendan assets remain unchanged.
+- All eight Hoenn badges now render from the original Emerald trainer-card sheet. Hoenn's independent caps follow Roxanne 15, Brawly 19, Wattson 24, Flannery 29, Norman 31, Winona 33, Tate/Liza 42, Juan 46, then Wallace 58; Champion completion removes the regional cap up to 100. Badge awarding through trainer battles remains Step 4.
+- Saved portrait selection now rechecks regional availability as the player loads, restoring Hoenn/Johto selections on a cold launch. The Trainer ID cap label no longer incorrectly says Kanto at later caps.
+- All 439 tests passed, including an isolated account API unlock/portrait check, full-party Guest persistence, grant-once/atomic rejection, cap progression and 18 art digests. Production mobile checks passed for Oak's offer, Later/reopen, starter grant, badges, portrait gating and May persistence after reload with no page errors or missing imagery.
+- The signed local dry run passed. Simulator device lookup failed despite the device appearing in inventory; generic Simulator compilation is being checked. Physical-device testing remains unverified.
+- Hoenn trainer/Gym/League battles remain Step 4. Special mechanics, regional Dex order and objectives remain Steps 5–6. Double battles are deferred. Step 4 requires Jared's separate go-ahead.

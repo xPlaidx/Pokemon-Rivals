@@ -405,6 +405,7 @@ export function createGuestClient(
         begin("wild", p.encounter);
         result = { player: details(p), battle: view(entry) };
       } else if (path === "region/open") {
+        if (entry && !entry.battle.ended) throw Error("Finish your battle before opening a new region.");
         const starter = String(body?.starter || "");
         openRegion(p, String(body?.region || ""), starter, { ...creature(starter), shiny: false });
         result = details(p);

@@ -3,6 +3,15 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.68",
+    items: [
+      "Professor Oak now offers Hoenn after you become Johto Champion, with one free level-5 Treecko, Torchic or Mudkip.",
+      "Opening Hoenn unlocks Brendan and May trainer pictures and raises the Trainer level ceiling to 150.",
+      "Hoenn now displays its original Emerald badges and its own Pokémon level cap. Gym and trainer battles are coming in the next Hoenn step.",
+      "Your chosen trainer picture now restores correctly when you reopen the app.",
+    ],
+  },
+  {
     version: "0.1.67",
     items: [
       "Hoenn’s 76 destinations now have their Emerald scenery and encounter tables, including fishing, Rock Smash and Dive. Available to preview in Simulated mode while the region unlock is being built.",

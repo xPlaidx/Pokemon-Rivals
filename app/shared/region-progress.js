@@ -68,14 +68,21 @@ export function swapSuggestions(p, region, away = new Set()) {
 }
 
 // ── The free starter a new region gives (decision 5): Lv. 5, joins the party and registers in the Pokédex ──
-export const REGION_STARTERS = { johto: ["Chikorita", "Cyndaquil", "Totodile"] };
+export const REGION_STARTERS = { johto: ["Chikorita", "Cyndaquil", "Totodile"], hoenn: ["Treecko", "Torchic", "Mudkip"] };
+export const PREVIOUS_REGION = { johto: "kanto", hoenn: "johto" };
 // ── The unlock event: Professor Oak offers Johto once Kanto's Champion is beaten, and the player picks a partner ──
-export const regionReady = (p, region) => region === "johto" && !regionOpen(p, region) && championBeaten(p, "kanto");
+export const regionReady = (p, region) => !!PREVIOUS_REGION[region] && !regionOpen(p, region) && regionOpen(p, PREVIOUS_REGION[region]) && championBeaten(p, PREVIOUS_REGION[region]);
+export const nextRegionReady = (p) => Object.keys(PREVIOUS_REGION).find((r) => regionReady(p, r)) || null;
 // Opens the region, gives the chosen starter and moves the player there. Returns the Pokémon given and who must be swapped out.
 export function openRegion(p, region, starter, mon) {
   if (regionOpen(p, region)) throw Error("That region is already open.");
-  if (!regionReady(p, region)) throw Error("Become Kanto's Champion first.");
+  const previous = PREVIOUS_REGION[region];
+  if (!previous) throw Error("That region cannot be opened.");
+  if (!regionReady(p, region)) throw Error(`Become ${previous[0].toUpperCase() + previous.slice(1)}'s Champion first.`);
   if (!REGION_STARTERS[region]?.includes(starter)) throw Error("Choose one of the region's starters.");
+  if (p.encounter || p.leagueRun?.active) throw Error("Finish your battle or League run before opening a new region.");
+  if (p.regionStarters?.[region]) throw Error("You have already chosen this region's partner.");
+  if (!mon?.id || p.party.some((c) => c.id === mon.id)) throw Error("Choose a new partner.");
   p.regionsOpen = [...new Set([...(p.regionsOpen || []), region])];
   const given = giveRegionStarter(p, region, starter, mon);
   p.currentRegion = region;

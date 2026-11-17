@@ -2,6 +2,13 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.68 (Nov 17, 2026)
+
+- Hoenn Step 3 adds Oak's introduction after becoming Johto Champion and one free level-5 Treecko, Torchic or Mudkip. Full parties keep their order and store the new partner in Collection.
+- Opening Hoenn raises the Trainer ceiling to 150 and unlocks Brendan and May trainer pictures. Portrait permissions are enforced on the account server.
+- Original Emerald Hoenn badges now appear with the region's independent badge progression and Pokémon level caps.
+- Saved trainer pictures restore correctly on app restart. Hoenn Gym/trainer battles remain Step 4; double battles remain deferred.
+
 ## Beta 0.1.67 (Nov 17, 2026)
 
 - Hoenn Step 2 connects 76 destinations, 62 wild encounter locations, source-weighted land/Surf/fishing/Rock Smash/Dive tables and original Emerald location scenery. Simulated mode can preview Hoenn. The normal region unlock event remains Step 3.

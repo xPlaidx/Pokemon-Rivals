@@ -150,6 +150,7 @@ export function regionsUnlocked(p) {
   let n = 1;
   const champion = !!p?.trainerBattles?.rival?.done?.includes("champion");
   if (champion && (p?.regionsOpen || []).includes("johto")) n = 2;
+  if (n === 2 && p?.regionChampions?.includes("johto") && p?.regionsOpen?.includes("hoenn")) n = 3;
   return n;
 }
 export const trainerLevelCap = (p) => LEVELS_PER_REGION * regionsUnlocked(p);
