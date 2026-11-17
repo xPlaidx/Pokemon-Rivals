@@ -7,7 +7,7 @@ Approved November 17, 2026. Follow the Johto integration process, with the pinne
 | 1 | Load the 135 Hoenn species, Emerald stats, learnsets, standard evolutions, EXP, sprites, cries and Pokédex descriptions | Complete, Beta 0.1.66 (172), GitHub and Edith verified |
 | 2 | Connect the 76 imported destinations, encounter tables/methods, progression gates, active/idle encounters and location imagery | Complete, Beta 0.1.67 (173), GitHub and Edith verified |
 | 3 | Unlock after Johto Champion, Oak introduction, starter selection, Brendan/May portraits, trainer ceiling 150 and regional badge/level-cap progression | Complete, Beta 0.1.68 (174), GitHub and Edith verified |
-| 4 | Gym trainers/leaders, rivals, Elite Four, Wallace and Steven with Emerald teams, moves, items, rewards and progression, using singles | Awaiting go-ahead |
+| 4 | Gym trainers/leaders, rivals, Elite Four, Wallace and Steven with Emerald teams, moves, items, rewards and progression, using singles | Complete, Beta 0.1.70 (176), GitHub and Edith verified |
 | 5 | Wurmple split, Nincada/Shedinja acquisition, Feebas Beauty, incense breeding, Hoenn egg families and reward eligibility, Castform weather forms, Hoenn items/HMs | Awaiting go-ahead |
 | 6 | Complete regional art, regional Pokédex, research/journal objectives and Home next-goal guidance | Awaiting go-ahead |
 | 7 | End-to-end region journey, encounters, evolution cases, save compatibility, restrictions and final release | Awaiting go-ahead |
@@ -67,3 +67,14 @@ Step 2 verification is complete. All 431 release tests passed; the signed GitHub
 - Hoenn trainer/Gym/League battles remain Step 4. Special mechanics, regional Dex order and objectives remain Steps 5–6. Double battles are deferred. Step 4 requires Jared's separate go-ahead.
 
 Step 3 is complete and verified in Beta 0.1.68 (174), source 3d61de1, with 439 passing release tests and matching signed GitHub/Edith publication. Step 4 has not started and awaits explicit go-ahead. Online accounts need the matching server update, which is prepared but not deployed.
+
+
+## Step 4 implementation, November 17, 2026
+
+- Connected eight leaders, 57 Gym trainers, five starter-dependent May stages, Wally at Mauville/Victory Road, the Elite Four, Wallace and post-Champion Steven. May is the configured Hoenn rival; avatar-dependent Brendan selection is not implemented. All battles use singles, including Tate and Liza.
+- Imported source portraits, teams, explicit moves, held items and trainer supplies from pinned Emerald. Trainers without explicit moves use the existing Gen III level-up selection. The engine uses its existing Rivals trainer AI, rewards, Gym prerequisites, League run and regional badge/Champion progression. Kanto/Johto rules remain shared.
+- Corrected early area gates for Route 103, Route 116 and Granite Cave. Connected the Hoenn League panel. Trainer names preserve regional identities instead of applying the Kanto rival nickname.
+- All 447 clean-release tests passed, including the new roster/move/gating checks. A Guest API smoke check entered Roxanne's battle with her Geodude. Signed device archive/export passed; no new native runtime or visual walkthrough is claimed.
+- Beta 0.1.70 (176), source `3db9a895cbfd3619de8e30accec508ea1586a9ab`, is published on GitHub and Edith. IPA SHA-256 `340ebeb2c1d3b4c46dfb044169ed5eb36c25c00fe08217486b951476bc49fa2b`; all 3,840 bundled web files match the release build. Server package is prepared, not deployed.
+
+Step 4 is complete. Step 5 requires Jared's explicit go-ahead. Double battles remain deferred.
