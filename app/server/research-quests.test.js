@@ -60,7 +60,7 @@ test("UTC daily/Monday resets preserve permanent investigations and permits; rew
     { period: "daily", id: "explore", key: periodKeys(monday).day },
     monday,
   );
-  assert.equal(p.research, before + 10);
+  assert.equal(p.research, before + 17); // the daily explore goal pays 10 research, x1.67 for a daily goal of its tier
   assert.equal(p.quests.weekly.stats.dailyClaims, 1);
   assert.equal(p.party[0].xp, 10);
   assert.throws(
@@ -256,7 +256,7 @@ test("guest legendary battles consume a permit/ticket, restore offline and never
       1,
     );
     assert.equal(caught.player.quests.legends.zapdos.caughtCount, 1);
-    assert.equal(caught.player.research, 10);
+    assert.equal(caught.player.research, 15); // a repeat catch
     assert.equal(caught.player.items.rarecandy, 1);
     assert.throws(() => restored.api("catch", { ball: "basic" }), /no wild/);
   } finally {

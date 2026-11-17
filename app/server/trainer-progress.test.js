@@ -39,15 +39,15 @@ test("Trainer/Dex migration is stable; permanent entries, earned research and le
   recordCatch(p, { species: "Pikachu" });
   assert.equal(p.trainer.xp, 100);
   awardWildResearch(p, "catch");
-  assert.equal(p.trainer.xp, 110);
+  assert.equal(p.trainer.xp, 115); // a repeat catch pays 15 research
   p.party[0].level++;
   syncTrainer(p);
-  assert.equal(p.trainer.xp, 115);
+  assert.equal(p.trainer.xp, 120);
   syncTrainer(p);
-  assert.equal(p.trainer.xp, 115);
+  assert.equal(p.trainer.xp, 120);
   p.party[0].species = "Ivysaur";
   syncTrainer(p);
-  assert.equal(p.trainer.xp, 215);
+  assert.equal(p.trainer.xp, 220);
   assert.ok(p.pokedex.caught.includes("bulbasaur"));
   assert.ok(p.pokedex.caught.includes("ivysaur"));
 });
@@ -73,11 +73,11 @@ test("Trainer rewards use real quest claims/exploration, cap at Lv. 50 per regio
   const q = ensureResearch(p);
   q.daily.picks = ["explore", "catch", "defeat", "water"];
   claimResearch(p, { period: "daily", key: q.daily.key, id: "explore" });
-  assert.equal(p.trainer.xp, 110);
+  assert.equal(p.trainer.xp, 117); // 50 for the claim plus the goal's 17 research
   assert.throws(() =>
     claimResearch(p, { period: "daily", key: q.daily.key, id: "explore" }),
   );
-  assert.equal(p.trainer.xp, 110);
+  assert.equal(p.trainer.xp, 117);
   for (let level = 1; level <= 50; level++) {
     p.trainer.xp = trainerThreshold(level);
     assert.equal(trainerLevel(p), level);

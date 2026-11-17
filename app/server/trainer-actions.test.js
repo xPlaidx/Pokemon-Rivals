@@ -193,8 +193,8 @@ test("first catches award twenty research, repeat catches ten and a rare candy; 
   storage.setItem(GUEST_KEY, JSON.stringify(data));
   const original = crypto.getRandomValues;
   try {
-    // First catch pays 20 research and no candy; a regular duplicate and a
-    // shiny duplicate each pay 10 research and 1 rare candy. All three are kept.
+    // First catch pays 30 research and no candy; a regular duplicate and a
+    // shiny duplicate each pay 15 research and 1 rare candy. All three are kept.
     let caughtSpecies;
     for (const shiny of [false, false, true]) {
       crypto.getRandomValues = (a) => a.fill(shiny ? 0 : 100);
@@ -206,7 +206,7 @@ test("first catches award twenty research, repeat catches ten and a rare candy; 
         client.api("track", { species: caughtSpecies });
       }
     }
-    assert.equal(client.api("me").research, 40);
+    assert.equal(client.api("me").research, 60); // 30 for the first catch, 15 for each of two repeats
     assert.equal(client.api("me").items.rarecandy, 2);
     assert.equal(
       client.api("me").party.filter((c) => c.species === caughtSpecies).length,
@@ -224,15 +224,15 @@ test("first catches award twenty research, repeat catches ten and a rare candy; 
       battle = client.api("move", { choice: `move ${slot + 1}` }).battle;
     }
     assert.equal(battle.winner, "Guest");
-    assert.equal(client.api("me").research, 46);
+    assert.equal(client.api("me").research, 65); // 60 plus 5 for the defeat
     assert.throws(
       () => client.api("move", { choice: "move 4" }),
       /Start a battle/,
     );
-    assert.equal(client.api("me").research, 46);
+    assert.equal(client.api("me").research, 65);
     client.api("expedition", { region: "forest" });
     client.api("flee", {});
-    assert.equal(client.api("me").research, 46);
+    assert.equal(client.api("me").research, 65);
   } finally {
     crypto.getRandomValues = original;
   }

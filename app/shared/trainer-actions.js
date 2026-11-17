@@ -69,10 +69,11 @@ export function rollShiny(chance, randomInt) {
 }
 
 // catch = another copy of a species already caught; firstCatch = new Pokédex species.
+// (10 / 20 / 6 before the research raise; see research-gain.js.)
 export const RESEARCH_REWARDS = Object.freeze({
-  catch: 10,
-  firstCatch: 20,
-  defeat: 6,
+  catch: 15,
+  firstCatch: 30,
+  defeat: 5,
 });
 // Active play spends hidden budgets (see active-budget.js); idle passes no
 // `active` flag and is paid in full. Returns the research points paid.

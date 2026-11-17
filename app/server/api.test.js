@@ -255,13 +255,13 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   assert.equal(capture.status, 200);
   assert.equal(capture.data.player.balls, 9);
   assert.ok(capture.data.message);
-  // First catch of a species pays 20 research; another copy of one you own pays 10.
+  // First catch of a species pays 30 research; another copy of one you own pays 15.
   const ownedSpecies = wild.data.player.party.some(
     (c) => c.species === wild.data.battle.opponent.species,
   );
   assert.equal(
     capture.data.player.research,
-    capture.data.player.encounter ? 0 : ownedSpecies ? 10 : 20,
+    capture.data.player.encounter ? 0 : ownedSpecies ? 15 : 30,
   );
   if (capture.data.battle) assert.ok(capture.data.player.encounter);
   else assert.equal(capture.data.player.encounter, null);

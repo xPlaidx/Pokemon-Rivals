@@ -14,6 +14,7 @@ import {
   REQUEST_MS,
 } from "../shared/oak-requests.js";
 import { recordResearch } from "../shared/research-quests.js";
+import { requestResearch } from "../shared/research-gain.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
 
 const t0 = Date.parse("2026-11-02T12:00:00Z");
@@ -62,7 +63,7 @@ test("a type request completes from a catch at its location, and pays once", () 
   assert.equal(oakRequestViews(p, t0)[0].done, true);
   const before = p.research, cash = p.money || 0;
   claimOakRequest(p, "oak-x", t0);
-  assert.equal(p.research, before, "Oak's requests pay Pokédollars, not research");
+  assert.equal(p.research, before + 50, "a medium request pays a flat 50 research");
   assert.equal(p.money, cash + pointsToMoney(p, 40), "40 points in Pokédollars, scaled by badges");
   assert.throws(() => claimOakRequest(p, "oak-x", t0), /already claimed/);
 });
@@ -149,4 +150,10 @@ test("simulated accounts can finish every open Oak request at once, others canno
   for (const r of views) claimOakRequest(p, r.id); // claims without throwing
   assert.ok(oakRequestViews(p).every((r) => r.claimed));
   assert.throws(() => simulateOakRequests({ ...p, simulated: false }), /simulated/);
+});
+
+test("Oak's requests pay a flat 25, 50, 75 or 100 research by difficulty, besides their Pokédollars", () => {
+  // The research value a request was designed with: sighting 35, a type or level request 40-45, habitat and rarity 50-55, evolution and the hardest 60+.
+  assert.deepEqual([35, 40, 45, 50, 55, 60, 70].map(requestResearch), [25, 50, 50, 75, 75, 100, 100]);
+  for (const base of [30, 35, 40, 45, 50, 55, 60, 65]) assert.ok([25, 50, 75, 100].includes(requestResearch(base)));
 });

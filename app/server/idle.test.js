@@ -1,3 +1,4 @@
+import { RESEARCH_REWARDS } from "../shared/trainer-actions.js";
 import { experienceNeeded } from "../shared/pokemon-growth.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
 import { test } from "node:test";
@@ -81,9 +82,9 @@ test("idle is completion-only, caps at 24, uses fixed seeds, and settles rewards
   );
   assert.equal(
     p.idleSummary.research,
-    p.idleSummary.catches.reduce((n, c) => n + (c.duplicate ? 10 : 20), 0) +
+    p.idleSummary.catches.reduce((n, c) => n + (c.duplicate ? RESEARCH_REWARDS.catch : RESEARCH_REWARDS.firstCatch), 0) +
       p.idleSummary.encounters.filter((e) => e.result === "Defeated").length *
-        6,
+        RESEARCH_REWARDS.defeat,
   );
   assert.equal(p.idleSummary.reason, "Party fainted");
   assert.equal(p.idleSummary.party[0].hp, 0);
@@ -283,7 +284,7 @@ test("tracked shiny encounters retain caught duplicates and are listed in the su
     p.idleSummary.research,
     p.idleSummary.encounters.reduce(
       (n, e) =>
-        n + (e.result === "Caught" ? 10 : e.result === "Defeated" ? 6 : 0),
+        n + (e.result === "Caught" ? RESEARCH_REWARDS.catch : e.result === "Defeated" ? RESEARCH_REWARDS.defeat : 0),
       0,
     ),
   );

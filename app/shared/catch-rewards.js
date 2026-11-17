@@ -9,8 +9,8 @@ const isLegendary = (species) => LEGENDARIES.some((l) => l.species === species);
 
 /**
  * Rewards for a successful catch. Call before the Pokédex is updated.
- * - First catch of a species: 20 research, no rare candy.
- * - Another copy of an owned species: 10 research and 1 rare candy.
+ * - First catch of a species: 30 research, no rare candy.
+ * - Another copy of an owned species: 15 research and 1 rare candy.
  * - Every catch: half the cartridge experience of a win for the Pokémon that fought.
  * Every catch is kept with its own stats, except a second legendary (only one
  * of each can be owned), which pays the duplicate rewards instead.

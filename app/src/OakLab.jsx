@@ -8,12 +8,13 @@ import {
   ITEMS,
   projectReady,
   projectAvailable,
+  projectsFor,
 } from "../shared/items.js";
 import { MART, martLock } from "../shared/mart.js";
 import { MILESTONES, milestoneReached } from "../shared/milestones.js";
 import { oakRequestViews } from "../shared/oak-requests.js";
 import { shownRewards } from "../shared/rewards.js";
-import { trainerLevel, badgeCount } from "../shared/trainer-progress.js";
+import { trainerLevel, badgeCount, badgeCountIn } from "../shared/trainer-progress.js";
 import { SwipePage } from "./ui";
 import { Icon } from "./art";
 import { ItemIcon } from "./item-art";
@@ -45,7 +46,7 @@ function needChips(p, g) {
   return [
     g.requires && { label: PROJECTS.find((x) => x.id === g.requires)?.name, met: projectReady(p, g.requires) },
     { label: `Lv. ${g.level}`, met: level >= g.level },
-    g.badges && { label: `${g.badges} badge${g.badges > 1 ? "s" : ""}`, met: p.simulated || badgeCount(p) >= g.badges },
+    g.badges && { label: `${g.badges} ${g.region ? "Johto " : ""}badge${g.badges > 1 ? "s" : ""}`, met: p.simulated || (g.region ? badgeCountIn(p, g.region) : badgeCount(p)) >= g.badges },
     g.dex && { label: `${g.dex} Pokédex`, met: p.simulated || caught >= g.dex },
     g.milestone && { label: MILESTONES.find((m) => m.id === g.milestone)?.title, met: p.simulated || milestoneReached(p, g.milestone) },
   ].filter(Boolean);
@@ -157,10 +158,11 @@ export default function OakLab({
     onProjectsSeen?.();
   }, []);
   const labTip = useTip("oak-lab");
-  const open = PROJECTS.filter(
+  const visible = projectsFor(p);
+  const open = visible.filter(
     (g) => projectAvailable(p, g) && !projectReady(p, g.id),
   );
-  const locked = PROJECTS.filter((g) => !projectAvailable(p, g));
+  const locked = visible.filter((g) => !projectAvailable(p, g));
   // What Oak suggests next: the open project closest to done, or else the nearest locked one.
   // The Next up card keeps its project while you work on it, even when another project's bar catches
   // up (so it does not swap between, say, the second and third incubator). It changes only when that
@@ -249,10 +251,11 @@ export default function OakLab({
           <h2 className="lab-section-title">Research projects</h2>
           <div className="lab-projects">
             {PROJECT_TRACKS.map((t) => {
-              const list = t.ids.map((id) => PROJECTS.find((g) => g.id === id)).filter(Boolean),
+              const list = t.ids.map((id) => visible.find((g) => g.id === id)).filter(Boolean),
                 finished = list.filter((g) => projectReady(p, g.id)),
                 openHere = list.filter((g) => projectAvailable(p, g) && !projectReady(p, g.id) && g.id !== next?.id),
                 lockedHere = list.filter((g) => !projectAvailable(p, g) && g.id !== next?.id);
+              if (!list.length) return null; // Johto's track exists only once Johto is open
               return (
                 <section className="lab-track" key={t.id} aria-label={t.name}>
                   <header>

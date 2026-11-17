@@ -4,6 +4,7 @@ import { isDaytime, localHour } from "./time-of-day.js";
 import { movesFor } from "./battle.js";
 import { registerDex } from "./trainer-progress.js";
 import { capForMon } from "./region-progress.js";
+import { noteEvolved } from "./johto-journal.js";
 import { adjustFriendship, friendshipOf } from "./friendship.js";
 import { logMoment } from "./timeline.js";
 
@@ -59,6 +60,7 @@ export function evolvePokemon(p, c, target, evolutions, encounter) {
     logMoment(p, "evolve", { from, to: target, shiny: !!c.shiny });
     oakEvolved(p);
     registerDex(p, target, true);
+    noteEvolved(p, target); // Johto's Evolution Research counts it
     (p.evolutionEvents ??= []).push({
       ...event,
       eventId: (p.evolutionSequence = (p.evolutionSequence || 0) + 1),

@@ -3,6 +3,14 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.69",
+    items: [
+      "Research points are easier to earn: daily goals pay more (and the big ones now pay research too), weekly goals pay 40% more, a first catch pays 30, a repeat catch 15 and a defeat 5.",
+      "Professor Oak's requests now also pay research points, a flat 25, 50, 75 or 100 depending on how hard they are.",
+      "Most of Oak's later research projects cost about 20% less, so they are closer within reach.",
+    ],
+  },
+  {
     version: "0.1.68",
     items: [
       "Professor Oak now offers Hoenn after you become Johto Champion, with one free level-5 Treecko, Torchic or Mudkip.",

@@ -459,8 +459,8 @@ export function settleIdle(
           summary.itemsUsed[heldBefore[c.id]] =
             (summary.itemsUsed[heldBefore[c.id]] || 0) + 1;
       const defeated = !caught && b.p2.pokemon.every((c) => c.fainted);
-      // Another copy of an owned species pays 10 research and a rare candy; a
-      // first catch pays 20 research. Every catch is kept with its own stats.
+      // Another copy of an owned species pays 15 research and a rare candy; a
+      // first catch pays 30 research. Every catch is kept with its own stats.
       const duplicate =
         caught &&
         (draft.party.some((c) => c.species === wild.species) ||
@@ -482,8 +482,7 @@ export function settleIdle(
         summary.catches.push({ ...wild, duplicate });
       } else {
         if (defeated) {
-          awardWildResearch(draft, "defeat");
-          summary.research += 6;
+          summary.research += awardWildResearch(draft, "defeat");
           summary.money += addMoney(draft, wildPrize(wild.level));
         }
       }

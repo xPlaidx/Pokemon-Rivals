@@ -12,6 +12,7 @@ import { stampRegion } from "./caught-region.js";
 // need to be in your team to hatch.
 import { catalog, speciesData, evolutionLive } from "./game-data.js";
 import { speciesAvailable, isHoennNative } from "./species-availability.js";
+import { noteBabyHatched } from "./johto-journal.js";
 import { tablesFor } from "./expeditions.js";
 import { randomTraits } from "./individuals.js";
 import { registerDex } from "./trainer-progress.js";
@@ -287,6 +288,7 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
   for (const k of keys) traits.ivs[k] = Math.max(traits.ivs[k], t.ivFloor);
   const open = [...keys];
   for (let i = 0; i < (t.perfect || 0) && open.length; i++) traits.ivs[open.splice(randomInt(open.length), 1)[0]] = 31;
+  noteBabyHatched(p, species); // Johto's Baby Pokémon Study counts it
   const chance = Math.min(1, shinyChanceFor(p, species) * t.shiny);
   const mon = {
     ...traits,
@@ -339,7 +341,7 @@ export const TRAIN_EXP_PER_HOUR = 0.08; // of the EXP the next level needs
 const TRAIN_CATCHUP_HOURS = 72;
 const breedable = (c) => c && !NEVER.has(c.species);
 export const daycarePairs = (p) =>
-  p.simulated ? 2 : (projectReady(p, "daycare") ? 1 : 0) + (projectReady(p, "daycare2") ? 1 : 0);
+  p.simulated ? 3 : (projectReady(p, "daycare") ? 1 : 0) + (projectReady(p, "daycare2") ? 1 : 0) + (projectReady(p, "daycare3") ? 1 : 0);
 // Can these two make an egg together? Returns the species of the egg, or null.
 export function breedSpecies(x, y) {
   if (!breedable(x) || !breedable(y) || x.id === y.id) return null;

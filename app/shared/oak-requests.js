@@ -7,6 +7,10 @@ import { speciesData } from "./game-data.js";
 import { areaUnlocked, trainerLevel, levelCap, unlockedMethods } from "./trainer-progress.js";
 import { grantRewards, shownRewards } from "./rewards.js";
 import { payInMoney } from "./money.js";
+import { requestResearch } from "./research-gain.js";
+// Oak pays his requests in Pokédollars (worked out from the research value, as before) and also a flat amount of research by difficulty: 25, 50, 75 or 100.
+const payRequest = (p, reward) => ({ ...payInMoney(p, reward), research: requestResearch(reward.research || 0) });
+
 
 export const REQUEST_SLOTS = 2;
 export const REQUEST_MS = 3 * 86400000;
@@ -241,7 +245,7 @@ export function oakRequestViews(p, now = Date.now()) {
       done: value >= r.target,
       claimed: r.claimed,
       expiresAt: r.expiresAt,
-      reward: shownRewards(p, payInMoney(p, r.reward)),
+      reward: shownRewards(p, payRequest(p, r.reward)),
       canSkip: !r.claimed && state.skipDay !== dayKey(now),
     };
   });
@@ -253,8 +257,8 @@ export function claimOakRequest(p, id, now = Date.now()) {
   if (r.claimed) throw Error("You already claimed this request.");
   if (progressOf(p, r) < r.target) throw Error("Finish the request first.");
   r.claimed = true;
-  // Oak pays his requests in Pokédollars (tuned in research points, scaled by badges).
-  return grantRewards(p, payInMoney(p, r.reward));
+  // Oak pays his requests in Pokédollars (tuned in research points, scaled by badges) and a flat amount of research by difficulty.
+  return grantRewards(p, payRequest(p, r.reward));
 }
 // Simulated (test) accounts can finish every open request at once.
 export function simulateOakRequests(p, now = Date.now()) {

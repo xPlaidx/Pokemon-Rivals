@@ -8,7 +8,7 @@ import {
 import { trainerLevel } from "./trainer-progress.js";
 import { capForMon } from "./region-progress.js";
 import { advanceAI } from "./battle.js";
-import { badgeCount, BADGES } from "./trainer-progress.js";
+import { badgeCount, badgeCountIn, BADGES } from "./trainer-progress.js";
 import { milestoneReached, MILESTONES } from "./milestones.js";
 import { grantRewards, creditOverflow } from "./rewards.js";
 import { catalog } from "./game-data.js";
@@ -364,7 +364,7 @@ export const PROJECTS = [
   {
     id: "curios",
     name: "Held item studies",
-    cost: 2000,
+    cost: 1600,
     level: 15,
     dex: 40,
     icon: "leftovers",
@@ -373,7 +373,7 @@ export const PROJECTS = [
   {
     id: "fieldkit",
     name: "Advanced field supplies",
-    cost: 1200,
+    cost: 1000,
     level: 18,
     dex: 30,
     badges: 2,
@@ -384,7 +384,7 @@ export const PROJECTS = [
   {
     id: "center",
     name: "Pokémon Center partnership",
-    cost: 3000,
+    cost: 2400,
     level: 25,
     dex: 40,
     badges: 3,
@@ -407,7 +407,7 @@ export const PROJECTS = [
   {
     id: "daycare2",
     name: "Second Day Care pair",
-    cost: 4000,
+    cost: 3200,
     level: 26,
     dex: 60,
     badges: 4,
@@ -431,7 +431,7 @@ export const PROJECTS = [
   {
     id: "incubator2",
     name: "Third incubator",
-    cost: 4000,
+    cost: 3200,
     level: 24,
     dex: 60,
     badges: 4,
@@ -443,7 +443,7 @@ export const PROJECTS = [
   {
     id: "elemental",
     name: "Elemental charms",
-    cost: 2500,
+    cost: 2000,
     level: 20,
     dex: 50,
     badges: 2,
@@ -454,7 +454,7 @@ export const PROJECTS = [
   {
     id: "logistics",
     name: "Expedition logistics",
-    cost: 2000,
+    cost: 1600,
     level: 22,
     dex: 45,
     badges: 3,
@@ -466,7 +466,7 @@ export const PROJECTS = [
   {
     id: "gear",
     name: "Battle gear studies",
-    cost: 3500,
+    cost: 2800,
     level: 28,
     dex: 70,
     badges: 4,
@@ -477,7 +477,7 @@ export const PROJECTS = [
   {
     id: "rare",
     name: "Rare charms",
-    cost: 4000,
+    cost: 3200,
     level: 32,
     dex: 80,
     badges: 5,
@@ -489,7 +489,7 @@ export const PROJECTS = [
   {
     id: "mastery",
     name: "Champion's gear",
-    cost: 6000,
+    cost: 4800,
     level: 40,
     dex: 100,
     badges: 7,
@@ -523,7 +523,7 @@ export const PROJECTS = [
   {
     id: "tm2",
     name: "TM research II",
-    cost: 3000,
+    cost: 2400,
     level: 20,
     dex: 40,
     badges: 3,
@@ -534,7 +534,7 @@ export const PROJECTS = [
   {
     id: "tm3",
     name: "TM research III",
-    cost: 5000,
+    cost: 4000,
     level: 30,
     dex: 70,
     badges: 5,
@@ -545,7 +545,7 @@ export const PROJECTS = [
   {
     id: "vitamins",
     name: "Vitamin research",
-    cost: 3000,
+    cost: 2400,
     level: 18,
     dex: 30,
     badges: 2,
@@ -553,23 +553,88 @@ export const PROJECTS = [
     icon: "protein",
     text: "HP Up, Protein, Iron, Calcium, Zinc and Carbos in the Poké Mart.",
   },
+  // Johto's research (only listed once Johto is open; each needs that many Johto badges). 17,200 RP in all.
+  {
+    id: "jstones",
+    region: "johto",
+    name: "Johto stone research",
+    cost: 1600,
+    level: 30,
+    dex: 100,
+    badges: 1,
+    icon: "sun_stone",
+    text: "Sun Stones in the Poké Mart.",
+  },
+  {
+    id: "jitems",
+    region: "johto",
+    name: "Gen II trade items",
+    cost: 3200,
+    level: 40,
+    dex: 120,
+    badges: 3,
+    requires: "jstones",
+    icon: "kingsrock",
+    text: "King's Rock, Dragon Scale and Up-Grade in the Poké Mart.",
+  },
+  {
+    id: "jgear",
+    region: "johto",
+    name: "Species gear studies",
+    cost: 3600,
+    level: 50,
+    dex: 140,
+    badges: 5,
+    requires: "jitems",
+    icon: "lightball",
+    text: "Light Ball, Thick Club, Stick, Lucky Punch, Metal Powder and Soothe Bell in the Poké Mart.",
+  },
+  {
+    id: "jlucky",
+    region: "johto",
+    name: "Lucky research",
+    cost: 4800,
+    level: 60,
+    dex: 160,
+    badges: 7,
+    requires: "jgear",
+    icon: "luckyegg",
+    text: "Lucky Egg and Amulet Coin in the Poké Mart (one of each a week).",
+  },
+  {
+    id: "daycare3",
+    region: "johto",
+    name: "Third Day Care pair",
+    cost: 4000,
+    level: 55,
+    dex: 130,
+    badges: 4,
+    requires: "daycare2",
+    art: "daycare",
+    icon: "rarecandy",
+    text: "A third pair of Day Care spaces.",
+  },
 ];
+// The projects a player can see: Johto's only once Johto is open.
+export const projectsFor = (p) => PROJECTS.filter((g) => !g.region || regionOpen(p, g.region));
 // Projects are shown in tracks, in the order they open.
 export const PROJECT_TRACKS = [
   { id: "supplies", name: "Supplies and balls", ids: ["supplies", "ultra", "fieldkit", "center", "logistics"] },
   { id: "eggs", name: "Eggs and Day Care", ids: ["daycare", "incubator1", "incubator2", "daycare2"] },
   { id: "gear", name: "Held items and gear", ids: ["curios", "elemental", "gear", "rare", "mastery"] },
   { id: "training", name: "Moves and training", ids: ["stones", "tm1", "vitamins", "tm2", "tm3"] },
+  { id: "johto", name: "Johto research", ids: ["jstones", "jitems", "jgear", "jlucky", "daycare3"] },
 ];
 // Why a project has not opened yet (null when it is available). Simulated
 // accounts skip every gate.
 export function projectLock(p, g) {
   if (p.simulated) return null;
+  if (g.region && !regionOpen(p, g.region)) return "A new region";
   if (g.requires && !projectReady(p, g.requires))
     return `Finish ${PROJECTS.find((x) => x.id === g.requires)?.name}`;
   if (trainerLevel(p) < g.level) return `Trainer Lv. ${g.level}`;
-  if (g.badges && badgeCount(p) < g.badges)
-    return `${g.badges} Gym badge${g.badges > 1 ? "s" : ""}`;
+  if (g.badges && (g.region ? badgeCountIn(p, g.region) : badgeCount(p)) < g.badges)
+    return `${g.badges} ${g.region ? "Johto " : "Gym "}badge${g.badges > 1 ? "s" : ""}`;
   if (g.milestone && !milestoneReached(p, g.milestone))
     return MILESTONES.find((m) => m.id === g.milestone)?.title;
   return null;
@@ -655,6 +720,11 @@ export const PROJECT_BONUS = {
   tm2: { ultra: 5, items: { rarecandy: 2 } },
   tm3: { ultra: 8, items: { rarecandy: 3 } },
   vitamins: { ultra: 3, items: { protein: 1 } },
+  jstones: { ultra: 3 },
+  jitems: { ultra: 5, items: { rarecandy: 2 } },
+  jgear: { ultra: 5, items: { rarecandy: 3 } },
+  jlucky: { ultra: 8, master: 1, tickets: 2, items: { rarecandy: 5 } },
+  daycare3: { egg: "uncommon", items: { rarecandy: 2 } },
 };
 export function discoverItem(p, rand, idle = false, gate = null) {
   ensureItems(p);

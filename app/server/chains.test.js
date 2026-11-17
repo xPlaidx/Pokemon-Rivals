@@ -20,7 +20,7 @@ const player = (extra = {}) => ({
 const view = (p, id) => chainViews(p, monday).find((c) => c.id === id);
 
 test("there are nine chains, including idle, trainer, shiny and Oak's egg ones", () => {
-  assert.deepEqual(CHAINS.map((c) => c.id), ["notes", "trail", "road", "rank", "away", "circuit", "sparkle", "eggstudy", "incubatortrials"]);
+  assert.deepEqual(CHAINS.filter((c) => !c.region).map((c) => c.id), ["notes", "trail", "road", "rank", "away", "circuit", "sparkle", "eggstudy", "incubatortrials"]);
   for (const c of CHAINS) {
     const targets = c.steps.map((s) => s.target);
     assert.deepEqual([...targets].sort((a, b) => a - b), targets, c.id); // steps climb
@@ -129,4 +129,38 @@ test("generic quests rotate through a small list of pictures, steady within a da
   const week = new Set(Array.from({ length: 14 }, (_, d) => key(questArt("catch", `daily:2026-11-${10 + d}`))));
   assert.ok(week.size >= 3, "the picture changes from day to day");
   assert.equal(key(questArt("road")), key({ trainer: "leader_brock" }), "a chain keeps its own picture");
+});
+
+import { regionOpen } from "../shared/region-content.js";
+import { JOHTO_CHAINS, JOHTO_RANK_STEPS, noteJohtoCatch, noteBabyHatched, noteEvolved } from "../shared/johto-journal.js";
+test("Johto's chains and Trainer Rank steps 60-100 exist only for a player who has opened Johto", () => {
+  const closed = player();
+  const open = player();
+  open.regionsOpen = ["johto"];
+  assert.ok(!regionOpen(closed, "johto"));
+  const ids = (p) => chainViews(p, 0).map((c) => c.id);
+  for (const c of JOHTO_CHAINS) {
+    assert.ok(!ids(closed).includes(c.id), `${c.id} hidden before Johto`);
+    assert.ok(ids(open).includes(c.id), `${c.id} shown once Johto is open`);
+  }
+  const rank = (p) => chainViews(p, 0).find((c) => c.id === "rank");
+  assert.equal(rank(closed).total, 5, "Kanto's Trainer Rank ends at Lv. 50");
+  assert.equal(rank(open).total, 5 + JOHTO_RANK_STEPS.length);
+  // Johto's research adds up to about 8,350 RP (Gym Road and Circuit pay Pokédollars).
+  const research = [...JOHTO_CHAINS.filter((c) => !["jroad", "jcircuit"].includes(c.id)).flatMap((c) => c.steps), ...JOHTO_RANK_STEPS].reduce((n, s) => n + (s.rewards.research || 0), 0);
+  assert.equal(research, 8350);
+});
+test("Johto's counters: time of day per catch, babies hatched and Gen II evolutions are each counted once", () => {
+  const p = player();
+  p.regionsOpen = ["johto"];
+  noteJohtoCatch(p, "route-1", 0); // a Kanto place does not count
+  assert.equal(p.quests?.johto, undefined);
+  noteJohtoCatch(p, "johto-route-29", Date.parse("2026-11-02T08:00:00Z"));
+  assert.equal(Object.values(p.quests.johto.tod).reduce((a, b) => a + b, 0), 1);
+  noteBabyHatched(p, "Pichu"); noteBabyHatched(p, "Pichu"); noteBabyHatched(p, "Pikachu");
+  assert.deepEqual(p.quests.johto.babies, ["pichu"]);
+  noteEvolved(p, "Crobat"); noteEvolved(p, "Crobat"); noteEvolved(p, "Raichu"); noteEvolved(p, "Espeon");
+  assert.deepEqual(p.quests.johto.evolved, ["crobat", "espeon"]);
+  assert.equal(chainViews(p, 0).find((c) => c.id === "jbaby").value, 1);
+  assert.equal(chainViews(p, 0).find((c) => c.id === "jevo").value, 2);
 });

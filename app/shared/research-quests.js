@@ -12,6 +12,9 @@ import { payInMoney } from "./money.js";
 import { eggWin } from "./eggs.js";
 import { speciesData } from "./game-data.js";
 import { kantoCaught } from "./kanto-dex.js";
+import { withResearchGain } from "./research-gain.js";
+import { regionOpen } from "./region-content.js";
+import { JOHTO_CHAINS, JOHTO_RANK_STEPS, JOHTO_MONEY_CHAINS, noteJohtoCatch } from "./johto-journal.js";
 export const LEGENDARIES = [
   {
     id: "articuno",
@@ -200,7 +203,11 @@ export function questGoals(p, period, now = Date.now()) {
     .map((g) => {
       const goal = g.make(s, level, dailyVariant);
       const tuned = tunedRewards(goal.rewards, level, g.tier, period);
-      return { tier: g.tier, ...goal, rewards: shownRewards(p, MONEY_GOALS.has(g.id) ? payInMoney(p, tuned) : tuned) };
+      // Goals that pay in research get the raise (daily 25 / 40 / 75 by difficulty, weekly +40%); the ones that pay Pokédollars keep their money values.
+      let rewards = MONEY_GOALS.has(g.id) ? payInMoney(p, tuned) : withResearchGain(tuned, period, g.tier);
+      // A Large daily goal pays its research (75 at the base) as well as its Pokédollars, which keep their old values.
+      if (MONEY_GOALS.has(g.id) && period === "daily" && g.tier === "L") rewards = { ...rewards, research: withResearchGain(tuned, period, g.tier).research };
+      return { tier: g.tier, ...goal, rewards: shownRewards(p, rewards) };
     });
 }
 // Rewards grow with the trainer: research and party EXP up to 2.5x by Lv. 50, Poké
@@ -603,6 +610,7 @@ export const CHAINS = [
       { target: 30, text: "Reach Trainer Lv. 30.", rewards: { great: 8, research: 220, tickets: 1, ultra: 3 } },
       { target: 40, text: "Reach Trainer Lv. 40.", rewards: { great: 10, research: 350, tickets: 2, items: { sacredash: 1 }, ultra: 6 } },
       { target: 50, text: "Reach Trainer Lv. 50.", rewards: { great: 15, research: 600, tickets: 3, ultra: 12, master: 1 } },
+      ...JOHTO_RANK_STEPS,
     ],
   },
   {
@@ -673,10 +681,11 @@ export const CHAINS = [
       { target: 25, text: "Hatch 25 Rare or Legendary eggs.", rewards: { ultra: 20, research: 4000, tickets: 4, items: { rarecandy: 5 }, incubator: 2 } },
     ],
   },
+  ...JOHTO_CHAINS,
 ];
 // Battle-themed goals pay Pokédollars; catching, Pokédex, exploring and idle ones pay Research Points.
 export const MONEY_GOALS = new Set(["defeat", "veteran", "campaign", "survey", "normalfoe", "level20", "level40"]);
-export const MONEY_CHAINS = new Set(["road", "circuit"]);
+export const MONEY_CHAINS = new Set(["road", "circuit", ...JOHTO_MONEY_CHAINS]);
 // Chains: Gym Road and Trainer Circuit pay money; the big steps (250+ points) of every chain pay both.
 function chainPay(p, chain, rewards) {
   const big = (rewards.research || 0) >= 250;
@@ -685,7 +694,9 @@ function chainPay(p, chain, rewards) {
 export function chainViews(p, now = Date.now()) {
   const q = ensureResearch(p, now);
   q.chains ??= {};
-  return CHAINS.map((c) => {
+  // A region's chains, and the steps tagged for it, exist only for a player who has opened that region.
+  return CHAINS.filter((c) => !c.region || regionOpen(p, c.region)).map((c0) => {
+    const c = { ...c0, steps: c0.steps.filter((s) => !s.region || regionOpen(p, s.region)) };
     const claimed = q.chains[c.id]?.claimed || 0,
       step = c.steps[claimed] || null,
       // A simulated account can finish the current step with the test button.
@@ -752,6 +763,7 @@ export function recordResearch(p, event, now = Date.now()) {
   oakEvent(p, event, now);
   eggWin(p); // every catch or defeat counts toward the eggs in incubators
   if (!event.legendary) awardExploration(p, event.area);
+  if (event.kind === "catch") noteJohtoCatch(p, event.area, now);
   const q = ensureResearch(p, now),
     types = speciesData(event.species)?.types || [];
   const kind = areaFor(event.area)?.kind;

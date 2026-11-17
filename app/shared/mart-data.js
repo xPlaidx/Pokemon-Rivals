@@ -126,15 +126,15 @@ export const MART = {
   // Evolution stones (and the Linking Cord, which stands in for trading).
   ...Object.fromEntries(stones.map((id) => [id, { section: "evolution", price: 2100, project: "stones" }])),
   // Johto stock: only listed once Johto is open (region-content.js).
-  sun_stone: { section: "evolution", price: 2100, project: "stones" },
+  sun_stone: { section: "evolution", price: 2100, project: "jstones" },
   ...Object.fromEntries(
-    [["kingsrock", 3000], ["dragonscale", 5000], ["upgrade", 5000]].map(([id, price]) => [id, { section: "held", price, project: "rare" }]),
+    [["kingsrock", 3000], ["dragonscale", 5000], ["upgrade", 5000]].map(([id, price]) => [id, { section: "held", price, project: "jitems" }]),
   ),
   ...Object.fromEntries(
-    ["soothebell", "lightball", "thickclub", "stick", "luckypunch", "metalpowder"].map((id) => [id, { section: "held", price: id === "soothebell" ? 3000 : 2000, project: "gear" }]),
+    ["soothebell", "lightball", "thickclub", "stick", "luckypunch", "metalpowder"].map((id) => [id, { section: "held", price: id === "soothebell" ? 3000 : 2000, project: "jgear" }]),
   ),
-  luckyegg: { section: "held", price: 10000, project: "mastery", limit: 1, period: "week" },
-  amuletcoin: { section: "held", price: 10000, project: "mastery", limit: 1, period: "week" },
+  luckyegg: { section: "held", price: 10000, project: "jlucky", limit: 1, period: "week" },
+  amuletcoin: { section: "held", price: 10000, project: "jlucky", limit: 1, period: "week" },
   // Vitamins.
   ...Object.fromEntries(Object.keys(VITAMINS).map((id) => [id, { section: "vitamins", price: 9800, project: "vitamins" }])),
   // TMs.

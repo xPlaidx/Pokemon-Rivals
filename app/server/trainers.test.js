@@ -297,8 +297,8 @@ test("hidden active-play budgets run dry quietly and refill every 12 hours; Jour
   const q = { research: 0, trainer: { xp: 0 } };
   let paid = 0;
   for (let i = 0; i < ACTIVE_BUDGET.research + 5; i++) paid += awardWildResearch(q, "defeat", { active: true });
-  assert.equal(paid, ACTIVE_BUDGET.research * 6);
-  assert.equal(awardWildResearch(q, "defeat"), 6); // idle is paid in full
+  assert.equal(paid, ACTIVE_BUDGET.research * 5);
+  assert.equal(awardWildResearch(q, "defeat"), 5); // idle is paid in full
 });
 
 test("active play is free, the daily gift is 10 Poké Balls, and the Mart sells balls", async () => {

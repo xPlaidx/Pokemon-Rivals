@@ -210,9 +210,9 @@ test("Master Balls come only from the rarest rewards and are never sold", async 
   assert.equal(CHAMPION_BONUS.master, 1);
   assert.equal(PROJECT_BONUS.mastery.master, 1);
   assert.ok(Object.values(BADGE_BONUS).every((b) => !b.master));
-  const finals = CHAINS.filter((c) => c.steps.at(-1).rewards.master).map((c) => c.id).sort();
-  assert.deepEqual(finals, ["notes", "rank", "sparkle"]);
-  for (const c of CHAINS) for (const s of c.steps.slice(0, -1)) assert.ok(!s.rewards.master, c.id);
+  // The only chain steps that pay a Master Ball: the Kanto and Johto Pokédexes, Trainer Lv. 50 and five shiny Pokémon.
+  const masters = CHAINS.flatMap((c) => c.steps.filter((s) => s.rewards.master).map((s) => `${c.id}:${s.target}`)).sort();
+  assert.deepEqual(masters, ["jnotes:251", "notes:151", "rank:50", "sparkle:5"]);
   assert.equal(MART.master, undefined);
   assert.equal(MART.rarecandy, undefined, "Rare Candy is a reward only too");
   const p = player({ money: 999999 });
