@@ -2,6 +2,7 @@ import { areaFor, METHOD_NAMES } from "./expeditions.js";
 import { battlePhase, localHour } from "./time-of-day.js";
 export const BATTLE_BIOME_LABELS = {
   water: "Water",
+  underwater: "Underwater",
   building: "Indoors",
   cave: "Cave",
   sand: "Shore",
@@ -30,7 +31,7 @@ export function battleEnvironment(encounter, p) {
     /tower|mansion|plant|hideout|silph|gym|dojo|lab|museum|house|cottage|ss-anne|game-corner|department|underground/.test(
       id,
     );
-  const biome = water
+  const biome = method === "dive" ? "underwater" : water
     ? "water"
     : indoor
       ? "building"

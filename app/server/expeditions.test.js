@@ -116,6 +116,8 @@ test("active guest wild battles use all six party members and permit switch six 
       xp: 0,
     });
   data.player.teamIds = data.player.party.map((c) => c.id);
+  // Level 65 party members are eligible once the Kanto Champion has lifted its regional cap.
+  data.player.trainerBattles = { rival: { done: ["champion"] } };
   store.setItem(GUEST_KEY, JSON.stringify(data));
   const result = c.api("expedition", { region: "route-1" });
   assert.equal(result.battle.request.side.pokemon.length, 6);

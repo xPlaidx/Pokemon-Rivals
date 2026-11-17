@@ -124,7 +124,7 @@ async function renderSprite(
 }
 if (commit !== "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881")
   throw Error("Unexpected source revision");
-for (const name of ["water", "cave", "rock", "sand", "building"]) {
+for (const name of ["water", "cave", "rock", "sand", "building", "underwater"]) {
   // Decode the original 32x64-tile Emerald battle background with its original palette.
   const terrain = `graphics/battle_environment/${name}`,
     atlas = await indexed(terrain + "/tiles.png"),

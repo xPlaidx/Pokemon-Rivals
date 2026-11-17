@@ -3,6 +3,15 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.67",
+    items: [
+      "Hoenn’s 76 destinations now have their Emerald scenery and encounter tables, including fishing, Rock Smash and Dive. Available to preview in Simulated mode while the region unlock is being built.",
+      "Hoenn field methods use its own badges, and postgame caves and Safari expansion encounters stay behind the Champion requirement.",
+      "Idle expeditions now recognize opened regions correctly. Eligible boxed Pokémon can go even when the home party is above the local level cap.",
+      "Pokémon above a location’s level cap now sit out active wild battles when you choose to go without them.",
+    ],
+  },
+  {
     version: "0.1.66",
     items: [
       "Hoenn’s 135 Pokémon are prepared with Emerald data, artwork, cries and Pokédex descriptions. Hoenn travel will open in a later update.",

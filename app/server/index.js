@@ -1103,7 +1103,7 @@ function beginWild(p, resume = false) {
   const now = Date.now();
   let lineup;
   try {
-    lineup = battleTeam(p, now, dex);
+    lineup = battleTeam(p, now, dex, areaFor(p.encounter?.area)?.region);
   } catch (error) {
     if (!resume) throw error;
     lineup = ownTeam(p);
@@ -1268,6 +1268,7 @@ app.post("/api/expedition", (req, res) => {
   let found;
   try {
     found = encounterFor(req.body.region, randomInt, {
+      player: p,
       method: req.body.method,
       target: p.huntTarget,
       minLevel: repelMinLevel(p),

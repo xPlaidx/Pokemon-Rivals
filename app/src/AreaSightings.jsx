@@ -1,4 +1,5 @@
 import { LEGENDARIES } from "../shared/research-quests.js";
+import { availableTables } from "../shared/expeditions.js";
 import React from "react";
 import { areaEncounterCounts } from "../shared/area-encounters.js";
 import { catalog, speciesData, speciesLabel } from "../shared/game-data.js";
@@ -8,11 +9,12 @@ import { chainCountFor } from "../shared/trainer-actions.js";
 // A Hunt button beside each Pokémon you can find here: it makes that Pokémon your shiny target, turns on Hunt
 // mode. You can hunt species you own.
 export default function AreaSightings({ player: p, area, onSelect, onHunt, method, methods = [], huntBusy }) {
+  const tables = availableTables(area, p);
   const counts = areaEncounterCounts(p, area.id),
     seen = new Set(p.pokedex?.seen),
     caught = new Set(p.pokedex?.caught);
   const ids = new Set([
-    ...area.tables.flatMap((t) =>
+    ...tables.flatMap((t) =>
       t.slots.map((s) => speciesData(s.species)?.id),
     ),
     ...LEGENDARIES.filter((l) => l.area === area.id).map(
@@ -28,7 +30,7 @@ export default function AreaSightings({ player: p, area, onSelect, onHunt, metho
   const owned = (id) => p.party?.find((c) => speciesData(c.species)?.id === id);
   // The method to hunt with: the one picked on this page if the Pokémon is in it, otherwise any unlocked one that has it.
   const huntMethod = (id) => {
-    const has = (m) => area.tables.some((t) => t.method === m && t.slots.some((sl) => speciesData(sl.species)?.id === id));
+    const has = (m) => tables.some((t) => t.method === m && t.slots.some((sl) => speciesData(sl.species)?.id === id));
     if (method && has(method)) return method;
     return methods.find(has) || null;
   };

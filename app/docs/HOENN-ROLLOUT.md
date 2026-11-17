@@ -5,7 +5,7 @@ Approved November 17, 2026. Follow the Johto integration process, with the pinne
 | Step | Scope | Status |
 | --- | --- | --- |
 | 1 | Load the 135 Hoenn species, Emerald stats, learnsets, standard evolutions, EXP, sprites, cries and Pokédex descriptions | Complete, Beta 0.1.66 (172), GitHub and Edith verified |
-| 2 | Connect the 76 imported destinations, encounter tables/methods, progression gates, active/idle encounters and location imagery | Awaiting go-ahead |
+| 2 | Connect the 76 imported destinations, encounter tables/methods, progression gates, active/idle encounters and location imagery | Verified, publication in progress |
 | 3 | Unlock after Johto Champion, Oak introduction, starter selection, Brendan/May portraits, trainer ceiling 150 and regional badge/level-cap progression | Awaiting go-ahead |
 | 4 | Gym trainers/leaders, rivals, Elite Four, Wallace and Steven with Emerald teams, moves, items, rewards and progression, using singles | Awaiting go-ahead |
 | 5 | Wurmple split, Nincada/Shedinja acquisition, Feebas Beauty, incense breeding, Hoenn egg families and reward eligibility, Castform weather forms, Hoenn items/HMs | Awaiting go-ahead |
@@ -35,3 +35,18 @@ Each implementation step still receives relevant tests, a signed IPA and matchin
 ## Source
 
 Emerald repository https://github.com/pret/pokeemerald at `731ad5bfd6e6f265508d0efcca0ba42f9dcf5881`. Pokémon material remains third-party IP. Imports preserve provenance and do not grant rights.
+
+
+## Step 2 implementation
+
+- `build-hoenn-areas.mjs` registers the 76 imported destinations in the live expedition lookup. Normal players still need the Step 3 unlock; Simulated mode can preview the region now. Gym/rival/League battles remain Step 4.
+- The Emerald importer now keeps the underwater Route 124/126 tables as Dive approaches on those routes, preserving their source encounter rates, slots, levels and weights. Surface approaches remain the default. Altering Cave uses its default Zubat header; its eight event alternatives are excluded.
+- Hoenn's field-method access uses Dynamo for Rock Smash, Balance for Surf and Mind for Dive, from the Emerald field-move badge table. Rods retain existing Rivals trainer-level rules. Item/HM grants remain Step 5.
+- Destination badge gates retain the imported Rivals journey order. Desert Underpass, Artisan Cave and Altering Cave additionally require Hoenn Champion. Safari Southeast/Northeast tables are excluded from eligible draws and sightings before Champion.
+- All 76 scenery files are rendered from their actual Emerald maps, with source inputs, palettes, metatiles, crop coordinates and output hashes in `public/emerald/hoenn-scenes.json`. Dive uses a newly imported original underwater battle background. Kanto and Johto scenes are unchanged.
+- Active and idle draws pass player eligibility through to encounter selection. The idle location check now receives the player, fixing opened Johto and Hoenn locations. Explicit boxed idle teams are validated directly without requiring an eligible home party. Active wild teams omit over-cap members.
+- Opened-region Pokédex habitats include Hoenn. Its regional Dex ordering remains Step 6.
+- Ordinary encounter tables do not invent static/roaming legends, Feebas fishing tiles, or special acquisition events. These remain separate mechanics/objective work in later steps. Hoenn uses the same grouped destination and expedition rules as Johto, including normal expeditions at its Safari destination; Kanto's bespoke Safari run is unchanged.
+- Step 3 has not started. Double battles remain deferred.
+
+- Hoenn badge artwork/presentation is held for Step 3 so the Step 2 simulation preview does not request missing badge images. Native Simulator compilation passed; no native runtime or physical-device validation is claimed.

@@ -28,8 +28,10 @@ describe("region registry", () => {
   });
   it("refuses expeditions into locked regions", () => {
     for (const area of regionAreas("hoenn").filter((a) => a.tables.length)) {
-      assert.equal(areaFor(area.id), undefined);
-      assert.throws(() => assertArea(area.id, area.defaultMethod));
+      assert.ok(areaFor(area.id));
+      assert.throws(() => assertArea(area.id, area.defaultMethod), /coming soon/);
+      assert.throws(() => assertArea(area.id, area.defaultMethod, {}), /coming soon/);
+      assert.doesNotThrow(() => assertArea(area.id, area.defaultMethod, { regionsOpen: ["hoenn"] }));
     }
     // Johto proper is registered, but only a player who has opened it may go; the Kanto postgame maps are not places at all.
     const open = { regionsOpen: ["johto"] };

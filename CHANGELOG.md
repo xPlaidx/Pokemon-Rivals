@@ -2,6 +2,13 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.67 (Nov 17, 2026)
+
+- Hoenn Step 2 connects 76 destinations, 62 wild encounter locations, source-weighted land/Surf/fishing/Rock Smash/Dive tables and original Emerald location scenery. Simulated mode can preview Hoenn. The normal region unlock event remains Step 3.
+- Dive encounters use the original underwater battle background. Hoenn field methods use its own Dynamo, Balance and Mind badges. Postgame caves and the Safari expansion tables require Hoenn Champion.
+- Altering Cave uses its normal Zubat table, keeping event-only alternatives out of ordinary encounters.
+- Fixed opened-region idle checks and boxed idle-team selection. Above-cap party members sit out active wild battles when eligible teammates go ahead.
+
 ## Beta 0.1.66 (Nov 17, 2026)
 
 - Hoenn's 135 Pokémon are prepared with Emerald data, normal/shiny front/back sprites, cries and Pokédex descriptions. Hoenn travel remains locked while the regional rollout continues.

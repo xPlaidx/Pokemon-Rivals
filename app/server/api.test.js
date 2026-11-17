@@ -443,6 +443,7 @@ test("persistent accounts, authoritative battles, private rentals and reward set
       level: 65,
       xp: 0,
     });
+  rosterPlayer.trainerBattles = { ...(rosterPlayer.trainerBattles || {}), rival: { done: ["champion"] } };
   rosterPlayer.teamIds = rosterPlayer.party.slice(-5).map((c) => c.id);
   rosterPlayer.teamIds.unshift(rosterPlayer.party[0].id);
   rosterDb

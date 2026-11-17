@@ -1,0 +1,3422 @@
+{
+  "game": "emerald",
+  "repository": "https://github.com/pret/pokeemerald",
+  "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "notice": "Original Emerald location map pixels rendered with their own metatiles and palettes. Third-party Pokémon IP.",
+  "inputs": [
+    {
+      "path": "data/layouts/layouts.json",
+      "sha256": "5ac58ee1072862c937f82121a931b3315ccca3b5ae807f2a28a0e273957c2e4f",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/layouts.json"
+    },
+    {
+      "path": "data/maps/LittlerootTown/map.json",
+      "sha256": "5bdd4157ca532864c0ba4bc8d0246e4b9e55c82e52b4d373d58270836ae9330f",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/LittlerootTown/map.json"
+    },
+    {
+      "path": "src/data/tilesets/metatiles.h",
+      "sha256": "c94f2c1f4c06bf336270aa1e1b1384651e06a909b0f16368f20cad68f240ae35",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/src/data/tilesets/metatiles.h"
+    },
+    {
+      "path": "src/data/tilesets/headers.h",
+      "sha256": "902ed5a843c1903ce3be5d61f85c0b12df78ab7b1e4d98dd3b10415159a3db3d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/src/data/tilesets/headers.h"
+    },
+    {
+      "path": "data/tilesets/primary/general/tiles.png",
+      "sha256": "365ba5482e7564763e614a0009900d1c317790dcd9f7a06c4ab74c363a3ba2f5",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/general/tiles.png"
+    },
+    {
+      "path": "data/tilesets/primary/general/anim/flower/0.png",
+      "sha256": "c033e523bb99488b27561957185cf0413a744ce4c994df9cec20f43367639143",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/general/anim/flower/0.png"
+    },
+    {
+      "path": "data/tilesets/primary/general/anim/water/0.png",
+      "sha256": "7d23d5c4d44119df9a8d248fcff6b9e49f86328329cb98eee7bd1cf3efb4574a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/general/anim/water/0.png"
+    },
+    {
+      "path": "data/tilesets/primary/general/anim/sand_water_edge/0.png",
+      "sha256": "7ecf06c81c515f47a5afe765ee2364204af2fae3a34ed70274bb483d44021b7b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/general/anim/sand_water_edge/0.png"
+    },
+    {
+      "path": "data/tilesets/primary/general/anim/waterfall/0.png",
+      "sha256": "a16b6d7b104a15552d43b002486f53a14488a058577d58179411c6d55db7e5ab",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/general/anim/waterfall/0.png"
+    },
+    {
+      "path": "data/tilesets/primary/general/anim/land_water_edge/0.png",
+      "sha256": "383e42baf2aba145ae459b238d15b3747fbea283accef89fc698d79ed69b0ddc",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/general/anim/land_water_edge/0.png"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg/tiles.png",
+      "sha256": "5f7427dfdd227f6f048b5ee9aa167144672a228dbc5bd25a84a6e348d62429d9",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg/tiles.png"
+    },
+    {
+      "path": "data/tilesets/primary/general/metatiles.bin",
+      "sha256": "17974b0ba1bb9d105d5ba255c69a3b80d8484a26ea0b8ff22c6c6567c6c22910",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/general/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg/metatiles.bin",
+      "sha256": "3f2e021f25bc0ed6130956d70de833e874191349bc761188dbb716f32d8d7bae",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/primary/general/palettes/00.pal",
+      "sha256": "e7fec32eef41a79d6d45e7f5af9dc74717a1d40ce07aa7cef37eeb7edd47f579",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/general/palettes/00.pal"
+    },
+    {
+      "path": "data/tilesets/primary/general/palettes/01.pal",
+      "sha256": "c17687ece4bb432d345b43b4e806ebba741553b1ed83b0f46207ce537db5d25c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/general/palettes/01.pal"
+    },
+    {
+      "path": "data/tilesets/primary/general/palettes/02.pal",
+      "sha256": "6a2609b1c79e8489ed11182eb075edf0e25d80b5b3b7912c0de20dc5da594eb9",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/general/palettes/02.pal"
+    },
+    {
+      "path": "data/tilesets/primary/general/palettes/03.pal",
+      "sha256": "1556f735bbb61b32d99e9feba63441c83cfc25ea11d5aaa7c99ac3be92cc7a19",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/general/palettes/03.pal"
+    },
+    {
+      "path": "data/tilesets/primary/general/palettes/04.pal",
+      "sha256": "36f8de115ed9a96bab2035f4d3d10988ac2365e4fc2b530feb7ea2ef09772f68",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/general/palettes/04.pal"
+    },
+    {
+      "path": "data/tilesets/primary/general/palettes/05.pal",
+      "sha256": "8356b54b4d39ed880b83f39c82b61699dd720e28eb2ebc2d80a4bd360d8720e2",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/general/palettes/05.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg/palettes/06.pal",
+      "sha256": "d19ac2cc38bf373a77ca9067bb62fa3860d7efc3b2e3662287e077016becb685",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg/palettes/07.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg/palettes/08.pal",
+      "sha256": "a2721e74b6f3dab4516825ff3fba64768d971b50319f40e2495450ef29b0c525",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg/palettes/09.pal",
+      "sha256": "81f3aa2cce80945b1229a60058ea88d3f6335829220725935bced555d7d42ed5",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg/palettes/10.pal",
+      "sha256": "05dff2802ae119041dfd03c7685b735c7c751ee5f93f60f8828e04a2bce53548",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg/palettes/11.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg/palettes/14.pal",
+      "sha256": "1503f8580936f3cc20982945630d0a24bea22dac1c02d26e982d3f675139c5ff",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/LittlerootTown/map.bin",
+      "sha256": "9bc2d52ac0f515a2af3a12483e3913aee3948531f91ca0547513f53ce92acf9d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/LittlerootTown/map.bin"
+    },
+    {
+      "path": "data/maps/Route101/map.json",
+      "sha256": "d66cd8eeed6b6f164ed28060de85262476e016b668a6d9b26cf434efdb1d69f9",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route101/map.json"
+    },
+    {
+      "path": "data/layouts/Route101/map.bin",
+      "sha256": "134cf07849968c1b3415df2205e5ba771cb26ba5484cc5d78a1e8d76e52f12ed",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route101/map.bin"
+    },
+    {
+      "path": "data/maps/OldaleTown/map.json",
+      "sha256": "8521b74ceafe0a85c637205db2e9afb04746bfb1f7531ab8e71147e767e95996",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/OldaleTown/map.json"
+    },
+    {
+      "path": "data/layouts/OldaleTown/map.bin",
+      "sha256": "4e56863147c213125211821aabb09ea551675249e940a065720618bac79a9cfb",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/OldaleTown/map.bin"
+    },
+    {
+      "path": "data/maps/Route102/map.json",
+      "sha256": "b5dee9994c80f4983c997121d05fe408141e97a022915d3c867a541514348f50",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route102/map.json"
+    },
+    {
+      "path": "data/layouts/Route102/map.bin",
+      "sha256": "0bdc71923970bbe8ddaa3bc5793ffbaea0e79c7d08ff14b7aff7ec559570778c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route102/map.bin"
+    },
+    {
+      "path": "data/maps/PetalburgCity/map.json",
+      "sha256": "0018ee193173c55b295f46a11a82dad9db0f37e7717a18261efc587c71d7d20e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/PetalburgCity/map.json"
+    },
+    {
+      "path": "data/layouts/PetalburgCity/map.bin",
+      "sha256": "7650c43cd3a8a235c102e647f3937fd42c75cdb14fd264b3bc46b85f2385d3fd",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/PetalburgCity/map.bin"
+    },
+    {
+      "path": "data/maps/Route104/map.json",
+      "sha256": "a508508e63e83ad350d6dec54ce5ddba8305e51215f477bb035d21a532994d9a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route104/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro/tiles.png",
+      "sha256": "87b3ce4e15674b3ef02b1793df0bc8633b7c49bf4443cb50708293615b048d24",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro/metatiles.bin",
+      "sha256": "2e5daf7451ac4a3a003ce569e2132dccefe00b618f3e5763d45b2cef480b3274",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro/palettes/06.pal",
+      "sha256": "cb105fcbcef93e912ffe5cf17e907a86bdc6a44b80bac4453e524e6b2fb8172c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro/palettes/07.pal",
+      "sha256": "9d4250ab3539c4664916398359aeb1c30226f3ad11d788291661955c515c14c1",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro/palettes/08.pal",
+      "sha256": "faa12c57a0389c38a1e58e62693ac4411abf0f24fc03447b27d538a04b1aeccb",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro/palettes/09.pal",
+      "sha256": "091d4fc6339bf724c3239570fd00206dac96a8b7b799ca63508fce77c76ab59e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro/palettes/10.pal",
+      "sha256": "1e52271b52240d8f82c811c976aca54e5ad3c2fa50708dd004b11d46b0b80d4c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro/palettes/11.pal",
+      "sha256": "3794d5e8dd031eb708902ad913f3872f4d1cce0a921dfbc10119c3d2e83dda8e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro/palettes/12.pal",
+      "sha256": "c5324d9f8aee4ea00a736684a0f9580bdbbbb9a64ba47ff977cd9569132c0e22",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro/palettes/13.pal",
+      "sha256": "c5324d9f8aee4ea00a736684a0f9580bdbbbb9a64ba47ff977cd9569132c0e22",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro/palettes/14.pal",
+      "sha256": "c5324d9f8aee4ea00a736684a0f9580bdbbbb9a64ba47ff977cd9569132c0e22",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro/palettes/15.pal",
+      "sha256": "a95f1e30c5faa817062bb73811bdf1272b11f9101e6d9f7450b2a05aa5eea7fb",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/Route104/map.bin",
+      "sha256": "4dcbb4276d1010228e45ebe2dd1e3c9c2bd5843ba127ae108968c646d41f4329",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route104/map.bin"
+    },
+    {
+      "path": "data/maps/PetalburgWoods/map.json",
+      "sha256": "31038be29e39c493a1e3cdf74a7cccaae7f9d024e55112973528813b5d24b45a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/PetalburgWoods/map.json"
+    },
+    {
+      "path": "data/layouts/PetalburgWoods/map.bin",
+      "sha256": "053fc2e64d7065edaf0bfaa4b7504fef15ad808dc458f8b937cb3a2604495442",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/PetalburgWoods/map.bin"
+    },
+    {
+      "path": "data/maps/RustboroCity/map.json",
+      "sha256": "72db80f88de45b45dec9d2e589510ebe716e32c6470852d6a9993aa0b3fc2186",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/RustboroCity/map.json"
+    },
+    {
+      "path": "data/layouts/RustboroCity/map.bin",
+      "sha256": "5d1838e9e5c8f8a3bd519b0f7adaf1f01ef556deb9f8d5b46ec5996b26d51c4d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/RustboroCity/map.bin"
+    },
+    {
+      "path": "data/maps/RustboroCity_Gym/map.json",
+      "sha256": "1dab794623cf0d1eecd07abf2e4836071cd5386eb3daeb71bb6aac2f4b234fcf",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/RustboroCity_Gym/map.json"
+    },
+    {
+      "path": "data/tilesets/primary/building/tiles.png",
+      "sha256": "355d5dc8625e332ceb34cbe685092d96540ece0b7a39293e493d27c02b6db300",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/building/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro_gym/tiles.png",
+      "sha256": "1a3c5f4dd62ebddecd4ed8c0a63a4c401f3423e41c414ca376aca5375019d92d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro_gym/tiles.png"
+    },
+    {
+      "path": "data/tilesets/primary/building/metatiles.bin",
+      "sha256": "65e40fece49f8ed09a82b33c3d590716d9740581f087acd1359665331e4683f1",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/building/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro_gym/metatiles.bin",
+      "sha256": "bec136dced2c7aabab3d834a3ff51f3adbe4cf58274bf4d52f37995ca84e1a78",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro_gym/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/primary/building/palettes/00.pal",
+      "sha256": "6c3945e9fa87ed124341d4469e411893650fd0e283174a1d8a1c3c173560d9cb",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/building/palettes/00.pal"
+    },
+    {
+      "path": "data/tilesets/primary/building/palettes/01.pal",
+      "sha256": "4337d5d58699ccbd65c173f8e8ae43c9e130fd7cb852546a39a79d7f6f56291a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/building/palettes/01.pal"
+    },
+    {
+      "path": "data/tilesets/primary/building/palettes/02.pal",
+      "sha256": "c1f392856603da865d7b6eccea4c3382c8921acc40739c8ed7cc6bd27a94a8d2",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/building/palettes/02.pal"
+    },
+    {
+      "path": "data/tilesets/primary/building/palettes/03.pal",
+      "sha256": "c1f392856603da865d7b6eccea4c3382c8921acc40739c8ed7cc6bd27a94a8d2",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/building/palettes/03.pal"
+    },
+    {
+      "path": "data/tilesets/primary/building/palettes/04.pal",
+      "sha256": "c1f392856603da865d7b6eccea4c3382c8921acc40739c8ed7cc6bd27a94a8d2",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/building/palettes/04.pal"
+    },
+    {
+      "path": "data/tilesets/primary/building/palettes/05.pal",
+      "sha256": "c99d0e3d59bee789d9faa3fe28efeb8f134261f635e7e6b1dc35fc4d8e525f67",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/primary/building/palettes/05.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro_gym/palettes/06.pal",
+      "sha256": "2e267de16a04c20dc5486c969cdfa0cba2d0fd34524fb4e21b677c92cc73f3f8",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro_gym/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro_gym/palettes/07.pal",
+      "sha256": "a69a35a91269955441e129da866f2058857c89bff57d70bb1eb74fed0c2084ff",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro_gym/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro_gym/palettes/08.pal",
+      "sha256": "f53f69f8271f879a7e75f679c8eec56d380de7c213b61abf4d33c617f3465a7c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro_gym/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro_gym/palettes/09.pal",
+      "sha256": "870e2e864cc14d52ec559afbd0ae330f9891e791bad146d0bf93c2695c165fed",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro_gym/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro_gym/palettes/10.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro_gym/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro_gym/palettes/11.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro_gym/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro_gym/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro_gym/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro_gym/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro_gym/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro_gym/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro_gym/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rustboro_gym/palettes/15.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rustboro_gym/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/RustboroCity_Gym/map.bin",
+      "sha256": "34614016aaf5d34efa931d3a5df1041c19d61077fab17526f408137a11cdd6ac",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/RustboroCity_Gym/map.bin"
+    },
+    {
+      "path": "data/maps/Route116/map.json",
+      "sha256": "1b5dfe9feb2f098cd73e272510b89896c71ddecefe38e575cca71818531715f6",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route116/map.json"
+    },
+    {
+      "path": "data/layouts/Route116/map.bin",
+      "sha256": "c38a1213697a4029db23ead73551a25a5cff0a32460bf422f4bc4378f854a9c8",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route116/map.bin"
+    },
+    {
+      "path": "data/maps/RusturfTunnel/map.json",
+      "sha256": "ade833d8a4f0809628ab2f1ab4f17506880fb6fc27ce3dda5fb1524aea366d37",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/RusturfTunnel/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/rusturf_tunnel/tiles.png",
+      "sha256": "c6a645645b4fb43421b58a2d9880f7774447d22f1ba785d9628e20ed71a2f44e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rusturf_tunnel/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/rusturf_tunnel/metatiles.bin",
+      "sha256": "3b62a64d8428733340719003e96b35903ba6310a60679f1a191dd1a74a191842",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rusturf_tunnel/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/rusturf_tunnel/palettes/06.pal",
+      "sha256": "2e6caf39a7753a185f1b3895954b1639343b54062c7005af65ee42d034abe93e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rusturf_tunnel/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rusturf_tunnel/palettes/07.pal",
+      "sha256": "cf86ef282e5084336323da6164786aa511393940c154b7d3185c10b2e5f7f68a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rusturf_tunnel/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rusturf_tunnel/palettes/08.pal",
+      "sha256": "42f9082523ed0141e2da61e7446c46a4df4242dc4218c35942a27e08c0ab690c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rusturf_tunnel/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rusturf_tunnel/palettes/09.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rusturf_tunnel/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rusturf_tunnel/palettes/10.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rusturf_tunnel/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rusturf_tunnel/palettes/11.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rusturf_tunnel/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rusturf_tunnel/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rusturf_tunnel/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rusturf_tunnel/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rusturf_tunnel/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rusturf_tunnel/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rusturf_tunnel/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/rusturf_tunnel/palettes/15.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/rusturf_tunnel/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/RusturfTunnel/map.bin",
+      "sha256": "370e492002fed36b8e6bc5e80f7ebba325e68721534d986cae3c70b8f4ae3fe4",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/RusturfTunnel/map.bin"
+    },
+    {
+      "path": "data/maps/Route105/map.json",
+      "sha256": "ec12cf349f7c958dcfb6d7f932b2025ece5ed37bf6893172e5e8920329c1a2f4",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route105/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford/tiles.png",
+      "sha256": "f6550056c13ac5cc2082547ce834deddcd50624fd62cec61148db1b75698328b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford/metatiles.bin",
+      "sha256": "3d4ccda9e7c6c98098abcf5d7219aaafc1d938dfa59e8dc99ec3eb4ac4a3338b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford/palettes/06.pal",
+      "sha256": "b9e91cfec65fc4b43f24fee96d9214f95a44635df5a7eacae3cd7a7d06135164",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford/palettes/07.pal",
+      "sha256": "a39379cf4bfb806e895709180ba9c38a308b14baa879ab6b96fd77a59341f148",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford/palettes/08.pal",
+      "sha256": "7716608b64845c8d2f72a8797a86e354bc14a94e47a6fc525404930bba6ae59e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford/palettes/09.pal",
+      "sha256": "a2898b0413e24fd707bce2a1a254490906dbe02cbe2a2a20e3042d4d71927179",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford/palettes/10.pal",
+      "sha256": "10ad0ae7ee9fa57118ff98ee9cfdb9f14d4d448394585a2cfd2b6dc0278a6fee",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford/palettes/11.pal",
+      "sha256": "aa9a2cd12feeb04bd06c4008057d42880ebb2b81bd74e9b3ae8d0188e6b4765c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford/palettes/14.pal",
+      "sha256": "22e019c56ce1df2c8bd2e8065f92605370db814926ab3fb5df4ee8354fb33093",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/Route105/map.bin",
+      "sha256": "3426db0bbeca5baeb3971d5d60345400d01fff229a60c28ebe3745fd81558b14",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route105/map.bin"
+    },
+    {
+      "path": "data/maps/Route106/map.json",
+      "sha256": "6236f72add4c53f0c674b9c9fd8a1d22c5aa468fab70820442f2179da98aed01",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route106/map.json"
+    },
+    {
+      "path": "data/layouts/Route106/map.bin",
+      "sha256": "1b7db80391ceca412e992ad704ccfd8018d3d97a810d4a144033e1193ba67849",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route106/map.bin"
+    },
+    {
+      "path": "data/maps/DewfordTown/map.json",
+      "sha256": "8220ac4088ddebb37b3f6a695d42f99f7117c239a4b28cfa0931267c0f1c7f25",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/DewfordTown/map.json"
+    },
+    {
+      "path": "data/layouts/DewfordTown/map.bin",
+      "sha256": "f99942a2f630ca1fc16d7d84f7f831485934962c4477e8b1fa88cfbe30c61f74",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/DewfordTown/map.bin"
+    },
+    {
+      "path": "data/maps/DewfordTown_Gym/map.json",
+      "sha256": "2bf127803b6b5a856ba848cd7f36922a89a719cdf3ddeee67855ffb41f218a80",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/DewfordTown_Gym/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford_gym/tiles.png",
+      "sha256": "bf157351844b48832a5b140dd100205ebd4006c3692925f263f1808421edaeba",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford_gym/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford_gym/metatiles.bin",
+      "sha256": "a0bbe2bada66ec589bf9539db52c8c20a9022992ffccc7547391233302704543",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford_gym/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford_gym/palettes/06.pal",
+      "sha256": "34203a8836fb2e7850b76906895fcabe8d976e540c1377736f6a02f9f653cc4f",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford_gym/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford_gym/palettes/07.pal",
+      "sha256": "4adead2399aff8bf4df31115b2d9854f1d6e55378ec3bdf473f1467e94b92575",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford_gym/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford_gym/palettes/08.pal",
+      "sha256": "edde4e06b2c07cf3f8ccc7d14f1756f478c1206b6f8a9e81575a54df946dee5d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford_gym/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford_gym/palettes/09.pal",
+      "sha256": "870e2e864cc14d52ec559afbd0ae330f9891e791bad146d0bf93c2695c165fed",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford_gym/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford_gym/palettes/10.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford_gym/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford_gym/palettes/11.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford_gym/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford_gym/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford_gym/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford_gym/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford_gym/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford_gym/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford_gym/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/dewford_gym/palettes/15.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/dewford_gym/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/DewfordTown_Gym/map.bin",
+      "sha256": "b4b06558fc3ada623e51389ea679dae72c17cf8111b6054c7b2436a4dff09d9e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/DewfordTown_Gym/map.bin"
+    },
+    {
+      "path": "data/maps/GraniteCave_1F/map.json",
+      "sha256": "5ad0450ea4d4ae781d7df801fde9bac05087d1d6dfe468afaaaf263615a2a6c4",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/GraniteCave_1F/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/cave/tiles.png",
+      "sha256": "bcffd7ad24c8acb328cee23598dca4dadeb527299c76565e6a9d939e25e40c76",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/cave/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/cave/metatiles.bin",
+      "sha256": "fca8629264b6ff2324224864ed98d929cc5a93213a5a512a3798d144470e022b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/cave/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/cave/palettes/06.pal",
+      "sha256": "f0205efcdd74ead5efd49e4c6b3559cff92ade3010bce19a26882d0dd021867b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/cave/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/cave/palettes/07.pal",
+      "sha256": "1ef7bba40e42edc6b5bc2a158f9e05b326451f4e8b9508c88a8eb995c26e6a2e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/cave/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/cave/palettes/08.pal",
+      "sha256": "783ee9bcf2c7f7c9b499e056558a9c565d175e427fa84aefbd807ead3556aff7",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/cave/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/cave/palettes/09.pal",
+      "sha256": "88f80e16189766c18a56a2f922b6c9b0769a189f6612dce102d86dd0c32830e3",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/cave/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/cave/palettes/10.pal",
+      "sha256": "b9232607a4ed979438c6a7f2c8afdaa42def1f4ba9329604bb719040e647ee00",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/cave/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/cave/palettes/11.pal",
+      "sha256": "beae3a16a23dc84f8e99d1096221e7520d9316936c8f2088d8de20caf9c61afe",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/cave/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/cave/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/cave/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/cave/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/cave/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/cave/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/cave/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/cave/palettes/15.pal",
+      "sha256": "7da7df29a6a74d069b073c0e01f37bbb068ac33e48549db1eb8110c79cb1c2c1",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/cave/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/GraniteCave_1F/map.bin",
+      "sha256": "6e8e5420747a9e2c18c9ecc04e43e028cac70e6030a8015a52edcac739459bbf",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/GraniteCave_1F/map.bin"
+    },
+    {
+      "path": "data/maps/Route107/map.json",
+      "sha256": "1838b650ea57ac2f9fae5f5a9cc0602d3859503ba3ad3f9877fccc11a59899b3",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route107/map.json"
+    },
+    {
+      "path": "data/layouts/Route107/map.bin",
+      "sha256": "af88a3d526aa59d8f263514364c2ae76f333d3e0dc9222c3b1786f10f025e097",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route107/map.bin"
+    },
+    {
+      "path": "data/maps/Route108/map.json",
+      "sha256": "b2ecb8b34fa602bcd215c563bb7e422738c9c3c7091704ba858a79486b3d84f9",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route108/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/slateport/tiles.png",
+      "sha256": "a9f3d4b49fbf4f133ecffe88248235509ad5c155b55465231dfb44cb12562dbe",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/slateport/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/slateport/metatiles.bin",
+      "sha256": "438a0fdb3dcb3393b5bee30c2866b915a8f46b655912b2205c8f6758cfa0ddbb",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/slateport/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/slateport/palettes/06.pal",
+      "sha256": "5e68c04d088a0afa6cb3723eb018cea4a37fed9c48b24a8c92284cbdf8720e82",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/slateport/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/slateport/palettes/07.pal",
+      "sha256": "374df5421411b286bfb00e78f843f6eb07fd74321fdce2b7904e005536adedbc",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/slateport/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/slateport/palettes/08.pal",
+      "sha256": "c71971257ada385fbad29fe63143e29b67c940fcca3d78a0665e94a52f8826ae",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/slateport/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/slateport/palettes/09.pal",
+      "sha256": "900d1c2de30a522d7b521d24a1f21ccfbd18eb8906a7e35eb7e4c1f81e6e9e6e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/slateport/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/slateport/palettes/10.pal",
+      "sha256": "4086d408638041d4ab9947490cdf808196ada60ce2dafdc56deef0835705930b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/slateport/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/slateport/palettes/11.pal",
+      "sha256": "beb34af7c2de64ad2fee30210829ddc0a9b91a75bbe35023fffac1f2368b6fca",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/slateport/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/slateport/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/slateport/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/slateport/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/slateport/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/slateport/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/slateport/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/slateport/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/slateport/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/Route108/map.bin",
+      "sha256": "ce26f4514773299ca502927ce59fa0fc2b70aba91be665f56c3d3bc8aa0bf886",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route108/map.bin"
+    },
+    {
+      "path": "data/maps/Route109/map.json",
+      "sha256": "491911e4fac7cf4b31ba9ec43e3986dbe7d7657230a133b3ce8586509cab34ad",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route109/map.json"
+    },
+    {
+      "path": "data/layouts/Route109/map.bin",
+      "sha256": "4f6c0180928cdc3268eaef6331137696f24626c9e618361b937a1d0b9a664d23",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route109/map.bin"
+    },
+    {
+      "path": "data/maps/SlateportCity/map.json",
+      "sha256": "09e84e6a32f1ab831eef187356c2fc3ef4ba6e196f44753d59c04eca957b38cd",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/SlateportCity/map.json"
+    },
+    {
+      "path": "data/layouts/SlateportCity/map.bin",
+      "sha256": "7094d5feff9cdd39816b71b7aaa31cf9c099c0d06f0a85e9b048d3a801cec136",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/SlateportCity/map.bin"
+    },
+    {
+      "path": "data/maps/Route110/map.json",
+      "sha256": "9db58a604f4b1d2ff29cefd71dc64bbc9fdcf2111ced099f2e09be29bd804534",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route110/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville/tiles.png",
+      "sha256": "fc7ff5d72e303208245539379ba04f7f7169b402d064d9bcf9281d750098be31",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville/metatiles.bin",
+      "sha256": "cb89f9ae47ac21b01246a7ffedf69d26028dcaa0a75e453ec3841d40022bda89",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville/palettes/06.pal",
+      "sha256": "47a90e2d79e13a50a70fda5d9f9f7275610b095c8225d033b96b1a559002e441",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville/palettes/07.pal",
+      "sha256": "fe5cd8aa5a3dd27a42b32576eb0a5c3237b895a6cf3fa95ecbc1ea2a7f85682a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville/palettes/08.pal",
+      "sha256": "3a23a29951d057e18145236f5e9ced10f5c82b1d1ab058ff452c7c1428eac925",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville/palettes/09.pal",
+      "sha256": "1150b8c1dffc70ee9e90f085fc8046e0a19732cfec9ef8173e3960dc9a5af96d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville/palettes/10.pal",
+      "sha256": "1d845739821c260ea6b0cece7bdc66b10c7abc18806e2574b0e469e1ce504314",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville/palettes/11.pal",
+      "sha256": "50c8d452cdb2a46d68ccfa31f93c6629b9e625df5a294fca25c628c9c48e4c4b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville/palettes/12.pal",
+      "sha256": "d0b32115740edb692a91dce05818524593e33cc8d4e48f8fdee1ab731cd4d55f",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/Route110/map.bin",
+      "sha256": "53c4da783116c4b726989d9ebb872ee4cbfaea1e148b39a4e345471e60a3d6da",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route110/map.bin"
+    },
+    {
+      "path": "data/maps/Route103/map.json",
+      "sha256": "bd478d1cb62d54fe14f1f8d0c41e5809b208e953fba097afd2b9f1629e5d653c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route103/map.json"
+    },
+    {
+      "path": "data/layouts/Route103/map.bin",
+      "sha256": "e9acf129a6fc0bef6755e6be721887ddcddeb69fe968289d98135e9195a3d837",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route103/map.bin"
+    },
+    {
+      "path": "data/maps/MauvilleCity/map.json",
+      "sha256": "086e31cb9a0f80ca10c58faf92738f1746581a0943632e976cf48fa392104eca",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/MauvilleCity/map.json"
+    },
+    {
+      "path": "data/layouts/MauvilleCity/map.bin",
+      "sha256": "ec1e2a33d33024c4b029b11ca991bfeee25647e860209a0d9fb65ab3a7db8b68",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/MauvilleCity/map.bin"
+    },
+    {
+      "path": "data/maps/MauvilleCity_Gym/map.json",
+      "sha256": "7af7b1b03dcb9f6a988bfd9a784d3e275e7f0924d0e6f6f9935b286dcf3434e6",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/MauvilleCity_Gym/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville_gym/tiles.png",
+      "sha256": "8c12e588c9aeb4c7afe05632375c5e1b8b533a6d8b9c622260380ff5a5f137b5",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville_gym/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville_gym/metatiles.bin",
+      "sha256": "5b7cba0fc9f577ecbe2af7ed0a1ec3c9acd44b1ff36d0d39559bc6a534878ce7",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville_gym/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville_gym/palettes/06.pal",
+      "sha256": "341f8f5cfae34b68cbaf68c3e6f910ede4b5f7801dbc0084ce90c5e10c4a1551",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville_gym/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville_gym/palettes/07.pal",
+      "sha256": "d180c9d8e914195815eaec6e42b19f7a5b3cea305a8d5f31a3599270a14cf35c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville_gym/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville_gym/palettes/08.pal",
+      "sha256": "de542edd329d9a6a54e1ce53eb88550b43ffd034a09d91b0d8c7ae0c786beae8",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville_gym/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville_gym/palettes/09.pal",
+      "sha256": "40865870af20335232ab96b6d32dc39bb6b70f8d194397ef876ad58f037b12c5",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville_gym/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville_gym/palettes/10.pal",
+      "sha256": "de542edd329d9a6a54e1ce53eb88550b43ffd034a09d91b0d8c7ae0c786beae8",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville_gym/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville_gym/palettes/11.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville_gym/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville_gym/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville_gym/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville_gym/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville_gym/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville_gym/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville_gym/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mauville_gym/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mauville_gym/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/MauvilleCity_Gym/map.bin",
+      "sha256": "bde3a68a66cd1633838d4361d8439c155532d1666d4e8d33c065c2add372944f",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/MauvilleCity_Gym/map.bin"
+    },
+    {
+      "path": "data/maps/Route117/map.json",
+      "sha256": "17ac8608077d307cd12fd59eead5362021d92a8642cad9d3c17a72636ae3815d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route117/map.json"
+    },
+    {
+      "path": "data/layouts/Route117/map.bin",
+      "sha256": "ba053345af2fadd7d934f8b8d1c896c7b64de7da050a8f399756a682c18324b6",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route117/map.bin"
+    },
+    {
+      "path": "data/maps/Route111/map.json",
+      "sha256": "b67f107c8b1d2a893d8b9be5d7df5e3a57ee9b4b2db6bc9a63e5f11e67db400c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route111/map.json"
+    },
+    {
+      "path": "data/layouts/Route111/map.bin",
+      "sha256": "d25bb04ec8a68b82f4af9808974187335c67c17443b0b97c46296bd6f2abfd2a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route111/map.bin"
+    },
+    {
+      "path": "data/maps/Route112/map.json",
+      "sha256": "5e933051643357fce46bb380a4dec683be1da527dc355cb8570dca53dcda5008",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route112/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge/tiles.png",
+      "sha256": "fa144501b1ef85bd26f45480852bbb793433e88706b6a577bffb7974262dec4d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge/metatiles.bin",
+      "sha256": "a8302e5167fae8e69db4532a983f710f4cbfb669eb23aa1df59b5e2a39212e10",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge/palettes/06.pal",
+      "sha256": "d3ba03056a5261d0024dc397dc83fab15960302a95240a5a18640f092c5ec429",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge/palettes/07.pal",
+      "sha256": "74939d600e75d51549951fef82da1a807f7125642d7cef749accecbc8633f120",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge/palettes/08.pal",
+      "sha256": "adcae8e044a2359969d77b9c730c0ed560a8524f47c43c5dc022168ac6e4ce5d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge/palettes/09.pal",
+      "sha256": "355d8e9e5aefd262521caab61cfb278072df906732314079e41ce8cf2d61c39c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge/palettes/10.pal",
+      "sha256": "ab3ec1b475086712551f8a183bbc3692c990828c42d94bde1fb30169154c76b0",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge/palettes/11.pal",
+      "sha256": "d0dd2684c4021807fa5daeee5ff9ff9d4c51b3616fe1fadc224ef4569bd76fa7",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/Route112/map.bin",
+      "sha256": "f47781dfb67f0661cf8665c39fe7b6d41cde4a59db5652093336a9029dca10d3",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route112/map.bin"
+    },
+    {
+      "path": "data/maps/FieryPath/map.json",
+      "sha256": "bf653cd692bbbed0515763be02f2107c7f96e783f43a90a289b92d5a89ff9cc2",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/FieryPath/map.json"
+    },
+    {
+      "path": "data/layouts/FieryPath/map.bin",
+      "sha256": "696e312e961d5b6d7e904a4fdda7be2818a6119f0b21740ed546fdd82d42db16",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/FieryPath/map.bin"
+    },
+    {
+      "path": "data/maps/JaggedPass/map.json",
+      "sha256": "b204228bbc7d1ace64ba9eed17defba2dcc5f3fed188b5049c0f27aba14883aa",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/JaggedPass/map.json"
+    },
+    {
+      "path": "data/layouts/JaggedPass/map.bin",
+      "sha256": "912233ef593db8109d90c4777eb65c8171bbfd3d3c7e2d713cb7f2969a35aa15",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/JaggedPass/map.bin"
+    },
+    {
+      "path": "data/maps/LavaridgeTown/map.json",
+      "sha256": "9d81860e58517e6f7860f09bddea8b9134852c1bebfa1917411293a4ef247f4c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/LavaridgeTown/map.json"
+    },
+    {
+      "path": "data/layouts/LavaridgeTown/map.bin",
+      "sha256": "a1a2850c714eb3da1fd532b2c1dfd80f45d1c6d3a52fd23fe0f0e17547c90be5",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/LavaridgeTown/map.bin"
+    },
+    {
+      "path": "data/maps/LavaridgeTown_Gym_1F/map.json",
+      "sha256": "cbf2b1d344279b5fd9f43ad350df899eec2e15a52960ee48023941867834aaac",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/LavaridgeTown_Gym_1F/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge_gym/tiles.png",
+      "sha256": "5ca0679985a631315054483045712c79ff97e100da71fbc8002384aaa98185d2",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge_gym/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge_gym/metatiles.bin",
+      "sha256": "c0f01513c6cb47961e505d1834221604798a2cebc9bee6cd5af5f9964f988ccc",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge_gym/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge_gym/palettes/06.pal",
+      "sha256": "f3303a8db39c13a44a60fe8519ca2df89a06846c0a06c8585e5ca6458903dcf3",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge_gym/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge_gym/palettes/07.pal",
+      "sha256": "dcd180ef831c209b5f74e36d99f7c8cec16fa7949c34acbbcbabb10c1ccc0ae5",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge_gym/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge_gym/palettes/08.pal",
+      "sha256": "d79f9b2a314f763704ef6973d954a2934bbbc1d47e31815ac9633f9521a237db",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge_gym/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge_gym/palettes/09.pal",
+      "sha256": "53eb1584dc7abbf32eecd05529b8f7517228ca901f2700447c29e6af7df835f8",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge_gym/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge_gym/palettes/10.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge_gym/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge_gym/palettes/11.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge_gym/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge_gym/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge_gym/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge_gym/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge_gym/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge_gym/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge_gym/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lavaridge_gym/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lavaridge_gym/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/LavaridgeTown_Gym_1F/map.bin",
+      "sha256": "7e802f74bd6b0e527c0322200d55c50532be0e2b3ec29ed2f9aeecc92ab27af9",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/LavaridgeTown_Gym_1F/map.bin"
+    },
+    {
+      "path": "data/maps/Route113/map.json",
+      "sha256": "61f8187babe350821ad8c165226fb8ff3688dc885f1e39e6cd970c56854fac4d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route113/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/fallarbor/tiles.png",
+      "sha256": "8ef07535b1fa52f2dd4ad76d8131d8087a08c9a504671e1914fdd2baf3683995",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fallarbor/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/fallarbor/metatiles.bin",
+      "sha256": "5dfb07863ac871defebf2f2302e06ff4d542f0b72b5fec63da663293a0ed6da8",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fallarbor/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/fallarbor/palettes/06.pal",
+      "sha256": "253883bd6cd274820313cb90331bbb9ecb719065996696fae6d174dd5a2a7cd1",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fallarbor/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fallarbor/palettes/07.pal",
+      "sha256": "170066d770a9e7ec6d5cde37a69d4c4151c2ee78a047acf146124d8f4b812631",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fallarbor/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fallarbor/palettes/08.pal",
+      "sha256": "015ef54cc5f6ff2ecf41d891b9e4036d071d2b4d67de0abee0f516440e54a66a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fallarbor/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fallarbor/palettes/09.pal",
+      "sha256": "4d384849f2b3fc1d72060bda026c7fa71f094d370ccbf2c79337d53dfc3ea543",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fallarbor/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fallarbor/palettes/10.pal",
+      "sha256": "a12734d98b6804ecefdab082c3ed7735517256e3dfdb0bae18e447176110aae2",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fallarbor/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fallarbor/palettes/11.pal",
+      "sha256": "a3202cb0944118052dcfb41b85daa9274f5fd95920e44f5f3af9784efe640bf4",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fallarbor/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fallarbor/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fallarbor/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fallarbor/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fallarbor/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fallarbor/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fallarbor/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fallarbor/palettes/15.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fallarbor/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/Route113/map.bin",
+      "sha256": "17f3dcc5809540d6e99068c980c019f4a67241e1fea276714d2f5f9b9689ee6b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route113/map.bin"
+    },
+    {
+      "path": "data/maps/Route114/map.json",
+      "sha256": "33d58b138f17894ca603d5f67ed2829cb9f5ae9eda73bb0619857aadd7f93230",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route114/map.json"
+    },
+    {
+      "path": "data/layouts/Route114/map.bin",
+      "sha256": "2b2c0d6a1bc47c172448db6a9231522d5716d5272ac827dd0fbd23f9798d88d7",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route114/map.bin"
+    },
+    {
+      "path": "data/maps/MeteorFalls_B1F_2R/map.json",
+      "sha256": "e1f24b70f5c1ae107ec2263ab7800b96038b6c1dccb9599c6861e2e6a2a49033",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/MeteorFalls_B1F_2R/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/meteor_falls/tiles.png",
+      "sha256": "524f2154f9fa11f7079bed466e12352fb925f620108ea4cbbebf0cdb553e4e30",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/meteor_falls/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/meteor_falls/metatiles.bin",
+      "sha256": "7accff93cdd27499777d1cb9fee6f6d57921108deada2e8c834a4569f70e8399",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/meteor_falls/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/meteor_falls/palettes/06.pal",
+      "sha256": "14a59ef47315d2eb47c988b61a85a32b6c031ceea2390978d1c517ee2093ad69",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/meteor_falls/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/meteor_falls/palettes/07.pal",
+      "sha256": "47c1611013b433e1b833bb5fc15904825bc62c62047b2162bc4b21556d94c5e8",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/meteor_falls/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/meteor_falls/palettes/08.pal",
+      "sha256": "e9536c55b6240bffbdb334456d1b2b46faaac51f1aa573776bafbc8e6e7e1b47",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/meteor_falls/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/meteor_falls/palettes/09.pal",
+      "sha256": "8b29f9ebb19f6139176fdb631243250b6c205aef92b374f24574e919c6c58191",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/meteor_falls/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/meteor_falls/palettes/10.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/meteor_falls/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/meteor_falls/palettes/11.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/meteor_falls/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/meteor_falls/palettes/12.pal",
+      "sha256": "303816f5562b6a10a3d72f285e3cd73e2ec3b5a983a88c91590614aae2fc8102",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/meteor_falls/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/meteor_falls/palettes/13.pal",
+      "sha256": "590a4f5f23bfbc479bc35b68dc0f802c5c02b466f568efa0ceede214579f42ff",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/meteor_falls/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/meteor_falls/palettes/14.pal",
+      "sha256": "b43c189d4a2713a092f3e903e76e2c6d6fa718913b60f3f9816cdebadd14051a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/meteor_falls/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/meteor_falls/palettes/15.pal",
+      "sha256": "b5bbdc927011dbc435682226307a27f7b79cc6d70f6351819ef0753472545c2c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/meteor_falls/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/MeteorFalls_B1F_2R/map.bin",
+      "sha256": "f450f74e7a3a1a3ba693bdcd646b098bc3cf2a95b58de871e37d2c40de84bf23",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/MeteorFalls_B1F_2R/map.bin"
+    },
+    {
+      "path": "data/maps/Route115/map.json",
+      "sha256": "ba9968d8ae79bc999d5c2b807c6bf70e388524bc9e364ee38783572036ebbce6",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route115/map.json"
+    },
+    {
+      "path": "data/layouts/Route115/map.bin",
+      "sha256": "5c7cc1c25391885af12d40f67c08e2cb04a9984bf2b7d9a604855d1e85ba10fc",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route115/map.bin"
+    },
+    {
+      "path": "data/maps/PetalburgCity_Gym/map.json",
+      "sha256": "a99a35b91e701a64e70f59a988a97816f57b6b4c4c6fd1705d67cfec37fb015e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/PetalburgCity_Gym/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg_gym/tiles.png",
+      "sha256": "ee354ec7d4db935ed8a5a30035e2a1e16133a27d3320b6db611453d55bc89c2b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg_gym/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg_gym/metatiles.bin",
+      "sha256": "82dd758064a1aa7dc4f6b49094ab07781594d7fa7dfed58511c2127eabe377dc",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg_gym/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg_gym/palettes/06.pal",
+      "sha256": "cd459fc0d1f36dfaf0663ea27a39e1aa79aa5497bc7780d4ac81ba49914f4837",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg_gym/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg_gym/palettes/07.pal",
+      "sha256": "45d9c9a29de6771d6051a3b7b45b91ff467edf85285210dd4e43d49a540cf62b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg_gym/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg_gym/palettes/08.pal",
+      "sha256": "ba74065c7e958b8e8ff62bf32a3045ecadd8c4f8abd26eb94544068b105fcf1e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg_gym/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg_gym/palettes/09.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg_gym/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg_gym/palettes/10.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg_gym/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg_gym/palettes/11.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg_gym/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg_gym/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg_gym/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg_gym/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg_gym/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg_gym/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg_gym/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/petalburg_gym/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/petalburg_gym/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/PetalburgCity_Gym/map.bin",
+      "sha256": "b75cd4f08b42faf760a95d2610fa8be868e47d37eb8d0c55ab6724ffc45883db",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/PetalburgCity_Gym/map.bin"
+    },
+    {
+      "path": "data/maps/Route118/map.json",
+      "sha256": "d01e13a672111a8074fd9220d66bdebe97fedd4e25281c970d73ea8bb983c117",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route118/map.json"
+    },
+    {
+      "path": "data/layouts/Route118/map.bin",
+      "sha256": "09f14c4e289b4bbd0629b475564a30e8528458666ee01886479a932604b14c6d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route118/map.bin"
+    },
+    {
+      "path": "data/maps/Route119/map.json",
+      "sha256": "9650ad4b2284dd2b48894818b21ad91acc27647f4d3ec2ed6de6d62516a1faac",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route119/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree/tiles.png",
+      "sha256": "d366e2c756a226d916b010e2027f851ac912ed43d418e4e5efb419b7cf03fe15",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree/metatiles.bin",
+      "sha256": "6b2cca5405514a7c69ad65575ead55ea69d2936bf6a9925ffad8db32c80e06b0",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree/palettes/06.pal",
+      "sha256": "7a1f5c1a1a30d0a92e46108d84de3108af0eea7808a7793dc342794a3b79265d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree/palettes/07.pal",
+      "sha256": "7a1f5c1a1a30d0a92e46108d84de3108af0eea7808a7793dc342794a3b79265d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree/palettes/08.pal",
+      "sha256": "594316a68b40f800d41c27ab62089155bcec94cde88899ecea0053dca903722f",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree/palettes/09.pal",
+      "sha256": "8754ad0b52b1846f710c0a163f51bbb3c98a494f97096901d83b79714b07407e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree/palettes/10.pal",
+      "sha256": "062f09cf13cac2c1f8ff624e207fa2d3d022d01d0101ef5c2989613db325d1ae",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree/palettes/11.pal",
+      "sha256": "aa7f36d14b53cf738a6f04b1cdf1993d82ad5baf70e57454df2541dbba51d5f6",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree/palettes/12.pal",
+      "sha256": "7a1f5c1a1a30d0a92e46108d84de3108af0eea7808a7793dc342794a3b79265d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree/palettes/13.pal",
+      "sha256": "804001ff750f57b3f7170a863f06e86f2b460fb9b53eacef438c83fc14a624cd",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree/palettes/14.pal",
+      "sha256": "7a1f5c1a1a30d0a92e46108d84de3108af0eea7808a7793dc342794a3b79265d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/Route119/map.bin",
+      "sha256": "f6c948a0fb90925afce408b4bf1742ba56e9e6c95ffb899a348d563d1ba5f47d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route119/map.bin"
+    },
+    {
+      "path": "data/maps/Route120/map.json",
+      "sha256": "8c46d32905904c3c0e37fb8b768e4c496c6894a46e06a31b547c977ee1f21883",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route120/map.json"
+    },
+    {
+      "path": "data/layouts/Route120/map.bin",
+      "sha256": "5a05035e557bc5aa82a66e5817708a6e4d280731938f6b2840eef3a90cae4818",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route120/map.bin"
+    },
+    {
+      "path": "data/maps/Route121/map.json",
+      "sha256": "b28f7d5a1193144e24e568f500b3bfa34f3c1e3fd99eddc6d98f02ec73ff5d04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route121/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/lilycove/tiles.png",
+      "sha256": "b25529a506feb24b7c04af6b9e4ad38e7c88d67ac2e630984f75f9b41af82024",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lilycove/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/lilycove/metatiles.bin",
+      "sha256": "cb7b2efc00894275b76699be43f3215ee0a89cc129a16fe22cffc9cef30d0868",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lilycove/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/lilycove/palettes/06.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lilycove/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lilycove/palettes/07.pal",
+      "sha256": "e24f118fbb08f7d3bb88ff26dc46b78328680646d134ed2183dc290125a63874",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lilycove/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lilycove/palettes/08.pal",
+      "sha256": "80800c96c3c97036176a71fb013ac77e53f7d26047a91bc80fb6f5eab409682a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lilycove/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lilycove/palettes/09.pal",
+      "sha256": "c3e783f3dad19a02031be98f1cd33077a6ef84adc32c46a3789fdbf767c120a1",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lilycove/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lilycove/palettes/10.pal",
+      "sha256": "7e17452792474c02994aee640e9129dbd3536007083c6d51efdb75b2314a5a96",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lilycove/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lilycove/palettes/11.pal",
+      "sha256": "b94b89a50285290cd437592d3da37ac722d4acf1e04f36cbd038ab14f0193994",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lilycove/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lilycove/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lilycove/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lilycove/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lilycove/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lilycove/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lilycove/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/lilycove/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/lilycove/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/Route121/map.bin",
+      "sha256": "d12a569334aa635dcedd83b2ffb19ea49b034a26ad57aa21a6383c84122e4efa",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route121/map.bin"
+    },
+    {
+      "path": "data/maps/FortreeCity/map.json",
+      "sha256": "05c2f36faa50184b34ba2314ccc5026599e9d39d52077b1d5c2428cf26bef241",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/FortreeCity/map.json"
+    },
+    {
+      "path": "data/layouts/FortreeCity/map.bin",
+      "sha256": "af2689cf610f5dcc6d1c2967a093d199d9a77b722cd0f8a677b9bc1299a9da94",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/FortreeCity/map.bin"
+    },
+    {
+      "path": "data/maps/FortreeCity_Gym/map.json",
+      "sha256": "3e01027ebdc02779667b52d39315c47f436a0d2bc7aa3d15a19c52f53a449452",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/FortreeCity_Gym/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree_gym/tiles.png",
+      "sha256": "7c7b830e94c1b0112ad7beff3abbca19e99ff3b066e30ff63c644733f04c0eb1",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree_gym/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree_gym/metatiles.bin",
+      "sha256": "6b546c1a6f35596bddcff5e69545851a35257e61dfb22766c0d6aba82eab82d1",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree_gym/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree_gym/palettes/06.pal",
+      "sha256": "5d3145778e94ea2c052718c4ab238e36106e7491d6fb26d8b8a5cf4ae8bc9d20",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree_gym/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree_gym/palettes/07.pal",
+      "sha256": "35730de032cd69906e386ed0d9e910e147340cf1d1700f54b866b043ae42e7d9",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree_gym/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree_gym/palettes/08.pal",
+      "sha256": "edde4e06b2c07cf3f8ccc7d14f1756f478c1206b6f8a9e81575a54df946dee5d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree_gym/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree_gym/palettes/09.pal",
+      "sha256": "edde4e06b2c07cf3f8ccc7d14f1756f478c1206b6f8a9e81575a54df946dee5d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree_gym/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree_gym/palettes/10.pal",
+      "sha256": "edde4e06b2c07cf3f8ccc7d14f1756f478c1206b6f8a9e81575a54df946dee5d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree_gym/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree_gym/palettes/11.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree_gym/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree_gym/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree_gym/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree_gym/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree_gym/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree_gym/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree_gym/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/fortree_gym/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/fortree_gym/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/FortreeCity_Gym/map.bin",
+      "sha256": "650a69e942297e0bb4f35256f819a51cbb75778299368c684340167a49d2b7fb",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/FortreeCity_Gym/map.bin"
+    },
+    {
+      "path": "data/maps/SafariZone_South/map.json",
+      "sha256": "915de548b8b5f0dddd5224455ac174ed18334b4dbd135c23424650bd48fa5d35",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/SafariZone_South/map.json"
+    },
+    {
+      "path": "data/layouts/SafariZone_South/map.bin",
+      "sha256": "f58a8e3051e0af06e90f4323340aaa9dbb4545720a1032bba31f8e20e183c738",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/SafariZone_South/map.bin"
+    },
+    {
+      "path": "data/maps/Route122/map.json",
+      "sha256": "8d0ffc43e90ff62f63320d7f92b92fd6eb75871faf5d74f2035ff31f69bf3154",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route122/map.json"
+    },
+    {
+      "path": "data/layouts/Route122/map.bin",
+      "sha256": "ae966105f4ec3b21aeb164719f77c28870b49f1ad004af4090570b8bf0156544",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route122/map.bin"
+    },
+    {
+      "path": "data/maps/MtPyre_1F/map.json",
+      "sha256": "0f87133fd376306abb94e5513a1493a2e1747f42c388b77d3b9122d3cd537f31",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/MtPyre_1F/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/facility/tiles.png",
+      "sha256": "a79c07790ceeef9e257f8aecc43f001de3b9cbbf3efec44b59e344ac5cda9244",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/facility/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/facility/metatiles.bin",
+      "sha256": "a10a62da7662d4beca3f6fb4a196ebf6151cc54187b69582325813bb5412c9ab",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/facility/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/facility/palettes/06.pal",
+      "sha256": "2f2599bead856703209253ae5168ee161e5a8f66a2c489eb2277ef1c2af8e02c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/facility/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/facility/palettes/07.pal",
+      "sha256": "c165e160372c247d2b3229dd91f4c5e93049aaa2c20ed8ec88746913e3f4f65d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/facility/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/facility/palettes/08.pal",
+      "sha256": "61bd59e6ee96a3745d97887276ded7c775bd5e707e284dc987a8b1323a1344de",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/facility/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/facility/palettes/09.pal",
+      "sha256": "df7a69ac9d58c562296c7335c386239dd42a5e197302526e47fb588d59bffee9",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/facility/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/facility/palettes/10.pal",
+      "sha256": "2dd460ca1dcbf23f68115c73cc519914821b9989bab9d18829aea5dcdaa6a978",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/facility/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/facility/palettes/11.pal",
+      "sha256": "0a559f6e9bb4cbee973468c197b06cd037ce895aab8500ed24e76220f34e66ae",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/facility/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/facility/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/facility/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/facility/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/facility/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/facility/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/facility/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/facility/palettes/15.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/facility/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/MtPyre_1F/map.bin",
+      "sha256": "09813771e6a2e2ceeca7eece958783aea04e620022d81b44b10f5e7b70b45753",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/MtPyre_1F/map.bin"
+    },
+    {
+      "path": "data/maps/Route123/map.json",
+      "sha256": "84de2f7830e408d5fefb08ac63582e440d5d8b8d9826ccc9c58db766af8dd804",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route123/map.json"
+    },
+    {
+      "path": "data/layouts/Route123/map.bin",
+      "sha256": "18ac219841ec9d2213a788cff291087d81266e8baf8c12e1b8bf5d918d4dc26e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route123/map.bin"
+    },
+    {
+      "path": "data/maps/LilycoveCity/map.json",
+      "sha256": "66023f4f76ef25110320c6d9deded15941e168d286daaf3aaa9da2a8b582794e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/LilycoveCity/map.json"
+    },
+    {
+      "path": "data/layouts/LilycoveCity/map.bin",
+      "sha256": "39f4fd5da845b8cd987a28f0e7df5938c7eeb08db118e171d521102b6c0c3f62",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/LilycoveCity/map.bin"
+    },
+    {
+      "path": "data/maps/Route124/map.json",
+      "sha256": "f181ec372af206de25c2d971f5dfce80eee6c2de15ef13ef777e98b4df6b925a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route124/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep/tiles.png",
+      "sha256": "3f63a395dda3d4e790b4f2d038828d2e49ec871244d40e13647a6f59548e95a7",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep/metatiles.bin",
+      "sha256": "87d4aabd02bfa3209e8a0199a63dc82abf958f892d3191a550105b4863c65f70",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep/palettes/06.pal",
+      "sha256": "dc27805ba5e8346ba440cfe3406911cdbd3ff9e7bd19c5a208812005b4e5c06a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep/palettes/07.pal",
+      "sha256": "e11f3454914f2bcb87346085cc171d4b24523d99a5e016a819d23d0e97fec20a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep/palettes/08.pal",
+      "sha256": "b696d9ef09b264dfe812f0b9b097f52ab6446829fa200668aef5d0c3a85ebdc5",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep/palettes/09.pal",
+      "sha256": "6d6b6c6516dea7b3facb8d729ca4031a3bfabd0b73f576731e45b9bdae055a39",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep/palettes/10.pal",
+      "sha256": "ed16dd7ce41b7cc3724762423aa0c8e95f51ed670a04e6ec1ff8eea63c6957a6",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep/palettes/11.pal",
+      "sha256": "05f21503b670670a05f1aa49b7d85f8b667326d92772c06bdbb2261687e9f0ce",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/Route124/map.bin",
+      "sha256": "f0cd92f35880a375cf452fd149f04bd8031d4141d9a10de97fedaaae83c56aad",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route124/map.bin"
+    },
+    {
+      "path": "data/maps/Route125/map.json",
+      "sha256": "f0acb746ca0b5544cf2cdea9a7ef24bedb83e4d28331902e349ff56612558c8f",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route125/map.json"
+    },
+    {
+      "path": "data/layouts/Route125/map.bin",
+      "sha256": "4edacf0c5d0ed044b9a265615742186db1c09db559707db4bef81c1aedd9827c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route125/map.bin"
+    },
+    {
+      "path": "data/maps/ShoalCave_LowTideStairsRoom/map.json",
+      "sha256": "d32f5c86c5ff2985021af7299916d4f4a84de45b01a3b044ab16f1afb66a4b8b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/ShoalCave_LowTideStairsRoom/map.json"
+    },
+    {
+      "path": "data/layouts/ShoalCave_LowTideStairsRoom/map.bin",
+      "sha256": "87456aa7cfc5a8f7e4837ee454b389d7970dae30741f36943fa0643c0d78f661",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/ShoalCave_LowTideStairsRoom/map.bin"
+    },
+    {
+      "path": "data/maps/MossdeepCity/map.json",
+      "sha256": "fda5544ee758bd5cec94849632f7ad759d341c6fda8651e6d9867326254ca502",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/MossdeepCity/map.json"
+    },
+    {
+      "path": "data/layouts/MossdeepCity/map.bin",
+      "sha256": "88f9f45d569efcd7a5323b64172a223c252082f7d550fce64d3f125a7505f185",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/MossdeepCity/map.bin"
+    },
+    {
+      "path": "data/maps/MossdeepCity_Gym/map.json",
+      "sha256": "b3befcab8e8f232b83e71a159de9265289222e196bd2ecae9f73fa95720d98a3",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/MossdeepCity_Gym/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep_gym/tiles.png",
+      "sha256": "8aacbe322df2881d9ee4b490001abe45ddf091a6fb94cd8a23a1ffbb1ed209c1",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep_gym/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep_gym/metatiles.bin",
+      "sha256": "3f9700c924a1b96530aa6a1dbee90627a558628748eea3d962a1a550a8ff30b7",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep_gym/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep_gym/palettes/06.pal",
+      "sha256": "d750205c5338a7448eaa389488c81d860d85e5607416c256ca523f9adfa70123",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep_gym/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep_gym/palettes/07.pal",
+      "sha256": "274157b227f97e3c982603af3e464a497c8a1fe971ec66c598a9ff01ea4d08ee",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep_gym/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep_gym/palettes/08.pal",
+      "sha256": "462911438e4744b918dfbdc053b2da0f34d86033646ad0526db4639da3ce9679",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep_gym/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep_gym/palettes/09.pal",
+      "sha256": "870e2e864cc14d52ec559afbd0ae330f9891e791bad146d0bf93c2695c165fed",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep_gym/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep_gym/palettes/10.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep_gym/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep_gym/palettes/11.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep_gym/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep_gym/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep_gym/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep_gym/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep_gym/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep_gym/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep_gym/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mossdeep_gym/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mossdeep_gym/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/MossdeepCity_Gym/map.bin",
+      "sha256": "d527223d0fb51bf2ce6526c18f6f9d93741a957c4c88b1bc5357c6f27d7ddc1a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/MossdeepCity_Gym/map.bin"
+    },
+    {
+      "path": "data/maps/Route126/map.json",
+      "sha256": "6ac4550f4d24869abce87d434d4140e0c95e6dc703ae4b968b179f6dbeff52a9",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route126/map.json"
+    },
+    {
+      "path": "data/layouts/Route126/map.bin",
+      "sha256": "f82e44e744e9135417778d9ce02b39d12d050ba8e6033b5891956a3dffbbb082",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route126/map.bin"
+    },
+    {
+      "path": "data/maps/SootopolisCity/map.json",
+      "sha256": "a52d1e949c4960259b58f8934e6764add6951000ba41ce1442a677359a6c9e00",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/SootopolisCity/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis/tiles.png",
+      "sha256": "171e251331a1b7217bfd4f54ff5a9f32b09e04ae11246928be55af2120af3146",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis/metatiles.bin",
+      "sha256": "5d0dc0306fd154d8359fe88ac5add512f289bb9bfd0c5a57e800ebd13bf799ee",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis/palettes/06.pal",
+      "sha256": "2e1c7706247d5a569382bd122b35fe60738de0f40be390e67eca602c9d6ab771",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis/palettes/07.pal",
+      "sha256": "d49162e4022000a5419fcf239e8b973cec4c9012d99cf399275b7dd6b7409524",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis/palettes/08.pal",
+      "sha256": "7635d86a75c52660c1df162ebd5bdb519bf41e52c15fe4f3cb3dba95247ba6c3",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis/palettes/09.pal",
+      "sha256": "47aeb7f97bbc6ccd2ef0d9f315bbc93e5be0d1f7606c3cb27f3973d9d1058dfa",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis/palettes/10.pal",
+      "sha256": "14acbc08b0bae93c7bc7597cf5b9675318ce9a4ce8fdec1162f6c7fda772b69a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis/palettes/11.pal",
+      "sha256": "b867a79fb7814230a64bdaf3874d0844b55887c08ffdbf17795e3d903ae4641e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/SootopolisCity/map.bin",
+      "sha256": "620c9c896617640b73595ea98d32d68b8eb0e850ea681c7b2f51f30b8f43fe49",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/SootopolisCity/map.bin"
+    },
+    {
+      "path": "data/maps/SootopolisCity_Gym_1F/map.json",
+      "sha256": "1aed3ac263e26614fe73ea346fe112a7c36e2c16afb4b0ac4207bca99692a132",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/SootopolisCity_Gym_1F/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis_gym/tiles.png",
+      "sha256": "b38cc400a195d4bdad3e426b9ec314ebc2819f41d537280e92a0e200e6693184",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis_gym/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis_gym/metatiles.bin",
+      "sha256": "5c11d45aa88de0c838ac5f135a6f6ff01cbc85382661d934247cbf2d85ec0ef4",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis_gym/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis_gym/palettes/06.pal",
+      "sha256": "e8fc03133f48252e7ddfc5baca90379b3da4a6b9295c7ca9741f59d19daaa080",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis_gym/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis_gym/palettes/07.pal",
+      "sha256": "0c6b987fed11bd608071e9023e468a422d58cd08dc54608d77edfdf98f557fd1",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis_gym/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis_gym/palettes/08.pal",
+      "sha256": "74493116f5a3e3ea80acbbddc669f059971cb5ee2f0e551fbb327afa076e5247",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis_gym/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis_gym/palettes/09.pal",
+      "sha256": "421fc530082b8c70c46c3460d0d61b3f7cefa4de587d9280ae961f2dddb374fc",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis_gym/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis_gym/palettes/10.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis_gym/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis_gym/palettes/11.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis_gym/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis_gym/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis_gym/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis_gym/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis_gym/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis_gym/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis_gym/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sootopolis_gym/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/sootopolis_gym/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/SootopolisCity_Gym_1F/map.bin",
+      "sha256": "cf87d29377201dd2f825131db2e0fe06af1bb3a720e3dcb3f99077ac97169469",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/SootopolisCity_Gym_1F/map.bin"
+    },
+    {
+      "path": "data/maps/CaveOfOrigin_Entrance/map.json",
+      "sha256": "c1ad15c416c36f5e8caecd592814acf77bc0decdc6c1f3be0d6c4dccf3b375a0",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/CaveOfOrigin_Entrance/map.json"
+    },
+    {
+      "path": "data/layouts/CaveOfOrigin_Entrance/map.bin",
+      "sha256": "f6bb03799af733775c31fb06bf10a00a61e9146460e95998fbbae448e9dfa290",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/CaveOfOrigin_Entrance/map.bin"
+    },
+    {
+      "path": "data/maps/Route127/map.json",
+      "sha256": "dd97b00a67b3bc852359997223a2a30787de18b41e1652dfa911bb661b789168",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route127/map.json"
+    },
+    {
+      "path": "data/layouts/Route127/map.bin",
+      "sha256": "b56a8c342a119a825518e6c14d47d63b4fb72374096567cf9a64cf7d6ef7ca19",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route127/map.bin"
+    },
+    {
+      "path": "data/maps/Route128/map.json",
+      "sha256": "d24ca27ff9e0103afb8d0a9829019097f6fcfea0e8884e2fffb89cfcc71b9d5d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route128/map.json"
+    },
+    {
+      "path": "data/layouts/Route128/map.bin",
+      "sha256": "f954f50b0996ca4c6be9c64ec1ac1a9660a50ed2e3dc554613293bde47ba422e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route128/map.bin"
+    },
+    {
+      "path": "data/maps/SeafloorCavern_Room1/map.json",
+      "sha256": "bb475b8a9859cc171aac8d9c31b2527eee3dbbc7085eed8e07b65b1cf6a120ac",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/SeafloorCavern_Room1/map.json"
+    },
+    {
+      "path": "data/layouts/SeafloorCavern_Room1/map.bin",
+      "sha256": "80dd58d40696d3e2285014597f0416c358b3f43c964f25cd35f49d46f55525b1",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/SeafloorCavern_Room1/map.bin"
+    },
+    {
+      "path": "data/maps/Route129/map.json",
+      "sha256": "cc3794ed331aee68511fc4ee741afa98b04f1441e53ba8464ac16093212d5bf7",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route129/map.json"
+    },
+    {
+      "path": "data/layouts/Route129/map.bin",
+      "sha256": "8f2667270702eb34efa808dbdafbee4d677e25bb2d89c24b51e577457f1011b6",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route129/map.bin"
+    },
+    {
+      "path": "data/maps/Route130/map.json",
+      "sha256": "1a3dff7b4f3ac3d9fa7d80edfa5793aab1e298e0a37b58fbd678690f88bd662b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route130/map.json"
+    },
+    {
+      "path": "data/layouts/Route130/map.bin",
+      "sha256": "17b985fa2c35ccafd4c15cbb3ac99c2170fb9b5ec50b0a7526e6ab72d2eb1f51",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route130/map.bin"
+    },
+    {
+      "path": "data/maps/Route131/map.json",
+      "sha256": "913932c86c127e1fe069b3a7e32002bb2a0224ab5d57535423ea92d472d6aac6",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route131/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/pacifidlog/tiles.png",
+      "sha256": "dff974fbb000493c23e62ab8b05c8d194e01ff1722f30e8d1d697311fe3c5a97",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/pacifidlog/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/pacifidlog/metatiles.bin",
+      "sha256": "7c1fcf52791c7db043b1e295890d285105970a091045a6f5d8870df6f0d403ce",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/pacifidlog/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/pacifidlog/palettes/06.pal",
+      "sha256": "a86d8a5ee420b2b551ddc33c8b368bc563bedfa77d97c2a00670649bbb9075b1",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/pacifidlog/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/pacifidlog/palettes/07.pal",
+      "sha256": "cd04c8f8ff3241ff48a814683b0d8100c4921c2e6116715af0fa5092eacbff63",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/pacifidlog/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/pacifidlog/palettes/08.pal",
+      "sha256": "06175487eae631b3e01b30a14ec0a61895c4134c8d7170d9c78ee935cf5057ea",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/pacifidlog/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/pacifidlog/palettes/09.pal",
+      "sha256": "2ec80c40468a19dcefc34c7f2290898d8b1842dc1bb3dd78f84ee4ef8d63e82f",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/pacifidlog/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/pacifidlog/palettes/10.pal",
+      "sha256": "97e91dd4447b77ad7279aa6d5924055186291b24adb3ffe61780b3785f0db532",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/pacifidlog/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/pacifidlog/palettes/11.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/pacifidlog/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/pacifidlog/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/pacifidlog/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/pacifidlog/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/pacifidlog/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/pacifidlog/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/pacifidlog/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/pacifidlog/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/pacifidlog/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/Route131/map.bin",
+      "sha256": "f37c7300b40969630c780319814cd875f8aad346423be9818a76c6c32e7779d9",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route131/map.bin"
+    },
+    {
+      "path": "data/maps/SkyPillar_1F/map.json",
+      "sha256": "f61d51d2831fbfebca9d425c5e73c08555284e8929de2f5cb38b4f9dbb5b20d3",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/SkyPillar_1F/map.json"
+    },
+    {
+      "path": "data/layouts/SkyPillar_1F/map.bin",
+      "sha256": "356bb1cc03ab7cf37f5336c17696403b1fd638ded96b258a20d817f8ce730bdb",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/SkyPillar_1F/map.bin"
+    },
+    {
+      "path": "data/maps/Route132/map.json",
+      "sha256": "bb5c6072f7ba4ef570748887deaa199cbe0ef3bb7e43bc35ca5f49eeb240b6bd",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route132/map.json"
+    },
+    {
+      "path": "data/layouts/Route132/map.bin",
+      "sha256": "8b93fce8aa8111d6d117c0f0fcf35acbcc4ee87ec0ecfbf9c7b181d4894f338b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route132/map.bin"
+    },
+    {
+      "path": "data/maps/Route133/map.json",
+      "sha256": "69f0dd46ecf65505679ed64eccdb5cd4cc79abd38255e14d0d5fc8f8cbab3456",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route133/map.json"
+    },
+    {
+      "path": "data/layouts/Route133/map.bin",
+      "sha256": "c638698574ccacfe01c6b87cf57a602b756341216cec4130b788719e94edd5d3",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route133/map.bin"
+    },
+    {
+      "path": "data/maps/Route134/map.json",
+      "sha256": "fc6b9f8055daa23484e5d7afb3455a66dce06f0138f1b6f72dfe5afbb406e61f",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/Route134/map.json"
+    },
+    {
+      "path": "data/layouts/Route134/map.bin",
+      "sha256": "2a6662269fb0472a8df1401c36adb0437b053bce7156d251d75e46f8dbcf3237",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/Route134/map.bin"
+    },
+    {
+      "path": "data/maps/PacifidlogTown/map.json",
+      "sha256": "f6c02a6c4debc102f6a3d83abf88b8a56179b2f15f97223443cfc303365fea93",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/PacifidlogTown/map.json"
+    },
+    {
+      "path": "data/layouts/PacifidlogTown/map.bin",
+      "sha256": "f08d44b94a8599621be642381b7f6a74aa7f33efa72c24a4ba92bac3fe79bdf8",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/PacifidlogTown/map.bin"
+    },
+    {
+      "path": "data/maps/AbandonedShip_Deck/map.json",
+      "sha256": "9a360c317104066b17a35e8723325657bd746edd4ed4f3f5088510b3a99f6c6d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/AbandonedShip_Deck/map.json"
+    },
+    {
+      "path": "data/layouts/AbandonedShip_Deck/map.bin",
+      "sha256": "81b00f52675c10479807e362e4f13bb486ae17074f88435badec024d957efc0f",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/AbandonedShip_Deck/map.bin"
+    },
+    {
+      "path": "data/maps/VictoryRoad_1F/map.json",
+      "sha256": "8d0e5656222769b6944b5bcc3eeac6b212015d2743d86f0b1e8a4b6b2c05a982",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/VictoryRoad_1F/map.json"
+    },
+    {
+      "path": "data/layouts/VictoryRoad_1F/map.bin",
+      "sha256": "b100693756672442b3f583a8886950d07b68bac1b6eafe07a2b5fe721d1c484e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/VictoryRoad_1F/map.bin"
+    },
+    {
+      "path": "data/maps/EverGrandeCity/map.json",
+      "sha256": "ae120c94d4f0d2d211805c9c311f988d62623784f3eaeae5214360c05b57cdbd",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/EverGrandeCity/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/ever_grande/tiles.png",
+      "sha256": "1367852246aaeabf31c7e4570282abba464c7f5ecda35f04969ed7dcd2d5a38a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/ever_grande/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/ever_grande/metatiles.bin",
+      "sha256": "1ddaa7ac17c3c2aedafc2ae887828bc1267ec3491dc5fab88080a252019813a8",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/ever_grande/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/ever_grande/palettes/06.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/ever_grande/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/ever_grande/palettes/07.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/ever_grande/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/ever_grande/palettes/08.pal",
+      "sha256": "a0dfeeee7f36f6a4d5953acfa58605daf762d30719cae80ef9268707ff37431a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/ever_grande/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/ever_grande/palettes/09.pal",
+      "sha256": "e356bcaad063beebf37f1d3b900f8682d9dedec143de791fbdd323c1cad5bc26",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/ever_grande/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/ever_grande/palettes/10.pal",
+      "sha256": "dcd2a4c3a881b99b7a2b8f5f21cbf517bac2109c477cfe5d40d2098d05874e74",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/ever_grande/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/ever_grande/palettes/11.pal",
+      "sha256": "c110088281b1378ab9fb5767ef548e164205e6c21b907d503001cb4a6356cbcf",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/ever_grande/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/ever_grande/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/ever_grande/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/ever_grande/palettes/13.pal",
+      "sha256": "9a2471e019e8cb5b3c714faa28a43be498a19ebee710ebf0aa6cbc9b0f37e3f3",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/ever_grande/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/ever_grande/palettes/14.pal",
+      "sha256": "22e019c56ce1df2c8bd2e8065f92605370db814926ab3fb5df4ee8354fb33093",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/ever_grande/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/ever_grande/palettes/15.pal",
+      "sha256": "1579046ed0c59dcfa931c6d4b181f363f714dd2127fc04f960f74be95287195b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/ever_grande/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/EverGrandeCity/map.bin",
+      "sha256": "65fe6682e18c1befab20f007b86811bc5cde2346ded25dd908cc15757ce17d1c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/EverGrandeCity/map.bin"
+    },
+    {
+      "path": "data/maps/NewMauville_Inside/map.json",
+      "sha256": "9b9d08ee4fe6b30e948397d7e0d3341d1323907e030c8b12eb6f0489dfb28da8",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/NewMauville_Inside/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/bike_shop/tiles.png",
+      "sha256": "ab3ff2ee543b48c3c41b8d9245c4a180528bd7385ac805288b244f3388c32ddb",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/bike_shop/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/bike_shop/metatiles.bin",
+      "sha256": "49fab80e1417749353c7661af98a76244c54249f2b7914fe1764d7b63cf6b614",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/bike_shop/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/bike_shop/palettes/06.pal",
+      "sha256": "5d84a1b9345dcd3218898e008651a8974191e6efc47ff7ecffba2dcecb1c7983",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/bike_shop/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/bike_shop/palettes/07.pal",
+      "sha256": "f7fb98be3c0dda2d863b844f34cd573509c77b4b15c322b6527d38c41d7be869",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/bike_shop/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/bike_shop/palettes/08.pal",
+      "sha256": "60975cc8bc5d4d53d5caec5c782cac275cb6a52e17d781c0f5da3019056411b8",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/bike_shop/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/bike_shop/palettes/09.pal",
+      "sha256": "904ecf23dff2a094f5da2ef6f23d686a69f721fc1e28da58565fd16bc5af74ce",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/bike_shop/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/bike_shop/palettes/10.pal",
+      "sha256": "9d8f879de2288def3edfdefe3630ebeeaf85441e61182b2aa577ae4989a0f670",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/bike_shop/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/bike_shop/palettes/11.pal",
+      "sha256": "d98efc29061720d432938766ad152b34a8df62f087c5ce56844c068a72467b09",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/bike_shop/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/bike_shop/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/bike_shop/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/bike_shop/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/bike_shop/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/bike_shop/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/bike_shop/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/bike_shop/palettes/15.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/bike_shop/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/NewMauville_Inside/map.bin",
+      "sha256": "a037e53327c05e96978eb19ebf4cd629fadf51f67697925aeae6ef930b80ff9d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/NewMauville_Inside/map.bin"
+    },
+    {
+      "path": "data/maps/MagmaHideout_1F/map.json",
+      "sha256": "9ee0a44d0178f2603fd56b899a11a2f21f893a0c11cbe780df3204a0f11c3118",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/MagmaHideout_1F/map.json"
+    },
+    {
+      "path": "data/layouts/MagmaHideout_1F/map.bin",
+      "sha256": "5b0b99ed326ba904628936f2d342ab59e3712e9d8915c299008722579d98f5e5",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/MagmaHideout_1F/map.bin"
+    },
+    {
+      "path": "data/maps/MirageTower_1F/map.json",
+      "sha256": "c89733cde9ae4890707ef92615e66061a2dfdb42cb6bddf43e65c9baa529eccb",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/MirageTower_1F/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/mirage_tower/tiles.png",
+      "sha256": "52740770fa3c512d8c03570cb4bf50784b6597315cb526dd0ae8dff0799c219c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mirage_tower/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/mirage_tower/metatiles.bin",
+      "sha256": "f974d7fa5de9e791426956ddabff22960771cea5057530365ae3ebccc05b12e0",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mirage_tower/metatiles.bin"
+    },
+    {
+      "path": "data/tilesets/secondary/mirage_tower/palettes/06.pal",
+      "sha256": "42df72f492bde5e15d0def5a04032cfe35e1c839b22e70ee61032095143211e6",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mirage_tower/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mirage_tower/palettes/07.pal",
+      "sha256": "1ef7bba40e42edc6b5bc2a158f9e05b326451f4e8b9508c88a8eb995c26e6a2e",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mirage_tower/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mirage_tower/palettes/08.pal",
+      "sha256": "783ee9bcf2c7f7c9b499e056558a9c565d175e427fa84aefbd807ead3556aff7",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mirage_tower/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mirage_tower/palettes/09.pal",
+      "sha256": "88f80e16189766c18a56a2f922b6c9b0769a189f6612dce102d86dd0c32830e3",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mirage_tower/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mirage_tower/palettes/10.pal",
+      "sha256": "b9232607a4ed979438c6a7f2c8afdaa42def1f4ba9329604bb719040e647ee00",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mirage_tower/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mirage_tower/palettes/11.pal",
+      "sha256": "beae3a16a23dc84f8e99d1096221e7520d9316936c8f2088d8de20caf9c61afe",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mirage_tower/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mirage_tower/palettes/12.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mirage_tower/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mirage_tower/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mirage_tower/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mirage_tower/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mirage_tower/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/mirage_tower/palettes/15.pal",
+      "sha256": "7da7df29a6a74d069b073c0e01f37bbb068ac33e48549db1eb8110c79cb1c2c1",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/tilesets/secondary/mirage_tower/palettes/15.pal"
+    },
+    {
+      "path": "data/layouts/MirageTower_1F/map.bin",
+      "sha256": "6fc5563d85e936bbe8f692b1dbbc6c6cafbc7460234c53dc9040abeb47ac093d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/MirageTower_1F/map.bin"
+    },
+    {
+      "path": "data/maps/DesertUnderpass/map.json",
+      "sha256": "21a9eb52878ba946f60e8253cb7e3a36f7ce02cc8f1baafba5171ff7b6d60853",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/DesertUnderpass/map.json"
+    },
+    {
+      "path": "data/layouts/DesertUnderpass/map.bin",
+      "sha256": "cc35ef51eb4fd1f14ad65ea02a81b8118a1191006e70d46261f0eb766e5289b1",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/DesertUnderpass/map.bin"
+    },
+    {
+      "path": "data/maps/ArtisanCave_B1F/map.json",
+      "sha256": "14202aa6cf9c790eaab45c3f0177de1481c44b69c8031b136d4350b1eed720ac",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/ArtisanCave_B1F/map.json"
+    },
+    {
+      "path": "data/layouts/ArtisanCave_B1F/map.bin",
+      "sha256": "852d2f50cee68af7fcba76fd02acfa9e0d66b5ff146bda987b977bb2a2072e63",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/ArtisanCave_B1F/map.bin"
+    },
+    {
+      "path": "data/maps/AlteringCave/map.json",
+      "sha256": "5d91b9d8d86a698b177a69a3e64c49906ac060c70aa22ad90bb8f7f72941a76c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/maps/AlteringCave/map.json"
+    },
+    {
+      "path": "data/layouts/AlteringCave/map.bin",
+      "sha256": "51fab8b4622ddd10f45814a2210b7d3c9836020edee71d51002c03c4d107b5e9",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/data/layouts/AlteringCave/map.bin"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hoenn-littleroot-town",
+      "sourceMap": "LittlerootTown",
+      "path": "emerald/scenes/hoenn-littleroot-town.png",
+      "crop": {
+        "x": 0,
+        "y": 80,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "7d2ad4ddc3e77fa945bf0583e1c3d363384fd778964261a25062ca8db0543b45"
+    },
+    {
+      "id": "hoenn-route-101",
+      "sourceMap": "Route101",
+      "path": "emerald/scenes/hoenn-route-101.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "82c492c22a6f89abca9e28c55697007a46b848af7d0ad3cb5835dc435a3b5423"
+    },
+    {
+      "id": "hoenn-oldale-town",
+      "sourceMap": "OldaleTown",
+      "path": "emerald/scenes/hoenn-oldale-town.png",
+      "crop": {
+        "x": 0,
+        "y": 48,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "805fff576984a51aa77dcb2ac554c7993af01dd09de4246c6d54853a58944d33"
+    },
+    {
+      "id": "hoenn-route-102",
+      "sourceMap": "Route102",
+      "path": "emerald/scenes/hoenn-route-102.png",
+      "crop": {
+        "x": 384,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "a9d3d0314fb24a9f9dc7d36aea574541e807897a42784a939d3928f74f2ea70e"
+    },
+    {
+      "id": "hoenn-petalburg-city",
+      "sourceMap": "PetalburgCity",
+      "path": "emerald/scenes/hoenn-petalburg-city.png",
+      "crop": {
+        "x": 128,
+        "y": 48,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "ab6dc4e7d92290ca2c11cf678952a8c58927ba4620cbb96086957e092fad320f"
+    },
+    {
+      "id": "hoenn-route-104",
+      "sourceMap": "Route104",
+      "path": "emerald/scenes/hoenn-route-104.png",
+      "crop": {
+        "x": 80,
+        "y": 176,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "a111fc14b9ca1ab343739bcd739653667585067159abe99501ba6b621b83a79f"
+    },
+    {
+      "id": "hoenn-petalburg-woods",
+      "sourceMap": "PetalburgWoods",
+      "path": "emerald/scenes/hoenn-petalburg-woods.png",
+      "crop": {
+        "x": 0,
+        "y": 48,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "9f881c69c16780d2dbfc590c742bc576edd3c75a0dd26be7c8449e1ffa8811cd"
+    },
+    {
+      "id": "hoenn-rustboro-city",
+      "sourceMap": "RustboroCity",
+      "path": "emerald/scenes/hoenn-rustboro-city.png",
+      "crop": {
+        "x": 0,
+        "y": 512,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "8975a66ed514962d2b34acd857f3552e60b5e26e7e84f702c668bc4406855829"
+    },
+    {
+      "id": "rustboro-gym",
+      "sourceMap": "RustboroCity_Gym",
+      "path": "emerald/scenes/rustboro-gym.png",
+      "crop": {
+        "x": 0,
+        "y": 16,
+        "width": 176,
+        "height": 106
+      },
+      "sha256": "7f7c399311e6f7382f4d93986112499e37f5e53509d0452166f15c358e9d7bb7"
+    },
+    {
+      "id": "hoenn-route-116",
+      "sourceMap": "Route116",
+      "path": "emerald/scenes/hoenn-route-116.png",
+      "crop": {
+        "x": 528,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "0359f4ef872abe8b4b224d74faa034257266980f3bab08733f61ca0de1bd1d87"
+    },
+    {
+      "id": "hoenn-rusturf-tunnel",
+      "sourceMap": "RusturfTunnel",
+      "path": "emerald/scenes/hoenn-rusturf-tunnel.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "c56064ec3cff0da369e2eddfc8cc200c222de6ac4b2c7f3269ea1462c34563c0"
+    },
+    {
+      "id": "hoenn-route-105",
+      "sourceMap": "Route105",
+      "path": "emerald/scenes/hoenn-route-105.png",
+      "crop": {
+        "x": 192,
+        "y": 544,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "796baf3e2b61f6538cf58c29e8dbd0a3ebd974c468beb01202953c2690459472"
+    },
+    {
+      "id": "hoenn-route-106",
+      "sourceMap": "Route106",
+      "path": "emerald/scenes/hoenn-route-106.png",
+      "crop": {
+        "x": 640,
+        "y": 96,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "8ad8e45bbe06275465cce53aa02b58785bda7af6a024501c52add594be787ce8"
+    },
+    {
+      "id": "hoenn-dewford-town",
+      "sourceMap": "DewfordTown",
+      "path": "emerald/scenes/hoenn-dewford-town.png",
+      "crop": {
+        "x": 0,
+        "y": 64,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "5d62cefeace71cb1ea359f4132651585cfb8197784fd5a09c40c99f367ca52df"
+    },
+    {
+      "id": "dewford-gym",
+      "sourceMap": "DewfordTown_Gym",
+      "path": "emerald/scenes/dewford-gym.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 288,
+        "height": 173
+      },
+      "sha256": "3835d39d64fc0437b0d5a89d960dba102b120857b51e56f4d33e02bff233da39"
+    },
+    {
+      "id": "hoenn-granite-cave",
+      "sourceMap": "GraniteCave_1F",
+      "path": "emerald/scenes/hoenn-granite-cave.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "2f1801450c812f9b17b48f944dd950300901ba013c02cbf046c8cfaf50e31521"
+    },
+    {
+      "id": "hoenn-route-107",
+      "sourceMap": "Route107",
+      "path": "emerald/scenes/hoenn-route-107.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "014b8605045065ee5b6587241f5d3dd09bc50985350e612fcdac6ba46c4072c1"
+    },
+    {
+      "id": "hoenn-route-108",
+      "sourceMap": "Route108",
+      "path": "emerald/scenes/hoenn-route-108.png",
+      "crop": {
+        "x": 192,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "643882da0de578cceebc0d1d7fd055eb7cedea63ee0bd483d44ca035572e8df2"
+    },
+    {
+      "id": "hoenn-route-109",
+      "sourceMap": "Route109",
+      "path": "emerald/scenes/hoenn-route-109.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "30f410b6a8b52cf9e5be880e131539dba67fae7dcc540bd99a304e0ec6e1fc44"
+    },
+    {
+      "id": "hoenn-slateport-city",
+      "sourceMap": "SlateportCity",
+      "path": "emerald/scenes/hoenn-slateport-city.png",
+      "crop": {
+        "x": 80,
+        "y": 400,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "e6f3f3494990410d2c59c1787efe6d5842252d74683d88d9c7710af32984aa51"
+    },
+    {
+      "id": "hoenn-route-110",
+      "sourceMap": "Route110",
+      "path": "emerald/scenes/hoenn-route-110.png",
+      "crop": {
+        "x": 0,
+        "y": 928,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "f1c7bace27d69bfda253f09e698ccdb8acbdc01b54e056acffa38966161da43f"
+    },
+    {
+      "id": "hoenn-route-103",
+      "sourceMap": "Route103",
+      "path": "emerald/scenes/hoenn-route-103.png",
+      "crop": {
+        "x": 128,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "3b71a42b244dd16472a2381cb4520c1084c54dca65d9fd49fc21781445486587"
+    },
+    {
+      "id": "hoenn-mauville-city",
+      "sourceMap": "MauvilleCity",
+      "path": "emerald/scenes/hoenn-mauville-city.png",
+      "crop": {
+        "x": 96,
+        "y": 48,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "22c693a71fc10c0fe5e688ed3909337b477167b1fa6b6b010319efc430d9f52d"
+    },
+    {
+      "id": "mauville-gym",
+      "sourceMap": "MauvilleCity_Gym",
+      "path": "emerald/scenes/mauville-gym.png",
+      "crop": {
+        "x": 0,
+        "y": 112,
+        "width": 160,
+        "height": 96
+      },
+      "sha256": "d46298076b31d113041135809b9c98f02b87ef4a7dd4fc40c0ae0bb6140920a5"
+    },
+    {
+      "id": "hoenn-route-117",
+      "sourceMap": "Route117",
+      "path": "emerald/scenes/hoenn-route-117.png",
+      "crop": {
+        "x": 528,
+        "y": 32,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "b62f06b82c65ecf4f417944e8f1ae876f9359a28c85fdd9d338a917e4950ae7d"
+    },
+    {
+      "id": "hoenn-route-111",
+      "sourceMap": "Route111",
+      "path": "emerald/scenes/hoenn-route-111.png",
+      "crop": {
+        "x": 208,
+        "y": 1648,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "42f3b815161836b167271b738bd5e09ce21e2d316fd89a0f3fc4f75ff495e27b"
+    },
+    {
+      "id": "hoenn-route-112",
+      "sourceMap": "Route112",
+      "path": "emerald/scenes/hoenn-route-112.png",
+      "crop": {
+        "x": 272,
+        "y": 416,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "2f0e85a682dca46cba34a1c12380f986fbbeec846683443e0f91440a699bd8f0"
+    },
+    {
+      "id": "hoenn-fiery-path",
+      "sourceMap": "FieryPath",
+      "path": "emerald/scenes/hoenn-fiery-path.png",
+      "crop": {
+        "x": 112,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "c9c24e1891b8e619203d17f04fcd2821ee2a43814dfe20b6c4166883ff41adb5"
+    },
+    {
+      "id": "hoenn-jagged-pass",
+      "sourceMap": "JaggedPass",
+      "path": "emerald/scenes/hoenn-jagged-pass.png",
+      "crop": {
+        "x": 0,
+        "y": 224,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "4911ffaf777bc89a185830155dfe9873b1708e4699250b2ec84da66617747e61"
+    },
+    {
+      "id": "hoenn-lavaridge-town",
+      "sourceMap": "LavaridgeTown",
+      "path": "emerald/scenes/hoenn-lavaridge-town.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "a099248d7b76ecbc3e741971abd1f9c07d7703abeca506ffa40d4311ccbdaa23"
+    },
+    {
+      "id": "lavaridge-gym",
+      "sourceMap": "LavaridgeTown_Gym_1F",
+      "path": "emerald/scenes/lavaridge-gym.png",
+      "crop": {
+        "x": 0,
+        "y": 96,
+        "width": 272,
+        "height": 163
+      },
+      "sha256": "5cfcdf0675fdb6d0f7a3a19bd79423f617daba4a48fe93ca23cea4fdd73ceff5"
+    },
+    {
+      "id": "hoenn-route-113",
+      "sourceMap": "Route113",
+      "path": "emerald/scenes/hoenn-route-113.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "29fbc832cbd7098f3c885ec173aa57d476284d120b35144e0af9dde2659f1ed5"
+    },
+    {
+      "id": "hoenn-route-114",
+      "sourceMap": "Route114",
+      "path": "emerald/scenes/hoenn-route-114.png",
+      "crop": {
+        "x": 192,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "ce5feb34ff104d40462a8e2b0755546686a85ac8a6996e0b82869412ca5aad4e"
+    },
+    {
+      "id": "hoenn-meteor-falls",
+      "sourceMap": "MeteorFalls_B1F_2R",
+      "path": "emerald/scenes/hoenn-meteor-falls.png",
+      "crop": {
+        "x": 0,
+        "y": 160,
+        "width": 176,
+        "height": 106
+      },
+      "sha256": "82688dae256dea78eefe87e4bb1a1476e229c02e8d45314103df9334db3185cc"
+    },
+    {
+      "id": "hoenn-route-115",
+      "sourceMap": "Route115",
+      "path": "emerald/scenes/hoenn-route-115.png",
+      "crop": {
+        "x": 208,
+        "y": 688,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "8f361ded5d5b4f8952edc13e355b28a7cd9d13ede8f5252cbb0fb210c5fd175d"
+    },
+    {
+      "id": "petalburg-gym",
+      "sourceMap": "PetalburgCity_Gym",
+      "path": "emerald/scenes/petalburg-gym.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 144,
+        "height": 86
+      },
+      "sha256": "2addd74a9cc4a32959c105d250af87a234b7ae834654c4abf7de9e30f707d426"
+    },
+    {
+      "id": "hoenn-route-118",
+      "sourceMap": "Route118",
+      "path": "emerald/scenes/hoenn-route-118.png",
+      "crop": {
+        "x": 0,
+        "y": 96,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "0fc34316e87c49344063a72dfbdcc58c7e73347a3901e1692e414352906e5d7c"
+    },
+    {
+      "id": "hoenn-route-119",
+      "sourceMap": "Route119",
+      "path": "emerald/scenes/hoenn-route-119.png",
+      "crop": {
+        "x": 128,
+        "y": 304,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "fa7486f5b8ad3eaf0dc0c941f7dc5980e87b941d295c1a3dd6f0c8e59f22c271"
+    },
+    {
+      "id": "hoenn-route-120",
+      "sourceMap": "Route120",
+      "path": "emerald/scenes/hoenn-route-120.png",
+      "crop": {
+        "x": 304,
+        "y": 1232,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "abb3c728f77883085891df08de279d1e99efcd0a7b719e43fe09bfb6e804b14b"
+    },
+    {
+      "id": "hoenn-route-121",
+      "sourceMap": "Route121",
+      "path": "emerald/scenes/hoenn-route-121.png",
+      "crop": {
+        "x": 272,
+        "y": 48,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "37ce1ba364dc3b9e10eba1755febcc77de437417137cda952f9c482b931c0e29"
+    },
+    {
+      "id": "hoenn-fortree-city",
+      "sourceMap": "FortreeCity",
+      "path": "emerald/scenes/hoenn-fortree-city.png",
+      "crop": {
+        "x": 0,
+        "y": 16,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "698d288f8a29bec494e0827716fefffcc4a9e65761aaee65389a528a9138abf6"
+    },
+    {
+      "id": "fortree-gym",
+      "sourceMap": "FortreeCity_Gym",
+      "path": "emerald/scenes/fortree-gym.png",
+      "crop": {
+        "x": 0,
+        "y": 16,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "3eda08a4cb33b2cfd9ad2573679262ea4333e2b3a05beb4ea93e9c12e9df2ec6"
+    },
+    {
+      "id": "hoenn-safari-zone",
+      "sourceMap": "SafariZone_South",
+      "path": "emerald/scenes/hoenn-safari-zone.png",
+      "crop": {
+        "x": 208,
+        "y": 352,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "84a933dc537e4d1a5f57bb74aa300c9b61769d448847042489892149ba56504f"
+    },
+    {
+      "id": "hoenn-route-122",
+      "sourceMap": "Route122",
+      "path": "emerald/scenes/hoenn-route-122.png",
+      "crop": {
+        "x": 48,
+        "y": 448,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "8b1c1c2ba928c75acb390bf27d7c0ee8f03c2ea50f9cb92f5bd0f6eabf82701e"
+    },
+    {
+      "id": "hoenn-mt-pyre",
+      "sourceMap": "MtPyre_1F",
+      "path": "emerald/scenes/hoenn-mt-pyre.png",
+      "crop": {
+        "x": 32,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "2503ee01448d6a753075a261120a182a01fb2c0128d16ac90140ca1d6d723194"
+    },
+    {
+      "id": "hoenn-route-123",
+      "sourceMap": "Route123",
+      "path": "emerald/scenes/hoenn-route-123.png",
+      "crop": {
+        "x": 240,
+        "y": 16,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "f30974a2229b51c2bec5ffd33b74ec1d59ab31f4a4501b9c7ed4f9cc3fa58a8d"
+    },
+    {
+      "id": "hoenn-lilycove-city",
+      "sourceMap": "LilycoveCity",
+      "path": "emerald/scenes/hoenn-lilycove-city.png",
+      "crop": {
+        "x": 192,
+        "y": 16,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "cb6fb56665f65ebf5218acb7b4d3f074b3c57f28639d5f47420d4b3b0ec98f74"
+    },
+    {
+      "id": "hoenn-route-124",
+      "sourceMap": "Route124",
+      "path": "emerald/scenes/hoenn-route-124.png",
+      "crop": {
+        "x": 896,
+        "y": 592,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "37a151b2cd861ec671f3583db264e341f2e2537a94e73e73ddf20836422724a0"
+    },
+    {
+      "id": "hoenn-route-125",
+      "sourceMap": "Route125",
+      "path": "emerald/scenes/hoenn-route-125.png",
+      "crop": {
+        "x": 592,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "f905e46a2543cf25f9e6a095052213fd2f16d68a45f1f2bb6b7b8006d2ad9f8e"
+    },
+    {
+      "id": "hoenn-shoal-cave",
+      "sourceMap": "ShoalCave_LowTideStairsRoom",
+      "path": "emerald/scenes/hoenn-shoal-cave.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "2fdcc13d6b93546c5ffcacb8af56b0e5d6d9fc66f73de15834d23f614f04c3af"
+    },
+    {
+      "id": "hoenn-mossdeep-city",
+      "sourceMap": "MossdeepCity",
+      "path": "emerald/scenes/hoenn-mossdeep-city.png",
+      "crop": {
+        "x": 320,
+        "y": 208,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "5fd81469d4f3b16052d0a215f026139afca488755d5cf20fa6c9e213c3c17ca9"
+    },
+    {
+      "id": "mossdeep-gym",
+      "sourceMap": "MossdeepCity_Gym",
+      "path": "emerald/scenes/mossdeep-gym.png",
+      "crop": {
+        "x": 48,
+        "y": 384,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "6e819f09e52128b33315cf0f6afb71c2afa8a98e856ee223abd2488fa898ccaa"
+    },
+    {
+      "id": "hoenn-route-126",
+      "sourceMap": "Route126",
+      "path": "emerald/scenes/hoenn-route-126.png",
+      "crop": {
+        "x": 416,
+        "y": 512,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "5e966c3f1fe82ce546daeedf7e2be44544bad14863f2a44d7fb630b48f26de8f"
+    },
+    {
+      "id": "hoenn-sootopolis-city",
+      "sourceMap": "SootopolisCity",
+      "path": "emerald/scenes/hoenn-sootopolis-city.png",
+      "crop": {
+        "x": 576,
+        "y": 464,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "afa71a7d05529c46491c08d7482ba5881cb21dbaa7982d5e5d0e71f3d21f2530"
+    },
+    {
+      "id": "sootopolis-gym",
+      "sourceMap": "SootopolisCity_Gym_1F",
+      "path": "emerald/scenes/sootopolis-gym.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 272,
+        "height": 163
+      },
+      "sha256": "866c7095d52e5b604db1738298f01d683f4578f9f307687f8306e36a9c2fb1ff"
+    },
+    {
+      "id": "hoenn-cave-of-origin",
+      "sourceMap": "CaveOfOrigin_Entrance",
+      "path": "emerald/scenes/hoenn-cave-of-origin.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 304,
+        "height": 182
+      },
+      "sha256": "ae09bfa4e89f6359dedb9369da8d2f9cf90b4abb6ea6614d24e8e39e83e1777e"
+    },
+    {
+      "id": "hoenn-route-127",
+      "sourceMap": "Route127",
+      "path": "emerald/scenes/hoenn-route-127.png",
+      "crop": {
+        "x": 720,
+        "y": 400,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "2b002c3b39aa4c837c07215a3cf07cba2f55029b65f793912ac3d6e4c399a455"
+    },
+    {
+      "id": "hoenn-route-128",
+      "sourceMap": "Route128",
+      "path": "emerald/scenes/hoenn-route-128.png",
+      "crop": {
+        "x": 432,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "5eb5db26e2630fc0e1062d6b257412bc5738491167bb75218a089e8deedbb935"
+    },
+    {
+      "id": "hoenn-seafloor-cavern",
+      "sourceMap": "SeafloorCavern_Room1",
+      "path": "emerald/scenes/hoenn-seafloor-cavern.png",
+      "crop": {
+        "x": 0,
+        "y": 32,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "cc2a9569e0969dfcdb1b053d63b427c18162b35d8969296df40faadb361f0700"
+    },
+    {
+      "id": "hoenn-route-129",
+      "sourceMap": "Route129",
+      "path": "emerald/scenes/hoenn-route-129.png",
+      "crop": {
+        "x": 160,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "0cf612dd7a8551dc773cde810a05d6569d29346f4d2f4d17e19c886bdc9fdc94"
+    },
+    {
+      "id": "hoenn-route-130",
+      "sourceMap": "Route130",
+      "path": "emerald/scenes/hoenn-route-130.png",
+      "crop": {
+        "x": 112,
+        "y": 16,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "bffb51a4166e8e293bad7d03f48ec3d83d7cc245cc261728a14e53fd5053f16b"
+    },
+    {
+      "id": "hoenn-route-131",
+      "sourceMap": "Route131",
+      "path": "emerald/scenes/hoenn-route-131.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "035c705b7fd25ebe384af36735c5968a08d49e3536ce52d009a20d9abda6cd72"
+    },
+    {
+      "id": "hoenn-sky-pillar",
+      "sourceMap": "SkyPillar_1F",
+      "path": "emerald/scenes/hoenn-sky-pillar.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 224,
+        "height": 134
+      },
+      "sha256": "4d81dcc1e33ec084eb3c1cc080968109fa80ea40d68bbba2d0848cdbc6336d8e"
+    },
+    {
+      "id": "hoenn-route-132",
+      "sourceMap": "Route132",
+      "path": "emerald/scenes/hoenn-route-132.png",
+      "crop": {
+        "x": 544,
+        "y": 416,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "d5ab8753cc29657a1ca4fa62377456724de589a978d5d44d6457fd51059147cd"
+    },
+    {
+      "id": "hoenn-route-133",
+      "sourceMap": "Route133",
+      "path": "emerald/scenes/hoenn-route-133.png",
+      "crop": {
+        "x": 272,
+        "y": 96,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "1c96e5abc3920dd8117763352c6c77e2eb6d0e83a50a8aad9cb4bd56857602c5"
+    },
+    {
+      "id": "hoenn-route-134",
+      "sourceMap": "Route134",
+      "path": "emerald/scenes/hoenn-route-134.png",
+      "crop": {
+        "x": 704,
+        "y": 192,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "c509fb82abb3eee5394a8afb874c4794a49430ef8d02480d9623848e672e298e"
+    },
+    {
+      "id": "hoenn-pacifidlog-town",
+      "sourceMap": "PacifidlogTown",
+      "path": "emerald/scenes/hoenn-pacifidlog-town.png",
+      "crop": {
+        "x": 0,
+        "y": 64,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "4ab2fe00ff411f0bb76f8a795873ea380dee41f391ce58f6d9e08fa06f31c3ae"
+    },
+    {
+      "id": "hoenn-abandoned-ship",
+      "sourceMap": "AbandonedShip_Deck",
+      "path": "emerald/scenes/hoenn-abandoned-ship.png",
+      "crop": {
+        "x": 0,
+        "y": 112,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "091b7b685af1ae79382d948619fe7793dfa5e756bec38375b0a51ffda8c07ba1"
+    },
+    {
+      "id": "hoenn-victory-road",
+      "sourceMap": "VictoryRoad_1F",
+      "path": "emerald/scenes/hoenn-victory-road.png",
+      "crop": {
+        "x": 0,
+        "y": 96,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "5b06c403314890fe20fbc627dd49204441174e87300b8d50dcac5a50d7ba58af"
+    },
+    {
+      "id": "hoenn-pokemon-league",
+      "sourceMap": "EverGrandeCity",
+      "path": "emerald/scenes/hoenn-pokemon-league.png",
+      "crop": {
+        "x": 96,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "5d8d4d5df33b929edfc02965654a028f48a024012e6993e94f5129d07c2679df"
+    },
+    {
+      "id": "hoenn-new-mauville",
+      "sourceMap": "NewMauville_Inside",
+      "path": "emerald/scenes/hoenn-new-mauville.png",
+      "crop": {
+        "x": 80,
+        "y": 256,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "853cd350350ef2bc7e7657535eb7d80b9003d1629c6b76e127ad88288d841dae"
+    },
+    {
+      "id": "hoenn-magma-hideout",
+      "sourceMap": "MagmaHideout_1F",
+      "path": "emerald/scenes/hoenn-magma-hideout.png",
+      "crop": {
+        "x": 192,
+        "y": 272,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "dea79ca113dd5c6e1fdd2bcd88fd6d39094df3e00eb569a67572d3bad992dcc8"
+    },
+    {
+      "id": "hoenn-mirage-tower",
+      "sourceMap": "MirageTower_1F",
+      "path": "emerald/scenes/hoenn-mirage-tower.png",
+      "crop": {
+        "x": 0,
+        "y": 32,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "f0f9c6237566b860db1fe02838b3deaccf45911c4c3b0cdc95dcdbd8b805ad7a"
+    },
+    {
+      "id": "hoenn-desert-underpass",
+      "sourceMap": "DesertUnderpass",
+      "path": "emerald/scenes/hoenn-desert-underpass.png",
+      "crop": {
+        "x": 1360,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "3f7c326a82219dcbec0beeabed9792411c2013841077adc20b20c30e000d9f62"
+    },
+    {
+      "id": "hoenn-artisan-cave",
+      "sourceMap": "ArtisanCave_B1F",
+      "path": "emerald/scenes/hoenn-artisan-cave.png",
+      "crop": {
+        "x": 304,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "ab971e35359f7a226b566bf63adf32c41bbed04b108402d2dad05dd39dab566e"
+    },
+    {
+      "id": "hoenn-altering-cave",
+      "sourceMap": "AlteringCave",
+      "path": "emerald/scenes/hoenn-altering-cave.png",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "c0380ad523cce1839ca5e77be23538a88c4b6c7760b6a0a311d40efb7a2c69ba"
+    }
+  ]
+}

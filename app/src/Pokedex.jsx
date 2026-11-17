@@ -6,7 +6,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { pokedexData as dexData } from "../shared/pokedex-data.js";
 import { speciesAvailable, isHoennNative } from "../shared/species-availability.js";
-import { regionOpen } from "../shared/region-content.js";
+import { regionOpen, openRegionsOf } from "../shared/region-content.js";
 import { kantoCaught, KANTO_DEX_IDS } from "../shared/kanto-dex.js";
 import { Sprite, Icon } from "./art";
 import { playCry } from "./battle-audio";
@@ -46,7 +46,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
       known = entries.filter((e) => seen.has(e.id) && speciesAvailable(player, e.name)),
       index = known.findIndex((e) => e.id === s.id);
     // Where it is found: Kanto's places, plus Johto's once Johto is open.
-    const habitats = [...areasOf("kanto"), ...(regionOpen(player, "johto") ? areasOf("johto") : [])].filter((a) =>
+    const habitats = openRegionsOf(player).flatMap((r) => areasOf(r)).filter((a) =>
         a.tables.some((t) => t.slots.some((slot) => slot.species === s.name)),
       ),
       legend = LEGENDARIES.find((l) => l.species === s.name);

@@ -1730,44 +1730,6 @@
         },
         {
           "version": "emerald",
-          "map": "MAP_GRANITE_CAVE_B2F",
-          "method": "rock-smash",
-          "encounterRate": 20,
-          "slots": [
-            {
-              "species": "Geodude",
-              "minLevel": 10,
-              "maxLevel": 15,
-              "weight": 60
-            },
-            {
-              "species": "Nosepass",
-              "minLevel": 10,
-              "maxLevel": 20,
-              "weight": 30
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 5
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 15,
-              "maxLevel": 20,
-              "weight": 4
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 15,
-              "maxLevel": 20,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
           "map": "MAP_GRANITE_CAVE_STEVENS_ROOM",
           "method": "land",
           "encounterRate": 10,
@@ -1842,6 +1804,44 @@
               "species": "Aron",
               "minLevel": 8,
               "maxLevel": 8,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_GRANITE_CAVE_B2F",
+          "method": "rock-smash",
+          "encounterRate": 20,
+          "slots": [
+            {
+              "species": "Geodude",
+              "minLevel": 10,
+              "maxLevel": 15,
+              "weight": 60
+            },
+            {
+              "species": "Nosepass",
+              "minLevel": 10,
+              "maxLevel": 20,
+              "weight": 30
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 5
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 15,
+              "maxLevel": 20,
+              "weight": 4
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 15,
+              "maxLevel": 20,
               "weight": 1
             }
           ]
@@ -3250,44 +3250,6 @@
         {
           "version": "emerald",
           "map": "MAP_ROUTE111",
-          "method": "rock-smash",
-          "encounterRate": 20,
-          "slots": [
-            {
-              "species": "Geodude",
-              "minLevel": 10,
-              "maxLevel": 15,
-              "weight": 60
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 30
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 15,
-              "maxLevel": 20,
-              "weight": 5
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 15,
-              "maxLevel": 20,
-              "weight": 4
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 15,
-              "maxLevel": 20,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_ROUTE111",
           "method": "old-rod",
           "encounterRate": 30,
           "slots": [
@@ -3368,15 +3330,53 @@
               "weight": 1
             }
           ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_ROUTE111",
+          "method": "rock-smash",
+          "encounterRate": 20,
+          "slots": [
+            {
+              "species": "Geodude",
+              "minLevel": 10,
+              "maxLevel": 15,
+              "weight": 60
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 30
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 15,
+              "maxLevel": 20,
+              "weight": 5
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 15,
+              "maxLevel": 20,
+              "weight": 4
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 15,
+              "maxLevel": 20,
+              "weight": 1
+            }
+          ]
         }
       ],
       "methods": [
         "land",
         "surf",
-        "rock-smash",
         "old-rod",
         "good-rod",
-        "super-rod"
+        "super-rod",
+        "rock-smash"
       ],
       "defaultMethod": "land",
       "minLevel": 5,
@@ -3928,44 +3928,6 @@
         {
           "version": "emerald",
           "map": "MAP_ROUTE114",
-          "method": "rock-smash",
-          "encounterRate": 20,
-          "slots": [
-            {
-              "species": "Geodude",
-              "minLevel": 10,
-              "maxLevel": 15,
-              "weight": 60
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 30
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 15,
-              "maxLevel": 20,
-              "weight": 5
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 15,
-              "maxLevel": 20,
-              "weight": 4
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 15,
-              "maxLevel": 20,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_ROUTE114",
           "method": "old-rod",
           "encounterRate": 30,
           "slots": [
@@ -4046,15 +4008,53 @@
               "weight": 1
             }
           ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_ROUTE114",
+          "method": "rock-smash",
+          "encounterRate": 20,
+          "slots": [
+            {
+              "species": "Geodude",
+              "minLevel": 10,
+              "maxLevel": 15,
+              "weight": 60
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 30
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 15,
+              "maxLevel": 20,
+              "weight": 5
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 15,
+              "maxLevel": 20,
+              "weight": 4
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 15,
+              "maxLevel": 20,
+              "weight": 1
+            }
+          ]
         }
       ],
       "methods": [
         "land",
         "surf",
-        "rock-smash",
         "old-rod",
         "good-rod",
-        "super-rod"
+        "super-rod",
+        "rock-smash"
       ],
       "defaultMethod": "land",
       "minLevel": 5,
@@ -4151,128 +4151,6 @@
         },
         {
           "version": "emerald",
-          "map": "MAP_METEOR_FALLS_B1F_2R",
-          "method": "surf",
-          "encounterRate": 4,
-          "slots": [
-            {
-              "species": "Golbat",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 60
-            },
-            {
-              "species": "Golbat",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 30
-            },
-            {
-              "species": "Solrock",
-              "minLevel": 25,
-              "maxLevel": 35,
-              "weight": 5
-            },
-            {
-              "species": "Solrock",
-              "minLevel": 15,
-              "maxLevel": 25,
-              "weight": 4
-            },
-            {
-              "species": "Solrock",
-              "minLevel": 5,
-              "maxLevel": 15,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_METEOR_FALLS_B1F_2R",
-          "method": "old-rod",
-          "encounterRate": 30,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 70
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 30
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_METEOR_FALLS_B1F_2R",
-          "method": "good-rod",
-          "encounterRate": 30,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            },
-            {
-              "species": "Barboach",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_METEOR_FALLS_B1F_2R",
-          "method": "super-rod",
-          "encounterRate": 30,
-          "slots": [
-            {
-              "species": "Barboach",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 40
-            },
-            {
-              "species": "Barboach",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 40
-            },
-            {
-              "species": "Whiscash",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 15
-            },
-            {
-              "species": "Whiscash",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 4
-            },
-            {
-              "species": "Whiscash",
-              "minLevel": 40,
-              "maxLevel": 45,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
           "map": "MAP_METEOR_FALLS_1F_1R",
           "method": "land",
           "encounterRate": 10,
@@ -4353,128 +4231,6 @@
         },
         {
           "version": "emerald",
-          "map": "MAP_METEOR_FALLS_1F_1R",
-          "method": "surf",
-          "encounterRate": 4,
-          "slots": [
-            {
-              "species": "Zubat",
-              "minLevel": 5,
-              "maxLevel": 35,
-              "weight": 60
-            },
-            {
-              "species": "Zubat",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 30
-            },
-            {
-              "species": "Solrock",
-              "minLevel": 25,
-              "maxLevel": 35,
-              "weight": 5
-            },
-            {
-              "species": "Solrock",
-              "minLevel": 15,
-              "maxLevel": 25,
-              "weight": 4
-            },
-            {
-              "species": "Solrock",
-              "minLevel": 5,
-              "maxLevel": 15,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_METEOR_FALLS_1F_1R",
-          "method": "old-rod",
-          "encounterRate": 30,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 70
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 30
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_METEOR_FALLS_1F_1R",
-          "method": "good-rod",
-          "encounterRate": 30,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            },
-            {
-              "species": "Barboach",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_METEOR_FALLS_1F_1R",
-          "method": "super-rod",
-          "encounterRate": 30,
-          "slots": [
-            {
-              "species": "Barboach",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 40
-            },
-            {
-              "species": "Barboach",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 40
-            },
-            {
-              "species": "Barboach",
-              "minLevel": 20,
-              "maxLevel": 25,
-              "weight": 15
-            },
-            {
-              "species": "Barboach",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 4
-            },
-            {
-              "species": "Barboach",
-              "minLevel": 40,
-              "maxLevel": 45,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
           "map": "MAP_METEOR_FALLS_1F_2R",
           "method": "land",
           "encounterRate": 10,
@@ -4555,128 +4311,6 @@
         },
         {
           "version": "emerald",
-          "map": "MAP_METEOR_FALLS_1F_2R",
-          "method": "surf",
-          "encounterRate": 4,
-          "slots": [
-            {
-              "species": "Golbat",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 60
-            },
-            {
-              "species": "Golbat",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 30
-            },
-            {
-              "species": "Solrock",
-              "minLevel": 25,
-              "maxLevel": 35,
-              "weight": 5
-            },
-            {
-              "species": "Solrock",
-              "minLevel": 15,
-              "maxLevel": 25,
-              "weight": 4
-            },
-            {
-              "species": "Solrock",
-              "minLevel": 5,
-              "maxLevel": 15,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_METEOR_FALLS_1F_2R",
-          "method": "old-rod",
-          "encounterRate": 30,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 70
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 30
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_METEOR_FALLS_1F_2R",
-          "method": "good-rod",
-          "encounterRate": 30,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            },
-            {
-              "species": "Barboach",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_METEOR_FALLS_1F_2R",
-          "method": "super-rod",
-          "encounterRate": 30,
-          "slots": [
-            {
-              "species": "Barboach",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 40
-            },
-            {
-              "species": "Barboach",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 40
-            },
-            {
-              "species": "Whiscash",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 15
-            },
-            {
-              "species": "Whiscash",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 4
-            },
-            {
-              "species": "Whiscash",
-              "minLevel": 40,
-              "maxLevel": 45,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
           "map": "MAP_METEOR_FALLS_B1F_1R",
           "method": "land",
           "encounterRate": 10,
@@ -4751,128 +4385,6 @@
               "species": "Golbat",
               "minLevel": 40,
               "maxLevel": 40,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_METEOR_FALLS_B1F_1R",
-          "method": "surf",
-          "encounterRate": 4,
-          "slots": [
-            {
-              "species": "Golbat",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 60
-            },
-            {
-              "species": "Golbat",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 30
-            },
-            {
-              "species": "Solrock",
-              "minLevel": 25,
-              "maxLevel": 35,
-              "weight": 5
-            },
-            {
-              "species": "Solrock",
-              "minLevel": 15,
-              "maxLevel": 25,
-              "weight": 4
-            },
-            {
-              "species": "Solrock",
-              "minLevel": 5,
-              "maxLevel": 15,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_METEOR_FALLS_B1F_1R",
-          "method": "old-rod",
-          "encounterRate": 30,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 70
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 30
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_METEOR_FALLS_B1F_1R",
-          "method": "good-rod",
-          "encounterRate": 30,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            },
-            {
-              "species": "Barboach",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_METEOR_FALLS_B1F_1R",
-          "method": "super-rod",
-          "encounterRate": 30,
-          "slots": [
-            {
-              "species": "Barboach",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 40
-            },
-            {
-              "species": "Barboach",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 40
-            },
-            {
-              "species": "Whiscash",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 15
-            },
-            {
-              "species": "Whiscash",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 4
-            },
-            {
-              "species": "Whiscash",
-              "minLevel": 40,
-              "maxLevel": 45,
               "weight": 1
             }
           ]
@@ -4953,6 +4465,494 @@
               "species": "Golbat",
               "minLevel": 40,
               "maxLevel": 40,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_B1F_2R",
+          "method": "surf",
+          "encounterRate": 4,
+          "slots": [
+            {
+              "species": "Golbat",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 60
+            },
+            {
+              "species": "Golbat",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 30
+            },
+            {
+              "species": "Solrock",
+              "minLevel": 25,
+              "maxLevel": 35,
+              "weight": 5
+            },
+            {
+              "species": "Solrock",
+              "minLevel": 15,
+              "maxLevel": 25,
+              "weight": 4
+            },
+            {
+              "species": "Solrock",
+              "minLevel": 5,
+              "maxLevel": 15,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_1F_1R",
+          "method": "surf",
+          "encounterRate": 4,
+          "slots": [
+            {
+              "species": "Zubat",
+              "minLevel": 5,
+              "maxLevel": 35,
+              "weight": 60
+            },
+            {
+              "species": "Zubat",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 30
+            },
+            {
+              "species": "Solrock",
+              "minLevel": 25,
+              "maxLevel": 35,
+              "weight": 5
+            },
+            {
+              "species": "Solrock",
+              "minLevel": 15,
+              "maxLevel": 25,
+              "weight": 4
+            },
+            {
+              "species": "Solrock",
+              "minLevel": 5,
+              "maxLevel": 15,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_1F_2R",
+          "method": "surf",
+          "encounterRate": 4,
+          "slots": [
+            {
+              "species": "Golbat",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 60
+            },
+            {
+              "species": "Golbat",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 30
+            },
+            {
+              "species": "Solrock",
+              "minLevel": 25,
+              "maxLevel": 35,
+              "weight": 5
+            },
+            {
+              "species": "Solrock",
+              "minLevel": 15,
+              "maxLevel": 25,
+              "weight": 4
+            },
+            {
+              "species": "Solrock",
+              "minLevel": 5,
+              "maxLevel": 15,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_B1F_1R",
+          "method": "surf",
+          "encounterRate": 4,
+          "slots": [
+            {
+              "species": "Golbat",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 60
+            },
+            {
+              "species": "Golbat",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 30
+            },
+            {
+              "species": "Solrock",
+              "minLevel": 25,
+              "maxLevel": 35,
+              "weight": 5
+            },
+            {
+              "species": "Solrock",
+              "minLevel": 15,
+              "maxLevel": 25,
+              "weight": 4
+            },
+            {
+              "species": "Solrock",
+              "minLevel": 5,
+              "maxLevel": 15,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_B1F_2R",
+          "method": "old-rod",
+          "encounterRate": 30,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 70
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 30
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_1F_1R",
+          "method": "old-rod",
+          "encounterRate": 30,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 70
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 30
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_1F_2R",
+          "method": "old-rod",
+          "encounterRate": 30,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 70
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 30
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_B1F_1R",
+          "method": "old-rod",
+          "encounterRate": 30,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 70
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 30
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_B1F_2R",
+          "method": "good-rod",
+          "encounterRate": 30,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            },
+            {
+              "species": "Barboach",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_1F_1R",
+          "method": "good-rod",
+          "encounterRate": 30,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            },
+            {
+              "species": "Barboach",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_1F_2R",
+          "method": "good-rod",
+          "encounterRate": 30,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            },
+            {
+              "species": "Barboach",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_B1F_1R",
+          "method": "good-rod",
+          "encounterRate": 30,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            },
+            {
+              "species": "Barboach",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_B1F_2R",
+          "method": "super-rod",
+          "encounterRate": 30,
+          "slots": [
+            {
+              "species": "Barboach",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Barboach",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 40
+            },
+            {
+              "species": "Whiscash",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 15
+            },
+            {
+              "species": "Whiscash",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 4
+            },
+            {
+              "species": "Whiscash",
+              "minLevel": 40,
+              "maxLevel": 45,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_1F_1R",
+          "method": "super-rod",
+          "encounterRate": 30,
+          "slots": [
+            {
+              "species": "Barboach",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Barboach",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 40
+            },
+            {
+              "species": "Barboach",
+              "minLevel": 20,
+              "maxLevel": 25,
+              "weight": 15
+            },
+            {
+              "species": "Barboach",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 4
+            },
+            {
+              "species": "Barboach",
+              "minLevel": 40,
+              "maxLevel": 45,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_1F_2R",
+          "method": "super-rod",
+          "encounterRate": 30,
+          "slots": [
+            {
+              "species": "Barboach",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Barboach",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 40
+            },
+            {
+              "species": "Whiscash",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 15
+            },
+            {
+              "species": "Whiscash",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 4
+            },
+            {
+              "species": "Whiscash",
+              "minLevel": 40,
+              "maxLevel": 45,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_METEOR_FALLS_B1F_1R",
+          "method": "super-rod",
+          "encounterRate": 30,
+          "slots": [
+            {
+              "species": "Barboach",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Barboach",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 40
+            },
+            {
+              "species": "Whiscash",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 15
+            },
+            {
+              "species": "Whiscash",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 4
+            },
+            {
+              "species": "Whiscash",
+              "minLevel": 40,
+              "maxLevel": 45,
               "weight": 1
             }
           ]
@@ -6297,128 +6297,6 @@
         },
         {
           "version": "emerald",
-          "map": "MAP_SAFARI_ZONE_SOUTHWEST",
-          "method": "surf",
-          "encounterRate": 9,
-          "slots": [
-            {
-              "species": "Psyduck",
-              "minLevel": 20,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Psyduck",
-              "minLevel": 20,
-              "maxLevel": 30,
-              "weight": 30
-            },
-            {
-              "species": "Psyduck",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 5
-            },
-            {
-              "species": "Psyduck",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 4
-            },
-            {
-              "species": "Psyduck",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SAFARI_ZONE_SOUTHWEST",
-          "method": "old-rod",
-          "encounterRate": 35,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 70
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 30
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SAFARI_ZONE_SOUTHWEST",
-          "method": "good-rod",
-          "encounterRate": 35,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 10,
-              "maxLevel": 25,
-              "weight": 20
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SAFARI_ZONE_SOUTHWEST",
-          "method": "super-rod",
-          "encounterRate": 35,
-          "slots": [
-            {
-              "species": "Goldeen",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 40
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 40
-            },
-            {
-              "species": "Seaking",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 15
-            },
-            {
-              "species": "Seaking",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 4
-            },
-            {
-              "species": "Seaking",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
           "map": "MAP_SAFARI_ZONE_NORTH",
           "method": "land",
           "encounterRate": 25,
@@ -6499,44 +6377,6 @@
         },
         {
           "version": "emerald",
-          "map": "MAP_SAFARI_ZONE_NORTH",
-          "method": "rock-smash",
-          "encounterRate": 25,
-          "slots": [
-            {
-              "species": "Geodude",
-              "minLevel": 10,
-              "maxLevel": 15,
-              "weight": 60
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 30
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 15,
-              "maxLevel": 20,
-              "weight": 5
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 20,
-              "maxLevel": 25,
-              "weight": 4
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
           "map": "MAP_SAFARI_ZONE_NORTHWEST",
           "method": "land",
           "encounterRate": 25,
@@ -6611,128 +6451,6 @@
               "species": "Pinsir",
               "minLevel": 29,
               "maxLevel": 29,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SAFARI_ZONE_NORTHWEST",
-          "method": "surf",
-          "encounterRate": 9,
-          "slots": [
-            {
-              "species": "Psyduck",
-              "minLevel": 20,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Psyduck",
-              "minLevel": 20,
-              "maxLevel": 30,
-              "weight": 30
-            },
-            {
-              "species": "Psyduck",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 5
-            },
-            {
-              "species": "Golduck",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 4
-            },
-            {
-              "species": "Golduck",
-              "minLevel": 25,
-              "maxLevel": 40,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SAFARI_ZONE_NORTHWEST",
-          "method": "old-rod",
-          "encounterRate": 35,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 70
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 30
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SAFARI_ZONE_NORTHWEST",
-          "method": "good-rod",
-          "encounterRate": 35,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 10,
-              "maxLevel": 25,
-              "weight": 20
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SAFARI_ZONE_NORTHWEST",
-          "method": "super-rod",
-          "encounterRate": 35,
-          "slots": [
-            {
-              "species": "Goldeen",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 40
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 40
-            },
-            {
-              "species": "Seaking",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 15
-            },
-            {
-              "species": "Seaking",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 4
-            },
-            {
-              "species": "Seaking",
-              "minLevel": 25,
-              "maxLevel": 30,
               "weight": 1
             }
           ]
@@ -6819,128 +6537,6 @@
         },
         {
           "version": "emerald",
-          "map": "MAP_SAFARI_ZONE_SOUTHEAST",
-          "method": "surf",
-          "encounterRate": 9,
-          "slots": [
-            {
-              "species": "Wooper",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Marill",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 30
-            },
-            {
-              "species": "Marill",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 5
-            },
-            {
-              "species": "Marill",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 4
-            },
-            {
-              "species": "Quagsire",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SAFARI_ZONE_SOUTHEAST",
-          "method": "old-rod",
-          "encounterRate": 35,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 70
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 30
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SAFARI_ZONE_SOUTHEAST",
-          "method": "good-rod",
-          "encounterRate": 35,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Goldeen",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 20
-            },
-            {
-              "species": "Remoraid",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 20
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SAFARI_ZONE_SOUTHEAST",
-          "method": "super-rod",
-          "encounterRate": 35,
-          "slots": [
-            {
-              "species": "Goldeen",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 40
-            },
-            {
-              "species": "Remoraid",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 40
-            },
-            {
-              "species": "Remoraid",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 15
-            },
-            {
-              "species": "Remoraid",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 4
-            },
-            {
-              "species": "Octillery",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
           "map": "MAP_SAFARI_ZONE_NORTHEAST",
           "method": "land",
           "encounterRate": 25,
@@ -7015,6 +6611,410 @@
               "species": "Miltank",
               "minLevel": 40,
               "maxLevel": 40,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SAFARI_ZONE_SOUTHWEST",
+          "method": "surf",
+          "encounterRate": 9,
+          "slots": [
+            {
+              "species": "Psyduck",
+              "minLevel": 20,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Psyduck",
+              "minLevel": 20,
+              "maxLevel": 30,
+              "weight": 30
+            },
+            {
+              "species": "Psyduck",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 5
+            },
+            {
+              "species": "Psyduck",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Psyduck",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SAFARI_ZONE_NORTHWEST",
+          "method": "surf",
+          "encounterRate": 9,
+          "slots": [
+            {
+              "species": "Psyduck",
+              "minLevel": 20,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Psyduck",
+              "minLevel": 20,
+              "maxLevel": 30,
+              "weight": 30
+            },
+            {
+              "species": "Psyduck",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 5
+            },
+            {
+              "species": "Golduck",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Golduck",
+              "minLevel": 25,
+              "maxLevel": 40,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SAFARI_ZONE_SOUTHEAST",
+          "method": "surf",
+          "encounterRate": 9,
+          "slots": [
+            {
+              "species": "Wooper",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Marill",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 30
+            },
+            {
+              "species": "Marill",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 5
+            },
+            {
+              "species": "Marill",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Quagsire",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SAFARI_ZONE_SOUTHWEST",
+          "method": "old-rod",
+          "encounterRate": 35,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 70
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 30
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SAFARI_ZONE_NORTHWEST",
+          "method": "old-rod",
+          "encounterRate": 35,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 70
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 30
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SAFARI_ZONE_SOUTHEAST",
+          "method": "old-rod",
+          "encounterRate": 35,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 70
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 30
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SAFARI_ZONE_SOUTHWEST",
+          "method": "good-rod",
+          "encounterRate": 35,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 10,
+              "maxLevel": 25,
+              "weight": 20
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SAFARI_ZONE_NORTHWEST",
+          "method": "good-rod",
+          "encounterRate": 35,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 10,
+              "maxLevel": 25,
+              "weight": 20
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SAFARI_ZONE_SOUTHEAST",
+          "method": "good-rod",
+          "encounterRate": 35,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 20
+            },
+            {
+              "species": "Remoraid",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SAFARI_ZONE_SOUTHWEST",
+          "method": "super-rod",
+          "encounterRate": 35,
+          "slots": [
+            {
+              "species": "Goldeen",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 40
+            },
+            {
+              "species": "Seaking",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 15
+            },
+            {
+              "species": "Seaking",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 4
+            },
+            {
+              "species": "Seaking",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SAFARI_ZONE_NORTHWEST",
+          "method": "super-rod",
+          "encounterRate": 35,
+          "slots": [
+            {
+              "species": "Goldeen",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Goldeen",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 40
+            },
+            {
+              "species": "Seaking",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 15
+            },
+            {
+              "species": "Seaking",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 4
+            },
+            {
+              "species": "Seaking",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SAFARI_ZONE_SOUTHEAST",
+          "method": "super-rod",
+          "encounterRate": 35,
+          "slots": [
+            {
+              "species": "Goldeen",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Remoraid",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Remoraid",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 15
+            },
+            {
+              "species": "Remoraid",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Octillery",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SAFARI_ZONE_NORTH",
+          "method": "rock-smash",
+          "encounterRate": 25,
+          "slots": [
+            {
+              "species": "Geodude",
+              "minLevel": 10,
+              "maxLevel": 15,
+              "weight": 60
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 30
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 15,
+              "maxLevel": 20,
+              "weight": 5
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 20,
+              "maxLevel": 25,
+              "weight": 4
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 25,
+              "maxLevel": 30,
               "weight": 1
             }
           ]
@@ -8364,13 +8364,52 @@
               "weight": 1
             }
           ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_UNDERWATER_ROUTE124",
+          "method": "dive",
+          "encounterRate": 4,
+          "slots": [
+            {
+              "species": "Clamperl",
+              "minLevel": 20,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Chinchou",
+              "minLevel": 20,
+              "maxLevel": 30,
+              "weight": 30
+            },
+            {
+              "species": "Clamperl",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 5
+            },
+            {
+              "species": "Relicanth",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Relicanth",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 1
+            }
+          ]
         }
       ],
       "methods": [
         "surf",
         "old-rod",
         "good-rod",
-        "super-rod"
+        "super-rod",
+        "dive"
       ],
       "defaultMethod": "surf",
       "minLevel": 5,
@@ -8769,128 +8808,6 @@
         },
         {
           "version": "emerald",
-          "map": "MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM",
-          "method": "surf",
-          "encounterRate": 4,
-          "slots": [
-            {
-              "species": "Tentacool",
-              "minLevel": 5,
-              "maxLevel": 35,
-              "weight": 60
-            },
-            {
-              "species": "Zubat",
-              "minLevel": 5,
-              "maxLevel": 35,
-              "weight": 30
-            },
-            {
-              "species": "Spheal",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 5
-            },
-            {
-              "species": "Spheal",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 4
-            },
-            {
-              "species": "Spheal",
-              "minLevel": 25,
-              "maxLevel": 35,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM",
-          "method": "old-rod",
-          "encounterRate": 10,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 70
-            },
-            {
-              "species": "Tentacool",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 30
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM",
-          "method": "good-rod",
-          "encounterRate": 10,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Tentacool",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM",
-          "method": "super-rod",
-          "encounterRate": 10,
-          "slots": [
-            {
-              "species": "Wailmer",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 40
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 40
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 20,
-              "maxLevel": 25,
-              "weight": 15
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 4
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 40,
-              "maxLevel": 45,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
           "map": "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM",
           "method": "land",
           "encounterRate": 10,
@@ -8965,128 +8882,6 @@
               "species": "Spheal",
               "minLevel": 32,
               "maxLevel": 32,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM",
-          "method": "surf",
-          "encounterRate": 4,
-          "slots": [
-            {
-              "species": "Tentacool",
-              "minLevel": 5,
-              "maxLevel": 35,
-              "weight": 60
-            },
-            {
-              "species": "Zubat",
-              "minLevel": 5,
-              "maxLevel": 35,
-              "weight": 30
-            },
-            {
-              "species": "Spheal",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 5
-            },
-            {
-              "species": "Spheal",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 4
-            },
-            {
-              "species": "Spheal",
-              "minLevel": 25,
-              "maxLevel": 35,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM",
-          "method": "old-rod",
-          "encounterRate": 10,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 70
-            },
-            {
-              "species": "Tentacool",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 30
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM",
-          "method": "good-rod",
-          "encounterRate": 10,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Tentacool",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM",
-          "method": "super-rod",
-          "encounterRate": 10,
-          "slots": [
-            {
-              "species": "Wailmer",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 40
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 40
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 20,
-              "maxLevel": 25,
-              "weight": 15
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 4
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 40,
-              "maxLevel": 45,
               "weight": 1
             }
           ]
@@ -9167,6 +8962,250 @@
               "species": "Snorunt",
               "minLevel": 30,
               "maxLevel": 30,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM",
+          "method": "surf",
+          "encounterRate": 4,
+          "slots": [
+            {
+              "species": "Tentacool",
+              "minLevel": 5,
+              "maxLevel": 35,
+              "weight": 60
+            },
+            {
+              "species": "Zubat",
+              "minLevel": 5,
+              "maxLevel": 35,
+              "weight": 30
+            },
+            {
+              "species": "Spheal",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 5
+            },
+            {
+              "species": "Spheal",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 4
+            },
+            {
+              "species": "Spheal",
+              "minLevel": 25,
+              "maxLevel": 35,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM",
+          "method": "surf",
+          "encounterRate": 4,
+          "slots": [
+            {
+              "species": "Tentacool",
+              "minLevel": 5,
+              "maxLevel": 35,
+              "weight": 60
+            },
+            {
+              "species": "Zubat",
+              "minLevel": 5,
+              "maxLevel": 35,
+              "weight": 30
+            },
+            {
+              "species": "Spheal",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 5
+            },
+            {
+              "species": "Spheal",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 4
+            },
+            {
+              "species": "Spheal",
+              "minLevel": 25,
+              "maxLevel": 35,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM",
+          "method": "old-rod",
+          "encounterRate": 10,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 70
+            },
+            {
+              "species": "Tentacool",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 30
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM",
+          "method": "old-rod",
+          "encounterRate": 10,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 70
+            },
+            {
+              "species": "Tentacool",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 30
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM",
+          "method": "good-rod",
+          "encounterRate": 10,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Tentacool",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM",
+          "method": "good-rod",
+          "encounterRate": 10,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Tentacool",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM",
+          "method": "super-rod",
+          "encounterRate": 10,
+          "slots": [
+            {
+              "species": "Wailmer",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 40
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 20,
+              "maxLevel": 25,
+              "weight": 15
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 4
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 40,
+              "maxLevel": 45,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM",
+          "method": "super-rod",
+          "encounterRate": 10,
+          "slots": [
+            {
+              "species": "Wailmer",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 40
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 20,
+              "maxLevel": 25,
+              "weight": 15
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 4
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 40,
+              "maxLevel": 45,
               "weight": 1
             }
           ]
@@ -9469,13 +9508,52 @@
               "weight": 1
             }
           ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_UNDERWATER_ROUTE126",
+          "method": "dive",
+          "encounterRate": 4,
+          "slots": [
+            {
+              "species": "Clamperl",
+              "minLevel": 20,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Chinchou",
+              "minLevel": 20,
+              "maxLevel": 30,
+              "weight": 30
+            },
+            {
+              "species": "Clamperl",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 5
+            },
+            {
+              "species": "Relicanth",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Relicanth",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 1
+            }
+          ]
         }
       ],
       "methods": [
         "surf",
         "old-rod",
         "good-rod",
-        "super-rod"
+        "super-rod",
+        "dive"
       ],
       "defaultMethod": "surf",
       "minLevel": 5,
@@ -10829,128 +10907,6 @@
         },
         {
           "version": "emerald",
-          "map": "MAP_SEAFLOOR_CAVERN_ROOM6",
-          "method": "surf",
-          "encounterRate": 4,
-          "slots": [
-            {
-              "species": "Tentacool",
-              "minLevel": 5,
-              "maxLevel": 35,
-              "weight": 60
-            },
-            {
-              "species": "Zubat",
-              "minLevel": 5,
-              "maxLevel": 35,
-              "weight": 30
-            },
-            {
-              "species": "Zubat",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 5
-            },
-            {
-              "species": "Golbat",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 4
-            },
-            {
-              "species": "Golbat",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SEAFLOOR_CAVERN_ROOM6",
-          "method": "old-rod",
-          "encounterRate": 10,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 70
-            },
-            {
-              "species": "Tentacool",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 30
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SEAFLOOR_CAVERN_ROOM6",
-          "method": "good-rod",
-          "encounterRate": 10,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Tentacool",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SEAFLOOR_CAVERN_ROOM6",
-          "method": "super-rod",
-          "encounterRate": 10,
-          "slots": [
-            {
-              "species": "Wailmer",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 40
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 40
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 20,
-              "maxLevel": 25,
-              "weight": 15
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 4
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 40,
-              "maxLevel": 45,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
           "map": "MAP_SEAFLOOR_CAVERN_ROOM7",
           "method": "land",
           "encounterRate": 4,
@@ -11025,128 +10981,6 @@
               "species": "Golbat",
               "minLevel": 36,
               "maxLevel": 36,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SEAFLOOR_CAVERN_ROOM7",
-          "method": "surf",
-          "encounterRate": 4,
-          "slots": [
-            {
-              "species": "Tentacool",
-              "minLevel": 5,
-              "maxLevel": 35,
-              "weight": 60
-            },
-            {
-              "species": "Zubat",
-              "minLevel": 5,
-              "maxLevel": 35,
-              "weight": 30
-            },
-            {
-              "species": "Zubat",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 5
-            },
-            {
-              "species": "Golbat",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 4
-            },
-            {
-              "species": "Golbat",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SEAFLOOR_CAVERN_ROOM7",
-          "method": "old-rod",
-          "encounterRate": 10,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 70
-            },
-            {
-              "species": "Tentacool",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 30
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SEAFLOOR_CAVERN_ROOM7",
-          "method": "good-rod",
-          "encounterRate": 10,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Tentacool",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_SEAFLOOR_CAVERN_ROOM7",
-          "method": "super-rod",
-          "encounterRate": 10,
-          "slots": [
-            {
-              "species": "Wailmer",
-              "minLevel": 25,
-              "maxLevel": 30,
-              "weight": 40
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 40
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 20,
-              "maxLevel": 25,
-              "weight": 15
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 4
-            },
-            {
-              "species": "Wailmer",
-              "minLevel": 40,
-              "maxLevel": 45,
               "weight": 1
             }
           ]
@@ -11233,7 +11067,45 @@
         },
         {
           "version": "emerald",
-          "map": "MAP_SEAFLOOR_CAVERN_ENTRANCE",
+          "map": "MAP_SEAFLOOR_CAVERN_ROOM6",
+          "method": "surf",
+          "encounterRate": 4,
+          "slots": [
+            {
+              "species": "Tentacool",
+              "minLevel": 5,
+              "maxLevel": 35,
+              "weight": 60
+            },
+            {
+              "species": "Zubat",
+              "minLevel": 5,
+              "maxLevel": 35,
+              "weight": 30
+            },
+            {
+              "species": "Zubat",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 5
+            },
+            {
+              "species": "Golbat",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Golbat",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SEAFLOOR_CAVERN_ROOM7",
           "method": "surf",
           "encounterRate": 4,
           "slots": [
@@ -11272,6 +11144,44 @@
         {
           "version": "emerald",
           "map": "MAP_SEAFLOOR_CAVERN_ENTRANCE",
+          "method": "surf",
+          "encounterRate": 4,
+          "slots": [
+            {
+              "species": "Tentacool",
+              "minLevel": 5,
+              "maxLevel": 35,
+              "weight": 60
+            },
+            {
+              "species": "Zubat",
+              "minLevel": 5,
+              "maxLevel": 35,
+              "weight": 30
+            },
+            {
+              "species": "Zubat",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 5
+            },
+            {
+              "species": "Golbat",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Golbat",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SEAFLOOR_CAVERN_ROOM6",
           "method": "old-rod",
           "encounterRate": 10,
           "slots": [
@@ -11286,6 +11196,98 @@
               "minLevel": 5,
               "maxLevel": 10,
               "weight": 30
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SEAFLOOR_CAVERN_ROOM7",
+          "method": "old-rod",
+          "encounterRate": 10,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 70
+            },
+            {
+              "species": "Tentacool",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 30
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SEAFLOOR_CAVERN_ENTRANCE",
+          "method": "old-rod",
+          "encounterRate": 10,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 70
+            },
+            {
+              "species": "Tentacool",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 30
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SEAFLOOR_CAVERN_ROOM6",
+          "method": "good-rod",
+          "encounterRate": 10,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Tentacool",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SEAFLOOR_CAVERN_ROOM7",
+          "method": "good-rod",
+          "encounterRate": 10,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Tentacool",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
             }
           ]
         },
@@ -11312,6 +11314,82 @@
               "minLevel": 10,
               "maxLevel": 30,
               "weight": 20
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SEAFLOOR_CAVERN_ROOM6",
+          "method": "super-rod",
+          "encounterRate": 10,
+          "slots": [
+            {
+              "species": "Wailmer",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 40
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 20,
+              "maxLevel": 25,
+              "weight": 15
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 4
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 40,
+              "maxLevel": 45,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_SEAFLOOR_CAVERN_ROOM7",
+          "method": "super-rod",
+          "encounterRate": 10,
+          "slots": [
+            {
+              "species": "Wailmer",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 40
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 20,
+              "maxLevel": 25,
+              "weight": 15
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 4
+            },
+            {
+              "species": "Wailmer",
+              "minLevel": 40,
+              "maxLevel": 45,
+              "weight": 1
             }
           ]
         },
@@ -12746,6 +12824,44 @@
         },
         {
           "version": "emerald",
+          "map": "MAP_ABANDONED_SHIP_HIDDEN_FLOOR_CORRIDORS",
+          "method": "surf",
+          "encounterRate": 4,
+          "slots": [
+            {
+              "species": "Tentacool",
+              "minLevel": 5,
+              "maxLevel": 35,
+              "weight": 60
+            },
+            {
+              "species": "Tentacool",
+              "minLevel": 5,
+              "maxLevel": 35,
+              "weight": 30
+            },
+            {
+              "species": "Tentacool",
+              "minLevel": 5,
+              "maxLevel": 35,
+              "weight": 5
+            },
+            {
+              "species": "Tentacool",
+              "minLevel": 5,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Tentacruel",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "emerald",
           "map": "MAP_ABANDONED_SHIP_ROOMS_B1F",
           "method": "old-rod",
           "encounterRate": 20,
@@ -12766,7 +12882,53 @@
         },
         {
           "version": "emerald",
+          "map": "MAP_ABANDONED_SHIP_HIDDEN_FLOOR_CORRIDORS",
+          "method": "old-rod",
+          "encounterRate": 20,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 70
+            },
+            {
+              "species": "Tentacool",
+              "minLevel": 5,
+              "maxLevel": 10,
+              "weight": 30
+            }
+          ]
+        },
+        {
+          "version": "emerald",
           "map": "MAP_ABANDONED_SHIP_ROOMS_B1F",
+          "method": "good-rod",
+          "encounterRate": 20,
+          "slots": [
+            {
+              "species": "Magikarp",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 60
+            },
+            {
+              "species": "Tentacool",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            },
+            {
+              "species": "Tentacool",
+              "minLevel": 10,
+              "maxLevel": 30,
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_ABANDONED_SHIP_HIDDEN_FLOOR_CORRIDORS",
           "method": "good-rod",
           "encounterRate": 20,
           "slots": [
@@ -12825,90 +12987,6 @@
               "minLevel": 20,
               "maxLevel": 25,
               "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_ABANDONED_SHIP_HIDDEN_FLOOR_CORRIDORS",
-          "method": "surf",
-          "encounterRate": 4,
-          "slots": [
-            {
-              "species": "Tentacool",
-              "minLevel": 5,
-              "maxLevel": 35,
-              "weight": 60
-            },
-            {
-              "species": "Tentacool",
-              "minLevel": 5,
-              "maxLevel": 35,
-              "weight": 30
-            },
-            {
-              "species": "Tentacool",
-              "minLevel": 5,
-              "maxLevel": 35,
-              "weight": 5
-            },
-            {
-              "species": "Tentacool",
-              "minLevel": 5,
-              "maxLevel": 35,
-              "weight": 4
-            },
-            {
-              "species": "Tentacruel",
-              "minLevel": 30,
-              "maxLevel": 35,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_ABANDONED_SHIP_HIDDEN_FLOOR_CORRIDORS",
-          "method": "old-rod",
-          "encounterRate": 20,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 70
-            },
-            {
-              "species": "Tentacool",
-              "minLevel": 5,
-              "maxLevel": 10,
-              "weight": 30
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_ABANDONED_SHIP_HIDDEN_FLOOR_CORRIDORS",
-          "method": "good-rod",
-          "encounterRate": 20,
-          "slots": [
-            {
-              "species": "Magikarp",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 60
-            },
-            {
-              "species": "Tentacool",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
-            },
-            {
-              "species": "Tentacool",
-              "minLevel": 10,
-              "maxLevel": 30,
-              "weight": 20
             }
           ]
         },
@@ -13132,44 +13210,6 @@
         },
         {
           "version": "emerald",
-          "map": "MAP_VICTORY_ROAD_B1F",
-          "method": "rock-smash",
-          "encounterRate": 20,
-          "slots": [
-            {
-              "species": "Graveler",
-              "minLevel": 30,
-              "maxLevel": 40,
-              "weight": 60
-            },
-            {
-              "species": "Geodude",
-              "minLevel": 30,
-              "maxLevel": 40,
-              "weight": 30
-            },
-            {
-              "species": "Graveler",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 5
-            },
-            {
-              "species": "Graveler",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 4
-            },
-            {
-              "species": "Graveler",
-              "minLevel": 35,
-              "maxLevel": 40,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
           "map": "MAP_VICTORY_ROAD_B2F",
           "method": "land",
           "encounterRate": 10,
@@ -13369,15 +13409,53 @@
               "weight": 1
             }
           ]
+        },
+        {
+          "version": "emerald",
+          "map": "MAP_VICTORY_ROAD_B1F",
+          "method": "rock-smash",
+          "encounterRate": 20,
+          "slots": [
+            {
+              "species": "Graveler",
+              "minLevel": 30,
+              "maxLevel": 40,
+              "weight": 60
+            },
+            {
+              "species": "Geodude",
+              "minLevel": 30,
+              "maxLevel": 40,
+              "weight": 30
+            },
+            {
+              "species": "Graveler",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 5
+            },
+            {
+              "species": "Graveler",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 4
+            },
+            {
+              "species": "Graveler",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 1
+            }
+          ]
         }
       ],
       "methods": [
         "land",
-        "rock-smash",
         "surf",
         "old-rod",
         "good-rod",
-        "super-rod"
+        "super-rod",
+        "rock-smash"
       ],
       "defaultMethod": "land",
       "minLevel": 5,
@@ -15058,654 +15136,14 @@
               "weight": 1
             }
           ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_ALTERING_CAVE",
-          "method": "land",
-          "encounterRate": 7,
-          "slots": [
-            {
-              "species": "Mareep",
-              "minLevel": 7,
-              "maxLevel": 7,
-              "weight": 20
-            },
-            {
-              "species": "Mareep",
-              "minLevel": 9,
-              "maxLevel": 9,
-              "weight": 20
-            },
-            {
-              "species": "Mareep",
-              "minLevel": 5,
-              "maxLevel": 5,
-              "weight": 10
-            },
-            {
-              "species": "Mareep",
-              "minLevel": 11,
-              "maxLevel": 11,
-              "weight": 10
-            },
-            {
-              "species": "Mareep",
-              "minLevel": 7,
-              "maxLevel": 7,
-              "weight": 10
-            },
-            {
-              "species": "Mareep",
-              "minLevel": 9,
-              "maxLevel": 9,
-              "weight": 10
-            },
-            {
-              "species": "Mareep",
-              "minLevel": 13,
-              "maxLevel": 13,
-              "weight": 5
-            },
-            {
-              "species": "Mareep",
-              "minLevel": 3,
-              "maxLevel": 3,
-              "weight": 5
-            },
-            {
-              "species": "Mareep",
-              "minLevel": 5,
-              "maxLevel": 5,
-              "weight": 4
-            },
-            {
-              "species": "Mareep",
-              "minLevel": 11,
-              "maxLevel": 11,
-              "weight": 4
-            },
-            {
-              "species": "Mareep",
-              "minLevel": 5,
-              "maxLevel": 5,
-              "weight": 1
-            },
-            {
-              "species": "Mareep",
-              "minLevel": 11,
-              "maxLevel": 11,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_ALTERING_CAVE",
-          "method": "land",
-          "encounterRate": 7,
-          "slots": [
-            {
-              "species": "Pineco",
-              "minLevel": 23,
-              "maxLevel": 23,
-              "weight": 20
-            },
-            {
-              "species": "Pineco",
-              "minLevel": 25,
-              "maxLevel": 25,
-              "weight": 20
-            },
-            {
-              "species": "Pineco",
-              "minLevel": 22,
-              "maxLevel": 22,
-              "weight": 10
-            },
-            {
-              "species": "Pineco",
-              "minLevel": 27,
-              "maxLevel": 27,
-              "weight": 10
-            },
-            {
-              "species": "Pineco",
-              "minLevel": 23,
-              "maxLevel": 23,
-              "weight": 10
-            },
-            {
-              "species": "Pineco",
-              "minLevel": 25,
-              "maxLevel": 25,
-              "weight": 10
-            },
-            {
-              "species": "Pineco",
-              "minLevel": 29,
-              "maxLevel": 29,
-              "weight": 5
-            },
-            {
-              "species": "Pineco",
-              "minLevel": 19,
-              "maxLevel": 19,
-              "weight": 5
-            },
-            {
-              "species": "Pineco",
-              "minLevel": 21,
-              "maxLevel": 21,
-              "weight": 4
-            },
-            {
-              "species": "Pineco",
-              "minLevel": 27,
-              "maxLevel": 27,
-              "weight": 4
-            },
-            {
-              "species": "Pineco",
-              "minLevel": 21,
-              "maxLevel": 21,
-              "weight": 1
-            },
-            {
-              "species": "Pineco",
-              "minLevel": 27,
-              "maxLevel": 27,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_ALTERING_CAVE",
-          "method": "land",
-          "encounterRate": 7,
-          "slots": [
-            {
-              "species": "Houndour",
-              "minLevel": 16,
-              "maxLevel": 16,
-              "weight": 20
-            },
-            {
-              "species": "Houndour",
-              "minLevel": 18,
-              "maxLevel": 18,
-              "weight": 20
-            },
-            {
-              "species": "Houndour",
-              "minLevel": 14,
-              "maxLevel": 14,
-              "weight": 10
-            },
-            {
-              "species": "Houndour",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 10
-            },
-            {
-              "species": "Houndour",
-              "minLevel": 16,
-              "maxLevel": 16,
-              "weight": 10
-            },
-            {
-              "species": "Houndour",
-              "minLevel": 18,
-              "maxLevel": 18,
-              "weight": 10
-            },
-            {
-              "species": "Houndour",
-              "minLevel": 22,
-              "maxLevel": 22,
-              "weight": 5
-            },
-            {
-              "species": "Houndour",
-              "minLevel": 12,
-              "maxLevel": 12,
-              "weight": 5
-            },
-            {
-              "species": "Houndour",
-              "minLevel": 14,
-              "maxLevel": 14,
-              "weight": 4
-            },
-            {
-              "species": "Houndour",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 4
-            },
-            {
-              "species": "Houndour",
-              "minLevel": 14,
-              "maxLevel": 14,
-              "weight": 1
-            },
-            {
-              "species": "Houndour",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_ALTERING_CAVE",
-          "method": "land",
-          "encounterRate": 7,
-          "slots": [
-            {
-              "species": "Teddiursa",
-              "minLevel": 10,
-              "maxLevel": 10,
-              "weight": 20
-            },
-            {
-              "species": "Teddiursa",
-              "minLevel": 12,
-              "maxLevel": 12,
-              "weight": 20
-            },
-            {
-              "species": "Teddiursa",
-              "minLevel": 8,
-              "maxLevel": 8,
-              "weight": 10
-            },
-            {
-              "species": "Teddiursa",
-              "minLevel": 14,
-              "maxLevel": 14,
-              "weight": 10
-            },
-            {
-              "species": "Teddiursa",
-              "minLevel": 10,
-              "maxLevel": 10,
-              "weight": 10
-            },
-            {
-              "species": "Teddiursa",
-              "minLevel": 12,
-              "maxLevel": 12,
-              "weight": 10
-            },
-            {
-              "species": "Teddiursa",
-              "minLevel": 16,
-              "maxLevel": 16,
-              "weight": 5
-            },
-            {
-              "species": "Teddiursa",
-              "minLevel": 6,
-              "maxLevel": 6,
-              "weight": 5
-            },
-            {
-              "species": "Teddiursa",
-              "minLevel": 8,
-              "maxLevel": 8,
-              "weight": 4
-            },
-            {
-              "species": "Teddiursa",
-              "minLevel": 14,
-              "maxLevel": 14,
-              "weight": 4
-            },
-            {
-              "species": "Teddiursa",
-              "minLevel": 8,
-              "maxLevel": 8,
-              "weight": 1
-            },
-            {
-              "species": "Teddiursa",
-              "minLevel": 14,
-              "maxLevel": 14,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_ALTERING_CAVE",
-          "method": "land",
-          "encounterRate": 7,
-          "slots": [
-            {
-              "species": "Aipom",
-              "minLevel": 22,
-              "maxLevel": 22,
-              "weight": 20
-            },
-            {
-              "species": "Aipom",
-              "minLevel": 24,
-              "maxLevel": 24,
-              "weight": 20
-            },
-            {
-              "species": "Aipom",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 10
-            },
-            {
-              "species": "Aipom",
-              "minLevel": 26,
-              "maxLevel": 26,
-              "weight": 10
-            },
-            {
-              "species": "Aipom",
-              "minLevel": 22,
-              "maxLevel": 22,
-              "weight": 10
-            },
-            {
-              "species": "Aipom",
-              "minLevel": 24,
-              "maxLevel": 24,
-              "weight": 10
-            },
-            {
-              "species": "Aipom",
-              "minLevel": 28,
-              "maxLevel": 28,
-              "weight": 5
-            },
-            {
-              "species": "Aipom",
-              "minLevel": 18,
-              "maxLevel": 18,
-              "weight": 5
-            },
-            {
-              "species": "Aipom",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 4
-            },
-            {
-              "species": "Aipom",
-              "minLevel": 26,
-              "maxLevel": 26,
-              "weight": 4
-            },
-            {
-              "species": "Aipom",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 1
-            },
-            {
-              "species": "Aipom",
-              "minLevel": 26,
-              "maxLevel": 26,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_ALTERING_CAVE",
-          "method": "land",
-          "encounterRate": 7,
-          "slots": [
-            {
-              "species": "Shuckle",
-              "minLevel": 22,
-              "maxLevel": 22,
-              "weight": 20
-            },
-            {
-              "species": "Shuckle",
-              "minLevel": 24,
-              "maxLevel": 24,
-              "weight": 20
-            },
-            {
-              "species": "Shuckle",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 10
-            },
-            {
-              "species": "Shuckle",
-              "minLevel": 26,
-              "maxLevel": 26,
-              "weight": 10
-            },
-            {
-              "species": "Shuckle",
-              "minLevel": 22,
-              "maxLevel": 22,
-              "weight": 10
-            },
-            {
-              "species": "Shuckle",
-              "minLevel": 24,
-              "maxLevel": 24,
-              "weight": 10
-            },
-            {
-              "species": "Shuckle",
-              "minLevel": 28,
-              "maxLevel": 28,
-              "weight": 5
-            },
-            {
-              "species": "Shuckle",
-              "minLevel": 18,
-              "maxLevel": 18,
-              "weight": 5
-            },
-            {
-              "species": "Shuckle",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 4
-            },
-            {
-              "species": "Shuckle",
-              "minLevel": 26,
-              "maxLevel": 26,
-              "weight": 4
-            },
-            {
-              "species": "Shuckle",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 1
-            },
-            {
-              "species": "Shuckle",
-              "minLevel": 26,
-              "maxLevel": 26,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_ALTERING_CAVE",
-          "method": "land",
-          "encounterRate": 7,
-          "slots": [
-            {
-              "species": "Stantler",
-              "minLevel": 22,
-              "maxLevel": 22,
-              "weight": 20
-            },
-            {
-              "species": "Stantler",
-              "minLevel": 24,
-              "maxLevel": 24,
-              "weight": 20
-            },
-            {
-              "species": "Stantler",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 10
-            },
-            {
-              "species": "Stantler",
-              "minLevel": 26,
-              "maxLevel": 26,
-              "weight": 10
-            },
-            {
-              "species": "Stantler",
-              "minLevel": 22,
-              "maxLevel": 22,
-              "weight": 10
-            },
-            {
-              "species": "Stantler",
-              "minLevel": 24,
-              "maxLevel": 24,
-              "weight": 10
-            },
-            {
-              "species": "Stantler",
-              "minLevel": 28,
-              "maxLevel": 28,
-              "weight": 5
-            },
-            {
-              "species": "Stantler",
-              "minLevel": 18,
-              "maxLevel": 18,
-              "weight": 5
-            },
-            {
-              "species": "Stantler",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 4
-            },
-            {
-              "species": "Stantler",
-              "minLevel": 26,
-              "maxLevel": 26,
-              "weight": 4
-            },
-            {
-              "species": "Stantler",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 1
-            },
-            {
-              "species": "Stantler",
-              "minLevel": 26,
-              "maxLevel": 26,
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "version": "emerald",
-          "map": "MAP_ALTERING_CAVE",
-          "method": "land",
-          "encounterRate": 7,
-          "slots": [
-            {
-              "species": "Smeargle",
-              "minLevel": 22,
-              "maxLevel": 22,
-              "weight": 20
-            },
-            {
-              "species": "Smeargle",
-              "minLevel": 24,
-              "maxLevel": 24,
-              "weight": 20
-            },
-            {
-              "species": "Smeargle",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 10
-            },
-            {
-              "species": "Smeargle",
-              "minLevel": 26,
-              "maxLevel": 26,
-              "weight": 10
-            },
-            {
-              "species": "Smeargle",
-              "minLevel": 22,
-              "maxLevel": 22,
-              "weight": 10
-            },
-            {
-              "species": "Smeargle",
-              "minLevel": 24,
-              "maxLevel": 24,
-              "weight": 10
-            },
-            {
-              "species": "Smeargle",
-              "minLevel": 28,
-              "maxLevel": 28,
-              "weight": 5
-            },
-            {
-              "species": "Smeargle",
-              "minLevel": 18,
-              "maxLevel": 18,
-              "weight": 5
-            },
-            {
-              "species": "Smeargle",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 4
-            },
-            {
-              "species": "Smeargle",
-              "minLevel": 26,
-              "maxLevel": 26,
-              "weight": 4
-            },
-            {
-              "species": "Smeargle",
-              "minLevel": 20,
-              "maxLevel": 20,
-              "weight": 1
-            },
-            {
-              "species": "Smeargle",
-              "minLevel": 26,
-              "maxLevel": 26,
-              "weight": 1
-            }
-          ]
         }
       ],
       "methods": [
         "land"
       ],
       "defaultMethod": "land",
-      "minLevel": 3,
-      "maxLevel": 29
+      "minLevel": 6,
+      "maxLevel": 16
     }
   ],
   "gyms": [
@@ -18053,1112 +17491,7 @@
       ]
     }
   ],
-  "rosterNeeds": [
-    {
-      "species": "Absol",
-      "places": [
-        "Route 120",
-        "trainer: Sidney"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Aggron",
-      "places": [
-        "trainer: Steven"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Aipom",
-      "places": [
-        "Altering Cave",
-        "Safari Zone"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Altaria",
-      "places": [
-        "Sky Pillar",
-        "trainer: Drake",
-        "trainer: Winona"
-      ],
-      "placeCount": 3
-    },
-    {
-      "species": "Armaldo",
-      "places": [
-        "trainer: Steven"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Aron",
-      "places": [
-        "Granite Cave",
-        "Victory Road"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Azumarill",
-      "places": [
-        "trainer: Bethany",
-        "trainer: Bridget"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Azurill",
-      "places": [
-        "trainer: Bethany"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Bagon",
-      "places": [
-        "Meteor Falls"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Baltoy",
-      "places": [
-        "Route 111"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Banette",
-      "places": [
-        "Sky Pillar",
-        "trainer: Phoebe"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Barboach",
-      "places": [
-        "Meteor Falls",
-        "Route 111",
-        "Route 114",
-        "Route 120",
-        "Victory Road"
-      ],
-      "placeCount": 5
-    },
-    {
-      "species": "Cacnea",
-      "places": [
-        "Route 111"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Cacturne",
-      "places": [
-        "trainer: Sidney"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Camerupt",
-      "places": [
-        "trainer: Flannery"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Carvanha",
-      "places": [
-        "Route 118",
-        "Route 119",
-        "trainer: Tiffany"
-      ],
-      "placeCount": 3
-    },
-    {
-      "species": "Cascoon",
-      "places": [
-        "Petalburg Woods"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Chimecho",
-      "places": [
-        "Mt. Pyre"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Clamperl",
-      "places": [
-        "trainer: Olivia"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Claydol",
-      "places": [
-        "Sky Pillar",
-        "trainer: Steven",
-        "trainer: Tate&liza"
-      ],
-      "placeCount": 3
-    },
-    {
-      "species": "Combusken",
-      "places": [
-        "trainer: Brendan",
-        "trainer: May"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Corphish",
-      "places": [
-        "Petalburg City",
-        "Route 102",
-        "Route 117",
-        "trainer: Olivia"
-      ],
-      "placeCount": 4
-    },
-    {
-      "species": "Corsola",
-      "places": [
-        "Ever Grande City",
-        "Route 128"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Cradily",
-      "places": [
-        "trainer: Steven"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Crawdaunt",
-      "places": [
-        "trainer: Juan",
-        "trainer: Sidney"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Delcatty",
-      "places": [
-        "trainer: Mary"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Dusclops",
-      "places": [
-        "trainer: Phoebe"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Duskull",
-      "places": [
-        "Mt. Pyre"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Electrike",
-      "places": [
-        "Route 110",
-        "Route 118",
-        "trainer: Kirk",
-        "trainer: Wattson"
-      ],
-      "placeCount": 4
-    },
-    {
-      "species": "Feebas",
-      "places": [
-        "trainer: Annika"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Flygon",
-      "places": [
-        "trainer: Drake"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Girafarig",
-      "places": [
-        "Safari Zone",
-        "trainer: Blake",
-        "trainer: Clifford"
-      ],
-      "placeCount": 3
-    },
-    {
-      "species": "Glalie",
-      "places": [
-        "trainer: Glacia"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Gligar",
-      "places": [
-        "Safari Zone"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Groudon",
-      "places": [
-        "trainer: Brendan"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Grovyle",
-      "places": [
-        "trainer: Brendan",
-        "trainer: May"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Gulpin",
-      "places": [
-        "Route 110",
-        "trainer: Ben"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Hariyama",
-      "places": [
-        "Victory Road"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Heracross",
-      "places": [
-        "Safari Zone"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Hoothoot",
-      "places": [
-        "Safari Zone"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Houndour",
-      "places": [
-        "Altering Cave",
-        "Safari Zone"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Illumise",
-      "places": [
-        "Route 117",
-        "trainer: Angelo"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Kecleon",
-      "places": [
-        "Route 118",
-        "Route 119",
-        "Route 120",
-        "Route 121",
-        "Route 123",
-        "trainer: Gerald"
-      ],
-      "placeCount": 6
-    },
-    {
-      "species": "Kingdra",
-      "places": [
-        "trainer: Drake",
-        "trainer: Juan"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Kirlia",
-      "places": [
-        "trainer: Hannah",
-        "trainer: Preston"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Kyogre",
-      "places": [
-        "trainer: May"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Lairon",
-      "places": [
-        "Victory Road"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Ledyba",
-      "places": [
-        "Safari Zone"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Linoone",
-      "places": [
-        "Route 118",
-        "Route 119",
-        "trainer: Norman"
-      ],
-      "placeCount": 3
-    },
-    {
-      "species": "Lombre",
-      "places": [
-        "Route 114",
-        "trainer: Brendan",
-        "trainer: May",
-        "trainer: Olivia"
-      ],
-      "placeCount": 4
-    },
-    {
-      "species": "Lotad",
-      "places": [
-        "Route 102",
-        "Route 114",
-        "trainer: Brendan",
-        "trainer: May"
-      ],
-      "placeCount": 4
-    },
-    {
-      "species": "Loudred",
-      "places": [
-        "Desert Underpass",
-        "Victory Road"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Ludicolo",
-      "places": [
-        "trainer: Brendan",
-        "trainer: May",
-        "trainer: Wallace"
-      ],
-      "placeCount": 3
-    },
-    {
-      "species": "Lunatone",
-      "places": [
-        "trainer: Tate&liza"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Luvdisc",
-      "places": [
-        "Ever Grande City",
-        "Route 128",
-        "trainer: Andrea",
-        "trainer: Daphne",
-        "trainer: Juan"
-      ],
-      "placeCount": 5
-    },
-    {
-      "species": "Makuhita",
-      "places": [
-        "Granite Cave",
-        "Victory Road",
-        "trainer: Brawly",
-        "trainer: Cristian"
-      ],
-      "placeCount": 4
-    },
-    {
-      "species": "Manectric",
-      "places": [
-        "Route 118",
-        "trainer: Wattson"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Mareep",
-      "places": [
-        "Altering Cave",
-        "Safari Zone"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Marill",
-      "places": [
-        "Petalburg City",
-        "Route 102",
-        "Route 104",
-        "Route 111",
-        "Route 112",
-        "Route 114"
-      ],
-      "placeCount": 10
-    },
-    {
-      "species": "Marshtomp",
-      "places": [
-        "trainer: Brendan",
-        "trainer: May"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Mawile",
-      "places": [
-        "Victory Road"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Meditite",
-      "places": [
-        "trainer: Brawly",
-        "trainer: Danielle",
-        "trainer: Jocelyn",
-        "trainer: Laura",
-        "trainer: Lilith",
-        "trainer: Sylvia"
-      ],
-      "placeCount": 7
-    },
-    {
-      "species": "Metagross",
-      "places": [
-        "trainer: Steven"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Mightyena",
-      "places": [
-        "Route 120",
-        "Route 121",
-        "Route 123",
-        "trainer: Sidney"
-      ],
-      "placeCount": 4
-    },
-    {
-      "species": "Milotic",
-      "places": [
-        "trainer: Wallace"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Miltank",
-      "places": [
-        "Safari Zone"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Minun",
-      "places": [
-        "Route 110"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Mudkip",
-      "places": [
-        "trainer: Brendan",
-        "trainer: May"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Natu",
-      "places": [
-        "Safari Zone",
-        "trainer: Macey"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Nincada",
-      "places": [
-        "Route 116"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Nosepass",
-      "places": [
-        "Granite Cave",
-        "trainer: Roxanne"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Numel",
-      "places": [
-        "Fiery Path",
-        "Jagged Pass",
-        "Route 112",
-        "trainer: Axle",
-        "trainer: Cole",
-        "trainer: Eli"
-      ],
-      "placeCount": 7
-    },
-    {
-      "species": "Nuzleaf",
-      "places": [
-        "Route 114"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Octillery",
-      "places": [
-        "Safari Zone"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Pelipper",
-      "places": [
-        "Dewford Town",
-        "Ever Grande City",
-        "Lilycove City",
-        "Mossdeep City",
-        "Pacifidlog Town",
-        "Route 103"
-      ],
-      "placeCount": 35
-    },
-    {
-      "species": "Phanpy",
-      "places": [
-        "Safari Zone"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Pineco",
-      "places": [
-        "Altering Cave",
-        "Safari Zone"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Plusle",
-      "places": [
-        "Route 110"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Poochyena",
-      "places": [
-        "Petalburg Woods",
-        "Route 101",
-        "Route 102",
-        "Route 103",
-        "Route 104",
-        "Route 110"
-      ],
-      "placeCount": 11
-    },
-    {
-      "species": "Quagsire",
-      "places": [
-        "Safari Zone"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Ralts",
-      "places": [
-        "Route 102",
-        "trainer: Virgil"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Remoraid",
-      "places": [
-        "Safari Zone"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Sableye",
-      "places": [
-        "Cave of Origin",
-        "Granite Cave",
-        "Sky Pillar",
-        "Victory Road",
-        "trainer: Phoebe"
-      ],
-      "placeCount": 5
-    },
-    {
-      "species": "Salamence",
-      "places": [
-        "trainer: Drake"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Sealeo",
-      "places": [
-        "trainer: Glacia",
-        "trainer: Juan"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Seedot",
-      "places": [
-        "Route 102",
-        "Route 117",
-        "Route 120"
-      ],
-      "placeCount": 3
-    },
-    {
-      "species": "Seviper",
-      "places": [
-        "Route 114"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Sharpedo",
-      "places": [
-        "Mossdeep City",
-        "Pacifidlog Town",
-        "Route 103",
-        "Route 118",
-        "Route 122",
-        "Route 124"
-      ],
-      "placeCount": 16
-    },
-    {
-      "species": "Shelgon",
-      "places": [
-        "trainer: Drake"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Shiftry",
-      "places": [
-        "trainer: Sidney"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Shroomish",
-      "places": [
-        "Petalburg Woods"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Shuckle",
-      "places": [
-        "Altering Cave",
-        "Safari Zone"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Shuppet",
-      "places": [
-        "Mt. Pyre",
-        "Route 121",
-        "Route 123"
-      ],
-      "placeCount": 3
-    },
-    {
-      "species": "Silcoon",
-      "places": [
-        "Petalburg Woods"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Skarmory",
-      "places": [
-        "Route 113",
-        "trainer: Humberto",
-        "trainer: Jared",
-        "trainer: Steven",
-        "trainer: Winona"
-      ],
-      "placeCount": 5
-    },
-    {
-      "species": "Skitty",
-      "places": [
-        "Route 116"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Slaking",
-      "places": [
-        "trainer: Norman"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Slakoth",
-      "places": [
-        "Petalburg Woods",
-        "trainer: George"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Slugma",
-      "places": [
-        "Fiery Path",
-        "Route 113",
-        "trainer: Brendan",
-        "trainer: Flannery",
-        "trainer: Jace",
-        "trainer: Jeff"
-      ],
-      "placeCount": 8
-    },
-    {
-      "species": "Smeargle",
-      "places": [
-        "Altering Cave",
-        "Artisan Cave"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Snorunt",
-      "places": [
-        "Shoal Cave"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Snubbull",
-      "places": [
-        "Safari Zone"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Solrock",
-      "places": [
-        "Meteor Falls",
-        "trainer: Tate&liza"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Spheal",
-      "places": [
-        "Shoal Cave"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Spinarak",
-      "places": [
-        "Safari Zone"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Spinda",
-      "places": [
-        "Route 113",
-        "trainer: Norman",
-        "trainer: Parker"
-      ],
-      "placeCount": 3
-    },
-    {
-      "species": "Spoink",
-      "places": [
-        "Jagged Pass",
-        "trainer: Nate"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Stantler",
-      "places": [
-        "Altering Cave",
-        "Safari Zone"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Sunkern",
-      "places": [
-        "Safari Zone"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Swablu",
-      "places": [
-        "Route 114",
-        "Route 115",
-        "trainer: Ashley",
-        "trainer: Winona"
-      ],
-      "placeCount": 4
-    },
-    {
-      "species": "Swellow",
-      "places": [
-        "Route 115",
-        "trainer: Flint",
-        "trainer: Randall"
-      ],
-      "placeCount": 3
-    },
-    {
-      "species": "Taillow",
-      "places": [
-        "Petalburg Woods",
-        "Route 104",
-        "Route 115",
-        "Route 116"
-      ],
-      "placeCount": 4
-    },
-    {
-      "species": "Teddiursa",
-      "places": [
-        "Altering Cave",
-        "Safari Zone"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Torchic",
-      "places": [
-        "trainer: Brendan",
-        "trainer: May"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Torkoal",
-      "places": [
-        "Fiery Path",
-        "Magma Hideout",
-        "trainer: Flannery",
-        "trainer: May"
-      ],
-      "placeCount": 4
-    },
-    {
-      "species": "Trapinch",
-      "places": [
-        "Mirage Tower",
-        "Route 111"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Treecko",
-      "places": [
-        "trainer: Brendan",
-        "trainer: May"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Tropius",
-      "places": [
-        "Route 119",
-        "trainer: Brendan",
-        "trainer: Darius",
-        "trainer: Jared",
-        "trainer: May",
-        "trainer: Winona"
-      ],
-      "placeCount": 6
-    },
-    {
-      "species": "Vigoroth",
-      "places": [
-        "trainer: Berke",
-        "trainer: Norman"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Volbeat",
-      "places": [
-        "Route 117",
-        "trainer: Angelo"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Wailmer",
-      "places": [
-        "Dewford Town",
-        "Ever Grande City",
-        "Lilycove City",
-        "Mossdeep City",
-        "Pacifidlog Town",
-        "Route 103"
-      ],
-      "placeCount": 31
-    },
-    {
-      "species": "Wailord",
-      "places": [
-        "Route 129",
-        "trainer: Wallace"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Walrein",
-      "places": [
-        "trainer: Glacia"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Whiscash",
-      "places": [
-        "Meteor Falls",
-        "Victory Road",
-        "trainer: Juan",
-        "trainer: Wallace"
-      ],
-      "placeCount": 4
-    },
-    {
-      "species": "Whismur",
-      "places": [
-        "Desert Underpass",
-        "Route 116",
-        "Rusturf Tunnel",
-        "Victory Road"
-      ],
-      "placeCount": 4
-    },
-    {
-      "species": "Wingull",
-      "places": [
-        "Dewford Town",
-        "Ever Grande City",
-        "Lilycove City",
-        "Mossdeep City",
-        "Mt. Pyre",
-        "Pacifidlog Town"
-      ],
-      "placeCount": 34
-    },
-    {
-      "species": "Wobbuffet",
-      "places": [
-        "Safari Zone",
-        "trainer: Nicholas"
-      ],
-      "placeCount": 2
-    },
-    {
-      "species": "Wooper",
-      "places": [
-        "Safari Zone"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Wurmple",
-      "places": [
-        "Petalburg Woods",
-        "Route 101",
-        "Route 102",
-        "Route 104"
-      ],
-      "placeCount": 4
-    },
-    {
-      "species": "Wynaut",
-      "places": [
-        "Route 130"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Xatu",
-      "places": [
-        "Safari Zone",
-        "trainer: Flint",
-        "trainer: Samantha",
-        "trainer: Tate&liza"
-      ],
-      "placeCount": 4
-    },
-    {
-      "species": "Zangoose",
-      "places": [
-        "trainer: Jody"
-      ],
-      "placeCount": 1
-    },
-    {
-      "species": "Zigzagoon",
-      "places": [
-        "Route 101",
-        "Route 102",
-        "Route 103",
-        "Route 118",
-        "Route 119",
-        "trainer: Ben"
-      ],
-      "placeCount": 6
-    }
-  ],
+  "rosterNeeds": [],
   "sources": [
     {
       "version": "emerald",

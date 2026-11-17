@@ -12,10 +12,21 @@ export const APPROACH_LEVELS = {
 };
 // Surf opens with a Gym badge instead, as in FireRed: the Soul Badge (badge 5), which also gives HM03 Surf.
 export const APPROACH_BADGES = { surf: 5 };
-const APPROACH_ORDER = { land: 1, "old-rod": 5, "good-rod": 15, surf: 20, "super-rod": 30 };
-const approachOpen = (p, m) =>
-  !!p?.simulated ||
-  (trainerLevel(p || {}) >= (APPROACH_LEVELS[m] || 1) && (!APPROACH_BADGES[m] || badgeCount(p || {}) >= APPROACH_BADGES[m]));
+const APPROACH_ORDER = { land: 1, "old-rod": 5, "good-rod": 15, surf: 20, "super-rod": 30, "rock-smash": 35, dive: 40 };
+// Hoenn's field methods use its own cartridge badges; rods retain Rivals' trainer-level unlocks.
+export const HOENN_APPROACH_BADGES = { "rock-smash": "dynamo", surf: "balance", dive: "mind" };
+function approachBlock(p, method, area) {
+  if (p?.simulated) return null;
+  const required = APPROACH_LEVELS[method];
+  if (required && trainerLevel(p || {}) < required) return `${METHOD_NAMES[method]} unlocks at Trainer Lv. ${required}.`;
+  if (area?.region === "hoenn") {
+    const badge = regionData.hoenn.badges.find((b) => b.id === HOENN_APPROACH_BADGES[method]);
+    if (badge && !(p?.badges || []).includes(badge.id)) return `${METHOD_NAMES[method]} needs the ${badge.name}.`;
+  } else if (APPROACH_BADGES[method] && badgeCount(p || {}) < APPROACH_BADGES[method]) {
+    return `${METHOD_NAMES[method]} needs the ${BADGES[APPROACH_BADGES[method] - 1]?.name || "fifth Gym badge"}.`;
+  }
+  return null;
+}
 // Gym badges unlock Kanto in story order (see `badges` on each location).
 export const BADGES = trainerData.gyms.map((g) => ({
   id: g.badge,
@@ -63,11 +74,12 @@ const gymNamed = (area) => kantoAreas.find((a) => a.id === area)?.name || area;
 export function areaUnlocked(p, area) {
   const a = typeof area === "string" ? areaFor(area) : area;
   // A place of a region the player has not opened is never open to them, whatever badges they hold.
-  return !a || !!p?.simulated || (regionOpen(p, a.region) && badgeCountIn(p, a.region || "kanto") >= (a.badges || 0));
+  return !a || !!p?.simulated || (regionOpen(p, a.region) && (!a.requiresChampion || !!p?.regionChampions?.includes(a.region)) && badgeCountIn(p, a.region || "kanto") >= (a.badges || 0));
 }
 export function lockText(area) {
-  const a = typeof area === "string" ? areaFor(area) : area,
-    gym = (a?.region && a.region !== "kanto" ? regionData[a.region]?.badges || [] : BADGES).find((b) => b.number === a?.badges);
+  const a = typeof area === "string" ? areaFor(area) : area;
+  if (a?.requiresChampion) return `Become ${a.region[0].toUpperCase() + a.region.slice(1)} Champion to unlock.`;
+  const gym = (a?.region && a.region !== "kanto" ? regionData[a.region]?.badges || [] : BADGES).find((b) => b.number === a?.badges);
   return gym
     ? `Beat ${gym.leader} at ${areaFor(gym.gym)?.name || gymNamed(gym.gym)} to unlock.`
     : "Earn more Gym badges to unlock.";
@@ -96,15 +108,15 @@ export function markAreaSeen(p, id) {
 // Encounter methods a trainer can use at a location, earliest unlock first.
 export function unlockedMethods(area, p) {
   return Object.keys(METHOD_NAMES)
-    .filter((m) => tablesFor(area.id, m).length > 0)
-    .filter((m) => approachOpen(p, m))
+    .filter((m) => tablesFor(area.id, m, undefined, p).length > 0)
+    .filter((m) => !approachBlock(p, m, area))
     .sort((a, b) => (APPROACH_ORDER[a] || 1) - (APPROACH_ORDER[b] || 1));
 }
 // Wild level range across every method the trainer has unlocked there, so
 // unlocking a rod (or Surf) widens the range. null when nothing is unlocked.
 export function unlockedLevelRange(area, p) {
   const levels = unlockedMethods(area, p).flatMap((m) =>
-    tablesFor(area.id, m).flatMap((t) =>
+    tablesFor(area.id, m, undefined, p).flatMap((t) =>
       t.slots.flatMap((s) => [s.minLevel, s.maxLevel]),
     ),
   );
@@ -224,9 +236,6 @@ export function awardExploration(p, id) {
 export function assertApproach(p, id, method) {
   assertAreaUnlocked(p, id);
   const chosen = method || areaFor(id)?.defaultMethod;
-  const required = APPROACH_LEVELS[chosen];
-  if (required && trainerLevel(p) < required && !p.simulated)
-    throw Error(`${METHOD_NAMES[chosen]} unlocks at Trainer Lv. ${required}.`);
-  if (APPROACH_BADGES[chosen] && badgeCount(p) < APPROACH_BADGES[chosen] && !p.simulated)
-    throw Error(`${METHOD_NAMES[chosen]} needs the ${BADGES[APPROACH_BADGES[chosen] - 1]?.name || "fifth Gym badge"}.`);
+  const block = approachBlock(p, chosen, areaFor(id));
+  if (block) throw Error(block);
 }

@@ -140,6 +140,8 @@ function waitText(ms) {
 }
 // The eight Kanto Gym badges, dark until earned.
 function BadgeCase({ player, region = "kanto" }) {
+  // Hoenn badge presentation joins with its regional progression step; keep the location preview free of missing art.
+  if (region === "hoenn") return null;
   const all = regionBadges(region),
     have = (player?.badges || []).filter((id) => all.some((b) => b.id === id));
   return (
@@ -612,8 +614,8 @@ export default function ExpeditionRegions({
       </section>,
     );
   }
-  // A region you can go to: Kanto always, Johto once the player has opened it (simulated accounts have it open).
-  const playable = (r) => r.available || (r.id === "johto" && regionOpen(player, "johto"));
+  // Opened regions are playable once their destinations are loaded; simulation can preview them.
+  const playable = (r) => r.available || (regionOpen(player, r.id) && areasOf(r.id).length > 0);
   const offered = (r) => regionReady(player, r.id);
   if (!region)
     return shell(
@@ -658,7 +660,7 @@ export default function ExpeditionRegions({
               <span>
                 <Icon name={playable(r) ? "explore" : "lock"} size={16} />
                 {playable(r)
-                  ? r.id === "johto" ? "Where the journey continues" : "Where the first 151 began"
+                  ? r.id === "kanto" ? "Where the first 151 began" : "Where the journey continues"
                   : offered(r)
                     ? "Choose your partner to begin"
                     : "A new region awaits"}

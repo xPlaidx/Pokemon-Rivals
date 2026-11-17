@@ -103,10 +103,15 @@ function slotsFor(encounter, field, method, where) {
 }
 const bySec = new Map();
 for (const row of group.encounters) {
-  const sec = mapSec.get(row.map);
-  if (!sec || /^UNDERWATER/.test(sec)) continue;
+  let sec = mapSec.get(row.map);
+  if (!sec) continue;
+  // The other eight Altering Cave headers require an event selection, absent in an ordinary Emerald save.
+  if (row.map === "MAP_ALTERING_CAVE" && row.base_label !== "gAlteringCave1") continue;
+  const underwater = /^UNDERWATER_(124|126)$/.exec(sec);
+  if (/^UNDERWATER/.test(sec) && !underwater) continue;
+  if (underwater) sec = `ROUTE_${underwater[1]}`;
   if (!bySec.has(sec)) bySec.set(sec, []);
-  bySec.get(sec).push(row);
+  bySec.get(sec).push({ ...row, underwater: !!underwater });
 }
 
 const GYMS = [
@@ -151,8 +156,9 @@ function tablesFor(sec) {
   const tables = [];
   for (const row of bySec.get(sec) || [])
     for (const [field, method] of METHODS) {
+      if (row.underwater && field !== "water_mons") continue;
       const found = slotsFor(row, field, method, titleOf(sec));
-      if (found) tables.push({ version: "emerald", map: row.map, method, ...found });
+      if (found) tables.push({ version: "emerald", map: row.map, method: row.underwater ? "dive" : method, ...found });
     }
   return tables;
 }
@@ -161,6 +167,8 @@ let badges = 0;
 function addArea(sec, id, name, kind, art) {
   const tables = tablesFor(sec);
   const slots = tables.flatMap((t) => t.slots);
+  const methodOrder = ["land", "surf", "old-rod", "good-rod", "super-rod", "rock-smash", "dive"];
+  tables.sort((a, b) => methodOrder.indexOf(a.method) - methodOrder.indexOf(b.method));
   const methods = [...new Set(tables.map((t) => t.method))];
   areas.push({
     id,

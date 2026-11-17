@@ -3,6 +3,7 @@
 // clock whenever it is needed, so nothing runs while the app is closed). A
 // fainted Pokémon stays down for the first 30 minutes, revives, and heals over
 // a further 30. Simulated accounts are always at full strength.
+import { explorationBlock } from "./region-progress.js";
 import { valuesFor } from "./pokemon-details.js";
 import { ownedMoves } from "./pokemon-growth.js";
 import { catalog } from "./game-data.js";
@@ -127,11 +128,11 @@ const writeCond = (c, state, now, hold = false) => {
 
 // The battle team, in order, with Pokémon that can fight first. Throws when
 // nobody is ready.
-export function battleTeam(p, now, dex) {
+export function battleTeam(p, now, dex, region = null) {
   const away = awayIds(p);
   const all = p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean);
   // Pokémon on an idle expedition are away: they cannot be used in active play until they are back.
-  const team = all.filter((c) => !away.has(c.id));
+  const team = all.filter((c) => !away.has(c.id) && !explorationBlock(p, c, region));
   if (!team.length && all.length)
     throw Error("Your Pokémon are out on an idle expedition. Recall them from the expedition screen, or wait for them to return.");
   if (p.simulated) return team;

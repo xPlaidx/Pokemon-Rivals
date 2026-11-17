@@ -77,6 +77,21 @@
       "path": "graphics/battle_environment/building/map.bin",
       "sha256": "c69a7d15ae064148fa682dbf512eb8c7dd053139c09f439edfe5054b722d7f89",
       "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/building/map.bin"
+    },
+    {
+      "path": "graphics/battle_environment/underwater/tiles.png",
+      "sha256": "a3d84bfcf7cc4aef0930972098772542cb1937f25b7c7f8c773a955447eb7561",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/underwater/tiles.png"
+    },
+    {
+      "path": "graphics/battle_environment/underwater/palette.pal",
+      "sha256": "1c87413ae09c9c4564b0db914047d425eedf285a73a470aefa36e59ce582de14",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/underwater/palette.pal"
+    },
+    {
+      "path": "graphics/battle_environment/underwater/map.bin",
+      "sha256": "9998a214d3e803313279070772c3fff6eaa1506b49f9fff3cde6583a7bc2fb60",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/underwater/map.bin"
     }
   ],
   "outputs": [
@@ -107,6 +122,12 @@
     {
       "path": "emerald/battle/building.png",
       "sha256": "10d6963c391d3f45725cd544d644be33647c1023f2945526d23d971b5500ff7a",
+      "width": 256,
+      "height": 512
+    },
+    {
+      "path": "emerald/battle/underwater.png",
+      "sha256": "5f0f8b8f0d85a79808af9d10b4c03521dadeeda718077f6e53ea47f96c38fa15",
       "width": 256,
       "height": 512
     }

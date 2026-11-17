@@ -20,7 +20,7 @@ import { oakIdleResolved } from "./oak-requests.js";
 import { idleEggRoll } from "./eggs.js";
 import { idleBonus, NO_BONUS, rarityShare, IDLE_PARTY_MAX, CATCH_XP_MULTIPLIER } from "./idle-bonus.js";
 import { conditionNow, STATUS_MS, freezeCondition, releaseConditionHold, healWholeParty } from "./condition.js";
-import { assertTeamCanExplore, explorationBlock } from "./region-progress.js";
+import { explorationBlock } from "./region-progress.js";
 import { assertArea, encounterFor, tablesFor } from "./expeditions.js";
 import { randomTraits, abilityFor, awardEVs } from "./individuals.js";
 import {
@@ -127,9 +127,8 @@ export function startIdle(
   seed = crypto.getRandomValues(new Uint32Array(1))[0],
   dex = null,
 ) {
-  const area = assertArea(body.region, body.method);
+  const area = assertArea(body.region, body.method, p);
   assertApproach(p, body.region, body.method);
-  assertTeamCanExplore(p, area.region);
   if (p.idleExpedition) throw Error("An idle expedition is already running.");
   if (p.idleSummary && !p.idleSummary.acknowledged)
     throw Error("Review your completed expedition first.");
@@ -161,7 +160,7 @@ export function startIdle(
     chosen = ids.map((id) => p.party.find((c) => c.id === id));
   } else chosen = inParty; // an older app sends no team: everyone goes and nobody is locked away
   if (!chosen.length) throw Error("Choose at least one Pokémon to send.");
-  // Only Pokémon at or below the region's level cap can go (Kanto never blocks).
+  // Only the chosen Pokémon at or below this region's level cap can go.
   for (const c of chosen) {
     const why = explorationBlock(p, c, area.region);
     if (why) throw Error(`${c.nickname || c.species} can't go: ${why}.`);
@@ -350,10 +349,10 @@ export function settleIdle(
     }
     // Morning, day or night by the player's own clock at the moment of this encounter (Johto's tables only).
     const time = timeOfDayFor(draft, s.startedAt + (index + 1) * IDLE_INTERVAL);
-    let found = encounterFor(s.region, rand, { method: s.method, time });
+    let found = encounterFor(s.region, rand, { method: s.method, time, player: p });
     // Scouts (Psychic and Flying) sometimes spot something rarer: take the rarer of two sightings.
     if (bonus.rare > 0 && rand(100) < Math.round(bonus.rare * 100)) {
-      const other = encounterFor(s.region, rand, { method: s.method, time });
+      const other = encounterFor(s.region, rand, { method: s.method, time, player: p });
       if (rarityShare(s.region, s.method, other.species) < rarityShare(s.region, s.method, found.species)) found = other;
     }
     const species = found.species;

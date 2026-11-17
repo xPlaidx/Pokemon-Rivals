@@ -275,7 +275,7 @@ export function createGuestClient(
     function begin(kind, opponent) {
       // Wild battles start from what the team has left; practice stays at full.
       const now = Date.now();
-      const lineup = kind === "wild" ? battleTeam(p, now, dex) : team(p);
+      const lineup = kind === "wild" ? battleTeam(p, now, dex, areaFor(p.encounter?.area)?.region) : team(p);
       entry?.battle.destroy();
       const b = new Battle({ formatid: "gen3customgame" });
       b.setPlayer("p1", {
@@ -523,6 +523,7 @@ export function createGuestClient(
         if (p.idleExpedition && p.idleExpedition.region !== body.region)
           settleIdle(p, { Battle, dex }, Date.now(), "Location changed");
         const found = encounterFor(body.region, randomInt, {
+          player: p,
           method: body.method,
           target: p.huntTarget,
           minLevel: repelMinLevel(p),

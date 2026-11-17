@@ -1,16 +1,14 @@
 import data from "./data/kanto.json" with { type: "json" };
 import registry from "./data/regions.json" with { type: "json" };
 import johtoAreas from "./data/johto-areas.json" with { type: "json" };
+import hoennAreas from "./data/hoenn-areas.json" with { type: "json" };
 import { regionOpen } from "./region-content.js";
-// Region registry (Kanto open; Johto and Hoenn locked). Locked regions' data lives in shared/regions.js,
-// kept out of this file so the app bundle does not carry it until they unlock.
+// Region cards remain locked until the player unlocks them; simulation can preview loaded regions.
 export const expeditionRegions = registry.regions;
 // Authored in Kanto game order (see scripts/import-kanto.mjs); `order` is that order.
 export const kantoAreas = [...data.areas].sort((a, b) => a.order - b.order);
-// Areas by region. Kanto is always here; a later region is registered when its data is loaded (Johto's, once it opens),
-// so nothing of a closed region can be found through `areaFor` or `areasOf`.
-// Johto's places are registered here for every player; `assertArea` and the screens only let in a player who has opened Johto.
-const REGIONS = { kanto: kantoAreas, johto: [...johtoAreas.areas].sort((a, b) => a.order - b.order) };
+// Locations are loaded for shared lookups; player access is enforced by assertArea and assertApproach.
+const REGIONS = { kanto: kantoAreas, johto: [...johtoAreas.areas].sort((a, b) => a.order - b.order), hoenn: [...hoennAreas.areas].sort((a, b) => a.order - b.order) };
 export const registerRegionAreas = (region, areas) => {
   REGIONS[region] = [...areas].sort((a, b) => a.order - b.order);
 };
@@ -22,6 +20,7 @@ export const METHOD_NAMES = {
   "good-rod": "Good Rod",
   "super-rod": "Super Rod",
   "rock-smash": "Rock Smash",
+  dive: "Dive",
 };
 export function areaFor(id) {
   const wanted = id === "coast" ? "route-19" : id;
@@ -33,16 +32,17 @@ export function areaFor(id) {
 }
 // Johto's tables say when they apply (morning, day, night, or a mix such as "morning+day"); Kanto's say nothing.
 const matchesTime = (table, time) => !time || !table.time || table.time === "any" || table.time.split("+").includes(time);
-export function tablesFor(id, method, time) {
+export const availableTables = (area, p) => (area?.tables || []).filter((t) => !t.requiresChampion || p?.simulated || p?.regionChampions?.includes(area.region));
+export function tablesFor(id, method, time, player) {
   const area = areaFor(id);
   return (
-    area?.tables.filter((t) => t.method === (method || area.defaultMethod) && matchesTime(t, time)) ||
+    (player ? availableTables(area, player) : area?.tables)?.filter((t) => t.method === (method || area.defaultMethod) && matchesTime(t, time)) ||
     []
   );
 }
 // `minLevel` (a Repel): only Pokémon at least that level, as in Gen 3.
-export function encounterFor(id, randomInt, { method, target, minLevel = 0, time } = {}) {
-  const tables = tablesFor(id, method, time)
+export function encounterFor(id, randomInt, { method, target, minLevel = 0, time, player } = {}) {
+  const tables = tablesFor(id, method, time, player)
     .map((t) => ({
       ...t,
       slots: (target ? t.slots.filter((s) => s.species === target) : t.slots)
@@ -51,7 +51,7 @@ export function encounterFor(id, randomInt, { method, target, minLevel = 0, time
     }))
     .filter((t) => t.slots.length);
   if (!tables.length) {
-    if (target) return encounterFor(id, randomInt, { method, minLevel, time });
+    if (target) return encounterFor(id, randomInt, { method, minLevel, time, player });
     if (minLevel) throw Error("Your Repel is keeping every wild Pokémon here away.");
     throw Error("No Pokémon can be found here.");
   }
