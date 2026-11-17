@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.60",
+    items: [
+      "Back now always returns to the page you opened the current page from, in every part of the app, and the \"Back to …\" labels and swipe preview match.",
+      "The current level cap is a banner under the badges on location lists. When you explore or go idle with Pokémon above the cap, a popup lets you swap them out.",
+    ],
+  },
+  {
     version: "0.1.59",
     items: [
       "Tap a Pokémon's name on its details page to change its nickname. The Nickname button is now Give Item, which opens the Bag with that Pokémon's usable items.",

@@ -153,40 +153,64 @@ function BadgeCase({ player, region = "kanto" }) {
     </section>
   );
 }
-// Johto's own level cap keeps strong Kanto Pokémon at home: offers a swap for each team member over it.
-function RegionSwap({ player, region, onTeam, busy }) {
+// The current level cap, as a banner under the badges (not shown once it no longer applies).
+function CapBanner({ player, region }) {
+  const cap = levelCapIn(player, region);
+  if (!(cap < 100)) return null;
+  return (
+    <div className="level-cap-banner" role="status">
+      <span>Current level cap</span>
+      <strong>Lv. {cap}</strong>
+    </div>
+  );
+}
+// Shown when Explore or Idle is tapped while team members are above this region's level cap (Johto's is lower than Kanto's).
+function CapPopup({ player, region, onTeam, onGo, onClose, busy }) {
   const over = overCapMembers(player, region);
-  if (!over.length || !onTeam) return null;
+  useEffect(() => {
+    if (!over.length) onClose();
+  }, [over.length]);
+  if (!over.length) return null;
   const cap = levelCapIn(player, region),
     suggestions = swapSuggestions(player, region, awayIds(player)),
     canGo = (player.teamIds || []).length > over.length;
   return (
-    <section className="panel region-swap" aria-label="Level cap">
-      <h3>{canGo ? "Level cap" : "Over the level cap"}</h3>
-      <p className="muted">
-        {canGo
-          ? `Pokémon above Lv. ${cap} stay home on Johto expeditions. The rest of your team can still go, or swap one in below.`
-          : `Pokémon above Lv. ${cap} cannot explore here until you earn more badges. Swap in a Pokémon from your box to go.`}
-      </p>
-      {suggestions.map(({ blocked, options }) => (
-        <div className="region-swap-row" key={blocked.id}>
-          <span>
-            <strong>{blocked.nickname || speciesLabel(blocked.species)}</strong> <small>Lv. {blocked.level}</small>
-          </span>
-          {options[0] ? (
-            <button
-              className="btn secondary"
-              disabled={busy}
-              onClick={() => onTeam(player.teamIds.map((id) => (id === blocked.id ? options[0].id : id)))}
-            >
-              Swap in {options[0].nickname || speciesLabel(options[0].species)} · Lv. {options[0].level}
-            </button>
-          ) : (
-            !canGo && <small>No box Pokémon under the cap</small>
-          )}
-        </div>
-      ))}
-    </section>
+    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <SwipePage back={onClose} className="panel modal cap-popup" role="dialog" aria-modal="true" aria-labelledby="cap-popup-title">
+        <h2 id="cap-popup-title">Above the level cap</h2>
+        <p className="muted">
+          {canGo
+            ? `Pokémon above Lv. ${cap} stay home here. The rest of your team can go, or swap one in first.`
+            : `Pokémon above Lv. ${cap} cannot go here until you earn more badges. Swap in a Pokémon from your box to go.`}
+        </p>
+        {suggestions.map(({ blocked, options }) => (
+          <div className="region-swap-row" key={blocked.id}>
+            <span>
+              <strong>{blocked.nickname || speciesLabel(blocked.species)}</strong> <small>Lv. {blocked.level}</small>
+            </span>
+            {options[0] ? (
+              <button
+                className="btn secondary"
+                disabled={busy}
+                onClick={() => onTeam(player.teamIds.map((id) => (id === blocked.id ? options[0].id : id)))}
+              >
+                Swap in {options[0].nickname || speciesLabel(options[0].species)} · Lv. {options[0].level}
+              </button>
+            ) : (
+              !canGo && <small>No box Pokémon under the cap</small>
+            )}
+          </div>
+        ))}
+        {canGo && (
+          <button className="btn primary" disabled={busy} onClick={onGo}>
+            Go without them
+          </button>
+        )}
+        <button className="btn secondary" onClick={onClose}>
+          Cancel
+        </button>
+      </SwipePage>
+    </div>
   );
 }
 // Trainers (and the rival) found at a location; battles are manual.
@@ -419,6 +443,12 @@ export default function ExpeditionRegions({
   );
   const placesHere = areasOf(region || "kanto"),
     regionName = expeditionRegions.find((r) => r.id === (region || "kanto"))?.name || "Kanto";
+  // Going out with team members above the region's level cap asks first (Kanto's cap never holds anyone back).
+  const [capGo, setCapGo] = useState(null);
+  const tryGo = (go) => {
+    if (region && region !== "kanto" && onTeam && overCapMembers(player, region).length) setCapGo(() => go);
+    else go();
+  };
   const area = placesHere.find((a) => a.id === selected),
     level = trainerLevel(player || {});
   const back = () => {
@@ -627,6 +657,20 @@ export default function ExpeditionRegions({
     return shell(
       <section className="expedition-area-page">
         {heading(area.name, `Back to ${regionName}`, regionName)}
+        {capGo && (
+          <CapPopup
+            player={player}
+            region={region}
+            busy={busy}
+            onTeam={onTeam}
+            onClose={() => setCapGo(null)}
+            onGo={() => {
+              const go = capGo;
+              setCapGo(null);
+              go();
+            }}
+          />
+        )}
         {resumeBanner}
         {/* During a Safari run the controls come first, so the scenery steps aside. */}
         {!(area.id === "safari-zone" && player?.safari) && (
@@ -749,7 +793,7 @@ export default function ExpeditionRegions({
                 onClick={() =>
                   encounter
                     ? onBlocked?.()
-                    : onIdle({ region: area.id, method: chosenMethod })
+                    : tryGo(() => onIdle({ region: area.id, method: chosenMethod }))
                 }
                 aria-label={`Idle ${area.name}`}
               >
@@ -759,7 +803,7 @@ export default function ExpeditionRegions({
                 className={`btn secondary${huntMode && player?.huntTarget ? " area-hunt-go" : ""}`}
                 disabled={busy || locked}
                 onClick={() =>
-                  encounter ? onBlocked?.() : onExplore(area.id, chosenMethod)
+                  encounter ? onBlocked?.() : tryGo(() => onExplore(area.id, chosenMethod))
                 }
                 aria-label={huntMode && player?.huntTarget ? `Hunt ${player.huntTarget} at ${area.name}` : `Explore ${area.name}`}
               >
@@ -966,7 +1010,7 @@ export default function ExpeditionRegions({
       {heading(regionName, "Back to Regions")}
       {resumeBanner}
       <BadgeCase player={player} region={region || "kanto"} />
-      {region && region !== "kanto" && <RegionSwap player={player} region={region} onTeam={onTeam} busy={busy} />}
+      <CapBanner player={player} region={region || "kanto"} />
       <div className="location-filters">
         <label className="area-search">
           <span className="sr-only">Find a location</span>

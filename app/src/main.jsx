@@ -92,6 +92,7 @@ import { priceOf, sellPrice } from "../shared/mart-data.js";
 import ExpeditionRegions, { preloadRegionArt } from "./ExpeditionRegions";
 import RegionUnlock from "./RegionUnlock";
 import { regionReady } from "../shared/region-progress.js";
+import { createNavHistory } from "../shared/nav-history.js";
 import { kantoAreas, areaFor } from "../shared/expeditions.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -572,16 +573,36 @@ function App() {
     catchFanfareTimer.current = setTimeout(playCatchFanfare, 80);
   }
   const restoreScroll = useRef(false);
-  function setPage(next) {
+  // The pages visited on the way here, so Back always returns to the page you came from. A tab press starts a fresh trail;
+  // going to a page already on the trail returns to it (dropping what was after it); anything else adds the page you left.
+  const nav = useRef(null);
+  nav.current ??= createNavHistory();
+  const navStack = { get current() { return nav.current.trail; } };
+  const backing = useRef(false);
+  function setPage(next, opts = {}) {
     const current = pageNow.current;
+    const target = nav.current.go(current, next, { tab: !!opts.tab, back: backing.current || !!opts.back });
     // A queued scroll event can arrive after the next page has changed the
     // document height. Save the outgoing position before React swaps pages.
-    if (next !== current) {
+    if (target !== current) {
       scrollMemory.current[current] = window.scrollY;
       if (current === "battle") stopBattleAudio();
     }
-    setPageState(next);
+    pageNow.current = target;
+    setPageState(target);
   }
+  // Back to the page this one was opened from; `fallback` is used only when there is no trail (a tab page, or a fresh start).
+  const goBack = (fallback) => {
+    restoreScroll.current = true;
+    setTimeout(() => (restoreScroll.current = false), 600);
+    setPage(fallback, { back: true });
+  };
+  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", items: "Bag", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
+  // "Back to <the page you came from>".
+  const backLabel = (fallback) => {
+    const from = navStack.current.at(-1);
+    return from && PAGE_NAMES[from] ? `Back to ${PAGE_NAMES[from]}` : fallback;
+  };
   useLayoutEffect(() => {
     pageNow.current = page;
     window.scrollTo(
@@ -2081,7 +2102,13 @@ function App() {
   const pageBack = pageBackRaw && (() => {
     restoreScroll.current = true;
     setTimeout(() => (restoreScroll.current = false), 600);
-    pageBackRaw();
+    // Whatever the page's own Back does, any page change it makes lands on the page this one was opened from.
+    backing.current = true;
+    try {
+      pageBackRaw();
+    } finally {
+      backing.current = false;
+    }
   });
   const pokemonHeading = p && (
     <SectionHeading title="My Pokémon">
@@ -2257,7 +2284,7 @@ function App() {
         <SwipePage
           as="main"
           gestureKey={page}
-          backKey={settingsBackKey}
+          backKey={navStack.current.at(-1) || settingsBackKey}
           confirmBack={page === "battle"}
           back={p ? pageBack : null}
           id="main"
@@ -2479,7 +2506,7 @@ function App() {
               {page === "eggs" && (
                 <SwipePage back={pageBack} className="eggs-page">
                   <header className="subpage-heading">
-                    <BackButton label="Back to Home" onClick={pageBack} />
+                    <BackButton label={backLabel("Back to Home")} onClick={pageBack} />
                     <h1 className="page-title">Eggs</h1>
                     <DayCareButton player={p} onOpen={() => setPage("daycare")} />
                   </header>
@@ -2504,7 +2531,7 @@ function App() {
               {page === "daycare" && (
                 <SwipePage back={pageBack} className="eggs-page daycare-page">
                   <header className="subpage-heading">
-                    <BackButton label="Back to Eggs" onClick={pageBack} />
+                    <BackButton label={backLabel("Back to Eggs")} onClick={pageBack} />
                     <h1 className="page-title">Day Care</h1>
                   </header>
                   <DayCare
@@ -2556,7 +2583,7 @@ function App() {
                   }
                   back={pageBack}
                   initialCategory={bagCategory}
-                  backLabel={bagReturn === "collection" ? "Back to My Pokémon" : "Back to Home"}
+                  backLabel={backLabel(bagReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
                   recipient={p.party.find((c) => c.id === bagPokemon)}
                   onGive={(item) => {
                     setBagCategory("Held");
@@ -2636,7 +2663,7 @@ function App() {
                   blocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
                   onBlocked={() => setEncounterBlock(true)}
                   initialSection={martSection}
-                  backLabel={martReturn === "items" ? "Back to Bag" : martReturn === "collection" ? "Back to My Pokémon" : "Back to Home"}
+                  backLabel={backLabel(martReturn === "items" ? "Back to Bag" : martReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
                   back={pageBack}
                   onBuy={(item, quantity) =>
                     run(async () => {
@@ -2754,7 +2781,7 @@ function App() {
                   }
                   back={() => {
                     setPendingGift(null);
-                    setPage("items");
+                    goBack("items");
                   }}
                   onGive={(id) =>
                     run(async () => {
@@ -2911,12 +2938,8 @@ function App() {
                 >
                   <div className="detail-heading">
                     <BackButton
-                      label={
-                        pokemonBack === "home"
-                          ? "Back to Home"
-                          : "Back to Pokémon"
-                      }
-                      onClick={() => setPage(pokemonBack)}
+                      label={backLabel(pokemonBack === "home" ? "Back to Home" : "Back to Pokémon")}
+                      onClick={() => goBack(pokemonBack)}
                     />
                     <h1 className="page-title">
                       <Icon name="collection" size={26} />
@@ -3822,7 +3845,7 @@ function App() {
                     ))}
                 </section>
               )}
-              {page === "timeline" && <Timeline player={p} back={() => setPage(timelineBack || "home")} />}
+              {page === "timeline" && <Timeline player={p} back={() => goBack(timelineBack || "home")} />}
               {page === "trade" && tradeWith && (
                 <TradeScreen
                   player={p}
@@ -3833,7 +3856,7 @@ function App() {
                   onConfirm={tradeConfirm}
                   onCancel={tradeCancel}
                   onAnimationDone={tradeAnimationDone}
-                  back={() => setPage("friends")}
+                  back={() => goBack("friends")}
                 />
               )}
               {page === "friends" && !guest && (
@@ -4020,8 +4043,8 @@ function App() {
                 <>
                   <header className="subpage-heading">
                     <BackButton
-                      label="Back from Settings"
-                      onClick={() => setPage(settingsBack)}
+                      label={backLabel("Back from Settings")}
+                      onClick={() => goBack(settingsBack)}
                     />
                     <h1 className="page-title">
                       <Icon name="settings" size={26} />
@@ -4071,9 +4094,7 @@ function App() {
                     <BackButton
                       label="Back from settings"
                       onClick={() =>
-                        setPage(
-                          settingsBack === "battle" ? "battle" : "account",
-                        )
+                        goBack(settingsBack === "battle" ? "battle" : "account")
                       }
                     />
                     <h1 className="page-title">
@@ -4190,7 +4211,7 @@ function App() {
               {page === "test-tools" && p.simulated && (
                 <>
                   <header className="subpage-heading">
-                    <BackButton label="Back to Settings" onClick={() => setPage("account")} />
+                    <BackButton label="Back to Settings" onClick={() => goBack("account")} />
                     <h1 className="page-title">Test tools</h1>
                   </header>
                   {crashTest && <CrashTest />}
@@ -4227,7 +4248,7 @@ function App() {
               {page === "online" && (
                 <>
                   <header className="subpage-heading">
-                    <BackButton label="Back to Settings" onClick={() => setPage("account")} />
+                    <BackButton label="Back to Settings" onClick={() => goBack("account")} />
                     <h1 className="page-title">Online</h1>
                   </header>
                   <OnlineSettings signedIn={!!token && !guest} />
@@ -4238,7 +4259,7 @@ function App() {
                   <header className="subpage-heading">
                     <BackButton
                       label="Back to Settings"
-                      onClick={() => setPage("account")}
+                      onClick={() => goBack("account")}
                     />
                     <h1 className="page-title">What's New</h1>
                   </header>
@@ -4250,7 +4271,7 @@ function App() {
                   <header className="subpage-heading">
                     <BackButton
                       label="Back to Settings"
-                      onClick={() => setPage("account")}
+                      onClick={() => goBack("account")}
                     />
                     <h1 className="page-title">Feedback</h1>
                   </header>
@@ -4262,7 +4283,7 @@ function App() {
                   <header className="subpage-heading">
                     <BackButton
                       label="Back to Settings"
-                      onClick={() => setPage("account")}
+                      onClick={() => goBack("account")}
                     />
                     <h1 className="page-title">Backup</h1>
                   </header>
@@ -4274,7 +4295,7 @@ function App() {
                   <header className="subpage-heading">
                     <BackButton
                       label="Back to Settings"
-                      onClick={() => setPage("account")}
+                      onClick={() => goBack("account")}
                     />
                     <h1 className="page-title">Appearance</h1>
                   </header>
@@ -4356,7 +4377,7 @@ function App() {
                 if (p.encounter) setRoomId(null);
                 setPendingGift(null);
                 setBagPokemon(null);
-                setPage("battle");
+                setPage("battle", { tab: true });
                 return;
               }
               const onDetail = page === "pokemon-detail" && pokemonBack === "collection";
@@ -4395,14 +4416,14 @@ function App() {
                 if (saved && p?.party.some((c) => c.id === saved) && page !== "pokemon-detail") {
                   setSelected(saved);
                   setPokemonBack("collection");
-                  setPage("pokemon-detail");
+                  setPage("pokemon-detail", { tab: true });
                   return;
                 }
                 delete tabMemory.current.collection;
                 setSelected(null);
                 if (page === "pokemon-detail") setCollectionMode("party");
               }
-              setPage(id);
+              setPage(id, { tab: true });
             }}
           />
         )}
