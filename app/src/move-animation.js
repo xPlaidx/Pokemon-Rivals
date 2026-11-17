@@ -11,7 +11,6 @@ export const EFFECT_SIZES = {
   lightning: 32,
   leaf: 16,
   fire: 32,
-  ring: 16,
   poison_powder: 8,
   music_notes: 16,
   small_ember: 32,

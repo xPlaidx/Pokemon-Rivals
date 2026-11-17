@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.51 (Nov 16, 2026)
+
+- Removed the ring effect when a Poké Ball opens in battle.
+- Pokémon detail labels sit above colored value pills in a two-column grid.
+
 ## Beta 0.1.50 (Nov 16, 2026)
 
 - Switching Pokémon in battle no longer shows a small spinning ball at the edge of the battlefield; the new Pokémon just appears.

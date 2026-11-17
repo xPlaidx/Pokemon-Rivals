@@ -114,7 +114,7 @@ export function PokemonValues({
           </form>
         </div>
       )}
-      <div className="values-facts">
+      <dl className="pokemon-detail-facts">
         {[
           // A traded Pokémon keeps its first trainer's name (c.ot).
           ["Trainer", c.ot || owner],
@@ -141,12 +141,12 @@ export function PokemonValues({
           ["Height", `${c.height} m`],
           ["Weight", `${c.weight} kg`],
         ].map(([label, value]) => (
-          <span className="values-pill" key={label} aria-label={`${label}: ${value}`}>
-            <small>{label}</small>
-            <b>{value}</b>
-          </span>
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
         ))}
-      </div>
+      </dl>
       {(onHeldItem || onMoves) && (
         <div className="detail-links">
           {onMoves && (

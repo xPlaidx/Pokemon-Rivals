@@ -11730,9 +11730,8 @@ html body .wallet-heading .wallet-pills > .ticket-pill.header-pill { margin-inli
   gap: 10px;
 }
 
-/* Pokémon details: the facts grid, each value in a pill (no titles) */
+/* Facts grid for trainer cards and move details. */
 .values-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 22px; }
-.values-pill { display: flex; align-items: center; justify-content: center; text-align: center; padding: 9px 12px; border-radius: 999px; background: var(--well, rgba(255,255,255,.06)); border: 1px solid var(--line); font-size: 0.9rem; font-weight: 650; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
 
 /* Hunting: the target's picture replaces the Explore icon, bigger */
 .area-actions > .btn.area-hunt-go { padding-block: 0; min-height: 56px; overflow: visible; }
@@ -11769,9 +11768,6 @@ html body .app .wallet-heading > .hunt-header-toggle { align-self: flex-start; m
 .timeline-item[data-kind="shiny"], .timeline-item[data-kind="champion"], .timeline-item[data-kind="badge"] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .region-starters.is-locked img { filter: brightness(0) opacity(0.55); }
 
-.values-pill { flex-direction: column; gap: 2px; border-radius: 18px; padding: 8px 12px; }
-.values-pill small { font-size: 0.68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted, rgba(255,255,255,.6)); }
-.values-pill b { font-weight: 650; font-size: 0.9rem; }
 
 .trainer-upgrades { margin: 14px 0 6px; }
 .trainer-upgrades h3 { margin: 0 0 8px; font-size: 0.8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
@@ -11782,14 +11778,41 @@ html body .app .wallet-heading > .hunt-header-toggle { align-self: flex-start; m
 .home-friends .home-friend-activity { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .home-pair .home-friends .home-friend-activity { grid-template-columns: 1fr; }
 
-/* Pokémon details tiles: label in the accent colour on top, value large and bright below, so they read apart. */
 .values-facts { gap: 10px; }
-.values-pill {
-  align-items: flex-start; justify-content: flex-start; text-align: start; gap: 5px;
-  position: relative; padding: 12px 14px 12px 18px; border-radius: 16px; overflow: hidden;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 14%, var(--well, #232a38)), var(--well, #232a38));
-  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+
+/* Pokémon detail labels sit above the values, outside the pills. */
+.pokemon-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+  margin: 0 0 22px;
 }
-.values-pill::before { content: ""; position: absolute; inset-block: 10px; inset-inline-start: 0; width: 4px; border-radius: 0 4px 4px 0; background: var(--accent); }
-.values-pill small { font-size: 0.66rem; font-weight: 800; letter-spacing: .09em; color: var(--accent); opacity: .95; }
-.values-pill b { font-size: 1.12rem; font-weight: 750; letter-spacing: -.01em; color: var(--text, #fff); line-height: 1.15; }
+.pokemon-detail-facts > div {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.pokemon-detail-facts dt {
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 600;
+}
+.pokemon-detail-facts dd {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 13px;
+  border: 1px solid color-mix(in srgb, var(--accent) 46%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 24%, var(--well));
+  color: var(--text);
+  font-size: .9rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}

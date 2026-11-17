@@ -286,7 +286,6 @@ export default function Arena({
             ball.setAngle(0);
             ref.current.dataset.capturePhase = "absorb";
             playBattleEffect("se_ball_open");
-            this.effect("ring", endX, target.y - 70, 3, { life: 220 });
             target.setTint(0xffcce6);
             await tween({
               targets: target,
@@ -342,7 +341,6 @@ export default function Arena({
           } else {
             ref.current.dataset.capturePhase = "breakout";
             playBattleEffect("se_ball_open");
-            this.effect("ring", endX, ground - 45, 3, { life: 250 });
             target.setVisible(true).setAlpha(0).setScale(0.1).clearTint();
             if (this.reduced) target.setAlpha(1).setScale(3);
             else
@@ -629,7 +627,6 @@ export default function Arena({
                 scaleY: 3,
                 duration: 220,
               });
-              this.effect("ring", a.x, a.y - 60, 3, { life: 260 });
             }
             if (mon.shiny) this.time.delayedCall(260, () => this.shinyStars(a));
           };

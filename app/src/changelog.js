@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.51",
+    items: [
+      "Removed the ring when a Poké Ball opens in battle.",
+      "Pokémon detail labels now sit above colored value pills in a grid.",
+    ],
+  },
+  {
     version: "0.1.50",
     items: [
       "Switching Pokémon in battle no longer shows a small spinning ball at the edge of the battlefield; the new Pokémon just appears.",
