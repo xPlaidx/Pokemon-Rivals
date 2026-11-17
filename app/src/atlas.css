@@ -5671,9 +5671,9 @@ button:active:not(:disabled) {
 .battle-move.btn {
   display: grid;
   grid-template-columns: 1fr;
-  justify-items: start;
+  justify-items: center;
   gap: 4px;
-  text-align: start;
+  text-align: center;
 }
 .battle-move small {
   margin: 0;
@@ -11783,8 +11783,8 @@ html body .app .wallet-heading > .hunt-header-toggle { align-self: flex-start; m
 /* Pokémon detail labels sit above the values, outside the pills. */
 .pokemon-detail-facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 8px;
   margin: 0 0 22px;
 }
 .pokemon-detail-facts > div {
