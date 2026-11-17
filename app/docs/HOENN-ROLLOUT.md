@@ -6,7 +6,7 @@ Approved November 17, 2026. Follow the Johto integration process, with the pinne
 | --- | --- | --- |
 | 1 | Load the 135 Hoenn species, Emerald stats, learnsets, standard evolutions, EXP, sprites, cries and Pokédex descriptions | Complete, Beta 0.1.66 (172), GitHub and Edith verified |
 | 2 | Connect the 76 imported destinations, encounter tables/methods, progression gates, active/idle encounters and location imagery | Complete, Beta 0.1.67 (173), GitHub and Edith verified |
-| 3 | Unlock after Johto Champion, Oak introduction, starter selection, Brendan/May portraits, trainer ceiling 150 and regional badge/level-cap progression | Implemented, release verification in progress |
+| 3 | Unlock after Johto Champion, Oak introduction, starter selection, Brendan/May portraits, trainer ceiling 150 and regional badge/level-cap progression | Complete, Beta 0.1.68 (174), GitHub and Edith verified |
 | 4 | Gym trainers/leaders, rivals, Elite Four, Wallace and Steven with Emerald teams, moves, items, rewards and progression, using singles | Awaiting go-ahead |
 | 5 | Wurmple split, Nincada/Shedinja acquisition, Feebas Beauty, incense breeding, Hoenn egg families and reward eligibility, Castform weather forms, Hoenn items/HMs | Awaiting go-ahead |
 | 6 | Complete regional art, regional Pokédex, research/journal objectives and Home next-goal guidance | Awaiting go-ahead |
@@ -63,5 +63,7 @@ Step 2 verification is complete. All 431 release tests passed; the signed GitHub
 - All eight Hoenn badges now render from the original Emerald trainer-card sheet. Hoenn's independent caps follow Roxanne 15, Brawly 19, Wattson 24, Flannery 29, Norman 31, Winona 33, Tate/Liza 42, Juan 46, then Wallace 58; Champion completion removes the regional cap up to 100. Badge awarding through trainer battles remains Step 4.
 - Saved portrait selection now rechecks regional availability as the player loads, restoring Hoenn/Johto selections on a cold launch. The Trainer ID cap label no longer incorrectly says Kanto at later caps.
 - All 439 tests passed, including an isolated account API unlock/portrait check, full-party Guest persistence, grant-once/atomic rejection, cap progression and 18 art digests. Production mobile checks passed for Oak's offer, Later/reopen, starter grant, badges, portrait gating and May persistence after reload with no page errors or missing imagery.
-- The signed local dry run passed. Simulator device lookup failed despite the device appearing in inventory; generic Simulator compilation is being checked. Physical-device testing remains unverified.
+- The signed local dry run passed. Simulator device lookup failed despite the device appearing in inventory; generic Simulator compilation subsequently passed. Physical-device testing remains unverified.
 - Hoenn trainer/Gym/League battles remain Step 4. Special mechanics, regional Dex order and objectives remain Steps 5–6. Double battles are deferred. Step 4 requires Jared's separate go-ahead.
+
+Step 3 is complete and verified in Beta 0.1.68 (174), source 3d61de1, with 439 passing release tests and matching signed GitHub/Edith publication. Step 4 has not started and awaits explicit go-ahead. Online accounts need the matching server update, which is prepared but not deployed.
