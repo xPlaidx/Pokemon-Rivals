@@ -44,6 +44,7 @@ export function tradeCard(c) {
 const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 // The evolution a trade causes for this Pokémon, if any (the held item has to match for item trades).
 export function tradeEvolution(c) {
+  if (c.heldItem === "everstone") return null;
   return (
     speciesData(c.species)?.evolutions?.find(
       (e) => evolutionLive(e) && (e.method === "trade" || (e.method === "trade_item" && norm(e.parameter) === norm(c.heldItem))),

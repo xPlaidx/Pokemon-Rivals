@@ -92,7 +92,7 @@ export const ITEMS = {
     name: "Everstone",
     kind: "held",
     weight: 0,
-    text: "Prevents the holder from evolving on level-up.",
+    text: "Prevents the holder from evolving.",
   },
   hm08: {
     name: "HM08 Dive",

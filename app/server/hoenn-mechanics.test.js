@@ -34,6 +34,7 @@ import { grantRewards } from "../shared/rewards.js";
 import { startIdle, settleIdle, IDLE_DURATION } from "../shared/idle.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
 import { createGuestClient, GUEST_KEY } from "../src/guest.js";
+import { tradeEvolution } from "../shared/trades.js";
 import { snapshot } from "../shared/battle.js";
 import { valuesFor } from "../shared/pokemon-details.js";
 const online = createRequire(import.meta.url)("pokemon-showdown");
@@ -362,4 +363,12 @@ test("idle Nincada settlement creates Shedinja once in both engines, and Guest c
   const loaded = createGuestClient(storage).api("me");
   assert.equal(loaded.party.filter((c) => c.species === "Shedinja").length, 1);
   assert.equal(loaded.items.rarecandy, 0);
+});
+
+
+test("Emerald Everstone also blocks item and trade evolutions until it is removed", () => {
+  assert.equal(evolutionFor({species:"Lombre",heldItem:"everstone"},"water_stone"),undefined);
+  assert.equal(evolutionFor({species:"Kadabra",heldItem:"everstone"},"linking_cord"),undefined);
+  assert.equal(tradeEvolution({species:"Kadabra",heldItem:"everstone"}),null);
+  assert.equal(tradeEvolution({species:"Kadabra"})?.target,"Alakazam");
 });

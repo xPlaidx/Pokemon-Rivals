@@ -240,6 +240,7 @@ export function levelUpEvolution(c, hour = new Date().getHours()) {
 }
 
 export function evolutionFor(c, item) {
+  if (c.heldItem === "everstone") return undefined;
   return speciesData(c.species)?.evolutions.find(
     (e) =>
       evolutionLive(e) &&
