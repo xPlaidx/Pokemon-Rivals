@@ -5,7 +5,7 @@ Approved November 17, 2026. Follow the Johto integration process, with the pinne
 | Step | Scope | Status |
 | --- | --- | --- |
 | 1 | Load the 135 Hoenn species, Emerald stats, learnsets, standard evolutions, EXP, sprites, cries and Pokédex descriptions | Complete, Beta 0.1.66 (172), GitHub and Edith verified |
-| 2 | Connect the 76 imported destinations, encounter tables/methods, progression gates, active/idle encounters and location imagery | Verified, publication in progress |
+| 2 | Connect the 76 imported destinations, encounter tables/methods, progression gates, active/idle encounters and location imagery | Complete, Beta 0.1.67 (173), GitHub and Edith verified |
 | 3 | Unlock after Johto Champion, Oak introduction, starter selection, Brendan/May portraits, trainer ceiling 150 and regional badge/level-cap progression | Awaiting go-ahead |
 | 4 | Gym trainers/leaders, rivals, Elite Four, Wallace and Steven with Emerald teams, moves, items, rewards and progression, using singles | Awaiting go-ahead |
 | 5 | Wurmple split, Nincada/Shedinja acquisition, Feebas Beauty, incense breeding, Hoenn egg families and reward eligibility, Castform weather forms, Hoenn items/HMs | Awaiting go-ahead |
@@ -50,3 +50,5 @@ Emerald repository https://github.com/pret/pokeemerald at `731ad5bfd6e6f265508d0
 - Step 3 has not started. Double battles remain deferred.
 
 - Hoenn badge artwork/presentation is held for Step 3 so the Step 2 simulation preview does not request missing badge images. Native Simulator compilation passed; no native runtime or physical-device validation is claimed.
+
+Step 2 verification is complete. All 431 release tests passed; the signed GitHub/Edith build and bundled web files were verified. Step 3 is awaiting explicit go-ahead.
