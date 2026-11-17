@@ -12,6 +12,8 @@ import { milestoneReached, MILESTONES } from "./milestones.js";
 import { grantRewards, creditOverflow } from "./rewards.js";
 import { catalog } from "./game-data.js";
 import { TMS, tmId, HMS, hmId, VITAMINS } from "./mart-data.js";
+import { WHIRLPOOL_ID, WHIRLPOOL_BADGE } from "./johto-hms.js";
+import { regionOpen } from "./region-content.js";
 import { STAT_KEYS } from "./individuals.js";
 import { SPECIAL_BALLS } from "./balls.js";
 import { adjustFriendship } from "./friendship.js";
@@ -23,6 +25,7 @@ const evolutionItems = {
   thunder_stone: "Thunder Stone",
   leaf_stone: "Leaf Stone",
   moon_stone: "Moon Stone",
+  sun_stone: "Sun Stone", // Johto only (see region-content.js)
   linking_cord: "Linking Cord",
 };
 export const ITEMS = {
@@ -206,6 +209,28 @@ export const ITEMS = {
       { name, kind: "held", weight: 0, text: `Boosts ${type} moves by 10%.` },
     ]),
   ),
+  // Johto's HM (hidden and unobtainable until Johto opens; see region-content.js and johto-hms.js).
+  [WHIRLPOOL_ID]: {
+    name: "HM Whirlpool",
+    kind: "hm",
+    move: "whirlpool",
+    moveType: "Water",
+    badge: WHIRLPOOL_BADGE,
+    weight: 0,
+    text: "Teaches Whirlpool (Water, Special, 15 power). Never used up. Earned with the Glacier Badge.",
+  },
+  // Johto held items (hidden and unobtainable until Johto opens; see region-content.js).
+  kingsrock: { name: "King's Rock", kind: "held", weight: 0, text: "Evolves Poliwhirl and Slowpoke when traded while held." },
+  dragonscale: { name: "Dragon Scale", kind: "held", weight: 0, text: "Evolves Seadra when traded while held." },
+  upgrade: { name: "Up-Grade", kind: "held", weight: 0, text: "Evolves Porygon when traded while held." },
+  luckyegg: { name: "Lucky Egg", kind: "held", weight: 0, text: "The holder gains 50% more EXP from battles." },
+  amuletcoin: { name: "Amulet Coin", kind: "held", weight: 0, text: "Doubles the prize money from a trainer battle when the holder is on the team." },
+  soothebell: { name: "Soothe Bell", kind: "held", weight: 0, text: "The holder's friendship rises 50% faster." },
+  lightball: { name: "Light Ball", kind: "held", weight: 0, text: "Doubles Pikachu's Attack and Sp. Atk." },
+  thickclub: { name: "Thick Club", kind: "held", weight: 0, text: "Doubles Cubone's and Marowak's Attack." },
+  stick: { name: "Stick", kind: "held", weight: 0, text: "Raises Farfetch'd's critical hit ratio." },
+  luckypunch: { name: "Lucky Punch", kind: "held", weight: 0, text: "Raises Chansey's critical hit ratio." },
+  metalpowder: { name: "Metal Powder", kind: "held", weight: 0, text: "Raises Ditto's Defense." },
   shellbell: {
     name: "Shell Bell",
     kind: "held",
@@ -594,6 +619,7 @@ export function ensureItems(p) {
   p.master ??= 0;
   ensureTimeline(p);
   grantBadgeHMs(p);
+  grantRegionHMs(p);
   // A finished research project pays its completion bonus once (old saves get theirs too).
   if (!p.simulated) {
     p.oak.bonuses ??= {};
@@ -748,6 +774,13 @@ export function grantBadgeHMs(p) {
     }
   }
   return given;
+}
+// Johto's HM Whirlpool arrives with the Glacier Badge, once Johto is open. Returns the HM ids newly given.
+export function grantRegionHMs(p) {
+  if (!regionOpen(p, "johto") || !(p.simulated || (p.badges || []).includes(WHIRLPOOL_BADGE)) || p.items?.[WHIRLPOOL_ID] > 0) return [];
+  p.items ??= {};
+  p.items[WHIRLPOOL_ID] = 1;
+  return [WHIRLPOOL_ID];
 }
 // +10 EVs in the vitamin's stat, only while that stat has under 100 EVs and the total is under 510 (Emerald).
 export function vitaminRoom(c, item) {

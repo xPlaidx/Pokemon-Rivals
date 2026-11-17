@@ -20,6 +20,7 @@ import { oakIdleResolved } from "./oak-requests.js";
 import { idleEggRoll } from "./eggs.js";
 import { idleBonus, NO_BONUS, rarityShare, IDLE_PARTY_MAX, CATCH_XP_MULTIPLIER } from "./idle-bonus.js";
 import { conditionNow, STATUS_MS, freezeCondition, releaseConditionHold, healWholeParty } from "./condition.js";
+import { assertTeamCanExplore, explorationBlock } from "./region-progress.js";
 import { assertArea, encounterFor, tablesFor } from "./expeditions.js";
 import { randomTraits, abilityFor, awardEVs } from "./individuals.js";
 import {
@@ -36,6 +37,8 @@ import { valuesFor } from "./pokemon-details.js";
 import { catchChance } from "./economy.js";
 import { storageSlots } from "./storage.js";
 import { addMoney, loseMoney, wildPrize, trainerPrize, IDLE_LOSS_SHARE } from "./money.js";
+import { luckyEggXp, prizeMultiplier } from "./held-effects.js";
+import { timeOfDayFor } from "./time-of-day.js";
 import { findTM } from "./mart.js";
 import { adjustFriendship, friendshipOf } from "./friendship.js";
 import { afterBattlePokerus } from "./pokerus.js";
@@ -126,6 +129,7 @@ export function startIdle(
 ) {
   const area = assertArea(body.region, body.method);
   assertApproach(p, body.region, body.method);
+  assertTeamCanExplore(p, area.region);
   if (p.idleExpedition) throw Error("An idle expedition is already running.");
   if (p.idleSummary && !p.idleSummary.acknowledged)
     throw Error("Review your completed expedition first.");
@@ -157,6 +161,11 @@ export function startIdle(
     chosen = ids.map((id) => p.party.find((c) => c.id === id));
   } else chosen = inParty; // an older app sends no team: everyone goes and nobody is locked away
   if (!chosen.length) throw Error("Choose at least one Pokémon to send.");
+  // Only Pokémon at or below the region's level cap can go (Kanto never blocks).
+  for (const c of chosen) {
+    const why = explorationBlock(p, c, area.region);
+    if (why) throw Error(`${c.nickname || c.species} can't go: ${why}.`);
+  }
   if (chosen.length > IDLE_PARTY_MAX) throw Error(`An Expedition Party has at most ${IDLE_PARTY_MAX} Pokémon.`);
   if (picked && inParty.length > 1 && inParty.every((c) => chosen.some((x) => x.id === c.id))) throw Error("Keep at least one Pokémon home to play with.");
   const team = chosen.map(copy);
@@ -261,7 +270,7 @@ function autoChoose(b, side, dex) {
 export function idleGrowth(c, amount, condition, dex, evolutions, encounter) {
   const before = condition.maxhp ?? valuesFor(c, dex).stats.hp;
   const species = c.species;
-  gainExperience(null, c, amount, evolutions, encounter, condition.hp > 0);
+  gainExperience(null, c, luckyEggXp(c, amount), evolutions, encounter, condition.hp > 0);
   const after = valuesFor(c, dex).stats.hp;
   if (condition.hp > 0)
     condition.hp =
@@ -339,10 +348,12 @@ export function settleIdle(
       summary.reason = "Party fainted";
       break;
     }
-    let found = encounterFor(s.region, rand, { method: s.method });
+    // Morning, day or night by the player's own clock at the moment of this encounter (Johto's tables only).
+    const time = timeOfDayFor(draft, s.startedAt + (index + 1) * IDLE_INTERVAL);
+    let found = encounterFor(s.region, rand, { method: s.method, time });
     // Scouts (Psychic and Flying) sometimes spot something rarer: take the rarer of two sightings.
     if (bonus.rare > 0 && rand(100) < Math.round(bonus.rare * 100)) {
-      const other = encounterFor(s.region, rand, { method: s.method });
+      const other = encounterFor(s.region, rand, { method: s.method, time });
       if (rarityShare(s.region, s.method, other.species) < rarityShare(s.region, s.method, found.species)) found = other;
     }
     const species = found.species;
@@ -654,7 +665,7 @@ export function settleIdle(
           Math.round(trainer.party.reduce((n, m) => n + m.level, 0) / trainer.party.length),
           false,
         );
-        report.money = addMoney(draft, trainerPrize(trainer, trainer.party));
+        report.money = addMoney(draft, trainerPrize(trainer, trainer.party) * prizeMultiplier(draft));
         summary.money += report.money;
         summary.xp += report.xp;
         // Only the Pokémon that fought earn it (fainted ones get nothing).
@@ -694,7 +705,7 @@ export function settleIdle(
     if (initialHeld[c.id] && !c.heldItem && live.heldItem === initialHeld[c.id])
       live.heldItem = null;
     for (const { xp, encounter, conscious } of earned[c.id])
-      gainExperience(draft, live, xp, summary.evolutions, encounter, conscious);
+      gainExperience(draft, live, luckyEggXp(live, xp), summary.evolutions, encounter, conscious);
     // Friendship: the expedition counts as walking (a 50% chance of +1 for every 4 encounters), and a
     // Pokémon that fainted out there loses a little.
     for (let i = 0; i < Math.floor(summary.encounters.length / 4); i++) adjustFriendship(live, "walking", lootRand);

@@ -3,6 +3,7 @@
 // depends on how friendly it already is: under 100, 100-199, or 200 and up. It powers Return and
 // Frustration in battle, and friendship evolutions once Johto/Hoenn species arrive.
 import { speciesData } from "./game-data.js";
+import { soothedFriendship } from "./held-effects.js";
 
 export const MAX_FRIENDSHIP = 255;
 export const FRIENDSHIP_EVENTS = {
@@ -24,7 +25,7 @@ export function adjustFriendship(c, event, rand = null) {
   const before = friendshipOf(c),
     tier = before >= 200 ? 2 : before >= 100 ? 1 : 0;
   // A Pokémon caught in a Luxury Ball gains one extra point whenever it gains friendship (FireRed).
-  const delta = deltas[tier] + (deltas[tier] > 0 && c.ball === "luxuryball" ? 1 : 0);
+  const delta = soothedFriendship(c, deltas[tier]) + (deltas[tier] > 0 && c.ball === "luxuryball" ? 1 : 0);
   c.friendship = Math.max(0, Math.min(MAX_FRIENDSHIP, before + delta));
   return c.friendship - before;
 }

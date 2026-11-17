@@ -1,0 +1,373 @@
+// Trainer AI after Emerald's own battle AI (pokeemerald data/battle_ai_scripts.s), as flags a trainer carries.
+// Every move starts at 100; each flagged script adds or subtracts; the AI picks at random among the best. In Emerald
+// most trainers carry only CHECK_BAD_MOVE (they pick any move that is not pointless), Gym leaders, the Elite Four and
+// Champions add TRY_TO_FAINT and CHECK_VIABILITY, a few add SETUP_FIRST_TURN or HP_AWARE. A wild Pokémon has no
+// flags and picks any usable move. Scores here are ports of the scripts' main rules, driven by the move data of
+// the simulator instead of Emerald's effect ids, and use the simulator's random numbers like the cartridge uses its own.
+export const AI = {
+  CHECK_BAD_MOVE: 1 << 0,
+  TRY_TO_FAINT: 1 << 1,
+  CHECK_VIABILITY: 1 << 2,
+  SETUP_FIRST_TURN: 1 << 3,
+  HP_AWARE: 1 << 8,
+};
+const BASIC = AI.CHECK_BAD_MOVE,
+  SMART = AI.CHECK_BAD_MOVE | AI.TRY_TO_FAINT | AI.CHECK_VIABILITY;
+// Emerald's tiers by trainer kind: routes and Gym trainers are basic, Gym leaders, the League and Champions smart,
+// rivals try to faint and set up. A trainer may carry its own `ai` flags.
+export function trainerAiFlags(def) {
+  if (Number.isInteger(def?.ai)) return def.ai;
+  switch (def?.kind) {
+    case "gym": return SMART;
+    case "rival": return AI.CHECK_BAD_MOVE | AI.TRY_TO_FAINT | AI.SETUP_FIRST_TURN;
+    case "elite": return SMART;
+    case "champion": return SMART | AI.HP_AWARE;
+    default: return BASIC; // route trainers and Gym trainers
+  }
+}
+export const SIMULATED_FRIEND_AI = SMART;
+
+import trainerItemData from "./data/trainer-items.json" with { type: "json" };
+// The items a trainer carries into battle (up to four), from the cartridges' trainer data. Returns a fresh list.
+export const trainerItems = (def) => [...(trainerItemData.kanto[def?.id] || trainerItemData.johto[def?.id] || trainerItemData.johto[String(def?.id).replace(/-johto$/, "")] || [])];
+
+const pct = (mon) => Math.floor((mon.hp * 100) / mon.maxhp);
+const typesOf = (mon) => mon.getTypes();
+const effect = (b, type, mon) => (b.dex.getImmunity(type, typesOf(mon)) ? b.dex.getEffectiveness(type, typesOf(mon)) : -Infinity); // log2 multiplier
+const multiplier = (e) => (e === -Infinity ? 0 : 2 ** e);
+const stage = (mon, stat) => mon.boosts?.[stat] ?? 0;
+const isDamaging = (move) => move.category !== "Status" && (move.basePower > 0 || !!move.damage || !!move.ohko);
+
+// Damage the move would do at its highest roll (no random numbers used), Gen 3 formula.
+export function estimateDamage(b, me, foe, move) {
+  if (!isDamaging(move)) return 0;
+  const mult = multiplier(effect(b, move.type, foe));
+  if (!mult) return 0;
+  if (move.ohko) return me.level >= foe.level ? foe.hp : 0;
+  if (move.damage === "level") return me.level;
+  if (Number.isInteger(move.damage)) return move.damage;
+  if (!move.basePower) return 0;
+  const physical = move.category === "Physical",
+    attack = me.getStat(physical ? "atk" : "spa"),
+    defense = Math.max(1, foe.getStat(physical ? "def" : "spd"));
+  let damage = Math.floor(Math.floor((Math.floor((2 * me.level) / 5) + 2) * move.basePower * attack / defense) / 50);
+  if (physical && me.status === "brn") damage = Math.floor(damage / 2);
+  damage += 2;
+  if (typesOf(me).includes(move.type)) damage = Math.floor(damage * 1.5);
+  return Math.floor(damage * mult);
+}
+
+// CHECK_BAD_MOVE: -10 for moves that would do nothing or fail (the cartridge's Score_Minus10 and Minus12 cases).
+function badMovePenalty(b, me, foe, move) {
+  const foeSide = foe.side, ownSide = me.side;
+  const ability = foe.ability;
+  if (foe.ability === "soundproof" && move.flags?.sound) return 10;
+  if (isDamaging(move)) {
+    if (move.ohko) return me.level < foe.level ? 10 : 0;
+    const e = effect(b, move.type, foe);
+    if (e === -Infinity) return 10;
+    if (ability === "voltabsorb" && move.type === "Electric") return 12;
+    if (ability === "waterabsorb" && move.type === "Water") return 12;
+    if (ability === "flashfire" && move.type === "Fire") return 12;
+    if (ability === "wonderguard" && e <= 0) return 10;
+    if (ability === "levitate" && move.type === "Ground") return 10;
+    if (move.selfdestruct && pct(me) > 50) return 3;
+    return 0;
+  }
+  // Status moves.
+  if (foe.volatiles?.substitute && move.target !== "self" && move.target !== "allySide") return 8;
+  if (move.status) {
+    if (foe.status) return 10;
+    const types = typesOf(foe);
+    if ((move.status === "psn" || move.status === "tox") && (types.includes("Poison") || types.includes("Steel"))) return 10;
+    if (move.status === "brn" && types.includes("Fire")) return 10;
+    if (move.status === "frz" && types.includes("Ice")) return 10;
+    if (move.status === "slp" && (ability === "insomnia" || ability === "vitalspirit")) return 10;
+    if (foeSide.sideConditions?.safeguard) return 10;
+    return 0;
+  }
+  if (move.volatileStatus === "confusion") return foe.volatiles?.confusion || ability === "owntempo" || foeSide.sideConditions?.safeguard ? 10 : 0;
+  if (move.volatileStatus === "leechseed") return foe.volatiles?.leechseed || typesOf(foe).includes("Grass") ? 10 : 0;
+  if (move.volatileStatus === "substitute") return me.volatiles?.substitute ? 8 : 0;
+  if (move.heal && move.target === "self") return pct(me) >= 100 ? 8 : 0;
+  const selfBoosts = move.target === "self" ? move.boosts : move.self?.boosts;
+  if (selfBoosts && Object.values(selfBoosts).some((n) => n > 0))
+    return Object.entries(selfBoosts).every(([stat, n]) => n <= 0 || stage(me, stat) >= 6) ? 10 : 0;
+  if (move.boosts && move.target !== "self" && Object.values(move.boosts).some((n) => n < 0)) {
+    if (["clearbody", "whitesmoke"].includes(ability) || foeSide.sideConditions?.mist) return 10;
+    return Object.entries(move.boosts).every(([stat, n]) => n >= 0 || stage(foe, stat) <= -6) ? 10 : 0;
+  }
+  if (move.id === "haze") {
+    const any = (mon) => Object.values(mon.boosts || {}).some((n) => n !== 0);
+    return any(me) || any(foe) ? 0 : 10;
+  }
+  if (move.sideCondition) {
+    const cond = ownSide.sideConditions?.[move.sideCondition];
+    if (move.sideCondition === "spikes") return (cond?.layers || 0) >= 3 ? 10 : 0;
+    return cond ? 10 : 0;
+  }
+  if (move.id === "dreameater") return foe.status === "slp" ? 0 : 8;
+  if (move.weather) return b.field?.weather === move.weather ? 8 : 0;
+  if (move.selfdestruct) return pct(me) > 50 ? 3 : 0;
+  return 0;
+}
+
+// CHECK_VIABILITY: the cartridge's tuning for setup and recovery moves, ported from its scripts.
+function viabilityBonus(b, me, foe, move, rand) {
+  let score = 0;
+  const hp = pct(me);
+  if (move.heal && move.target === "self") {
+    // AI_CV_Heal: healing at full health or when it is safe to wait is discouraged, healing when low is good.
+    if (hp === 100) return -8;
+    const foeFaster = foe.getStat("spe") > me.getStat("spe");
+    if (!foeFaster) return -8;
+    if (hp < 70) return 0;
+    return rand(256) < 30 ? 0 : -3;
+  }
+  const selfBoosts = move.target === "self" ? move.boosts : move.self?.boosts;
+  if (move.category === "Status" && selfBoosts && Object.values(selfBoosts).some((n) => n > 0)) {
+    const stat = Object.keys(selfBoosts).find((s) => selfBoosts[s] > 0);
+    if (stage(me, stat) >= 3) score -= rand(256) < 100 ? 0 : 1;
+    else if (hp === 100 && rand(256) >= 128) score += 2;
+    if (hp > 70) return score;
+    if (hp < 40) return score - 2;
+    return rand(256) < 40 ? score : score - 2;
+  }
+  if (move.status === "par") {
+    const foeFaster = foe.getStat("spe") > me.getStat("spe");
+    if (foeFaster) return rand(256) < 20 ? 0 : 3;
+    return hp > 70 ? 0 : -1;
+  }
+  if (move.status === "psn") return hp < 50 || pct(foe) <= 50 ? -1 : 0;
+  if (move.status === "tox") {
+    if (hp <= 50 && rand(256) >= 50) score -= 3;
+    if (pct(foe) <= 50 && rand(256) >= 50) score -= 3;
+    return score;
+  }
+  if (move.volatileStatus === "confusion") {
+    const f = pct(foe);
+    if (f > 70) return 0;
+    if (rand(256) >= 128) score -= 1;
+    if (f <= 50) score -= 1;
+    if (f <= 30) score -= 1;
+    return score;
+  }
+  return 0;
+}
+
+// HP_AWARE: discourage moves that make no sense at the current health of either side (50% chance of -2 each).
+function hpAwarePenalty(me, foe, move, rand) {
+  let penalty = 0;
+  const mine = pct(me), theirs = pct(foe);
+  const setup = move.category === "Status" && ((move.target === "self" && move.boosts) || move.sideCondition || move.id === "bide");
+  const heals = !!move.heal && move.target === "self";
+  const selfHarm = !!move.selfdestruct || move.id === "bellydrum" || move.id === "curse";
+  if (mine > 70 && (selfHarm || heals) && rand(100) >= 50) penalty += 2;
+  else if (mine > 30 && mine <= 70 && selfHarm && rand(100) >= 50) penalty += 2;
+  else if (mine <= 30 && setup && rand(100) >= 50) penalty += 2;
+  const status = move.category === "Status" && move.target !== "self" && move.target !== "allySide";
+  if (theirs <= 30 && status && rand(100) >= 50) penalty += 2;
+  else if (theirs > 30 && theirs <= 70 && status && (move.status || move.boosts) && rand(100) >= 50) penalty += 2;
+  return penalty;
+}
+
+// One score per usable move for the active Pokémon, by the flags.
+export function scoreMoves(b, flags, rand = (n) => b.random(n)) {
+  const me = b.p2.active[0], foe = b.p1.active[0];
+  const moves = b.p2.activeRequest?.active?.[0]?.moves || [];
+  const out = [];
+  moves.forEach((m, i) => {
+    if (m.disabled || m.pp === 0) return;
+    const move = b.dex.moves.get(m.id);
+    let score = 100;
+    if (flags & AI.CHECK_BAD_MOVE) score -= badMovePenalty(b, me, foe, move);
+    out.push({ index: i + 1, move, score });
+  });
+  if (!out.length) return out;
+  if (flags & AI.TRY_TO_FAINT) {
+    const damage = new Map(out.map((o) => [o.index, estimateDamage(b, me, foe, o.move)]));
+    const best = Math.max(...damage.values());
+    for (const o of out) {
+      const d = damage.get(o.index);
+      if (isDamaging(o.move) && d >= foe.hp && !o.move.selfdestruct) o.score += 4 + (o.move.priority > 0 ? 2 : 0);
+      else if (isDamaging(o.move) && d < best) o.score -= 1;
+      if (isDamaging(o.move) && effect(b, o.move.type, foe) >= 2 && rand(256) >= 80) o.score += 2;
+    }
+  }
+  if (flags & AI.CHECK_VIABILITY) for (const o of out) o.score += viabilityBonus(b, me, foe, o.move, rand);
+  if (flags & AI.SETUP_FIRST_TURN) {
+    const first = me.activeMoveActions === 0; // has not acted since it came in
+    for (const o of out) {
+      const setup = o.move.category === "Status" && (o.move.boosts || o.move.sideCondition || o.move.status || o.move.volatileStatus);
+      if (first && setup && rand(256) >= 80) o.score += 2;
+    }
+  }
+  if (flags & AI.HP_AWARE) for (const o of out) o.score -= hpAwarePenalty(me, foe, o.move, rand);
+  for (const o of out) o.score = Math.max(0, o.score);
+  return out;
+}
+// The move slot (1-based) to use: random among the best scores (any usable move when there are no flags).
+export function chooseMove(b, flags = 0, rand = (n) => b.random(n)) {
+  const scored = scoreMoves(b, flags, rand);
+  if (!scored.length) return 1; // Struggle
+  const top = Math.max(...scored.map((s) => s.score));
+  const best = scored.filter((s) => s.score === top);
+  return best[rand(best.length)].index;
+}
+
+// The healthy teammates that could come in (not the Pokémon in front, not fainted), as { mon, i } with 0-based party slots.
+const bench = (b) => b.p2.pokemon.map((mon, i) => ({ mon, i })).filter(({ mon }) => !mon.fainted && !mon.isActive && mon.hp > 0);
+const hasSuperEffective = (b, mon, foe) =>
+  mon.moveSlots.some((slot) => {
+    const move = b.dex.moves.get(slot.id);
+    return isDamaging(move) && !move.ohko && effect(b, move.type, foe) >= 1;
+  });
+
+// Who to send out (after a KO or a forced switch, or when the trainer switches mid-battle). Emerald's own order
+// (GetMostSuitableMonToSwitchInto): prefer a teammate that has a super-effective move against the Pokémon in front,
+// the best type matchup first; if none has one, the teammate whose best move does the most damage. (The cartridge
+// ranks the type matchup by which teammate would take the MOST damage, which looks like a slip; here the one that
+// stands up best wins.) `from` limits the choice to given { mon, i } entries.
+export function chooseSendOut(b, rand = (n) => b.random(n), from = null) {
+  const foe = b.p1.active[0];
+  const candidates = from || bench(b);
+  if (!candidates.length) return -1;
+  if (!foe) return candidates[0].i + 1;
+  const foeTypes = typesOf(foe);
+  const matchup = ({ mon }) => {
+    let offence = 0;
+    for (const slot of mon.moveSlots) {
+      const move = b.dex.moves.get(slot.id);
+      if (!isDamaging(move) || move.ohko) continue;
+      offence = Math.max(offence, multiplier(effect(b, move.type, foe)) * (typesOf(mon).includes(move.type) ? 1.5 : 1));
+    }
+    const incoming = Math.max(...foeTypes.map((t) => multiplier(effect(b, t, mon))));
+    return offence - incoming;
+  };
+  const pickBest = (list, score) => {
+    const scored = list.map((c) => ({ ...c, s: score(c) }));
+    const top = Math.max(...scored.map((c) => c.s));
+    return scored.find((c) => c.s === top); // ties keep the trainer's own party order
+  };
+  const withSuperEffective = candidates.filter(({ mon }) => hasSuperEffective(b, mon, foe));
+  if (withSuperEffective.length) return pickBest(withSuperEffective, matchup).i + 1;
+  const mostDamage = ({ mon }) =>
+    Math.max(0, ...mon.moveSlots.map((slot) => {
+      const move = b.dex.moves.get(slot.id);
+      return estimateDamage(b, mon, foe, move);
+    }));
+  return pickBest(candidates, mostDamage).i + 1;
+}
+
+// Emerald's ShouldSwitch: whether the trainer takes the Pokémon in front out instead of attacking, and for whom (a 1-based
+// party slot, or 0 to stay in). Every trainer does this (a wild Pokémon never does). In order: a Perish Song about to end,
+// Wonder Guard it cannot break, a teammate that absorbs the Fire, Water or Electric move that just hit, Natural Cure
+// curing sleep, then (unless it has a super-effective move or has raised its stats) a teammate that is immune to or
+// resists the last move that hit it and has a super-effective move against the attacker.
+export function shouldSwitch(b, rand = (n) => b.random(n)) {
+  const me = b.p2.active[0], foe = b.p1.active[0];
+  if (!me || !foe || me.fainted) return 0;
+  const request = b.p2.activeRequest?.active?.[0];
+  if (request?.trapped || me.volatiles?.partiallytrapped || me.volatiles?.ingrain) return 0;
+  if (foe.ability === "shadowtag" || foe.ability === "arenatrap") return 0;
+  if (foe.ability === "magnetpull" && typesOf(me).includes("Steel")) return 0;
+  const team = bench(b);
+  if (!team.length) return 0;
+  const last = me.attackedBy?.at(-1);
+  const lastMove = last ? b.dex.moves.get(last.move) : null;
+  const hit = lastMove && isDamaging(lastMove) ? lastMove : null;
+  const best = (list = team) => chooseSendOut(b, rand, list);
+  // Perish Song: about to be taken out whatever it does.
+  if (me.volatiles?.perishsong && (me.volatiles.perishsong.duration ?? 9) <= 1) return best();
+  // Wonder Guard: nothing it has can hurt the foe.
+  if (foe.ability === "wonderguard" && !hasSuperEffective(b, me, foe)) {
+    const answer = team.filter(({ mon }) => hasSuperEffective(b, mon, foe));
+    if (answer.length) return best(answer);
+  }
+  // A teammate that absorbs the type that just hit.
+  if (hit && !(hasSuperEffective(b, me, foe) && rand(3) !== 0)) {
+    const absorber = { Fire: "flashfire", Water: "waterabsorb", Electric: "voltabsorb" }[hit.type];
+    if (absorber && me.ability !== absorber) {
+      for (const { mon, i } of team) if (mon.ability === absorber && rand(2) === 1) return i + 1;
+    }
+  }
+  // The Pokémon in front has the best of it: a super-effective move (the cartridge ignores that one time in ten).
+  const answersTheHit = (list, wanted, oneIn) => {
+    if (!hit) return 0;
+    for (const { mon, i } of list) {
+      const e = effect(b, hit.type, mon);
+      const matches = wanted === "immune" ? e === -Infinity : e !== -Infinity && e < 0;
+      if (!matches) continue;
+      if (mon.moveSlots.some((slot) => {
+        const move = b.dex.moves.get(slot.id);
+        return isDamaging(move) && !move.ohko && effect(b, move.type, foe) >= 1 && rand(oneIn) === 0;
+      })) return i + 1;
+    }
+    return 0;
+  };
+  // Natural Cure: asleep, healthy enough, and the sleep is the only thing wrong: swap to cure it.
+  if (me.status === "slp" && me.ability === "naturalcure" && pct(me) >= 50) {
+    if ((!hit) && rand(2) === 1) return best();
+    return answersTheHit(team, "immune", 1) || answersTheHit(team, "resisted", 1) || (rand(2) === 1 ? best() : 0);
+  }
+  if (hasSuperEffective(b, me, foe) && rand(10) !== 0) return 0;
+  const raised = Object.values(me.boosts || {}).reduce((sum, n) => sum + Math.max(0, n), 0);
+  if (raised > 3) return 0;
+  return answersTheHit(team, "immune", 2) || answersTheHit(team, "resisted", 3);
+}
+
+// ── Items in battle (Emerald's ShouldUseItem) ───────────────────────────────────────────────────────────────────────
+// What each item the AI recognises does. `heal` is HP restored (Infinity: all of it), `cure` the status it cures (true: any).
+const BATTLE_ITEMS = {
+  potion: { name: "Potion", heal: 20 }, superpotion: { name: "Super Potion", heal: 50 }, hyperpotion: { name: "Hyper Potion", heal: 200 },
+  maxpotion: { name: "Max Potion", heal: Infinity }, fullrestore: { name: "Full Restore", heal: Infinity, cure: true, full: true },
+  fullheal: { name: "Full Heal", cure: true }, antidote: { name: "Antidote", cure: "psn" }, paralyzeheal: { name: "Parlyz Heal", cure: "par" },
+  awakening: { name: "Awakening", cure: "slp" }, burnheal: { name: "Burn Heal", cure: "brn" }, iceheal: { name: "Ice Heal", cure: "frz" },
+  xattack: { name: "X Attack", boost: "atk" }, xdefend: { name: "X Defend", boost: "def" }, xspeed: { name: "X Speed", boost: "spe" },
+  xspecial: { name: "X Special", boost: "spa" }, xaccuracy: { name: "X Accuracy", boost: "accuracy" }, direhit: { name: "Dire Hit", crit: true },
+  guardspec: { name: "Guard Spec.", mist: true },
+};
+const canCure = (mon, cure) => (cure === true ? !!mon.status || !!mon.volatiles?.confusion : cure === "psn" ? ["psn", "tox"].includes(mon.status) : mon.status === cure);
+// Whether the trainer uses an item this turn, and which (an index into b.rivalsItems, or -1). In Emerald's order: for each
+// item slot, Full Restore under a quarter of health, a healing item under a quarter or when the missing HP is more than
+// it restores, a cure for a status the Pokémon has, X items, Dire Hit and Guard Spec. only on the Pokémon's first turn.
+// Later slots are only used when few teammates are left (the cartridge saves them).
+export function shouldUseItem(b) {
+  const items = b.rivalsItems;
+  const me = b.p2.active[0];
+  if (!items?.length || !me || me.fainted || me.hp <= 0) return -1;
+  const alive = b.p2.pokemon.filter((m) => !m.fainted && m.hp > 0).length;
+  const total = b.rivalsItemCount ?? items.length;
+  const first = me.activeMoveActions === 0; // has not acted since it came in
+  for (let i = 0; i < items.length; i++) {
+    if (i !== 0 && alive > total - i + 1) continue;
+    const it = BATTLE_ITEMS[items[i]];
+    if (!it) continue;
+    if (it.full) { if (me.hp < Math.floor(me.maxhp / 4)) return i; continue; }
+    if (it.heal) { if (me.hp < Math.floor(me.maxhp / 4) || me.maxhp - me.hp > it.heal) return i; continue; }
+    if (it.cure) { if (canCure(me, it.cure)) return i; continue; }
+    if (it.boost || it.crit) { if (first) return i; continue; }
+    if (it.mist && first && !b.p2.sideConditions?.mist) return i;
+  }
+  return -1;
+}
+// Uses the item: its effect, a line in the battle log, the slot emptied, and the trainer's turn spent.
+export function useTrainerItem(b, index) {
+  const id = b.rivalsItems[index], it = BATTLE_ITEMS[id], me = b.p2.active[0];
+  b.rivalsItems[index] = null;
+  b.add("message", `${b.p2.name} used ${it.name}!`);
+  if (it.heal) {
+    me.heal(it.heal === Infinity ? me.maxhp : it.heal);
+    b.add("-heal", me, me.getHealth, "[from] item: " + it.name);
+  }
+  if (it.cure && canCure(me, it.cure)) {
+    me.cureStatus();
+    delete me.volatiles.confusion;
+  }
+  if (it.boost) b.boost({ [it.boost]: 1 }, me, me, { id, name: it.name, effectType: "Item" });
+  if (it.crit) me.addVolatile("focusenergy");
+  if (it.mist) b.p2.addSideCondition("mist", me);
+  b.p2.choice.actions = [{ choice: "pass" }];
+  b.p2.choice.cantUndo = true;
+  if (b.allChoicesDone()) b.commitChoices();
+}

@@ -3,12 +3,16 @@ import { BackButton } from "./ui";
 import { Icon, Sprite } from "./art";
 import { METHOD_NAMES } from "../shared/expeditions.js";
 import { speciesData } from "../shared/game-data.js";
+import { timeOfDayFor } from "../shared/time-of-day.js";
 
 // Simulator-only preview of Johto: browse the imported places and the wild Pokémon found in each, read-only.
 // Wild battles, expeditions and Gyms there come when Johto is built. The data loads on demand so the app
 // bundle does not carry it for everyone else.
 const TIMES = { any: "Any time", morning: "Morning", day: "Day", night: "Night" };
-export default function JohtoPreview({ onBack }) {
+const timeLabel = (t) => t.split("+").map((x) => TIMES[x] || x).join(" + ");
+export default function JohtoPreview({ onBack, player }) {
+  // The player's own clock decides what is out now (morning 4-9, day 10-19, night 20-3).
+  const period = timeOfDayFor(player);
   const [data, setData] = useState(null),
     [selected, setSelected] = useState(null),
     [query, setQuery] = useState("");
@@ -50,11 +54,13 @@ export default function JohtoPreview({ onBack }) {
     return (
       <section className="johto-preview">
         {heading(area.name, "Back to Johto")}
+        <img className="johto-hero" src={`${import.meta.env.BASE_URL}emerald/scenes/${area.id}.png`} alt="" />
         <p className="muted johto-note">Preview only: wild battles and expeditions here arrive when Johto is built.</p>
+        <p className="muted johto-note">It is {TIMES[period].toLowerCase()} for you now; what can appear now is marked.</p>
         {Object.values(groups).length === 0 && <p className="muted">No wild Pokémon here.</p>}
         {Object.values(groups).map((g) => (
           <section className="panel johto-group" key={`${g.method}${g.time}`}>
-            <h3>{METHOD_NAMES[g.method] || g.method} · {TIMES[g.time] || g.time}</h3>
+            <h3>{METHOD_NAMES[g.method] || g.method} · {timeLabel(g.time)}{g.time === "any" || g.time.split("+").includes(period) ? <span className="johto-now">Now</span> : null}</h3>
             <div className="johto-mons">
               {Object.entries(g.mons).map(([species, m]) => (
                 <span className="johto-mon" key={species}>
@@ -73,7 +79,7 @@ export default function JohtoPreview({ onBack }) {
   return (
     <section className="johto-preview">
       {heading("Johto", "Back to Expeditions")}
-      <p className="muted johto-note">Preview only. Browse Johto's {areas.length} places and the Pokémon found there.</p>
+      <p className="muted johto-note">Preview only. Browse Johto's {areas.length} places and the Pokémon found there. It is {TIMES[period].toLowerCase()} for you now.</p>
       <input
         className="johto-search"
         type="search"
@@ -88,6 +94,7 @@ export default function JohtoPreview({ onBack }) {
           const n = new Set((a.tables || []).flatMap((t) => t.slots.map((s) => s.species))).size;
           return (
             <button key={a.id} className="panel history-row johto-row" onClick={() => setSelected(a.id)}>
+              <img className="johto-thumb" src={`${import.meta.env.BASE_URL}emerald/scenes/${a.id}.png`} alt="" loading="lazy" />
               <span>
                 <strong>{a.name}</strong>
                 <small>{a.kind} · {n ? `${n} Pokémon` : "No wild Pokémon"}</small>

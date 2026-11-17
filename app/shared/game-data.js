@@ -1,4 +1,12 @@
 import catalog from "./data/gen3.json" with { type: "json" };
+import enhancements from "./data/gen3-enhancements.json" with { type: "json" };
+import johtoSpecies from "./data/gen3-johto.json" with { type: "json" };
+// Kanto's own Gen II evolutions and babies are part of the game for everyone (the Johto plan: enhancements to Kanto are fine before Johto).
+Object.assign(catalog.pokemon, enhancements.pokemon);
+Object.assign(catalog.abilities, enhancements.abilities);
+// Johto's own species are in the catalog for everyone, but nothing offers them until Johto is open (shared/johto-species.js).
+Object.assign(catalog.pokemon, johtoSpecies.pokemon);
+Object.assign(catalog.abilities, johtoSpecies.abilities);
 export { catalog };
 // How a species name reads on screen: "Nidoran-M" becomes "Nidoran♂" (or plain "Nidoran" next to a gender icon).
 export const speciesLabel = (name, plain = false) =>

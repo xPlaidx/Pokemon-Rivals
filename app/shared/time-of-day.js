@@ -1,4 +1,12 @@
-// Time of day from the phone's clock, as HeartGold/SoulSilver split it: morning 4-9, day 10-19, night 20-3.
-// Used by Johto's wild tables and by day/night evolutions.
+// Time of day from the player's own clock (their phone's local time, wherever they are), as HeartGold/SoulSilver
+// split it: morning 4-9, day 10-19, night 20-3. Used by Johto's wild tables and by day/night evolutions.
 export const timeOfDay = (hour = new Date().getHours()) => (hour >= 4 && hour < 10 ? "morning" : hour >= 10 && hour < 20 ? "day" : "night");
 export const isDaytime = (hour) => timeOfDay(hour) !== "night";
+// The player's local hour at `ts`. The app sends the phone's UTC offset (Date#getTimezoneOffset: minutes behind
+// UTC, so UTC-6 is 360) with every request, and the server keeps it as `p.tzOffset`; without one (a guest
+// save, which runs on the device) the runtime's own clock is the player's.
+export function localHour(ts = Date.now(), tzOffset) {
+  return Number.isFinite(tzOffset) ? new Date(ts - tzOffset * 60000).getUTCHours() : new Date(ts).getHours();
+}
+// The period (morning, day or night) it is for this player at `ts`.
+export const timeOfDayFor = (p, ts = Date.now()) => timeOfDay(localHour(ts, p?.tzOffset));

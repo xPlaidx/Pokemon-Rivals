@@ -125,6 +125,16 @@ export const MART = {
   maxrepel: { section: "travel", price: 700, badges: 4 },
   // Evolution stones (and the Linking Cord, which stands in for trading).
   ...Object.fromEntries(stones.map((id) => [id, { section: "evolution", price: 2100, project: "stones" }])),
+  // Johto stock: only listed once Johto is open (region-content.js).
+  sun_stone: { section: "evolution", price: 2100, project: "stones" },
+  ...Object.fromEntries(
+    [["kingsrock", 3000], ["dragonscale", 5000], ["upgrade", 5000]].map(([id, price]) => [id, { section: "held", price, project: "rare" }]),
+  ),
+  ...Object.fromEntries(
+    ["soothebell", "lightball", "thickclub", "stick", "luckypunch", "metalpowder"].map((id) => [id, { section: "held", price: id === "soothebell" ? 3000 : 2000, project: "gear" }]),
+  ),
+  luckyegg: { section: "held", price: 10000, project: "mastery", limit: 1, period: "week" },
+  amuletcoin: { section: "held", price: 10000, project: "mastery", limit: 1, period: "week" },
   // Vitamins.
   ...Object.fromEntries(Object.keys(VITAMINS).map((id) => [id, { section: "vitamins", price: 9800, project: "vitamins" }])),
   // TMs.

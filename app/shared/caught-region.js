@@ -3,10 +3,17 @@
 // the trainer who caught it. Pokémon from before this was saved count as Kanto. It feeds the region
 // pill on the details page once a second region opens (Johto plan, decision 12).
 import { areaFor } from "./expeditions.js";
+import { regionOpen } from "./region-content.js";
 
 export const DEFAULT_REGION = "kanto";
 // The region the player is playing in now. Only Kanto is open, so it is Kanto until regions unlock.
 export const currentRegion = (p) => p?.currentRegion || DEFAULT_REGION;
+// Moves the player to a region they have opened (Kanto is always open). Returns the region.
+export function setCurrentRegion(p, region) {
+  if (!regionOpen(p, region)) throw Error("That region is not open yet.");
+  p.currentRegion = region;
+  return region;
+}
 // Gives `c` its caught-in region if it has none yet: the region of `area` when known, else the current one.
 export function stampRegion(p, c, area) {
   if (!c || c.region) return c;

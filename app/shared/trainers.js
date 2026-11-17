@@ -2,8 +2,9 @@
 // from pret/pokefirered). Battles are manual; rules live here so the guest client
 // and the server agree.
 import data from "./data/trainers.json" with { type: "json" };
+import johtoData from "./data/johto-trainers.json" with { type: "json" };
 import { areaFor } from "./expeditions.js";
-import { stampRegion } from "./caught-region.js";
+import { stampRegion, currentRegion } from "./caught-region.js";
 import { awayIds } from "./condition.js";
 // Active-team Pokémon that are home (not out on an idle expedition).
 const homeTeamSize = (p) => (p.teamIds || []).filter((id) => !awayIds(p).has(id)).length;
@@ -18,14 +19,15 @@ import {
   areaUnlocked,
   lockText,
   badgeCount,
-  hasAllBadges,
+  badgeCountIn,
   BADGES,
 } from "./trainer-progress.js";
 import { recordResearch } from "./research-quests.js";
-import { ensureItems, discoverItem, grantBadgeHMs } from "./items.js";
+import { ensureItems, discoverItem, grantBadgeHMs, grantRegionHMs } from "./items.js";
 import { grantRewards } from "./rewards.js";
 import { releaseConditionHold, healWholeParty } from "./condition.js";
 import { trainerPrize, addMoney, loseMoney, LOSS_SHARE } from "./money.js";
+import { prizeMultiplier } from "./held-effects.js";
 
 // One-time rewards for the first win over each Gym leader and for becoming Champion.
 export const BADGE_BONUS = {
@@ -56,12 +58,32 @@ const RIVAL_COUNTER = {
   squirtle: "bulbasaur",
 };
 
+// ── Johto's trainers (shared/data/johto-trainers.json): the same shapes as Kanto's, tagged `region: "johto"`. ──
+// Where Silver waits at each of his seven stages (his first six come before the League, the seventh after the Champion).
+const JOHTO_RIVAL_PLACE = ["johto-cherrygrove-city", "johto-azalea-town", "johto-burned-tower", "johto-goldenrod-city", "johto-mahogany-town", "johto-victory-road-jk", "johto-mt-silver"];
+const JOHTO_RIVAL_BADGES = [0, 1, 3, 4, 6, 8, 8];
+// Kanto's Bruno and Johto's are different trainers with the same name.
+const johtoTag = (d) => ({ ...d, id: d.id === "elite-bruno" ? "elite-bruno-johto" : d.id, region: "johto" });
+const johtoGyms = johtoData.gyms.map(johtoTag);
+const johtoGymTrainers = Object.fromEntries(Object.entries(johtoData.gymTrainers).map(([gym, list]) => [gym, list.map(johtoTag)]));
+const johtoRivals = johtoData.rival.map((r) => ({ ...johtoTag(r), area: JOHTO_RIVAL_PLACE[r.stage - 1], minBadges: JOHTO_RIVAL_BADGES[r.stage - 1] }));
+const johtoLeague = johtoData.league.map((d) => ({ ...johtoTag(d), area: "johto-pokemon-league", minBadges: 8 }));
+const johtoSteps = [...johtoRivals.slice(0, 6), ...johtoLeague, ...johtoRivals.slice(6)];
+const allGyms = [...data.gyms, ...johtoGyms];
+
 export const routeTrainers = data.areas;
 export const gymLeaders = data.gyms;
+export const gymLeadersOf = (region = "kanto") => allGyms.filter((g) => regionOf(g) === region);
 // Trainers inside each Gym, beaten once (weakest first) before the leader can be challenged.
 export const gymTrainers = data.gymTrainers || {};
-// The story ladder: rival fights, then the Elite Four and the Champion, in order.
+const allGymTrainers = { ...gymTrainers, ...johtoGymTrainers };
+// The story ladder: rival fights, then the Elite Four and the Champion, in order (Kanto's; `rivalStepsOf` has any region's).
 export const rivalSteps = data.rival;
+const STEPS = { kanto: data.rival, johto: johtoSteps };
+export const rivalStepsOf = (region = "kanto") => STEPS[region] || [];
+// The id recorded on the player when a region's Champion is beaten.
+const CHAMPION_ID = { kanto: "champion", johto: "champion-johto" };
+const regionOf = (def) => def?.region || "kanto";
 const byId = new Map([
   ...Object.entries(data.areas).flatMap(([area, list]) =>
     list.map((t) => [t.id, { ...t, area, kind: "route" }]),
@@ -71,6 +93,11 @@ const byId = new Map([
     list.map((t, i) => [t.id, { ...t, area: gym, gym, order: i, kind: "gymtrainer" }]),
   ),
   ...data.rival.map((r) => [r.id, { ...r }]),
+  ...johtoGyms.map((g) => [g.id, { ...g, kind: "gym" }]),
+  ...Object.entries(johtoGymTrainers).flatMap(([gym, list]) =>
+    list.map((t, i) => [t.id, { ...t, area: gym, gym, order: i, kind: "gymtrainer" }]),
+  ),
+  ...johtoSteps.map((r) => [r.id, { ...r }]),
 ]);
 const isStory = (def) => ["rival", "elite", "champion"].includes(def.kind);
 const isLeague = (def) => def.kind === "elite" || def.kind === "champion";
@@ -98,19 +125,27 @@ export function starterOf(p) {
 export const trainerDef = (id) => byId.get(id) || null;
 // The Pokémon League run: the Elite Four and the Champion, back to back.
 export const leagueSteps = rivalSteps.filter(isLeague);
+export const leagueStepsOf = (region = "kanto") => rivalStepsOf(region).filter(isLeague);
 export const LEAGUE_TICKET_COST = 1;
-const leagueDone = (p) => readTrainerBattles(p).rival.done.includes("champion");
+// Whether a region's Champion is beaten: Kanto's on the rival record, later regions' on `regionChampions` too.
+const leagueDone = (p, region = "kanto") =>
+  readTrainerBattles(p).rival.done.includes(CHAMPION_ID[region]) || (region !== "kanto" && !!p?.regionChampions?.includes(region));
+// The region a League run is for: the one under way, else the one the player is playing in.
+const leagueRegion = (p) => p.leagueRun?.region || (p.leagueRun?.active ? "kanto" : currentRegion(p));
+// Story battles before the League (a region's rival stages that must be won first), and those after the Champion.
+const preLeague = (steps) => steps.slice(0, steps.findIndex(isLeague) < 0 ? steps.length : steps.findIndex(isLeague)).filter((r) => !isLeague(r));
+const postLeague = (steps) => (steps.findIndex(isLeague) < 0 ? [] : steps.slice(steps.findLastIndex(isLeague) + 1));
 // Why a League run cannot start yet (null when it can).
-export function leagueBlocked(p) {
+export function leagueBlocked(p, region = leagueRegion(p)) {
   const tb = readTrainerBattles(p);
-  if (leagueDone(p)) return "You are already the Champion.";
+  if (leagueDone(p, region)) return "You are already the Champion.";
   if (p.leagueRun?.active) return "Your League run is already under way.";
   if (p.idleExpedition) return "Finish your idle expedition first.";
   if (p.simulated) return null;
-  const need = Math.max(...leagueSteps.map((d) => d.minTrainerLevel || 0));
-  if (badgeCount(p) < 8) return "Earn all 8 Gym badges first.";
+  const need = Math.max(...leagueStepsOf(region).map((d) => d.minTrainerLevel || 0));
+  if (badgeCountIn(p, region) < 8) return "Earn all 8 Gym badges first.";
   if (trainerLevel(p) < need) return `Reach Trainer Lv. ${need} to start a League run.`;
-  const before = rivalSteps.filter((r) => !isLeague(r));
+  const before = preLeague(rivalStepsOf(region));
   if (before.some((r) => !tb.rival.done.includes(r.id)))
     return "Win your earlier rival battles first.";
   if (homeTeamSize(p) < MIN_BOSS_TEAM)
@@ -119,10 +154,11 @@ export function leagueBlocked(p) {
   return null;
 }
 export function startLeagueRun(p, now = Date.now()) {
-  const reason = leagueBlocked(p);
+  const region = currentRegion(p),
+    reason = leagueBlocked(p, region);
   if (reason) throw Error(reason);
   if (!p.simulated) p.tickets--;
-  p.leagueRun = { active: true, step: 0, startedAt: now };
+  p.leagueRun = { active: true, step: 0, startedAt: now, region };
   p.leagueAttempts = (p.leagueAttempts || 0) + 1;
   // One full heal to begin; after that HP and PP persist until the run ends.
   if (!p.simulated) healWholeParty(p);
@@ -130,36 +166,38 @@ export function startLeagueRun(p, now = Date.now()) {
 }
 export function endLeagueRun(p, outcome, now = Date.now()) {
   if (!p.leagueRun?.active) return;
-  p.leagueRun = { active: false, outcome, endedAt: now, step: p.leagueRun.step };
+  p.leagueRun = { active: false, outcome, endedAt: now, step: p.leagueRun.step, region: p.leagueRun.region };
   releaseConditionHold(p, now);
 }
 // What the League screen shows.
-export function leagueInfo(p) {
-  const run = p.leagueRun?.active ? p.leagueRun : null;
+export function leagueInfo(p, region = leagueRegion(p)) {
+  const run = p.leagueRun?.active ? p.leagueRun : null,
+    steps = leagueStepsOf(region);
   return {
-    done: leagueDone(p),
+    region,
+    done: leagueDone(p, region),
     active: !!run,
     step: run?.step || 0,
-    total: leagueSteps.length,
-    names: leagueSteps.map((d) => displayName(d, p)),
+    total: steps.length,
+    names: steps.map((d) => displayName(d, p)),
     cost: p.simulated ? 0 : LEAGUE_TICKET_COST,
-    blocked: leagueBlocked(p),
+    blocked: leagueBlocked(p, region),
     last: p.leagueRun && !p.leagueRun.active ? p.leagueRun.outcome : null,
   };
 }
 export const trainersAt = (areaId) =>
   (data.areas[areaFor(areaId)?.id || areaId] || []).map((t) => byId.get(t.id));
 export const gymTrainersAt = (gymId) =>
-  (gymTrainers[gymId] || []).map((t) => byId.get(t.id));
+  (allGymTrainers[gymId] || []).map((t) => byId.get(t.id));
 // Gym trainers still to beat before the leader (none once the badge is earned).
 export function gymTrainersLeft(p, gymId) {
-  const def = data.gyms.find((g) => g.id === gymId);
+  const def = allGyms.find((g) => g.id === gymId);
   if (!def || (p.badges || []).includes(def.badge)) return [];
   const rows = readTrainerBattles(p).trainers;
   return gymTrainersAt(gymId).filter((t) => !rows[t.id]?.wins);
 }
 export const gymAt = (areaId) =>
-  byId.get(data.gyms.find((g) => g.area === (areaFor(areaId)?.id || areaId))?.id) || null;
+  byId.get(allGyms.find((g) => g.area === (areaFor(areaId)?.id || areaId))?.id) || null;
 
 export const DEFAULT_RIVAL_NAME = "Blue";
 // The rival's name is the player's to choose.
@@ -203,7 +241,8 @@ export function levelBonus(p, def) {
   return def?.kind === "gym" ? base + 5 : base;
 }
 export function partyFor(p, def, rematch) {
-  const base = def.parties ? def.parties[RIVAL_COUNTER[starterOf(p)]] : def.party;
+  // Kanto's rival picks the starter that beats yours; Silver's parties are listed by the starter you chose in Johto.
+  const base = def.parties ? def.parties[regionOf(def) === "johto" ? String(p.regionStarters?.johto || "Chikorita").toLowerCase() : RIVAL_COUNTER[starterOf(p)]] : def.party;
   const bonus = (def.kind === "route" || def.kind === "gym") && rematch ? levelBonus(p, def) : 0;
   return base.map((m) => ({
     species: m.species,
@@ -221,10 +260,11 @@ export function trainerStatus(p, id, now = Date.now()) {
     area = areaFor(def.area);
   if (area && !areaUnlocked(p, area))
     return { state: "locked", reason: lockText(area) };
+  const region = regionOf(def);
   if (isLeague(def)) {
-    if (leagueDone(p)) return { state: "done", rematch: false };
-    const idx = leagueSteps.findIndex((r) => r.id === id),
-      run = p.leagueRun;
+    if (leagueDone(p, region)) return { state: "done", rematch: false };
+    const idx = leagueStepsOf(region).findIndex((r) => r.id === id),
+      run = p.leagueRun?.active && (p.leagueRun.region || "kanto") === region ? p.leagueRun : null;
     if (!run?.active)
       return { state: "locked", reason: "Start a League run to challenge the Elite Four." };
     if (idx < run.step) return { state: "done", rematch: false };
@@ -232,11 +272,14 @@ export function trainerStatus(p, id, now = Date.now()) {
     return { state: "ready", rematch: false, ticket: false };
   }
   if (isStory(def)) {
-    const index = rivalSteps.findIndex((r) => r.id === id);
+    const steps = rivalStepsOf(region),
+      index = steps.findIndex((r) => r.id === id);
     if (tb.rival.done.includes(id)) return { state: "done", rematch: false };
-    if (index > tb.rival.done.length)
+    if (steps.slice(0, index).some((r) => !isLeague(r) && !tb.rival.done.includes(r.id)))
       return { state: "locked", reason: "Win the earlier battles first." };
-    if (!sim && badgeCount(p) < (def.minBadges || 0))
+    if (postLeague(steps).includes(def) && !leagueDone(p, region))
+      return { state: "locked", reason: "Become the Champion first." };
+    if (!sim && badgeCountIn(p, region) < (def.minBadges || 0))
       return { state: "locked", reason: `Earn ${def.minBadges} Gym badges first.` };
     if (!sim && trainerLevel(p) < def.minTrainerLevel)
       return { state: "locked", reason: `Reach Trainer Lv. ${def.minTrainerLevel}.` };
@@ -245,7 +288,7 @@ export function trainerStatus(p, id, now = Date.now()) {
   const row = tb.trainers?.[id] || {},
     wins = row.wins || 0;
   if (def.kind === "gymtrainer") {
-    const leader = data.gyms.find((g) => g.id === def.gym);
+    const leader = allGyms.find((g) => g.id === def.gym);
     // Beaten once, and never needed again once the badge is earned.
     if (wins > 0 || (p.badges || []).includes(leader.badge)) return { state: "done", rematch: false };
     const before = gymTrainersAt(def.gym).slice(0, def.order);
@@ -254,7 +297,7 @@ export function trainerStatus(p, id, now = Date.now()) {
     return { state: "ready", rematch: false, ticket: false };
   }
   if (def.kind === "gym") {
-    const earned = BADGES.find((b) => b.gym === id) && (p.badges || []).includes(def.badge);
+    const earned = (p.badges || []).includes(def.badge);
     if (!earned) {
       if (!sim && trainerLevel(p) < def.minTrainerLevel)
         return { state: "locked", reason: `Reach Trainer Lv. ${def.minTrainerLevel}.` };
@@ -269,7 +312,7 @@ export function trainerStatus(p, id, now = Date.now()) {
           state: "locked",
           reason: `Beat the ${left.length} trainer${left.length === 1 ? "" : "s"} in the Gym first.`,
         };
-    } else if (!hasAllBadges(p) && !sim) {
+    } else if (badgeCountIn(p, region) < 8 && !sim) {
       return { state: "earned", rematch: false };
     }
   }
@@ -300,11 +343,15 @@ export function trainerList(p, areaId, now = Date.now()) {
   const id = areaFor(areaId)?.id || areaId,
     tb = readTrainerBattles(p);
   const gym = gymAt(id),
-    rivalNext = rivalSteps.find((r) => !isLeague(r) && !tb.rival.done.includes(r.id)),
-    leagueNext = leagueDone(p)
-      ? null
-      : leagueSteps[p.leagueRun?.active ? Math.min(p.leagueRun.step, leagueSteps.length - 1) : 0],
-    next = rivalNext || leagueNext;
+    region = areaFor(id)?.region || "kanto",
+    steps = rivalStepsOf(region),
+    leagueList = leagueStepsOf(region),
+    run = p.leagueRun?.active && (p.leagueRun.region || "kanto") === region ? p.leagueRun : null,
+    // The next rival fight, then the League once they are won, then any rival fight kept for after the Champion.
+    rivalNext = preLeague(steps).find((r) => !tb.rival.done.includes(r.id)),
+    leagueNext = leagueDone(p, region) ? null : leagueList[run ? Math.min(run.step, leagueList.length - 1) : 0],
+    afterNext = leagueDone(p, region) ? postLeague(steps).find((r) => !tb.rival.done.includes(r.id)) : null,
+    next = rivalNext || leagueNext || afterNext;
   return [
     ...(next && next.area === id ? [entryFor(p, next, now)] : []),
     ...(gym ? gymTrainersAt(gym.id).map((def) => entryFor(p, def, now)) : []),
@@ -390,7 +437,7 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
   addTrainerXP(p, trainerXp, "trainers");
   const items = awardItems(p, rand, avg, boss);
   // Emerald's prize money: 4 x the last Pokémon's level x the trainer class's value.
-  const money = addMoney(p, trainerPrize(def, party));
+  const money = addMoney(p, trainerPrize(def, party) * prizeMultiplier(p));
   const expeditionId = `trainer:${def.id}:${now}`;
   for (const mon of party)
     recordResearch(p, {
@@ -406,11 +453,14 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
     // Progress inside a run; only the Champion is recorded for good.
     const run = p.leagueRun;
     if (run?.active) {
-      run.step = Math.max(run.step, leagueSteps.findIndex((r) => r.id === def.id) + 1);
+      const region = regionOf(def),
+        crown = CHAMPION_ID[region];
+      run.step = Math.max(run.step, leagueStepsOf(region).findIndex((r) => r.id === def.id) + 1);
       if (def.kind === "champion") {
-        if (!tb.rival.done.includes("champion")) {
-          tb.rival.done.push("champion");
-          logMoment(p, "champion", {}, now);
+        if (!tb.rival.done.includes(crown)) {
+          tb.rival.done.push(crown);
+          if (region !== "kanto") p.regionChampions = [...new Set([...(p.regionChampions || []), region])];
+          logMoment(p, "champion", { region }, now);
           grantRewards(p, CHAMPION_BONUS);
         }
         tb.rival.last = now;
@@ -432,7 +482,7 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
         grantRewards(p, BADGE_BONUS[def.number]);
         logMoment(p, "badge", { badge: def.badge, name: def.badgeName, leader: def.name }, now);
         // FireRed hands out HMs with the badges (Flash with the first, Cut with the second, …).
-        const hms = grantBadgeHMs(p);
+        const hms = [...grantBadgeHMs(p), ...grantRegionHMs(p)];
         if (hms.length) badge.hms = hms;
       }
     }

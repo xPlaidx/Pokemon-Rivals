@@ -59,6 +59,10 @@ export const itemFiles = {
   sacredash: "sacred_ash",
   centervoucher: "center_voucher",
   ticket: "eon_ticket",
+  // Johto items (hidden until Johto opens).
+  sun_stone: "sun_stone", kingsrock: "kings_rock", dragonscale: "dragon_scale", upgrade: "up_grade",
+  luckyegg: "lucky_egg", amuletcoin: "amulet_coin", soothebell: "soothe_bell", lightball: "light_ball",
+  thickclub: "thick_club", stick: "stick", luckypunch: "lucky_punch", metalpowder: "metal_powder",
 };
 // TMs use the disc tinted by the move's type; vitamins their own bottles (from pokeemerald).
 for (const [id, i] of Object.entries(ITEMS)) if (i.kind === "tm" || i.kind === "hm") itemFiles[id] = `${i.kind}_${i.moveType.toLowerCase()}`;

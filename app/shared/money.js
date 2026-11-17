@@ -25,6 +25,12 @@ export const CLASS_VALUES = {
   // Kanto-only classes (FireRed values)
   "Team Rocket": 8, Engineer: 12, Gamer: 18, "Super Nerd": 6, Channeler: 8, Biker: 5, "Cue Ball": 6,
   Burglar: 22, Juggler: 10, Tamer: 10,
+  // Johto-only classes (hidden until Johto opens). Rivals follows one formula in every region, so each takes the
+  // value of the closest class in Emerald or FireRed: HeartGold's Bird Keeper, Ace Trainers, Medium, and the four
+  // Johto Elite Four members (Will, Koga, Bruno, Karen) like their Gen 3 counterparts. Boarder and Skier have
+  // no Gen 3 twin and use the default.
+  "Bird Keeper Gs": 8, "Ace Trainer M": 12, "Ace Trainer F": 12, Medium: 8,
+  Will: 25, Koga: 25, Bruno: 25, Karen: 25, Boarder: 5, Skier: 5,
 };
 export const DEFAULT_CLASS_VALUE = 5; // Emerald's value for any class missing from the table
 

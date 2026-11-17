@@ -1,12 +1,18 @@
 import { BackButton, SwipePage, AppSelect, capturePeek } from "./ui";
 import { avatarPortrait } from "./avatar";
-import { kantoAreas } from "../shared/expeditions.js";
+import { areasOf } from "../shared/expeditions.js";
 import { LEGENDARIES } from "../shared/research-quests.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { catalog, speciesLabel } from "../shared/game-data.js";
-import dexData from "../shared/data/pokedex.json";
+import baseDexData from "../shared/data/pokedex.json";
+import enhancedDexData from "../shared/data/pokedex-enhancements.json";
+import { regionOpen } from "../shared/region-content.js";
+import { kantoCaught, KANTO_DEX_IDS } from "../shared/kanto-dex.js";
+// Kanto's own Gen II evolutions and babies have Pokédex entries too.
+const dexData = { ...baseDexData, entries: { ...baseDexData.entries, ...enhancedDexData.entries } };
 import { Sprite, Icon } from "./art";
 import { playCry } from "./battle-audio";
+import { regionalDex, visibleDexRegions, dexProgress } from "../shared/region-progress.js";
 const entries = Object.values(catalog.pokemon).sort(
   (a, b) => a.number - b.number,
 );
@@ -41,7 +47,8 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
     const owned = caught.has(s.id),
       known = entries.filter((e) => seen.has(e.id)),
       index = known.findIndex((e) => e.id === s.id);
-    const habitats = kantoAreas.filter((a) =>
+    // Where it is found: Kanto's places, plus Johto's once Johto is open.
+    const habitats = [...areasOf("kanto"), ...(regionOpen(player, "johto") ? areasOf("johto") : [])].filter((a) =>
         a.tables.some((t) => t.slots.some((slot) => slot.species === s.name)),
       ),
       legend = LEGENDARIES.find((l) => l.species === s.name);
@@ -233,7 +240,19 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
     );
   }
   const search = searchKey(query);
-  const list = entries.filter(
+  // Regions the player has opened. With only Kanto there is no region filter (the National Dex is the Kanto Dex).
+  const openRegions = visibleDexRegions(player),
+    shownRegion = openRegions.includes(region) ? region : "all",
+    regional = shownRegion === "all" ? null : regionalDex(shownRegion),
+    // A regional Dex is numbered in its own order (Johto's Dex starts at Chikorita), not by National number.
+    regionalNumber = new Map((regional || []).map((id, i) => [id, i + 1]));
+  const progress = regional ? dexProgress(player, shownRegion) : null;
+  // Everyone's Pokédex lists Kanto's 151 plus whatever else they have seen; Johto's species join the list once Johto is open.
+  const johtoOpen = regionOpen(player, "johto");
+  const pool = regional
+    ? regional.map((id) => entries.find((e) => e.id === id)).filter(Boolean)
+    : entries.filter((e) => KANTO_DEX_IDS.has(e.id) || seen.has(e.id) || (johtoOpen && regionalDex("johto").includes(e.id)));
+  const list = pool.filter(
     (s) =>
       (!search ||
         searchKey(s.name).includes(search) ||
@@ -250,8 +269,8 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
       )}
       {switcher}
       <div className="dex-counts dex-pills">
-        <span className="dex-pill">Seen <strong>{seen.size}</strong></span>
-        <span className="dex-pill">Caught <strong>{caught.size} / 151</strong></span>
+        <span className="dex-pill">Seen <strong>{progress ? progress.seen : seen.size}</strong></span>
+        <span className="dex-pill">Caught <strong>{progress ? progress.caught : johtoOpen ? caught.size : kantoCaught(player)} / {progress ? progress.total : johtoOpen ? pool.length : KANTO_DEX_IDS.size}</strong></span>
       </div>
       <label className="dex-search">
         <span className="sr-only">Find a Pokémon</span>
@@ -275,18 +294,20 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
             </button>
           ))}
         </div>
-        <AppSelect
-          label="Region"
-          hideLabel
-          fitContent
-          value={region}
-          onChange={(e) => setRegion(e.target.value)}
-        >
-          <option value="all">All</option>
-          <option value="kanto">Kanto</option>
-          {/* Future regions stay hidden until the trainer unlocks them (simulated accounts see all). */}
-          {player.simulated && <><option value="johto">Johto</option><option value="hoenn">Hoenn</option></>}
-        </AppSelect>
+        {openRegions.length > 1 && (
+          <AppSelect
+            label="Region"
+            hideLabel
+            fitContent
+            value={shownRegion}
+            onChange={(e) => setRegion(e.target.value)}
+          >
+            <option value="all">All</option>
+            {openRegions.map((r) => (
+              <option key={r} value={r}>{r[0].toUpperCase() + r.slice(1)}</option>
+            ))}
+          </AppSelect>
+        )}
       </div>
       <div className="dex-list">
         {list.map((s) => (
@@ -302,7 +323,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
             aria-label={`Pokédex ${String(s.number).padStart(3, "0")} ${seen.has(s.id) ? s.name : "unknown"}`}
           >
             <span className="dex-number">
-              #{String(s.number).padStart(3, "0")}
+              #{String(regional ? regionalNumber.get(s.id) : s.number).padStart(3, "0")}
             </span>
             {seen.has(s.id) ? (
               <Sprite species={s.name} size={48} />

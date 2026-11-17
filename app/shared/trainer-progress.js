@@ -1,6 +1,8 @@
 import { speciesData } from "./game-data.js";
-import { areaFor, kantoAreas, tablesFor, METHOD_NAMES } from "./expeditions.js";
+import { areaFor, kantoAreas, areasOf, tablesFor, METHOD_NAMES } from "./expeditions.js";
+import { regionOpen } from "./region-content.js";
 import trainerData from "./data/trainers.json" with { type: "json" };
+import regionData from "./data/region-progress.json" with { type: "json" };
 import { logMoment } from "./timeline.js";
 export const APPROACH_LEVELS = {
   land: 1,
@@ -52,18 +54,22 @@ export function capInfo(p) {
 }
 export const badgeIds = (p) => p?.badges || [];
 export const badgeCount = (p) => badgeIds(p).length;
+// Badges held from one region's own eight (Kanto's unless told otherwise); a later region's places open with its own.
+const regionBadgeIds = (region) => (region === "kanto" ? BADGES.map((b) => b.id) : (regionData[region]?.badges || []).map((b) => b.id));
+export const badgeCountIn = (p, region = "kanto") => badgeIds(p).filter((id) => regionBadgeIds(region).includes(id)).length;
 export const hasAllBadges = (p) => badgeCount(p) >= BADGES.length;
 const gymNamed = (area) => kantoAreas.find((a) => a.id === area)?.name || area;
 // Simulated accounts (testing) can travel anywhere.
 export function areaUnlocked(p, area) {
   const a = typeof area === "string" ? areaFor(area) : area;
-  return !a || !!p?.simulated || badgeCount(p) >= (a.badges || 0);
+  // A place of a region the player has not opened is never open to them, whatever badges they hold.
+  return !a || !!p?.simulated || (regionOpen(p, a.region) && badgeCountIn(p, a.region || "kanto") >= (a.badges || 0));
 }
 export function lockText(area) {
   const a = typeof area === "string" ? areaFor(area) : area,
-    gym = BADGES.find((b) => b.number === a?.badges);
+    gym = (a?.region && a.region !== "kanto" ? regionData[a.region]?.badges || [] : BADGES).find((b) => b.number === a?.badges);
   return gym
-    ? `Beat ${gym.leader} at ${gymNamed(gym.gym)} to unlock.`
+    ? `Beat ${gym.leader} at ${areaFor(gym.gym)?.name || gymNamed(gym.gym)} to unlock.`
     : "Earn more Gym badges to unlock.";
 }
 export function assertAreaUnlocked(p, id) {
@@ -79,7 +85,8 @@ export const isNewArea = (p, area) =>
   (area.badges || 0) > 0 &&
   areaUnlocked(p, area) &&
   !(p?.areasSeen || []).includes(area.id);
-export const newAreas = (p) => kantoAreas.filter((a) => isNewArea(p, a));
+// New places in every region the player has opened.
+export const newAreas = (p) => ["kanto", "johto", "hoenn"].filter((r) => regionOpen(p, r)).flatMap((r) => areasOf(r)).filter((a) => isNewArea(p, a));
 export function markAreaSeen(p, id) {
   const a = areaFor(id);
   if (!a) throw Error("Unknown location.");

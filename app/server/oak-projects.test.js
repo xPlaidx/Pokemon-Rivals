@@ -18,7 +18,9 @@ import {
 } from "../shared/research-quests.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
 const monday = Date.parse("2026-11-02T12:00:00Z");
-const dex = (n) => ({ caught: Array.from({ length: n }, (_, i) => "S" + i), seen: [] });
+// The Kanto Pokédex counts real Kanto species (the first n of the 151).
+import { KANTO_DEX_IDS } from "../shared/kanto-dex.js";
+const dex = (n) => ({ caught: [...KANTO_DEX_IDS].slice(0, n), seen: [] });
 function player(over = {}) {
   return {
     name: "QA",

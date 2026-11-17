@@ -11,6 +11,7 @@ import { grantRewards, shownRewards } from "./rewards.js";
 import { payInMoney } from "./money.js";
 import { eggWin } from "./eggs.js";
 import { speciesData } from "./game-data.js";
+import { kantoCaught } from "./kanto-dex.js";
 export const LEGENDARIES = [
   {
     id: "articuno",
@@ -553,7 +554,7 @@ export const CHAINS = [
     title: "Field Notes",
     blurb: "Register Pokémon in the Pokédex.",
     species: "Oddish",
-    value: (p) => p.pokedex?.caught?.length || 0,
+    value: (p) => kantoCaught(p), // the Kanto Pokédex (its final step asks for all 151)
     steps: [
       { target: 10, text: "Register 10 Pokémon.", rewards: { balls: 5, research: 30 } },
       { target: 25, text: "Register 25 Pokémon.", rewards: { great: 3, research: 60, ultra: 2 } },

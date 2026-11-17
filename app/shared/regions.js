@@ -13,6 +13,8 @@ import hoenn from "./data/hoenn.json" with { type: "json" };
 import kantoTrainers from "./data/trainers.json" with { type: "json" };
 import { catalog } from "./game-data.js";
 import later from "./data/gen3-later.json" with { type: "json" };
+import { timeOfDayFor } from "./time-of-day.js";
+import { regionOpen } from "./region-content.js";
 import { METHOD_NAMES } from "./expeditions.js";
 
 export const REGION_DATA = {
@@ -84,6 +86,20 @@ export function drawEncounter(area, randomInt, { method, target, time, version }
   throw Error("Invalid encounter table.");
 }
 
+/**
+ * A wild encounter for a player: only in a region they have opened, and from the morning, day or night tables for
+ * the player's own clock (see time-of-day.js). `now` is the moment of the encounter (an idle expedition passes
+ * the time each encounter happened).
+ */
+export function encounterForPlayer(p, area, randomInt, { method, target, now = Date.now(), version } = {}) {
+  if (!regionOpen(p, area?.region)) throw Error(`${regionInfo(area?.region)?.name || "That region"} is coming soon.`);
+  return drawEncounter(area, randomInt, { method, target, version, time: timeOfDayFor(p, now) });
+}
+/** The species that can appear at an area right now for a player (any method), in table order. */
+export function appearingNow(p, area, now = Date.now()) {
+  const time = timeOfDayFor(p, now);
+  return [...new Set(area.tables.filter((t) => slotMatchesTime(t, time)).flatMap((t) => t.slots.map((s) => s.species)))];
+}
 const speciesId = (name) =>
   name
     .toLowerCase()

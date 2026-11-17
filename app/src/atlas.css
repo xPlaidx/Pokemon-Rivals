@@ -11853,3 +11853,27 @@ html body .app .wallet-heading > .hunt-header-toggle { align-self: flex-start; m
 .johto-mon { display: grid; justify-items: center; gap: 1px; text-align: center; font-size: 0.8rem; }
 .johto-mon small { color: var(--muted); }
 .johto-unknown { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--well); color: var(--muted); font-weight: 700; }
+.johto-now { margin-inline-start: 8px; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent, #10202a); font-size: 0.7rem; font-weight: 700; vertical-align: 2px; }
+
+.trainer-region-badges { margin: 12px 0 4px; }
+.trainer-region-badges h3 { margin: 0 0 8px; font-size: 0.8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.region-badge-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.region-badge-chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; }
+.region-badge-chip.earned { background: color-mix(in srgb, var(--accent) 24%, var(--well)); color: var(--text); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.region-badge-icons { display: flex; flex-wrap: wrap; gap: 6px; }
+.johto-thumb { width: 64px; height: 38px; object-fit: cover; border-radius: 6px; image-rendering: pixelated; flex: none; }
+.johto-hero { width: 100%; max-height: 220px; object-fit: cover; border-radius: 14px; image-rendering: pixelated; }
+
+/* Professor Oak's offer of Johto. */
+.region-unlock { display: grid; gap: 12px; text-align: center; justify-items: center; max-width: 420px; }
+.region-unlock h2 { margin: 0; }
+.region-unlock p { margin: 0; }
+.region-unlock .btn { width: 100%; }
+.region-unlock-starters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.region-unlock-starter { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border-radius: 14px; border: 2px solid var(--line, rgba(255,255,255,.15)); background: var(--surface, rgba(255,255,255,.05)); color: inherit; }
+.region-unlock-starter.is-picked { border-color: var(--accent, #5aa9ff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #5aa9ff) 35%, transparent); }
+/* Johto's cap warning and swap suggestions on its location list. */
+.region-swap { display: grid; gap: 8px; }
+.region-swap h3 { margin: 0; }
+.region-swap-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.region-swap-row small { opacity: .75; }

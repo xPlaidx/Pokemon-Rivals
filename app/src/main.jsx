@@ -26,7 +26,8 @@ import {
 } from "./game-preferences";
 import MainTabs from "./MainTabs";
 import { readyGoals, QUEST_SPECIES, questSprite } from "./quest-ready";
-import { getAvatar, useAvatar, setAllAvatarsOpen } from "./avatar";
+import { getAvatar, useAvatar, setOpenAvatarRegions } from "./avatar";
+import { openRegionsOf } from "../shared/region-content.js";
 import { LEGENDARIES, questGoals, chainViews } from "../shared/research-quests.js";
 import CatchSummary from "./CatchSummary";
 import WhatsChanged from "./WhatsChanged";
@@ -89,6 +90,8 @@ import TradeScreen, { TradeAnimation } from "./Trade";
 import Timeline from "./Timeline";
 import { priceOf, sellPrice } from "../shared/mart-data.js";
 import ExpeditionRegions, { preloadRegionArt } from "./ExpeditionRegions";
+import RegionUnlock from "./RegionUnlock";
+import { regionReady } from "../shared/region-progress.js";
 import { kantoAreas, areaFor } from "../shared/expeditions.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -528,7 +531,7 @@ function App() {
       });
   }
 
-  setAllAvatarsOpen(p?.simulated); // simulated accounts have every trainer picture unlocked
+  setOpenAvatarRegions(openRegionsOf(p)); // a region's trainer pictures unlock with the region (simulated accounts have them all)
   useEffect(() => {
     const q = huntQuiet.current;
     if (q && (p?.huntTarget !== q.target || p?.expeditionLocation !== q.area)) {
@@ -806,7 +809,8 @@ function App() {
       );
     let r;
     try {
-      r = await fetch(API + "/api/" + path, {
+      // The phone's UTC offset rides along as a query value (not a header, so an older server needs no change).
+      r = await fetch(API + "/api/" + path + (path.includes("?") ? "&" : "?") + "tz=" + new Date().getTimezoneOffset(), {
         method: body === undefined ? "GET" : "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1678,7 +1682,7 @@ function App() {
     }
     lastExplore.current = { areaId, method };
     await run(async () => {
-      setLastExpeditionArea({ region: "kanto", areaId });
+      setLastExpeditionArea({ region: areaFor(areaId)?.region || "kanto", areaId });
       await enterBattle((d) => {
         huntStarted.current = true;
         setWildBattleSequence((sequence) => sequence + 1);
@@ -1704,7 +1708,7 @@ function App() {
   }
   async function startTrainer(id, areaId) {
     await run(async () => {
-      setLastExpeditionArea({ region: "kanto", areaId });
+      setLastExpeditionArea({ region: areaFor(areaId)?.region || "kanto", areaId });
       await enterBattle((d) => {
         setBattleIntro(true);
         setGrowth(null);
@@ -1901,6 +1905,8 @@ function App() {
   }
   // Tapping Battle opens a popup: Party or Rental, then which 3 Pokémon to bring. `setup` says what it is for.
   const [setup, setSetup] = useState(null);
+  // Professor Oak's offer of Johto (once Kanto's Champion is beaten): shown once a session unless put off.
+  const [offerLater, setOfferLater] = useState(false);
   const createRoom = () => setSetup({ kind: "create", title: "Create a battle" });
   async function createRoomWith({ mode, team }) {
     await run(async () => {
@@ -3038,6 +3044,9 @@ function App() {
                 <ExpeditionRegions
                   key={tabReset}
                   player={p}
+                  onRegion={(region) => run(async () => setP(await api("region", { region })))}
+                  onUnlock={() => setOfferLater(false)}
+                  onTeam={(ids) => run(async () => setP(await api("party", { ids })))}
                   busy={busy}
                   tickets={p.tickets}
                   encounter={p.encounter}
@@ -4413,6 +4422,31 @@ function App() {
                   }),
                 ),
               )
+            }
+          />
+        )}
+      {p &&
+        regionReady(p, "johto") &&
+        !offerLater &&
+        !p.evolutionEvents?.length &&
+        !p.eggs?.hatched?.length &&
+        !changedOpen &&
+        !presenting &&
+        !confirm &&
+        !detailPanel &&
+        !idleRegion &&
+        !idleChange &&
+        (!activeBattle || activeBattle.ended) &&
+        (!p.idleSummary || p.idleSummary.acknowledged) && (
+          <RegionUnlock
+            player={p}
+            busy={busy}
+            onClose={() => setOfferLater(true)}
+            onChoose={(starter) =>
+              run(async () => {
+                setP(await api("region/open", { region: "johto", starter }));
+                setPage("explore");
+              })
             }
           />
         )}

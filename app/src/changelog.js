@@ -3,6 +3,16 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.58",
+    items: [
+      "Trainers now battle like Emerald's: they pick better moves, send out the teammate that matches up best, can switch Pokémon mid-battle, and Gym leaders, the Elite Four and the Champion use items such as Full Restore.",
+      "Gen II evolutions and baby Pokémon of Kanto species join the game: Pichu, Cleffa, Igglybuff, Tyrogue, Smoochum, Elekid and Magby from eggs, plus Crobat, Espeon, Umbreon, Steelix, Scizor, Kingdra, Blissey, Porygon2, Bellossom, Politoed, Slowking and Hitmontop. Time-of-day and friendship evolutions follow your phone's clock.",
+      "New held items: Lucky Egg, Amulet Coin, Soothe Bell, Sun Stone, King's Rock, Dragon Scale, Up-Grade and species items, found in the Poké Mart and rewards where they fit.",
+      "The Pokédex shows only regions you have unlocked, and the Pokédex count follows Kanto's 151.",
+      "Trades and eggs are checked so you only ever receive Pokémon your game has unlocked.",
+    ],
+  },
+  {
     version: "0.1.57",
     items: [
       "Pokémon details: Friendship hearts and Caught in are now chips (replacing Height and Weight), and the hearts no longer sit under the types.",

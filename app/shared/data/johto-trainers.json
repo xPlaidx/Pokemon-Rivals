@@ -1,0 +1,1387 @@
+{
+  "notice": "Johto trainers in Kanto's trainers.json shape. HGSS rosters and levels; moves come from Gen 3 learnsets at runtime. Areas for the rival, Elite Four and Champion are set when Johto opens.",
+  "gyms": [
+    {
+      "id": "violet-gym",
+      "trainerIndex": 20,
+      "area": "violet-gym",
+      "badge": "zephyr",
+      "badgeName": "Zephyr Badge",
+      "number": 1,
+      "class": "Gym Leader",
+      "name": "Falkner",
+      "pic": "leader_falkner",
+      "party": [
+        {
+          "species": "Pidgey",
+          "level": 9
+        },
+        {
+          "species": "Pidgeotto",
+          "level": 13
+        }
+      ]
+    },
+    {
+      "id": "azalea-gym",
+      "trainerIndex": 21,
+      "area": "azalea-gym",
+      "badge": "hive",
+      "badgeName": "Hive Badge",
+      "number": 2,
+      "class": "Gym Leader",
+      "name": "Bugsy",
+      "pic": "leader_bugsy",
+      "party": [
+        {
+          "species": "Scyther",
+          "level": 17
+        },
+        {
+          "species": "Kakuna",
+          "level": 15
+        },
+        {
+          "species": "Metapod",
+          "level": 15
+        }
+      ]
+    },
+    {
+      "id": "goldenrod-gym",
+      "trainerIndex": 30,
+      "area": "goldenrod-gym",
+      "badge": "plain",
+      "badgeName": "Plain Badge",
+      "number": 3,
+      "class": "Gym Leader",
+      "name": "Whitney",
+      "pic": "leader_whitney",
+      "party": [
+        {
+          "species": "Clefairy",
+          "level": 17
+        },
+        {
+          "species": "Miltank",
+          "level": 19
+        }
+      ]
+    },
+    {
+      "id": "ecruteak-gym",
+      "trainerIndex": 31,
+      "area": "ecruteak-gym",
+      "badge": "fog",
+      "badgeName": "Fog Badge",
+      "number": 4,
+      "class": "Gym Leader",
+      "name": "Morty",
+      "pic": "leader_morty",
+      "party": [
+        {
+          "species": "Gastly",
+          "level": 21
+        },
+        {
+          "species": "Haunter",
+          "level": 21
+        },
+        {
+          "species": "Gengar",
+          "level": 25
+        },
+        {
+          "species": "Haunter",
+          "level": 23
+        }
+      ]
+    },
+    {
+      "id": "cianwood-gym",
+      "trainerIndex": 34,
+      "area": "cianwood-gym",
+      "badge": "storm",
+      "badgeName": "Storm Badge",
+      "number": 5,
+      "class": "Gym Leader",
+      "name": "Chuck",
+      "pic": "leader_chuck",
+      "party": [
+        {
+          "species": "Primeape",
+          "level": 29
+        },
+        {
+          "species": "Poliwrath",
+          "level": 31
+        }
+      ]
+    },
+    {
+      "id": "olivine-gym",
+      "trainerIndex": 33,
+      "area": "olivine-gym",
+      "badge": "mineral",
+      "badgeName": "Mineral Badge",
+      "number": 6,
+      "class": "Gym Leader",
+      "name": "Jasmine",
+      "pic": "leader_jasmine",
+      "party": [
+        {
+          "species": "Magnemite",
+          "level": 30
+        },
+        {
+          "species": "Magnemite",
+          "level": 30
+        },
+        {
+          "species": "Steelix",
+          "level": 35
+        }
+      ]
+    },
+    {
+      "id": "mahogany-gym",
+      "trainerIndex": 32,
+      "area": "mahogany-gym",
+      "badge": "glacier",
+      "badgeName": "Glacier Badge",
+      "number": 7,
+      "class": "Gym Leader",
+      "name": "Pryce",
+      "pic": "leader_pryce",
+      "party": [
+        {
+          "species": "Seel",
+          "level": 30
+        },
+        {
+          "species": "Dewgong",
+          "level": 32
+        },
+        {
+          "species": "Piloswine",
+          "level": 34
+        }
+      ]
+    },
+    {
+      "id": "blackthorn-gym",
+      "trainerIndex": 35,
+      "area": "blackthorn-gym",
+      "badge": "rising",
+      "badgeName": "Rising Badge",
+      "number": 8,
+      "class": "Gym Leader",
+      "name": "Clair",
+      "pic": "leader_clair",
+      "party": [
+        {
+          "species": "Gyarados",
+          "level": 38
+        },
+        {
+          "species": "Dragonair",
+          "level": 38
+        },
+        {
+          "species": "Dragonair",
+          "level": 38
+        },
+        {
+          "species": "Kingdra",
+          "level": 41
+        }
+      ]
+    }
+  ],
+  "gymTrainers": {
+    "violet-gym": [
+      {
+        "id": "trainer-bird-keeper-gs-abe",
+        "trainerIndex": 50,
+        "name": "Abe",
+        "class": "Bird Keeper Gs",
+        "pic": "bird_keeper",
+        "party": [
+          {
+            "species": "Spearow",
+            "level": 9
+          }
+        ]
+      },
+      {
+        "id": "trainer-bird-keeper-gs-rod",
+        "trainerIndex": 29,
+        "name": "Rod",
+        "class": "Bird Keeper Gs",
+        "pic": "bird_keeper",
+        "party": [
+          {
+            "species": "Pidgey",
+            "level": 7
+          },
+          {
+            "species": "Pidgey",
+            "level": 7
+          }
+        ]
+      }
+    ],
+    "azalea-gym": [
+      {
+        "id": "trainer-bug-catcher-al",
+        "trainerIndex": 68,
+        "name": "Al",
+        "class": "Bug Catcher",
+        "pic": "bug_catcher",
+        "party": [
+          {
+            "species": "Caterpie",
+            "level": 12
+          },
+          {
+            "species": "Weedle",
+            "level": 12
+          }
+        ]
+      },
+      {
+        "id": "trainer-bug-catcher-benny",
+        "trainerIndex": 67,
+        "name": "Benny",
+        "class": "Bug Catcher",
+        "pic": "bug_catcher",
+        "party": [
+          {
+            "species": "Weedle",
+            "level": 7
+          },
+          {
+            "species": "Kakuna",
+            "level": 9
+          },
+          {
+            "species": "Beedrill",
+            "level": 12
+          }
+        ]
+      },
+      {
+        "id": "trainer-twins-amy-and-mimi",
+        "trainerIndex": 10,
+        "name": "Amy & Mimi",
+        "class": "Twins",
+        "pic": "twins",
+        "party": [
+          {
+            "species": "Spinarak",
+            "level": 10
+          },
+          {
+            "species": "Ledyba",
+            "level": 10
+          }
+        ]
+      },
+      {
+        "id": "trainer-bug-catcher-josh",
+        "trainerIndex": 69,
+        "name": "Josh",
+        "class": "Bug Catcher",
+        "pic": "bug_catcher",
+        "party": [
+          {
+            "species": "Paras",
+            "level": 13
+          }
+        ]
+      }
+    ],
+    "goldenrod-gym": [
+      {
+        "id": "trainer-lass-cathy",
+        "trainerIndex": 71,
+        "name": "Cathy",
+        "class": "Lass",
+        "pic": "lass",
+        "party": [
+          {
+            "species": "Jigglypuff",
+            "level": 15
+          },
+          {
+            "species": "Jigglypuff",
+            "level": 15
+          },
+          {
+            "species": "Jigglypuff",
+            "level": 15
+          }
+        ]
+      },
+      {
+        "id": "trainer-lass-carrie",
+        "trainerIndex": 22,
+        "name": "Carrie",
+        "class": "Lass",
+        "pic": "lass",
+        "party": [
+          {
+            "species": "Snubbull",
+            "level": 17
+          }
+        ]
+      },
+      {
+        "id": "trainer-beauty-victoria",
+        "trainerIndex": 5,
+        "name": "Victoria",
+        "class": "Beauty",
+        "pic": "beauty",
+        "party": [
+          {
+            "species": "Sentret",
+            "level": 9
+          },
+          {
+            "species": "Sentret",
+            "level": 13
+          },
+          {
+            "species": "Sentret",
+            "level": 16
+          }
+        ]
+      },
+      {
+        "id": "trainer-beauty-samantha",
+        "trainerIndex": 70,
+        "name": "Samantha",
+        "class": "Beauty",
+        "pic": "beauty",
+        "party": [
+          {
+            "species": "Meowth",
+            "level": 16
+          },
+          {
+            "species": "Meowth",
+            "level": 16
+          }
+        ]
+      }
+    ],
+    "ecruteak-gym": [
+      {
+        "id": "trainer-medium-georgina",
+        "trainerIndex": 494,
+        "name": "Georgina",
+        "class": "Medium",
+        "pic": "medium",
+        "party": [
+          {
+            "species": "Gastly",
+            "level": 16
+          },
+          {
+            "species": "Gastly",
+            "level": 16
+          },
+          {
+            "species": "Gastly",
+            "level": 16
+          },
+          {
+            "species": "Gastly",
+            "level": 16
+          },
+          {
+            "species": "Gastly",
+            "level": 16
+          }
+        ]
+      },
+      {
+        "id": "trainer-medium-grace",
+        "trainerIndex": 89,
+        "name": "Grace",
+        "class": "Medium",
+        "pic": "medium",
+        "party": [
+          {
+            "species": "Haunter",
+            "level": 20
+          },
+          {
+            "species": "Haunter",
+            "level": 20
+          }
+        ]
+      },
+      {
+        "id": "trainer-medium-edith",
+        "trainerIndex": 493,
+        "name": "Edith",
+        "class": "Medium",
+        "pic": "medium",
+        "party": [
+          {
+            "species": "Haunter",
+            "level": 22
+          }
+        ]
+      },
+      {
+        "id": "trainer-medium-martha",
+        "trainerIndex": 46,
+        "name": "Martha",
+        "class": "Medium",
+        "pic": "medium",
+        "party": [
+          {
+            "species": "Gastly",
+            "level": 18
+          },
+          {
+            "species": "Haunter",
+            "level": 20
+          },
+          {
+            "species": "Gastly",
+            "level": 20
+          }
+        ]
+      }
+    ],
+    "cianwood-gym": [
+      {
+        "id": "trainer-black-belt-yoshi",
+        "trainerIndex": 156,
+        "name": "Yoshi",
+        "class": "Black Belt",
+        "pic": "black_belt",
+        "party": [
+          {
+            "species": "Hitmonlee",
+            "level": 27
+          }
+        ]
+      },
+      {
+        "id": "trainer-black-belt-lao",
+        "trainerIndex": 157,
+        "name": "Lao",
+        "class": "Black Belt",
+        "pic": "black_belt",
+        "party": [
+          {
+            "species": "Hitmonchan",
+            "level": 27
+          }
+        ]
+      },
+      {
+        "id": "trainer-black-belt-nob",
+        "trainerIndex": 251,
+        "name": "Nob",
+        "class": "Black Belt",
+        "pic": "black_belt",
+        "party": [
+          {
+            "species": "Machop",
+            "level": 25
+          },
+          {
+            "species": "Machoke",
+            "level": 25
+          }
+        ]
+      },
+      {
+        "id": "trainer-black-belt-lung",
+        "trainerIndex": 159,
+        "name": "Lung",
+        "class": "Black Belt",
+        "pic": "black_belt",
+        "party": [
+          {
+            "species": "Mankey",
+            "level": 23
+          },
+          {
+            "species": "Mankey",
+            "level": 23
+          },
+          {
+            "species": "Primeape",
+            "level": 25
+          }
+        ]
+      }
+    ],
+    "olivine-gym": [],
+    "mahogany-gym": [
+      {
+        "id": "trainer-boarder-deandre",
+        "trainerIndex": 482,
+        "name": "Deandre",
+        "class": "Boarder",
+        "pic": "boarder",
+        "party": [
+          {
+            "species": "Seel",
+            "level": 25
+          },
+          {
+            "species": "Dewgong",
+            "level": 26
+          },
+          {
+            "species": "Seel",
+            "level": 25
+          }
+        ]
+      },
+      {
+        "id": "trainer-boarder-gerardo",
+        "trainerIndex": 484,
+        "name": "Gerardo",
+        "class": "Boarder",
+        "pic": "boarder",
+        "party": [
+          {
+            "species": "Shellder",
+            "level": 25
+          },
+          {
+            "species": "Cloyster",
+            "level": 26
+          },
+          {
+            "species": "Seel",
+            "level": 25
+          }
+        ]
+      },
+      {
+        "id": "trainer-skier-jill",
+        "trainerIndex": 481,
+        "name": "Jill",
+        "class": "Skier",
+        "pic": "skier",
+        "party": [
+          {
+            "species": "Dewgong",
+            "level": 29
+          }
+        ]
+      },
+      {
+        "id": "trainer-skier-diana",
+        "trainerIndex": 480,
+        "name": "Diana",
+        "class": "Skier",
+        "pic": "skier",
+        "party": [
+          {
+            "species": "Jynx",
+            "level": 29
+          }
+        ]
+      },
+      {
+        "id": "trainer-boarder-patton",
+        "trainerIndex": 483,
+        "name": "Patton",
+        "class": "Boarder",
+        "pic": "boarder",
+        "party": [
+          {
+            "species": "Swinub",
+            "level": 27
+          },
+          {
+            "species": "Swinub",
+            "level": 27
+          }
+        ]
+      }
+    ],
+    "blackthorn-gym": [
+      {
+        "id": "trainer-ace-trainer-m-paulo",
+        "trainerIndex": 110,
+        "name": "Paulo",
+        "class": "Ace Trainer M",
+        "pic": "cooltrainer_m",
+        "party": [
+          {
+            "species": "Dratini",
+            "level": 35
+          },
+          {
+            "species": "Seadra",
+            "level": 35
+          },
+          {
+            "species": "Dratini",
+            "level": 35
+          }
+        ]
+      },
+      {
+        "id": "trainer-ace-trainer-f-lola",
+        "trainerIndex": 117,
+        "name": "Lola",
+        "class": "Ace Trainer F",
+        "pic": "cooltrainer_f",
+        "party": [
+          {
+            "species": "Dratini",
+            "level": 35
+          },
+          {
+            "species": "Dragonair",
+            "level": 37
+          }
+        ]
+      },
+      {
+        "id": "trainer-ace-trainer-m-cody",
+        "trainerIndex": 112,
+        "name": "Cody",
+        "class": "Ace Trainer M",
+        "pic": "cooltrainer_m",
+        "party": [
+          {
+            "species": "Horsea",
+            "level": 35
+          },
+          {
+            "species": "Seadra",
+            "level": 37
+          }
+        ]
+      },
+      {
+        "id": "trainer-ace-trainer-f-fran",
+        "trainerIndex": 119,
+        "name": "Fran",
+        "class": "Ace Trainer F",
+        "pic": "cooltrainer_f",
+        "party": [
+          {
+            "species": "Seadra",
+            "level": 38
+          }
+        ]
+      },
+      {
+        "id": "trainer-ace-trainer-m-mike",
+        "trainerIndex": 111,
+        "name": "Mike",
+        "class": "Ace Trainer M",
+        "pic": "cooltrainer_m",
+        "party": [
+          {
+            "species": "Dragonair",
+            "level": 38
+          }
+        ]
+      }
+    ]
+  },
+  "rival": [
+    {
+      "id": "rival-johto-1",
+      "kind": "rival",
+      "area": null,
+      "stage": 1,
+      "class": "Rival",
+      "name": "Silver",
+      "pic": "rival_johto",
+      "trainerIndexes": {
+        "chikorita": 2,
+        "cyndaquil": 3,
+        "totodile": 265
+      },
+      "parties": {
+        "chikorita": [
+          {
+            "species": "Cyndaquil",
+            "level": 5
+          }
+        ],
+        "cyndaquil": [
+          {
+            "species": "Totodile",
+            "level": 5
+          }
+        ],
+        "totodile": [
+          {
+            "species": "Chikorita",
+            "level": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "rival-johto-2",
+      "kind": "rival",
+      "area": null,
+      "stage": 2,
+      "class": "Rival",
+      "name": "Silver",
+      "pic": "rival_johto",
+      "trainerIndexes": {
+        "chikorita": 266,
+        "cyndaquil": 269,
+        "totodile": 1
+      },
+      "parties": {
+        "chikorita": [
+          {
+            "species": "Gastly",
+            "level": 14
+          },
+          {
+            "species": "Zubat",
+            "level": 16
+          },
+          {
+            "species": "Quilava",
+            "level": 18
+          }
+        ],
+        "cyndaquil": [
+          {
+            "species": "Gastly",
+            "level": 14
+          },
+          {
+            "species": "Zubat",
+            "level": 16
+          },
+          {
+            "species": "Croconaw",
+            "level": 18
+          }
+        ],
+        "totodile": [
+          {
+            "species": "Gastly",
+            "level": 14
+          },
+          {
+            "species": "Zubat",
+            "level": 16
+          },
+          {
+            "species": "Bayleef",
+            "level": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": "rival-johto-3",
+      "kind": "rival",
+      "area": null,
+      "stage": 3,
+      "class": "Rival",
+      "name": "Silver",
+      "pic": "rival_johto",
+      "trainerIndexes": {
+        "chikorita": 267,
+        "cyndaquil": 270,
+        "totodile": 263
+      },
+      "parties": {
+        "chikorita": [
+          {
+            "species": "Gastly",
+            "level": 20
+          },
+          {
+            "species": "Magnemite",
+            "level": 18
+          },
+          {
+            "species": "Zubat",
+            "level": 20
+          },
+          {
+            "species": "Quilava",
+            "level": 22
+          }
+        ],
+        "cyndaquil": [
+          {
+            "species": "Gastly",
+            "level": 20
+          },
+          {
+            "species": "Magnemite",
+            "level": 18
+          },
+          {
+            "species": "Zubat",
+            "level": 20
+          },
+          {
+            "species": "Croconaw",
+            "level": 22
+          }
+        ],
+        "totodile": [
+          {
+            "species": "Gastly",
+            "level": 20
+          },
+          {
+            "species": "Magnemite",
+            "level": 18
+          },
+          {
+            "species": "Zubat",
+            "level": 20
+          },
+          {
+            "species": "Bayleef",
+            "level": 22
+          }
+        ]
+      }
+    },
+    {
+      "id": "rival-johto-4",
+      "kind": "rival",
+      "area": null,
+      "stage": 4,
+      "class": "Rival",
+      "name": "Silver",
+      "pic": "rival_johto",
+      "trainerIndexes": {
+        "chikorita": 289,
+        "cyndaquil": 271,
+        "totodile": 288
+      },
+      "parties": {
+        "chikorita": [
+          {
+            "species": "Golbat",
+            "level": 32
+          },
+          {
+            "species": "Magnemite",
+            "level": 30
+          },
+          {
+            "species": "Haunter",
+            "level": 32
+          },
+          {
+            "species": "Sneasel",
+            "level": 34
+          },
+          {
+            "species": "Quilava",
+            "level": 34
+          }
+        ],
+        "cyndaquil": [
+          {
+            "species": "Golbat",
+            "level": 30
+          },
+          {
+            "species": "Magnemite",
+            "level": 28
+          },
+          {
+            "species": "Haunter",
+            "level": 30
+          },
+          {
+            "species": "Sneasel",
+            "level": 32
+          },
+          {
+            "species": "Feraligatr",
+            "level": 32
+          }
+        ],
+        "totodile": [
+          {
+            "species": "Golbat",
+            "level": 32
+          },
+          {
+            "species": "Magnemite",
+            "level": 30
+          },
+          {
+            "species": "Haunter",
+            "level": 32
+          },
+          {
+            "species": "Sneasel",
+            "level": 34
+          },
+          {
+            "species": "Meganium",
+            "level": 34
+          }
+        ]
+      }
+    },
+    {
+      "id": "rival-johto-5",
+      "kind": "rival",
+      "area": null,
+      "stage": 5,
+      "class": "Rival",
+      "name": "Silver",
+      "pic": "rival_johto",
+      "trainerIndexes": {
+        "chikorita": 268,
+        "cyndaquil": 272,
+        "totodile": 264
+      },
+      "parties": {
+        "chikorita": [
+          {
+            "species": "Sneasel",
+            "level": 36
+          },
+          {
+            "species": "Golbat",
+            "level": 38
+          },
+          {
+            "species": "Magneton",
+            "level": 37
+          },
+          {
+            "species": "Haunter",
+            "level": 37
+          },
+          {
+            "species": "Kadabra",
+            "level": 37
+          },
+          {
+            "species": "Typhlosion",
+            "level": 40
+          }
+        ],
+        "cyndaquil": [
+          {
+            "species": "Sneasel",
+            "level": 36
+          },
+          {
+            "species": "Golbat",
+            "level": 38
+          },
+          {
+            "species": "Magneton",
+            "level": 37
+          },
+          {
+            "species": "Haunter",
+            "level": 37
+          },
+          {
+            "species": "Kadabra",
+            "level": 37
+          },
+          {
+            "species": "Feraligatr",
+            "level": 40
+          }
+        ],
+        "totodile": [
+          {
+            "species": "Sneasel",
+            "level": 36
+          },
+          {
+            "species": "Golbat",
+            "level": 38
+          },
+          {
+            "species": "Magneton",
+            "level": 37
+          },
+          {
+            "species": "Haunter",
+            "level": 37
+          },
+          {
+            "species": "Kadabra",
+            "level": 37
+          },
+          {
+            "species": "Meganium",
+            "level": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "rival-johto-6",
+      "kind": "rival",
+      "area": null,
+      "stage": 6,
+      "class": "Rival",
+      "name": "Silver",
+      "pic": "rival_johto",
+      "trainerIndexes": {
+        "chikorita": 286,
+        "cyndaquil": 287,
+        "totodile": 285
+      },
+      "parties": {
+        "chikorita": [
+          {
+            "species": "Sneasel",
+            "level": 46
+          },
+          {
+            "species": "Golbat",
+            "level": 47
+          },
+          {
+            "species": "Magneton",
+            "level": 46
+          },
+          {
+            "species": "Gengar",
+            "level": 48
+          },
+          {
+            "species": "Alakazam",
+            "level": 48
+          },
+          {
+            "species": "Typhlosion",
+            "level": 50
+          }
+        ],
+        "cyndaquil": [
+          {
+            "species": "Sneasel",
+            "level": 46
+          },
+          {
+            "species": "Golbat",
+            "level": 47
+          },
+          {
+            "species": "Magneton",
+            "level": 46
+          },
+          {
+            "species": "Gengar",
+            "level": 48
+          },
+          {
+            "species": "Alakazam",
+            "level": 48
+          },
+          {
+            "species": "Feraligatr",
+            "level": 50
+          }
+        ],
+        "totodile": [
+          {
+            "species": "Sneasel",
+            "level": 46
+          },
+          {
+            "species": "Golbat",
+            "level": 47
+          },
+          {
+            "species": "Magneton",
+            "level": 46
+          },
+          {
+            "species": "Gengar",
+            "level": 48
+          },
+          {
+            "species": "Alakazam",
+            "level": 48
+          },
+          {
+            "species": "Meganium",
+            "level": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "rival-johto-7",
+      "kind": "rival",
+      "area": null,
+      "stage": 7,
+      "class": "Rival",
+      "name": "Silver",
+      "pic": "rival_johto",
+      "trainerIndexes": {
+        "chikorita": 490,
+        "cyndaquil": 491,
+        "totodile": 489
+      },
+      "parties": {
+        "chikorita": [
+          {
+            "species": "Sneasel",
+            "level": 55
+          },
+          {
+            "species": "Crobat",
+            "level": 58
+          },
+          {
+            "species": "Magneton",
+            "level": 55
+          },
+          {
+            "species": "Gengar",
+            "level": 56
+          },
+          {
+            "species": "Alakazam",
+            "level": 56
+          },
+          {
+            "species": "Typhlosion",
+            "level": 60
+          }
+        ],
+        "cyndaquil": [
+          {
+            "species": "Sneasel",
+            "level": 55
+          },
+          {
+            "species": "Crobat",
+            "level": 58
+          },
+          {
+            "species": "Magneton",
+            "level": 55
+          },
+          {
+            "species": "Gengar",
+            "level": 56
+          },
+          {
+            "species": "Alakazam",
+            "level": 56
+          },
+          {
+            "species": "Feraligatr",
+            "level": 60
+          }
+        ],
+        "totodile": [
+          {
+            "species": "Sneasel",
+            "level": 55
+          },
+          {
+            "species": "Crobat",
+            "level": 58
+          },
+          {
+            "species": "Magneton",
+            "level": 55
+          },
+          {
+            "species": "Gengar",
+            "level": 56
+          },
+          {
+            "species": "Alakazam",
+            "level": 56
+          },
+          {
+            "species": "Meganium",
+            "level": 60
+          }
+        ]
+      }
+    }
+  ],
+  "league": [
+    {
+      "id": "elite-will",
+      "trainerIndex": 245,
+      "kind": "elite",
+      "area": null,
+      "class": "Will",
+      "name": "Will",
+      "pic": "elite_four_will",
+      "party": [
+        {
+          "species": "Xatu",
+          "level": 40
+        },
+        {
+          "species": "Jynx",
+          "level": 41
+        },
+        {
+          "species": "Exeggutor",
+          "level": 41
+        },
+        {
+          "species": "Slowbro",
+          "level": 41
+        },
+        {
+          "species": "Xatu",
+          "level": 42
+        }
+      ]
+    },
+    {
+      "id": "elite-koga",
+      "trainerIndex": 247,
+      "kind": "elite",
+      "area": null,
+      "class": "Koga",
+      "name": "Koga",
+      "pic": "elite_four_koga",
+      "party": [
+        {
+          "species": "Ariados",
+          "level": 40
+        },
+        {
+          "species": "Venomoth",
+          "level": 41
+        },
+        {
+          "species": "Forretress",
+          "level": 43
+        },
+        {
+          "species": "Muk",
+          "level": 42
+        },
+        {
+          "species": "Crobat",
+          "level": 44
+        }
+      ]
+    },
+    {
+      "id": "elite-bruno",
+      "trainerIndex": 418,
+      "kind": "elite",
+      "area": null,
+      "class": "Bruno",
+      "name": "Bruno",
+      "pic": "elite_four_bruno",
+      "party": [
+        {
+          "species": "Hitmontop",
+          "level": 42
+        },
+        {
+          "species": "Hitmonlee",
+          "level": 42
+        },
+        {
+          "species": "Hitmonchan",
+          "level": 42
+        },
+        {
+          "species": "Onix",
+          "level": 43
+        },
+        {
+          "species": "Machamp",
+          "level": 46
+        }
+      ]
+    },
+    {
+      "id": "elite-karen",
+      "trainerIndex": 246,
+      "kind": "elite",
+      "area": null,
+      "class": "Karen",
+      "name": "Karen",
+      "pic": "elite_four_karen",
+      "party": [
+        {
+          "species": "Umbreon",
+          "level": 42
+        },
+        {
+          "species": "Vileplume",
+          "level": 42
+        },
+        {
+          "species": "Gengar",
+          "level": 45
+        },
+        {
+          "species": "Murkrow",
+          "level": 44
+        },
+        {
+          "species": "Houndoom",
+          "level": 47
+        }
+      ]
+    },
+    {
+      "id": "champion-johto",
+      "trainerIndex": 244,
+      "kind": "champion",
+      "area": null,
+      "class": "Champion",
+      "name": "Lance",
+      "pic": "champion_lance",
+      "party": [
+        {
+          "species": "Gyarados",
+          "level": 46
+        },
+        {
+          "species": "Dragonite",
+          "level": 49
+        },
+        {
+          "species": "Dragonite",
+          "level": 49
+        },
+        {
+          "species": "Aerodactyl",
+          "level": 48
+        },
+        {
+          "species": "Charizard",
+          "level": 48
+        },
+        {
+          "species": "Dragonite",
+          "level": 50
+        }
+      ]
+    }
+  ]
+}

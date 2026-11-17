@@ -1,10 +1,20 @@
 import data from "./data/kanto.json" with { type: "json" };
 import registry from "./data/regions.json" with { type: "json" };
+import johtoAreas from "./data/johto-areas.json" with { type: "json" };
+import { regionOpen } from "./region-content.js";
 // Region registry (Kanto open; Johto and Hoenn locked). Locked regions' data lives in shared/regions.js,
 // kept out of this file so the app bundle does not carry it until they unlock.
 export const expeditionRegions = registry.regions;
 // Authored in Kanto game order (see scripts/import-kanto.mjs); `order` is that order.
 export const kantoAreas = [...data.areas].sort((a, b) => a.order - b.order);
+// Areas by region. Kanto is always here; a later region is registered when its data is loaded (Johto's, once it opens),
+// so nothing of a closed region can be found through `areaFor` or `areasOf`.
+// Johto's places are registered here for every player; `assertArea` and the screens only let in a player who has opened Johto.
+const REGIONS = { kanto: kantoAreas, johto: [...johtoAreas.areas].sort((a, b) => a.order - b.order) };
+export const registerRegionAreas = (region, areas) => {
+  REGIONS[region] = [...areas].sort((a, b) => a.order - b.order);
+};
+export const areasOf = (region = "kanto") => REGIONS[region] || [];
 export const METHOD_NAMES = {
   land: "Land / interior",
   surf: "Surf",
@@ -14,18 +24,25 @@ export const METHOD_NAMES = {
   "rock-smash": "Rock Smash",
 };
 export function areaFor(id) {
-  return kantoAreas.find((a) => a.id === (id === "coast" ? "route-19" : id));
+  const wanted = id === "coast" ? "route-19" : id;
+  for (const areas of Object.values(REGIONS)) {
+    const found = areas.find((a) => a.id === wanted);
+    if (found) return found;
+  }
+  return undefined;
 }
-export function tablesFor(id, method) {
+// Johto's tables say when they apply (morning, day, night, or a mix such as "morning+day"); Kanto's say nothing.
+const matchesTime = (table, time) => !time || !table.time || table.time === "any" || table.time.split("+").includes(time);
+export function tablesFor(id, method, time) {
   const area = areaFor(id);
   return (
-    area?.tables.filter((t) => t.method === (method || area.defaultMethod)) ||
+    area?.tables.filter((t) => t.method === (method || area.defaultMethod) && matchesTime(t, time)) ||
     []
   );
 }
 // `minLevel` (a Repel): only Pokémon at least that level, as in Gen 3.
-export function encounterFor(id, randomInt, { method, target, minLevel = 0 } = {}) {
-  const tables = tablesFor(id, method)
+export function encounterFor(id, randomInt, { method, target, minLevel = 0, time } = {}) {
+  const tables = tablesFor(id, method, time)
     .map((t) => ({
       ...t,
       slots: (target ? t.slots.filter((s) => s.species === target) : t.slots)
@@ -34,7 +51,7 @@ export function encounterFor(id, randomInt, { method, target, minLevel = 0 } = {
     }))
     .filter((t) => t.slots.length);
   if (!tables.length) {
-    if (target) return encounterFor(id, randomInt, { method, minLevel });
+    if (target) return encounterFor(id, randomInt, { method, minLevel, time });
     if (minLevel) throw Error("Your Repel is keeping every wild Pokémon here away.");
     throw Error("No Pokémon can be found here.");
   }
@@ -57,11 +74,12 @@ export function encounterFor(id, randomInt, { method, target, minLevel = 0 } = {
   }
   throw Error("Invalid encounter table.");
 }
-export function assertArea(id, method) {
+export function assertArea(id, method, p) {
   const area = areaFor(id);
   if (!area) throw Error("Unknown region or location.");
   const region = expeditionRegions.find((r) => r.id === area.region);
-  if (region && !region.available) throw Error(`${region.name} is coming soon.`);
+  if (region && !region.available && !(p && regionOpen(p, area.region) && REGIONS[area.region]?.length))
+    throw Error(`${region.name} is coming soon.`);
   if (!tablesFor(id, method).length)
     throw Error("No Pokémon can be found here.");
   return area;

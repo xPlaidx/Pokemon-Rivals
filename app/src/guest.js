@@ -54,7 +54,11 @@ import {
   consumePermit,
   simulateResearch,
 } from "../shared/research-quests.js";
-import { assertArea, encounterFor } from "../shared/expeditions.js";
+import { assertArea, encounterFor, areaFor } from "../shared/expeditions.js";
+import { assertTeamCanExplore, openRegion } from "../shared/region-progress.js";
+import { setCurrentRegion } from "../shared/caught-region.js";
+import { trainerAiFlags, trainerItems, SIMULATED_FRIEND_AI } from "../shared/trainer-ai.js";
+import { timeOfDayFor } from "../shared/time-of-day.js";
 import { startSafari, safariSearch, safariAct, endSafari, closeSafari, hasRun } from "../shared/safari.js";
 import {
   beginTrainerBattle,
@@ -400,6 +404,13 @@ export function createGuestClient(
         recordAreaEncounter(p, quest.area, p.encounter.species, "active");
         begin("wild", p.encounter);
         result = { player: details(p), battle: view(entry) };
+      } else if (path === "region/open") {
+        const starter = String(body?.starter || "");
+        openRegion(p, String(body?.region || ""), starter, { ...creature(starter), shiny: false });
+        result = details(p);
+      } else if (path === "region") {
+        setCurrentRegion(p, String(body?.region || ""));
+        result = details(p);
       } else if (path === "track") {
         if (!(body.species === null && p.huntTarget) && (p.encounter || (entry && !entry.battle.ended)))
           throw Error(
@@ -506,14 +517,16 @@ export function createGuestClient(
         result = details(p);
       } else if (path === "expedition") {
         if (p.encounter) throw Error("Finish your current encounter first.");
-        assertArea(body.region, body.method);
+        assertArea(body.region, body.method, p);
         assertApproach(p, body.region, body.method);
+        assertTeamCanExplore(p, areaFor(body.region)?.region);
         if (p.idleExpedition && p.idleExpedition.region !== body.region)
           settleIdle(p, { Battle, dex }, Date.now(), "Location changed");
         const found = encounterFor(body.region, randomInt, {
           method: body.method,
           target: p.huntTarget,
           minLevel: repelMinLevel(p),
+          time: timeOfDayFor(p),
         });
         spendRepel(p);
         p.encounter = creature(
@@ -570,6 +583,9 @@ export function createGuestClient(
           ),
         });
         applyConditionToBattle(b, p, now, dex);
+        b.rivalsAI = trainerAiFlags(def); // Emerald's AI tier for this kind of trainer
+        b.rivalsItems = trainerItems(def);
+        b.rivalsItemCount = b.rivalsItems.length;
         p.expeditionLocation = def.area;
         entry = {
           kind: "trainer",
@@ -627,6 +643,7 @@ export function createGuestClient(
             toSet({ ...creature(s, level), shiny: false }),
           ),
         });
+        b.rivalsAI = SIMULATED_FRIEND_AI;
         entry = { kind: "simulated-friend", battle: b, participants: [] };
         result = { player: details(p), battle: view(entry) };
       } else if (path === "battle") {

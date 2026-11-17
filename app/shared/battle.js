@@ -1,5 +1,6 @@
 // Shared battle rules and presentation; online authority remains on the server.
 import { speciesData } from "./game-data.js";
+import { chooseMove, chooseSendOut, shouldSwitch, shouldUseItem, useTrainerItem } from "./trainer-ai.js";
 // Initial/caught moves: the last four distinct Emerald level-up moves at this level.
 export function movesFor(species, level = 5) {
   const record = speciesData(species);
@@ -173,16 +174,22 @@ export function snapshot(b, side = "p1") {
 export function advanceAI(b) {
   // A trainer with several Pokémon may need to send out a replacement right
   // after its lead faints, so keep going while it is asked to switch.
+  // `b.rivalsAI` holds the opponent's AI flags (shared/trainer-ai.js): none for a wild Pokémon, which picks any usable move.
   for (let step = 0; step < 8; step++) {
     if (b.ended || !b.p2.activeRequest) return;
     const r = b.p2.activeRequest;
     if (r.forceSwitch) {
-      const i = b.p2.pokemon.findIndex((c) => !c.fainted && !c.isActive);
-      if (i < 0 || !b.choose("p2", `switch ${i + 1}`)) return;
+      const i = chooseSendOut(b);
+      if (i < 0 || !b.choose("p2", `switch ${i}`)) return;
     } else if (r.active) {
-      const moves = r.active[0].moves;
-      const i = moves.findIndex((m) => !m.disabled && m.pp !== 0);
-      b.choose("p2", `move ${i + 1}`);
+      // A trainer (never a wild Pokémon) may take its Pokémon out instead of attacking: Emerald's ShouldSwitch; failing that
+      // it may use an item from its bag; otherwise it attacks.
+      const swap = b.rivalsAI ? shouldSwitch(b) : 0;
+      const item = !swap && b.rivalsAI ? shouldUseItem(b) : -1;
+      if (swap && b.choose("p2", `switch ${swap}`)) {
+        // done: the turn resolves
+      } else if (item >= 0) useTrainerItem(b, item);
+      else b.choose("p2", `move ${chooseMove(b, b.rivalsAI || 0)}`);
     } else return;
     if (!b.p2.activeRequest?.forceSwitch) return;
   }

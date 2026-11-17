@@ -57,7 +57,12 @@ import {
   validateLegendary,
   consumePermit,
 } from "../shared/research-quests.js";
-import { assertArea, encounterFor } from "../shared/expeditions.js";
+import { assertArea, encounterFor, areaFor } from "../shared/expeditions.js";
+import { assertTeamCanExplore, openRegion } from "../shared/region-progress.js";
+import { setCurrentRegion } from "../shared/caught-region.js";
+import { regionOpen } from "../shared/region-content.js";
+import { trainerAiFlags, trainerItems } from "../shared/trainer-ai.js";
+import { timeOfDayFor } from "../shared/time-of-day.js";
 import {
   beginTrainerBattle,
   startLeagueRun,
@@ -485,6 +490,9 @@ app.use("/api", (req, res, next) => {
   if (!session)
     return fail(res, 401, "Your session ended. Please sign in.");
   req.p = load(session.name);
+  // The player's own clock decides morning, day and night (shared/time-of-day.js): the app sends its UTC offset.
+  const tz = Number(req.query.tz);
+  if (req.query.tz !== undefined && Number.isInteger(tz) && Math.abs(tz) <= 840) req.p.tzOffset = tz;
   next();
 });
 // Deletes the signed-in trainer and everything that belongs to them, so the email address and trainer name can
@@ -544,7 +552,7 @@ app.post("/api/account/delete", (req, res) => {
 });
 // ── Friends: requests, list, and challenging a friend ──────────────────────────────────────────────────
 // Trainer pictures players can pick: Kanto's (Red, Leaf). Brendan joins when Hoenn opens. Red is the default.
-const AVATAR_IDS = ["red", "leaf"];
+const AVATAR_IDS = ["red", "leaf", "ethan", "lyra"]; // Ethan and Lyra need Johto to be open
 const MAX_FRIENDS = 50,
   MAX_PENDING = 25,
   ONLINE_WINDOW = 3 * 60_000;
@@ -1022,6 +1030,7 @@ app.post("/api/starter", (req, res) => {
 app.post("/api/avatar", (req, res) => {
   const id = String(req.body?.id ?? "");
   if (!AVATAR_IDS.includes(id)) return fail(res, 400, "Unknown trainer picture.");
+  if (["ethan", "lyra"].includes(id) && !regionOpen(req.p, "johto")) return fail(res, 400, "That trainer picture unlocks with Johto.");
   req.p.avatar = id;
   save(req.p);
   res.sendStatus(204);
@@ -1121,6 +1130,27 @@ function beginWild(p, resume = false) {
 app.post("/api/research", (_req, res) =>
   fail(res, 410, "Exchange research for Rare Candy at Professor Oak’s Lab."),
 );
+// Moves the player to a region they have opened (Kanto is always open).
+// Professor Oak's offer once Kanto's Champion is beaten: opens Johto and gives the chosen starter.
+app.post("/api/region/open", (req, res) => {
+  try {
+    const starter = String(req.body?.starter || "");
+    openRegion(req.p, String(req.body?.region || ""), starter, { ...creature(starter), shiny: false });
+    save(req.p);
+    res.json(player(req.p));
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
+app.post("/api/region", (req, res) => {
+  try {
+    setCurrentRegion(req.p, String(req.body?.region || ""));
+    save(req.p);
+    res.json(player(req.p));
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
 for (const path of ["track"]) {
   app.post(`/api/${path}`, (req, res) => {
     if (
@@ -1227,8 +1257,9 @@ app.post("/api/expedition", (req, res) => {
   if (p.encounter)
     return fail(res, 409, "Finish your current encounter first.");
   try {
-    assertArea(req.body.region, req.body.method);
+    assertArea(req.body.region, req.body.method, p);
     assertApproach(p, req.body.region, req.body.method);
+    assertTeamCanExplore(p, areaFor(req.body.region)?.region);
   } catch (error) {
     return fail(res, 400, error.message);
   }
@@ -1240,6 +1271,7 @@ app.post("/api/expedition", (req, res) => {
       method: req.body.method,
       target: p.huntTarget,
       minLevel: repelMinLevel(p),
+      time: timeOfDayFor(p),
     });
   } catch (error) {
     return fail(res, 400, error.message);
@@ -1343,6 +1375,9 @@ app.post("/api/trainer/battle", (req, res) => {
     ],
   );
   applyConditionToBattle(b, p, now, dex);
+  b.rivalsAI = trainerAiFlags(def); // Emerald's AI tier for this kind of trainer (shared/trainer-ai.js)
+  b.rivalsItems = trainerItems(def); // the items the trainer carries; its AI may use them
+  b.rivalsItemCount = b.rivalsItems.length;
   current?.battle.destroy();
   p.expeditionLocation = def.area;
   const e = {

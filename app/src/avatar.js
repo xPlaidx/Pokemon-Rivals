@@ -5,15 +5,17 @@ const KEY = "rivals.avatar";
 export const ALL_AVATARS = [
   { id: "red", name: "Red", region: "kanto" },
   { id: "leaf", name: "Leaf", region: "kanto" },
+  { id: "ethan", name: "Ethan", region: "johto" },
+  { id: "lyra", name: "Lyra", region: "johto" },
   { id: "brendan", name: "Brendan", region: "hoenn" },
 ];
 // Regions whose trainer pictures can be chosen. Only Kanto until another region is unlocked.
 const OPEN_REGIONS = new Set(["kanto"]);
 export const AVATARS = ALL_AVATARS.filter((a) => OPEN_REGIONS.has(a.region));
-// Simulated accounts have every trainer picture unlocked.
-let allOpen = false;
-export const setAllAvatarsOpen = (on) => { allOpen = !!on; };
-export const openAvatars = () => (allOpen ? ALL_AVATARS : AVATARS);
+// A region's trainer pictures can be chosen once the player has opened that region (simulated accounts have them all).
+let openRegions = new Set(["kanto"]);
+export const setOpenAvatarRegions = (regions) => { openRegions = new Set(regions); };
+export const openAvatars = () => ALL_AVATARS.filter((a) => openRegions.has(a.region));
 export const DEFAULT_AVATAR = "red";
 export function getAvatar() {
   try {

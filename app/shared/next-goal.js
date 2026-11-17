@@ -4,9 +4,12 @@ import trainerData from "./data/trainers.json" with { type: "json" };
 import { kantoAreas, areaFor } from "./expeditions.js";
 import { badgeCount, capInfo, trainerLevel } from "./trainer-progress.js";
 import { gymTrainersLeft } from "./trainers.js";
+import { regionBadges, regionBadgeCount, levelCapIn, regionalDex, dexProgress, championBeaten } from "./region-progress.js";
+import { regionOpen } from "./region-content.js";
 
-export const REGION_NAMES = { kanto: "Kanto" };
-const DEX_TOTAL = 151;
+export const REGION_NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn" };
+import { KANTO_DEX_IDS, kantoCaught } from "./kanto-dex.js";
+const DEX_TOTAL = KANTO_DEX_IDS.size;
 
 function kanto(p) {
   const level = p.simulated ? 999 : trainerLevel(p),
@@ -55,13 +58,14 @@ function kanto(p) {
       area: "pokemon-league",
     };
   }
-  if (caught < DEX_TOTAL)
+  const kantoDex = kantoCaught(p);
+  if (kantoDex < DEX_TOTAL)
     return {
       kind: "dex",
       region: "kanto",
       title: "Complete the Kanto Pokédex",
-      subtitle: `${caught} of ${DEX_TOTAL} registered`,
-      progress: { value: caught, target: DEX_TOTAL },
+      subtitle: `${kantoDex} of ${DEX_TOTAL} registered`,
+      progress: { value: kantoDex, target: DEX_TOTAL },
       needs: [],
       reward: ["Shiny Charm", "Legendary Egg"],
       cap: null,
@@ -69,7 +73,30 @@ function kanto(p) {
     };
   return { kind: "done", region: "kanto", title: "Kanto complete", subtitle: "Every main goal is done.", needs: [], reward: [], cap: null };
 }
-const REGIONS = { kanto };
+// Johto's ladder (visible only to players who have opened Johto): its eight Gyms in order, the League, then the
+// Johto Pokédex. Its Gym leaders have no Trainer level or Pokédex requirement of their own, so only the level cap
+// stands between a player and the next badge.
+function johto(p) {
+  const badges = regionBadges("johto"),
+    next = badges.find((b) => !(p.badges || []).includes(b.id));
+  if (next) {
+    const city = areaFor(next.gym)?.name || next.gym.replace(/-gym$/, "").replace(/(^|-)(\w)/g, (_, d, c) => (d ? " " : "") + c.toUpperCase());
+    return {
+      kind: "gym", region: "johto", title: next.leader, subtitle: `Gym ${next.number} · ${city}`,
+      needs: [], reward: [next.name], cap: { cap: levelCapIn(p, "johto") }, go: "explore", area: next.gym,
+      gym: { number: next.number, minTrainerLevel: 0, minDex: 0, left: 0, city },
+    };
+  }
+  if (!championBeaten(p, "johto"))
+    return { kind: "league", region: "johto", title: "Elite Four and Champion", subtitle: "Indigo Plateau", needs: [{ label: `${regionBadgeCount(p, "johto")} of ${badges.length} badges`, met: true }], reward: ["Removes the level cap", "Champion rewards"], cap: { cap: levelCapIn(p, "johto") }, go: "explore", area: "indigo-plateau" };
+  const total = regionalDex("johto").length, caught = dexProgress(p, "johto").caught;
+  if (caught < total)
+    return { kind: "dex", region: "johto", title: "Complete the Johto Pokédex", subtitle: `${caught} of ${total} registered`, progress: { value: caught, target: total }, needs: [], reward: [], cap: null, go: "pokedex" };
+  return { kind: "done", region: "johto", title: "Johto complete", subtitle: "Every main goal is done.", needs: [], reward: [], cap: null };
+}
+const REGIONS = { kanto, johto };
 export function nextGoal(p, region = p?.trackedRegion || "kanto") {
-  return (REGIONS[region] || REGIONS.kanto)(p);
+  // A region the player has not opened is never tracked.
+  const open = regionOpen(p, region) && REGIONS[region] ? region : "kanto";
+  return REGIONS[open](p);
 }

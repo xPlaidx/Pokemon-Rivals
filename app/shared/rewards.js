@@ -11,6 +11,7 @@ import { projectReady } from "./items.js";
 import { rewardEgg, ensureEggState } from "./eggs.js";
 import { sellPrice } from "./mart-data.js";
 import { addMoney } from "./money.js";
+import { itemAvailable } from "./region-content.js";
 
 export const ultraUsable = (p) => !!p.simulated || projectReady(p, "ultra");
 const KEYS = { balls: "basic", great: "great", ultra: "ultra", master: "master", tickets: "ticket" };
@@ -56,6 +57,8 @@ export function grantRewards(p, rewards = {}) {
   if (rewards.master) fill("master", "master", rewards.master, 99);
   if (rewards.tickets) fill("tickets", "tickets", rewards.tickets, 10);
   for (const [id, n] of Object.entries(rewards.items || {})) {
+    // A region's items are never given before that region is open.
+    if (!itemAvailable(p, id)) continue;
     p.items ??= {};
     if (id === "shinycharm") {
       p.items[id] = 1; // a charm is only ever held once

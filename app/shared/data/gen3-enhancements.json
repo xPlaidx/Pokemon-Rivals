@@ -1,0 +1,7001 @@
+{
+  "notice": "Gen II evolutions and babies of Kanto species, live for everyone. See scripts/build-kanto-enhancements.mjs.",
+  "ids": [
+    "pichu",
+    "cleffa",
+    "igglybuff",
+    "tyrogue",
+    "smoochum",
+    "elekid",
+    "magby",
+    "crobat",
+    "espeon",
+    "umbreon",
+    "steelix",
+    "scizor",
+    "kingdra",
+    "blissey",
+    "porygon2",
+    "bellossom",
+    "politoed",
+    "slowking",
+    "hitmontop"
+  ],
+  "pokemon": {
+    "pichu": {
+      "id": "pichu",
+      "name": "Pichu",
+      "number": 172,
+      "types": [
+        "Electric"
+      ],
+      "baseStats": {
+        "hp": 20,
+        "atk": 40,
+        "def": 15,
+        "spa": 35,
+        "spd": 35,
+        "spe": 60
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 1
+      },
+      "abilities": [
+        "Static"
+      ],
+      "height": 0.3,
+      "weight": 2,
+      "catchRate": 190,
+      "genderThreshold": 127,
+      "baseExperience": 42,
+      "baseFriendship": 70,
+      "growthRate": "medium_fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "thundershock"
+        },
+        {
+          "level": 1,
+          "move": "charm"
+        },
+        {
+          "level": 6,
+          "move": "tailwhip"
+        },
+        {
+          "level": 8,
+          "move": "thunderwave"
+        },
+        {
+          "level": 11,
+          "move": "sweetkiss"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "thundershock",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "charm",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "tailwhip",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "thunderwave",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "sweetkiss",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "lightscreen",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "irontail",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thunderbolt",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thunder",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shockwave",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "megapunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "megakick",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "counter",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "seismictoss",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "rollout",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mudslap",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swift",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "defensecurl",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "reversal",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "bide",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "present",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "encore",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "doubleslap",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "wish",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "charge",
+          "methods": [
+            "egg"
+          ]
+        }
+      ],
+      "evolutions": [
+        {
+          "method": "friendship",
+          "parameter": "0",
+          "target": "Pikachu",
+          "inRoster": false
+        }
+      ],
+      "reference": "https://pokemondb.net/pokedex/pichu",
+      "learnsetReference": "https://pokemondb.net/pokedex/pichu/moves/3"
+    },
+    "cleffa": {
+      "id": "cleffa",
+      "name": "Cleffa",
+      "number": 173,
+      "types": [
+        "Normal"
+      ],
+      "baseStats": {
+        "hp": 50,
+        "atk": 25,
+        "def": 28,
+        "spa": 45,
+        "spd": 55,
+        "spe": 15
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 1,
+        "spe": 0
+      },
+      "abilities": [
+        "Cute Charm"
+      ],
+      "height": 0.3,
+      "weight": 3,
+      "catchRate": 150,
+      "genderThreshold": 191,
+      "baseExperience": 37,
+      "baseFriendship": 140,
+      "growthRate": "fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "pound"
+        },
+        {
+          "level": 1,
+          "move": "charm"
+        },
+        {
+          "level": 4,
+          "move": "encore"
+        },
+        {
+          "level": 8,
+          "move": "sing"
+        },
+        {
+          "level": 13,
+          "move": "sweetkiss"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "pound",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "charm",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "encore",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "sing",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "sweetkiss",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "waterpulse",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sunnyday",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "lightscreen",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "safeguard",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "solarbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "irontail",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "dig",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "psychic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shadowball",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "reflect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shockwave",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flamethrower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "fireblast",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "megapunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "megakick",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "counter",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "seismictoss",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor",
+            "egg"
+          ]
+        },
+        {
+          "move": "metronome",
+          "methods": [
+            "tutor",
+            "egg"
+          ]
+        },
+        {
+          "move": "softboiled",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "dreameater",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "thunderwave",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor",
+            "egg"
+          ]
+        },
+        {
+          "move": "rollout",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "psychup",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "icywind",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mudslap",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "defensecurl",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "present",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "amnesia",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "bellydrum",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "splash",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "wish",
+          "methods": [
+            "egg"
+          ]
+        }
+      ],
+      "evolutions": [
+        {
+          "method": "friendship",
+          "parameter": "0",
+          "target": "Clefairy",
+          "inRoster": false
+        }
+      ],
+      "reference": "https://pokemondb.net/pokedex/cleffa",
+      "learnsetReference": "https://pokemondb.net/pokedex/cleffa/moves/3"
+    },
+    "igglybuff": {
+      "id": "igglybuff",
+      "name": "Igglybuff",
+      "number": 174,
+      "types": [
+        "Normal"
+      ],
+      "baseStats": {
+        "hp": 90,
+        "atk": 30,
+        "def": 15,
+        "spa": 40,
+        "spd": 20,
+        "spe": 15
+      },
+      "evYield": {
+        "hp": 1,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "abilities": [
+        "Cute Charm"
+      ],
+      "height": 0.3,
+      "weight": 1,
+      "catchRate": 170,
+      "genderThreshold": 191,
+      "baseExperience": 39,
+      "baseFriendship": 70,
+      "growthRate": "fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "sing"
+        },
+        {
+          "level": 1,
+          "move": "charm"
+        },
+        {
+          "level": 4,
+          "move": "defensecurl"
+        },
+        {
+          "level": 9,
+          "move": "pound"
+        },
+        {
+          "level": 14,
+          "move": "sweetkiss"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "sing",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "charm",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "defensecurl",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "pound",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "sweetkiss",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "waterpulse",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sunnyday",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "lightscreen",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "safeguard",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "solarbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "dig",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "psychic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shadowball",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "reflect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shockwave",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flamethrower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "fireblast",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "megapunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "megakick",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "counter",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "seismictoss",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "dreameater",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "thunderwave",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "rollout",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "psychup",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "icywind",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mudslap",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "perishsong",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "present",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "feintattack",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "wish",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "faketears",
+          "methods": [
+            "egg"
+          ]
+        }
+      ],
+      "evolutions": [
+        {
+          "method": "friendship",
+          "parameter": "0",
+          "target": "Jigglypuff",
+          "inRoster": false
+        }
+      ],
+      "reference": "https://pokemondb.net/pokedex/igglybuff",
+      "learnsetReference": "https://pokemondb.net/pokedex/igglybuff/moves/3"
+    },
+    "tyrogue": {
+      "id": "tyrogue",
+      "name": "Tyrogue",
+      "number": 236,
+      "types": [
+        "Fighting"
+      ],
+      "baseStats": {
+        "hp": 35,
+        "atk": 35,
+        "def": 35,
+        "spa": 35,
+        "spd": 35,
+        "spe": 35
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 1,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "abilities": [
+        "Guts"
+      ],
+      "height": 0.7,
+      "weight": 21,
+      "catchRate": 75,
+      "genderThreshold": 0,
+      "baseExperience": 91,
+      "baseFriendship": 70,
+      "growthRate": "medium_fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "tackle"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "tackle",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "bulkup",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sunnyday",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "earthquake",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "brickbreak",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thief",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "strength",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rocksmash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "megakick",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "counter",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "seismictoss",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "rockslide",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mudslap",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swift",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "rapidspin",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "highjumpkick",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "machpunch",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "mindreader",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "helpinghand",
+          "methods": [
+            "egg"
+          ]
+        }
+      ],
+      "evolutions": [
+        {
+          "method": "level_atk_lt_def",
+          "parameter": "20",
+          "target": "Hitmonchan",
+          "inRoster": false
+        },
+        {
+          "method": "level_atk_gt_def",
+          "parameter": "20",
+          "target": "Hitmonlee",
+          "inRoster": false
+        },
+        {
+          "method": "level_atk_eq_def",
+          "parameter": "20",
+          "target": "Hitmontop",
+          "inRoster": false
+        }
+      ],
+      "reference": "https://pokemondb.net/pokedex/tyrogue",
+      "learnsetReference": "https://pokemondb.net/pokedex/tyrogue/moves/3"
+    },
+    "smoochum": {
+      "id": "smoochum",
+      "name": "Smoochum",
+      "number": 238,
+      "types": [
+        "Ice",
+        "Psychic"
+      ],
+      "baseStats": {
+        "hp": 45,
+        "atk": 30,
+        "def": 15,
+        "spa": 85,
+        "spd": 65,
+        "spe": 65
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 1,
+        "spd": 0,
+        "spe": 0
+      },
+      "abilities": [
+        "Oblivious"
+      ],
+      "height": 0.4,
+      "weight": 6,
+      "catchRate": 45,
+      "genderThreshold": 254,
+      "baseExperience": 87,
+      "baseFriendship": 70,
+      "growthRate": "medium_fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "pound"
+        },
+        {
+          "level": 1,
+          "move": "lick"
+        },
+        {
+          "level": 9,
+          "move": "sweetkiss"
+        },
+        {
+          "level": 13,
+          "move": "powdersnow"
+        },
+        {
+          "level": 21,
+          "move": "confusion"
+        },
+        {
+          "level": 25,
+          "move": "sing"
+        },
+        {
+          "level": 33,
+          "move": "meanlook"
+        },
+        {
+          "level": 37,
+          "move": "faketears"
+        },
+        {
+          "level": 45,
+          "move": "psychic"
+        },
+        {
+          "level": 49,
+          "move": "perishsong"
+        },
+        {
+          "level": 57,
+          "move": "blizzard"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "pound",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "lick",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "sweetkiss",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "powdersnow",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "confusion",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "sing",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "meanlook",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "faketears",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "psychic",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "perishsong",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "blizzard",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "waterpulse",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "calmmind",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hail",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "icebeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "lightscreen",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shadowball",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "reflect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thief",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "skillswap",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "megapunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "megakick",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "counter",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "seismictoss",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "metronome",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "dreameater",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "dynamicpunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "psychup",
+          "methods": [
+            "tutor",
+            "egg"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "icywind",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mudslap",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "icepunch",
+          "methods": [
+            "tutor",
+            "egg"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "meditate",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "fakeout",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "wish",
+          "methods": [
+            "egg"
+          ]
+        }
+      ],
+      "evolutions": [
+        {
+          "method": "level",
+          "parameter": "30",
+          "target": "Jynx",
+          "inRoster": false
+        }
+      ],
+      "reference": "https://pokemondb.net/pokedex/smoochum",
+      "learnsetReference": "https://pokemondb.net/pokedex/smoochum/moves/3"
+    },
+    "elekid": {
+      "id": "elekid",
+      "name": "Elekid",
+      "number": 239,
+      "types": [
+        "Electric"
+      ],
+      "baseStats": {
+        "hp": 45,
+        "atk": 63,
+        "def": 37,
+        "spa": 65,
+        "spd": 55,
+        "spe": 95
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 1
+      },
+      "abilities": [
+        "Static"
+      ],
+      "height": 0.6,
+      "weight": 23.5,
+      "catchRate": 45,
+      "genderThreshold": 63,
+      "baseExperience": 106,
+      "baseFriendship": 70,
+      "growthRate": "medium_fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "quickattack"
+        },
+        {
+          "level": 1,
+          "move": "leer"
+        },
+        {
+          "level": 9,
+          "move": "thunderpunch"
+        },
+        {
+          "level": 17,
+          "move": "lightscreen"
+        },
+        {
+          "level": 25,
+          "move": "swift"
+        },
+        {
+          "level": 33,
+          "move": "screech"
+        },
+        {
+          "level": 41,
+          "move": "thunderbolt"
+        },
+        {
+          "level": 49,
+          "move": "thunder"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "quickattack",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "leer",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "thunderpunch",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "lightscreen",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "swift",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "screech",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "thunderbolt",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "thunder",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "focuspunch",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "psychic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "brickbreak",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shockwave",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thief",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rocksmash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "megapunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "megakick",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "counter",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "seismictoss",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "thunderwave",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "dynamicpunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mudslap",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "icepunch",
+          "methods": [
+            "tutor",
+            "egg"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "firepunch",
+          "methods": [
+            "tutor",
+            "egg"
+          ]
+        },
+        {
+          "move": "karatechop",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "barrier",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "rollingkick",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "meditate",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "crosschop",
+          "methods": [
+            "egg"
+          ]
+        }
+      ],
+      "evolutions": [
+        {
+          "method": "level",
+          "parameter": "30",
+          "target": "Electabuzz",
+          "inRoster": false
+        }
+      ],
+      "reference": "https://pokemondb.net/pokedex/elekid",
+      "learnsetReference": "https://pokemondb.net/pokedex/elekid/moves/3"
+    },
+    "magby": {
+      "id": "magby",
+      "name": "Magby",
+      "number": 240,
+      "types": [
+        "Fire"
+      ],
+      "baseStats": {
+        "hp": 45,
+        "atk": 75,
+        "def": 37,
+        "spa": 70,
+        "spd": 55,
+        "spe": 83
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 1
+      },
+      "abilities": [
+        "Flame Body"
+      ],
+      "height": 0.7,
+      "weight": 21.4,
+      "catchRate": 45,
+      "genderThreshold": 63,
+      "baseExperience": 117,
+      "baseFriendship": 70,
+      "growthRate": "medium_fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "ember"
+        },
+        {
+          "level": 7,
+          "move": "leer"
+        },
+        {
+          "level": 13,
+          "move": "smog"
+        },
+        {
+          "level": 19,
+          "move": "firepunch"
+        },
+        {
+          "level": 25,
+          "move": "smokescreen"
+        },
+        {
+          "level": 31,
+          "move": "sunnyday"
+        },
+        {
+          "level": 37,
+          "move": "flamethrower"
+        },
+        {
+          "level": 43,
+          "move": "confuseray"
+        },
+        {
+          "level": 49,
+          "move": "fireblast"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "ember",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "leer",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "smog",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "firepunch",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "smokescreen",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "sunnyday",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "flamethrower",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "confuseray",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "fireblast",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "focuspunch",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "irontail",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "psychic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "brickbreak",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thief",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rocksmash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "megapunch",
+          "methods": [
+            "tutor",
+            "egg"
+          ]
+        },
+        {
+          "move": "megakick",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "counter",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "seismictoss",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "dynamicpunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mudslap",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "thunderpunch",
+          "methods": [
+            "tutor",
+            "egg"
+          ]
+        },
+        {
+          "move": "karatechop",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "barrier",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "screech",
+          "methods": [
+            "egg"
+          ]
+        },
+        {
+          "move": "crosschop",
+          "methods": [
+            "egg"
+          ]
+        }
+      ],
+      "evolutions": [
+        {
+          "method": "level",
+          "parameter": "30",
+          "target": "Magmar",
+          "inRoster": false
+        }
+      ],
+      "reference": "https://pokemondb.net/pokedex/magby",
+      "learnsetReference": "https://pokemondb.net/pokedex/magby/moves/3"
+    },
+    "crobat": {
+      "id": "crobat",
+      "name": "Crobat",
+      "number": 169,
+      "types": [
+        "Poison",
+        "Flying"
+      ],
+      "baseStats": {
+        "hp": 85,
+        "atk": 90,
+        "def": 80,
+        "spa": 70,
+        "spd": 80,
+        "spe": 130
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 3
+      },
+      "abilities": [
+        "Inner Focus"
+      ],
+      "height": 1.8,
+      "weight": 75,
+      "catchRate": 90,
+      "genderThreshold": 127,
+      "baseExperience": 204,
+      "baseFriendship": 70,
+      "growthRate": "medium_fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "screech"
+        },
+        {
+          "level": 1,
+          "move": "leechlife"
+        },
+        {
+          "level": 1,
+          "move": "supersonic"
+        },
+        {
+          "level": 1,
+          "move": "astonish"
+        },
+        {
+          "level": 6,
+          "move": "supersonic"
+        },
+        {
+          "level": 11,
+          "move": "astonish"
+        },
+        {
+          "level": 16,
+          "move": "bite"
+        },
+        {
+          "level": 21,
+          "move": "wingattack"
+        },
+        {
+          "level": 28,
+          "move": "confuseray"
+        },
+        {
+          "level": 35,
+          "move": "aircutter"
+        },
+        {
+          "level": 42,
+          "move": "meanlook"
+        },
+        {
+          "level": 49,
+          "move": "poisonfang"
+        },
+        {
+          "level": 56,
+          "move": "haze"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "screech",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "leechlife",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "supersonic",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "astonish",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "bite",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "wingattack",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "confuseray",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "aircutter",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "meanlook",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "poisonfang",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "haze",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sunnyday",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "taunt",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hyperbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "gigadrain",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shadowball",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sludgebomb",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "aerialace",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "torment",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thief",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "steelwing",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "snatch",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "fly",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swift",
+          "methods": [
+            "tutor"
+          ]
+        }
+      ],
+      "evolutions": [],
+      "reference": "https://pokemondb.net/pokedex/crobat",
+      "learnsetReference": "https://pokemondb.net/pokedex/crobat/moves/3"
+    },
+    "espeon": {
+      "id": "espeon",
+      "name": "Espeon",
+      "number": 196,
+      "types": [
+        "Psychic"
+      ],
+      "baseStats": {
+        "hp": 65,
+        "atk": 65,
+        "def": 60,
+        "spa": 130,
+        "spd": 95,
+        "spe": 110
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 2,
+        "spd": 0,
+        "spe": 0
+      },
+      "abilities": [
+        "Synchronize"
+      ],
+      "height": 0.9,
+      "weight": 26.5,
+      "catchRate": 45,
+      "genderThreshold": 31,
+      "baseExperience": 197,
+      "baseFriendship": 70,
+      "growthRate": "medium_fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "tackle"
+        },
+        {
+          "level": 1,
+          "move": "tailwhip"
+        },
+        {
+          "level": 1,
+          "move": "helpinghand"
+        },
+        {
+          "level": 8,
+          "move": "sandattack"
+        },
+        {
+          "level": 16,
+          "move": "confusion"
+        },
+        {
+          "level": 23,
+          "move": "quickattack"
+        },
+        {
+          "level": 30,
+          "move": "swift"
+        },
+        {
+          "level": 36,
+          "move": "psybeam"
+        },
+        {
+          "level": 42,
+          "move": "psychup"
+        },
+        {
+          "level": 47,
+          "move": "psychic"
+        },
+        {
+          "level": 52,
+          "move": "morningsun"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "tackle",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "tailwhip",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "helpinghand",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "sandattack",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "confusion",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "quickattack",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "swift",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "psybeam",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "psychup",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "psychic",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "morningsun",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "calmmind",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sunnyday",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hyperbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "lightscreen",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "irontail",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "dig",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shadowball",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "reflect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "skillswap",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "cut",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "dreameater",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mudslap",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        }
+      ],
+      "evolutions": [],
+      "reference": "https://pokemondb.net/pokedex/espeon",
+      "learnsetReference": "https://pokemondb.net/pokedex/espeon/moves/3"
+    },
+    "umbreon": {
+      "id": "umbreon",
+      "name": "Umbreon",
+      "number": 197,
+      "types": [
+        "Dark"
+      ],
+      "baseStats": {
+        "hp": 95,
+        "atk": 65,
+        "def": 110,
+        "spa": 60,
+        "spd": 130,
+        "spe": 65
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 2,
+        "spe": 0
+      },
+      "abilities": [
+        "Synchronize"
+      ],
+      "height": 1,
+      "weight": 27,
+      "catchRate": 45,
+      "genderThreshold": 31,
+      "baseExperience": 197,
+      "baseFriendship": 35,
+      "growthRate": "medium_fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "tackle"
+        },
+        {
+          "level": 1,
+          "move": "tailwhip"
+        },
+        {
+          "level": 1,
+          "move": "helpinghand"
+        },
+        {
+          "level": 8,
+          "move": "sandattack"
+        },
+        {
+          "level": 16,
+          "move": "pursuit"
+        },
+        {
+          "level": 23,
+          "move": "quickattack"
+        },
+        {
+          "level": 30,
+          "move": "confuseray"
+        },
+        {
+          "level": 36,
+          "move": "feintattack"
+        },
+        {
+          "level": 42,
+          "move": "meanlook"
+        },
+        {
+          "level": 47,
+          "move": "screech"
+        },
+        {
+          "level": 52,
+          "move": "moonlight"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "tackle",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "tailwhip",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "helpinghand",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "sandattack",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "pursuit",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "quickattack",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "confuseray",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "feintattack",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "meanlook",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "screech",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "moonlight",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sunnyday",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "taunt",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hyperbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "irontail",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "dig",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "psychic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shadowball",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "torment",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "snatch",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "cut",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "dreameater",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "psychup",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mudslap",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swift",
+          "methods": [
+            "tutor"
+          ]
+        }
+      ],
+      "evolutions": [],
+      "reference": "https://pokemondb.net/pokedex/umbreon",
+      "learnsetReference": "https://pokemondb.net/pokedex/umbreon/moves/3"
+    },
+    "steelix": {
+      "id": "steelix",
+      "name": "Steelix",
+      "number": 208,
+      "types": [
+        "Steel",
+        "Ground"
+      ],
+      "baseStats": {
+        "hp": 75,
+        "atk": 85,
+        "def": 200,
+        "spa": 55,
+        "spd": 65,
+        "spe": 30
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 0,
+        "def": 2,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "abilities": [
+        "Rock Head",
+        "Sturdy"
+      ],
+      "height": 9.2,
+      "weight": 400,
+      "catchRate": 25,
+      "genderThreshold": 127,
+      "baseExperience": 196,
+      "baseFriendship": 70,
+      "growthRate": "medium_fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "tackle"
+        },
+        {
+          "level": 1,
+          "move": "screech"
+        },
+        {
+          "level": 9,
+          "move": "bind"
+        },
+        {
+          "level": 13,
+          "move": "rockthrow"
+        },
+        {
+          "level": 21,
+          "move": "harden"
+        },
+        {
+          "level": 25,
+          "move": "rage"
+        },
+        {
+          "level": 33,
+          "move": "sandstorm"
+        },
+        {
+          "level": 37,
+          "move": "slam"
+        },
+        {
+          "level": 45,
+          "move": "irontail"
+        },
+        {
+          "level": 49,
+          "move": "crunch"
+        },
+        {
+          "level": 57,
+          "move": "doubleedge"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "tackle",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "screech",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "bind",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "rockthrow",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "harden",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "rage",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "sandstorm",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "slam",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "irontail",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "crunch",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "roar",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sunnyday",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "taunt",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hyperbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "earthquake",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "dig",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rocktomb",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "torment",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "cut",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "strength",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rocksmash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "explosion",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "rockslide",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "rollout",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mudslap",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "defensecurl",
+          "methods": [
+            "tutor"
+          ]
+        }
+      ],
+      "evolutions": [],
+      "reference": "https://pokemondb.net/pokedex/steelix",
+      "learnsetReference": "https://pokemondb.net/pokedex/steelix/moves/3"
+    },
+    "scizor": {
+      "id": "scizor",
+      "name": "Scizor",
+      "number": 212,
+      "types": [
+        "Bug",
+        "Steel"
+      ],
+      "baseStats": {
+        "hp": 70,
+        "atk": 130,
+        "def": 100,
+        "spa": 55,
+        "spd": 80,
+        "spe": 65
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 2,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "abilities": [
+        "Swarm"
+      ],
+      "height": 1.8,
+      "weight": 118,
+      "catchRate": 25,
+      "genderThreshold": 127,
+      "baseExperience": 200,
+      "baseFriendship": 70,
+      "growthRate": "medium_fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "quickattack"
+        },
+        {
+          "level": 1,
+          "move": "leer"
+        },
+        {
+          "level": 6,
+          "move": "focusenergy"
+        },
+        {
+          "level": 11,
+          "move": "pursuit"
+        },
+        {
+          "level": 16,
+          "move": "falseswipe"
+        },
+        {
+          "level": 21,
+          "move": "agility"
+        },
+        {
+          "level": 26,
+          "move": "metalclaw"
+        },
+        {
+          "level": 31,
+          "move": "slash"
+        },
+        {
+          "level": 36,
+          "move": "swordsdance"
+        },
+        {
+          "level": 41,
+          "move": "doubleteam"
+        },
+        {
+          "level": 46,
+          "move": "furycutter"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "quickattack",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "leer",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "focusenergy",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "pursuit",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "falseswipe",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "agility",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "metalclaw",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "slash",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "swordsdance",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "furycutter",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sunnyday",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hyperbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sandstorm",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "aerialace",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thief",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "steelwing",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "cut",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "strength",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rocksmash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "counter",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swift",
+          "methods": [
+            "tutor"
+          ]
+        }
+      ],
+      "evolutions": [],
+      "reference": "https://pokemondb.net/pokedex/scizor",
+      "learnsetReference": "https://pokemondb.net/pokedex/scizor/moves/3"
+    },
+    "kingdra": {
+      "id": "kingdra",
+      "name": "Kingdra",
+      "number": 230,
+      "types": [
+        "Water",
+        "Dragon"
+      ],
+      "baseStats": {
+        "hp": 75,
+        "atk": 95,
+        "def": 95,
+        "spa": 95,
+        "spd": 95,
+        "spe": 85
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 1,
+        "def": 0,
+        "spa": 1,
+        "spd": 1,
+        "spe": 0
+      },
+      "abilities": [
+        "Swift Swim"
+      ],
+      "height": 1.8,
+      "weight": 152,
+      "catchRate": 45,
+      "genderThreshold": 127,
+      "baseExperience": 207,
+      "baseFriendship": 70,
+      "growthRate": "medium_fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "bubble"
+        },
+        {
+          "level": 1,
+          "move": "smokescreen"
+        },
+        {
+          "level": 1,
+          "move": "leer"
+        },
+        {
+          "level": 1,
+          "move": "watergun"
+        },
+        {
+          "level": 8,
+          "move": "smokescreen"
+        },
+        {
+          "level": 15,
+          "move": "leer"
+        },
+        {
+          "level": 22,
+          "move": "watergun"
+        },
+        {
+          "level": 29,
+          "move": "twister"
+        },
+        {
+          "level": 40,
+          "move": "agility"
+        },
+        {
+          "level": 51,
+          "move": "hydropump"
+        },
+        {
+          "level": 62,
+          "move": "dragondance"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "bubble",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "smokescreen",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "leer",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "watergun",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "twister",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "agility",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "hydropump",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "dragondance",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "waterpulse",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hail",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "icebeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "blizzard",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hyperbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "surf",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "waterfall",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "dive",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "icywind",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swift",
+          "methods": [
+            "tutor"
+          ]
+        }
+      ],
+      "evolutions": [],
+      "reference": "https://pokemondb.net/pokedex/kingdra",
+      "learnsetReference": "https://pokemondb.net/pokedex/kingdra/moves/3"
+    },
+    "blissey": {
+      "id": "blissey",
+      "name": "Blissey",
+      "number": 242,
+      "types": [
+        "Normal"
+      ],
+      "baseStats": {
+        "hp": 255,
+        "atk": 10,
+        "def": 10,
+        "spa": 75,
+        "spd": 135,
+        "spe": 55
+      },
+      "evYield": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "abilities": [
+        "Natural Cure",
+        "Serene Grace"
+      ],
+      "height": 1.5,
+      "weight": 46.8,
+      "catchRate": 30,
+      "genderThreshold": 254,
+      "baseExperience": 255,
+      "baseFriendship": 140,
+      "growthRate": "fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "pound"
+        },
+        {
+          "level": 1,
+          "move": "growl"
+        },
+        {
+          "level": 4,
+          "move": "tailwhip"
+        },
+        {
+          "level": 7,
+          "move": "refresh"
+        },
+        {
+          "level": 10,
+          "move": "softboiled"
+        },
+        {
+          "level": 13,
+          "move": "doubleslap"
+        },
+        {
+          "level": 18,
+          "move": "minimize"
+        },
+        {
+          "level": 23,
+          "move": "sing"
+        },
+        {
+          "level": 28,
+          "move": "eggbomb"
+        },
+        {
+          "level": 33,
+          "move": "defensecurl"
+        },
+        {
+          "level": 40,
+          "move": "lightscreen"
+        },
+        {
+          "level": 47,
+          "move": "doubleedge"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "pound",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "growl",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "tailwhip",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "refresh",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "softboiled",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleslap",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "minimize",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "sing",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "eggbomb",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "defensecurl",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "lightscreen",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "focuspunch",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "waterpulse",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "calmmind",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hail",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sunnyday",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "icebeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "blizzard",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hyperbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "safeguard",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "solarbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "irontail",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thunderbolt",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thunder",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "earthquake",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "psychic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shadowball",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "brickbreak",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shockwave",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flamethrower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sandstorm",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "fireblast",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rocktomb",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "skillswap",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "snatch",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "strength",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rocksmash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "megapunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "megakick",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "counter",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "seismictoss",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "metronome",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "dreameater",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "thunderwave",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "dynamicpunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "rollout",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "icywind",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mudslap",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        }
+      ],
+      "evolutions": [],
+      "reference": "https://pokemondb.net/pokedex/blissey",
+      "learnsetReference": "https://pokemondb.net/pokedex/blissey/moves/3"
+    },
+    "porygon2": {
+      "id": "porygon2",
+      "name": "Porygon2",
+      "number": 233,
+      "types": [
+        "Normal"
+      ],
+      "baseStats": {
+        "hp": 85,
+        "atk": 80,
+        "def": 90,
+        "spa": 105,
+        "spd": 95,
+        "spe": 60
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 2,
+        "spd": 0,
+        "spe": 0
+      },
+      "abilities": [
+        "Trace"
+      ],
+      "height": 0.6,
+      "weight": 32.5,
+      "catchRate": 45,
+      "genderThreshold": 255,
+      "baseExperience": 180,
+      "baseFriendship": 70,
+      "growthRate": "medium_fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "conversion2"
+        },
+        {
+          "level": 1,
+          "move": "tackle"
+        },
+        {
+          "level": 1,
+          "move": "conversion"
+        },
+        {
+          "level": 9,
+          "move": "agility"
+        },
+        {
+          "level": 12,
+          "move": "psybeam"
+        },
+        {
+          "level": 20,
+          "move": "recover"
+        },
+        {
+          "level": 24,
+          "move": "defensecurl"
+        },
+        {
+          "level": 32,
+          "move": "lockon"
+        },
+        {
+          "level": 36,
+          "move": "triattack"
+        },
+        {
+          "level": 44,
+          "move": "recycle"
+        },
+        {
+          "level": 48,
+          "move": "zapcannon"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "conversion2",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "tackle",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "conversion",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "agility",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "psybeam",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "recover",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "defensecurl",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "lockon",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "triattack",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "recycle",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "zapcannon",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sunnyday",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "icebeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "blizzard",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hyperbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "solarbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "irontail",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thunderbolt",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thunder",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "psychic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shadowball",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shockwave",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "aerialace",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thief",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "dreameater",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "thunderwave",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "psychup",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "icywind",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swift",
+          "methods": [
+            "tutor"
+          ]
+        }
+      ],
+      "evolutions": [],
+      "reference": "https://pokemondb.net/pokedex/porygon2",
+      "learnsetReference": "https://pokemondb.net/pokedex/porygon2/moves/3"
+    },
+    "bellossom": {
+      "id": "bellossom",
+      "name": "Bellossom",
+      "number": 182,
+      "types": [
+        "Grass"
+      ],
+      "baseStats": {
+        "hp": 75,
+        "atk": 80,
+        "def": 85,
+        "spa": 90,
+        "spd": 100,
+        "spe": 50
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 3,
+        "spe": 0
+      },
+      "abilities": [
+        "Chlorophyll"
+      ],
+      "height": 0.4,
+      "weight": 5.8,
+      "catchRate": 45,
+      "genderThreshold": 127,
+      "baseExperience": 184,
+      "baseFriendship": 70,
+      "growthRate": "medium_slow",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "absorb"
+        },
+        {
+          "level": 1,
+          "move": "sweetscent"
+        },
+        {
+          "level": 1,
+          "move": "stunspore"
+        },
+        {
+          "level": 1,
+          "move": "magicalleaf"
+        },
+        {
+          "level": 44,
+          "move": "petaldance"
+        },
+        {
+          "level": 55,
+          "move": "solarbeam"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "absorb",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "sweetscent",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "stunspore",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "magicalleaf",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "petaldance",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "solarbeam",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "bulletseed",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sunnyday",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hyperbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "gigadrain",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "safeguard",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sludgebomb",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "cut",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "swordsdance",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        }
+      ],
+      "evolutions": [],
+      "reference": "https://pokemondb.net/pokedex/bellossom",
+      "learnsetReference": "https://pokemondb.net/pokedex/bellossom/moves/3"
+    },
+    "politoed": {
+      "id": "politoed",
+      "name": "Politoed",
+      "number": 186,
+      "types": [
+        "Water"
+      ],
+      "baseStats": {
+        "hp": 90,
+        "atk": 75,
+        "def": 75,
+        "spa": 90,
+        "spd": 100,
+        "spe": 70
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 3,
+        "spe": 0
+      },
+      "abilities": [
+        "Water Absorb",
+        "Damp"
+      ],
+      "height": 1.1,
+      "weight": 33.9,
+      "catchRate": 45,
+      "genderThreshold": 127,
+      "baseExperience": 185,
+      "baseFriendship": 70,
+      "growthRate": "medium_slow",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "watergun"
+        },
+        {
+          "level": 1,
+          "move": "hypnosis"
+        },
+        {
+          "level": 1,
+          "move": "doubleslap"
+        },
+        {
+          "level": 1,
+          "move": "perishsong"
+        },
+        {
+          "level": 35,
+          "move": "perishsong"
+        },
+        {
+          "level": 51,
+          "move": "swagger"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "watergun",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "hypnosis",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "doubleslap",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "perishsong",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "focuspunch",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "waterpulse",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hail",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "icebeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "blizzard",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hyperbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "earthquake",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "dig",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "psychic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "brickbreak",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thief",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "surf",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "strength",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rocksmash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "waterfall",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "dive",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "megapunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "megakick",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "counter",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "seismictoss",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "metronome",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "dynamicpunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "icywind",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mudslap",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "defensecurl",
+          "methods": [
+            "tutor"
+          ]
+        }
+      ],
+      "evolutions": [],
+      "reference": "https://pokemondb.net/pokedex/politoed",
+      "learnsetReference": "https://pokemondb.net/pokedex/politoed/moves/3"
+    },
+    "slowking": {
+      "id": "slowking",
+      "name": "Slowking",
+      "number": 199,
+      "types": [
+        "Water",
+        "Psychic"
+      ],
+      "baseStats": {
+        "hp": 95,
+        "atk": 75,
+        "def": 80,
+        "spa": 100,
+        "spd": 110,
+        "spe": 30
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 3,
+        "spe": 0
+      },
+      "abilities": [
+        "Oblivious",
+        "Own Tempo"
+      ],
+      "height": 2,
+      "weight": 79.5,
+      "catchRate": 70,
+      "genderThreshold": 127,
+      "baseExperience": 164,
+      "baseFriendship": 70,
+      "growthRate": "medium_fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "curse"
+        },
+        {
+          "level": 1,
+          "move": "yawn"
+        },
+        {
+          "level": 1,
+          "move": "tackle"
+        },
+        {
+          "level": 6,
+          "move": "growl"
+        },
+        {
+          "level": 15,
+          "move": "watergun"
+        },
+        {
+          "level": 20,
+          "move": "confusion"
+        },
+        {
+          "level": 29,
+          "move": "disable"
+        },
+        {
+          "level": 34,
+          "move": "headbutt"
+        },
+        {
+          "level": 43,
+          "move": "swagger"
+        },
+        {
+          "level": 48,
+          "move": "psychic"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "curse",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "yawn",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "tackle",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "growl",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "watergun",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "confusion",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "disable",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "headbutt",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "psychic",
+          "methods": [
+            "level",
+            "machine"
+          ]
+        },
+        {
+          "move": "focuspunch",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "waterpulse",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "calmmind",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hail",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sunnyday",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "icebeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "blizzard",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hyperbeam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "safeguard",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "irontail",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "earthquake",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "dig",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "shadowball",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "brickbreak",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flamethrower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "fireblast",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "skillswap",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "surf",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "strength",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "flash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rocksmash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "dive",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "megapunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "megakick",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "counter",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "seismictoss",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "dreameater",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "thunderwave",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "dynamicpunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "psychup",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "icywind",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mudslap",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "icepunch",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swift",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "furycutter",
+          "methods": [
+            "tutor"
+          ]
+        }
+      ],
+      "evolutions": [],
+      "reference": "https://pokemondb.net/pokedex/slowking",
+      "learnsetReference": "https://pokemondb.net/pokedex/slowking/moves/3"
+    },
+    "hitmontop": {
+      "id": "hitmontop",
+      "name": "Hitmontop",
+      "number": 237,
+      "types": [
+        "Fighting"
+      ],
+      "baseStats": {
+        "hp": 50,
+        "atk": 95,
+        "def": 95,
+        "spa": 35,
+        "spd": 110,
+        "spe": 70
+      },
+      "evYield": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 2,
+        "spe": 0
+      },
+      "abilities": [
+        "Intimidate"
+      ],
+      "height": 1.4,
+      "weight": 48,
+      "catchRate": 45,
+      "genderThreshold": 0,
+      "baseExperience": 138,
+      "baseFriendship": 70,
+      "growthRate": "medium_fast",
+      "levelUp": [
+        {
+          "level": 1,
+          "move": "revenge"
+        },
+        {
+          "level": 1,
+          "move": "rollingkick"
+        },
+        {
+          "level": 7,
+          "move": "focusenergy"
+        },
+        {
+          "level": 13,
+          "move": "pursuit"
+        },
+        {
+          "level": 19,
+          "move": "quickattack"
+        },
+        {
+          "level": 20,
+          "move": "triplekick"
+        },
+        {
+          "level": 25,
+          "move": "rapidspin"
+        },
+        {
+          "level": 31,
+          "move": "counter"
+        },
+        {
+          "level": 37,
+          "move": "agility"
+        },
+        {
+          "level": 43,
+          "move": "detect"
+        },
+        {
+          "level": 49,
+          "move": "endeavor"
+        }
+      ],
+      "gen3Learnable": [
+        {
+          "move": "revenge",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "rollingkick",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "focusenergy",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "pursuit",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "quickattack",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "triplekick",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "rapidspin",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "counter",
+          "methods": [
+            "level",
+            "tutor"
+          ]
+        },
+        {
+          "move": "agility",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "detect",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "endeavor",
+          "methods": [
+            "level"
+          ]
+        },
+        {
+          "move": "toxic",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "bulkup",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "hiddenpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sunnyday",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "protect",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "raindance",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "frustration",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "earthquake",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "return",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "dig",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "brickbreak",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "doubleteam",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "sandstorm",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "facade",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "secretpower",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rest",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "attract",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "thief",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "strength",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "rocksmash",
+          "methods": [
+            "machine"
+          ]
+        },
+        {
+          "move": "megakick",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "bodyslam",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "doubleedge",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "seismictoss",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mimic",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "rockslide",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "substitute",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "snore",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "endure",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "mudslap",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swagger",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "sleeptalk",
+          "methods": [
+            "tutor"
+          ]
+        },
+        {
+          "move": "swift",
+          "methods": [
+            "tutor"
+          ]
+        }
+      ],
+      "evolutions": [],
+      "reference": "https://pokemondb.net/pokedex/hitmontop",
+      "learnsetReference": "https://pokemondb.net/pokedex/hitmontop/moves/3"
+    }
+  },
+  "abilities": {
+    "cutecharm": {
+      "id": "cutecharm",
+      "name": "Cute Charm"
+    },
+    "serenegrace": {
+      "id": "serenegrace",
+      "name": "Serene Grace"
+    },
+    "static": {
+      "id": "static",
+      "name": "Static"
+    },
+    "chlorophyll": {
+      "id": "chlorophyll",
+      "name": "Chlorophyll"
+    },
+    "intimidate": {
+      "id": "intimidate",
+      "name": "Intimidate"
+    },
+    "guts": {
+      "id": "guts",
+      "name": "Guts"
+    },
+    "swarm": {
+      "id": "swarm",
+      "name": "Swarm"
+    },
+    "synchronize": {
+      "id": "synchronize",
+      "name": "Synchronize"
+    },
+    "trace": {
+      "id": "trace",
+      "name": "Trace"
+    },
+    "swiftswim": {
+      "id": "swiftswim",
+      "name": "Swift Swim"
+    },
+    "flamebody": {
+      "id": "flamebody",
+      "name": "Flame Body"
+    },
+    "naturalcure": {
+      "id": "naturalcure",
+      "name": "Natural Cure"
+    },
+    "waterabsorb": {
+      "id": "waterabsorb",
+      "name": "Water Absorb"
+    },
+    "oblivious": {
+      "id": "oblivious",
+      "name": "Oblivious"
+    },
+    "innerfocus": {
+      "id": "innerfocus",
+      "name": "Inner Focus"
+    },
+    "sturdy": {
+      "id": "sturdy",
+      "name": "Sturdy"
+    },
+    "rockhead": {
+      "id": "rockhead",
+      "name": "Rock Head"
+    },
+    "damp": {
+      "id": "damp",
+      "name": "Damp"
+    },
+    "owntempo": {
+      "id": "owntempo",
+      "name": "Own Tempo"
+    }
+  }
+}

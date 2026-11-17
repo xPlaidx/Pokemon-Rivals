@@ -1,0 +1,92 @@
+{
+  "source": "https://github.com/PokemonHnS-Development/pokemonHnS",
+  "commit": "751823abaf677020bcd72c45fe3e7cb2b8a576e4",
+  "notice": "Pok\u00e9mon Heart & Soul trainer pictures. Third-party Pok\u00e9mon IP; no licence file in the repository, see its README credits.",
+  "pics": [
+    {
+      "pic": "leader_falkner",
+      "from": "graphics/trainers/front_pics/leader_falkner.png",
+      "sha256": "7f184452e90610b0d9115aa92abe4f696678d19ceee7cdc63e437a64d68fe47b"
+    },
+    {
+      "pic": "leader_bugsy",
+      "from": "graphics/trainers/front_pics/leader_bugsy.png",
+      "sha256": "7088795fe2fe9db345da0fe22176583f4a35101f79c415a13e31da0d8c450f43"
+    },
+    {
+      "pic": "leader_whitney",
+      "from": "graphics/trainers/front_pics/leader_whitney.png",
+      "sha256": "1ad88420a869e47f8505f5496dfba7926b3fa1132314fd8137e87a88a2848b74"
+    },
+    {
+      "pic": "leader_morty",
+      "from": "graphics/trainers/front_pics/leader_morty.png",
+      "sha256": "e6afbc8292825c32be4c04653954272af137ac9eaf43c90874f1e950b5c7aa52"
+    },
+    {
+      "pic": "leader_chuck",
+      "from": "graphics/trainers/front_pics/leader_chuck.png",
+      "sha256": "ae3c9369ab4310f3cb30f4451e970b9ed214fac128af437a25875c9ff54e57ff"
+    },
+    {
+      "pic": "leader_jasmine",
+      "from": "graphics/trainers/front_pics/leader_jasmine.png",
+      "sha256": "570f52a2932020a1b61d8c42df0f13b77cf4d7af4bb22a9f374f8ff8b4dcba39"
+    },
+    {
+      "pic": "leader_pryce",
+      "from": "graphics/trainers/front_pics/leader_pryce.png",
+      "sha256": "0e6c66627e7e0e1b50d8f2514ba8cacf17777f0291bf3dae40dfbb7dc232f09a"
+    },
+    {
+      "pic": "leader_clair",
+      "from": "graphics/trainers/front_pics/leader_clair.png",
+      "sha256": "a042d32f5e1d9dfd270207bf1df5abc409c108dd7f2f0404bf9e2bbdc08c9bd9"
+    },
+    {
+      "pic": "elite_four_will",
+      "from": "graphics/trainers/front_pics/elite_four_will.png",
+      "sha256": "ee0d616f630b2fe6cd7d137e3b1498f56a43d13ccaf8851309785cc83759e6cb"
+    },
+    {
+      "pic": "elite_four_koga",
+      "from": "graphics/trainers/front_pics/elite_four_koga.png",
+      "sha256": "a63894d7d2c3e57ecc3b1051ee230be59286fe2821c377e98f1cb4b67933e8c0"
+    },
+    {
+      "pic": "elite_four_karen",
+      "from": "graphics/trainers/front_pics/elite_four_karen.png",
+      "sha256": "f29b3c0dd069921591d6002420c2913e7ac323b263379dc6fd86b665d04224d5"
+    },
+    {
+      "pic": "champion_lance",
+      "from": "graphics/trainers/front_pics/champion_lance.png",
+      "sha256": "5eabce487af6d87ca0eb537a8f2b54d88b5c5d4277c6887bcd531d6ced763c51"
+    },
+    {
+      "pic": "twins",
+      "from": "graphics/trainers/front_pics/twins.png",
+      "sha256": "278b13362940c38ab48fcb4e90dc8ae3a2de98e30dbb4a0bdfe712b1e135c30d"
+    },
+    {
+      "pic": "medium",
+      "from": "graphics/trainers/front_pics/psychic_f.png",
+      "sha256": "060ccf6e42350afc18c36fee57244d76edf7579d57808214b26df68218917a2e"
+    },
+    {
+      "pic": "kimono_girl",
+      "from": "graphics/trainers/front_pics/kimono_girl.png",
+      "sha256": "33f4449d2b085af976b04b464d62a36f367676e08d41394709d46e4ed019c408"
+    },
+    {
+      "pic": "sage",
+      "from": "graphics/trainers/front_pics/sage.png",
+      "sha256": "262282db8b6701be35e906a63b06e0afd14deee045f53b6fc90dc7093acfeacf"
+    },
+    {
+      "pic": "eusine",
+      "from": "graphics/trainers/front_pics/eusine.png",
+      "sha256": "6ce3e5e40767ac05851d433b21f93dbbc61ae6608c5fdf8242c08024fa8656b5"
+    }
+  ]
+}

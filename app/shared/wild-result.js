@@ -10,6 +10,7 @@ import { spendBudget } from "./active-budget.js";
 import { addMoney, wildPrize } from "./money.js";
 import { findTM } from "./mart.js";
 import { adjustFriendship, faintEvent } from "./friendship.js";
+import { luckyEggXp } from "./held-effects.js";
 import { afterBattlePokerus } from "./pokerus.js";
 export function awardExpeditionBonus(p, rand) {
   if (!p.encounter?.expeditionBonusPending) return;
@@ -57,7 +58,7 @@ export function awardBattleXp(p, wild, participants = [], multiplier = 1, fainte
   const amounts = splitExperience({ base: baseExperience, level: wild.level, multiplier, fighters, standing });
   for (const mon of team) {
     const amount = amounts.get(mon.id);
-    if (amount) gainExperience(p, mon, amount);
+    if (amount) gainExperience(p, mon, luckyEggXp(mon, amount));
   }
   // What a Pokémon that fought earned (shown to the player).
   const lead = fighters.find((id) => amounts.has(id));

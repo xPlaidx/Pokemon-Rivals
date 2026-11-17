@@ -1,0 +1,140 @@
+{
+  "johto": {
+    "badges": [
+      {
+        "id": "zephyr",
+        "name": "Zephyr Badge",
+        "gym": "violet-gym",
+        "leader": "Falkner",
+        "number": 1,
+        "ace": 13
+      },
+      {
+        "id": "hive",
+        "name": "Hive Badge",
+        "gym": "azalea-gym",
+        "leader": "Bugsy",
+        "number": 2,
+        "ace": 17
+      },
+      {
+        "id": "plain",
+        "name": "Plain Badge",
+        "gym": "goldenrod-gym",
+        "leader": "Whitney",
+        "number": 3,
+        "ace": 19
+      },
+      {
+        "id": "fog",
+        "name": "Fog Badge",
+        "gym": "ecruteak-gym",
+        "leader": "Morty",
+        "number": 4,
+        "ace": 25
+      },
+      {
+        "id": "storm",
+        "name": "Storm Badge",
+        "gym": "cianwood-gym",
+        "leader": "Chuck",
+        "number": 5,
+        "ace": 31
+      },
+      {
+        "id": "mineral",
+        "name": "Mineral Badge",
+        "gym": "olivine-gym",
+        "leader": "Jasmine",
+        "number": 6,
+        "ace": 35
+      },
+      {
+        "id": "glacier",
+        "name": "Glacier Badge",
+        "gym": "mahogany-gym",
+        "leader": "Pryce",
+        "number": 7,
+        "ace": 34
+      },
+      {
+        "id": "rising",
+        "name": "Rising Badge",
+        "gym": "blackthorn-gym",
+        "leader": "Clair",
+        "number": 8,
+        "ace": 41
+      }
+    ],
+    "championCap": 50
+  },
+  "hoenn": {
+    "badges": [
+      {
+        "id": "stone",
+        "name": "Stone Badge",
+        "gym": "rustboro-gym",
+        "leader": "Roxanne",
+        "number": 1,
+        "ace": 15
+      },
+      {
+        "id": "knuckle",
+        "name": "Knuckle Badge",
+        "gym": "dewford-gym",
+        "leader": "Brawly",
+        "number": 2,
+        "ace": 19
+      },
+      {
+        "id": "dynamo",
+        "name": "Dynamo Badge",
+        "gym": "mauville-gym",
+        "leader": "Wattson",
+        "number": 3,
+        "ace": 24
+      },
+      {
+        "id": "heat",
+        "name": "Heat Badge",
+        "gym": "lavaridge-gym",
+        "leader": "Flannery",
+        "number": 4,
+        "ace": 29
+      },
+      {
+        "id": "balance",
+        "name": "Balance Badge",
+        "gym": "petalburg-gym",
+        "leader": "Norman",
+        "number": 5,
+        "ace": 31
+      },
+      {
+        "id": "feather",
+        "name": "Feather Badge",
+        "gym": "fortree-gym",
+        "leader": "Winona",
+        "number": 6,
+        "ace": 33
+      },
+      {
+        "id": "mind",
+        "name": "Mind Badge",
+        "gym": "mossdeep-gym",
+        "leader": "Tate & Liza",
+        "number": 7,
+        "ace": 42
+      },
+      {
+        "id": "rain",
+        "name": "Rain Badge",
+        "gym": "sootopolis-gym",
+        "leader": "Juan",
+        "number": 8,
+        "ace": 46
+      }
+    ],
+    "championCap": 58
+  }
+}

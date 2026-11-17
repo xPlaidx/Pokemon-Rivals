@@ -27,11 +27,18 @@ describe("region registry", () => {
     assert.throws(() => assertRegionAvailable("sinnoh"), /Unknown region/);
   });
   it("refuses expeditions into locked regions", () => {
-    for (const region of ["johto", "hoenn"])
-      for (const area of regionAreas(region).filter((a) => a.tables.length)) {
-        assert.equal(areaFor(area.id), undefined);
-        assert.throws(() => assertArea(area.id, area.defaultMethod));
-      }
+    for (const area of regionAreas("hoenn").filter((a) => a.tables.length)) {
+      assert.equal(areaFor(area.id), undefined);
+      assert.throws(() => assertArea(area.id, area.defaultMethod));
+    }
+    // Johto proper is registered, but only a player who has opened it may go; the Kanto postgame maps are not places at all.
+    const open = { regionsOpen: ["johto"] };
+    for (const area of regionAreas("johto").filter((a) => a.tables.length)) {
+      if (area.subregion === "kanto") { assert.equal(areaFor(area.id), undefined); continue; }
+      assert.throws(() => assertArea(area.id, area.defaultMethod), /coming soon/);
+      assert.throws(() => assertArea(area.id, area.defaultMethod, {}), /coming soon/);
+      assert.doesNotThrow(() => assertArea(area.id, area.defaultMethod, open));
+    }
     assert.doesNotThrow(() => assertArea("route-1", "land"));
   });
 });
@@ -88,10 +95,11 @@ for (const id of ["johto", "hoenn"])
     it("lists exactly which species are blocking the unlock", () => {
       const r = unlockReadiness(id);
       assert.equal(r.available, false);
-      assert.equal(r.ready, false);
+      assert.equal(r.ready, id === "johto"); // Johto's species are all in; its unlock event is the remaining gate
       assert.deepEqual(r.methodsWithoutNames, []);
       assert.deepEqual(r.speciesMissingFromRoster, rosterGaps(id));
-      assert.ok(r.speciesMissingFromRoster.length > 0);
+      // Johto's own species are in the catalog now, so only regions that still lack species report gaps.
+      if (id !== "johto") assert.ok(r.speciesMissingFromRoster.length > 0);
     });
     it("has the imported species data for every species the region uses", () => {
       assert.deepEqual(unlockReadiness(id).speciesWithoutData, []);

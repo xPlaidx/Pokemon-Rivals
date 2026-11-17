@@ -6,6 +6,7 @@ import {
   swapEgg, breedSpecies, daycareNextEgg, eggSpeed, incubatorGrade, eggLuck, depositDaycare, withdrawDaycare, collectDaycareEgg, daycareTick, ensureDaycare, idleEggRoll, dismissHatch, ensureEggState, hatchEgg, eggMovesOf, rollTier,
 } from "../shared/eggs.js";
 import { grantRewards } from "../shared/rewards.js";
+import { isJohtoNative, speciesAvailable } from "../shared/johto-species.js";
 import { PROJECTS, PROJECT_BONUS } from "../shared/items.js";
 import { MART } from "../shared/mart.js";
 import { recordResearch } from "../shared/research-quests.js";
@@ -45,8 +46,10 @@ test("four rarities hatch in about 1, 3, 5 and 7 to 10 days, and get better each
   assert.ok(spread.size > 5, "legendary eggs vary between 7 and 10 days");
 });
 
-test("species: 73 first stages, no legendaries or Ditto, and reward eggs draw from matching pools", () => {
-  assert.equal(BASE_SPECIES.length, 73);
+test("species: 72 first stages (the Gen II babies replace Pikachu, Clefairy and the like), no legendaries or Ditto, and reward eggs draw from matching pools", () => {
+  assert.equal(BASE_SPECIES.filter((n) => !isJohtoNative(n)).length, 72);
+  for (const baby of ["Pichu", "Cleffa", "Igglybuff", "Tyrogue", "Smoochum", "Elekid", "Magby"]) assert.ok(BASE_SPECIES.includes(baby), baby);
+  assert.equal(baseSpeciesOf("Raichu"), "Pichu");
   assert.ok(!BASE_SPECIES.some((n) => ["Mewtwo", "Mew", "Articuno", "Ditto", "Venusaur"].includes(n)));
   for (const t of TIER_ORDER) assert.ok(SPECIES_BY_TIER[t].length >= 20, t);
   assert.equal(baseSpeciesOf("Venusaur"), "Bulbasaur");
@@ -159,7 +162,7 @@ test("a hatchling is better the rarer the egg: stat floor, perfect stats, egg mo
   // Shiny odds: count hatches over many tries with a boosted base chance.
   const odds = (tier) => {
     let n = 0;
-    for (let i = 0; i < 3000; i++) {
+    for (let i = 0; i < 20000; i++) {
       const p = player({ items: { shinycharm: 1 } });
       const e = addEgg(p, { species: "Pidgey", tier, now: t0 });
       if (hatchEgg(p, e, t0).shiny) n++;
@@ -501,4 +504,13 @@ test("an egg placed in the second incubator stays there, and swapping keeps the 
   old.eggs = { list: [{ ...mk("x"), since: t0 }, { ...mk("y"), since: t0 }], counter: 2, breed: {}, hatched: [], testSeeded: true };
   ensureEggs(old, t0 + 1000);
   assert.deepEqual(old.eggs.list.map((e) => e.slot), [0, 1]);
+});
+
+test("Johto's own species are never given as eggs until Johto is open", () => {
+  const closed = player(), open = { ...player(), regionsOpen: ["johto"] };
+  for (let i = 0; i < 400; i++) assert.ok(!isJohtoNative(addEgg(closed, { tier: "common", now: t0 }).species));
+  assert.ok(!speciesAvailable(closed, "Chikorita") && speciesAvailable(open, "Chikorita") && speciesAvailable(closed, "Pidgey"));
+  const seen = new Set();
+  for (let i = 0; i < 600; i++) seen.add(isJohtoNative(addEgg(open, { tier: "common", now: t0 }).species));
+  assert.ok(seen.has(true), "an opened Johto offers its own species");
 });

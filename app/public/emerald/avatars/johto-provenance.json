@@ -1,0 +1,23 @@
+{
+ "source": "https://github.com/ctrl-cheeb-del/pokeheartgold",
+ "commit": "6d2947303134256e90144b6aaedc5c3cf6a593d2",
+ "notice": "HeartGold/SoulSilver trainer pictures (Ethan, Lyra). Third-party Pok\u00e9mon IP.",
+ "files": [
+  {
+   "file": "ethan-portrait.png",
+   "sha256": "6fe7c69d86c6ecc0c01fd9bc7aa4c941cf112adb1af6fc4aa6474d105af5819b"
+  },
+  {
+   "file": "ethan-sendout.png",
+   "sha256": "2e19d665827f6b75a1c02537b18048532c40c8167c6874bbc58c9aa57b5b6440"
+  },
+  {
+   "file": "lyra-portrait.png",
+   "sha256": "8e6c82ef91c252372f58d15af64dacd4e9ce165df3934898cb06b07141129609"
+  },
+  {
+   "file": "lyra-sendout.png",
+   "sha256": "33b0cbf9157dd62fcff7aea4151125f7793e3ee54271e6a2dd6e0ea20e8c9f61"
+  }
+ ]
+}

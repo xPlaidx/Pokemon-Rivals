@@ -1,8 +1,10 @@
 import React, { useEffect, useRef } from "react";
 import { Icon, TrainerPortrait, BadgeIcon } from "./art";
 import { SwipePage } from "./ui";
-import { ALL_AVATARS, AVATARS, useAvatar, setAvatar } from "./avatar";
+import { openAvatars, useAvatar, setAvatar } from "./avatar";
 import { PROJECTS, projectReady } from "../shared/items.js";
+import { regionBadges, regionBadgeCount } from "../shared/region-progress.js";
+import { regionOpen } from "../shared/region-content.js";
 import { hasShinyCharm } from "../shared/trainer-actions.js";
 import { trainerLevel, trainerThreshold, trainerLevelCap, BADGES } from "../shared/trainer-progress.js";
 
@@ -58,7 +60,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
             </span>
           </div>
           <div className="avatar-picker" role="radiogroup" aria-label="Trainer picture">
-            {(p.simulated ? ALL_AVATARS : AVATARS).map((a) => (
+            {openAvatars().map((a) => (
               <button
                 key={a.id}
                 role="radio"
@@ -141,6 +143,17 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               </dd>
             </div>
           </dl>
+          {/* Badges of every other region the trainer has opened (none are shown before then). */}
+          {["johto", "hoenn"].filter((r) => regionOpen(p, r) && regionBadges(r).length).map((r) => (
+            <div className="trainer-region-badges" key={r}>
+              <h3>{r[0].toUpperCase() + r.slice(1)} badges · {regionBadgeCount(p, r)} / {regionBadges(r).length}</h3>
+              <div className="region-badge-icons">
+                {regionBadges(r).map((b) => (
+                  <BadgeIcon key={b.id} id={b.id} earned={(p.badges || []).includes(b.id)} size={32} />
+                ))}
+              </div>
+            </div>
+          ))}
           {(() => {
             // Permanent upgrades: the Shiny Charm and every finished Oak project (incubators, Day Care, and so on).
             const upgrades = [

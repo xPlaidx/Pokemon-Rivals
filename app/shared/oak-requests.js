@@ -1,7 +1,8 @@
 // Professor Oak's requests: two small asks at a time, each open for 3 days, that
 // pay research points and sometimes an item. They are made from what the player
 // has not done yet, so they never repeat trivially. One free skip per UTC day.
-import { kantoAreas, areaFor, tablesFor } from "./expeditions.js";
+import { areasOf, areaFor, tablesFor } from "./expeditions.js";
+import { currentRegion } from "./caught-region.js";
 import { speciesData } from "./game-data.js";
 import { areaUnlocked, trainerLevel, levelCap, unlockedMethods } from "./trainer-progress.js";
 import { grantRewards, shownRewards } from "./rewards.js";
@@ -44,7 +45,7 @@ const seen = (p) => new Set(p.pokedex?.seen || []);
 const caught = (p) => new Set(p.pokedex?.caught || []);
 // Places the trainer can reach and has at least one way to find Pokémon at.
 const unlocked = (p) =>
-  kantoAreas.filter((a) => a.tables.length && areaUnlocked(p, a) && unlockedMethods(a, p).length);
+  areasOf(currentRegion(p)).filter((a) => a.tables.length && areaUnlocked(p, a) && unlockedMethods(a, p).length);
 const kindName = { Route: "route", "City / town": "town", Landmark: "landmark" };
 
 // What each kind of request needs from the player to be possible right now.

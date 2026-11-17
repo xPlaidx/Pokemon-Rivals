@@ -1,5 +1,5 @@
 import { speciesData, evolutionLive } from "./game-data.js";
-import { isDaytime } from "./time-of-day.js";
+import { isDaytime, localHour } from "./time-of-day.js";
 import { movesFor } from "./battle.js";
 import { registerDex, levelCap } from "./trainer-progress.js";
 import { adjustFriendship, friendshipOf } from "./friendship.js";
@@ -114,7 +114,7 @@ export function gainExperience(
     // Friendship grows with each level (only on the live Pokémon; idle replays its EXP there).
     if (p) adjustFriendship(c, "levelUp");
     learnAtLevel(c);
-    const evolution = allowEvolution && levelUpEvolution(c);
+    const evolution = allowEvolution && levelUpEvolution(c, localHour(Date.now(), p?.tzOffset));
     if (evolution) evolvePokemon(p, c, evolution.target, evolutions, encounter);
   }
   if (c.level >= 100) c.xp = 0;

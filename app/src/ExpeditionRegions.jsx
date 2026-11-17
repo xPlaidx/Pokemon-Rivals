@@ -1,7 +1,8 @@
 import Pokedex from "./Pokedex";
 import AreaSightings from "./AreaSightings";
 import SafariZone from "./SafariZone";
-import JohtoPreview from "./JohtoPreview";
+import { regionOpen } from "../shared/region-content.js";
+import { currentRegion } from "../shared/caught-region.js";
 import { BackButton, AppSelect, SwipePage } from "./ui";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import { createPortal } from "react-dom";
@@ -13,15 +14,19 @@ import { Icon, Sprite, TrainerPic, BadgeIcon, ShinyMark } from "./art";
 import {
   expeditionRegions,
   kantoAreas,
+  areasOf,
   tablesFor,
   METHOD_NAMES,
   areaFor,
 } from "../shared/expeditions.js";
 import { trainerList, gymAt, leagueInfo } from "../shared/trainers.js";
+import { awayIds } from "../shared/condition.js";
+import { regionBadges, championBeaten, regionReady, overCapMembers, swapSuggestions, levelCapIn } from "../shared/region-progress.js";
 import { speciesData, speciesLabel } from "../shared/game-data.js";
 import {
   BADGES,
   badgeCount,
+  badgeCountIn,
   areaUnlocked,
   lockText,
   isNewArea,
@@ -134,22 +139,59 @@ function waitText(ms) {
   return `${hours}h ${minutes % 60}m`;
 }
 // The eight Kanto Gym badges, dark until earned.
-function BadgeCase({ player }) {
-  const have = player?.badges || [];
+function BadgeCase({ player, region = "kanto" }) {
+  const all = regionBadges(region),
+    have = (player?.badges || []).filter((id) => all.some((b) => b.id === id));
   return (
-    <section className="badge-case" aria-label={`Gym badges, ${have.length} of ${BADGES.length}`}>
-      <strong>Badges {have.length}/{BADGES.length}</strong>
+    <section className="badge-case" aria-label={`Gym badges, ${have.length} of ${all.length}`}>
+      <strong>Badges {have.length}/{all.length}</strong>
       <span>
-        {BADGES.map((b) => (
+        {all.map((b) => (
           <BadgeIcon key={b.id} id={b.id} earned={have.includes(b.id)} size={26} />
         ))}
       </span>
     </section>
   );
 }
+// Johto's own level cap keeps strong Kanto Pokémon at home: offers a swap for each team member over it.
+function RegionSwap({ player, region, onTeam, busy }) {
+  const over = overCapMembers(player, region);
+  if (!over.length || !onTeam) return null;
+  const cap = levelCapIn(player, region),
+    suggestions = swapSuggestions(player, region, awayIds(player)),
+    canGo = (player.teamIds || []).length > over.length;
+  return (
+    <section className="panel region-swap" aria-label="Level cap">
+      <h3>{canGo ? "Level cap" : "Over the level cap"}</h3>
+      <p className="muted">
+        {canGo
+          ? `Pokémon above Lv. ${cap} stay home on Johto expeditions. The rest of your team can still go, or swap one in below.`
+          : `Pokémon above Lv. ${cap} cannot explore here until you earn more badges. Swap in a Pokémon from your box to go.`}
+      </p>
+      {suggestions.map(({ blocked, options }) => (
+        <div className="region-swap-row" key={blocked.id}>
+          <span>
+            <strong>{blocked.nickname || speciesLabel(blocked.species)}</strong> <small>Lv. {blocked.level}</small>
+          </span>
+          {options[0] ? (
+            <button
+              className="btn secondary"
+              disabled={busy}
+              onClick={() => onTeam(player.teamIds.map((id) => (id === blocked.id ? options[0].id : id)))}
+            >
+              Swap in {options[0].nickname || speciesLabel(options[0].species)} · Lv. {options[0].level}
+            </button>
+          ) : (
+            !canGo && <small>No box Pokémon under the cap</small>
+          )}
+        </div>
+      ))}
+    </section>
+  );
+}
 // Trainers (and the rival) found at a location; battles are manual.
-function LeagueRun({ player, blocked, onLeague }) {
-  const info = leagueInfo(player);
+function LeagueRun({ player, blocked, onLeague, region }) {
+  const info = leagueInfo(player, region);
   if (info.done) return null;
   return (
     <section className="panel league-run" aria-label="League run">
@@ -227,8 +269,8 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague })
           "Each trainer only has to be beaten once. The leader awards a badge that opens more of Kanto.",
         ]}
       />
-      {area.id === "pokemon-league" && onLeague && (
-        <LeagueRun player={player} blocked={blocked} onLeague={onLeague} />
+      {(area.id === "pokemon-league" || area.id === "johto-pokemon-league") && onLeague && (
+        <LeagueRun player={player} blocked={blocked} onLeague={onLeague} region={area.region} />
       )}
       <ul>
         {list.map((t) => {
@@ -313,6 +355,9 @@ export default function ExpeditionRegions({
   initialArea,
   onPosition,
   onSafari,
+  onRegion,
+  onUnlock,
+  onTeam,
 }) {
   const [dexEntry, setDexEntry] = useState(null),
     [region, setRegion] = useState(() => initialArea?.region ?? null),
@@ -372,7 +417,9 @@ export default function ExpeditionRegions({
       </div>
     </section>
   );
-  const area = kantoAreas.find((a) => a.id === selected),
+  const placesHere = areasOf(region || "kanto"),
+    regionName = expeditionRegions.find((r) => r.id === (region || "kanto"))?.name || "Kanto";
+  const area = placesHere.find((a) => a.id === selected),
     level = trainerLevel(player || {});
   const back = () => {
     if (history) setHistory(false);
@@ -484,6 +531,9 @@ export default function ExpeditionRegions({
       </section>,
     );
   }
+  // A region you can go to: Kanto always, Johto once the player has opened it (simulated accounts have it open).
+  const playable = (r) => r.available || (r.id === "johto" && regionOpen(player, "johto"));
+  const offered = (r) => regionReady(player, r.id);
   if (!region)
     return shell(
       <div className="region-browser">
@@ -498,8 +548,13 @@ export default function ExpeditionRegions({
           <button
             key={r.id}
             className="panel expedition-region"
-            disabled={!r.available && !(player.simulated && r.id === "johto")}
-            onClick={() => setRegion(r.id)}
+            disabled={!playable(r) && !offered(r)}
+            onClick={() => {
+              if (offered(r)) return onUnlock?.();
+              setRegion(r.id);
+              // Choosing a region you have opened makes it the one you are playing in.
+              if (playable(r) && r.id !== currentRegion(player)) onRegion?.(r.id);
+            }}
           >
             <img
               className="region-card-scenery"
@@ -510,24 +565,24 @@ export default function ExpeditionRegions({
             <div className="region-card-copy">
               <h2>{r.name}</h2>
               <span className="region-card-caption">
-                {r.available
-                  ? `${kantoAreas.length} destinations${newAreas(player).length ? ` · ${newAreas(player).length} new` : ""}`
-                  : player.simulated && r.id === "johto"
-                    ? "Preview"
+                {playable(r)
+                  ? `${areasOf(r.id).length} destinations${newAreas(player).filter((a) => a.region === r.id).length ? ` · ${newAreas(player).filter((a) => a.region === r.id).length} new` : ""}`
+                  : offered(r)
+                    ? "Professor Oak has news"
                     : "Coming soon"}
               </span>
             </div>
-            <Avatar region={r.id} locked={!r.available && !player.simulated} />
+            <Avatar region={r.id} locked={!playable(r)} />
             <span className="region-card-footer">
               <span>
-                <Icon name={r.available || (player.simulated && r.id === "johto") ? "explore" : "lock"} size={16} />
-                {r.available
-                  ? "Where the first 151 began"
-                  : player.simulated && r.id === "johto"
-                    ? "Browse Johto's places"
+                <Icon name={playable(r) ? "explore" : "lock"} size={16} />
+                {playable(r)
+                  ? r.id === "johto" ? "Where the journey continues" : "Where the first 151 began"
+                  : offered(r)
+                    ? "Choose your partner to begin"
                     : "A new region awaits"}
               </span>
-              {(r.available || (player.simulated && r.id === "johto")) && (
+              {(playable(r) || offered(r)) && (
                 <span className="region-card-enter">
                   <Icon name="arrow" size={20} />
                 </span>
@@ -543,8 +598,6 @@ export default function ExpeditionRegions({
         </button>
       </div>,
     );
-  if (region === "johto" && player.simulated)
-    return shell(<JohtoPreview onBack={() => setRegion(null)} />);
   const toggleFavorite = (id) => {
     const next = favorites.includes(id) ? favorites.filter((f) => f !== id) : [id, ...favorites];
     setFavorites(next);
@@ -573,7 +626,7 @@ export default function ExpeditionRegions({
     );
     return shell(
       <section className="expedition-area-page">
-        {heading(area.name, "Back to Kanto", "Kanto")}
+        {heading(area.name, `Back to ${regionName}`, regionName)}
         {resumeBanner}
         {/* During a Safari run the controls come first, so the scenery steps aside. */}
         {!(area.id === "safari-zone" && player?.safari) && (
@@ -740,10 +793,10 @@ export default function ExpeditionRegions({
     );
   }
   const now = Date.now(),
-    badges = badgeCount(player || {}),
+    badges = badgeCountIn(player || {}, region || "kanto"),
     unlockedHere = (x) => areaUnlocked(player, x);
   const progress = Object.fromEntries(
-    kantoAreas.map((x) => [x.id, areaProgress(player, x, now)]),
+    placesHere.map((x) => [x.id, areaProgress(player, x, now)]),
   );
   const filtering = query.trim() !== "" || gapsOnly;
   // Search covers everything found at a place: its name, wild Pokémon, trainers, and Gym, leader and badge.
@@ -772,10 +825,10 @@ export default function ExpeditionRegions({
     (!q || clean(x.name).includes(q) || !!reasonFor({ ...x, name: "" })) &&
     (!gapsOnly || progress[x.id].missing > 0);
   // Locked places only show when asked for (or when searching for one by name).
-  const eligible = kantoAreas.filter(
+  const eligible = placesHere.filter(
     (x) => matches(x) && (showLocked || unlockedHere(x)),
   );
-  const hiddenLocked = kantoAreas.filter((x) => matches(x) && !unlockedHere(x)).length;
+  const hiddenLocked = placesHere.filter((x) => matches(x) && !unlockedHere(x)).length;
   const todo = (x) => progress[x.id].missing + 2 * progress[x.id].trainersLeft;
   const flat =
     sort === "recent"
@@ -798,10 +851,10 @@ export default function ExpeditionRegions({
     if (wildDone.has(x.id)) return true;
     const gym = gymAt(x.id);
     if (gym) return (player?.badges || []).includes(gym.badge);
-    if (x.id === "pokemon-league") return !!player?.trainerBattles?.rival?.done?.includes("champion");
+    if (x.id === "pokemon-league" || x.id === "johto-pokemon-league") return championBeaten(player, x.region || "kanto");
     return false;
   };
-  const explored = { has: (id) => isExplored(kantoAreas.find((a) => a.id === id)) };
+  const explored = { has: (id) => isExplored(placesHere.find((a) => a.id === id)) };
   const isOpen = (c) =>
     chapterOpen[c.badges] ?? (c.badges === badges || c.areas.some((x) => isNewArea(player, x)));
   const pickArea = (x) => {
@@ -823,7 +876,7 @@ export default function ExpeditionRegions({
   // where a visit would add the most (Pokémon to catch, trainers to beat).
   const upNext = (() => {
     if (filtering) return [];
-    const open = kantoAreas.filter(
+    const open = placesHere.filter(
         (x) => unlockedHere(x) && (!x.tables.length || unlockedLevelRange(x, player)),
       ),
       byId = (id) => open.find((x) => x.id === id),
@@ -854,7 +907,7 @@ export default function ExpeditionRegions({
   const huntName = player?.huntTarget ? speciesLabel(player.huntTarget) : "";
   const huntPlaces =
     player?.huntTarget && !filtering
-      ? kantoAreas.filter(
+      ? placesHere.filter(
           (x) =>
             unlockedHere(x) &&
             speciesAt(x).some((n) => n.toLowerCase() === String(player.huntTarget).toLowerCase()),
@@ -910,9 +963,10 @@ export default function ExpeditionRegions({
   };
   return shell(
     <section className="kanto-browser">
-      {heading("Kanto", "Back to Regions")}
+      {heading(regionName, "Back to Regions")}
       {resumeBanner}
-      <BadgeCase player={player} />
+      <BadgeCase player={player} region={region || "kanto"} />
+      {region && region !== "kanto" && <RegionSwap player={player} region={region} onTeam={onTeam} busy={busy} />}
       <div className="location-filters">
         <label className="area-search">
           <span className="sr-only">Find a location</span>
@@ -920,7 +974,7 @@ export default function ExpeditionRegions({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search Kanto"
+            placeholder={`Search ${regionName}`}
           />
         </label>
         <AppSelect

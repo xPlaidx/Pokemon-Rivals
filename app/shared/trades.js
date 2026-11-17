@@ -11,6 +11,7 @@ import { registerDex } from "./trainer-progress.js";
 import { daycareIds } from "./daycare.js";
 import { storageSlots } from "./storage.js";
 import { logMoment } from "./timeline.js";
+import { speciesAvailable } from "./johto-species.js";
 
 // Why a Pokémon can't be traded right now (null when it can).
 export function tradeBlock(p, id) {
@@ -80,6 +81,10 @@ export function executeTrade(a, aId, b, bId) {
     blockB = tradeBlock(b, bId);
   if (blockA) throw Error(`${a.name}: ${blockA}`);
   if (blockB) throw Error(`${b.name}: ${blockB}`);
+  // Nobody receives a Johto species before opening Johto.
+  const sentA = a.party.find((x) => x.id === aId), sentB = b.party.find((x) => x.id === bId);
+  if (!speciesAvailable(b, sentA.species)) throw Error(`${b.name} hasn't opened Johto yet.`);
+  if (!speciesAvailable(a, sentB.species)) throw Error(`${a.name} hasn't opened Johto yet.`);
   const fromA = take(a, aId),
     fromB = take(b, bId);
   // Cards as the Pokémon left (before any trade evolution), for the trade animation.

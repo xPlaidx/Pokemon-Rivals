@@ -7,6 +7,8 @@ import { spendMoney, addMoney } from "./money.js";
 import { speciesData } from "./game-data.js";
 import { ownedMoves } from "./pokemon-growth.js";
 import { adjustFriendship } from "./friendship.js";
+import { itemAvailable } from "./region-content.js";
+import { WHIRLPOOL_ID, canLearnWhirlpool } from "./johto-hms.js";
 
 export { MART, MART_SECTIONS };
 const day = (now) => new Date(now).toISOString().slice(0, 10);
@@ -55,7 +57,7 @@ export function martView(p, now = Date.now()) {
   return MART_SECTIONS.map((s) => ({
     ...s,
     items: Object.entries(MART)
-      .filter(([, e]) => e.section === s.id)
+      .filter(([id, e]) => e.section === s.id && itemAvailable(p, id))
       .map(([id, e]) => ({
         id,
         name: martName(id),
@@ -72,7 +74,7 @@ export function buyItem(p, id, quantity = 1, now = Date.now()) {
   if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) throw Error("Choose a quantity between 1 and 99.");
   ensureItems(p);
   const e = MART[id];
-  if (!e) throw Error("The Poké Mart doesn't sell that.");
+  if (!e || !itemAvailable(p, id)) throw Error("The Poké Mart doesn't sell that.");
   const lock = martLock(p, id);
   if (lock) throw Error(`Not on sale yet (${lock}).`);
   if (quantity > martRemaining(p, id, now)) throw Error("You've reached the limit for this item. Come back later.");
@@ -116,10 +118,12 @@ export function sellItem(p, id, quantity = 1) {
 export const TM_MOVES = Object.fromEntries([
   ...TMS.map(([n, move]) => [tmId(n), move]),
   ...HMS.map(([n, move]) => [hmId(n), move]),
+  [WHIRLPOOL_ID, "whirlpool"],
 ]);
 // Whether a species can learn a TM's move (Emerald's TM/HM compatibility, "machine" in the learnset data).
 export function canLearnTM(species, tm) {
   const move = TM_MOVES[tm];
+  if (tm === WHIRLPOOL_ID) return canLearnWhirlpool(species);
   return !!move && !!speciesData(species)?.gen3Learnable?.some((l) => l.move === move && l.methods.includes("machine"));
 }
 // Teaches a TM (used up, as in Gen 3) or an HM (kept). With four moves, `replace` names the move to forget.

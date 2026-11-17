@@ -11,6 +11,7 @@ import { stampRegion } from "./caught-region.js";
 // real hour. There is no limit on how many eggs you can hold, and they do not
 // need to be in your team to hatch.
 import { catalog, speciesData, evolutionLive } from "./game-data.js";
+import { speciesAvailable } from "./johto-species.js";
 import { tablesFor } from "./expeditions.js";
 import { randomTraits } from "./individuals.js";
 import { registerDex } from "./trainer-progress.js";
@@ -100,6 +101,8 @@ const POOLS = Object.fromEntries(
 );
 // Reward eggs: the harder the family to catch, the rarer the egg (legendary eggs draw from the hardest).
 export const SPECIES_BY_TIER = { ...POOLS, legendary: POOLS.rare };
+// What this player may be given: Johto's own species only once Johto is open.
+const poolFor = (p, tier) => SPECIES_BY_TIER[tier].filter((n) => speciesAvailable(p, n));
 
 // ---- state ------------------------------------------------------------------
 export function ensureEggState(p) {
@@ -172,7 +175,7 @@ const needFor = (tier, rand) => {
 export function addEgg(p, { species, tier, source = "reward", nature = null, now = Date.now(), rand = Math.random } = {}) {
   const state = ensureEggState(p);
   const t = tier || rollTier(p, rand),
-    pool = SPECIES_BY_TIER[t],
+    pool = poolFor(p, t),
     name = species ? baseSpeciesOf(species) : pool[Math.floor(rand() * pool.length)];
   const egg = {
     id: `egg-${++state.counter}-${Math.floor(now / 1000).toString(36)}`,
@@ -473,7 +476,7 @@ export function idleEggRoll(p, region, encounters, seed, now = Date.now()) {
   const here = [...new Set(tablesFor(region).flatMap((t) => t.slots.map((s) => baseSpeciesOf(s.species))))].filter(
     (n) => BASE_SPECIES.includes(n),
   );
-  const pool = here.length ? here : BASE_SPECIES;
+  const pool = (here.length ? here : BASE_SPECIES).filter((n) => speciesAvailable(p, n));
   return addEgg(p, { species: pool[Math.floor(rand() * pool.length)], tier: rollTier(p, rand), source: "idle", now, rand });
 }
 

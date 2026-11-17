@@ -4,7 +4,7 @@
 //    player is ready or close, tickets about to be wasted, new places, ...) and nudged by what the player
 //    has been doing and what they tap or dismiss (`learn`, kept on the phone).
 // Everything here is plain rules: it runs offline, instantly, and sends nothing anywhere.
-import { nextGoal } from "./next-goal.js";
+import { nextGoal, REGION_NAMES } from "./next-goal.js";
 import { kantoAreas } from "./expeditions.js";
 import { trainerLevel, trainerThreshold } from "./trainer-progress.js";
 
@@ -95,7 +95,7 @@ export function guideCandidates(p, ctx = {}) {
         id: `gym:${gym.number}:ready`,
         kind: "gym",
         score: capped ? 94 : 90,
-        eyebrow: `Up Next · ${g.region === "kanto" ? "Kanto" : g.region}`,
+        eyebrow: `Up Next · ${REGION_NAMES[g.region] || g.region}`,
         title: `Challenge ${g.title}`,
         subtitle: capped ? `${g.subtitle}. Your team is at the level cap, so this is how it rises.` : `${g.subtitle}. You meet every requirement.`,
         pic: g.pic,
@@ -135,9 +135,9 @@ export function guideCandidates(p, ctx = {}) {
         });
     }
   } else if (g.kind === "league") {
-    out.push({ id: "league", kind: "league", score: 86, eyebrow: "Up Next · Kanto", title: g.title, subtitle: g.subtitle, chips: g.needs, cap: g.cap, icon: "shield", go: { page: "explore", area: g.area, region: g.region } });
+    out.push({ id: "league", kind: "league", score: 86, eyebrow: `Up Next · ${REGION_NAMES[g.region] || "Kanto"}`, title: g.title, subtitle: g.subtitle, chips: g.needs, cap: g.cap, icon: "shield", go: { page: "explore", area: g.area, region: g.region } });
   } else if (g.kind === "dex") {
-    out.push({ id: "dex", kind: "dex", score: 52, eyebrow: "Up Next · Kanto", title: g.title, subtitle: g.subtitle, progress: g.progress, icon: "ball", go: { page: "pokedex" } });
+    out.push({ id: "dex", kind: "dex", score: 52, eyebrow: `Up Next · ${REGION_NAMES[g.region] || "Kanto"}`, title: g.title, subtitle: g.subtitle, progress: g.progress, icon: "ball", go: { page: "pokedex" } });
   }
 
   // Tickets stop refilling at 10, so a full set is wasted time.
