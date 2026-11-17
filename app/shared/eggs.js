@@ -11,7 +11,7 @@ import { stampRegion } from "./caught-region.js";
 // real hour. There is no limit on how many eggs you can hold, and they do not
 // need to be in your team to hatch.
 import { catalog, speciesData, evolutionLive } from "./game-data.js";
-import { speciesAvailable } from "./johto-species.js";
+import { speciesAvailable, isHoennNative } from "./species-availability.js";
 import { tablesFor } from "./expeditions.js";
 import { randomTraits } from "./individuals.js";
 import { registerDex } from "./trainer-progress.js";
@@ -73,7 +73,9 @@ function seeded(text) {
 }
 
 // ---- species and tiers ------------------------------------------------------
-const all = Object.values(catalog.pokemon);
+// Hoenn egg families join with its mechanics step (incense, breeding and acquisition rules).
+// Loading its catalog must not change existing Marill/Wobbuffet families or add legendary reward eggs.
+const all = Object.values(catalog.pokemon).filter((s) => !isHoennNative(s.name));
 const evolvedInto = new Set(
   all.flatMap((s) => (s.evolutions || []).filter(evolutionLive).map((e) => e.target)),
 );

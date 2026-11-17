@@ -2,6 +2,13 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.66 (Nov 17, 2026)
+
+- Hoenn's 135 Pokémon are prepared with Emerald data, normal/shiny front/back sprites, cries and Pokédex descriptions. Hoenn travel remains locked while the regional rollout continues.
+- All six original Emerald EXP tables are used, including the Erratic and Fluctuating curves needed by Hoenn species.
+- Johto Pokédex entries now load their Emerald descriptions and size comparisons.
+- Later-region trades enforce the recipient's regional unlock before changing either save. Hoenn egg families and special evolutions remain scheduled for the mechanics step.
+
 ## Beta 0.1.65 (Nov 17, 2026)
 
 - The gender signs added to the Day Care screens in 0.1.64 are removed; the Male and Female slots work the same.

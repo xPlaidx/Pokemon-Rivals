@@ -1,0 +1,952 @@
+{
+  "repository": "https://github.com/pret/pokeemerald",
+  "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "notice": "Byte-original Pokémon Emerald cry samples. Third-party Pokémon IP; no rights are granted by this import.",
+  "assets": [
+    {
+      "species": "Milotic",
+      "path": "emerald/audio/cries/milotic.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/milotic.wav",
+      "inputSha256": "cbaa34ca395214fe7a3fe9151a4274640d815f0791cde6f91fbf95a564135b46",
+      "sha256": "cbaa34ca395214fe7a3fe9151a4274640d815f0791cde6f91fbf95a564135b46"
+    },
+    {
+      "species": "Treecko",
+      "path": "emerald/audio/cries/treecko.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/treecko.wav",
+      "inputSha256": "1f7699cd4f6780b63f3bfe32a86d47999a2f163e49158f3e8c308b312bf5766d",
+      "sha256": "1f7699cd4f6780b63f3bfe32a86d47999a2f163e49158f3e8c308b312bf5766d"
+    },
+    {
+      "species": "Grovyle",
+      "path": "emerald/audio/cries/grovyle.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/grovyle.wav",
+      "inputSha256": "ab41ba1cb13a960ad2021a83764c1feecfa1a7d52283ac1b0d61810849490874",
+      "sha256": "ab41ba1cb13a960ad2021a83764c1feecfa1a7d52283ac1b0d61810849490874"
+    },
+    {
+      "species": "Sceptile",
+      "path": "emerald/audio/cries/sceptile.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/sceptile.wav",
+      "inputSha256": "5afe49821f6d095a972e37860033db2efcc692f4c0afe810cd5f9eded2b61b38",
+      "sha256": "5afe49821f6d095a972e37860033db2efcc692f4c0afe810cd5f9eded2b61b38"
+    },
+    {
+      "species": "Torchic",
+      "path": "emerald/audio/cries/torchic.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/torchic.wav",
+      "inputSha256": "a69b9128277a94f5a8f39ba6a0c86e1b1eaed6453405ea62c421ed26ffb3c85e",
+      "sha256": "a69b9128277a94f5a8f39ba6a0c86e1b1eaed6453405ea62c421ed26ffb3c85e"
+    },
+    {
+      "species": "Combusken",
+      "path": "emerald/audio/cries/combusken.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/combusken.wav",
+      "inputSha256": "30e7ca89501d4920aad48712eeedf632afa28d18396ff680384f5ea8951119c3",
+      "sha256": "30e7ca89501d4920aad48712eeedf632afa28d18396ff680384f5ea8951119c3"
+    },
+    {
+      "species": "Blaziken",
+      "path": "emerald/audio/cries/blaziken.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/blaziken.wav",
+      "inputSha256": "428f81e931b535327c5b72b7b3c4aef70a6b494ff5be3d27661cd68404706104",
+      "sha256": "428f81e931b535327c5b72b7b3c4aef70a6b494ff5be3d27661cd68404706104"
+    },
+    {
+      "species": "Mudkip",
+      "path": "emerald/audio/cries/mudkip.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/mudkip.wav",
+      "inputSha256": "e3e9d3843f06306e097e051c4278eef323dd9265cd81fe1ae6421e13f6546778",
+      "sha256": "e3e9d3843f06306e097e051c4278eef323dd9265cd81fe1ae6421e13f6546778"
+    },
+    {
+      "species": "Marshtomp",
+      "path": "emerald/audio/cries/marshtomp.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/marshtomp.wav",
+      "inputSha256": "cf6d21389cd7516a412897584bc4146006221277fa2bd9e386d6b439148003fd",
+      "sha256": "cf6d21389cd7516a412897584bc4146006221277fa2bd9e386d6b439148003fd"
+    },
+    {
+      "species": "Swampert",
+      "path": "emerald/audio/cries/swampert.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/swampert.wav",
+      "inputSha256": "c5cdfbcd327847952ed0cabd601aea6caaec79cdcde1aef146060403605bf583",
+      "sha256": "c5cdfbcd327847952ed0cabd601aea6caaec79cdcde1aef146060403605bf583"
+    },
+    {
+      "species": "Beautifly",
+      "path": "emerald/audio/cries/beautifly.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/beautifly.wav",
+      "inputSha256": "a6157ec16ca5ff3ebfd5b345786f00f3083ad1c5507e7304684656a084f64414",
+      "sha256": "a6157ec16ca5ff3ebfd5b345786f00f3083ad1c5507e7304684656a084f64414"
+    },
+    {
+      "species": "Ralts",
+      "path": "emerald/audio/cries/ralts.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/ralts.wav",
+      "inputSha256": "02c845612f3bf971c660b2b4133b24d0f9e0da101e03766e5acd2bbb7ad441fb",
+      "sha256": "02c845612f3bf971c660b2b4133b24d0f9e0da101e03766e5acd2bbb7ad441fb"
+    },
+    {
+      "species": "Kirlia",
+      "path": "emerald/audio/cries/kirlia.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/kirlia.wav",
+      "inputSha256": "7c68a9de616561f0c112d995761795b6cdf5dc61afccfc3ffbea7079095b8907",
+      "sha256": "7c68a9de616561f0c112d995761795b6cdf5dc61afccfc3ffbea7079095b8907"
+    },
+    {
+      "species": "Gardevoir",
+      "path": "emerald/audio/cries/gardevoir.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/gardevoir.wav",
+      "inputSha256": "a7dff4dbc3dc8b4443d274d255d6cdb90f1c2e5a71d2d24ff844991a794452e2",
+      "sha256": "a7dff4dbc3dc8b4443d274d255d6cdb90f1c2e5a71d2d24ff844991a794452e2"
+    },
+    {
+      "species": "Exploud",
+      "path": "emerald/audio/cries/exploud.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/exploud.wav",
+      "inputSha256": "f89099e35edccb467312c2fcca023fed5ce066ff8e187ea98d7141ed1790b332",
+      "sha256": "f89099e35edccb467312c2fcca023fed5ce066ff8e187ea98d7141ed1790b332"
+    },
+    {
+      "species": "Azurill",
+      "path": "emerald/audio/cries/azurill.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/azurill.wav",
+      "inputSha256": "2dbec33004fbfb872690b6eb11c57c2030f55e63c5b5aa5020db6541a66a37e9",
+      "sha256": "2dbec33004fbfb872690b6eb11c57c2030f55e63c5b5aa5020db6541a66a37e9"
+    },
+    {
+      "species": "Mawile",
+      "path": "emerald/audio/cries/mawile.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/mawile.wav",
+      "inputSha256": "358fd34103e7ebe9ed597fc3be354d8d0bbcf57bcf35a8834641f6fa5c982e25",
+      "sha256": "358fd34103e7ebe9ed597fc3be354d8d0bbcf57bcf35a8834641f6fa5c982e25"
+    },
+    {
+      "species": "Plusle",
+      "path": "emerald/audio/cries/plusle.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/plusle.wav",
+      "inputSha256": "d431c0cb103a02d283ea285d2bcb942ab7d473a2144e8fe7592c1b441c36f485",
+      "sha256": "d431c0cb103a02d283ea285d2bcb942ab7d473a2144e8fe7592c1b441c36f485"
+    },
+    {
+      "species": "Minun",
+      "path": "emerald/audio/cries/minun.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/minun.wav",
+      "inputSha256": "9fabc545657ce03e632b6e488f19b93d8cbbd916e0f9496e2706ac81936aa524",
+      "sha256": "9fabc545657ce03e632b6e488f19b93d8cbbd916e0f9496e2706ac81936aa524"
+    },
+    {
+      "species": "Kecleon",
+      "path": "emerald/audio/cries/kecleon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/kecleon.wav",
+      "inputSha256": "c2cb484ca409d9e88b60353aaa4cb603d6853f1c4191d7c6ff55cae6b16d3c74",
+      "sha256": "c2cb484ca409d9e88b60353aaa4cb603d6853f1c4191d7c6ff55cae6b16d3c74"
+    },
+    {
+      "species": "Feebas",
+      "path": "emerald/audio/cries/feebas.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/feebas.wav",
+      "inputSha256": "a3ee3844f82257fcd1e9c156df273e353a3ca4ddb8caa18c41551f02f5a5e156",
+      "sha256": "a3ee3844f82257fcd1e9c156df273e353a3ca4ddb8caa18c41551f02f5a5e156"
+    },
+    {
+      "species": "Duskull",
+      "path": "emerald/audio/cries/duskull.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/duskull.wav",
+      "inputSha256": "98dc41c24b4945a39a7a3305a803347d3beaf500f938c346d86e5ff94af58757",
+      "sha256": "98dc41c24b4945a39a7a3305a803347d3beaf500f938c346d86e5ff94af58757"
+    },
+    {
+      "species": "Dusclops",
+      "path": "emerald/audio/cries/dusclops.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/dusclops.wav",
+      "inputSha256": "496b5d709bcb18b38c2f1a09144bd0f65b2766232d6dbb9b27107b461a0207bf",
+      "sha256": "496b5d709bcb18b38c2f1a09144bd0f65b2766232d6dbb9b27107b461a0207bf"
+    },
+    {
+      "species": "Regirock",
+      "path": "emerald/audio/cries/regirock.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/regirock.wav",
+      "inputSha256": "eaa88445e9ee13d618e7f43efaae0f8c5cb7169e6e5360ccf8b0270ed67be042",
+      "sha256": "eaa88445e9ee13d618e7f43efaae0f8c5cb7169e6e5360ccf8b0270ed67be042"
+    },
+    {
+      "species": "Regice",
+      "path": "emerald/audio/cries/regice.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/regice.wav",
+      "inputSha256": "4413a3fef126b1a8433353b079af95e91a632c64471e66e3f908de3fee08d630",
+      "sha256": "4413a3fef126b1a8433353b079af95e91a632c64471e66e3f908de3fee08d630"
+    },
+    {
+      "species": "Registeel",
+      "path": "emerald/audio/cries/registeel.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/registeel.wav",
+      "inputSha256": "9c6ee2f0af996c2d53d8efdd0ecd2a61c3eead4985b394ae31e89e3fdfe30813",
+      "sha256": "9c6ee2f0af996c2d53d8efdd0ecd2a61c3eead4985b394ae31e89e3fdfe30813"
+    },
+    {
+      "species": "Swellow",
+      "path": "emerald/audio/cries/swellow.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/swellow.wav",
+      "inputSha256": "17c851d91a1fc1a2d118f3e434fd84a6301597df14489666b4aa5eeace12db75",
+      "sha256": "17c851d91a1fc1a2d118f3e434fd84a6301597df14489666b4aa5eeace12db75"
+    },
+    {
+      "species": "Wingull",
+      "path": "emerald/audio/cries/wingull.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/wingull.wav",
+      "inputSha256": "8ee7df18b0f03f7a178e98a6ce26988464646738081ae3c2265eda42bb8d784c",
+      "sha256": "8ee7df18b0f03f7a178e98a6ce26988464646738081ae3c2265eda42bb8d784c"
+    },
+    {
+      "species": "Pelipper",
+      "path": "emerald/audio/cries/pelipper.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/pelipper.wav",
+      "inputSha256": "e1bd38cc993a5341a181e90325bd7dcb5d2450f0b89d37068c17d1a9a1b33f32",
+      "sha256": "e1bd38cc993a5341a181e90325bd7dcb5d2450f0b89d37068c17d1a9a1b33f32"
+    },
+    {
+      "species": "Masquerain",
+      "path": "emerald/audio/cries/masquerain.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/masquerain.wav",
+      "inputSha256": "af44f41ee7f9959baa40fa640643e5bc6e9e6e4235a5de920867e2d06f57d2de",
+      "sha256": "af44f41ee7f9959baa40fa640643e5bc6e9e6e4235a5de920867e2d06f57d2de"
+    },
+    {
+      "species": "Delcatty",
+      "path": "emerald/audio/cries/delcatty.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/delcatty.wav",
+      "inputSha256": "f31519caa53e835ea67dc26288dcd59d70ae61c0468a98ba074a6135540386c7",
+      "sha256": "f31519caa53e835ea67dc26288dcd59d70ae61c0468a98ba074a6135540386c7"
+    },
+    {
+      "species": "Volbeat",
+      "path": "emerald/audio/cries/volbeat.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/volbeat.wav",
+      "inputSha256": "ba279df0a34492088f079cb58f4f851761a445514057a6f3178b8bab0ada0c7a",
+      "sha256": "ba279df0a34492088f079cb58f4f851761a445514057a6f3178b8bab0ada0c7a"
+    },
+    {
+      "species": "Illumise",
+      "path": "emerald/audio/cries/illumise.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/illumise.wav",
+      "inputSha256": "40a801f92fccc126540505e590d7109462e0084f9876938671f92432f4353fe1",
+      "sha256": "40a801f92fccc126540505e590d7109462e0084f9876938671f92432f4353fe1"
+    },
+    {
+      "species": "Torkoal",
+      "path": "emerald/audio/cries/torkoal.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/torkoal.wav",
+      "inputSha256": "30b935a00820ae84609af179120d72c338ea5c2412392ee3c14cd8d84f030d85",
+      "sha256": "30b935a00820ae84609af179120d72c338ea5c2412392ee3c14cd8d84f030d85"
+    },
+    {
+      "species": "Lunatone",
+      "path": "emerald/audio/cries/lunatone.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/lunatone.wav",
+      "inputSha256": "564e4351a66c9d926e0803bf86211ea312c4f576882fe5939f8fb791802d6457",
+      "sha256": "564e4351a66c9d926e0803bf86211ea312c4f576882fe5939f8fb791802d6457"
+    },
+    {
+      "species": "Solrock",
+      "path": "emerald/audio/cries/solrock.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/solrock.wav",
+      "inputSha256": "471763181c9f99242ed1610d5c0fac8e977df1502198fab9a94df6e726f49ec5",
+      "sha256": "471763181c9f99242ed1610d5c0fac8e977df1502198fab9a94df6e726f49ec5"
+    },
+    {
+      "species": "Castform",
+      "path": "emerald/audio/cries/castform.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/castform.wav",
+      "inputSha256": "3b65786539bde9bc84f6ad2abdcc04eb50e19efedbd767c91f6a8e9e2bcff9d0",
+      "sha256": "3b65786539bde9bc84f6ad2abdcc04eb50e19efedbd767c91f6a8e9e2bcff9d0"
+    },
+    {
+      "species": "Chimecho",
+      "path": "emerald/audio/cries/chimecho.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/chimecho.wav",
+      "inputSha256": "40731c1f6164a323df637ea6e8b1993f3b39ee84e5029217bbd3df32d0cfed7e",
+      "sha256": "40731c1f6164a323df637ea6e8b1993f3b39ee84e5029217bbd3df32d0cfed7e"
+    },
+    {
+      "species": "Trapinch",
+      "path": "emerald/audio/cries/trapinch.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/trapinch.wav",
+      "inputSha256": "fbe14fdbdd9192c59dbcf1310f7541dafcfd4cd67570e889f108145e3e7e27a0",
+      "sha256": "fbe14fdbdd9192c59dbcf1310f7541dafcfd4cd67570e889f108145e3e7e27a0"
+    },
+    {
+      "species": "Vibrava",
+      "path": "emerald/audio/cries/vibrava.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/vibrava.wav",
+      "inputSha256": "f59a855cd7fdbff26f6eede8df87ac7d6540b18b894902c89d3b8fb57b6ffed3",
+      "sha256": "f59a855cd7fdbff26f6eede8df87ac7d6540b18b894902c89d3b8fb57b6ffed3"
+    },
+    {
+      "species": "Flygon",
+      "path": "emerald/audio/cries/flygon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/flygon.wav",
+      "inputSha256": "c5d4edcea60895f915621582a2f7ca8257abe2e580f0908ded1e1ae3e238408a",
+      "sha256": "c5d4edcea60895f915621582a2f7ca8257abe2e580f0908ded1e1ae3e238408a"
+    },
+    {
+      "species": "Shiftry",
+      "path": "emerald/audio/cries/shiftry.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/shiftry.wav",
+      "inputSha256": "6546cea4b977e7e26e1ba23da04c9c8581fa1770a2a8b03a30f3feb5790726f2",
+      "sha256": "6546cea4b977e7e26e1ba23da04c9c8581fa1770a2a8b03a30f3feb5790726f2"
+    },
+    {
+      "species": "Poochyena",
+      "path": "emerald/audio/cries/poochyena.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/poochyena.wav",
+      "inputSha256": "cbf53a557372725ef8f3ddce84bb8c1b1c9e059372f430ae422956c63ef83e6d",
+      "sha256": "cbf53a557372725ef8f3ddce84bb8c1b1c9e059372f430ae422956c63ef83e6d"
+    },
+    {
+      "species": "Mightyena",
+      "path": "emerald/audio/cries/mightyena.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/mightyena.wav",
+      "inputSha256": "6609244e333ba0456a1c12f33f1e844e3bde43fadccc32a6e013a98abbb25c34",
+      "sha256": "6609244e333ba0456a1c12f33f1e844e3bde43fadccc32a6e013a98abbb25c34"
+    },
+    {
+      "species": "Zigzagoon",
+      "path": "emerald/audio/cries/zigzagoon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/zigzagoon.wav",
+      "inputSha256": "b8d0ea1be1c2172f0b5464caa66a775990c25b4aeba654edb41cbb9ecc85a1c0",
+      "sha256": "b8d0ea1be1c2172f0b5464caa66a775990c25b4aeba654edb41cbb9ecc85a1c0"
+    },
+    {
+      "species": "Linoone",
+      "path": "emerald/audio/cries/linoone.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/linoone.wav",
+      "inputSha256": "124d39282a68ea922af3a9af8dabfa98fe5f73b23b7eda505a89238975a93ea7",
+      "sha256": "124d39282a68ea922af3a9af8dabfa98fe5f73b23b7eda505a89238975a93ea7"
+    },
+    {
+      "species": "Wurmple",
+      "path": "emerald/audio/cries/wurmple.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/wurmple.wav",
+      "inputSha256": "a6322eb29d308b62c0a39c820383ac68ae730026ebfafae1f6ac17dad60d7884",
+      "sha256": "a6322eb29d308b62c0a39c820383ac68ae730026ebfafae1f6ac17dad60d7884"
+    },
+    {
+      "species": "Silcoon",
+      "path": "emerald/audio/cries/silcoon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/silcoon.wav",
+      "inputSha256": "7a3c631e0ac359a1e4da7c6e9d894788cc9f4149b2473c1e63949a4a0a0c5ef4",
+      "sha256": "7a3c631e0ac359a1e4da7c6e9d894788cc9f4149b2473c1e63949a4a0a0c5ef4"
+    },
+    {
+      "species": "Cascoon",
+      "path": "emerald/audio/cries/cascoon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/cascoon.wav",
+      "inputSha256": "6a636288e116aef7dab0d8c650f14c8475d8c3beceb63a94cef3d91a4c670962",
+      "sha256": "6a636288e116aef7dab0d8c650f14c8475d8c3beceb63a94cef3d91a4c670962"
+    },
+    {
+      "species": "Dustox",
+      "path": "emerald/audio/cries/dustox.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/dustox.wav",
+      "inputSha256": "5f5311f9877c8b5e0c8ef9d2b15a3552b88c6c376794134036e86833b14921fe",
+      "sha256": "5f5311f9877c8b5e0c8ef9d2b15a3552b88c6c376794134036e86833b14921fe"
+    },
+    {
+      "species": "Lotad",
+      "path": "emerald/audio/cries/lotad.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/lotad.wav",
+      "inputSha256": "f14f60fe851b051e633aeb4586c144da7b7abe7291a1c0cdad616de57a32853e",
+      "sha256": "f14f60fe851b051e633aeb4586c144da7b7abe7291a1c0cdad616de57a32853e"
+    },
+    {
+      "species": "Lombre",
+      "path": "emerald/audio/cries/lombre.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/lombre.wav",
+      "inputSha256": "a96bd794aebbfc123bee02f2703117f4a6339c51f24dbb0dc9af1f46cbdb2586",
+      "sha256": "a96bd794aebbfc123bee02f2703117f4a6339c51f24dbb0dc9af1f46cbdb2586"
+    },
+    {
+      "species": "Ludicolo",
+      "path": "emerald/audio/cries/ludicolo.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/ludicolo.wav",
+      "inputSha256": "60e514b9f5c7f1b2c83b2755be12efa9979b68234b0d83377bfcfae25c32c790",
+      "sha256": "60e514b9f5c7f1b2c83b2755be12efa9979b68234b0d83377bfcfae25c32c790"
+    },
+    {
+      "species": "Seedot",
+      "path": "emerald/audio/cries/seedot.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/seedot.wav",
+      "inputSha256": "d5aa0d19b90e1b1bd7b26bef642cf6c3c7079ffd1d002be431ec0092d439ee12",
+      "sha256": "d5aa0d19b90e1b1bd7b26bef642cf6c3c7079ffd1d002be431ec0092d439ee12"
+    },
+    {
+      "species": "Nuzleaf",
+      "path": "emerald/audio/cries/nuzleaf.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/nuzleaf.wav",
+      "inputSha256": "de7dcb25d802917e93700cfee6046a992d2736c7e3699766e600c57cc4412b9a",
+      "sha256": "de7dcb25d802917e93700cfee6046a992d2736c7e3699766e600c57cc4412b9a"
+    },
+    {
+      "species": "Taillow",
+      "path": "emerald/audio/cries/taillow.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/taillow.wav",
+      "inputSha256": "eb5d019c89c9a6d23f979806e7c5f2971e073ecafd868b3415dba0ba590c8d18",
+      "sha256": "eb5d019c89c9a6d23f979806e7c5f2971e073ecafd868b3415dba0ba590c8d18"
+    },
+    {
+      "species": "Surskit",
+      "path": "emerald/audio/cries/surskit.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/surskit.wav",
+      "inputSha256": "54926d3177e01d2a0f2e41e2911952cfd02be8306e5e1fc5cdf341ae2b5ffb3e",
+      "sha256": "54926d3177e01d2a0f2e41e2911952cfd02be8306e5e1fc5cdf341ae2b5ffb3e"
+    },
+    {
+      "species": "Shroomish",
+      "path": "emerald/audio/cries/shroomish.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/shroomish.wav",
+      "inputSha256": "73c12a4f498ff6a0009d1129d8ae50dc276098f77e7e8e37e51180f2deee3aa7",
+      "sha256": "73c12a4f498ff6a0009d1129d8ae50dc276098f77e7e8e37e51180f2deee3aa7"
+    },
+    {
+      "species": "Breloom",
+      "path": "emerald/audio/cries/breloom.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/breloom.wav",
+      "inputSha256": "fdfbb8b9f2f3ff0ff09ce3e0c73e11a834941e3ac77a927b36b72dfd542fb0c5",
+      "sha256": "fdfbb8b9f2f3ff0ff09ce3e0c73e11a834941e3ac77a927b36b72dfd542fb0c5"
+    },
+    {
+      "species": "Slakoth",
+      "path": "emerald/audio/cries/slakoth.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/slakoth.wav",
+      "inputSha256": "7e017e638560e943445f40fb809c73b7dd0ae7eae8ed8de279241d21036ea4db",
+      "sha256": "7e017e638560e943445f40fb809c73b7dd0ae7eae8ed8de279241d21036ea4db"
+    },
+    {
+      "species": "Vigoroth",
+      "path": "emerald/audio/cries/vigoroth.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/vigoroth.wav",
+      "inputSha256": "0c72221ca61a1609c9b505694355e8210afb30977772eb7554c9bcd81ef0e590",
+      "sha256": "0c72221ca61a1609c9b505694355e8210afb30977772eb7554c9bcd81ef0e590"
+    },
+    {
+      "species": "Slaking",
+      "path": "emerald/audio/cries/slaking.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/slaking.wav",
+      "inputSha256": "25ce2e0151c7e96dff445063c3a72c3cebdb2b3947c6b1f25661fb0b2c704598",
+      "sha256": "25ce2e0151c7e96dff445063c3a72c3cebdb2b3947c6b1f25661fb0b2c704598"
+    },
+    {
+      "species": "Nincada",
+      "path": "emerald/audio/cries/nincada.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/nincada.wav",
+      "inputSha256": "041ada1a15fc3f54cc8a466db15dcc50595275d4ddedcf55854b625da4d24ba6",
+      "sha256": "041ada1a15fc3f54cc8a466db15dcc50595275d4ddedcf55854b625da4d24ba6"
+    },
+    {
+      "species": "Ninjask",
+      "path": "emerald/audio/cries/ninjask.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/ninjask.wav",
+      "inputSha256": "22317626ddc3d2c71adf80c4cfdab17e93aefc8bbc2bf148f687f59f0623dd8f",
+      "sha256": "22317626ddc3d2c71adf80c4cfdab17e93aefc8bbc2bf148f687f59f0623dd8f"
+    },
+    {
+      "species": "Shedinja",
+      "path": "emerald/audio/cries/shedinja.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/shedinja.wav",
+      "inputSha256": "8afdf5d1b5b6c46430cc45b35d3da2887dd6655c11c0d753e7ee0c3696acf145",
+      "sha256": "8afdf5d1b5b6c46430cc45b35d3da2887dd6655c11c0d753e7ee0c3696acf145"
+    },
+    {
+      "species": "Whismur",
+      "path": "emerald/audio/cries/whismur.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/whismur.wav",
+      "inputSha256": "93da1c643b8d5b75758c4b2e94a0ba47827fca63587f7079e9886e7d5a4144b5",
+      "sha256": "93da1c643b8d5b75758c4b2e94a0ba47827fca63587f7079e9886e7d5a4144b5"
+    },
+    {
+      "species": "Loudred",
+      "path": "emerald/audio/cries/loudred.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/loudred.wav",
+      "inputSha256": "d3be86575995477e8b356f4c48ff8994ae29adbf0dd31290f4e24e50030037e0",
+      "sha256": "d3be86575995477e8b356f4c48ff8994ae29adbf0dd31290f4e24e50030037e0"
+    },
+    {
+      "species": "Makuhita",
+      "path": "emerald/audio/cries/makuhita.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/makuhita.wav",
+      "inputSha256": "4984caf52ee9150f6885666af6064912bf43306e308e7c21548d6339b27ff362",
+      "sha256": "4984caf52ee9150f6885666af6064912bf43306e308e7c21548d6339b27ff362"
+    },
+    {
+      "species": "Hariyama",
+      "path": "emerald/audio/cries/hariyama.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/hariyama.wav",
+      "inputSha256": "495078e876e8daa8069a9fece6c7e25c4ac0c16b77187b39616cae648d67811d",
+      "sha256": "495078e876e8daa8069a9fece6c7e25c4ac0c16b77187b39616cae648d67811d"
+    },
+    {
+      "species": "Nosepass",
+      "path": "emerald/audio/cries/nosepass.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/nosepass.wav",
+      "inputSha256": "f24d448e57922b9541367aa9db768a64fd29befbb7aa4f5ee91a013a9effbaaf",
+      "sha256": "f24d448e57922b9541367aa9db768a64fd29befbb7aa4f5ee91a013a9effbaaf"
+    },
+    {
+      "species": "Skitty",
+      "path": "emerald/audio/cries/skitty.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/skitty.wav",
+      "inputSha256": "bb1315d6f9425f062e26cbfbcc81d3d02f4f51b2ca1c435517c7b21a55d00ce7",
+      "sha256": "bb1315d6f9425f062e26cbfbcc81d3d02f4f51b2ca1c435517c7b21a55d00ce7"
+    },
+    {
+      "species": "Sableye",
+      "path": "emerald/audio/cries/sableye.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/sableye.wav",
+      "inputSha256": "e11b4b8ca8ad1bc6644bf28f0bcf6d0c8e39fee3e129eb7b7857c887100dcb43",
+      "sha256": "e11b4b8ca8ad1bc6644bf28f0bcf6d0c8e39fee3e129eb7b7857c887100dcb43"
+    },
+    {
+      "species": "Aron",
+      "path": "emerald/audio/cries/aron.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/aron.wav",
+      "inputSha256": "c40727a2883ffa6f627003166808894e1e10f5058ec012a7f63da38d7046ef61",
+      "sha256": "c40727a2883ffa6f627003166808894e1e10f5058ec012a7f63da38d7046ef61"
+    },
+    {
+      "species": "Lairon",
+      "path": "emerald/audio/cries/lairon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/lairon.wav",
+      "inputSha256": "d7a48643b51a1a4a986da18d539ee12513204c111774ec56bfa64530e470a9c6",
+      "sha256": "d7a48643b51a1a4a986da18d539ee12513204c111774ec56bfa64530e470a9c6"
+    },
+    {
+      "species": "Aggron",
+      "path": "emerald/audio/cries/aggron.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/aggron.wav",
+      "inputSha256": "dcbd23ee503f365ab41d4befacd49c6719506d79f3cec1613241479098d96317",
+      "sha256": "dcbd23ee503f365ab41d4befacd49c6719506d79f3cec1613241479098d96317"
+    },
+    {
+      "species": "Meditite",
+      "path": "emerald/audio/cries/meditite.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/meditite.wav",
+      "inputSha256": "6658d55a487257f56319b06e0dc691e451c1b33660f18862ab156feb58033c67",
+      "sha256": "6658d55a487257f56319b06e0dc691e451c1b33660f18862ab156feb58033c67"
+    },
+    {
+      "species": "Medicham",
+      "path": "emerald/audio/cries/medicham.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/medicham.wav",
+      "inputSha256": "ccdbeb62032d8c396ca0d503804ed153db22870b71753a6fa44af59b3590ad57",
+      "sha256": "ccdbeb62032d8c396ca0d503804ed153db22870b71753a6fa44af59b3590ad57"
+    },
+    {
+      "species": "Electrike",
+      "path": "emerald/audio/cries/electrike.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/electrike.wav",
+      "inputSha256": "6d2a1b1c190ae3e82bedc94431a4888e03eb9c2601f2fcc33e4b2d338216f1e5",
+      "sha256": "6d2a1b1c190ae3e82bedc94431a4888e03eb9c2601f2fcc33e4b2d338216f1e5"
+    },
+    {
+      "species": "Manectric",
+      "path": "emerald/audio/cries/manectric.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/manectric.wav",
+      "inputSha256": "3cc966578a694361ade4b81633fed1db5f9a032afbe4c4d8a24cff934a6e78da",
+      "sha256": "3cc966578a694361ade4b81633fed1db5f9a032afbe4c4d8a24cff934a6e78da"
+    },
+    {
+      "species": "Roselia",
+      "path": "emerald/audio/cries/roselia.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/roselia.wav",
+      "inputSha256": "996fb489d681defd1720e11e8ecc626715032c12b89e23dc13ff4eb220a85c4e",
+      "sha256": "996fb489d681defd1720e11e8ecc626715032c12b89e23dc13ff4eb220a85c4e"
+    },
+    {
+      "species": "Gulpin",
+      "path": "emerald/audio/cries/gulpin.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/gulpin.wav",
+      "inputSha256": "522225538ca23cbc8df9fd52dd9fbff3674f5591de032bdf321a69992486b8d8",
+      "sha256": "522225538ca23cbc8df9fd52dd9fbff3674f5591de032bdf321a69992486b8d8"
+    },
+    {
+      "species": "Swalot",
+      "path": "emerald/audio/cries/swalot.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/swalot.wav",
+      "inputSha256": "dd2e236778dd8305d9ff98ba3f83781d11694bcd642fedc0c92ce0e73af748c1",
+      "sha256": "dd2e236778dd8305d9ff98ba3f83781d11694bcd642fedc0c92ce0e73af748c1"
+    },
+    {
+      "species": "Carvanha",
+      "path": "emerald/audio/cries/carvanha.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/carvanha.wav",
+      "inputSha256": "9967e9f8b2571edd6a5611c35ee42eff15346c975491f4e6e1a092da8f028ec0",
+      "sha256": "9967e9f8b2571edd6a5611c35ee42eff15346c975491f4e6e1a092da8f028ec0"
+    },
+    {
+      "species": "Sharpedo",
+      "path": "emerald/audio/cries/sharpedo.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/sharpedo.wav",
+      "inputSha256": "c7f3723803753c8f749a4520ca8b665aa2e502934cba75c3879d21c4e32333e1",
+      "sha256": "c7f3723803753c8f749a4520ca8b665aa2e502934cba75c3879d21c4e32333e1"
+    },
+    {
+      "species": "Wailmer",
+      "path": "emerald/audio/cries/wailmer.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/wailmer.wav",
+      "inputSha256": "adc462d6910aafd6873028628be7bcc91b6c6e5aeee45df72078acccea6196a9",
+      "sha256": "adc462d6910aafd6873028628be7bcc91b6c6e5aeee45df72078acccea6196a9"
+    },
+    {
+      "species": "Wailord",
+      "path": "emerald/audio/cries/wailord.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/wailord.wav",
+      "inputSha256": "50406842149931ed2fd00c118ca1f559b2a216aab1b9004fc9099038d9755d01",
+      "sha256": "50406842149931ed2fd00c118ca1f559b2a216aab1b9004fc9099038d9755d01"
+    },
+    {
+      "species": "Numel",
+      "path": "emerald/audio/cries/numel.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/numel.wav",
+      "inputSha256": "3592a8a9854402bd1e18a63d34bbdc3c6741217908b3353cda6dc504b9d3211f",
+      "sha256": "3592a8a9854402bd1e18a63d34bbdc3c6741217908b3353cda6dc504b9d3211f"
+    },
+    {
+      "species": "Camerupt",
+      "path": "emerald/audio/cries/camerupt.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/camerupt.wav",
+      "inputSha256": "943fc805a4281487210f28a43662d3d8af64dc806cec255afbaab64bc68eb057",
+      "sha256": "943fc805a4281487210f28a43662d3d8af64dc806cec255afbaab64bc68eb057"
+    },
+    {
+      "species": "Spoink",
+      "path": "emerald/audio/cries/spoink.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/spoink.wav",
+      "inputSha256": "0058f2ca79e81830d651f2165c0d1a2c13cc82b8d73a99bb337adc0c44a73278",
+      "sha256": "0058f2ca79e81830d651f2165c0d1a2c13cc82b8d73a99bb337adc0c44a73278"
+    },
+    {
+      "species": "Grumpig",
+      "path": "emerald/audio/cries/grumpig.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/grumpig.wav",
+      "inputSha256": "41abdb36cfe820968fd4071a4ea8a888c11dad90bd501af3027a7316cedfb003",
+      "sha256": "41abdb36cfe820968fd4071a4ea8a888c11dad90bd501af3027a7316cedfb003"
+    },
+    {
+      "species": "Spinda",
+      "path": "emerald/audio/cries/spinda.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/spinda.wav",
+      "inputSha256": "446e33fb71f3476635709c79ac88c8b8698ab28d2f1547f4497cf367d7f1d9e0",
+      "sha256": "446e33fb71f3476635709c79ac88c8b8698ab28d2f1547f4497cf367d7f1d9e0"
+    },
+    {
+      "species": "Cacnea",
+      "path": "emerald/audio/cries/cacnea.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/cacnea.wav",
+      "inputSha256": "6ece23c09429fc04be985fabe4c6bfe0007589d4bc215ae7bca06da6dd75db44",
+      "sha256": "6ece23c09429fc04be985fabe4c6bfe0007589d4bc215ae7bca06da6dd75db44"
+    },
+    {
+      "species": "Cacturne",
+      "path": "emerald/audio/cries/cacturne.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/cacturne.wav",
+      "inputSha256": "d29760c600a0ae37e6c0c56e5125fa31fc36bf0c73c53a19f8ad2adc296ddc4b",
+      "sha256": "d29760c600a0ae37e6c0c56e5125fa31fc36bf0c73c53a19f8ad2adc296ddc4b"
+    },
+    {
+      "species": "Swablu",
+      "path": "emerald/audio/cries/swablu.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/swablu.wav",
+      "inputSha256": "fb4b04148598a9b2bb344e7d83f722b2a996d1ad1b0d17a51844a5779fbab257",
+      "sha256": "fb4b04148598a9b2bb344e7d83f722b2a996d1ad1b0d17a51844a5779fbab257"
+    },
+    {
+      "species": "Altaria",
+      "path": "emerald/audio/cries/altaria.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/altaria.wav",
+      "inputSha256": "270a00feb2b13a362a664f1b72f9749a7f4ae97a2e6876b8bcd172b7ee85353a",
+      "sha256": "270a00feb2b13a362a664f1b72f9749a7f4ae97a2e6876b8bcd172b7ee85353a"
+    },
+    {
+      "species": "Zangoose",
+      "path": "emerald/audio/cries/zangoose.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/zangoose.wav",
+      "inputSha256": "b4e9c3bc97037be1fcee712342bba78aa86f731a64d0ba013632e3da3d3528e9",
+      "sha256": "b4e9c3bc97037be1fcee712342bba78aa86f731a64d0ba013632e3da3d3528e9"
+    },
+    {
+      "species": "Seviper",
+      "path": "emerald/audio/cries/seviper.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/seviper.wav",
+      "inputSha256": "72e83a290b6feb202428c4a24f97c0a9ae17b49bae4f1fa66d3b08ebe2c4d572",
+      "sha256": "72e83a290b6feb202428c4a24f97c0a9ae17b49bae4f1fa66d3b08ebe2c4d572"
+    },
+    {
+      "species": "Barboach",
+      "path": "emerald/audio/cries/barboach.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/barboach.wav",
+      "inputSha256": "21b16273995cd165fece82a92221816e3f7ad64bc021ad938a2d07e4f674b5c0",
+      "sha256": "21b16273995cd165fece82a92221816e3f7ad64bc021ad938a2d07e4f674b5c0"
+    },
+    {
+      "species": "Whiscash",
+      "path": "emerald/audio/cries/whiscash.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/whiscash.wav",
+      "inputSha256": "2b24ea50d7eb0ccc0d1e5b9bca7f86413845beb103ebdff7a94e52f733848c73",
+      "sha256": "2b24ea50d7eb0ccc0d1e5b9bca7f86413845beb103ebdff7a94e52f733848c73"
+    },
+    {
+      "species": "Corphish",
+      "path": "emerald/audio/cries/corphish.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/corphish.wav",
+      "inputSha256": "f4a73d582c483fc3388d8110011db43a7c2a96a9bc1fd91880fccec3772fc305",
+      "sha256": "f4a73d582c483fc3388d8110011db43a7c2a96a9bc1fd91880fccec3772fc305"
+    },
+    {
+      "species": "Crawdaunt",
+      "path": "emerald/audio/cries/crawdaunt.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/crawdaunt.wav",
+      "inputSha256": "f6d31938e9348e93321fda65b60d3a7d969e5ed15962806b420b2585eb29910d",
+      "sha256": "f6d31938e9348e93321fda65b60d3a7d969e5ed15962806b420b2585eb29910d"
+    },
+    {
+      "species": "Baltoy",
+      "path": "emerald/audio/cries/baltoy.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/baltoy.wav",
+      "inputSha256": "8925f43080cac3e24efd42b56692a5ff3d3b0106514429f25f998afd16eb20ed",
+      "sha256": "8925f43080cac3e24efd42b56692a5ff3d3b0106514429f25f998afd16eb20ed"
+    },
+    {
+      "species": "Claydol",
+      "path": "emerald/audio/cries/claydol.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/claydol.wav",
+      "inputSha256": "495e85c59769d364222800d6bd15a5054e0f25bc4dc2ec732e8c244746b4d07f",
+      "sha256": "495e85c59769d364222800d6bd15a5054e0f25bc4dc2ec732e8c244746b4d07f"
+    },
+    {
+      "species": "Lileep",
+      "path": "emerald/audio/cries/lileep.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/lileep.wav",
+      "inputSha256": "b624593e6e04c1e19846bc884585f55ef4fbdf64ef813b7c821354fb277015f1",
+      "sha256": "b624593e6e04c1e19846bc884585f55ef4fbdf64ef813b7c821354fb277015f1"
+    },
+    {
+      "species": "Cradily",
+      "path": "emerald/audio/cries/cradily.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/cradily.wav",
+      "inputSha256": "bea14f255330a7552ced4b9363be025daa2bdccca111bb049fb3c46443315c67",
+      "sha256": "bea14f255330a7552ced4b9363be025daa2bdccca111bb049fb3c46443315c67"
+    },
+    {
+      "species": "Anorith",
+      "path": "emerald/audio/cries/anorith.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/anorith.wav",
+      "inputSha256": "a0db947b0816e06a653bb9c1bae4e57161b5f38e189c44b4d68e9c9801740d98",
+      "sha256": "a0db947b0816e06a653bb9c1bae4e57161b5f38e189c44b4d68e9c9801740d98"
+    },
+    {
+      "species": "Armaldo",
+      "path": "emerald/audio/cries/armaldo.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/armaldo.wav",
+      "inputSha256": "9d09348efdef4fe66ac78f2a51c22a14c9dd4225cdbf827b38f8092669de693a",
+      "sha256": "9d09348efdef4fe66ac78f2a51c22a14c9dd4225cdbf827b38f8092669de693a"
+    },
+    {
+      "species": "Shuppet",
+      "path": "emerald/audio/cries/shuppet.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/shuppet.wav",
+      "inputSha256": "76557ec8ac49b1be5053bdebec2ab31df4fcecfa15d3159fea749ef4b86bef31",
+      "sha256": "76557ec8ac49b1be5053bdebec2ab31df4fcecfa15d3159fea749ef4b86bef31"
+    },
+    {
+      "species": "Banette",
+      "path": "emerald/audio/cries/banette.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/banette.wav",
+      "inputSha256": "4df39791b331492bf8814066188658933f2b981f0f622c2626dba47794d3a169",
+      "sha256": "4df39791b331492bf8814066188658933f2b981f0f622c2626dba47794d3a169"
+    },
+    {
+      "species": "Tropius",
+      "path": "emerald/audio/cries/tropius.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/tropius.wav",
+      "inputSha256": "cb888b9e8c01bc1f3e1cd8de5f35cceef78727be61ea23c7c76048832d55a731",
+      "sha256": "cb888b9e8c01bc1f3e1cd8de5f35cceef78727be61ea23c7c76048832d55a731"
+    },
+    {
+      "species": "Absol",
+      "path": "emerald/audio/cries/absol.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/absol.wav",
+      "inputSha256": "918a0a2a4e0a679f0a431ceb9a0b193967aafc6fb861795583e0bec7095ad878",
+      "sha256": "918a0a2a4e0a679f0a431ceb9a0b193967aafc6fb861795583e0bec7095ad878"
+    },
+    {
+      "species": "Wynaut",
+      "path": "emerald/audio/cries/wynaut.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/wynaut.wav",
+      "inputSha256": "fbdadf1065f06476cd4ea30b866f6e1266334a0ed12f321c5365fb7b77b6dbc6",
+      "sha256": "fbdadf1065f06476cd4ea30b866f6e1266334a0ed12f321c5365fb7b77b6dbc6"
+    },
+    {
+      "species": "Snorunt",
+      "path": "emerald/audio/cries/snorunt.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/snorunt.wav",
+      "inputSha256": "c9b7574d749e8f6bc00d39d77183e665fa0b0a19227ae7cfd80a18a711618ba7",
+      "sha256": "c9b7574d749e8f6bc00d39d77183e665fa0b0a19227ae7cfd80a18a711618ba7"
+    },
+    {
+      "species": "Glalie",
+      "path": "emerald/audio/cries/glalie.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/glalie.wav",
+      "inputSha256": "56f1219a257b22a22e62ee75815df202daf5245b2220c7d2e0b4f582b5461f13",
+      "sha256": "56f1219a257b22a22e62ee75815df202daf5245b2220c7d2e0b4f582b5461f13"
+    },
+    {
+      "species": "Spheal",
+      "path": "emerald/audio/cries/spheal.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/spheal.wav",
+      "inputSha256": "291d4eda1bb0af30b6f5303d504d24457c0475d4451e9eb63d589bc0ac8d5086",
+      "sha256": "291d4eda1bb0af30b6f5303d504d24457c0475d4451e9eb63d589bc0ac8d5086"
+    },
+    {
+      "species": "Sealeo",
+      "path": "emerald/audio/cries/sealeo.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/sealeo.wav",
+      "inputSha256": "4af36fb26b8a1e4c29088dcaefe6895f124a4bdb29aca1804a6b423cd7d04697",
+      "sha256": "4af36fb26b8a1e4c29088dcaefe6895f124a4bdb29aca1804a6b423cd7d04697"
+    },
+    {
+      "species": "Walrein",
+      "path": "emerald/audio/cries/walrein.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/walrein.wav",
+      "inputSha256": "ee5293997f0d9fc6ee9b993329970643565a3b36b5b6f913b915609d982c125a",
+      "sha256": "ee5293997f0d9fc6ee9b993329970643565a3b36b5b6f913b915609d982c125a"
+    },
+    {
+      "species": "Clamperl",
+      "path": "emerald/audio/cries/clamperl.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/clamperl.wav",
+      "inputSha256": "431e95d3f1aad550b5b3896ff4b6951d7c4aa18f71a60d968fa9753351fe13e2",
+      "sha256": "431e95d3f1aad550b5b3896ff4b6951d7c4aa18f71a60d968fa9753351fe13e2"
+    },
+    {
+      "species": "Huntail",
+      "path": "emerald/audio/cries/huntail.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/huntail.wav",
+      "inputSha256": "d47a48b96e018ec929adf186f5b84c4a6b6693e18b498e53e2c4f76f5749ff5b",
+      "sha256": "d47a48b96e018ec929adf186f5b84c4a6b6693e18b498e53e2c4f76f5749ff5b"
+    },
+    {
+      "species": "Gorebyss",
+      "path": "emerald/audio/cries/gorebyss.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/gorebyss.wav",
+      "inputSha256": "a46dab438cb729c6d5721a2b511d0846ef93ecdab67a3644134f4489d5ba5dac",
+      "sha256": "a46dab438cb729c6d5721a2b511d0846ef93ecdab67a3644134f4489d5ba5dac"
+    },
+    {
+      "species": "Relicanth",
+      "path": "emerald/audio/cries/relicanth.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/relicanth.wav",
+      "inputSha256": "f5776ebee6032a7071f368914aed25e96cff19c407b567ab8c53a05a4d2abe33",
+      "sha256": "f5776ebee6032a7071f368914aed25e96cff19c407b567ab8c53a05a4d2abe33"
+    },
+    {
+      "species": "Luvdisc",
+      "path": "emerald/audio/cries/luvdisc.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/luvdisc.wav",
+      "inputSha256": "bf46f711792e0756afef5f5a0c4cdff158413e02f2c2f6547fdb4e360fe0363a",
+      "sha256": "bf46f711792e0756afef5f5a0c4cdff158413e02f2c2f6547fdb4e360fe0363a"
+    },
+    {
+      "species": "Bagon",
+      "path": "emerald/audio/cries/bagon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/bagon.wav",
+      "inputSha256": "a1926f337ffd68f5ca19226bdf2ef0f16c16350f08b88733d23c44c7768cf088",
+      "sha256": "a1926f337ffd68f5ca19226bdf2ef0f16c16350f08b88733d23c44c7768cf088"
+    },
+    {
+      "species": "Shelgon",
+      "path": "emerald/audio/cries/shelgon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/shelgon.wav",
+      "inputSha256": "dfad233a57fe11bd44b959f23e49ab5ff0c777b51604e784e81aa392f362de22",
+      "sha256": "dfad233a57fe11bd44b959f23e49ab5ff0c777b51604e784e81aa392f362de22"
+    },
+    {
+      "species": "Salamence",
+      "path": "emerald/audio/cries/salamence.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/salamence.wav",
+      "inputSha256": "cd2e8d61a31f7223ccb1b12acfcdcf8d3ba24996e390b98d5ce325c151f04700",
+      "sha256": "cd2e8d61a31f7223ccb1b12acfcdcf8d3ba24996e390b98d5ce325c151f04700"
+    },
+    {
+      "species": "Beldum",
+      "path": "emerald/audio/cries/beldum.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/beldum.wav",
+      "inputSha256": "2538c791b584db05952c433b77546036e4857772151c60bb7d445e2449400dcd",
+      "sha256": "2538c791b584db05952c433b77546036e4857772151c60bb7d445e2449400dcd"
+    },
+    {
+      "species": "Metang",
+      "path": "emerald/audio/cries/metang.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/metang.wav",
+      "inputSha256": "0c20ba671a2a9cde63ecdef43f9481fe793357ec1e794296fbf7f9be13d24cbc",
+      "sha256": "0c20ba671a2a9cde63ecdef43f9481fe793357ec1e794296fbf7f9be13d24cbc"
+    },
+    {
+      "species": "Metagross",
+      "path": "emerald/audio/cries/metagross.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/metagross.wav",
+      "inputSha256": "fbbe8983071b9cadd47a7ad86f1a3f410308ddd04080f6841f878fbe87efd927",
+      "sha256": "fbbe8983071b9cadd47a7ad86f1a3f410308ddd04080f6841f878fbe87efd927"
+    },
+    {
+      "species": "Latias",
+      "path": "emerald/audio/cries/latias.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/latias.wav",
+      "inputSha256": "f9aaec13a69ec041ca5aeb6b1acd56fedc98ba74169505a8a0f75bfb8604be0b",
+      "sha256": "f9aaec13a69ec041ca5aeb6b1acd56fedc98ba74169505a8a0f75bfb8604be0b"
+    },
+    {
+      "species": "Latios",
+      "path": "emerald/audio/cries/latios.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/latios.wav",
+      "inputSha256": "ef01de7c8f161c1a5167d1c8355ebc9d0ca0a74c5f98313550460f131f808d2e",
+      "sha256": "ef01de7c8f161c1a5167d1c8355ebc9d0ca0a74c5f98313550460f131f808d2e"
+    },
+    {
+      "species": "Kyogre",
+      "path": "emerald/audio/cries/kyogre.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/kyogre.wav",
+      "inputSha256": "48add878f4e18aa4c03918c0d2aa8c053665eb5d215756f79a1680506c1abf1c",
+      "sha256": "48add878f4e18aa4c03918c0d2aa8c053665eb5d215756f79a1680506c1abf1c"
+    },
+    {
+      "species": "Groudon",
+      "path": "emerald/audio/cries/groudon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/groudon.wav",
+      "inputSha256": "ad448fda4b96b06f65bd5be7fdaa51c231dc849a36f6da45aef6c6eb5048be41",
+      "sha256": "ad448fda4b96b06f65bd5be7fdaa51c231dc849a36f6da45aef6c6eb5048be41"
+    },
+    {
+      "species": "Rayquaza",
+      "path": "emerald/audio/cries/rayquaza.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/rayquaza.wav",
+      "inputSha256": "414a8932294b8cf334bc79678762e19f911a596dce2e251ba360dd3964ac014c",
+      "sha256": "414a8932294b8cf334bc79678762e19f911a596dce2e251ba360dd3964ac014c"
+    },
+    {
+      "species": "Jirachi",
+      "path": "emerald/audio/cries/jirachi.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/jirachi.wav",
+      "inputSha256": "80d4410f4e23e9caf312d1ab41e057d688c7c21f6a8e5eefa1f711e857b923ed",
+      "sha256": "80d4410f4e23e9caf312d1ab41e057d688c7c21f6a8e5eefa1f711e857b923ed"
+    },
+    {
+      "species": "Deoxys",
+      "path": "emerald/audio/cries/deoxys.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/deoxys.wav",
+      "inputSha256": "1106a0a379f6958ad3db0a0e48bd0199ebcceffad3f815bc07e8699d3002b267",
+      "sha256": "1106a0a379f6958ad3db0a0e48bd0199ebcceffad3f815bc07e8699d3002b267"
+    }
+  ]
+}

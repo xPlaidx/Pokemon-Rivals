@@ -15,7 +15,7 @@ export function valuesFor(c, dex) {
     );
     stats[k] =
       k === "hp"
-        ? core + level + 10
+        ? species.num === 292 ? 1 : core + level + 10 // Shedinja's fixed HP, as in Emerald's CalculateMonStats.
         : Math.floor(
             (core + 5) *
               (nature.plus === k ? 1.1 : nature.minus === k ? 0.9 : 1),

@@ -1,4 +1,5 @@
 import { speciesData, evolutionLive } from "./game-data.js";
+import experience from "./data/experience.json" with { type: "json" };
 import { isDaytime, localHour } from "./time-of-day.js";
 import { movesFor } from "./battle.js";
 import { registerDex } from "./trainer-progress.js";
@@ -9,17 +10,7 @@ import { logMoment } from "./timeline.js";
 // Species growth groups and cumulative EXP follow Emerald's experience tables.
 export function totalExperience(species, level) {
   if (level <= 1) return 1;
-  const cube = level ** 3;
-  switch (speciesData(species).growthRate) {
-    case "fast":
-      return Math.floor((4 * cube) / 5);
-    case "slow":
-      return Math.floor((5 * cube) / 4);
-    case "medium_slow":
-      return Math.floor((6 * cube) / 5) - 15 * level ** 2 + 100 * level - 140;
-    default:
-      return cube;
-  }
+  return experience.tables[speciesData(species).growthRate][level];
 }
 
 export function experienceNeeded(c) {

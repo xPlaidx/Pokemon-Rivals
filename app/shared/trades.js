@@ -11,7 +11,7 @@ import { registerDex } from "./trainer-progress.js";
 import { daycareIds } from "./daycare.js";
 import { storageSlots } from "./storage.js";
 import { logMoment } from "./timeline.js";
-import { speciesAvailable } from "./johto-species.js";
+import { speciesAvailable, speciesRegion } from "./species-availability.js";
 
 // Why a Pokémon can't be traded right now (null when it can).
 export function tradeBlock(p, id) {
@@ -81,10 +81,14 @@ export function executeTrade(a, aId, b, bId) {
     blockB = tradeBlock(b, bId);
   if (blockA) throw Error(`${a.name}: ${blockA}`);
   if (blockB) throw Error(`${b.name}: ${blockB}`);
-  // Nobody receives a Johto species before opening Johto.
+  // Nobody receives a later-region species before opening its region.
   const sentA = a.party.find((x) => x.id === aId), sentB = b.party.find((x) => x.id === bId);
-  if (!speciesAvailable(b, sentA.species)) throw Error(`${b.name} hasn't opened Johto yet.`);
-  if (!speciesAvailable(a, sentB.species)) throw Error(`${a.name} hasn't opened Johto yet.`);
+  for (const [recipient, sent] of [[b, sentA], [a, sentB]]) {
+    if (!speciesAvailable(recipient, sent.species)) {
+      const region = speciesRegion(sent.species);
+      throw Error(`${recipient.name} hasn't opened ${region[0].toUpperCase() + region.slice(1)} yet.`);
+    }
+  }
   const fromA = take(a, aId),
     fromB = take(b, bId);
   // Cards as the Pokémon left (before any trade evolution), for the trade animation.

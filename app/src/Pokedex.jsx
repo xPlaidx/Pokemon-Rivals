@@ -4,12 +4,10 @@ import { areasOf } from "../shared/expeditions.js";
 import { LEGENDARIES } from "../shared/research-quests.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { catalog, speciesLabel } from "../shared/game-data.js";
-import baseDexData from "../shared/data/pokedex.json";
-import enhancedDexData from "../shared/data/pokedex-enhancements.json";
+import { pokedexData as dexData } from "../shared/pokedex-data.js";
+import { speciesAvailable, isHoennNative } from "../shared/species-availability.js";
 import { regionOpen } from "../shared/region-content.js";
 import { kantoCaught, KANTO_DEX_IDS } from "../shared/kanto-dex.js";
-// Kanto's own Gen II evolutions and babies have Pokédex entries too.
-const dexData = { ...baseDexData, entries: { ...baseDexData.entries, ...enhancedDexData.entries } };
 import { Sprite, Icon } from "./art";
 import { playCry } from "./battle-audio";
 import { regionalDex, visibleDexRegions, dexProgress } from "../shared/region-progress.js";
@@ -41,11 +39,11 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
   const dex = player.pokedex || { seen: [], caught: [] },
     seen = new Set(dex.seen),
     caught = new Set(dex.caught);
-  const s = entries.find((s) => s.id === selected),
+  const s = entries.find((s) => s.id === selected && speciesAvailable(player, s.name)),
     info = s && dexData.entries[s.id];
   if (s) {
     const owned = caught.has(s.id),
-      known = entries.filter((e) => seen.has(e.id)),
+      known = entries.filter((e) => seen.has(e.id) && speciesAvailable(player, e.name)),
       index = known.findIndex((e) => e.id === s.id);
     // Where it is found: Kanto's places, plus Johto's once Johto is open.
     const habitats = [...areasOf("kanto"), ...(regionOpen(player, "johto") ? areasOf("johto") : [])].filter((a) =>
@@ -251,7 +249,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
   const johtoOpen = regionOpen(player, "johto");
   const pool = regional
     ? regional.map((id) => entries.find((e) => e.id === id)).filter(Boolean)
-    : entries.filter((e) => KANTO_DEX_IDS.has(e.id) || seen.has(e.id) || (johtoOpen && regionalDex("johto").includes(e.id)));
+    : entries.filter((e) => speciesAvailable(player, e.name) && (KANTO_DEX_IDS.has(e.id) || seen.has(e.id) || (johtoOpen && regionalDex("johto").includes(e.id)) || isHoennNative(e.name)));
   const list = pool.filter(
     (s) =>
       (!search ||

@@ -95,11 +95,10 @@ for (const id of ["johto", "hoenn"])
     it("lists exactly which species are blocking the unlock", () => {
       const r = unlockReadiness(id);
       assert.equal(r.available, false);
-      assert.equal(r.ready, id === "johto"); // Johto's species are all in; its unlock event is the remaining gate
+      assert.equal(r.ready, true); // Catalog readiness does not open travel or bypass the region unlock event.
       assert.deepEqual(r.methodsWithoutNames, []);
       assert.deepEqual(r.speciesMissingFromRoster, rosterGaps(id));
-      // Johto's own species are in the catalog now, so only regions that still lack species report gaps.
-      if (id !== "johto") assert.ok(r.speciesMissingFromRoster.length > 0);
+      assert.deepEqual(r.speciesMissingFromRoster, []);
     });
     it("has the imported species data for every species the region uses", () => {
       assert.deepEqual(unlockReadiness(id).speciesWithoutData, []);

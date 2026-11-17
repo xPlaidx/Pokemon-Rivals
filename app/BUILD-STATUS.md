@@ -599,3 +599,12 @@ Mobile Chrome checked the two-column labels and smaller value pills at 320 px an
 ## Beta 0.1.53 OTA publication, November 16, 2026
 
 Mobile Chrome verified distinct detail pill colors and measured the corrected switch ball apex at y=161 and landing at y=308 in the 336-unit scene. The iPhone 17 Pro Simulator launched. All 338 tests passed. Commit ca5cf15bcf6e784b28637725bce0dfb4f99db04e is live on GitHub and Edith as build 159. IPA SHA-256 21af5afa8d767e4644a876de1ab2b6b59c346e9fa06154cf66f188a8008e0df1. Physical iPhone UI is unverified.
+
+
+## Hoenn Step 1, Beta 0.1.66 (172), November 17, 2026
+
+All 135 Hoenn species (#252–386) now join the live catalog using the staged pinned Emerald import. Connected stats, traits, catch/EV values, abilities, all learnsets, standard level/stone evolutions and Pokédex descriptions. All 386 species have description/size data; this also connects the previously missing Johto descriptions. Existing local normal/shiny front/back, pet and footprint assets are verified. A dedicated manifest records all 135 byte-original Hoenn cries. The six original C EXP tables are imported exactly, adding the Erratic and Fluctuating growth curves. Shedinja's displayed/calculated maximum HP is fixed at 1, matching the engine.
+
+Hoenn's species gate is independent of Johto; locked-region trades reject atomically. Hoenn expeditions, unlock/starter flow and trainers remain pending. Existing egg pools and Marill/Wobbuffet families remain unchanged until the special-mechanics/breeding step. Wurmple, Nincada/Shedinja acquisition, Feebas, incense breeding and Castform forms remain Step 5. Double battles are deferred. See docs/HOENN-ROLLOUT.md. Do not start Step 2 without Jared's go-ahead.
+
+Verification: all 424 unit/API/asset tests passed in the clean release dry run. Both Gen III engines validate all 386 species and initial moves at levels 1–100. Production iPhone-sized browser checks passed for Kanto/Johto Hoenn visibility restrictions and Johto/Hoenn Dex detail rendering. XcodeBuildMCP Simulator compilation passed for iPhone 18 Pro, iOS 27.0. No Simulator runtime or physical iPhone test is claimed. Ad Hoc archive/export and extracted signature/profile validation passed in the dry run. Final publication provenance will be recorded after GitHub/Edith verification. Shared server changes require a server update for online accounts; no backend has been deployed.

@@ -1,12 +1,16 @@
 import catalog from "./data/gen3.json" with { type: "json" };
 import enhancements from "./data/gen3-enhancements.json" with { type: "json" };
 import johtoSpecies from "./data/gen3-johto.json" with { type: "json" };
+import hoennSpecies from "./data/gen3-hoenn.json" with { type: "json" };
 // Kanto's own Gen II evolutions and babies are part of the game for everyone (the Johto plan: enhancements to Kanto are fine before Johto).
 Object.assign(catalog.pokemon, enhancements.pokemon);
 Object.assign(catalog.abilities, enhancements.abilities);
 // Johto's own species are in the catalog for everyone, but nothing offers them until Johto is open (shared/johto-species.js).
 Object.assign(catalog.pokemon, johtoSpecies.pokemon);
 Object.assign(catalog.abilities, johtoSpecies.abilities);
+// Hoenn follows Johto: loaded for lookups, offered only once the player's region opens.
+Object.assign(catalog.pokemon, hoennSpecies.pokemon);
+Object.assign(catalog.abilities, hoennSpecies.abilities);
 export { catalog };
 // How a species name reads on screen: "Nidoran-M" becomes "Nidoran♂" (or plain "Nidoran" next to a gender icon).
 export const speciesLabel = (name, plain = false) =>
@@ -19,7 +23,7 @@ export function speciesData(name) {
     .replace(/[^a-z0-9]/g, "");
   return catalog.pokemon[id];
 }
-// An evolution is live once its target species is in the catalog (Johto and Hoenn species join when the region opens).
+// Standard evolutions are supported once their target is loaded. Special Hoenn methods are implemented separately.
 export const evolutionLive = (e) => !!speciesData(e.target);
 export function evolutionCondition(e) {
   if (e.method === "level") return `Level ${e.parameter}`;

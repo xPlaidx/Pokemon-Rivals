@@ -8,11 +8,11 @@ const serverDex = createRequire(import.meta.url)("pokemon-showdown").Dex.mod(
   "gen3",
 );
 test("Emerald catalog resolves in both Gen III engines and moves remain valid at every level", () => {
-  // 151 Kanto species, the 19 Gen II evolutions and babies of Kanto species that are live for everyone, and Johto's own 81 (offered only once Johto is open).
-  assert.equal(Object.keys(catalog.pokemon).length, 251);
+  // All 386 Emerald species resolve; later-region species are offered only after their region opens.
+  assert.equal(Object.keys(catalog.pokemon).length, 386);
   assert.equal(
     new Set(Object.values(catalog.pokemon).map((s) => s.number)).size,
-    251,
+    386,
   );
   for (const m of Object.values(catalog.moves)) {
     for (const dex of [Dex.mod("gen3"), serverDex]) {

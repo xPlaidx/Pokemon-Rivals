@@ -3,6 +3,14 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.66",
+    items: [
+      "Hoenn’s 135 Pokémon are prepared with Emerald data, artwork, cries and Pokédex descriptions. Hoenn travel will open in a later update.",
+      "Pokémon now use all six original Emerald EXP curves, including Erratic and Fluctuating growth.",
+      "Johto Pokédex entries now display their Emerald descriptions and size comparisons.",
+    ],
+  },
+  {
     version: "0.1.65",
     items: [
       "The gender signs added to the Day Care screens in 0.1.64 are removed; the Male and Female slots work the same.",
