@@ -1,5 +1,4 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import GenderIcon from "./GenderIcon";
 import { Sprite, Icon } from "./art";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import { SwipePage } from "./ui";
@@ -279,7 +278,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
       <div className="daycare-slot" data-filled="true">
         <small className="daycare-role">{c.gender === "M" ? "Male" : c.gender === "F" ? "Female" : role}</small>
         <Sprite species={c.species} shiny={c.shiny} size={48} />
-        <strong>{c.nickname || speciesLabel(c.species)} <GenderIcon gender={c.gender} /></strong>
+        <strong>{c.nickname || speciesLabel(c.species)}</strong>
         <small>Lv. {c.level}</small>
         <button type="button" className="btn secondary" disabled={busy} onClick={() => onWithdraw(c.id)}>
           Take back

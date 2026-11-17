@@ -4,7 +4,6 @@ import { BackButton, SwipePage } from "./ui";
 import { Sprite, Icon, ShinyMark } from "./art";
 import { storageSlots, BOX_SIZE } from "../shared/storage.js";
 import { breedSpecies, daycareSlotBlock } from "../shared/eggs.js";
-import GenderIcon from "./GenderIcon";
 import { daycareIds } from "../shared/daycare.js";
 
 // Choose a Pokémon for the Day Care from your party and boxes. It looks like the
@@ -45,7 +44,7 @@ export default function DayCarePicker({ player: p, pair, side, busy, back, onCho
     >
       <Sprite species={c.species} shiny={c.shiny} size={52} />
       <small>
-        Lv. {c.level} <GenderIcon gender={c.gender} />
+        Lv. {c.level}
         {c.shiny && <> <ShinyMark /></>}
       </small>
     </button>

@@ -3,6 +3,12 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.65",
+    items: [
+      "The gender signs added to the Day Care screens in 0.1.64 are removed; the Male and Female slots work the same.",
+    ],
+  },
+  {
     version: "0.1.64",
     items: [
       "Day Care pairs now have a Male slot and a Female slot. Choosing a Pokémon for a slot greys out the wrong gender, a Ditto fits either slot, and Pokémon tiles show their gender sign.",
