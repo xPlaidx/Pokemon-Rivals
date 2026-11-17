@@ -595,3 +595,7 @@ Mobile Chrome verified the two-column facts grid at 320 px and 393 px and comple
 ## Beta 0.1.52 OTA publication, November 16, 2026
 
 Mobile Chrome checked the two-column labels and smaller value pills at 320 px and 393 px, and verified the throw and opening cues on a switch. At 320 px it also measured the ball moving in an arc with zero rotation and confirmed no ring asset request. The iPhone 17 Pro Simulator launched. All 338 release tests passed. GitHub and Edith serve build 158 from commit aac3b47a2fe6ac4042ed5ccd766aa9c35fd16453. The published IPA SHA-256 is b042740487505d937604f613575422b8c65625ea7e997726dca972a205d99210. Physical iPhone UI is unverified.
+
+## Beta 0.1.53 OTA publication, November 16, 2026
+
+Mobile Chrome verified distinct detail pill colors and measured the corrected switch ball apex at y=161 and landing at y=308 in the 336-unit scene. The iPhone 17 Pro Simulator launched. All 338 tests passed. Commit ca5cf15bcf6e784b28637725bce0dfb4f99db04e is live on GitHub and Edith as build 159. IPA SHA-256 21af5afa8d767e4644a876de1ab2b6b59c346e9fa06154cf66f188a8008e0df1. Physical iPhone UI is unverified.

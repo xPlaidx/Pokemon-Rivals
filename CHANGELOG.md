@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.54 (Nov 16, 2026)
+
+- Switching Pokémon: the Poké Ball now flies in a medium arc, between the old low one and the last high one.
+- Pokémon details: each label is centered over its colored value pill.
+
 ## Beta 0.1.53 (Nov 16, 2026)
 
 - Raised the Poké Ball arc on battle send-outs and switches.

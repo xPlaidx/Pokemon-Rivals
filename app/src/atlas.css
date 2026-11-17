@@ -11791,9 +11791,9 @@ html body .app .wallet-heading > .hunt-header-toggle { align-self: flex-start; m
   display: grid;
   min-width: 0;
   align-content: start;
-  justify-items: start;
+  justify-items: center;
   gap: 4px;
-  text-align: start;
+  text-align: center;
 }
 .pokemon-detail-facts dt {
   color: var(--muted);

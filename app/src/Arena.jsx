@@ -680,8 +680,9 @@ export default function Arena({
               .setDisplaySize(36, 36)
               .setDepth(6)
               .setAlpha(0);
-            const flight = trainer ? 380 : 340;
-            const arcHeight = mine ? 126 : 92;
+            // A switch has no trainer, so the ball is lobbed in a higher, slower arc than a trainer's throw.
+            const flight = trainer ? 380 : 450;
+            const arcHeight = trainer ? (mine ? 126 : 92) : mine ? 178 : 141;
             this.tweens.addCounter({
               from: 0,
               to: 1,
