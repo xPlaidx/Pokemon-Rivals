@@ -646,6 +646,7 @@ export default function Arena({
           else {
             a.setVisible(false);
             const launch = recallDelay + (trainer ? release : 0);
+            this.time.delayedCall(launch, () => playBattleEffect("se_ball_throw"));
             if (trainer) {
               ref.current.dataset.trainerSendout = who;
               // Every beat is measured from the same start as the ball (after any recall), so the arm,
@@ -669,39 +670,39 @@ export default function Arena({
                 },
               });
             }
-            const endX = a.x + (mine ? 24 : -10),
-              endY = Math.min(a.y - 26, this.scale.gameSize.height - 28);
-            let startX = trainer ? (mine ? 291 : 495) : mine ? -24 : 744,
-              startY = trainer ? (mine ? 231 : 130) : endY - 42;
-            const handDx = trainer ? startX - trainer.x : 0,
-              handDy = trainer ? startY - trainer.y : 0;
+            let startX = trainer ? (mine ? 291 : 495) : mine ? -30 : 750,
+              startY = trainer ? (mine ? 231 : 130) : 280;
+            const
+              endX = a.x + (mine ? 24 : -10),
+              endY = a.y - 26;
+            const handDx = startX - (trainer ? trainer.x : 0), handDy = startY - (trainer ? trainer.y : 0);
             const ball = this.add
               .image(startX, startY, "poke-ball")
               .setDisplaySize(36, 36)
               .setDepth(6)
               .setAlpha(0);
-            // A switch has no trainer, so the ball is lobbed in a higher, slower arc than a trainer's throw.
-            const flight = trainer ? 380 : 400;
-            const arcHeight = trainer ? (mine ? 126 : 92) : mine ? 150 : 118;
+            // The cartridge ball goes only a little up (the hand is already high), then falls like a dropped ball onto the
+            // spot where the Pokémon will stand, turning slowly as it drops.
+            const flight = 380;
             this.tweens.addCounter({
               from: 0,
               to: 1,
               delay: launch,
               duration: flight,
               onStart: () => {
-                if (trainer?.active) {
-                  startX = trainer.x + handDx;
-                  startY = trainer.y + handDy;
-                }
+                // The ball leaves from wherever the hand is now, since the trainer is already sliding off.
+                if (trainer?.active) { startX = trainer.x + handDx; startY = trainer.y + handDy; }
                 ball.setPosition(startX, startY).setAlpha(1);
-                playBattleEffect("se_ball_throw");
               },
               onUpdate: (t) => {
-                const f = t.getValue();
-                const y =
-                  startY + (endY - startY) * f - Math.sin(Math.PI * f) * arcHeight;
-                ball.setPosition(startX + (endX - startX) * f, y);
-                if (trainer) ball.setAngle(f * 270);
+                const f = t.getValue(),
+                  kick = -(endY - startY) * 1.1;
+                ball.setPosition(
+                  startX + (endX - startX) * f,
+                  // Constant gravity with a small upward push: peaks early (about a quarter of the way), then speeds up.
+                  startY + (endY - startY - kick) * f * f + kick * f,
+                );
+                ball.setAngle(f * 270);
               },
               onComplete: () => {
                 ball.destroy();

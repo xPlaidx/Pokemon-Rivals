@@ -3,6 +3,13 @@
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
   {
+    version: "0.1.56",
+    items: [
+      "Poké Ball throws are back to the original arc and speed, for trainer send-outs and Pokémon switches.",
+      "Pokémon details: the facts are ordered Nature, Ability, Experience, Trainer, Height, Weight.",
+    ],
+  },
+  {
     version: "0.1.55",
     items: [
       "Switching Pokémon: the Poké Ball flies in a lower arc than 0.1.54.",

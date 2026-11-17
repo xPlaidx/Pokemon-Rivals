@@ -116,10 +116,16 @@ export function PokemonValues({
       )}
       <dl className="pokemon-detail-facts">
         {[
-          // A traded Pokémon keeps its first trainer's name (c.ot).
-          ["Trainer", c.ot || owner],
           ["Nature", c.nature],
           ["Ability", c.ability],
+          [
+            "Experience",
+            c.level === 100 ? "Max level" : `${c.xp} / ${experienceNeeded(c)}`,
+          ],
+          // A traded Pokémon keeps its first trainer's name (c.ot).
+          ["Trainer", c.ot || owner],
+          ["Height", `${c.height} m`],
+          ["Weight", `${c.weight} kg`],
           // Pokérus (Emerald): shown while infected and after; either way it doubles the EVs it gains.
           ...(c.pokerus
             ? [
@@ -134,12 +140,6 @@ export function PokemonValues({
           ...(!onHeldItem
             ? [["Held item", ITEMS[c.heldItem]?.name || "None"]]
             : []),
-          [
-            "Experience",
-            c.level === 100 ? "Max level" : `${c.xp} / ${experienceNeeded(c)}`,
-          ],
-          ["Height", `${c.height} m`],
-          ["Weight", `${c.weight} kg`],
         ].map(([label, value]) => (
           <div key={label} data-fact={label}>
             <dt>{label}</dt>
