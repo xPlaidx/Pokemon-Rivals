@@ -11791,9 +11791,9 @@ html body .app .wallet-heading > .hunt-header-toggle { align-self: flex-start; m
   display: grid;
   min-width: 0;
   align-content: start;
-  justify-items: center;
+  justify-items: start;
   gap: 4px;
-  text-align: center;
+  text-align: start;
 }
 .pokemon-detail-facts dt {
   color: var(--muted);
@@ -11803,16 +11803,16 @@ html body .app .wallet-heading > .hunt-header-toggle { align-self: flex-start; m
 .pokemon-detail-facts dd {
   box-sizing: border-box;
   display: grid;
-  place-items: center;
-  min-height: 34px;
+  align-items: center;
+  min-height: 30px;
   max-width: 100%;
   margin: 0;
-  padding: 6px 13px;
+  padding: 5px 10px;
   border: 1px solid color-mix(in srgb, var(--accent) 46%, var(--line));
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 24%, var(--well));
   color: var(--text);
-  font-size: .9rem;
+  font-size: .7rem;
   font-weight: 700;
   overflow-wrap: anywhere;
 }

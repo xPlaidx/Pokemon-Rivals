@@ -587,3 +587,7 @@ The 200 ms battle music fade starts at navigation. Mobile Chrome verified Web Au
 ## Beta 0.1.44 OTA publication, November 16, 2026
 
 Mobile Chrome verified the clipped search transition with a stable toggle and list, repeat Hunt toggle with chain confirmation, and wallet alignment at 320 px and 393 px. All 334 release tests passed. GitHub and Edith serve build 150 from commit 1914a34c88918da912aa3abda3d96d3cd1376ea0. GitHub’s IPA digest matches SHA-256 a9d8d0e81202ee36327a0cd0c28c2038e17620663b4d888a62564d30272ccd67. Edith’s staged manifest and IPA passed probes, and the live feed reports build 150. Physical iPhone UI is unverified.
+
+## Beta 0.1.51 OTA publication, November 16, 2026
+
+Mobile Chrome verified the two-column facts grid at 320 px and 393 px and completed initial and switch send-outs without the ring asset. The iPhone 17 Pro Simulator launched. All 338 release tests passed. GitHub and Edith serve build 157 from commit a7390a60abda02983e7c6cf9b4d6ace143cbb433. The published IPA SHA-256 is c646dcd9c06d0ba7b0a581addaedd7ddbd008ecb86f3b0b2e2d6e19884db4270. Physical iPhone UI is unverified.

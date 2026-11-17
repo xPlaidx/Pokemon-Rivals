@@ -646,7 +646,6 @@ export default function Arena({
           else {
             a.setVisible(false);
             const launch = recallDelay + (trainer ? release : 0);
-            if (trainer) this.time.delayedCall(launch, () => playBattleEffect("se_ball_throw"));
             if (trainer) {
               ref.current.dataset.trainerSendout = who;
               // Every beat is measured from the same start as the ball (after any recall), so the arm,
@@ -670,45 +669,39 @@ export default function Arena({
                 },
               });
             }
-            let startX = trainer ? (mine ? 291 : 495) : mine ? -30 : 750,
-              startY = trainer ? (mine ? 231 : 130) : 280;
-            const
-              endX = a.x + (mine ? 24 : -10),
+            const endX = a.x + (mine ? 24 : -10),
               endY = a.y - 26;
-            const handDx = startX - (trainer ? trainer.x : 0), handDy = startY - (trainer ? trainer.y : 0);
-            // A switch has no trainer on screen: the ball would pop up at the screen's edge and spin like a
-            // loading circle, so the new Pokémon simply grows out right after the recall.
-            if (!trainer) {
-              this.time.delayedCall(launch + 120, reveal);
-              settle = launch + 120 + (mon.shiny ? 1100 : 560);
-            } else {
+            let startX = trainer ? (mine ? 291 : 495) : mine ? -24 : 744,
+              startY = trainer ? (mine ? 231 : 130) : endY + 38;
+            const handDx = trainer ? startX - trainer.x : 0,
+              handDy = trainer ? startY - trainer.y : 0;
             const ball = this.add
               .image(startX, startY, "poke-ball")
               .setDisplaySize(36, 36)
               .setDepth(6)
               .setAlpha(0);
-            // The cartridge ball goes only a little up (the hand is already high), then falls like a dropped ball onto the
-            // spot where the Pokémon will stand, turning slowly as it drops.
-            const flight = 380;
+            const flight = trainer ? 380 : 300;
             this.tweens.addCounter({
               from: 0,
               to: 1,
               delay: launch,
               duration: flight,
               onStart: () => {
-                // The ball leaves from wherever the hand is now, since the trainer is already sliding off.
-                if (trainer?.active) { startX = trainer.x + handDx; startY = trainer.y + handDy; }
+                if (trainer?.active) {
+                  startX = trainer.x + handDx;
+                  startY = trainer.y + handDy;
+                }
                 ball.setPosition(startX, startY).setAlpha(1);
+                playBattleEffect("se_ball_throw");
               },
               onUpdate: (t) => {
-                const f = t.getValue(),
-                  kick = -(endY - startY) * 1.1;
-                ball.setPosition(
-                  startX + (endX - startX) * f,
-                  // Constant gravity with a small upward push: peaks early (about a quarter of the way), then speeds up.
-                  startY + (endY - startY - kick) * f * f + kick * f,
-                );
-                ball.setAngle(f * 270);
+                const f = t.getValue();
+                const rise = -(endY - startY) * 1.1;
+                const y = trainer
+                  ? startY + (endY - startY - rise) * f * f + rise * f
+                  : startY + (endY - startY) * f - Math.sin(Math.PI * f) * 62;
+                ball.setPosition(startX + (endX - startX) * f, y);
+                if (trainer) ball.setAngle(f * 270);
               },
               onComplete: () => {
                 ball.destroy();
@@ -716,7 +709,6 @@ export default function Arena({
               },
             });
             settle = launch + flight + (mon.shiny ? 1100 : 560);
-            }
           }
           this.complete(
             this.reduced
