@@ -3,10 +3,11 @@
 // here so the rules are the same everywhere:
 // - Ultra Balls only work once Oak's Ultra Ball research is done, so until then
 //   they arrive as two Great Balls each instead of sitting unusable.
-// - Tickets never go above the 10 you can hold; every other stack stops at 99.
+// - Tickets never go above the 10 you can hold; every other stack stops at 999.
 // - Whatever does not fit is not lost: it is paid out in Pokédollars at the Poké
 //   Mart sell price (half its price), as if you had sold it.
 // - `money` pays Pokédollars (capped at ₽999,999).
+import { STACK_MAX } from "./stack.js";
 import { projectReady } from "./items.js";
 import { rewardEgg, ensureEggState } from "./eggs.js";
 import { sellPrice } from "./mart-data.js";
@@ -47,14 +48,14 @@ export function grantRewards(p, rewards = {}) {
     p.research = (p.research || 0) + rewards.research;
     put("research", rewards.research);
   }
-  if (rewards.balls) fill("balls", "balls", rewards.balls, 99);
+  if (rewards.balls) fill("balls", "balls", rewards.balls, STACK_MAX);
   let great = rewards.great || 0;
   if (rewards.ultra) {
-    if (ultraUsable(p)) fill("ultra", "ultra", rewards.ultra, 99);
+    if (ultraUsable(p)) fill("ultra", "ultra", rewards.ultra, STACK_MAX);
     else great += rewards.ultra * 2;
   }
-  if (great) fill("great", "great", great, 99);
-  if (rewards.master) fill("master", "master", rewards.master, 99);
+  if (great) fill("great", "great", great, STACK_MAX);
+  if (rewards.master) fill("master", "master", rewards.master, STACK_MAX);
   if (rewards.tickets) fill("tickets", "tickets", rewards.tickets, 10);
   for (const [id, n] of Object.entries(rewards.items || {})) {
     // A region's items are never given before that region is open.
@@ -64,7 +65,7 @@ export function grantRewards(p, rewards = {}) {
       p.items[id] = 1; // a charm is only ever held once
       continue;
     }
-    const room = Math.max(0, 99 - (p.items[id] || 0)),
+    const room = Math.max(0, STACK_MAX - (p.items[id] || 0)),
       take = Math.min(n, room);
     p.items[id] = (p.items[id] || 0) + take;
     if (take) given.items = { ...(given.items || {}), [id]: (given.items?.[id] || 0) + take };

@@ -1,3 +1,4 @@
+import { STACK_MAX } from "./stack.js";
 import { gainExperience } from "./pokemon-growth.js";
 import { awayIds } from "./condition.js";
 import { speciesData } from "./game-data.js";
@@ -10,7 +11,7 @@ export function refresh(p) {
   if (elapsed > 0) {
     p.tickets = Math.min(10, p.tickets + elapsed * 2);
     // Daily gift of Poké Balls (once, however many days were missed).
-    p.balls = Math.min(99, (p.balls || 0) + DAILY_BALLS);
+    p.balls = Math.min(STACK_MAX, (p.balls || 0) + DAILY_BALLS);
     p.day = day();
   }
   return p;

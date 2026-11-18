@@ -1,5 +1,6 @@
 // The Poké Mart: buy with Pokédollars, sell for half price. Stock opens with Gym badges, Trainer level and
 // Oak's Lab projects (see mart-data.js). Also teaching TMs. Shared by the server and the guest client.
+import { STACK_MAX } from "./stack.js";
 import {
   MART,
   MART_SECTIONS,
@@ -44,7 +45,7 @@ const FIELD = {
 export function ownedCount(p, id) {
   return FIELD[id] ? p[FIELD[id]] || 0 : p.items?.[id] || 0;
 }
-const capOf = (id) => (id === "ticket" ? 10 : 99);
+const capOf = (id) => (id === "ticket" ? 10 : STACK_MAX);
 
 // Why an item is not on sale yet (null when it is), e.g. "Badge 3", "Trainer Lv. 10", "Oak: Ultra Ball research".
 export function martLock(p, id) {
@@ -65,11 +66,11 @@ export function martLimit(p, id) {
     if (projectReady(p, project)) limit = Math.max(limit, boosted);
   return limit;
 }
-// How many more can be bought this day/week (99 when there is no limit).
+// How many more can be bought this day/week (the stack limit when there is none).
 export function martRemaining(p, id, now = Date.now()) {
   const e = MART[id];
   if (!e) return 0;
-  if (!e.limit) return 99;
+  if (!e.limit) return STACK_MAX;
   return Math.max(
     0,
     martLimit(p, id) - (p.mart?.bought?.[periodKey(id, e, now)] || 0),
@@ -104,12 +105,12 @@ export function martView(p, now = Date.now()) {
         lock: martLock(p, id),
         owned: ownedCount(p, id),
         remaining: martRemaining(p, id, now),
-        limit: e.limit ? `${martLimit(p, id)} a ${e.period}` : null,
+        limit: e.limit ? `${martLimit(p, id)}/${e.period}` : null, // e.g. "3/day", shown beside the name
       })),
   }));
 }
 export function buyItem(p, id, quantity = 1, now = Date.now()) {
-  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99)
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > STACK_MAX)
     throw Error("Choose a quantity between 1 and 99.");
   ensureItems(p);
   const e = MART[id];
@@ -126,7 +127,7 @@ export function buyItem(p, id, quantity = 1, now = Date.now()) {
     throw Error(
       id === "ticket"
         ? "You can hold at most 10 tickets."
-        : "You can carry at most 99 of an item.",
+        : `You can carry at most ${STACK_MAX} of an item.`,
     );
   // Simulated (test) saves shop for free, like their unlimited tickets.
   if (!p.simulated || p.finiteSupplies) spendMoney(p, e.price * quantity);
@@ -134,7 +135,7 @@ export function buyItem(p, id, quantity = 1, now = Date.now()) {
   else p.items[id] = ownedCount(p, id) + quantity;
   // Gen 3: buy 10 or more Poké Balls at once and the clerk adds a Premier Ball.
   let premier = 0;
-  if (id === "basic" && quantity >= 10 && (p.items.premierball || 0) < 99) {
+  if (id === "basic" && quantity >= 10 && (p.items.premierball || 0) < STACK_MAX) {
     p.items.premierball = (p.items.premierball || 0) + 1;
     premier = 1;
   }
@@ -158,7 +159,7 @@ export function buyItem(p, id, quantity = 1, now = Date.now()) {
 export const sellable = (id) =>
   sellPrice(id) > 0 && id !== "ticket" && ITEMS[id]?.kind !== "charm";
 export function sellItem(p, id, quantity = 1) {
-  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99)
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > STACK_MAX)
     throw Error("Choose a quantity between 1 and 99.");
   ensureItems(p);
   if (!sellable(id)) throw Error("That can't be sold.");
@@ -218,7 +219,7 @@ export const TM_FIND_ODDS = { active: 60, idle: 90 };
 export function findTM(p, rand, idle = false) {
   if (rand(idle ? TM_FIND_ODDS.idle : TM_FIND_ODDS.active) !== 0) return null;
   const open = TMS.map(([n]) => tmId(n)).filter(
-    (id) => !martLock(p, id) && (p.items?.[id] || 0) < 99,
+    (id) => !martLock(p, id) && (p.items?.[id] || 0) < STACK_MAX,
   );
   if (!open.length) return null;
   const id = open[rand(open.length)];

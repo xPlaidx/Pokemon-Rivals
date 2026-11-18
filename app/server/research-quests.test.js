@@ -5,7 +5,6 @@ import {
   recordResearch,
   claimResearch,
   questGoals,
-  claimPermit,
   consumePermit,
   permitStatus,
   legendaryGoals,
@@ -72,16 +71,13 @@ test("UTC daily/Monday resets preserve permanent investigations and permits; rew
       ),
     /already/,
   );
-  p.quests.legends.zapdos.permits = 2;
   const next = monday + 86400000;
   ensureResearch(p, next);
   assert.equal(p.quests.daily.stats.defeats, 0);
   assert.equal(p.quests.weekly.stats.defeats, 1);
-  assert.equal(p.quests.legends.zapdos.permits, 2);
   ensureResearch(p, monday + 7 * 86400000);
   assert.equal(p.quests.weekly.stats.defeats, 0);
   assert.equal(p.quests.totals.defeats, 1);
-  assert.equal(p.quests.legends.zapdos.permits, 2);
   assert.throws(
     () =>
       claimResearch(p, { period: "daily", id: "explore", key: "old" }, next),
@@ -94,36 +90,26 @@ test("legendary investigations count idle results per encounter but visits once 
     event(p, "power-plant", "one-idle-session", false);
   assert.equal(p.quests.legends.zapdos.progress.visits, 1);
   assert.equal(p.quests.legends.zapdos.progress.typedDefeats, 15);
-  assert.throws(() => claimPermit(p, "zapdos", monday), /investigation/);
+  assert.throws(() => consumePermit(p, "zapdos", monday), /investigation/);
   event(p, "power-plant", "second-session", false);
   event(p, "power-plant", "active-session", true);
-  // Finishing the investigation unlocks permit research but gives no permit.
+  // Finishing the investigation unlocks the research; no permit is involved.
   assert.equal(p.quests.legends.zapdos.firstClaimed, true);
-  assert.equal(p.quests.legends.zapdos.permits, 0);
-  assert.throws(() => claimPermit(p, "zapdos", monday), /objectives/);
+  assert.throws(() => consumePermit(p, "zapdos", monday), /objectives/);
   retryReady(p, monday);
   const research = p.research;
-  claimPermit(p, "zapdos", monday);
-  assert.equal(p.quests.legends.zapdos.permits, 1);
-  assert.equal(p.research, research);
   consumePermit(p, "zapdos", monday);
+  assert.equal(p.research, research);
   assert.equal(p.tickets, 6);
-  assert.equal(p.quests.legends.zapdos.permits, 0);
 });
 test("failed legendary retries require a full 24 hours; each legendary can be caught only once", () => {
   const p = player();
   birdReady(p);
   retryReady(p, monday);
-  claimPermit(p, "zapdos", monday);
   consumePermit(p, "zapdos", monday);
   retryReady(p, monday);
   assert.match(permitStatus(p, "zapdos", monday + 86400000 - 1), /24 hours/);
-  claimPermit(p, "zapdos", monday + 86400000);
-  assert.equal(p.quests.legends.zapdos.permits, 1);
-  assert.match(
-    permitStatus(p, "zapdos", monday + 86400000),
-    /already hold a permit/,
-  );
+  assert.equal(permitStatus(p, "zapdos", monday + 86400000), null);
   consumePermit(p, "zapdos", monday + 86400000);
   recordResearch(
     p,
@@ -144,7 +130,6 @@ test("failed legendary retries require a full 24 hours; each legendary can be ca
     permitStatus(p, "zapdos", monday + 14 * 86400000),
     /only one of each legendary/,
   );
-  p.quests.legends.zapdos.permits = 1;
   assert.throws(
     () => consumePermit(p, "zapdos", monday + 14 * 86400000),
     /already caught/,
@@ -204,7 +189,6 @@ test("Mewtwo and Mew keep permanent exploration, collection and legendary milest
   assert.match(permitStatus(p, "mewtwo", monday), /objectives/);
   retryReady(p, monday, "cerulean-cave");
   assert.equal(permitStatus(p, "mewtwo", monday), null);
-  claimPermit(p, "mewtwo", monday);
   assert.equal(p.quests.legends.mew.discovered, true);
   assert.ok(legendaryGoals(p, "mew", monday).some((g) => g.value < g.target));
   p.quests.caughtLegends = ["articuno", "zapdos", "moltres"];
@@ -212,10 +196,7 @@ test("Mewtwo and Mew keep permanent exploration, collection and legendary milest
   assert.equal(p.quests.legends.mew.firstClaimed, true);
   retryReady(p, monday, "pallet-town");
   assert.equal(permitStatus(p, "mew", monday), null);
-  claimPermit(p, "mew", monday);
   ensureResearch(p, monday + 30 * 86400000);
-  assert.equal(p.quests.legends.mew.permits, 1);
-  assert.equal(p.quests.legends.mewtwo.permits, 1);
 });
 test("guest legendary battles consume a permit/ticket, restore offline and never add a second legendary", () => {
   let raw;
@@ -224,8 +205,10 @@ test("guest legendary battles consume a permit/ticket, restore offline and never
   client.start("Bulbasaur");
   client.api("me");
   const data = JSON.parse(raw);
-  data.player.quests.legends.zapdos.permits = 1;
   data.player.quests.legends.zapdos.discovered = true;
+  data.player.quests.legends.zapdos.firstClaimed = true;
+  data.player.quests.legends.zapdos.progress = { typedDefeats: 5, visits: 2, activeClears: 1, lastExpedition: "qa" };
+  data.player.badges = ["boulder","cascade","thunder","rainbow","soul","marsh","volcano","earth"];
   data.player.party.push({
     id: "old-zapdos",
     species: "Zapdos",
@@ -242,7 +225,6 @@ test("guest legendary battles consume a permit/ticket, restore offline and never
   assert.equal(start.battle.opponent.species, "Zapdos");
   assert.equal(start.battle.opponent.level, 50);
   assert.equal(start.player.tickets, 6);
-  assert.equal(start.player.quests.legends.zapdos.permits, 0);
   const restored = createGuestClient(store);
   assert.equal(restored.api("battle").opponent.species, "Zapdos");
   const original = crypto.getRandomValues;
@@ -264,7 +246,7 @@ test("guest legendary battles consume a permit/ticket, restore offline and never
   }
   assert.throws(
     () => restored.api("quests/encounter", { id: "zapdos" }),
-    /permit/,
+    /already caught|24 hours|research/,
   );
 });
 
@@ -276,7 +258,7 @@ test("permit research needs Gym badges: an extra objective and a clear message u
   assert.match(goals[0].text, /Earn 6 Gym badges/);
   assert.equal(goals[0].value, 3);
   assert.match(permitStatus(p, "zapdos", monday), /Earn 6 Gym badges/);
-  assert.throws(() => claimPermit(p, "zapdos", monday), /Earn 6 Gym badges/);
+  assert.throws(() => consumePermit(p, "zapdos", monday), /Earn 6 Gym badges/);
   p.badges = ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh"];
   assert.doesNotMatch(permitStatus(p, "zapdos", monday) || "", /Gym badges/);
   // A simulated account skips the gate.

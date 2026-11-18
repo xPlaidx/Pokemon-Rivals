@@ -1,3 +1,4 @@
+import { STACK_MAX } from "../shared/stack.js";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { martView, ownedCount, sellable, martName } from "../shared/mart.js";
@@ -192,13 +193,13 @@ export default function PokeMart({
       : [];
   // How many of an item can be bought right now, and why not when it's none.
   const buyable = (it) => {
-    const cap = it.id === "ticket" ? 10 : 99;
+    const cap = it.id === "ticket" ? 10 : STACK_MAX;
     const max = Math.max(
       0,
       Math.min(
         it.remaining,
         cap - it.owned,
-        unlimited ? 99 : Math.floor(money / it.price),
+        unlimited ? STACK_MAX : Math.floor(money / it.price),
       ),
     );
     const reason =
@@ -292,15 +293,14 @@ export default function PokeMart({
               >
                 <ItemIcon id={it.id} size={40} />
                 <div className="mart-row-text">
-                  <strong>{it.name}</strong>
+                  <strong>
+                    {it.name}
+                    {it.limit && <span className="mart-limit"> {it.limit}</span>}
+                  </strong>
                   <span className={`mart-price${poor ? " is-short" : ""}`}>
                     {formatMoney(it.price)}
                   </span>
-                  {(it.limit || reason) && (
-                    <small>
-                      {[it.limit, reason].filter(Boolean).join(" · ")}
-                    </small>
-                  )}
+                  {reason && <small>{reason}</small>}
                 </div>
                 <button
                   className="btn primary mart-buy"

@@ -104,7 +104,7 @@ test("Expedition logistics raises the daily ticket limit", () => {
   fund(p, "logistics");
   assert.equal(projectReady(p, "logistics"), true);
   assert.equal(martLimit(p, "ticket"), 5);
-  assert.equal(martRemaining(p, "basic", monday), 99, "balls have no daily limit; money is the limit");
+  assert.equal(martRemaining(p, "basic", monday), 999, "balls have no daily limit; money is the limit");
 });
 
 test("milestones are read from the save", () => {

@@ -33,7 +33,8 @@ export default function RewardChips({ reward }) {
         <li key={i} className="reward-chip" data-kind={c.kind} aria-label={`${c.amount} ${c.label}`.trim()} title={c.label}>
           {c.icon && <span className="reward-chip-icon">{c.icon}</span>}
           {c.amount && <b>{c.amount}</b>}
-          {(c.kind === "egg" || c.kind === "item" || c.kind === "perk") && <span className="reward-chip-name">{c.label}</span>}
+          {/* Items and eggs are shown by their picture alone (the name is the tooltip and the screen-reader label); only perks, which have no obvious picture, keep a name. */}
+          {c.kind === "perk" && <span className="reward-chip-name">{c.label}</span>}
         </li>
       ))}
     </ul>

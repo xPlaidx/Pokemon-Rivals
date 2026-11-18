@@ -84,6 +84,20 @@ function snapshotOf(node, key) {
     });
     for (const side of ["Top", "Right", "Bottom", "Left"])
       topbar.style["padding" + side] = bc["padding" + side];
+    // Rules such as ".page-home .topbar .header-avatar" stop matching once the
+    // clone sits in the peek layer, which made the avatar jump down. Freeze
+    // the layout properties those rules set.
+    const liveEls = bar.querySelectorAll("*"),
+      copyEls = topbar.querySelectorAll("*");
+    liveEls.forEach((el, i) => {
+      const cs = getComputedStyle(el),
+        c = copyEls[i];
+      if (!c) return;
+      for (const prop of ["alignItems", "alignSelf", "justifyContent", "marginTop", "marginBottom", "gap"])
+        c.style[prop] = cs[prop];
+    });
+    const rootCopy = topbar.style;
+    for (const prop of ["alignItems", "justifyContent", "gap"]) rootCopy[prop] = bc[prop];
   }
   const rect = node.getBoundingClientRect();
   return {

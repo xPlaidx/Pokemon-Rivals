@@ -41,13 +41,13 @@ test("Ultra Balls arrive as two Great Balls each until the Ultra Ball research i
   assert.deepEqual(shownRewards(p, { ultra: 3 }), { ultra: 3 });
 });
 
-test("grants respect caps: tickets stop at 10, stacks at 99", () => {
-  const p = ultraReady(player({ tickets: 9, balls: 98, ultra: 98 }));
-  grantRewards(p, { tickets: 3, balls: 5, ultra: 5, items: { rarecandy: 100 } });
+test("grants respect caps: tickets stop at 10, stacks at 999", () => {
+  const p = ultraReady(player({ tickets: 9, balls: 998, ultra: 998 }));
+  grantRewards(p, { tickets: 3, balls: 5, ultra: 5, items: { rarecandy: 1000 } });
   assert.equal(p.tickets, 10);
-  assert.equal(p.balls, 99);
-  assert.equal(p.ultra, 99);
-  assert.equal(p.items.rarecandy, 99);
+  assert.equal(p.balls, 999);
+  assert.equal(p.ultra, 999);
+  assert.equal(p.items.rarecandy, 999);
   grantRewards(p, { items: { shinycharm: 1 } });
   grantRewards(p, { items: { shinycharm: 1 } });
   assert.equal(p.items.shinycharm, 1);
@@ -151,16 +151,16 @@ test("anything that does not fit is paid out in Pokédollars at the Mart sell pr
   assert.equal(overflowValue("revive"), 750);
   assert.equal(overflowValue("master"), 0);
   assert.ok(overflowValue("maxrevive") > 0); // never sold, but not worthless
-  const p = ultraReady(player({ tickets: 9, balls: 97, ultra: 98, research: 100, money: 0 }));
-  p.items = { rarecandy: 98, revive: 99 };
+  const p = ultraReady(player({ tickets: 9, balls: 997, ultra: 998, research: 100, money: 0 }));
+  p.items = { rarecandy: 998, revive: 999 };
   const given = grantRewards(p, { tickets: 3, balls: 5, ultra: 4, items: { rarecandy: 3, revive: 2 } });
   // 2 tickets, 3 balls, 3 ultra, 2 candy, 2 revive did not fit
   const back = 2 * 750 + 3 * 100 + 3 * 600 + 2 * 2400 + 2 * 750;
   assert.equal(p.tickets, 10);
-  assert.equal(p.balls, 99);
-  assert.equal(p.ultra, 99);
-  assert.equal(p.items.rarecandy, 99);
-  assert.equal(p.items.revive, 99);
+  assert.equal(p.balls, 999);
+  assert.equal(p.ultra, 999);
+  assert.equal(p.items.rarecandy, 999);
+  assert.equal(p.items.revive, 999);
   assert.equal(p.research, 100, "research is untouched");
   assert.equal(p.money, back);
   assert.equal(given.money, back);
@@ -170,13 +170,13 @@ test("anything that does not fit is paid out in Pokédollars at the Mart sell pr
 test("overflow also covers battle drops and found items", async () => {
   const { awardItems } = await import("../shared/trainers.js");
   const { discoverItem } = await import("../shared/items.js");
-  const p = player({ balls: 98, great: 99, money: 0 });
+  const p = player({ balls: 998, great: 999, money: 0 });
   p.items = {};
   awardItems(p, () => 0, 30, false); // 2 balls, a Great Ball (rand 0)
-  assert.equal(p.balls, 99);
+  assert.equal(p.balls, 999);
   assert.ok(p.money >= 100 + 300); // 1 ball and 1 Great Ball did not fit
   const q = player({ money: 0 });
-  q.items = { potion: 99 };
+  q.items = { potion: 999 };
   const found = discoverItem(q, () => 0, false);
   assert.equal(found, null);
   assert.ok(q.money > 0, "a full stack is paid back");

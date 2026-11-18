@@ -70,7 +70,7 @@ test("Mart purchases apply bounded quantities and limits atomically at authorita
   assert.equal(p.items.fullheal, 3);
   assert.equal(p.money, 7900);
   assert.equal(p.research, 1000, "the Mart never touches research points");
-  for (const n of [0, -1, 1.2, 100, "3", NaN]) {
+  for (const n of [0, -1, 1.2, 1000, "3", NaN]) {
     const before = structuredClone(p);
     assert.throws(() => buyItem(p, "potion", n, 0));
     assert.deepEqual(p, before);
@@ -78,7 +78,7 @@ test("Mart purchases apply bounded quantities and limits atomically at authorita
   let before = structuredClone(p);
   assert.throws(() => buyItem(p, "rarecandy", 1, 0), /doesn't sell/);
   assert.deepEqual(p, before);
-  p.items.potion = 98;
+  p.items.potion = 998;
   before = structuredClone(p);
   assert.throws(() => buyItem(p, "potion", 2, 0));
   assert.deepEqual(p, before);

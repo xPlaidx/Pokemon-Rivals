@@ -1,3 +1,4 @@
+import { STACK_MAX } from "./stack.js";
 import {
   evolutionFor,
   evolvePokemon,
@@ -1007,13 +1008,13 @@ export function discoverItem(p, rand, idle = false, gate = null) {
   id ??= "potion";
   const count = id === "ultra" ? p.ultra : p.items[id] || 0;
   const reserved = id === "ultra" ? p.idleExpedition?.ultra || 0 : 0;
-  if (count + reserved >= 99) {
+  if (count + reserved >= STACK_MAX) {
     // The stack is full: the find is paid back as research at its exchange price.
     creditOverflow(p, id, 1);
     return null;
   }
-  if (id === "ultra") p.ultra = Math.min(99, count + 1);
-  else p.items[id] = Math.min(99, count + 1);
+  if (id === "ultra") p.ultra = Math.min(STACK_MAX, count + 1);
+  else p.items[id] = Math.min(STACK_MAX, count + 1);
   return id;
 }
 export function idleReserved(p, id) {
@@ -1040,11 +1041,11 @@ export function equipItem(p, id, item) {
   if (c.heldItem === item) return;
   if (item && (p.items[item] || 0) < 1)
     throw Error("You do not own that item.");
-  if (!p.simulated && c.heldItem && (p.items[c.heldItem] || 0) >= 99)
+  if (!p.simulated && c.heldItem && (p.items[c.heldItem] || 0) >= STACK_MAX)
     throw Error("Make room in your bag first.");
   if (item) p.items[item]--;
   if (c.heldItem)
-    p.items[c.heldItem] = Math.min(99, (p.items[c.heldItem] || 0) + 1);
+    p.items[c.heldItem] = Math.min(STACK_MAX, (p.items[c.heldItem] || 0) + 1);
   c.heldItem = item;
 }
 export function consumeHeld(p, b) {

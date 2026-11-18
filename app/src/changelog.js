@@ -2,6 +2,14 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.72", items: [
+    "Legendary quests no longer need permits. Finish a legendary's investigation and research, then challenge it with one expedition ticket; there is still only one of each to catch.",
+    "Item stacks now hold up to 999.",
+    "Quest and research rewards are shorter: items and eggs show just their sprite and amount.",
+    "The Poké Mart shows daily limits as a muted \"3/day\" beside the item name.",
+    "On the location screen the level cap is now a pill at the right end of the badge row, and the badge row shows just the badge icons.",
+    "Fixed the Research and Journal cards on Home so their headers line up, the Player picture jumping when swiping back to Home, and the screen flashing when tapping Expeditions."
+  ] },
   { version: "0.1.71", items: [
     "Hoenn special evolutions are ready: Wurmple’s fixed personality branch, Nincada and Shedinja, and Feebas’s Beauty evolution. Beauty Treats in the Mart provide Rivals’ item-based alternative to Pokéblocks.",
     "Hoenn families can hatch from eggs after the region opens. Sea Incense and Lax Incense enable Azurill and Wynaut breeding; legendary Pokémon cannot hatch or breed.",

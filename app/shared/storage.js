@@ -1,3 +1,4 @@
+import { STACK_MAX } from "./stack.js";
 import { daycareIds } from "./daycare.js";
 // Boxes are 6 wide and 4 tall, and every player starts with 30 of them.
 export const BOX_SIZE = 24;
@@ -156,10 +157,10 @@ export function releasePokemon(p, ids) {
   const returning = {};
   for (const c of mons) if (c.heldItem) returning[c.heldItem] = (returning[c.heldItem] || 0) + 1;
   for (const [item, count] of Object.entries(returning))
-    if (!p.simulated && (p.items[item] || 0) + count > 99)
+    if (!p.simulated && (p.items[item] || 0) + count > STACK_MAX)
       throw Error("Make room in your Bag for their held items first.");
   for (const c of mons)
-    if (c.heldItem) p.items[c.heldItem] = Math.min(99, (p.items[c.heldItem] || 0) + 1);
+    if (c.heldItem) p.items[c.heldItem] = Math.min(STACK_MAX, (p.items[c.heldItem] || 0) + 1);
   const gone = new Set(ids);
   p.party = p.party.filter((c) => !gone.has(c.id));
   p.teamIds = team;

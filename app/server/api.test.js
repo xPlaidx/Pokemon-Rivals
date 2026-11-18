@@ -534,14 +534,6 @@ test("persistent accounts, authoritative battles, private rentals and reward set
     .prepare("UPDATE users SET data=? WHERE name=?")
     .run(JSON.stringify(questPlayer), "Bobby");
   questDb.close();
-  const permit = await call("quests/permit", { id: "zapdos" }, resumed);
-  assert.equal(permit.status, 200);
-  assert.equal(permit.data.quests.legends.zapdos.permits, 1);
-  assert.equal(permit.data.research, questPlayer.research);
-  assert.equal(
-    (await call("quests/permit", { id: "zapdos" }, resumed)).status,
-    400,
-  );
   const legendary = await call(
     "quests/encounter",
     { id: "zapdos", species: "Mewtwo", level: 100 },
@@ -550,18 +542,12 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   assert.equal(legendary.status, 200);
   assert.equal(legendary.data.battle.opponent.species, "Zapdos");
   assert.equal(legendary.data.battle.opponent.level, 50);
-  assert.equal(legendary.data.player.quests.legends.zapdos.permits, 0);
   await stop();
   await start();
   const questSession = (await call("auth", { name: "Bobby", password })).data
     .token;
   const restoredLegendary = await call("battle", undefined, questSession);
   assert.equal(restoredLegendary.data.opponent.species, "Zapdos");
-  assert.equal(
-    (await call("me", undefined, questSession)).data.quests.legends.zapdos
-      .permits,
-    0,
-  );
   await call("flee", {}, questSession);
   assert.equal(
     (await call("quests/encounter", { id: "zapdos" }, questSession)).status,

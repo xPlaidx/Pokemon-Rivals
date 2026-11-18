@@ -36,7 +36,7 @@ test("release keeps the party, the Day Care and expeditions safe", () => {
   assert.throws(() => releasePokemon(league, ["b"]), /League run/);
   assert.doesNotThrow(() => releasePokemon(league, ["c"]));
   const full = player();
-  full.items.oranberry = 99;
+  full.items.oranberry = 999;
   assert.throws(() => releasePokemon(full, ["b"]), /Make room/);
   assert.equal(full.party.length, 4);
 });
@@ -44,11 +44,11 @@ test("release keeps the party, the Day Care and expeditions safe", () => {
 test("held items of the same kind are counted together against the Bag limit", () => {
   const p = player();
   p.party[2].heldItem = "oranberry";
-  p.items.oranberry = 98;
+  p.items.oranberry = 998;
   assert.throws(() => releasePokemon(p, ["b", "c"]), /Make room/);
-  assert.equal(p.items.oranberry, 98);
+  assert.equal(p.items.oranberry, 998);
   assert.equal(p.party.length, 4);
-  p.items.oranberry = 97;
+  p.items.oranberry = 997;
   releasePokemon(p, ["b", "c"]);
-  assert.equal(p.items.oranberry, 99);
+  assert.equal(p.items.oranberry, 999);
 });

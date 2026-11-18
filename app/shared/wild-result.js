@@ -1,3 +1,4 @@
+import { STACK_MAX } from "./stack.js";
 import { gainExperience } from "./pokemon-growth.js";
 import { speciesData } from "./game-data.js";
 import { gain } from "./economy.js";
@@ -102,7 +103,7 @@ export function settleWildResult(p, e, rand) {
     findTM(p, rand); // a small chance of a TM the player can already buy
     // A small trickle of Poké Balls from active wins.
     if (rand(3) === 0 && spendBudget(p, "balls"))
-      p.balls = Math.min(99, (p.balls || 0) + 1);
+      p.balls = Math.min(STACK_MAX, (p.balls || 0) + 1);
   }
   breakChain(p);
   p.encounter = null;

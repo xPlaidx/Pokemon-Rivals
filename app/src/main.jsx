@@ -2709,20 +2709,6 @@ function App() {
                     })
                   }
                   onClaimAll={claimReadyQuests}
-                  onPermit={(id) =>
-                    run(async () => {
-                      const next = await api("quests/permit", { id });
-                      setP(next);
-                      showRewards(
-                        p,
-                        next,
-                        "Research permit earned",
-                        ["1 research encounter permit"],
-                        null,
-                        [{ species: LEGENDARIES.find((l) => l.id === id)?.species }],
-                      );
-                    })
-                  }
                   onSimulate={(body) =>
                     run(async () => setP(await api("quests/simulate", body)))
                   }
@@ -4391,19 +4377,19 @@ function App() {
               const onDetail = page === "pokemon-detail" && pokemonBack === "collection";
               if (page === id) {
                 if (id === "mart") { setMartReturn(null); setMartSection("all"); }
-                // Tapping the tab you are already on goes back to its root.
+                // Tapping the tab you are already on goes back to its root. A page that is already at its root only
+                // scrolls to the top: rebuilding it for nothing showed as a flash (Expeditions did this on every tap).
+                const atRoot = id === "explore" && !tabMemory.current.explore && !lastExpeditionArea;
                 delete tabMemory.current[id];
                 if (id === "explore") setLastExpeditionArea(null);
-                setTabReset((value) => value + 1);
+                if (!atRoot) setTabReset((value) => value + 1);
                 window.scrollTo({ top: 0, behavior: "smooth" });
                 return;
               }
               if (onDetail && id !== "collection" && selected)
                 tabMemory.current.collection = { selected };
-              if (id === "explore") {
-                setLastExpeditionArea(null);
-                if (!tabMemory.current.explore) setTabReset((value) => value + 1);
-              }
+              // Coming from another tab, Expeditions mounts fresh anyway: no second rebuild (the key bump caused a flash).
+              if (id === "explore") setLastExpeditionArea(null);
               if (id === "mart") {
                 if (!!p.encounter || (activeBattle && !activeBattle.ended)) {
                   setEncounterBlock(true);

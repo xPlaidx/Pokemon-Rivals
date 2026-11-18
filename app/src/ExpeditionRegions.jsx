@@ -141,15 +141,20 @@ function waitText(ms) {
 // The eight Kanto Gym badges, dark until earned.
 function BadgeCase({ player, region = "kanto" }) {
   const all = regionBadges(region),
-    have = (player?.badges || []).filter((id) => all.some((b) => b.id === id));
+    have = (player?.badges || []).filter((id) => all.some((b) => b.id === id)),
+    cap = levelCapIn(player, region);
   return (
     <section className="badge-case" aria-label={`Gym badges, ${have.length} of ${all.length}`}>
-      <strong>Badges {have.length}/{all.length}</strong>
-      <span>
+      <span className="badge-icons">
         {all.map((b) => (
           <BadgeIcon key={b.id} id={b.id} earned={have.includes(b.id)} size={26} />
         ))}
       </span>
+      {cap < 100 && (
+        <span className="badge-cap" role="status" aria-label={`Level cap ${cap}`}>
+          Lv. cap <strong>{cap}</strong>
+        </span>
+      )}
     </section>
   );
 }
@@ -489,7 +494,10 @@ export default function ExpeditionRegions({
       </div>
     </section>
   );
-  const placesHere = areasOf(region || "kanto"),
+  // Towns with no wild Pokémon (Littleroot, Azalea...) stay out of the list for now.
+  const placesHere = areasOf(region || "kanto").filter(
+      (a) => !(a.kind === "City / town" && !Object.values(a.tables || {}).flat().length),
+    ),
     regionName = expeditionRegions.find((r) => r.id === (region || "kanto"))?.name || "Kanto";
   // Going out with team members above the region's level cap asks first.
   const [capGo, setCapGo] = useState(null);
@@ -1061,7 +1069,6 @@ export default function ExpeditionRegions({
       {heading(regionName, "Back to Regions")}
       {resumeBanner}
       <BadgeCase player={player} region={region || "kanto"} />
-      <CapBanner player={player} region={region || "kanto"} />
       <div className="location-filters">
         <label className="area-search">
           <span className="sr-only">Find a location</span>

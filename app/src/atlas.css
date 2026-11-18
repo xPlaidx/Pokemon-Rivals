@@ -11935,3 +11935,22 @@ html body .modal.cap-popup .btn.danger:disabled { opacity: .5; }
 /* Day Care: the first slot is the male's, the second the female's. */
 .daycare-role { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
 .daycare-slot .gender-icon { width: 14px; height: 14px; vertical-align: -2px; }
+
+/* The Mart's daily or weekly limit sits beside the item name, muted ("3/day"). */
+.mart-row-text strong .mart-limit { color: var(--muted); font-weight: 500; font-size: .78rem; margin-left: 2px; }
+
+/* Research and Journal cards: identical header rows. The icon, title and
+   chevron sit on fixed tracks so the chevrons line up at the card edge and
+   the new-dot sits on the same line as the title. */
+.home-pair .home-card-label {
+  grid-template-columns: 20px minmax(0, 1fr) 16px;
+  align-items: center;
+}
+.home-pair .home-card-label .home-disclosure { justify-self: end; }
+.home-pair .research-summary .card-new-dot,
+.home-pair .home-quests-link .card-new-dot { top: 16px; right: 40px; }
+
+/* Badge row: icons on the left, the level cap as a pill on the right. */
+.badge-case > .badge-icons { flex: 1 1 auto; justify-content: flex-start; }
+.badge-case .badge-cap { flex: none; display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: .78rem; color: var(--muted); background: color-mix(in srgb, var(--accent, #5aa9ff) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent, #5aa9ff) 35%, transparent); white-space: nowrap; }
+.badge-case .badge-cap strong { color: var(--text, inherit); font-size: .9rem; font-variant-numeric: tabular-nums; }

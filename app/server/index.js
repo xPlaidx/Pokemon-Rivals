@@ -54,7 +54,6 @@ import {
   ensureResearch,
   recordResearch,
   claimResearch,
-  claimPermit,
   validateLegendary,
   consumePermit,
 } from "../shared/research-quests.js";
@@ -1215,14 +1214,13 @@ app.post("/api/idle/ack", (req, res) => {
     fail(res, 400, error.message);
   }
 });
-for (const action of ["claim", "permit"])
+for (const action of ["claim"])
   app.post(`/api/quests/${action}`, (req, res) => {
     const p = req.p;
     if (activeBattle(p.name) && !activeBattle(p.name).ended)
       return fail(res, 409, "Finish your battle before claiming research.");
     try {
-      if (action === "claim") claimResearch(p, req.body);
-      else claimPermit(p, req.body.id);
+      claimResearch(p, req.body);
       save(p);
       res.json(player(p));
     } catch (error) {

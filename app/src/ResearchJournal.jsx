@@ -90,7 +90,6 @@ export default function ResearchJournal({
   onBlocked,
   onClaim,
   onClaimAll,
-  onPermit,
   onEncounter,
   onSimulate,
   freshQuests = [],
@@ -121,7 +120,7 @@ export default function ResearchJournal({
         !permitStatus(p, l.id),
     ).length,
   };
-  // Everything Claim All will collect (legendary permits are earned separately).
+  // Everything Claim All will collect (legendary challenges are separate).
   // A chain can have several steps ready at once (they are claimed in order).
   const readyTotal = claimable.daily + claimable.weekly;
   return (
@@ -226,8 +225,8 @@ export default function ResearchJournal({
       ) : (
         <>
           <p className="research-reset">
-            Finish an investigation, then its permit research, to earn a
-            permit. There is only one of each legendary to catch.
+            Finish an investigation, then its research, and you can challenge
+            the legendary. There is only one of each to catch.
           </p>
           {LEGENDARIES.map((l) => {
             const s = q.legends[l.id],
@@ -259,7 +258,7 @@ export default function ResearchJournal({
                   <>
                     <h3>
                       {s.firstClaimed
-                        ? "Permit research"
+                        ? "Research objectives"
                         : "Investigation objectives"}
                     </h3>
                     {goals.map((g, i) => (
@@ -267,7 +266,7 @@ export default function ResearchJournal({
                     ))}
                     {s.firstClaimed && s.attempts > 0 && !s.caughtCount && (
                       <p className="small muted">
-                        Retry permits open 24h after a failed attempt.
+                        Retries open 24h after a failed attempt.
                       </p>
                     )}
                     {s.firstClaimed && status && (
@@ -275,19 +274,9 @@ export default function ResearchJournal({
                     )}
                   </>
                 )}
-                <div className="legendary-permit">
-                  <strong>Permits: {s.permits}/1</strong>
-                  {s.caughtCount > 0 && <span>Caught</span>}
-                </div>
-                {s.discovered && s.firstClaimed && (
-                  <div className="research-actions">
-                    <button
-                      className={`btn secondary${!busy && !status ? " claim-ready" : ""}`}
-                      disabled={busy || !!status}
-                      onClick={() => (blocked ? onBlocked?.() : onPermit(l.id))}
-                    >
-                      Earn permit
-                    </button>
+                {s.caughtCount > 0 && (
+                  <div className="legendary-permit">
+                    <span>Caught</span>
                   </div>
                 )}
                 {p.simulated && (
@@ -303,10 +292,10 @@ export default function ResearchJournal({
                 )}
                 <button
                   className="btn primary"
-                  disabled={busy || !s.permits || !p.tickets}
+                  disabled={busy || !!status || !p.tickets}
                   onClick={() => (blocked ? onBlocked?.() : onEncounter(l.id))}
                 >
-                  Challenge {l.species} · 1 permit + 1 ticket
+                  Challenge {l.species} · 1 ticket
                 </button>
               </article>
             );

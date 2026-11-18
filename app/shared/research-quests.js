@@ -952,8 +952,6 @@ export function permitStatus(p, id, now = Date.now()) {
   // Like the cartridge, there is exactly one of each legendary to catch.
   if (s.caughtCount > 0 || q.caughtLegends.includes(id))
     return "Caught. There is only one of each legendary.";
-  if (s.permits >= 1)
-    return "You already hold a permit. Use it before earning another.";
   if (!s.firstClaimed) return "Complete the investigation first.";
   if (
     s.firstClaimed &&
@@ -970,24 +968,15 @@ export function permitStatus(p, id, now = Date.now()) {
     return "Complete the permit research objectives.";
   return null;
 }
-export function claimPermit(p, id, now = Date.now()) {
-  const q = ensureResearch(p, now),
-    error = permitStatus(p, id, now);
-  if (error) throw Error(error);
-  const s = q.legends[id];
-  if (s.firstClaimed && s.caughtCount) s.repeatWeek = periodKeys(now).week;
-  s.simulatedReady = false;
-  s.permits++;
-  s.support = 0;
-  s.progress = freshProgress();
-}
 export function validateLegendary(p, id, now = Date.now()) {
   const q = ensureResearch(p, now),
     l = LEGENDARIES.find((l) => l.id === id);
-  if (!l || !q.legends[id].permits)
-    throw Error("Earn a research permit for this Pokémon first.");
+  if (!l) throw Error("Legendary investigation not found.");
   if (q.legends[id].caughtCount > 0 || q.caughtLegends.includes(id))
     throw Error("You already caught this legendary.");
+  // No permit: finishing the investigation and research is what unlocks it.
+  const blocked = permitStatus(p, id, now);
+  if (blocked) throw Error(blocked);
   if (!p.tickets) throw Error("You need one expedition ticket.");
   if (p.encounter) throw Error("Finish your current encounter first.");
   return l;
@@ -995,7 +984,6 @@ export function validateLegendary(p, id, now = Date.now()) {
 export function consumePermit(p, id, now = Date.now()) {
   const l = validateLegendary(p, id, now),
     s = p.quests.legends[id];
-  s.permits--;
   s.attempts++;
   s.lastAttemptAt = now;
   /* Progress toward a future permit is retained when using a stored permit. */

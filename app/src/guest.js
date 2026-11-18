@@ -49,7 +49,6 @@ import {
   ensureResearch,
   recordResearch,
   claimResearch,
-  claimPermit,
   validateLegendary,
   consumePermit,
   simulateResearch,
@@ -377,11 +376,10 @@ export function createGuestClient(
           throw Error("Finish your battle first.");
         simulateResearch(p, body);
         result = details(p);
-      } else if (path === "quests/claim" || path === "quests/permit") {
+      } else if (path === "quests/claim") {
         if (p.encounter || (entry && !entry.battle.ended))
           throw Error("Finish your battle before claiming research.");
-        if (path === "quests/claim") claimResearch(p, body);
-        else claimPermit(p, body.id);
+        claimResearch(p, body);
         result = details(p);
       } else if (path === "quests/encounter") {
         if (entry && !entry.battle.ended)

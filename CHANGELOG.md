@@ -2,6 +2,16 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.72 (Nov 17, 2026)
+
+- Legendary quests no longer use permits: after the investigation and research are complete, challenge for one ticket. Failed attempts reopen after 24 hours.
+- Item stacks hold up to 999.
+- Quest and research rewards use icon-only chips for items and eggs.
+- Poké Mart daily limits read “3/day” beside the item name.
+- Level cap moved into the badge row as a right-aligned pill; the Badges count text was removed.
+- Fixed Research/Journal card alignment, the Home avatar jump on swipe-back, and the Expeditions tab reload flash.
+- Location lists hide towns with no wild Pokémon for now.
+
 ## Beta 0.1.71 (Nov 17, 2026)
 
 - Hoenn Step 5 adds Wurmple’s fixed personality evolution, Nincada/Shedinja with party-space checks, and Feebas’s 170-Beauty evolution on level-up. Rivals Beauty Treats provide the approved alternative to Pokéblocks.

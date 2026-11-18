@@ -91,7 +91,7 @@ test("Oak projects and exchanges spend points atomically, respect milestones, ca
   assert.equal(p.ultra, 10); // Ultra Ball research pays 10 Ultra Balls when it finishes
   buyItem(p, "ultra", 1, now);
   assert.equal(p.ultra, 11);
-  p.items.potion = 98;
+  p.items.potion = 998;
   const balance = p.money;
   assert.throws(() => buyItem(p, "potion", 2, now));
   assert.equal(p.money, balance);
@@ -297,7 +297,7 @@ test("reserved Ultra Balls count toward capacity and infinite Simulated stacks a
   const p = player();
   ensureItems(p);
   p.oak.projects.ultra = 1000;
-  p.ultra = 99;
+  p.ultra = 999;
   startIdle(
     p,
     { region: "route-1", balls: 0, great: 0, ultra: 24 },
@@ -305,24 +305,24 @@ test("reserved Ultra Balls count toward capacity and infinite Simulated stacks a
     "capacity",
     12345,
   );
-  assert.equal(p.ultra, 75);
+  assert.equal(p.ultra, 975);
   p.money = 5000;
   p.badges = ["a", "b", "c", "d"];
-  assert.throws(() => buyItem(p, "ultra", 1, 0), /at most 99/);
+  assert.throws(() => buyItem(p, "ultra", 1, 0), /at most 999/);
   assert.equal(
     discoverItem(p, () => 0, true),
     null,
   );
   settleIdle(p, { Battle, dex: Dex.mod("gen3") }, 1, "Location changed");
-  assert.equal(p.ultra, 99);
+  assert.equal(p.ultra, 999);
   const sim = player();
   ensureItems(sim);
   sim.simulated = true;
   sim.party[0].heldItem = "oranberry";
-  sim.items.oranberry = 99;
+  sim.items.oranberry = 999;
   equipItem(sim, "owned", null);
   assert.equal(sim.party[0].heldItem, null);
-  assert.equal(sim.items.oranberry, 99);
+  assert.equal(sim.items.oranberry, 999);
 });
 
 test("expedition tickets can be bought in the Mart: 3 a day, never above 10 held", () => {
