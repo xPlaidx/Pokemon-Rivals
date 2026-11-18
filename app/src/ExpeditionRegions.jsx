@@ -318,7 +318,8 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague })
   const isGym = list.some((t) => t.kind === "gym" || t.kind === "gymtrainer"),
     gymTip = useTip("gym", { ready: isGym, covers: ["trainers"] }),
     trainerTip = useTip("trainers", { ready: !isGym && list.length > 0, covers: [] });
-  const isLeaguePlace = area.id === "pokemon-league" || area.id === "johto-pokemon-league" || area.id === "hoenn-pokemon-league";
+  const regionTitle = (area.region || "kanto").replace(/^./, (c) => c.toUpperCase()),
+    isLeaguePlace = area.id === "pokemon-league" || area.id === "johto-pokemon-league" || area.id === "hoenn-pokemon-league";
   // The League place always says what is needed, even before any League member can be fought.
   if (!list.length && !(isLeaguePlace && onLeague)) return null;
   return (
@@ -333,7 +334,7 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague })
         points={[
           "Win for party EXP, Trainer EXP and items.",
           "Rematches cost 1 ticket and need time to recover.",
-          "Gym leaders award a badge that opens more of Kanto.",
+          `Gym leaders award a badge that opens more of ${regionTitle}.`,
         ]}
       />
       <TipPopup
@@ -343,7 +344,7 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague })
         points={[
           "Beat the Gym's trainers in order, then the leader.",
           "Your Pokémon keep their HP and PP between fights, so heal up if you need to.",
-          "Each trainer only has to be beaten once. The leader awards a badge that opens more of Kanto.",
+          `Each trainer only has to be beaten once. The leader awards a badge that opens more of ${regionTitle}.`,
         ]}
       />
       {(area.id === "pokemon-league" || area.id === "johto-pokemon-league" || area.id === "hoenn-pokemon-league") && onLeague && (

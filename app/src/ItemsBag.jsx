@@ -10,6 +10,7 @@ import { HEAL_ITEMS } from "../shared/condition.js";
 import { Sprite, Icon } from "./art";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { ItemIcon } from "./item-art";
+import { sound } from "./polish";
 const KIND_ORDER = [
   "ball",
   "battle",
@@ -173,6 +174,7 @@ export default function ItemsBag({
   };
   const startAction = (id) => {
     const i = ITEMS[id];
+    sound("itempick");
     if (blocked) {
       onBlocked?.();
       return;
@@ -444,6 +446,7 @@ export default function ItemsBag({
           label="Show"
           value={filter}
           onChange={(e) => {
+            sound("tick");
             setFilter(e.target.value);
             setAction(null);
           }}

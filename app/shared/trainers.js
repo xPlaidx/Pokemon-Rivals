@@ -160,16 +160,20 @@ export function leagueBlocked(p, region = leagueRegion(p)) {
   if (leagueDone(p, region)) return "You are already the Champion.";
   if (p.leagueRun?.active) return "Your League run is already under way.";
   if (p.idleExpedition) return "Finish your idle expedition first.";
-  if (p.simulated) return null;
-  const need = Math.max(...leagueStepsOf(region).map((d) => d.minTrainerLevel || 0));
-  if (badgeCountIn(p, region) < 8) return "Earn all 8 Gym badges first.";
-  if (trainerLevel(p) < need) return `Reach Trainer Lv. ${need} to start a League run.`;
+  const sim = !!p.simulated;
+  if (!sim) {
+    const need = Math.max(...leagueStepsOf(region).map((d) => d.minTrainerLevel || 0));
+    if (badgeCountIn(p, region) < 8) return "Earn all 8 Gym badges first.";
+    if (trainerLevel(p) < need) return `Reach Trainer Lv. ${need} to start a League run.`;
+  }
+  // Simulated accounts skip badges, levels, teams and tickets, but not the road to the League.
   const before = preLeague(rivalStepsOf(region));
   const left = roadTrainersLeft(p, region);
   if (left.length) return `Cross Victory Road first: beat its ${left.length === 1 ? "last trainer" : `${left.length} trainers`}.`;
   const waiting = before.find((r) => !tb.rival.done.includes(r.id));
   if (waiting)
     return `Win your earlier rival battles first. Next: ${displayName(waiting, p)} at ${areaFor(waiting.area)?.name || "the next location"}.`;
+  if (sim) return null;
   if (homeTeamSize(p) < MIN_BOSS_TEAM)
     return `Bring at least ${MIN_BOSS_TEAM} Pokémon in your active team.`;
   if (!(p.tickets > 0)) return "A League run costs 1 Expedition ticket.";

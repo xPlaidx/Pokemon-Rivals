@@ -41,6 +41,7 @@ import OpeningAnimation from "./OpeningAnimation";
 import MoveButton from "./MoveButton";
 import GenderIcon from "./GenderIcon";
 import ItemRecipientCollection from "./ItemRecipientCollection";
+import { RewardChipItems } from "./reward-chips";
 import DayCarePicker from "./DayCarePicker";
 import Goals from "./Goals";
 import TestTools from "./TestTools";
@@ -1224,6 +1225,11 @@ function App() {
     } catch {}
   }, [leadPet?.id, leadPet?.species, leadPet?.shiny, leadPet?.nickname, islandPet]);
   const currentPage = useRef(page);
+  // Walking into the shop rings a bell; opening the bag rustles.
+  useEffect(() => {
+    if (page === "mart") uiSound("shopopen");
+    else if (page === "items") uiSound("bagopen");
+  }, [page]);
   currentPage.current = page;
   const chosen = p?.party.find((c) => c.id === selected);
   useEffect(() => {
@@ -3262,23 +3268,7 @@ function App() {
                                     })()}
                                     {!!battleResult.rewardData?.details?.length && (
                                       <ul className="battle-inline-reward-list rewards-chips">
-                                        {battleResult.rewardData.details.map((line, i) => {
-                                          const isTrainerEXP = line.includes("Trainer EXP");
-                                          return (
-                                            <li key={i} style={{ "--i": i }}>
-                                              {isTrainerEXP ? (
-                                                <TrainerPortrait size={18} />
-                                              ) : /Research point|research encounter permit|research reports/i.test(line) ? (
-                                                <Icon name="research" size={18} />
-                                              ) : (
-                                                <Icon name="check" size={18} />
-                                              )}
-                                              <span className="reward-chip-text">
-                                                <CountText text={line} />
-                                              </span>
-                                            </li>
-                                          );
-                                        })}
+                                        <RewardChipItems lines={battleResult.rewardData.details} />
                                       </ul>
                                     )}
                                     {battleResult.rewardData?.groups && (

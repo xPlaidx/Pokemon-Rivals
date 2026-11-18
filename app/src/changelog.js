@@ -2,6 +2,12 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.92", items: [
+    "Reward popups group like rewards: three Rare eggs show as \u201c\u00d73 Rare eggs\u201d, and repeated balls, tickets, research and items show one total. Every reward chip has a sprite (egg, ball, item, incubator, research) instead of a check mark, and Trainer EXP shows your trainer avatar with the amount.",
+    "The Poké Mart has sounds: a bell when you walk in, a coin chime for Buy, a falling pair for Sell and a tick on the tabs. Opening the Bag rustles, and picking an item or changing its filter taps.",
+    "The Gym tips now name the region whose badge opens more of it, instead of always saying Kanto.",
+    "Test tools: a Simulated account has to beat the rival battle on the road to the League (and Kanto\u2019s Victory Road trainers) before it can start the League."
+  ] },
   { version: "0.1.91", items: [
     "The silhouette of a Pok\u00e9mon you have no shiny of is now centred in the Shiny Pok\u00e9dex entry.",
     "When a level cap is showing, the badges are spread evenly across the space beside it."

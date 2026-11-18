@@ -4,6 +4,7 @@ import { natureClass, NatureArrow } from "./NatureMark";
 import { Sprite, Icon, TrainerPortrait, ShinyMark } from "./art";
 import { ItemIcon } from "./item-art";
 import { SwipePage } from "./ui";
+import { RewardChipItems } from "./reward-chips";
 import GenderIcon from "./GenderIcon";
 import { Celebrate, CountText, CountUp } from "./premium";
 export default function CatchSummary({
@@ -91,20 +92,7 @@ export default function CatchSummary({
         <p className="small muted">{message}</p>
         {rewards?.length > 0 && (
           <ul className="catch-rewards rewards-chips">
-            {rewards.map((r, i) => (
-              <li key={i} style={{ "--i": i }}>
-                {r.includes("Trainer EXP") ? (
-                  <TrainerPortrait size={18} />
-                ) : /Research point|research encounter permit|research reports/i.test(r) ? (
-                  <Icon name="research" size={18} />
-                ) : (
-                  <Icon name="check" size={18} />
-                )}
-                <span className="reward-chip-text">
-                  <CountText text={r} />
-                </span>
-              </li>
-            ))}
+            <RewardChipItems lines={rewards} />
           </ul>
         )}
         {groups && (

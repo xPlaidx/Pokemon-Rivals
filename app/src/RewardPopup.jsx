@@ -10,6 +10,7 @@ import { INCUBATOR_GRADES } from "../shared/eggs.js";
 import { ItemIcon } from "./item-art";
 import { Icon, Sprite, TrainerPortrait } from "./art";
 import { SwipePage } from "./ui";
+import { RewardChipItems } from "./reward-chips";
 import { Celebrate, CountText, CountUp } from "./premium";
 import { capForMon } from "../shared/region-progress.js";
 import MoveManager from "./MoveManager";
@@ -364,20 +365,7 @@ export default function RewardPopup({ reward, onClose }) {
           <section className="battle-rewards-card reward-popup-card">
             {!!reward.details.length && (
               <ul className="battle-inline-reward-list rewards-chips">
-                {reward.details.map((line, i) => (
-                  <li key={i} style={{ "--i": i }}>
-                    {line.includes("Trainer EXP") ? (
-                      <TrainerPortrait size={18} />
-                    ) : /Research point|research encounter permit|research reports/i.test(line) ? (
-                      <Icon name="research" size={18} />
-                    ) : (
-                      <Icon name="check" size={18} />
-                    )}
-                    <span className="reward-chip-text">
-                      <CountText text={line} />
-                    </span>
-                  </li>
-                ))}
+                <RewardChipItems lines={reward.details} />
               </ul>
             )}
             {reward.groups && (

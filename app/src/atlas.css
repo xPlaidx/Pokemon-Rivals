@@ -12316,3 +12316,5 @@ button.dex-caught-badge.is-shiny.active svg { color: #1b1200; stroke: #1b1200; }
 /* With a level cap, the badges share the space left of the cap evenly */
 .badge-case:not(.no-cap) > .badge-icons { flex: 1 1 auto; justify-content: space-between; gap: 0; padding: 0 8px 0 2px; }
 .badge-case:not(.no-cap) > .badge-icons > * { flex: 0 0 auto; max-width: none; }
+/* Reward chips carry a sprite; the trainer's portrait and egg art are a touch larger than the old check mark */
+.rewards-chips li > :is(img, svg, .money-glyph, .incubator-art, .egg-art) { flex: none; }

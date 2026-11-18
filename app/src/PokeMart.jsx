@@ -1,3 +1,4 @@
+import { sound, cue } from "./polish";
 import { STACK_MAX } from "../shared/stack.js";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -240,7 +241,10 @@ export default function PokeMart({
                 type="button"
                 className={tab === t.id ? "active" : ""}
                 aria-pressed={tab === t.id}
-                onClick={() => setTab(t.id)}
+                onClick={() => {
+                  sound("tick");
+                  setTab(t.id);
+                }}
               >
                 {t.name}
               </button>
@@ -442,6 +446,7 @@ export default function PokeMart({
                   onClick={() => {
                     const s = sheet;
                     setSheet(null);
+                    cue(s.kind === "buy" ? "coin" : "sell");
                     (s.kind === "buy" ? onBuy : onSell)(s.id, s.quantity);
                   }}
                 >

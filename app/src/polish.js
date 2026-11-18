@@ -122,6 +122,29 @@ const SOUNDS = {
     note(c, 220, 0, 0.12, { type: "triangle", gain: 0.04 });
     note(c, 165, 0.1, 0.18, { type: "triangle", gain: 0.04 });
   },
+  // Shop: a coin chime for buying, a lighter falling pair for selling, a bell for walking in.
+  coin: (c) => {
+    note(c, 1568, 0, 0.09, { type: "triangle", gain: 0.04 });
+    note(c, 2093, 0.07, 0.22, { type: "triangle", gain: 0.04 });
+    noise(c, 0, 0.03, { gain: 0.02, freq: 6000, q: 2 });
+  },
+  sell: (c) => {
+    note(c, 1760, 0, 0.08, { type: "triangle", gain: 0.035 });
+    note(c, 1319, 0.07, 0.16, { type: "triangle", gain: 0.035 });
+  },
+  shopopen: (c) => {
+    note(c, 1319, 0, 0.3, { gain: 0.03 });
+    note(c, 1760, 0.12, 0.4, { gain: 0.026 });
+  },
+  // Bag: a soft rustle of canvas and a small clasp when you open it, a tap when you pick an item.
+  bagopen: (c) => {
+    noise(c, 0, 0.16, { gain: 0.03, freq: 1400, q: 0.7, sweepTo: 3200 });
+    noise(c, 0.14, 0.05, { gain: 0.035, freq: 900, q: 2 });
+  },
+  itempick: (c) => {
+    note(c, 660, 0, 0.05, { gain: 0.03 });
+    noise(c, 0, 0.04, { gain: 0.02, freq: 1800, q: 1.5 });
+  },
   refresh: (c) => {
     note(c, 700, 0, 0.08, { gain: 0.03 });
     note(c, 1050, 0.07, 0.12, { gain: 0.03 });
@@ -177,6 +200,8 @@ const PATTERNS = {
   hatchrare: [[0, "medium"], [90, "medium"], [190, "strong"]],
   hatchlegendary: [[0, "strong"], [110, "medium"], [230, "medium"], [380, "strong"]],
   refresh: [[0, "light"], [70, "medium"]],
+  coin: [[0, "light"], [70, "medium"]],
+  sell: [[0, "light"], [70, "light"]],
   swoosh: [[0, "medium"], [160, "light"]],
 };
 export function hapticPattern(name) {
