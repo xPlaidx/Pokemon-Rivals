@@ -1,3 +1,7 @@
+## Beta 0.1.79 (Nov 18, 2026)
+
+- Completing a region is now a celebration, and choosing the next region's partner has type and personality details and a Poké Ball reveal when it joins your team.
+
 ## Beta 0.1.78 (Nov 18, 2026)
 
 - Simulated accounts now follow the normal region rules: only Kanto starts open, and Test tools can beat a Champion (triggering Oak's offer and the partner pick), unlock all regions, or lock them again. Existing Simulated accounts were locked once.

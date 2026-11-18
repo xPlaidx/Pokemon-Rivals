@@ -1932,6 +1932,8 @@ function App() {
   const [setup, setSetup] = useState(null);
   // Professor Oak's offer of Johto (once Kanto's Champion is beaten): shown once a session unless put off.
   const [offerLater, setOfferLater] = useState(null);
+  // Set once a region opens, so the new partner can be shown joining before the player is taken there.
+  const [regionReveal, setRegionReveal] = useState(null);
   const offeredRegion = nextRegionReady(p);
   useEffect(() => setOfferLater(null), [p?.trainerId]);
   const createRoom = () => setSetup({ kind: "create", title: "Create a battle" });
@@ -4467,8 +4469,8 @@ function App() {
           />
         )}
       {p &&
-        offeredRegion &&
-        offerLater !== offeredRegion &&
+        (offeredRegion || regionReveal) &&
+        (regionReveal || offerLater !== offeredRegion) &&
         !p.evolutionEvents?.length &&
         !p.eggs?.hatched?.length &&
         !changedOpen &&
@@ -4480,22 +4482,29 @@ function App() {
         (!activeBattle || activeBattle.ended) &&
         (!p.idleSummary || p.idleSummary.acknowledged) && (
           <RegionUnlock
-            key={offeredRegion}
-            region={offeredRegion}
+            key={regionReveal?.region || offeredRegion}
+            region={regionReveal?.region || offeredRegion}
             player={p}
             busy={busy}
+            revealed={regionReveal}
             onClose={() => setOfferLater(offeredRegion)}
             onChoose={(starter) =>
               run(async () => {
-                setP(await api("region/open", { region: offeredRegion, starter }));
-                const position = { region: offeredRegion, areaId: null };
-                setLastExpeditionArea(position);
-                tabMemory.current.explore = position;
-                setTabReset((value) => value + 1);
-                setOfferLater(null);
-                setPage("explore");
+                const region = offeredRegion;
+                setP(await api("region/open", { region, starter }));
+                // The popup stays up to show the new partner joining; onFinish takes the player there.
+                setRegionReveal({ region, starter });
               })
             }
+            onFinish={() => {
+              const position = { region: regionReveal.region, areaId: null };
+              setLastExpeditionArea(position);
+              tabMemory.current.explore = position;
+              setTabReset((value) => value + 1);
+              setOfferLater(null);
+              setRegionReveal(null);
+              setPage("explore");
+            }}
           />
         )}
       {p?.eggs?.hatched?.[0] &&

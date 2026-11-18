@@ -1,59 +1,137 @@
-import React, { useState } from "react";
-import { Sprite } from "./art";
+import React, { useMemo, useState } from "react";
+import { Sprite, BadgeIcon } from "./art";
 import { SwipePage } from "./ui";
-import { REGION_STARTERS, PREVIOUS_REGION, levelCapIn } from "../shared/region-progress.js";
+import { REGION_STARTERS, PREVIOUS_REGION, levelCapIn, regionBadges } from "../shared/region-progress.js";
 
-// Professor Oak's offer once Kanto's Champion is beaten: Johto opens and the player picks a partner for it.
-// `onChoose(species)` opens the region; `onClose` keeps the offer for later (it is always on the Expeditions page).
-export default function RegionUnlock({ player, region = "johto", busy, onChoose, onClose }) {
+const cap1 = (s) => s[0].toUpperCase() + s.slice(1);
+// What each starter is like, shown while choosing.
+const STARTER_INFO = {
+  Chikorita: ["Grass", "Gentle and calm. Its leaf soothes everyone nearby."],
+  Cyndaquil: ["Fire", "Shy, but its back flares up when it is excited."],
+  Totodile: ["Water", "Playful and strong-jawed. It loves a challenge."],
+  Treecko: ["Grass", "Cool and quick. It never loses its nerve."],
+  Torchic: ["Fire", "Warm and brave. It keeps a small fire burning inside."],
+  Mudkip: ["Water", "Sturdy and cheerful. It can lift boulders."],
+};
+const TYPE_COLOR = { Grass: "#5fcf6f", Fire: "#ff8a3d", Water: "#4aa8ff" };
+// Confetti pieces with fixed random-looking values so a re-render does not reshuffle them.
+const CONFETTI = Array.from({ length: 34 }, (_, i) => ({
+  left: (i * 29 + 7) % 100,
+  delay: ((i * 37) % 18) / 10,
+  dur: 2.6 + ((i * 13) % 14) / 10,
+  hue: [48, 8, 205, 130, 285, 28][i % 6],
+  rot: (i * 47) % 360,
+  w: 6 + (i % 3) * 3,
+}));
+
+// Professor Oak's offer once a region's Champion is beaten: a celebration, then the player picks a partner for
+// the next region and watches it join. `revealed` ({ region, starter }) is set once the region has opened, so the
+// popup stays up to show the new partner. `onChoose(species)` opens the region; `onFinish` closes the reveal.
+export default function RegionUnlock({ player, region = "johto", busy, revealed, onChoose, onFinish, onClose }) {
   const [step, setStep] = useState(0),
     [pick, setPick] = useState(null),
     starters = REGION_STARTERS[region] || [],
     cap = levelCapIn({ badges: [] }, region),
-    title = region[0].toUpperCase() + region.slice(1),
+    title = cap1(region),
     previous = PREVIOUS_REGION[region],
-    previousTitle = previous[0].toUpperCase() + previous.slice(1);
+    previousTitle = cap1(previous),
+    badges = regionBadges(previous),
+    shown = revealed ? 2 : step,
+    [info, flavor] = STARTER_INFO[pick || revealed?.starter] || [];
+  const confetti = useMemo(
+    () =>
+      CONFETTI.map((c, i) => (
+        <i
+          key={i}
+          className="confetti-piece"
+          style={{ left: `${c.left}%`, width: c.w, height: c.w * 1.6, background: `hsl(${c.hue} 90% 60%)`, animationDelay: `${c.delay}s`, animationDuration: `${c.dur}s`, "--rot": `${c.rot}deg` }}
+        />
+      )),
+    [],
+  );
   return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <SwipePage back={onClose} className="panel modal region-unlock" role="dialog" aria-modal="true" aria-labelledby="region-unlock-title">
-        <img className="oak-portrait" src={`${import.meta.env.BASE_URL}emerald/professor-oak.png`} alt="" width="64" height="64" />
-        {step === 0 ? (
+    <div className={`modal-backdrop region-unlock-backdrop step-${shown}`} onClick={(e) => e.target === e.currentTarget && shown === 0 && onClose()}>
+      <SwipePage back={shown === 2 ? undefined : shown === 1 ? () => setStep(0) : onClose} className="panel modal region-unlock" role="dialog" aria-modal="true" aria-labelledby="region-unlock-title">
+        {shown === 0 && (
           <>
-            <h2 id="region-unlock-title">Champion of {previousTitle}!</h2>
+            <div className="confetti" aria-hidden="true">{confetti}</div>
+            <div className="region-rays" aria-hidden="true" />
+            <img className="oak-portrait region-oak" src={`${import.meta.env.BASE_URL}emerald/professor-oak.png`} alt="" width="72" height="72" />
+            <p className="region-kicker">Region complete</p>
+            <h2 id="region-unlock-title" className="region-title">Champion of {previousTitle}!</h2>
+            <div className="region-badge-row" aria-label={`All ${badges.length} ${previousTitle} badges earned`}>
+              {badges.map((b, i) => (
+                <span key={b.id} className="region-badge" style={{ animationDelay: `${0.35 + i * 0.12}s` }}>
+                  <BadgeIcon id={b.id} earned size={28} />
+                </span>
+              ))}
+            </div>
             <p>
-              Congratulations{player?.name ? `, ${player.name}` : ""}! Your journey does not end here. {title} awaits,
-              with new Pokémon, eight new Gyms and a League of its own.
+              Congratulations{player?.name ? `, ${player.name}` : ""}! You beat the {previousTitle} League and earned every badge. Your journey does not end here.
             </p>
-            <p className="muted">
-              Pokémon there start small. {title} has its own level cap, beginning at Lv. {cap}, so a strong team may need a few lower-level
-              friends to come along. Your previous regions stay open whenever you want to return.
+            <p className="region-next-teaser">
+              <strong>{title} awaits</strong>
+              <span>New Pokémon, eight new Gyms and a League of its own.</span>
             </p>
-            <button type="button" className="btn primary" onClick={() => setStep(1)} autoFocus>
-              Choose a partner
+            <button type="button" className="btn primary region-cta" onClick={() => setStep(1)} autoFocus>
+              Choose your partner
             </button>
             <button type="button" className="btn secondary" onClick={onClose}>
               Later
             </button>
           </>
-        ) : (
+        )}
+        {shown === 1 && (
           <>
-            <h2 id="region-unlock-title">Choose your {title} partner</h2>
-            <p className="muted">It joins at Lv. 5. If your party is full, your partner goes into Collection.</p>
+            <p className="region-kicker">Welcome to {title}</p>
+            <h2 id="region-unlock-title">Choose your partner</h2>
+            <p className="muted">It joins at Lv. 5. Pokémon here start small ({title}'s level cap begins at Lv. {cap}). If your party is full, your partner goes into Collection.</p>
             <div className="region-unlock-starters">
-              {starters.map((name) => (
-                <button key={name} type="button" className={`region-unlock-starter${pick === name ? " is-picked" : ""}`} aria-pressed={pick === name} onClick={() => setPick(name)}>
-                  <Sprite species={name} size={88} />
-                  <strong>{name}</strong>
-                </button>
-              ))}
+              {starters.map((name) => {
+                const [type] = STARTER_INFO[name] || [];
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    className={`region-unlock-starter${pick === name ? " is-picked" : ""}${pick && pick !== name ? " is-dim" : ""}`}
+                    style={{ "--type": TYPE_COLOR[type] || "var(--accent)" }}
+                    aria-pressed={pick === name}
+                    onClick={() => setPick(name)}
+                  >
+                    <Sprite species={name} size={pick === name ? 104 : 84} />
+                    <strong>{name}</strong>
+                    <small>{type}</small>
+                  </button>
+                );
+              })}
             </div>
-            <button type="button" className="btn primary" disabled={!pick || busy} onClick={() => onChoose(pick)}>
+            <p className="region-flavor" style={{ "--type": TYPE_COLOR[info] || "var(--accent)" }} aria-live="polite">
+              {pick ? flavor : "Tap a Pokémon to meet it."}
+            </p>
+            <button type="button" className="btn primary region-cta" disabled={!pick || busy} onClick={() => onChoose(pick)}>
               {pick ? `Take ${pick}` : "Pick one"}
             </button>
             <button type="button" className="btn secondary" disabled={busy} onClick={() => setStep(0)}>
               Back
             </button>
           </>
+        )}
+        {shown === 2 && revealed && (
+          <div className="region-reveal" style={{ "--type": TYPE_COLOR[info] || "var(--accent)" }}>
+            <div className="confetti" aria-hidden="true">{confetti}</div>
+            <div className="reveal-stage" aria-hidden="true">
+              <span className="reveal-ball"><i /></span>
+              <span className="reveal-flash" />
+              <span className="reveal-ring" />
+              <span className="reveal-mon"><Sprite species={revealed.starter} size={150} /></span>
+            </div>
+            <h2 id="region-unlock-title" className="reveal-title">{revealed.starter} joined your team!</h2>
+            <p className="reveal-meta"><span className="reveal-chip">{info}</span> Lv. 5 partner</p>
+            <p className="muted reveal-line">{flavor}</p>
+            <button type="button" className="btn primary region-cta reveal-cta" onClick={onFinish} autoFocus>
+              Begin your {title} journey
+            </button>
+          </div>
         )}
       </SwipePage>
     </div>
