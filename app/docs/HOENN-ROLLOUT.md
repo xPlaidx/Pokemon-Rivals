@@ -9,7 +9,7 @@ Approved November 17, 2026. Follow the Johto integration process, with the pinne
 | 3 | Unlock after Johto Champion, Oak introduction, starter selection, Brendan/May portraits, trainer ceiling 150 and regional badge/level-cap progression | Complete, Beta 0.1.68 (174), GitHub and Edith verified |
 | 4 | Gym trainers/leaders, rivals, Elite Four, Wallace and Steven with Emerald teams, moves, items, rewards and progression, using singles | Complete, Beta 0.1.70 (176), GitHub and Edith verified |
 | 5 | Wurmple split, Nincada/Shedinja acquisition, Feebas Beauty, incense breeding, Hoenn egg families and reward eligibility, Castform weather forms, Hoenn items/HMs | Complete, Beta 0.1.71 (177), GitHub and Edith verified |
-| 6 | Complete regional art, regional Pokédex, research/journal objectives and Home next-goal guidance | Implemented, Beta 0.1.75 final verification/publication in progress |
+| 6 | Complete regional art, regional Pokédex, research/journal objectives and Home next-goal guidance | Complete, Beta 0.1.75 (181), GitHub and Edith verified |
 | 7 | End-to-end region journey, encounters, evolution cases, save compatibility, restrictions and final release | Awaiting go-ahead |
 
 Each implementation step still receives relevant tests, a signed IPA and matching GitHub/Edith publication under the standing release workflow. Step 7 covers the complete playable region.
@@ -120,4 +120,13 @@ All 467 regression tests passed, including the new content/API checks. Simulator
 
 ### Step 6 visual follow-up
 
-Beta 0.1.74 published the Step 6 implementation with 467 passing tests. Final screenshot inspection caught browser SVGs failing to repaint after the list changed from National to Hoenn order. The Dex list now remounts when regional order changes; the production mobile screenshot now shows all visible original sprites, and the full walkthrough still passes. This is being released as Beta 0.1.75 (181). No gameplay or data change was needed for this correction.
+Beta 0.1.74 published the Step 6 implementation with 467 passing tests. Final screenshot inspection caught browser SVGs failing to repaint after the list changed from National to Hoenn order. The Dex list now remounts when regional order changes; the production mobile screenshot now shows all visible original sprites, and the full walkthrough still passes. This is released as Beta 0.1.75 (181). No gameplay or data change was needed for this correction.
+
+
+### Step 6 publication verified
+
+Final Step 6 build Beta 0.1.75 (181) is live on GitHub and Edith. Source `7e577eadbad3afdd2eb867f46a4eddbb3ece0825`, signed IPA SHA-256 `c1bbb2a1fef239a0a2394cb8941a93d47b539ac2c1ea37926f79a8b1696c4667`. All 467 clean-export release tests passed; signing/profile, clean archive and all 3,864 bundled runtime-file comparisons passed. The final production mobile walkthrough passed again, including corrected sprite rendering, with no missing art or page errors. Simulator compilation passed; no native runtime or physical-device test is claimed.
+
+Release folder: `~/Rivals-Releases/0.1.75-b181-20261117-204719/`. Matching server ZIP and integrity report are in continuation/outputs, packaged from the exact clean release source/dist. The server was not deployed. Implementation first published as 0.1.74 (180); 0.1.75 includes its sprite repaint correction.
+
+Step 6 is complete. Wait for Jared's explicit Step 7 go-ahead. Double battles remain deferred.
