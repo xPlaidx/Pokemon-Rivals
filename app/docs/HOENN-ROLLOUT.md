@@ -8,7 +8,7 @@ Approved November 17, 2026. Follow the Johto integration process, with the pinne
 | 2 | Connect the 76 imported destinations, encounter tables/methods, progression gates, active/idle encounters and location imagery | Complete, Beta 0.1.67 (173), GitHub and Edith verified |
 | 3 | Unlock after Johto Champion, Oak introduction, starter selection, Brendan/May portraits, trainer ceiling 150 and regional badge/level-cap progression | Complete, Beta 0.1.68 (174), GitHub and Edith verified |
 | 4 | Gym trainers/leaders, rivals, Elite Four, Wallace and Steven with Emerald teams, moves, items, rewards and progression, using singles | Complete, Beta 0.1.70 (176), GitHub and Edith verified |
-| 5 | Wurmple split, Nincada/Shedinja acquisition, Feebas Beauty, incense breeding, Hoenn egg families and reward eligibility, Castform weather forms, Hoenn items/HMs | Implemented, final release verification in progress |
+| 5 | Wurmple split, Nincada/Shedinja acquisition, Feebas Beauty, incense breeding, Hoenn egg families and reward eligibility, Castform weather forms, Hoenn items/HMs | Complete, Beta 0.1.71 (177), GitHub and Edith verified |
 | 6 | Complete regional art, regional Pokédex, research/journal objectives and Home next-goal guidance | Awaiting go-ahead |
 | 7 | End-to-end region journey, encounters, evolution cases, save compatibility, restrictions and final release | Awaiting go-ahead |
 
@@ -91,3 +91,14 @@ Step 4 is complete. Step 5 requires Jared's explicit go-ahead. Double battles re
 - Mechanics and real account API checks cover evolution thresholds, slot limits, no equipment cloning, save migration/reload, no-spend rejection, duplicate idle settlement, incense collection, egg exclusions, regional stock/HMs, both battle engines’ weather types/Weather Ball power and source art hashes. Production iPhone-sized browser checks passed Beauty detail/use/stock/reload, held item art and all 12 form sprite URLs without page errors or missing assets. Simulator compilation passed; launch timed out and native runtime is not claimed.
 
 Step 6 remains unstarted. Double battles remain deferred. Final release/test evidence is recorded in BUILD-STATUS.md.
+
+
+### Step 5 publication verified
+
+Beta 0.1.71 (177), source `335ab5317cae08ae4042db3915834d6061c23e09`, is live on GitHub and Edith. All 459 clean-export release tests passed. The signed Ad Hoc export/profile and archive checks passed; all 3,862 bundled web files byte-match the clean release build. IPA SHA-256 `bfcf8e62e054698c60635ebe30b829e9b4bb9888644cab9710aaba8886d69831` matches GitHub and the IPA probed by the Edith publisher. Release folder: `~/Rivals-Releases/0.1.71-b177-20261117-192303/`.
+
+The final production mobile Beauty/item/save/reload checks passed again without missing assets or page errors. Simulator compilation passed earlier; its launch timed out, so native runtime and physical-device behavior are not claimed. Everstone also blocks item and trade evolution, following Emerald. The matching server ZIP and integrity report are in continuation/outputs, not deployed.
+
+Step 5 is complete. Wait for Jared's explicit Step 6 go-ahead. Double battles remain deferred.
+
+Final production mobile battle UI verification passed for visible Sunny/Rainy/Snowy Castform changes, with screenshots inspected and no missing art/page errors. See work/hoenn-step5-form-ui.log and BUILD-STATUS.md.
