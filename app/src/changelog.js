@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.87", items: [
+    "Trainer ID: the trainer picture row now handles sideways swipes itself, so scrolling it no longer competes with the card. A drag scrolls the row with a little momentum, a vertical drag still scrolls the card, and dragging never changes your picture by accident."
+  ] },
   { version: "0.1.86", items: [
     "Egg hatching: the shell is back to breaking into two halves with a spray of chips, and they now fall out of the bottom of the box before fading."
   ] },

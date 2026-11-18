@@ -12276,7 +12276,7 @@ html body .rewards-badge { color: var(--ink); }
 .hx-after[data-skip="true"] .hx-title, .hx-after[data-skip="true"] .hx-tags, .hx-after[data-skip="true"] .hx-moves, .hx-after[data-skip="true"] .hx-continue { animation-duration: 0.001s !important; animation-delay: 0s !important; }
 @media (prefers-reduced-motion: reduce) { .hx-after .hx-title, .hx-after .hx-tags, .hx-after .hx-moves, .hx-after .hx-continue, .hx-star { animation-duration: 0.001s !important; animation-delay: 0s !important; } }
 /* Trainer ID: avatars scroll sideways in a carousel */
-.trainer-id .avatar-picker { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 4px 2px 8px; margin-inline: -2px; }
+.trainer-id .avatar-picker { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 4px 2px 8px; margin-inline: -2px; }
 .trainer-id .avatar-picker::-webkit-scrollbar { display: none; }
 .trainer-id .avatar-picker .avatar-option { flex: 0 0 88px; }
 .trainer-id .avatar-picker::after { content: ""; flex: 0 0 4px; }

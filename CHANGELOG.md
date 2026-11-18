@@ -1,3 +1,7 @@
+## Beta 0.1.87 (Nov 18, 2026)
+
+- Trainer ID: the trainer picture row handles sideways swipes itself, with momentum; vertical drags still scroll the card; dragging never selects a picture by accident.
+
 ## Beta 0.1.86 (Nov 18, 2026)
 
 - Egg hatching: the shell breaks into two halves with a spray of chips again, and they fall out of the bottom of the box before fading.

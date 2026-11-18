@@ -25,6 +25,72 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
     const name = String(value || "").trim();
     if (name && name !== rival) await onRename(name);
   };
+  // Sideways swiping on the picture row is handled here, not left to the browser: inside a scrolling card the
+  // browser sometimes gives a sideways drag to the card instead. A mostly-sideways drag scrolls the row (with a
+  // little momentum); a mostly-vertical one is left alone so the card can still scroll.
+  useEffect(() => {
+    const el = picker.current;
+    if (!el) return;
+    let sx = 0, sy = 0, sl = 0, axis = null, moved = false, vx = 0, lastX = 0, lastT = 0, raf = 0;
+    const down = (e) => {
+      cancelAnimationFrame(raf);
+      const t = e.touches[0];
+      sx = lastX = t.clientX;
+      sy = t.clientY;
+      sl = el.scrollLeft;
+      lastT = e.timeStamp;
+      axis = null;
+      moved = false;
+      vx = 0;
+    };
+    const move = (e) => {
+      const t = e.touches[0],
+        dx = t.clientX - sx,
+        dy = t.clientY - sy;
+      if (!axis) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        axis = Math.abs(dx) >= Math.abs(dy) * 0.8 ? "x" : "y";
+      }
+      if (axis !== "x") return;
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+      moved = true;
+      el.scrollLeft = sl - dx;
+      const dt = e.timeStamp - lastT;
+      if (dt > 0) {
+        vx = (lastX - t.clientX) / dt;
+        lastX = t.clientX;
+        lastT = e.timeStamp;
+      }
+    };
+    const up = () => {
+      if (axis === "x") {
+        let v = vx * 16;
+        const glide = () => {
+          if (Math.abs(v) < 0.4) return;
+          el.scrollLeft += v;
+          v *= 0.94;
+          raf = requestAnimationFrame(glide);
+        };
+        raf = requestAnimationFrame(glide);
+      }
+      if (moved) {
+        el.dataset.dragged = "1"; // a drag is not a tap on a picture
+        setTimeout(() => delete el.dataset.dragged, 80);
+      }
+    };
+    el.addEventListener("touchstart", down, { passive: true });
+    el.addEventListener("touchmove", move, { passive: false });
+    el.addEventListener("touchend", up);
+    el.addEventListener("touchcancel", up);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("touchstart", down);
+      el.removeEventListener("touchmove", move);
+      el.removeEventListener("touchend", up);
+      el.removeEventListener("touchcancel", up);
+    };
+  }, []);
   // Open with the chosen picture in view.
   useEffect(() => {
     const el = picker.current?.querySelector(".avatar-option.active");
@@ -95,7 +161,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
                 role="radio"
                 aria-checked={avatar === a.id}
                 className={`avatar-option${avatar === a.id ? " active" : ""}`}
-                onClick={() => setAvatar(a.id)}
+                onClick={() => !picker.current?.dataset.dragged && setAvatar(a.id)}
               >
                 <span className="avatar-option-pic">
                   <TrainerPortrait avatar={a.id} />
