@@ -2,6 +2,10 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.73 (Nov 17, 2026)
+
+- Home card headers, icons and chevrons are aligned across all cards.
+
 ## Beta 0.1.72 (Nov 17, 2026)
 
 - Legendary quests no longer use permits: after the investigation and research are complete, challenge for one ticket. Failed attempts reopen after 24 hours.

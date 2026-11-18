@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.73", items: [
+    "Every card header on Home (icon, title and arrow) now sits in the same spot across all cards."
+  ] },
   { version: "0.1.72", items: [
     "Legendary quests no longer need permits. Finish a legendary's investigation and research, then challenge it with one expedition ticket; there is still only one of each to catch.",
     "Item stacks now hold up to 999.",

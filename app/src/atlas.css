@@ -11954,3 +11954,13 @@ html body .modal.cap-popup .btn.danger:disabled { opacity: .5; }
 .badge-case > .badge-icons { flex: 1 1 auto; justify-content: flex-start; }
 .badge-case .badge-cap { flex: none; display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: .78rem; color: var(--muted); background: color-mix(in srgb, var(--accent, #5aa9ff) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent, #5aa9ff) 35%, transparent); white-space: nowrap; }
 .badge-case .badge-cap strong { color: var(--text, inherit); font-size: .9rem; font-variant-numeric: tabular-nums; }
+
+/* Home cards: every header (icon, title, chevron) sits in the same spot.
+   The half-width cards carry more padding than the full-width ones, so pull
+   their headers out to match. */
+.home-pair .home-card-label,
+.home-mini .home-card-label { margin: -10px -6px 0; width: calc(100% + 12px); }
+.home-pair .research-summary .card-new-dot,
+.home-pair .home-quests-link .card-new-dot { top: 6px; right: 34px; }
+.home-mini .card-new-dot { top: 6px; right: 34px; }
+.dashboard .home-card-label.home-card-label-button { height: 20px; line-height: 20px; }
