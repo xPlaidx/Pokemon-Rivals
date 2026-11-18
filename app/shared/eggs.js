@@ -14,6 +14,7 @@ import { catalog, speciesData, evolutionLive } from "./game-data.js";
 import eggGroups from "./data/egg-groups.json" with { type: "json" };
 import { regionOpen } from "./region-content.js";
 import { speciesAvailable, isHoennNative } from "./species-availability.js";
+import { noteHoennHatch } from "./hoenn-journal.js";
 import { noteBabyHatched } from "./johto-journal.js";
 import { tablesFor } from "./expeditions.js";
 import { randomTraits } from "./individuals.js";
@@ -433,6 +434,7 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
   const open = [...keys];
   for (let i = 0; i < (t.perfect || 0) && open.length; i++)
     traits.ivs[open.splice(randomInt(open.length), 1)[0]] = 31;
+  noteHoennHatch(p, species);
   noteBabyHatched(p, species); // Johto's Baby Pokémon Study counts it
   const chance = Math.min(1, shinyChanceFor(p, species) * t.shiny);
   const mon = {

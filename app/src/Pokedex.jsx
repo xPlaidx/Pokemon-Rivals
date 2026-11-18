@@ -1,7 +1,7 @@
 import { BackButton, SwipePage, AppSelect, capturePeek } from "./ui";
 import { avatarPortrait } from "./avatar";
 import { areasOf } from "../shared/expeditions.js";
-import { LEGENDARIES } from "../shared/research-quests.js";
+import { legendaryQuestsFor } from "../shared/research-quests.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { pokedexData as dexData } from "../shared/pokedex-data.js";
@@ -49,7 +49,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
     const habitats = openRegionsOf(player).flatMap((r) => areasOf(r)).filter((a) =>
         a.tables.some((t) => t.slots.some((slot) => slot.species === s.name)),
       ),
-      legend = LEGENDARIES.find((l) => l.species === s.name);
+      legend = legendaryQuestsFor(player).find((l) => l.species === s.name);
     const monScale = 256 / (info.pokemonScale || 256),
       trainerScale = 256 / (info.trainerScale || 256),
       scale = Math.max(monScale, trainerScale);
@@ -80,7 +80,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
         <section className="panel dex-record">
           <div className="dex-record-identity">
             <span className="dex-entry-number">
-              #{String(s.number).padStart(3, "0")}
+              #{String(region !== "all" && regionalDex(region).includes(s.id) ? regionalDex(region).indexOf(s.id) + 1 : s.number).padStart(3, "0")}
             </span>
             <span className="dex-caught-badge">
               {owned && <Icon name="ball" size={16} />}{" "}
@@ -165,7 +165,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
             )}
             {tab === "Area" && (
               <div className="dex-habitats">
-                <h2>Kanto habitat</h2>
+                <h2>Recorded habitats</h2>
                 {habitats.length ? (
                   <ul>
                     {habitats.map((a) => (
@@ -254,7 +254,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
     (s) =>
       (!search ||
         searchKey(s.name).includes(search) ||
-        `#${String(s.number).padStart(3, "0")}`.includes(search)) &&
+        `#${String(regional ? regionalNumber.get(s.id) : s.number).padStart(3, "0")}`.includes(search)) &&
       (filter === "All" ||
         (filter === "Caught" ? caught.has(s.id) : seen.has(s.id))),
   );
@@ -318,7 +318,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
               capturePeek();
               setSelected(s.id);
             }}
-            aria-label={`Pokédex ${String(s.number).padStart(3, "0")} ${seen.has(s.id) ? s.name : "unknown"}`}
+            aria-label={`Pokédex ${String(regional ? regionalNumber.get(s.id) : s.number).padStart(3, "0")} ${seen.has(s.id) ? s.name : "unknown"}`}
           >
             <span className="dex-number">
               #{String(regional ? regionalNumber.get(s.id) : s.number).padStart(3, "0")}

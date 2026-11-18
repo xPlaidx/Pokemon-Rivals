@@ -1,9 +1,11 @@
 // The player's next main progress goal, for the Home "Next" card. Each region has its own
 // ladder (Kanto today); a player can track a region with `p.trackedRegion` once more exist.
 import trainerData from "./data/trainers.json" with { type: "json" };
+import hoennTrainers from "./data/hoenn-trainers.json" with { type: "json" };
+import { hoennFieldCaught } from "./hoenn-journal.js";
 import { kantoAreas, areaFor } from "./expeditions.js";
 import { badgeCount, capInfo, trainerLevel } from "./trainer-progress.js";
-import { gymTrainersLeft } from "./trainers.js";
+import { gymTrainersLeft, displayName, trainerStatus } from "./trainers.js";
 import { regionBadges, regionBadgeCount, levelCapIn, regionalDex, dexProgress, championBeaten } from "./region-progress.js";
 import { regionOpen } from "./region-content.js";
 
@@ -94,8 +96,37 @@ function johto(p) {
     return { kind: "dex", region: "johto", title: "Complete the Johto Pokédex", subtitle: `${caught} of ${total} registered`, progress: { value: caught, target: total }, needs: [], reward: [], cap: null, go: "pokedex" };
   return { kind: "done", region: "johto", title: "Johto complete", subtitle: "Every main goal is done.", needs: [], reward: [], cap: null };
 }
-const REGIONS = { kanto, johto };
-export function nextGoal(p, region = p?.trackedRegion || "kanto") {
+function hoenn(p) {
+  const done = new Set(p.trainerBattles?.rival?.done || []);
+  const count = regionBadgeCount(p, "hoenn");
+  const rival = hoennTrainers.rival.find(t => !done.has(t.id));
+  const story = rival && count >= (rival.minBadges || 0) ? rival
+    : championBeaten(p, "hoenn") ? hoennTrainers.post.find(t => !done.has(t.id)) : null;
+  if (story) {
+    const status = trainerStatus(p, story.id);
+    return { kind: "rival", region: "hoenn", title: displayName(story, p), subtitle: areaFor(story.area)?.name || story.area,
+      pic: story.pic, needs: status.state === "locked" ? [{label: status.reason, met:false}] : [], reward: ["Trainer rewards"],
+      cap: {cap: levelCapIn(p, "hoenn")}, go:"explore", area:story.area };
+  }
+  const gym = hoennTrainers.gyms.find(g => !(p.badges || []).includes(g.badge));
+  if (gym) {
+    const left = gymTrainersLeft(p, gym.id).length;
+    const city = areaFor(gym.area)?.name || gym.area;
+    return {kind:"gym",region:"hoenn",title:gym.name,subtitle:`Gym ${gym.number} · ${city}`,pic:gym.pic,
+      needs:left?[{label:`${left} Gym trainers first`,met:false}]:[],reward:[gym.badgeName],cap:{cap:levelCapIn(p,"hoenn")},go:"explore",area:gym.area,
+      gym:{number:gym.number,minTrainerLevel:gym.minTrainerLevel||0,minDex:gym.minDex||0,left,city}};
+  }
+  if (!championBeaten(p,"hoenn")) {
+    const next = p.leagueRun?.active && p.leagueRun.region === "hoenn" ? hoennTrainers.league[p.leagueRun.step] : null;
+    return {kind:"league",region:"hoenn",title:next?displayName(next,p):"Elite Four and Wallace",subtitle:"Hoenn Pokémon League",
+      pic:next?.pic,needs:[{label:"1 ticket a run",met:!!p.leagueRun?.active||p.simulated||p.tickets>0}],reward:["Removes Hoenn’s level cap","Champion rewards"],cap:{cap:levelCapIn(p,"hoenn")},go:"explore",area:"hoenn-pokemon-league"};
+  }
+  const caught=hoennFieldCaught(p);
+  if(caught<200)return {kind:"dex",region:"hoenn",title:"Complete the Hoenn field Pokédex",subtitle:`${caught} of 200 standard entries registered`,progress:{value:caught,target:200},needs:[],reward:[],cap:null,go:"pokedex"};
+  return {kind:"done",region:"hoenn",title:"Hoenn journey complete",subtitle:"Keep exploring and working on your Journal.",needs:[],reward:[],cap:null};
+}
+const REGIONS = { kanto, johto, hoenn };
+export function nextGoal(p, region = p?.trackedRegion || p?.currentRegion || "kanto") {
   // A region the player has not opened is never tracked.
   const open = regionOpen(p, region) && REGIONS[region] ? region : "kanto";
   return REGIONS[open](p);

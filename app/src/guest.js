@@ -397,6 +397,7 @@ export function createGuestClient(
             shinyChanceFor(p, quest.species),
           ),
           legendaryQuest: quest.id,
+          region: quest.region || "kanto",
           area: quest.area,
         };
         p.expeditionLocation = quest.area;

@@ -1,4 +1,4 @@
-import { LEGENDARIES } from "../shared/research-quests.js";
+import { legendaryQuestsFor } from "../shared/research-quests.js";
 import { availableTables } from "../shared/expeditions.js";
 import React from "react";
 import { areaEncounterCounts } from "../shared/area-encounters.js";
@@ -17,7 +17,7 @@ export default function AreaSightings({ player: p, area, onSelect, onHunt, metho
     ...tables.flatMap((t) =>
       t.slots.map((s) => speciesData(s.species)?.id),
     ),
-    ...LEGENDARIES.filter((l) => l.area === area.id).map(
+    ...legendaryQuestsFor(p).filter((l) => l.area === area.id).map(
       (l) => speciesData(l.species)?.id,
     ),
     ...Object.keys(counts),

@@ -134,6 +134,8 @@ export function guideCandidates(p, ctx = {}) {
           progress: { value: caught, target: gym.minDex },
         });
     }
+  } else if (g.kind === "rival") {
+    out.push({id:`rival:${g.region}:${g.area}`,kind:"rival",score:92,eyebrow:`Up Next · ${REGION_NAMES[g.region]}`,title:`Challenge ${g.title}`,subtitle:g.subtitle,pic:g.pic,chips:g.needs,cap:g.cap,go:{page:"explore",area:g.area,region:g.region}});
   } else if (g.kind === "league") {
     out.push({ id: "league", kind: "league", score: 86, eyebrow: `Up Next · ${REGION_NAMES[g.region] || "Kanto"}`, title: g.title, subtitle: g.subtitle, chips: g.needs, cap: g.cap, icon: "shield", go: { page: "explore", area: g.area, region: g.region } });
   } else if (g.kind === "dex") {
@@ -149,7 +151,7 @@ export function guideCandidates(p, ctx = {}) {
   if (!steps[3].done && (p.tickets || 0) >= 2)
     out.push({ id: "try-idle", kind: "idle", score: 48, eyebrow: "Suggested", title: steps[3].title, subtitle: steps[3].hint, icon: "ticket", go: { page: "explore" } });
   if (!out.length)
-    out.push({ id: "keep-going", kind: "dex", score: 10, eyebrow: "Suggested", title: "Keep exploring Kanto", subtitle: "Catch new Pokémon and fill the Pokédex.", icon: "explore", go: { page: "explore" } });
+    out.push({ id: "keep-going", kind: "dex", score: 10, eyebrow: "Suggested", title: `Keep exploring ${REGION_NAMES[g.region] || "Kanto"}`, subtitle: "Catch new Pokémon and fill the Pokédex.", icon: "explore", go: { page: "explore" } });
   return out;
 }
 
@@ -161,7 +163,7 @@ function styleShares(p) {
   const total = battle + explore;
   return total < 200 ? null : { battle: battle / total, explore: explore / total };
 }
-const BATTLE_KINDS = new Set(["gym", "league", "level"]);
+const BATTLE_KINDS = new Set(["gym", "league", "level", "rival"]);
 const EXPLORE_KINDS = new Set(["dex", "areas", "tickets", "idle"]);
 // `learn` = { kinds: { [kind]: { shown, taps } }, snooze: { [id]: untilMs } }, kept per trainer on the phone.
 function factor(c, learn, style) {

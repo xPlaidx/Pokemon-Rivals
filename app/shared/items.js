@@ -15,6 +15,7 @@ import { grantRewards, creditOverflow } from "./rewards.js";
 import { catalog } from "./game-data.js";
 import { TMS, tmId, HMS, hmId, VITAMINS } from "./mart-data.js";
 import { WHIRLPOOL_ID, WHIRLPOOL_BADGE } from "./johto-hms.js";
+import { HOENN_PROJECTS, HOENN_PROJECT_BONUS } from "./hoenn-research.js";
 import { HOENN_HMS } from "./hoenn-hms.js";
 import { regionOpen, itemAvailable } from "./region-content.js";
 import { STAT_KEYS } from "./individuals.js";
@@ -845,12 +846,14 @@ export const PROJECTS = [
     icon: "rarecandy",
     text: "A third pair of Day Care spaces.",
   },
+  ...HOENN_PROJECTS,
 ];
 // The projects a player can see: Johto's only once Johto is open.
 export const projectsFor = (p) =>
   PROJECTS.filter((g) => !g.region || regionOpen(p, g.region));
 // Projects are shown in tracks, in the order they open.
 export const PROJECT_TRACKS = [
+  {id:"hoenn",name:"Hoenn research",ids:HOENN_PROJECTS.map(g=>g.id)},
   {
     id: "supplies",
     name: "Supplies and balls",
@@ -889,7 +892,7 @@ export function projectLock(p, g) {
     g.badges &&
     (g.region ? badgeCountIn(p, g.region) : badgeCount(p)) < g.badges
   )
-    return `${g.badges} ${g.region ? "Johto " : "Gym "}badge${g.badges > 1 ? "s" : ""}`;
+    return `${g.badges} ${g.region ? `${g.region[0].toUpperCase()+g.region.slice(1)} ` : "Gym "}badge${g.badges > 1 ? "s" : ""}`;
   if (g.milestone && !milestoneReached(p, g.milestone))
     return MILESTONES.find((m) => m.id === g.milestone)?.title;
   return null;
@@ -956,6 +959,7 @@ export function ensureItems(p) {
 // What finishing each Oak project pays, once. Ultra Balls arrive as Great Balls
 // until the Ultra Ball research is done.
 export const PROJECT_BONUS = {
+  ...HOENN_PROJECT_BONUS,
   supplies: { great: 5, tickets: 1 },
   ultra: { ultra: 10 },
   curios: { items: { rarecandy: 3 } },

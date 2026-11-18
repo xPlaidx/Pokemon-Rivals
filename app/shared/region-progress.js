@@ -3,6 +3,7 @@
 // trainer-progress.js and are unchanged; this adds the same rules for the regions after it. Nothing here makes a
 // closed region visible: callers pass regions the player has opened (region-content.js `regionOpen`).
 import progress from "./data/region-progress.json" with { type: "json" };
+import hoennDex from "./data/hoenn-dex.json" with { type: "json" };
 import johtoDex from "./data/johto-dex.json" with { type: "json" };
 import { catalog } from "./game-data.js";
 import { BADGES as KANTO_BADGES, levelCap, registerDex } from "./trainer-progress.js";
@@ -46,7 +47,7 @@ export const overCapMembers = (p, region) =>
 
 // ── Pokédex: a National Dex plus one per region. A species in two regional Dexes (Pidgey) counts in both. ──
 const KANTO_DEX = Object.values(catalog.pokemon).filter((s) => s.number <= 151).sort((a, b) => a.number - b.number).map((s) => s.id);
-const REGIONAL_DEX = { kanto: KANTO_DEX, johto: johtoDex.species, hoenn: [] };
+const REGIONAL_DEX = { kanto: KANTO_DEX, johto: johtoDex.species, hoenn: hoennDex.species };
 export const regionalDex = (region) => REGIONAL_DEX[region] || [];
 export const dexRegionsOf = (speciesId) => REGION_IDS.filter((r) => regionalDex(r).includes(speciesId));
 export function dexProgress(p, region) {

@@ -1243,6 +1243,7 @@ app.post("/api/quests/encounter", (req, res) => {
     p.encounter = {
       ...creature(quest.species, quest.level, shinyChanceFor(p, quest.species)),
       legendaryQuest: quest.id,
+      region: quest.region || "kanto",
       area: quest.area,
     };
     p.expeditionLocation = quest.area;

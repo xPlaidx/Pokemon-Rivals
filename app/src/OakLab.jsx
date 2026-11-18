@@ -46,7 +46,7 @@ function needChips(p, g) {
   return [
     g.requires && { label: PROJECTS.find((x) => x.id === g.requires)?.name, met: projectReady(p, g.requires) },
     { label: `Lv. ${g.level}`, met: level >= g.level },
-    g.badges && { label: `${g.badges} ${g.region ? "Johto " : ""}badge${g.badges > 1 ? "s" : ""}`, met: p.simulated || (g.region ? badgeCountIn(p, g.region) : badgeCount(p)) >= g.badges },
+    g.badges && { label: `${g.badges} ${g.region ? `${g.region[0].toUpperCase()+g.region.slice(1)} ` : ""}badge${g.badges > 1 ? "s" : ""}`, met: p.simulated || (g.region ? badgeCountIn(p, g.region) : badgeCount(p)) >= g.badges },
     g.dex && { label: `${g.dex} Pokédex`, met: p.simulated || caught >= g.dex },
     g.milestone && { label: MILESTONES.find((m) => m.id === g.milestone)?.title, met: p.simulated || milestoneReached(p, g.milestone) },
   ].filter(Boolean);
@@ -69,6 +69,7 @@ function timeLeft(ms) {
 }
 // A project's picture: the incubator or the Day Care Lady where that is what it unlocks.
 function ProjectIcon({ g, size }) {
+  if (g.art === "birch") return <img src={`${import.meta.env.BASE_URL}emerald/hoenn/birch.png`} alt="" width={size} height={size} style={{imageRendering:"pixelated",objectFit:"contain"}} />;
   if (g.art === "incubator") return <IncubatorArt size={size + 8} />;
   if (g.art === "daycare")
     return <img src={`${import.meta.env.BASE_URL}emerald/daycare-lady.png`} alt="" width={Math.round(size * 0.8)} height={size} style={{ imageRendering: "pixelated", objectFit: "contain" }} />;

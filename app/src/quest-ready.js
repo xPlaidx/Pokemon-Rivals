@@ -1,6 +1,7 @@
 import { questGoals } from "../shared/research-quests.js";
 
 export const QUEST_SPECIES = {
+  hnotes:"Treecko",htrail:"Wingull",hroad:"Mudkip",hcircuit:"Makuhita",hchampion:"Metagross",hevo:"Beautifly",hbaby:"Wynaut",
   catch: "Pidgey",
   defeat: "Rattata",
   explore: "Squirtle",

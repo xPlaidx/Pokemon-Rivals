@@ -11964,3 +11964,4 @@ html body .modal.cap-popup .btn.danger:disabled { opacity: .5; }
 .home-pair .home-quests-link .card-new-dot { top: 6px; right: 34px; }
 .home-mini .card-new-dot { top: 6px; right: 34px; }
 .dashboard .home-card-label.home-card-label-button { height: 20px; line-height: 20px; }
+.dashboard .home-card-label.home-card-label-button { font-weight: 650; }

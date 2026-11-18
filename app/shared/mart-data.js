@@ -118,15 +118,24 @@ const stones = [
 ];
 export const MART = {
   // Rivals availability/prices for Hoenn items not sold in the cartridge.
-  beautytreat: { section: "evolution", price: 1000 },
-  seaincense: { section: "held", price: 3000 },
-  laxincense: { section: "held", price: 3000 },
-  deepseatooth: { section: "held", price: 5000 },
-  deepseascale: { section: "held", price: 5000 },
-  souldew: { section: "held", price: 10000, limit: 1, period: "week" },
-  whiteherb: { section: "held", price: 3000 },
-  mentalherb: { section: "held", price: 3000 },
-  everstone: { section: "held", price: 2000 },
+  beautytreat: {
+    project: "hfield", section: "evolution", price: 1000 },
+  seaincense: {
+    project: "hincense", section: "held", price: 3000 },
+  laxincense: {
+    project: "hincense", section: "held", price: 3000 },
+  deepseatooth: {
+    project: "hsea", section: "held", price: 5000 },
+  deepseascale: {
+    project: "hsea", section: "held", price: 5000 },
+  souldew: {
+    project: "hsoul", section: "held", price: 10000, limit: 1, period: "week" },
+  whiteherb: {
+    project: "hherbs", section: "held", price: 3000 },
+  mentalherb: {
+    project: "hherbs", section: "held", price: 3000 },
+  everstone: {
+    project: "hfield", section: "held", price: 2000 },
   // Balls (stored as p.balls, p.great and p.ultra).
   basic: { section: "balls", price: 200 },
   great: { section: "balls", price: 600, badges: 3 },

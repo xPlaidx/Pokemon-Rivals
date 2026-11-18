@@ -6,7 +6,7 @@ import { Sprite, FitSprite, Icon } from "./art";
 import RewardChips from "./RewardChips";
 import QuestArt from "./QuestArt";
 import {
-  LEGENDARIES,
+  legendaryQuestsFor,
   questGoals,
   legendaryGoals,
   permitStatus,
@@ -113,7 +113,7 @@ export default function ResearchJournal({
     weekly: questGoals(p, "weekly").filter(
       (g) => g.value >= g.target && !q.weekly.claimed.includes(g.id),
     ).length,
-    legendary: LEGENDARIES.filter(
+    legendary: legendaryQuestsFor(p).filter(
       (l) =>
         q.legends[l.id].discovered &&
         q.legends[l.id].firstClaimed &&
@@ -228,7 +228,7 @@ export default function ResearchJournal({
             Finish an investigation, then its research, and you can challenge
             the legendary. There is only one of each to catch.
           </p>
-          {LEGENDARIES.map((l) => {
+          {legendaryQuestsFor(p).map((l) => {
             const s = q.legends[l.id],
               status = permitStatus(p, l.id),
               goals = legendaryGoals(p, l.id);

@@ -51,6 +51,7 @@ const capOf = (id) => (id === "ticket" ? 10 : STACK_MAX);
 export function martLock(p, id) {
   const e = MART[id];
   if (!e) return "Not sold here";
+  if (!itemAvailable(p, id)) return "Open its region first";
   if (p.simulated) return null;
   if (e.badges && badgeCount(p) < e.badges) return `Badge ${e.badges}`;
   if (e.project && !projectReady(p, e.project))

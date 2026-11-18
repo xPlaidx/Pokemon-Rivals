@@ -5,7 +5,7 @@ import { CATCH_XP_MULTIPLIER } from "./idle-bonus.js";
 import { spendBudget } from "./active-budget.js";
 import { ensureItems } from "./items.js";
 
-const isLegendary = (species) => LEGENDARIES.some((l) => l.species === species);
+const isLegendary = (species) => LEGENDARIES.some((l) => l.species === species) || ["Regirock","Regice","Registeel","Latias","Latios","Groudon","Kyogre","Rayquaza"].includes(species);
 
 /**
  * Rewards for a successful catch. Call before the Pokédex is updated.

@@ -3,6 +3,7 @@ import {
   addTrainerXP,
   awardExploration,
   badgeCount,
+  badgeCountIn,
   trainerLevel,
 } from "./trainer-progress.js";
 import { areaFor } from "./expeditions.js";
@@ -15,6 +16,8 @@ import { kantoCaught } from "./kanto-dex.js";
 import { withResearchGain, toFive } from "./research-gain.js";
 import { regionOpen } from "./region-content.js";
 import { JOHTO_CHAINS, JOHTO_RANK_STEPS, JOHTO_MONEY_CHAINS, noteJohtoCatch } from "./johto-journal.js";
+import hoennLegends from "./data/hoenn-legendaries.json" with {type:"json"};
+import { HOENN_CHAINS, HOENN_RANK_STEPS, HOENN_MONEY_CHAINS } from "./hoenn-journal.js";
 export const LEGENDARIES = [
   {
     id: "articuno",
@@ -67,6 +70,7 @@ export const LEGENDARIES = [
     types: [],
   },
 ];
+export const legendaryQuestsFor = (p) => [...LEGENDARIES, ...hoennLegends.quests.filter(l=>regionOpen(p,l.region))];
 export function periodKeys(now = Date.now()) {
   const date = new Date(now),
     day = date.toISOString().slice(0, 10),
@@ -126,7 +130,7 @@ export function ensureResearch(p, now = Date.now()) {
   q.totals ??= stats();
   q.caughtLegends ??= [];
   q.legends ??= {};
-  for (const l of LEGENDARIES) q.legends[l.id] ??= initialLegend();
+  for (const l of legendaryQuestsFor(p)) q.legends[l.id] ??= initialLegend();
   for (const [period, key] of [
     ["daily", keys.day],
     ["weekly", keys.week],
@@ -612,6 +616,7 @@ export const CHAINS = [
       { target: 40, text: "Reach Trainer Lv. 40.", rewards: { great: 10, research: 350, tickets: 2, items: { sacredash: 1 }, ultra: 6 } },
       { target: 50, text: "Reach Trainer Lv. 50.", rewards: { great: 15, research: 600, tickets: 3, ultra: 12, master: 1 } },
       ...JOHTO_RANK_STEPS,
+      ...HOENN_RANK_STEPS,
     ],
   },
   {
@@ -683,10 +688,11 @@ export const CHAINS = [
     ],
   },
   ...JOHTO_CHAINS,
+  ...HOENN_CHAINS,
 ];
 // Battle-themed goals pay Pokédollars; catching, Pokédex, exploring and idle ones pay Research Points.
 export const MONEY_GOALS = new Set(["defeat", "veteran", "campaign", "survey", "normalfoe", "level20", "level40"]);
-export const MONEY_CHAINS = new Set(["road", "circuit", ...JOHTO_MONEY_CHAINS]);
+export const MONEY_CHAINS = new Set(["road", "circuit", ...JOHTO_MONEY_CHAINS, ...HOENN_MONEY_CHAINS]);
 // Chains: Gym Road and Trainer Circuit pay money; the big steps (250+ points) of every chain pay both.
 function chainPay(p, chain, rewards) {
   const big = (rewards.research || 0) >= 250;
@@ -798,8 +804,9 @@ export function recordResearch(p, event, now = Date.now()) {
       add(q.caughtLegends, event.legendary);
     }
   } else
-    for (const l of LEGENDARIES) {
+    for (const l of legendaryQuestsFor(p)) {
       const state = q.legends[l.id];
+      if (l.region && areaFor(event.area)?.region !== l.region) continue;
       if (event.area === l.area && l.id !== "mew") state.discovered = true;
       if (!state.discovered) continue;
       if (event.area === l.area) {
@@ -889,7 +896,7 @@ function permitGoals(p, l, s) {
       : [
           {
             text: `Earn ${l.minBadges} Gym badges.`,
-            value: badgeCount(p),
+            value: l.region ? badgeCountIn(p,l.region) : badgeCount(p),
             target: l.minBadges,
           },
         ]),
@@ -916,7 +923,7 @@ function freshProgress() {
 // Finishing an investigation does not grant a permit: it unlocks permit
 // research, which starts counting from zero.
 function advanceInvestigations(p, q) {
-  for (const l of LEGENDARIES) {
+  for (const l of legendaryQuestsFor(p)) {
     const s = q.legends[l.id];
     if (!s.discovered || s.firstClaimed) continue;
     const done =
@@ -930,7 +937,7 @@ function advanceInvestigations(p, q) {
   }
 }
 export function legendaryGoals(p, id, now = Date.now()) {
-  const l = LEGENDARIES.find((l) => l.id === id);
+  const l = legendaryQuestsFor(p).find((l) => l.id === id);
   if (!l) throw Error("Legendary investigation not found.");
   const q = ensureResearch(p, now),
     s = q.legends[id];
@@ -961,8 +968,11 @@ export function permitStatus(p, id, now = Date.now()) {
     return "Your next repeat permit becomes available next UTC week.";
   if (s.firstClaimed && !s.caughtCount && now < s.lastAttemptAt + 86400000)
     return "Retry research opens 24 hours after your last attempt.";
-  const need = LEGENDARIES.find((l) => l.id === id)?.minBadges || 0;
-  if (!p.simulated && badgeCount(p) < need)
+  const def = legendaryQuestsFor(p).find(l=>l.id===id);
+  if (!def) return "Open this investigation’s region first.";
+  const need = def.minBadges || 0;
+  if (!p.simulated && def.requiresChampion && !p.regionChampions?.includes(def.region)) return `Become ${def.region === "hoenn" ? "Hoenn" : def.region} Champion first.`;
+  if (!p.simulated && (def.region ? badgeCountIn(p,def.region) : badgeCount(p)) < need)
     return `Earn ${need} Gym badges before permit research can be completed.`;
   if (legendaryGoals(p, id, now).some((g) => g.value < g.target))
     return "Complete the permit research objectives.";
@@ -970,7 +980,7 @@ export function permitStatus(p, id, now = Date.now()) {
 }
 export function validateLegendary(p, id, now = Date.now()) {
   const q = ensureResearch(p, now),
-    l = LEGENDARIES.find((l) => l.id === id);
+    l = legendaryQuestsFor(p).find((l) => l.id === id);
   if (!l) throw Error("Legendary investigation not found.");
   if (q.legends[id].caughtCount > 0 || q.caughtLegends.includes(id))
     throw Error("You already caught this legendary.");
