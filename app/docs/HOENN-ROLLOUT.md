@@ -10,7 +10,7 @@ Approved November 17, 2026. Follow the Johto integration process, with the pinne
 | 4 | Gym trainers/leaders, rivals, Elite Four, Wallace and Steven with Emerald teams, moves, items, rewards and progression, using singles | Complete, Beta 0.1.70 (176), GitHub and Edith verified |
 | 5 | Wurmple split, Nincada/Shedinja acquisition, Feebas Beauty, incense breeding, Hoenn egg families and reward eligibility, Castform weather forms, Hoenn items/HMs | Complete, Beta 0.1.71 (177), GitHub and Edith verified |
 | 6 | Complete regional art, regional Pokédex, research/journal objectives and Home next-goal guidance | Complete, Beta 0.1.75 (181), GitHub and Edith verified |
-| 7 | End-to-end region journey, encounters, evolution cases, save compatibility, restrictions and final release | Validation passed; Beta 0.1.76 (182) publication in progress |
+| 7 | End-to-end region journey, encounters, evolution cases, save compatibility, restrictions and final release | Complete, Beta 0.1.76 (182), GitHub and Edith verified |
 
 Each implementation step still receives relevant tests, a signed IPA and matching GitHub/Edith publication under the standing release workflow. Step 7 covers the complete playable region.
 
@@ -141,3 +141,12 @@ Step 6 is complete. Wait for Jared's explicit Step 7 go-ahead. Double battles re
 - All 472 regression tests passed. Existing encounter/method/idle, evolution/Beauty/incense/Shedinja, Forecast/Weather Ball, item/trade restrictions and save-compatibility tests remain green. iOS Simulator compilation succeeded through Build iOS Apps/XcodeBuildMCP. No native runtime or physical-device test is claimed for this release; available Simulators were shut down.
 
 Production mobile QA passed, including the actual journey save, postgame location access and a source-table Dive battle. Fixed narrow location headings clipping route numbers beside large balances. Final screenshots were inspected with no page errors or missing art. Signed publication evidence follows in BUILD-STATUS.md. Double battles, event-only Jirachi/Deoxys encounters, full contests/Pokéblock blending, cartridge puzzles/roaming and complete cartridge animation/audio sequencing remain outside this rollout. Existing Rivals adaptations are documented in Steps 1–6. Online play needs the matching server package; deployment remains a separate user action.
+
+
+### Step 7 publication verified
+
+Beta 0.1.76 (182) is live on GitHub v0.1.76 and Edith. Source `b4dc5071db01ab59964d59117627ee9d07af2799`; IPA SHA-256 `c8a086ac817caa995a4b8bd92581f9ad6b9145dc015126c2be99313000bd7aaa`. GitHub's published asset digest matches; Edith's staged manifest/IPA HTTPS probe passed and its live feed reports build 182. All 472 clean-export release tests passed. Signing/profile validation, one clean Payload/App.app root, metadata exclusions and all 3,864 bundled web-file byte comparisons passed. The exact-release server ZIP also passes ZIP integrity and all 3,864 dist-file comparisons.
+
+Release folder: `~/Rivals-Releases/0.1.76-b182-20261117-211513/`. Matching server ZIP and integrity report: `../../../continuation/outputs/Rivals-Beta-0.1.76-server.zip` and `Rivals-Beta-0.1.76-integrity.json`. No backend was deployed. Logs: work/hoenn-step7-release.log and work/hoenn-step7-dry-release.log. Simulator compilation and production mobile QA passed; native runtime and physical-device behavior remain unconfirmed.
+
+Hoenn Step 7 and the seven-step rollout are complete. Double battles and the separately documented cartridge/event-system adaptations remain deferred. Online accounts require the matching server update. Next IPA is 0.1.77 (183); check GitHub and Edith first because other chats share this fork.
