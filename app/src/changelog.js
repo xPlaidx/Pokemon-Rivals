@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.86", items: [
+    "Egg hatching: the shell is back to breaking into two halves with a spray of chips, and they now fall out of the bottom of the box before fading."
+  ] },
   { version: "0.1.85", items: [
     "Egg hatching: the shell now breaks into many irregular shards that are thrown out at different speeds and angles, tumble, fall, bounce and settle before fading, instead of an even pattern.",
     "A shiny hatch\u2019s gold stars now stay around the Pok\u00e9mon, drifting and twinkling slowly, until you continue.",

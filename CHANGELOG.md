@@ -1,3 +1,7 @@
+## Beta 0.1.86 (Nov 18, 2026)
+
+- Egg hatching: the shell breaks into two halves with a spray of chips again, and they fall out of the bottom of the box before fading.
+
 ## Beta 0.1.85 (Nov 18, 2026)
 
 - Egg hatching: the shell breaks into irregular shards with their own speed, spin and bounce; a shiny's gold stars stay around the Pokémon until you continue.
