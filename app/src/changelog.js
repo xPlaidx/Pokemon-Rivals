@@ -2,6 +2,12 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.84", items: [
+    "Trainer ID redesign: trainer pictures scroll sideways in a carousel; tap your rival\u2019s name to edit it in place (no Save button); badges are listed by region, Kanto first and Johto and Hoenn as they open, all the same size with their own counts.",
+    "The Trainer ID Shiny section is simpler: your shiny odds and Shiny Dex count. Permanent upgrades now also list the Shiny Incubator, incubator speed upgrades and better egg odds, and the Shiny Charm line shows the right number of charms.",
+    "Egg hatching: the shell now bursts into many jagged pieces of the egg that are thrown outward, spin and fall away.",
+    "Oak\u2019s Shiny research project no longer looks like it unlocks the Shiny Incubator, which comes only from becoming Grand Champion."
+  ] },
   { version: "0.1.83", items: [
     "Shiny Dex rewards: once you hold a Shiny Charm, three Journal chains (one per regional Shiny Dex) pay research points, balls and tickets for owning shinies of 10, 25, 50, 100 and then every species. Completing a regional Shiny Dex also pays a Shiny Legendary Egg that always hatches shiny, and a Shiny Dex Master chain pays a large research prize for completing all of them.",
     "Your Trainer ID now shows your current shiny odds with your Shiny Charms, your Shiny Dex progress, and the frames you have earned. It also shows Shiny Hunter titles for 25, 100 and 250 different shinies, and a decorative frame for each completed regional Shiny Dex, plus an animated Master frame for completing them all.",

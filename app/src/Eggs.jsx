@@ -809,7 +809,33 @@ const HATCH_COLORS = { common: "#f1e6c0", uncommon: "#7ec8ff", rare: "#c58cff", 
 const GATHER = Array.from({ length: 22 }, (_, i) => ({ a: (i * 137.5) % 360, r: 96 + ((i * 31) % 56), d: ((i * 17) % 60) / 100 + 0.18, s: 3 + (i % 3) }));
 const GATHER_COUNT = { common: 0, uncommon: 8, rare: 16, legendary: 22 };
 // Shell shards thrown out when it breaks: [x, peak height, fall, turn, delay].
-const SHARDS = Array.from({ length: 26 }, (_, i) => ({ x: ((i % 13) - 6) * 22 + (i < 13 ? -6 : 8), up: 60 + ((i * 37) % 90), turn: 200 + ((i * 53) % 320), w: 7 + (i % 4) * 3, d: (i % 5) * 0.025, spot: i % 3 === 0 }));
+const SHARDS = Array.from({ length: 12 }, (_, i) => ({ x: ((i % 6) - 2.5) * 34, up: 70 + ((i * 37) % 70), turn: 200 + ((i * 53) % 320), w: 4 + (i % 3) * 2, d: (i % 4) * 0.03, spot: i % 2 === 0 }));
+// The shell breaks into pieces of the egg itself: a jittered 3 x 4 grid over the egg, each cell a polygon of the sprite
+// that is thrown outward from the middle, spins and falls out of the picture.
+const FRAGMENTS = (() => {
+  const xs = [14, 38, 62, 86],
+    ys = [6, 30, 54, 78, 96],
+    jit = (i, j, k) => (((i * 7 + j * 13 + k * 5) % 11) - 5) * 0.9;
+  const pt = (i, j) => [xs[i] + (i > 0 && i < 3 ? jit(i, j, 1) : 0), ys[j] + (j > 0 && j < 4 ? jit(i, j, 2) : 0)];
+  const out = [];
+  for (let j = 0; j < 4; j++)
+    for (let i = 0; i < 3; i++) {
+      const quad = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)],
+        cx = quad.reduce((n, q) => n + q[0], 0) / 4,
+        cy = quad.reduce((n, q) => n + q[1], 0) / 4,
+        n = j * 3 + i;
+      out.push({
+        clip: `polygon(${quad.map((q) => `${q[0]}% ${q[1]}%`).join(", ")})`,
+        cx,
+        cy,
+        dx: (cx - 50) * 2.4 + ((n * 17) % 13) - 6,
+        dy: (cy - 52) * 2.0 - 34 - ((n * 11) % 24),
+        rot: (((n * 47) % 200) - 100) * 1.6,
+        d: Math.hypot(cx - 50, cy - 52) * 0.0006,
+      });
+    }
+  return out;
+})();
 // Sparkles that drift up around the Pokémon once it has appeared (rarer eggs only).
 // A shiny's burst of stars: [angle, distance, size, delay]; they fly out from the Pokémon, then twinkle around it.
 const SHINY_STARS = Array.from({ length: 20 }, (_, i) => ({ a: i * 18 + (i % 2) * 7, r: 70 + ((i * 37) % 70), s: 12 + (i % 4) * 5, d: (i % 5) * 0.06, fx: ((i * 23) % 31) - 15, fy: ((i * 41) % 29) - 14, dur: 5 + ((i * 7) % 5) }));
@@ -862,8 +888,15 @@ export function HatchPopup({ event, onClose }) {
               <span className="hx-frame f2"><EggArt tier={tier} size={104} level={4} /></span>
               <span className="hx-frame f3"><EggArt tier={tier} size={104} level={5} hatching /></span>
             </span>
-            <span className="hx-half top"><EggArt tier={tier} size={104} level={5} hatching /></span>
-            <span className="hx-half bottom"><EggArt tier={tier} size={104} level={5} hatching /></span>
+            {FRAGMENTS.map((k, i) => (
+              <span
+                key={i}
+                className="hx-frag"
+                style={{ clipPath: k.clip, "--cx": `${k.cx}%`, "--cy": `${k.cy}%`, "--dx": `${k.dx}px`, "--dy": `${k.dy}px`, "--rot": `${k.rot}deg`, animationDelay: `calc(var(--tb) + ${k.d}s)` }}
+              >
+                <EggArt tier={tier} size={104} level={5} hatching />
+              </span>
+            ))}
             {SHARDS.map((k, i) => (
               <i key={i} className={`hx-shard${k.spot ? " spot" : ""}`} style={{ "--x": `${k.x}px`, "--up": `${k.up}px`, "--turn": `${k.turn}deg`, width: k.w, height: k.w * 0.7, animationDelay: `calc(var(--tb) + ${k.d}s)` }} />
             ))}

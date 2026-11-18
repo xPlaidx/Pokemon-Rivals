@@ -681,9 +681,8 @@ export const PROJECTS = [
     shinyDex: 10,
     needsCharm: true,
     requires: "incubator1",
-    art: "incubator",
     icon: "shinycharm",
-    text: "Eggs are 25% more likely to hatch shiny. Opens once you have shinies of 10 different Pokémon.",
+    text: "Eggs are 25% more likely to hatch shiny. Needs shinies of 10 different Pokémon. (The Shiny Incubator is separate: it comes from becoming Grand Champion.)",
   },
   {
     id: "elemental",

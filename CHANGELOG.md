@@ -1,3 +1,9 @@
+## Beta 0.1.84 (Nov 18, 2026)
+
+- Trainer ID: sideways avatar carousel, in-place rival name editing, badges listed by region (Kanto first) at one size, simpler Shiny section, fuller Permanent upgrades list and the correct Shiny Charm count.
+- Egg hatching: the shell bursts into jagged pieces that fly out, spin and fall away.
+- Oak's Shiny research project no longer implies it unlocks the Shiny Incubator (that comes from becoming Grand Champion).
+
 ## Beta 0.1.83 (Nov 18, 2026)
 
 - Shiny Dex rewards: Journal chains for each regional Shiny Dex (10, 25, 50, 100, complete) with research, balls, tickets and a Shiny Legendary Egg for completing a region; a Shiny Dex Master chain.

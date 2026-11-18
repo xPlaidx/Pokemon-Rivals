@@ -1,20 +1,29 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Icon, TrainerPortrait, BadgeIcon } from "./art";
 import { SwipePage } from "./ui";
 import { openAvatars, useAvatar, setAvatar } from "./avatar";
 import { PROJECTS, projectReady } from "../shared/items.js";
 import { regionBadges, regionBadgeCount } from "../shared/region-progress.js";
+import { eggLuck, incubatorGrade, INCUBATOR_GRADES, shinyIncubatorOwned } from "../shared/eggs.js";
 import { regionOpen } from "../shared/region-content.js";
-import { hasShinyCharm, charmMultiplier } from "../shared/trainer-actions.js";
+import { charmMultiplier } from "../shared/trainer-actions.js";
 import { grandChampion } from "../shared/trainers.js";
 import { shinyChance, SHINY_CEILING, MAX_SHINY_CHARMS } from "../shared/trainer-actions.js";
-import { shinyDexUnlocked, shinyTotal, shinyCount, shinyDexIds, shinyHunterTitle, earnedShinyFrames, topShinyFrame, SHINY_REGIONS, SHINY_FRAMES } from "../shared/shiny-dex.js";
-import { trainerLevel, trainerThreshold, trainerLevelCap, BADGES } from "../shared/trainer-progress.js";
+import { shinyDexUnlocked, shinyTotal, shinyHunterTitle, topShinyFrame } from "../shared/shiny-dex.js";
+import { trainerLevel, trainerThreshold, trainerLevelCap } from "../shared/trainer-progress.js";
 
 // The Trainer ID card, opened from the trainer avatar in the header.
 export default function TrainerCard({ p, guest, onRename, onClose, onSettings, onTimeline }) {
   const box = useRef();
   const avatar = useAvatar();
+  // The rival's name is edited in place: tap it, type, and it saves when you press Return or tap away.
+  const [editingRival, setEditingRival] = useState(false);
+  const rival = p.rivalName || "Blue";
+  const saveRival = async (value) => {
+    setEditingRival(false);
+    const name = String(value || "").trim();
+    if (name && name !== rival) await onRename(name);
+  };
   useEffect(() => {
     const prior = document.activeElement;
     box.current?.querySelector("button")?.focus();
@@ -101,24 +110,28 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
             <div className="rival-name-row">
               <dt>Rival name</dt>
               <dd>
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const name = new FormData(e.currentTarget).get("rival");
-                    await onRename(name);
-                  }}
-                >
+                {editingRival ? (
                   <input
-                    name="rival"
+                    className="rival-name-input"
                     aria-label="Rival name"
-                    key={p.rivalName || "Blue"}
-                    defaultValue={p.rivalName || "Blue"}
+                    autoFocus
+                    defaultValue={rival}
                     maxLength={12}
+                    onFocus={(e) => e.target.select()}
+                    onBlur={(e) => saveRival(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") e.currentTarget.blur();
+                      if (e.key === "Escape") {
+                        e.currentTarget.value = rival;
+                        e.currentTarget.blur();
+                      }
+                    }}
                   />
-                  <button type="submit" className="btn ghost">
-                    Save
+                ) : (
+                  <button type="button" className="name-edit rival-name-button" aria-label={`${rival}: change your rival's name`} onClick={() => setEditingRival(true)}>
+                    {rival}
                   </button>
-                </form>
+                )}
               </dd>
             </div>
             <div>
@@ -143,22 +156,9 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               <dt>Pokémon owned</dt>
               <dd>{p.party.length}</dd>
             </div>
-            <div className="trainer-badge-row">
-              <dt>Badges · {(p.badges || []).length} / {BADGES.length}</dt>
-              <dd>
-                {BADGES.map((b) => (
-                  <BadgeIcon
-                    key={b.id}
-                    id={b.id}
-                    earned={(p.badges || []).includes(b.id)}
-                    size={32}
-                  />
-                ))}
-              </dd>
-            </div>
           </dl>
-          {/* Badges of every other region the trainer has opened (none are shown before then). */}
-          {["johto", "hoenn"].filter((r) => regionOpen(p, r) && regionBadges(r).length).map((r) => (
+          {/* Badges: Kanto first; Johto and Hoenn join the list when they are opened. Every row uses the same size. */}
+          {["kanto", "johto", "hoenn"].filter((r) => regionOpen(p, r) && regionBadges(r).length).map((r) => (
             <div className="trainer-region-badges" key={r}>
               <h3>{r[0].toUpperCase() + r.slice(1)} badges · {regionBadgeCount(p, r)} / {regionBadges(r).length}</h3>
               <div className="region-badge-icons">
@@ -169,9 +169,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
             </div>
           ))}
           {shinyDexUnlocked(p) && (() => {
-            const charms = Math.min(MAX_SHINY_CHARMS, p.items?.shinycharm || 0),
-              odds = Math.round(1 / Math.min(SHINY_CEILING, shinyChance(0) * charmMultiplier(p))),
-              frames = earnedShinyFrames(p);
+            const odds = Math.round(1 / Math.min(SHINY_CEILING, shinyChance(0) * charmMultiplier(p)));
             return (
               <div className="trainer-shiny">
                 <h3><Icon name="shiny" size={16} /> Shiny</h3>
@@ -179,37 +177,29 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
                   <div>
                     <dt>Shiny odds</dt>
                     <dd>1 in {odds.toLocaleString()}</dd>
-                    <small>{charms} of {MAX_SHINY_CHARMS} Shiny Charms · ×{charmMultiplier(p)}. A shiny chain can improve it, up to 1 in {Math.round(1 / SHINY_CEILING)}.</small>
                   </div>
                   <div>
                     <dt>Shiny Dex</dt>
                     <dd>{shinyTotal(p)} species</dd>
-                    <small>
-                      {SHINY_REGIONS.filter((r) => regionOpen(p, r)).map((r) => `${r[0].toUpperCase() + r.slice(1)} ${shinyCount(p, r)}/${shinyDexIds(r).length}`).join(" · ")}
-                    </small>
                   </div>
                 </dl>
-                <div className="trainer-frames">
-                  <strong>Frames</strong>
-                  {frames.length ? (
-                    <ul>
-                      {frames.map((f) => (
-                        <li key={f.id} data-frame={f.id}>{f.name}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <small>Complete a regional Shiny Dex to earn a frame for this card.</small>
-                  )}
-                </div>
               </div>
             );
           })()}
           {(() => {
-            // Permanent upgrades: the Shiny Charm and every finished Oak project (incubators, Day Care, and so on).
-            const upgrades = [
-              ...(hasShinyCharm(p) ? [{ id: "shinycharm", name: "Shiny Charm", text: charmMultiplier(p) > 2 ? `${p.items.shinycharm} charms: your shiny chances are ${charmMultiplier(p)} times higher.` : "Doubles your shiny chances." }] : []),
-              ...PROJECTS.filter((g) => projectReady(p, g.id)),
-            ];
+            // Permanent upgrades: the Shiny Charms, the Shiny Incubator, Oak's egg studies and every finished Oak project.
+            const charms = Math.min(MAX_SHINY_CHARMS, p.items?.shinycharm || 0),
+              grade = incubatorGrade(p),
+              luck = eggLuck(p),
+              upgrades = [
+                ...(charms
+                  ? [{ id: "shinycharm", name: charms > 1 ? `Shiny Charms ×${charms}` : "Shiny Charm", text: charms > 1 ? `Your shiny chances are ${charmMultiplier(p)} times higher.` : "Doubles your shiny chances." }]
+                  : []),
+                ...(shinyIncubatorOwned(p) ? [{ id: "shinyincubator", name: "Shiny Incubator", text: "A fourth incubator: any egg hatched in it is always shiny, but it takes twice as long." }] : []),
+                ...(grade > 0 ? [{ id: "incubatorgrade", name: `${INCUBATOR_GRADES[grade].name} incubators`, text: `Every incubator hatches eggs ${grade >= 2 ? "twice as fast" : `${Math.round((INCUBATOR_GRADES[grade].speed - 1) * 100)}% faster`}.` }] : []),
+                ...(luck > 0 ? [{ id: "eggluck", name: `Better egg odds ${luck > 1 ? `(level ${luck})` : ""}`.trim(), text: "Eggs are slightly more likely to be rare." }] : []),
+                ...PROJECTS.filter((g) => projectReady(p, g.id)),
+              ];
             return (
               <div className="trainer-upgrades">
                 <h3>Permanent upgrades · {upgrades.length}</h3>
