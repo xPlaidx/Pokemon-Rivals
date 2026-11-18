@@ -5,12 +5,10 @@ export const changelog = [
   { version: "0.1.76", items: ["Fixed older saves crashing when opening a Gym with an incomplete trainer record. Location headers also keep the full place name readable beside large wallet balances.", "Hoenn opponents now use Emerald’s fixed trainer IVs, natures, genders and abilities, so their stats stay consistent across retries.", "Verified the complete Hoenn trainer journey, League retry and save recovery in Guest and account play. Double battles remain deferred."] },
   { version: "0.1.75", items: ["Hoenn Pokédex sprites now repaint reliably when changing regional Dex order."] },
   { version: "0.1.74", items: [
-    "Fixed the Shiny hunt and Journal card headers on Home, which had lost their bold title and sat at the wrong height."
-  ] },
-  { version: "0.1.74", items: [
     "Hoenn now has its Emerald regional Pokédex: 202 entries in cartridge order, with 200 standard entries counting toward field completion.",
     "New Hoenn Lab projects, Journal chains and Trainer Rank goals continue your journey to level 150. Hoenn item stock unlocks through its research projects; items you already own stay usable.",
-    "Home guides your next Hoenn rival, Gym, League and Steven battle. Regular Hoenn legendary investigations use Emerald encounter levels and Rivals’ research-and-ticket rules; event-only Pokémon remain separate."
+    "Home guides your next Hoenn rival, Gym, League and Steven battle. Regular Hoenn legendary investigations use Emerald encounter levels and Rivals’ research-and-ticket rules; event-only Pokémon remain separate.",
+    "Fixed the Shiny hunt and Journal card headers on Home, which had lost their bold title and sat at the wrong height."
   ]},
   { version: "0.1.73", items: [
     "Every card header on Home (icon, title and arrow) now sits in the same spot across all cards."
