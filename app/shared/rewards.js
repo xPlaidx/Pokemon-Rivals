@@ -87,6 +87,11 @@ export function grantRewards(p, rewards = {}) {
     }
     if (made) given.shinyEggs = { tier: rewards.shinyEggs.tier, n: made };
   }
+  // The Shiny Incubator: one extra incubator that always hatches a shiny, but takes twice as long.
+  if (rewards.shinyIncubator) {
+    ensureEggState(p).shinyIncubator = true;
+    given.shinyIncubator = true;
+  }
   // The Grand Champion's Shiny Charm, on top of the ones from the Pokédexes.
   if (rewards.extraCharm) {
     p.items ??= {};

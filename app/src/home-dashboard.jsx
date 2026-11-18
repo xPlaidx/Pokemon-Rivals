@@ -17,7 +17,7 @@ import { conditionLater } from "../shared/condition.js";
 import { MILESTONES, milestoneReached } from "../shared/milestones.js";
 import { chainCountFor, shinyChanceFor, CHAIN_CAP } from "../shared/trainer-actions.js";
 import { EggArt } from "./Eggs";
-import { eggStatus, eggSpeed, incubatorSlots } from "../shared/eggs.js";
+import { eggStatus, eggSpeedFor, incubatorSlots } from "../shared/eggs.js";
 import { trainerLevel, trainerThreshold, newAreas } from "../shared/trainer-progress.js";
 import { CountUp } from "./premium";
 function JournalCountdown({ daily, weekly, onOpen }) {
@@ -951,9 +951,8 @@ export function HomeDashboard({
     ) : null,
     eggs: (() => {
       const list = p.eggs?.list || [],
-        sp = eggSpeed(p),
         slotsN = incubatorSlots(p),
-        stats = list.map((egg) => ({ egg, s: eggStatus(egg, clock, sp) })),
+        stats = list.map((egg) => ({ egg, s: eggStatus(egg, clock, eggSpeedFor(p, egg)) })),
         inside = stats.filter((x) => x.s.incubating),
         ready = stats.filter((x) => x.s.ready).length;
       return (

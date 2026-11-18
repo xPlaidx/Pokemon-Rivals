@@ -12,6 +12,7 @@ import { Sprite, Icon } from "./art";
 import { playCry } from "./battle-audio";
 import { regionalDex, visibleDexRegions, dexProgress } from "../shared/region-progress.js";
 import { hasShinyCharm } from "../shared/trainer-actions.js";
+import { shinyDexIds } from "../shared/shiny-dex.js";
 const entries = Object.values(catalog.pokemon).sort(
   (a, b) => a.number - b.number,
 );
@@ -256,8 +257,10 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
   const list = pool;
   const regionName = shownRegion === "all" ? (openRegions.length > 1 ? "National" : "") : shownRegion[0].toUpperCase() + shownRegion.slice(1),
     dexTitle = `${regionName ? regionName + " " : ""}${showShiny ? "Shiny Dex" : "Pokédex"}`;
-  const shinyTotal = regional ? regional.length : pool.length,
-    shinyHave = (regional ? regional : pool.map((e) => e.id)).filter((id) => shinies.has(id)).length;
+  // Hoenn's two event-only entries are not required for its Shiny Dex.
+  const shinyIds = regional ? shinyDexIds(shownRegion) : pool.map((e) => e.id),
+    shinyTotal = shinyIds.length,
+    shinyHave = shinyIds.filter((id) => shinies.has(id)).length;
   return (
     <section className="pokedex">
       {heading || (

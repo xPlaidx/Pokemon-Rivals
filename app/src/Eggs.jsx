@@ -3,7 +3,7 @@ import { Sprite, Icon } from "./art";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import { SwipePage } from "./ui";
 import { Celebrate } from "./premium";
-import { TIERS, SELL_VALUE, eggStatus, incubatorSlots, breedSpecies, baseSpeciesOf, eggSpeed, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
+import { TIERS, SELL_VALUE, eggStatus, incubatorSlots, breedSpecies, baseSpeciesOf, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { EggMoveMark } from "./MoveManager";
@@ -35,11 +35,11 @@ export function EggArt({ tier = "common", size = 72, hatching = false, level = 0
   );
 }
 // An incubator: a glass dome on a base. Empty, or with the egg inside (spots coloured by rarity).
-export function IncubatorArt({ egg = null, size = 96, level = 0, progress = 0, grade = 0 }) {
+export function IncubatorArt({ egg = null, size = 96, level = 0, progress = 0, grade = 0, shiny = false }) {
   const id = useId().replace(/:/g, "");
   const filled = !!egg;
   return (
-    <span className="incubator-art" data-filled={filled} data-grade={grade} style={{ width: size, height: size * 1.04 }} aria-hidden="true">
+    <span className="incubator-art" data-filled={filled} data-grade={grade} data-shiny={shiny ? "true" : undefined} style={{ width: size, height: size * 1.04 }} aria-hidden="true">
       <svg viewBox="0 0 96 100" width={size} height={size * 1.04}>
         <defs>
           <clipPath id={`dome-${id}`}>
@@ -104,6 +104,14 @@ export function IncubatorArt({ egg = null, size = 96, level = 0, progress = 0, g
             ))}
           </g>
         )}
+        {shiny && (
+          <g className="inc-shiny" aria-hidden="true">
+            <ellipse cx="48" cy="60" rx="30" ry="34" className="inc-shiny-glow" />
+            {[[26, 30, 1], [70, 38, 0.8], [58, 20, 0.7], [34, 56, 0.6]].map(([x, y, k], i) => (
+              <path key={i} transform={`translate(${x} ${y}) scale(${k})`} d="M0 -7 L1.9 -1.9 L7 0 L1.9 1.9 L0 7 L-1.9 1.9 L-7 0 L-1.9 -1.9Z" className="inc-shiny-star" style={{ animationDelay: `${i * 0.5}s` }} />
+            ))}
+          </g>
+        )}
         <path d="M24 46 C24 32 31 22 40 17" className="inc-shine" />
         <path d="M16 82 V46 C16 22 31 8 48 8 C65 8 80 22 80 46 V82 Z" className="inc-rim" />
         <rect x="40" y="2" width="16" height="6" rx="3" className="inc-base" />
@@ -154,8 +162,7 @@ export const eggLevel = (s) => (s.ready ? 4 : s.progress >= 0.75 ? 3 : s.progres
 export function EggBadge({ player: p, onOpen }) {
   const now = useNow();
   const list = p?.eggs?.list || [];
-  const sp = eggSpeed(p);
-  const warm = list.filter((e) => e.since != null).map((e) => ({ egg: e, s: eggStatus(e, now, sp) })).sort((a, b) => b.s.progress - a.s.progress),
+  const warm = list.filter((e) => e.since != null).map((e) => ({ egg: e, s: eggStatus(e, now, eggSpeedFor(p, e)) })).sort((a, b) => b.s.progress - a.s.progress),
     top = warm[0] || (list[0] ? { egg: list[0], s: eggStatus(list[0], now) } : null),
     level = warm[0] ? eggLevel(warm[0].s) : 0;
   return (
@@ -550,12 +557,17 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
                 setSwapping(false);
               }}
             >
-              <IncubatorArt key={egg?.id || 'none'} egg={egg} size={92} level={egg ? eggLevel(eggStatus(egg, now, sp)) : 0} progress={egg ? eggStatus(egg, now, sp).progress : 0} grade={grade} />
-              <small>{egg ? TIERS[egg.tier].label : "Empty"}</small>
+              <IncubatorArt key={egg?.id || 'none'} egg={egg} shiny={i === shinySlotIndex(p)} size={92} level={egg ? eggLevel(eggStatus(egg, now, eggSpeedFor(p, egg))) : 0} progress={egg ? eggStatus(egg, now, eggSpeedFor(p, egg)).progress : 0} grade={grade} />
+              <small>{egg ? TIERS[egg.tier].label : i === shinySlotIndex(p) ? "Shiny" : "Empty"}</small>
             </button>
           );
         })}
       </div>
+      {shinySlotIndex(p) >= 0 && (
+        <p className="muted incubator-grade incubator-shiny-note">
+          <Icon name="shiny" size={14} /> The last incubator is the Shiny Incubator: any egg hatched in it is always shiny, but it takes twice as long.
+        </p>
+      )}
       {sel !== null && sel < slots && (() => {
         const egg = bySlot[sel] || null;
         const picking = !egg || swapping;
@@ -602,14 +614,14 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
                 </>
               ) : (
                 (() => {
-                  const st = eggStatus(egg, now, sp);
+                  const st = eggStatus(egg, now, eggSpeedFor(p, egg));
                   return (
                     <>
                       <div className="incubator-detail-head">
                         <EggArt tier={egg.tier} size={44} level={eggLevel(st)} />
                         <div className="egg-info">
                           <strong>{TIERS[egg.tier].label}</strong>
-                          <small>{hatchedText(egg, now, sp)}</small>
+                          <small>{hatchedText(egg, now, eggSpeedFor(p, egg))}</small>
                         </div>
                       </div>
                       <div className="egg-progress">
@@ -743,7 +755,7 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
                   <EggArt tier={w.tier} size={36} />
                   <span>
                     <strong>{TIERS[w.tier].label}</strong>
-                    <small>{Math.round(eggStatus(w, now, sp).progress * 100)}% hatched</small>
+                    <small>{Math.round(eggStatus(w, now, eggSpeedFor(p, w)).progress * 100)}% hatched</small>
                   </span>
                 </button>
               ))}
@@ -797,10 +809,10 @@ const HATCH_COLORS = { common: "#f1e6c0", uncommon: "#7ec8ff", rare: "#c58cff", 
 const GATHER = Array.from({ length: 22 }, (_, i) => ({ a: (i * 137.5) % 360, r: 96 + ((i * 31) % 56), d: ((i * 17) % 60) / 100 + 0.18, s: 3 + (i % 3) }));
 const GATHER_COUNT = { common: 0, uncommon: 8, rare: 16, legendary: 22 };
 // Shell shards thrown out when it breaks: [x, peak height, fall, turn, delay].
-const SHARDS = Array.from({ length: 14 }, (_, i) => ({ x: ((i % 7) - 3) * 30 + (i < 7 ? -8 : 10), up: 70 + ((i * 29) % 60), turn: 160 + ((i * 53) % 260), w: 7 + (i % 3) * 3, d: (i % 4) * 0.03 }));
+const SHARDS = Array.from({ length: 26 }, (_, i) => ({ x: ((i % 13) - 6) * 22 + (i < 13 ? -6 : 8), up: 60 + ((i * 37) % 90), turn: 200 + ((i * 53) % 320), w: 7 + (i % 4) * 3, d: (i % 5) * 0.025, spot: i % 3 === 0 }));
 // Sparkles that drift up around the Pokémon once it has appeared (rarer eggs only).
 // A shiny's burst of stars: [angle, distance, size, delay]; they fly out from the Pokémon, then twinkle around it.
-const SHINY_STARS = Array.from({ length: 20 }, (_, i) => ({ a: i * 18 + (i % 2) * 7, r: 70 + ((i * 37) % 70), s: 12 + (i % 4) * 5, d: (i % 5) * 0.06 }));
+const SHINY_STARS = Array.from({ length: 20 }, (_, i) => ({ a: i * 18 + (i % 2) * 7, r: 70 + ((i * 37) % 70), s: 12 + (i % 4) * 5, d: (i % 5) * 0.06, fx: ((i * 23) % 31) - 15, fy: ((i * 41) % 29) - 14, dur: 5 + ((i * 7) % 5) }));
 const SPARKLES = Array.from({ length: 12 }, (_, i) => ({ x: ((i * 47) % 200) - 100, y: ((i * 29) % 90) - 20, d: (i % 6) * 0.22, s: 7 + (i % 3) * 4 }));
 const moveByName = (name) => Object.values(catalog.moves).find((m) => m.name === name);
 export function HatchPopup({ event, onClose }) {
@@ -809,14 +821,12 @@ export function HatchPopup({ event, onClose }) {
   const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [done, setDone] = useState(reduce);
   const [burst, setBurst] = useState(reduce);
-  const [talk, setTalk] = useState(reduce);
   const [skipped, setSkipped] = useState(false);
   useEffect(() => {
     if (reduce) return;
     const timers = [
       setTimeout(() => setBurst(true), tb * 1000),
       setTimeout(() => setDone(true), (tb + 1.5) * 1000),
-      setTimeout(() => setTalk(true), (tb + 1.9) * 1000),
     ];
     return () => timers.forEach(clearTimeout);
   }, []);
@@ -824,7 +834,6 @@ export function HatchPopup({ event, onClose }) {
     setSkipped(true);
     setBurst(true);
     setDone(true);
-    setTalk(true);
   };
   const fancy = tier === "rare" || tier === "legendary" || event.shiny;
   const gather = GATHER.slice(0, GATHER_COUNT[tier] || 0);
@@ -856,7 +865,7 @@ export function HatchPopup({ event, onClose }) {
             <span className="hx-half top"><EggArt tier={tier} size={104} level={5} hatching /></span>
             <span className="hx-half bottom"><EggArt tier={tier} size={104} level={5} hatching /></span>
             {SHARDS.map((k, i) => (
-              <i key={i} className="hx-shard" style={{ "--x": `${k.x}px`, "--up": `${k.up}px`, "--turn": `${k.turn}deg`, width: k.w, height: k.w * 0.7, animationDelay: `calc(var(--tb) + ${k.d}s)` }} />
+              <i key={i} className={`hx-shard${k.spot ? " spot" : ""}`} style={{ "--x": `${k.x}px`, "--up": `${k.up}px`, "--turn": `${k.turn}deg`, width: k.w, height: k.w * 0.7, animationDelay: `calc(var(--tb) + ${k.d}s)` }} />
             ))}
             <span className="hx-bloom" />
             <span className="hx-ring" />
@@ -870,7 +879,7 @@ export function HatchPopup({ event, onClose }) {
                 <span className="hx-ring gold" />
                 <span className="hx-ring gold second" />
                 {SHINY_STARS.map((k, i) => (
-                  <i key={i} className="hx-star" style={{ "--a": `${k.a}deg`, "--r": `${k.r}px`, width: k.s, height: k.s, animationDelay: `calc(var(--tb) + 0.32s + ${k.d}s)` }} />
+                  <i key={i} className="hx-star" style={{ "--a": `${k.a}deg`, "--r": `${k.r}px`, "--fx": `${k.fx}px`, "--fy": `${k.fy}px`, "--fd": `${k.dur}s`, width: k.s, height: k.s, animationDelay: `calc(var(--tb) + 0.32s + ${k.d}s)` }} />
                 ))}
               </>
             )}
@@ -880,48 +889,42 @@ export function HatchPopup({ event, onClose }) {
               ))}
           </div>
         </div>
-        <div className="hx-caption" data-show={talk}>
-          <h2 id="hatch-title" className="hx-title">
-            {talk ? (
-              <>
-                {speciesLabel(event.species)} hatched from the egg!
-                {event.shiny && <Icon name="shiny" size={20} className="hx-title-shiny" />}
-              </>
-            ) : (
-              "\u00a0"
-            )}
-          </h2>
-          {talk && (
+        <div className="hx-after" data-skip={skipped || reduce ? "true" : undefined} style={{ "--tb": `${tb}s`, "--chip": EGG_COLORS[tier]?.glow || "#fff" }}>
+          <div className="hx-caption">
+            <h2 id="hatch-title" className="hx-title">
+              {speciesLabel(event.species)} hatched from the egg!
+              {event.shiny && <Icon name="shiny" size={20} className="hx-title-shiny" />}
+            </h2>
             <p className="hx-tags">
               <span className="hx-tag">{TIERS[tier]?.label || "Common"} egg</span>
             </p>
+          </div>
+          {event.eggMoves?.length > 0 && (
+            <div className="hatch-moves hx-moves">
+              <small>Born knowing</small>
+              <ul className="move-pills">
+                {event.eggMoves.map((name) => {
+                  const m = moveByName(name);
+                  return (
+                    <li key={name} className={`move-pill${m ? ` type ${m.type.toLowerCase()}` : ""}`}>
+                      <EggMoveMark />
+                      {name}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+          {done ? (
+            <button type="button" className="btn primary hx-continue" onClick={onClose} autoFocus>
+              Continue
+            </button>
+          ) : (
+            <button type="button" className="btn ghost" onClick={skip}>
+              Skip
+            </button>
           )}
         </div>
-        {done && talk && event.eggMoves?.length > 0 && (
-          <div className="hatch-moves">
-            <small>Born knowing</small>
-            <ul className="move-pills">
-              {event.eggMoves.map((name) => {
-                const m = moveByName(name);
-                return (
-                  <li key={name} className={`move-pill${m ? ` type ${m.type.toLowerCase()}` : ""}`}>
-                    <EggMoveMark />
-                    {name}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
-        {done ? (
-          <button type="button" className="btn primary" onClick={onClose} autoFocus>
-            Continue
-          </button>
-        ) : (
-          <button type="button" className="btn ghost" onClick={skip}>
-            Skip
-          </button>
-        )}
       </SwipePage>
     </div>
   );

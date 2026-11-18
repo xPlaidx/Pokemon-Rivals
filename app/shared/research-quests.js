@@ -18,6 +18,7 @@ import { regionOpen } from "./region-content.js";
 import { JOHTO_CHAINS, JOHTO_RANK_STEPS, JOHTO_MONEY_CHAINS, noteJohtoCatch } from "./johto-journal.js";
 import hoennLegends from "./data/hoenn-legendaries.json" with {type:"json"};
 import { HOENN_CHAINS, HOENN_RANK_STEPS, HOENN_MONEY_CHAINS } from "./hoenn-journal.js";
+import { SHINY_CHAINS } from "./shiny-journal.js";
 export const LEGENDARIES = [
   {
     id: "articuno",
@@ -689,12 +690,14 @@ export const CHAINS = [
   },
   ...JOHTO_CHAINS,
   ...HOENN_CHAINS,
+  ...SHINY_CHAINS,
 ];
 // Battle-themed goals pay Pokédollars; catching, Pokédex, exploring and idle ones pay Research Points.
 export const MONEY_GOALS = new Set(["defeat", "veteran", "campaign", "survey", "normalfoe", "level20", "level40"]);
 export const MONEY_CHAINS = new Set(["road", "circuit", ...JOHTO_MONEY_CHAINS, ...HOENN_MONEY_CHAINS]);
 // Chains: Gym Road and Trainer Circuit pay money; the big steps (250+ points) of every chain pay both.
 function chainPay(p, chain, rewards) {
+  if (chain.keepResearch) return rewards; // the Shiny Dex chains always pay research points
   const big = (rewards.research || 0) >= 250;
   return big || MONEY_CHAINS.has(chain.id) ? payInMoney(p, rewards, big) : rewards;
 }
@@ -702,7 +705,7 @@ export function chainViews(p, now = Date.now()) {
   const q = ensureResearch(p, now);
   q.chains ??= {};
   // A region's chains, and the steps tagged for it, exist only for a player who has opened that region.
-  return CHAINS.filter((c) => !c.region || regionOpen(p, c.region)).map((c0) => {
+  return CHAINS.filter((c) => (!c.region || regionOpen(p, c.region)) && (!c.requires || c.requires(p))).map((c0) => {
     const c = { ...c0, steps: c0.steps.filter((s) => !s.region || regionOpen(p, s.region)) };
     const claimed = q.chains[c.id]?.claimed || 0,
       step = c.steps[claimed] || null,

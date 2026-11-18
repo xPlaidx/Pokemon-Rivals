@@ -58,6 +58,10 @@ export const QUEST_ART = {
   rank: { avatar: true },
   circuit: { trainer: "cooltrainer_m" },
   sparkle: { species: "Gyarados", shiny: true },
+  snotes: { species: "Eevee", shiny: true },
+  jsnotes: { species: "Togepi", shiny: true },
+  hsnotes: { species: "Skitty", shiny: true },
+  smaster: { species: "Mew", shiny: true },
   incubatortrials: { image: "professor-oak.png" },
 };
 const hash = (text) => {

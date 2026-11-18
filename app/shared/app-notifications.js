@@ -4,7 +4,7 @@
 // ones behind). Rules: separate switches per kind, quiet hours, and each one
 // opens the screen that matters.
 import { REMATCH_COOLDOWN_MS } from "./trainers.js";
-import { eggStatus, eggSpeed, daycareNextEgg } from "./eggs.js";
+import { eggStatus, eggSpeed, eggSpeedFor, daycareNextEgg } from "./eggs.js";
 
 export const NOTIFY_DEFAULTS = {
   appIdle: true, // an idle expedition finished
@@ -60,7 +60,7 @@ export function planNotifications(p, prefsIn, now = Date.now(), offsetMin = -new
   if (prefs.appEggs) {
     // When it will hatch if no more wins come (wins can only make it sooner).
     for (const egg of p.eggs?.list || []) {
-      const s = eggStatus(egg, now, eggSpeed(p));
+      const s = eggStatus(egg, now, eggSpeedFor(p, egg));
       if (!s.incubating || s.ready) continue;
       add(
         "egg", `egg:${egg.id}`, 1, s.timeReadyAt,

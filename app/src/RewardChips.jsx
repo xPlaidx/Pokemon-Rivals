@@ -17,6 +17,8 @@ export function rewardParts(r = {}) {
   for (const [id, n] of Object.entries(r.items || {}))
     add("item", ITEMS[id]?.name || id, n > 1 ? `×${n}` : "", <ItemIcon id={id} size={22} />);
   if (r.egg) add("egg", `${r.egg[0].toUpperCase() + r.egg.slice(1)} egg`, "", <EggArt tier={r.egg} size={22} />);
+  if (r.shinyEggs) add("egg", `Shiny ${r.shinyEggs.tier} egg${r.shinyEggs.n > 1 ? "s" : ""}`, r.shinyEggs.n > 1 ? `×${r.shinyEggs.n}` : "", <span className="shiny-egg-chip"><EggArt tier={r.shinyEggs.tier} size={22} /><Icon name="shiny" size={12} /></span>);
+  if (r.shinyIncubator) add("perk", "Shiny Incubator", "", <IncubatorArt size={24} shiny />);
   if (r.eggLuck) add("perk", `Better egg odds`, "", <EggArt tier="rare" size={22} />);
   if (r.incubator)
     add("perk", r.incubator === 1 ? "Magma Armor incubators" : "Flame Body incubators", "", <IncubatorArt size={24} grade={r.incubator} />);

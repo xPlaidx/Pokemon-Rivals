@@ -673,6 +673,19 @@ export const PROJECTS = [
     text: "A third egg incubator.",
   },
   {
+    id: "shinyresearch",
+    name: "Shiny research",
+    cost: 2400,
+    level: 20,
+    dex: 30,
+    shinyDex: 10,
+    needsCharm: true,
+    requires: "incubator1",
+    art: "incubator",
+    icon: "shinycharm",
+    text: "Eggs are 25% more likely to hatch shiny. Opens once you have shinies of 10 different Pokémon.",
+  },
+  {
     id: "elemental",
     name: "Elemental charms",
     cost: 2000,
@@ -850,7 +863,7 @@ export const PROJECTS = [
 ];
 // The projects a player can see: Johto's only once Johto is open.
 export const projectsFor = (p) =>
-  PROJECTS.filter((g) => !g.region || regionOpen(p, g.region));
+  PROJECTS.filter((g) => (!g.region || regionOpen(p, g.region)) && (!g.needsCharm || (p?.items?.shinycharm || 0) > 0));
 // Projects are shown in tracks, in the order they open.
 export const PROJECT_TRACKS = [
   {id:"hoenn",name:"Hoenn research",ids:HOENN_PROJECTS.map(g=>g.id)},
@@ -862,7 +875,7 @@ export const PROJECT_TRACKS = [
   {
     id: "eggs",
     name: "Eggs and Day Care",
-    ids: ["daycare", "incubator1", "incubator2", "daycare2"],
+    ids: ["daycare", "incubator1", "incubator2", "daycare2", "shinyresearch"],
   },
   {
     id: "gear",
@@ -895,6 +908,8 @@ export function projectLock(p, g) {
     return `${g.badges} ${g.region ? `${g.region[0].toUpperCase()+g.region.slice(1)} ` : "Gym "}badge${g.badges > 1 ? "s" : ""}`;
   if (g.milestone && !milestoneReached(p, g.milestone))
     return MILESTONES.find((m) => m.id === g.milestone)?.title;
+  if (g.shinyDex && new Set(p.pokedex?.shiny || []).size < g.shinyDex)
+    return `${g.shinyDex} different shinies`;
   return null;
 }
 export const projectAvailable = (p, g) => !projectLock(p, g);
@@ -959,6 +974,7 @@ export function ensureItems(p) {
 // What finishing each Oak project pays, once. Ultra Balls arrive as Great Balls
 // until the Ultra Ball research is done.
 export const PROJECT_BONUS = {
+  shinyresearch: { great: 10, tickets: 2 },
   ...HOENN_PROJECT_BONUS,
   supplies: { great: 5, tickets: 1 },
   ultra: { ultra: 10 },

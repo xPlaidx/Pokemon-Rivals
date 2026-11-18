@@ -54,7 +54,7 @@ export default function GrandChampion({ player, region = "hoenn", onClose }) {
           <li>Champion prizes: {CHAMPION_BONUS.master} Master Ball, {CHAMPION_BONUS.ultra} Ultra Balls, {CHAMPION_BONUS.tickets} tickets and a legendary egg</li>
           {gotBonus && (
             <li>
-              Grand Champion bonus: {GRAND_CHAMPION_BONUS.research.toLocaleString()} research points, {GRAND_CHAMPION_BONUS.shinyEggs.n} legendary shiny eggs and a Shiny Charm
+              Grand Champion bonus: {GRAND_CHAMPION_BONUS.research.toLocaleString()} research points, a legendary shiny egg, the Shiny Incubator (always hatches a shiny, takes twice as long) and a Shiny Charm
             </li>
           )}
           <li>"Grand Champion" title on your Trainer ID</li>

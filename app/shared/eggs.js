@@ -224,12 +224,20 @@ export function ensureEggState(p) {
     }
   return p.eggs;
 }
-export const incubatorSlots = (p) =>
+// The Shiny Incubator (the Grand Champion's reward) is one extra incubator, always the last: an egg hatched in it is
+// always shiny, but it takes twice as long as in any other incubator.
+export const shinyIncubatorOwned = (p) => !!(p?.eggs?.shinyIncubator || p?.grandChampionAt);
+export const normalIncubatorSlots = (p) =>
   p.simulated
     ? 3
     : 1 +
       (projectReady(p, "incubator1") ? 1 : 0) +
       (projectReady(p, "incubator2") ? 1 : 0);
+export const incubatorSlots = (p) => normalIncubatorSlots(p) + (shinyIncubatorOwned(p) ? 1 : 0);
+export const shinySlotIndex = (p) => (shinyIncubatorOwned(p) ? normalIncubatorSlots(p) : -1);
+export const SHINY_INCUBATOR_SLOWDOWN = 0.5;
+// How fast this egg hatches by the clock: the incubator grade, halved in the Shiny Incubator.
+export const eggSpeedFor = (p, egg) => eggSpeed(p) * (egg?.since != null && egg.slot === shinySlotIndex(p) ? SHINY_INCUBATOR_SLOWDOWN : 1);
 export const eggCount = (p) => p.eggs?.list?.length || 0;
 export const incubating = (p) =>
   (p.eggs?.list || []).filter((e) => e.since != null);
@@ -345,8 +353,10 @@ export function incubateEgg(p, id, now = Date.now(), slot) {
   );
   let at = slot;
   if (at == null) {
+    // Without a choice, eggs go to the ordinary incubators; the Shiny Incubator is only used on purpose.
     at = 0;
     while (used.has(at)) at++;
+    if (at === shinySlotIndex(p)) throw Error("Every ordinary incubator is in use. Choose the Shiny Incubator yourself.");
   } else if (
     !Number.isInteger(at) ||
     at < 0 ||
@@ -363,7 +373,7 @@ export function removeEgg(p, id, now = Date.now()) {
   if (!egg) throw Error("Egg not found.");
   if (egg.since == null) throw Error("That egg is not in an incubator.");
   // The time it has had is kept; wins only count while it is in.
-  egg.doneMs = (egg.doneMs || 0) + Math.max(0, now - egg.since) * eggSpeed(p);
+  egg.doneMs = (egg.doneMs || 0) + Math.max(0, now - egg.since) * eggSpeedFor(p, egg);
   egg.since = null;
   delete egg.slot;
 }
@@ -436,14 +446,14 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
     traits.ivs[open.splice(randomInt(open.length), 1)[0]] = 31;
   noteHoennHatch(p, species);
   noteBabyHatched(p, species); // Johto's Baby Pokémon Study counts it
-  const chance = Math.min(1, shinyChanceFor(p, species) * t.shiny);
+  const chance = Math.min(1, shinyChanceFor(p, species) * t.shiny * (projectReady(p, "shinyresearch") ? 1.25 : 1));
   const mon = {
     ...traits,
     id: crypto.randomUUID(),
     species,
     level: 5,
     xp: 0,
-    shiny: egg.testShiny || egg.guaranteedShiny || rollShiny(chance, randomInt),
+    shiny: egg.testShiny || egg.guaranteedShiny || (egg.since != null && egg.slot === shinySlotIndex(p)) || rollShiny(chance, randomInt),
     hatched: true,
   };
   // Egg moves: known from birth (and always available to relearn).
@@ -759,7 +769,7 @@ export function ensureEggs(p, now = Date.now()) {
       for (let i = 0; i < 2; i++) addEgg(p, { tier, source: "reward", now });
   }
   for (const egg of [...state.list])
-    if (egg.since != null && eggStatus(egg, now, eggSpeed(p)).ready)
+    if (egg.since != null && eggStatus(egg, now, eggSpeedFor(p, egg)).ready)
       hatchEgg(p, egg, now);
   daycareTick(p, now);
   return state;

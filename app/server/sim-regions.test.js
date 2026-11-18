@@ -56,11 +56,12 @@ test("beating Hoenn after Kanto and Johto makes a Grand Champion, once, with the
   assert.equal(p.research, 1000);
   assert.equal(p.items.shinycharm, 1, "a trainer without the first charm gets it");
   const eggs = p.eggs.list.filter((e) => e.guaranteedShiny);
-  assert.equal(eggs.length, 3);
+  assert.equal(eggs.length, 1);
+  assert.equal(p.eggs.shinyIncubator, true, "the Shiny Incubator is part of the bonus");
   assert.ok(eggs.every((e) => e.tier === "legendary"));
   runTestTool(p, "beat-champion", { region: "hoenn" });
   assert.equal(p.research, 1000, "the bonus is paid once");
-  assert.equal(p.eggs.list.filter((e) => e.guaranteedShiny).length, 3);
+  assert.equal(p.eggs.list.filter((e) => e.guaranteedShiny).length, 1);
 });
 
 

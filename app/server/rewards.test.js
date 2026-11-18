@@ -70,7 +70,7 @@ test("the hardest quests pay Ultra Balls and, weekly, extra tickets as the train
 });
 
 test("later chain steps pay Ultra Balls and a claim hands them over (as Great Balls before the research)", () => {
-  for (const c of CHAINS) {
+  for (const c of CHAINS.filter((c) => c.id !== "smaster")) {
     const last = c.steps.at(-1).rewards;
     assert.ok(last.ultra >= 10, `${c.id} ends with plenty of Ultra Balls`);
     assert.ok(c.steps.filter((s) => s.rewards.ultra).length >= 2, c.id);
@@ -212,9 +212,9 @@ test("Master Balls come only from the rarest rewards and are never sold", async 
   assert.equal(CHAMPION_BONUS.master, 1);
   assert.equal(PROJECT_BONUS.mastery.master, 1);
   assert.ok(Object.values(BADGE_BONUS).every((b) => !b.master));
-  // The only chain steps that pay a Master Ball: the regional Pokédexes, Trainer Lv. 50 and five shiny Pokémon.
+  // The only chain steps that pay a Master Ball: the regional Pokédexes and Shiny Dexes, the Shiny Dex Master, Trainer Lv. 50 and five shiny Pokémon.
   const masters = CHAINS.flatMap((c) => c.steps.filter((s) => s.rewards.master).map((s) => `${c.id}:${s.target}`)).sort();
-  assert.deepEqual(masters, ["hnotes:200", "jnotes:251", "notes:151", "rank:50", "sparkle:5"]);
+  assert.deepEqual(masters, ["hnotes:200", "hsnotes:200", "jnotes:251", "jsnotes:251", "notes:151", "rank:50", "smaster:3", "snotes:151", "sparkle:5"]);
   assert.equal(MART.master, undefined);
   assert.equal(MART.rarecandy, undefined, "Rare Candy is a reward only too");
   const p = player({ money: 999999 });

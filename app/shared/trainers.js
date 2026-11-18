@@ -41,8 +41,8 @@ export const BADGE_BONUS = {
   7: { ultra: 5, egg: "rare" },
   8: { ultra: 8, tickets: 2, egg: "rare" },
 };
-// Beating the last region's League as well makes the player a Grand Champion: 1000 research points, three legendary eggs that hatch shiny, a second Shiny Charm and a title.
-export const GRAND_CHAMPION_BONUS = { research: 1000, shinyEggs: { tier: "legendary", n: 3 }, extraCharm: true };
+// Beating the last region's League as well makes the player a Grand Champion: 1000 research points, a shiny legendary egg, the Shiny Incubator, a Shiny Charm and a title.
+export const GRAND_CHAMPION_BONUS = { research: 1000, shinyEggs: { tier: "legendary", n: 1 }, shinyIncubator: true, extraCharm: true };
 export const grandChampion = (p) => ["kanto", "johto", "hoenn"].every((r) => championDone(p, r));
 const championDone = (p, region) =>
   region === "kanto" ? !!p?.trainerBattles?.rival?.done?.includes("champion") : !!p?.regionChampions?.includes(region);

@@ -7,6 +7,8 @@ import { regionBadges, regionBadgeCount } from "../shared/region-progress.js";
 import { regionOpen } from "../shared/region-content.js";
 import { hasShinyCharm, charmMultiplier } from "../shared/trainer-actions.js";
 import { grandChampion } from "../shared/trainers.js";
+import { shinyChance, SHINY_CEILING, MAX_SHINY_CHARMS } from "../shared/trainer-actions.js";
+import { shinyDexUnlocked, shinyTotal, shinyCount, shinyDexIds, shinyHunterTitle, earnedShinyFrames, topShinyFrame, SHINY_REGIONS, SHINY_FRAMES } from "../shared/shiny-dex.js";
 import { trainerLevel, trainerThreshold, trainerLevelCap, BADGES } from "../shared/trainer-progress.js";
 
 // The Trainer ID card, opened from the trainer avatar in the header.
@@ -31,6 +33,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
         forwardedRef={box}
         back={onClose}
         className="panel catch-summary trainer-card-popup trainer-id"
+        data-shiny-frame={topShinyFrame(p)?.id}
         role="dialog"
         aria-modal="true"
         aria-label="Trainer ID"
@@ -51,7 +54,16 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
           </button>
         </div>
         <>
-          {grandChampion(p) && <span className="trainer-grand-title">Grand Champion</span>}
+          {(grandChampion(p) || shinyHunterTitle(p)) && (
+            <div className="trainer-titles">
+              {grandChampion(p) && <span className="trainer-grand-title">Grand Champion</span>}
+              {shinyHunterTitle(p) && (
+                <span className="trainer-grand-title shiny-hunter">
+                  <Icon name="shiny" size={13} /> {shinyHunterTitle(p)}
+                </span>
+              )}
+            </div>
+          )}
           <div className="card-title-row">
             <h2>Trainer Lv. {trainerLevel(p)}</h2>
             <span className="trainer-xp">
@@ -156,6 +168,42 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               </div>
             </div>
           ))}
+          {shinyDexUnlocked(p) && (() => {
+            const charms = Math.min(MAX_SHINY_CHARMS, p.items?.shinycharm || 0),
+              odds = Math.round(1 / Math.min(SHINY_CEILING, shinyChance(0) * charmMultiplier(p))),
+              frames = earnedShinyFrames(p);
+            return (
+              <div className="trainer-shiny">
+                <h3><Icon name="shiny" size={16} /> Shiny</h3>
+                <dl className="trainer-shiny-grid">
+                  <div>
+                    <dt>Shiny odds</dt>
+                    <dd>1 in {odds.toLocaleString()}</dd>
+                    <small>{charms} of {MAX_SHINY_CHARMS} Shiny Charms · ×{charmMultiplier(p)}. A shiny chain can improve it, up to 1 in {Math.round(1 / SHINY_CEILING)}.</small>
+                  </div>
+                  <div>
+                    <dt>Shiny Dex</dt>
+                    <dd>{shinyTotal(p)} species</dd>
+                    <small>
+                      {SHINY_REGIONS.filter((r) => regionOpen(p, r)).map((r) => `${r[0].toUpperCase() + r.slice(1)} ${shinyCount(p, r)}/${shinyDexIds(r).length}`).join(" · ")}
+                    </small>
+                  </div>
+                </dl>
+                <div className="trainer-frames">
+                  <strong>Frames</strong>
+                  {frames.length ? (
+                    <ul>
+                      {frames.map((f) => (
+                        <li key={f.id} data-frame={f.id}>{f.name}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <small>Complete a regional Shiny Dex to earn a frame for this card.</small>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
           {(() => {
             // Permanent upgrades: the Shiny Charm and every finished Oak project (incubators, Day Care, and so on).
             const upgrades = [

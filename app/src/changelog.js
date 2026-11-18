@@ -2,6 +2,13 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.83", items: [
+    "Shiny Dex rewards: once you hold a Shiny Charm, three Journal chains (one per regional Shiny Dex) pay research points, balls and tickets for owning shinies of 10, 25, 50, 100 and then every species. Completing a regional Shiny Dex also pays a Shiny Legendary Egg that always hatches shiny, and a Shiny Dex Master chain pays a large research prize for completing all of them.",
+    "Your Trainer ID now shows your current shiny odds with your Shiny Charms, your Shiny Dex progress, and the frames you have earned. It also shows Shiny Hunter titles for 25, 100 and 250 different shinies, and a decorative frame for each completed regional Shiny Dex, plus an animated Master frame for completing them all.",
+    "The Grand Champion bonus is now 1,000 research points, one Shiny Legendary Egg, a Shiny Incubator and a Shiny Charm. The Shiny Incubator is a fourth, gold incubator that always hatches a shiny but takes twice as long. Existing Grand Champions get it automatically.",
+    "Oak has a new Shiny research project (it appears once you have a Shiny Charm and shinies of 10 different Pokémon) that makes eggs 25% more likely to hatch shiny.",
+    "Egg hatching polish: the text and Continue button ease in after the reveal, the Pokémon is centred in the spotlight, the shell bursts into pieces that are thrown out and fall, a shiny hatch\u2019s stars drift slowly, and the egg\u2019s rarity tag uses the rarity colour."
+  ] },
   { version: "0.1.82", items: [
     "Egg hatching is rebuilt as one smooth animation. The egg settles, wobbles harder as cracks spread and light gathers, then splits into two halves with a bloom of light, shockwave rings and shell shards before the Pokémon springs out of a white silhouette. Rarer eggs build for longer, and their sun rays now fade in smoothly instead of popping in.",
     "A shiny hatch is unmistakable: a gold bloom and rings, a burst of twinkling gold stars and a gold glow, with the shiny icon on the caption. The caption now reads \u201cX hatched from the egg!\u201d with the egg\u2019s rarity.",

@@ -1,3 +1,11 @@
+## Beta 0.1.83 (Nov 18, 2026)
+
+- Shiny Dex rewards: Journal chains for each regional Shiny Dex (10, 25, 50, 100, complete) with research, balls, tickets and a Shiny Legendary Egg for completing a region; a Shiny Dex Master chain.
+- Trainer ID: shiny odds with charms, Shiny Dex progress, earned frames, Shiny Hunter titles (25, 100, 250) and frames for completed regional Shiny Dexes plus a Master frame.
+- Grand Champion bonus is now 1,000 research, one Shiny Legendary Egg, the Shiny Incubator (always shiny, twice as slow) and a Shiny Charm.
+- Oak's Shiny research project: eggs 25% more likely to hatch shiny.
+- Egg hatching polish: eased-in text, centred spotlight, exploding and falling shell, floating shiny stars, rarity-coloured egg tag.
+
 ## Beta 0.1.82 (Nov 18, 2026)
 
 - Egg hatching rebuilt as one smooth animation (settle, wobble, cracks, split shell with bloom and rings, silhouette reveal); rarer eggs build longer and the sun rays fade in smoothly.
