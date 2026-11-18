@@ -155,3 +155,5 @@ Hoenn Step 7 and the seven-step rollout are complete. Double battles and the sep
 ## Follow-up audit, November 18, 2026
 
 A fresh audit of Steps 1–7 found and fixed condition/healing persistence, consumed trainer equipment, regional League display, legacy-record defaults and postgame discovery issues. All 481 tests and production browser checks passed; source/asset comparisons were expanded. See [HOENN-AUDIT.md](HOENN-AUDIT.md) for results, reproduction/regression coverage and remaining adaptations. Browser checks and Simulator compilation were selected by the user for this pass. Publication details are recorded in BUILD-STATUS.md.
+
+Audit fixes are published in Beta 0.1.77 (183) on GitHub and Edith, with 481 passing clean-release tests, verified signed IPA/bundle bytes and an exact-release server ZIP. See HOENN-AUDIT.md for publication evidence and limits. No backend deployment was performed.

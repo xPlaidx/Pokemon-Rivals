@@ -36,3 +36,12 @@ November 18, 2026. Audited the Emerald Decomp fork after Beta 0.1.76 (182). Sour
 Evidence: `work/hoenn-audit-{source-report,source-check,final-tests,regressions,build,ui,safari-ui,caps-report}.*` and `screenshots/hoenn-audit-*`. The malformed duplicate Git refs were backed up under `work/git-*` before removal; normal main and origin/main were retained.
 
 Release preparation preserves the pre-existing canonical Home header CSS refinements and the earlier changelog deduplication. These were not reverted. A newly discovered byte-identical generated config duplicate was kept in a work backup rather than adding it to the app source.
+
+
+## Verified publication
+
+Beta 0.1.77 (183) is live on GitHub v0.1.77 and Edith from source `5557456aac63a7b7fbaa4cd12434108bbabe38e0`. All 481 tests passed in the exact clean release export. Signed IPA SHA-256 `c12234181266d4bd3e801c58c82f2118cf33092efc39d43a7ede43bd4acc6e22` matches GitHub's published digest and the signed IPA validated by the Edith publisher's staged HTTPS probe; the live feed reports build 183. Profile/signature validation, one clean Payload/App.app root, metadata exclusions and all 3,864 bundled web-file byte comparisons passed.
+
+Release folder: `~/Rivals-Releases/0.1.77-b183-20261118-064844/`. The matching `Rivals-Beta-0.1.77-server.zip` and integrity report are in continuation/outputs. ZIP integrity, changed runtime source bytes and all 3,864 server dist files match the exact release source/dist. No backend was deployed. Both ordinary previous-region and Hoenn behavior remain covered by the full suite. Browser checks and Simulator compilation were selected for this audit; no native runtime or physical-device claim.
+
+Source audit and fix verification are complete within the documented scope. Double battles and the other listed adaptations remain separate work. Next IPA is 0.1.78 (184), checking GitHub and Edith first.

@@ -705,3 +705,12 @@ Hoenn Step 7 and the seven-step rollout are complete. Double battles and the sep
 See docs/HOENN-AUDIT.md for the step-by-step coverage, confirmed defects and explicit limitations. Fixed Guest stale battle snapshots overwriting healing/passive recovery/League heals, HP/PP settlement ordering, trainer held-item consumption, cross-region League presentation, partial legacy trainer defaults and Safari expansion discovery leaks. All 481 regression tests passed. Independent source checks match 135 fresh species records, six compiled EXP curves, all 307 encounter tables/1,879 slots, the 202-entry Dex, 1,080 species assets, 153 art digests and 37 original trainer portraits pixel-for-pixel. All 200 standard Hoenn entries have implemented acquisition paths.
 
 Production mobile checks passed across the principal content screens, the actual journey save and Dive battle, plus Safari search/Dex habitats before and after Champion and settled landscape navigation. Screenshots inspected with no page errors/missing art. Simulator compilation passed (28.6 seconds); user explicitly selected browser checks and compilation for this audit, so native runtime/physical-device validation is not claimed. No source balance/economy changes or backend deployment. Signed publication evidence follows.
+
+
+## Verified publication
+
+Beta 0.1.77 (183) is live on GitHub v0.1.77 and Edith from source `5557456aac63a7b7fbaa4cd12434108bbabe38e0`. All 481 tests passed in the exact clean release export. Signed IPA SHA-256 `c12234181266d4bd3e801c58c82f2118cf33092efc39d43a7ede43bd4acc6e22` matches GitHub's published digest and the signed IPA validated by the Edith publisher's staged HTTPS probe; the live feed reports build 183. Profile/signature validation, one clean Payload/App.app root, metadata exclusions and all 3,864 bundled web-file byte comparisons passed.
+
+Release folder: `~/Rivals-Releases/0.1.77-b183-20261118-064844/`. The matching `Rivals-Beta-0.1.77-server.zip` and integrity report are in continuation/outputs. ZIP integrity, changed runtime source bytes and all 3,864 server dist files match the exact release source/dist. No backend was deployed. Both ordinary previous-region and Hoenn behavior remain covered by the full suite. Browser checks and Simulator compilation were selected for this audit; no native runtime or physical-device claim.
+
+Source audit and fix verification are complete within the documented scope. Double battles and the other listed adaptations remain separate work. Next IPA is 0.1.78 (184), checking GitHub and Edith first.
