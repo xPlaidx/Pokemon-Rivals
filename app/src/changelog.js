@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.75", items: ["Hoenn Pokédex sprites now repaint reliably when changing regional Dex order."] },
+  { version: "0.1.74", items: [
+    "Fixed the Shiny hunt and Journal card headers on Home, which had lost their bold title and sat at the wrong height."
+  ] },
   { version: "0.1.74", items: [
     "Hoenn now has its Emerald regional Pokédex: 202 entries in cartridge order, with 200 standard entries counting toward field completion.",
     "New Hoenn Lab projects, Journal chains and Trainer Rank goals continue your journey to level 150. Hoenn item stock unlocks through its research projects; items you already own stay usable.",

@@ -2,6 +2,11 @@
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 
+## Beta 0.1.75 (Nov 17, 2026)
+
+- Fixed sprites remaining blank after changing regional Pokédex order by recreating the moved SVG image list.
+- Includes Hoenn Step 6 from 0.1.74: Emerald’s 202-entry regional Dex, five Lab projects, seven Journal chains, Rank through level 150, regional Home guidance and regular legendary investigations.
+
 ## Beta 0.1.74 (Nov 17, 2026)
 
 - Hoenn Step 6 adds Emerald’s 202-entry regional Pokédex order and 200-standard-entry field completion, with regional search and entry navigation.
@@ -9,6 +14,10 @@ What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versi
 - Home guides the next Hoenn rival, Gym, League, Steven battle and field Pokédex goal.
 - Eight regular legendary investigations use Emerald levels and fixed Rivals research approaches with regional badge/Champion gates, one ticket per attempt and one capture each. Event-only Pokémon remain separate.
 - Original Professor Birch art and source provenance complete the Hoenn research presentation.
+
+## Beta 0.1.74 (Nov 17, 2026)
+
+- Fixed the Shiny hunt and Journal card headers on Home (bold title and height restored).
 
 ## Beta 0.1.73 (Nov 17, 2026)
 

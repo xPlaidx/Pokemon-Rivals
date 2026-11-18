@@ -307,7 +307,8 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
           </AppSelect>
         )}
       </div>
-      <div className="dex-list">
+      {/* Recreate moved SVG images when switching Dex order so WebKit/Chromium repaint every sprite. */}
+      <div className="dex-list" key={shownRegion}>
         {list.map((s) => (
           <button
             key={s.id}

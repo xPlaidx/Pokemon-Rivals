@@ -9,7 +9,7 @@ Approved November 17, 2026. Follow the Johto integration process, with the pinne
 | 3 | Unlock after Johto Champion, Oak introduction, starter selection, Brendan/May portraits, trainer ceiling 150 and regional badge/level-cap progression | Complete, Beta 0.1.68 (174), GitHub and Edith verified |
 | 4 | Gym trainers/leaders, rivals, Elite Four, Wallace and Steven with Emerald teams, moves, items, rewards and progression, using singles | Complete, Beta 0.1.70 (176), GitHub and Edith verified |
 | 5 | Wurmple split, Nincada/Shedinja acquisition, Feebas Beauty, incense breeding, Hoenn egg families and reward eligibility, Castform weather forms, Hoenn items/HMs | Complete, Beta 0.1.71 (177), GitHub and Edith verified |
-| 6 | Complete regional art, regional Pokédex, research/journal objectives and Home next-goal guidance | Implemented, Beta 0.1.74 verification/publication in progress |
+| 6 | Complete regional art, regional Pokédex, research/journal objectives and Home next-goal guidance | Implemented, Beta 0.1.75 final verification/publication in progress |
 | 7 | End-to-end region journey, encounters, evolution cases, save compatibility, restrictions and final release | Awaiting go-ahead |
 
 Each implementation step still receives relevant tests, a signed IPA and matching GitHub/Edith publication under the standing release workflow. Step 7 covers the complete playable region.
@@ -116,3 +116,8 @@ Final production mobile battle UI verification passed for visible Sunny/Rainy/Sn
 - Imported Professor Birch's original introduction pixels and embedded palette for Hoenn research, with a source/output digest manifest. Existing Hoenn scenery, portraits, badges, sprites, cries and item imagery remain the original imported assets.
 
 All 467 regression tests passed, including the new content/API checks. Simulator compilation passed (an existing SceneDelegate optional-coercion warning remains). Native runtime and physical-device behavior are not claimed. Production iPhone-sized checks passed for the Home link to May, 202-entry Dex and regional search/detail numbering, original Birch art, Lab contribution persistence, Mart stock gates, illustrated Journal claims, a one-ticket level-40 Regirock battle and locked-region hiding, without page errors or missing art. Screenshots were inspected. Signed publication evidence will follow. Step 7 remains unstarted; double battles remain deferred.
+
+
+### Step 6 visual follow-up
+
+Beta 0.1.74 published the Step 6 implementation with 467 passing tests. Final screenshot inspection caught browser SVGs failing to repaint after the list changed from National to Hoenn order. The Dex list now remounts when regional order changes; the production mobile screenshot now shows all visible original sprites, and the full walkthrough still passes. This is being released as Beta 0.1.75 (181). No gameplay or data change was needed for this correction.
