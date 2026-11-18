@@ -51,7 +51,7 @@ export function firstSteps(p) {
   ];
 }
 // A new trainer stays in the Welcome card until the first three steps are done.
-export const isNewcomer = (p) => !p.simulated && firstSteps(p).slice(0, 3).some((s) => !s.done);
+export const isNewcomer = (p) => !p.simulated && !(p.regionsOpen || []).some(r => r !== "kanto") && firstSteps(p).slice(0, 3).some((s) => !s.done);
 
 // Every suggestion that currently makes sense, each with a base relevance score (0-100).
 export function guideCandidates(p, ctx = {}) {
@@ -135,7 +135,7 @@ export function guideCandidates(p, ctx = {}) {
         });
     }
   } else if (g.kind === "rival") {
-    out.push({id:`rival:${g.region}:${g.area}`,kind:"rival",score:92,eyebrow:`Up Next · ${REGION_NAMES[g.region]}`,title:`Challenge ${g.title}`,subtitle:g.subtitle,pic:g.pic,chips:g.needs,cap:g.cap,go:{page:"explore",area:g.area,region:g.region}});
+    out.push({id:`rival:${g.region}:${g.area}`,region:g.region,kind:"rival",score:92,eyebrow:`Up Next · ${REGION_NAMES[g.region]}`,title:`Challenge ${g.title}`,subtitle:g.subtitle,pic:g.pic,chips:g.needs,cap:g.cap,go:{page:"explore",area:g.area,region:g.region}});
   } else if (g.kind === "league") {
     out.push({ id: "league", kind: "league", score: 86, eyebrow: `Up Next · ${REGION_NAMES[g.region] || "Kanto"}`, title: g.title, subtitle: g.subtitle, chips: g.needs, cap: g.cap, icon: "shield", go: { page: "explore", area: g.area, region: g.region } });
   } else if (g.kind === "dex") {

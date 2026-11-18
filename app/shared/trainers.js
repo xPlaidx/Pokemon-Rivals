@@ -197,7 +197,7 @@ export const gymTrainersAt = (gymId) =>
 export function gymTrainersLeft(p, gymId) {
   const def = allGyms.find((g) => g.id === gymId);
   if (!def || (p.badges || []).includes(def.badge)) return [];
-  const rows = readTrainerBattles(p).trainers;
+  const rows = readTrainerBattles(p).trainers || {};
   return gymTrainersAt(gymId).filter((t) => !rows[t.id]?.wins);
 }
 export const gymAt = (areaId) =>

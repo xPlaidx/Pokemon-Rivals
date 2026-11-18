@@ -43,7 +43,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
     info = s && dexData.entries[s.id];
   if (s) {
     const owned = caught.has(s.id),
-      known = entries.filter((e) => seen.has(e.id) && speciesAvailable(player, e.name)),
+      known = (region !== "all" && regionalDex(region).includes(s.id) ? regionalDex(region).map(id=>entries.find(e=>e.id===id)) : entries).filter((e) => e && seen.has(e.id) && speciesAvailable(player, e.name)),
       index = known.findIndex((e) => e.id === s.id);
     // Where it is found: Kanto's places, plus Johto's once Johto is open.
     const habitats = openRegionsOf(player).flatMap((r) => areasOf(r)).filter((a) =>

@@ -2,6 +2,11 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.74", items: [
+    "Hoenn now has its Emerald regional Pokédex: 202 entries in cartridge order, with 200 standard entries counting toward field completion.",
+    "New Hoenn Lab projects, Journal chains and Trainer Rank goals continue your journey to level 150. Hoenn item stock unlocks through its research projects; items you already own stay usable.",
+    "Home guides your next Hoenn rival, Gym, League and Steven battle. Regular Hoenn legendary investigations use Emerald encounter levels and Rivals’ research-and-ticket rules; event-only Pokémon remain separate."
+  ]},
   { version: "0.1.73", items: [
     "Every card header on Home (icon, title and arrow) now sits in the same spot across all cards."
   ] },

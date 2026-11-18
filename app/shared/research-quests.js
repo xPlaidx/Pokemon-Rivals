@@ -608,7 +608,7 @@ export const CHAINS = [
     title: "Trainer Rank",
     blurb: "Raise your Trainer level.",
     species: "Eevee",
-    value: (p) => (p.simulated ? 100 : trainerLevel(p)),
+    value: (p) => (p.simulated ? 150 : trainerLevel(p)),
     steps: [
       { target: 10, text: "Reach Trainer Lv. 10.", rewards: { balls: 8, research: 50 } },
       { target: 20, text: "Reach Trainer Lv. 20.", rewards: { great: 5, research: 120 } },
@@ -895,7 +895,7 @@ function permitGoals(p, l, s) {
       ? []
       : [
           {
-            text: `Earn ${l.minBadges} Gym badges.`,
+            text: `Earn ${l.minBadges} ${l.region ? l.region[0].toUpperCase()+l.region.slice(1)+" " : ""}Gym badges.`,
             value: l.region ? badgeCountIn(p,l.region) : badgeCount(p),
             target: l.minBadges,
           },
@@ -944,7 +944,7 @@ export function legendaryGoals(p, id, now = Date.now()) {
   if (p.simulated && s.simulatedReady)
     return [
       {
-        text: "Simulated permit research completed.",
+        text: "Simulated research completed.",
         value: 1,
         target: 1,
       },
@@ -971,11 +971,11 @@ export function permitStatus(p, id, now = Date.now()) {
   const def = legendaryQuestsFor(p).find(l=>l.id===id);
   if (!def) return "Open this investigation’s region first.";
   const need = def.minBadges || 0;
-  if (!p.simulated && def.requiresChampion && !p.regionChampions?.includes(def.region)) return `Become ${def.region === "hoenn" ? "Hoenn" : def.region} Champion first.`;
+  if (!p.simulated && def.requiresChampion && !(p.regionChampions?.includes(def.region) || p.trainerBattles?.rival?.done?.includes(`champion-${def.region}`))) return `Become ${def.region === "hoenn" ? "Hoenn" : def.region} Champion first.`;
   if (!p.simulated && (def.region ? badgeCountIn(p,def.region) : badgeCount(p)) < need)
-    return `Earn ${need} Gym badges before permit research can be completed.`;
+    return `Earn ${need} ${def.region ? def.region[0].toUpperCase()+def.region.slice(1)+" " : ""}Gym badges before research can be completed.`;
   if (legendaryGoals(p, id, now).some((g) => g.value < g.target))
-    return "Complete the permit research objectives.";
+    return "Complete the research objectives.";
   return null;
 }
 export function validateLegendary(p, id, now = Date.now()) {
