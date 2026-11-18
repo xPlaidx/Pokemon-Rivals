@@ -108,3 +108,17 @@ test("beating the Hoenn Champion from a fresh locked account beats Kanto and Joh
   assert.equal(regionOpen(p, "hoenn"), true);
   assert.match(runTestTool(p, "beat-champion", { region: "hoenn" }), /already/);
 });
+
+test("locking again lets you become a Grand Champion again (the title is cleared, so Hoenn can be beaten a second time)", () => {
+  const p = sim();
+  lockSimulatedRegions(p);
+  runTestTool(p, "beat-champion", { region: "hoenn" });
+  const first = p.grandChampionAt;
+  assert.ok(first);
+  runTestTool(p, "lock-regions");
+  assert.equal(p.grandChampionAt, undefined);
+  assert.equal(grandChampion(p), false);
+  const again = runTestTool(p, "beat-champion", { region: "hoenn" }, undefined, first + 1000);
+  assert.match(again, /Grand Champion/);
+  assert.equal(p.grandChampionAt, first + 1000);
+});

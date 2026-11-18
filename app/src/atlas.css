@@ -12296,3 +12296,17 @@ html body .rewards-badge { color: var(--ink); }
 html body .dex-titlebar .dex-switch.is-shiny { background: linear-gradient(100deg, #ffe58a, #ffc04d) !important; color: #1b1200 !important; -webkit-text-fill-color: #1b1200; text-shadow: none; }
 html body .dex-titlebar .dex-switch.is-shiny span, html body .dex-titlebar .dex-switch.is-shiny svg { color: #1b1200 !important; stroke: #1b1200 !important; -webkit-text-fill-color: #1b1200; filter: none !important; opacity: 1 !important; }
 html body .dex-pill.shiny-complete, html body .trainer-grand-title, html body .trainer-grand-title svg { color: #1b1200 !important; stroke: currentColor; }
+.test-tools-msg.failed { color: #ff8a80; border-color: #c67d74; background: color-mix(in srgb, #c67d74 14%, transparent); }
+
+/* My Pokémon: the heading, the Party / Collection / Pokédex tabs and (Pokédex) the dex controls stay put while scrolling */
+.pokemon-sticky { position: sticky; top: var(--rivals-topbar-height, 70px); z-index: 6; background: var(--bg); margin-bottom: 8px; padding-bottom: 4px; }
+.pokemon-sticky > .section-heading, .pokemon-sticky > .dex-heading { position: static; margin-bottom: 8px; padding-block: 4px; }
+.pokemon-sticky .dex-counter { margin-bottom: 4px; }
+.dex-badges { display: inline-flex; gap: 6px; }
+button.dex-caught-badge { border: 1px solid transparent; color: var(--text); font-family: inherit; cursor: pointer; }
+button.dex-caught-badge:disabled { opacity: 1; cursor: default; }
+button.dex-caught-badge.active { border-color: color-mix(in srgb, var(--text) 35%, transparent); }
+button.dex-caught-badge:not(.active) { opacity: 0.6; }
+button.dex-caught-badge.is-shiny.active { background: linear-gradient(100deg, #ffe58a, #ffc04d); color: #1b1200; }
+button.dex-caught-badge.is-shiny.active svg { color: #1b1200; stroke: #1b1200; }
+.dex-specimen-name h1 svg { display: inline-block; vertical-align: -3px; margin-left: 6px; }

@@ -2,6 +2,14 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.90", items: [
+    "My Pok\u00e9mon: the Party, Collection and Pok\u00e9dex tabs now stay in the header while you scroll. On the Pok\u00e9dex tab the Dex picker, the Dex / Shiny button and the Seen / Own counts stay put too.",
+    "Pok\u00e9dex entries: the Caught (or Seen) pill is now a button, with a Shiny pill beside it when you own the shiny. Tap a pill to switch which Dex you are viewing; the header reads \u201cShiny Pok\u00e9dex\u201d in the shiny view and the shiny glyph appears by the name.",
+    "Tapping a Pok\u00e9mon in the Shiny Dex that you have no shiny of now opens the Shiny Pok\u00e9dex entry, with its silhouette and a note that you haven\u2019t found a shiny yet, instead of the regular entry.",
+    "Kanto\u2019s Victory Road trainers must now be beaten before the Pok\u00e9mon League opens, as in the games. The League tells you what is left to do before you can enter.",
+    "The Pok\u00e9mon League location now always shows the League panel, and Simulated accounts list every story fight at its location.",
+    "Test tools: running the Champion tool a second time works again, and any failure is shown in red instead of \u201cDone\u201d."
+  ] },
   { version: "0.1.89", items: [
     "Egg hatching sounds are reworked: they now only play while the egg is moving, lined up with the wobble. Each swing knocks (harder as the swings grow), each crack makes a cracking sound exactly when it appears, and the burst has a boom, a crunch and a shimmer that grows with the egg\u2019s rarity. The chime after the Pok\u00e9mon appears is gone.",
     "Test tools: Beat the Hoenn (or Johto) Champion now works from a locked Simulated account, beating the earlier Champions and opening the regions in between."

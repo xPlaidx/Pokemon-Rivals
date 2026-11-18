@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createGuestClient } from "../src/guest.js";
-import { pickIdleTrainer, idleTrainerChance, gymLeaders, gymTrainers } from "../shared/trainers.js";
+import { pickIdleTrainer, idleTrainerChance, gymLeaders, gymTrainers, trainersAt } from "../shared/trainers.js";
 import {
   BADGES,
   areasUnlockedBetween,
@@ -337,6 +337,22 @@ test("a Gym trainer can be fought through the game, is beaten once and then open
   assert.equal(after.badges.includes("cascade"), false);
 });
 
+// Kanto's Victory Road trainers, already beaten.
+const roadWins = () => Object.fromEntries(trainersAt("victory-road").map((t) => [t.id, { wins: 1 }]));
+
+test("Kanto's League waits for Victory Road's trainers; Johto and Hoenn only need the rival fight", async () => {
+  const { leagueBlocked, roadTrainersLeft } = await import("../shared/trainers.js");
+  const done = ["rival-1", "rival-2", "rival-3", "rival-4", "rival-5"];
+  const p = { simulated: false, tickets: 2, badges: ALL, teamIds: ["a", "b", "c"], pokedex: { seen: [], caught: [] }, trainerBattles: { version: 1, trainers: {}, rival: { done, last: 0 } }, trainer: { xp: trainerThreshold(40), sources: {}, monLevels: {}, areas: [] } };
+  assert.equal(roadTrainersLeft(p, "kanto").length, trainersAt("victory-road").length);
+  assert.match(leagueBlocked(p, "kanto"), /Cross Victory Road first: beat its \d+ trainers/);
+  p.trainerBattles.trainers = roadWins();
+  assert.equal(roadTrainersLeft(p, "kanto").length, 0);
+  assert.equal(leagueBlocked(p, "kanto"), null);
+  assert.equal(roadTrainersLeft(p, "johto").length, 0);
+  assert.equal(roadTrainersLeft(p, "hoenn").length, 0);
+});
+
 test("a League run costs a ticket, heals once, carries HP, runs the five fights in order and crowns the Champion", async () => {
   const { leagueInfo, leagueBlocked, awardTrainerWin, trainerDef } = await import("../shared/trainers.js");
   const g = guest({ level: 100, xp: trainerThreshold(40) });
@@ -345,7 +361,7 @@ test("a League run costs a ticket, heals once, carries HP, runs the five fights 
     d.player.badges = ALL;
     d.player.tickets = 2;
     d.player.items = { ...(d.player.items || {}), centervoucher: 9 };
-    d.player.trainerBattles = { version: 1, trainers: {}, rival: { done: ["rival-1", "rival-2", "rival-3", "rival-4", "rival-5"], last: 0 } };
+    d.player.trainerBattles = { version: 1, trainers: roadWins(), rival: { done: ["rival-1", "rival-2", "rival-3", "rival-4", "rival-5"], last: 0 } };
   });
   assert.equal(leagueBlocked(g.read()), null);
   assert.throws(() => g.c.api("trainer/battle", { id: "elite-lorelei" }), /Start a League run/);
@@ -388,7 +404,7 @@ test("losing or leaving a League battle ends the run and a new attempt costs ano
   const p = {
     simulated: false, tickets: 2, badges: ALL, teamIds: ["a", "b", "c"], party: [{ id: "a", cond: { hp: 5, pp: {}, at: 0, hold: true } }],
     pokedex: { seen: [], caught: [] }, trainer: { xp: trainerThreshold(40), sources: {}, monLevels: {}, areas: [] },
-    trainerBattles: { version: 1, trainers: {}, rival: { done: ["rival-1", "rival-2", "rival-3", "rival-4", "rival-5"], last: 0 } },
+    trainerBattles: { version: 1, trainers: roadWins(), rival: { done: ["rival-1", "rival-2", "rival-3", "rival-4", "rival-5"], last: 0 } },
   };
   startLeagueRun(p);
   assert.equal(p.tickets, 1);

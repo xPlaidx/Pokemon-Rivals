@@ -135,9 +135,15 @@ export function runTestTool(p, action, body = {}, dex, now = Date.now()) {
           beaten.push(r);
         }
       }
+      let bonusError = "";
       if (region === "hoenn" && grandChampion(p) && !p.grandChampionAt) {
         p.grandChampionAt = now;
-        grantRewards(p, GRAND_CHAMPION_BONUS);
+        try {
+          grantRewards(p, GRAND_CHAMPION_BONUS);
+        } catch (error) {
+          // The Champion records stand even if a reward could not be paid; say so.
+          bonusError = ` The Grand Champion bonus could not be fully paid (${error.message}).`;
+        }
       }
       const name = (r) => r[0].toUpperCase() + r.slice(1),
         list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0]),
@@ -146,7 +152,8 @@ export function runTestTool(p, action, body = {}, dex, now = Date.now()) {
         (beaten.length ? `You are now ${list(beaten.map((r) => `${name(r)}'s`))} Champion.` : `You were already ${name(region)}'s Champion.`) +
         (opened.length ? ` Opened ${opened.map(name).join(" and ")}.` : "") +
         (next && !regionOpen(p, next) ? " Professor Oak will offer the next region." : "") +
-        (region === "hoenn" && p.grandChampionAt ? " You are a Grand Champion." : "")
+        (region === "hoenn" && p.grandChampionAt ? " You are a Grand Champion." : "") +
+        bonusError
       );
     }
     case "unlock-regions": {
@@ -154,6 +161,7 @@ export function runTestTool(p, action, body = {}, dex, now = Date.now()) {
       return "Opened Johto and Hoenn.";
     }
     case "lock-regions": {
+      delete p.grandChampionAt; // so beating Hoenn again is a fresh Grand Champion
       p.regionsOpen = [];
       p.regionChampions = [];
       p.regionStarters = {};

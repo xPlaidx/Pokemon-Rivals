@@ -5,9 +5,11 @@ import { TIME_STEPS } from "../shared/test-tools.js";
 // Simulated accounts only: shortcuts for things that normally take days or real play.
 export default function TestTools({ busy, onRun, onCrash }) {
   const [msg, setMsg] = useState("");
+  const [failed, setFailed] = useState(false);
   const go = async (action, body) => {
-    const text = await onRun(action, body);
-    setMsg(text || "Done.");
+    const r = await onRun(action, body);
+    setFailed(!!r?.error);
+    setMsg(r?.error || r || "Done.");
   };
   const Btn = ({ children, action, body }) => (
     <button className="btn secondary" disabled={busy} onClick={() => go(action, body)}>
@@ -18,7 +20,8 @@ export default function TestTools({ busy, onRun, onCrash }) {
     <div className="test-tools">
       <p className="muted">Shortcuts for Simulated accounts, so slow things can be tested without playing for days.</p>
       {msg && (
-        <p className="test-tools-msg" role="status">
+        <p className={`test-tools-msg${failed ? " failed" : ""}`} role={failed ? "alert" : "status"}>
+          {failed ? "Did not work: " : ""}
           {msg}
         </p>
       )}

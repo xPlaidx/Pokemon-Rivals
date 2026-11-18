@@ -318,7 +318,9 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague })
   const isGym = list.some((t) => t.kind === "gym" || t.kind === "gymtrainer"),
     gymTip = useTip("gym", { ready: isGym, covers: ["trainers"] }),
     trainerTip = useTip("trainers", { ready: !isGym && list.length > 0, covers: [] });
-  if (!list.length) return null;
+  const isLeaguePlace = area.id === "pokemon-league" || area.id === "johto-pokemon-league" || area.id === "hoenn-pokemon-league";
+  // The League place always says what is needed, even before any League member can be fought.
+  if (!list.length && !(isLeaguePlace && onLeague)) return null;
   return (
     <section className="trainer-battles" aria-label="Trainers">
       <div className="section-title-row">

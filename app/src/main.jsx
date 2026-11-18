@@ -1936,7 +1936,7 @@ function App() {
   // Set once a region opens, so the new partner can be shown joining before the player is taken there.
   const [regionReveal, setRegionReveal] = useState(null);
   // The last region's Champion: a one-time finale per trainer (remembered on this device).
-  const finaleKey = p?.trainerId ? `rivals.finale.v1:${p.trainerId}` : null;
+  const finaleKey = p?.trainerId ? `rivals.finale.v1:${p.trainerId}:${p.grandChampionAt || 0}` : null;
   const [finaleSeen, setFinaleSeen] = useState(0);
   const showFinale = !!p && !!finaleKey && championBeaten(p, "hoenn") && !(() => { try { return localStorage.getItem(finaleKey); } catch { return "1"; } })();
   const offeredRegion = nextRegionReady(p);
@@ -2798,7 +2798,10 @@ function App() {
               )}
               {page === "collection" && !pendingGift && (
                 <>
-                  {pokemonHeading}
+                  <div className="pokemon-sticky">
+                    {pokemonHeading}
+                    {pokemonSwitch(collectionMode)}
+                  </div>
                   <div
                     onClick={(e) => {
                       if (!e.target.closest("button,input,select,a"))
@@ -2807,7 +2810,6 @@ function App() {
                     className={`collection-layout ${collectionMode === "all" ? "storage-mode" : ""} ${selected ? "has-selection" : ""}`}
                   >
                     <section className="collection-list-section">
-                      {pokemonSwitch(collectionMode)}
                       {collectionMode === "all" ? (
                         <StorageBoard
                           player={p}
@@ -4235,13 +4237,21 @@ function App() {
                     busy={busy}
                     onCrash={() => setCrashTest(true)}
                     onRun={async (action, body) => {
-                      let text = "";
+                      // Failures are returned (and shown on this screen), not only flashed as a toast.
+                      if (lock.current) return { error: "The app is busy with something else. Try again in a moment." };
+                      let text = "",
+                        failure = "";
                       await run(async () => {
-                        const next = await api(`testtools/${action}`, body);
-                        text = next.testMessage;
-                        setP(next);
+                        try {
+                          const next = await api(`testtools/${action}`, body);
+                          text = next.testMessage;
+                          setP(next);
+                        } catch (e) {
+                          failure = e.message || "That did not work.";
+                          throw e;
+                        }
                       });
-                      return text;
+                      return failure ? { error: failure } : text;
                     }}
                   />
                 </>

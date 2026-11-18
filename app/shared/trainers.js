@@ -148,6 +148,13 @@ const leagueRegion = (p) => p.leagueRun?.region || (p.leagueRun?.active ? "kanto
 const preLeague = (steps) => steps.slice(0, steps.findIndex(isLeague) < 0 ? steps.length : steps.findIndex(isLeague)).filter((r) => !isLeague(r));
 const postLeague = (steps) => (steps.findIndex(isLeague) < 0 ? [] : steps.slice(steps.findLastIndex(isLeague) + 1));
 // Why a League run cannot start yet (null when it can).
+// As on the cartridge, Kanto's Victory Road must be crossed (its trainers beaten) before the League; Johto's and
+// Hoenn's Victory Road is the rival's battle, which is already one of the story fights before their League.
+const ROAD_TO_LEAGUE = { kanto: "victory-road" };
+export const roadTrainersLeft = (p, region) => {
+  const road = ROAD_TO_LEAGUE[region];
+  return road ? trainersAt(road).filter((t) => !(readTrainerBattles(p).trainers?.[t.id]?.wins > 0)) : [];
+};
 export function leagueBlocked(p, region = leagueRegion(p)) {
   const tb = readTrainerBattles(p);
   if (leagueDone(p, region)) return "You are already the Champion.";
@@ -158,8 +165,11 @@ export function leagueBlocked(p, region = leagueRegion(p)) {
   if (badgeCountIn(p, region) < 8) return "Earn all 8 Gym badges first.";
   if (trainerLevel(p) < need) return `Reach Trainer Lv. ${need} to start a League run.`;
   const before = preLeague(rivalStepsOf(region));
-  if (before.some((r) => !tb.rival.done.includes(r.id)))
-    return "Win your earlier rival battles first.";
+  const left = roadTrainersLeft(p, region);
+  if (left.length) return `Cross Victory Road first: beat its ${left.length === 1 ? "last trainer" : `${left.length} trainers`}.`;
+  const waiting = before.find((r) => !tb.rival.done.includes(r.id));
+  if (waiting)
+    return `Win your earlier rival battles first. Next: ${displayName(waiting, p)} at ${areaFor(waiting.area)?.name || "the next location"}.`;
   if (homeTeamSize(p) < MIN_BOSS_TEAM)
     return `Bring at least ${MIN_BOSS_TEAM} Pokémon in your active team.`;
   if (!(p.tickets > 0)) return "A League run costs 1 Expedition ticket.";
@@ -289,7 +299,7 @@ export function trainerStatus(p, id, now = Date.now()) {
     const steps = rivalStepsOf(region),
       index = steps.findIndex((r) => r.id === id);
     if (tb.rival.done.includes(id)) return { state: "done", rematch: false };
-    if (steps.slice(0, index).some((r) => !isLeague(r) && !tb.rival.done.includes(r.id)))
+    if (!sim && steps.slice(0, index).some((r) => !isLeague(r) && !tb.rival.done.includes(r.id)))
       return { state: "locked", reason: "Win the earlier battles first." };
     if (postLeague(steps).includes(def) && !leagueDone(p, region))
       return { state: "locked", reason: "Become the Champion first." };
@@ -366,6 +376,19 @@ export function trainerList(p, areaId, now = Date.now()) {
     leagueNext = leagueDone(p, region) ? null : leagueList[run ? Math.min(run.step, leagueList.length - 1) : 0],
     afterNext = leagueDone(p, region) ? postLeague(steps).find((r) => !tb.rival.done.includes(r.id)) : null,
     next = rivalNext || leagueNext || afterNext;
+  // A Simulated account skips the story order: every unfought story battle shows at its own place, the League at the
+  // Pokémon League, and the fights after the Champion (Steven and so on) at theirs.
+  if (p.simulated) {
+    const here = steps.filter((r) => !isLeague(r) && r.area === id && !tb.rival.done.includes(r.id) && (!postLeague(steps).includes(r) || leagueDone(p, region)));
+    const league = !leagueDone(p, region) && leagueList.some((r) => r.area === id) ? [leagueList[run ? Math.min(run.step, leagueList.length - 1) : 0]] : [];
+    return [
+      ...here.map((def) => entryFor(p, def, now)),
+      ...league.map((def) => entryFor(p, def, now)),
+      ...(gym ? gymTrainersAt(gym.id).map((def) => entryFor(p, def, now)) : []),
+      ...(gym ? [entryFor(p, gym, now)] : []),
+      ...trainersAt(id).map((def) => entryFor(p, def, now)),
+    ];
+  }
   return [
     ...(next && next.area === id ? [entryFor(p, next, now)] : []),
     ...(gym ? gymTrainersAt(gym.id).map((def) => entryFor(p, def, now)) : []),

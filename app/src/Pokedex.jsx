@@ -22,7 +22,9 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
   const [selected, setSelected] = useState(initialSelected),
     [tab, setTab] = useState("Info"),
     [region, setRegion] = useState("all"),
-    [shinyMode, setShinyMode] = useState(false);
+    [shinyMode, setShinyMode] = useState(false),
+    // Which Dex the open entry is shown in; opened from the list it follows the list's Dex.
+    [detailShiny, setDetailShiny] = useState(false);
   useEffect(() => {
     onPosition?.(selected);
   }, [selected]);
@@ -43,12 +45,14 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
     shinies = new Set(dex.shiny || []),
     // The Shiny Dex opens with the first Shiny Charm.
     shinyDexOpen = hasShinyCharm(player),
-    showShiny = shinyDexOpen && shinyMode;
+    showShiny = shinyDexOpen && shinyMode,
+    viewShiny = shinyDexOpen && detailShiny;
   const s = entries.find((s) => s.id === selected && (speciesAvailable(player, s.name) || seen.has(s.id))),
     info = s && dexData.entries[s.id];
   if (s) {
     const owned = caught.has(s.id),
-      known = (region !== "all" && regionalDex(region).includes(s.id) ? regionalDex(region).map(id=>entries.find(e=>e.id===id)) : entries).filter((e) => e && seen.has(e.id)),
+      hasShiny = shinies.has(s.id),
+      known = (region !== "all" && regionalDex(region).includes(s.id) ? regionalDex(region).map(id=>entries.find(e=>e.id===id)) : entries).filter((e) => e && (viewShiny ? caught.has(e.id) || shinies.has(e.id) : seen.has(e.id))),
       index = known.findIndex((e) => e.id === s.id);
     // Where it is found: Kanto's places, plus Johto's once Johto is open.
     const habitats = openRegionsOf(player).flatMap((r) => areasOf(r)).filter((a) =>
@@ -71,8 +75,8 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
             onClick={() => (onBack ? onBack() : setSelected(null))}
           />
           <span className="page-title">
-            <Icon name="pokedex" size={24} />
-            Pokédex
+            <Icon name={viewShiny ? "shiny" : "pokedex"} size={24} />
+            {viewShiny ? "Shiny Pokédex" : "Pokédex"}
           </span>
           <button
             className="btn icon-button"
@@ -87,19 +91,46 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
             <span className="dex-entry-number">
               #{String(region !== "all" && regionalDex(region).includes(s.id) ? regionalDex(region).indexOf(s.id) + 1 : s.number).padStart(3, "0")}
             </span>
-            <span className="dex-caught-badge">
-              {owned && <Icon name="ball" size={16} />}{" "}
-              {owned ? "Caught" : "Seen"}
+            <span className="dex-badges">
+              <button
+                type="button"
+                className={`dex-caught-badge${!viewShiny ? " active" : ""}`}
+                aria-pressed={!viewShiny}
+                disabled={!shinyDexOpen}
+                onClick={() => setDetailShiny(false)}
+              >
+                {owned && <Icon name="ball" size={16} />}{" "}
+                {owned ? "Caught" : "Seen"}
+              </button>
+              {shinyDexOpen && hasShiny && (
+                <button
+                  type="button"
+                  className={`dex-caught-badge is-shiny${viewShiny ? " active" : ""}`}
+                  aria-pressed={viewShiny}
+                  onClick={() => setDetailShiny(true)}
+                >
+                  <Icon name="shiny" size={16} /> Shiny
+                </button>
+              )}
             </span>
           </div>
           <div className="dex-specimen">
             <div className="dex-specimen-stage">
-              <Sprite species={s.name} size={136} shiny={showShiny && shinies.has(s.id)} />
+              {viewShiny && !hasShiny ? (
+                <span className="dex-silhouette" aria-hidden="true">
+                  <Sprite species={s.name} size={136} />
+                </span>
+              ) : (
+                <Sprite species={s.name} size={136} shiny={viewShiny && hasShiny} />
+              )}
               <span aria-hidden="true" />
             </div>
             <div className="dex-specimen-name">
-              <h1>{speciesLabel(s.name)}</h1>
-              <p>{owned ? `${info.category} Pokémon` : "Entry incomplete"}</p>
+              <h1>
+                {speciesLabel(s.name)}
+                {viewShiny && hasShiny && <Icon name="shiny" size={22} />}
+              </h1>
+              <p>{viewShiny && !hasShiny ? "No shiny caught yet" : owned ? `${info.category} Pokémon` : "Entry incomplete"}</p>
               {owned && (
                 <div className="type-list">
                   {s.types.map((t) => (
@@ -131,7 +162,11 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
           <div className="dex-entry-content">
             {tab === "Info" && (
               <>
-                {owned ? (
+                {viewShiny && !hasShiny ? (
+                  <p className="dex-incomplete">
+                    You don't have a shiny {speciesLabel(s.name)} yet. Catch or hatch one to add it to the Shiny Pokédex.
+                  </p>
+                ) : owned ? (
                   <>
                     <dl className="dex-dimensions dex-measures">
                       <div>
@@ -263,6 +298,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
     shinyHave = shinyIds.filter((id) => shinies.has(id)).length;
   return (
     <section className="pokedex">
+      <div className="pokemon-sticky">
       {heading || (
         <header className="dex-heading">
           <h1 className="page-title"><Icon name="pokedex" size={26} /> Pokédex</h1>
@@ -310,6 +346,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
           </>
         )}
       </p>
+      </div>
       {/* Recreate moved SVG images when switching Dex order so WebKit/Chromium repaint every sprite. */}
       <div className="dex-list" key={shownRegion}>
         {list.map((s) => (
@@ -320,6 +357,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
             onClick={() => {
               listScroll.current = window.scrollY;
               capturePeek();
+              setDetailShiny(showShiny);
               setSelected(s.id);
             }}
             aria-label={`Pokédex ${String(regional ? regionalNumber.get(s.id) : s.number).padStart(3, "0")} ${seen.has(s.id) ? s.name : "unknown"}`}
