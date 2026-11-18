@@ -8,6 +8,7 @@ import { grantRewards } from "./rewards.js";
 import { regionBadges, PREVIOUS_REGION } from "./region-progress.js";
 import { regionOpen } from "./region-content.js";
 
+const championDone = (p, r) => (r === "kanto" ? !!p?.trainerBattles?.rival?.done?.includes("champion") : !!p?.regionChampions?.includes(r));
 const CHAMPION = { kanto: "champion", johto: "champion-johto", hoenn: "champion-hoenn" };
 // Simulated accounts used to have every region open. Once, lock Johto and Hoenn again so the
 // unlock (Champion, Oak's offer, the new partner) can be tested. Test tools can reopen them.
@@ -112,19 +113,41 @@ export function runTestTool(p, action, body = {}, dex, now = Date.now()) {
     case "beat-champion": {
       const region = String(body.region || "kanto");
       if (!CHAMPION[region]) throw Error("Choose a region.");
-      if (!regionOpen(p, region)) throw Error("Open that region first.");
+      // Beating a later region's Champion from a locked account also takes care of everything before it: the earlier
+      // Champions are beaten and the regions opened (without Oak's offer and the partner pick, which the step-by-step
+      // buttons still show: beat Kanto, pick Johto's partner, beat Johto, and so on).
+      const order = ["kanto", "johto", "hoenn"],
+        upTo = order.slice(0, order.indexOf(region) + 1),
+        opened = [],
+        beaten = [];
       p.badges ??= [];
-      for (const b of regionBadges(region)) if (!p.badges.includes(b.id)) p.badges.push(b.id);
-      if (region === "kanto") {
-        const done = ensureTrainerBattles(p).rival.done;
-        if (!done.includes("champion")) done.push("champion");
-      } else p.regionChampions = [...new Set([...(p.regionChampions || []), region])];
+      for (const r of upTo) {
+        if (r !== "kanto" && !regionOpen(p, r)) {
+          p.regionsOpen = [...new Set([...(p.regionsOpen || []), r])];
+          opened.push(r);
+        }
+        if (!championDone(p, r)) {
+          for (const b of regionBadges(r)) if (!p.badges.includes(b.id)) p.badges.push(b.id);
+          if (r === "kanto") {
+            const done = ensureTrainerBattles(p).rival.done;
+            if (!done.includes("champion")) done.push("champion");
+          } else p.regionChampions = [...new Set([...(p.regionChampions || []), r])];
+          beaten.push(r);
+        }
+      }
       if (region === "hoenn" && grandChampion(p) && !p.grandChampionAt) {
         p.grandChampionAt = now;
         grantRewards(p, GRAND_CHAMPION_BONUS);
       }
-      const next = Object.keys(PREVIOUS_REGION).find((r) => PREVIOUS_REGION[r] === region);
-      return `You are now ${region[0].toUpperCase() + region.slice(1)}'s Champion.${next && !regionOpen(p, next) ? " Professor Oak will offer the next region." : ""}`;
+      const name = (r) => r[0].toUpperCase() + r.slice(1),
+        list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0]),
+        next = Object.keys(PREVIOUS_REGION).find((r) => PREVIOUS_REGION[r] === region);
+      return (
+        (beaten.length ? `You are now ${list(beaten.map((r) => `${name(r)}'s`))} Champion.` : `You were already ${name(region)}'s Champion.`) +
+        (opened.length ? ` Opened ${opened.map(name).join(" and ")}.` : "") +
+        (next && !regionOpen(p, next) ? " Professor Oak will offer the next region." : "") +
+        (region === "hoenn" && p.grandChampionAt ? " You are a Grand Champion." : "")
+      );
     }
     case "unlock-regions": {
       p.regionsOpen = [...new Set([...(p.regionsOpen || []), "johto", "hoenn"])];

@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.89", items: [
+    "Egg hatching sounds are reworked: they now only play while the egg is moving, lined up with the wobble. Each swing knocks (harder as the swings grow), each crack makes a cracking sound exactly when it appears, and the burst has a boom, a crunch and a shimmer that grows with the egg\u2019s rarity. The chime after the Pok\u00e9mon appears is gone.",
+    "Test tools: Beat the Hoenn (or Johto) Champion now works from a locked Simulated account, beating the earlier Champions and opening the regions in between."
+  ] },
   { version: "0.1.88", items: [
     "Egg hatching has sound: knocks that grow stronger as the egg wobbles, a crack each time a crack appears, a burst when the shell breaks and a chime that depends on the egg\u2019s rarity (a shiny plays the shiny fanfare). Each comes with a matching haptic.",
     "More haptics: every popup gives a light tap when it opens, notification cards get a soft sound and a double tap, the catch in battle taps for the throw, the ball opening, each rock and the catch, and the region celebration, partner reveal and Grand Champion screen have their own fanfares and taps.",

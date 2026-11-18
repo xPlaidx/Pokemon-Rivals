@@ -12148,9 +12148,9 @@ html body .rewards-badge { color: var(--ink); }
 @keyframes hx-egg-out { to { opacity: 0; visibility: hidden; } }
 .hx-frame { position: absolute; inset: 0; opacity: 0; }
 .hx-frame.f0 { opacity: 1; }
-.hx-frame.f1 { animation: hx-fade 0.35s ease-out calc(var(--tb) * 0.30) both; }
-.hx-frame.f2 { animation: hx-fade 0.35s ease-out calc(var(--tb) * 0.55) both; }
-.hx-frame.f3 { animation: hx-fade 0.3s ease-out calc(var(--tb) * 0.80) both; }
+.hx-frame.f1 { animation: hx-fade 0.3s ease-out calc(0.7s + (var(--tb) - 0.7s) * 0.3) both; }
+.hx-frame.f2 { animation: hx-fade 0.3s ease-out calc(0.7s + (var(--tb) - 0.7s) * 0.52) both; }
+.hx-frame.f3 { animation: hx-fade 0.25s ease-out calc(0.7s + (var(--tb) - 0.7s) * 0.76) both; }
 @keyframes hx-fade { from { opacity: 0; } to { opacity: 1; } }
 .hx-egg .egg-art, .hx-half .egg-art { animation: none !important; }
 .hx-egg img, .hx-half img { image-rendering: pixelated; }

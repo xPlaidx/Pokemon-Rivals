@@ -24,9 +24,10 @@ test("beating the Kanto Champion makes Oak offer Johto; Johto's Champion then of
   assert.match(runTestTool(p, "beat-champion", { region: "kanto" }), /Kanto's Champion/);
   assert.equal(championBeaten(p, "kanto"), true);
   assert.equal(nextRegionReady(p), "johto");
-  assert.throws(() => runTestTool(p, "beat-champion", { region: "johto" }), /Open that region first/);
-  p.regionsOpen = ["johto"];
-  runTestTool(p, "beat-champion", { region: "johto" });
+  // From a locked account, beating a later Champion takes care of what comes before it.
+  const msg = runTestTool(p, "beat-champion", { region: "johto" });
+  assert.match(msg, /Opened Johto/);
+  assert.equal(regionOpen(p, "johto"), true);
   assert.equal(nextRegionReady(p), "hoenn");
 });
 
@@ -95,4 +96,15 @@ test("with all four charms and a full chain the shiny chance stops at 1 in 25", 
   assert.equal(shinyChanceFor(p, "Pikachu"), 1 / 25);
   const three = { ...p, items: { shinycharm: 3 } };
   assert.ok(shinyChanceFor(three, "Pikachu") <= 1 / 25 + 1e-12);
+});
+
+test("beating the Hoenn Champion from a fresh locked account beats Kanto and Johto, opens both and makes a Grand Champion", () => {
+  const p = sim();
+  lockSimulatedRegions(p);
+  const msg = runTestTool(p, "beat-champion", { region: "hoenn" });
+  assert.match(msg, /Opened Johto and Hoenn/);
+  assert.match(msg, /Grand Champion/);
+  assert.equal(grandChampion(p), true);
+  assert.equal(regionOpen(p, "hoenn"), true);
+  assert.match(runTestTool(p, "beat-champion", { region: "hoenn" }), /already/);
 });

@@ -75,21 +75,20 @@ function noise(c, start, length, { gain = 0.05, freq = 2000, q = 1, type = "band
   src.start(t);
   src.stop(t + length + 0.02);
 }
-// A knock that drops in pitch, like a shell being rapped from inside.
-function knock(c, start, { freq = 200, gain = 0.06 } = {}) {
+// One tone that slides in pitch (a thump, a knock).
+function slide(c, start, from, to, length, { type = "sine", gain = 0.05 } = {}) {
   const osc = c.createOscillator(),
     amp = c.createGain(),
     t = c.currentTime + start;
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(freq, t);
-  osc.frequency.exponentialRampToValueAtTime(freq * 0.55, t + 0.07);
+  osc.type = type;
+  osc.frequency.setValueAtTime(from, t);
+  osc.frequency.exponentialRampToValueAtTime(to, t + length);
   amp.gain.setValueAtTime(0.0001, t);
-  amp.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * masterVolume()), t + 0.008);
-  amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+  amp.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * masterVolume()), t + 0.007);
+  amp.gain.exponentialRampToValueAtTime(0.0001, t + length + 0.02);
   osc.connect(amp).connect(c.destination);
   osc.start(t);
-  osc.stop(t + 0.13);
-  noise(c, start, 0.03, { gain: gain * 0.5, freq: 3200, q: 0.7 });
+  osc.stop(t + length + 0.05);
 }
 const N = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G4: 392, C4: 261.63 };
 const SOUNDS = {
@@ -118,34 +117,6 @@ const SOUNDS = {
   },
   shiny: (c) => {
     [N.C6, N.E6, N.C6, N.E6, N.G5, N.C6, N.E6].forEach((f, i) => note(c, f, i * 0.06, 0.25, { gain: 0.04 }));
-  },
-  // Hatching: knocks and cracks while the egg wobbles, a burst when it breaks and a chime for what comes out.
-  eggtap: (c) => knock(c, 0, { freq: 190 }),
-  eggtapstrong: (c) => knock(c, 0, { freq: 230, gain: 0.08 }),
-  eggcrack: (c) => {
-    noise(c, 0, 0.14, { gain: 0.08, freq: 2600, q: 0.7 });
-    noise(c, 0.04, 0.1, { gain: 0.05, freq: 900, q: 1.2 });
-    note(c, 360, 0, 0.05, { type: "triangle", gain: 0.03 });
-  },
-  hatchburst: (c) => {
-    noise(c, 0, 0.5, { gain: 0.07, freq: 500, q: 0.6, type: "highpass", sweepTo: 5200 });
-    noise(c, 0, 0.18, { gain: 0.09, freq: 1700, q: 0.7 });
-    [N.C5, N.G5, N.C6].forEach((f, i) => note(c, f, 0.02 + i * 0.03, 0.5, { type: "triangle", gain: 0.04 }));
-  },
-  hatchcommon: (c) => {
-    note(c, N.E5, 0.18, 0.3, { type: "triangle", gain: 0.05 });
-    note(c, N.G5, 0.3, 0.45, { type: "triangle", gain: 0.05 });
-  },
-  hatchuncommon: (c) => {
-    [N.C5, N.E5, N.G5].forEach((f, i) => note(c, f, 0.18 + i * 0.1, 0.4, { type: "triangle", gain: 0.05 }));
-  },
-  hatchrare: (c) => {
-    [N.G4, N.C5, N.E5, N.G5, N.C6].forEach((f, i) => note(c, f, 0.18 + i * 0.09, 0.55, { type: "triangle", gain: 0.05 }));
-    note(c, N.E6, 0.7, 0.9, { gain: 0.035 });
-  },
-  hatchlegendary: (c) => {
-    [N.C4, N.G4, N.C5, N.E5, N.G5, N.C6].forEach((f, i) => note(c, f, 0.18 + i * 0.11, 0.8, { type: "triangle", gain: 0.05 }));
-    [N.C6, N.E6].forEach((f) => note(c, f, 0.9, 1.4, { gain: 0.04 }));
   },
   error: (c) => {
     note(c, 220, 0, 0.12, { type: "triangle", gain: 0.04 });
@@ -242,4 +213,42 @@ export function celebrate(kind = "reward", anchor = null, delay = 0) {
 export function cue(kind = "reward") {
   sound(kind);
   hapticPattern(kind);
+}
+
+// ── Hatching sounds ──────────────────────────────────────────────────────────
+// Only the egg's own movement makes noise: a knock each time it rocks (louder the harder it rocks), a crack each time
+// a crack opens, and the burst as the shell breaks. They are made fresh each time (a little different every knock).
+const jitter = (n, spread) => n * (1 - spread + Math.random() * spread * 2);
+export function playEggKnock(intensity = 0.6) {
+  const c = audio();
+  if (!c) return;
+  try {
+    const i = Math.max(0.25, Math.min(1, intensity));
+    slide(c, 0, jitter(118, 0.08), 62, 0.1, { gain: 0.085 * i }); // the thump of the shell on the sand
+    slide(c, 0, jitter(400, 0.1), 235, 0.06, { type: "triangle", gain: 0.04 * i }); // the hollow knock
+    noise(c, 0.004, 0.06, { gain: 0.03 * i, freq: jitter(1400, 0.15), q: 2.2 }); // a small rattle
+    noise(c, 0, 0.012, { gain: 0.035 * i, freq: 4200, type: "highpass" }); // the click
+  } catch {}
+}
+export function playEggCrack(stage = 1) {
+  const c = audio();
+  if (!c) return;
+  try {
+    noise(c, 0, 0.03, { gain: 0.08, freq: 3500, type: "highpass" });
+    for (let k = 0; k < 5; k++) noise(c, 0.02 + Math.random() * 0.14, 0.02, { gain: 0.025 + Math.random() * 0.02, freq: 1800 + Math.random() * 2600, q: 1.5 });
+    slide(c, 0, 150, 80, 0.12, { gain: 0.035 + stage * 0.012 });
+  } catch {}
+}
+export function playHatchBurst(tier = "common") {
+  const c = audio();
+  if (!c) return;
+  try {
+    slide(c, 0, 100, 38, 0.4, { gain: 0.11 }); // the boom of the shell giving way
+    noise(c, 0, 0.35, { gain: 0.08, freq: 1300, q: 0.8, sweepTo: 380 }); // the crunch
+    noise(c, 0, 0.25, { gain: 0.05, freq: 2200, type: "highpass", sweepTo: 6500 }); // the shatter
+    for (let k = 0; k < 10; k++) noise(c, 0.12 + k * 0.065 + Math.random() * 0.03, 0.02, { gain: 0.022 * (1 - k / 14), freq: 2000 + Math.random() * 4000, q: 2 }); // pieces landing
+    // A shimmer that grows with the rarity, played while the pieces are still flying.
+    const shimmer = { common: [], uncommon: [N.G5, N.C6], rare: [N.E5, N.G5, N.C6, N.E6], legendary: [N.C5, N.E5, N.G5, N.C6, N.E6, N.G5] }[tier] || [];
+    shimmer.forEach((f, k) => note(c, f, 0.08 + k * 0.07, 0.45, { gain: 0.03 }));
+  } catch {}
 }

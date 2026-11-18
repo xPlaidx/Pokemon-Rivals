@@ -1,3 +1,8 @@
+## Beta 0.1.89 (Nov 18, 2026)
+
+- Hatch sounds reworked: they only play while the egg moves, matched to the wobble; knocks, crack sounds timed to each crack, a rarity-scaled burst; the post-hatch chime is removed.
+- Test tools: Beat the Hoenn/Johto Champion works from a locked Simulated account.
+
 ## Beta 0.1.88 (Nov 18, 2026)
 
 - Hatch sounds and haptics: knocks, cracks, a burst and a rarity chime (shiny fanfare for shinies).
