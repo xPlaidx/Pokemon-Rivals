@@ -229,8 +229,7 @@ function Toast({ notice, onRemove }) {
 }
 export default function Notifications() {
   const [notices, setNotices] = useState([]),
-    [heights, setHeights] = useState({}),
-    [anchor, setAnchor] = useState(0);
+    [heights, setHeights] = useState({});
   useEffect(() => {
     // Every notice has its own timer (a new one no longer keeps the older ones on screen).
     const add = (e) =>
@@ -247,17 +246,7 @@ export default function Notifications() {
   }, []);
   const cards = notices.filter((n) => n.tier !== "toast"),
     toast = notices.find((n) => n.tier === "toast");
-  // Cards sit just under the page header (the Home top bar or a sub-page heading), never over it.
-  // Measured after every render, so it follows the player from page to page.
-  useLayoutEffect(() => {
-    if (!cards.length) return;
-    const bottoms = [".topbar", "#main .subpage-heading", "#main .section-heading", "#main .dex-heading"].map((q) => {
-      const r = document.querySelector(q)?.getBoundingClientRect();
-      return r && r.top < 160 && r.bottom > 0 ? r.bottom : 0;
-    });
-    const next = Math.round(Math.max(0, ...bottoms));
-    if (next !== anchor) setAnchor(next);
-  });
+  // Cards sit at the very top of the screen, over the header like a system banner.
   let offset = 0;
   // Only the newest couple of cards show; the rest collapse into a "+N more" pill.
   const shown = cards.slice(0, MAX_CARDS),
@@ -291,7 +280,6 @@ export default function Notifications() {
         aria-label="In-game notifications"
         style={{
           height: offset + (hidden > 0 ? 34 : 0),
-          ...(anchor ? { top: anchor + 8 } : null),
         }}
       >
         {items}

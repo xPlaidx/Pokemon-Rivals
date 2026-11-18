@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.80", items: [
+    "In-game notification cards now appear at the very top of the screen instead of below the page header.",
+    "The confetti in the region celebration and partner reveal now drops once instead of falling continuously."
+  ] },
   { version: "0.1.79", items: [
     "Finishing a region is now a celebration: confetti, Professor Oak and all eight of the region\u2019s badges, with a look ahead to the next region.",
     "Choosing your next partner is more exciting. Each starter shows its type and personality, and taking one plays a Poké Ball reveal before it joins your team."

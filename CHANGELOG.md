@@ -1,3 +1,8 @@
+## Beta 0.1.80 (Nov 18, 2026)
+
+- Notification cards appear at the top of the screen, over the header.
+- Region celebration and partner reveal confetti drops once instead of looping.
+
 ## Beta 0.1.79 (Nov 18, 2026)
 
 - Completing a region is now a celebration, and choosing the next region's partner has type and personality details and a Poké Ball reveal when it joins your team.

@@ -11987,8 +11987,8 @@ html body .app .expedition-heading .expedition-title-row .page-title {
 .region-unlock-backdrop.step-0 .region-unlock,
 .region-unlock-backdrop.step-2 .region-unlock { border-color: color-mix(in srgb, #ffd45e 55%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, #ffd45e 30%, transparent), 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 60px color-mix(in srgb, #ffd45e 22%, transparent); }
 .region-unlock .confetti { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.confetti-piece { position: absolute; top: -16px; border-radius: 2px; opacity: 0; animation: confetti-fall 3s linear infinite; }
-@keyframes confetti-fall { 0% { transform: translateY(0) rotate(var(--rot)); opacity: 0; } 8% { opacity: 1; } 100% { transform: translateY(560px) rotate(calc(var(--rot) + 540deg)); opacity: 0.9; } }
+.confetti-piece { position: absolute; top: -16px; border-radius: 2px; opacity: 0; animation: confetti-fall 3s linear 1 both; }
+@keyframes confetti-fall { 0% { transform: translateY(0) rotate(var(--rot)); opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(560px) rotate(calc(var(--rot) + 540deg)); opacity: 0; } }
 .region-rays { position: absolute !important; inset: -40% -20% auto; height: 340px; z-index: 0 !important; pointer-events: none; background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255, 212, 94, 0.2) 0 8deg, transparent 8deg 24deg); -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0, transparent 62%); mask-image: radial-gradient(circle at 50% 45%, #000 0, transparent 62%); animation: rays-spin 28s linear infinite; }
 @keyframes rays-spin { to { transform: rotate(360deg); } }
 .region-oak { animation: region-pop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)); }
@@ -12041,3 +12041,5 @@ html body .app .expedition-heading .expedition-title-row .page-title {
 }
 .region-badge-row { flex-wrap: nowrap; gap: 2px; width: 100%; box-sizing: border-box; padding: 8px 6px; }
 .region-badge-row .region-badge { flex: 1 1 0; min-width: 0; justify-content: center; }
+/* Notification cards sit at the very top of the screen, just under the status bar. */
+.notification-stack, .notification-stack.below-header { top: calc(var(--safe-top) + 6px); }
