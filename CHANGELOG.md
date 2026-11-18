@@ -1,3 +1,10 @@
+## Beta 0.1.88 (Nov 18, 2026)
+
+- Hatch sounds and haptics: knocks, cracks, a burst and a rarity chime (shiny fanfare for shinies).
+- More haptics: popups, notification cards, the catch sequence in battle, the region celebration and partner reveal, and the Grand Champion screen.
+- Grand Champion screen: region starter trios, no Shiny Incubator description.
+- Shiny Dex button made darker and easier to read.
+
 ## Beta 0.1.87 (Nov 18, 2026)
 
 - Trainer ID: the trainer picture row handles sideways swipes itself, with momentum; vertical drags still scroll the card; dragging never selects a picture by accident.

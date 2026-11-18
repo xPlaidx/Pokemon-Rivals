@@ -1,4 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { cue } from "./polish";
+import { haptic } from "./haptics";
 import NoticeMotion from "./NoticeMotion";
 import { Sprite, Icon, TrainerPortrait } from "./art";
 import { gamePreferences } from "./game-preferences";
@@ -244,6 +246,17 @@ export default function Notifications() {
       window.removeEventListener("rivals:clear-notices", clear);
     };
   }, []);
+  // A new card gets a soft sound and a double tap; a new toast a light tap.
+  const seen = useRef(new Set());
+  useEffect(() => {
+    for (const n of notices) {
+      if (seen.current.has(n.id)) continue;
+      seen.current.add(n.id);
+      if (n.error) continue; // errors already have their own sound and haptic
+      if (n.tier === "toast") haptic("light");
+      else cue("refresh");
+    }
+  }, [notices]);
   const cards = notices.filter((n) => n.tier !== "toast"),
     toast = notices.find((n) => n.tier === "toast");
   // Cards sit at the very top of the screen, over the header like a system banner.

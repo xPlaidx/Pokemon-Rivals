@@ -11,6 +11,8 @@ import {
 import { EFFECT_SIZES as effects, moveAnimation } from "./move-animation";
 import { MOVE_BACKGROUNDS, playMoveAnimation } from "./move-animation-player";
 import { gamePreferences } from "./game-preferences";
+import { haptic } from "./haptics";
+import { hapticPattern } from "./polish";
 import { avatarSendout } from "./avatar";
 import entryFrames from "./emerald-entry-frames.json";
 import coords from "./emerald-battle-coordinates.json";
@@ -267,6 +269,7 @@ export default function Arena({
         ref.current.dataset.captureBall = kind;
         ref.current.dataset.capturePhase = "throw";
         playBattleEffect("se_ball_throw");
+        haptic("light");
         try {
           if (!this.reduced) {
             await new Promise((resolve) =>
@@ -291,6 +294,7 @@ export default function Arena({
             ball.setAngle(0);
             ref.current.dataset.capturePhase = "absorb";
             playBattleEffect("se_ball_open");
+            haptic("medium");
             target.setTint(0xffcce6);
             await tween({
               targets: target,
@@ -320,6 +324,7 @@ export default function Arena({
           const rocks = this.reduced || kind === "master" ? 0 : 3;
           for (let i = 0; i < rocks; i++) {
             ref.current.dataset.captureRocks = String(i + 1);
+            hapticPattern("ballshake");
             await new Promise((resolve) =>
               this.tweens.addCounter({
                 from: 0,
@@ -338,6 +343,7 @@ export default function Arena({
           }
           if (result.caught) {
             ref.current.dataset.capturePhase = "caught";
+            hapticPattern("catch");
             this.announce(`Gotcha! ${foe} was caught!`);
             ball.setTint(0xe2e8c7);
             if (!this.reduced)
@@ -346,6 +352,7 @@ export default function Arena({
           } else {
             ref.current.dataset.capturePhase = "breakout";
             playBattleEffect("se_ball_open");
+            haptic("strong");
             target.setVisible(true).setAlpha(0).setScale(0.1).clearTint();
             if (this.reduced) target.setAlpha(1).setScale(3);
             else

@@ -1,7 +1,6 @@
-import React, { useMemo } from "react";
-import { BadgeIcon } from "./art";
+import React, { useEffect, useMemo } from "react";
+import { cue } from "./polish";
 import { SwipePage } from "./ui";
-import { regionBadges } from "../shared/region-progress.js";
 import { GRAND_CHAMPION_BONUS, CHAMPION_BONUS } from "../shared/trainers.js";
 
 const REGIONS = ["kanto", "johto", "hoenn"];
@@ -18,6 +17,12 @@ const CONFETTI = Array.from({ length: 40 }, (_, i) => ({
 // Shown once when the last region's Champion is beaten: the player is now a Champion of every region.
 export default function GrandChampion({ player, region = "hoenn", onClose }) {
   const gotBonus = !!player?.grandChampionAt;
+  // Fanfare as it opens, then a second flourish as the three crowns finish.
+  useEffect(() => {
+    cue("badge");
+    const t = setTimeout(() => cue("levelup"), 1500);
+    return () => clearTimeout(t);
+  }, []);
   const confetti = useMemo(
     () =>
       CONFETTI.map((c, i) => (
@@ -36,11 +41,7 @@ export default function GrandChampion({ player, region = "hoenn", onClose }) {
         <div className="grand-crowns" aria-label="Champion of every region">
           {REGIONS.map((r, i) => (
             <span key={r} className="grand-crown" style={{ animationDelay: `${0.4 + i * 0.35}s` }}>
-              <span className="grand-crown-badges">
-                {regionBadges(r).slice(-1).map((b) => (
-                  <BadgeIcon key={b.id} id={b.id} earned size={30} />
-                ))}
-              </span>
+              <img className="grand-crown-art" src={`${import.meta.env.BASE_URL}emerald/regions/${r}-circle.png`} alt="" width="64" height="64" />
               <strong>{cap1(r)}</strong>
               <small>Champion</small>
             </span>
@@ -54,7 +55,7 @@ export default function GrandChampion({ player, region = "hoenn", onClose }) {
           <li>Champion prizes: {CHAMPION_BONUS.master} Master Ball, {CHAMPION_BONUS.ultra} Ultra Balls, {CHAMPION_BONUS.tickets} tickets and a legendary egg</li>
           {gotBonus && (
             <li>
-              Grand Champion bonus: {GRAND_CHAMPION_BONUS.research.toLocaleString()} research points, a legendary shiny egg, the Shiny Incubator (always hatches a shiny, takes twice as long) and a Shiny Charm
+              Grand Champion bonus: {GRAND_CHAMPION_BONUS.research.toLocaleString()} research points, a legendary shiny egg, the Shiny Incubator and a Shiny Charm
             </li>
           )}
           <li>"Grand Champion" title on your Trainer ID</li>

@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { cue, sound } from "./polish";
+import { haptic } from "./haptics";
 import { Sprite, BadgeIcon } from "./art";
 import { SwipePage } from "./ui";
 import { Celebrate } from "./premium";
@@ -39,6 +41,16 @@ export default function RegionUnlock({ player, region = "johto", busy, revealed,
     badges = regionBadges(previous),
     shown = revealed ? 2 : step,
     [info, flavor] = STARTER_INFO[pick || revealed?.starter] || [];
+  // The celebration plays its fanfare; the reveal knocks three times with the ball, then opens it.
+  useEffect(() => {
+    if (shown === 0) cue("badge");
+  }, [shown === 0]);
+  useEffect(() => {
+    if (!revealed) return;
+    const timers = [650, 1000, 1350].map((ms) => setTimeout(() => { sound("tick"); haptic("medium"); }, ms));
+    timers.push(setTimeout(() => cue("catch"), 1450), setTimeout(() => cue("levelup"), 1900));
+    return () => timers.forEach(clearTimeout);
+  }, [!!revealed]);
   const confetti = useMemo(
     () =>
       CONFETTI.map((c, i) => (
@@ -97,7 +109,7 @@ export default function RegionUnlock({ player, region = "johto", busy, revealed,
                     className={`region-unlock-starter${pick === name ? " is-picked" : ""}${pick && pick !== name ? " is-dim" : ""}`}
                     style={{ "--type": TYPE_COLOR[type] || "var(--accent)" }}
                     aria-pressed={pick === name}
-                    onClick={() => setPick(name)}
+                    onClick={() => { setPick(name); sound("tick"); }}
                   >
                     <Sprite species={name} size={84} />
                     <strong>{name}</strong>

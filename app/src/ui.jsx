@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom";
 const flushSync = (fn) => ReactDOM.flushSync ? ReactDOM.flushSync(fn) : fn();
 import { Icon } from "./art";
+import { haptic } from "./haptics";
 
 export function BackButton({ onClick, label = "Back", ...props }) {
   return (
@@ -198,6 +199,10 @@ export function SwipePage({
   const latest = useRef(back);
   const suppressClick = useRef(false);
   const history = useRef(null);
+  // A popup (a dialog) opening gets a light tap.
+  useEffect(() => {
+    if (props.role === "dialog") haptic("light");
+  }, []);
   if (!history.current) {
     const saved = historyKey ? savedHistories.get(historyKey) : null;
     if (historyKey) savedHistories.delete(historyKey);

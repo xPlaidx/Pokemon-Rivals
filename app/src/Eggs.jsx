@@ -3,6 +3,7 @@ import { Sprite, Icon } from "./art";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import { SwipePage } from "./ui";
 import { Celebrate } from "./premium";
+import { cue } from "./polish";
 import { TIERS, SELL_VALUE, eggStatus, incubatorSlots, breedSpecies, baseSpeciesOf, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
@@ -822,15 +823,36 @@ export function HatchPopup({ event, onClose }) {
   const [done, setDone] = useState(reduce);
   const [burst, setBurst] = useState(reduce);
   const [skipped, setSkipped] = useState(false);
+  // Sound and haptics follow the scene: knocks as it wobbles, a crack as each crack appears, the burst when the
+  // shell breaks and a chime (by rarity) for what comes out. A shiny gets the shiny fanfare instead of the chime.
+  const revealPlayed = useRef(false);
+  const timers = useRef([]);
+  const playReveal = () => {
+    if (revealPlayed.current) return;
+    revealPlayed.current = true;
+    if (!event.shiny) cue(`hatch${tier}`);
+  };
   useEffect(() => {
-    if (reduce) return;
-    const timers = [
-      setTimeout(() => setBurst(true), tb * 1000),
-      setTimeout(() => setDone(true), (tb + 1.5) * 1000),
-    ];
-    return () => timers.forEach(clearTimeout);
+    if (reduce) {
+      playReveal();
+      return;
+    }
+    const at = (ms, fn) => timers.current.push(setTimeout(fn, ms));
+    const t = tb * 1000;
+    [0.24, 0.3, 0.46, 0.52, 0.58, 0.72, 0.76, 0.8, 0.84, 0.88, 0.92, 0.96].forEach((f) => at(f * t, () => cue(f > 0.7 ? "eggtapstrong" : "eggtap")));
+    [0.3, 0.55, 0.8].forEach((f) => at(f * t, () => cue("eggcrack")));
+    at(t, () => {
+      setBurst(true);
+      cue("hatchburst");
+    });
+    at(t + 180, playReveal);
+    at(t + 1500, () => setDone(true));
+    return () => timers.current.forEach(clearTimeout);
   }, []);
   const skip = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    playReveal();
     setSkipped(true);
     setBurst(true);
     setDone(true);

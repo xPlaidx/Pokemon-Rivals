@@ -2,6 +2,12 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.88", items: [
+    "Egg hatching has sound: knocks that grow stronger as the egg wobbles, a crack each time a crack appears, a burst when the shell breaks and a chime that depends on the egg\u2019s rarity (a shiny plays the shiny fanfare). Each comes with a matching haptic.",
+    "More haptics: every popup gives a light tap when it opens, notification cards get a soft sound and a double tap, the catch in battle taps for the throw, the ball opening, each rock and the catch, and the region celebration, partner reveal and Grand Champion screen have their own fanfares and taps.",
+    "The Grand Champion screen shows each region\u2019s starter trio and no longer describes the Shiny Incubator.",
+    "The Shiny Dex button is darker and easier to read."
+  ] },
   { version: "0.1.87", items: [
     "Trainer ID: the trainer picture row now handles sideways swipes itself, so scrolling it no longer competes with the card. A drag scrolls the row with a little momentum, a vertical drag still scrolls the card, and dragging never changes your picture by accident."
   ] },

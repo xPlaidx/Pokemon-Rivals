@@ -12291,3 +12291,8 @@ html body .rewards-badge { color: var(--ink); }
 /* Rival name sits beside Pokémon owned, so it no longer takes a full row */
 .trainer-card-popup .rival-name-row { grid-column: auto; }
 .trainer-card-popup .rival-name-row dd { width: auto; }
+.grand-crown-art { image-rendering: pixelated; width: 64px; height: 64px; filter: drop-shadow(0 0 6px rgba(255, 212, 94, 0.5)); }
+/* The Shiny Dex button is gold, so everything on it is dark and cannot be overridden by a theme. */
+html body .dex-titlebar .dex-switch.is-shiny { background: linear-gradient(100deg, #ffe58a, #ffc04d) !important; color: #1b1200 !important; -webkit-text-fill-color: #1b1200; text-shadow: none; }
+html body .dex-titlebar .dex-switch.is-shiny span, html body .dex-titlebar .dex-switch.is-shiny svg { color: #1b1200 !important; stroke: #1b1200 !important; -webkit-text-fill-color: #1b1200; filter: none !important; opacity: 1 !important; }
+html body .dex-pill.shiny-complete, html body .trainer-grand-title, html body .trainer-grand-title svg { color: #1b1200 !important; stroke: currentColor; }

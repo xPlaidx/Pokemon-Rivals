@@ -53,6 +53,44 @@ function note(c, freq, start, length, { type = "sine", gain = 0.05 } = {}) {
   osc.start(t);
   osc.stop(t + length + 0.03);
 }
+// A short burst of filtered noise: a knock, a crack, the hiss of a shell breaking.
+function noise(c, start, length, { gain = 0.05, freq = 2000, q = 1, type = "bandpass", sweepTo = null } = {}) {
+  const t = c.currentTime + start,
+    frames = Math.max(1, Math.floor(c.sampleRate * length)),
+    buf = c.createBuffer(1, frames, c.sampleRate),
+    data = buf.getChannelData(0);
+  for (let i = 0; i < frames; i++) data[i] = Math.random() * 2 - 1;
+  const src = c.createBufferSource(),
+    filter = c.createBiquadFilter(),
+    amp = c.createGain();
+  src.buffer = buf;
+  filter.type = type;
+  filter.Q.value = q;
+  filter.frequency.setValueAtTime(freq, t);
+  if (sweepTo) filter.frequency.exponentialRampToValueAtTime(sweepTo, t + length);
+  amp.gain.setValueAtTime(0.0001, t);
+  amp.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * masterVolume()), t + 0.006);
+  amp.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  src.connect(filter).connect(amp).connect(c.destination);
+  src.start(t);
+  src.stop(t + length + 0.02);
+}
+// A knock that drops in pitch, like a shell being rapped from inside.
+function knock(c, start, { freq = 200, gain = 0.06 } = {}) {
+  const osc = c.createOscillator(),
+    amp = c.createGain(),
+    t = c.currentTime + start;
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(freq, t);
+  osc.frequency.exponentialRampToValueAtTime(freq * 0.55, t + 0.07);
+  amp.gain.setValueAtTime(0.0001, t);
+  amp.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * masterVolume()), t + 0.008);
+  amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+  osc.connect(amp).connect(c.destination);
+  osc.start(t);
+  osc.stop(t + 0.13);
+  noise(c, start, 0.03, { gain: gain * 0.5, freq: 3200, q: 0.7 });
+}
 const N = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G4: 392, C4: 261.63 };
 const SOUNDS = {
   tick: (c) => note(c, 1700, 0, 0.035, { gain: 0.022 }),
@@ -80,6 +118,34 @@ const SOUNDS = {
   },
   shiny: (c) => {
     [N.C6, N.E6, N.C6, N.E6, N.G5, N.C6, N.E6].forEach((f, i) => note(c, f, i * 0.06, 0.25, { gain: 0.04 }));
+  },
+  // Hatching: knocks and cracks while the egg wobbles, a burst when it breaks and a chime for what comes out.
+  eggtap: (c) => knock(c, 0, { freq: 190 }),
+  eggtapstrong: (c) => knock(c, 0, { freq: 230, gain: 0.08 }),
+  eggcrack: (c) => {
+    noise(c, 0, 0.14, { gain: 0.08, freq: 2600, q: 0.7 });
+    noise(c, 0.04, 0.1, { gain: 0.05, freq: 900, q: 1.2 });
+    note(c, 360, 0, 0.05, { type: "triangle", gain: 0.03 });
+  },
+  hatchburst: (c) => {
+    noise(c, 0, 0.5, { gain: 0.07, freq: 500, q: 0.6, type: "highpass", sweepTo: 5200 });
+    noise(c, 0, 0.18, { gain: 0.09, freq: 1700, q: 0.7 });
+    [N.C5, N.G5, N.C6].forEach((f, i) => note(c, f, 0.02 + i * 0.03, 0.5, { type: "triangle", gain: 0.04 }));
+  },
+  hatchcommon: (c) => {
+    note(c, N.E5, 0.18, 0.3, { type: "triangle", gain: 0.05 });
+    note(c, N.G5, 0.3, 0.45, { type: "triangle", gain: 0.05 });
+  },
+  hatchuncommon: (c) => {
+    [N.C5, N.E5, N.G5].forEach((f, i) => note(c, f, 0.18 + i * 0.1, 0.4, { type: "triangle", gain: 0.05 }));
+  },
+  hatchrare: (c) => {
+    [N.G4, N.C5, N.E5, N.G5, N.C6].forEach((f, i) => note(c, f, 0.18 + i * 0.09, 0.55, { type: "triangle", gain: 0.05 }));
+    note(c, N.E6, 0.7, 0.9, { gain: 0.035 });
+  },
+  hatchlegendary: (c) => {
+    [N.C4, N.G4, N.C5, N.E5, N.G5, N.C6].forEach((f, i) => note(c, f, 0.18 + i * 0.11, 0.8, { type: "triangle", gain: 0.05 }));
+    [N.C6, N.E6].forEach((f) => note(c, f, 0.9, 1.4, { gain: 0.04 }));
   },
   error: (c) => {
     note(c, 220, 0, 0.12, { type: "triangle", gain: 0.04 });
@@ -131,6 +197,14 @@ const PATTERNS = {
   shiny: [[0, "light"], [60, "medium"], [120, "light"], [180, "medium"], [300, "strong"]],
   error: [[0, "strong"], [110, "medium"]],
   ballshake: [[0, "medium"]],
+  eggtap: [[0, "light"]],
+  eggtapstrong: [[0, "medium"]],
+  eggcrack: [[0, "medium"], [55, "light"]],
+  hatchburst: [[0, "strong"], [70, "medium"], [150, "light"], [260, "medium"]],
+  hatchcommon: [[0, "light"], [90, "medium"]],
+  hatchuncommon: [[0, "light"], [80, "light"], [170, "medium"]],
+  hatchrare: [[0, "medium"], [90, "medium"], [190, "strong"]],
+  hatchlegendary: [[0, "strong"], [110, "medium"], [230, "medium"], [380, "strong"]],
   refresh: [[0, "light"], [70, "medium"]],
   swoosh: [[0, "medium"], [160, "light"]],
 };
@@ -162,4 +236,10 @@ export function celebrate(kind = "reward", anchor = null, delay = 0) {
   };
   if (delay > 0) setTimeout(fire, delay);
   else fire();
+}
+
+// Sound and haptic together, with no confetti (for places that already draw their own celebration).
+export function cue(kind = "reward") {
+  sound(kind);
+  hapticPattern(kind);
 }
