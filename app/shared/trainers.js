@@ -41,6 +41,11 @@ export const BADGE_BONUS = {
   7: { ultra: 5, egg: "rare" },
   8: { ultra: 8, tickets: 2, egg: "rare" },
 };
+// Beating the last region's League as well makes the player a Grand Champion: 1000 research points, three legendary eggs that hatch shiny, a second Shiny Charm and a title.
+export const GRAND_CHAMPION_BONUS = { research: 1000, shinyEggs: { tier: "legendary", n: 3 }, extraCharm: true };
+export const grandChampion = (p) => ["kanto", "johto", "hoenn"].every((r) => championDone(p, r));
+const championDone = (p, region) =>
+  region === "kanto" ? !!p?.trainerBattles?.rival?.done?.includes("champion") : !!p?.regionChampions?.includes(region);
 export const CHAMPION_BONUS = { ultra: 15, master: 1, tickets: 3, egg: "legendary", items: { rarecandy: 5, maxrevive: 2 } };
 export const REMATCH_COOLDOWN_MS = 20 * 60 * 60 * 1000; // about one day
 export const TRAINER_XP_MULTIPLIER = 1.5; // cartridge trainer-battle experience bonus
@@ -471,6 +476,11 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
           if (region !== "kanto") p.regionChampions = [...new Set([...(p.regionChampions || []), region])];
           logMoment(p, "champion", { region }, now);
           grantRewards(p, CHAMPION_BONUS);
+          if (region === "hoenn" && grandChampion(p) && !p.grandChampionAt) {
+            p.grandChampionAt = now;
+            grantRewards(p, GRAND_CHAMPION_BONUS);
+            logMoment(p, "grand-champion", {}, now);
+          }
         }
         tb.rival.last = now;
         endLeagueRun(p, "won", now);

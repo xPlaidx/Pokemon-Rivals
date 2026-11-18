@@ -22,7 +22,9 @@ function describe(m) {
     case "badge":
       return { title: `Earned the ${m.name || "Gym badge"}`, text: m.leader ? `Beat ${m.leader}` : "", badge: m.badge };
     case "champion":
-      return { title: "Became the Pokémon League Champion!", trainer: true };
+      return { title: m.region && m.region !== "kanto" ? `Became the ${m.region[0].toUpperCase() + m.region.slice(1)} Champion!` : "Became the Pokémon League Champion!", trainer: true };
+    case "grand-champion":
+      return { title: "Became a Grand Champion!", text: "Champion of every region", trainer: true };
     case "trade":
       return {
         title: `Traded ${name(m.gave)} for ${name(m.got)}`,

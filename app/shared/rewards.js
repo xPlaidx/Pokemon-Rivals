@@ -8,6 +8,7 @@
 //   Mart sell price (half its price), as if you had sold it.
 // - `money` pays Pokédollars (capped at ₽999,999).
 import { STACK_MAX } from "./stack.js";
+import { MAX_SHINY_CHARMS } from "./charms.js";
 import { projectReady } from "./items.js";
 import { rewardEgg, ensureEggState } from "./eggs.js";
 import { sellPrice } from "./mart-data.js";
@@ -62,7 +63,10 @@ export function grantRewards(p, rewards = {}) {
     if (!itemAvailable(p, id)) continue;
     p.items ??= {};
     if (id === "shinycharm") {
-      p.items[id] = 1; // a charm is only ever held once
+      // Four charms exist (one per Pokédex and one for the Grand Champion); each reward is claimed once.
+      const before = p.items[id] || 0;
+      p.items[id] = Math.min(MAX_SHINY_CHARMS, before + n);
+      if (p.items[id] > before) given.items = { ...(given.items || {}), [id]: p.items[id] - before };
       continue;
     }
     const room = Math.max(0, STACK_MAX - (p.items[id] || 0)),
@@ -70,6 +74,25 @@ export function grantRewards(p, rewards = {}) {
     p.items[id] = (p.items[id] || 0) + take;
     if (take) given.items = { ...(given.items || {}), [id]: (given.items?.[id] || 0) + take };
     back += creditOverflow(p, id, n - take);
+  }
+  // The Grand Champion's eggs: always hatch shiny (they do not say so until they hatch).
+  if (rewards.shinyEggs) {
+    let made = 0;
+    for (let i = 0; i < rewards.shinyEggs.n; i++) {
+      const egg = rewardEgg(p, rewards.shinyEggs.tier);
+      if (egg) {
+        egg.guaranteedShiny = true;
+        made++;
+      }
+    }
+    if (made) given.shinyEggs = { tier: rewards.shinyEggs.tier, n: made };
+  }
+  // The Grand Champion's Shiny Charm, on top of the ones from the Pokédexes.
+  if (rewards.extraCharm) {
+    p.items ??= {};
+    const before = p.items.shinycharm || 0;
+    p.items.shinycharm = Math.min(MAX_SHINY_CHARMS, before + 1);
+    if (p.items.shinycharm > before) given.items = { ...(given.items || {}), shinycharm: 1 };
   }
   if (rewards.egg) {
     // There is no limit on eggs, so nothing overflows.

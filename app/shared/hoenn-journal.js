@@ -69,7 +69,7 @@ export const HOENN_CHAINS = [
       text: `Register ${target} standard Hoenn Pokédex entries.`,
       rewards: {
         ...reward([60, 120, 240, 420, 700][i], 3 + i * 2),
-        ...(i === 4 ? { master: 1, egg: "legendary", tickets: 3 } : {}),
+        ...(i === 4 ? { master: 1, egg: "legendary", tickets: 3, items: { shinycharm: 1 } } : {}),
       },
     })),
   ),

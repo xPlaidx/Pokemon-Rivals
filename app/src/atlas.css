@@ -12010,7 +12010,7 @@ html body .app .expedition-heading .expedition-title-row .page-title {
 .region-unlock-starter { position: relative; transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s; }
 .region-unlock-starter small { color: var(--type, var(--muted)); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.04em; }
 .region-unlock-starter.is-dim { opacity: 0.55; transform: scale(0.94); }
-.region-unlock-starter.is-picked { transform: translateY(-6px) scale(1.04); border-color: var(--type); background: color-mix(in srgb, var(--type) 18%, var(--surface, transparent)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--type) 45%, transparent), 0 10px 28px color-mix(in srgb, var(--type) 40%, transparent); }
+.region-unlock-starter.is-picked { transform: translateY(-5px); border-color: var(--type); background: linear-gradient(180deg, color-mix(in srgb, var(--type) 26%, transparent), color-mix(in srgb, var(--type) 9%, transparent)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--type) 55%, transparent), 0 10px 28px color-mix(in srgb, var(--type) 35%, transparent); }
 .region-unlock-starter.is-picked .sprite { animation: starter-bob 1.1s ease-in-out infinite; }
 @keyframes starter-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 .region-flavor { min-height: 2.6em; font-size: 0.9rem; color: var(--muted); }
@@ -12043,3 +12043,75 @@ html body .app .expedition-heading .expedition-title-row .page-title {
 .region-badge-row .region-badge { flex: 1 1 0; min-width: 0; justify-content: center; }
 /* Notification cards sit at the very top of the screen, just under the status bar. */
 .notification-stack, .notification-stack.below-header { top: calc(var(--safe-top) + 6px); }
+/* Grand Champion finale */
+.grand-champion { max-height: 92dvh; overflow-y: auto; }
+.grand-crowns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.grand-crown { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 14px; background: rgba(255, 212, 94, 0.1); border: 1px solid rgba(255, 212, 94, 0.35); animation: region-pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both; box-shadow: 0 0 18px rgba(255, 212, 94, 0.18); }
+.grand-crown-badges { filter: drop-shadow(0 0 6px rgba(255, 212, 94, 0.6)); }
+.grand-crown small { color: #ffd45e; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; }
+.grand-title-line { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #ffd45e 14%, transparent); animation: region-fade 0.6s 1.6s both; }
+.grand-title-line strong { font-size: 1.2rem; color: #ffd45e; }
+.grand-title-line span { color: var(--muted); font-size: 0.85rem; }
+.grand-rewards { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; width: 100%; font-size: 0.82rem; color: var(--muted); text-align: left; animation: region-fade 0.6s 1.9s both; }
+.grand-rewards li { padding-left: 16px; position: relative; }
+.grand-rewards li::before { content: ""; position: absolute; left: 2px; top: 0.5em; width: 7px; height: 7px; border-radius: 50%; background: #ffd45e; }
+.trainer-grand-title { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 0; padding: 3px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #3a2a00; background: linear-gradient(100deg, #ffe58a, #ffb347); box-shadow: 0 0 14px rgba(255, 212, 94, 0.45); }
+@media (prefers-reduced-motion: reduce) { .grand-crown, .grand-title-line, .grand-rewards { animation: none !important; opacity: 1; } }
+.region-unlock-starters { padding: 6px 2px 2px; box-sizing: border-box; }
+.region-unlock-starters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.region-unlock-starter .sprite { max-width: 100%; height: auto; transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.region-unlock-starter.is-picked .sprite { transform: scale(1.18); }
+/* Shiny Dex */
+.dex-mode { margin: 4px 0 10px; }
+.dex-mode button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.dex-pill.shiny-complete { color: #3a2a00; background: linear-gradient(100deg, #ffe58a, #ffb347); font-weight: 800; }
+.dex-silhouette { display: inline-flex; filter: brightness(0) opacity(0.45); }
+.dex-search-row { display: flex; align-items: stretch; gap: 8px; }
+.dex-search-row .dex-search { flex: 1 1 auto; min-width: 0; }
+.dex-switch { flex: none; width: 48px; display: grid; place-items: center; padding: 0; border-radius: 14px; }
+.dex-switch.is-shiny { color: #3a2a00; background: linear-gradient(100deg, #ffe58a, #ffb347); border-color: transparent; box-shadow: 0 0 14px rgba(255, 212, 94, 0.4); }
+html body .dex-search-row .dex-switch.is-shiny { color: #3a2a00; background: linear-gradient(100deg, #ffe58a, #ffb347); border-color: transparent; box-shadow: 0 0 14px rgba(255, 212, 94, 0.4); }
+.dex-search-row { align-items: flex-start; }
+html body .dex-search-row .dex-switch { height: 50px; min-height: 50px; }
+/* The search box has an 8px top margin, so the button gets the same to line up with it. */
+html body .dex-search-row .dex-switch { margin-top: 8px; }
+/* Pokédex bar: counts, dex switch and region on one line */
+.dex-bar { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 4px 0 12px; }
+.dex-bar .dex-counts { flex: 1 1 auto; min-width: 0; margin: 0; flex-wrap: nowrap; gap: 6px; }
+.dex-bar .dex-pill { white-space: nowrap; }
+html body .dex-bar .dex-switch { flex: none; margin-top: 0; width: 44px; height: 44px; min-height: 44px; }
+.dex-bar > :last-child:not(.dex-counts):not(.dex-switch) { flex: none; }
+.pokedex > .dex-bar .dex-pills .dex-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 30%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pokedex > .dex-bar .dex-pills .dex-pill strong { font-size: 0.82rem; font-weight: 700; }
+.pokedex > .dex-bar .dex-pills .dex-pill.shiny-complete { color: #3a2a00; background: linear-gradient(100deg, #ffe58a, #ffb347); border-color: transparent; }
+/* Pokédex bar: the pills, the switch and the region select share one height and centre line. */
+.dex-bar { align-items: center; }
+.pokedex > .dex-bar .dex-pills .dex-pill { height: 44px; box-sizing: border-box; align-items: center; padding: 0 14px; }
+.dex-bar .app-select-field, .dex-bar .app-select-field button, .dex-bar .app-select-field select { height: 44px; min-height: 44px; box-sizing: border-box; }
+.dex-bar .app-select-field { margin: 0; }
+.dex-bar .app-select-control { height: 44px; min-height: 44px; box-sizing: border-box; }
+/* Pokédex title bar: the title picks the dex, the counters sit beneath it */
+.dex-titlebar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 0; }
+.dex-title-select { position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+.dex-title-select .dex-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dex-title-select > svg { flex: none; transform: rotate(90deg); color: var(--muted); }
+.dex-title-select select { position: absolute; inset: -6px -8px; width: calc(100% + 16px); height: calc(100% + 12px); opacity: 0; cursor: pointer; font-size: 16px; }
+.dex-counter { display: flex; align-items: baseline; gap: 12px; margin: 2px 0 12px; font-size: 0.85rem; color: var(--muted); }
+.dex-counter strong { color: var(--text); font-weight: 700; }
+.dex-counter .dex-complete { color: #ffd45e; font-weight: 800; }
+html body .dex-titlebar .dex-switch { flex: none; margin: 0; width: 44px; height: 44px; min-height: 44px; }
+html body .dex-titlebar .dex-switch.is-shiny { color: #3a2a00; background: linear-gradient(100deg, #ffe58a, #ffb347); border-color: transparent; box-shadow: 0 0 14px rgba(255, 212, 94, 0.4); }
+/* Both dex buttons are the same size: icon + "Dex" or "Shiny". */
+html body .dex-titlebar .dex-switch { width: 96px; min-width: 96px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 0.9rem; font-weight: 700; }

@@ -5,7 +5,8 @@ import { openAvatars, useAvatar, setAvatar } from "./avatar";
 import { PROJECTS, projectReady } from "../shared/items.js";
 import { regionBadges, regionBadgeCount } from "../shared/region-progress.js";
 import { regionOpen } from "../shared/region-content.js";
-import { hasShinyCharm } from "../shared/trainer-actions.js";
+import { hasShinyCharm, charmMultiplier } from "../shared/trainer-actions.js";
+import { grandChampion } from "../shared/trainers.js";
 import { trainerLevel, trainerThreshold, trainerLevelCap, BADGES } from "../shared/trainer-progress.js";
 
 // The Trainer ID card, opened from the trainer avatar in the header.
@@ -50,6 +51,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
           </button>
         </div>
         <>
+          {grandChampion(p) && <span className="trainer-grand-title">Grand Champion</span>}
           <div className="card-title-row">
             <h2>Trainer Lv. {trainerLevel(p)}</h2>
             <span className="trainer-xp">
@@ -157,7 +159,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
           {(() => {
             // Permanent upgrades: the Shiny Charm and every finished Oak project (incubators, Day Care, and so on).
             const upgrades = [
-              ...(hasShinyCharm(p) ? [{ id: "shinycharm", name: "Shiny Charm", text: "Doubles your shiny chances." }] : []),
+              ...(hasShinyCharm(p) ? [{ id: "shinycharm", name: "Shiny Charm", text: charmMultiplier(p) > 2 ? `${p.items.shinycharm} charms: your shiny chances are ${charmMultiplier(p)} times higher.` : "Doubles your shiny chances." }] : []),
               ...PROJECTS.filter((g) => projectReady(p, g.id)),
             ];
             return (

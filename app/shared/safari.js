@@ -8,7 +8,7 @@ import { stampRegion } from "./caught-region.js";
 import { speciesData } from "./game-data.js";
 import { registerDex, assertAreaUnlocked } from "./trainer-progress.js";
 import { recordResearch } from "./research-quests.js";
-import { awardWildResearch, shinyChance, rollShiny, hasShinyCharm, SHINY_CHARM_MULTIPLIER } from "./trainer-actions.js";
+import { awardWildResearch, shinyChance, rollShiny, charmMultiplier, SHINY_CEILING } from "./trainer-actions.js";
 import { spendBudget } from "./active-budget.js";
 import { ensureItems, ITEMS } from "./items.js";
 import { grantRewards } from "./rewards.js";
@@ -186,7 +186,7 @@ export function safariCues(species, state) {
   };
 }
 // The shiny chance here ignores the regular chain on purpose (the Shiny Charm still counts).
-export const safariShinyChance = (p) => (hasShinyCharm(p) ? Math.min(1, shinyChance(0) * SHINY_CHARM_MULTIPLIER) : shinyChance(0));
+export const safariShinyChance = (p) => Math.min(SHINY_CEILING, shinyChance(0) * charmMultiplier(p));
 
 // ── The run ──────────────────────────────────────────────────────────────────────────────────────────────────
 export function startSafari(p, { now = Date.now() } = {}) {

@@ -397,7 +397,7 @@ export const ITEMS = {
     name: "Shiny Charm",
     kind: "charm",
     weight: 0,
-    text: "Doubles your chances of finding a shiny Pokémon, in active play and on idle expeditions. Always active.",
+    text: "Doubles your chances of finding a shiny Pokémon, in active play and on idle expeditions. Always active. Four charms exist (one for each Pokédex and one for becoming Grand Champion). Each one doubles your chances again, so all four make them 16 times higher.",
   },
   rarecandy: {
     name: "Rare Candy",

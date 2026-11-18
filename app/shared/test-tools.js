@@ -3,7 +3,8 @@
 import { BADGES } from "./trainer-progress.js";
 import { addEgg, TIER_ORDER, HOUR, ensureEggState, ensureEggs, breedSpecies, baseSpeciesOf, rollTier } from "./eggs.js";
 import { valuesFor } from "./pokemon-details.js";
-import { ensureTrainerBattles } from "./trainers.js";
+import { ensureTrainerBattles, grandChampion, GRAND_CHAMPION_BONUS } from "./trainers.js";
+import { grantRewards } from "./rewards.js";
 import { regionBadges, PREVIOUS_REGION } from "./region-progress.js";
 import { regionOpen } from "./region-content.js";
 
@@ -118,6 +119,10 @@ export function runTestTool(p, action, body = {}, dex, now = Date.now()) {
         const done = ensureTrainerBattles(p).rival.done;
         if (!done.includes("champion")) done.push("champion");
       } else p.regionChampions = [...new Set([...(p.regionChampions || []), region])];
+      if (region === "hoenn" && grandChampion(p) && !p.grandChampionAt) {
+        p.grandChampionAt = now;
+        grantRewards(p, GRAND_CHAMPION_BONUS);
+      }
       const next = Object.keys(PREVIOUS_REGION).find((r) => PREVIOUS_REGION[r] === region);
       return `You are now ${region[0].toUpperCase() + region.slice(1)}'s Champion.${next && !regionOpen(p, next) ? " Professor Oak will offer the next region." : ""}`;
     }

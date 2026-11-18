@@ -50,7 +50,9 @@ test("grants respect caps: tickets stop at 10, stacks at 999", () => {
   assert.equal(p.items.rarecandy, 999);
   grantRewards(p, { items: { shinycharm: 1 } });
   grantRewards(p, { items: { shinycharm: 1 } });
-  assert.equal(p.items.shinycharm, 1);
+  assert.equal(p.items.shinycharm, 2, "each charm reward adds one; four exist in all");
+  for (let i = 0; i < 5; i++) grantRewards(p, { items: { shinycharm: 1 } });
+  assert.equal(p.items.shinycharm, 4);
 });
 
 test("the hardest quests pay Ultra Balls and, weekly, extra tickets as the trainer climbs", () => {

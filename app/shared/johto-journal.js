@@ -50,7 +50,7 @@ export const JOHTO_CHAINS = [
       { target: 50, text: "Register 50 Pokémon from the Johto Pokédex.", rewards: { great: 4, research: 80, ultra: 2 } },
       { target: 100, text: "Register 100 Pokémon from the Johto Pokédex.", rewards: { great: 6, research: 150, tickets: 1, ultra: 4, egg: "uncommon" } },
       { target: 200, text: "Register 200 Pokémon from the Johto Pokédex.", rewards: { great: 10, research: 300, tickets: 2, ultra: 8 } },
-      { target: 251, text: "Complete the Johto Pokédex.", rewards: { great: 15, research: 600, tickets: 3, ultra: 15, master: 1, egg: "legendary" } },
+      { target: 251, text: "Complete the Johto Pokédex.", rewards: { great: 15, research: 600, tickets: 3, items: { shinycharm: 1 }, ultra: 15, master: 1, egg: "legendary" } },
     ],
   },
   {

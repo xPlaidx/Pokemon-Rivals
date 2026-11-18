@@ -262,6 +262,7 @@ test("idle failed guest saves do not grant or reroll results on retry", () => {
 test("tracked shiny encounters retain caught duplicates and are listed in the summary", () => {
   const p = player(5);
   p.party[0].xp = 0;
+  p.items = { ...(p.items || {}), shinycharm: 4 }; // the fixture seed needs the better odds now that the base is 1 in 4,096
   p.party.push({
     id: "owned-pika",
     species: "Pikachu",

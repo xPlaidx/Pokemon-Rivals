@@ -42,3 +42,56 @@ test("locking again clears the Champion records, and real accounts are untouched
   assert.equal(regionOpen(real, "johto"), true);
   assert.throws(() => runTestTool(real, "unlock-regions"), /Simulated/);
 });
+
+import { grandChampion } from "../shared/trainers.js";
+test("beating Hoenn after Kanto and Johto makes a Grand Champion, once, with the research bonus", () => {
+  const p = sim({ research: 0 });
+  lockSimulatedRegions(p);
+  runTestTool(p, "beat-champion", { region: "kanto" });
+  runTestTool(p, "unlock-regions");
+  runTestTool(p, "beat-champion", { region: "johto" });
+  assert.equal(grandChampion(p), false);
+  runTestTool(p, "beat-champion", { region: "hoenn" });
+  assert.equal(grandChampion(p), true);
+  assert.equal(p.research, 1000);
+  assert.equal(p.items.shinycharm, 1, "a trainer without the first charm gets it");
+  const eggs = p.eggs.list.filter((e) => e.guaranteedShiny);
+  assert.equal(eggs.length, 3);
+  assert.ok(eggs.every((e) => e.tier === "legendary"));
+  runTestTool(p, "beat-champion", { region: "hoenn" });
+  assert.equal(p.research, 1000, "the bonus is paid once");
+  assert.equal(p.eggs.list.filter((e) => e.guaranteedShiny).length, 3);
+});
+
+
+import { shinyChanceFor, shinyChance, charmMultiplier } from "../shared/trainer-actions.js";
+test("charms raise the shiny odds x2, x4, x8 and x16, never more", () => {
+  const base = shinyChance(0);
+  assert.equal(shinyChanceFor({}, "Pidgey"), base);
+  assert.equal(shinyChanceFor({ items: { shinycharm: 1 } }, "Pidgey"), base * 2);
+  assert.equal(shinyChanceFor({ items: { shinycharm: 2 } }, "Pidgey"), base * 4);
+  assert.equal(shinyChanceFor({ items: { shinycharm: 3 } }, "Pidgey"), base * 8);
+  assert.equal(shinyChanceFor({ items: { shinycharm: 4 } }, "Pidgey"), base * 16);
+  assert.equal(charmMultiplier({ items: { shinycharm: 9 } }), 16);
+});
+import { grantRewards } from "../shared/rewards.js";
+test("each charm reward adds one (Pokédexes and the Grand Champion), capped at four", () => {
+  const p = { items: { shinycharm: 1 }, eggs: { list: [], counter: 0 } };
+  grantRewards(p, { items: { shinycharm: 1 } });
+  assert.equal(p.items.shinycharm, 2);
+  grantRewards(p, { extraCharm: true });
+  assert.equal(p.items.shinycharm, 3);
+  grantRewards(p, { items: { shinycharm: 1 } });
+  grantRewards(p, { extraCharm: true });
+  assert.equal(p.items.shinycharm, 4);
+});
+
+import { recordCatch, SHINY_CEILING } from "../shared/trainer-actions.js";
+test("with all four charms and a full chain the shiny chance stops at 1 in 25", () => {
+  const p = { items: { shinycharm: 4 }, huntTarget: "Pikachu", party: [{ species: "Pikachu" }] };
+  for (let n = 0; n < 40; n++) recordCatch(p, { species: "Pikachu" });
+  assert.equal(SHINY_CEILING, 1 / 25);
+  assert.equal(shinyChanceFor(p, "Pikachu"), 1 / 25);
+  const three = { ...p, items: { shinycharm: 3 } };
+  assert.ok(shinyChanceFor(three, "Pikachu") <= 1 / 25 + 1e-12);
+});

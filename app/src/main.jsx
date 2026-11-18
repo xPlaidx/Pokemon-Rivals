@@ -90,8 +90,9 @@ import TradeScreen, { TradeAnimation } from "./Trade";
 import Timeline from "./Timeline";
 import { priceOf, sellPrice } from "../shared/mart-data.js";
 import ExpeditionRegions, { preloadRegionArt } from "./ExpeditionRegions";
+import GrandChampion from "./GrandChampion";
 import RegionUnlock from "./RegionUnlock";
-import { nextRegionReady } from "../shared/region-progress.js";
+import { nextRegionReady, championBeaten } from "../shared/region-progress.js";
 import { createNavHistory } from "../shared/nav-history.js";
 import { kantoAreas, areaFor } from "../shared/expeditions.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -1934,6 +1935,10 @@ function App() {
   const [offerLater, setOfferLater] = useState(null);
   // Set once a region opens, so the new partner can be shown joining before the player is taken there.
   const [regionReveal, setRegionReveal] = useState(null);
+  // The last region's Champion: a one-time finale per trainer (remembered on this device).
+  const finaleKey = p?.trainerId ? `rivals.finale.v1:${p.trainerId}` : null;
+  const [finaleSeen, setFinaleSeen] = useState(0);
+  const showFinale = !!p && !!finaleKey && championBeaten(p, "hoenn") && !(() => { try { return localStorage.getItem(finaleKey); } catch { return "1"; } })();
   const offeredRegion = nextRegionReady(p);
   useEffect(() => setOfferLater(null), [p?.trainerId]);
   const createRoom = () => setSetup({ kind: "create", title: "Create a battle" });
@@ -4504,6 +4509,30 @@ function App() {
               setOfferLater(null);
               setRegionReveal(null);
               setPage("explore");
+            }}
+          />
+        )}
+      {p &&
+        showFinale &&
+        !regionReveal &&
+        !p.evolutionEvents?.length &&
+        !p.eggs?.hatched?.length &&
+        !changedOpen &&
+        !presenting &&
+        !confirm &&
+        !detailPanel &&
+        !idleRegion &&
+        !idleChange &&
+        (!activeBattle || activeBattle.ended) &&
+        (!p.idleSummary || p.idleSummary.acknowledged) && (
+          <GrandChampion
+            key={finaleSeen}
+            player={p}
+            onClose={() => {
+              try {
+                localStorage.setItem(finaleKey, "1");
+              } catch {}
+              setFinaleSeen((n) => n + 1);
             }}
           />
         )}

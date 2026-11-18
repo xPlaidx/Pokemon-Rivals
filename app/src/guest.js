@@ -242,7 +242,7 @@ export function createGuestClient(
     if (previous) return details(refresh(previous.player));
     if (!["Bulbasaur", "Charmander", "Squirtle"].includes(starter))
       throw Error("Choose a starter.");
-    const first = { ...creature(starter), shiny: false, region: "kanto" };
+    const first = { ...creature(starter), region: "kanto" }; // same shiny odds as any other Pokémon
     const p = {
       starter: starter.toLowerCase(),
       starterPending: true,
@@ -409,7 +409,7 @@ export function createGuestClient(
       } else if (path === "region/open") {
         if (entry && !entry.battle.ended) throw Error("Finish your battle before opening a new region.");
         const starter = String(body?.starter || "");
-        openRegion(p, String(body?.region || ""), starter, { ...creature(starter), shiny: false });
+        openRegion(p, String(body?.region || ""), starter, { ...creature(starter, 5, shinyChanceFor(p, starter)) });
         result = details(p);
       } else if (path === "region") {
         setCurrentRegion(p, String(body?.region || ""));

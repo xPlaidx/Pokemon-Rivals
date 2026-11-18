@@ -5,7 +5,7 @@ import {
   chainCountFor,
   hasShinyCharm,
   shinyChanceFor,
-  SHINY_CHARM_MULTIPLIER,
+  charmMultiplier,
 } from "../shared/trainer-actions.js";
 import { ItemIcon } from "./item-art";
 export default function ShinyChain({ player: p, busy, onTrack, onStop, back }) {
@@ -45,9 +45,9 @@ export default function ShinyChain({ player: p, busy, onTrack, onStop, back }) {
         <section className="panel shiny-charm-status">
           <ItemIcon id="shinycharm" size={32} />
           <div>
-            <strong>Shiny Charm active</strong>
+            <strong>{(p.items?.shinycharm || 0) > 1 ? `${p.items.shinycharm} Shiny Charms active` : "Shiny Charm active"}</strong>
             <small>
-              Shiny odds ×{SHINY_CHARM_MULTIPLIER}
+              Shiny odds ×{charmMultiplier(p)}
               {p.huntTarget
                 ? ` · about 1 in ${Math.round(1 / shinyChanceFor(p, p.huntTarget)).toLocaleString()} for ${p.huntTarget} right now`
                 : ""}

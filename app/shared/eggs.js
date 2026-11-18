@@ -443,7 +443,7 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
     species,
     level: 5,
     xp: 0,
-    shiny: egg.testShiny || rollShiny(chance, randomInt),
+    shiny: egg.testShiny || egg.guaranteedShiny || rollShiny(chance, randomInt),
     hatched: true,
   };
   // Egg moves: known from birth (and always available to relearn).

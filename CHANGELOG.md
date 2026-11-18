@@ -1,3 +1,13 @@
+## Beta 0.1.81 (Nov 18, 2026)
+
+- Shiny odds rebalanced: base 1 in 4,096, a full chain ends at 1 in 200, each Shiny Charm doubles the odds, capped at 1 in 25. Chosen partners can now be shiny.
+- Four Shiny Charms (each Pokédex plus Grand Champion) take shiny odds to 16 times higher.
+- Shiny Dex unlocks with the first charm, with a Dex / Shiny switch; existing and previously released shinies count.
+- Pokédex header redesigned around a dex selector with Seen / Own counters.
+- Grand Champion finale with a Trainer ID title, 1,000 research points, three shiny legendary eggs and a Shiny Charm.
+- Region unlock celebration and partner reveal; starter card colour fixed.
+- Notification cards at the top of the screen; Simulated accounts start with one region and have region test tools.
+
 ## Beta 0.1.80 (Nov 18, 2026)
 
 - Notification cards appear at the top of the screen, over the header.

@@ -11,17 +11,17 @@ import { kantoCaught, KANTO_DEX_IDS } from "../shared/kanto-dex.js";
 import { Sprite, Icon } from "./art";
 import { playCry } from "./battle-audio";
 import { regionalDex, visibleDexRegions, dexProgress } from "../shared/region-progress.js";
+import { hasShinyCharm } from "../shared/trainer-actions.js";
 const entries = Object.values(catalog.pokemon).sort(
   (a, b) => a.number - b.number,
 );
 const searchKey = (value) =>
   value.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 export default function Pokedex({ player, initialSelected = null, onBack, onPosition, switcher = null, heading = null }) {
-  const [query, setQuery] = useState(""),
-    [filter, setFilter] = useState("All"),
-    [selected, setSelected] = useState(initialSelected),
+  const [selected, setSelected] = useState(initialSelected),
     [tab, setTab] = useState("Info"),
-    [region, setRegion] = useState("all");
+    [region, setRegion] = useState("all"),
+    [shinyMode, setShinyMode] = useState(false);
   useEffect(() => {
     onPosition?.(selected);
   }, [selected]);
@@ -38,7 +38,11 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
   }, [selected]);
   const dex = player.pokedex || { seen: [], caught: [] },
     seen = new Set(dex.seen),
-    caught = new Set(dex.caught);
+    caught = new Set(dex.caught),
+    shinies = new Set(dex.shiny || []),
+    // The Shiny Dex opens with the first Shiny Charm.
+    shinyDexOpen = hasShinyCharm(player),
+    showShiny = shinyDexOpen && shinyMode;
   const s = entries.find((s) => s.id === selected && speciesAvailable(player, s.name)),
     info = s && dexData.entries[s.id];
   if (s) {
@@ -89,7 +93,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
           </div>
           <div className="dex-specimen">
             <div className="dex-specimen-stage">
-              <Sprite species={s.name} size={136} />
+              <Sprite species={s.name} size={136} shiny={showShiny && shinies.has(s.id)} />
               <span aria-hidden="true" />
             </div>
             <div className="dex-specimen-name">
@@ -237,7 +241,6 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
       </SwipePage>
     );
   }
-  const search = searchKey(query);
   // Regions the player has opened. With only Kanto there is no region filter (the National Dex is the Kanto Dex).
   const openRegions = visibleDexRegions(player),
     shownRegion = openRegions.includes(region) ? region : "all",
@@ -250,14 +253,11 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
   const pool = regional
     ? regional.map((id) => entries.find((e) => e.id === id)).filter(Boolean)
     : entries.filter((e) => speciesAvailable(player, e.name) && (KANTO_DEX_IDS.has(e.id) || seen.has(e.id) || (johtoOpen && regionalDex("johto").includes(e.id)) || isHoennNative(e.name)));
-  const list = pool.filter(
-    (s) =>
-      (!search ||
-        searchKey(s.name).includes(search) ||
-        `#${String(regional ? regionalNumber.get(s.id) : s.number).padStart(3, "0")}`.includes(search)) &&
-      (filter === "All" ||
-        (filter === "Caught" ? caught.has(s.id) : seen.has(s.id))),
-  );
+  const list = pool;
+  const regionName = shownRegion === "all" ? (openRegions.length > 1 ? "National" : "") : shownRegion[0].toUpperCase() + shownRegion.slice(1),
+    dexTitle = `${regionName ? regionName + " " : ""}${showShiny ? "Shiny Dex" : "Pokédex"}`;
+  const shinyTotal = regional ? regional.length : pool.length,
+    shinyHave = (regional ? regional : pool.map((e) => e.id)).filter((id) => shinies.has(id)).length;
   return (
     <section className="pokedex">
       {heading || (
@@ -266,54 +266,54 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
         </header>
       )}
       {switcher}
-      <div className="dex-counts dex-pills">
-        <span className="dex-pill">Seen <strong>{progress ? progress.seen : seen.size}</strong></span>
-        <span className="dex-pill">Caught <strong>{progress ? progress.caught : johtoOpen ? caught.size : kantoCaught(player)} / {progress ? progress.total : johtoOpen ? pool.length : KANTO_DEX_IDS.size}</strong></span>
-      </div>
-      <label className="dex-search">
-        <span className="sr-only">Find a Pokémon</span>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Name or Pokédex number"
-        />
-      </label>
-      <div className="dex-filter-row dex-header-tools">
-        <div className="area-filters" role="group" aria-label="Pokédex filter">
-          {["All", "Seen", "Caught"].map((f) => (
-            <button
-              className="btn secondary"
-              key={f}
-              aria-pressed={filter === f}
-              onClick={() => setFilter(f)}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-        {openRegions.length > 1 && (
-          <AppSelect
-            label="Region"
-            hideLabel
-            fitContent
-            value={shownRegion}
-            onChange={(e) => setRegion(e.target.value)}
+      {/* Like the games: pick the dex (the title is the selector), with the Seen / Own counters beneath it. */}
+      <div className="dex-titlebar">
+        <label className={`dex-title-select${openRegions.length > 1 ? " has-menu" : ""}`}>
+          <span className="sr-only">Pokédex region</span>
+          <span className="dex-title-text">{dexTitle}</span>
+          {openRegions.length > 1 && <Icon name="chevron" size={18} />}
+          {openRegions.length > 1 && (
+            <select aria-label="Pokédex region" value={shownRegion} onChange={(e) => setRegion(e.target.value)}>
+              <option value="all">National</option>
+              {openRegions.map((r) => (
+                <option key={r} value={r}>{r[0].toUpperCase() + r.slice(1)}</option>
+              ))}
+            </select>
+          )}
+        </label>
+        {shinyDexOpen && (
+          <button
+            type="button"
+            className={`btn secondary icon-button dex-switch${showShiny ? " is-shiny" : ""}`}
+            aria-label={showShiny ? "Showing the Shiny Dex. Switch to the Pokédex" : "Showing the Pokédex. Switch to the Shiny Dex"}
+            title={showShiny ? "Shiny Dex" : "Pokédex"}
+            onClick={() => setShinyMode((v) => !v)}
           >
-            <option value="all">All</option>
-            {openRegions.map((r) => (
-              <option key={r} value={r}>{r[0].toUpperCase() + r.slice(1)}</option>
-            ))}
-          </AppSelect>
+            <Icon name={showShiny ? "shiny" : "ball"} size={20} />
+            <span>{showShiny ? "Shiny" : "Dex"}</span>
+          </button>
         )}
       </div>
+      <p className="dex-counter">
+        {showShiny ? (
+          <>
+            <span>Shiny <strong>{shinyHave} / {shinyTotal}</strong></span>
+            {shinyHave === shinyTotal && shinyTotal > 0 && <span className="dex-complete">Complete</span>}
+          </>
+        ) : (
+          <>
+            <span>Seen <strong>{progress ? progress.seen : seen.size}</strong></span>
+            <span>Own <strong>{progress ? progress.caught : johtoOpen ? caught.size : kantoCaught(player)} / {progress ? progress.total : johtoOpen ? pool.length : KANTO_DEX_IDS.size}</strong></span>
+          </>
+        )}
+      </p>
       {/* Recreate moved SVG images when switching Dex order so WebKit/Chromium repaint every sprite. */}
       <div className="dex-list" key={shownRegion}>
         {list.map((s) => (
           <button
             key={s.id}
             className="panel dex-row"
-            disabled={!seen.has(s.id)}
+            disabled={!(showShiny ? shinies.has(s.id) || caught.has(s.id) : seen.has(s.id))}
             onClick={() => {
               listScroll.current = window.scrollY;
               capturePeek();
@@ -324,15 +324,31 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
             <span className="dex-number">
               #{String(regional ? regionalNumber.get(s.id) : s.number).padStart(3, "0")}
             </span>
-            {seen.has(s.id) ? (
+            {showShiny ? (
+              shinies.has(s.id) ? (
+                <Sprite species={s.name} size={48} shiny />
+              ) : caught.has(s.id) ? (
+                <span className="dex-silhouette" aria-hidden="true">
+                  <Sprite species={s.name} size={48} />
+                </span>
+              ) : (
+                <span className="dex-unknown" aria-hidden="true">
+                  ?
+                </span>
+              )
+            ) : seen.has(s.id) ? (
               <Sprite species={s.name} size={48} />
             ) : (
               <span className="dex-unknown" aria-hidden="true">
                 ?
               </span>
             )}
-            <strong>{seen.has(s.id) ? s.name : "––––––"}</strong>
-            {caught.has(s.id) ? (
+            <strong>{(showShiny ? caught.has(s.id) || shinies.has(s.id) : seen.has(s.id)) ? s.name : "––––––"}</strong>
+            {showShiny ? (
+              shinies.has(s.id) ? (
+                <Icon name="shiny" size={20} />
+              ) : null
+            ) : caught.has(s.id) ? (
               <Icon name="ball" size={20} />
             ) : seen.has(s.id) ? (
               <small>Seen</small>

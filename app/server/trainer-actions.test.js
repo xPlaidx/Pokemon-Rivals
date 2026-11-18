@@ -83,14 +83,14 @@ test("guest tracking and research persist, never spend on rejected actions, and 
   assert.equal(chainCountFor(client.api("me")), 0);
 });
 
-test("chain denominator decreases evenly from 1/2048 to exactly 1/100 at forty consecutive catches", () => {
+test("chain denominator decreases evenly from 1/4096 to exactly 1/200 at forty consecutive catches", () => {
   const p = {
     huntTarget: "Pikachu",
     party: [{ species: "Pikachu" }, { species: "Geodude" }],
     huntCatches: { Pikachu: 999 },
   };
   // Lifetime totals cannot establish a consecutive chain in legacy saves.
-  assert.equal(shinyChanceFor(p, "Pikachu"), 1 / 2048);
+  assert.equal(shinyChanceFor(p, "Pikachu"), 1 / 4096);
   let previous = shinyChanceFor(p, "Pikachu");
   for (let n = 1; n <= 40; n++) {
     recordCatch(p, { species: "Pikachu" });
@@ -98,12 +98,12 @@ test("chain denominator decreases evenly from 1/2048 to exactly 1/100 at forty c
     const chance = shinyChanceFor(p, "Pikachu");
     assert.ok(chance > previous);
     previous = chance;
-    assert.ok(Math.abs(1 / chance - (2048 - 48.7 * n)) < 1e-10);
+    assert.ok(Math.abs(1 / chance - (4096 - 97.4 * n)) < 1e-10);
   }
-  assert.equal(shinyChanceFor(p, "Pikachu"), 1 / 100);
+  assert.equal(shinyChanceFor(p, "Pikachu"), 1 / 200);
   recordCatch(p, { species: "Pikachu" });
-  assert.equal(shinyChanceFor(p, "Pikachu"), 1 / 100);
-  assert.equal(shinyChanceFor(p, "Geodude"), 1 / 2048);
+  assert.equal(shinyChanceFor(p, "Pikachu"), 1 / 200);
+  assert.equal(shinyChanceFor(p, "Geodude"), 1 / 4096);
   const restored = JSON.parse(JSON.stringify(p));
   assert.equal(chainCountFor(restored), 41);
   trackSpecies(p, "Pikachu");
@@ -121,7 +121,7 @@ test("chain denominator decreases evenly from 1/2048 to exactly 1/100 at forty c
   assert.equal(chainCountFor(p), 0);
   assert.equal(
     rollShiny(shinyChance(0), (max) => {
-      assert.equal(max, 20480);
+      assert.equal(max, 40960);
       return 9;
     }),
     true,
@@ -136,7 +136,7 @@ test("chain denominator decreases evenly from 1/2048 to exactly 1/100 at forty c
   );
   assert.equal(
     rollShiny(shinyChance(40), (max) => {
-      assert.equal(max, 1000);
+      assert.equal(max, 2000);
       return 10;
     }),
     false,

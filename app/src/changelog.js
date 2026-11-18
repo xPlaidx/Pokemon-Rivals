@@ -2,6 +2,15 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.81", items: [
+    "Shiny odds are rebalanced. The base chance is now 1 in 4,096, a full 40-catch chain ends at 1 in 200, every Shiny Charm doubles your odds, and the best possible chance is capped at 1 in 25. Partners you choose now roll for shiny like any other Pokémon.",
+    "Four Shiny Charms exist: one for completing each Pokédex and one for becoming a Grand Champion. All four make shiny odds 16 times higher.",
+    "New Shiny Dex: once you hold your first Shiny Charm, a Dex / Shiny switch on the Pokédex page lets you collect a shiny of every species. Shinies you already own, and ones you released earlier that your timeline remembers, are counted.",
+    "The Pokédex header now works like the games: tap the title to pick which dex to view, with Seen and Own counters under it.",
+    "The final League now ends with a Grand Champion finale: a celebration, a Trainer ID title, 1,000 research points, three legendary eggs that hatch shiny and a Shiny Charm.",
+    "Region unlocks are a celebration with confetti and Professor Oak, and choosing your next partner shows its type and personality, then a Poké Ball reveal when it joins your team. The picked starter card is a clean tint of its type colour.",
+    "Notification cards now appear at the very top of the screen. Simulated accounts start with only the first region open, with Test tools to beat a Champion, unlock every region or lock them again."
+  ] },
   { version: "0.1.80", items: [
     "In-game notification cards now appear at the very top of the screen instead of below the page header.",
     "The confetti in the region celebration and partner reveal now drops once instead of falling continuously."

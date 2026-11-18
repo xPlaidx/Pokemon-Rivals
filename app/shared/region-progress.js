@@ -96,8 +96,7 @@ export function giveRegionStarter(p, region, species, mon) {
   if (p.regionStarters?.[region]) throw Error("You have already chosen this region's partner.");
   mon.species = species;
   mon.level = 5;
-  mon.xp = 0;
-  mon.shiny = false;
+  mon.xp = 0; // shininess stays as rolled: a partner has the same odds as any other Pokémon
   mon.region = region;
   p.party.push(mon);
   if ((p.teamIds || []).length < 6) p.teamIds.push(mon.id);

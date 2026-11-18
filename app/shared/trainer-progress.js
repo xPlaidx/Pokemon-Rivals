@@ -202,6 +202,30 @@ export function registerDex(p, species, caught = false, reward = true) {
     if (reward) addTrainerXP(p, 100, "pokedex");
   }
 }
+// The Shiny Dex: a species is registered once a shiny of it has been owned (caught, hatched, traded or evolved).
+// It stays registered if the Pokémon is later released or traded away.
+export function registerShinyDex(p, species) {
+  ensureTrainer(p);
+  const s = speciesData(species);
+  if (!s) return false;
+  p.pokedex.shiny ??= [];
+  if (p.pokedex.shiny.includes(s.id)) return false;
+  p.pokedex.shiny.push(s.id);
+  return true;
+}
+// Once per save: shinies caught, hatched or evolved before the Shiny Dex existed (and since released) still count,
+// as far as the Journal timeline remembers them. Shinies you still own are added by syncTrainer.
+export function backfillShinyDex(p) {
+  ensureTrainer(p);
+  if (p.pokedex.shinyBackfill) return 0;
+  p.pokedex.shinyBackfill = true;
+  let added = 0;
+  for (const m of p.timeline || []) {
+    const species = m.kind === "shiny" ? m.species : m.kind === "hatch" && m.shiny ? m.species : m.kind === "evolve" && m.shiny ? m.to : null;
+    if (species && registerShinyDex(p, species)) added++;
+  }
+  return added;
+}
 // Takes a species back out of the Pokédex (and the 100 trainer XP it paid) when the placeholder starter is swapped.
 export function unregisterDex(p, species) {
   ensureTrainer(p);
@@ -216,9 +240,11 @@ export function unregisterDex(p, species) {
 }
 export function syncTrainer(p) {
   ensureTrainer(p);
+  backfillShinyDex(p);
   let levels = 0;
   for (const c of p.party || []) {
     if (!p.starterPending) registerDex(p, c.species, true);
+    if (c.shiny) registerShinyDex(p, c.species);
     const previous = p.trainer.monLevels[c.id];
     if (previous !== undefined) levels += Math.max(0, c.level - previous);
     p.trainer.monLevels[c.id] = Math.max(previous || 0, c.level);

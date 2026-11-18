@@ -98,7 +98,7 @@ export default function RegionUnlock({ player, region = "johto", busy, revealed,
                     aria-pressed={pick === name}
                     onClick={() => setPick(name)}
                   >
-                    <Sprite species={name} size={pick === name ? 104 : 84} />
+                    <Sprite species={name} size={84} />
                     <strong>{name}</strong>
                     <small>{type}</small>
                   </button>

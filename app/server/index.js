@@ -412,7 +412,7 @@ app.post("/api/auth", (req, res) => {
     if (!["Bulbasaur", "Charmander", "Squirtle"].includes(starter))
       return fail(res, 400, "Choose a starter.");
     const salt = randomBytes(16).toString("hex");
-    const first = { ...creature(starter), shiny: false, region: "kanto" };
+    const first = { ...creature(starter), region: "kanto" }; // same shiny odds as any other Pokémon
     const p = {
       starter: starter.toLowerCase(),
       starterPending: true,
@@ -1140,7 +1140,7 @@ app.post("/api/region/open", (req, res) => {
   if (busyBattling(req.p)) return fail(res, 409, "Finish your battle before opening a new region.");
   try {
     const starter = String(req.body?.starter || "");
-    openRegion(req.p, String(req.body?.region || ""), starter, { ...creature(starter), shiny: false });
+    openRegion(req.p, String(req.body?.region || ""), starter, { ...creature(starter, 5, shinyChanceFor(req.p, starter)) });
     save(req.p);
     res.json(player(req.p));
   } catch (error) {

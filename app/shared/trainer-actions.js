@@ -1,3 +1,4 @@
+import { MAX_SHINY_CHARMS, CHARM_MULTIPLIERS, charmMultiplier } from "./charms.js";
 import { logMoment } from "./timeline.js";
 import { stampRegion } from "./caught-region.js";
 import { registerDex, addTrainerXP } from "./trainer-progress.js";
@@ -47,20 +48,23 @@ export function recordCatch(p, c) {
     p.huntCatches[c.species] = (p.huntCatches[c.species] || 0) + 1;
   } else breakChain(p);
 }
-export const SHINY_BASE = 2048;
+export const SHINY_BASE = 4096;
 export const CHAIN_CAP = 40;
 export const SHINY_SCALE = 10;
 export function shinyChance(chain = 0) {
   const count =
     Number.isSafeInteger(chain) && chain > 0 ? Math.min(CHAIN_CAP, chain) : 0;
-  return SHINY_SCALE / (SHINY_BASE * SHINY_SCALE - 487 * count);
+  return SHINY_SCALE / (SHINY_BASE * SHINY_SCALE - 974 * count);
 }
 // The Shiny Charm multiplies the final chance, so it stacks with the chain.
 export const SHINY_CHARM_MULTIPLIER = 2;
 export const hasShinyCharm = (p) => (p?.items?.shinycharm || 0) > 0;
+export { MAX_SHINY_CHARMS, CHARM_MULTIPLIERS, charmMultiplier };
+// However many charms and however long the chain, the shiny chance never gets better than 1 in 25.
+export const SHINY_CEILING = 1 / 25;
 export function shinyChanceFor(p, species) {
   const chance = shinyChance(chainCountFor(p, species));
-  return hasShinyCharm(p) ? Math.min(1, chance * SHINY_CHARM_MULTIPLIER) : chance;
+  return Math.min(SHINY_CEILING, chance * charmMultiplier(p));
 }
 export function rollShiny(chance, randomInt) {
   // Denominators are represented in tenths: 10 / integerDenominator.

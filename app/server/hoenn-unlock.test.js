@@ -24,11 +24,11 @@ test("Oak offers Hoenn only after opening Johto and beating its Champion; Johto 
   assert.equal(nextRegionReady(p), "johto");
   assert.equal(nextRegionReady({}), null);
 });
-test("each Hoenn partner is free, normal and Lv. 5, persists its region and Dex entry, and is granted once", () => {
+test("each Hoenn partner is free and Lv. 5 with the normal shiny odds, persists its region and Dex entry, and is granted once", () => {
   for (const starter of REGION_STARTERS.hoenn) {
     const p = player(), resources = [p.tickets, p.balls, p.research, p.candies];
     const { given, swaps } = openRegion(p, "hoenn", starter, { id: "starter", level: 99, shiny: true, xp: 1000 });
-    assert.equal(given.species, starter); assert.equal(given.level, 5); assert.equal(given.xp, 0); assert.equal(given.shiny, false);
+    assert.equal(given.species, starter); assert.equal(given.level, 5); assert.equal(given.xp, 0); assert.equal(given.shiny, true, "the partner keeps whatever shiny roll it was made with");
     assert.equal(given.region, "hoenn"); assert.equal(p.currentRegion, "hoenn"); assert.equal(p.regionStarters.hoenn, starter);
     assert.ok(p.pokedex.caught.includes(starter.toLowerCase()));
     assert.ok(p.teamIds.includes(given.id)); assert.equal(swaps[0].blocked.id, "a");
