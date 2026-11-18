@@ -117,9 +117,9 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
           <div className="dex-specimen">
             <div className="dex-specimen-stage">
               {viewShiny && !hasShiny ? (
-                <span className="dex-silhouette" aria-hidden="true">
+                <div className="dex-silhouette dex-silhouette-large" aria-hidden="true">
                   <Sprite species={s.name} size={136} />
-                </span>
+                </div>
               ) : (
                 <Sprite species={s.name} size={136} shiny={viewShiny && hasShiny} />
               )}

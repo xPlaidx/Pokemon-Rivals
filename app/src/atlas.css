@@ -12310,3 +12310,9 @@ button.dex-caught-badge:not(.active) { opacity: 0.6; }
 button.dex-caught-badge.is-shiny.active { background: linear-gradient(100deg, #ffe58a, #ffc04d); color: #1b1200; }
 button.dex-caught-badge.is-shiny.active svg { color: #1b1200; stroke: #1b1200; }
 .dex-specimen-name h1 svg { display: inline-block; vertical-align: -3px; margin-left: 6px; }
+
+/* The shiny-view silhouette sits where the sprite does (it is a div, so the stage's shadow rule for spans does not catch it) */
+.dex-specimen-stage > .dex-silhouette-large { position: relative; z-index: 1; display: grid; place-items: center; }
+/* With a level cap, the badges share the space left of the cap evenly */
+.badge-case:not(.no-cap) > .badge-icons { flex: 1 1 auto; justify-content: space-between; gap: 0; padding: 0 8px 0 2px; }
+.badge-case:not(.no-cap) > .badge-icons > * { flex: 0 0 auto; max-width: none; }

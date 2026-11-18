@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.91", items: [
+    "The silhouette of a Pok\u00e9mon you have no shiny of is now centred in the Shiny Pok\u00e9dex entry.",
+    "When a level cap is showing, the badges are spread evenly across the space beside it."
+  ] },
   { version: "0.1.90", items: [
     "My Pok\u00e9mon: the Party, Collection and Pok\u00e9dex tabs now stay in the header while you scroll. On the Pok\u00e9dex tab the Dex picker, the Dex / Shiny button and the Seen / Own counts stay put too.",
     "Pok\u00e9dex entries: the Caught (or Seen) pill is now a button, with a Shiny pill beside it when you own the shiny. Tap a pill to switch which Dex you are viewing; the header reads \u201cShiny Pok\u00e9dex\u201d in the shiny view and the shiny glyph appears by the name.",
