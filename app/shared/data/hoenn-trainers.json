@@ -1,4 +1,16 @@
 {
+  "provenance": {
+    "revision": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+    "inputs": {
+      "src/data/trainers.h": "d5742b3218d74592404cbd5cfe51a35b7ad13b169e035f5cf779e24297dd8aa1",
+      "src/data/trainer_parties.h": "cedc9bd12f4a004a888e45bd62cef5d965c6ce382fea60f55aa6f05f091cb932",
+      "src/data/text/species_names.h": "73e87117c98828423b7fc15565bd2a839a0671665fb7c1c1b26264d7d7a8912f",
+      "charmap.txt": "e70b91cf9341d7c78239b14bd14e8f67be675d4f1b65d270fdb13d9a413c68d4",
+      "src/battle_main.c": "ee79b86ff0f681ab783b363135fd84d050e7123bea2a77c5530f2c7ddc8b8408",
+      "src/pokemon.c": "3607b9aca9c3c02b3d0bbe0117fe00ac8a4f4baeca2161fdf19c56156f3434dd"
+    },
+    "trainerAttributes": "CreateNPCTrainerParty in battle_main.c and CreateBoxMon in pokemon.c; original fixed IVs, zero EVs and personality-derived nature/gender/ability. Tate/Liza retain their source personality while battles use Rivals singles."
+  },
   "gyms": [
     {
       "id": "rustboro-gym",
@@ -14,6 +26,27 @@
             "rock_throw",
             "rock_tomb"
           ],
+          "personality": 705656,
+          "nature": "Docile",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Rock Head",
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "tackle",
             "defensecurl",
@@ -30,6 +63,27 @@
             "rock_throw",
             "rock_tomb"
           ],
+          "personality": 1411192,
+          "nature": "Quiet",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Rock Head",
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "tackle",
             "defensecurl",
@@ -47,6 +101,27 @@
             "tackle",
             "rock_tomb"
           ],
+          "personality": 2176376,
+          "nature": "Lonely",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Sturdy",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "block",
             "harden",
@@ -83,6 +158,27 @@
             "seismic_toss",
             "bulk_up"
           ],
+          "personality": 606600,
+          "nature": "Hardy",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Guts",
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "karatechop",
             "lowkick",
@@ -99,6 +195,27 @@
             "reflect",
             "bulk_up"
           ],
+          "personality": 1315720,
+          "nature": "Calm",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Pure Power",
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "focuspunch",
             "lightscreen",
@@ -116,6 +233,27 @@
             "reversal",
             "bulk_up"
           ],
+          "personality": 2024584,
+          "nature": "Lax",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Thick Fat",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "armthrust",
             "vitalthrow",
@@ -152,6 +290,27 @@
             "self_destruct",
             "shock_wave"
           ],
+          "personality": 722056,
+          "nature": "Docile",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Soundproof",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "rollout",
             "spark",
@@ -168,6 +327,27 @@
             "quick_attack",
             "howl"
           ],
+          "personality": 1535112,
+          "nature": "Serious",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Static",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "shockwave",
             "leer",
@@ -184,6 +364,27 @@
             "thunder_wave",
             "sonic_boom"
           ],
+          "personality": 2300808,
+          "nature": "Impish",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Magnet Pull",
+          "ivs": {
+            "hp": 26,
+            "atk": 26,
+            "def": 26,
+            "spa": 26,
+            "spd": 26,
+            "spe": 26
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "supersonic",
             "shockwave",
@@ -201,6 +402,27 @@
             "shock_wave",
             "howl"
           ],
+          "personality": 3113352,
+          "nature": "Brave",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Static",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "quickattack",
             "thunderwave",
@@ -237,6 +459,27 @@
             "magnitude",
             "sunny_day"
           ],
+          "personality": 660088,
+          "nature": "Jolly",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Oblivious",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "overheat",
             "takedown",
@@ -253,6 +496,27 @@
             "light_screen",
             "sunny_day"
           ],
+          "personality": 1369720,
+          "nature": "Calm",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Magma Armor",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "overheat",
             "smog",
@@ -269,6 +533,27 @@
             "sunny_day",
             "attract"
           ],
+          "personality": 2180728,
+          "nature": "Adamant",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Magma Armor",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "overheat",
             "tackle",
@@ -286,6 +571,27 @@
             "body_slam",
             "attract"
           ],
+          "personality": 2942840,
+          "nature": "Modest",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "White Smoke",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "overheat",
             "sunnyday",
@@ -322,6 +628,27 @@
             "facade",
             "encore"
           ],
+          "personality": 606856,
+          "nature": "Docile",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Own Tempo",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "teeterdance",
             "psybeam",
@@ -338,6 +665,27 @@
             "encore",
             "faint_attack"
           ],
+          "personality": 1321864,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Vital Spirit",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "slash",
             "facade",
@@ -354,6 +702,27 @@
             "facade",
             "headbutt"
           ],
+          "personality": 1981576,
+          "nature": "Lonely",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Pickup",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "slash",
             "bellydrum",
@@ -371,6 +740,27 @@
             "facade",
             "faint_attack"
           ],
+          "personality": 2638472,
+          "nature": "Sassy",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Truant",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "counter",
             "yawn",
@@ -407,6 +797,27 @@
             "safeguard",
             "aerial_ace"
           ],
+          "personality": 610936,
+          "nature": "Hasty",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Natural Cure",
+          "ivs": {
+            "hp": 25,
+            "atk": 25,
+            "def": 25,
+            "spa": 25,
+            "spd": 25,
+            "spe": 25
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "perishsong",
             "mirrormove",
@@ -423,6 +834,27 @@
             "solar_beam",
             "synthesis"
           ],
+          "personality": 1279608,
+          "nature": "Impish",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Chlorophyll",
+          "ivs": {
+            "hp": 25,
+            "atk": 25,
+            "def": 25,
+            "spa": 25,
+            "spd": 25,
+            "spe": 25
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "sunnyday",
             "aerialace",
@@ -439,6 +871,27 @@
             "protect",
             "aerial_ace"
           ],
+          "personality": 1990520,
+          "nature": "Calm",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Keen Eye",
+          "ivs": {
+            "hp": 25,
+            "atk": 25,
+            "def": 25,
+            "spa": 25,
+            "spd": 25,
+            "spe": 25
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "watergun",
             "supersonic",
@@ -455,6 +908,27 @@
             "steel_wing",
             "aerial_ace"
           ],
+          "personality": 2707320,
+          "nature": "Calm",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Keen Eye",
+          "ivs": {
+            "hp": 26,
+            "atk": 26,
+            "def": 26,
+            "spa": 26,
+            "spd": 26,
+            "spe": 26
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "sandattack",
             "furyattack",
@@ -472,6 +946,27 @@
             "dragon_dance",
             "aerial_ace"
           ],
+          "personality": 3361656,
+          "nature": "Docile",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Natural Cure",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "earthquake",
             "dragonbreath",
@@ -509,6 +1004,27 @@
             "psychic",
             "light_screen"
           ],
+          "personality": 768384,
+          "nature": "Lax",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Levitate",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "earthquake",
             "ancientpower",
@@ -525,6 +1041,27 @@
             "confuse_ray",
             "calm_mind"
           ],
+          "personality": 1392256,
+          "nature": "Docile",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Synchronize",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "psychic",
             "sunnyday",
@@ -542,6 +1079,27 @@
             "hypnosis",
             "calm_mind"
           ],
+          "personality": 2215808,
+          "nature": "Impish",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Levitate",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "lightscreen",
             "psychic",
@@ -560,6 +1118,27 @@
             "psychic",
             "flamethrower"
           ],
+          "personality": 2989440,
+          "nature": "Modest",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Levitate",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "sunnyday",
             "solarbeam",
@@ -598,6 +1177,27 @@
             "sweet_kiss",
             "flail"
           ],
+          "personality": 558728,
+          "nature": "Adamant",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "waterpulse",
             "attract",
@@ -614,6 +1214,27 @@
             "amnesia",
             "earthquake"
           ],
+          "personality": 1164936,
+          "nature": "Hasty",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Oblivious",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "raindance",
             "waterpulse",
@@ -630,6 +1251,27 @@
             "aurora_beam",
             "water_pulse"
           ],
+          "personality": 1667464,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Thick Fat",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "encore",
             "bodyslam",
@@ -646,6 +1288,27 @@
             "taunt",
             "leer"
           ],
+          "personality": 2325128,
+          "nature": "Adamant",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Hyper Cutter",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "waterpulse",
             "crabhammer",
@@ -663,6 +1326,27 @@
             "ice_beam",
             "rest"
           ],
+          "personality": 2877064,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "waterpulse",
             "doubleteam",
@@ -699,6 +1383,27 @@
             "moves": [
               "tackle"
             ],
+            "personality": 552840,
+            "nature": "Modest",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Rock Head",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "tackle"
             ]
@@ -718,12 +1423,54 @@
           {
             "species": "Geodude",
             "level": 8,
-            "moves": []
+            "moves": [],
+            "personality": 609160,
+            "nature": "Timid",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Rock Head",
+            "ivs": {
+              "hp": 13,
+              "atk": 13,
+              "def": 13,
+              "spa": 13,
+              "spd": 13,
+              "spe": 13
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Geodude",
             "level": 8,
-            "moves": []
+            "moves": [],
+            "personality": 1218184,
+            "nature": "Lax",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Rock Head",
+            "ivs": {
+              "hp": 14,
+              "atk": 14,
+              "def": 14,
+              "spa": 14,
+              "spd": 14,
+              "spe": 14
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -740,12 +1487,54 @@
           {
             "species": "Geodude",
             "level": 8,
-            "moves": []
+            "moves": [],
+            "personality": 548488,
+            "nature": "Jolly",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Rock Head",
+            "ivs": {
+              "hp": 14,
+              "atk": 14,
+              "def": 14,
+              "spa": 14,
+              "spd": 14,
+              "spe": 14
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Geodude",
             "level": 8,
-            "moves": []
+            "moves": [],
+            "personality": 1096840,
+            "nature": "Modest",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Rock Head",
+            "ivs": {
+              "hp": 15,
+              "atk": 15,
+              "def": 15,
+              "spa": 15,
+              "spd": 15,
+              "spe": 15
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -764,7 +1553,28 @@
           {
             "species": "Machop",
             "level": 13,
-            "moves": []
+            "moves": [],
+            "personality": 550536,
+            "nature": "Hasty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Guts",
+            "ivs": {
+              "hp": 15,
+              "atk": 15,
+              "def": 15,
+              "spa": 15,
+              "spd": 15,
+              "spe": 15
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -781,7 +1591,28 @@
           {
             "species": "Meditite",
             "level": 13,
-            "moves": []
+            "moves": [],
+            "personality": 757624,
+            "nature": "Quirky",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 15,
+              "atk": 15,
+              "def": 15,
+              "spa": 15,
+              "spd": 15,
+              "spe": 15
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -798,7 +1629,28 @@
           {
             "species": "Meditite",
             "level": 13,
-            "moves": []
+            "moves": [],
+            "personality": 654456,
+            "nature": "Docile",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -815,7 +1667,28 @@
           {
             "species": "Machop",
             "level": 13,
-            "moves": []
+            "moves": [],
+            "personality": 649352,
+            "nature": "Brave",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Guts",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -832,7 +1705,28 @@
           {
             "species": "Makuhita",
             "level": 13,
-            "moves": []
+            "moves": [],
+            "personality": 807304,
+            "nature": "Naughty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 24,
+              "atk": 24,
+              "def": 24,
+              "spa": 24,
+              "spd": 24,
+              "spe": 24
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -849,7 +1743,28 @@
           {
             "species": "Meditite",
             "level": 13,
-            "moves": []
+            "moves": [],
+            "personality": 706424,
+            "nature": "Quirky",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -874,6 +1789,27 @@
               "spark",
               "leer"
             ],
+            "personality": 654216,
+            "nature": "Mild",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Static",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "quickattack",
               "thunderwave",
@@ -889,6 +1825,27 @@
               "shock_wave",
               "screech"
             ],
+            "personality": 1217160,
+            "nature": "Timid",
+            "gender": "N",
+            "abilitySlot": 0,
+            "ability": "Soundproof",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "charge",
               "shockwave",
@@ -910,12 +1867,54 @@
           {
             "species": "Voltorb",
             "level": 17,
-            "moves": []
+            "moves": [],
+            "personality": 614792,
+            "nature": "Quiet",
+            "gender": "N",
+            "abilitySlot": 0,
+            "ability": "Soundproof",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Magnemite",
             "level": 17,
-            "moves": []
+            "moves": [],
+            "personality": 1320328,
+            "nature": "Adamant",
+            "gender": "N",
+            "abilitySlot": 0,
+            "ability": "Magnet Pull",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -938,6 +1937,27 @@
               "growl",
               "thunderbolt"
             ],
+            "personality": 607624,
+            "nature": "Quirky",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Pickup",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "headbutt",
               "sandattack",
@@ -954,6 +1974,27 @@
               "yawn",
               "pound"
             ],
+            "personality": 1061768,
+            "nature": "Bashful",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Liquid Ooze",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "amnesia",
               "sludge",
@@ -982,6 +2023,27 @@
               "confusion",
               "thunder_punch"
             ],
+            "personality": 708216,
+            "nature": "Mild",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "bide",
               "detect",
@@ -998,6 +2060,27 @@
               "confusion",
               "meditate"
             ],
+            "personality": 1416312,
+            "nature": "Serious",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "thunderpunch",
               "detect",
@@ -1025,6 +2108,27 @@
               "quick_attack",
               "charm"
             ],
+            "personality": 706184,
+            "nature": "Lax",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Oblivious",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "shockwave",
               "quickattack",
@@ -1039,6 +2143,27 @@
               "quick_attack",
               "confuse_ray"
             ],
+            "personality": 1358728,
+            "nature": "Adamant",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Illuminate",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "shockwave",
               "quickattack",
@@ -1062,7 +2187,28 @@
           {
             "species": "Numel",
             "level": 23,
-            "moves": []
+            "moves": [],
+            "personality": 454280,
+            "nature": "Bold",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Oblivious",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1079,7 +2225,28 @@
           {
             "species": "Numel",
             "level": 23,
-            "moves": []
+            "moves": [],
+            "personality": 456072,
+            "nature": "Sassy",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Oblivious",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1096,7 +2263,28 @@
           {
             "species": "Slugma",
             "level": 23,
-            "moves": []
+            "moves": [],
+            "personality": 601224,
+            "nature": "Quirky",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 14,
+              "atk": 14,
+              "def": 14,
+              "spa": 14,
+              "spd": 14,
+              "spe": 14
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1119,6 +2307,27 @@
               "confusion",
               "fire_punch"
             ],
+            "personality": 799608,
+            "nature": "Impish",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "bide",
               "detect",
@@ -1147,6 +2356,27 @@
               "faint_attack",
               "bind"
             ],
+            "personality": 647816,
+            "nature": "Mild",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Color Change",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "flamethrower",
               "furyswipes",
@@ -1171,7 +2401,28 @@
           {
             "species": "Slugma",
             "level": 23,
-            "moves": []
+            "moves": [],
+            "personality": 499848,
+            "nature": "Careful",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1188,12 +2439,54 @@
           {
             "species": "Slugma",
             "level": 22,
-            "moves": []
+            "moves": [],
+            "personality": 501896,
+            "nature": "Gentle",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Slugma",
             "level": 22,
-            "moves": []
+            "moves": [],
+            "personality": 1003656,
+            "nature": "Docile",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1210,7 +2503,28 @@
           {
             "species": "Numel",
             "level": 23,
-            "moves": []
+            "moves": [],
+            "personality": 404360,
+            "nature": "Timid",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Oblivious",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1234,6 +2548,27 @@
               "agility",
               "wing_attack"
             ],
+            "personality": 710536,
+            "nature": "Hasty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Guts",
+            "ivs": {
+              "hp": 31,
+              "atk": 31,
+              "def": 31,
+              "spa": 31,
+              "spd": 31,
+              "spe": 31
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "quickattack",
               "agility",
@@ -1262,6 +2597,27 @@
               "dizzy_punch",
               "focus_punch"
             ],
+            "personality": 605320,
+            "nature": "Calm",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Own Tempo",
+            "ivs": {
+              "hp": 31,
+              "atk": 31,
+              "def": 31,
+              "spa": 31,
+              "spd": 31,
+              "spe": 31
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "teeterdance",
               "dizzypunch",
@@ -1291,6 +2647,27 @@
               "counter",
               "shadow_ball"
             ],
+            "personality": 655752,
+            "nature": "Brave",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Truant",
+            "ivs": {
+              "hp": 31,
+              "atk": 31,
+              "def": 31,
+              "spa": 31,
+              "spd": 31,
+              "spe": 31
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "slackoff",
               "counter",
@@ -1319,6 +2696,27 @@
               "focus_energy",
               "slash"
             ],
+            "personality": 658824,
+            "nature": "Quirky",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Vital Spirit",
+            "ivs": {
+              "hp": 31,
+              "atk": 31,
+              "def": 31,
+              "spa": 31,
+              "spd": 31,
+              "spe": 31
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "focusenergy",
               "slash"
@@ -1345,6 +2743,27 @@
               "faint_attack",
               "shock_wave"
             ],
+            "personality": 609144,
+            "nature": "Rash",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Cute Charm",
+            "ivs": {
+              "hp": 31,
+              "atk": 31,
+              "def": 31,
+              "spa": 31,
+              "spd": 31,
+              "spe": 31
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "feintattack",
               "shockwave"
@@ -1372,6 +2791,27 @@
               "double_edge",
               "shadow_ball"
             ],
+            "personality": 810104,
+            "nature": "Naughty",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Cute Charm",
+            "ivs": {
+              "hp": 31,
+              "atk": 31,
+              "def": 31,
+              "spa": 31,
+              "spd": 31,
+              "spe": 31
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "defensecurl",
               "doubleedge",
@@ -1399,6 +2839,27 @@
               "swords_dance",
               "slash"
             ],
+            "personality": 611448,
+            "nature": "Careful",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Immunity",
+            "ivs": {
+              "hp": 31,
+              "atk": 31,
+              "def": 31,
+              "spa": 31,
+              "spd": 31,
+              "spe": 31
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "swordsdance",
               "slash"
@@ -1423,17 +2884,80 @@
           {
             "species": "Doduo",
             "level": 27,
-            "moves": []
+            "moves": [],
+            "personality": 501128,
+            "nature": "Adamant",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Run Away",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Skarmory",
             "level": 27,
-            "moves": []
+            "moves": [],
+            "personality": 1160584,
+            "nature": "Lax",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Tropius",
             "level": 27,
-            "moves": []
+            "moves": [],
+            "personality": 1771912,
+            "nature": "Serious",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Chlorophyll",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1450,12 +2974,54 @@
           {
             "species": "Doduo",
             "level": 29,
-            "moves": []
+            "moves": [],
+            "personality": 604552,
+            "nature": "Brave",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Run Away",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Pelipper",
             "level": 29,
-            "moves": []
+            "moves": [],
+            "personality": 1361544,
+            "nature": "Rash",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1472,12 +3038,54 @@
           {
             "species": "Swellow",
             "level": 29,
-            "moves": []
+            "moves": [],
+            "personality": 615048,
+            "nature": "Careful",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Guts",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Xatu",
             "level": 29,
-            "moves": []
+            "moves": [],
+            "personality": 1076104,
+            "nature": "Naughty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1494,17 +3102,80 @@
           {
             "species": "Swablu",
             "level": 27,
-            "moves": []
+            "moves": [],
+            "personality": 609400,
+            "nature": "Hardy",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Natural Cure",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Swablu",
             "level": 27,
-            "moves": []
+            "moves": [],
+            "personality": 1218680,
+            "nature": "Bold",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Natural Cure",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Swablu",
             "level": 27,
-            "moves": []
+            "moves": [],
+            "personality": 1827960,
+            "nature": "Timid",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Natural Cure",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1521,7 +3192,28 @@
           {
             "species": "Skarmory",
             "level": 30,
-            "moves": []
+            "moves": [],
+            "personality": 818824,
+            "nature": "Quirky",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 30,
+              "atk": 30,
+              "def": 30,
+              "spa": 30,
+              "spd": 30,
+              "spe": 30
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1538,7 +3230,28 @@
           {
             "species": "Tropius",
             "level": 30,
-            "moves": []
+            "moves": [],
+            "personality": 667784,
+            "nature": "Lax",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Chlorophyll",
+            "ivs": {
+              "hp": 24,
+              "atk": 24,
+              "def": 24,
+              "spa": 24,
+              "spd": 24,
+              "spe": 24
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1557,7 +3270,28 @@
           {
             "species": "Kirlia",
             "level": 36,
-            "moves": []
+            "moves": [],
+            "personality": 661896,
+            "nature": "Gentle",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1574,7 +3308,28 @@
           {
             "species": "Ralts",
             "level": 36,
-            "moves": []
+            "moves": [],
+            "personality": 561544,
+            "nature": "Rash",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1591,7 +3346,28 @@
           {
             "species": "Girafarig",
             "level": 36,
-            "moves": []
+            "moves": [],
+            "personality": 694152,
+            "nature": "Brave",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Inner Focus",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1608,7 +3384,28 @@
           {
             "species": "Kirlia",
             "level": 36,
-            "moves": []
+            "moves": [],
+            "personality": 598648,
+            "nature": "Careful",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1625,7 +3422,28 @@
           {
             "species": "Xatu",
             "level": 36,
-            "moves": []
+            "moves": [],
+            "personality": 608120,
+            "nature": "Calm",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1642,7 +3460,28 @@
           {
             "species": "Kadabra",
             "level": 36,
-            "moves": []
+            "moves": [],
+            "personality": 595064,
+            "nature": "Naive",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1659,7 +3498,28 @@
           {
             "species": "Meditite",
             "level": 36,
-            "moves": []
+            "moves": [],
+            "personality": 711032,
+            "nature": "Relaxed",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1676,7 +3536,28 @@
           {
             "species": "Spoink",
             "level": 36,
-            "moves": []
+            "moves": [],
+            "personality": 508040,
+            "nature": "Modest",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1693,7 +3574,28 @@
           {
             "species": "Natu",
             "level": 36,
-            "moves": []
+            "moves": [],
+            "personality": 455032,
+            "nature": "Relaxed",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1710,7 +3612,28 @@
           {
             "species": "Girafarig",
             "level": 36,
-            "moves": []
+            "moves": [],
+            "personality": 847752,
+            "nature": "Brave",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Inner Focus",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1727,7 +3650,28 @@
           {
             "species": "Wobbuffet",
             "level": 36,
-            "moves": []
+            "moves": [],
+            "personality": 855944,
+            "nature": "Rash",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Shadow Tag",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1744,7 +3688,28 @@
           {
             "species": "Kadabra",
             "level": 36,
-            "moves": []
+            "moves": [],
+            "personality": 743544,
+            "nature": "Rash",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1763,7 +3728,28 @@
           {
             "species": "Luvdisc",
             "level": 40,
-            "moves": []
+            "moves": [],
+            "personality": 653176,
+            "nature": "Lonely",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1780,12 +3766,54 @@
           {
             "species": "Goldeen",
             "level": 39,
-            "moves": []
+            "moves": [],
+            "personality": 658808,
+            "nature": "Impish",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Wailmer",
             "level": 39,
-            "moves": []
+            "moves": [],
+            "personality": 1322360,
+            "nature": "Timid",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Water Veil",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1804,6 +3832,27 @@
             "level": 40,
             "item": "nugget",
             "moves": [],
+            "personality": 698744,
+            "nature": "Rash",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "heldItem": "nugget"
           }
         ],
@@ -1823,7 +3872,28 @@
           {
             "species": "Goldeen",
             "level": 40,
-            "moves": []
+            "moves": [],
+            "personality": 650360,
+            "nature": "Timid",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1840,7 +3910,28 @@
           {
             "species": "Azumarill",
             "level": 40,
-            "moves": []
+            "moves": [],
+            "personality": 807544,
+            "nature": "Rash",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1863,6 +3954,27 @@
               "rain_dance",
               "water_pulse"
             ],
+            "personality": 704632,
+            "nature": "Relaxed",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Shell Armor",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "irondefense",
               "whirlpool",
@@ -1878,6 +3990,27 @@
               "crabhammer",
               "water_pulse"
             ],
+            "personality": 1413240,
+            "nature": "Modest",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Hyper Cutter",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "taunt",
               "crabhammer",
@@ -1893,6 +4026,27 @@
               "fake_out",
               "water_pulse"
             ],
+            "personality": 2018680,
+            "nature": "Bold",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "uproar",
               "furyswipes",
@@ -1915,12 +4069,54 @@
           {
             "species": "Carvanha",
             "level": 39,
-            "moves": []
+            "moves": [],
+            "personality": 752504,
+            "nature": "Naughty",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Rough Skin",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Sharpedo",
             "level": 39,
-            "moves": []
+            "moves": [],
+            "personality": 1509496,
+            "nature": "Gentle",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Rough Skin",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "region": "hoenn",
@@ -1939,6 +4135,27 @@
             "level": 35,
             "item": "oran_berry",
             "moves": [],
+            "personality": 711288,
+            "nature": "Jolly",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "heldItem": "oranberry"
           },
           {
@@ -1946,6 +4163,27 @@
             "level": 37,
             "item": "oran_berry",
             "moves": [],
+            "personality": 1366136,
+            "nature": "Hasty",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "heldItem": "oranberry"
           },
           {
@@ -1953,6 +4191,27 @@
             "level": 39,
             "item": "oran_berry",
             "moves": [],
+            "personality": 2176120,
+            "nature": "Calm",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "heldItem": "oranberry"
           }
         ],
@@ -1977,6 +4236,27 @@
               "return",
               "attract"
             ],
+            "personality": 594040,
+            "nature": "Modest",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "flail",
               "waterpulse",
@@ -1995,6 +4275,27 @@
               "return",
               "attract"
             ],
+            "personality": 1187960,
+            "nature": "Timid",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "flail",
               "waterpulse",
@@ -2025,6 +4326,27 @@
               "flail",
               "water_pulse"
             ],
+            "personality": 654456,
+            "nature": "Docile",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "attract",
               "sweetkiss",
@@ -2043,6 +4365,27 @@
               "take_down",
               "water_pulse"
             ],
+            "personality": 1308792,
+            "nature": "Quiet",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
             "moveIds": [
               "attract",
               "safeguard",
@@ -2071,7 +4414,28 @@
         {
           "species": "Torchic",
           "level": 5,
-          "moves": []
+          "moves": [],
+          "personality": 505720,
+          "nature": "Calm",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Blaze",
+          "ivs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         }
       ],
       "region": "hoenn",
@@ -2086,21 +4450,84 @@
           {
             "species": "Torchic",
             "level": 5,
-            "moves": []
+            "moves": [],
+            "personality": 505720,
+            "nature": "Calm",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Blaze",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "torchic": [
           {
             "species": "Mudkip",
             "level": 5,
-            "moves": []
+            "moves": [],
+            "personality": 457592,
+            "nature": "Quiet",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Torrent",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "mudkip": [
           {
             "species": "Treecko",
             "level": 5,
-            "moves": []
+            "moves": [],
+            "personality": 505976,
+            "nature": "Lonely",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Overgrow",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ]
       }
@@ -2113,12 +4540,54 @@
         {
           "species": "Lotad",
           "level": 13,
-          "moves": []
+          "moves": [],
+          "personality": 404344,
+          "nature": "Rash",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 3,
+            "atk": 3,
+            "def": 3,
+            "spa": 3,
+            "spd": 3,
+            "spe": 3
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         },
         {
           "species": "Torchic",
           "level": 15,
-          "moves": []
+          "moves": [],
+          "personality": 909944,
+          "nature": "Rash",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Blaze",
+          "ivs": {
+            "hp": 6,
+            "atk": 6,
+            "def": 6,
+            "spa": 6,
+            "spd": 6,
+            "spe": 6
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         }
       ],
       "region": "hoenn",
@@ -2133,36 +4602,162 @@
           {
             "species": "Lotad",
             "level": 13,
-            "moves": []
+            "moves": [],
+            "personality": 404344,
+            "nature": "Rash",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 3,
+              "atk": 3,
+              "def": 3,
+              "spa": 3,
+              "spd": 3,
+              "spe": 3
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Torchic",
             "level": 15,
-            "moves": []
+            "moves": [],
+            "personality": 909944,
+            "nature": "Rash",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Blaze",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "torchic": [
           {
             "species": "Torkoal",
             "level": 13,
-            "moves": []
+            "moves": [],
+            "personality": 509816,
+            "nature": "Mild",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "White Smoke",
+            "ivs": {
+              "hp": 3,
+              "atk": 3,
+              "def": 3,
+              "spa": 3,
+              "spd": 3,
+              "spe": 3
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Mudkip",
             "level": 15,
-            "moves": []
+            "moves": [],
+            "personality": 967288,
+            "nature": "Jolly",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Torrent",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "mudkip": [
           {
             "species": "Wingull",
             "level": 13,
-            "moves": []
+            "moves": [],
+            "personality": 511352,
+            "nature": "Brave",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 3,
+              "atk": 3,
+              "def": 3,
+              "spa": 3,
+              "spd": 3,
+              "spe": 3
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Treecko",
             "level": 15,
-            "moves": []
+            "moves": [],
+            "personality": 1017208,
+            "nature": "Impish",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Overgrow",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ]
       }
@@ -2175,7 +4770,28 @@
         {
           "species": "Ralts",
           "level": 16,
-          "moves": []
+          "moves": [],
+          "personality": 512904,
+          "nature": "Naughty",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Synchronize",
+          "ivs": {
+            "hp": 3,
+            "atk": 3,
+            "def": 3,
+            "spa": 3,
+            "spd": 3,
+            "spe": 3
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         }
       ],
       "region": "hoenn",
@@ -2194,17 +4810,80 @@
         {
           "species": "Wingull",
           "level": 18,
-          "moves": []
+          "moves": [],
+          "personality": 511352,
+          "nature": "Brave",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Keen Eye",
+          "ivs": {
+            "hp": 6,
+            "atk": 6,
+            "def": 6,
+            "spa": 6,
+            "spd": 6,
+            "spe": 6
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         },
         {
           "species": "Lombre",
           "level": 18,
-          "moves": []
+          "moves": [],
+          "personality": 966520,
+          "nature": "Calm",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 6,
+            "atk": 6,
+            "def": 6,
+            "spa": 6,
+            "spd": 6,
+            "spe": 6
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         },
         {
           "species": "Combusken",
           "level": 20,
-          "moves": []
+          "moves": [],
+          "personality": 1574264,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Blaze",
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         }
       ],
       "region": "hoenn",
@@ -2219,51 +4898,240 @@
           {
             "species": "Wingull",
             "level": 18,
-            "moves": []
+            "moves": [],
+            "personality": 511352,
+            "nature": "Brave",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Lombre",
             "level": 18,
-            "moves": []
+            "moves": [],
+            "personality": 966520,
+            "nature": "Calm",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Combusken",
             "level": 20,
-            "moves": []
+            "moves": [],
+            "personality": 1574264,
+            "nature": "Naive",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Blaze",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "torchic": [
           {
             "species": "Lombre",
             "level": 18,
-            "moves": []
+            "moves": [],
+            "personality": 455288,
+            "nature": "Jolly",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Slugma",
             "level": 18,
-            "moves": []
+            "moves": [],
+            "personality": 912504,
+            "nature": "Naughty",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Marshtomp",
             "level": 20,
-            "moves": []
+            "moves": [],
+            "personality": 1525368,
+            "nature": "Bashful",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Torrent",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "mudkip": [
           {
             "species": "Wingull",
             "level": 18,
-            "moves": []
+            "moves": [],
+            "personality": 511352,
+            "nature": "Brave",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Slugma",
             "level": 18,
-            "moves": []
+            "moves": [],
+            "personality": 968568,
+            "nature": "Bashful",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Grovyle",
             "level": 20,
-            "moves": []
+            "moves": [],
+            "personality": 1481336,
+            "nature": "Hasty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Overgrow",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ]
       }
@@ -2276,17 +5144,80 @@
         {
           "species": "Pelipper",
           "level": 29,
-          "moves": []
+          "moves": [],
+          "personality": 558712,
+          "nature": "Serious",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Keen Eye",
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         },
         {
           "species": "Lombre",
           "level": 29,
-          "moves": []
+          "moves": [],
+          "personality": 1013880,
+          "nature": "Bold",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         },
         {
           "species": "Combusken",
           "level": 31,
-          "moves": []
+          "moves": [],
+          "personality": 1621624,
+          "nature": "Quirky",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Blaze",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         }
       ],
       "region": "hoenn",
@@ -2301,51 +5232,240 @@
           {
             "species": "Pelipper",
             "level": 29,
-            "moves": []
+            "moves": [],
+            "personality": 558712,
+            "nature": "Serious",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Lombre",
             "level": 29,
-            "moves": []
+            "moves": [],
+            "personality": 1013880,
+            "nature": "Bold",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Combusken",
             "level": 31,
-            "moves": []
+            "moves": [],
+            "personality": 1621624,
+            "nature": "Quirky",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Blaze",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "torchic": [
           {
             "species": "Lombre",
             "level": 29,
-            "moves": []
+            "moves": [],
+            "personality": 455288,
+            "nature": "Jolly",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Slugma",
             "level": 29,
-            "moves": []
+            "moves": [],
+            "personality": 912504,
+            "nature": "Naughty",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Marshtomp",
             "level": 31,
-            "moves": []
+            "moves": [],
+            "personality": 1525368,
+            "nature": "Bashful",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Torrent",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "mudkip": [
           {
             "species": "Slugma",
             "level": 29,
-            "moves": []
+            "moves": [],
+            "personality": 457336,
+            "nature": "Hasty",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Lombre",
             "level": 29,
-            "moves": []
+            "moves": [],
+            "personality": 912504,
+            "nature": "Naughty",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Grovyle",
             "level": 31,
-            "moves": []
+            "moves": [],
+            "personality": 1425272,
+            "nature": "Sassy",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Overgrow",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ]
       }
@@ -2358,22 +5478,106 @@
         {
           "species": "Tropius",
           "level": 31,
-          "moves": []
+          "moves": [],
+          "personality": 516472,
+          "nature": "Sassy",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Chlorophyll",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         },
         {
           "species": "Pelipper",
           "level": 32,
-          "moves": []
+          "moves": [],
+          "personality": 1075064,
+          "nature": "Naive",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Keen Eye",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         },
         {
           "species": "Ludicolo",
           "level": 32,
-          "moves": []
+          "moves": [],
+          "personality": 1632120,
+          "nature": "Calm",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         },
         {
           "species": "Combusken",
           "level": 34,
-          "moves": []
+          "moves": [],
+          "personality": 2239864,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Blaze",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         }
       ],
       "region": "hoenn",
@@ -2388,66 +5592,318 @@
           {
             "species": "Tropius",
             "level": 31,
-            "moves": []
+            "moves": [],
+            "personality": 516472,
+            "nature": "Sassy",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Chlorophyll",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Pelipper",
             "level": 32,
-            "moves": []
+            "moves": [],
+            "personality": 1075064,
+            "nature": "Naive",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Ludicolo",
             "level": 32,
-            "moves": []
+            "moves": [],
+            "personality": 1632120,
+            "nature": "Calm",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Combusken",
             "level": 34,
-            "moves": []
+            "moves": [],
+            "personality": 2239864,
+            "nature": "Naive",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Blaze",
+            "ivs": {
+              "hp": 24,
+              "atk": 24,
+              "def": 24,
+              "spa": 24,
+              "spd": 24,
+              "spe": 24
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "torchic": [
           {
             "species": "Tropius",
             "level": 31,
-            "moves": []
+            "moves": [],
+            "personality": 516472,
+            "nature": "Sassy",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Chlorophyll",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Ludicolo",
             "level": 32,
-            "moves": []
+            "moves": [],
+            "personality": 1073528,
+            "nature": "Adamant",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Slugma",
             "level": 32,
-            "moves": []
+            "moves": [],
+            "personality": 1530744,
+            "nature": "Rash",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Marshtomp",
             "level": 34,
-            "moves": []
+            "moves": [],
+            "personality": 2143608,
+            "nature": "Impish",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Torrent",
+            "ivs": {
+              "hp": 24,
+              "atk": 24,
+              "def": 24,
+              "spa": 24,
+              "spd": 24,
+              "spe": 24
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ],
         "mudkip": [
           {
             "species": "Tropius",
             "level": 31,
-            "moves": []
+            "moves": [],
+            "personality": 516472,
+            "nature": "Sassy",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Chlorophyll",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Slugma",
             "level": 32,
-            "moves": []
+            "moves": [],
+            "personality": 973688,
+            "nature": "Jolly",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Pelipper",
             "level": 32,
-            "moves": []
+            "moves": [],
+            "personality": 1532280,
+            "nature": "Bold",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           },
           {
             "species": "Grovyle",
             "level": 34,
-            "moves": []
+            "moves": [],
+            "personality": 2045048,
+            "nature": "Careful",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Overgrow",
+            "ivs": {
+              "hp": 24,
+              "atk": 24,
+              "def": 24,
+              "spa": 24,
+              "spd": 24,
+              "spe": 24
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
           }
         ]
       }
@@ -2466,6 +5922,27 @@
             "dragon_breath",
             "dragon_dance"
           ],
+          "personality": 606088,
+          "nature": "Jolly",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Natural Cure",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "aerialace",
             "safeguard",
@@ -2482,6 +5959,27 @@
             "charm",
             "faint_attack"
           ],
+          "personality": 1266824,
+          "nature": "Quirky",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Cute Charm",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "sing",
             "assist",
@@ -2498,6 +5996,27 @@
             "giga_drain",
             "toxic"
           ],
+          "personality": 1877128,
+          "nature": "Adamant",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Natural Cure",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "magicalleaf",
             "leechseed",
@@ -2514,6 +6033,27 @@
             "tri_attack",
             "screech"
           ],
+          "personality": 2537608,
+          "nature": "Impish",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Magnet Pull",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "supersonic",
             "thunderbolt",
@@ -2530,6 +6070,27 @@
             "psychic",
             "future_sight"
           ],
+          "personality": 3248264,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Synchronize",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "doubleteam",
             "calmmind",
@@ -2565,6 +6126,27 @@
             "sand_attack",
             "crunch"
           ],
+          "personality": 759944,
+          "nature": "Rash",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Intimidate",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "roar",
             "doubleedge",
@@ -2581,6 +6163,27 @@
             "swagger",
             "extrasensory"
           ],
+          "personality": 1425288,
+          "nature": "Jolly",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Chlorophyll",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "torment",
             "doubleteam",
@@ -2597,6 +6200,27 @@
             "needle_arm",
             "cotton_spore"
           ],
+          "personality": 2133128,
+          "nature": "Adamant",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Sand Veil",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "leechseed",
             "feintattack",
@@ -2613,6 +6237,27 @@
             "strength",
             "facade"
           ],
+          "personality": 2893704,
+          "nature": "Naughty",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Hyper Cutter",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "surf",
             "swordsdance",
@@ -2630,6 +6275,27 @@
             "swords_dance",
             "slash"
           ],
+          "personality": 3449480,
+          "nature": "Bold",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Pressure",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "aerialace",
             "rockslide",
@@ -2664,6 +6330,27 @@
             "curse",
             "protect"
           ],
+          "personality": 707704,
+          "nature": "Naughty",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Pressure",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "shadowpunch",
             "confuseray",
@@ -2680,6 +6367,27 @@
             "will_o_wisp",
             "faint_attack"
           ],
+          "personality": 1356920,
+          "nature": "Calm",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Insomnia",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "shadowball",
             "grudge",
@@ -2696,6 +6404,27 @@
             "night_shade",
             "faint_attack"
           ],
+          "personality": 2006648,
+          "nature": "Careful",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Keen Eye",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "shadowball",
             "doubleteam",
@@ -2712,6 +6441,27 @@
             "thunderbolt",
             "facade"
           ],
+          "personality": 2655864,
+          "nature": "Naive",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Insomnia",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "shadowball",
             "psychic",
@@ -2729,6 +6479,27 @@
             "rock_slide",
             "earthquake"
           ],
+          "personality": 3363448,
+          "nature": "Careful",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Pressure",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "shadowball",
             "icebeam",
@@ -2763,6 +6534,27 @@
             "hail",
             "ice_ball"
           ],
+          "personality": 594552,
+          "nature": "Brave",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Thick Fat",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "encore",
             "bodyslam",
@@ -2779,6 +6571,27 @@
             "icy_wind",
             "ice_beam"
           ],
+          "personality": 1186168,
+          "nature": "Bashful",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Inner Focus",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "lightscreen",
             "crunch",
@@ -2795,6 +6608,27 @@
             "hail",
             "blizzard"
           ],
+          "personality": 1780600,
+          "nature": "Hardy",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Thick Fat",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "attract",
             "doubleedge",
@@ -2811,6 +6645,27 @@
             "hail",
             "ice_beam"
           ],
+          "personality": 2372216,
+          "nature": "Mild",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Inner Focus",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "shadowball",
             "explosion",
@@ -2828,6 +6683,27 @@
             "ice_beam",
             "sheer_cold"
           ],
+          "personality": 3020664,
+          "nature": "Naive",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Thick Fat",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "surf",
             "bodyslam",
@@ -2862,6 +6738,27 @@
             "protect",
             "double_edge"
           ],
+          "personality": 601992,
+          "nature": "Quiet",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Rock Head",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "rocktomb",
             "dragonclaw",
@@ -2878,6 +6775,27 @@
             "dragon_dance",
             "aerial_ace"
           ],
+          "personality": 1199240,
+          "nature": "Modest",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Natural Cure",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "doubleedge",
             "dragonbreath",
@@ -2894,6 +6812,27 @@
             "surf",
             "body_slam"
           ],
+          "personality": 1797000,
+          "nature": "Hardy",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "smokescreen",
             "dragondance",
@@ -2910,6 +6849,27 @@
             "dragon_breath",
             "earthquake"
           ],
+          "personality": 2350984,
+          "nature": "Lax",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Levitate",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "flamethrower",
             "crunch",
@@ -2927,6 +6887,27 @@
             "rock_slide",
             "crunch"
           ],
+          "personality": 3046280,
+          "nature": "Bold",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Intimidate",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "flamethrower",
             "dragonclaw",
@@ -2961,6 +6942,27 @@
             "double_edge",
             "blizzard"
           ],
+          "personality": 702344,
+          "nature": "Rash",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Water Veil",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "raindance",
             "waterspout",
@@ -2977,6 +6979,27 @@
             "sludge_bomb",
             "ice_beam"
           ],
+          "personality": 1556872,
+          "nature": "Sassy",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Clear Body",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "toxic",
             "hydropump",
@@ -2993,6 +7016,27 @@
             "leech_seed",
             "double_team"
           ],
+          "personality": 2309000,
+          "nature": "Hardy",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "gigadrain",
             "surf",
@@ -3009,6 +7053,27 @@
             "amnesia",
             "hyper_beam"
           ],
+          "personality": 3060872,
+          "nature": "Sassy",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Oblivious",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "earthquake",
             "surf",
@@ -3025,6 +7090,27 @@
             "hyper_beam",
             "surf"
           ],
+          "personality": 3812744,
+          "nature": "Rash",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Intimidate",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "dragondance",
             "earthquake",
@@ -3042,6 +7128,27 @@
             "ice_beam",
             "toxic"
           ],
+          "personality": 4514696,
+          "nature": "Gentle",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Marvel Scale",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "recover",
             "surf",
@@ -3080,6 +7187,27 @@
             "spikes",
             "steel_wing"
           ],
+          "personality": 719240,
+          "nature": "Modest",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Keen Eye",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "toxic",
             "aerialace",
@@ -3096,6 +7224,27 @@
             "ancient_power",
             "earthquake"
           ],
+          "personality": 1378440,
+          "nature": "Modest",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Levitate",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "reflect",
             "lightscreen",
@@ -3112,6 +7261,27 @@
             "solar_beam",
             "dragon_claw"
           ],
+          "personality": 1987464,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Sturdy",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "thunder",
             "earthquake",
@@ -3128,6 +7298,27 @@
             "ingrain",
             "confuse_ray"
           ],
+          "personality": 2646664,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Suction Cups",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "gigadrain",
             "ancientpower",
@@ -3144,6 +7335,27 @@
             "aerial_ace",
             "slash"
           ],
+          "personality": 3303816,
+          "nature": "Mild",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Battle Armor",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "waterpulse",
             "ancientpower",
@@ -3161,6 +7373,27 @@
             "meteor_mash",
             "shadow_ball"
           ],
+          "personality": 4069768,
+          "nature": "Bashful",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Clear Body",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
           "moveIds": [
             "earthquake",
             "psychic",

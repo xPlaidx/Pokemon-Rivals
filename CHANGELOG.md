@@ -1,3 +1,9 @@
+## Beta 0.1.76 (2026-11-17)
+
+- Fixed Gym screens crashing on older partial trainer records and narrow location headers clipping route numbers.
+- Imported Emerald’s fixed Hoenn trainer IVs and personality-derived natures, genders and abilities with pinned source hashes.
+- Added complete real-turn Guest/account Hoenn journeys covering all 78 trainers, repeated save reloads, League forfeit/retry and server restart recovery. Double battles remain deferred.
+
 # Changelog
 
 What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versions are three whole numbers: alpha builds were 0.0.x, betas are 0.x.x (the first was 0.1.00) and final releases x.x.x. Earlier alphas used two decimals (0.01 to 0.38). Download builds from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).

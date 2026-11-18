@@ -297,7 +297,7 @@ export function trainerStatus(p, id, now = Date.now()) {
     // Beaten once, and never needed again once the badge is earned.
     if (wins > 0 || (p.badges || []).includes(leader.badge)) return { state: "done", rematch: false };
     const before = gymTrainersAt(def.gym).slice(0, def.order);
-    if (!sim && before.some((t) => !tb.trainers[t.id]?.wins))
+    if (!sim && before.some((t) => !tb.trainers?.[t.id]?.wins))
       return { state: "locked", reason: "Beat the trainers before this one first." };
     return { state: "ready", rematch: false, ticket: false };
   }
@@ -329,7 +329,7 @@ export function trainerStatus(p, id, now = Date.now()) {
 }
 const entryFor = (p, def, now) => {
   const tb = readTrainerBattles(p),
-    wins = isStory(def) ? 0 : tb.trainers[def.id]?.wins || 0;
+    wins = isStory(def) ? 0 : tb.trainers?.[def.id]?.wins || 0;
   return {
     id: def.id,
     kind: def.kind,

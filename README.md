@@ -5,7 +5,7 @@
 <h1 align="center">Pokémon Rivals</h1>
 
 <p align="center">
-  A Kanto adventure for iPhone and iPad with the look and feel of a Generation III Pokémon game,<br>
+  An adventure across Kanto, Johto and Hoenn for iPhone and iPad with the look and feel of a Generation III Pokémon game,<br>
   built around short play sessions, idle expeditions and rival battles.
 </p>
 
@@ -27,18 +27,18 @@
 
 ## What is it?
 
-Pokémon Rivals takes the classic Kanto journey (starters, routes, wild encounters, trainers, Gym badges, the Elite Four) and reshapes it for a phone. You can play a few active minutes at a time, or send your team out on **idle expeditions** and collect the results later. Battles look and sound like the Generation III cartridge, while the rest of the app is a modern iOS interface.
+Pokémon Rivals takes the classic regional journey (starters, routes, wild encounters, trainers, Gym badges, the Elite Four) and reshapes it for a phone. You can play a few active minutes at a time, or send your team out on **idle expeditions** and collect the results later. Battles look and sound like the Generation III cartridge, while the rest of the app is a modern iOS interface.
 
 ## Highlights
 
 - **Cartridge-style battles.** Gen III battle screen, info boxes, sprites, cries and music, driven by the Pokémon Showdown battle simulator, with one result card for rewards, EXP and level-ups.
-- **All 151 Kanto Pokémon.** Real encounter tables for 53 locations, grouped into chapters by Gym progress, with shiny hunting (a shiny chain and the Shiny Charm), evolutions, EXP Share, Rare Candy and held items.
-- **Trainers, Gyms and a rival.** 73 route trainers, 8 Gym leaders, the Elite Four and the Champion, and your rival Blue, with badges that open new locations.
+- **Emerald data for 386 species.** Kanto, Johto and Hoenn unlock in sequence, with 53, 63 and 76 destinations respectively, source encounter tables, with shiny hunting (a shiny chain and the Shiny Charm), evolutions, EXP Share, Rare Candy and held items.
+- **Trainers, Gyms and rivals.** Eight Gyms per region, regional rivals, Elite Four and Champions. Hoenn includes May, Wally and post-Champion Steven. Tate/Liza use singles; double battles remain deferred.
 - **Free active play with lasting HP.** Wild encounters cost nothing and Poké Balls are the limit on catching. Pokémon keep the HP, PP and status a battle leaves them and recover over 30 minutes, with potions, drinks and a Pokémon Center Voucher to speed it up.
 - **Idle expeditions.** Pick an Expedition Party of up to 6 Pokémon from your whole collection, choose which balls to bring and send them away for 4 hours. Pokémon whose types suit the place earn bonus EXP and perks, and EXP follows the cartridge's Exp. Share rules.
 - **Friend battles.** Add friends, then battle them with your own party or a rental team. They are just for fun, so they pay no rewards.
 - **Safari Zone.** A short active run with a step and ball limit, hidden finds and a Warden who rewards what you catch.
-- **Research & the Journal.** Daily and weekly objectives that grow with your level, quest chains, legendary investigations and milestones, plus Professor Oak's Lab with ten research projects and the Supply Exchange.
+- **Research & the Journal.** Daily and weekly objectives that grow with your level, quest chains, legendary investigations and milestones, plus Professor Oak's Lab with regional research projects and the Supply Exchange.
 - **Your Home, your way.** Customize Home lets you drag cards into any order and make them Full or Half width, with optional Eggs, Pokédex mosaic, Shiny hunt and Friends cards.
 - **Polish.** Haptics, interface sounds, confetti for big moments, springy animations, a Dynamic Island companion, Ocean (default) and nine other colour themes, 16 background colours, app icons that also show on phone notifications, 120 Hz on ProMotion iPhones, landscape layouts and automatic backups.
 
@@ -84,7 +84,7 @@ In the app, go to **Settings → Feedback** to email a message with screenshots.
 | --- | --- |
 | Current version | See the [latest release](https://github.com/xPlaidx/Pokemon-Rivals/releases/latest) |
 | Stage | Beta (versions 0.x.x, starting with 0.1.00; alphas were 0.0.x; final releases x.x.x, starting with 1.0.0). Alphas up to 0.38 used two decimals |
-| Regions | Kanto playable. Johto and Hoenn are planned |
+| Regions | Kanto, Johto and Hoenn playable with sequential unlocks. Double battles and Hoenn event-only encounters remain deferred |
 | Platforms | iOS and iPadOS 15+ |
 
 ## Source code

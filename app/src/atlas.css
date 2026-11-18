@@ -11965,3 +11965,12 @@ html body .modal.cap-popup .btn.danger:disabled { opacity: .5; }
 .home-mini .card-new-dot { top: 6px; right: 34px; }
 .dashboard .home-card-label.home-card-label-button { height: 20px; line-height: 20px; }
 .dashboard .home-card-label.home-card-label-button { font-weight: 650; }
+
+/* Keep the full place name readable beside the wallet, including narrow phones
+   and large balances. The wallet retains its shared top alignment. */
+html body .app .expedition-heading .expedition-title-row .page-title {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}

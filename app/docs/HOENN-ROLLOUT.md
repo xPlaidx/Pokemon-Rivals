@@ -10,7 +10,7 @@ Approved November 17, 2026. Follow the Johto integration process, with the pinne
 | 4 | Gym trainers/leaders, rivals, Elite Four, Wallace and Steven with Emerald teams, moves, items, rewards and progression, using singles | Complete, Beta 0.1.70 (176), GitHub and Edith verified |
 | 5 | Wurmple split, Nincada/Shedinja acquisition, Feebas Beauty, incense breeding, Hoenn egg families and reward eligibility, Castform weather forms, Hoenn items/HMs | Complete, Beta 0.1.71 (177), GitHub and Edith verified |
 | 6 | Complete regional art, regional Pokédex, research/journal objectives and Home next-goal guidance | Complete, Beta 0.1.75 (181), GitHub and Edith verified |
-| 7 | End-to-end region journey, encounters, evolution cases, save compatibility, restrictions and final release | Awaiting go-ahead |
+| 7 | End-to-end region journey, encounters, evolution cases, save compatibility, restrictions and final release | Validation passed; Beta 0.1.76 (182) publication in progress |
 
 Each implementation step still receives relevant tests, a signed IPA and matching GitHub/Edith publication under the standing release workflow. Step 7 covers the complete playable region.
 
@@ -130,3 +130,14 @@ Final Step 6 build Beta 0.1.75 (181) is live on GitHub and Edith. Source `7e577e
 Release folder: `~/Rivals-Releases/0.1.75-b181-20261117-204719/`. Matching server ZIP and integrity report are in continuation/outputs, packaged from the exact clean release source/dist. The server was not deployed. Implementation first published as 0.1.74 (180); 0.1.75 includes its sprite repaint correction.
 
 Step 6 is complete. Wait for Jared's explicit Step 7 go-ahead. Double battles remain deferred.
+
+
+## Step 7 validation and corrections, November 17, 2026
+
+- Added complete Guest and authoritative account journeys. Each earns all 78 Hoenn trainer wins through actual engine turns: 57 Gym trainers, eight leaders, seven May/Wally stages, five League opponents and Steven. Initial fixtures supply an intentionally strong level-100 team and healing stock to avoid grinding. This validates progression and settlement, not ordinary-player battle balance. Existing Rivals trainer battles remain uncapped; wild/idle region caps remain enforced.
+- Guest reloads saved battle state before each fight and saved progress after each win. Checks preserve previous-region badges, the one starter gift and its traits, Hoenn caps, badge HMs, League ticket accounting and once-only settlement. The account journey rejects closed-region entry, skipped League members and client-supplied enemy parties/results; it forfeits a League attempt, pays for a fresh run and resumes after restarting the temporary server between Sidney and Phoebe, retaining HP/PP and the current step. No production account or backend was modified.
+- Fixed two remaining read-only accesses to missing `trainerBattles.trainers` in Gym listings/status. Legacy partial records now render safely and preserve trainer prerequisites without mutating the save.
+- Corrected Hoenn opponent attributes: the importer now follows Emerald `CreateNPCTrainerParty` and `CreateBoxMon`, including fixed-IV scaling, cumulative encoded trainer/species name hashes, source personality-derived nature/gender/ability and zero starting EVs. Source hashes and revision are recorded in the generated data. Source double-battle personality is retained for Tate/Liza while their Rivals battle stays singles. Owned Pokémon traits are unaffected. Retry regression verifies the actual serialized opponent stats remain identical.
+- All 472 regression tests passed. Existing encounter/method/idle, evolution/Beauty/incense/Shedinja, Forecast/Weather Ball, item/trade restrictions and save-compatibility tests remain green. iOS Simulator compilation succeeded through Build iOS Apps/XcodeBuildMCP. No native runtime or physical-device test is claimed for this release; available Simulators were shut down.
+
+Production mobile QA passed, including the actual journey save, postgame location access and a source-table Dive battle. Fixed narrow location headings clipping route numbers beside large balances. Final screenshots were inspected with no page errors or missing art. Signed publication evidence follows in BUILD-STATUS.md. Double battles, event-only Jirachi/Deoxys encounters, full contests/Pokéblock blending, cartridge puzzles/roaming and complete cartridge animation/audio sequencing remain outside this rollout. Existing Rivals adaptations are documented in Steps 1–6. Online play needs the matching server package; deployment remains a separate user action.

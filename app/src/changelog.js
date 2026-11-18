@@ -2,6 +2,7 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.76", items: ["Fixed older saves crashing when opening a Gym with an incomplete trainer record. Location headers also keep the full place name readable beside large wallet balances.", "Hoenn opponents now use Emerald’s fixed trainer IVs, natures, genders and abilities, so their stats stay consistent across retries.", "Verified the complete Hoenn trainer journey, League retry and save recovery in Guest and account play. Double battles remain deferred."] },
   { version: "0.1.75", items: ["Hoenn Pokédex sprites now repaint reliably when changing regional Dex order."] },
   { version: "0.1.74", items: [
     "Fixed the Shiny hunt and Journal card headers on Home, which had lost their bold title and sat at the wrong height."
