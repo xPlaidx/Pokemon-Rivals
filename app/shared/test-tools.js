@@ -3,6 +3,22 @@
 import { BADGES } from "./trainer-progress.js";
 import { addEgg, TIER_ORDER, HOUR, ensureEggState, ensureEggs, breedSpecies, baseSpeciesOf, rollTier } from "./eggs.js";
 import { valuesFor } from "./pokemon-details.js";
+import { ensureTrainerBattles } from "./trainers.js";
+import { regionBadges, PREVIOUS_REGION } from "./region-progress.js";
+import { regionOpen } from "./region-content.js";
+
+const CHAMPION = { kanto: "champion", johto: "champion-johto", hoenn: "champion-hoenn" };
+// Simulated accounts used to have every region open. Once, lock Johto and Hoenn again so the
+// unlock (Champion, Oak's offer, the new partner) can be tested. Test tools can reopen them.
+export function lockSimulatedRegions(p) {
+  if (!p?.simulated || p.simRegionLock) return false;
+  p.simRegionLock = true;
+  p.regionsOpen = [];
+  p.regionChampions = [];
+  p.regionStarters = {};
+  p.currentRegion = "kanto";
+  return true;
+}
 
 export const TIME_STEPS = [1, 6, 24, 72];
 // Moves every stored clock back, as if that many hours had passed.
@@ -91,6 +107,32 @@ export function runTestTool(p, action, body = {}, dex, now = Date.now()) {
     case "badges": {
       p.badges = BADGES.map((b) => b.id);
       return "Earned all the Gym badges.";
+    }
+    case "beat-champion": {
+      const region = String(body.region || "kanto");
+      if (!CHAMPION[region]) throw Error("Choose a region.");
+      if (!regionOpen(p, region)) throw Error("Open that region first.");
+      p.badges ??= [];
+      for (const b of regionBadges(region)) if (!p.badges.includes(b.id)) p.badges.push(b.id);
+      if (region === "kanto") {
+        const done = ensureTrainerBattles(p).rival.done;
+        if (!done.includes("champion")) done.push("champion");
+      } else p.regionChampions = [...new Set([...(p.regionChampions || []), region])];
+      const next = Object.keys(PREVIOUS_REGION).find((r) => PREVIOUS_REGION[r] === region);
+      return `You are now ${region[0].toUpperCase() + region.slice(1)}'s Champion.${next && !regionOpen(p, next) ? " Professor Oak will offer the next region." : ""}`;
+    }
+    case "unlock-regions": {
+      p.regionsOpen = [...new Set([...(p.regionsOpen || []), "johto", "hoenn"])];
+      return "Opened Johto and Hoenn.";
+    }
+    case "lock-regions": {
+      p.regionsOpen = [];
+      p.regionChampions = [];
+      p.regionStarters = {};
+      p.currentRegion = "kanto";
+      const done = p.trainerBattles?.rival?.done;
+      if (done) p.trainerBattles.rival.done = done.filter((id) => !String(id).startsWith("champion"));
+      return "Locked Johto and Hoenn and cleared the Champion records.";
     }
     default:
       throw Error("Unknown test action.");

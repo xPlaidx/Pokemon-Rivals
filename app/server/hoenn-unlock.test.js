@@ -75,7 +75,7 @@ test("Trainer ceiling rises from 100 to 150 only on the sequential Hoenn unlock"
   addTrainerXP(p, 9999999, "test"); assert.equal(trainerLevel(p), 150); assert.equal(p.trainer.xp, trainerThreshold(150));
   assert.equal(trainerLevelCap({ ...p, regionChampions: [] }), 100);
   assert.equal(trainerLevelCap({ ...p, regionsOpen: [] }), 50);
-  assert.equal(trainerLevelCap({ simulated: true }), 150);
+  assert.equal(trainerLevelCap({ simulated: true, regionsOpen: ["johto", "hoenn"] }), 150);
 });
 test("Hoenn caps and badge count are independent of Kanto/Johto and follow the Emerald leaders", () => {
   const p = player(); p.badges = ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth", "zephyr", "hive", "plain", "fog", "storm", "mineral", "glacier", "rising"];
@@ -93,7 +93,7 @@ test("Brendan and May unlock with Hoenn, with complete original badge/portrait/s
   for (const id of ["brendan", "may"]) {
     assert.equal(avatarAvailable(p, id), false);
     assert.equal(avatarAvailable({ ...p, regionsOpen: ["johto", "hoenn"] }, id), true);
-    assert.equal(avatarAvailable({ simulated: true }, id), true);
+    assert.equal(avatarAvailable({ simulated: true, regionsOpen: ["johto", "hoenn"] }, id), true);
   }
   const manifest = JSON.parse(await readFile("public/emerald/hoenn-progression-art.json"));
   assert.equal(manifest.commit, "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881"); assert.equal(manifest.outputs.length, 18);

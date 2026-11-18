@@ -100,7 +100,7 @@ import {
 } from "../shared/trainer-actions.js";
 import { valuesFor } from "../shared/pokemon-details.js";
 import { Battle, Dex } from "@pkmn/sim";
-import { runTestTool } from "../shared/test-tools.js";
+import { runTestTool, lockSimulatedRegions } from "../shared/test-tools.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
 import { ensureEggs, incubateEgg, removeEgg, dismissHatch, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg } from "../shared/eggs.js";
 import { day, refresh, gain, catchChance } from "../shared/economy.js";
@@ -219,6 +219,7 @@ export function createGuestClient(
         normalizeGrowth(c);
       }
       refillSimulated(data.player);
+      lockSimulatedRegions(data.player);
       return data;
     } catch {
       throw Error(

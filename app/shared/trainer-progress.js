@@ -146,7 +146,7 @@ export const trainerThreshold = (level) => {
 // How many regions are open to this trainer: Kanto, then each next one once it exists in the app and the
 // trainer is Champion of the one before. The Trainer level cap is 50 per region.
 export function regionsUnlocked(p) {
-  if (p?.simulated) return 3; // simulated accounts have every region open
+  if (p?.simulated) return 1 + ["johto", "hoenn"].filter((r) => (p?.regionsOpen || []).includes(r)).length;
   let n = 1;
   const champion = !!p?.trainerBattles?.rival?.done?.includes("champion");
   if (champion && (p?.regionsOpen || []).includes("johto")) n = 2;

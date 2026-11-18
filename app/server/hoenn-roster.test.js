@@ -68,7 +68,7 @@ test("Hoenn stays gated independently of Johto and all species are available to 
       true,
       id,
     );
-    assert.equal(speciesAvailable({ simulated: true }, id), true, id);
+    assert.equal(speciesAvailable({ simulated: true, regionsOpen: ["johto", "hoenn"] }, id), true, id);
   }
   assert.equal(speciesAvailable({}, "Bulbasaur"), true);
   assert.equal(speciesAvailable({}, "Crobat"), true);

@@ -81,7 +81,7 @@ test("Johto's legendary quests are real, in Kanto's shape, and hidden until Joht
   }
   assert.deepEqual(legendariesFor({}), LEGENDARIES, "a Kanto-only player sees none of Johto's");
   assert.equal(legendariesFor({ regionsOpen: ["johto"] }).length, LEGENDARIES.length + 5);
-  assert.equal(legendariesFor({ simulated: true }).length, LEGENDARIES.length + 5);
+  assert.equal(legendariesFor({ simulated: true, regionsOpen: ["johto"] }).length, LEGENDARIES.length + 5);
 });
 
 test("every Johto trainer has a picture that exists", async () => {

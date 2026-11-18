@@ -1,3 +1,7 @@
+## Beta 0.1.78 (Nov 18, 2026)
+
+- Simulated accounts now follow the normal region rules: only Kanto starts open, and Test tools can beat a Champion (triggering Oak's offer and the partner pick), unlock all regions, or lock them again. Existing Simulated accounts were locked once.
+
 ## Beta 0.1.77 (2026-11-18)
 
 - Fixed Guest healing, passive recovery and the League starting heal being overwritten by an old battle snapshot. Battle HP/PP now settle before growth and rewards.

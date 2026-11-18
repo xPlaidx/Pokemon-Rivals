@@ -51,8 +51,8 @@ test("nothing from Johto is available before Johto opens", () => {
 test("Johto items appear and sell once Johto is open (and on simulated accounts)", () => {
   const open = player({ regionsOpen: ["johto"], badges: ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth"] });
   for (const id of SOLD) assert.ok(listed(open).includes(id), id);
-  assert.ok(itemAvailable(player({ simulated: true }), "luckyegg"));
-  const sim = player({ simulated: true });
+  assert.ok(itemAvailable(player({ simulated: true, regionsOpen: ["johto"] }), "luckyegg"));
+  const sim = player({ simulated: true, regionsOpen: ["johto"] });
   buyItem(sim, "kingsrock", 1);
   assert.equal(sim.items.kingsrock, 1);
   grantRewards(open, { items: { amuletcoin: 1 } });
