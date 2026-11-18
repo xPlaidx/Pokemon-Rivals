@@ -698,3 +698,10 @@ Beta 0.1.76 (182) is live on GitHub v0.1.76 and Edith. Source `b4dc5071db01ab599
 Release folder: `~/Rivals-Releases/0.1.76-b182-20261117-211513/`. Matching server ZIP and integrity report: `../../../continuation/outputs/Rivals-Beta-0.1.76-server.zip` and `Rivals-Beta-0.1.76-integrity.json`. No backend was deployed. Logs: work/hoenn-step7-release.log and work/hoenn-step7-dry-release.log. Simulator compilation and production mobile QA passed; native runtime and physical-device behavior remain unconfirmed.
 
 Hoenn Step 7 and the seven-step rollout are complete. Double battles and the separately documented cartridge/event-system adaptations remain deferred. Online accounts require the matching server update. Next IPA is 0.1.77 (183); check GitHub and Edith first because other chats share this fork.
+
+
+## Full Hoenn audit, Beta 0.1.77 (183), November 18, 2026
+
+See docs/HOENN-AUDIT.md for the step-by-step coverage, confirmed defects and explicit limitations. Fixed Guest stale battle snapshots overwriting healing/passive recovery/League heals, HP/PP settlement ordering, trainer held-item consumption, cross-region League presentation, partial legacy trainer defaults and Safari expansion discovery leaks. All 481 regression tests passed. Independent source checks match 135 fresh species records, six compiled EXP curves, all 307 encounter tables/1,879 slots, the 202-entry Dex, 1,080 species assets, 153 art digests and 37 original trainer portraits pixel-for-pixel. All 200 standard Hoenn entries have implemented acquisition paths.
+
+Production mobile checks passed across the principal content screens, the actual journey save and Dive battle, plus Safari search/Dex habitats before and after Champion and settled landscape navigation. Screenshots inspected with no page errors/missing art. Simulator compilation passed (28.6 seconds); user explicitly selected browser checks and compilation for this audit, so native runtime/physical-device validation is not claimed. No source balance/economy changes or backend deployment. Signed publication evidence follows.

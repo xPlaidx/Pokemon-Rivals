@@ -2,6 +2,7 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.77", items: ["Fixed Guest healing and recovery being overwritten by an old battle, including the League’s starting heal. Battle HP and PP now save before rewards and level-ups.", "Trainer battles now keep consumed held berries and herbs spent. Practice and friend battles preserve them.", "Fixed regional League status, incomplete older trainer records, and Safari expansion species appearing in search and habitats before Hoenn Champion."] },
   { version: "0.1.76", items: ["Fixed older saves crashing when opening a Gym with an incomplete trainer record. Location headers also keep the full place name readable beside large wallet balances.", "Hoenn opponents now use Emerald’s fixed trainer IVs, natures, genders and abilities, so their stats stay consistent across retries.", "Verified the complete Hoenn trainer journey, League retry and save recovery in Guest and account play. Double battles remain deferred."] },
   { version: "0.1.75", items: ["Hoenn Pokédex sprites now repaint reliably when changing regional Dex order."] },
   { version: "0.1.74", items: [

@@ -1448,6 +1448,7 @@ app.post("/api/catch", (req, res) => {
   let message,
     caughtPokemon = null;
   if (caught) {
+    syncConditionFromBattle(p, e);
     const c = p.encounter;
     c.ball = ballId;
     caughtPokemon = { ...details(c), hp: wild.hp, maxhp: wild.maxhp };
@@ -1472,7 +1473,6 @@ app.post("/api/catch", (req, res) => {
     message = catchMessage(c.species, reward);
     p.encounter = null;
     e.battle.destroy();
-    syncConditionFromBattle(p, e);
     battles.delete(p.name);
   } else {
     message = "It broke free. You can try another ball, fight or leave.";

@@ -1,3 +1,10 @@
+## Beta 0.1.77 (2026-11-18)
+
+- Fixed Guest healing, passive recovery and the League starting heal being overwritten by an old battle snapshot. Battle HP/PP now settle before growth and rewards.
+- Consumed berries and herbs stay spent in trainer battles. Practice and friend ownership remains unchanged.
+- Fixed regional League status/history, legacy trainer-record defaults, and premature Hoenn Safari expansion listings in search, hunts and Dex habitats.
+- Audited all seven Hoenn steps against freshly imported species data, source encounter slots, assets and acquisition paths.
+
 ## Beta 0.1.76 (2026-11-17)
 
 - Fixed Gym screens crashing on older partial trainer records and narrow location headers clipping route numbers.
@@ -20,9 +27,6 @@ What changed in every Pokémon Rivals build, newest first. From 0.0.39 on, versi
 - Home guides the next Hoenn rival, Gym, League, Steven battle and field Pokédex goal.
 - Eight regular legendary investigations use Emerald levels and fixed Rivals research approaches with regional badge/Champion gates, one ticket per attempt and one capture each. Event-only Pokémon remain separate.
 - Original Professor Birch art and source provenance complete the Hoenn research presentation.
-
-## Beta 0.1.74 (Nov 17, 2026)
-
 - Fixed the Shiny hunt and Journal card headers on Home (bold title and height restored).
 
 ## Beta 0.1.73 (Nov 17, 2026)

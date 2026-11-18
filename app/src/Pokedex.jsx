@@ -1,6 +1,6 @@
 import { BackButton, SwipePage, AppSelect, capturePeek } from "./ui";
 import { avatarPortrait } from "./avatar";
-import { areasOf } from "../shared/expeditions.js";
+import { areasOf, speciesAt } from "../shared/expeditions.js";
 import { legendaryQuestsFor } from "../shared/research-quests.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { catalog, speciesLabel } from "../shared/game-data.js";
@@ -47,7 +47,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
       index = known.findIndex((e) => e.id === s.id);
     // Where it is found: Kanto's places, plus Johto's once Johto is open.
     const habitats = openRegionsOf(player).flatMap((r) => areasOf(r)).filter((a) =>
-        a.tables.some((t) => t.slots.some((slot) => slot.species === s.name)),
+        speciesAt(a, player).includes(s.name),
       ),
       legend = legendaryQuestsFor(player).find((l) => l.species === s.name);
     const monScale = 256 / (info.pokemonScale || 256),

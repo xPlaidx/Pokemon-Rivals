@@ -11955,14 +11955,17 @@ html body .modal.cap-popup .btn.danger:disabled { opacity: .5; }
 .badge-case .badge-cap { flex: none; display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: .78rem; color: var(--muted); background: color-mix(in srgb, var(--accent, #5aa9ff) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent, #5aa9ff) 35%, transparent); white-space: nowrap; }
 .badge-case .badge-cap strong { color: var(--text, inherit); font-size: .9rem; font-variant-numeric: tabular-nums; }
 
-/* Home cards: every header (icon, title, chevron) sits in the same spot.
-   The half-width cards carry more padding than the full-width ones, so pull
-   their headers out to match. */
-.home-pair .home-card-label,
+/* Home cards: every header (icon, title, chevron) sits in the same spot:
+   11px from the top, 15px from the sides. Cards with more padding pull the
+   header out to match; cards that already have the small padding (Party,
+   Goals, Shiny hunt, Bag) are left alone. */
+.home-pair .research-summary .home-card-label,
+.home-pair .home-quests-link .home-card-label,
 .home-mini .home-card-label { margin: -10px -6px 0; width: calc(100% + 12px); }
+/* New-dot: on the title row, just left of the chevron. */
 .home-pair .research-summary .card-new-dot,
-.home-pair .home-quests-link .card-new-dot { top: 6px; right: 34px; }
-.home-mini .card-new-dot { top: 6px; right: 34px; }
+.home-pair .home-quests-link .card-new-dot,
+.home-mini .card-new-dot { top: 15px; right: 39px; }
 .dashboard .home-card-label.home-card-label-button { height: 20px; line-height: 20px; }
 .dashboard .home-card-label.home-card-label-button { font-weight: 650; }
 
@@ -11974,3 +11977,6 @@ html body .app .expedition-heading .expedition-title-row .page-title {
   overflow-wrap: anywhere;
   text-overflow: clip;
 }
+/* Same header height everywhere (the Eggs icon is a taller sprite). */
+.dashboard .home-card-label { height: 20px; align-items: center; }
+.dashboard .home-card-label > svg, .dashboard .home-card-label > .egg-art, .dashboard .home-card-label > span:first-child { max-height: 20px; }

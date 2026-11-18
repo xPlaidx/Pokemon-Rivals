@@ -294,6 +294,7 @@ export function createGuestClient(
         environment: kind === "wild" ? battleEnvironment(p.encounter, p) : null,
       };
       rememberParticipant(entry);
+      syncConditionFromBattle(p, entry);
     }
     if (data.battle) {
       try {
@@ -490,6 +491,7 @@ export function createGuestClient(
         rememberParticipant(entry);
         useBattleItem(p, entry, body);
         rememberParticipant(entry);
+        syncConditionFromBattle(p, entry);
         settleWildResult(p, entry, randomInt);
         settleTrainerResult(p, entry, randomInt);
         result = { player: details(p), battle: view(entry) };
@@ -601,6 +603,7 @@ export function createGuestClient(
           settled: false,
         };
         rememberParticipant(entry);
+        syncConditionFromBattle(p, entry);
         result = { player: details(p), battle: view(entry) };
       } else if (path === "simulated/trade" && simulated && p.simulated) {
         if (p.encounter || (entry && !entry.battle.ended)) throw Error("Finish your current battle first.");
@@ -663,6 +666,7 @@ export function createGuestClient(
         rememberParticipant(entry);
         advanceAI(entry.battle);
         rememberParticipant(entry);
+        syncConditionFromBattle(p, entry);
         settleWildResult(p, entry, randomInt);
         settleTrainerResult(p, entry, randomInt);
         result = { player: details(p), battle: view(entry) };
@@ -699,6 +703,7 @@ export function createGuestClient(
         let message =
           "It broke free. You can try another ball, fight or leave.";
         if (caught) {
+          syncConditionFromBattle(p, entry);
           const c = p.encounter;
           c.ball = ballId;
           caughtPokemon = {
@@ -727,7 +732,6 @@ export function createGuestClient(
           }
           message = catchMessage(c.species, reward);
           p.encounter = null;
-          syncConditionFromBattle(p, entry);
           entry.battle.destroy();
           entry = null;
         }
@@ -735,6 +739,7 @@ export function createGuestClient(
           rememberParticipant(entry);
           spendCatchTurn(entry);
           rememberParticipant(entry);
+          syncConditionFromBattle(p, entry);
           settleWildResult(p, entry, randomInt);
         }
         result = {
@@ -764,7 +769,6 @@ export function createGuestClient(
         }
       }
       refillSimulated(p);
-      syncConditionFromBattle(p, entry);
       // A review that happened mid-battle heals the party as soon as the battle is over.
       if (applyPendingIdleHeal(p, !!p.encounter || !!(entry && !entry.battle.ended)) && result?.player)
         result.player = details(p);

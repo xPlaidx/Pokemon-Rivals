@@ -150,3 +150,8 @@ Beta 0.1.76 (182) is live on GitHub v0.1.76 and Edith. Source `b4dc5071db01ab599
 Release folder: `~/Rivals-Releases/0.1.76-b182-20261117-211513/`. Matching server ZIP and integrity report: `../../../continuation/outputs/Rivals-Beta-0.1.76-server.zip` and `Rivals-Beta-0.1.76-integrity.json`. No backend was deployed. Logs: work/hoenn-step7-release.log and work/hoenn-step7-dry-release.log. Simulator compilation and production mobile QA passed; native runtime and physical-device behavior remain unconfirmed.
 
 Hoenn Step 7 and the seven-step rollout are complete. Double battles and the separately documented cartridge/event-system adaptations remain deferred. Online accounts require the matching server update. Next IPA is 0.1.77 (183); check GitHub and Edith first because other chats share this fork.
+
+
+## Follow-up audit, November 18, 2026
+
+A fresh audit of Steps 1–7 found and fixed condition/healing persistence, consumed trainer equipment, regional League display, legacy-record defaults and postgame discovery issues. All 481 tests and production browser checks passed; source/asset comparisons were expanded. See [HOENN-AUDIT.md](HOENN-AUDIT.md) for results, reproduction/regression coverage and remaining adaptations. Browser checks and Simulator compilation were selected by the user for this pass. Publication details are recorded in BUILD-STATUS.md.

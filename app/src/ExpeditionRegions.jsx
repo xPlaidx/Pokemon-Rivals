@@ -16,6 +16,7 @@ import {
   kantoAreas,
   areasOf,
   tablesFor,
+  speciesAt,
   METHOD_NAMES,
   areaFor,
 } from "../shared/expeditions.js";
@@ -77,11 +78,8 @@ const FAVORITES_KEY = "rivals.favoriteAreas";
 const RECENT_KEY = "rivals.recentAreas";
 const LOCKED_KEY = "rivals.showLockedAreas";
 // Wild species found at a location, and how many of them the player has caught.
-const speciesAt = (area) => [
-  ...new Set(area.tables.flatMap((t) => t.slots.map((s) => s.species))),
-];
 function areaProgress(player, area, now) {
-  const found = speciesAt(area),
+  const found = speciesAt(area, player),
     owned = new Set(player?.pokedex?.caught || []),
     // The Pokédex stores ids ("nidoranf"); encounter tables use names ("Nidoran♀").
     caught = found.filter((s) => owned.has(speciesData(s)?.id)).length;
@@ -905,8 +903,8 @@ export default function ExpeditionRegions({
   // Search covers everything found at a place: its name, wild Pokémon, trainers, and Gym, leader and badge.
   const clean = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const indexOf = (x) =>
-    (searchCache.current[x.id] ||= {
-      species: speciesAt(x),
+    (searchCache.current[`${x.id}:${!!player?.simulated}:${(player?.regionChampions || []).join(",")}`] ||= {
+      species: speciesAt(x, player),
       trainers: trainerList(player, x.id).map((t) => ({ name: t.name, gym: t.kind === "gym", badge: t.badge?.name || "" })),
       gym: !!gymAt(x.id),
     });
@@ -1013,7 +1011,7 @@ export default function ExpeditionRegions({
       ? placesHere.filter(
           (x) =>
             unlockedHere(x) &&
-            speciesAt(x).some((n) => n.toLowerCase() === String(player.huntTarget).toLowerCase()),
+            speciesAt(x, player).some((n) => n.toLowerCase() === String(player.huntTarget).toLowerCase()),
         )
       : [];
   const row = (x) => {

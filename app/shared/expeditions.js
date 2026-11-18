@@ -33,6 +33,8 @@ export function areaFor(id) {
 // Johto's tables say when they apply (morning, day, night, or a mix such as "morning+day"); Kanto's say nothing.
 const matchesTime = (table, time) => !time || !table.time || table.time === "any" || table.time.split("+").includes(time);
 export const availableTables = (area, p) => (area?.tables || []).filter((t) => !t.requiresChampion || p?.simulated || p?.regionChampions?.includes(area.region));
+// Discovery, search and draws share the same postgame table restrictions.
+export const speciesAt = (area, p) => [...new Set(availableTables(area, p).flatMap(t => t.slots.map(s => s.species)))];
 export function tablesFor(id, method, time, player) {
   const area = areaFor(id);
   return (

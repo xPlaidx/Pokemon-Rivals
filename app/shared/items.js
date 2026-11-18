@@ -1053,7 +1053,7 @@ export function equipItem(p, id, item) {
   c.heldItem = item;
 }
 export function consumeHeld(p, b) {
-  for (const mon of b.p1.pokemon) {
+  for (const mon of b?.p1?.pokemon || []) {
     const c = p.party.find((c) => c.id === mon.set.rivalsId);
     if (!c || !ITEMS[c.heldItem]?.consumable) continue;
     const initial = mon.set.item?.toLowerCase().replace(/[^a-z]/g, "");

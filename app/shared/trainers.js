@@ -24,7 +24,7 @@ import {
   BADGES,
 } from "./trainer-progress.js";
 import { recordResearch } from "./research-quests.js";
-import { ensureItems, discoverItem, grantBadgeHMs, grantRegionHMs } from "./items.js";
+import { ensureItems, discoverItem, grantBadgeHMs, grantRegionHMs, consumeHeld } from "./items.js";
 import { grantRewards } from "./rewards.js";
 import { releaseConditionHold, healWholeParty } from "./condition.js";
 import { trainerPrize, addMoney, loseMoney, LOSS_SHARE } from "./money.js";
@@ -111,7 +111,10 @@ const needsTeam = (def) => ["gym", "elite", "champion"].includes(def.kind);
 
 const EMPTY = { version: 1, trainers: {}, rival: { done: [], last: 0 } };
 // Read-only view that never writes to the player (safe in the UI).
-export const readTrainerBattles = (p) => p.trainerBattles || EMPTY;
+export const readTrainerBattles = (p) => {
+  const state = p?.trainerBattles || EMPTY;
+  return { ...state, trainers: state.trainers || {}, rival: { ...EMPTY.rival, ...state.rival, done: state.rival?.done || [] } };
+};
 export function ensureTrainerBattles(p) {
   p.trainerBattles ??= { version: 1, trainers: {}, rival: { done: [], last: 0 } };
   p.trainerBattles.trainers ??= {};
@@ -175,7 +178,8 @@ export function endLeagueRun(p, outcome, now = Date.now()) {
 }
 // What the League screen shows.
 export function leagueInfo(p, region = leagueRegion(p)) {
-  const run = p.leagueRun?.active ? p.leagueRun : null,
+  const saved = (p.leagueRun?.region || "kanto") === region ? p.leagueRun : null,
+    run = saved?.active ? saved : null,
     steps = leagueStepsOf(region);
   return {
     region,
@@ -186,7 +190,7 @@ export function leagueInfo(p, region = leagueRegion(p)) {
     names: steps.map((d) => displayName(d, p)),
     cost: p.simulated ? 0 : LEAGUE_TICKET_COST,
     blocked: leagueBlocked(p, region),
-    last: p.leagueRun && !p.leagueRun.active ? p.leagueRun.outcome : null,
+    last: saved && !saved.active ? saved.outcome : null,
   };
 }
 export const trainersAt = (areaId) =>
@@ -507,7 +511,9 @@ export function recordTrainerLoss(p, entry, now = Date.now()) {
 }
 // Call after each turn: awards or records the result once the battle is over.
 export function settleTrainerResult(p, e, rand, now = Date.now()) {
-  if (!e || e.kind !== "trainer" || !e.battle.ended || e.settled) return false;
+  if (!e || e.kind !== "trainer") return false;
+  consumeHeld(p, e.battle);
+  if (!e.battle.ended || e.settled) return false;
   e.settled = true;
   battleFriendship(p, e, Math.max(...(e.party || []).map((m) => m.level), 1), rand);
   if (e.battle.p2.pokemon.every((mon) => mon.fainted))
@@ -518,6 +524,7 @@ export function settleTrainerResult(p, e, rand, now = Date.now()) {
 // Leaving a trainer battle early counts as a loss.
 export function forfeitTrainer(p, e, now = Date.now()) {
   if (e?.kind === "trainer" && !e.battle.ended && !e.settled) {
+    consumeHeld(p, e.battle);
     e.settled = true;
     e.result = recordTrainerLoss(p, e, now);
   }
