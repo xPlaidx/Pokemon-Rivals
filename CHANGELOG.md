@@ -1,3 +1,8 @@
+## Beta 0.1.85 (Nov 18, 2026)
+
+- Egg hatching: the shell breaks into irregular shards with their own speed, spin and bounce; a shiny's gold stars stay around the Pokémon until you continue.
+- Trainer ID: Trainer ID value removed, Trainer Level beside your name, Pokémon owned beside your rival's name; steadier avatar carousel.
+
 ## Beta 0.1.84 (Nov 18, 2026)
 
 - Trainer ID: sideways avatar carousel, in-place rival name editing, badges listed by region (Kanto first) at one size, simpler Shiny section, fuller Permanent upgrades list and the correct Shiny Charm count.

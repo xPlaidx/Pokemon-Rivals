@@ -810,32 +810,70 @@ const GATHER = Array.from({ length: 22 }, (_, i) => ({ a: (i * 137.5) % 360, r: 
 const GATHER_COUNT = { common: 0, uncommon: 8, rare: 16, legendary: 22 };
 // Shell shards thrown out when it breaks: [x, peak height, fall, turn, delay].
 const SHARDS = Array.from({ length: 12 }, (_, i) => ({ x: ((i % 6) - 2.5) * 34, up: 70 + ((i * 37) % 70), turn: 200 + ((i * 53) % 320), w: 4 + (i % 3) * 2, d: (i % 4) * 0.03, spot: i % 2 === 0 }));
-// The shell breaks into pieces of the egg itself: a jittered 3 x 4 grid over the egg, each cell a polygon of the sprite
-// that is thrown outward from the middle, spins and falls out of the picture.
+// The shell breaks into pieces of the egg itself: irregular shards cut from the sprite (a jittered grid, some cells
+// split into triangles) that are thrown out with their own speed, spin and delay, fall under gravity, land and tumble
+// a little, then fade. Each piece's motion is simulated once and played with the Web Animations API.
+const rng = (seed) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 const FRAGMENTS = (() => {
-  const xs = [14, 38, 62, 86],
-    ys = [6, 30, 54, 78, 96],
-    jit = (i, j, k) => (((i * 7 + j * 13 + k * 5) % 11) - 5) * 0.9;
-  const pt = (i, j) => [xs[i] + (i > 0 && i < 3 ? jit(i, j, 1) : 0), ys[j] + (j > 0 && j < 4 ? jit(i, j, 2) : 0)];
+  const r = rng(20261118),
+    cols = 4,
+    rows = 5,
+    xs = Array.from({ length: cols + 1 }, (_, i) => 10 + (80 * i) / cols),
+    ys = Array.from({ length: rows + 1 }, (_, j) => 4 + (94 * j) / rows),
+    grid = ys.map((y, j) => xs.map((x, i) => [x + (i > 0 && i < cols ? (r() - 0.5) * 14 : 0), y + (j > 0 && j < rows ? (r() - 0.5) * 14 : 0)]));
   const out = [];
-  for (let j = 0; j < 4; j++)
-    for (let i = 0; i < 3; i++) {
-      const quad = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)],
-        cx = quad.reduce((n, q) => n + q[0], 0) / 4,
-        cy = quad.reduce((n, q) => n + q[1], 0) / 4,
-        n = j * 3 + i;
-      out.push({
-        clip: `polygon(${quad.map((q) => `${q[0]}% ${q[1]}%`).join(", ")})`,
-        cx,
-        cy,
-        dx: (cx - 50) * 2.4 + ((n * 17) % 13) - 6,
-        dy: (cy - 52) * 2.0 - 34 - ((n * 11) % 24),
-        rot: (((n * 47) % 200) - 100) * 1.6,
-        d: Math.hypot(cx - 50, cy - 52) * 0.0006,
-      });
+  const add = (poly) => {
+    const cx = poly.reduce((n, q) => n + q[0], 0) / poly.length,
+      cy = poly.reduce((n, q) => n + q[1], 0) / poly.length,
+      ang = Math.atan2(cy - 52, cx - 50) + (r() - 0.5) * 1.1,
+      speed = 110 + r() * 270;
+    out.push({
+      clip: `polygon(${poly.map((q) => `${q[0].toFixed(1)}% ${q[1].toFixed(1)}%`).join(", ")})`,
+      cx, cy,
+      vx: Math.cos(ang) * speed * 1.05,
+      vy: Math.sin(ang) * speed * 0.8 - 150 - r() * 150,
+      w: (r() < 0.5 ? -1 : 1) * (2 + r() * 8),
+      ground: 66 + r() * 22,
+      delay: r() * 0.12,
+    });
+  };
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++) {
+      const a = grid[j][i], b = grid[j][i + 1], c = grid[j + 1][i + 1], d = grid[j + 1][i];
+      if (r() < 0.45) {
+        add(r() < 0.5 ? [a, b, c] : [a, b, d]);
+        add(r() < 0.5 ? [a, c, d] : [b, c, d]);
+      } else add([a, b, c, d]);
     }
   return out;
 })();
+// Plays a piece's flight: thrown out, falling, bouncing off the ground and settling, then fading.
+const fragmentKeyframes = (f, total = 2.6) => {
+  const dt = 1 / 30, g = 1300, steps = Math.round(total / dt);
+  let x = 0, y = 0, vx = f.vx, vy = f.vy, rot = 0, w = f.w, bounces = 0;
+  const frames = [];
+  for (let n = 0; n <= steps; n++) {
+    const t = n / steps;
+    frames.push({ offset: t, transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(3)}rad)`, opacity: t < 0.82 ? 1 : Math.max(0, 1 - (t - 0.82) / 0.18) });
+    vy += g * dt;
+    vx *= 1 - 0.5 * dt;
+    x += vx * dt;
+    y += vy * dt;
+    rot += w * dt;
+    if (y > f.ground && vy > 0) {
+      y = f.ground;
+      if (bounces < 2) {
+        vy *= -0.34;
+        vx *= 0.55;
+        w *= 0.5;
+        bounces++;
+      } else {
+        vy = 0; vx = 0; w = 0;
+      }
+    }
+  }
+  return frames;
+};
 // Sparkles that drift up around the Pokémon once it has appeared (rarer eggs only).
 // A shiny's burst of stars: [angle, distance, size, delay]; they fly out from the Pokémon, then twinkle around it.
 const SHINY_STARS = Array.from({ length: 20 }, (_, i) => ({ a: i * 18 + (i % 2) * 7, r: 70 + ((i * 37) % 70), s: 12 + (i % 4) * 5, d: (i % 5) * 0.06, fx: ((i * 23) % 31) - 15, fy: ((i * 41) % 29) - 14, dur: 5 + ((i * 7) % 5) }));
@@ -856,6 +894,14 @@ export function HatchPopup({ event, onClose }) {
     ];
     return () => timers.forEach(clearTimeout);
   }, []);
+  const stage = useRef(null);
+  useEffect(() => {
+    if (reduce || !stage.current?.animate) return;
+    const anims = [...stage.current.querySelectorAll(".hx-frag")].map((el, i) =>
+      el.animate(fragmentKeyframes(FRAGMENTS[i]), { duration: 2600, delay: tb * 1000 + FRAGMENTS[i].delay * 1000, easing: "linear", fill: "forwards" }),
+    );
+    return () => anims.forEach((a) => a.cancel());
+  }, []);
   const skip = () => {
     setSkipped(true);
     setBurst(true);
@@ -869,6 +915,7 @@ export function HatchPopup({ event, onClose }) {
         {burst && fancy && !reduce && <Celebrate kind="shiny" />}
         <div
           className="hx-stage"
+          ref={stage}
           data-tier={tier}
           data-skip={skipped || reduce ? "true" : undefined}
           style={{ "--tb": `${tb}s`, "--hc": HATCH_COLORS[tier] || "#fff" }}
@@ -889,11 +936,7 @@ export function HatchPopup({ event, onClose }) {
               <span className="hx-frame f3"><EggArt tier={tier} size={104} level={5} hatching /></span>
             </span>
             {FRAGMENTS.map((k, i) => (
-              <span
-                key={i}
-                className="hx-frag"
-                style={{ clipPath: k.clip, "--cx": `${k.cx}%`, "--cy": `${k.cy}%`, "--dx": `${k.dx}px`, "--dy": `${k.dy}px`, "--rot": `${k.rot}deg`, animationDelay: `calc(var(--tb) + ${k.d}s)` }}
-              >
+              <span key={i} className="hx-frag" style={{ clipPath: k.clip, transformOrigin: `${k.cx}% ${k.cy}%` }}>
                 <EggArt tier={tier} size={104} level={5} hatching />
               </span>
             ))}
@@ -911,8 +954,8 @@ export function HatchPopup({ event, onClose }) {
                 <span className="hx-shiny-bloom" />
                 <span className="hx-ring gold" />
                 <span className="hx-ring gold second" />
-                {SHINY_STARS.map((k, i) => (
-                  <i key={i} className="hx-star" style={{ "--a": `${k.a}deg`, "--r": `${k.r}px`, "--fx": `${k.fx}px`, "--fy": `${k.fy}px`, "--fd": `${k.dur}s`, width: k.s, height: k.s, animationDelay: `calc(var(--tb) + 0.32s + ${k.d}s)` }} />
+                {burst && SHINY_STARS.map((k, i) => (
+                  <i key={i} className="hx-star" style={{ "--a": `${k.a}deg`, "--r": `${k.r}px`, "--fx": `${k.fx}px`, "--fy": `${k.fy}px`, "--fd": `${k.dur}s`, width: k.s, height: k.s, animationDelay: `${0.3 + k.d}s` }} />
                 ))}
               </>
             )}

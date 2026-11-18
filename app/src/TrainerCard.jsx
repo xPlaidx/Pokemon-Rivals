@@ -15,6 +15,7 @@ import { trainerLevel, trainerThreshold, trainerLevelCap } from "../shared/train
 // The Trainer ID card, opened from the trainer avatar in the header.
 export default function TrainerCard({ p, guest, onRename, onClose, onSettings, onTimeline }) {
   const box = useRef();
+  const picker = useRef();
   const avatar = useAvatar();
   // The rival's name is edited in place: tap it, type, and it saves when you press Return or tap away.
   const [editingRival, setEditingRival] = useState(false);
@@ -24,6 +25,11 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
     const name = String(value || "").trim();
     if (name && name !== rival) await onRename(name);
   };
+  // Open with the chosen picture in view.
+  useEffect(() => {
+    const el = picker.current?.querySelector(".avatar-option.active");
+    if (el) picker.current.scrollLeft = Math.max(0, el.offsetLeft - (picker.current.clientWidth - el.offsetWidth) / 2);
+  }, []);
   useEffect(() => {
     const prior = document.activeElement;
     box.current?.querySelector("button")?.focus();
@@ -82,7 +88,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
                 : ` · Trainer level cap (Lv. ${trainerLevelCap(p)})`}
             </span>
           </div>
-          <div className="avatar-picker" role="radiogroup" aria-label="Trainer picture">
+          <div className="avatar-picker" role="radiogroup" aria-label="Trainer picture" data-gesture-lock="true" ref={picker}>
             {openAvatars().map((a) => (
               <button
                 key={a.id}
@@ -104,8 +110,8 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               <dd>{p.name}</dd>
             </div>
             <div>
-              <dt>Trainer ID</dt>
-              <dd>{p.trainerId || p.name}</dd>
+              <dt>Trainer Level</dt>
+              <dd>{trainerLevel(p)} / {trainerLevelCap(p)}</dd>
             </div>
             <div className="rival-name-row">
               <dt>Rival name</dt>
@@ -135,8 +141,8 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               </dd>
             </div>
             <div>
-              <dt>Trainer Level</dt>
-              <dd>{trainerLevel(p)} / {trainerLevelCap(p)}</dd>
+              <dt>Pokémon owned</dt>
+              <dd>{p.party.length}</dd>
             </div>
             <div>
               <dt>Account type</dt>
@@ -151,10 +157,6 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
             <div>
               <dt>Progress saved</dt>
               <dd>{guest ? "On this device" : "Game server"}</dd>
-            </div>
-            <div>
-              <dt>Pokémon owned</dt>
-              <dd>{p.party.length}</dd>
             </div>
           </dl>
           {/* Badges: Kanto first; Johto and Hoenn join the list when they are opened. Every row uses the same size. */}

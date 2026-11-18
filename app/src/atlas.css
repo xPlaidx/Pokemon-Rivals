@@ -12158,8 +12158,7 @@ html body .rewards-badge { color: var(--ink); }
 .hx-stage[data-tier="rare"] .hx-egg img, .hx-stage[data-tier="legendary"] .hx-egg img { animation: hx-egg-glow var(--tb) ease-in both; }
 @keyframes hx-egg-glow { 0% { filter: drop-shadow(0 0 0 transparent); } 100% { filter: drop-shadow(0 0 10px var(--hc)) drop-shadow(0 0 26px var(--hc)); } }
 /* The break: two jagged halves part, shards fly, light blooms and a ring spreads */
-.hx-frag { width: 104px; height: 104px; margin: -52px 0 0 -52px; opacity: 0; transform-origin: var(--cx) var(--cy); animation: hx-frag 1.45s linear forwards; }
-@keyframes hx-frag { 0% { opacity: 1; transform: translate(0, 0) rotate(0deg); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); } 30% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(calc(var(--rot) * 0.4)); animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.7); } 88% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--dx) * 1.4), 250px) rotate(var(--rot)); } }
+.hx-frag { width: 104px; height: 104px; margin: -52px 0 0 -52px; opacity: 0; will-change: transform, opacity; }
 .hx-shard { margin: -4px 0 0 -4px; border-radius: 2px; background: #efe6c8; opacity: 0; animation: hx-shard 1.5s linear forwards; }
 .hx-shard.spot { background: var(--hc); box-shadow: 0 0 5px var(--hc); }
 @keyframes hx-shard { 0% { opacity: 1; transform: translate(0, 0) rotate(0); animation-timing-function: cubic-bezier(0.15, 0.75, 0.4, 1); } 34% { opacity: 1; transform: translate(calc(var(--x) * 0.7), calc(var(--up) * -1)) rotate(calc(var(--turn) * 0.45)); animation-timing-function: cubic-bezier(0.5, 0, 0.95, 0.65); } 86% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), 250px) rotate(var(--turn)); } }
@@ -12200,7 +12199,7 @@ html body .rewards-badge { color: var(--ink); }
 @keyframes hx-shiny-bloom { 0% { opacity: 0; transform: scale(0.3); } 20% { opacity: 1; transform: scale(4.2); } 100% { opacity: 0; transform: scale(9); } }
 .hx-ring.gold { border-color: #ffd45e; box-shadow: 0 0 22px #ffd45e, inset 0 0 16px #ffd45e; margin-top: -35px; animation-delay: calc(var(--tb) + 0.32s); }
 .hx-ring.gold.second { animation-delay: calc(var(--tb) + 0.5s); }
-.hx-star { margin: -10px 0 0 -10px; background: linear-gradient(135deg, #fff7c2, #ffd45e 55%, #ffb347); clip-path: polygon(50% 0, 61% 36%, 100% 50%, 61% 64%, 50% 100%, 39% 64%, 0 50%, 39% 36%); filter: drop-shadow(0 0 6px #ffd45e); opacity: 0; transform: rotate(var(--a)) translateX(0) scale(0.2); animation: hx-star-fly 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) both, hx-star-twinkle 2.6s ease-in-out infinite, hx-star-drift var(--fd, 7s) ease-in-out infinite alternate; animation-delay: inherit; }
+.hx-star { margin: -10px 0 0 -10px; background: linear-gradient(135deg, #fff7c2, #ffd45e 55%, #ffb347); clip-path: polygon(50% 0, 61% 36%, 100% 50%, 61% 64%, 50% 100%, 39% 64%, 0 50%, 39% 36%); filter: drop-shadow(0 0 6px #ffd45e); opacity: 1; transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(var(--a) * -1)); animation: hx-star-fly 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) backwards, hx-star-twinkle 2.6s ease-in-out infinite, hx-star-drift var(--fd, 7s) ease-in-out infinite alternate; }
 @keyframes hx-star-fly { 0% { opacity: 0; transform: rotate(var(--a)) translateX(0) scale(0.2); } 25% { opacity: 1; } 100% { opacity: 1; transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(var(--a) * -1)) scale(1); } }
 @keyframes hx-star-twinkle { 0%, 100% { filter: drop-shadow(0 0 4px #ffd45e) brightness(1); } 50% { filter: drop-shadow(0 0 12px #fff2a8) brightness(1.4); } }
 .hx-shiny-label { left: 50% !important; top: 14% !important; transform: translateX(-50%); padding: 5px 16px; border-radius: 999px; font-size: 1rem; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; color: #3a2a00; background: linear-gradient(100deg, #fff2a8, #ffd45e 45%, #ffb347); box-shadow: 0 0 24px rgba(255, 212, 94, 0.8), 0 4px 14px rgba(0, 0, 0, 0.4); opacity: 0; animation: hx-shiny-label 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) calc(var(--tb) + 0.45s) both, hx-label-shine 2.4s ease-in-out calc(var(--tb) + 1.2s) infinite; }
@@ -12272,9 +12271,10 @@ html body .rewards-badge { color: var(--ink); }
 .hx-after[data-skip="true"] .hx-title, .hx-after[data-skip="true"] .hx-tags, .hx-after[data-skip="true"] .hx-moves, .hx-after[data-skip="true"] .hx-continue { animation-duration: 0.001s !important; animation-delay: 0s !important; }
 @media (prefers-reduced-motion: reduce) { .hx-after .hx-title, .hx-after .hx-tags, .hx-after .hx-moves, .hx-after .hx-continue, .hx-star { animation-duration: 0.001s !important; animation-delay: 0s !important; } }
 /* Trainer ID: avatars scroll sideways in a carousel */
-.trainer-id .avatar-picker { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 4px 2px 8px; margin-inline: -2px; }
+.trainer-id .avatar-picker { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 4px 2px 8px; margin-inline: -2px; }
 .trainer-id .avatar-picker::-webkit-scrollbar { display: none; }
-.trainer-id .avatar-picker .avatar-option { flex: 0 0 88px; scroll-snap-align: start; }
+.trainer-id .avatar-picker .avatar-option { flex: 0 0 88px; }
+.trainer-id .avatar-picker::after { content: ""; flex: 0 0 4px; }
 /* The rival's name is edited in place */
 .rival-name-button { font: inherit; font-weight: 700; color: var(--text); background: none; border: 0; padding: 2px 0; text-align: left; cursor: pointer; border-bottom: 1px dashed var(--line); }
 .rival-name-input { width: 100%; box-sizing: border-box; font: inherit; font-weight: 700; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--accent); background: var(--well); color: var(--text); }
@@ -12282,3 +12282,7 @@ html body .rewards-badge { color: var(--ink); }
 .trainer-region-badges h3 { margin: 0 0 6px; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .trainer-region-badges .region-badge-icons { display: flex; flex-wrap: nowrap; gap: clamp(2px, 1vw, 6px); }
 .trainer-region-badges .region-badge-icons > * { flex: 0 1 32px; min-width: 0; height: auto; }
+
+/* Rival name sits beside Pokémon owned, so it no longer takes a full row */
+.trainer-card-popup .rival-name-row { grid-column: auto; }
+.trainer-card-popup .rival-name-row dd { width: auto; }

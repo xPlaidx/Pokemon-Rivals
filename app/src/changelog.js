@@ -2,6 +2,11 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.85", items: [
+    "Egg hatching: the shell now breaks into many irregular shards that are thrown out at different speeds and angles, tumble, fall, bounce and settle before fading, instead of an even pattern.",
+    "A shiny hatch\u2019s gold stars now stay around the Pok\u00e9mon, drifting and twinkling slowly, until you continue.",
+    "Trainer ID: the Trainer ID value is removed, Trainer Level sits beside your name, and Pok\u00e9mon owned sits beside your rival\u2019s name. The trainer picture carousel scrolls more smoothly and opens on your chosen picture."
+  ] },
   { version: "0.1.84", items: [
     "Trainer ID redesign: trainer pictures scroll sideways in a carousel; tap your rival\u2019s name to edit it in place (no Save button); badges are listed by region, Kanto first and Johto and Hoenn as they open, all the same size with their own counts.",
     "The Trainer ID Shiny section is simpler: your shiny odds and Shiny Dex count. Permanent upgrades now also list the Shiny Incubator, incubator speed upgrades and better egg odds, and the Shiny Charm line shows the right number of charms.",
