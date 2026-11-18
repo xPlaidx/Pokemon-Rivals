@@ -11,7 +11,6 @@ import { registerDex } from "./trainer-progress.js";
 import { daycareIds } from "./daycare.js";
 import { storageSlots } from "./storage.js";
 import { logMoment } from "./timeline.js";
-import { speciesAvailable, speciesRegion } from "./species-availability.js";
 
 // Why a Pokémon can't be traded right now (null when it can).
 export function tradeBlock(p, id) {
@@ -82,14 +81,8 @@ export function executeTrade(a, aId, b, bId) {
     blockB = tradeBlock(b, bId);
   if (blockA) throw Error(`${a.name}: ${blockA}`);
   if (blockB) throw Error(`${b.name}: ${blockB}`);
-  // Nobody receives a later-region species before opening its region.
-  const sentA = a.party.find((x) => x.id === aId), sentB = b.party.find((x) => x.id === bId);
-  for (const [recipient, sent] of [[b, sentA], [a, sentB]]) {
-    if (!speciesAvailable(recipient, sent.species)) {
-      const region = speciesRegion(sent.species);
-      throw Error(`${recipient.name} hasn't opened ${region[0].toUpperCase() + region.slice(1)} yet.`);
-    }
-  }
+  // Trading is allowed before a region opens: a later-region species received this way registers in the Pokédex
+  // and waits in the collection (it just is not offered or sold anywhere until its region opens).
   const fromA = take(a, aId),
     fromB = take(b, bId);
   // Cards as the Pokémon left (before any trade evolution), for the trade animation.

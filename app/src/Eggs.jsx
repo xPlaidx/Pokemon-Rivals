@@ -787,85 +787,115 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
     </section>
   );
 }
-// Like the Emerald hatch scene (timed about 1.4x slower than the cartridge): a black screen, the egg on a sand
-// platform, a chip of shell flies off each time it rocks, then a gray-to-white flash, a burst of shell and the
-// Pokémon fades in from a white silhouette and hops. Rarer eggs add a glow before the flash.
-const HATCH_BASE = [
-  { ms: 1100, level: 0, move: "still", chips: 0 },
-  { ms: 800, level: 3, move: "wobble", chips: 1 },
-  { ms: 1100, level: 3, move: "still", chips: 0 },
-  { ms: 800, level: 4, move: "wobble", chips: 2 },
-  { ms: 1100, level: 4, move: "still", chips: 0 },
-  { ms: 900, level: 5, move: "wobble", chips: 2 },
-];
-const HATCH_GLOW = { uncommon: [], common: [], rare: [{ ms: 800, level: 5, move: "glow", chips: 0 }], legendary: [{ ms: 900, level: 5, move: "glow", chips: 0 }, { ms: 1100, level: 5, move: "glow-strong", chips: 0 }] };
-const hatchSteps = (tier) => [...HATCH_BASE, ...(HATCH_GLOW[tier] || []), { ms: tier === "legendary" ? 1500 : 1200, level: 5, move: "flash", chips: 0 }];
-// Shell pieces: [side, rise]. One flies off at a time, then pairs, then a fountain at the end.
-const CHIP_PATHS = {
-  1: [[-1, 46]],
-  2: [[-1, 54], [1, 54]],
-};
-const BURST_PIECES = Array.from({ length: 16 }, (_, i) => ({ dx: ((i % 8) - 3.5) * 22 + (i < 8 ? -4 : 6), rise: 70 + ((i * 29) % 50), delay: (i % 4) * 0.04, turn: 140 + ((i * 53) % 220) }));
+// The hatch scene is one smooth timeline (CSS keyframes, nothing mounts or pops in part-way): the egg settles and
+// the tier's glow fades in, it wobbles harder while cracks spread and energy gathers, then it bursts into two
+// halves, a bloom of light and a ring, and the Pokémon appears from a white silhouette. Rarer eggs take longer
+// and gather more light. `burst` is when the shell breaks, in seconds.
+const HATCH_TIMING = { common: 3.1, uncommon: 3.5, rare: 4.1, legendary: 5.0 };
+const HATCH_COLORS = { common: "#f1e6c0", uncommon: "#7ec8ff", rare: "#c58cff", legendary: "#ffd45e" };
+// Light gathering into the egg: [angle, distance, delay as a share of the build-up, size].
+const GATHER = Array.from({ length: 22 }, (_, i) => ({ a: (i * 137.5) % 360, r: 96 + ((i * 31) % 56), d: ((i * 17) % 60) / 100 + 0.18, s: 3 + (i % 3) }));
+const GATHER_COUNT = { common: 0, uncommon: 8, rare: 16, legendary: 22 };
+// Shell shards thrown out when it breaks: [x, peak height, fall, turn, delay].
+const SHARDS = Array.from({ length: 14 }, (_, i) => ({ x: ((i % 7) - 3) * 30 + (i < 7 ? -8 : 10), up: 70 + ((i * 29) % 60), turn: 160 + ((i * 53) % 260), w: 7 + (i % 3) * 3, d: (i % 4) * 0.03 }));
+// Sparkles that drift up around the Pokémon once it has appeared (rarer eggs only).
+// A shiny's burst of stars: [angle, distance, size, delay]; they fly out from the Pokémon, then twinkle around it.
+const SHINY_STARS = Array.from({ length: 20 }, (_, i) => ({ a: i * 18 + (i % 2) * 7, r: 70 + ((i * 37) % 70), s: 12 + (i % 4) * 5, d: (i % 5) * 0.06 }));
+const SPARKLES = Array.from({ length: 12 }, (_, i) => ({ x: ((i * 47) % 200) - 100, y: ((i * 29) % 90) - 20, d: (i % 6) * 0.22, s: 7 + (i % 3) * 4 }));
 const moveByName = (name) => Object.values(catalog.moves).find((m) => m.name === name);
 export function HatchPopup({ event, onClose }) {
   const tier = event.tier || "common";
-  const steps = hatchSteps(tier),
-    last = steps.length - 1;
+  const tb = HATCH_TIMING[tier] || HATCH_TIMING.common;
   const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const [step, setStep] = useState(reduce ? steps.length : 0);
+  const [done, setDone] = useState(reduce);
+  const [burst, setBurst] = useState(reduce);
   const [talk, setTalk] = useState(reduce);
-  const done = step >= steps.length;
+  const [skipped, setSkipped] = useState(false);
   useEffect(() => {
-    if (done) return;
-    const t = setTimeout(() => setStep((n) => n + 1), steps[step].ms);
-    return () => clearTimeout(t);
-  }, [step, done]);
-  // After the Pokémon has appeared and hopped, the message box says what hatched.
-  useEffect(() => {
-    if (!done || talk) return;
-    const t = setTimeout(() => setTalk(true), 1700);
-    return () => clearTimeout(t);
-  }, [done, talk]);
-  const now = steps[Math.min(step, last)];
-  const flashing = step >= last;
-  const glowing = !done && (now.move === "glow" || now.move === "glow-strong" || now.move === "flash") && tier !== "common" && tier !== "uncommon";
-  const chips = !done && !flashing ? CHIP_PATHS[now.chips] || [] : [];
-  const name = String(event.species || "").toUpperCase();
+    if (reduce) return;
+    const timers = [
+      setTimeout(() => setBurst(true), tb * 1000),
+      setTimeout(() => setDone(true), (tb + 1.5) * 1000),
+      setTimeout(() => setTalk(true), (tb + 1.9) * 1000),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, []);
   const skip = () => {
-    setStep(steps.length);
+    setSkipped(true);
+    setBurst(true);
+    setDone(true);
     setTalk(true);
   };
+  const fancy = tier === "rare" || tier === "legendary" || event.shiny;
+  const gather = GATHER.slice(0, GATHER_COUNT[tier] || 0);
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && done && onClose()}>
-      <SwipePage back={done ? onClose : skip} className="panel modal hatch-popup" role="dialog" aria-modal="true" aria-labelledby="hatch-title">
-        {flashing && (event.shiny || tier === "legendary" || tier === "rare") && <Celebrate kind="shiny" />}
-        <div className="hatch-stage" data-tier={tier} data-glow={glowing} data-strong={now.move === "glow-strong"} onClick={skip}>
-          <div className="hatch-scene" aria-hidden="true">
-            {glowing && <span className="hatch-rays" />}
-            <span className="hatch-platform" />
-            {!done && (
-              <span className="hatch-egg" data-move={now.move} key={`m${step}`}>
-                <EggArt tier={tier} size={84} level={now.level >= 5 ? 0 : now.level} hatching={now.level >= 5} />
-              </span>
-            )}
-            {chips.map(([side, rise], i) => (
-              <i key={`c${step}-${i}`} className="hatch-shell" style={{ "--dx": `${side * 46}px`, "--dy": `${-rise}px` }} />
+      <SwipePage back={done ? onClose : skip} className="panel modal hatch-popup hx" role="dialog" aria-modal="true" aria-labelledby="hatch-title">
+        {burst && fancy && !reduce && <Celebrate kind="shiny" />}
+        <div
+          className="hx-stage"
+          data-tier={tier}
+          data-skip={skipped || reduce ? "true" : undefined}
+          style={{ "--tb": `${tb}s`, "--hc": HATCH_COLORS[tier] || "#fff" }}
+          onClick={() => !done && skip()}
+        >
+          <div className="hx-camera" aria-hidden="true">
+            <span className="hx-bg" />
+            {(tier === "rare" || tier === "legendary") && <span className="hx-rays" />}
+            {(tier === "uncommon" || tier === "rare" || tier === "legendary") && <span className="hx-aura" />}
+            {gather.map((g, i) => (
+              <i key={i} className="hx-gather" style={{ "--a": `${g.a}deg`, "--r": `${g.r}px`, "--gd": `${g.d}`, width: g.s, height: g.s }} />
             ))}
-            {flashing && <span className="hatch-flash" data-out={done ? "true" : "false"} />}
-            {flashing && !done && BURST_PIECES.map((k, i) => <i key={`b${i}`} className="hatch-shell burst" style={{ "--dx": `${k.dx}px`, "--dy": `${-k.rise}px`, "--turn": `${k.turn}deg`, animationDelay: `${0.12 + k.delay}s` }} />)}
-            {done && (
-              <span className="hatch-mon" data-tier={tier}>
-                <Sprite species={event.species} shiny={event.shiny} size={104} />
-              </span>
+            <span className="hx-shadow" />
+            <span className="hx-egg">
+              <span className="hx-frame f0"><EggArt tier={tier} size={104} level={0} /></span>
+              <span className="hx-frame f1"><EggArt tier={tier} size={104} level={3} /></span>
+              <span className="hx-frame f2"><EggArt tier={tier} size={104} level={4} /></span>
+              <span className="hx-frame f3"><EggArt tier={tier} size={104} level={5} hatching /></span>
+            </span>
+            <span className="hx-half top"><EggArt tier={tier} size={104} level={5} hatching /></span>
+            <span className="hx-half bottom"><EggArt tier={tier} size={104} level={5} hatching /></span>
+            {SHARDS.map((k, i) => (
+              <i key={i} className="hx-shard" style={{ "--x": `${k.x}px`, "--up": `${k.up}px`, "--turn": `${k.turn}deg`, width: k.w, height: k.w * 0.7, animationDelay: `calc(var(--tb) + ${k.d}s)` }} />
+            ))}
+            <span className="hx-bloom" />
+            <span className="hx-ring" />
+            {fancy && <span className="hx-ring second" />}
+            <span className="hx-mon" data-tier={tier} data-shiny={event.shiny ? "true" : undefined}>
+              <Sprite species={event.species} shiny={event.shiny} size={112} />
+            </span>
+            {event.shiny && (
+              <>
+                <span className="hx-shiny-bloom" />
+                <span className="hx-ring gold" />
+                <span className="hx-ring gold second" />
+                {SHINY_STARS.map((k, i) => (
+                  <i key={i} className="hx-star" style={{ "--a": `${k.a}deg`, "--r": `${k.r}px`, width: k.s, height: k.s, animationDelay: `calc(var(--tb) + 0.32s + ${k.d}s)` }} />
+                ))}
+              </>
             )}
+            {fancy &&
+              SPARKLES.map((k, i) => (
+                <i key={i} className="hx-sparkle" style={{ "--x": `${k.x}px`, "--y": `${k.y}px`, width: k.s, height: k.s, animationDelay: `calc(var(--tb) + 0.9s + ${k.d}s)` }} />
+              ))}
           </div>
-          <h2 id="hatch-title" className="hatch-dialog">
-            {talk
-              ? `${name} hatched from the EGG!${event.shiny ? " ✦" : ""}`
-              : done
-                ? ""
-                : "\u00a0"}
+        </div>
+        <div className="hx-caption" data-show={talk}>
+          <h2 id="hatch-title" className="hx-title">
+            {talk ? (
+              <>
+                {speciesLabel(event.species)} hatched from the egg!
+                {event.shiny && <Icon name="shiny" size={20} className="hx-title-shiny" />}
+              </>
+            ) : (
+              "\u00a0"
+            )}
           </h2>
+          {talk && (
+            <p className="hx-tags">
+              <span className="hx-tag">{TIERS[tier]?.label || "Common"} egg</span>
+            </p>
+          )}
         </div>
         {done && talk && event.eggMoves?.length > 0 && (
           <div className="hatch-moves">

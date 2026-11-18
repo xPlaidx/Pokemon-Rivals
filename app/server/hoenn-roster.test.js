@@ -173,17 +173,9 @@ test("a locked Hoenn trade is rejected before mutation; the same trade succeeds 
   for (const reverse of [false, true]) {
     const a = player("A", "Treecko", ["johto", "hoenn"]);
     const b = player("B", "Rattata", ["johto"]);
-    const before = JSON.stringify([a, b]);
-    assert.throws(
-      () =>
-        reverse
-          ? executeTrade(b, "B-a", a, "A-a")
-          : executeTrade(a, "A-a", b, "B-a"),
-      /B hasn't opened Hoenn/,
-    );
-    assert.equal(JSON.stringify([a, b]), before);
-    b.regionsOpen.push("hoenn");
-    executeTrade(a, "A-a", b, "B-a");
+    // Trading is allowed before a region opens: B has not opened Hoenn and still receives Treecko.
+    if (reverse) executeTrade(b, "B-a", a, "A-a");
+    else executeTrade(a, "A-a", b, "B-a");
     assert.ok(b.party.some((c) => c.species === "Treecko"));
     assert.ok(b.pokedex.caught.includes("treecko"));
   }

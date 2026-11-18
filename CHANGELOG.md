@@ -1,3 +1,12 @@
+## Beta 0.1.82 (Nov 18, 2026)
+
+- Egg hatching rebuilt as one smooth animation (settle, wobble, cracks, split shell with bloom and rings, silhouette reveal); rarer eggs build longer and the sun rays fade in smoothly.
+- Shiny hatches get a gold bloom, rings, a burst of twinkling stars and a glow; the caption now reads “X hatched from the egg!” with the standard shiny icon.
+- Trading for Pokémon from an unopened region is allowed; they register in the Pokédex and wait in the collection.
+- Bolder circled checkmarks on reward, catch, idle and What’s Changed screens.
+- Region partner reveal keeps its true (or shiny) colours; blue circle removed from the Poké Ball animation.
+- Badge chip spreads badges evenly when a region has no level cap.
+
 ## Beta 0.1.81 (Nov 18, 2026)
 
 - Shiny odds rebalanced: base 1 in 4,096, a full chain ends at 1 in 200, each Shiny Charm doubles the odds, capped at 1 in 25. Chosen partners can now be shiny.

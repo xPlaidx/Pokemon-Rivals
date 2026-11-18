@@ -4496,9 +4496,11 @@ function App() {
             onChoose={(starter) =>
               run(async () => {
                 const region = offeredRegion;
-                setP(await api("region/open", { region, starter }));
+                const had = new Set((p.party || []).map((c) => c.id));
+                const next = await api("region/open", { region, starter });
+                setP(next);
                 // The popup stays up to show the new partner joining; onFinish takes the player there.
-                setRegionReveal({ region, starter });
+                setRegionReveal({ region, starter, shiny: !!next.party?.find((c) => !had.has(c.id) && c.species === starter)?.shiny });
               })
             }
             onFinish={() => {

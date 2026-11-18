@@ -43,11 +43,11 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
     // The Shiny Dex opens with the first Shiny Charm.
     shinyDexOpen = hasShinyCharm(player),
     showShiny = shinyDexOpen && shinyMode;
-  const s = entries.find((s) => s.id === selected && speciesAvailable(player, s.name)),
+  const s = entries.find((s) => s.id === selected && (speciesAvailable(player, s.name) || seen.has(s.id))),
     info = s && dexData.entries[s.id];
   if (s) {
     const owned = caught.has(s.id),
-      known = (region !== "all" && regionalDex(region).includes(s.id) ? regionalDex(region).map(id=>entries.find(e=>e.id===id)) : entries).filter((e) => e && seen.has(e.id) && speciesAvailable(player, e.name)),
+      known = (region !== "all" && regionalDex(region).includes(s.id) ? regionalDex(region).map(id=>entries.find(e=>e.id===id)) : entries).filter((e) => e && seen.has(e.id)),
       index = known.findIndex((e) => e.id === s.id);
     // Where it is found: Kanto's places, plus Johto's once Johto is open.
     const habitats = openRegionsOf(player).flatMap((r) => areasOf(r)).filter((a) =>
@@ -252,7 +252,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
   const johtoOpen = regionOpen(player, "johto");
   const pool = regional
     ? regional.map((id) => entries.find((e) => e.id === id)).filter(Boolean)
-    : entries.filter((e) => speciesAvailable(player, e.name) && (KANTO_DEX_IDS.has(e.id) || seen.has(e.id) || (johtoOpen && regionalDex("johto").includes(e.id)) || isHoennNative(e.name)));
+    : entries.filter((e) => (speciesAvailable(player, e.name) || seen.has(e.id)) && (KANTO_DEX_IDS.has(e.id) || seen.has(e.id) || (johtoOpen && regionalDex("johto").includes(e.id)) || isHoennNative(e.name)));
   const list = pool;
   const regionName = shownRegion === "all" ? (openRegions.length > 1 ? "National" : "") : shownRegion[0].toUpperCase() + shownRegion.slice(1),
     dexTitle = `${regionName ? regionName + " " : ""}${showShiny ? "Shiny Dex" : "Pokédex"}`;

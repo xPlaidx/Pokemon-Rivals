@@ -2,6 +2,14 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.82", items: [
+    "Egg hatching is rebuilt as one smooth animation. The egg settles, wobbles harder as cracks spread and light gathers, then splits into two halves with a bloom of light, shockwave rings and shell shards before the Pokémon springs out of a white silhouette. Rarer eggs build for longer, and their sun rays now fade in smoothly instead of popping in.",
+    "A shiny hatch is unmistakable: a gold bloom and rings, a burst of twinkling gold stars and a gold glow, with the shiny icon on the caption. The caption now reads \u201cX hatched from the egg!\u201d with the egg\u2019s rarity.",
+    "You can now trade for Pokémon from a region you have not opened yet. They register in your Pokédex and wait in your collection, and the Pokédex lists species you have seen even before their region opens.",
+    "The circled checkmark on reward, catch, idle expedition and What\u2019s Changed screens is bolder and easier to see.",
+    "The partner you pick when a new region opens keeps its real colours in the reveal (it looked washed out), shows its shiny colours when shiny, and the stray blue circle on the Poké Ball is gone.",
+    "On the location screen, the badge chip spreads the badges evenly across the chip when a region has no level cap."
+  ] },
   { version: "0.1.81", items: [
     "Shiny odds are rebalanced. The base chance is now 1 in 4,096, a full 40-catch chain ends at 1 in 200, every Shiny Charm doubles your odds, and the best possible chance is capped at 1 in 25. Partners you choose now roll for shiny like any other Pokémon.",
     "Four Shiny Charms exist: one for completing each Pokédex and one for becoming a Grand Champion. All four make shiny odds 16 times higher.",

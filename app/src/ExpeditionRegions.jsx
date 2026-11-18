@@ -142,7 +142,7 @@ function BadgeCase({ player, region = "kanto" }) {
     have = (player?.badges || []).filter((id) => all.some((b) => b.id === id)),
     cap = levelCapIn(player, region);
   return (
-    <section className="badge-case" aria-label={`Gym badges, ${have.length} of ${all.length}`}>
+    <section className={`badge-case${cap < 100 ? "" : " no-cap"}`} aria-label={`Gym badges, ${have.length} of ${all.length}`}>
       <span className="badge-icons">
         {all.map((b) => (
           <BadgeIcon key={b.id} id={b.id} earned={have.includes(b.id)} size={26} />

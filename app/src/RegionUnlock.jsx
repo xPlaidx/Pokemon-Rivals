@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Sprite, BadgeIcon } from "./art";
 import { SwipePage } from "./ui";
+import { Celebrate } from "./premium";
 import { REGION_STARTERS, PREVIOUS_REGION, levelCapIn, regionBadges } from "../shared/region-progress.js";
 
 const cap1 = (s) => s[0].toUpperCase() + s.slice(1);
@@ -118,12 +119,12 @@ export default function RegionUnlock({ player, region = "johto", busy, revealed,
         )}
         {shown === 2 && revealed && (
           <div className="region-reveal" style={{ "--type": TYPE_COLOR[info] || "var(--accent)" }}>
+            {revealed.shiny && <Celebrate kind="shiny" />}
             <div className="confetti" aria-hidden="true">{confetti}</div>
             <div className="reveal-stage" aria-hidden="true">
               <span className="reveal-ball"><i /></span>
               <span className="reveal-flash" />
-              <span className="reveal-ring" />
-              <span className="reveal-mon"><Sprite species={revealed.starter} size={150} /></span>
+                            <span className="reveal-mon"><Sprite species={revealed.starter} shiny={!!revealed.shiny} size={150} /></span>
             </div>
             <h2 id="region-unlock-title" className="reveal-title">{revealed.starter} joined your team!</h2>
             <p className="reveal-meta"><span className="reveal-chip">{info}</span> Lv. 5 partner</p>
