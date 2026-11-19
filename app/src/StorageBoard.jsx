@@ -1,3 +1,4 @@
+import FavoriteMark from "./FavoriteMark";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Sprite, Icon, ShinyMark } from "./art";
@@ -196,11 +197,12 @@ export default function StorageBoard({
                 data-storage-zone="party"
                 data-storage-index={i}
                 className={`${selected === c.id ? "selected" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("party", i)}`}
-                aria-label={`Select party ${c.species}`}
+                aria-label={`Select party ${c.species}${c.favorite ? ", favorite" : ""}`}
                 aria-pressed={selected === c.id}
                 aria-describedby="storage-instructions"
               >
                 <Sprite species={c.species} shiny={c.shiny} size={52} />
+                {c.favorite && <FavoriteMark />}
                 <small>Lv. {c.level}</small>
               </button>
             ) : (
@@ -318,11 +320,12 @@ export default function StorageBoard({
                 className={`box-slot ${!releasing && selected === c.id ? "selected" : ""}${releasing && picked.has(c.id) ? " release-picked" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("box", index)}`}
                 data-storage-zone="box"
                 data-storage-index={index}
-                aria-label={`${c.species}, level ${c.level}, stored${releasing ? (picked.has(c.id) ? ", picked to release" : ", tap to pick") : ""}`}
+                aria-label={`${c.species}, level ${c.level}, stored${c.favorite ? ", favorite" : ""}${releasing ? (picked.has(c.id) ? ", picked to release" : ", tap to pick") : ""}`}
                 aria-pressed={releasing ? picked.has(c.id) : selected === c.id}
                 aria-describedby="storage-instructions"
               >
                 <Sprite species={c.species} shiny={c.shiny} size={52} />
+                {c.favorite && <FavoriteMark />}
                 <small>
                   Lv. {c.level}
                   {c.shiny && <> <ShinyMark /></>}

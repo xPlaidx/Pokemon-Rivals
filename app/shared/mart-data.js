@@ -117,6 +117,7 @@ const stones = [
   "linking_cord",
 ];
 export const MART = {
+  escaperope: { section: "travel", price: 500 },
   punchingbag: { section: "vitamins", price: 20000, project: "evreset" },
   // Rivals availability/prices for Hoenn items not sold in the cartridge.
   beautytreat: {

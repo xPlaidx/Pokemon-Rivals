@@ -14,6 +14,7 @@ import { ItemIcon } from "./item-art";
 import { sound } from "./polish";
 const KIND_ORDER = [
   "ball",
+  "travel",
   "battle",
   "healing",
   "held",
@@ -46,6 +47,7 @@ export default function ItemsBag({
   onEquip,
   onCandy,
   onHeal,
+  onRecall,
   onGive,
   onTeach,
   onShop,
@@ -192,6 +194,7 @@ export default function ItemsBag({
       onGive(id);
       return;
     }
+    if (id === "escaperope") { onRecall?.(); return; }
     // Whole-party items (Center Voucher, Sacred Ash) need no target.
     if (HEAL_ITEMS[id]?.party) {
       onHeal?.(undefined, id);
@@ -216,7 +219,7 @@ export default function ItemsBag({
           label:
             ITEMS[id].kind === "held" ? "Give" : teaches(id) ? "Teach" : "Use",
           disabled:
-            busy ||
+            busy || (id === "escaperope" && !p.idleExpedition) ||
             (ITEMS[id].kind === "held" &&
               recipient &&
               (idleReserved(p, recipient.id) || !p.items?.[id])) ||

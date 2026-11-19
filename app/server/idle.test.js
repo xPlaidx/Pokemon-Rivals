@@ -104,7 +104,7 @@ test("idle caps at 24, uses fixed seeds, and settles rewards once across both en
   acknowledgeIdle(p, "qa-session");
   assert.equal(p.idleSummary.acknowledged, true);
 });
-test("a full idle party faint settles at its encounter time before the deadline, once in both engines", () => {
+test("a fainted idle party stays away until the four-hour deadline in both engines", () => {
   for (const [label, runtime] of [["guest", engine], ["account", { Battle: online.Battle, dex: online.Dex.mod("gen3") }]]) {
     const p = player(5);
     Object.assign(p.party[0], { species: "Magikarp", moves: ["splash"] });
@@ -113,10 +113,15 @@ test("a full idle party faint settles at its encounter time before the deadline,
     const before = clone(p);
     assert.equal(settleIdle(p, runtime, 100 + IDLE_INTERVAL - 1), false);
     assert.deepEqual(p, before);
-    assert.equal(settleIdle(p, runtime, 100 + IDLE_INTERVAL), true);
+    assert.equal(settleIdle(p, runtime, 100 + IDLE_INTERVAL), false);
+    assert.equal(idleView(p, runtime, 100 + IDLE_INTERVAL).party[0].hp, 0);
+    assert.ok(p.idleExpedition);
+    assert.equal(settleIdle(p, runtime, 100 + IDLE_DURATION - 1), false);
+    assert.equal(settleIdle(p, runtime, 100 + IDLE_DURATION), true);
     assert.equal(p.idleExpedition, null);
     assert.equal(p.idleSummary.reason, "Party fainted");
-    assert.equal(p.idleSummary.endedAt, 100 + IDLE_INTERVAL);
+    assert.equal(p.idleSummary.endedAt, 100 + IDLE_DURATION);
+    assert.equal(p.idleSummary.stoppedAt, 100 + IDLE_INTERVAL);
     assert.equal(p.idleSummary.encounters.length, 1);
     assert.equal(p.idleSummary.acknowledged, false);
     const settled = clone(p);
@@ -135,7 +140,7 @@ test("a standing team with no balls keeps its timer and unclaimed progress", () 
   assert.equal(progress.encounters.length, 3);
   assert.ok(progress.party.some((c) => c.hp > 0));
 });
-test("Guest refresh and reload persist an early wipe and keep its summary unclaimed", () => {
+test("Guest refresh and reload keep a fainted expedition away until its deadline", () => {
   const map = new Map();
   const storage = { getItem: (k) => map.get(k) || null, setItem: (k, v) => map.set(k, v) };
   const client = createGuestClient(storage);
@@ -151,12 +156,11 @@ test("Guest refresh and reload persist an early wipe and keep its summary unclai
   s.endsAt -= IDLE_INTERVAL + 1;
   storage.setItem(GUEST_KEY, JSON.stringify(data));
   const refreshed = client.api("me");
-  assert.equal(refreshed.idleExpedition, null);
-  assert.equal(refreshed.idleSummary.reason, "Party fainted");
-  assert.equal(refreshed.idleSummary.encounters.length, 1);
-  assert.equal(refreshed.idleSummary.acknowledged, false);
+  assert.ok(refreshed.idleExpedition);
+  assert.equal(refreshed.idleExpedition.party[0].hp, 0);
+  assert.equal(refreshed.idleSummary, undefined);
   const reloaded = createGuestClient(storage).api("me");
-  assert.deepEqual(reloaded.idleSummary, refreshed.idleSummary);
+  assert.equal(reloaded.idleExpedition.id, refreshed.idleExpedition.id);
   assert.equal(reloaded.research, refreshed.research);
 });
 test("elapsed idle results remain stable after a tracking change and do not grant rewards until settlement", () => {
@@ -182,12 +186,14 @@ test("elapsed idle results remain stable after a tracking change and do not gran
     idleView(p, engine, elapsed).encounters,
     progress.encounters,
   );
-  settleIdle(p, engine, elapsed, "Location changed");
+  assert.equal(settleIdle(p, engine, elapsed, "Location changed"), false);
+  p.items ??= {}; p.items.escaperope = 1;
+  settleIdle(p, engine, elapsed, "Recalled");
   assert.deepEqual(p.idleSummary.encounters, progress.encounters);
   assert.equal(p.idleSummary.ballsRemaining, progress.ballsRemaining);
   assert.deepEqual(p.huntChain, { species: "Bulbasaur", count: 30 });
 });
-test("idle validates atomically, reserves balls, returns unused balls on location change and preserves active progression", () => {
+test("idle validates atomically, reserves balls, returns unused balls with an Escape Rope and preserves active progression", () => {
   const p = player();
   const before = clone(p);
   for (const body of [
@@ -205,7 +211,8 @@ test("idle validates atomically, reserves balls, returns unused balls on locatio
   assert.equal(p.great, 1);
   p.party[0].xp = 20;
   p.party[0].level = 17; // Active play progressed after the snapshot.
-  settleIdle(p, engine, 100 + IDLE_INTERVAL - 1, "Location changed");
+  p.items ??= {}; p.items.escaperope = 1;
+  settleIdle(p, engine, 100 + IDLE_INTERVAL - 1, "Recalled");
   assert.equal(p.idleSummary.encounters.length, 0);
   assert.equal(p.balls, 20);
   assert.equal(p.great, 3);
@@ -264,6 +271,7 @@ test("guest idle saves stay local and active exploration elsewhere preserves the
   assert.equal(p.idleExpedition.endsAt, end);
   client.api("flee", {});
   const unlocked = JSON.parse(storage.getItem(GUEST_KEY));
+  unlocked.player.items.escaperope = 1;
   unlocked.player.trainer.xp = trainerThreshold(20);
   unlocked.player.badges = ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth"];
   storage.setItem(GUEST_KEY, JSON.stringify(unlocked));
@@ -534,7 +542,12 @@ test("an older app that sends no team still sends everyone and locks nobody away
 test("recalling ends the expedition now, and the Pokémon are back in active play", () => {
   const p = withParty("Charmander", "Pidgey");
   startIdle(p, { region: "forest", team: ["m0"] }, 0, "s", 1);
+  const before = clone(p);
+  assert.throws(() => settleIdle(p, engine, 3 * IDLE_INTERVAL + 5, "Recalled"), /Escape Rope/);
+  assert.deepEqual(p, before);
+  p.items.escaperope = 2;
   assert.ok(settleIdle(p, engine, 3 * IDLE_INTERVAL + 5, "Recalled"));
+  assert.equal(p.items.escaperope, 1);
   assert.equal(p.idleExpedition, null);
   assert.equal(p.idleSummary.reason, "Recalled");
   assert.equal(p.idleSummary.encounters.length, 3, "what was found so far is kept");

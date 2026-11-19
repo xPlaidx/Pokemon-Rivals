@@ -17,7 +17,7 @@ import {
 } from "../shared/pokemon-growth.js";
 import { battleEnvironment } from "../shared/battle-environment.js";
 import { recordAreaEncounter } from "../shared/area-encounters.js";
-import { renamePokemon } from "../shared/pokemon-identity.js";
+import { renamePokemon, favoritePokemon } from "../shared/pokemon-identity.js";
 import { buyItem, sellItem, teachTM } from "../shared/mart.js";
 import { friendshipOf } from "../shared/friendship.js";
 import { isBallId, spendBall, ballMultiplier } from "../shared/balls.js";
@@ -497,6 +497,9 @@ export function createGuestClient(
         settleWildResult(p, entry, randomInt);
         settleTrainerResult(p, entry, randomInt);
         result = { player: details(p), battle: view(entry) };
+      } else if (path === "pokemon/favorite") {
+        favoritePokemon(p, body.id, body.favorite);
+        result = details(p);
       } else if (path === "pokemon/name") {
         if (entry && !entry.battle.ended)
           throw Error("Finish your battle before renaming Pokémon.");

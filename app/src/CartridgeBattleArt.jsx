@@ -133,9 +133,12 @@ export function drawHealth(
   const gender = /[♀♂]$/.test(name) ? "" : { M: "♂", F: "♀" }[mon.gender] || "";
   print(ctx, assets, name + gender, opponent ? 8 : 16, 3, "small", levelX);
   print(ctx, assets, levelText, levelX, 3, "small");
+  const status = ["psn", "par", "slp", "frz", "brn"].indexOf(
+    mon.status === "tox" ? "psn" : mon.status,
+  );
   if (opponent && owned) {
     // Pokédex "already caught" marker: a tiny Poké Ball at the start of the HP row.
-    const bx = 9,
+    const bx = status === -1 ? 9 : 32,
       by = 15;
     const px = (x, y, color) => {
       ctx.fillStyle = color;
@@ -158,7 +161,7 @@ export function drawHealth(
   }
   const healthX = opponent ? 24 : 32;
   const filled = hp > 0 ? Math.max(1, Math.floor((48 * hp) / mon.maxhp)) : 0;
-  tile(ctx, assets.hp, 8, 0, healthX, 16, 16);
+  if (status === -1) tile(ctx, assets.hp, 8, 0, healthX, 16, 16);
   for (let i = 0; i < 6; i++) {
     const pixels = Math.max(0, Math.min(8, filled - i * 8));
     const green = filled > 24 || pixels === 0;
@@ -166,9 +169,7 @@ export function drawHealth(
     const offset = green ? 3 : filled > 9 ? 0 : 9;
     tile(ctx, source, (offset + pixels) * 8, 0, healthX + 16 + i * 8, 16);
   }
-  const status = ["psn", "par", "slp", "frz", "brn"].indexOf(
-    mon.status === "tox" ? "psn" : mon.status,
-  );
+
   if (status !== -1)
     tile(
       ctx,
@@ -176,7 +177,7 @@ export function drawHealth(
       0,
       status * 8,
       opponent ? 8 : 16,
-      24,
+      16,
       24,
     );
   if (opponent) return;

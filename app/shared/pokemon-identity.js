@@ -39,3 +39,12 @@ export function renamePokemon(p, id, name) {
   else delete c.nickname;
   return c;
 }
+
+export function favoritePokemon(p, id, favorite) {
+  const c = p.party.find(c => c.id === id);
+  if (!c) throw Error("Choose a Pokémon you own.");
+  if (typeof favorite !== "boolean") throw Error("Choose a favorite setting.");
+  if (favorite) c.favorite = true;
+  else delete c.favorite;
+  return c;
+}

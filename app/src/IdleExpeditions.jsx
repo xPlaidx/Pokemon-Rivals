@@ -1,4 +1,5 @@
 import { SwipePage } from "./ui";
+import IdlePokemonPicker from "./IdlePokemonPicker";
 import { ITEMS, projectReady } from "../shared/items.js";
 import { ItemIcon } from "./item-art";
 import { EggArt } from "./Eggs";
@@ -30,7 +31,7 @@ function hpTone(hp, maxhp) {
   return filled > 24 ? "hp-green" : filled > 9 ? "hp-yellow" : "hp-red";
 }
 import { idleBonus, MATCH, IDLE_PARTY_MAX } from "../shared/idle-bonus.js";
-import { speciesData, speciesLabel } from "../shared/game-data.js";
+import { speciesLabel } from "../shared/game-data.js";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 // Plain-language "what does sending these Pokémon do here".
 function ExpeditionBonus({ bonus, place, count }) {
@@ -88,12 +89,8 @@ export default function IdleExpeditions({
     [ultra, setUltra] = useState(0),
     [sent, setSent] = useState([]),
     [picking, setPicking] = useState(false),
-    [find, setFind] = useState(""),
-    [page, setPage] = useState(0),
     [source, setSource] = useState("party");
   const squad = p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean);
-  const collection = [...p.party].sort((a, b) => b.level - a.level || String(a.species).localeCompare(String(b.species)));
-  const typesOf = (c) => speciesData(c.species)?.types || [];
   const idleTip = useTip("idle", { ready: !!startRegion });
   const panel = useRef(null);
   const session = p.idleExpedition,
@@ -116,7 +113,6 @@ export default function IdleExpeditions({
       setBalls(Math.min(10, p.balls));
       setGreat(0);
       setUltra(0);
-      setFind("");
     }
   }, [startRegion]);
   useEffect(() => {
@@ -352,7 +348,7 @@ export default function IdleExpeditions({
                     : session
                       ? "Progress Summary"
                       : summary?.reason === "Party fainted"
-                        ? "Expedition ended early"
+                        ? "Expedition complete"
                         : "Success!"}
               </h2>
               {startRegion && !picking && (
@@ -377,7 +373,7 @@ export default function IdleExpeditions({
                       title="Idle expeditions"
                       points={[
                         "Your Expedition Party explores on its own for 4 hours, battling wild Pokémon and catching some with the balls you bring.",
-                        "They are away from active play until they return, or until you recall them early.",
+                        "They stay away for four hours, even if they faint. Use an Escape Rope to bring them home early.",
                         "Types that suit the place earn bonus EXP and other perks.",
                         "Come back to see what they found.",
                       ]}
@@ -390,7 +386,6 @@ export default function IdleExpeditions({
                     {[["party", "Party"], ["collection", "Collection"]].map(([id, label]) => (
                       <button key={id} type="button" role="tab" aria-selected={source === id} className={source === id ? "on" : ""} onClick={() => {
                           setSource(id);
-                          setPage(0);
                         }}>
                         {label}
                       </button>
@@ -409,76 +404,14 @@ export default function IdleExpeditions({
                     })}
                   </div>
                   <ExpeditionBonus bonus={bonus} place={areaFor(plannedId)?.name} count={sent.length} />
-                  {(source === "party" ? squad : collection).length > 9 && (
-                    <input
-                      type="search"
-                      className="ix-find"
-                      placeholder="Find by name or type"
-                      value={find}
-                      onChange={(e) => {
-                        setFind(e.target.value);
-                        setPage(0);
-                      }}
-                    />
-                  )}
-                  {(() => {
-                    const PAGE = 9,
-                      q = find.trim().toLowerCase(),
-                      fits = (c) => typesOf(c).some((t) => bonus.favored.includes(t)),
-                      list = [...(source === "party" ? squad : collection)]
-                        .filter((c) => !q || [c.nickname, c.species, ...typesOf(c)].some((t) => String(t || "").toLowerCase().includes(q)))
-                        .sort((x, y) => Number(fits(y)) - Number(fits(x))),
-                      pages = Math.max(1, Math.ceil(list.length / PAGE)),
-                      at = Math.min(page, pages - 1);
-                    return (
-                      <>
-                        <ul className="ix-grid">
-                          {list.slice(at * PAGE, (at + 1) * PAGE).map((c) => {
-                            const on = sent.includes(c.id),
-                              types = typesOf(c);
-                            return (
-                              <li key={c.id}>
-                                <button
-                                  type="button"
-                                  className={`ix-mon${on ? " on" : ""}`}
-                                  aria-pressed={on}
-                                  disabled={!on && sent.length >= IDLE_PARTY_MAX}
-                                  onClick={() => setSent((now) => (on ? now.filter((x) => x !== c.id) : now.length >= IDLE_PARTY_MAX ? now : [...now, c.id]))}
-                                >
-                                  <Sprite species={c.species} shiny={c.shiny} size={52} />
-                                  <strong>{c.nickname || speciesLabel(c.species)}</strong>
-                                  <small>Lv. {c.level}</small>
-                                  <span className="type-list">
-                                    {types.map((t) => (
-                                      <span className={`type ${t.toLowerCase()}`} key={t}>{t}</span>
-                                    ))}
-                                  </span>
-                                  {fits(c) && <em className="ix-fit">Good fit</em>}
-                                  {on && (
-                                    <span className="ix-check" aria-hidden="true">
-                                      <Icon name="check" size={14} />
-                                    </span>
-                                  )}
-                                </button>
-                              </li>
-                            );
-                          })}
-                          {!list.length && <li className="ix-none">No Pokémon match.</li>}
-                        </ul>
-                        {pages > 1 && (
-                          <div className="ix-pager">
-                            <button type="button" aria-label="Previous page" disabled={at === 0} onClick={() => setPage(at - 1)}>
-                              <Icon name="back" size={18} />
-                            </button>
-                            <span>Page {at + 1} of {pages}</span>
-                            <button type="button" aria-label="Next page" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>
-                              <Icon name="chevron" size={18} />
-                            </button>
-                          </div>
-                        )}
-                      </>
-                    );
-                  })()}
+                  <IdlePokemonPicker
+                    player={p}
+                    source={source}
+                    selected={sent}
+                    favored={bonus.favored}
+                    busy={busy}
+                    onToggle={(id) => setSent(now => now.includes(id) ? now.filter(x => x !== id) : now.length >= IDLE_PARTY_MAX ? now : [...now, id])}
+                  />
                   <button className="btn primary" onClick={() => setPicking(false)}>
                     Done{sent.length ? ` · ${sent.length}/${IDLE_PARTY_MAX} selected` : ""}
                   </button>
@@ -677,8 +610,8 @@ export default function IdleExpeditions({
                     </p>
                   )}
                   {session && onRecall && (
-                    <button className="btn secondary" disabled={busy} onClick={onRecall}>
-                      Recall team now
+                    <button className="btn secondary" disabled={busy || !(p.items?.escaperope > 0)} onClick={onRecall}>
+                      <ItemIcon id="escaperope" size={22} /> Use Escape Rope
                     </button>
                   )}
                   {session && p.simulated && (

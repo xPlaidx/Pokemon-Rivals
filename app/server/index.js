@@ -19,7 +19,7 @@ import {
 } from "../shared/pokemon-growth.js";
 import { battleEnvironment } from "../shared/battle-environment.js";
 import { recordAreaEncounter } from "../shared/area-encounters.js";
-import { renamePokemon } from "../shared/pokemon-identity.js";
+import { renamePokemon, favoritePokemon } from "../shared/pokemon-identity.js";
 import { buyItem, sellItem, teachTM } from "../shared/mart.js";
 import { friendshipOf } from "../shared/friendship.js";
 import { tradeBlock, tradeCard, executeTrade } from "../shared/trades.js";
@@ -1006,6 +1006,15 @@ app.post("/api/items/use", (req, res) => {
     fail(res, 400, error.message);
   }
 });
+app.post("/api/pokemon/favorite", (req, res) => {
+  try {
+    favoritePokemon(req.p, req.body.id, req.body.favorite);
+    save(req.p);
+    res.json(player(req.p));
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
 app.post("/api/pokemon/name", (req, res) => {
   try {
     if (activeBattle(req.p.name) && !activeBattle(req.p.name).ended)
@@ -1724,8 +1733,8 @@ app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: "Something went wrong. Please try again." });
 });
-// Check active expeditions for a party wipe as well as timer completion, even
-// with no connected clients. load() also recovers results after restart.
+// Return teams at the four-hour deadline, even with no connected clients.
+// A fainted team remains away until then; load() recovers results after restart.
 function finishDueIdle() {
   for (const row of db
     .prepare(

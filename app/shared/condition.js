@@ -136,7 +136,7 @@ export function battleTeam(p, now, dex, region = null) {
   // Pokémon on an idle expedition are away: they cannot be used in active play until they are back.
   const team = all.filter((c) => !away.has(c.id) && !explorationBlock(p, c, region));
   if (!team.length && all.length)
-    throw Error("Your Pokémon are out on an idle expedition. Recall them from the expedition screen, or wait for them to return.");
+    throw Error("Your Pokémon are out on an idle expedition. Use an Escape Rope to bring them home early, or wait for the four-hour timer.");
   if (p.simulated) return team;
   const states = new Map(team.map((c) => [c.id, conditionNow(c, now, dex)]));
   const ready = team.filter((c) => states.get(c.id).hp > 0);

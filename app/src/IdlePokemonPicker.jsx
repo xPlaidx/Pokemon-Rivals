@@ -1,0 +1,56 @@
+import React, { useState } from "react";
+import { Sprite, Icon, ShinyMark } from "./art";
+import FavoriteMark from "./FavoriteMark";
+import { AppSelect } from "./ui";
+import { storageSlots, BOX_SIZE } from "../shared/storage.js";
+import { speciesData, speciesLabel } from "../shared/game-data.js";
+import { conditionLater } from "../shared/condition.js";
+import { IDLE_PARTY_MAX } from "../shared/idle-bonus.js";
+
+export default function IdlePokemonPicker({ player: p, source, selected, onToggle, favored = [], busy }) {
+  const [box, setBox] = useState(0);
+  const slots = storageSlots(p), boxes = slots.length / BOX_SIZE;
+  const current = Math.min(box, boxes - 1);
+  const mon = id => p.party.find(c => c.id === id);
+  const full = selected.length >= IDLE_PARTY_MAX;
+  const fits = c => speciesData(c.species).types.some(t => favored.includes(t));
+  const disabled = c => busy || (!selected.includes(c.id) && full);
+  const mark = c => <>{c.favorite && <FavoriteMark />}{selected.includes(c.id) && <span className="ix-check" aria-hidden="true"><Icon name="check" size={14} /></span>}</>;
+  if (source === "party") return (
+    <ul className="idle-picker-party" aria-label="Party Pokémon">
+      {p.teamIds.map(mon).filter(Boolean).map(c => {
+        const health = conditionLater(c.condition, Date.now());
+        return <li key={c.id}><button type="button" className="idle-picker-party-row" aria-pressed={selected.includes(c.id)} disabled={disabled(c)} onClick={() => onToggle(c.id)}>
+          <Sprite species={c.species} shiny={c.shiny} size={52} />
+          <span className="idle-picker-copy"><strong>{c.nickname || speciesLabel(c.species)} {c.shiny && <ShinyMark />}</strong>
+            <small>Lv. {c.level} · {speciesData(c.species).types.join(" / ")}</small>
+            {health && <small>HP {health.hp}/{health.maxhp}{health.status ? ` · ${health.status.toUpperCase()}` : ""}</small>}
+            {fits(c) && <em className="idle-picker-fit">Good fit</em>}
+          </span>{mark(c)}
+        </button></li>;
+      })}
+    </ul>
+  );
+  return (
+    <div className="storage-board idle-storage-picker">
+      <div className="storage-box">
+        <div className="box-toolbar">
+          <button type="button" aria-label="Previous box" onClick={() => setBox((current - 1 + boxes) % boxes)}><Icon name="back" size={18} /></button>
+          <AppSelect label="Box" hideLabel value={current} onChange={e => setBox(Number(e.target.value))}>
+            {Array.from({ length: boxes }, (_, i) => <option key={i} value={i}>{p.boxNames?.[i] || `Box ${i + 1}`}</option>)}
+          </AppSelect>
+          <button type="button" aria-label="Next box" onClick={() => setBox((current + 1) % boxes)}><Icon name="chevron" size={18} /></button>
+        </div>
+        <div className="box-grid" aria-label={p.boxNames?.[current] || `Box ${current + 1}`}>
+          {slots.slice(current * BOX_SIZE, (current + 1) * BOX_SIZE).map((id, i) => {
+            const c = mon(id);
+            return c ? <button type="button" key={i} className={`box-slot${selected.includes(c.id) ? " selected" : ""}`} aria-label={`${c.nickname || speciesLabel(c.species)}, level ${c.level}${c.favorite ? ", favorite" : ""}`} aria-pressed={selected.includes(c.id)} disabled={disabled(c)} onClick={() => onToggle(c.id)}>
+              <Sprite species={c.species} shiny={c.shiny} size={52} />
+              <small>Lv. {c.level}{c.shiny && <ShinyMark />}</small>{mark(c)}
+            </button> : <div key={i} className="box-slot empty" aria-label={`Empty box slot ${current * BOX_SIZE + i + 1}`} />;
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

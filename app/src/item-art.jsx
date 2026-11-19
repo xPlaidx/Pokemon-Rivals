@@ -1,6 +1,7 @@
 import React from "react";
 import { ITEMS } from "../shared/items.js";
 export const itemFiles = {
+  escaperope: "escape_rope",
   punchingbag: "lucky_punch", // Emerald boxing-glove art for Rivals’ training consumable.
   beautytreat: "pokeblock_case",
   seaincense: "sea_incense",

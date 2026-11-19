@@ -253,7 +253,7 @@ export default function OakLab({
               )}
             </section>
           )}
-          <h2 className="lab-section-title">Research projects</h2>
+          <h2 className="lab-section-title illustrated-objective"><Icon name="research" size={36} />Research projects</h2>
           <div className="lab-projects">
             {PROJECT_TRACKS.map((t) => {
               const list = t.ids.map((id) => visible.find((g) => g.id === id)).filter(Boolean),

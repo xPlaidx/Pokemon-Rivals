@@ -2,6 +2,15 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.12", items: [
+    "Idle expedition teams stay away for the full four hours, even if they faint or stop encountering Pokémon.",
+    "Escape Ropes can be found or bought in the Poké Mart for ₽500. Use one from the Bag or idle progress card to bring the team home early after confirmation.",
+    "Favorite individual Pokémon with the star on their details. Gold stars identify favorites in your party and boxes.",
+    "The idle party picker shows your ordered Party list and saved Collection boxes, keeping selections across tabs and boxes.",
+    "Pokémon Center, Bag and Eggs buttons have larger touch targets. Egg art is smaller and centered, and money and ticket labels match.",
+    "Status badges sit inside the HP box below the name and left of the bar. Trainer headings have more space above their cards.",
+    "Oak’s Lab has aligned info controls, matching Research Projects headings with a flask icon, and tighter project spacing."
+] },
   { version: "1.0.11", items: [
     "Encounter Method remembers your last selection for each location, including fishing rods, after battles and reopening the app.",
     "Visit Nurse Joy from the Pokémon Center button in My Pokémon to fully heal your available party for 2 expedition tickets.",

@@ -425,14 +425,26 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   fixture.close();
   await stop();
   await start();
-  // Startup sweep must persist the wipe without an authenticated player request.
+  // Startup sweep must leave a fainted team away before its deadline.
+  const waitingDb = new DatabaseSync(join(dir, "game.sqlite"));
+  const waiting = JSON.parse(waitingDb.prepare("SELECT data FROM users WHERE name=?").get("Bobby").data);
+  assert.ok(waiting.idleExpedition);
+  assert.equal(waiting.idleSummary, undefined);
+  waiting.idleExpedition.startedAt -= 14400001;
+  waiting.idleExpedition.endsAt -= 14400001;
+  const returnTime = waiting.idleExpedition.endsAt;
+  waitingDb.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(waiting), "Bobby");
+  waitingDb.close();
+  await stop();
+  await start();
+  // The due sweep returns the team, once, without an authenticated request.
   const settledDb = new DatabaseSync(join(dir, "game.sqlite"));
   const swept = JSON.parse(settledDb.prepare("SELECT data FROM users WHERE name=?").get("Bobby").data);
   settledDb.close();
   assert.equal(swept.idleExpedition, null);
   assert.equal(swept.idleSummary.reason, "Party fainted");
   assert.equal(swept.idleSummary.encounters.length, 1);
-  assert.equal(swept.idleSummary.endedAt, stored.idleExpedition.startedAt + 600000);
+  assert.equal(swept.idleSummary.endedAt, returnTime);
   assert.equal(findSession.get(expiredHash), undefined);
   assert.equal((await call("me", undefined, b)).status, 401);
   const resumed = (await call("auth", { name: "Bobby", password })).data.token;

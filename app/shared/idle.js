@@ -288,20 +288,17 @@ export function settleIdle(
 ) {
   const session = p.idleExpedition;
   if (!session) return false;
-  if (!reason && now < session.endsAt) {
-    // Preview only the elapsed encounters, using the same deterministic results
-    // shown in Party Status. Healthy teams keep their original timer and save.
-    const progress = idleView(p, { Battle, dex }, now);
-    if (!progress.party.length || progress.party.some((c) => c.hp > 0))
-      return false;
-    reason = "Party fainted";
-  }
+  if (now < session.endsAt && reason !== "Progress" && reason !== "Recalled") return false;
+  const useRope = reason === "Recalled" && now < session.endsAt;
+  if (useRope && !(p.items?.escaperope > 0)) throw Error("You need an Escape Rope to bring your team home early.");
+  if (reason === "Recalled" && !useRope) reason = null;
   checkpointIdleChain(p, now);
   const draft = copy(p),
     s = draft.idleExpedition;
   draft.momentClock = Math.min(Number.isFinite(now) ? now : Date.now(), s.endsAt);
   ensureTrainer(draft);
   ensureItems(draft);
+  if (useRope) draft.items.escaperope--;
   const lootRand = randomSource(s.seed ^ 0xa53f019d),
     initialHeld = Object.fromEntries(s.team.map((c) => [c.id, c.heldItem]));
   const count = elapsedEncounters(s, now);
@@ -563,7 +560,7 @@ export function settleIdle(
       }
       if (team.every((c) => conditions[c.id].hp <= 0)) {
         summary.reason = "Party fainted";
-        summary.endedAt = s.startedAt + (index + 1) * IDLE_INTERVAL;
+        summary.stoppedAt = s.startedAt + (index + 1) * IDLE_INTERVAL;
         break;
       }
     } finally {

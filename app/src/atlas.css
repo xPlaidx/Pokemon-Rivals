@@ -8556,6 +8556,7 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
 
 /* Trainers at a location */
 .trainer-battles { margin: 18px 0 8px; }
+.trainer-battles > .section-title-row { margin-bottom: 12px; }
 .trainer-battles h2 { margin: 0 0 4px; font-size: 1.1rem; }
 .trainer-battles > p { margin: 0 0 10px; font-size: 0.82rem; }
 .trainer-battles ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -12683,3 +12684,64 @@ html body .center-popup { box-sizing: border-box; max-height: calc(100dvh - 32px
   .center-popup > .btn.primary { grid-column: 2; }
   .center-popup > .btn.secondary { grid-column: 3; }
 }
+
+/* Favorite stars identify individual Pokémon without changing box order. */
+.pokemon-favorite-mark { display: inline-flex; align-items: center; justify-content: center; flex: none; color: #e9b63d; vertical-align: middle; }
+.pokemon-favorite-mark svg { fill: currentColor; filter: drop-shadow(0 1px 1px #0008); }
+.pokemon-name .pokemon-favorite-mark { margin-inline-start: 4px; }
+.storage-board .box-slot, .storage-board .party-slots > button { position: relative; }
+.storage-board :is(.box-slot, .party-slots > button) > .pokemon-favorite-mark { position: absolute; top: 4px; left: 4px; pointer-events: none; z-index: 1; }
+html body .pokemon-favorite-button { width: 44px; height: 44px; flex: none; }
+html body .pokemon-favorite-button[aria-pressed="true"] { color: #e9b63d; background: color-mix(in srgb, #e9b63d 16%, var(--surface)); }
+.pokemon-favorite-button[aria-pressed="true"] svg { fill: currentColor; }
+/* Slightly roomier Pokémon shortcuts, with the title kept intact on narrow screens. */
+html body .heading-shortcuts:has(> .center-badge) { flex: none; gap: 8px; margin-inline-start: auto; }
+html body .heading-shortcuts:has(> .center-badge) > .egg-badge { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 22px; }
+html body .pokemon-sticky > .section-heading:has(> .heading-shortcuts > .center-badge) { flex-wrap: wrap; column-gap: 10px; row-gap: 8px; }
+.pokemon-sticky > .section-heading:has(> .heading-shortcuts > .center-badge) .page-title { white-space: nowrap; }
+
+/* Lab headings share a scale; compact gaps keep project content together. */
+html body .oak-lab { gap: 14px; }
+html body .oak-lab .lab-intro { align-items: center; gap: 10px; }
+html body .oak-lab .lab-intro h2 { flex: 1; min-width: 0; }
+html body .oak-lab :is(.lab-intro h2, .lab-section-title) { margin: 0; font-size: clamp(1.3rem, 5.6vw, 1.8rem); line-height: 1.2; }
+.oak-lab .lab-intro .oak-portrait { flex: none; object-fit: contain; }
+html body .oak-lab .lab-intro > .info-button { flex: none; width: 44px; height: 44px; margin: 0; }
+.oak-lab .lab-section-title > svg { flex: none; color: var(--accent); }
+html body .oak-lab > .lab-next { margin: 0; padding: 14px; gap: 8px; }
+html body .oak-lab .lab-projects { gap: 16px; }
+html body .oak-lab .lab-track { margin: 0; gap: 8px; }
+html body .oak-lab .lab-track > header { gap: 10px; }
+.oak-lab .lab-track > header small { flex: none; }
+html body .oak-lab .lab-project { gap: 8px; }
+html body .oak-lab :is(.lab-next-head, .lab-project-head) { align-items: flex-start; gap: 10px; }
+html body .oak-lab .lab-next-head > div { min-width: 0; flex: 1; }
+html body .oak-lab :is(.lab-next-head, .lab-project-head) p { margin: 3px 0 0; line-height: 1.35; }
+html body .oak-lab :is(.lab-next, .lab-project) .lab-contributions { margin: 0; }
+html body .oak-lab .lab-next-count { margin: 0; }
+
+/* Header art and numeric balances share a consistent visual center and scale. */
+html body .heading-shortcuts:has(> .center-badge) > .egg-badge:not(.bag-badge):not(.center-badge) { display: grid; place-items: center; }
+html body .heading-shortcuts:has(> .center-badge) > .egg-badge .egg-art { width: 24px !important; height: 24px !important; margin: 0; transform: none; }
+:root:root body .wallet-pills > .header-pill,
+:root:root body .wallet-pills > .header-pill b,
+:root:root body .wallet-pills > .header-pill b > span { font-size: .85rem; }
+/* Expedition picks use the real box positions and a party list, without moving Pokémon. */
+.idle-picker-party { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.idle-picker-party-row { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 76px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 16px; background: var(--well); color: var(--text); text-align: left; font: inherit; }
+.idle-picker-party-row[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--well)); }
+.idle-picker-party-row > .sprite { flex: none; }
+.idle-picker-copy { display: grid; gap: 3px; flex: 1; min-width: 0; padding-right: 14px; }
+.idle-picker-copy strong { font-size: .95rem; overflow-wrap: anywhere; }
+.idle-picker-copy small { color: var(--muted); font-size: .76rem; }
+.idle-picker-fit { font-size: .7rem; color: var(--accent); font-style: normal; }
+.idle-picker-party-row .ix-check { top: 8px; right: 8px; }
+.idle-storage-picker { min-width: 0; }
+html body .idle-storage-picker .box-toolbar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
+html body .idle-storage-picker .box-toolbar > button { width: 44px; min-height: 44px; display: grid; place-items: center; }
+.idle-storage-picker .box-toolbar .app-select-field { min-width: 0; }
+html body .idle-storage-picker .box-slot { touch-action: pan-y; }
+html body .idle-storage-picker .box-slot .ix-check { top: 3px; right: 3px; width: 16px; height: 16px; }
+
+html body .home-idle-main { width: 100%; border: 0; padding: 0; background: transparent; color: inherit; text-align: left; font: inherit; display: grid; gap: 10px; }
+html body .home-idle-card > .home-idle-recall { width: 100%; min-height: 44px; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }

@@ -121,8 +121,14 @@ export const ITEMS = {
     name: "Potion",
     kind: "battle",
     heal: 20,
-    weight: 30,
+    weight: 25,
     text: "Restores 20 HP.",
+  },
+  escaperope: {
+    name: "Escape Rope",
+    kind: "travel",
+    weight: 5,
+    text: "Uses one rope to bring your idle expedition team home before its four-hour return time.",
   },
   superpotion: {
     name: "Super Potion",

@@ -107,6 +107,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import MoveCardContent from "./MoveCardContent";
 import BackpackIcon from "./BackpackIcon";
+import FavoriteMark from "./FavoriteMark";
 import { Landscape, Sprite, FitSprite, Icon, TrainerPortrait, TrainerPic, BadgeIcon, ShinyMark } from "./art";
 import "./style.css";
 import "./modern.css";
@@ -2601,6 +2602,7 @@ function App() {
                     setJournalTab(tab === "weekly" ? "weekly" : "daily");
                     setPage("research");
                   }}
+                  onIdleRecall={() => setIdleRecall(true)}
                   onIdle={() => setIdleViewRequest((n) => n + 1)}
                   onItems={() => {
                     setBagReturn(null);
@@ -2738,6 +2740,7 @@ function App() {
                       notify(`${mon?.nickname || mon?.species} learned ${ITEMS[item].name.replace(/^[TH]M\d+ /, "")}!`);
                     })
                   }
+                  onRecall={() => setIdleRecall(true)}
                   onShop={() => openMart("all", null)}
                   onHeal={(id, item, move) =>
                     run(async () =>
@@ -2982,6 +2985,7 @@ function App() {
                                   {c.nickname || speciesLabel(c.species, true)}{" "}
                                   <GenderIcon gender={c.gender} />
                                   {c.shiny && <> <ShinyMark /></>}
+                                  {c.favorite && <FavoriteMark />}
                                 </strong>
                                 <small className="party-level-row">
                                   {c.nickname ? c.species + " · " : ""}
@@ -3163,14 +3167,15 @@ function App() {
                     actions={
                       <div className="selected-hunt-controls">
                         <button
-                          className="btn ghost nickname-header-button"
-                          onClick={() => {
-                            setBagPokemon(chosen.id);
-                            setBagCategory("Use");
-                            setPage("items");
-                          }}
+                          type="button"
+                          className="icon-button pokemon-favorite-button"
+                          aria-label={chosen.favorite ? "Remove from favorites" : "Add to favorites"}
+                          aria-pressed={!!chosen.favorite}
+                          title={chosen.favorite ? "Remove from favorites" : "Add to favorites"}
+                          disabled={busy}
+                          onClick={() => run(async () => setP(await api("pokemon/favorite", { id: chosen.id, favorite: !chosen.favorite })))}
                         >
-                          Give Item
+                          <Icon name="star" size={26} />
                         </button>
                       </div>
                     }
@@ -5140,11 +5145,9 @@ function App() {
             aria-modal="true"
             aria-labelledby="idle-recall-title"
           >
-            <h2 id="idle-recall-title">End your idle expedition early?</h2>
+            <h2 id="idle-recall-title">Use an Escape Rope?</h2>
             <p>
-              Recall your team from {areaFor(p.idleExpedition?.region)?.name}?
-              This ends the expedition now. Only completed encounters count;
-              your team will stop exploring and return home.
+              Use one Escape Rope to bring your team home from {areaFor(p.idleExpedition?.region)?.name} before the four-hour timer finishes? Only completed encounters count.
             </p>
             <p>
               You keep rewards earned so far and unused balls. The expedition
@@ -5156,13 +5159,13 @@ function App() {
               </Button>
               <Button
                 variant="primary"
-                disabled={busy}
+                disabled={busy || !(p.items?.escaperope > 0)}
                 onClick={() => run(async () => {
                   setP(await api("idle/recall", {}));
                   setIdleRecall(null);
                 })}
               >
-                Recall team
+                Use Escape Rope
               </Button>
             </div>
           </SwipePage>

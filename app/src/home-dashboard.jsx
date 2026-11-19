@@ -95,7 +95,7 @@ export function IdleCountdown({ endsAt }) {
   );
 }
 
-function IdleActivity({ session, onOpen }) {
+function IdleActivity({ session, onOpen, onRecall, ropes, busy }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -112,8 +112,9 @@ function IdleActivity({ session, onOpen }) {
       ),
     );
   return (
+    <section className="panel home-idle-card home-activity-card">
     <button
-      className="panel home-idle-card home-activity-card"
+      className="home-idle-main"
       aria-label="Progress Summary"
       onClick={onOpen}
     >
@@ -147,6 +148,10 @@ function IdleActivity({ session, onOpen }) {
         )}
       </span>
     </button>
+    <button type="button" className="btn secondary home-idle-recall" disabled={busy || !ropes} onClick={onRecall}>
+      <ItemIcon id="escaperope" size={20} /> Use Escape Rope
+    </button>
+    </section>
   );
 }
 const DEFAULT_SLOTS = ["basic", "great", "candy"];
@@ -652,6 +657,7 @@ export function HomeDashboard({
   onQuests,
   onClaimQuests,
   onIdle,
+  onIdleRecall,
   onItems,
   onItem,
   onParty,
@@ -777,7 +783,7 @@ export function HomeDashboard({
     idle: (
       <>
         {p.idleExpedition && (
-          <IdleActivity session={p.idleExpedition} onOpen={onIdle} />
+          <IdleActivity session={p.idleExpedition} onOpen={onIdle} onRecall={onIdleRecall} ropes={p.items?.escaperope || 0} busy={busy} />
         )}
       </>
     ),

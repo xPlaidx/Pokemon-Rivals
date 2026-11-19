@@ -313,7 +313,8 @@ test("reserved Ultra Balls count toward capacity and infinite Simulated stacks a
     discoverItem(p, () => 0, true),
     null,
   );
-  settleIdle(p, { Battle, dex: Dex.mod("gen3") }, 1, "Location changed");
+  p.items.escaperope = 1;
+  settleIdle(p, { Battle, dex: Dex.mod("gen3") }, 1, "Recalled");
   assert.equal(p.ultra, 999);
   const sim = player();
   ensureItems(sim);
