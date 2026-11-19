@@ -52,7 +52,7 @@ function player(level = 15) {
   };
 }
 const clone = (x) => JSON.parse(JSON.stringify(x));
-test("idle is completion-only, caps at 24, uses fixed seeds, and settles rewards once across both engines", () => {
+test("idle caps at 24, uses fixed seeds, and settles rewards once across both engines", () => {
   const p = player();
   startIdle(
     p,
@@ -62,7 +62,7 @@ test("idle is completion-only, caps at 24, uses fixed seeds, and settles rewards
     1234,
   );
   const before = clone(p);
-  assert.equal(settleIdle(p, engine, 100 + IDLE_DURATION - 1), false);
+  assert.equal(settleIdle(p, engine, 100 + IDLE_INTERVAL - 1), false);
   assert.deepEqual(p, before);
   const other = clone(p);
   settleIdle(p, engine, 100 + IDLE_DURATION);
@@ -103,6 +103,61 @@ test("idle is completion-only, caps at 24, uses fixed seeds, and settles rewards
   assert.deepEqual(p, settled);
   acknowledgeIdle(p, "qa-session");
   assert.equal(p.idleSummary.acknowledged, true);
+});
+test("a full idle party faint settles at its encounter time before the deadline, once in both engines", () => {
+  for (const [label, runtime] of [["guest", engine], ["account", { Battle: online.Battle, dex: online.Dex.mod("gen3") }]]) {
+    const p = player(5);
+    Object.assign(p.party[0], { species: "Magikarp", moves: ["splash"] });
+    startIdle(p, { region: "forest", balls: 0, great: 0 }, 100, `wipe-${label}`, 1234, runtime.dex);
+    p.idleExpedition.start[p.party[0].id].hp = 1;
+    const before = clone(p);
+    assert.equal(settleIdle(p, runtime, 100 + IDLE_INTERVAL - 1), false);
+    assert.deepEqual(p, before);
+    assert.equal(settleIdle(p, runtime, 100 + IDLE_INTERVAL), true);
+    assert.equal(p.idleExpedition, null);
+    assert.equal(p.idleSummary.reason, "Party fainted");
+    assert.equal(p.idleSummary.endedAt, 100 + IDLE_INTERVAL);
+    assert.equal(p.idleSummary.encounters.length, 1);
+    assert.equal(p.idleSummary.acknowledged, false);
+    const settled = clone(p);
+    assert.equal(settleIdle(p, runtime, 100 + IDLE_DURATION), false);
+    assert.deepEqual(p, settled);
+  }
+});
+test("a standing team with no balls keeps its timer and unclaimed progress", () => {
+  const p = player(60);
+  startIdle(p, { region: "forest", balls: 0, great: 0 }, 100, "healthy-no-balls", 1234, engine.dex);
+  const before = clone(p);
+  assert.equal(settleIdle(p, engine, 100 + 3 * IDLE_INTERVAL), false);
+  assert.deepEqual(p, before);
+  const progress = idleView(p, engine, 100 + 3 * IDLE_INTERVAL);
+  assert.equal(progress.ballsRemaining, 0);
+  assert.equal(progress.encounters.length, 3);
+  assert.ok(progress.party.some((c) => c.hp > 0));
+});
+test("Guest refresh and reload persist an early wipe and keep its summary unclaimed", () => {
+  const map = new Map();
+  const storage = { getItem: (k) => map.get(k) || null, setItem: (k, v) => map.set(k, v) };
+  const client = createGuestClient(storage);
+  client.start("Bulbasaur");
+  client.api("idle/start", { region: "forest", balls: 0, great: 0 });
+  const data = JSON.parse(storage.getItem(GUEST_KEY));
+  const s = data.player.idleExpedition;
+  Object.assign(s.team[0], { species: "Magikarp", level: 5, moves: ["splash"] });
+  Object.assign(data.player.party[0], s.team[0]);
+  s.start[s.team[0].id].hp = 1;
+  s.seed = 1234;
+  s.startedAt -= IDLE_INTERVAL + 1;
+  s.endsAt -= IDLE_INTERVAL + 1;
+  storage.setItem(GUEST_KEY, JSON.stringify(data));
+  const refreshed = client.api("me");
+  assert.equal(refreshed.idleExpedition, null);
+  assert.equal(refreshed.idleSummary.reason, "Party fainted");
+  assert.equal(refreshed.idleSummary.encounters.length, 1);
+  assert.equal(refreshed.idleSummary.acknowledged, false);
+  const reloaded = createGuestClient(storage).api("me");
+  assert.deepEqual(reloaded.idleSummary, refreshed.idleSummary);
+  assert.equal(reloaded.research, refreshed.research);
 });
 test("elapsed idle results remain stable after a tracking change and do not grant rewards until settlement", () => {
   const p = player();

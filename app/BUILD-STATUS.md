@@ -722,3 +722,7 @@ Pending sprite positioning and landscape controls are prepared for release. See 
 ### Published and verified
 
 Version 1.0.7 (207) is live on GitHub and Edith, source `4a2bc0da64d2e1067f91c0e6465b69833b3e2479`. Signed IPA SHA-256 `e493ee945dfcb9c2e4c11acf471f4b633ffb991b08e05da7db80036dc4295539` matches GitHub and the Edith publisher’s staged HTTPS check. The live feed reports build 207. Four provisioned devices and all 3,866 clean web bundle files verified. All 511 clean-release tests passed. Production browser checks cover player switching, trainer send-outs with the correct 64px frame, landscape controls/scrolling and portrait restoration. Final Simulator build/install/launch passed; no native landscape interaction or physical-device claim. Matching server ZIP integrity and 3,866 dist files verified, prepared only; backend/shared rules unchanged and no backend deployed. Brown-sprite report remains unconfirmed. Next planned IPA 1.0.8 (208), check releases first.
+
+## Version 1.0.8 (208), November 19, 2026
+
+Full idle-party faint now settles immediately at its encounter timestamp, preserving once-only rewards and the unacknowledged summary. Healthy zero-ball teams keep their timer. Account sweep checks active sessions every 15 seconds. All 514 tests, production browser summary/reload check, build/Capacitor sync and Simulator build/install/launch passed. See docs/RELEASE-1.0.8.md. Account behavior requires the matching server package; no backend deployment performed. Signing/publication pending.

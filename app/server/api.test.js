@@ -403,14 +403,29 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   const stored = JSON.parse(
     fixture.prepare("SELECT data FROM users WHERE name=?").get("Bobby").data,
   );
-  stored.idleExpedition.startedAt -= 14400001;
-  stored.idleExpedition.endsAt -= 14400001;
+  // A scheduled encounter wipes this weak team with hours still on the timer.
+  const weak = { ...stored.idleExpedition.team[0], species: "Magikarp", level: 5, moves: ["splash"] };
+  stored.idleExpedition.team = [weak];
+  Object.assign(stored.party.find((c) => c.id === weak.id), weak);
+  stored.idleExpedition.start[weak.id].hp = 1;
+  stored.idleExpedition.seed = 1234;
+  stored.idleExpedition.startedAt -= 600001;
+  stored.idleExpedition.endsAt -= 600001;
+  assert.ok(stored.idleExpedition.endsAt > Date.now());
   fixture
     .prepare("UPDATE users SET data=? WHERE name=?")
     .run(JSON.stringify(stored), "Bobby");
   fixture.close();
   await stop();
   await start();
+  // Startup sweep must persist the wipe without an authenticated player request.
+  const settledDb = new DatabaseSync(join(dir, "game.sqlite"));
+  const swept = JSON.parse(settledDb.prepare("SELECT data FROM users WHERE name=?").get("Bobby").data);
+  settledDb.close();
+  assert.equal(swept.idleExpedition, null);
+  assert.equal(swept.idleSummary.reason, "Party fainted");
+  assert.equal(swept.idleSummary.encounters.length, 1);
+  assert.equal(swept.idleSummary.endedAt, stored.idleExpedition.startedAt + 600000);
   assert.equal(findSession.get(expiredHash), undefined);
   assert.equal((await call("me", undefined, b)).status, 401);
   const resumed = (await call("auth", { name: "Bobby", password })).data.token;

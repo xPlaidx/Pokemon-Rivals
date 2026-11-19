@@ -1,3 +1,7 @@
+## Version 1.0.8 (2026-11-19)
+
+- Idle Expeditions end as soon as the entire expedition party faints. Results are ready to review, and the team returns without waiting for the four-hour timer. Running out of Poké Balls alone still allows the expedition to continue.
+
 ## Version 1.0.7 (2026-11-19)
 
 - Sprite switching preserves the outgoing standing height and prevents stale animation tweens from moving the incoming Pokémon. Newly loaded trainer Pokémon receive their battle crop before send-out, preventing a padded-image fallback.

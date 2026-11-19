@@ -287,7 +287,15 @@ export function settleIdle(
   reason = null,
 ) {
   const session = p.idleExpedition;
-  if (!session || (!reason && now < session.endsAt)) return false;
+  if (!session) return false;
+  if (!reason && now < session.endsAt) {
+    // Preview only the elapsed encounters, using the same deterministic results
+    // shown in Party Status. Healthy teams keep their original timer and save.
+    const progress = idleView(p, { Battle, dex }, now);
+    if (!progress.party.length || progress.party.some((c) => c.hp > 0))
+      return false;
+    reason = "Party fainted";
+  }
   checkpointIdleChain(p, now);
   const draft = copy(p),
     s = draft.idleExpedition;

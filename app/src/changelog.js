@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.8", items: [
+    "Idle Expeditions end as soon as the entire expedition party faints. Results are ready to review, and the team returns without waiting for the four-hour timer. Running out of Poké Balls alone still allows the expedition to continue."
+  ] },
   { version: "1.0.7", items: [
     "Switching Pokémon preserves the outgoing sprite’s standing height and stops old animations from moving the incoming Pokémon away from its correct position. Later trainer Pokémon also use the correct cropped battle image.",
     "Landscape battles have four commands in one row, shortcuts underneath and an even two-by-two move grid. Bag items, Pokémon switching and item recipients use scrolling rows that fit the controls column."

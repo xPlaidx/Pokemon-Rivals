@@ -1725,13 +1725,14 @@ app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: "Something went wrong. Please try again." });
 });
-// Persist completion even with no connected clients. load() also recovers overdue sessions after restart.
+// Check active expeditions for a party wipe as well as timer completion, even
+// with no connected clients. load() also recovers results after restart.
 function finishDueIdle() {
   for (const row of db
     .prepare(
-      "SELECT name FROM users WHERE json_extract(data, '$.idleExpedition.endsAt') <= ?",
+      "SELECT name FROM users WHERE json_extract(data, '$.idleExpedition.endsAt') IS NOT NULL",
     )
-    .all(Date.now())) {
+    .all()) {
     try {
       load(row.name);
     } catch (error) {
