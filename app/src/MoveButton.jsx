@@ -127,12 +127,16 @@ export default function MoveButton({
           held.current = false;
         }}
       >
-        <strong>{m.move}</strong>
-        <span className={`type ${data.type.toLowerCase()}`}>{data.type}</span>
-        <MoveCategory category={data.category} />
-        <small>
-          PP {m.pp} / {m.maxpp}
-        </small>
+        <span className="battle-move-name">
+          <strong>{m.move}</strong>
+          <MoveCategory category={data.category} size={16} />
+        </span>
+        <span className="battle-move-meta">
+          <span className={`type ${data.type.toLowerCase()}`}>{data.type}</span>
+          <small>
+            PP {m.pp}/{m.maxpp}
+          </small>
+        </span>
       </button>
       {info &&
         createPortal(

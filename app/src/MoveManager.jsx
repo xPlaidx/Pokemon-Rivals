@@ -1,4 +1,4 @@
-import MoveCategory from "./MoveCategory";
+import MoveCategory, { MoveStats } from "./MoveCategory";
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { catalog, speciesData, speciesLabel } from "../shared/game-data.js";
@@ -69,11 +69,11 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
                     setReplace("");
                   }}
                 >
-                  <span>
-                    <strong>{m.name}</strong>
-                    <small>{detail(m)}</small>
+                  <span className="move-main">
+                    <strong>{m.name} <MoveCategory category={m.category} size={18} /></strong>
+                    <MoveStats move={m} />
                   </span>
-                  <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span><MoveCategory category={m.category} />
+                  <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
                 </button>
               );
             })}
@@ -97,11 +97,11 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
           const chosen = full && move && replace === m.id;
           const inner = (
             <>
-              <span>
-                <strong>{m.name}</strong>
-                <small>{detail(m)}</small>
+              <span className="move-main">
+                <strong>{m.name} <MoveCategory category={m.category} size={18} /></strong>
+                <MoveStats move={m} />
               </span>
-              <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span><MoveCategory category={m.category} />
+              <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
             </>
           );
           return move && full ? (
@@ -173,12 +173,12 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
   const name = pokemon.nickname || speciesLabel(pokemon.species);
   const detail = (m) => `${m.power ? `${m.power} power` : "Status move"} · ${m.pp} PP`;
   const label = (m) => (
-    <span>
+    <span className="move-main">
       <strong>
         {m.name}
-        {eggIds.has(m.id) && <EggMoveMark />}
+        {eggIds.has(m.id) && <EggMoveMark />} <MoveCategory category={m.category} size={18} />
       </strong>
-      <small>{detail(m)}</small>
+      <MoveStats move={m} />
     </span>
   );
   const infoButton = (m) => (
@@ -190,7 +190,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
     <div className="move-row" key={key}>
       <button type="button" className="move-option" {...props}>
         {label(m)}
-        <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span><MoveCategory category={m.category} />
+        <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
       </button>
       {infoButton(m)}
     </div>
@@ -230,7 +230,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
               <div className="move-row" key={m.id}>
                 <div className="move-static">
                   {label(m)}
-                  <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span><MoveCategory category={m.category} />
+                  <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
                 </div>
                 {infoButton(m)}
               </div>

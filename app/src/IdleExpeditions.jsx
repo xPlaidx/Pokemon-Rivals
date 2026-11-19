@@ -762,7 +762,7 @@ export default function IdleExpeditions({
                       )}
                       {!summary.acknowledged && !p.simulated && (
                         <p className="muted">
-                          Tapping Done fully heals your whole party.
+                          Tapping Done fully heals the Pokémon that went on this expedition.
                         </p>
                       )}
                       <button

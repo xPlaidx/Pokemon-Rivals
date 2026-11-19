@@ -391,7 +391,7 @@ test("nobody in the party recovers while an idle expedition is out, and recovery
   assert.equal(p.party[0].cond.hold, undefined);
 });
 
-test("reviewing an idle summary fully heals the party once, but not mid-battle or while another expedition is out", async () => {
+test("reviewing an idle summary fully heals the Pokémon that went, once, but not mid-battle or while another expedition is out", async () => {
   const { conditionNow } = await import("../shared/condition.js");
   const make = () => {
     const p = player(30);
@@ -418,6 +418,11 @@ test("reviewing an idle summary fully heals the party once, but not mid-battle o
   p.party[0].cond = { hp: 1, maxhp: 50, pp: {}, at: 5 };
   acknowledgeIdle(p, "heal", true); // reviewing again heals nothing more
   assert.equal(p.party[0].cond.hp, 1);
+  // A Pokémon that stayed home is not healed by the review.
+  const q = make();
+  q.party.push({ id: "stayed", species: "Rattata", level: 5, xp: 0, cond: { hp: 2, maxhp: 20, pp: {}, at: 100 } });
+  acknowledgeIdle(q, "heal", true);
+  assert.equal(q.party.find((c) => c.id === "stayed").cond.hp, 2);
 });
 
 test("a review during a battle heals the party as soon as the battle is over", async () => {

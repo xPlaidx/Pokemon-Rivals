@@ -774,8 +774,12 @@ export function settleIdle(
   Object.assign(p, draft);
   return true;
 }
-// Reviewing a finished expedition fully heals the party, once, unless a battle
-// is under way or another expedition is out.
+// Reviewing a finished expedition fully heals the Pokémon that went on it (not the rest of the party or the boxes),
+// once, unless a battle is under way or another expedition is out.
+const healWentOnExpedition = (p) => {
+  const went = new Set((p.idleSummary?.party || []).map((m) => m.id));
+  for (const c of p.party || []) if (went.has(c.id)) c.cond = undefined;
+};
 export function acknowledgeIdle(p, id, canHeal = false) {
   if (!p.idleSummary || p.idleSummary.id !== id)
     throw Error("Expedition summary not found.");
@@ -783,10 +787,10 @@ export function acknowledgeIdle(p, id, canHeal = false) {
   p.idleSummary.acknowledged = true;
   if (first && !p.idleExpedition && !p.simulated) {
     if (canHeal) {
-      healWholeParty(p);
+      healWentOnExpedition(p);
       p.idleSummary.healed = true;
     } else {
-      // Mid-battle: the full heal comes the moment the battle is over.
+      // Mid-battle: the heal comes the moment the battle is over.
       p.idleHealPending = true;
     }
   }
@@ -796,7 +800,7 @@ export function applyPendingIdleHeal(p, busy) {
   if (!p.idleHealPending || busy) return false;
   delete p.idleHealPending;
   if (p.idleExpedition || p.simulated) return false;
-  healWholeParty(p);
+  healWentOnExpedition(p);
   if (p.idleSummary) p.idleSummary.healed = true;
   return true;
 }

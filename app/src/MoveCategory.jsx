@@ -27,3 +27,15 @@ export default function MoveCategory({ category, size = 20 }) {
     </span>
   );
 }
+
+// Power, accuracy and PP as three labelled values.
+export function MoveStats({ move }) {
+  const acc = move.accuracy === true || move.accuracy == null ? "—" : `${move.accuracy}%`;
+  return (
+    <span className="move-stats">
+      <span><em>Pwr</em>{move.power || "—"}</span>
+      <span><em>Acc</em>{acc}</span>
+      <span><em>PP</em>{move.pp}</span>
+    </span>
+  );
+}

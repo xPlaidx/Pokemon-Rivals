@@ -82,7 +82,7 @@ import {
 import ResearchJournal from "./ResearchJournal";
 import { useNewness } from "./newness";
 import { catalog, speciesLabel } from "../shared/game-data.js";
-import { storageSlots } from "../shared/storage.js";
+import { storageSlots, applyParty } from "../shared/storage.js";
 import { experienceProgress } from "../shared/pokemon-growth.js";
 import { capForMon } from "../shared/region-progress.js";
 import ItemInfoHost from "./ItemInfo";
@@ -1291,10 +1291,28 @@ function App() {
     setNicknameEditing(false);
     setPage("pokemon-detail");
   }
-  async function transferStorage(plan, species) {
+  // Moving Pokémon between the party and the boxes shows at once (the same rule runs here), then the server's answer
+  // replaces it; if the server refuses, the screen goes back to how it was.
+  async function savePartyPlan(plan) {
+    const before = p;
+    if (p && !(activeBattle && !activeBattle.ended)) {
+      const guess = { ...p };
+      try {
+        applyParty(guess, plan.ids, plan.boxSlots);
+        setP(guess);
+      } catch {}
+    }
     await run(async () => {
-      setP(await api("party", plan));
+      try {
+        setP(await api("party", plan));
+      } catch (e) {
+        setP(before);
+        throw e;
+      }
     });
+  }
+  async function transferStorage(plan, species) {
+    await savePartyPlan(plan);
   }
   function reorderParty(from, to) {
     if (from === to || to < 0 || to >= team.length) return;
@@ -1939,12 +1957,10 @@ function App() {
     });
   }
   async function toggleParty(c) {
-    await run(async () => {
-      const ids = p.teamIds.includes(c.id)
-        ? p.teamIds.filter((x) => x !== c.id)
-        : [...p.teamIds, c.id];
-      setP(await api("party", { ids }));
-    });
+    const ids = p.teamIds.includes(c.id)
+      ? p.teamIds.filter((x) => x !== c.id)
+      : [...p.teamIds, c.id];
+    await savePartyPlan({ ids });
   }
   // Tapping Battle opens a popup: Party or Rental, then which 3 Pokémon to bring. `setup` says what it is for.
   const [setup, setSetup] = useState(null);
@@ -2917,6 +2933,16 @@ function App() {
                                           }}
                                         />
                                       </span>
+                                      {(() => {
+                                        // A thin EXP line right under the HP bar; grey and full at the level cap (no more EXP until the next badge).
+                                        const cap = capForMon(p, c),
+                                          capped = (cap < 100 && c.level >= cap) || c.level >= 100;
+                                        return (
+                                          <span className="party-exp-track" data-capped={capped ? "true" : undefined} aria-label={capped ? "At the level cap" : `EXP ${Math.round(experienceProgress(c))}% to the next level`}>
+                                            <i style={{ width: `${capped ? 100 : Math.round(experienceProgress(c))}%` }} />
+                                          </span>
+                                        );
+                                      })()}
                                       <small>
                                         {hp} / {maxhp} HP
                                         {downNow
@@ -2928,20 +2954,6 @@ function App() {
                                           ? ` · ${STATUS_NAMES[k.status] || k.status} for ${minutesText(k.statusMs)}`
                                           : ""}
                                       </small>
-                                    </>
-                                  );
-                                })()}
-                                {(() => {
-                                  // EXP towards the next level, or the level cap (a capped Pokémon earns nothing more).
-                                  const cap = capForMon(p, c),
-                                    capped = cap < 100 && c.level >= cap,
-                                    pct = c.level >= 100 ? 100 : Math.round(experienceProgress(c));
-                                  return (
-                                    <>
-                                      <span className="party-exp-track" data-capped={capped ? "true" : undefined}>
-                                        <i style={{ width: `${capped || c.level >= 100 ? 100 : pct}%` }} />
-                                      </span>
-                                      <small>{capped ? `Level cap (Lv. ${cap}): no more EXP until the next badge` : c.level >= 100 ? "Max level" : `EXP ${pct}% to Lv. ${c.level + 1}`}</small>
                                     </>
                                   );
                                 })()}

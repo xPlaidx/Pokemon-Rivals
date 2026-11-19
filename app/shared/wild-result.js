@@ -2,7 +2,6 @@ import { STACK_MAX } from "./stack.js";
 import { gainExperience } from "./pokemon-growth.js";
 import { capForMon } from "./region-progress.js";
 import { speciesData } from "./game-data.js";
-import { gain } from "./economy.js";
 import { awayIds, isFaintedNow } from "./condition.js";
 import { awardEVs } from "./individuals.js";
 import { awardWildResearch, breakChain } from "./trainer-actions.js";
@@ -17,7 +16,7 @@ import { afterBattlePokerus } from "./pokerus.js";
 export function awardExpeditionBonus(p, rand) {
   if (!p.encounter?.expeditionBonusPending) return;
   delete p.encounter.expeditionBonusPending;
-  gain(p, 25);
+  // (The flat +25 team EXP that used to be paid here is gone; EXP comes only from the cartridge split.)
   if (rand(4) === 0 && spendBudget(p, "items")) p.great++;
 }
 // Cartridge experience for a wild Pokémon: base experience x level / (7 x

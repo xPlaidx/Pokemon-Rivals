@@ -12370,10 +12370,35 @@ button.dex-caught-badge.is-shiny.active svg { color: #1b1200; stroke: #1b1200; }
 .quick-use-bar i { display: block; height: 100%; background: #5ed38a; border-radius: inherit; }
 
 /* EXP bar on party cards */
-.party-exp-track { display: block; height: 5px; margin: 4px 0 2px; border-radius: 999px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; }
-.party-exp-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4da3ff, #7fc4ff); }
-.party-exp-track[data-capped="true"] i { background: #8c93a3; }
+.party-exp-track { display: block; height: 3px; margin: 3px 0 0; border-radius: 999px; background: color-mix(in srgb, #4da3ff 22%, transparent); overflow: hidden; }
+.party-exp-track i { display: block; height: 100%; border-radius: inherit; background: #3d8bff; }
+.party-exp-track[data-capped="true"] i { background: #7d8596; }
+.party-exp-track + small { margin-top: 3px; }
 
 /* Area sightings: the caught ball sits right after the name, the count is pinned to the right edge */
 .area-sighting .sighting-caught { display: inline-flex; vertical-align: middle; margin-left: 6px; }
 .area-sighting .sighting-count { margin-left: auto; text-align: right; flex: none; }
+
+/* Moves screen: a name with its Physical/Special/Status icon, power / accuracy / PP underneath, the type on the right */
+.move-main { display: grid; gap: 5px; min-width: 0; text-align: left; }
+.move-main > strong { display: flex; align-items: center; gap: 6px; font-size: 1.02rem; line-height: 1.2; }
+.move-main .move-cat { margin-left: 0; }
+.move-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.8rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.move-stats em { font-style: normal; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.learned-moves .move-option, .move-pick .move-row > .move-static { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 10px 14px; text-align: left; }
+.move-pick .move-row > .move-static, .learned-moves > div:not(.move-row) { border-radius: 16px; }
+.move-row .type, .move-option .type { flex: none; min-width: 64px; text-align: center; }
+.move-info-btn { width: 44px; border-radius: 14px; }
+.moves-who { display: grid; justify-items: center; gap: 2px; margin: 4px 0 10px; }
+
+/* Battle move buttons: name and icon on one line, type and PP on the next */
+.battle-move.btn { display: grid; grid-template-columns: 1fr; justify-items: center; align-content: center; gap: 6px; min-height: 76px; padding: 10px 12px; }
+.battle-move-name { display: inline-flex; align-items: center; justify-content: center; gap: 7px; max-width: 100%; }
+.battle-move-name strong { font-size: 1rem; line-height: 1.15; overflow-wrap: anywhere; }
+.battle-move-name .move-cat { margin: 0; }
+.battle-move-meta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.battle-move-meta .type { margin: 0; }
+.battle-move-meta small { margin: 0; font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.battle-move .move-cat { margin-top: 0; }
+
+.battle-move.btn { border-radius: 22px; }

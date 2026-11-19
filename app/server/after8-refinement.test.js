@@ -33,7 +33,7 @@ test("running away gives no entry or flee XP, research, supplies, items or candy
   assert.equal(after.trainer.xp, before.trainer.xp);
   assert.equal(after.encounter, null);
 });
-test("successful expedition bonus settles once and legacy encounters do not receive it twice", () => {
+test("the expedition bonus settles once (no flat EXP any more) and legacy encounters do not receive it twice", () => {
   const p = {
     party: [{ id: "a", species: "Bulbasaur", level: 5, xp: 0 }],
     teamIds: ["a"],
@@ -41,10 +41,10 @@ test("successful expedition bonus settles once and legacy encounters do not rece
     encounter: { expeditionBonusPending: true },
   };
   awardExpeditionBonus(p, () => 0);
-  assert.equal(p.party[0].xp, 25);
+  assert.equal(p.party[0].xp, 0);
   assert.equal(p.great, 1);
   awardExpeditionBonus(p, () => 0);
-  assert.equal(p.party[0].xp, 25);
+  assert.equal(p.party[0].xp, 0);
   assert.equal(p.great, 1);
 });
 test("rods and Surf choose water; land locations use corresponding original environments", () => {

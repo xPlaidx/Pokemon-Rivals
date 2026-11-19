@@ -2,6 +2,13 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.2", items: [
+    "The flat 25 EXP that every active encounter paid your whole team is gone. EXP now comes only from the normal split, so the Pok\u00e9mon that fought earn more than the ones that sat out.",
+    "Moving Pok\u00e9mon between your party and the boxes is faster: the screen updates at once instead of waiting for the server.",
+    "Finishing an idle expedition and tapping Done now heals only the Pok\u00e9mon that went on it.",
+    "The party card EXP bar is thinner and sits right under the HP bar, with no percentage.",
+    "The Moves screen has a new layout: the Physical, Special or Status icon beside the name, Power, Accuracy and PP underneath, and the type on the right. Battle move buttons are tidier too, with the name and icon on one line and the type and PP on the next."
+  ] },
   { version: "1.0.1", items: [
     "A redesigned \u201cWhat\u2019s new\u201d and \u201cUpdate available\u201d popup: a big version badge, then each note on its own row with a topic icon, a bold headline and the detail.",
     "Using a Potion, Antidote or similar from the Bag is quicker: tap the Pok\u00e9mon in the list and it is used straight away, and the list stays open for the next one.",
