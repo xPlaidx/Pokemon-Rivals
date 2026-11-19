@@ -33,3 +33,14 @@ export function addNotice(list, notice) {
   const base = notice.tier === "toast" ? list.filter((n) => n.tier !== "toast") : list;
   return [notice, ...base];
 }
+
+export function noticeDestination(action) {
+  if (action && typeof action === "object") {
+    if (!NOTICE_PAGES.includes(action.page)) return null;
+    if (action.page === "research" && ["daily", "weekly"].includes(action.period))
+      return { page: action.page, period: action.period, goal: typeof action.goal === "string" ? action.goal : null };
+    return { page: action.page };
+  }
+  const page = actionPage(action);
+  return page ? { page } : null;
+}

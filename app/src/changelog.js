@@ -2,6 +2,13 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.10", items: [
+    "The egg badge counts waiting eggs outside incubators. Bag icons use a satchel, with an icon-only Bag button in My Pokémon.",
+    "Hunt Mode skips the initial player Pokémon send-out, keeping the wild appearance and later switch animations.",
+    "Shop from the Bag opens the Poké Mart tab directly with its normal header.",
+    "Battle move taps submit on touch release without waiting for a generated click. Holding still opens move details.",
+    "Reward notifications open the correct Daily or Weekly Journal section and scroll to the objective."
+] },
   { version: "1.0.9", items: [
     "Idle expeditions continue when you explore elsewhere. Only one idle team can be out at a time. Recalling now asks for confirmation, and completed expeditions announce their results.",
     "Punching Bag research unlocks after Vitamin Research for 4,000 RP and awards one item. Each single-use Punching Bag resets all six EVs; replacements cost ₽20,000 in the Poké Mart.",

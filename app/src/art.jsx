@@ -120,7 +120,8 @@ export const iconPaths = {
   // Poké Mart: a little shop front with an awning.
   mart: "M4 9l1.5-5h13L20 9 M4 9a2.67 2.67 0 0 0 5.33 0 2.67 2.67 0 0 0 5.34 0 2.67 2.67 0 0 0 5.33 0 M5 11.5V20h14v-8.5 M10 20v-5h4v5",
   heart: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
-  bag: "M8 6V5a4 4 0 0 1 8 0v1 M7 6h10a3 3 0 0 1 3 3v11H4V9a3 3 0 0 1 3-3 M8 12h8v5H8z M10 9h4",
+  // A satchel: strap across the top, a flap over the body and a buckle.
+  bag: "M9 7V6a3 3 0 0 1 6 0v1 M5 10c0-1.7 1.3-3 3-3h8c1.7 0 3 1.3 3 3v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z M5 11c1.6 3.2 4.4 4.6 7 4.6s5.4-1.4 7-4.6 M12 15.6V18",
   arrow: "M5 12h14 M13 6l6 6-6 6",
   ticket: "M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z M15 6v12",
   close: "m6 6 12 12 M6 18 18 6",

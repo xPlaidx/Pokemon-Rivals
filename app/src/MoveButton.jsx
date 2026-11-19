@@ -14,7 +14,8 @@ export default function MoveButton({
     timer = useRef(),
     held = useRef(false),
     start = useRef(),
-    swallowUntil = useRef(0);
+    swallowUntil = useRef(0),
+    touchClickUntil = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
     if (!info) return;
@@ -93,10 +94,17 @@ export default function MoveButton({
         onTouchMove={(e) => {
           if (e.touches[0]) move(e.touches[0]);
         }}
-        onTouchEnd={(e) => end(e.timeStamp)}
+        onTouchEnd={(e) => {
+          const origin = start.current;
+          end(e.timeStamp);
+          // Use the release directly instead of waiting for iOS's synthesized click.
+          touchClickUntil.current = performance.now() + 700;
+          if (origin && !origin.moved && !held.current && !disabled && !unavailable) onUse();
+        }}
         onTouchCancel={() => {
           clear();
           start.current = null;
+          touchClickUntil.current = performance.now() + 700;
         }}
         onPointerDown={(e) => {
           if (e.pointerType !== "touch") begin(e, e.timeStamp);
@@ -122,6 +130,7 @@ export default function MoveButton({
           inspect();
         }}
         onClick={(e) => {
+          if (e.detail !== 0 && performance.now() < touchClickUntil.current) return;
           e.currentTarget.blur();
           clear();
           if (!held.current && !unavailable) onUse();

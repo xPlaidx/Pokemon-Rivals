@@ -19,6 +19,7 @@ import coords from "./emerald-battle-coordinates.json";
 export default function Arena({
   battle,
   playIntro,
+  skipInitialSelfEntry = false,
   onIntroStarted,
   onMessage,
   onPresentationChange,
@@ -206,19 +207,23 @@ export default function Arena({
         }
         if (playIntro) onIntroStarted?.();
         this.revealed = new Set();
+        if (skipInitialSelfEntry) {
+          this.revealed.add("self");
+          ref.current.dataset.entrySelf = "ready";
+        }
         // The trainer(s) are already standing in the arena when the battle opens
         // (paint() draws them, and again whenever it redraws the field).
         this.trainerSprites = {};
         this.trainerStanding = {};
         if (this.intro && !this.reduced) {
           const kind = this.game.registry.get("battle")?.kind;
-          this.trainerStanding.self = true;
+          this.trainerStanding.self = !skipInitialSelfEntry;
           if (kind && kind !== "wild") this.trainerStanding.opponent = true;
         }
         this.paint();
         if (!this.load.isLoading()) this.reveal();
         // Cartridge opening: each trainer slides in from their own edge before anyone is sent out.
-        const slideIn = this.intro && !this.reduced ? 650 : 0;
+        const slideIn = this.intro && !this.reduced && !skipInitialSelfEntry ? 650 : 0;
         if (slideIn)
           for (const who of ["self", "opponent"]) {
             const sprite = this.trainerSprites?.[who];
@@ -235,7 +240,7 @@ export default function Arena({
         if (this.intro) {
           this.pending.push(
             { kind: "entry", target: "opponent" },
-            { kind: "entry", target: "self" },
+            ...(!skipInitialSelfEntry ? [{ kind: "entry", target: "self" }] : []),
           );
           if (slideIn)
             this.time.delayedCall(slideIn + 150, () => this.playNext());
@@ -1138,7 +1143,7 @@ export default function Arena({
       className="battle-canvas"
       ref={ref}
       data-environment={battle?.environment?.background || "tall-grass"}
-      data-entry-self={playIntro && battle?.turn === 1 ? "pending" : undefined}
+      data-entry-self={playIntro && battle?.turn === 1 && !skipInitialSelfEntry ? "pending" : undefined}
       data-entry-opponent={
         playIntro && battle?.turn === 1 ? "pending" : undefined
       }

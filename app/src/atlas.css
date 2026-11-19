@@ -12644,3 +12644,9 @@ html body .moves-modal .moves-heading-copy strong { font-size: 0.85rem; color: v
 html body .moves-modal .moves-known { padding: 10px; }
 html body .moves-modal .moves-known .move-section { margin: 0 0 8px; }
 html body .moves-modal .move-pick > .move-row > :is(.move-option, .move-static) > .move-card-copy { display: contents; }
+
+/* The Bag button in My Pokémon is just the satchel glyph, a round button like the Eggs one */
+html body .heading-shortcuts > .egg-badge.bag-badge { width: 40px; height: 40px; min-width: 40px; padding: 0; gap: 0; border-radius: 20px; }
+
+.battle-move { touch-action: manipulation; }
+.quest-card[id^="journal-goal-"] { scroll-margin-block: 100px; }

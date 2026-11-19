@@ -43,3 +43,11 @@ test("a toast replaces the last toast, cards stack newest first, and exact repea
   assert.deepEqual(q.map((n) => n.id), [4, 3, 1]);
   assert.equal(addNotice(q, card(5, "b")).length, q.length, "the same card is not added twice");
 });
+
+test("reward notice destinations preserve the exact Journal section and objective", async () => {
+  const { noticeDestination } = await import("../src/notice-rules.js");
+  for (const period of ["daily", "weekly"])
+    assert.deepEqual(noticeDestination({ page: "research", period, goal: "catch" }), { page: "research", period, goal: "catch" });
+  assert.deepEqual(noticeDestination("go:research-points"), { page: "research-points" });
+  assert.equal(noticeDestination({ page: "unknown", period: "weekly" }), null);
+});

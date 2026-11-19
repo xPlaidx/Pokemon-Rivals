@@ -1,3 +1,11 @@
+## Version 1.0.10 (2026-11-19)
+
+- The egg badge counts waiting eggs outside incubators. Bag icons use a satchel, with an icon-only Bag button in My Pokémon.
+- Hunt Mode skips the initial player Pokémon send-out, keeping the wild appearance and later switch animations.
+- Shop from the Bag opens the Poké Mart tab directly with its normal header.
+- Battle move taps submit on touch release without waiting for a generated click. Holding still opens move details.
+- Reward notifications open the correct Daily or Weekly Journal section and scroll to the objective.
+
 ## Version 1.0.9 (2026-11-19)
 
 - Idle expeditions continue when you explore elsewhere. Only one idle team can be out at a time. Recalling now asks for confirmation, and completed expeditions announce their results.

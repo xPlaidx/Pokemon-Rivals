@@ -329,6 +329,7 @@ function BattleText({ text }) {
 export default function BattleStage({
   battle,
   playIntro,
+  skipInitialSelfEntry = false,
   onIntroStarted,
   onPresentationChange,
   experienceBefore,
@@ -341,6 +342,7 @@ export default function BattleStage({
     return () => onPresentationChange(false);
   }, []);
   const intro = useRef(playIntro);
+  const skipSelfEntry = useRef(skipInitialSelfEntry);
   const latest = useRef(battle);
   latest.current = battle;
   // The foe's tray follows the show too: a ball goes dark when the Pokémon actually faints on screen.
@@ -464,6 +466,7 @@ export default function BattleStage({
               key={backdrop}
               battle={battle}
               playIntro={intro.current}
+              skipInitialSelfEntry={skipSelfEntry.current}
               onIntroStarted={() => {
                 // The entrance plays once per battle, even if the arena remounts.
                 intro.current = false;

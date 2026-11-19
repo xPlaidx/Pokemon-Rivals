@@ -5,7 +5,7 @@ import NoticeMotion from "./NoticeMotion";
 import { Sprite, Icon, TrainerPortrait } from "./art";
 import { gamePreferences } from "./game-preferences";
 import { battleLine } from "./battle-line.js";
-import { noticeTier, noticeLifetime, actionPage, addNotice, MAX_CARDS } from "./notice-rules.js";
+import { noticeTier, noticeLifetime, noticeDestination, addNotice, MAX_CARDS } from "./notice-rules.js";
 let sequence = 0;
 export function pushNotice(text, options = {}) {
   const prefs = gamePreferences(),
@@ -40,8 +40,8 @@ export function runNoticeAction(action) {
   if (action === "battle") return window.dispatchEvent(new Event("rivals:open-battle"));
   if (action === "friends") return window.dispatchEvent(new Event("rivals:open-friends"));
   if (action === "idle") return window.dispatchEvent(new Event("rivals:open-idle"));
-  const page = actionPage(action);
-  if (page) window.dispatchEvent(new CustomEvent("rivals:go", { detail: { page } }));
+  const destination = noticeDestination(action);
+  if (destination) window.dispatchEvent(new CustomEvent("rivals:go", { detail: destination }));
 }
 export const clearNotifications = () =>
   window.dispatchEvent(new Event("rivals:clear-notices"));

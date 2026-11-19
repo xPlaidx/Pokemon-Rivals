@@ -162,22 +162,20 @@ const useNow = (ms = 30000) => {
 export const eggLevel = (s) => (s.ready ? 4 : s.progress >= 0.75 ? 3 : s.progress >= 0.5 ? 2 : s.progress >= 0.25 ? 1 : 0);
 // The egg in the header's top right corner, in a circle. It follows the egg closest to hatching.
 export function EggBadge({ player: p, onOpen }) {
-  const now = useNow();
-  const list = p?.eggs?.list || [];
-  const warm = list.filter((e) => e.since != null).map((e) => ({ egg: e, s: eggStatus(e, now, eggSpeedFor(p, e)) })).sort((a, b) => b.s.progress - a.s.progress),
-    top = warm[0] || (list[0] ? { egg: list[0], s: eggStatus(list[0], now) } : null),
-    level = warm[0] ? eggLevel(warm[0].s) : 0;
+  // The badge is for eggs still waiting (not yet in an incubator); eggs that are incubating show in the incubators.
+  const waiting = (p?.eggs?.list || []).filter((e) => e.since == null),
+    top = waiting[0] || null;
   return (
     <button
       type="button"
       className="egg-badge"
       data-empty={!top}
-      data-level={level}
-      aria-label={top ? `Eggs: ${list.length}. ${TIERS[top.egg.tier].label} egg ${Math.round(top.s.progress * 100)} percent` : "Eggs"}
+      data-level={0}
+      aria-label={top ? `Eggs waiting: ${waiting.length}` : "Eggs"}
       onClick={onOpen}
     >
-      <EggArt tier={top?.egg.tier || "common"} size={22} level={level} />
-      {list.length > 0 && <span className="egg-badge-count">{list.length}</span>}
+      <EggArt tier={top?.tier || "common"} size={22} level={0} />
+      {waiting.length > 0 && <span className="egg-badge-count">{waiting.length}</span>}
     </button>
   );
 }

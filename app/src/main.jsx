@@ -329,6 +329,7 @@ function App() {
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const [journalTab, setJournalTab] = useState("daily");
+  const [journalFocus, setJournalFocus] = useState(null);
   const [shutter, setShutter] = useState("idle");
   // Shutter bars close over the current screen, the battle swaps in behind
   // them, then they open onto the arena.
@@ -672,6 +673,10 @@ function App() {
     const go = (e) => {
       const target = e.detail?.page;
       if (target === "collection") setCollectionMode("party");
+      if (target === "research") {
+        setJournalTab(e.detail?.period === "weekly" ? "weekly" : "daily");
+        setJournalFocus(e.detail?.goal ? { period: e.detail?.period === "weekly" ? "weekly" : "daily", goal: e.detail.goal } : null);
+      }
       if (target) setPage(target);
     };
     const idle = () => setIdleViewRequest((n) => n + 1);
@@ -837,21 +842,13 @@ function App() {
       // On Home (the Ready card) or in the Journal itself the player can already see it, so no notice.
       if (["home", "research"].includes(currentPage.current)) {
         /* nothing to announce */
-      } else if (fresh.length === 1)
-        notifyLater(label(fresh[0]), {
+      } else for (const entry of fresh)
+        notifyLater(label(entry), {
           title: "Research objective complete",
-          species: QUEST_SPECIES[fresh[0].goal.id],
+          species: QUEST_SPECIES[entry.goal.id],
           category: "unlock",
-          action: "go:research",
+          action: { page: "research", period: entry.period, goal: entry.goal.id },
           details: ["Claim your reward in the Journal."],
-        });
-      else if (fresh.length > 1)
-        notifyLater("", {
-          title: `${fresh.length} research objectives complete`,
-          species: QUEST_SPECIES[fresh[0].goal.id],
-          category: "unlock",
-          action: "go:research",
-          details: [...fresh.map(label), "Claim your rewards in the Journal."],
         });
     }
     seenReady.current = keys;
@@ -2229,7 +2226,6 @@ function App() {
           }}
         >
           <Icon name="bag" size={22} />
-          <span>Bag</span>
         </button>
         <EggBadge player={p} onOpen={() => setPage("eggs")} />
       </span>
@@ -2724,7 +2720,7 @@ function App() {
                       notify(`${mon?.nickname || mon?.species} learned ${ITEMS[item].name.replace(/^[TH]M\d+ /, "")}!`);
                     })
                   }
-                  onShop={() => openMart("all", "items")}
+                  onShop={() => openMart("all", null)}
                   onHeal={(id, item, move) =>
                     run(async () =>
                       setP(await api("items/heal", { id, item, move })),
@@ -2790,6 +2786,8 @@ function App() {
               {page === "research" && (
                 <ResearchJournal
                   initialTab={journalTab}
+                  focusTarget={journalFocus}
+                  onFocusHandled={() => setJournalFocus(null)}
                   freshQuests={newness.quests}
                   onQuestsSeen={newness.markQuests}
                   player={p}
@@ -3332,6 +3330,7 @@ function App() {
                         key={wildBattleSequence}
                         battle={activeBattle}
                         playIntro={battleIntro}
+                        skipInitialSelfEntry={huntMode && battle?.kind === "wild" && !friendBattle}
                         onIntroStarted={() => setBattleIntro(false)}
                         onPresentationChange={setPresenting}
                         caughtSpecies={battle?.kind === "wild" ? p.pokedex?.caught || [] : []}

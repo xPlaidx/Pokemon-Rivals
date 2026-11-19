@@ -95,8 +95,23 @@ export default function ResearchJournal({
   freshQuests = [],
   onQuestsSeen,
   initialTab = "daily",
+  focusTarget = null,
+  onFocusHandled,
 }) {
   const [tab, setTab] = useState(initialTab);
+  useEffect(() => {
+    if (focusTarget) setTab(focusTarget.period);
+  }, [focusTarget]);
+  useEffect(() => {
+    if (!focusTarget?.goal || tab !== focusTarget.period) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        document.getElementById(`journal-goal-${tab}-${focusTarget.goal}`)?.scrollIntoView({ block: "center", behavior: "instant" });
+        onFocusHandled?.();
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusTarget, tab]);
   // Quests that opened since the player last looked keep a "New" badge for
   // this visit.
   const freshNow = useRef(freshQuests);
@@ -203,6 +218,7 @@ export default function ResearchJournal({
               return (
                 <QuestCard
                   key={`${q[tab].key}-${goal.id}`}
+                  elementId={`journal-goal-${tab}-${goal.id}`}
                   art={<QuestArt id={goal.id} seed={`${tab}:${q[tab].key}`} />}
                   title={goal.title}
                   fresh={freshNow.current.includes(`${tab}:${goal.id}`)}
