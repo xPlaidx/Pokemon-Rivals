@@ -167,7 +167,10 @@ export function BagFavorites({ p, onItems, onItem, edit = false, limit = 3 }) {
   // Starred from an item's popup (bag-favorites.js); the editor below is kept for older layouts.
   const [slots, setSlots] = useState(() => readFavorites(p)),
     [customizing, setCustomizing] = useState(false);
-  useEffect(() => onFavoritesChange(() => setSlots(readFavorites(p))), [p.trainerId, p.name]);
+  useEffect(() => {
+    setSlots(readFavorites(p));
+    return onFavoritesChange(() => setSlots(readFavorites(p)));
+  }, [p.trainerId, p.name]);
   useEffect(() => {
     if (!customizing) return;
     const close = (e) => {
@@ -216,7 +219,7 @@ export function BagFavorites({ p, onItems, onItem, edit = false, limit = 3 }) {
               >
                 {icon(id)}
                 <span>{CORE[id]?.name || ITEMS[id]?.name}</span>
-                <b>×{(CORE[id]?.item ? p.items?.[CORE[id].item] : CORE[id] ? p[CORE[id].field] : p.items?.[id]) || 0}</b>
+                <b>×{(CORE[id]?.field ? p[CORE[id].field] : CORE[id]?.item ? p.items?.[CORE[id].item] : p.items?.[id]) || 0}</b>
               </button>
             ))}
           </span>

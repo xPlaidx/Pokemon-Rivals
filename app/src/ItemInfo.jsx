@@ -107,7 +107,7 @@ export default function ItemInfoHost({ player: p }) {
             type="button"
             className={`item-favorite${starred ? " is-on" : ""}`}
             aria-pressed={starred}
-            aria-label={starred ? `Remove ${info.name} from the Home Bag card` : `Show ${info.name} on the Home Bag card`}
+            aria-label={starred ? `Remove ${info.name} from favorites` : `Pin ${info.name} to favorites`}
             onClick={() => {
               toggleFavorite(p, id);
               redraw((n) => n + 1);

@@ -802,20 +802,7 @@ export function applyPendingIdleHeal(p) {
   return false;
 }
 
-// Change destination atomically, preserving the old result for review while a new timer runs.
+// Starting another destination never replaces or ends the team already away.
 export function changeIdle(p, body, engine, now = Date.now()) {
-  if (!p.idleExpedition) return startIdle(p, body, now, undefined, undefined, engine?.dex);
-  if (p.idleExpedition.region === body.region)
-    throw Error("An idle expedition is already running here.");
-  if (p.idleSummary && !p.idleSummary.acknowledged)
-    throw Error("Review your completed expedition first.");
-  const draft = copy(p);
-  settleIdle(draft, engine, now, "Location changed");
-  const summary = draft.idleSummary;
-  summary.acknowledged = true;
-  startIdle(draft, body, now, undefined, undefined, engine?.dex);
-  summary.acknowledged = false;
-  syncTrainer(draft);
-  Object.assign(p, draft);
-  return p.idleExpedition;
+  return startIdle(p, body, now, undefined, undefined, engine?.dex);
 }

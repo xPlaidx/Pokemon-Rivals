@@ -398,6 +398,13 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   assert.equal(manual.data.player.tickets, beforeWin.tickets - 1);
   assert.equal(manual.data.player.idleExpedition.endsAt, deadline);
   await call("flee", {}, again);
+  const elsewhere = await call("expedition", { region: "route-1" }, again);
+  assert.equal(elsewhere.status, 200);
+  assert.equal(elsewhere.data.player.idleExpedition.id, idle.data.idleExpedition.id);
+  assert.equal(elsewhere.data.player.idleExpedition.endsAt, deadline);
+  assert.equal(elsewhere.data.player.idleExpedition.region, "forest");
+  assert.equal((await call("idle/start", { region: "route-1", balls: 0 }, again)).status, 409);
+  await call("flee", {}, again);
   // Only test fixture state is time-shifted; clients cannot supply the clock/seed.
   const fixture = new DatabaseSync(join(dir, "game.sqlite"));
   const stored = JSON.parse(

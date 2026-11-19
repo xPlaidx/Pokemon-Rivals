@@ -1237,8 +1237,6 @@ app.post("/api/quests/encounter", (req, res) => {
     );
   try {
     const quest = validateLegendary(p, req.body.id);
-    if (p.idleExpedition && p.idleExpedition.region !== quest.area)
-      settleIdle(p, { Battle, dex }, Date.now(), "Location changed");
     consumePermit(p, req.body.id);
     p.encounter = {
       ...creature(quest.species, quest.level, shinyChanceFor(p, quest.species)),
@@ -1268,8 +1266,6 @@ app.post("/api/expedition", (req, res) => {
   } catch (error) {
     return fail(res, 400, error.message);
   }
-  if (p.idleExpedition && p.idleExpedition.region !== req.body.region)
-    settleIdle(p, { Battle, dex }, Date.now(), "Location changed");
   let found;
   try {
     found = encounterFor(req.body.region, randomInt, {

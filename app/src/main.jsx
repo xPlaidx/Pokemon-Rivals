@@ -1,3 +1,5 @@
+import { eggReceivedNotice } from "./egg-notice.js";
+import { idleCompletionNotice } from "./idle-notice.js";
 import { motionFull, setMotionFull } from "./motion";
 import { installFitTitles } from "./fit-titles";
 import { TEST_TRAINER } from "../shared/friend-activity.js";
@@ -476,7 +478,7 @@ function App() {
     [confirmReset, setConfirmReset] = useState(false),
     [detailPanel, setDetailPanel] = useState(null),
     [idleRegion, setIdleRegion] = useState(null),
-    [idleChange, setIdleChange] = useState(null),
+    [idleRecall, setIdleRecall] = useState(null),
     [settingsBack, setSettingsBack] = useState("friends"),
     [idleViewRequest, setIdleViewRequest] = useState(0),
     [lastExpeditionArea, setLastExpeditionArea] = useState(null),
@@ -672,9 +674,12 @@ function App() {
       if (target === "collection") setCollectionMode("party");
       if (target) setPage(target);
     };
+    const idle = () => setIdleViewRequest((n) => n + 1);
+    window.addEventListener("rivals:open-idle", idle);
     window.addEventListener("rivals:open-battle", open);
     window.addEventListener("rivals:go", go);
     return () => {
+      window.removeEventListener("rivals:open-idle", idle);
       window.removeEventListener("rivals:open-battle", open);
       window.removeEventListener("rivals:go", go);
     };
@@ -791,7 +796,7 @@ function App() {
     rewards.length > 0 ||
     evolutionFirst ||
     !!idleRegion ||
-    !!idleChange ||
+    !!idleRecall ||
     (!!activeBattle && !activeBattle.ended);
   useEffect(() => {
     if (inBattleFlow || !deferredNotices.current.length) return;
@@ -799,6 +804,24 @@ function App() {
     deferredNotices.current = [];
     for (const { text, options } of queue) pushNotice(text, options);
   }, [inBattleFlow, deferTick]);
+  const idleNoticesSeen = useRef(new Set());
+  useEffect(() => {
+    if (!p || inBattleFlow) return;
+    const notice = idleCompletionNotice(
+      p, guest ? (p.simulated ? "simulated" : "guest") : "account",
+      localStorage, idleNoticesSeen.current,
+    );
+    if (notice) pushNotice(notice.text, notice.options);
+  }, [p, guest, inBattleFlow]);
+  const eggsSeen = useRef(new Map());
+  useEffect(() => {
+    if (!p || inBattleFlow || p.eggs?.hatched?.length) return;
+    const notice = eggReceivedNotice(
+      p, guest ? (p.simulated ? "simulated" : "guest") : "account",
+      localStorage, eggsSeen.current,
+    );
+    if (notice) pushNotice(notice.text, notice.options);
+  }, [p, guest, inBattleFlow]);
   const seenReady = useRef(null);
   useEffect(() => {
     if (!p) {
@@ -1000,14 +1023,14 @@ function App() {
       if (e.key === "Escape") {
         setConfirm(null);
         setDetailPanel(null);
-        setIdleChange(null);
+        setIdleRecall(null);
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, []);
   useEffect(() => {
-    if (!confirm && !detailPanel && !idleChange) return;
+    if (!confirm && !detailPanel && !idleRecall) return;
     const previous = document.activeElement;
     const box = document.querySelector(".modal");
     const buttons = box?.querySelectorAll("button:not(:disabled)");
@@ -1029,7 +1052,7 @@ function App() {
       box?.removeEventListener("keydown", trap);
       previous?.focus();
     };
-  }, [confirm, detailPanel, idleChange]);
+  }, [confirm, detailPanel, idleRecall]);
   const team =
     p?.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean) ||
     [];
@@ -1277,16 +1300,15 @@ function App() {
     if (!SETTINGS_PAGES.includes(page)) setSettingsBack(page);
     setPage("account");
   }
+  useEffect(() => {
+    if (!p?.idleExpedition) setIdleRecall(null);
+  }, [p?.idleExpedition?.id]);
   function requestIdle(destination) {
-    if (
-      p.idleExpedition &&
-      areaFor(p.idleExpedition.region)?.id === areaFor(destination.region)?.id
-    ) {
-      notify("You are already on an idle expedition at this location.");
+    if (p.idleExpedition) {
+      notify("Your expedition team is already exploring. Recall them first to start another idle expedition.");
       return;
     }
-    if (p.idleExpedition) setIdleChange(destination);
-    else setIdleRegion(destination);
+    setIdleRegion(destination);
   }
   function openPokemon(c, parent = "collection") {
     setPokemonBack(typeof parent === "string" ? parent : "collection");
@@ -1518,6 +1540,29 @@ function App() {
     if (!SETTINGS_PAGES.includes(page)) setSettingsBack(page);
     setPage("battle-settings");
   };
+  function renderBattleShortcuts(compact = false) {
+    return (
+      <div className={`battle-quick-actions${compact ? " landscape-quick-actions" : ""}`}>
+        {shortcuts.map((item, index) => {
+          const [id, name, count] = item || [];
+          const ball = isBall(id);
+          return (
+            <button key={index} className="btn battle-shortcut"
+              aria-label={name || "Configure battle shortcut"} title={name || "Configure battle shortcut"}
+              disabled={busy || presenting || !!activeBattle.request?.forceSwitch ||
+                (item && (!count || (ball && (friendBattle || battle?.kind !== "wild"))))}
+              onClick={() => item
+                ? ball ? doCatch(id) : useBattleItem(id, activeBattle.self?.id)
+                : openBattleSettings()}
+            >
+              <span className="shortcut-label">{name || "Shortcut +"}</span>
+              {item ? <ItemIcon id={id} size={22} /> : <span className="shortcut-add" aria-hidden="true">+</span>}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
   function applyBattleUpdate(d) {
     setPresenting(true);
     setP(d.player);
@@ -2921,6 +2966,14 @@ function App() {
                                   {c.nickname || speciesLabel(c.species, true)}{" "}
                                   <GenderIcon gender={c.gender} />
                                   {c.shiny && <> <ShinyMark /></>}
+                                </strong>
+                                <small className="party-level-row">
+                                  {c.nickname ? c.species + " · " : ""}
+                                  {(() => {
+                                    // At the badge level cap: the level is a red pill (no more EXP until the next badge).
+                                    const cap = capForMon(p, c);
+                                    return cap < 100 && c.level >= cap ? <span className="lv-pill capped" title={`Level cap (Lv. ${cap})`}>Lv. {c.level}</span> : <span>Lv. {c.level}</span>;
+                                  })()}
                                   {c.types?.length > 0 && (
                                     <span className="type-list party-types">
                                       {c.types.map((t) => (
@@ -2930,14 +2983,6 @@ function App() {
                                       ))}
                                     </span>
                                   )}
-                                </strong>
-                                <small>
-                                  {c.nickname ? c.species + " · " : ""}
-                                  {(() => {
-                                    // At the badge level cap: the level is a red pill (no more EXP until the next badge).
-                                    const cap = capForMon(p, c);
-                                    return cap < 100 && c.level >= cap ? <span className="lv-pill capped" title={`Level cap (Lv. ${cap})`}>Lv. {c.level}</span> : <>Lv. {c.level}</>;
-                                  })()}
                                 </small>
                                 {(() => {
                                   const live = activeBattle && !activeBattle.ended ? activeBattle.party?.find((x) => x.id === c.id) : null,
@@ -3243,6 +3288,7 @@ function App() {
                     }
                   >
                     <div className="battle-heading-actions">
+                      {activeBattle && !activeBattle.ended && !activeBattle.waiting && !battleResult && !growth?.capture && renderBattleShortcuts(true)}
                     {battle?.kind === "wild" && !friendBattle && (
                       <button type="button" className="hunt-badge" {...holdTip(() => setHuntIntro(true))} onClick={() => toggleHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">
                         <ShinyMark />
@@ -3514,50 +3560,7 @@ function App() {
                                       </button>
                                     ))}
                                   </div>
-                                  {!growth?.capture && (
-                                    <div className="battle-quick-actions">
-                                      {shortcuts.map((item, index) => {
-                                        const [id, name, count] = item || [];
-                                        const ball = isBall(id);
-                                        return (
-                                          <button
-                                            key={index}
-                                            className="btn battle-shortcut"
-                                            aria-label={name || "Shortcut +"}
-                                            disabled={
-                                              busy ||
-                                              presenting ||
-                                              !!activeBattle.request?.forceSwitch ||
-                                              (item &&
-                                                (!count ||
-                                                  (ball &&
-                                                    (friendBattle ||
-                                                      battle?.kind !== "wild"))))
-                                            }
-                                            onClick={() =>
-                                              item
-                                                ? ball
-                                                  ? doCatch(id)
-                                                  : useBattleItem(
-                                                      id,
-                                                      activeBattle.self?.id,
-                                                    )
-                                                : openBattleSettings()
-                                            }
-                                          >
-                                            {item ? (
-                                              <>
-                                                {name}{" "}
-                                                <ItemIcon id={id} size={20} />
-                                              </>
-                                            ) : (
-                                              "Shortcut +"
-                                            )}
-                                          </button>
-                                        );
-                                      })}
-                                    </div>
-                                  )}
+                                  {!growth?.capture && renderBattleShortcuts()}
                                 </div>
                                 {activeBattle.request?.forceSwitch ||
                                 battleMenu === "team" ? (
@@ -4573,7 +4576,7 @@ function App() {
             busy ||
             presenting ||
             !!confirm ||
-            !!idleChange ||
+            !!idleRecall ||
             !!detailPanel ||
             !!catchSummary ||
             rewards.length > 0 ||
@@ -4591,7 +4594,7 @@ function App() {
         !confirm &&
         !detailPanel &&
         !idleRegion &&
-        !idleChange &&
+        !idleRecall &&
         (!activeBattle || activeBattle.ended) &&
         (!p.idleSummary || p.idleSummary.acknowledged) && (
           <EvolutionPopup
@@ -4618,7 +4621,7 @@ function App() {
         !confirm &&
         !detailPanel &&
         !idleRegion &&
-        !idleChange &&
+        !idleRecall &&
         (!activeBattle || activeBattle.ended) &&
         (!p.idleSummary || p.idleSummary.acknowledged) && (
           <RegionUnlock
@@ -4659,7 +4662,7 @@ function App() {
         !confirm &&
         !detailPanel &&
         !idleRegion &&
-        !idleChange &&
+        !idleRecall &&
         (!activeBattle || activeBattle.ended) &&
         (!p.idleSummary || p.idleSummary.acknowledged) && (
           <GrandChampion
@@ -4681,7 +4684,7 @@ function App() {
         !confirm &&
         !detailPanel &&
         !idleRegion &&
-        !idleChange &&
+        !idleRecall &&
         (!activeBattle || activeBattle.ended) &&
         (!p.idleSummary || p.idleSummary.acknowledged) && (
           <HatchPopup
@@ -4702,7 +4705,7 @@ function App() {
         !rewards.length &&
         !detailPanel &&
         !idleRegion &&
-        !idleChange &&
+        !idleRecall &&
         (!p?.idleSummary || p.idleSummary.acknowledged) &&
         (!activeBattle || activeBattle.ended) &&
         (!prefs.singleResultCard || page !== "battle") &&
@@ -4715,7 +4718,7 @@ function App() {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Learn a move"
-                className="panel modal detail-modal"
+                className={`panel modal detail-modal${detailPanel === "moves" ? " moves-modal" : ""}`}
               >
                 <h2>
                   {pokemon.nickname || speciesLabel(pokemon.species)} wants to learn{" "}
@@ -4947,12 +4950,12 @@ function App() {
             })
           }
           onFinish={() => run(async () => setP(await api("idle/finish", {})))}
-          onRecall={() => run(async () => setP(await api("idle/recall", {})))}
+          onRecall={() => setIdleRecall(true)}
           onAck={(id) => run(async () => setP(await api("idle/ack", { id })))}
           busy={busy}
           blocked={
             !!confirm ||
-            !!idleChange ||
+            !!idleRecall ||
             !!detailPanel ||
             !!catchSummary ||
             rewards.length > 0 ||
@@ -4970,7 +4973,7 @@ function App() {
         >
           <SwipePage
             back={() => setDetailPanel(null)}
-            className="panel modal detail-modal"
+            className={`panel modal detail-modal${detailPanel === "moves" ? " moves-modal" : ""}`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="detail-title"
@@ -5081,43 +5084,43 @@ function App() {
           </SwipePage>
         </div>
       )}
-      {idleChange && (
+      {idleRecall && (
         <div
           className="modal-backdrop"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setIdleChange(null);
+            if (e.target === e.currentTarget && !busy) setIdleRecall(null);
           }}
         >
           <SwipePage
-            back={() => setIdleChange(null)}
+            back={() => !busy && setIdleRecall(null)}
             className="panel modal"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="idle-change-title"
+            aria-labelledby="idle-recall-title"
           >
-            <h2 id="idle-change-title">End your idle expedition early?</h2>
+            <h2 id="idle-recall-title">End your idle expedition early?</h2>
             <p>
-              An idle expedition is already underway at{" "}
-              {areaFor(p.idleExpedition?.region)?.name}. Starting at{" "}
-              {areaFor(idleChange.region)?.name} will end it early and use
-              another ticket.
+              Recall your team from {areaFor(p.idleExpedition?.region)?.name}?
+              This ends the expedition now. Only completed encounters count;
+              your team will stop exploring and return home.
             </p>
             <p>
-              Only completed encounters will count. Your current expedition
-              continues until you start the new one.
+              You keep rewards earned so far and unused balls. The expedition
+              ticket is not refunded.
             </p>
             <div className="button-row">
-              <Button variant="secondary" onClick={() => setIdleChange(null)}>
+              <Button variant="secondary" disabled={busy} onClick={() => setIdleRecall(null)}>
                 Keep expedition
               </Button>
               <Button
                 variant="primary"
-                onClick={() => {
-                  setIdleRegion(idleChange);
-                  setIdleChange(null);
-                }}
+                disabled={busy}
+                onClick={() => run(async () => {
+                  setP(await api("idle/recall", {}));
+                  setIdleRecall(null);
+                })}
               >
-                Continue
+                Recall team
               </Button>
             </div>
           </SwipePage>

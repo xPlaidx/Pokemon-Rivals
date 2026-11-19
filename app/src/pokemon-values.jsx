@@ -1,4 +1,4 @@
-import MoveCategory from "./MoveCategory";
+import MoveCardContent from "./MoveCardContent";
 import { experienceNeeded } from "../shared/pokemon-growth.js";
 import { ITEMS } from "../shared/items.js";
 import { friendshipOf, friendshipMood } from "../shared/friendship.js";
@@ -270,26 +270,16 @@ export function PokemonValues({
       </div>
       <NatureLegend nature={c.nature} labels={labels} />
       <h3>Moves</h3>
-      <div className="learned-moves">
+      <div className="learned-moves detail-current-moves">
         {c.moves?.map((m) => (
           <button
             type="button"
-            className="detail-move-row"
+            className="detail-move-row move-card-surface"
             key={m.id}
             onClick={() => inspect(m)}
           >
-            <strong>{m.name}</strong>
-            <MoveCategory category={m.category} size={18} />
-            <span>
-              {[
-                m.type,
-                m.power ? `${m.power} power` : null,
-                m.accuracy === true ? "Always hits" : `${m.accuracy}% accuracy`,
-                `${m.pp} base PP`,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
+            <MoveCardContent move={m} />
+            <span className="move-card-info" aria-hidden="true"><Icon name="info" size={22} /></span>
           </button>
         ))}
       </div>

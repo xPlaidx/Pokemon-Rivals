@@ -39,6 +39,7 @@ export function runNoticeAction(action) {
   if (!action) return;
   if (action === "battle") return window.dispatchEvent(new Event("rivals:open-battle"));
   if (action === "friends") return window.dispatchEvent(new Event("rivals:open-friends"));
+  if (action === "idle") return window.dispatchEvent(new Event("rivals:open-idle"));
   const page = actionPage(action);
   if (page) window.dispatchEvent(new CustomEvent("rivals:go", { detail: { page } }));
 }

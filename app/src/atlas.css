@@ -12579,3 +12579,68 @@ html body .pokemon-row.is-away { opacity: 0.5; filter: grayscale(1); }
   html body .app.page-battle.has-battle .battle-controls .move-grid:not(.battle-switch-list):not(.battle-item-recipients) > .btn:not(.battle-move) > span { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
   html body .app.page-battle.has-battle .battle-controls .move-grid:not(.battle-switch-list):not(.battle-item-recipients) > .btn:not(.battle-move) > span small { white-space: nowrap; margin: 0; }
 }
+
+/* Party type chips share the level row, leaving names uncluttered. */
+.pokemon-name > .party-level-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.pokemon-name > .party-level-row .party-types { display: inline-flex; flex-wrap: wrap; gap: 3px; margin: 0; }
+.pokemon-name > .party-level-row .party-types .type { font-size: 0.64rem; padding: 2px 7px; line-height: 1.3; }
+
+/* Landscape: give the controls the available screen width and lift shortcuts
+   into the toolbar beside Hunt and sound. Keep portrait's labeled row. */
+.battle-heading-actions .landscape-quick-actions { display: none; }
+.battle-command-row .shortcut-add { display: none; }
+@media (orientation: landscape) and (max-height: 600px) {
+  html body .app.page-battle.has-battle { --battle-inset-left: max(8px, env(safe-area-inset-left)); --battle-inset-right: max(8px, env(safe-area-inset-right)); width: 100%; }
+  html body .app.page-battle.has-battle .main-shell { width: 100%; max-width: none; margin-inline: 0; }
+  html body .app.page-battle.has-battle main > .section-heading + .battle-layout,
+  html body .app.page-battle.has-battle .battle-layout {
+    width: 100%; min-width: 0;
+    grid-template-columns: min(calc((100dvh - 12px - env(safe-area-inset-bottom)) * 1.5), calc(100% - clamp(300px, 38vw, 420px) - 12px)) minmax(0, 1fr);
+  }
+  html body .app.page-battle.has-battle .battle-heading-actions { display: flex; align-items: center; gap: 6px; }
+  html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions { display: flex; gap: 6px; }
+  html body .app.page-battle.has-battle .battle-heading-actions :is(.battle-shortcut.btn, .hunt-badge, .battle-sound-toggle) { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; justify-content: center; align-items: center; border-radius: 50%; }
+  html body .app.page-battle.has-battle .landscape-quick-actions .shortcut-label { display: none; }
+  html body .app.page-battle.has-battle .landscape-quick-actions .shortcut-add { font-size: 1.4rem; line-height: 1; }
+  html body .app.page-battle.has-battle .battle-command-row .battle-quick-actions { display: none; }
+  html body .app.page-battle.has-battle .battle-controls.panel { margin-top: 52px; height: calc(100% - 52px); max-height: calc(100% - 52px); min-width: 0; width: 100%; }
+  html body .app.page-battle.has-battle .battle-move-name { width: 100%; min-width: 0; }
+  html body .app.page-battle.has-battle .battle-move-name strong { min-width: 0; font-size: 0.8rem; white-space: normal; overflow-wrap: normal; word-break: normal; text-align: center; }
+  html body .app.page-battle.has-battle .battle-move-name .move-cat { flex: none; }
+}
+
+/* Move summaries share the same name/category, type and labelled stat layout. */
+html body .move-card-copy { display: contents; }
+html body .move-card-heading { grid-area: name; display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; color: var(--text); font-size: 1rem; line-height: 1.25; }
+html body .move-card-heading .move-card-title { min-width: 0; font-size: inherit; color: inherit; overflow-wrap: anywhere; }
+html body .move-card-heading .move-cat { display: inline-flex; align-items: center; flex: none; margin: 0; line-height: 1; }
+html body .move-card-heading .move-cat svg { width: 18px; height: 18px; }
+html body .move-card-type.type { grid-area: type; justify-self: end; flex: none; min-width: 0; margin: 0; padding: 3px 9px; color: #172018; font-size: 0.68rem; line-height: 1.2; }
+html body :is(.move-card-surface, .moves-modal .move-row) .move-stats { grid-area: stats; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; color: var(--text); font-size: 0.8rem; }
+html body :is(.move-card-surface, .moves-modal .move-row) .move-stats > span { display: inline; white-space: nowrap; color: inherit; font-size: inherit; }
+html body :is(.move-card-surface, .moves-modal .move-row) .move-stats em { margin-right: 4px; color: var(--muted); font-size: 0.65rem; }
+html body .move-card-info { grid-area: info; display: grid; place-items: center; align-self: stretch; color: var(--accent); }
+html body .pokemon-detail-values .learned-moves > .move-card-surface {
+  display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto 28px;
+  grid-template-areas: "name type info" "stats stats info"; align-items: center; gap: 6px 10px;
+  min-height: 72px; padding: 12px; text-align: left; border-radius: 16px;
+  background: var(--well); border: 1px solid var(--line);
+}
+/* The info button belongs inside the card background, with its own touch area. */
+html body .moves-modal .move-pick > .move-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: stretch; gap: 0; margin: 0; padding: 0; overflow: hidden; background: var(--well); border: 1px solid var(--line); border-radius: 16px; }
+html body .moves-modal .move-pick > .move-row > :is(.move-option, .move-static) {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name type" "stats stats";
+  gap: 6px 8px; min-height: 72px; padding: 12px 8px 12px 12px; border: 0; border-radius: 0; background: transparent;
+}
+html body .moves-modal .move-pick .move-info-btn { width: 44px; height: auto; min-height: 44px; padding: 0; align-self: stretch; border-radius: 0; background: transparent; }
+html body .moves-modal .move-pick > .move-row:has([data-chosen="true"][data-tone="learn"]) { border-color: #5fd07a; background: color-mix(in srgb, #5fd07a 18%, var(--well)); }
+html body .moves-modal .move-pick > .move-row:has([data-chosen="true"][data-tone="forget"]) { border-color: #ff6b6b; background: color-mix(in srgb, #ff6b6b 18%, var(--well)); }
+html body .moves-modal .move-option:focus-visible, html body .moves-modal .move-info-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+html body .moves-modal .moves-heading { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 10px; margin: 0 0 14px; }
+html body .moves-modal .moves-heading > .sprite { width: 52px; height: 52px; margin: 0; }
+html body .moves-modal .moves-heading-copy { display: grid; gap: 2px; min-width: 0; }
+html body .moves-modal .moves-heading-copy h2 { margin: 0; line-height: 1.15; }
+html body .moves-modal .moves-heading-copy strong { font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
+html body .moves-modal .moves-known { padding: 10px; }
+html body .moves-modal .moves-known .move-section { margin: 0 0 8px; }
+html body .moves-modal .move-pick > .move-row > :is(.move-option, .move-static) > .move-card-copy { display: contents; }

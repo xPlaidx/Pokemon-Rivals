@@ -1,9 +1,10 @@
+import MoveCardContent from "./MoveCardContent";
 import MoveCategory, { MoveStats } from "./MoveCategory";
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { catalog, speciesData, speciesLabel } from "../shared/game-data.js";
 import { AppSelect, SwipePage } from "./ui";
-import { Sprite, Icon } from "./art";
+import { FitSprite, Icon } from "./art";
 import { eggMovesOf, baseSpeciesOf } from "../shared/eggs.js";
 import descriptions from "./move-descriptions.json";
 import { holdTip } from "./Tips";
@@ -219,16 +220,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
   const forgetMove = full && current.some((m) => m.id === forget) ? forget : "";
   const ready = !!learnMove && (!full || !!forgetMove);
   const name = pokemon.nickname || speciesLabel(pokemon.species);
-  const detail = (m) => `${m.power ? `${m.power} power` : "Status move"} · ${m.pp} PP`;
-  const label = (m) => (
-    <span className="move-main">
-      <strong>
-        {m.name}
-        {eggIds.has(m.id) && <EggMoveMark />} <MoveCategory category={m.category} size={18} />
-      </strong>
-      <MoveStats move={m} />
-    </span>
-  );
+  const label = (m) => <MoveCardContent move={m} badge={eggIds.has(m.id) ? <EggMoveMark /> : null} />;
   const infoButton = (m) => (
     <button type="button" className="move-info-btn" aria-label={`About ${m.name}`} onClick={() => setInfo(m)}>
       <Icon name="info" size={24} />
@@ -238,7 +230,6 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
     <div className="move-row" key={key}>
       <button type="button" className="move-option" {...holdTip(() => setInfo(m))} {...props}>
         {label(m)}
-        <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
       </button>
       {infoButton(m)}
     </div>
@@ -246,7 +237,11 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
   return (
     <>
       <div className="panel-heading moves-heading">
-        <h2 id="detail-title">Moves</h2>
+        <FitSprite species={pokemon.species} shiny={pokemon.shiny} size={52} pad={5} />
+        <div className="moves-heading-copy">
+          <h2 id="detail-title">Moves</h2>
+          <strong>{name}</strong>
+        </div>
         {ready ? (
           <button type="button" className="btn primary moves-learn" disabled={busy} onClick={() => setConfirm(true)}>
             Learn
@@ -256,10 +251,6 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
             <Icon name="close" />
           </button>
         )}
-      </div>
-      <div className="moves-who">
-        <Sprite species={pokemon.species} shiny={pokemon.shiny} size={72} />
-        <strong>{name}</strong>
       </div>
       <section className="moves-known" aria-label="Known moves">
         <h3 className="move-section">Known moves</h3>
@@ -278,7 +269,6 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
               <div className="move-row" key={m.id}>
                 <div className="move-static" {...holdTip(() => setInfo(m))}>
                   {label(m)}
-                  <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
                 </div>
                 {infoButton(m)}
               </div>

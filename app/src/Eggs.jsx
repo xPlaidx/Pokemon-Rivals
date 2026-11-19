@@ -177,7 +177,7 @@ export function EggBadge({ player: p, onOpen }) {
       onClick={onOpen}
     >
       <EggArt tier={top?.egg.tier || "common"} size={22} level={level} />
-      {list.length > 1 && <span className="egg-badge-count">{list.length}</span>}
+      {list.length > 0 && <span className="egg-badge-count">{list.length}</span>}
     </button>
   );
 }

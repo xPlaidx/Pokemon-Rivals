@@ -389,8 +389,6 @@ export function createGuestClient(
             "Finish your battle before starting research encounters.",
           );
         const quest = validateLegendary(p, body.id);
-        if (p.idleExpedition && p.idleExpedition.region !== quest.area)
-          settleIdle(p, { Battle, dex }, Date.now(), "Location changed");
         consumePermit(p, body.id);
         p.encounter = {
           ...creature(
@@ -524,8 +522,6 @@ export function createGuestClient(
         assertArea(body.region, body.method, p);
         assertApproach(p, body.region, body.method);
         assertTeamCanExplore(p, areaFor(body.region)?.region);
-        if (p.idleExpedition && p.idleExpedition.region !== body.region)
-          settleIdle(p, { Battle, dex }, Date.now(), "Location changed");
         const found = encounterFor(body.region, randomInt, {
           player: p,
           method: body.method,

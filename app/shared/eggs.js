@@ -330,6 +330,8 @@ export function addEgg(
     ...(nature ? { nature } : {}),
   };
   state.list.push(egg);
+  // Receipt counter catches every acquisition, even if an egg hatches before the next UI refresh.
+  state.receivedCount = (state.receivedCount || 0) + 1;
   return egg;
 }
 // An egg of a given tier (or a surprise) for a reward; null when full.

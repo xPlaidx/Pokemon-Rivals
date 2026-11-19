@@ -12,7 +12,7 @@ import { advanceAI } from "./battle.js";
 import { badgeCount, badgeCountIn, BADGES } from "./trainer-progress.js";
 import { milestoneReached, MILESTONES } from "./milestones.js";
 import { grantRewards, creditOverflow } from "./rewards.js";
-import { catalog } from "./game-data.js";
+import { catalog, speciesData } from "./game-data.js";
 import { TMS, tmId, HMS, hmId, VITAMINS } from "./mart-data.js";
 import { WHIRLPOOL_ID, WHIRLPOOL_BADGE } from "./johto-hms.js";
 import { HOENN_PROJECTS, HOENN_PROJECT_BONUS } from "./hoenn-research.js";
@@ -40,6 +40,12 @@ const evolutionItems = {
   linking_cord: "Linking Cord",
 };
 export const ITEMS = {
+  punchingbag: {
+    name: "Punching Bag",
+    kind: "growth",
+    weight: 0,
+    text: "Resets all six EVs to zero. Used up after one Pokémon uses it. Level, IVs and nature stay the same.",
+  },
   beautytreat: {
     name: "Beauty Treat",
     kind: "growth",
@@ -797,6 +803,17 @@ export const PROJECTS = [
     icon: "protein",
     text: "HP Up, Protein, Iron, Calcium, Zinc and Carbos in the Poké Mart.",
   },
+  {
+    id: "evreset",
+    name: "Punching Bag research",
+    cost: 4000,
+    level: 18,
+    dex: 30,
+    badges: 2,
+    requires: "vitamins",
+    icon: "punchingbag",
+    text: "Receive one Punching Bag to reset a Pokémon’s EVs. Unlock replacements in the Poké Mart for ₽20,000 each.",
+  },
   // Johto's research (only listed once Johto is open; each needs that many Johto badges). 17,200 RP in all.
   {
     id: "jstones",
@@ -884,7 +901,7 @@ export const PROJECT_TRACKS = [
   {
     id: "training",
     name: "Moves and training",
-    ids: ["stones", "tm1", "vitamins", "tm2", "tm3"],
+    ids: ["stones", "tm1", "vitamins", "evreset", "tm2", "tm3"],
   },
   {
     id: "johto",
@@ -974,6 +991,7 @@ export function ensureItems(p) {
 // What finishing each Oak project pays, once. Ultra Balls arrive as Great Balls
 // until the Ultra Ball research is done.
 export const PROJECT_BONUS = {
+  evreset: { items: { punchingbag: 1 } },
   shinyresearch: { great: 10, tickets: 2 },
   ...HOENN_PROJECT_BONUS,
   supplies: { great: 5, tickets: 1 },
@@ -1077,6 +1095,7 @@ export function consumeHeld(p, b) {
       c.heldItem = null;
   }
 }
+export const hasEVs = (c) => STAT_KEYS.some((stat) => (c.evs?.[stat] || 0) > 0);
 export function useGrowthItem(p, id, item = "rarecandy", quantity = 1) {
   ensureItems(p);
   const c = p.party.find((c) => c.id === id);
@@ -1088,6 +1107,23 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1) {
   )
     throw Error("You do not own that growth item.");
   if (!itemAvailable(p, item)) throw Error("Open that item’s region first.");
+  if (item === "punchingbag") {
+    if (quantity !== 1) throw Error("Use one Punching Bag at a time.");
+    if (!hasEVs(c)) throw Error("This Pokémon already has zero EVs.");
+    c.evs = Object.fromEntries(STAT_KEYS.map((stat) => [stat, 0]));
+    if (c.cond) {
+      // Match the Gen III HP formula with zero EVs. Update the stored maximum
+      // too, so later level/EV gains use the new baseline. Never revive or heal.
+      const data = speciesData(c.species), level = Math.min(100, c.level);
+      const maxhp = data.number === 292 ? 1 : Math.floor(
+        ((2 * data.baseStats.hp + (c.ivs?.hp ?? 31)) * level) / 100,
+      ) + level + 10;
+      c.cond.hp = Math.min(c.cond.hp, maxhp);
+      c.cond.maxhp = maxhp;
+    }
+    p.items[item]--;
+    return;
+  }
   if (item === "beautytreat") {
     if (quantity !== 1) throw Error("Use one Beauty Treat at a time.");
     if (c.species !== "Feebas" || (c.beauty || 0) >= 255)

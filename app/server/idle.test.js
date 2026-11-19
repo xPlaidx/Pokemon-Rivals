@@ -244,7 +244,7 @@ test("level-up HP preserves damage, never revives; level evolution fully heals a
   assert.equal(condition.hp, condition.maxhp);
   assert.equal(ev[0].to, "Ivysaur");
 });
-test("guest idle saves stay local; same-location active ticket preserves session, other location ends it", () => {
+test("guest idle saves stay local and active exploration elsewhere preserves the idle team", () => {
   const map = new Map(),
     storage = {
       getItem: (k) => map.get(k) || null,
@@ -269,11 +269,13 @@ test("guest idle saves stay local; same-location active ticket preserves session
   storage.setItem(GUEST_KEY, JSON.stringify(unlocked));
   p = client.api("expedition", { region: "coast" }).player;
   assert.equal(p.tickets, 6);
-  assert.equal(p.idleExpedition, null);
-  assert.equal(p.idleSummary.reason, "Location changed");
-  assert.equal(p.idleSummary.encounters.length, 0);
-  assert.equal(p.balls, 10);
+  assert.equal(p.idleExpedition.id, id);
+  assert.equal(p.idleExpedition.endsAt, end);
+  assert.equal(p.idleSummary, undefined);
+  assert.equal(p.balls, 5);
   client.api("flee", {});
+  p = client.api("idle/recall", {});
+  assert.equal(p.idleSummary.reason, "Recalled");
   client.api("idle/ack", { id });
   client.api("idle/start", { region: "cave", balls: 0, great: 0 });
   const data = JSON.parse(storage.getItem(GUEST_KEY));
@@ -346,18 +348,14 @@ test("tracked shiny encounters retain caught duplicates and are listed in the su
   );
   assert.equal(p.idleSummary.encounters[0].shiny, true);
 });
-test("changing idle destination settles the old run and starts the next atomically", () => {
+test("starting a second idle destination rejects without ending or changing the existing expedition", () => {
   const p = player();
   startIdle(p, { region: "forest", balls: 5 }, 100, "old", 1);
   const before = clone(p);
   assert.throws(() => changeIdle(p, { region: "bad" }, engine, 101));
   assert.deepEqual(p, before);
-  changeIdle(p, { region: "coast", balls: 5 }, engine, 101);
-  assert.equal(p.idleExpedition.region, "coast");
-  assert.equal(p.tickets, 5);
-  assert.equal(p.idleSummary.id, "old");
-  assert.equal(p.idleSummary.reason, "Location changed");
-  assert.equal(p.idleSummary.acknowledged, false);
+  assert.throws(() => changeIdle(p, { region: "coast", balls: 5 }, engine, 101), /already running/);
+  assert.deepEqual(p, before);
 });
 
 test("idle borrows the current tracked boost without building or breaking the active chain", () => {

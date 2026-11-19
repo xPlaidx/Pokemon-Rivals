@@ -495,9 +495,6 @@ export default function IdleExpeditions({
                     Your Pokémon explore on their own, battling wild Pokémon and catching some with the balls you set aside.
                     Come back to see what they found.
                   </p>
-                  {session && session.region !== plannedId && (
-                    <p className="idle-warning">Starting here ends your current expedition and uses another ticket.</p>
-                  )}
                   <button type="button" className="ix-party" onClick={() => setPicking(true)}>
                     <span className="ix-party-title">Expedition Party</span>
                     {goers.length ? (

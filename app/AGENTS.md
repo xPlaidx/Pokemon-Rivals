@@ -88,3 +88,7 @@ Use this fork in the chat that requested it or when the user explicitly selects 
 - Latest post-build-8 direction supersedes previous selection/chain/notice rules: Shiny Chain has its own single-tap tracking page; no party-list stale selection, first-touch Collection dragging, no Dex gender, grouped Home Bag. Glass buttons use independent motion and palette-based battle commands. Notifications stack newest-first/oldest-expiry with sprites, swipe/no X and persisted controls; claims use detailed backdrop-dismissible popups. Battle text has persisted speed; music fades on exit; environment follows stored method/location. Flee/forfeit grants zero rewards; defer former entry bonuses to successful catch/defeat once. Login/hosting stays paused; this list did not request an IPA.
 
 - Across every page and dialog that supports swipe-back, keep vertical scrolling native, claim horizontal movement only before the browser starts scrolling, and preserve scroll position during a canceled swipe. Use the shared SwipePage handler. See BUILD-STATUS.md for the current release and verification.
+
+## Latest build and deployment direction, November 19, 2026
+
+Work on source and tests by default. Do not compile/package until the user explicitly requests a build or says we are ready. Do not deploy or publish until explicitly requested. This supersedes historical automatic IPA/GitHub/Edith instructions above.

@@ -1,10 +1,11 @@
+import { readFavorites, onFavoritesChange, favoriteRank } from "./bag-favorites";
 import { evolutionFor } from "../shared/pokemon-growth.js";
 import { capForMon } from "../shared/region-progress.js";
 
 const REGION_NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn" };
 import { useItemActions } from "./ItemInfo";
 import React, { useEffect, useState } from "react";
-import { ITEMS, idleReserved, vitaminRoom } from "../shared/items.js";
+import { ITEMS, idleReserved, vitaminRoom, hasEVs } from "../shared/items.js";
 import { canLearnTM } from "../shared/mart.js";
 import { HEAL_ITEMS } from "../shared/condition.js";
 import { Sprite, Icon } from "./art";
@@ -73,6 +74,11 @@ export default function ItemsBag({
     [action, setAction] = useState(null),
     [quantity, setQuantity] = useState(1),
     [target, setTarget] = useState(recipient?.id || p.party[0]?.id || "");
+  const [favorites, setFavorites] = useState(() => readFavorites(p));
+  useEffect(() => {
+    setFavorites(readFavorites(p));
+    return onFavoritesChange(() => setFavorites(readFavorites(p)));
+  }, [p.trainerId, p.name]);
   const setSort = (value) => {
     setSortState(value);
     try {
@@ -109,12 +115,13 @@ export default function ItemsBag({
   ]
     .map((r) => ({
       ...r,
-      top: !r.ball && (r.id === "rarecandy" || /ticket/i.test(r.name)),
+      top: Number.isFinite(favoriteRank(favorites, r.id)),
     }))
     .sort(
       (a, b) =>
-        // Tickets and Rare Candies lead the list, whatever the sort.
+        // Pins lead in their saved order, whatever the sort.
         Number(b.top) - Number(a.top) ||
+        (a.top ? favoriteRank(favorites, a.id) - favoriteRank(favorites, b.id) : 0) ||
         (sort === "name"
           ? a.name.localeCompare(b.name)
           : KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind)),
@@ -140,7 +147,9 @@ export default function ItemsBag({
             return Object.keys(k.pp).some((id) => k.pp[id] < k.ppMax[id]);
           })()
         : !idleReserved(p, c.id) &&
-          (item === "beautytreat"
+          (item === "punchingbag"
+            ? hasEVs(c)
+            : item === "beautytreat"
             ? c.species === "Feebas" && (c.beauty || 0) < 255
             : item === "rarecandy"
               ? c.level < 100 // at the cap a Pokémon can still be picked: the alert explains why it cannot level up
@@ -320,7 +329,9 @@ export default function ItemsBag({
           ? `${ITEMS[action].text} HP and PP then recover on their own over 30 minutes.`
           : ITEMS[action].kind === "held"
             ? "One held item per Pokémon. Replacing it returns the previous item to your bag. Items taken into idle stay reserved until settlement."
-            : action === "beautytreat"
+            : action === "punchingbag"
+              ? "Uses one Punching Bag to reset all six EVs to zero. Your Pokémon’s stats will decrease accordingly. Pokémon with no EVs are grayed out."
+              : action === "beautytreat"
               ? `${ITEMS[action].text} Beauty: ${targetMon?.beauty || 0}/255.`
               : action === "rarecandy"
                 ? "Each Rare Candy raises the selected Pokémon by one level."
@@ -534,6 +545,7 @@ export default function ItemsBag({
         {rows.map((row, rowIndex) => {
           if (row.ball)
             return (
+              <React.Fragment key={row.id}>
               <section
                 className="panel inventory-item"
                 key={row.id}
@@ -559,6 +571,8 @@ export default function ItemsBag({
                 </div>
                 <small className="inventory-count">×{row.n}</small>
               </section>
+              {topCount > 0 && rowIndex === topCount - 1 && rowIndex < rows.length - 1 && <hr className="bag-divider" aria-hidden="true" />}
+              </React.Fragment>
             );
           const { id, item: i } = row;
           return (
@@ -588,7 +602,7 @@ export default function ItemsBag({
         })}
       </div>
       <p className="small muted bag-footnote">
-        Tap an item to see it, use it, or star it for the Home Bag card. Wild
+        Tap an item to see it, use it, or pin it to the top of your Bag. Home shows the first two or three pins. Wild
         and idle battles use up berries. Held items come back after practice
         battles.
       </p>
