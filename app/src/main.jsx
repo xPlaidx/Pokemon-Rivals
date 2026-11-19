@@ -105,7 +105,9 @@ import { createNavHistory } from "../shared/nav-history.js";
 import { kantoAreas, areaFor } from "../shared/expeditions.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Landscape, Sprite, Icon, TrainerPortrait, TrainerPic, BadgeIcon, ShinyMark } from "./art";
+import MoveCardContent from "./MoveCardContent";
+import BackpackIcon from "./BackpackIcon";
+import { Landscape, Sprite, FitSprite, Icon, TrainerPortrait, TrainerPic, BadgeIcon, ShinyMark } from "./art";
 import "./style.css";
 import "./modern.css";
 import "./atlas.css";
@@ -413,12 +415,17 @@ function App() {
     const next = await api("pokemon/moves", { id, ...body });
     setP(next);
     // "Keep current moves" turns the offer down: nothing was learned, so there is nothing to announce.
-    if (body.move && !body.dismiss && mon)
+    if (body.move && !body.dismiss && mon) {
+      setDetailPanel(null);
       setMoveLearned({
         name: mon.nickname || speciesLabel(mon.species),
+        species: mon.species,
+        shiny: mon.shiny,
+        moveId: body.move,
         move: catalog.moves[body.move]?.name || "a new move",
         forgot: body.replace ? catalog.moves[body.replace]?.name : "",
       });
+    }
   }
   function showCatch(receipt, pl) {
     const mon = receipt?.pokemon,
@@ -2211,9 +2218,20 @@ function App() {
       backing.current = false;
     }
   });
+  const [centerOpen, setCenterOpen] = useState(false);
   const pokemonHeading = p && (
     <SectionHeading title="My Pokémon">
       <span className="heading-shortcuts">
+        <button type="button" className="egg-badge center-badge" aria-label="Pokémon Center" onClick={() => setCenterOpen(true)}>
+          <svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M5 13h22v15H5z" fill="#f2dfc1" stroke="#443b40" strokeWidth="1.5" />
+            <path d="m3 13 4-8h18l4 8z" fill="#d95765" stroke="#443b40" strokeWidth="1.5" />
+            <circle cx="16" cy="9" r="4" fill="#fff4dc" />
+            <path d="M13 9h6m-3-3v6" stroke="#cb4658" strokeWidth="2" />
+            <path d="M13 28V18h6v10" fill="#6398ae" stroke="#443b40" strokeWidth="1.5" />
+            <path d="M7 17h4v5H7zm14 0h4v5h-4z" fill="#8ac7d6" />
+          </svg>
+        </button>
         <button
           type="button"
           className="egg-badge bag-badge"
@@ -2225,7 +2243,7 @@ function App() {
             setPage("items");
           }}
         >
-          <Icon name="bag" size={22} />
+          <BackpackIcon size={28} />
         </button>
         <EggBadge player={p} onOpen={() => setPage("eggs")} />
       </span>
@@ -4818,16 +4836,41 @@ function App() {
           }}
         />
       )}
+      {centerOpen && (
+        <div className="modal-backdrop" onClick={() => !busy && setCenterOpen(false)}>
+          <div className="panel modal tip-popup center-popup" role="dialog" aria-modal="true" aria-labelledby="center-title" onClick={e => e.stopPropagation()}>
+            <span className="nurse-joy-sprite" role="img" aria-label="Nurse Joy" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}emerald/people/nurse.png)` }} />
+            <h2 id="center-title">Welcome to the Pokémon Center!</h2>
+            <p>Would you like me to heal your party for <strong>2 expedition tickets</strong>?</p>
+            <small className="muted">Restores HP and PP, cures status conditions and revives fainted Pokémon. Pokémon away on an expedition stay with their team.</small>
+            <span className="pill">Tickets: {p?.tickets || 0}</span>
+            <button className="btn primary" disabled={busy || (p?.tickets || 0) < 2} onClick={() => run(async () => {
+              const next = await api("center/heal", {});
+              setP(next);
+              setCenterOpen(false);
+              notify("Your party is fully healed!");
+            })}>Heal party · 2 tickets</button>
+            <button className="btn secondary" disabled={busy} onClick={() => setCenterOpen(false)}>Not now</button>
+          </div>
+        </div>
+      )}
       {moveLearned && (
         <div className="modal-backdrop" onClick={() => setMoveLearned(null)}>
-          <div className="panel modal tip-popup" role="dialog" aria-modal="true" aria-label="Move learned" onClick={(e) => e.stopPropagation()}>
-            <span className="tip-badge">
-              <Icon name="spark" size={26} />
-            </span>
-            <h2>
-              {moveLearned.name} learned {moveLearned.move}!
-            </h2>
-            {moveLearned.forgot && <p className="muted">It forgot {moveLearned.forgot}.</p>}
+          <div className="panel modal tip-popup move-learned-popup" role="dialog" aria-modal="true" aria-labelledby="move-learned-title" onClick={(e) => e.stopPropagation()}>
+            <div className="move-learned-hero">
+              <FitSprite species={moveLearned.species} shiny={moveLearned.shiny} size={112} pad={10} />
+              <div>
+                <span className="move-learned-eyebrow">Move learned</span>
+                <h2 id="move-learned-title">{moveLearned.name}</h2>
+                <p>Learned {moveLearned.move}!</p>
+              </div>
+            </div>
+            {catalog.moves[moveLearned.moveId] && (
+              <div className="move-card-surface move-learned-card">
+                <MoveCardContent move={catalog.moves[moveLearned.moveId]} />
+              </div>
+            )}
+            {moveLearned.forgot && <p className="move-learned-forgot muted">Replaced <strong>{moveLearned.forgot}</strong></p>}
             <button className="btn primary" autoFocus onClick={() => setMoveLearned(null)}>
               OK
             </button>

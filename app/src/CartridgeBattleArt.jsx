@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import font from "./emerald-battle-font.json";
+import { clearStatusPadding } from "./status-art.js";
 
 const art = import.meta.env.BASE_URL + "emerald/battle/hud/";
 // Battles in Johto places use Heart & Soul's Gen IV-style interface (hud/johto/); friend battles and Kanto use Emerald's.
@@ -22,6 +23,17 @@ export function loadArt(theme = null) {
       const image = new Image();
       image.src = folder + name + ".png";
       await image.decode();
+      if (name === "status") {
+        const clean = document.createElement("canvas");
+        clean.width = image.naturalWidth;
+        clean.height = image.naturalHeight;
+        const ctx = clean.getContext("2d");
+        ctx.drawImage(image, 0, 0);
+        const pixels = ctx.getImageData(0, 0, clean.width, clean.height);
+        clearStatusPadding(pixels.data, clean.width, clean.height);
+        ctx.putImageData(pixels, 0, 0);
+        return [name, clean];
+      }
       return [name, image];
     }),
   ).then(Object.fromEntries));

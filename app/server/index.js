@@ -6,6 +6,7 @@ import {
   applyConditionToBattle,
   syncConditionFromBattle,
   healOutsideBattle,
+  healAtCenter,
   awayIds,
 } from "../shared/condition.js";
 import { catalog } from "../shared/game-data.js";
@@ -920,6 +921,7 @@ for (const path of [
   "items/equip",
   "items/candy",
   "items/heal",
+  "center/heal",
   "league/start",
   "league/abandon",
   "oak/claim",
@@ -960,6 +962,7 @@ for (const path of [
       else if (path === "items/equip")
         equipItem(p, req.body.id, req.body.item ?? null);
       else if (path === "items/heal") healOutsideBattle(p, req.body, dex);
+      else if (path === "center/heal") healAtCenter(p, dex);
       else if (path === "eggs/incubate") incubateEgg(p, req.body.id, Date.now(), Number.isInteger(req.body.slot) ? req.body.slot : undefined);
       else if (path === "eggs/remove") removeEgg(p, req.body.id);
       else if (path === "eggs/reorder") reorderEggs(p, req.body.ids || []);

@@ -6,6 +6,7 @@ import {
   applyConditionToBattle,
   syncConditionFromBattle,
   healOutsideBattle,
+  healAtCenter,
   awayIds,
 } from "../shared/condition.js";
 import { catalog, speciesData } from "../shared/game-data.js";
@@ -428,6 +429,7 @@ export function createGuestClient(
           "items/equip",
           "items/candy",
           "items/heal",
+          "center/heal",
           "league/start",
           "league/abandon",
           "oak/claim",
@@ -464,6 +466,7 @@ export function createGuestClient(
         else if (path === "items/equip")
           equipItem(p, body.id, body.item ?? null);
         else if (path === "items/heal") healOutsideBattle(p, body, dex);
+        else if (path === "center/heal") healAtCenter(p, dex);
         else if (path === "eggs/incubate") incubateEgg(p, body.id, Date.now(), Number.isInteger(body.slot) ? body.slot : undefined);
         else if (path === "eggs/remove") removeEgg(p, body.id);
         else if (path === "eggs/reorder") reorderEggs(p, body.ids || []);

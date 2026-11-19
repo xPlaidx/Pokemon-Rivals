@@ -1,4 +1,5 @@
 import Pokedex from "./Pokedex";
+import { readEncounterMethods, writeEncounterMethods, selectedEncounterMethod } from "./encounter-method.js";
 import AreaSightings from "./AreaSightings";
 import SafariZone from "./SafariZone";
 import { regionOpen } from "../shared/region-content.js";
@@ -436,7 +437,7 @@ export default function ExpeditionRegions({
   const [dexEntry, setDexEntry] = useState(null),
     [region, setRegion] = useState(() => initialArea?.region ?? null),
     [selected, setSelected] = useState(() => initialArea?.areaId ?? null),
-    [method, setMethod] = useState(null),
+    [methods, setMethods] = useState(() => readEncounterMethods(localStorage)),
     [query, setQuery] = useState(""),
     [view, setView] = useState("order"),
     searchCache = useRef({}),
@@ -446,6 +447,12 @@ export default function ExpeditionRegions({
     [chapterOpen, setChapterOpen] = useState({}),
     [history, setHistory] = useState(false),
     [viewed, setViewed] = useState(null);
+  const setMethod = (value) => {
+    if (!selected) return;
+    const next = { ...methods, [selected]: value };
+    setMethods(next);
+    writeEncounterMethods(localStorage, next);
+  };
   // One list menu: game order, "New Pokémon" (only places with Pokémon you have not caught), or a sort order.
   const gapsOnly = view === "new",
     sort = view === "recent" || view === "todo" ? view : "order";
@@ -691,9 +698,7 @@ export default function ExpeditionRegions({
   };
   if (area) {
     const availableMethods = unlockedMethods(area, player);
-    const chosenMethod = availableMethods.includes(method)
-      ? method
-      : availableMethods[0];
+    const chosenMethod = selectedEncounterMethod(methods, area.id, availableMethods);
     const locked = !chosenMethod;
     const idleHere = idle && areaFor(idle.region)?.id === area.id;
     // Show Hunt Mode in the facts row where wild battles can start.
@@ -962,7 +967,6 @@ export default function ExpeditionRegions({
   const pickArea = (x) => {
     setQuery("");
     setSelected(x.id);
-    setMethod(null);
     if (isNewArea(player, x)) onSeen?.(x.id);
     const next = [x.id, ...recents.filter((id) => id !== x.id)].slice(0, 6);
     setRecents(next);

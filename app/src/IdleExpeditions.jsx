@@ -1,6 +1,7 @@
 import { SwipePage } from "./ui";
 import { ITEMS, projectReady } from "../shared/items.js";
 import { ItemIcon } from "./item-art";
+import { EggArt } from "./Eggs";
 import { areaFor } from "../shared/expeditions.js";
 import { formatMoney } from "../shared/money.js";
 import React, { useEffect, useRef, useState } from "react";
@@ -691,17 +692,24 @@ export default function IdleExpeditions({
                   )}
                   {!session && (
                     <>
-                      {Object.keys(summary.items || {}).length > 0 && (
+                      {(Object.keys(summary.items || {}).length > 0 || summary.egg) && (
                         <section className="rewards-section idle-item-finds">
                           <h3>Items found</h3>
                           <ul className="rewards-tiles">
-                            {Object.entries(summary.items).map(([id, n], i) => (
+                            {Object.entries(summary.items || {}).map(([id, n], i) => (
                               <li key={id} style={{ "--i": i }}>
                                 <ItemIcon id={id} size={32} />
                                 <span>{ITEMS[id]?.name || "Ultra Ball"}</span>
                                 <strong className="reward-bubble">×{n}</strong>
                               </li>
                             ))}
+                            {summary.egg && (
+                              <li style={{ "--i": Object.keys(summary.items || {}).length }}>
+                                <EggArt tier={summary.egg.tier} size={32} />
+                                <span>{summary.egg.tier[0].toUpperCase() + summary.egg.tier.slice(1)} egg</span>
+                                <strong className="reward-bubble">×1</strong>
+                              </li>
+                            )}
                           </ul>
                         </section>
                       )}
@@ -751,11 +759,6 @@ export default function IdleExpeditions({
                             </p>
                           ))}
                         </section>
-                      )}
-                      {summary.egg && (
-                        <p className="idle-egg-note">
-                          Your team found a {summary.egg.tier} egg! It is waiting on the Pokémon page, under Eggs.
-                        </p>
                       )}
                       {!summary.acknowledged && !p.simulated && (
                         <p className="muted">

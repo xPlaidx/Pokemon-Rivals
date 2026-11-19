@@ -363,3 +363,20 @@ export function releaseConditionHold(p, now = Date.now()) {
 export function healWholeParty(p) {
   for (const c of p.party || []) c.cond = undefined;
 }
+
+// Pokémon Center service heals only the active party that is currently home.
+export function healAtCenter(p, dex, now = Date.now()) {
+  if (p.simulated) throw Error("Your party is already at full strength.");
+  if (!Number.isFinite(p.tickets) || p.tickets < 2) throw Error("You need 2 expedition tickets.");
+  const away = p.idleExpedition && !p.idleExpedition.away
+    ? new Set(p.party.map(c => c.id)) : awayIds(p);
+  const team = (p.teamIds || []).map(id => p.party.find(c => c.id === id)).filter(c => c && !away.has(c.id));
+  if (!team.length) throw Error("No party Pokémon are available to heal.");
+  const needsHealing = team.some(c => {
+    const st = conditionNow(c, now, dex);
+    return st.hp < st.maxhp || st.status || Object.keys(st.pp).some(id => st.pp[id] < st.ppMax[id]);
+  });
+  if (!needsHealing) throw Error("Your party is already at full strength.");
+  for (const c of team) c.cond = undefined;
+  p.tickets -= 2;
+}

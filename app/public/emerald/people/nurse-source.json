@@ -1,0 +1,8 @@
+{
+  "source": "pret/pokeemerald",
+  "revision": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "path": "graphics/object_events/pics/people/nurse.png",
+  "inputSHA256": "64b55cff3a5cf89689524212a755e5ad22715427a6ba19a6994a0a7615152039",
+  "outputSHA256": "fcf2075cb7476cb921914486ea7e22c410346c1616969eceb33961f36cb37d68",
+  "transformation": "Transparent palette background; first 16x32 overworld frame displayed by CSS."
+}
