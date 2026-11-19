@@ -5,8 +5,30 @@ import hoennAreas from "./data/hoenn-areas.json" with { type: "json" };
 import { regionOpen } from "./region-content.js";
 // Region cards remain locked until the player unlocks them; simulation can preview loaded regions.
 export const expeditionRegions = registry.regions;
+// Kanto's tables come from FireRed and LeafGreen. FireRed is the base: its slots keep their exact weights and levels.
+// Where LeafGreen has a Pokémon FireRed lacks in the same place and method (Bellsprout, Sandshrew, Slowpoke ...), it is
+// added as extra slots at its LeafGreen weight, so every Kanto Pokémon can be found and nothing FireRed has is swapped out.
+export function foldLeafGreen(area) {
+  const tables = area.tables || [];
+  const fr = tables.filter((t) => t.version === "firered"),
+    lg = tables.filter((t) => t.version === "leafgreen");
+  if (!lg.length) return area;
+  const used = new Set();
+  const merged = fr.map((table) => {
+    const twin = lg.find((l) => l.method === table.method && l.map === table.map);
+    if (!twin) return table;
+    used.add(twin);
+    const have = new Set(table.slots.map((sl) => sl.species)),
+      extra = twin.slots.filter((sl) => !have.has(sl.species));
+    return extra.length ? { ...table, slots: [...table.slots, ...extra] } : table;
+  });
+  // LeafGreen tables with no FireRed twin (a method only LeafGreen has) stay as they are.
+  const alone = lg.filter((l) => !used.has(l));
+  const other = tables.filter((t) => t.version !== "firered" && t.version !== "leafgreen");
+  return { ...area, tables: [...merged, ...alone, ...other] };
+}
 // Authored in Kanto game order (see scripts/import-kanto.mjs); `order` is that order.
-export const kantoAreas = [...data.areas].sort((a, b) => a.order - b.order);
+export const kantoAreas = data.areas.map(foldLeafGreen).sort((a, b) => a.order - b.order);
 // Locations are loaded for shared lookups; player access is enforced by assertArea and assertApproach.
 const REGIONS = { kanto: kantoAreas, johto: [...johtoAreas.areas].sort((a, b) => a.order - b.order), hoenn: [...hoennAreas.areas].sort((a, b) => a.order - b.order) };
 export const registerRegionAreas = (region, areas) => {

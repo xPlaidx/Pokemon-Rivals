@@ -2,6 +2,16 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.4", items: [
+    "Trainer battles show the trainer\u2019s team as a tray of Poké Balls under their HP box, using the original Emerald art. It fades in when one of their Pok\u00e9mon faints and fades away after the next one is sent out.",
+    "Battle pacing: the next Pok\u00e9mon no longer pops in before the last one has fainted, the HP bar finishes draining before the next move or faint, and a faint holds a moment before the next send-out.",
+    "A 1.5x battle speed option in Settings.",
+    "Pok\u00e9mon at their level cap show their level in a red pill on the party card. Pok\u00e9mon away on an idle expedition have a greyed-out card, and tapping it tells you they are away.",
+    "Your party order is now the battle order, even if you move Pok\u00e9mon around quickly.",
+    "The learn-a-move screen shows the new move like the others, and you can hold any move to see what it does.",
+    "Professor Oak\u2019s research projects only take points once you meet all their requirements.",
+    "Kanto encounters use FireRed\u2019s tables, with LeafGreen-only Pok\u00e9mon added on top."
+  ] },
   { version: "1.0.3", items: [
     "Idle expeditions: only the Pok\u00e9mon that went are affected. They are healed the moment the expedition ends (no need to tap Done), and the rest of your party and the boxes are never touched.",
     "A fainted Pok\u00e9mon\u2019s party card is now red, and the party sprites are bigger.",

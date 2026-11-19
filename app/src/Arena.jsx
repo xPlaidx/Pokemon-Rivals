@@ -149,6 +149,7 @@ export default function Arena({
         // Users that are out of sight between the two turns of Fly, Dig, Dive.
         this.hiddenMons = {};
         this.onField = {};
+        this.fracNow = {}; // each side's HP bar as a fraction, as the events have drawn it so far
         // Battle speed (Settings > Battle Settings) scales every timer and tween.
         const applySpeed = () => {
           this.battleSpeed = gamePreferences().battleSpeed;
@@ -171,7 +172,10 @@ export default function Arena({
           setTimeout(show, 1500);
         };
         this.load.on("complete", () => {
-          this.paint();
+          // A late-loading picture must not redraw the field from the newest state while the events are still playing
+          // (it showed the next Pokémon before the last one had fainted).
+          if (this.painted) this.repaint();
+          else this.paint();
           this.playNext();
           this.reveal();
         });
@@ -230,12 +234,12 @@ export default function Arena({
         this.catchListener = (event) => this.capture(event.detail);
         window.addEventListener("rivals:throw-ball", this.catchListener);
         this.game.events.on("battle-events", this.receive, this);
-        this.game.events.on("snapshot", this.paint, this);
+        this.game.events.on("snapshot", this.repaint, this);
         this.events.once("shutdown", () => {
           this.captureComplete?.();
           window.removeEventListener("rivals:throw-ball", this.catchListener);
           this.game.events.off("battle-events", this.receive, this);
-          this.game.events.off("snapshot", this.paint, this);
+          this.game.events.off("snapshot", this.repaint, this);
         });
       }
       async capture({ ball: kind, trainer, outcome, complete, species }) {
@@ -404,9 +408,23 @@ export default function Arena({
               repeat: hit,
               last: false,
             });
+          // Where the target's HP bar ends up after this move (it drains one step per frame, as on the cartridge, and
+          // the next event waits for it). Events carry no HP (it is never leaked), so it is read from the battle state:
+          // empty when the very next event is that Pokémon fainting, otherwise what it has now.
+          let drain = null;
+          if (e.kind === "move" && landed > 0) {
+            const dside = e.target === (state.side || "p1") ? "self" : "opponent",
+              nextEvent = next < 0 ? null : events[next],
+              mon = state[dside];
+            drain = {
+              side: dside,
+              frac: nextEvent?.kind === "faint" && nextEvent.target === e.target ? 0 : mon?.maxhp ? mon.hp / mon.maxhp : 1,
+            };
+          }
           this.pending.push({
             ...e,
             side: state.side || "p1",
+            drain,
             repeat: most && landed > 1 ? Math.min(most, landed) : 0,
             damage: following.some(
               (v) => v.kind === "-damage" && v.target === e.target,
@@ -558,6 +576,7 @@ export default function Arena({
               state.opponent?.hp === 0 && state.self?.hp > 0 ? "victory" : null,
             );
           callbacks.current.onPresentationChange(false);
+          this.settlePaint();
           this.announce(
             state.ended
               ? state.winner
@@ -615,6 +634,8 @@ export default function Arena({
                 }
               : state[who];
           this.onField[who] = { species: mon.species, name: mon.name || mon.species };
+          this.presented[who] = { key: spriteKey(mon.species, { back: who === "self", shiny: mon.shiny }), id: state[who]?.id ?? mon.id, name: mon.name || mon.species };
+          this.fracNow[who] = mon.maxhp ? Math.max(0, Math.min(1, mon.hp / mon.maxhp)) : 1;
           // The new Pokémon's picture may still be loading: wait for it instead of showing the previous one.
           const wanted = spriteKey(mon.species, { back: who === "self", shiny: mon.shiny });
           if (!this.textures.exists(wanted) && !this.failed?.has(wanted) && !e.waitedForSprite) {
@@ -821,7 +842,8 @@ export default function Arena({
               onComplete: () => a.setVisible(false),
             });
           else a.setVisible(false);
-          this.complete(this.reduced ? 200 : 650);
+          // Let the Pokémon finish sinking and its "fainted!" line show before anything else starts.
+          this.complete(this.reduced ? 200 : 1050);
           return;
         }
         const targetSide =
@@ -869,12 +891,62 @@ export default function Arena({
             this.announce(e.failure || "The attack missed!");
             this.complete(this.reduced ? 300 : 880);
           } else {
-            this.playing = false;
-            this.playNext();
+            // Wait for the hit's HP bar to finish draining before the next thing (the foe's move, a faint) starts.
+            const wait = this.drainWait(e, plan);
+            if (wait > 0) this.complete(wait);
+            else {
+              this.playing = false;
+              this.playNext();
+            }
           }
         });
       }
+      // Milliseconds still needed for the HP bar to empty after the move's animation ends. The bar moves one step per
+      // video frame (59.7 a second): one bar pixel (48 in all) for a Pokémon under 48 HP, one HP otherwise.
+      drainWait(e, plan) {
+        const d = e.drain;
+        if (!d || this.reduced) return 0;
+        const state = this.game.registry.get("battle"),
+          max = state?.[d.side]?.maxhp || 48,
+          from = this.fracNow[d.side] ?? 1,
+          to = Math.max(0, Math.min(1, d.frac));
+        this.fracNow[d.side] = to;
+        const change = from - to;
+        if (change <= 0) return 0;
+        const frames = max < 48 ? change * 48 : change * max,
+          ms = Math.min(3500, (frames / 59.7275) * 1000);
+        // The bar starts at the moment of impact.
+        return Math.max(0, plan.impact + ms - plan.duration) + 120;
+      }
+      // Redraw the field from the battle state, but never in the middle of playing events: the state is already on the
+      // next Pokémon then, and drawing it would pop it in early. Wait until the events are done.
+      repaint() {
+        const state = this.game.registry.get("battle");
+        const unplayed = (state?.events || []).some(
+          (e) => e.id > this.lastEventId && ["move", "switch", "faint", "message", "form"].includes(e.kind),
+        );
+        if (unplayed || this.pending?.length || this.playing) {
+          this.repaintAfter = true;
+          return;
+        }
+        this.paint();
+      }
+      // After the last event: redraw only if what is on stage is not what the state says (nothing was sent out for it).
+      settlePaint() {
+        if (!this.repaintAfter) return;
+        this.repaintAfter = false;
+        const state = this.game.registry.get("battle");
+        const stale = ["self", "opponent"].some((side) => {
+          const mon = state?.[side],
+            shown = this.presented?.[side];
+          if (!mon) return false;
+          const key = spriteKey(mon.species, { back: side === "self", shiny: mon.shiny });
+          return !shown || shown.key !== key || shown.id !== mon.id;
+        });
+        if (stale) this.paint();
+      }
       paint() {
+        this.painted = true;
         this.tweens.killAll();
         this.children.removeAll();
         this.fighters = {};
@@ -910,8 +982,10 @@ export default function Arena({
             name: mon.name || mon.species,
           };
           // Who is on the field as the events play (the battle state may already be on a later Pokémon).
-          if (!this.onField[side] || (!this.pending?.length && !this.playing))
+          if (!this.onField[side] || (!this.pending?.length && !this.playing)) {
             this.onField[side] = { species: mon.species, name: mon.name || mon.species };
+            this.fracNow[side] = mon.maxhp ? Math.max(0, Math.min(1, mon.hp / mon.maxhp)) : 1;
+          }
           if (!this.textures.exists(key)) {
             if (!this.failed.has(key)) missing = true;
             continue;

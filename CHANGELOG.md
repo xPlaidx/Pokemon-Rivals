@@ -1,9 +1,11 @@
-## Version 1.0.3 (Nov 19, 2026)
+## Version 1.0.4 (Nov 19, 2026)
 
-- Idle expeditions only affect the Pokémon that went: they are healed when it ends; the rest of the party and boxes are untouched.
-- Red party card for fainted Pokémon; bigger party sprites; cartridge type colours.
-- Tapping the Pokémon tab while in it returns to the Party.
-- More compact Moves screen; map symbol chip for Pokémon on an expedition.
-- Rename a Pokémon from the caught popup.
-- Fixes: no flash moving Pokémon between party and collection; correct name when a trainer's Pokémon faints.
+- Trainer battles show the trainer's team as a Poké Ball tray (original Emerald art) that fades in between their Pokémon.
+- Battle pacing: no early pop-in of the next Pokémon, the HP bar finishes before the next move or faint, and a faint holds before the next send-out.
+- 1.5x battle speed.
+- Red level pill for Pokémon at the level cap; greyed-out party cards for Pokémon away on an expedition.
+- Party order is the battle order, even when reordering quickly.
+- Learn-a-move screen matches the other move rows; hold a move to read what it does.
+- Oak's research projects only take points once all requirements are met.
+- Kanto encounters use FireRed's tables with LeafGreen-only Pokémon added.
 

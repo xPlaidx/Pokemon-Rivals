@@ -909,6 +909,7 @@ export function projectLock(p, g) {
     return MILESTONES.find((m) => m.id === g.milestone)?.title;
   if (g.shinyDex && new Set(p.pokedex?.shiny || []).size < g.shinyDex)
     return `${g.shinyDex} different shinies`;
+  if (g.dex && (p.pokedex?.caught?.length || 0) < g.dex) return `${g.dex} Pokédex`;
   return null;
 }
 export const projectAvailable = (p, g) => !projectLock(p, g);
@@ -926,9 +927,9 @@ export function donateResearch(p, body) {
   const g = PROJECTS.find((g) => g.id === body.id);
   if (!g || ![50, 100, 250].includes(body.amount))
     throw Error("Choose a project and a 50, 100 or 250 point contribution.");
-  // The three original projects were never gated on donation; follow-ups are.
-  if ((g.requires || g.badges || g.milestone) && projectLock(p, g))
-    throw Error("This project is not open yet.");
+  // Funding opens only when every requirement is met (level, Pokédex, badges, earlier projects); points already
+  // put in before this rule stay in the project.
+  if (projectLock(p, g)) throw Error("This project is not open yet.");
   const amount = Math.min(body.amount, g.cost - (p.oak.projects[g.id] || 0));
   if (amount <= 0) throw Error("This project is fully funded.");
   if ((p.research || 0) < amount) throw Error("Not enough research points.");

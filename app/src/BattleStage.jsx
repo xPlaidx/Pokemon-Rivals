@@ -18,6 +18,7 @@ import {
   drawDialogue,
   drawHealth,
   loadArt,
+  loadTrayArt,
   BattleThemeContext,
 } from "./CartridgeBattleArt";
 function ArenaUnavailable() {
@@ -190,6 +191,42 @@ function useDisplayedHp(mon) {
   }, [identity, hp, max]);
   return displayed ?? hp;
 }
+// The foe trainer's team as a tray of little balls under their HP box, drawn from Emerald's own status summary bar
+// (flipped for the foe, as in the game) and ball tiles: a ball per Pokémon (dark once it has fainted) and an empty ring
+// for the slots a smaller team does not use. Tiles in the sheet: ready, empty, status, fainted.
+const TRAY_W = 104,
+  TRAY_H = 12;
+function PartyBalls({ balls, visible }) {
+  const ref = useRef(null);
+  const [art, setArt] = useState(null);
+  useEffect(() => {
+    let live = true;
+    loadTrayArt().then((a) => live && setArt(a)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  useLayoutEffect(() => {
+    if (!art || !ref.current) return;
+    const ctx = ref.current.getContext("2d");
+    ctx.clearRect(0, 0, TRAY_W, TRAY_H);
+    // The bar: the sheet's first 104 pixels, mirrored so it fades out towards the screen edge.
+    ctx.save();
+    ctx.translate(TRAY_W, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(art["ball-bar"], 0, 0, TRAY_W, 8, 0, 4, TRAY_W, 8);
+    ctx.restore();
+    for (let i = 0; i < 6; i++) {
+      const tile = balls[i] === "fainted" ? 3 : balls[i] ? 0 : 1;
+      ctx.drawImage(art["ball-display"], tile * 8, 0, 8, 8, 30 + i * 10, 0, 8, 8);
+    }
+  }, [art, balls]);
+  return (
+    <div className="party-balls" data-visible={visible ? "true" : "false"} role="img" aria-label={`${balls.filter((b) => b !== "fainted").length} of ${balls.length} Pokémon left`}>
+      <canvas ref={ref} width={TRAY_W} height={TRAY_H} aria-hidden="true" />
+    </div>
+  );
+}
 export function Health({
   mon,
   opponent = false,
@@ -197,6 +234,8 @@ export function Health({
   experience,
   updated,
   growthReady,
+  balls = null,
+  ballsVisible = false,
 }) {
   const { progress, level } = useExperienceBar({
     before: experience,
@@ -227,6 +266,7 @@ export function Health({
           })
         }
       />
+      {opponent && balls?.length > 1 && <PartyBalls balls={balls} visible={ballsVisible} />}
       <div className="sr-only">
         <strong>{mon.name || mon.species}</strong>
         <span>Lv. {level ?? mon.level}</span>
@@ -303,6 +343,13 @@ export default function BattleStage({
   const intro = useRef(playIntro);
   const latest = useRef(battle);
   latest.current = battle;
+  // The foe's tray follows the show too: a ball goes dark when the Pokémon actually faints on screen.
+  const [balls, setBalls] = useState(battle.opponentBalls || null);
+  // The tray is not on screen all the time: it fades in when the foe's Pokémon faints, stays while the trainer sends
+  // out the next one, then fades away.
+  const [ballsVisible, setBallsVisible] = useState(false);
+  const ballsTimer = useRef(0);
+  useEffect(() => () => clearTimeout(ballsTimer.current), []);
   const [shown, setShown] = useState(battle),
     [text, setText] = useState(
       playIntro && battle.turn === 1
@@ -359,6 +406,7 @@ export default function BattleStage({
     stagePlaying.current = !!value;
     onPresentationChange(value);
     if (value) return;
+    setBalls(latest.current.opponentBalls || null);
     setShown((s) => applyPresentationEnd(s, latest.current, awaiting.current));
     clearTimeout(release.current);
     if (awaiting.current.self || awaiting.current.opponent)
@@ -372,6 +420,16 @@ export default function BattleStage({
   // (empty the bar of the Pokémon that fell, even if the newest state already
   // holds its replacement) or a send-out (show the Pokémon now on stage).
   function impact(side, kind = "hit") {
+    if (side === "opponent" && (kind === "faint" || kind === "entry")) setBalls(latest.current.opponentBalls || null);
+    if (side === "opponent" && kind === "faint") {
+      clearTimeout(ballsTimer.current);
+      setBallsVisible(true);
+      ballsTimer.current = setTimeout(() => setBallsVisible(false), 6000); // safety: a battle that ends here
+    } else if (side === "opponent" && kind === "entry") {
+      // Only a send-out that follows a faint keeps the tray; the opening one does not show it.
+      clearTimeout(ballsTimer.current);
+      ballsTimer.current = setTimeout(() => setBallsVisible(false), 1800);
+    }
     setShown((s) => applyImpact(s, latest.current, side, kind, awaiting.current));
   }
   const environment = battle.environment?.background || "tall-grass",
@@ -418,6 +476,8 @@ export default function BattleStage({
           </Suspense>
           <Health
             mon={shown.opponent}
+            balls={battle.kind === "trainer" ? balls : null}
+            ballsVisible={ballsVisible}
             opponent
             owned={
               !!shown.opponent &&

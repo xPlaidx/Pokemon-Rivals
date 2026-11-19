@@ -30,7 +30,7 @@ export const masterVolume = () => {
   const v = Number(gamePreferences().maxVolume);
   return Number.isFinite(v) ? Math.max(0, Math.min(1, v / 100)) : 1;
 };
-export const BATTLE_SPEEDS = [0.5, 1, 2, 3];
+export const BATTLE_SPEEDS = [0.5, 1, 1.5, 2, 3];
 export function gamePreferences() {
   try {
     const p =

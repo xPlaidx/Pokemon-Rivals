@@ -26,6 +26,18 @@ export function loadArt(theme = null) {
     }),
   ).then(Object.fromEntries));
 }
+// The team-balls tray (Emerald's own status summary bar and ball tiles), the same in every theme.
+let trayArt;
+export function loadTrayArt() {
+  return (trayArt ??= Promise.all(
+    ["ball-bar", "ball-display"].map(async (name) => {
+      const image = new Image();
+      image.src = art + name + ".png";
+      await image.decode();
+      return [name, image];
+    }),
+  ).then(Object.fromEntries));
+}
 
 export function CartridgeCanvas({ width, height, draw }) {
   const ref = useRef(null);

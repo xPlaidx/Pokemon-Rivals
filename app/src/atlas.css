@@ -12461,3 +12461,24 @@ html body .type { font-weight: 700; letter-spacing: 0.02em; }
 /* A fainted Pokémon's party card is red */
 html body .pokemon-row.is-fainted { background: color-mix(in srgb, #e5484d 38%, var(--surface)) !important; border-color: #e5484d !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, #e5484d 45%, transparent); }
 html body .pokemon-row.is-fainted .pokemon-portrait { filter: saturate(0.55) brightness(0.9); }
+
+/* The move being learned looks like the others, with a NEW tag and an accent edge */
+html body .move-pick > .move-static[data-new="true"] { border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 16%, var(--well)); }
+.move-new-tag { font-style: normal; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.1em; padding: 2px 7px; border-radius: 999px; background: var(--accent); color: var(--ink); }
+/* Holding a move to read about it should not select text or open the system menu */
+.move-pick > *, .move-row > .move-option, .move-static { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* The foe trainer's team as a tray of balls under their HP box */
+.battle-field .cartridge-health .party-balls { width: calc(104 / 128 * 100%); margin: calc(-2 / 128 * 100%) 0 0 calc(-12 / 128 * 100%); }
+.battle-field .cartridge-health .party-balls canvas { width: 100%; height: auto; image-rendering: pixelated; }
+
+/* The tray fades in between the foe's Pokémon and out again */
+.battle-field .cartridge-health .party-balls { transition: opacity 0.45s ease; }
+.battle-field .cartridge-health .party-balls[data-visible="false"] { opacity: 0; }
+.battle-field .cartridge-health .party-balls[data-visible="true"] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .battle-field .cartridge-health .party-balls { transition: none; } }
+
+/* Level cap: the level is a red pill on the party card */
+.lv-pill.capped { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; background: #e5484d; color: #fff; font-weight: 800; font-size: 0.72rem; line-height: 1.3; }
+/* Away on an expedition: the card is greyed out (tap it for the reason) */
+html body .pokemon-row.is-away { opacity: 0.5; filter: grayscale(1); }

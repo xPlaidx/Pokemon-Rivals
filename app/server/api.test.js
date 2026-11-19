@@ -560,6 +560,9 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   itemPlayer.items = { potion: 3, oranberry: 1, rarecandy: 1 };
   itemPlayer.research = 200;
   itemPlayer.oak = { projects: {}, trades: {} };
+  // Funding a project needs its level and Pokédex requirements met.
+  itemPlayer.pokedex = { ...(itemPlayer.pokedex || {}), caught: Array.from({ length: 30 }, (_, i) => `mon${i}`) };
+  itemPlayer.trainer = { ...(itemPlayer.trainer || {}), xp: 200000 };
   itemDb
     .prepare("UPDATE users SET data=? WHERE name=?")
     .run(JSON.stringify(itemPlayer), "Bobby");

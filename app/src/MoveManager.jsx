@@ -6,6 +6,7 @@ import { AppSelect, SwipePage } from "./ui";
 import { Sprite, Icon } from "./art";
 import { eggMovesOf, baseSpeciesOf } from "../shared/eggs.js";
 import descriptions from "./move-descriptions.json";
+import { holdTip } from "./Tips";
 
 const EGG_ICON = () => `${import.meta.env.BASE_URL}emerald/eggs/tall-egg.png`;
 export const EggMoveMark = () => <img className="egg-move-icon" src={EGG_ICON()} alt="Egg move" title="Egg move" width="12" height="15" />;
@@ -14,9 +15,49 @@ const describe = (id) => {
   return !t || t === "No additional effect." ? "A straightforward attack with no extra effect." : t;
 };
 
+// The move details popup (type, category, power, accuracy, PP, priority and what it does).
+function MoveInfoModal({ info, species, eggIds = new Set(), onClose }) {
+  if (!info) return null;
+  return createPortal(
+    <div className="modal-backdrop moves-confirm-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <SwipePage back={onClose} className="panel modal move-info" role="dialog" aria-modal="true" aria-label={`${info.name} details`}>
+        <div className="panel-heading">
+          <h3>{info.name}</h3>
+          <button type="button" className="icon-button" aria-label="Close move details" onClick={onClose}>
+            <Icon name="close" />
+          </button>
+        </div>
+        <div className="move-info-tags">
+          <span className={`type ${info.type.toLowerCase()}`}>{info.type}</span>
+          <span className="move-info-cat">{info.category}</span>
+          {eggIds.has(info.id) && (
+            <span className="move-info-egg">
+              <EggMoveMark /> Egg move
+            </span>
+          )}
+        </div>
+        <dl className="move-info-stats">
+          <div><dt>Power</dt><dd>{info.power || "—"}</dd></div>
+          <div><dt>Accuracy</dt><dd>{info.accuracy ? `${info.accuracy}%` : "—"}</dd></div>
+          <div><dt>PP</dt><dd>{info.pp}</dd></div>
+          <div><dt>Priority</dt><dd>{info.priority > 0 ? `+${info.priority}` : info.priority || "0"}</dd></div>
+        </dl>
+        <p className="move-info-text">{describe(info.id)}</p>
+        {eggIds.has(info.id) && species && (
+          <p className="muted move-info-note">
+            {species} can only learn this by hatching from an egg, so it can always relearn it here.
+          </p>
+        )}
+      </SwipePage>
+    </div>,
+    document.body,
+  );
+}
+
 export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
   const [selected, setSelected] = useState("");
   const [replace, setReplace] = useState("");
+  const [holdInfo, setHoldInfo] = useState(null);
   const current = pokemon.moves || [];
   const pending = pokemon.pendingMoves || [];
   const available = [
@@ -64,6 +105,7 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
                   aria-checked={chosen}
                   className="move-option"
                   data-chosen={chosen}
+                  {...holdTip(() => setHoldInfo(m))}
                   onClick={() => {
                     setSelected(chosen ? "" : id);
                     setReplace("");
@@ -82,16 +124,20 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
         </>
       )}
       {info && pendingOnly && (
-        <div className="move-new">
-          <span>
-            <small>New move</small>
-            <strong>{info.name}</strong>
-            <small>{detail(info)}</small>
-          </span>
-          <span className={`type ${info.type.toLowerCase()}`}>{info.type}</span>
+        <div className="learned-moves move-pick">
+          <div className="move-static" data-new="true" {...holdTip(() => setHoldInfo(info))}>
+            <span className="move-main">
+              <strong>
+                {info.name} <MoveCategory category={info.category} size={18} />
+                <em className="move-new-tag">NEW</em>
+              </strong>
+              <MoveStats move={info} />
+            </span>
+            <span className={`type ${info.type.toLowerCase()}`}>{info.type}</span>
+          </div>
         </div>
       )}
-      {move && full && <p className="move-pick-hint">Tap the move it should forget.</p>}
+      {move && full && <p className="move-pick-hint">Tap the move it should forget. Hold a move to read what it does.</p>}
       <div className="learned-moves move-pick" role={move && full ? "radiogroup" : undefined}>
         {current.map((m) => {
           const chosen = full && move && replace === m.id;
@@ -112,12 +158,13 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
               aria-checked={chosen}
               className="move-option"
               data-chosen={chosen}
+              {...holdTip(() => setHoldInfo(m))}
               onClick={() => setReplace(chosen ? "" : m.id)}
             >
               {inner}
             </button>
           ) : (
-            <div key={m.id}>{inner}</div>
+            <div key={m.id} {...holdTip(() => setHoldInfo(m))}>{inner}</div>
           );
         })}
       </div>
@@ -143,6 +190,7 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
           </button>
         </div>
       )}
+      <MoveInfoModal info={holdInfo} species={pokemon.species} onClose={() => setHoldInfo(null)} />
     </>
   );
 }
@@ -188,7 +236,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
   );
   const row = (m, key, props) => (
     <div className="move-row" key={key}>
-      <button type="button" className="move-option" {...props}>
+      <button type="button" className="move-option" {...holdTip(() => setInfo(m))} {...props}>
         {label(m)}
         <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
       </button>
@@ -215,7 +263,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
       </div>
       <section className="moves-known" aria-label="Known moves">
         <h3 className="move-section">Known moves</h3>
-        {full && learnMove && <p className="move-pick-hint">Tap the move it should forget.</p>}
+        {full && learnMove && <p className="move-pick-hint">Tap the move it should forget. Hold a move to read what it does.</p>}
         <div className="learned-moves move-pick" role={full && learnMove ? "radiogroup" : undefined}>
           {current.map((m) =>
             full && learnMove ? (
@@ -228,7 +276,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
               })
             ) : (
               <div className="move-row" key={m.id}>
-                <div className="move-static">
+                <div className="move-static" {...holdTip(() => setInfo(m))}>
                   {label(m)}
                   <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
                 </div>
@@ -256,40 +304,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
           });
         })}
       </div>
-      {info && createPortal(
-        <div className="modal-backdrop moves-confirm-backdrop" onClick={(e) => e.target === e.currentTarget && setInfo(null)}>
-          <SwipePage back={() => setInfo(null)} className="panel modal move-info" role="dialog" aria-modal="true" aria-label={`${info.name} details`}>
-            <div className="panel-heading">
-              <h3>{info.name}</h3>
-              <button type="button" className="icon-button" aria-label="Close move details" onClick={() => setInfo(null)}>
-                <Icon name="close" />
-              </button>
-            </div>
-            <div className="move-info-tags">
-              <span className={`type ${info.type.toLowerCase()}`}>{info.type}</span>
-              <span className="move-info-cat">{info.category}</span>
-              {eggIds.has(info.id) && (
-                <span className="move-info-egg">
-                  <EggMoveMark /> Egg move
-                </span>
-              )}
-            </div>
-            <dl className="move-info-stats">
-              <div><dt>Power</dt><dd>{info.power || "—"}</dd></div>
-              <div><dt>Accuracy</dt><dd>{info.accuracy ? `${info.accuracy}%` : "—"}</dd></div>
-              <div><dt>PP</dt><dd>{info.pp}</dd></div>
-              <div><dt>Priority</dt><dd>{info.priority > 0 ? `+${info.priority}` : info.priority || "0"}</dd></div>
-            </dl>
-            <p className="move-info-text">{describe(info.id)}</p>
-            {eggIds.has(info.id) && (
-              <p className="muted move-info-note">
-                {pokemon.species} can only learn this by hatching from an egg, so it can always relearn it here.
-              </p>
-            )}
-          </SwipePage>
-        </div>,
-        document.body,
-      )}
+      <MoveInfoModal info={info} species={pokemon.species} eggIds={eggIds} onClose={() => setInfo(null)} />
       {confirm && createPortal(
         <div className="modal-backdrop moves-confirm-backdrop" onClick={(e) => e.target === e.currentTarget && setConfirm(false)}>
           <SwipePage back={() => setConfirm(false)} className="panel modal moves-confirm" role="dialog" aria-modal="true" aria-label="Confirm">

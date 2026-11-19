@@ -641,6 +641,8 @@ function App() {
     return () => resize.disconnect();
   }, [ready]);
   const lock = useRef(false);
+  const playerNow = useRef(null); // the newest player data, for code that waits before it runs
+  playerNow.current = p;
   const [nicknameEditing, setNicknameEditing] = useState(false);
   const [daycarePair, setDaycarePair] = useState(0);
   const [daycareSide, setDaycareSide] = useState(null);
@@ -1294,17 +1296,24 @@ function App() {
   // Moving Pokémon between the party and the boxes shows at once (the same rule runs here), then the server's answer
   // replaces it; if the server refuses, the screen goes back to how it was.
   async function savePartyPlan(plan) {
-    const before = p;
-    if (p && !(activeBattle && !activeBattle.ended)) {
-      const guess = { ...p };
+    // If something else is being saved right now, wait for it instead of dropping this move: the screen would show
+    // the new order while the game never heard of it (and the battle kept the old lead).
+    for (let waited = 0; lock.current && waited < 6000; waited += 50) await new Promise((r) => setTimeout(r, 50));
+    if (lock.current) {
+      notify("Still saving. Try that move again in a moment.", true);
+      return;
+    }
+    lock.current = true;
+    const before = playerNow.current;
+    // Show it at once (the same rule runs here); the game's answer replaces it, or the screen goes back if refused.
+    if (before && !(activeBattle && !activeBattle.ended)) {
+      const guess = { ...before };
       try {
         applyParty(guess, plan.ids, plan.boxSlots);
         setP(guess);
       } catch {}
     }
     // No "busy" state here: it greyed the buttons and dimmed the party for a moment on every move (a flash).
-    if (lock.current) return;
-    lock.current = true;
     try {
       setP(await api("party", plan));
     } catch (e) {
@@ -2887,8 +2896,13 @@ function App() {
                                   : undefined
                               }
                               onMove={reorderParty}
-                              onOpen={() => openPokemon(c)}
+                              onOpen={() =>
+                                p.idleExpedition?.away?.includes(c.id)
+                                  ? pushNotice(`${c.nickname || speciesLabel(c.species, true)} is away on an expedition.`, { icon: "explore" })
+                                  : openPokemon(c)
+                              }
                               cardClass={(() => {
+                                if (p.idleExpedition?.away?.includes(c.id)) return "pokemon-row is-away";
                                 const live = activeBattle && !activeBattle.ended ? activeBattle.party?.find((x) => x.id === c.id) : null,
                                   k = conditionLater(c.condition, clock);
                                 return `pokemon-row${(live ? live.hp <= 0 : k?.hp <= 0) ? " is-fainted" : ""}`;
@@ -2906,7 +2920,6 @@ function App() {
                                   {c.nickname || speciesLabel(c.species, true)}{" "}
                                   <GenderIcon gender={c.gender} />
                                   {c.shiny && <> <ShinyMark /></>}
-                                  {p.idleExpedition?.away?.includes(c.id) && <span className="away-chip away-icon" role="img" aria-label="On expedition" title="On expedition"><Icon name="explore" size={13} /></span>}
                                   {c.types?.length > 0 && (
                                     <span className="type-list party-types">
                                       {c.types.map((t) => (
@@ -2918,8 +2931,12 @@ function App() {
                                   )}
                                 </strong>
                                 <small>
-                                  {c.nickname ? c.species + " · " : ""}Lv.{" "}
-                                  {c.level}
+                                  {c.nickname ? c.species + " · " : ""}
+                                  {(() => {
+                                    // At the badge level cap: the level is a red pill (no more EXP until the next badge).
+                                    const cap = capForMon(p, c);
+                                    return cap < 100 && c.level >= cap ? <span className="lv-pill capped" title={`Level cap (Lv. ${cap})`}>Lv. {c.level}</span> : <>Lv. {c.level}</>;
+                                  })()}
                                 </small>
                                 {(() => {
                                   const live = activeBattle && !activeBattle.ended ? activeBattle.party?.find((x) => x.id === c.id) : null,
