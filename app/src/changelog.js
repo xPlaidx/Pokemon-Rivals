@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.0", items: [
+    "Pok\u00e9mon Rivals 1.0.0: the first full release. Thank you for playing!",
+    "This build is signed for more testers\u2019 devices."
+  ] },
   { version: "0.1.93", items: [
     "Research cards now show only the green \u201cNew\u201d chip, without the green dot as well. The dot stays on Home cards."
   ] },
