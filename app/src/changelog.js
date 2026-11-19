@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.7", items: [
+    "Switching Pokémon preserves the outgoing sprite’s standing height and stops old animations from moving the incoming Pokémon away from its correct position. Later trainer Pokémon also use the correct cropped battle image.",
+    "Landscape battles have four commands in one row, shortcuts underneath and an even two-by-two move grid. Bag items, Pokémon switching and item recipients use scrolling rows that fit the controls column."
+  ] },
   { version: "1.0.6", items: [
     "Landscape battles use the whole screen: the title and tab bar are hidden, the battle screen fills the full height, and the controls are more compact so every move fits beside it. Turn the phone upright to reach the tabs."
   ] },

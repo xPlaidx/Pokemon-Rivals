@@ -173,6 +173,15 @@ export default function Arena({
           setTimeout(show, 1500);
         };
         this.load.on("complete", () => {
+          // Later trainer Pokémon may load while events are playing, when paint()
+          // is deliberately deferred. Give every loaded mon its 64px battle crop
+          // before a send-out uses it, or Phaser falls back to the padded 96px image.
+          for (const key of Object.keys(this.textures.list)) {
+            if (!/^gen3(?:-back)?(?:-shiny)?\//.test(key)) continue;
+            const texture = this.textures.get(key);
+            if (!texture.has("gen3-frame"))
+              texture.add("gen3-frame", 0, 16, 16, 64, 64);
+          }
           // A late-loading picture must not redraw the field from the newest state while the events are still playing
           // (it showed the next Pokémon before the last one had fainted).
           if (this.painted) this.repaint();
@@ -664,10 +673,12 @@ export default function Arena({
           // Pokémon's own picture.
           // Stand where THIS Pokémon stands: the sprite object is reused, and a flier (Geodude, Pidgey) sits higher than
           // a walker (Sandshrew), so the previous Pokémon's height must not carry over.
+          let prevY = a.y;
           {
             const id = spriteId(mon.species),
               offset = who === "self" ? coords.back[id] : coords.front[id] - (coords.elevation[id] ?? 0),
               baseY = who === "self" ? 336 : 216;
+            prevY = a.y;
             a.homeY = baseY + (offset || 0) * 3;
             a.setY(a.homeY);
           }
@@ -689,7 +700,7 @@ export default function Arena({
             previous && e.kind === "switch" && !wasFainted && !this.reduced ? 220 : 0;
           if (recallDelay) {
             const old = this.add
-              .image(a.x, a.y, previous.key, "gen3-frame")
+              .image(a.x, prevY, previous.key, "gen3-frame")
               .setOrigin(0.5, 1)
               .setDisplaySize(192, 192)
               .setTint(0xf298b7);
@@ -716,6 +727,9 @@ export default function Arena({
               `entry${who === "self" ? "Self" : "Opponent"}`
             ] = "ready";
             if (!a.active) return;
+            // A move animation that finished a moment ago can put the sprite back where the previous Pokémon stood.
+            this.tweens.killTweensOf(a);
+            a.setY(a.homeY);
             playBattleEffect("se_ball_open");
             playCry(mon.species);
             if (!this.reduced && !wild) a.setScale(0.1);
@@ -840,6 +854,7 @@ export default function Arena({
             });
             settle = launch + flight + (mon.shiny ? 1100 : 560);
           }
+          this.time.delayedCall(this.reduced ? 120 : 60, () => a.active && a.homeY !== undefined && a.setY(a.homeY));
           this.complete(
             this.reduced
               ? 250

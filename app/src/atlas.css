@@ -12524,3 +12524,58 @@ html body .pokemon-row.is-away { opacity: 0.5; filter: grayscale(1); }
   html body .app.page-battle.has-battle .battle-move-meta .type { font-size: 0.55rem; padding: 2px 6px; }
   html body .app.page-battle.has-battle .battle-move-meta small { font-size: 0.6rem; white-space: nowrap; }
 }
+
+/* Landscape battle controls, tidied: the four commands in one row, the ball shortcuts under them, and the moves
+   filling the rest of the column in an even 2 x 2 grid (nothing overflows its button, no empty space left over). */
+@media (orientation: landscape) and (max-height: 600px) {
+  html body .app.page-battle.has-battle .battle-controls.panel { display: flex; flex-direction: column; gap: 8px; padding: 8px; overflow: hidden auto; }
+  html body .app.page-battle.has-battle .battle-command-row { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 0; flex: none; }
+  html body .app.page-battle.has-battle .battle-command-row .battle-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  html body .app.page-battle.has-battle .battle-command-row .battle-tabs button { min-height: 44px; padding: 4px 2px; font-size: 0.64rem; gap: 2px; letter-spacing: -0.01em; }
+  html body .app.page-battle.has-battle .battle-command-row .battle-quick-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+  html body .app.page-battle.has-battle .battle-command-row .battle-shortcut.btn { min-height: 34px; padding: 4px 6px; font-size: 0.7rem; }
+  html body .app.page-battle.has-battle .battle-controls .move-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(52px, 1fr); gap: 6px; margin: 0; padding-top: 6px; border-top: 1px solid var(--line); }
+  html body .app.page-battle.has-battle .battle-move.btn { width: auto; height: 100%; min-height: 0; padding: 4px 4px; gap: 3px; }
+  html body .app.page-battle.has-battle .battle-move-meta { flex-wrap: wrap; justify-content: center; gap: 2px 4px; }
+  html body .app.page-battle.has-battle .battle-move-meta .type { font-size: 0.52rem; padding: 1px 5px; }
+  html body .app.page-battle.has-battle .battle-move-meta small { font-size: 0.56rem; }
+  html body .app.page-battle.has-battle .battle-move-name strong { font-size: 0.74rem; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  html body .app.page-battle.has-battle .battle-command-row .battle-quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
+  html body .app.page-battle.has-battle .battle-command-row .battle-tabs button { font-size: 0.58rem; letter-spacing: -0.02em; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  html body .app.page-battle.has-battle .battle-command-row { margin: 0 !important; padding: 0 0 6px !important; border-bottom: 1px solid var(--line, rgba(255,255,255,.12)); align-items: start; }
+  html body .app.page-battle.has-battle .battle-command-row .battle-quick-actions { grid-template-rows: auto; }
+  html body .app.page-battle.has-battle .battle-command-row .battle-quick-actions .battle-shortcut.btn { height: auto; min-height: 34px; }
+  html body .app.page-battle.has-battle .battle-controls .move-grid { border-top: 0; padding-top: 0; }
+}
+/* Landscape: the Pokémon switch list and the Bag's Pokémon list are one tidy column that scrolls, not 2 x 2 move tiles */
+@media (orientation: landscape) and (max-height: 600px) {
+  html body .app.page-battle.has-battle .battle-controls .move-grid.battle-switch-list,
+  html body .app.page-battle.has-battle .battle-controls .move-grid.battle-item-recipients {
+    grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; align-content: start; overflow-y: auto; overscroll-behavior: contain; gap: 6px;
+  }
+  html body .app.page-battle.has-battle .battle-switch-list > .btn,
+  html body .app.page-battle.has-battle .battle-item-recipients > .btn {
+    height: auto; min-height: 52px; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; padding: 6px 12px; border-radius: 16px; text-align: left;
+  }
+  html body .app.page-battle.has-battle .battle-switch-list .switch-info { display: grid; gap: 2px; min-width: 0; flex: 1; text-align: left; }
+  html body .app.page-battle.has-battle .battle-switch-list .switch-info b { font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html body .app.page-battle.has-battle .battle-switch-list .switch-info small { font-size: 0.62rem; white-space: normal; }
+  html body .app.page-battle.has-battle .battle-switch-list .sprite { flex: none; width: 40px; height: 40px; }
+  html body .app.page-battle.has-battle .battle-item-recipients .sprite { flex: none; width: 32px; height: 32px; }
+  html body .app.page-battle.has-battle .battle-item-recipients > .btn > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+}
+/* Landscape: the Bag's item list is one scrolling column of rows (icon, name, count) */
+@media (orientation: landscape) and (max-height: 600px) {
+  html body .app.page-battle.has-battle .battle-controls .move-grid:has(> .btn:not(.battle-move)) {
+    grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; align-content: start; overflow-y: auto; overscroll-behavior: contain; gap: 6px;
+  }
+  html body .app.page-battle.has-battle .battle-controls .move-grid:not(.battle-switch-list):not(.battle-item-recipients) > .btn:not(.battle-move) {
+    height: auto; min-height: 46px; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; padding: 6px 12px; border-radius: 16px; text-align: left; white-space: nowrap;
+  }
+  html body .app.page-battle.has-battle .battle-controls .move-grid:not(.battle-switch-list):not(.battle-item-recipients) > .btn:not(.battle-move) > span { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
+  html body .app.page-battle.has-battle .battle-controls .move-grid:not(.battle-switch-list):not(.battle-item-recipients) > .btn:not(.battle-move) > span small { white-space: nowrap; margin: 0; }
+}
