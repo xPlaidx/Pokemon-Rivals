@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.6", items: [
+    "Landscape battles use the whole screen: the title and tab bar are hidden, the battle screen fills the full height, and the controls are more compact so every move fits beside it. Turn the phone upright to reach the tabs."
+  ] },
   { version: "1.0.5", items: [
     "A trainer now throws out every Pok\u00e9mon, not just the first: after one faints or is switched out, the trainer slides back in, throws the next ball and walks off. A fainted Pok\u00e9mon is no longer \u201crecalled\u201d, so the next one no longer appears before the last has finished fainting.",
     "Pok\u00e9mon now stand at the right height after a send-out. A walker such as Sandshrew no longer floats where the previous Pok\u00e9mon, such as Geodude, was hovering.",
