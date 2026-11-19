@@ -773,3 +773,8 @@ Unreleased battle tap/Journal notice follow-up, November 19: quick battle touch 
 ## Confirmed next-build bundle
 
 The next-build bundle now explicitly combines seven implemented/unbuilt changes: waiting-only egg badge, satchel Bag glyph, icon-only My Pokémon Bag button, Hunt initial-send-out skip, Bag-to-Mart tab navigation, immediate touch-release move submission and exact Journal notification destinations. Listed together at the top of ROADMAP.md. Provisional next build 1.0.10 (210), check releases first. Combined runtime verification remains due; no compilation or deployment authorized/performed by this bundling request.
+
+
+## Published Version 1.0.10 (210)
+
+Version 1.0.10 (210) published November 19, 2026 on GitHub and Edith OTA. All seven confirmed bundle changes shipped. Source commit `0a88b31cd176538286d8115aead6c0e0b35282aa`; identical signed IPA SHA-256 `0a06e607da0cf58b38dd4b8fec8a548dff76e12b494866aa0e358ebd5eeffaa6`. All 529 clean-snapshot tests passed. Production browser touch/hold, landscape switching/Bag, Bag-to-Mart tab and exact weekly Journal destination checks passed; iPhone 18 Pro Simulator build/install/launch and native version dialog verified. Four provisioned devices, clean archive, 3,866 bundled web files and 319 source files verified. No physical-device gameplay claim. Backend was not deployed or restarted. Matching 1.0.10 server ZIP is in continuation/outputs for manual deployment. Next new build 1.0.11 (211), check releases first.
