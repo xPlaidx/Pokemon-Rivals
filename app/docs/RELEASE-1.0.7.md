@@ -19,4 +19,8 @@ November 19, 2026. Builds the pending sprite positioning and landscape controls 
 - Evidence: work/release-1.0.7-{tests,ios-sync,ui,trainer-ui}.log and screenshots/release-1.0.7-*.png. Native build/run logs are under the XcodeBuildMCP workspace logs for November 19, 2026.
 - The separately reported small brown sprite has not been reproduced or verified fixed by this update.
 
-Signed release and publication evidence follows after verification. No backend deployment is requested or performed.
+## Published release
+
+Version 1.0.7 (207) is live on GitHub and Edith, source `4a2bc0da64d2e1067f91c0e6465b69833b3e2479`. Signed IPA SHA-256 `e493ee945dfcb9c2e4c11acf471f4b633ffb991b08e05da7db80036dc4295539` matches GitHub and the Edith publisher’s staged HTTPS check. The live feed reports build 207. Four provisioned devices and all 3,866 clean web bundle files verified. All 511 clean-release tests passed. Production browser checks cover player switching, trainer send-outs with the correct 64px frame, landscape controls/scrolling and portrait restoration. Final Simulator build/install/launch passed; no native landscape interaction or physical-device claim. Matching server ZIP integrity and 3,866 dist files verified, prepared only; backend/shared rules unchanged and no backend deployed. Brown-sprite report remains unconfirmed. Next planned IPA 1.0.8 (208), check releases first.
+
+IPA: `~/Rivals-Releases/1.0.7-b207-20261119-085642/Rivals-Version-1.0.7.ipa`. Integrity report and matching server package are in `continuation/outputs/`.
