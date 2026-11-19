@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { speciesLabel } from "../shared/game-data.js";
 import { natureClass, NatureArrow } from "./NatureMark";
 import { Sprite, Icon, TrainerPortrait, ShinyMark } from "./art";
@@ -13,9 +13,14 @@ export default function CatchSummary({
   rewards,
   groups,
   onClose,
+  onRename,
 }) {
   const box = useRef(),
     spriteBox = useRef();
+  // Tap the name to give it a nickname right here.
+  const [nick, setNick] = useState(c.nickname || ""),
+    [editing, setEditing] = useState(false),
+    [saving, setSaving] = useState(false);
   useEffect(() => {
     const previous = document.activeElement;
     box.current?.querySelector("button")?.focus();
@@ -60,11 +65,54 @@ export default function CatchSummary({
         <span className="catch-sprite" ref={spriteBox}>
           <Sprite species={c.species} shiny={c.shiny} size={120} />
         </span>
-        <h2>
-          {c.species}
-          <GenderIcon gender={c.gender} />
-          {c.shiny && <ShinyMark />}
-        </h2>
+        {editing ? (
+          <form
+            className="catch-rename"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const value = String(new FormData(e.currentTarget).get("nickname") || "").trim();
+              setSaving(true);
+              const ok = await onRename(c.id, value);
+              setSaving(false);
+              if (ok) {
+                setNick(value);
+                setEditing(false);
+              }
+            }}
+          >
+            <input
+              autoFocus
+              name="nickname"
+              defaultValue={nick}
+              maxLength={12}
+              placeholder={c.species}
+              aria-label="Nickname"
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === "Escape") setEditing(false);
+              }}
+            />
+            <button className="btn primary" disabled={saving}>
+              Save
+            </button>
+            <button type="button" className="btn ghost" onClick={() => setEditing(false)}>
+              Cancel
+            </button>
+          </form>
+        ) : (
+          <h2>
+            {onRename && c.id ? (
+              <button type="button" className="catch-name-button" aria-label={`Rename ${nick || c.species}`} onClick={() => setEditing(true)}>
+                {nick || c.species}
+                <Icon name="settings" size={14} />
+              </button>
+            ) : (
+              nick || c.species
+            )}
+            <GenderIcon gender={c.gender} />
+            {c.shiny && <ShinyMark />}
+          </h2>
+        )}
         <p className="catch-pills">
           <strong className="reward-bubble">Lv. {c.level}</strong>
           <strong className="reward-bubble">{c.nature || "Serious"} nature</strong>

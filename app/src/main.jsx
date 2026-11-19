@@ -1302,14 +1302,17 @@ function App() {
         setP(guess);
       } catch {}
     }
-    await run(async () => {
-      try {
-        setP(await api("party", plan));
-      } catch (e) {
-        setP(before);
-        throw e;
-      }
-    });
+    // No "busy" state here: it greyed the buttons and dimmed the party for a moment on every move (a flash).
+    if (lock.current) return;
+    lock.current = true;
+    try {
+      setP(await api("party", plan));
+    } catch (e) {
+      setP(before);
+      notify(e.message || "Connection lost. Check the server and try again.", true);
+    } finally {
+      lock.current = false;
+    }
   }
   async function transferStorage(plan, species) {
     await savePartyPlan(plan);
@@ -2885,12 +2888,17 @@ function App() {
                               }
                               onMove={reorderParty}
                               onOpen={() => openPokemon(c)}
+                              cardClass={(() => {
+                                const live = activeBattle && !activeBattle.ended ? activeBattle.party?.find((x) => x.id === c.id) : null,
+                                  k = conditionLater(c.condition, clock);
+                                return `pokemon-row${(live ? live.hp <= 0 : k?.hp <= 0) ? " is-fainted" : ""}`;
+                              })()}
                             >
                               <span className="pokemon-portrait">
                                 <Sprite
                                   species={c.species}
                                   shiny={c.shiny}
-                                  size={54}
+                                  size={64}
                                 />
                               </span>
                               <span className="pokemon-name">
@@ -2898,7 +2906,7 @@ function App() {
                                   {c.nickname || speciesLabel(c.species, true)}{" "}
                                   <GenderIcon gender={c.gender} />
                                   {c.shiny && <> <ShinyMark /></>}
-                                  {p.idleExpedition?.away?.includes(c.id) && <span className="away-chip">On expedition</span>}
+                                  {p.idleExpedition?.away?.includes(c.id) && <span className="away-chip away-icon" role="img" aria-label="On expedition" title="On expedition"><Icon name="explore" size={13} /></span>}
                                   {c.types?.length > 0 && (
                                     <span className="type-list party-types">
                                       {c.types.map((t) => (
@@ -4478,6 +4486,19 @@ function App() {
                 return;
               }
               const onDetail = page === "pokemon-detail" && pokemonBack === "collection";
+              // Tapping the Pokémon tab while already in it (Collection, Pokédex, a Pokémon, Eggs, Day Care) goes to the Party.
+              if (id === "collection" && (["collection", "pokedex", "eggs", "daycare", "daycare-pick"].includes(page) || onDetail)) {
+                delete tabMemory.current.collection;
+                delete tabMemory.current.pokedex;
+                setCollectionMode("party");
+                setSelected(null);
+                setPendingGift(null);
+                setBagPokemon(null);
+                if (page === "collection") setTabReset((value) => value + 1);
+                else setPage("collection", { tab: true });
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                return;
+              }
               if (page === id) {
                 if (id === "mart") { setMartReturn(null); setMartSection("all"); }
                 // Tapping the tab you are already on goes back to its root. A page that is already at its root only
@@ -4756,6 +4777,14 @@ function App() {
           message={catchSummary.message}
           rewards={catchSummary.rewards}
           groups={catchSummary.groups}
+          onRename={async (id, name) => {
+            let ok = false;
+            await run(async () => {
+              setP(await api("pokemon/name", { id, name }));
+              ok = true;
+            });
+            return ok;
+          }}
           onClose={() => {
             setCatchSummary(null);
             if (huntAsk.current) {

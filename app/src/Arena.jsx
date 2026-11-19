@@ -148,6 +148,7 @@ export default function Arena({
         this.failed = new Set();
         // Users that are out of sight between the two turns of Fly, Dig, Dive.
         this.hiddenMons = {};
+        this.onField = {};
         // Battle speed (Settings > Battle Settings) scales every timer and tween.
         const applySpeed = () => {
           this.battleSpeed = gamePreferences().battleSpeed;
@@ -590,7 +591,7 @@ export default function Arena({
         this.playing = true;
         if (e.kind === "form") {
           this.announce(
-            `${(state[who]?.name || "CASTFORM").toUpperCase()} transformed!`,
+            `${(this.onField[who]?.name || state[who]?.name || "CASTFORM").toUpperCase()} transformed!`,
           );
           if (!this.reduced) {
             a.setTintFill(0xffffff);
@@ -613,6 +614,7 @@ export default function Arena({
                   shiny: /shiny/i.test(e.details),
                 }
               : state[who];
+          this.onField[who] = { species: mon.species, name: mon.name || mon.species };
           // The new Pokémon's picture may still be loading: wait for it instead of showing the previous one.
           const wanted = spriteKey(mon.species, { back: who === "self", shiny: mon.shiny });
           if (!this.textures.exists(wanted) && !this.failed?.has(wanted) && !e.waitedForSprite) {
@@ -806,10 +808,10 @@ export default function Arena({
           a.setAlpha(1);
           playBattleEffect("se_faint");
           this.announce(
-            `${(state[who]?.name || state[who]?.species || "The Pokémon").toUpperCase()}\nfainted!`,
+            `${(this.onField[who]?.name || state[who]?.name || state[who]?.species || "The Pokémon").toUpperCase()}\nfainted!`,
           );
           callbacks.current.onImpact(who, "faint");
-          playCry(state[who]?.species || "");
+          playCry(this.onField[who]?.species || state[who]?.species || "");
           if (!this.reduced)
             this.tweens.add({
               targets: a,
@@ -832,7 +834,7 @@ export default function Arena({
         // Later hits of a multi-hit move keep the same line on screen.
         if (!e.repeat || e.repeat === 1)
           this.announce(
-            `${self ? "" : "Foe "}${(state[who]?.name || state[who]?.species || "Pokémon").toUpperCase()} used\n${e.move.toUpperCase()}!`,
+            `${self ? "" : "Foe "}${(this.onField[who]?.name || state[who]?.name || state[who]?.species || "Pokémon").toUpperCase()} used\n${e.move.toUpperCase()}!`,
           );
         playMoveEffect(e.move, e.miss);
         ref.current.dataset.animation = e.move;
@@ -907,6 +909,9 @@ export default function Arena({
             id: mon.id,
             name: mon.name || mon.species,
           };
+          // Who is on the field as the events play (the battle state may already be on a later Pokémon).
+          if (!this.onField[side] || (!this.pending?.length && !this.playing))
+            this.onField[side] = { species: mon.species, name: mon.name || mon.species };
           if (!this.textures.exists(key)) {
             if (!this.failed.has(key)) missing = true;
             continue;

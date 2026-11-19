@@ -2,6 +2,15 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.3", items: [
+    "Idle expeditions: only the Pok\u00e9mon that went are affected. They are healed the moment the expedition ends (no need to tap Done), and the rest of your party and the boxes are never touched.",
+    "A fainted Pok\u00e9mon\u2019s party card is now red, and the party sprites are bigger.",
+    "Type chips use the cartridge colours everywhere: Bug green, Ghost purple, Fire orange and so on.",
+    "Tapping the Pok\u00e9mon tab while you are already in it takes you back to your Party.",
+    "A more compact Moves screen, and a small map symbol on party cards for Pok\u00e9mon out on an expedition instead of the words \u201cOn expedition\u201d.",
+    "In the caught popup, tap the Pok\u00e9mon\u2019s name to give it a nickname.",
+    "Fixes: no more flash when moving Pok\u00e9mon between the party and the collection, and the right Pok\u00e9mon is named when a trainer\u2019s Pok\u00e9mon faints."
+  ] },
   { version: "1.0.2", items: [
     "The flat 25 EXP that every active encounter paid your whole team is gone. EXP now comes only from the normal split, so the Pok\u00e9mon that fought earn more than the ones that sat out.",
     "Moving Pok\u00e9mon between your party and the boxes is faster: the screen updates at once instead of waiting for the server.",

@@ -347,10 +347,10 @@ test("idle expeditions start from the team's lasting HP and PP and write what is
   assert.ok(idleView(p, engine, 100).party[0].hp === start.hp);
   settleIdle(p, engine, 100 + IDLE_DURATION);
   const after = p.party[0];
-  assert.ok(after.cond, "the expedition writes the condition back");
-  assert.equal(after.cond.at, 100 + IDLE_DURATION);
-  assert.equal(after.cond.hp, p.idleSummary.party[0].hp);
-  assert.ok(after.cond.hp <= max && after.cond.hp >= 0);
+  // The summary keeps what the team ended with; back home the Pokémon that went are fully healed.
+  assert.equal(after.cond, undefined, "healed when the expedition ends");
+  assert.ok(p.idleSummary.party[0].hp >= 0);
+  assert.equal(p.idleSummary.healed, true);
 });
 
 test("an idle team that is all out of energy cannot head out, and a League run blocks idle", () => {
@@ -388,61 +388,30 @@ test("nobody in the party recovers while an idle expedition is out, and recovery
   assert.equal(home.cond.at, 100 + IDLE_DURATION); // recovery starts when it ends
   assert.equal(conditionNow(home, 100 + IDLE_DURATION, engine.dex).hp, 1);
   assert.ok(conditionNow(home, 100 + IDLE_DURATION + 15 * 60 * 1000, engine.dex).hp > 1);
-  assert.equal(p.party[0].cond.hold, undefined);
+  assert.equal(p.party[0].cond, undefined, "the one that went is healed on return");
 });
 
-test("reviewing an idle summary fully heals the Pokémon that went, once, but not mid-battle or while another expedition is out", async () => {
-  const { conditionNow } = await import("../shared/condition.js");
-  const make = () => {
-    const p = player(30);
-    const c = p.party[0];
-    const max = valuesFor(c, engine.dex).stats.hp;
-    c.cond = { hp: 3, maxhp: max, pp: {}, at: 100 };
-    startIdle(p, { region: "forest", balls: 5 }, 100, "heal", 9, engine.dex);
-    settleIdle(p, engine, 100 + IDLE_DURATION);
-    return p;
-  };
-  const healthy = (p) => {
-    const c = p.party[0];
-    const st = conditionNow(c, p.idleSummary.endedAt, engine.dex);
-    return st.hp === st.maxhp;
-  };
-  const busy = make();
-  assert.equal(healthy(busy), false);
-  acknowledgeIdle(busy, "heal", false); // a battle is under way
-  assert.equal(healthy(busy), false);
-  const p = make();
-  acknowledgeIdle(p, "heal", true);
-  assert.equal(healthy(p), true);
-  assert.equal(p.idleSummary.healed, true);
-  p.party[0].cond = { hp: 1, maxhp: 50, pp: {}, at: 5 };
-  acknowledgeIdle(p, "heal", true); // reviewing again heals nothing more
-  assert.equal(p.party[0].cond.hp, 1);
-  // A Pokémon that stayed home is not healed by the review.
-  const q = make();
-  q.party.push({ id: "stayed", species: "Rattata", level: 5, xp: 0, cond: { hp: 2, maxhp: 20, pp: {}, at: 100 } });
-  acknowledgeIdle(q, "heal", true);
-  assert.equal(q.party.find((c) => c.id === "stayed").cond.hp, 2);
-});
-
-test("a review during a battle heals the party as soon as the battle is over", async () => {
-  const { applyPendingIdleHeal } = await import("../shared/idle.js");
+test("the Pokémon that went on an idle expedition are healed when it ends; the ones at home are never affected", async () => {
   const { conditionNow } = await import("../shared/condition.js");
   const p = player(30);
   const c = p.party[0];
   const max = valuesFor(c, engine.dex).stats.hp;
   c.cond = { hp: 3, maxhp: max, pp: {}, at: 100 };
-  startIdle(p, { region: "forest", balls: 5 }, 100, "later", 9, engine.dex);
+  p.party.push({ id: "home", species: "Rattata", level: 5, xp: 0, cond: { hp: 2, maxhp: 20, pp: {}, at: 100 } });
+  p.teamIds = [c.id, "home"];
+  startIdle(p, { region: "forest", balls: 5, team: [c.id] }, 100, "heal", 9, engine.dex);
+  // Only the team is frozen; the one at home is untouched and keeps recovering on its own clock.
+  assert.equal(p.party.find((x) => x.id === "home").cond.hold, undefined);
+  assert.equal(p.party[0].cond.hold, true);
   settleIdle(p, engine, 100 + IDLE_DURATION);
-  acknowledgeIdle(p, "later", false); // mid-battle
-  assert.equal(p.idleHealPending, true);
-  assert.equal(applyPendingIdleHeal(p, true), false); // still fighting
-  p.party[0].cond = { hp: 5, maxhp: max, pp: {}, at: 1 };
-  assert.equal(applyPendingIdleHeal(p, false), true); // battle over
-  assert.equal(p.idleHealPending, undefined);
-  const st = conditionNow(p.party[0], 2, engine.dex);
-  assert.equal(st.hp, st.maxhp);
-  assert.equal(applyPendingIdleHeal(p, false), false); // only once
+  const went = conditionNow(p.party[0], p.idleSummary.endedAt, engine.dex);
+  assert.equal(went.hp, went.maxhp, "the team is healed without tapping anything");
+  assert.equal(p.idleSummary.healed, true);
+  const home = p.party.find((x) => x.id === "home");
+  assert.deepEqual(home.cond, { hp: 2, maxhp: 20, pp: {}, at: 100 }, "the expedition never touches the one at home");
+  // Reviewing it heals nothing more.
+  acknowledgeIdle(p, "heal");
+  assert.deepEqual(home.cond, { hp: 2, maxhp: 20, pp: {}, at: 100 });
 });
 
 const withParty = (...species) => {

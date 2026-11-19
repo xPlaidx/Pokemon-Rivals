@@ -185,6 +185,7 @@ export function startIdle(
   ensureItems(p);
   delete p.idleHealPending;
   // Nobody in the party recovers while the expedition is out.
+  // Only the team that goes is frozen; Pokémon at home are never touched by the expedition.
   if (dex) freezeCondition(p, now, dex, picked ? team.map((c) => c.id) : undefined);
   p.tickets--;
   p.balls -= balls;
@@ -750,6 +751,13 @@ export function settleIdle(
   }
   // Back home: every Pokémon starts recovering from the end of the expedition.
   releaseConditionHold(draft, summary.endedAt);
+  // Back home, the Pokémon that went on this expedition are fully healed. The rest of the party and the boxes are not
+  // affected by the expedition at all (they recover on their own clock the whole time).
+  if (!draft.simulated) {
+    const went = new Set(team.map((c) => c.id));
+    for (const c of draft.party) if (went.has(c.id)) delete c.cond;
+    summary.healed = true;
+  }
   summary.ballsRemaining = balls + great + ultra;
   draft.balls += balls;
   draft.great += great;
@@ -774,35 +782,16 @@ export function settleIdle(
   Object.assign(p, draft);
   return true;
 }
-// Reviewing a finished expedition fully heals the Pokémon that went on it (not the rest of the party or the boxes),
-// once, unless a battle is under way or another expedition is out.
-const healWentOnExpedition = (p) => {
-  const went = new Set((p.idleSummary?.party || []).map((m) => m.id));
-  for (const c of p.party || []) if (went.has(c.id)) c.cond = undefined;
-};
-export function acknowledgeIdle(p, id, canHeal = false) {
+// Reviewing a finished expedition only marks it as seen: the Pokémon that went were already healed when it resolved.
+export function acknowledgeIdle(p, id) {
   if (!p.idleSummary || p.idleSummary.id !== id)
     throw Error("Expedition summary not found.");
-  const first = !p.idleSummary.acknowledged;
   p.idleSummary.acknowledged = true;
-  if (first && !p.idleExpedition && !p.simulated) {
-    if (canHeal) {
-      healWentOnExpedition(p);
-      p.idleSummary.healed = true;
-    } else {
-      // Mid-battle: the heal comes the moment the battle is over.
-      p.idleHealPending = true;
-    }
-  }
 }
-// Call after each action with whether a battle or encounter is still going.
-export function applyPendingIdleHeal(p, busy) {
-  if (!p.idleHealPending || busy) return false;
+// Kept for older callers: nothing is pending any more.
+export function applyPendingIdleHeal(p) {
   delete p.idleHealPending;
-  if (p.idleExpedition || p.simulated) return false;
-  healWentOnExpedition(p);
-  if (p.idleSummary) p.idleSummary.healed = true;
-  return true;
+  return false;
 }
 
 // Change destination atomically, preserving the old result for review while a new timer runs.

@@ -328,7 +328,7 @@ export function isFaintedNow(c, now = Date.now(), simulated = false) {
   return k.hold || now - k.at < RECOVERY_MS;
 }
 export const awayIds = (p) => new Set(p?.idleExpedition?.away || []);
-// Recovery is paused for everyone during a League run, and for the Pokémon that are out on an idle expedition.
+// Recovery is paused for everyone during a League run, and for the Pokémon that are out on an idle expedition (they heal when it ends).
 export const holding = (p, c) => {
   const idle = p.idleExpedition;
   return !!(p.leagueRun?.active || (idle && (!idle.away || (c && idle.away.includes(c.id)))));
