@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "0.1.93", items: [
+    "Research cards now show only the green \u201cNew\u201d chip, without the green dot as well. The dot stays on Home cards."
+  ] },
   { version: "0.1.92", items: [
     "Reward popups group like rewards: three Rare eggs show as \u201c\u00d73 Rare eggs\u201d, and repeated balls, tickets, research and items show one total. Every reward chip has a sprite (egg, ball, item, incubator, research) instead of a check mark, and Trainer EXP shows your trainer avatar with the amount.",
     "The Poké Mart has sounds: a bell when you walk in, a coin chime for Buy, a falling pair for Sell and a tick on the tabs. Opening the Bag rustles, and picking an item or changing its filter taps.",

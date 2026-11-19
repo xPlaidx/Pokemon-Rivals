@@ -219,7 +219,6 @@ export default function OakLab({
           <OakRequests player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />
           {next && (
             <section className="panel lab-next" aria-label="Next up">
-            {freshNow.current.includes(next.id) && <span className="card-new-dot" role="status" aria-label="New research" />}
               <span className="quest-reward-label">Next up</span>
               <div className="lab-next-head">
                 <ProjectIcon g={next} size={40} />
@@ -227,6 +226,11 @@ export default function OakLab({
                   <h3>{next.name}</h3>
                   <p className="muted">{next.text}</p>
                 </div>
+                {freshNow.current.includes(next.id) && (
+                  <span className="new-quest-badge" role="status">
+                    New
+                  </span>
+                )}
               </div>
               {projectAvailable(p, next) ? (
                 <>
@@ -278,7 +282,6 @@ export default function OakLab({
                     const funded = p.oak?.projects[g.id] || 0;
                     return (
                       <section className="panel lab-project" key={g.id}>
-                        {freshNow.current.includes(g.id) && <span className="card-new-dot" role="status" aria-label="New research" />}
                         <div className="lab-project-head">
                           <ProjectIcon g={g} size={34} />
                           <div>
