@@ -2,6 +2,12 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.5", items: [
+    "A trainer now throws out every Pok\u00e9mon, not just the first: after one faints or is switched out, the trainer slides back in, throws the next ball and walks off. A fainted Pok\u00e9mon is no longer \u201crecalled\u201d, so the next one no longer appears before the last has finished fainting.",
+    "Pok\u00e9mon now stand at the right height after a send-out. A walker such as Sandshrew no longer floats where the previous Pok\u00e9mon, such as Geodude, was hovering.",
+    "Status moves now say what they do in battle: \u201cFoe SANDSHREW\u2019s DEFENSE fell!\u201d, \u201cSQUIRTLE\u2019s ATTACK sharply rose!\u201d, paralysis, burns, poison, confusion and more. Hold a move in battle to read its description.",
+    "Choosing \u201cKeep current moves\u201d no longer shows a \u201clearned\u201d popup. The move stays available to learn later from the Moves screen."
+  ] },
   { version: "1.0.4", items: [
     "Trainer battles show the trainer\u2019s team as a tray of Poké Balls under their HP box, using the original Emerald art. It fades in when one of their Pok\u00e9mon faints and fades away after the next one is sent out.",
     "Battle pacing: the next Pok\u00e9mon no longer pops in before the last one has fainted, the HP bar finishes draining before the next move or faint, and a faint holds a moment before the next send-out.",

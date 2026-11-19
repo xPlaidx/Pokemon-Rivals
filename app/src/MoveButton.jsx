@@ -1,3 +1,4 @@
+import descriptions from "./move-descriptions.json";
 import MoveCategory from "./MoveCategory";
 import React, { useRef, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -162,6 +163,9 @@ export default function MoveButton({
               <span className={`type ${data.type.toLowerCase()}`}>
                 {data.type}
               </span>
+              {(descriptions[data.id] || data.category === "Status") && (
+                <p className="move-info-text">{descriptions[data.id] || "Changes how the battle goes; it does no damage."}</p>
+              )}
               <dl className="values-facts">
                 {[
                   ["Category", data.category],

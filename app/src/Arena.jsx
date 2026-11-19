@@ -149,6 +149,7 @@ export default function Arena({
         // Users that are out of sight between the two turns of Fly, Dig, Dive.
         this.hiddenMons = {};
         this.onField = {};
+        this.fainted = {};
         this.fracNow = {}; // each side's HP bar as a fraction, as the events have drawn it so far
         // Battle speed (Settings > Battle Settings) scales every timer and tween.
         const applySpeed = () => {
@@ -661,7 +662,15 @@ export default function Arena({
           // A fainted Pokémon's sprite sinks and fades; the next one sent out
           // reuses that image, so put it back where it belongs, with the new
           // Pokémon's own picture.
-          if (a.homeY !== undefined) a.setY(a.homeY);
+          // Stand where THIS Pokémon stands: the sprite object is reused, and a flier (Geodude, Pidgey) sits higher than
+          // a walker (Sandshrew), so the previous Pokémon's height must not carry over.
+          {
+            const id = spriteId(mon.species),
+              offset = who === "self" ? coords.back[id] : coords.front[id] - (coords.elevation[id] ?? 0),
+              baseY = who === "self" ? 336 : 216;
+            a.homeY = baseY + (offset || 0) * 3;
+            a.setY(a.homeY);
+          }
           {
             const next = spriteKey(mon.species, {
               back: who === "self",
@@ -673,8 +682,11 @@ export default function Arena({
           // The HUD follows the Pokémon: switch it to the one being sent out.
           callbacks.current.onImpact(who, "entry");
           ref.current.dataset.recall = previous ? "true" : "false";
+          // A Pokémon that fainted is not called back (it already sank away); only a chosen switch recalls.
+          const wasFainted = !!this.fainted?.[who];
+          this.fainted[who] = false;
           const recallDelay =
-            previous && e.kind === "switch" && !this.reduced ? 220 : 0;
+            previous && e.kind === "switch" && !wasFainted && !this.reduced ? 220 : 0;
           if (recallDelay) {
             const old = this.add
               .image(a.x, a.y, previous.key, "gen3-frame")
@@ -727,9 +739,21 @@ export default function Arena({
           // Cartridge-style send-out: the trainer winds up, throws on the arm-forward
           // frame, and the ball arcs up and drops where the Pokémon will stand and
           // bursts open; the trainer then walks off while the Pokémon appears.
-          const trainer =
-            e.kind === "entry" ? this.trainerSprites?.[who] : null;
+          let trainer = e.kind === "entry" ? this.trainerSprites?.[who] : null;
           const mine = who === "self";
+          // Every send-out of a trainer's Pokémon is thrown, like the first one: the trainer slides back in, winds up
+          // and throws the next ball (after a faint or a switch), not only at the start of the battle.
+          let slide = 0;
+          if (!trainer && who === "opponent" && state.kind === "trainer" && !this.reduced && this.textures.exists("trainer-front")) {
+            trainer = this.add
+              .sprite(870, 216, "trainer-front", 0)
+              .setOrigin(0.5, 1)
+              .setDisplaySize(192, 192)
+              .setDepth(5);
+            this.trainerSprites[who] = trainer;
+            slide = 380;
+            this.tweens.add({ targets: trainer, x: 528, duration: slide, ease: "Cubic.easeOut" });
+          }
           // Measured from the cartridge: the trainer winds up and starts sliding off at once, the arm swings through
           // about 0.2 s later and the ball leaves the hand while the trainer is still half on screen.
           const release = mine ? 200 : 220, // when the ball leaves the hand
@@ -741,7 +765,7 @@ export default function Arena({
           if (this.reduced || wild) reveal();
           else {
             a.setVisible(false);
-            const launch = recallDelay + (trainer ? release : 0);
+            const launch = recallDelay + slide + (trainer ? release : 0);
             this.time.delayedCall(launch, () =>
               playBattleEffect("se_ball_throw"),
             );
@@ -756,13 +780,13 @@ export default function Arena({
                   [3, release + 150],
                 ])
                   this.time.delayedCall(
-                    recallDelay + at,
+                    recallDelay + slide + at,
                     () => trainer.active && trainer.setFrame(frame),
                   );
               this.tweens.add({
                 targets: trainer,
                 x: mine ? -110 : 830,
-                delay: recallDelay + leave,
+                delay: recallDelay + slide + leave,
                 duration: 480,
                 ease: "Quad.easeIn",
                 onComplete: () => {
@@ -820,11 +844,12 @@ export default function Arena({
             this.reduced
               ? 250
               : (settle ??
-                  (mon.shiny ? 1750 : 1100) + recallDelay + trainerLead),
+                  (mon.shiny ? 1750 : 1100) + recallDelay + slide + trainerLead),
           );
           return;
         }
         if (e.kind === "faint") {
+          this.fainted[who] = true;
           this.hiddenMons[who] = false;
           a.setAlpha(1);
           playBattleEffect("se_faint");

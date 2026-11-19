@@ -41,9 +41,58 @@ export function useBasePP(b) {
 }
 // Cartridge-style lines for a Pokémon that cannot act, and for sleep starting
 // and ending. `parts` is a split battle-log line.
-export function statusNarration(parts) {
-  const name = parts[2]?.split(": ")[1] || "The Pokémon";
+const STAT_NAMES = { atk: "ATTACK", def: "DEFENSE", spa: "SP. ATK", spd: "SP. DEF", spe: "SPEED", accuracy: "ACCURACY", evasion: "EVASIVENESS" };
+const MAJOR = {
+  par: (n) => `${n} is paralyzed! It may be unable to move!`,
+  brn: (n) => `${n} was burned!`,
+  psn: (n) => `${n} was poisoned!`,
+  tox: (n) => `${n} was badly poisoned!`,
+  frz: (n) => `${n} was frozen solid!`,
+};
+const CURED = {
+  par: (n) => `${n} was cured of paralysis!`,
+  brn: (n) => `${n}'s burn was healed!`,
+  psn: (n) => `${n} was cured of its poisoning!`,
+  tox: (n) => `${n} was cured of its poisoning!`,
+  frz: (n) => `${n} was defrosted!`,
+};
+export function statusNarration(parts, viewerSide = null) {
+  const bare = parts[2]?.split(": ")[1] || "The Pokémon";
+  // The other trainer's Pokémon read "Foe NAME", as on the cartridge.
+  const foe = viewerSide && parts[2] && !parts[2].startsWith(viewerSide);
+  const name = foe ? `Foe ${bare.toUpperCase()}` : bare.toUpperCase();
   const kind = parts[1];
+  // Stat changes: "SANDSHREW's DEFENSE fell!", "SQUIRTLE's ATTACK sharply rose!".
+  if (kind === "-boost" || kind === "-unboost") {
+    const n = Number(parts[4]) || 1,
+      stat = STAT_NAMES[parts[3]] || String(parts[3] || "").toUpperCase(),
+      up = kind === "-boost";
+    return `${name}'s ${stat} ${n >= 2 ? (up ? "sharply rose" : "harshly fell") : up ? "rose" : "fell"}!`;
+  }
+  if (kind === "-status" && MAJOR[parts[3]]) return MAJOR[parts[3]](name);
+  if (kind === "-curestatus" && CURED[parts[3]]) return CURED[parts[3]](name);
+  if (kind === "-start") {
+    const what = String(parts[3] || "").replace(/^move: /, "");
+    if (what === "confusion") return `${name} became confused!`;
+    if (what === "Leech Seed") return `${name} was seeded!`;
+    if (what === "Focus Energy") return `${name} is getting pumped!`;
+    if (what === "Substitute") return `${name} made a SUBSTITUTE!`;
+    if (what === "Disable") return `${name}'s move was disabled!`;
+    if (what === "Curse") return `${name} cut its own HP and laid a curse!`;
+    if (what === "Encore") return `${name} received an ENCORE!`;
+    if (what === "Taunt") return `${name} fell for the TAUNT!`;
+    if (what === "Torment") return `${name} was subjected to TORMENT!`;
+    if (what === "Ingrain") return `${name} planted its roots!`;
+    if (what === "Nightmare") return `${name} began having a NIGHTMARE!`;
+    if (what === "Yawn") return `${name} grew drowsy!`;
+  }
+  if (kind === "-end") {
+    const what = String(parts[3] || "").replace(/^move: /, "");
+    if (what === "confusion") return `${name} snapped out of its confusion!`;
+    if (what === "Disable") return `${name}'s move is no longer disabled!`;
+    if (what === "Encore") return `${name}'s ENCORE ended!`;
+    if (what === "Taunt") return `${name}'s TAUNT wore off!`;
+  }
   if (kind === "cant")
     return (
       {
@@ -51,6 +100,7 @@ export function statusNarration(parts) {
         par: `${name} is paralyzed! It can't move!`,
         frz: `${name} is frozen solid!`,
         flinch: `${name} flinched!`,
+        confusion: `${name} is confused!`,
         recharge: `${name} must recharge!`,
       }[parts[3]] || null
     );
@@ -113,7 +163,7 @@ export function snapshot(b, side = "p1") {
             "-crit": "A critical hit!",
             "-supereffective": "It's super effective!",
             "-resisted": "It's not very effective…",
-          }[kind] || statusNarration(parts);
+          }[kind] || statusNarration(parts, side);
         if (narration) return [{ id, kind: "message", text: narration }];
         // The log carries each switch twice (the player's own view with exact
         // HP, then the public one); animate it once.

@@ -409,7 +409,8 @@ function App() {
     const mon = p?.party.find((c) => c.id === id);
     const next = await api("pokemon/moves", { id, ...body });
     setP(next);
-    if (body.move && mon)
+    // "Keep current moves" turns the offer down: nothing was learned, so there is nothing to announce.
+    if (body.move && !body.dismiss && mon)
       setMoveLearned({
         name: mon.nickname || speciesLabel(mon.species),
         move: catalog.moves[body.move]?.name || "a new move",
