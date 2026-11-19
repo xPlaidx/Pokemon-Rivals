@@ -1,3 +1,4 @@
+import { speciesData } from "./game-data.js";
 import { MAX_SHINY_CHARMS, CHARM_MULTIPLIERS, charmMultiplier } from "./charms.js";
 import { logMoment } from "./timeline.js";
 import { stampRegion } from "./caught-region.js";
@@ -12,8 +13,9 @@ export const pools = Object.fromEntries(
 );
 pools.coast = pools["route-19"];
 export function trackSpecies(p, species) {
-  if (species !== null && !p.party.some((c) => c.species === species))
-    throw Error("Choose a Pokémon you already own.");
+  // Any species you have caught can be hunted, even if that one has since evolved, been traded or released.
+  if (species !== null && !p.party.some((c) => c.species === species) && !(p.pokedex?.caught || []).includes(speciesData(species)?.id))
+    throw Error("Choose a Pokémon you have already caught.");
   if (p.huntTarget !== species) breakChain(p);
   p.huntTarget = species;
   p.huntCatches ||= {};

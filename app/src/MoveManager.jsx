@@ -1,3 +1,4 @@
+import MoveCategory from "./MoveCategory";
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { catalog, speciesData, speciesLabel } from "../shared/game-data.js";
@@ -72,7 +73,7 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
                     <strong>{m.name}</strong>
                     <small>{detail(m)}</small>
                   </span>
-                  <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
+                  <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span><MoveCategory category={m.category} />
                 </button>
               );
             })}
@@ -100,7 +101,7 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
                 <strong>{m.name}</strong>
                 <small>{detail(m)}</small>
               </span>
-              <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
+              <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span><MoveCategory category={m.category} />
             </>
           );
           return move && full ? (
@@ -189,7 +190,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
     <div className="move-row" key={key}>
       <button type="button" className="move-option" {...props}>
         {label(m)}
-        <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
+        <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span><MoveCategory category={m.category} />
       </button>
       {infoButton(m)}
     </div>
@@ -229,7 +230,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
               <div className="move-row" key={m.id}>
                 <div className="move-static">
                   {label(m)}
-                  <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
+                  <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span><MoveCategory category={m.category} />
                 </div>
                 {infoButton(m)}
               </div>

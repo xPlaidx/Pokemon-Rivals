@@ -23,7 +23,6 @@ export function rewardParts(r = {}) {
   if (r.incubator)
     add("perk", r.incubator === 1 ? "Magma Armor incubators" : "Flame Body incubators", "", <IncubatorArt size={24} grade={r.incubator} />);
   if (r.research) add("research", "research points", `${r.research}`, <Icon name="research" size={18} />);
-  if (r.xp) add("xp", "party EXP", `${r.xp} EXP`, null);
   return parts;
 }
 export default function RewardChips({ reward }) {

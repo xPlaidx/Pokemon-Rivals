@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Icon } from "./art";
 import { SwipePage } from "./ui";
+import { NoteList, ReleaseHero } from "./ReleaseNotes";
 import { changelog, versionNumber, releaseLabel } from "./changelog";
 
 const KEY = "rivals.whats-changed.v1";
@@ -70,33 +71,21 @@ export default function WhatsChanged({ ready, established, onOpenChange }) {
       <SwipePage
         forwardedRef={box}
         back={close}
-        className="panel catch-summary whats-changed"
+        className="panel catch-summary whats-changed rn-panel"
         role="dialog"
         aria-modal="true"
         aria-label="What's changed"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="catch-summary-heading">
-          <span className="rewards-badge">
-            <Icon name="check" size={22} />
-          </span>
-          <span className="eyebrow">WHAT'S CHANGED</span>
-          <button className="icon-button" onClick={close} aria-label="Close what's changed">
-            <Icon name="close" />
-          </button>
-        </div>
-        <div className="whats-changed-list">
-          {entries.map((e) => (
-            <section key={e.version} className="rewards-section">
-              <h3>{releaseLabel(e.version)}</h3>
-              <ul className="whats-changed-items">
-                {e.items.map((line, i) => (
-                  <li key={i}>
-                    <Icon name="check" size={16} />
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
+        <button className="icon-button rn-close" onClick={close} aria-label="Close what's changed">
+          <Icon name="close" />
+        </button>
+        <ReleaseHero label={releaseLabel(entries[0].version)} line="Here's what's new since you last played." tag="WHAT'S NEW" />
+        <div className="whats-changed-list rn-scroll">
+          {entries.map((e, n) => (
+            <section key={e.version} className="rn-version">
+              {n > 0 && <h3>{releaseLabel(e.version)}</h3>}
+              <NoteList items={e.items} start={n * 4} />
             </section>
           ))}
         </div>

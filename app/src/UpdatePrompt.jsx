@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { Icon } from "./art";
+import { NoteList, ReleaseHero } from "./ReleaseNotes";
 
 // "Update available" (View Update / Later), or the answer to a manual Check for Updates.
 export default function UpdatePrompt({ prompt, onView, onLater }) {
@@ -15,22 +16,14 @@ export default function UpdatePrompt({ prompt, onView, onLater }) {
   const u = prompt.update;
   return (
     <div className="catch-summary-backdrop update-backdrop" onClick={onLater}>
-      <div ref={box} className="panel catch-summary update-prompt" role="dialog" aria-modal="true" aria-label="Update" onClick={(e) => e.stopPropagation()}>
+      <div ref={box} className="panel catch-summary update-prompt rn-panel" role="dialog" aria-modal="true" aria-label="Update" onClick={(e) => e.stopPropagation()}>
         {prompt.kind === "available" ? (
           <>
-            <div className="catch-summary-heading">
-              <span className="rewards-badge"><Icon name="backup" size={22} /></span>
-              <h2>Update available</h2>
-            </div>
-            <p className="muted">
-              {u.displayVersion} is ready to install.
-            </p>
+            <ReleaseHero label={u.displayVersion} line="A new version is ready to install." tag="UPDATE" />
             {u.notes.length > 0 && (
-              <ul className="whats-changed-items">
-                {u.notes.map((n, i) => (
-                  <li key={i}><Icon name="check" size={16} /><span>{n}</span></li>
-                ))}
-              </ul>
+              <div className="rn-scroll">
+                <NoteList items={u.notes} />
+              </div>
             )}
             <div className="update-actions">
               <button type="button" className="btn primary" onClick={onView}>View Update</button>

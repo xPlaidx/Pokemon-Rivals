@@ -11974,9 +11974,12 @@ html body .modal.cap-popup .btn.danger:disabled { opacity: .5; }
 html body .app .expedition-heading .expedition-title-row .page-title {
   white-space: normal;
   overflow: visible;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
   text-overflow: clip;
 }
+/* Titles break at spaces; fit-titles.js shrinks them first, and only a word too wide at the smallest size may break */
+html body .app :is(h1, h2).page-title[data-fit="break"] { overflow-wrap: anywhere; }
 /* Same header height everywhere (the Eggs icon is a taller sprite). */
 .dashboard .home-card-label { height: 20px; align-items: center; }
 .dashboard .home-card-label > svg, .dashboard .home-card-label > .egg-art, .dashboard .home-card-label > span:first-child { max-height: 20px; }
@@ -12116,7 +12119,8 @@ html body .dex-titlebar .dex-switch.is-shiny { color: #3a2a00; background: linea
 html body .dex-titlebar .dex-switch { width: 96px; min-width: 96px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 0.9rem; font-weight: 700; }
 /* The check in the round reward / summary badge: a bold dark mark, as strong as the text on the primary buttons. */
 .rewards-badge svg { stroke-width: 3.2; width: 24px; height: 24px; }
-html body .rewards-badge { color: var(--ink); }
+html body .rewards-badge, html body .rewards-badge svg { color: var(--ink) !important; -webkit-text-fill-color: var(--ink); }
+html body .rewards-badge svg { stroke: var(--ink) !important; opacity: 1 !important; filter: none !important; }
 
 /* ═══ Hatch scene: one smooth timeline ═══ */
 .hx { text-align: center; }
@@ -12318,3 +12322,58 @@ button.dex-caught-badge.is-shiny.active svg { color: #1b1200; stroke: #1b1200; }
 .badge-case:not(.no-cap) > .badge-icons > * { flex: 0 0 auto; max-width: none; }
 /* Reward chips carry a sprite; the trainer's portrait and egg art are a touch larger than the old check mark */
 .rewards-chips li > :is(img, svg, .money-glyph, .incubator-art, .egg-art) { flex: none; }
+.settings-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* Physical / Special / Status icon beside a move's type */
+.move-cat { display: inline-flex; align-items: center; justify-content: center; margin-left: 6px; vertical-align: middle; flex: none; line-height: 0; }
+.battle-move .move-cat { margin-left: 0; margin-top: 3px; }
+
+/* Previous / next Pokémon on the details page */
+.detail-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.detail-pager .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 14px; }
+
+/* Release notes (What's changed and Update available): a hero header, then notes with a topic icon, a headline and detail */
+.rn-panel { position: relative; text-align: left; }
+.rn-hero { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 6px 0 10px; }
+.rn-badge { width: 64px; height: 64px; border-radius: 22px; display: grid; place-items: center; color: #1b1200; background: linear-gradient(135deg, #ffe58a, #ffb347); box-shadow: 0 0 28px rgba(255, 190, 80, 0.45); animation: rn-pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.rn-badge svg { stroke: #1b1200; }
+.rn-tag { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; color: var(--accent); }
+.rn-hero h2 { margin: 0; font-size: 1.6rem; letter-spacing: -0.02em; }
+.rn-hero p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.rn-close { position: absolute; top: 12px; right: 12px; }
+.rn-scroll { max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; margin: 4px -4px 12px; padding: 2px 4px; display: grid; gap: 12px; }
+.rn-version h3 { margin: 4px 0 8px; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.rn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rn-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 16px; background: var(--well); animation: rn-in 0.42s ease both; animation-delay: calc(var(--i, 0) * 70ms + 150ms); }
+.rn-icon { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--tone, var(--accent)) 24%, transparent); color: var(--tone, var(--accent)); }
+.rn-item[data-tone="egg"] { --tone: #ffb86b; } .rn-item[data-tone="shiny"] { --tone: #ffd45e; } .rn-item[data-tone="sound"] { --tone: #8ad1ff; }
+.rn-item[data-tone="battle"] { --tone: #ff7a7a; } .rn-item[data-tone="dex"] { --tone: #ff9ec2; } .rn-item[data-tone="shop"] { --tone: #7fe3a1; }
+.rn-item[data-tone="research"] { --tone: #b79cff; } .rn-item[data-tone="social"] { --tone: #7fd6e8; } .rn-item[data-tone="explore"] { --tone: #9be37f; }
+.rn-item[data-tone="team"] { --tone: #ffa36b; } .rn-item[data-tone="settings"] { --tone: #b6b6c8; } .rn-item[data-tone="fix"] { --tone: #8fb4ff; }
+.rn-text { display: grid; gap: 3px; min-width: 0; }
+.rn-text strong { font-size: 0.98rem; line-height: 1.25; }
+.rn-text span { font-size: 0.85rem; line-height: 1.4; color: var(--muted); }
+.rn-panel > .btn, .rn-panel .update-actions .btn { min-height: 48px; }
+@keyframes rn-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes rn-pop { from { opacity: 0; transform: scale(0.5) rotate(-12deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rn-item, .rn-badge { animation: none; } }
+
+/* Quick use: tap a Pokémon to use a Potion / Antidote / etc. */
+.quick-use h2 small { font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-left: 4px; }
+.quick-use-list { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 8px; }
+.quick-use-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--well); color: var(--text); text-align: left; min-height: 56px; font: inherit; }
+.quick-use-row:disabled { opacity: 0.45; }
+.quick-use-row:not(:disabled):active { transform: scale(0.98); }
+.quick-use-info { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.quick-use-info small { color: var(--muted); }
+.quick-use-bar { display: block; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; }
+.quick-use-bar i { display: block; height: 100%; background: #5ed38a; border-radius: inherit; }
+
+/* EXP bar on party cards */
+.party-exp-track { display: block; height: 5px; margin: 4px 0 2px; border-radius: 999px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; }
+.party-exp-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4da3ff, #7fc4ff); }
+.party-exp-track[data-capped="true"] i { background: #8c93a3; }
+
+/* Area sightings: the caught ball sits right after the name, the count is pinned to the right edge */
+.area-sighting .sighting-caught { display: inline-flex; vertical-align: middle; margin-left: 6px; }
+.area-sighting .sighting-count { margin-left: auto; text-align: right; flex: none; }

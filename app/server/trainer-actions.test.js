@@ -17,7 +17,11 @@ test("tracking validates ownership, focuses only compatible areas, and counts su
     party: [{ id: "a", species: "Pikachu", level: 5, xp: 90 }],
     research: 20,
   };
-  assert.throws(() => trackSpecies(p, "Mew"), /own/);
+  assert.throws(() => trackSpecies(p, "Mew"), /caught/);
+  // Caught earlier but no longer in the party (evolved, traded or released) can still be hunted.
+  p.pokedex = { seen: [], caught: ["caterpie"] };
+  trackSpecies(p, "Caterpie");
+  assert.equal(p.huntTarget, "Caterpie");
   trackSpecies(p, "Pikachu");
   assert.equal(
     encounterSpecies(p, pools.forest, () => 0),

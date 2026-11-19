@@ -137,7 +137,7 @@ test("count goals grow with the trainer, others stay fixed", () => {
 
 test("rewards grow with level, balls become Great Balls from Lv. 30 and Rare Candy joins at Lv. 40", async () => {
   const { tunedRewards } = await import("../shared/research-quests.js");
-  const small = { balls: 3, research: 15, xp: 10 };
+  const small = { balls: 3, research: 15 };
   assert.deepEqual(tunedRewards(small, 1, "S"), small);
   const mid = tunedRewards(small, 31, "S");
   assert.equal(mid.balls, undefined);

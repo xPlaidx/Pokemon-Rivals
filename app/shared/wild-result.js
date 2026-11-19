@@ -1,8 +1,9 @@
 import { STACK_MAX } from "./stack.js";
 import { gainExperience } from "./pokemon-growth.js";
+import { capForMon } from "./region-progress.js";
 import { speciesData } from "./game-data.js";
 import { gain } from "./economy.js";
-import { awayIds } from "./condition.js";
+import { awayIds, isFaintedNow } from "./condition.js";
 import { awardEVs } from "./individuals.js";
 import { awardWildResearch, breakChain } from "./trainer-actions.js";
 import { recordResearch } from "./research-quests.js";
@@ -47,11 +48,13 @@ export function splitExperience({ base, level, multiplier = 1, fighters = [], st
   }
   return out;
 }
+// At the badge level cap (or 100): no more EXP, and no share of the split, until the next badge raises the cap.
+const atLevelCap = (p, mon) => mon.level >= Math.min(100, capForMon(p, mon));
 export function awardBattleXp(p, wild, participants = [], multiplier = 1, fainted = new Set()) {
   const away = awayIds(p);
   const { baseExperience = 65 } = speciesData(wild.species) || {};
   const team = p.party.filter(
-    (mon) => (!p.teamIds || p.teamIds.includes(mon.id)) && !away.has(mon.id) && !fainted.has(mon.id),
+    (mon) => (!p.teamIds || p.teamIds.includes(mon.id)) && !away.has(mon.id) && !fainted.has(mon.id) && !isFaintedNow(mon, Date.now(), !!p.simulated) && !atLevelCap(p, mon),
   );
   const standing = team.map((mon) => mon.id);
   // The Pokémon that fought and are still standing (an older save with no record counts the whole team).

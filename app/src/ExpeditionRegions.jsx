@@ -4,7 +4,7 @@ import SafariZone from "./SafariZone";
 import { regionOpen } from "../shared/region-content.js";
 import { currentRegion } from "../shared/caught-region.js";
 import { BackButton, AppSelect, SwipePage } from "./ui";
-import { InfoButton, TipPopup, useTip } from "./Tips";
+import { InfoButton, TipPopup, useTip, holdTip } from "./Tips";
 import { createPortal } from "react-dom";
 import IdleExpeditions from "./IdleExpeditions";
 import { WalletPills } from "./PokeMart";
@@ -388,11 +388,6 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague })
                   {t.party.length} Pokémon
                   {t.wins ? ` · Won ${t.wins}×` : ""}
                 </small>
-                <span className="trainer-party" aria-hidden="true">
-                  {t.party.slice(0, 6).map((m, i) => (
-                    <Sprite key={i} species={m.species} size={22} />
-                  ))}
-                </span>
                 {t.state === "locked" && <small className="muted">{t.reason}</small>}
               </div>
               <button
@@ -422,6 +417,7 @@ export default function ExpeditionRegions({
   onHunt,
   huntMode,
   onHuntMode,
+  onHuntIntro,
   onTrainer,
   onLeague,
   onSeen,
@@ -709,6 +705,8 @@ export default function ExpeditionRegions({
         className="location-hunt-toggle"
         aria-pressed={!!huntMode}
         aria-label={huntMode ? "Hunt mode is on. Tap to turn it off." : "Turn on Hunt mode"}
+        title="Hold to read how Hunt mode works"
+        {...holdTip(() => onHuntIntro?.())}
         onClick={() => onHuntMode?.(!huntMode)}
       >
         <ShinyMark />

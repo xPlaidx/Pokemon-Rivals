@@ -44,7 +44,8 @@ export default function AreaSightings({ player: p, area, onSelect, onHunt, metho
           const known = seen.has(s.id),
             n = (counts[s.id]?.active || 0) + (counts[s.id]?.idle || 0),
             hm = onHunt && known ? huntMethod(s.id) : null,
-            mine = hm ? owned(s.id) : null,
+            // Caught is enough: the one you caught may have evolved, been traded or released since.
+            mine = hm ? owned(s.id) || (caught.has(s.id) ? { species: s.name } : null) : null,
             hunting = !!mine && speciesData(p.huntTarget || "")?.id === s.id;
           return (
             <div className="area-sighting-row" key={s.id}>
@@ -67,16 +68,18 @@ export default function AreaSightings({ player: p, area, onSelect, onHunt, metho
                 height="56"
               />
               <span>
-                <strong>{known ? speciesLabel(s.name) : "Unknown Pokémon"}</strong>
+                <strong>
+                  {known ? speciesLabel(s.name) : "Unknown Pokémon"}
+                  {known && caught.has(s.id) && (
+                    <span className="sighting-caught" aria-label="Caught">
+                      <Icon name="ball" size={16} />
+                    </span>
+                  )}
+                </strong>
                 <small>
                   No. {known ? String(s.number).padStart(3, "0") : "???"}
                 </small>
               </span>
-              {known && caught.has(s.id) && (
-                <span aria-label="Caught">
-                  <Icon name="ball" size={18} />
-                </span>
-              )}
               <span className="sighting-count">
                 <strong>{n}</strong>
                 <small>seen here</small>

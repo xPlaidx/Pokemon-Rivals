@@ -3,7 +3,7 @@ import { capForMon } from "../shared/region-progress.js";
 
 const REGION_NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn" };
 import { useItemActions } from "./ItemInfo";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ITEMS, idleReserved, vitaminRoom } from "../shared/items.js";
 import { canLearnTM } from "../shared/mart.js";
 import { HEAL_ITEMS } from "../shared/condition.js";
@@ -216,7 +216,7 @@ export default function ItemsBag({
         }
       : null,
   );
-  const actionPanel = action ? (
+  const fullPanel = action ? (
     <section className="panel inventory-action">
       <h2>{ITEMS[action].name}</h2>
       {action === "rarecandy" &&
@@ -377,6 +377,66 @@ export default function ItemsBag({
       </div>
     </section>
   ) : null;
+  // Potions, Antidotes and the like: tap the Pokémon and it is used straight away (no drop-down, no confirm button),
+  // and the list stays open so the next Pokémon can be tended to while the item lasts.
+  const quickUse = !!action && !!HEAL_ITEMS[action] && !HEAL_ITEMS[action].one && !HEAL_ITEMS[action].party;
+  const quickPanel = quickUse ? (
+    <section className="panel inventory-action quick-use">
+      <h2>
+        {ITEMS[action].name} <small>×{p.items?.[action] || 0}</small>
+      </h2>
+      <p className="muted">Tap a Pokémon to use it.</p>
+      <ul className="quick-use-list">
+        {p.party.map((c) => {
+          const k = c.condition,
+            ok = eligible(c, action) && !idleReserved(p, c.id);
+          return (
+            <li key={c.id}>
+              <button
+                type="button"
+                className="quick-use-row"
+                disabled={busy || !ok || !p.items?.[action]}
+                onClick={async () => {
+                  if (blocked) {
+                    setAction(null);
+                    onBlocked?.();
+                    return;
+                  }
+                  sound("itempick");
+                  await onHeal(c.id, action, "");
+                }}
+              >
+                <Sprite species={c.species} size={40} shiny={c.shiny} />
+                <span className="quick-use-info">
+                  <strong>{c.nickname || c.species}</strong>
+                  <small>
+                    Lv. {c.level}
+                    {k ? ` · ${k.hp <= 0 ? "Fainted" : `${k.hp}/${k.maxhp} HP`}` : ""}
+                    {k?.status ? ` · ${String(k.status).toUpperCase()}` : ""}
+                    {idleReserved(p, c.id) ? " · On expedition" : ""}
+                  </small>
+                  {k && k.maxhp > 0 && (
+                    <span className="quick-use-bar" aria-hidden="true">
+                      <i style={{ width: `${Math.max(0, Math.min(100, (100 * k.hp) / k.maxhp))}%` }} />
+                    </span>
+                  )}
+                </span>
+                {!ok && <small className="muted">Can&rsquo;t use</small>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <button className="btn secondary" onClick={() => setAction(null)}>
+        Done
+      </button>
+    </section>
+  ) : null;
+  const actionPanel = quickUse ? quickPanel : fullPanel;
+  // Out of the item: close the picker.
+  useEffect(() => {
+    if (action && ITEMS[action] && !p.items?.[action]) setAction(null);
+  }, [p.items?.[action]]);
   return (
     <SwipePage
       back={action ? () => setAction(null) : back}

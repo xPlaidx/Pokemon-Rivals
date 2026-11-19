@@ -152,6 +152,12 @@ export default function ResearchJournal({
           Idle Expeditions count when results resolve.
         </p>
       )}
+      {tab === "legendary" && (
+        <p className="research-reset">
+          Finish an investigation, then its research, and you can challenge
+          the legendary. There is only one of each to catch.
+        </p>
+      )}
       <div className="segmented" role="group" aria-label="Research category">
         {["daily", "weekly", "legendary"].map((id) => (
           <button
@@ -224,10 +230,6 @@ export default function ResearchJournal({
         </>
       ) : (
         <>
-          <p className="research-reset">
-            Finish an investigation, then its research, and you can challenge
-            the legendary. There is only one of each to catch.
-          </p>
           {legendaryQuestsFor(p).map((l) => {
             const s = q.legends[l.id],
               status = permitStatus(p, l.id),

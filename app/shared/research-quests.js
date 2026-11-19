@@ -1,4 +1,3 @@
-import { gain } from "./economy.js";
 import {
   addTrainerXP,
   awardExploration,
@@ -223,7 +222,7 @@ export function tunedRewards(rewards, level, tier, period = "daily") {
   const r = { ...rewards },
     mult = 1 + 1.5 * Math.min(1, (level - 1) / 49);
   if (r.research) r.research = Math.round(r.research * mult);
-  if (r.xp) r.xp = Math.round(r.xp * mult);
+  delete r.xp; // Journal goals no longer pay Pokémon EXP (older saves' goals may still carry it)
   if (level >= 30 && r.balls) {
     r.great = (r.great || 0) + Math.ceil(r.balls / 2);
     delete r.balls;
@@ -255,7 +254,7 @@ export const EXTRA_GOALS = {
         value: s.areas.length,
         target: 2,
         level: 8,
-        rewards: { balls: 3, research: 20, xp: 15 },
+        rewards: { balls: 3, research: 20 },
       }),
     },
     {
@@ -268,7 +267,7 @@ export const EXTRA_GOALS = {
         value: s.types.length,
         target: 2,
         level: 12,
-        rewards: { balls: 3, research: 20, xp: 15 },
+        rewards: { balls: 3, research: 20 },
       }),
     },
     {
@@ -283,7 +282,7 @@ export const EXTRA_GOALS = {
           value: s.defeats,
           target,
           level: 20,
-          rewards: { great: 2, research: 30, xp: 25 },
+          rewards: { great: 2, research: 30 },
         };
       },
     },
@@ -317,7 +316,7 @@ export const EXTRA_GOALS = {
           value: s.defeats,
           target,
           level: 22,
-          rewards: { great: 3, research: 70, xp: 60 },
+          rewards: { great: 3, research: 70 },
         };
       },
     },
@@ -349,7 +348,7 @@ function baseGoals(period, s, dailyVariant, level = 1) {
         text: `Catch ${catchN} wild Pokémon.`,
         value: s.catches,
         target: catchN,
-        rewards: { balls: 3, research: 15, xp: 10 },
+        rewards: { balls: 3, research: 15 },
       },
       {
         id: "defeat",
@@ -357,7 +356,7 @@ function baseGoals(period, s, dailyVariant, level = 1) {
         text: `Defeat ${defeatN} wild Pokémon.`,
         value: s.defeats,
         target: defeatN,
-        rewards: { balls: 3, research: 15, xp: 10 },
+        rewards: { balls: 3, research: 15 },
       },
       {
         id: "explore",
@@ -365,7 +364,7 @@ function baseGoals(period, s, dailyVariant, level = 1) {
         text: "Finish a wild encounter with a catch or victory in any location.",
         value: s.areas.length,
         target: 1,
-        rewards: { balls: 2, research: 10, xp: 10 },
+        rewards: { balls: 2, research: 10 },
       },
     ];
   if (period === "weekly")
@@ -384,7 +383,7 @@ function baseGoals(period, s, dailyVariant, level = 1) {
         text: "Claim 4 daily assignments.",
         value: s.dailyClaims,
         target: 4,
-        rewards: { great: 3, research: 40, xp: 50 },
+        rewards: { great: 3, research: 40 },
       },
       {
         id: "types",
@@ -392,7 +391,7 @@ function baseGoals(period, s, dailyVariant, level = 1) {
         text: "Catch wild Pokémon covering 4 different types.",
         value: s.types.length,
         target: 4,
-        rewards: { great: 2, research: 40, xp: 30 },
+        rewards: { great: 2, research: 40 },
       },
     ];
   throw Error("Choose daily or weekly research.");
@@ -400,8 +399,8 @@ function baseGoals(period, s, dailyVariant, level = 1) {
 // The pool the daily and weekly goals are drawn from. `group` is the counter a
 // goal depends on (never two of one group in a period); `tier` is S (easy), M or L.
 const TIER = {
-  daily: { S: { balls: 3, research: 15, xp: 10 }, M: { great: 2, research: 25, xp: 20 }, L: { great: 3, research: 40, xp: 30 } },
-  weekly: { S: { great: 2, research: 40, xp: 30 }, M: { great: 3, research: 70, xp: 50 }, L: { great: 4, research: 100, tickets: 1 } },
+  daily: { S: { balls: 3, research: 15 }, M: { great: 2, research: 25 }, L: { great: 3, research: 40, xp: 30 } },
+  weekly: { S: { great: 2, research: 40 }, M: { great: 3, research: 70 }, L: { great: 4, research: 100, tickets: 1 } },
 };
 const sum = (o, types) => types.reduce((n, t) => n + (o?.[t] || 0), 0);
 const catchType = (id, title, types, level, tier = "S") => ({
@@ -762,9 +761,8 @@ export function claimResearch(p, body, now = Date.now()) {
   addTrainerXP(p, body.period === "weekly" ? 250 : 50, "quests");
   addTrainerXP(p, goal.rewards.xpBasis ?? goal.rewards.research ?? 0, "research");
   const given = grantRewards(p, goal.rewards);
-  if (goal.rewards.xp) gain(p, goal.rewards.xp);
   if (body.period === "daily") q.weekly.stats.dailyClaims++;
-  return { ...given, ...(goal.rewards.xp ? { xp: goal.rewards.xp } : {}) };
+  return given;
 }
 // Call only after a real wild catch/defeat, once in the same save as its ordinary rewards.
 export function recordResearch(p, event, now = Date.now()) {

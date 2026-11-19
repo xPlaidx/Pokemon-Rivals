@@ -13,7 +13,26 @@ const version =
     : parts[0] === 0
       ? `Beta ${raw}`
       : `Version ${raw}`;
+// The style sheets' Reduce Motion rules only apply while the player has not chosen "play animations anyway".
+const motionScope = () => ({
+  postcssPlugin: "rivals-motion-scope",
+  AtRule: {
+    media(at) {
+      if (at.__scoped || !/prefers-reduced-motion:\s*reduce/.test(at.params)) return;
+      at.__scoped = true;
+      at.walkRules((rule) => {
+        if (rule.parent?.type === "atrule" && /keyframes/i.test(rule.parent.name)) return;
+        rule.selectors = rule.selectors.map((sel) =>
+          /^(html|:root)(?![\w-])/.test(sel)
+            ? sel.replace(/^(html|:root)/, ':root:not([data-motion="full"])')
+            : `:root:not([data-motion="full"]) ${sel}`,
+        );
+      });
+    },
+  },
+});
 export default defineConfig({
+  css: { postcss: { plugins: [motionScope()] } },
   define: { __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(Number(pick("CURRENT_PROJECT_VERSION")) || 0) },
   // Showdown's saved-state references use constructor names (Pokemon, Side, etc.).
   // Keep those names when minifying production bundles for WKWebView.

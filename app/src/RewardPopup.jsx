@@ -102,9 +102,11 @@ export function battleRewardGroups(before, after, finisherId = null) {
     })),
   ].filter(({ amount }) => amount > 0);
   // Team Pokémon stuck at the badge level cap (they earn no EXP until the next badge).
+  // One that just levelled up to the cap shows its level-up, not this note; it only names the ones that were already capped.
   const capped = (after.party || []).filter((mon) => {
-    const cap = capForMon(after, mon);
-    return cap < 100 && mon.level >= cap && (!after.teamIds || after.teamIds.includes(mon.id));
+    const cap = capForMon(after, mon),
+      old = before.party?.find((c) => c.id === mon.id);
+    return cap < 100 && mon.level >= cap && (!old || old.level >= cap) && (!after.teamIds || after.teamIds.includes(mon.id));
   });
   // EXP Share gives everyone a cut, so the result names only the Pokémon that
   // was out when the battle ended; the rest are covered by one line.

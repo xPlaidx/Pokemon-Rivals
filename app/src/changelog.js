@@ -2,6 +2,19 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.1", items: [
+    "A redesigned \u201cWhat\u2019s new\u201d and \u201cUpdate available\u201d popup: a big version badge, then each note on its own row with a topic icon, a bold headline and the detail.",
+    "Using a Potion, Antidote or similar from the Bag is quicker: tap the Pok\u00e9mon in the list and it is used straight away, and the list stays open for the next one.",
+    "Party cards show an EXP bar. A Pok\u00e9mon at the level cap earns no EXP and no longer takes a share, and a Pok\u00e9mon that levels up to the cap shows only its level-up.",
+    "Pok\u00e9mon details has previous and next buttons to move between your Pok\u00e9mon. Box 1\u2019s previous button now goes to the last box.",
+    "Moves show Physical, Special and Status icons in move lists, battle buttons and Pok\u00e9mon details.",
+    "Pok\u00e9dex entries: tap the Caught or Shiny pill to switch Dex; the header reads \u201cShiny Pok\u00e9dex\u201d in the shiny view. Journal goals no longer give Pok\u00e9mon EXP, and reward chips group like rewards with a sprite each.",
+    "Hunt works for any species you have caught, even if it has evolved or left your party. Hold the Hunt button or the Hunt mode switch to read how they work again, and Settings has a Tips section.",
+    "Settings has a new Motion switch to play animations even when your phone\u2019s Reduce Motion is on.",
+    "Page titles shrink to fit instead of breaking mid-word, and Area sightings line up.",
+    "Battle fixes: the right Pok\u00e9mon sprite shows when a trainer sends out the next one, a sleeping Pok\u00e9mon keeps its remaining sleep turns between battles, and fainted Pok\u00e9mon earn no EXP.",
+    "New sounds in the Pok\u00e9 Mart and Bag, and trainers\u2019 Pok\u00e9mon are no longer shown in location trainer lists."
+  ] },
   { version: "1.0.0", items: [
     "Pok\u00e9mon Rivals 1.0.0: the first full release. Thank you for playing!",
     "This build is signed for more testers\u2019 devices."

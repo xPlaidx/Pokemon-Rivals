@@ -1,6 +1,6 @@
 import { STACK_MAX } from "./stack.js";
 import { gainExperience } from "./pokemon-growth.js";
-import { awayIds } from "./condition.js";
+import { awayIds, isFaintedNow } from "./condition.js";
 import { speciesData } from "./game-data.js";
 export const DAILY_BALLS = 10;
 export const day = () => new Date().toISOString().slice(0, 10);
@@ -19,7 +19,7 @@ export function refresh(p) {
 export function gain(p, n) {
   const away = awayIds(p);
   for (const c of p.party.filter(
-    (c) => (!p.teamIds || p.teamIds.includes(c.id)) && !away.has(c.id),
+    (c) => (!p.teamIds || p.teamIds.includes(c.id)) && !away.has(c.id) && !isFaintedNow(c, Date.now(), !!p.simulated),
   )) {
     gainExperience(p, c, n);
   }

@@ -31,6 +31,41 @@ export function useTip(id, { ready = true, covers = [] } = {}) {
     },
   };
 }
+// Forget which explainers were seen, so each pops up again the next time its screen opens.
+export const resetTips = () => {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {}
+};
+// Press and hold (about half a second) any button that has a one-time explainer to read it again: spread the result onto
+// the button. Only one press is ever held at a time, so the timer lives here. The hold swallows the click after it.
+let holdTimer = 0,
+  holdFired = false;
+export function holdTip(show, ms = 550) {
+  const stop = () => clearTimeout(holdTimer);
+  return {
+    onPointerDown: () => {
+      holdFired = false;
+      stop();
+      holdTimer = setTimeout(() => {
+        holdFired = true;
+        show();
+      }, ms);
+    },
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
+    onContextMenu: (e) => holdFired && e.preventDefault(),
+    onClickCapture: (e) => {
+      if (holdFired) {
+        holdFired = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+  };
+}
+export const useHoldTip = (show, ms) => holdTip(show, ms);
 export function InfoButton({ onClick, label = "How this works" }) {
   return (
     <button type="button" className="info-button" aria-label={label} onClick={onClick}>

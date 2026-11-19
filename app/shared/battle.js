@@ -146,6 +146,10 @@ export function snapshot(b, side = "p1") {
             target:
               kind === "move" ? parts[4]?.slice(0, 2) : parts[2]?.slice(0, 2),
             move: kind === "move" ? parts[3] : undefined,
+            // Who came out, as the log says it ("Species, L50, M, shiny"), so the screen draws that Pokémon even when
+            // the battle state has already moved on to the next one.
+            details: kind === "switch" ? parts[3] : undefined,
+            nick: kind === "switch" ? parts[2]?.split(": ")[1] : undefined,
           },
         ];
       })

@@ -228,11 +228,12 @@ export default function StorageBoard({
         <div className="box-toolbar">
           <button
             aria-label="Previous box"
-            disabled={currentBox === 0}
+            disabled={boxCount <= 1}
             onClick={() => {
               setEditing(false);
               onSelect(null);
-              setBox(currentBox - 1);
+              // Boxes wrap: from the first box, back goes to the last.
+              setBox((currentBox - 1 + boxCount) % boxCount);
             }}
           >
             ‹
@@ -295,11 +296,11 @@ export default function StorageBoard({
           )}
           <button
             aria-label="Next box"
-            disabled={currentBox >= boxCount - 1}
+            disabled={boxCount <= 1}
             onClick={() => {
               setEditing(false);
               onSelect(null);
-              setBox(currentBox + 1);
+              setBox((currentBox + 1) % boxCount);
             }}
           >
             ›

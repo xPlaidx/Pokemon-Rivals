@@ -602,7 +602,36 @@ export default function Arena({
         }
         if (e.kind === "entry" || e.kind === "switch") {
           this.hiddenMons[who] = false;
-          const mon = state[who];
+          // Draw the Pokémon this event is about (the state may already be on a later one).
+          const named = e.details ? e.details.split(",")[0].trim() : null;
+          const mon =
+            named && state[who]
+              ? {
+                  ...state[who],
+                  species: named,
+                  name: e.nick || named,
+                  shiny: /shiny/i.test(e.details),
+                }
+              : state[who];
+          // The new Pokémon's picture may still be loading: wait for it instead of showing the previous one.
+          const wanted = spriteKey(mon.species, { back: who === "self", shiny: mon.shiny });
+          if (!this.textures.exists(wanted) && !this.failed?.has(wanted) && !e.waitedForSprite) {
+            e.waitedForSprite = true;
+            this.pending.unshift(e);
+            this.load.image(wanted, spriteUrl(mon.species, { back: who === "self", shiny: mon.shiny }));
+            this.load.once("complete", () => {
+              this.playing = false;
+              this.playNext();
+            });
+            this.time.delayedCall(2500, () => {
+              if (this.playing && this.pending[0] === e) {
+                this.playing = false;
+                this.playNext();
+              }
+            });
+            if (!this.load.isLoading()) this.load.start();
+            return;
+          }
           const wild = who === "opponent" && state.kind === "wild";
           const previous = this.departing[who];
           delete this.departing[who];

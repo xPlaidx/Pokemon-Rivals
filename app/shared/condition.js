@@ -116,7 +116,9 @@ function conditionAt(c, now, dex, simulated = false) {
 }
 
 const writeCond = (c, state, now, hold = false) => {
+  const sleepTime = state.status === "slp" ? c.cond?.sleepTime : undefined;
   c.cond = {
+    ...(sleepTime ? { sleepTime } : {}),
     ...(hold ? { hold: true } : {}),
     hp: state.hp,
     maxhp: state.maxhp,
@@ -165,7 +167,8 @@ export function applyConditionToBattle(b, p, now, dex) {
       mon.statusState = {
         id: st.status,
         target: mon,
-        ...(st.status === "slp" ? { time: 2, startTime: 2 } : {}),
+        // The sleep counter carries over from the last battle (a fresh sleep always lasts at most 4 missed turns).
+        ...(st.status === "slp" ? { time: Math.max(1, Math.min(5, c.cond?.sleepTime || 2)), startTime: 2 } : {}),
         ...(st.status === "tox" ? { stage: 1 } : {}),
       };
     }
@@ -204,6 +207,8 @@ export function syncConditionFromBattle(p, entry, now = Date.now()) {
       pp,
       at: now,
       ...(status ? { status, statusUntil } : {}),
+      // Turns of sleep left, so the next battle does not start the count again.
+      ...(status === "slp" && mon.statusState?.time ? { sleepTime: mon.statusState.time } : {}),
     };
   }
 }
@@ -315,6 +320,13 @@ export function healOutsideBattle(p, body, dex, now = Date.now()) {
 
 // The ids of Pokémon that are out on an idle expedition right now.
 // An expedition started with a chosen team (`away`) sends only those; one started without it (an older app) sends everyone.
+// True while a Pokémon is still fainted (it has not recovered yet). Fainted Pokémon earn no EXP.
+export function isFaintedNow(c, now = Date.now(), simulated = false) {
+  const k = c?.cond;
+  if (!k || (simulated && !k.test)) return false;
+  if (Math.max(0, k.hp ?? 1) > 0) return false;
+  return k.hold || now - k.at < RECOVERY_MS;
+}
 export const awayIds = (p) => new Set(p?.idleExpedition?.away || []);
 // Recovery is paused for everyone during a League run, and for the Pokémon that are out on an idle expedition.
 export const holding = (p, c) => {

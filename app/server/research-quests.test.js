@@ -61,7 +61,7 @@ test("UTC daily/Monday resets preserve permanent investigations and permits; rew
   );
   assert.equal(p.research, before + 15); // the daily explore goal pays 10 research, x1.67 for its tier, rounded to a multiple of 5
   assert.equal(p.quests.weekly.stats.dailyClaims, 1);
-  assert.equal(p.party[0].xp, 10);
+  assert.equal(p.party[0].xp, 0); // Journal goals no longer pay Pokémon EXP
   assert.throws(
     () =>
       claimResearch(

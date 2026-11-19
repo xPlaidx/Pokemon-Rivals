@@ -1,3 +1,4 @@
+import MoveCategory from "./MoveCategory";
 import React, { useRef, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { catalog } from "../shared/game-data.js";
@@ -128,6 +129,7 @@ export default function MoveButton({
       >
         <strong>{m.move}</strong>
         <span className={`type ${data.type.toLowerCase()}`}>{data.type}</span>
+        <MoveCategory category={data.category} />
         <small>
           PP {m.pp} / {m.maxpp}
         </small>

@@ -1,9 +1,11 @@
+import { motionFull, setMotionFull } from "./motion";
+import { installFitTitles } from "./fit-titles";
 import { TEST_TRAINER } from "../shared/friend-activity.js";
 import MoveManager, { MovesPanel } from "./MoveManager";
 import EvolutionPopup from "./EvolutionPopup";
 import { installButtonMotion } from "./button-motion";
 import Notifications, { pushNotice, clearNotifications } from "./Notifications";
-import { TipPopup, useTip, tipSeen } from "./Tips";
+import { TipPopup, useTip, tipSeen, useHoldTip, holdTip, resetTips } from "./Tips";
 import RewardPopup, {
   BattleLevelStats,
   PartyResults,
@@ -80,6 +82,9 @@ import {
 import ResearchJournal from "./ResearchJournal";
 import { useNewness } from "./newness";
 import { catalog, speciesLabel } from "../shared/game-data.js";
+import { storageSlots } from "../shared/storage.js";
+import { experienceProgress } from "../shared/pokemon-growth.js";
+import { capForMon } from "../shared/region-progress.js";
 import ItemInfoHost from "./ItemInfo";
 import { STATUS_NAMES, conditionLater } from "../shared/condition.js";
 import { breedSpecies } from "../shared/eggs.js";
@@ -253,6 +258,9 @@ function App() {
     return () => clearInterval(t);
   }, []);
   useEffect(installHaptics, []);
+  useEffect(() => {
+    installFitTitles();
+  }, []);
   useEffect(installButtonMotion, []);
   useEffect(installBattleAudio, []);
   useEffect(preloadBattle, []);
@@ -274,6 +282,8 @@ function App() {
   const [pokemonBack, setPokemonBack] = useState("collection");
   const [sound, setSound] = useState(battleAudioEnabled);
   const [haptic, setHaptic] = useState(hapticLevel);
+  const [motionOn, setMotionOn] = useState(motionFull);
+  const [tipsReset, setTipsReset] = useState(false);
   const [presenting, setPresenting] = useState(false);
   const [appearance, setAppearance] = useAppearance();
   const [liquidGlass, setLiquidGlass] = useLiquidGlass();
@@ -388,6 +398,7 @@ function App() {
     [bagCategory, setBagCategory] = useState("All");
   const [appIcon, setAppIcon] = useAppIcon();
   const shinyTip = useTip("shiny-hunt", { ready: false });
+  const huntHold = useHoldTip(() => shinyTip.show());
   // Shiny hunting: after a few catches in a row of the tracked Pokémon the player is asked whether to skip the full
   // "Caught" screen (a short notice shows instead) until they change location or stop tracking. A shiny always gets it.
   const huntQuiet = useRef(null),
@@ -2920,6 +2931,20 @@ function App() {
                                     </>
                                   );
                                 })()}
+                                {(() => {
+                                  // EXP towards the next level, or the level cap (a capped Pokémon earns nothing more).
+                                  const cap = capForMon(p, c),
+                                    capped = cap < 100 && c.level >= cap,
+                                    pct = c.level >= 100 ? 100 : Math.round(experienceProgress(c));
+                                  return (
+                                    <>
+                                      <span className="party-exp-track" data-capped={capped ? "true" : undefined}>
+                                        <i style={{ width: `${capped || c.level >= 100 ? 100 : pct}%` }} />
+                                      </span>
+                                      <small>{capped ? `Level cap (Lv. ${cap}): no more EXP until the next badge` : c.level >= 100 ? "Max level" : `EXP ${pct}% to Lv. ${c.level + 1}`}</small>
+                                    </>
+                                  );
+                                })()}
                               </span>
                               <span className="party-held-slot">
                                 {c.heldItem && (
@@ -2959,6 +2984,8 @@ function App() {
                       className={`track-button detail-header-track ${p.huntTarget === chosen.species ? "is-tracked" : ""}`}
                       aria-pressed={p.huntTarget === chosen.species}
                       disabled={busy || !!p.encounter}
+                      title="Hold to read how Shiny hunting works"
+                      {...huntHold}
                       onClick={() =>
                         run(async () => {
                           if (p.huntTarget !== chosen.species && !tipSeen("shiny-hunt")) shinyTip.show();
@@ -2984,6 +3011,33 @@ function App() {
                       </span>
                     )}
                   </div>
+                  {(() => {
+                    // Move between your Pokémon without going back: the team first, then the boxes in order.
+                    const byId = new Map(p.party.map((c) => [c.id, c])),
+                      order = [...(p.teamIds || []), ...storageSlots(p).filter(Boolean)].filter((id, i, all) => byId.has(id) && all.indexOf(id) === i),
+                      at = order.indexOf(chosen.id),
+                      go = (id) => {
+                        setNicknameEditing(false);
+                        setSelected(id);
+                        window.scrollTo(0, 0);
+                      };
+                    if (order.length < 2 || at < 0) return null;
+                    const prev = byId.get(order[(at - 1 + order.length) % order.length]),
+                      next = byId.get(order[(at + 1) % order.length]);
+                    return (
+                      <nav className="detail-pager" aria-label="Move between your Pokémon">
+                        <button type="button" className="btn secondary" aria-label={`Previous: ${prev.nickname || speciesLabel(prev.species)}`} onClick={() => go(prev.id)}>
+                          <Icon name="back" size={16} />
+                          <Sprite species={prev.species} size={28} shiny={prev.shiny} />
+                        </button>
+                        <span>{at + 1} / {order.length}</span>
+                        <button type="button" className="btn secondary" aria-label={`Next: ${next.nickname || speciesLabel(next.species)}`} onClick={() => go(next.id)}>
+                          <Sprite species={next.species} size={28} shiny={next.shiny} />
+                          <Icon name="arrow" size={16} />
+                        </button>
+                      </nav>
+                    );
+                  })()}
                   <PokemonValues
                     pokemon={chosen}
                     owner={p.name}
@@ -3090,6 +3144,7 @@ function App() {
                   onHunt={huntFromArea}
                   huntMode={huntMode}
                   onHuntMode={toggleHuntMode}
+                  onHuntIntro={() => setHuntIntro(true)}
                   onTrainer={startTrainer}
                   onLeague={leagueAction}
                   onSeen={markSeen}
@@ -3151,7 +3206,7 @@ function App() {
                   >
                     <div className="battle-heading-actions">
                     {battle?.kind === "wild" && !friendBattle && (
-                      <button type="button" className="hunt-badge" onClick={() => toggleHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">
+                      <button type="button" className="hunt-badge" {...holdTip(() => setHuntIntro(true))} onClick={() => toggleHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">
                         <ShinyMark />
                       </button>
                     )}
@@ -4123,6 +4178,35 @@ function App() {
                           <output>{prefs.maxVolume}%</output>
                         </label>
                       </section>
+                      <section className="panel compact-settings settings-card">
+                        <h2>Tips</h2>
+                        <p>Explainers show once, the first time you meet a feature. You can read them again: tap the (i) button on a screen, or hold a button that had a first-time popup (Hunt on a Pok&eacute;mon, the Hunt mode switch) to read it again.</p>
+                        <div className="settings-actions">
+                          <button className="btn secondary" onClick={() => shinyTip.show()}>Read: Shiny hunting</button>
+                          <button className="btn secondary" onClick={() => setHuntIntro(true)}>Read: Hunt mode</button>
+                          <button
+                            className="btn secondary"
+                            onClick={() => {
+                              resetTips();
+                              setTipsReset(true);
+                            }}
+                          >
+                            {tipsReset ? "Tips will show again" : "Show all tips again"}
+                          </button>
+                        </div>
+                      </section>
+                      <section className="panel compact-settings settings-card">
+                        <h2>Motion</h2>
+                        <p>Your device&rsquo;s Reduce Motion setting turns most animations off. Switch this on to play them in Rivals anyway.</p>
+                        <SettingSwitch
+                          label="Play animations with Reduce Motion on"
+                          checked={motionOn}
+                          onChange={(on) => {
+                            setMotionFull(on);
+                            setMotionOn(on);
+                          }}
+                        />
+                      </section>
                       <section className="panel compact-settings settings-card battle-controls-card">
                         <h2>Battle Controls</h2>
                         <p>Text speed, battle speed, haptics and quick-throw shortcuts.</p>
@@ -4607,7 +4691,7 @@ function App() {
         icon="spark"
         points={[
           "Hunt a Pokémon, then catch it again and again to build a chain.",
-          "Every catch in the chain makes a shiny more likely, up to a chain of 40 (about 1 in 100).",
+          "Every catch in the chain makes a shiny more likely, up to about 1 in 200 (Shiny Charms make every odds better).",
           "Catching anything else, or letting it get away, resets the chain.",
         ]}
       />

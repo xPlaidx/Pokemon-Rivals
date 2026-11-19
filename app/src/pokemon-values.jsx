@@ -1,3 +1,4 @@
+import MoveCategory from "./MoveCategory";
 import { experienceNeeded } from "../shared/pokemon-growth.js";
 import { ITEMS } from "../shared/items.js";
 import { friendshipOf, friendshipMood } from "../shared/friendship.js";
@@ -278,10 +279,10 @@ export function PokemonValues({
             onClick={() => inspect(m)}
           >
             <strong>{m.name}</strong>
+            <MoveCategory category={m.category} size={18} />
             <span>
               {[
                 m.type,
-                m.category,
                 m.power ? `${m.power} power` : null,
                 m.accuracy === true ? "Always hits" : `${m.accuracy}% accuracy`,
                 `${m.pp} base PP`,
