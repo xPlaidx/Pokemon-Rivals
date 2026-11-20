@@ -1,6 +1,6 @@
-# Version 1.0.13 (213), local testing build
+# Version 1.0.13 (213), published
 
-Built November 20, 2026. Not published to GitHub or Edith. Backend not deployed or restarted. Published app remains 1.0.12 (212).
+Published November 20, 2026 on GitHub and Edith OTA. The verified original signed IPA was reused. Backend not deployed or restarted.
 
 ## Changes
 
@@ -30,4 +30,14 @@ Signed arm64 Ad Hoc IPA: four provisioned devices; deep/strict signature verifie
 - Source/archive/log history: `/Users/jaredarmstrong/Rivals-Releases/1.0.13-b213-20261120-testing`.
 - Browser evidence: `work/release-1.0.13-*`; screenshots: `screenshots/release-1.0.13-*`.
 
-No server deployment is needed for these frontend refinements. The included large-storage request fix needs manual backend deployment if it has not already been deployed. Publish only when requested, reusing this exact IPA. New source changes require a new build, provisionally 1.0.14 (214), checking releases first.
+No server deployment is needed for these frontend refinements. The included large-storage request fix needs manual backend deployment if it has not already been deployed. Both published destinations serve the original signed IPA. New source changes require a new build, provisionally 1.0.14 (214), checking releases first.
+
+## Publication evidence
+
+Version 1.0.13 (213) published November 20, 2026 on GitHub and Edith OTA, reusing the verified original signed IPA. Source `2bf0e40a5fafe28566d488aab5a676cce04e1301`; identical GitHub and full HTTPS OTA download SHA-256 `4557b4ada6c6a96a3c19c2c498a842f093728c2e42daedec5ad607288c636a71`. Ships Hunt text controls, final persisted combined Hunt summary, popup-only move learning, status/caught replacement, wild EV indicator and removal of rental choices; includes saved-battle recovery and stale capture-listener cleanup. All 549 final-snapshot tests and production browser checks passed; final iPhone 18 Pro Simulator build/install/launch/version screen passed. Four devices, clean archive, 3870 bundled web files and 332 source files verified. No native gameplay or physical-device gameplay claim. Backend NOT deployed or restarted. Matching 1.0.13 server ZIP is available for manual deployment; its large-storage payload fix needs backend deployment if not already applied. Next new build 1.0.14 (214), check releases first.
+
+GitHub: https://github.com/xPlaidx/Pokemon-Rivals/releases/tag/v1.0.13
+
+OTA install: https://edith.tailfa5a02.ts.net:10000/install
+
+GitHub digest and the complete authenticated HTTPS OTA download match the signed IPA. Logs: `work/release-1.0.13-publish.log` and `work/release-1.0.13-verified-publication.log`.
