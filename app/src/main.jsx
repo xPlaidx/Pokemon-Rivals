@@ -1,3 +1,6 @@
+import { spendBall } from "../shared/balls.js";
+import HuntSummary from "./HuntSummary";
+import { newHuntSession, recordHuntBattle } from "./hunt-session.js";
 import { eggReceivedNotice } from "./egg-notice.js";
 import { idleCompletionNotice } from "./idle-notice.js";
 import { motionFull, setMotionFull } from "./motion";
@@ -469,6 +472,7 @@ function App() {
     [catchSummary, setCatchSummary] = useState(null),
     [huntPrompt, setHuntPrompt] = useState(null),
     [moveLearned, setMoveLearned] = useState(null),
+    [battleLearnedQueue, setBattleLearnedQueue] = useState([]),
     [trainerCardOpen, setTrainerCardOpen] = useState(false),
     [authMode, setAuthMode] = useState(IN_APP && !getServerUrl() ? "guest" : "register"),
     [devModes, setDevModes] = useState(false),
@@ -482,7 +486,6 @@ function App() {
     [rooms, setRooms] = useState([]),
     [roomId, setRoomId] = useState(null),
     [code, setCode] = useState(""),
-    [rental, setRental] = useState(false),
     [confirm, setConfirm] = useState(null),
     [confirmReset, setConfirmReset] = useState(false),
     [detailPanel, setDetailPanel] = useState(null),
@@ -500,6 +503,8 @@ function App() {
         return false;
       }
     }),
+    huntSession = useRef(null),
+    [huntSummary, setHuntSummary] = useState(null),
     lastExplore = useRef(null),
     huntStarted = useRef(false),
     huntAfterCatch = useRef(false),
@@ -519,6 +524,11 @@ function App() {
   };
   const setHuntMode = (on) => {
     setHuntModeState(on);
+    if (on && battle?.kind === "wild" && !battle.ended && (!huntSession.current || huntSession.current.finished)) {
+      lastExplore.current ||= { areaId: p.expeditionLocation, method: p.encounter?.method };
+      beginHuntBattle(p.expeditionLocation, p);
+    }
+    if (huntSession.current && !huntSession.current.finished) saveHuntSession({ ...huntSession.current, stopping: !on });
     if (on) {
       try {
         if (!localStorage.getItem("rivals.huntIntroSeen")) setHuntIntro(true);
@@ -528,6 +538,76 @@ function App() {
       localStorage.setItem("rivals.huntMode", on ? "on" : "off");
     } catch {}
   };
+
+  const huntStorageKey = p?.trainerId ? `rivals.huntSession.v1:${p.trainerId}` : null;
+  function saveHuntSession(session) {
+    huntSession.current = session;
+    try { if (huntStorageKey) session ? localStorage.setItem(huntStorageKey, JSON.stringify(session)) : localStorage.removeItem(huntStorageKey); } catch {}
+  }
+  useEffect(() => {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(huntStorageKey)); } catch {}
+    huntSession.current = saved && saved.owner === p?.trainerId && Array.isArray(saved.records) ? saved : null;
+    if (!huntSession.current && huntMode && p?.encounter) {
+      lastExplore.current = { areaId: p.expeditionLocation, method: p.encounter.method };
+      beginHuntBattle(p.expeditionLocation, p);
+    }
+    if (huntSession.current?.location) {
+      lastExplore.current = huntSession.current.location;
+      const areaId = huntSession.current.location.areaId;
+      setLastExpeditionArea({ areaId, region: areaFor(areaId)?.region || "kanto" });
+    }
+    if (huntSession.current?.current?.settled && !p?.encounter && !huntSession.current.finished) {
+      saveHuntSession({ ...huntSession.current, finished: true });
+      setHuntMode(false);
+    }
+    setHuntSummary(huntSession.current?.finished ? huntSession.current : null);
+  }, [huntStorageKey]);
+  function beginHuntBattle(areaId, before) {
+    let session = huntSession.current;
+    if (!session || session.finished || session.owner !== p.trainerId)
+      session = newHuntSession(p.trainerId, areaFor(areaId)?.name || areaId);
+    saveHuntSession({ ...session, location: lastExplore.current || { areaId, method: p.encounter?.method }, current: { key: `${Date.now()}-${Math.random()}`, settled: false } });
+  }
+  function settleHuntBattle(outcome, before, after, caught = null, spentBall = null) {
+    const session = huntSession.current;
+    if (!session?.current || session.current.settled || session.owner !== p.trainerId) return;
+    const rewardBefore = { ...before, items: { ...before.items } };
+    if (spentBall && !before.simulated) spendBall(rewardBefore, spentBall);
+    const next = recordHuntBattle(session, session.current.key, outcome, before, after, battleRewardGroups(rewardBefore, after), caught);
+    next.current.settled = true;
+    saveHuntSession(next);
+  }
+  function endHuntSession() {
+    const session = huntSession.current;
+    if (!session?.records.length) return;
+    setHuntMode(false);
+    const finished = { ...huntSession.current, finished: true };
+    saveHuntSession(finished);
+    setHuntSummary(finished);
+    setBattleResult(null);
+    setGrowth(null);
+  }
+  function queueBattleLearned(before, after) {
+    const learned = (after.party || []).flatMap((mon) => {
+      const old = before.party?.find((c) => c.id === mon.id);
+      return old ? (mon.moves || []).filter((m) => !(old.moves || []).some((o) => o.id === m.id)).map((m) => ({
+        name: mon.nickname || speciesLabel(mon.species), species: mon.species, shiny: mon.shiny, moveId: m.id, move: m.name,
+      })) : [];
+    });
+    if (learned.length) setBattleLearnedQueue((q) => [...q, ...learned]);
+  }
+  useEffect(() => {
+    if (busy || presenting || moveLearned || !battleLearnedQueue.length) return;
+    setMoveLearned(battleLearnedQueue[0]);
+    setBattleLearnedQueue((q) => q.slice(1));
+  }, [busy, presenting, moveLearned, battleLearnedQueue]);
+  const pendingBattleMoves = !!p?.party.some((mon) => mon.pendingMoves?.length);
+  useEffect(() => {
+    if (!growth?.hunt || busy || presenting || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || huntSummary) return;
+    if (huntMode && !huntSession.current?.stopping) huntAdvanceCatch();
+    else endHuntSession();
+  }, [growth, busy, presenting, pendingBattleMoves, moveLearned, battleLearnedQueue.length, huntMode, huntSummary, p?.evolutionEvents?.length]);
 
   function claimReadyQuests() {
     return run(async () => {
@@ -1569,9 +1649,13 @@ function App() {
     );
   }
   function applyBattleUpdate(d) {
+    queueBattleLearned(p, d.player);
     setPresenting(true);
     setP(d.player);
     setBattle(d.battle);
+    if (d.battle?.ended && huntSession.current?.current && !huntSession.current.finished && d.battle.kind === "wild") {
+      settleHuntBattle(d.battle.winner === p.name ? "win" : "loss", p, d.player);
+    }
     setBattleMenu("fight");
     if (
       (p.encounter || d.battle?.kind === "trainer") &&
@@ -1601,9 +1685,15 @@ function App() {
       if (!growth?.capture) setBattleResult(null);
       return;
     }
-    if (page !== "battle" || busy || presenting || resultShown.current) return;
+    if (page !== "battle" || busy || presenting || resultShown.current || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || huntSummary) return;
     const timer = setTimeout(
       () => {
+        if (huntSession.current && !huntSession.current.finished && battle?.kind === "wild" && !friendBattle && !growth?.capture) {
+          resultShown.current = true;
+          if (huntMode && !huntSession.current.stopping && activeBattle.winner === p.name) huntAdvanceWin();
+          else endHuntSession();
+          return;
+        }
         if (huntMode && battle?.kind === "wild" && !friendBattle && !growth?.capture && activeBattle.winner === p.name) {
           resultShown.current = true;
           huntAdvanceWin();
@@ -1650,6 +1740,11 @@ function App() {
     page,
     prefs.singleResultCard,
     huntMode,
+    pendingBattleMoves,
+    moveLearned,
+    battleLearnedQueue.length,
+    p?.evolutionEvents?.length,
+    huntSummary,
   ]);
   useLayoutEffect(() => {
     if (!battleResult) return;
@@ -1746,6 +1841,7 @@ function App() {
     });
   }
   async function huntNext() {
+    if (huntSession.current?.stopping || huntSession.current?.finished) { endHuntSession(); return; }
     const l = lastExplore.current;
     if (!l) return;
     setBattleResult(null);
@@ -1761,8 +1857,8 @@ function App() {
     }
     // If the next battle could not start (for example the whole team is out), land on the location page.
     if (!huntStarted.current) {
-      setBattle(null);
-      setPage("explore");
+      setHuntMode(false);
+      endHuntSession();
     }
   }
   // Hunt mode after a won wild battle: no result card, straight into the next battle.
@@ -1784,11 +1880,12 @@ function App() {
   // Running in Hunt mode ends the hunt: no next battle, back to the location with Hunt mode off.
   async function huntRun() {
     await run(async () => {
-      setP(await api("flee", {}));
-      setBattle(null);
-      setPage("explore");
+      const after = await api("flee", {});
+      settleHuntBattle("flee", p, after);
+      setP(after);
       if (p.huntTarget) setP(await api("track", { species: null }));
       setHuntMode(false);
+      endHuntSession();
       pushNotice("Hunt mode is off", { title: "You ran away", icon: "battle" });
     });
   }
@@ -1808,6 +1905,7 @@ function App() {
     await run(async () => {
       setLastExpeditionArea({ region: areaFor(areaId)?.region || "kanto", areaId });
       await enterBattle((d) => {
+        if (huntMode || (huntSession.current && !huntSession.current.finished)) beginHuntBattle(areaId, p);
         huntStarted.current = true;
         setWildBattleSequence((sequence) => sequence + 1);
         setBattleIntro(true);
@@ -1896,6 +1994,7 @@ function App() {
       await visual;
       clearTimeout(fallback);
       if (caught) {
+        queueBattleLearned(p, d.player);
         const result = battleGrowth(p, d.player);
         const receipt = d.caught && {
           pokemon: d.caught,
@@ -1905,40 +2004,17 @@ function App() {
         };
         // Hunt mode: the battle rewards still show, then "Next Encounter" starts the next battle (no catch
         // screen). A shiny ends the hunt instead, with the full catch screen.
-        if (huntMode && !friendBattle && receipt) {
+        if (!friendBattle && receipt && (huntMode || (huntSession.current && !huntSession.current.finished))) {
+          if (!huntSession.current) beginHuntBattle(p.expeditionLocation, p);
+          settleHuntBattle("catch", p, d.player, receipt.pokemon, ball);
           scheduleCatchFanfare(departure);
-          const mon = receipt.pokemon;
-          if (!mon.shiny && currentPage.current === "battle") {
-            const chain = d.player.huntTarget ? chainCountFor(d.player) : 0;
-            setGrowth({ ...result, capture: receipt, hunt: true });
-            setP(d.player);
-            pushNotice(`${mon.species} Lv. ${mon.level}${chain ? ` · chain ${chain}` : ""}`, { title: "Caught!", icon: "ball" });
-            if (result.animate) await new Promise((resolve) => setTimeout(resolve, 920));
-            if (currentPage.current === "battle") {
-              const rewards = { details: receipt.rewards, groups: receipt.groups };
-              // Level-ups get their own step first (unless results are one card); then the rewards card.
-              setBattleResult(
-                result.stats.length && !prefs.singleResultCard
-                  ? { outcome: "Pokémon caught!", step: 0, huntRewards: rewards }
-                  : { outcome: "Pokémon caught!", step: 0, showingRewards: true, rewardData: rewards },
-              );
-            }
-            return;
-          }
           setP(d.player);
-          setGrowth(null);
+          setGrowth({ ...result, capture: receipt, hunt: true });
           setBattleResult(null);
-          if (mon.shiny) {
+          pushNotice(`${receipt.pokemon.species} Lv. ${receipt.pokemon.level}`, { title: "Caught!", icon: "ball" });
+          if (receipt.pokemon.shiny) {
             if (d.player.huntTarget) setP(await api("track", { species: null }));
             setHuntMode(false);
-            setBattle(null);
-            setPage("explore");
-            setCatchSummary(receipt);
-          } else {
-            const chain = d.player.huntTarget ? chainCountFor(d.player) : 0;
-            pushNotice(`${mon.species} Lv. ${mon.level}${chain ? ` · chain ${chain}` : ""}`, { title: "Caught!", icon: "ball" });
-            document.documentElement.dataset.huntSwitch = "1";
-            setTimeout(huntNext, 60);
           }
           return;
         }
@@ -2007,8 +2083,10 @@ function App() {
         setP(await api("me"));
         setRoomId(null);
       } else {
-        setP(await api("flee", {}));
-        setBattle(null);
+        const after = await api("flee", {});
+        settleHuntBattle("flee", p, after);
+        setP(after);
+        if (!huntSession.current || huntSession.current.finished) setBattle(null);
         // Running ends Hunt mode (it never starts another battle).
         if (battle?.kind === "wild" && huntMode) {
           if (p.huntTarget) setP(await api("track", { species: null }));
@@ -2016,7 +2094,8 @@ function App() {
         }
       }
       setConfirm(null);
-      setPage(["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends");
+      if (huntSession.current && !huntSession.current.finished && battle?.kind === "wild") endHuntSession();
+      else setPage(["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends");
     });
   }
   async function toggleParty(c) {
@@ -2099,7 +2178,7 @@ function App() {
     });
   // A friend's battle request: Party battles ask which 3 Pokémon to bring first; Rental needs no choice.
   const acceptInvite = (r) =>
-    r.mode === "rental" ? acceptRoom(r) : setSetup({ kind: "accept", room: r, fixedMode: "owned", title: `Battle ${r.host}` });
+    r.mode === "rental" ? notify("Rental battles are no longer available.") : setSetup({ kind: "accept", room: r, fixedMode: "owned", title: `Battle ${r.host}` });
   const confirmSetup = async (choice) => {
     const s = setup;
     setSetup(null);
@@ -2160,6 +2239,12 @@ function App() {
         }
       : {}),
     battle: () => {
+      if (huntSummary) return;
+      if (huntSession.current && !huntSession.current.finished && (activeBattle?.ended || growth?.capture)) {
+        setHuntMode(false);
+        endHuntSession();
+        return;
+      }
       if (battleResult) {
         finishBattleResult();
         if (growth?.capture) return;
@@ -3311,8 +3396,8 @@ function App() {
                     <div className="battle-heading-actions">
                       {activeBattle && !activeBattle.ended && !activeBattle.waiting && !battleResult && !growth?.capture && renderBattleShortcuts(true)}
                     {battle?.kind === "wild" && !friendBattle && (
-                      <button type="button" className="hunt-badge" {...holdTip(() => setHuntIntro(true))} onClick={() => toggleHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">
-                        <ShinyMark />
+                      <button type="button" className="hunt-badge" disabled={busy || !!huntSummary} {...holdTip(() => setHuntIntro(true))} onClick={() => toggleHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">
+                        Hunt
                       </button>
                     )}
                       <button type="button" className="icon-button battle-sound-toggle" aria-label={sound ? "Mute battle sound" : "Unmute battle sound"}
@@ -3356,6 +3441,7 @@ function App() {
                         skipInitialSelfEntry={huntMode && battle?.kind === "wild" && !friendBattle}
                         onIntroStarted={() => setBattleIntro(false)}
                         onPresentationChange={setPresenting}
+                        wildEV={battle?.kind === "wild" && !friendBattle}
                         caughtSpecies={battle?.kind === "wild" ? p.pokedex?.caught || [] : []}
                         experienceBefore={growth?.before.party || p.party}
                         experienceAfter={growth?.after.party}
@@ -4015,7 +4101,7 @@ function App() {
                         Share a private code. Both trainers must accept before the battle starts.
                       </p>
                       <p className="small muted mode-note">
-                        You'll choose Party or Rental, and which Pokémon to bring, when you tap Create battle.
+                        Choose up to three Pokémon from your party when you tap Create battle.
                       </p>
                       <Button
                         variant="primary"
@@ -4103,7 +4189,7 @@ function App() {
                                 </Button>}
                                 <Button
                                   variant="primary"
-                                  disabled={busy || r.consent.includes(p.name)}
+                                  disabled={busy || r.mode === "rental" || r.consent.includes(p.name)}
                                   onClick={() =>
                                     r.mode === "rental"
                                       ? acceptRoom(r)
@@ -4113,7 +4199,7 @@ function App() {
                                   {r.consent.includes(p.name)
                                     ? "Accepted · waiting"
                                     : r.mode === "rental"
-                                      ? "Agree to rentals"
+                                      ? "Rental battles unavailable"
                                       : "Accept battle"}
                                 </Button>
                                 <Button
@@ -4617,7 +4703,7 @@ function App() {
         !detailPanel &&
         !idleRegion &&
         !idleRecall &&
-        (!activeBattle || activeBattle.ended) &&
+        (!activeBattle || activeBattle.ended || growth?.capture) &&
         (!p.idleSummary || p.idleSummary.acknowledged) && (
           <EvolutionPopup
             key={p.evolutionEvents[0].eventId}
@@ -4719,6 +4805,14 @@ function App() {
             }
           />
         )}
+      {huntSummary && !pendingBattleMoves && !moveLearned && !battleLearnedQueue.length && <HuntSummary session={huntSummary} onContinue={() => {
+        saveHuntSession(null);
+        setHuntSummary(null);
+        setBattle(null);
+        setGrowth(null);
+        setBattleResult(null);
+        setPage("explore");
+      }} />}
       {soldEgg && <SoldPopup sold={soldEgg} onClose={() => setSoldEgg(null)} />}
       {!p?.evolutionEvents?.length &&
         !busy &&
@@ -4729,8 +4823,9 @@ function App() {
         !idleRegion &&
         !idleRecall &&
         (!p?.idleSummary || p.idleSummary.acknowledged) &&
-        (!activeBattle || activeBattle.ended) &&
-        (!prefs.singleResultCard || page !== "battle") &&
+        (!activeBattle || activeBattle.ended || growth?.capture) &&
+        !presenting &&
+        !moveLearned &&
         p?.party.some((mon) => mon.pendingMoves?.length) &&
         (() => {
           const pokemon = p.party.find((mon) => mon.pendingMoves?.length);
@@ -4747,7 +4842,7 @@ function App() {
                   {catalog.moves[pokemon.pendingMoves[0]]?.name || "a new move"}
                 </h2>
                 <MoveManager
-                  key={pokemon.id}
+                  key={`${pokemon.id}:${pokemon.pendingMoves[0]}`}
                   pokemon={pokemon}
                   pendingOnly
                   busy={busy}

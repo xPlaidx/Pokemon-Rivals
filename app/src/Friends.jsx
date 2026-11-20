@@ -39,7 +39,7 @@ export function IncomingChallenges({ rooms, busy, onAccept, onDecline, avatarOf 
             <small>{modeLabel(r.mode)}</small>
           </div>
           <div className="incoming-actions">
-            <button type="button" className="btn primary" disabled={busy} onClick={() => onAccept(r)}>
+            <button type="button" className="btn primary" disabled={busy || r.mode === "rental"} onClick={() => onAccept(r)}>
               Battle
             </button>
             <button type="button" className="btn ghost" disabled={busy} onClick={() => onDecline(r)}>
@@ -138,7 +138,7 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
         title="Friends and battles"
         points={[
           "Add a friend by their name, or share yours. Tap a friend to see their trainer card.",
-          "Battle with one tap. Choose your Party (up to 3 Pokémon) or a Rental team.",
+          "Battle with one tap. Choose up to 3 Pokémon from your party.",
           "Friend battles are just for fun: no rewards, only your win and loss record.",
         ]}
       />

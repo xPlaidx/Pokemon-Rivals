@@ -13,7 +13,6 @@ import { SwipePage } from "./ui";
 import { RewardChipItems } from "./reward-chips";
 import { Celebrate, CountText, CountUp } from "./premium";
 import { capForMon } from "../shared/region-progress.js";
-import MoveManager from "./MoveManager";
 import { natureClass, NatureArrow } from "./NatureMark";
 export function rewardDetails(
   before,
@@ -178,11 +177,6 @@ export function StatGrowth({ before, after }) {
     </dl>
   );
 }
-// Moves a Pokémon knows now that it did not know before the battle.
-const learnedMoves = (before, after) =>
-  (after.moves || [])
-    .filter((m) => !(before.moves || []).some((o) => o.id === m.id))
-    .map((m) => m.name);
 export function cardPokemonIds(groups, stats) {
   return [
     ...(groups?.finisher ? [groups.finisher.mon.id] : []),
@@ -192,7 +186,7 @@ export function cardPokemonIds(groups, stats) {
 // The Pokémon part of the single battle result card: the Pokémon that ended
 // the battle with its EXP, one line for everyone else, and a row (with all six
 // stats, anything learned, and the four-move question) for each that grew.
-export function PartyResults({ groups, stats, finisherId, party, busy, onMove }) {
+export function PartyResults({ groups, stats, finisherId }) {
   const grown = new Map((stats || []).map((s) => [s.after.id, s]));
   const ids = cardPokemonIds(groups, stats);
   const [open, setOpen] = React.useState(() => new Set(ids.filter((id) => grown.has(id)).slice(0, 1)));
@@ -215,9 +209,6 @@ export function PartyResults({ groups, stats, finisherId, party, busy, onMove })
       )}
       <ul className="party-result-list">
         {entries.map(({ id, g, mon, xp }) => {
-          const live = party?.find((c) => c.id === id);
-          const pending = live?.pendingMoves?.length ? live : null;
-          const learned = g ? learnedMoves(g.before, g.after) : [];
           const expanded = open.has(id);
           return (
             <li key={id} className="party-result-row">
@@ -242,22 +233,6 @@ export function PartyResults({ groups, stats, finisherId, party, busy, onMove })
                 )}
               </div>
               {g && expanded && <StatGrowth before={g.before} after={g.after} />}
-              {learned.map((name) => (
-                <p key={name} className="party-result-note">
-                  {mon.nickname || speciesLabel(mon.species)} learned {name}!
-                </p>
-              ))}
-              {pending && (
-                <div className="party-result-moves">
-                  <MoveManager
-                    key={pending.id}
-                    pokemon={pending}
-                    pendingOnly
-                    busy={busy}
-                    onChange={(body) => onMove(pending.id, body)}
-                  />
-                </div>
-              )}
             </li>
           );
         })}

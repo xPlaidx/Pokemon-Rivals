@@ -136,9 +136,9 @@ export function drawHealth(
   const status = ["psn", "par", "slp", "frz", "brn"].indexOf(
     mon.status === "tox" ? "psn" : mon.status,
   );
-  if (opponent && owned) {
+  if (opponent && owned && status === -1) {
     // Pokédex "already caught" marker: a tiny Poké Ball at the start of the HP row.
-    const bx = status === -1 ? 9 : 32,
+    const bx = 9,
       by = 15;
     const px = (x, y, color) => {
       ctx.fillStyle = color;

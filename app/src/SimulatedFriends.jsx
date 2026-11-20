@@ -8,8 +8,7 @@ export default function SimulatedFriends({
   onChallenge,
   onTrade,
 }) {
-  const [rival, setRival] = useState(null),
-    [rental, setRental] = useState(false);
+  const [rival, setRival] = useState(null);
   const friends = [
     {
       id: "test",
@@ -65,35 +64,7 @@ export default function SimulatedFriends({
       {rival && (
         <section className="panel simulated-invite">
           <h2>Battle {rival.name}</h2>
-          <div className="mode-options">
-            <button
-              className={!rental ? "selected" : ""}
-              aria-pressed={!rental}
-              onClick={() => setRental(false)}
-            >
-              <Icon name="collection" />
-              <span>
-                <strong>Owned party</strong>
-                <small>First three Pokémon at their current levels.</small>
-              </span>
-            </button>
-            <button
-              className={rental ? "selected" : ""}
-              aria-pressed={rental}
-              onClick={() => setRental(true)}
-            >
-              <Icon name="shield" />
-              <span>
-                <strong>Rental battle</strong>
-                <small>Both trainers use level 50 starter teams.</small>
-              </span>
-            </button>
-          </div>
-          <p className="small muted">
-            {rental
-              ? `${rival.name} accepts equal-level rentals.`
-              : "Your rival will bring a team at a similar level."}
-          </p>
+          <p className="small muted">Your first three Pokémon face a rival team at a similar level.</p>
           <div className="button-row">
             <button className="btn secondary" onClick={() => setRival(null)}>
               Cancel
@@ -104,7 +75,7 @@ export default function SimulatedFriends({
               onClick={() =>
                 blocked
                   ? onBlocked?.()
-                  : onChallenge({ rival: rival.id, rental })
+                  : onChallenge({ rival: rival.id, rental: false })
               }
             >
               Start simulated battle

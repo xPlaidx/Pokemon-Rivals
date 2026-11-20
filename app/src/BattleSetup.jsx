@@ -3,10 +3,8 @@ import { speciesLabel } from "../shared/game-data.js";
 import { createPortal } from "react-dom";
 import { Icon, Sprite } from "./art";
 
-// The popup that opens when you tap Battle: choose Party or Rental, then pick up to 3 Pokémon from your party.
-// `fixedMode` skips the first step (accepting a battle someone else set up already has its rules).
-export default function BattleSetup({ title, fixedMode, team, busy, onConfirm, onClose }) {
-  const [mode, setMode] = useState(fixedMode || null);
+// Choose up to three owned Pokémon for a friend battle.
+export default function BattleSetup({ title, team, busy, onConfirm, onClose }) {
   const [picked, setPicked] = useState(() => team.slice(0, 3).map((c) => c.id));
   const toggle = (id) =>
     setPicked((now) => (now.includes(id) ? now.filter((x) => x !== id) : now.length < 3 ? [...now, id] : now));
@@ -19,22 +17,6 @@ export default function BattleSetup({ title, fixedMode, team, busy, onConfirm, o
             <Icon name="close" />
           </button>
         </div>
-        {!mode ? (
-          <>
-            <h2>Choose your rules</h2>
-            <div className="battle-setup-modes">
-              <button type="button" className="battle-setup-mode" onClick={() => setMode("owned")}>
-                <strong>Party</strong>
-                <small>Bring up to 3 of your own Pokémon at their current levels.</small>
-              </button>
-              <button type="button" className="battle-setup-mode" disabled={busy} onClick={() => onConfirm({ mode: "rental" })}>
-                <strong>Rental</strong>
-                <small>Equal Level 50 Bulbasaur, Charmander and Squirtle for both trainers.</small>
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
             <h2>Pick your team</h2>
             <p className="muted small">Choose up to 3 Pokémon from your party. They'll lead in the order you tap them.</p>
             <ul className="battle-setup-list" role="group" aria-label="Your party">
@@ -68,17 +50,10 @@ export default function BattleSetup({ title, fixedMode, team, busy, onConfirm, o
               })}
             </ul>
             <div className="battle-setup-actions">
-              {!fixedMode && (
-                <button type="button" className="btn ghost" onClick={() => setMode(null)}>
-                  Back
-                </button>
-              )}
               <button type="button" className="btn primary" disabled={busy || picked.length < 1} onClick={() => onConfirm({ mode: "owned", team: picked })}>
                 Battle · {picked.length} of 3
               </button>
             </div>
-          </>
-        )}
       </div>
     </div>,
     document.body,

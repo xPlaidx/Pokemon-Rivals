@@ -1,3 +1,4 @@
+import { evYieldText } from "./hunt-session.js";
 import { applyImpact, applyPresentationEnd } from "./battle-hud.js";
 import React, {
   lazy,
@@ -335,6 +336,7 @@ export default function BattleStage({
   experienceBefore,
   experienceAfter,
   growthReady,
+  wildEV = false,
   caughtSpecies = [],
 }) {
   useLayoutEffect(() => {
@@ -496,6 +498,7 @@ export default function BattleStage({
         </div>
         <BattleText text={text} />
       </div>
+      {wildEV && shown.opponent && <p className="wild-ev-indicator">EV yield: {evYieldText(speciesData(shown.opponent.species)?.evYield)}</p>}
     </div>
     </BattleThemeContext.Provider>
   );

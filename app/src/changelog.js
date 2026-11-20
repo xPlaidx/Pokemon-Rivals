@@ -2,6 +2,13 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.13", items: [
+    "Hunt Mode buttons now say Hunt. Ending a Hunt shows one combined summary after the final battle, with battle totals, catches, EXP, EVs and rewards.",
+    "Move learning always appears in a popup on the battle screen, including in Hunt Mode. The next encounter waits until move choices and confirmations are finished.",
+    "Wild status chips replace the caught Poké Ball while a condition is active. Wild battles show the Pokémon’s EV yield below the battlefield.",
+    "Rental battle choices have been removed. Friend battles use your owned party.",
+    "Large Collection updates use a dedicated server request limit, fixing saves rejected when moving Pokémon between party and boxes."
+  ] },
   { version: "1.0.12", items: [
     "Idle expedition teams stay away for the full four hours, even if they faint or stop encountering Pokémon.",
     "Escape Ropes can be found or bought in the Poké Mart for ₽500. Use one from the Bag or idle progress card to bring the team home early after confirmation.",

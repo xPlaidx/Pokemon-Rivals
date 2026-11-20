@@ -1103,6 +1103,11 @@ export default function Arena({
     window.addEventListener("orientationchange", refit);
     window.visualViewport?.addEventListener("resize", refit);
     return () => {
+      // Game destruction completes on a later frame. Detach global capture listeners now,
+      // before a new Hunt battlefield can accept a ball throw.
+      for (const scene of game.scene.scenes) {
+        if (scene.catchListener) window.removeEventListener("rivals:throw-ball", scene.catchListener);
+      }
       observer?.disconnect();
       timers.forEach(clearTimeout);
       window.removeEventListener("orientationchange", refit);
@@ -1110,7 +1115,6 @@ export default function Arena({
       stopBattleAudio();
       game.destroy(true);
       gameRef.current = null;
-      callbacks.current.onPresentationChange(false);
     };
   }, []);
   useEffect(() => {

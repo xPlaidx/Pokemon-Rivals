@@ -1,3 +1,11 @@
+## Version 1.0.13 (2026-11-20)
+
+- Hunt Mode buttons now say Hunt. Ending a Hunt shows one combined summary after the final battle, with battle totals, catches, EXP, EVs and rewards.
+- Move learning always appears in a popup on the battle screen, including in Hunt Mode. The next encounter waits until move choices and confirmations are finished.
+- Wild status chips replace the caught Poké Ball while a condition is active. Wild battles show the Pokémon’s EV yield below the battlefield.
+- Rental battle choices have been removed. Friend battles use your owned party.
+- Large Collection updates use a dedicated server request limit, fixing saves rejected when moving Pokémon between party and boxes.
+
 ## Version 1.0.12 (2026-11-19)
 
 - Idle expedition teams stay away for the full four hours, even if they faint or stop encountering Pokémon.

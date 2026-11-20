@@ -510,7 +510,7 @@ function BattleRequests({ requests, busy, onAccept, onDecline }) {
             <small>{r.mode === "rental" ? "Level 50 rentals" : "Owned party"}</small>
           </span>
           <span className="battle-request-actions">
-            <button type="button" className="btn primary" disabled={busy} onClick={() => onAccept(r)}>
+            <button type="button" className="btn primary" disabled={busy || r.mode === "rental"} onClick={() => onAccept(r)}>
               Battle
             </button>
             <button type="button" className="btn ghost" disabled={busy} onClick={() => onDecline(r)}>

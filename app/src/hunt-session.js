@@ -1,0 +1,32 @@
+export const EV_NAMES = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Atk", spd: "Sp. Def", spe: "Speed" };
+export function evYieldText(yieldEV) {
+  return Object.entries(EV_NAMES).filter(([id]) => yieldEV?.[id] > 0).map(([id, name]) => `${yieldEV[id]} ${name}`).join(" · ") || "None";
+}
+export function newHuntSession(owner, area) {
+  return { owner, area, records: [], xp: {}, evs: {}, items: {}, research: 0, trainerXP: 0, money: 0 };
+}
+// Sum settled battle deltas, rather than a whole-session save difference which could include idle rewards.
+export function recordHuntBattle(session, key, outcome, before, after, groups, caught = null) {
+  if (!session || session.records.some((r) => r.key === key)) return session;
+  const next = structuredClone(session);
+  next.records.push({ key, outcome, caught: caught ? { id: caught.id, species: caught.species, level: caught.level, shiny: !!caught.shiny } : null });
+  for (const { mon, amount } of groups.xp || []) {
+    const old = next.xp[mon.id];
+    next.xp[mon.id] = { mon, amount: (old?.amount || 0) + amount };
+  }
+  for (const { id, name, amount } of groups.items || []) {
+    next.items[id] = { id, name, amount: (next.items[id]?.amount || 0) + amount };
+  }
+  for (const mon of after.party || []) {
+    const old = before.party?.find((p) => p.id === mon.id);
+    if (!old) continue;
+    for (const id of Object.keys(EV_NAMES)) {
+      const delta = Math.max(0, (mon.evs?.[id] || 0) - (old.evs?.[id] || 0));
+      next.evs[id] = (next.evs[id] || 0) + delta;
+    }
+  }
+  next.research += Math.max(0, (after.research || 0) - (before.research || 0));
+  next.trainerXP += Math.max(0, (after.trainer?.xp || 0) - (before.trainer?.xp || 0));
+  next.money += (after.money || 0) - (before.money || 0);
+  return next;
+}

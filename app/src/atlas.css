@@ -12745,3 +12745,21 @@ html body .idle-storage-picker .box-slot .ix-check { top: 3px; right: 3px; width
 
 html body .home-idle-main { width: 100%; border: 0; padding: 0; background: transparent; color: inherit; text-align: left; font: inherit; display: grid; gap: 10px; }
 html body .home-idle-card > .home-idle-recall { width: 100%; min-height: 44px; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* Hunt sessions and the source-species EV yield remain readable in either orientation. */
+html body .section-heading .hunt-badge,
+html body .app.page-battle.has-battle .battle-heading-actions .hunt-badge,
+html body .location-hunt-fact .location-hunt-toggle {
+  width: auto; min-width: 58px; min-height: 44px; padding-inline: 12px; border-radius: 999px;
+}
+.wild-ev-indicator { margin: 6px 0 0; padding: 3px 8px; text-align: center; color: var(--muted); font-size: .75rem; line-height: 1.35; }
+.hunt-summary { display: flex; flex-direction: column; gap: 12px; max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+.hunt-summary > :is(h2, p) { margin: 0; }
+.hunt-summary-scroll { overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
+.hunt-summary-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+.hunt-summary-totals > div { display: flex; justify-content: space-between; gap: 8px; }
+.hunt-summary-totals dd { margin: 0; font-weight: 700; }
+.hunt-summary-list { list-style: none; padding: 0; }
+.hunt-summary-list li { display: flex; align-items: center; gap: 8px; padding-block: 5px; }
+.hunt-summary-list li > span { flex: 1; min-width: 0; }
+.hunt-summary > .btn { flex: none; }

@@ -714,7 +714,7 @@ export default function ExpeditionRegions({
         {...holdTip(() => onHuntIntro?.())}
         onClick={() => onHuntMode?.(!huntMode)}
       >
-        <ShinyMark />
+        Hunt
       </button>
     );
     return shell(

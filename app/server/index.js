@@ -240,6 +240,9 @@ app.post(
   ["/api/auth", "/api/auth/verification", "/api/auth/recovery", "/api/auth/reset", "/api/account/delete"],
   authRateLimit(),
 );
+// Storage sends the full validated slot map. Even the default 720 slots can
+// exceed 8 KB once occupied, so only this endpoint gets the larger bound.
+app.post("/api/party", express.json({ limit: "256kb" }));
 app.use(express.json({ limit: "8kb" }));
 const roster = dex.species
   .all()
@@ -1726,7 +1729,7 @@ app.get("/api/roster", (req, res) =>
 );
 app.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
 app.use((err, req, res, next) => {
-  if ((req.path === "/api/auth" || req.path.startsWith("/api/auth/")) && err.type === "entity.too.large")
+  if (err.type === "entity.too.large")
     return fail(res, 413, "Request is too large.");
   if (err.type === "entity.parse.failed")
     return fail(res, 400, "Invalid request.");
