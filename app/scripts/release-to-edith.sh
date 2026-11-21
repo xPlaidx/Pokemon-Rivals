@@ -354,7 +354,7 @@ if [ -n "$rel_state" ]; then
 else
   GH_CHANNEL_ARGS=()
   [ "$CHANNEL" = main ] || GH_CHANNEL_ARGS=(--prerelease --latest=false)
-  gh release create "$TAG" --repo "$GH_REPO" --draft --verify-tag --title "$LABEL" --notes-file "$NOTES_TMP" "${GH_CHANNEL_ARGS[@]}" >/dev/null
+  gh release create "$TAG" --repo "$GH_REPO" --draft --verify-tag --title "$LABEL" --notes-file "$NOTES_TMP" ${GH_CHANNEL_ARGS[@]+"${GH_CHANNEL_ARGS[@]}"} >/dev/null
   ST_DRAFT="yes"; note "Created the draft release $TAG"
 fi
 ASSET="$(basename "$IPA")"
@@ -396,7 +396,7 @@ note "Edith feed: $(printf '%s' "$feed" | jget displayVersion) (build $(printf '
 say "8. Publish the GitHub release"
 GH_CHANNEL_ARGS=()
 [ "$CHANNEL" = main ] || GH_CHANNEL_ARGS=(--prerelease --latest=false)
-gh release edit "$TAG" --repo "$GH_REPO" --draft=false "${GH_CHANNEL_ARGS[@]}" >/dev/null
+gh release edit "$TAG" --repo "$GH_REPO" --draft=false ${GH_CHANNEL_ARGS[@]+"${GH_CHANNEL_ARGS[@]}"} >/dev/null
 ST_GITHUB="yes"
 URL="$(gh release view "$TAG" --repo "$GH_REPO" --json url --jq .url)"
 
