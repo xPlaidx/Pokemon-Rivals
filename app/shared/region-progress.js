@@ -81,7 +81,7 @@ export function openRegion(p, region, starter, mon) {
   if (!previous) throw Error("That region cannot be opened.");
   if (!regionReady(p, region)) throw Error(`Become ${previous[0].toUpperCase() + previous.slice(1)}'s Champion first.`);
   if (!REGION_STARTERS[region]?.includes(starter)) throw Error("Choose one of the region's starters.");
-  if (p.encounter || p.leagueRun?.active) throw Error("Finish your battle or League run before opening a new region.");
+  if (p.encounter || p.gymRun?.active || p.leagueRun?.active) throw Error("Finish your battle or League run before opening a new region.");
   if (p.regionStarters?.[region]) throw Error("You have already chosen this region's partner.");
   if (!mon?.id || p.party.some((c) => c.id === mon.id)) throw Error("Choose a new partner.");
   p.regionsOpen = [...new Set([...(p.regionsOpen || []), region])];

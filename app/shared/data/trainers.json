@@ -1,5 +1,5 @@
 {
- "notice": "Kanto route trainers (weakest, middle and strongest per location) and the rival, generated from pret/pokefirered with default level-up moves.",
+ "notice": "Kanto route trainers (weakest, middle and strongest per location; complete standard S.S. Anne roster) and the rival, generated from pret/pokefirered with default level-up moves.",
  "sources": [
   {
    "file": "src/data/trainers.h",
@@ -612,6 +612,206 @@
   {
    "file": "data/maps/ViridianCity_Gym/scripts.inc",
    "sha256": "a69345d0612e7999c466478b5b2569ae5c4c7750262de503060795ef68962046"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Corridor/map.json",
+   "sha256": "5e38eb169c99c7cf0bc571702fc761a93e9e9475c5a1d2774ca98e3bed443940"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Corridor/scripts.inc",
+   "sha256": "617c700483eab06eaef21bf22db6e12fdf233fc54ae41abaf2903c24c0e9b02f"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Corridor/map.json",
+   "sha256": "f01af2f316a184b89145a21e0fbb4d31b9222279c95f55a84cfc05a296313bb7"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Corridor/scripts.inc",
+   "sha256": "91d88d8000a96abfc7b8a41fd925c11663a0a00a706e56e2bf0784a03e073a6d"
+  },
+  {
+   "file": "data/maps/SSAnne_3F_Corridor/map.json",
+   "sha256": "5abe650c1c590ced0e5a8336a70f82e2327ace45a62c246319d616e3a6c6ca6a"
+  },
+  {
+   "file": "data/maps/SSAnne_3F_Corridor/scripts.inc",
+   "sha256": "3504a321dfcbbe1dcb28c43bed156ef0a86bce2fa03d5ae1528659c9ab42c636"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Corridor/map.json",
+   "sha256": "d461b347e81b72229e2869fcc6122c4fe2cb9880d79a2dc548450a4e77201797"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Corridor/scripts.inc",
+   "sha256": "1445e8dd86982567dcda3cf8f8305b8c73bdb5601c5f05ec651c6db2b48a613e"
+  },
+  {
+   "file": "data/maps/SSAnne_Deck/map.json",
+   "sha256": "f73efcf1ae6de12e4c0a5c9c704c8274b485bf0232b45e06cbe69b6468d04be1"
+  },
+  {
+   "file": "data/maps/SSAnne_Deck/scripts.inc",
+   "sha256": "d0c43eaca14a4b9b334cfcda1ecbfb241e39dbef9fdbbf0c2c732e5a45156b2e"
+  },
+  {
+   "file": "data/maps/SSAnne_Kitchen/map.json",
+   "sha256": "30e2de2146a0009c7dfb6d1f0140ee67f9aead914c0988bd6887e50528a41726"
+  },
+  {
+   "file": "data/maps/SSAnne_Kitchen/scripts.inc",
+   "sha256": "699cc7e5a81af4144467dbaa7c0aa2f380e2cd0ad214293220e90ba962f1d5b8"
+  },
+  {
+   "file": "data/maps/SSAnne_CaptainsOffice/map.json",
+   "sha256": "aaf2356e01c1f2f5cdf79d6309513cbcd07a627cb442eb7aac2a5a782fdc9970"
+  },
+  {
+   "file": "data/maps/SSAnne_CaptainsOffice/scripts.inc",
+   "sha256": "6effe02479f7263830c238b90c906b7809cd5830613b885118176a770edb88aa"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room1/map.json",
+   "sha256": "73b8d0c04f3015ff4e01d2ad59484913a17ae63af9977bdb8c190bc112eb5ea7"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room1/scripts.inc",
+   "sha256": "267af63ca18edff4ed07cfdd9a80bf9e911b66adc261a5bcdfa9261f65d49996"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room2/map.json",
+   "sha256": "c2711d8c2de8213e5fd8d6fcb89ccb9875a878529f4a29b0b5f31d941a7576c3"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room2/scripts.inc",
+   "sha256": "1c0b1f88866fffeca852aadf2f47b54cd4b1a1eea6b0d9e538422f947b7cb9fc"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room3/map.json",
+   "sha256": "c61e4204a41797fb2a75dfe22601ae1dd253b0b25572a91c268d4f1c79c8d308"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room3/scripts.inc",
+   "sha256": "f29fa9f74d6d779e60489776b7afecc47d2bde4680e29922c045cc0d40e24262"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room4/map.json",
+   "sha256": "875debfa9a9f3b689829a5985f3cb90c86220bb9bb5657dd4340173d1841262b"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room4/scripts.inc",
+   "sha256": "f0a6b057d917d946edec1540694fefda7647515d05fab92addcf804afe6b6a20"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room5/map.json",
+   "sha256": "60fd6f0adc2f7907611713b511f0607d7e69afb39523343110b7e34bccfc8471"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room5/scripts.inc",
+   "sha256": "ba9b8618fc9c72dac6acc97cf23208c669fca5b26c5b3b0a71c1565bd847ba0f"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room7/map.json",
+   "sha256": "d52c89114d37af0877b74b6a09f5c48d8632d0cc14601ef467af9be33273b0b2"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room7/scripts.inc",
+   "sha256": "45f24708777b2c0099c649ab5f344854e94aebaa7709cd81a5eaafbf68c1ab69"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room1/map.json",
+   "sha256": "dc549fa707c381bed030d207fc0be18c9fe461cfed0fb7346d0ddffd0f24c7f0"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room1/scripts.inc",
+   "sha256": "d535b319067b4cd33cec04921cef50f979c603ebbfef70cce65a050503ab334f"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room2/map.json",
+   "sha256": "0006381f503e0ad2e3f62a40b6a4cf5c15ebc4625c80e25d0c1676a9362cabd2"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room2/scripts.inc",
+   "sha256": "ef0212a41d9f1d6a9fef2a5cf0bf648d380bbe675259cf8b46879e3d47b63997"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room3/map.json",
+   "sha256": "54402e0926fc1ef63c8955944a4c7643f7ec9e33d7e2c8ce73a478aca3330dd1"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room3/scripts.inc",
+   "sha256": "d2b1badcc36db847c9277a49f7a3ec24296c12b71976ea76983faf725322b3de"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room4/map.json",
+   "sha256": "d2ff41a019082575957a94df125fdeea787872d3cf2bacbcbb5a9e71d4e3f49a"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room4/scripts.inc",
+   "sha256": "70b8449b3978651c822c13f1348a98f8e592dc317007b754fed88ecc5e29728e"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room5/map.json",
+   "sha256": "d19834601be2c5c81632af5f0adf8e88743d1e1ef2d2f03f4fd450a845f77569"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room5/scripts.inc",
+   "sha256": "25ae26e6fc2f05f6bd275ed520219bb82d38df34fc4df65c99284f2498477977"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room6/map.json",
+   "sha256": "74e8f753087458b9a8307d5f115c79b7e460500e218f472bbf80401129093a02"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room6/scripts.inc",
+   "sha256": "f0d430e954824f305e897d7a4a51e8f6dd8ff75fe64bec977560a28ddc839dba"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room1/map.json",
+   "sha256": "7b2e8e622aafe5fe6f2ff78df98cf6bf01e0c96f4d8ae3a0131be9699c94344b"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room1/scripts.inc",
+   "sha256": "b0d06b2fd885fe10474d9184e68e376c25efcb128bfcadcc7461e46c08fca8a5"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room2/map.json",
+   "sha256": "63224893d6625b292254bf5de4d61772ecb48f43e95738abf51aed11fe54a823"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room2/scripts.inc",
+   "sha256": "400ec4e21f5c00af7bb85eda4ccb0123beabc8401368d03049d0aba268652cf5"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room3/map.json",
+   "sha256": "dac6bc49a289fd673f555d540f7498ee87d962a660cdac8ccb66302cdf89ddfc"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room3/scripts.inc",
+   "sha256": "4e88c5f66d0fbf3ee0f038154c6aeaf24daa3353c83f3daeb11ad8ef1165b1a6"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room4/map.json",
+   "sha256": "628c81e6abe7f7ffc270fbdc42b6cc3d65b8af95a18475cb413a57404c613e29"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room4/scripts.inc",
+   "sha256": "433a64c1faff18e2bc0cea86bcf46c39b84429422826a6244c1d041c05b4ff6c"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room5/map.json",
+   "sha256": "5dedef6a108304fc0c9bb510d8357b0aea55e8f5c96b270abec1e8ae22a8ad86"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room5/scripts.inc",
+   "sha256": "4c32196a0dc4b85b672a906631464d676834c24d5b62d51e35369427a69e2b29"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room6/map.json",
+   "sha256": "0315f7aa57c6e7b20dc0cbd4c7f588f502554b3c8b674629540223de142a9d62"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room6/scripts.inc",
+   "sha256": "0548e56b2b4cb37a68908aa9b5203297a6160e30b3e0ba83c73530a1a2e62daa"
   }
  ],
  "areas": {
@@ -1969,6 +2169,264 @@
      {
       "species": "Charizard",
       "level": 42
+     }
+    ]
+   }
+  ],
+  "ss-anne": [
+   {
+    "id": "sailor-phillip",
+    "name": "Phillip",
+    "class": "Sailor",
+    "pic": "sailor",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "sailor-leonard",
+    "name": "Leonard",
+    "class": "Sailor",
+    "pic": "sailor",
+    "party": [
+     {
+      "species": "Shellder",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "youngster-tyler",
+    "name": "Tyler",
+    "class": "Youngster",
+    "pic": "youngster",
+    "party": [
+     {
+      "species": "Nidoran-M",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "gentleman-brooks",
+    "name": "Brooks",
+    "class": "Gentleman",
+    "pic": "gentleman",
+    "party": [
+     {
+      "species": "Pikachu",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "gentleman-lamar",
+    "name": "Lamar",
+    "class": "Gentleman",
+    "pic": "gentleman",
+    "party": [
+     {
+      "species": "Growlithe",
+      "level": 17
+     },
+     {
+      "species": "Ponyta",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "sailor-trevor",
+    "name": "Trevor",
+    "class": "Sailor",
+    "pic": "sailor",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 17
+     },
+     {
+      "species": "Tentacool",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "gentleman-thomas",
+    "name": "Thomas",
+    "class": "Gentleman",
+    "pic": "gentleman",
+    "party": [
+     {
+      "species": "Growlithe",
+      "level": 18
+     },
+     {
+      "species": "Growlithe",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "lass-ann",
+    "name": "Ann",
+    "class": "Lass",
+    "pic": "lass",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 18
+     },
+     {
+      "species": "Nidoran-F",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "lass-dawn",
+    "name": "Dawn",
+    "class": "Lass",
+    "pic": "lass",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 18
+     },
+     {
+      "species": "Pikachu",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "sailor-edmond",
+    "name": "Edmond",
+    "class": "Sailor",
+    "pic": "sailor",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 18
+     },
+     {
+      "species": "Shellder",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "sailor-huey",
+    "name": "Huey",
+    "class": "Sailor",
+    "pic": "sailor",
+    "party": [
+     {
+      "species": "Tentacool",
+      "level": 18
+     },
+     {
+      "species": "Staryu",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "gentleman-arthur",
+    "name": "Arthur",
+    "class": "Gentleman",
+    "pic": "gentleman",
+    "party": [
+     {
+      "species": "Nidoran-M",
+      "level": 19
+     },
+     {
+      "species": "Nidoran-F",
+      "level": 19
+     }
+    ]
+   },
+   {
+    "id": "fisherman-barny",
+    "name": "Barny",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "party": [
+     {
+      "species": "Tentacool",
+      "level": 17
+     },
+     {
+      "species": "Staryu",
+      "level": 17
+     },
+     {
+      "species": "Shellder",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "fisherman-dale",
+    "name": "Dale",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "party": [
+     {
+      "species": "Goldeen",
+      "level": 17
+     },
+     {
+      "species": "Tentacool",
+      "level": 17
+     },
+     {
+      "species": "Goldeen",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "sailor-duncan",
+    "name": "Duncan",
+    "class": "Sailor",
+    "pic": "sailor",
+    "party": [
+     {
+      "species": "Horsea",
+      "level": 17
+     },
+     {
+      "species": "Shellder",
+      "level": 17
+     },
+     {
+      "species": "Tentacool",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "sailor-dylan",
+    "name": "Dylan",
+    "class": "Sailor",
+    "pic": "sailor",
+    "party": [
+     {
+      "species": "Horsea",
+      "level": 17
+     },
+     {
+      "species": "Horsea",
+      "level": 17
+     },
+     {
+      "species": "Horsea",
+      "level": 17
      }
     ]
    }

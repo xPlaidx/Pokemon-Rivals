@@ -24,6 +24,7 @@ export function setup() {
   // retain Rivals' existing uncapped teams; wild and idle caps are tested separately.
   Object.assign(data.player, {
     name: "JourneyQA",
+    areaQuests: { version: 2, legacyGoodRod: true, legacyRods: ["old-rod", "good-rod", "super-rod"], baitCatches: [], catches: [], superCatches: [], eeveeExpedition: null, claimed: {} },
     starterPending: false,
     rivalPending: false,
     regionsOpen: ["johto"],

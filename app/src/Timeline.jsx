@@ -13,6 +13,8 @@ function describe(m) {
       return { title: `Registered ${name(m.species)}`, text: `Pokédex entry ${m.number}`, species: m.species };
     case "shiny":
       return { title: `Caught a shiny ${name(m.species)}!`, text: m.idle ? "On an idle expedition" : "In the wild", species: m.species, shiny: true };
+    case "gift":
+      return { title: `Received ${name(m.species)}`, text: "A Pokémon gift", species: m.species, shiny: m.shiny };
     case "hatch":
       return { title: `Hatched ${m.shiny ? "a shiny " : ""}${name(m.species)}`, text: m.tier ? `From a ${m.tier} egg` : "From an egg", species: m.species, shiny: m.shiny };
     case "evolve":

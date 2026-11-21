@@ -10,6 +10,7 @@ export const DEFAULT_REGION = "kanto";
 export const currentRegion = (p) => p?.currentRegion || DEFAULT_REGION;
 // Moves the player to a region they have opened (Kanto is always open). Returns the region.
 export function setCurrentRegion(p, region) {
+  if (p.gymRun?.active && region !== p.gymRun.region) throw Error("Finish or leave your Gym run first.");
   if (!regionOpen(p, region)) throw Error("That region is not open yet.");
   p.currentRegion = region;
   return region;

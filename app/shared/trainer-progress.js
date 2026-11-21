@@ -1,29 +1,31 @@
+import { ensureAreaQuests, rodEarned, rodQuestFor, ROD_LEVELS } from "./area-quests.js";
 import { speciesData } from "./game-data.js";
 import { areaFor, kantoAreas, areasOf, tablesFor, METHOD_NAMES } from "./expeditions.js";
-import { regionOpen } from "./region-content.js";
+import { regionOpen, regionChampion } from "./region-content.js";
 import trainerData from "./data/trainers.json" with { type: "json" };
 import regionData from "./data/region-progress.json" with { type: "json" };
 import { logMoment } from "./timeline.js";
 export const APPROACH_LEVELS = {
   land: 1,
-  "old-rod": 5,
-  "good-rod": 15,
-  "super-rod": 30,
+  ...ROD_LEVELS,
 };
 // Surf opens with a Gym badge instead, as in FireRed: the Soul Badge (badge 5), which also gives HM03 Surf.
 export const APPROACH_BADGES = { surf: 5 };
-const APPROACH_ORDER = { land: 1, "old-rod": 5, "good-rod": 15, surf: 20, "super-rod": 30, "rock-smash": 35, dive: 40 };
-// Hoenn's field methods use its own cartridge badges; rods retain Rivals' trainer-level unlocks.
+const APPROACH_ORDER = { land: 1, "old-rod": 3, "good-rod": 10, surf: 20, "super-rod": 20, "rock-smash": 35, dive: 40 };
+// Hoenn field methods use its own badges; rods share quest and Trainer-level gates across regions.
 export const HOENN_APPROACH_BADGES = { "rock-smash": "dynamo", surf: "balance", dive: "mind" };
-function approachBlock(p, method, area) {
+export function approachBlock(p, method, area) {
   if (p?.simulated) return null;
   const required = APPROACH_LEVELS[method];
   if (required && trainerLevel(p || {}) < required) return `${METHOD_NAMES[method]} unlocks at Trainer Lv. ${required}.`;
+  const rod = rodQuestFor(method);
+  if (rod && p?.areaQuests && !rodEarned(p, method)) return `Complete ${rod.title.toLowerCase()} in ${rod.place} to receive the ${rod.name}.`;
   if (area?.region === "hoenn") {
     const badge = regionData.hoenn.badges.find((b) => b.id === HOENN_APPROACH_BADGES[method]);
     if (badge && !(p?.badges || []).includes(badge.id)) return `${METHOD_NAMES[method]} needs the ${badge.name}.`;
-  } else if (APPROACH_BADGES[method] && badgeCount(p || {}) < APPROACH_BADGES[method]) {
-    return `${METHOD_NAMES[method]} needs the ${BADGES[APPROACH_BADGES[method] - 1]?.name || "fifth Gym badge"}.`;
+  } else if (method === "surf") {
+    const badge = area?.region === "johto" ? { id: "fog", name: "Fog Badge" } : { id: "soul", name: "Soul Badge" };
+    if (!(p?.badges || []).includes(badge.id)) return `${METHOD_NAMES[method]} needs the ${badge.name}.`;
   }
   return null;
 }
@@ -74,11 +76,15 @@ const gymNamed = (area) => kantoAreas.find((a) => a.id === area)?.name || area;
 export function areaUnlocked(p, area) {
   const a = typeof area === "string" ? areaFor(area) : area;
   // A place of a region the player has not opened is never open to them, whatever badges they hold.
-  return !a || !!p?.simulated || (regionOpen(p, a.region) && (!a.requiresChampion || !!p?.regionChampions?.includes(a.region)) && badgeCountIn(p, a.region || "kanto") >= (a.badges || 0));
+  return !a || !!p?.simulated || (regionOpen(p, a.region) && (!a.requiresChampion || regionChampion(p, a.region)) && (a.requiredBadges || []).every(id => p?.badges?.includes(id)) && badgeCountIn(p, a.region || "kanto") >= (a.badges || 0));
 }
 export function lockText(area) {
   const a = typeof area === "string" ? areaFor(area) : area;
   if (a?.requiresChampion) return `Become ${a.region[0].toUpperCase() + a.region.slice(1)} Champion to unlock.`;
+  if (a?.requiredBadges?.length) {
+    const badges = a.region === "kanto" ? BADGES : regionData[a.region]?.badges || [];
+    return `Requires ${a.requiredBadges.map(id => badges.find(b => b.id === id)?.name || id).join(" and ")}.`;
+  }
   const gym = (a?.region && a.region !== "kanto" ? regionData[a.region]?.badges || [] : BADGES).find((b) => b.number === a?.badges);
   return gym
     ? `Beat ${gym.leader} at ${areaFor(gym.gym)?.name || gymNamed(gym.gym)} to unlock.`
@@ -90,7 +96,9 @@ export function assertAreaUnlocked(p, id) {
 }
 // Locations a badge count opens: those needing more than `before` and at most `after`.
 export const areasUnlockedBetween = (before, after) =>
-  kantoAreas.filter((a) => (a.badges || 0) > before && (a.badges || 0) <= after);
+  typeof before === "object" && typeof after === "object"
+    ? ["kanto", "johto", "hoenn"].flatMap(areasOf).filter(a => !areaUnlocked(before, a) && areaUnlocked(after, a))
+    : kantoAreas.filter((a) => (a.badges || 0) > before && (a.badges || 0) <= after);
 // A location is "new" until the trainer opens it after a Gym win unlocked it.
 export const isNewArea = (p, area) =>
   !p?.simulated &&
@@ -181,6 +189,8 @@ export function ensureTrainer(p) {
       ),
       areas: [],
     };
+  const legacyLevel = trainerLevel(p);
+  ensureAreaQuests(p, legacyLevel >= 15, Object.entries({ "old-rod": 5, "good-rod": 15, "super-rod": 30 }).filter(([, level]) => legacyLevel >= level).map(([method]) => method));
   p.trainer.sources ||= {};
   p.trainer.monLevels ||= {};
   p.trainer.areas ||= [];

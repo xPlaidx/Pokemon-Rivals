@@ -16,3 +16,6 @@ ios/App/*.ipa
 *.xcarchive
 ios/App/App/public/
 ios/App/App/capacitor.config.json
+
+# Historical duplicate generated Capacitor configs are not build inputs.
+/ios/App/App/config *.xml

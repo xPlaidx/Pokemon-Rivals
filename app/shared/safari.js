@@ -190,6 +190,7 @@ export const safariShinyChance = (p) => Math.min(SHINY_CEILING, shinyChance(0) *
 
 // ── The run ──────────────────────────────────────────────────────────────────────────────────────────────────
 export function startSafari(p, { now = Date.now() } = {}) {
+  if (p.gymRun?.active) throw Error("Finish or leave your Gym run first.");
   if (hasRun(p)) throw Error("You already have a Safari run in progress.");
   assertAreaUnlocked(p, SAFARI_AREA_ID);
   if (!p.simulated) {

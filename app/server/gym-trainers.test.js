@@ -39,6 +39,7 @@ test("the leader is locked until the Gym's trainers are beaten, in order", () =>
   assert.equal(trainerStatus(p, first.id).state, "ready");
   assert.equal(trainerStatus(p, second.id).state, "locked");
   assert.throws(() => assertTrainerBattle(p, second.id), /before this one/);
+  p.gymRun = { active: true, gym: leader.id, step: 0 };
   awardTrainerWin(p, { trainerId: first.id, party: first.party }, [], () => 0);
   assert.equal(trainerStatus(p, first.id).state, "done");
   assert.equal(trainerStatus(p, second.id).state, "ready");
@@ -48,18 +49,17 @@ test("the leader is locked until the Gym's trainers are beaten, in order", () =>
   assert.notEqual(trainerStatus(p, leader.id).state, "locked");
 });
 
-test("beaten trainers stay beaten and an earned badge skips them", () => {
-  const p = player({ badges: ["boulder", "cascade"] });
-  for (const t of gymTrainersAt("cerulean-gym")) assert.equal(trainerStatus(p, t.id).state, "done");
-  assert.deepEqual(gymTrainersLeft(p, "cerulean-gym"), []);
+test("earned badges and historical wins do not bypass a new run", () => {
+  const p = player({ badges: gymLeaders.map(g => g.badge), trainerBattles: { trainers: { "swimmer-luis": { wins: 1 } } } });
+  assert.equal(trainerStatus(p, gymTrainersAt("cerulean-gym")[0].id).state, "ready");
+  assert.equal(trainerStatus(p, "cerulean-gym").state, "locked");
+  assert.equal(gymTrainersLeft(p, "cerulean-gym").length, 2);
 });
-
-test("Gym trainers show before the leader and simulated accounts skip the gate", () => {
-  const p = player({ badges: ["boulder"] });
-  const list = trainerList(p, "cerulean-gym");
-  assert.deepEqual(list.map((t) => t.kind), ["gymtrainer", "gymtrainer", "gym"]);
-  const sim = player({ badges: [], simulated: true });
-  assert.notEqual(trainerStatus(sim, "cerulean-gym").state, "locked");
+test("Gym trainers show before the leader and simulated accounts obey the sequence", () => {
+  const sim = player({ simulated: true });
+  const list = trainerList(sim, "cerulean-gym");
+  assert.deepEqual(list.map(t => t.kind), ["gymtrainer", "gymtrainer", "gym"]);
+  assert.deepEqual(list.map(t => t.state), ["ready", "locked", "locked"]);
 });
 
 test("a Gym trainer win pays like a route trainer and never a badge", () => {

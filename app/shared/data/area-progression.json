@@ -1,0 +1,1172 @@
+{
+  "notice": "Explicit audited travel milestones, independent of display order. Badge/HM access is represented; flags, keys, NPC blockers and per-floor traversal are not a full cartridge story engine. Rod levels and other custom Rivals rules are preserved.",
+  "sources": [
+    {
+      "region": "kanto",
+      "repository": "https://github.com/pret/pokefirered",
+      "revision": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+      "paths": [
+        "data/maps/Route11/map.json",
+        "data/maps/DiglettsCave_NorthEntrance/map.json",
+        "data/maps/Route9/map.json",
+        "data/maps/VermilionCity_Gym/scripts.inc",
+        "src/field_control_avatar.c"
+      ]
+    },
+    {
+      "region": "johto",
+      "repository": "https://github.com/ctrl-cheeb-del/pokeheartgold",
+      "revision": "6d2947303134256e90144b6aaedc5c3cf6a593d2",
+      "paths": [
+        "src/data/map_headers.h",
+        "files/fielddata/script/scr_seq"
+      ]
+    },
+    {
+      "region": "hoenn",
+      "repository": "https://github.com/pret/pokeemerald",
+      "revision": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+      "paths": [
+        "data/maps/Route111/scripts.inc",
+        "data/maps/MauvilleCity/scripts.inc",
+        "data/maps/PetalburgCity_Gym/scripts.inc",
+        "data/maps/SootopolisCity/scripts.inc",
+        "data/maps/SkyPillar_Outside/scripts.inc"
+      ]
+    }
+  ],
+  "regions": {
+    "kanto": {
+      "pallet-town": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "route-1": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "viridian-city": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "route-22": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "route-2": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "forest": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "pewter-gym": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "route-3": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "cave": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "route-4": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "cerulean-city": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "route-24": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "route-25": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "cerulean-gym": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "route-5": {
+        "badges": 1,
+        "note": "Reach Vermilion and Route 11/Diglett\u2019s Cave after Cerulean/Bill; neither Misty nor Lt. Surge blocks these connections."
+      },
+      "route-6": {
+        "badges": 1,
+        "note": "Reach Vermilion and Route 11/Diglett\u2019s Cave after Cerulean/Bill; neither Misty nor Lt. Surge blocks these connections."
+      },
+      "vermilion-city": {
+        "badges": 1,
+        "note": "Reach Vermilion and Route 11/Diglett\u2019s Cave after Cerulean/Bill; neither Misty nor Lt. Surge blocks these connections."
+      },
+      "ss-anne": {
+        "badges": 1,
+        "note": "Reach Vermilion and Route 11/Diglett\u2019s Cave after Cerulean/Bill; neither Misty nor Lt. Surge blocks these connections."
+      },
+      "vermilion-gym": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "route-11": {
+        "badges": 1,
+        "note": "Reach Vermilion and Route 11/Diglett\u2019s Cave after Cerulean/Bill; neither Misty nor Lt. Surge blocks these connections."
+      },
+      "digletts-cave": {
+        "badges": 1,
+        "note": "Reach Vermilion and Route 11/Diglett\u2019s Cave after Cerulean/Bill; neither Misty nor Lt. Surge blocks these connections."
+      },
+      "route-9": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "route-10": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "rock-tunnel": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "route-8": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "route-7": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "celadon-city": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "celadon-gym": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "pokemon-tower": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "route-12": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "route-13": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "route-14": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "route-15": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "route-16": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "route-17": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "route-18": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "fuchsia-city": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "safari-zone": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "fuchsia-gym": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "saffron-gym": {
+        "badges": 2,
+        "note": "Cascade enables Cut. Travel beyond the Cut route does not require the Thunder/Rainbow/Marsh badges; Tea, Scope and Flute story events are not separately simulated.",
+        "requiredBadges": [
+          "cascade"
+        ]
+      },
+      "power-plant": {
+        "badges": 3,
+        "note": "Surf requires the Soul Badge; Strength uses Boulder. Defeating Sabrina or Blaine is not a prerequisite for this travel.",
+        "requiredBadges": [
+          "cascade",
+          "soul"
+        ]
+      },
+      "route-19": {
+        "badges": 3,
+        "note": "Surf requires the Soul Badge; Strength uses Boulder. Defeating Sabrina or Blaine is not a prerequisite for this travel.",
+        "requiredBadges": [
+          "cascade",
+          "soul"
+        ]
+      },
+      "route-20": {
+        "badges": 3,
+        "note": "Surf requires the Soul Badge; Strength uses Boulder. Defeating Sabrina or Blaine is not a prerequisite for this travel.",
+        "requiredBadges": [
+          "cascade",
+          "soul"
+        ]
+      },
+      "seafoam-islands": {
+        "badges": 3,
+        "note": "Surf requires the Soul Badge; Strength uses Boulder. Defeating Sabrina or Blaine is not a prerequisite for this travel.",
+        "requiredBadges": [
+          "cascade",
+          "soul"
+        ]
+      },
+      "cinnabar-island": {
+        "badges": 3,
+        "note": "Surf requires the Soul Badge; Strength uses Boulder. Defeating Sabrina or Blaine is not a prerequisite for this travel.",
+        "requiredBadges": [
+          "cascade",
+          "soul"
+        ]
+      },
+      "pokemon-mansion": {
+        "badges": 3,
+        "note": "Surf requires the Soul Badge; Strength uses Boulder. Defeating Sabrina or Blaine is not a prerequisite for this travel.",
+        "requiredBadges": [
+          "cascade",
+          "soul"
+        ]
+      },
+      "cinnabar-gym": {
+        "badges": 3,
+        "note": "Surf requires the Soul Badge; Strength uses Boulder. Defeating Sabrina or Blaine is not a prerequisite for this travel.",
+        "requiredBadges": [
+          "cascade",
+          "soul"
+        ]
+      },
+      "route-21": {
+        "badges": 3,
+        "note": "Surf requires the Soul Badge; Strength uses Boulder. Defeating Sabrina or Blaine is not a prerequisite for this travel.",
+        "requiredBadges": [
+          "cascade",
+          "soul"
+        ]
+      },
+      "viridian-gym": {
+        "badges": 7,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "route-23": {
+        "badges": 8,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "victory-road": {
+        "badges": 8,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "pokemon-league": {
+        "badges": 8,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "cerulean-cave": {
+        "badges": 8,
+        "note": "Cerulean Cave is post-Champion in FireRed/LeafGreen. The cartridge\u2019s National Dex/Celio side quest is outside Rivals\u2019 represented map set.",
+        "requiresChampion": true
+      }
+    },
+    "johto": {
+      "johto-new-bark-town": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-route-29": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-cherrygrove-city": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-route-30": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-route-31": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-violet-city": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-sprout-tower": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "violet-gym": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-route-32": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-ruins-of-alph": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-union-cave": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-route-33": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-azalea-town": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-slowpoke-well": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-ilex-forest": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "azalea-gym": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-route-34": {
+        "badges": 2,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-goldenrod-city": {
+        "badges": 2,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "goldenrod-gym": {
+        "badges": 2,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-route-35": {
+        "badges": 2,
+        "note": "Goldenrod/National Park side is reachable before Whitney; passage beyond Sudowoodo still needs the Plain Badge story milestone."
+      },
+      "johto-national-park": {
+        "badges": 2,
+        "note": "Goldenrod/National Park side is reachable before Whitney; passage beyond Sudowoodo still needs the Plain Badge story milestone."
+      },
+      "johto-route-36": {
+        "badges": 2,
+        "note": "Goldenrod/National Park side is reachable before Whitney; passage beyond Sudowoodo still needs the Plain Badge story milestone."
+      },
+      "johto-route-37": {
+        "badges": 3,
+        "note": "Earliest represented location access using cartridge travel/HM milestones; detailed story events are abstracted.",
+        "requiredBadges": [
+          "plain"
+        ]
+      },
+      "johto-ecruteak-city": {
+        "badges": 3,
+        "note": "Earliest represented location access using cartridge travel/HM milestones; detailed story events are abstracted.",
+        "requiredBadges": [
+          "plain"
+        ]
+      },
+      "johto-burned-tower": {
+        "badges": 3,
+        "note": "Earliest represented location access using cartridge travel/HM milestones; detailed story events are abstracted.",
+        "requiredBadges": [
+          "plain"
+        ]
+      },
+      "johto-bell-tower": {
+        "badges": 8,
+        "note": "Upper Bell Tower encounter floors require the Rainbow Wing story milestone after the eighth Johto Gym in HeartGold; version differences are combined."
+      },
+      "ecruteak-gym": {
+        "badges": 3,
+        "note": "Earliest represented location access using cartridge travel/HM milestones; detailed story events are abstracted.",
+        "requiredBadges": [
+          "plain"
+        ]
+      },
+      "johto-route-38": {
+        "badges": 3,
+        "note": "Earliest represented location access using cartridge travel/HM milestones; detailed story events are abstracted.",
+        "requiredBadges": [
+          "plain"
+        ]
+      },
+      "johto-route-39": {
+        "badges": 3,
+        "note": "Earliest represented location access using cartridge travel/HM milestones; detailed story events are abstracted.",
+        "requiredBadges": [
+          "plain"
+        ]
+      },
+      "johto-olivine-city": {
+        "badges": 3,
+        "note": "Earliest represented location access using cartridge travel/HM milestones; detailed story events are abstracted.",
+        "requiredBadges": [
+          "plain"
+        ]
+      },
+      "olivine-gym": {
+        "badges": 4,
+        "note": "Fog enables Surf. Cianwood/medicine/optional Safari branch and Pryce\u2019s story are reachable without first defeating Jasmine/Chuck/Pryce in display order.",
+        "requiredBadges": [
+          "fog"
+        ]
+      },
+      "johto-route-40": {
+        "badges": 3,
+        "note": "Earliest represented location access using cartridge travel/HM milestones; detailed story events are abstracted.",
+        "requiredBadges": [
+          "plain"
+        ]
+      },
+      "johto-route-41": {
+        "badges": 4,
+        "note": "Fog enables Surf. Cianwood/medicine/optional Safari branch and Pryce\u2019s story are reachable without first defeating Jasmine/Chuck/Pryce in display order.",
+        "requiredBadges": [
+          "fog"
+        ]
+      },
+      "johto-whirl-islands": {
+        "badges": 5,
+        "note": "Grouped interior includes Whirlpool-dependent floors; Fog/Glacier retain the cartridge Surf/Whirlpool milestones.",
+        "requiredBadges": [
+          "fog",
+          "glacier"
+        ]
+      },
+      "johto-cianwood-city": {
+        "badges": 4,
+        "note": "Fog enables Surf. Cianwood/medicine/optional Safari branch and Pryce\u2019s story are reachable without first defeating Jasmine/Chuck/Pryce in display order.",
+        "requiredBadges": [
+          "fog"
+        ]
+      },
+      "cianwood-gym": {
+        "badges": 4,
+        "note": "Fog enables Surf. Cianwood/medicine/optional Safari branch and Pryce\u2019s story are reachable without first defeating Jasmine/Chuck/Pryce in display order.",
+        "requiredBadges": [
+          "fog"
+        ]
+      },
+      "johto-route-42": {
+        "badges": 3,
+        "note": "Mt. Mortar provides the early route connection. Surf encounters still require Fog; deep interior traversal remains grouped.",
+        "requiredBadges": [
+          "plain"
+        ]
+      },
+      "johto-mt-mortar": {
+        "badges": 3,
+        "note": "Earliest represented location access using cartridge travel/HM milestones; detailed story events are abstracted.",
+        "requiredBadges": [
+          "plain"
+        ]
+      },
+      "johto-mahogany-town": {
+        "badges": 3,
+        "note": "Earliest represented location access using cartridge travel/HM milestones; detailed story events are abstracted.",
+        "requiredBadges": [
+          "plain"
+        ]
+      },
+      "mahogany-gym": {
+        "badges": 4,
+        "note": "Fog enables Surf. Cianwood/medicine/optional Safari branch and Pryce\u2019s story are reachable without first defeating Jasmine/Chuck/Pryce in display order.",
+        "requiredBadges": [
+          "fog"
+        ]
+      },
+      "johto-lake-of-rage": {
+        "badges": 3,
+        "note": "Earliest represented location access using cartridge travel/HM milestones; detailed story events are abstracted.",
+        "requiredBadges": [
+          "plain"
+        ]
+      },
+      "johto-route-43": {
+        "badges": 3,
+        "note": "Earliest represented location access using cartridge travel/HM milestones; detailed story events are abstracted.",
+        "requiredBadges": [
+          "plain"
+        ]
+      },
+      "johto-route-44": {
+        "badges": 7,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-ice-path": {
+        "badges": 7,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-blackthorn-city": {
+        "badges": 7,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-dragons-den": {
+        "badges": 7,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "blackthorn-gym": {
+        "badges": 7,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-route-45": {
+        "badges": 7,
+        "note": "Blackthorn\u2019s southern exit is reachable before Clair; Route 45 does not require the Rising Badge."
+      },
+      "johto-route-46": {
+        "badges": 0,
+        "note": "The southern Route 46 grass and Violet-side Dark Cave entrance are accessible in the opening journey; higher/deeper sections remain grouped."
+      },
+      "johto-route-26": {
+        "badges": 8,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-route-27": {
+        "badges": 8,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-tohjo-falls": {
+        "badges": 8,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-victory-road-jk": {
+        "badges": 8,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-pokemon-league": {
+        "badges": 8,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "johto-dark-cave": {
+        "badges": 0,
+        "note": "The southern Route 46 grass and Violet-side Dark Cave entrance are accessible in the opening journey; higher/deeper sections remain grouped."
+      },
+      "johto-route-47": {
+        "badges": 4,
+        "note": "Fog enables Surf. Cianwood/medicine/optional Safari branch and Pryce\u2019s story are reachable without first defeating Jasmine/Chuck/Pryce in display order.",
+        "requiredBadges": [
+          "fog"
+        ]
+      },
+      "johto-mt-silver-cave": {
+        "badges": 8,
+        "note": "Mt. Silver is endgame. Rivals completes Kanto before Johto, so Johto Champion plus eight regional badges represents the cartridge\u2019s later sixteen-badge journey.",
+        "requiresChampion": true
+      },
+      "johto-cliff-edge-gate": {
+        "badges": 4,
+        "note": "Fog enables Surf. Cianwood/medicine/optional Safari branch and Pryce\u2019s story are reachable without first defeating Jasmine/Chuck/Pryce in display order.",
+        "requiredBadges": [
+          "fog"
+        ]
+      },
+      "johto-cliff-cave": {
+        "badges": 4,
+        "note": "Fog enables Surf. Cianwood/medicine/optional Safari branch and Pryce\u2019s story are reachable without first defeating Jasmine/Chuck/Pryce in display order.",
+        "requiredBadges": [
+          "fog"
+        ]
+      },
+      "johto-mt-silver": {
+        "badges": 8,
+        "note": "Mt. Silver is endgame. Rivals completes Kanto before Johto, so Johto Champion plus eight regional badges represents the cartridge\u2019s later sixteen-badge journey.",
+        "requiresChampion": true
+      },
+      "johto-safari-zone": {
+        "badges": 4,
+        "note": "Fog enables Surf. Cianwood/medicine/optional Safari branch and Pryce\u2019s story are reachable without first defeating Jasmine/Chuck/Pryce in display order.",
+        "requiredBadges": [
+          "fog"
+        ]
+      },
+      "johto-route-48": {
+        "badges": 4,
+        "note": "Fog enables Surf. Cianwood/medicine/optional Safari branch and Pryce\u2019s story are reachable without first defeating Jasmine/Chuck/Pryce in display order.",
+        "requiredBadges": [
+          "fog"
+        ]
+      },
+      "johto-route-28": {
+        "badges": 8,
+        "note": "Mt. Silver is endgame. Rivals completes Kanto before Johto, so Johto Champion plus eight regional badges represents the cartridge\u2019s later sixteen-badge journey.",
+        "requiresChampion": true
+      }
+    },
+    "hoenn": {
+      "hoenn-littleroot-town": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "hoenn-route-101": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "hoenn-oldale-town": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "hoenn-route-102": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "hoenn-petalburg-city": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "hoenn-route-104": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "hoenn-petalburg-woods": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "hoenn-rustboro-city": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "rustboro-gym": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "hoenn-route-116": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "hoenn-rusturf-tunnel": {
+        "badges": 0,
+        "note": "Rustboro-side Rusturf Tunnel can be entered before Roxanne; Rock Smash opens the through passage later."
+      },
+      "hoenn-route-105": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-106": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "hoenn-dewford-town": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "dewford-gym": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "hoenn-granite-cave": {
+        "badges": 1,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "hoenn-route-107": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-108": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-109": {
+        "badges": 1,
+        "note": "Mr. Briney can take the player onward to Slateport before Brawly; Route 117 is west of Mauville before Wattson.",
+        "requiredBadges": [
+          "stone"
+        ]
+      },
+      "hoenn-slateport-city": {
+        "badges": 1,
+        "note": "Mr. Briney can take the player onward to Slateport before Brawly; Route 117 is west of Mauville before Wattson.",
+        "requiredBadges": [
+          "stone"
+        ]
+      },
+      "hoenn-route-110": {
+        "badges": 1,
+        "note": "Mr. Briney can take the player onward to Slateport before Brawly; Route 117 is west of Mauville before Wattson.",
+        "requiredBadges": [
+          "stone"
+        ]
+      },
+      "hoenn-route-103": {
+        "badges": 0,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "hoenn-mauville-city": {
+        "badges": 1,
+        "note": "Mr. Briney can take the player onward to Slateport before Brawly; Route 117 is west of Mauville before Wattson.",
+        "requiredBadges": [
+          "stone"
+        ]
+      },
+      "mauville-gym": {
+        "badges": 1,
+        "note": "Mr. Briney can take the player onward to Slateport before Brawly; Route 117 is west of Mauville before Wattson.",
+        "requiredBadges": [
+          "stone"
+        ]
+      },
+      "hoenn-route-117": {
+        "badges": 1,
+        "note": "Mr. Briney can take the player onward to Slateport before Brawly; Route 117 is west of Mauville before Wattson.",
+        "requiredBadges": [
+          "stone"
+        ]
+      },
+      "hoenn-route-111": {
+        "badges": 3,
+        "note": "Route 111\u2019s represented land encounters are desert slots. Go-Goggles follow Flannery; Mirage Tower is available before the League.",
+        "requiredBadges": [
+          "stone",
+          "dynamo",
+          "heat"
+        ]
+      },
+      "hoenn-route-112": {
+        "badges": 2,
+        "note": "Dynamo enables the Route 111 Rock Smash passage; Fiery Path/Fallarbor/Meteor Falls precede Flannery, rather than unlocking after her.",
+        "requiredBadges": [
+          "stone",
+          "dynamo"
+        ]
+      },
+      "hoenn-fiery-path": {
+        "badges": 2,
+        "note": "Dynamo enables the Route 111 Rock Smash passage; Fiery Path/Fallarbor/Meteor Falls precede Flannery, rather than unlocking after her.",
+        "requiredBadges": [
+          "stone",
+          "dynamo"
+        ]
+      },
+      "hoenn-jagged-pass": {
+        "badges": 2,
+        "note": "Dynamo enables the Route 111 Rock Smash passage; Fiery Path/Fallarbor/Meteor Falls precede Flannery, rather than unlocking after her.",
+        "requiredBadges": [
+          "stone",
+          "dynamo"
+        ]
+      },
+      "hoenn-lavaridge-town": {
+        "badges": 2,
+        "note": "Dynamo enables the Route 111 Rock Smash passage; Fiery Path/Fallarbor/Meteor Falls precede Flannery, rather than unlocking after her.",
+        "requiredBadges": [
+          "stone",
+          "dynamo"
+        ]
+      },
+      "lavaridge-gym": {
+        "badges": 2,
+        "note": "Dynamo enables the Route 111 Rock Smash passage; Fiery Path/Fallarbor/Meteor Falls precede Flannery, rather than unlocking after her.",
+        "requiredBadges": [
+          "stone",
+          "dynamo"
+        ]
+      },
+      "hoenn-route-113": {
+        "badges": 2,
+        "note": "Dynamo enables the Route 111 Rock Smash passage; Fiery Path/Fallarbor/Meteor Falls precede Flannery, rather than unlocking after her.",
+        "requiredBadges": [
+          "stone",
+          "dynamo"
+        ]
+      },
+      "hoenn-route-114": {
+        "badges": 2,
+        "note": "Dynamo enables the Route 111 Rock Smash passage; Fiery Path/Fallarbor/Meteor Falls precede Flannery, rather than unlocking after her.",
+        "requiredBadges": [
+          "stone",
+          "dynamo"
+        ]
+      },
+      "hoenn-meteor-falls": {
+        "badges": 2,
+        "note": "Dynamo enables the Route 111 Rock Smash passage; Fiery Path/Fallarbor/Meteor Falls precede Flannery, rather than unlocking after her.",
+        "requiredBadges": [
+          "stone",
+          "dynamo"
+        ]
+      },
+      "hoenn-route-115": {
+        "badges": 2,
+        "note": "Dynamo enables the Route 111 Rock Smash passage; Fiery Path/Fallarbor/Meteor Falls precede Flannery, rather than unlocking after her.",
+        "requiredBadges": [
+          "stone",
+          "dynamo"
+        ]
+      },
+      "petalburg-gym": {
+        "badges": 4,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction."
+      },
+      "hoenn-route-118": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-119": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-120": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-121": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-fortree-city": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "fortree-gym": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-safari-zone": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-122": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-mt-pyre": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-123": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-lilycove-city": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-124": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-125": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-shoal-cave": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-mossdeep-city": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "mossdeep-gym": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-126": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-sootopolis-city": {
+        "badges": 6,
+        "note": "Mind enables Dive and the pre-Juan Seafloor/Sootopolis/Sky Pillar story, which occurs before the eighth Gym.",
+        "requiredBadges": [
+          "balance",
+          "mind"
+        ]
+      },
+      "sootopolis-gym": {
+        "badges": 6,
+        "note": "Mind enables Dive and the pre-Juan Seafloor/Sootopolis/Sky Pillar story, which occurs before the eighth Gym.",
+        "requiredBadges": [
+          "balance",
+          "mind"
+        ]
+      },
+      "hoenn-cave-of-origin": {
+        "badges": 6,
+        "note": "Mind enables Dive and the pre-Juan Seafloor/Sootopolis/Sky Pillar story, which occurs before the eighth Gym.",
+        "requiredBadges": [
+          "balance",
+          "mind"
+        ]
+      },
+      "hoenn-route-127": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-128": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-seafloor-cavern": {
+        "badges": 6,
+        "note": "Mind enables Dive and the pre-Juan Seafloor/Sootopolis/Sky Pillar story, which occurs before the eighth Gym.",
+        "requiredBadges": [
+          "balance",
+          "mind"
+        ]
+      },
+      "hoenn-route-129": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-130": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-131": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-sky-pillar": {
+        "badges": 6,
+        "note": "Mind enables Dive and the pre-Juan Seafloor/Sootopolis/Sky Pillar story, which occurs before the eighth Gym.",
+        "requiredBadges": [
+          "balance",
+          "mind"
+        ]
+      },
+      "hoenn-route-132": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-133": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-route-134": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-pacifidlog-town": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-abandoned-ship": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-victory-road": {
+        "badges": 7,
+        "note": "Rain enables Waterfall and entry to Victory Road even if Winona was skipped; the League still requires all eight badges.",
+        "requiredBadges": [
+          "rain"
+        ]
+      },
+      "hoenn-pokemon-league": {
+        "badges": 8,
+        "note": "Rain enables Waterfall and the Ever Grande/Victory Road route.",
+        "requiredBadges": [
+          "rain"
+        ]
+      },
+      "hoenn-new-mauville": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-magma-hideout": {
+        "badges": 5,
+        "note": "Balance enables Surf. Winona is not a travel gate for Lilycove/Mossdeep or ocean routes; Mt. Pyre/hideout story clearing is abstracted. Dive tables still need Mind.",
+        "requiredBadges": [
+          "balance"
+        ]
+      },
+      "hoenn-mirage-tower": {
+        "badges": 3,
+        "note": "Route 111\u2019s represented land encounters are desert slots. Go-Goggles follow Flannery; Mirage Tower is available before the League.",
+        "requiredBadges": [
+          "stone",
+          "dynamo",
+          "heat"
+        ]
+      },
+      "hoenn-desert-underpass": {
+        "badges": 8,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction.",
+        "requiresChampion": true
+      },
+      "hoenn-artisan-cave": {
+        "badges": 8,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction.",
+        "requiresChampion": true
+      },
+      "hoenn-altering-cave": {
+        "badges": 8,
+        "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction.",
+        "requiresChampion": true
+      }
+    }
+  }
+}

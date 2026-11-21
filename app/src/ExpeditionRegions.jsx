@@ -1,3 +1,4 @@
+import AreaQuests from "./AreaQuests";
 import Pokedex from "./Pokedex";
 import { readEncounterMethods, writeEncounterMethods, selectedEncounterMethod } from "./encounter-method.js";
 import AreaSightings from "./AreaSightings";
@@ -21,6 +22,7 @@ import {
   METHOD_NAMES,
   areaFor,
 } from "../shared/expeditions.js";
+import { giftsAt } from "../shared/gifts.js";
 import { trainerList, gymAt, leagueInfo } from "../shared/trainers.js";
 import { awayIds } from "../shared/condition.js";
 import { regionBadges, championBeaten, regionReady, overCapMembers, swapSuggestions, levelCapIn } from "../shared/region-progress.js";
@@ -313,9 +315,9 @@ function LeagueRun({ player, blocked, onLeague, region }) {
     </section>
   );
 }
-function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague }) {
+function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, onBag }) {
   const now = Date.now(),
-    list = trainerList(player, area.id, now).filter((t) => t.state !== "done");
+    list = trainerList(player, area.id, now).filter((t) => t.state !== "done" || t.kind === "gymtrainer");
   const isGym = list.some((t) => t.kind === "gym" || t.kind === "gymtrainer"),
     gymTip = useTip("gym", { ready: isGym, covers: ["trainers"] }),
     trainerTip = useTip("trainers", { ready: !isGym && list.length > 0, covers: [] });
@@ -344,12 +346,21 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague })
         icon="shield"
         points={[
           "Beat the Gym's trainers in order, then the leader.",
-          "Your Pokémon keep their HP and PP between fights, so heal up if you need to.",
-          `Each trainer only has to be beaten once. The leader awards a badge that opens more of ${regionTitle}.`,
+          "Use Bag items between battles. HP, PP and status carry over, with no automatic recovery during a run.",
+          `Leaving the Gym or losing resets the run. Your party stays locked until the run ends. The leader awards a badge that opens more of ${regionTitle}.`,
         ]}
       />
       {(area.id === "pokemon-league" || area.id === "johto-pokemon-league" || area.id === "hoenn-pokemon-league") && onLeague && (
         <LeagueRun player={player} blocked={blocked} onLeague={onLeague} region={area.region} />
+      )}
+      {isGym && (
+        <section className="panel gym-run-status" aria-label="Gym run">
+          <strong>{player.gymRun?.active && player.gymRun.area === area.id
+            ? `Gym run · ${player.gymRun.step} of ${list.filter(t => t.kind === "gymtrainer").length + 1} battles won`
+            : "Beat every trainer, then the Gym Leader in one visit."}</strong>
+          <p>Leaving or losing resets this run. You can use Bag items between battles, but cannot change your party.</p>
+          {player.gymRun?.active && <button className="btn secondary" disabled={blocked} onClick={onBag}>Bag</button>}
+        </section>
       )}
       <ul>
         {list.map((t) => {
@@ -359,12 +370,18 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague })
             needsTicket = t.state === "ready" && t.ticket && !tickets,
             first = t.kind === "gym" || t.kind === "elite" || t.kind === "champion" ? "Challenge" : "Battle",
             label =
-              t.state === "cooldown"
+              t.state === "done"
+                ? "Defeated"
+                : t.state === "cooldown"
                 ? `Ready in ${waitText(t.readyAt - now)}`
                 : t.state === "locked"
                   ? "Locked"
                   : t.state === "earned"
                     ? "Badge earned"
+                    : player.gymRun?.active && ["gymtrainer", "gym"].includes(t.kind) && t.state === "ready"
+                      ? "Continue"
+                    : t.ticket && t.kind === "gymtrainer"
+                      ? "Begin run · 1 ticket"
                     : t.rematch
                       ? player?.simulated
                         ? "Rematch"
@@ -376,7 +393,7 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague })
               <div className="trainer-info">
                 <strong>
                   {t.kind === "rival" && <Icon name="battle" size={14} />}{" "}
-                  {t.name}
+                  {isGym && ["gymtrainer", "gym"].includes(t.kind) ? `${list.filter(x => ["gymtrainer", "gym"].includes(x.kind)).findIndex(x => x.id === t.id) + 1}. ` : ""}{t.name}
                 </strong>
                 {t.badge && (
                   <span className="trainer-badge">
@@ -420,7 +437,10 @@ export default function ExpeditionRegions({
   onHuntMode,
   onHuntIntro,
   onTrainer,
+  onGift,
+  onAreaQuest,
   onLeague,
+  onBag,
   onSeen,
   battleActive,
   onIdle,
@@ -429,22 +449,23 @@ export default function ExpeditionRegions({
   onBlocked,
   initialArea,
   onPosition,
+  navigationMemory = {},
   onSafari,
   onRegion,
   onUnlock,
   onTeam,
 }) {
   const [dexEntry, setDexEntry] = useState(null),
-    [region, setRegion] = useState(() => initialArea?.region ?? null),
-    [selected, setSelected] = useState(() => initialArea?.areaId ?? null),
+    [region, setRegion] = useState(() => player.gymRun?.active ? player.gymRun.region : initialArea?.region ?? null),
+    [selected, setSelected] = useState(() => player.gymRun?.active ? player.gymRun.area : initialArea?.areaId ?? null),
     [methods, setMethods] = useState(() => readEncounterMethods(localStorage)),
-    [query, setQuery] = useState(""),
-    [view, setView] = useState("order"),
+    [query, setQuery] = useState(() => navigationMemory.query || ""),
+    [view, setView] = useState(() => navigationMemory.view || "order"),
     searchCache = useRef({}),
     [showLocked, setShowLockedState] = useState(() => localStorage.getItem(LOCKED_KEY) === "1"),
     [favorites, setFavorites] = useState(() => readList(FAVORITES_KEY)),
     [recents, setRecents] = useState(() => readList(RECENT_KEY)),
-    [chapterOpen, setChapterOpen] = useState({}),
+    [chapterOpen, setChapterOpen] = useState(() => navigationMemory.chapterOpen || {}),
     [history, setHistory] = useState(false),
     [viewed, setViewed] = useState(null);
   const setMethod = (value) => {
@@ -463,7 +484,7 @@ export default function ExpeditionRegions({
   // the player was on the page they left (e.g. partway down the Kanto list).
   const viewKey = history ? "history" : dexEntry ? "dex" : selected ? `area:${selected}` : region ? `list:${region}` : "regions";
   const depthOf = (k) => (k === "regions" ? 0 : k.startsWith("list:") ? 1 : k.startsWith("area:") ? 2 : 3);
-  const scrollMemory = useRef({});
+  const scrollMemory = useRef(navigationMemory.scroll || (navigationMemory.scroll = {}));
   const renderedView = useRef(viewKey);
   const currentView = useRef(null);
   // The moment the view changes (before anything is redrawn) note where the page they are leaving was scrolled to.
@@ -475,9 +496,17 @@ export default function ExpeditionRegions({
     const previous = currentView.current;
     currentView.current = viewKey;
     const goingBack = previous && depthOf(viewKey) < depthOf(previous);
-    window.scrollTo(0, goingBack ? scrollMemory.current[viewKey] || 0 : 0);
+    window.scrollTo(0, !previous || goingBack ? scrollMemory.current[viewKey] || 0 : 0);
   }, [viewKey]);
-  const ticketBadge = <WalletPills player={player} />;
+  useEffect(() => {
+    Object.assign(navigationMemory, { query, view, chapterOpen });
+  }, [query, view, chapterOpen]);
+  useEffect(() => {
+    const remember = () => { scrollMemory.current[viewKey] = Math.max(0, window.scrollY); };
+    window.addEventListener("scroll", remember, { passive: true });
+    return () => window.removeEventListener("scroll", remember);
+  }, [viewKey]);
+  const ticketBadge = <WalletPills player={player} showMoney={false} />;
   const resumeBanner = encounter && (
     <section className="panel resume-banner">
       <Sprite species={encounter.species} shiny={encounter.shiny} size={40} />
@@ -505,14 +534,16 @@ export default function ExpeditionRegions({
     regionName = expeditionRegions.find((r) => r.id === (region || "kanto"))?.name || "Kanto";
   // Going out with team members above the region's level cap asks first.
   const [capGo, setCapGo] = useState(null);
+  const [leaveGym, setLeaveGym] = useState(false);
   const tryGo = (go) => {
-    if (region && onTeam && overCapMembers(player, region).length) setCapGo(() => go);
+    if (!player.gymRun?.active && region && onTeam && overCapMembers(player, region).length) setCapGo(() => go);
     else go();
   };
   const area = placesHere.find((a) => a.id === selected),
     level = trainerLevel(player || {});
   const back = () => {
     if (history) setHistory(false);
+    else if (selected && player.gymRun?.active) setLeaveGym(true);
     else if (selected) setSelected(null);
     else {
       setQuery("");
@@ -531,16 +562,30 @@ export default function ExpeditionRegions({
     </header>
   );
   const shell = (children) => (
+    <>
     <SwipePage
       back={region || history ? back : null}
       gestureKey={`${region}-${selected}-${history}`}
       depth={history ? 1 : region ? (selected ? 2 : 1) : 0}
       internalBack
+      confirmBack={!!player.gymRun?.active}
       historyKey="expeditions"
       className="expedition-navigation"
     >
       {children}
     </SwipePage>
+      {leaveGym && createPortal(
+        <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && !busy && setLeaveGym(false)}>
+          <SwipePage back={busy ? null : () => setLeaveGym(false)} className="panel modal" role="dialog" aria-modal="true" aria-labelledby="leave-gym-title">
+            <h2 id="leave-gym-title">Leave the Gym?</h2>
+            <p>Your progress in this run will reset. You will need to battle every trainer again before challenging the Gym Leader. Any badge already earned stays yours.</p>
+            <div className="modal-actions">
+              <button className="btn secondary" disabled={busy} onClick={() => setLeaveGym(false)}>Stay in Gym</button>
+              <button className="btn danger" disabled={busy || !!battleActive || !!encounter} onClick={() => onLeague("gym/abandon", () => { setLeaveGym(false); setSelected(null); })}>Leave and reset</button>
+            </div>
+          </SwipePage>
+        </div>, document.body)}
+    </>
   );
   if (dexEntry)
     return (
@@ -883,6 +928,14 @@ export default function ExpeditionRegions({
             </div>
           </>
         )}
+        {areaUnlocked(player, area) && <AreaQuests player={player} area={area} busy={busy} blocked={!!encounter || !!battleActive || !!player.gymRun?.active || !!player.leagueRun?.active} onClaim={onAreaQuest} />}
+        {areaUnlocked(player, area) && giftsAt(player, area.id).map(gift => (
+          <section className="panel location-gift" key={gift.id} aria-label={`${gift.species} gift`}>
+            <Sprite species={gift.species} size={64} />
+            <div><h2>{gift.title}</h2><p>Receive {gift.species} · Lv. {gift.level}</p></div>
+            <button className="btn secondary" disabled={gift.claimed || busy || !!encounter || !!battleActive || !!player.gymRun?.active || !!player.leagueRun?.active} onClick={() => onGift?.(gift.id)}>{gift.claimed ? "Received" : "Receive gift"}</button>
+          </section>
+        ))}
         {areaUnlocked(player, area) && (
         <TrainerBattles
           player={player}
@@ -891,6 +944,7 @@ export default function ExpeditionRegions({
           blocked={busy || !!encounter || !!battleActive}
           onTrainer={onTrainer}
           onLeague={onLeague}
+          onBag={onBag}
         />
         )}
         {!(area.id === "safari-zone" && player?.safari && !player.safari.ended) && (

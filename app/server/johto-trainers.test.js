@@ -72,16 +72,16 @@ test("Johto's legendary quests are real, in Kanto's shape, and hidden until Joht
   const { LEGENDARIES } = await import("../shared/research-quests.js");
   const johto = (await import("../shared/data/johto.json", { with: { type: "json" } })).default;
   const areaIds = new Set(johto.areas.map((a) => a.id));
-  assert.deepEqual(JOHTO_LEGENDARIES.map((l) => l.species), ["Raikou", "Entei", "Suicune", "Lugia", "Ho-Oh"]);
+  assert.deepEqual(JOHTO_LEGENDARIES.map((l) => l.species), ["Raikou", "Entei", "Suicune", "Lugia", "Ho-Oh", "Celebi"]);
   for (const l of JOHTO_LEGENDARIES) {
-    for (const key of Object.keys(LEGENDARIES[0])) assert.ok(key in l, `${l.id} has ${key}`);
+    for (const key of ["id", "species", "title", "area", "location", "level", "minBadges", "types"]) assert.ok(key in l, `${l.id} has ${key}`);
     assert.ok(areaIds.has(l.area), `${l.area} is a Johto place`);
     assert.ok(catalog.pokemon[l.species.toLowerCase().replace(/[^a-z0-9]/g, "")], `${l.species} is a known species`);
     assert.ok(l.minBadges >= 1 && l.minBadges <= 8);
   }
   assert.deepEqual(legendariesFor({}), LEGENDARIES, "a Kanto-only player sees none of Johto's");
-  assert.equal(legendariesFor({ regionsOpen: ["johto"] }).length, LEGENDARIES.length + 5);
-  assert.equal(legendariesFor({ simulated: true, regionsOpen: ["johto"] }).length, LEGENDARIES.length + 5);
+  assert.equal(legendariesFor({ regionsOpen: ["johto"] }).length, LEGENDARIES.length + 6);
+  assert.equal(legendariesFor({ simulated: true, regionsOpen: ["johto"] }).length, LEGENDARIES.length + 6);
 });
 
 test("every Johto trainer has a picture that exists", async () => {

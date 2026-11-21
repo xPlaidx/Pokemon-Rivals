@@ -13,7 +13,7 @@ import { pickGuide } from "../shared/guide.js";
 import { readLearning, noteShown, noteTap, snoozeCard, daysAway } from "./guide-learning";
 import { readyGoals } from "./quest-ready";
 import { areaFor } from "../shared/expeditions.js";
-import { conditionLater } from "../shared/condition.js";
+import { awayIds, conditionLater } from "../shared/condition.js";
 import { MILESTONES, milestoneReached } from "../shared/milestones.js";
 import { chainCountFor, shinyChanceFor, CHAIN_CAP } from "../shared/trainer-actions.js";
 import { EggArt } from "./Eggs";
@@ -746,10 +746,11 @@ export function HomeDashboard({
               return (
                 <button
                   key={c?.id ?? i}
+                  className={c && awayIds(p).has(c.id) ? "is-away" : undefined}
                   onClick={c ? () => onPokemon(c) : onParty}
                   aria-label={
                     c
-                      ? `${c.nickname || speciesLabel(c.species)}, level ${c.level}, ${down ? "fainted" : `${hp} of ${maxhp} HP`}`
+                      ? `${c.nickname || speciesLabel(c.species)}, level ${c.level}, ${down ? "fainted" : `${hp} of ${maxhp} HP`}${awayIds(p).has(c.id) ? ", away on expedition" : ""}`
                       : `Empty party slot ${i + 1}`
                   }
                 >

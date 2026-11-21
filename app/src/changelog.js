@@ -2,6 +2,7 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.14", items: ["Gym challenges now use full ordered rosters with progress preserved during a visit.", "Improved regional travel progression, encounter coverage and legendary investigations.", "Idle expeditions support up to 32 encounters over four hours, increased EXP and more item finds.", "Expedition party selection has type chips, HP bars and Good Fit or Great Fit indicators. Away Pokémon appear grey while remaining movable.", "Expedition lists preserve their scroll position after changing tabs. Headers show expedition tickets.", "Earn Old, Good and Super Rods through fishing quests with Trainer level requirements of 3, 10 and 20.", "Complete the Celadon four-type expedition quest to receive Eevee. Existing unlocked rods and claimed gifts are preserved."]},
   { version: "1.0.13", items: [
     "Hunt Mode buttons now say Hunt. Ending a Hunt shows one combined summary after the final battle, with battle totals, catches, EXP, EVs and rewards.",
     "Move learning always appears in a popup on the battle screen, including in Hunt Mode. The next encounter waits until move choices and confirmations are finished.",

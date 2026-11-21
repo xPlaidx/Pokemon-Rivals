@@ -1,4 +1,4 @@
-import { trainerLevel, APPROACH_LEVELS } from "./trainer-progress.js";
+import { trainerLevel, APPROACH_LEVELS, approachBlock } from "./trainer-progress.js";
 import { speciesData, catalog } from "./game-data.js";
 import { METHOD_NAMES } from "./expeditions.js";
 import { PROJECTS, projectReady } from "./items.js";
@@ -6,6 +6,7 @@ import { ownedMoves } from "./pokemon-growth.js";
 export function progressSnapshot(p) {
   return {
     level: trainerLevel(p),
+    methods: Object.keys(APPROACH_LEVELS).filter(m => !approachBlock(p, m)),
     projects: PROJECTS.filter((g) => projectReady(p, g.id)).map((g) => g.id),
     pokemon: (p.party || []).map((c) => ({
       id: c.id,
@@ -26,7 +27,7 @@ export function levelNotices(before, after) {
     const unlocks = Object.entries(APPROACH_LEVELS)
       .filter(
         ([method, lv]) =>
-          method !== "land" && lv > before.level && lv <= after.level,
+          method !== "land" && lv > before.level && lv <= after.level && (!after.methods || after.methods.includes(method)),
       )
       .map(([method]) => `${METHOD_NAMES[method]} expeditions`);
     for (const g of PROJECTS)

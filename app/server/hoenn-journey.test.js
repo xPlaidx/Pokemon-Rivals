@@ -65,7 +65,8 @@ test("older partial trainer records open every Hoenn Gym without crashing or ski
     const before = JSON.stringify(p);
     const list = trainerList(p, g.area);
     const trainers = gymTrainersAt(g.id);
-    assert.equal(list.find((t) => t.id === trainers[0].id).state, "ready");
+    assert.equal(list.find((t) => t.id === trainers[0].id).state, "locked");
+    assert.match(list.find((t) => t.id === trainers[0].id).reason, /at least 3/);
     assert.equal(trainerStatus(p, trainers[1].id).state, "locked");
     assert.equal(list.find((t) => t.id === g.id).state, "locked");
     assert.equal(

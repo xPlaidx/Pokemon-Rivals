@@ -1,3 +1,6 @@
+import { claimAreaQuest } from "../shared/area-quest-rewards.js";
+import { claimGift } from "../shared/gifts.js";
+import { assertGymAction } from "../shared/gym-actions.js";
 import { ALL_AVATARS, avatarAvailable, avatarRegion } from "../shared/trainer-portraits.js";
 import { recordFriendActivity, recordTradeActivity } from "../shared/friend-activity.js";
 import {
@@ -68,6 +71,7 @@ import {
   beginTrainerBattle,
   startLeagueRun,
   endLeagueRun,
+  endGymRun,
   settleTrainerResult,
   forfeitTrainer,
   displayName,
@@ -494,6 +498,9 @@ app.use("/api", (req, res, next) => {
   if (!session)
     return fail(res, 401, "Your session ended. Please sign in.");
   req.p = load(session.name);
+  try {
+    if (req.method === "POST") assertGymAction(req.p, req.path.replace(/^\//, ""));
+  } catch (error) { return fail(res, 409, error.message); }
   // The player's own clock decides morning, day and night (shared/time-of-day.js): the app sends its UTC offset.
   const tz = Number(req.query.tz);
   if (req.query.tz !== undefined && Number.isInteger(tz) && Math.abs(tz) <= 840) req.p.tzOffset = tz;
@@ -927,6 +934,7 @@ for (const path of [
   "center/heal",
   "league/start",
   "league/abandon",
+          "gym/abandon",
   "oak/claim",
   "oak/skip",
   "oak/simulate",
@@ -980,6 +988,7 @@ for (const path of [
       else if (path === "oak/simulate") simulateOakRequests(p);
       else if (path === "league/start") startLeagueRun(p);
       else if (path === "league/abandon") endLeagueRun(p, "abandoned");
+      else if (path === "gym/abandon") endGymRun(p, "left");
       else if (path === "pokemon/moves") manageMoves(p, req.body);
       else if (path === "pokemon/release") releasePokemon(p, req.body.ids);
       else if (path === "pokemon/evolution-seen")
@@ -1365,6 +1374,24 @@ app.post("/api/locations/seen", (req, res) => {
   save(req.p);
   res.json(player(req.p));
 });
+app.post("/api/area-quests/claim", (req, res) => {
+  const p = req.p;
+  if (occupied(p.name) || (activeBattle(p.name) && !activeBattle(p.name).ended)) return fail(res, 409, "Finish your battle before claiming an area quest.");
+  try {
+    const reward = claimAreaQuest(p, req.body?.id, (species, level) => creature(species, level, shinyChanceFor(p, species)));
+    save(p);
+    res.json({ player: player(p), ...reward });
+  } catch (error) { fail(res, 400, error.message); }
+});
+app.post("/api/gifts/claim", (req, res) => {
+  const p = req.p;
+  if (activeBattle(p.name) && !activeBattle(p.name).ended) return fail(res, 409, "Finish your battle before receiving a gift.");
+  try {
+    const pokemon = claimGift(p, req.body?.id, (species, level) => creature(species, level, shinyChanceFor(p, species)));
+    save(p);
+    res.json({ player: player(p), pokemon });
+  } catch (error) { fail(res, 400, error.message); }
+});
 app.post("/api/trainer/battle", (req, res) => {
   const p = req.p;
   if (occupied(p.name))
@@ -1379,7 +1406,7 @@ app.post("/api/trainer/battle", (req, res) => {
   try {
     // Check the team can fight before a ticket or cooldown is spent.
     lineup = battleTeam(p, now, dex);
-    started = beginTrainerBattle(p, req.body?.id);
+    started = beginTrainerBattle(p, req.body?.id, now, dex);
   } catch (error) {
     return fail(res, 400, error.message);
   }
@@ -1635,6 +1662,7 @@ app.post("/api/rooms/:id/accept", (req, res) => {
         (n) =>
           occupied(n) ||
           load(n).encounter ||
+          load(n).gymRun?.active ||
           (battles.get(n) && !battles.get(n).battle.ended),
       )
     )

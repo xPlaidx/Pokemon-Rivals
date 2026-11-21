@@ -1,3 +1,4 @@
+import { trainerUnlocks } from "../shared/trainer-unlocks.js";
 import React, { useEffect, useRef, useState } from "react";
 import { Icon, TrainerPortrait, BadgeIcon } from "./art";
 import { SwipePage } from "./ui";
@@ -225,6 +226,14 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               <dd>{guest ? "On this device" : "Game server"}</dd>
             </div>
           </dl>
+          {trainerUnlocks(p).some(u => !u.unlocked) && (
+            <section className="trainer-unlocks" aria-label="Upcoming Trainer unlocks">
+              <h3>Upcoming unlocks</h3>
+              <ul>{trainerUnlocks(p).filter(u => !u.unlocked).map(unlock => (
+                <li key={unlock.id}><strong>{unlock.name}</strong><span>{unlock.requirement}</span><small>{unlock.progress}</small></li>
+              ))}</ul>
+            </section>
+          )}
           {/* Badges: Kanto first; Johto and Hoenn join the list when they are opened. Every row uses the same size. */}
           {["kanto", "johto", "hoenn"].filter((r) => regionOpen(p, r) && regionBadges(r).length).map((r) => (
             <div className="trainer-region-badges" key={r}>

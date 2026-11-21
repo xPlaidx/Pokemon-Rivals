@@ -224,7 +224,8 @@ test("Hoenn legendary investigations use source levels and regional badges, reje
     [40, 40, 40, 40, 40, 70, 70, 70],
   );
   assert.equal(legendaryQuestsFor({}).length, 5);
-  assert.equal(legendaryQuestsFor(player()).length, 13);
+  assert.equal(legendaryQuestsFor(player()).length, 21);
+  assert.equal(legendaryQuestsFor(player()).filter(l => l.region === "hoenn").length, 10);
   assert.ok(
     !legends.quests.some((l) => ["Jirachi", "Deoxys"].includes(l.species)),
   );

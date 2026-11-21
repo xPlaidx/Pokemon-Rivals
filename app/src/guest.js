@@ -1,3 +1,6 @@
+import { claimAreaQuest } from "../shared/area-quest-rewards.js";
+import { claimGift } from "../shared/gifts.js";
+import { assertGymAction } from "../shared/gym-actions.js";
 import { TEST_TRAINER, recordFriendActivity, recordTradeActivity } from "../shared/friend-activity.js";
 import { executeTrade, tradeBlock } from "../shared/trades.js";
 import {
@@ -64,6 +67,7 @@ import {
   beginTrainerBattle,
   startLeagueRun,
   endLeagueRun,
+  endGymRun,
   settleTrainerResult,
   forfeitTrainer,
   displayName,
@@ -339,6 +343,7 @@ export function createGuestClient(
     }
     let result;
     try {
+      if (body !== undefined) assertGymAction(p, path);
       checkpointIdleChain(p);
       settleIdle(p, { Battle, dex });
       refillSimulated(p);
@@ -432,6 +437,7 @@ export function createGuestClient(
           "center/heal",
           "league/start",
           "league/abandon",
+          "gym/abandon",
           "oak/claim",
           "oak/skip",
           "oak/simulate",
@@ -481,6 +487,7 @@ export function createGuestClient(
         else if (path === "oak/simulate") simulateOakRequests(p);
         else if (path === "league/start") startLeagueRun(p);
         else if (path === "league/abandon") endLeagueRun(p, "abandoned");
+        else if (path === "gym/abandon") endGymRun(p, "left");
         else if (path === "pokemon/moves") manageMoves(p, body);
         else if (path === "pokemon/release") releasePokemon(p, body.ids);
         else if (path === "pokemon/evolution-seen")
@@ -569,6 +576,14 @@ export function createGuestClient(
       } else if (path === "locations/seen") {
         markAreaSeen(p, body.id);
         result = details(p);
+      } else if (path === "area-quests/claim") {
+        if (entry && !entry.battle.ended) throw Error("Finish your battle before claiming an area quest.");
+        const reward = claimAreaQuest(p, body.id, (species, level) => creature(species, level, shinyChanceFor(p, species)));
+        result = { player: details(p), ...reward };
+      } else if (path === "gifts/claim") {
+        if (entry && !entry.battle.ended) throw Error("Finish your battle before receiving a gift.");
+        const pokemon = claimGift(p, body.id, (species, level) => creature(species, level, shinyChanceFor(p, species)));
+        result = { player: details(p), pokemon };
       } else if (path === "trainer/battle") {
         if (p.encounter) throw Error("Finish your current encounter first.");
         if (entry && !entry.battle.ended)
@@ -576,7 +591,7 @@ export function createGuestClient(
         // Check the team can fight before a ticket or cooldown is spent.
         const now = Date.now();
         const lineup = battleTeam(p, now, dex);
-        const { def, party, rematch } = beginTrainerBattle(p, body.id);
+        const { def, party, rematch } = beginTrainerBattle(p, body.id, now, dex);
         entry?.battle.destroy();
         const b = new Battle({ formatid: "gen3customgame" });
         b.setPlayer("p1", {

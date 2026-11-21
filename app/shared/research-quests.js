@@ -4,6 +4,7 @@ import {
   badgeCount,
   badgeCountIn,
   trainerLevel,
+  assertAreaUnlocked,
 } from "./trainer-progress.js";
 import { areaFor } from "./expeditions.js";
 import { oakEvent } from "./oak-requests.js";
@@ -15,6 +16,7 @@ import { kantoCaught } from "./kanto-dex.js";
 import { withResearchGain, toFive } from "./research-gain.js";
 import { regionOpen } from "./region-content.js";
 import { JOHTO_CHAINS, JOHTO_RANK_STEPS, JOHTO_MONEY_CHAINS, noteJohtoCatch } from "./johto-journal.js";
+import regionalLegends from "./data/regional-legendaries.json" with { type: "json" };
 import hoennLegends from "./data/hoenn-legendaries.json" with {type:"json"};
 import { HOENN_CHAINS, HOENN_RANK_STEPS, HOENN_MONEY_CHAINS } from "./hoenn-journal.js";
 import { SHINY_CHAINS } from "./shiny-journal.js";
@@ -26,7 +28,7 @@ export const LEGENDARIES = [
     area: "seafoam-islands",
     location: "Seafoam Islands",
     level: 50,
-    minBadges: 6, // Gym badges needed before permit research counts
+    minBadges: 3, requiredBadges: ["soul"], // Surf is enabled by Soul, independent of optional Gym order
     types: ["Water", "Ice"],
   },
   {
@@ -36,7 +38,7 @@ export const LEGENDARIES = [
     area: "power-plant",
     location: "Power Plant",
     level: 50,
-    minBadges: 6, // Gym badges needed before permit research counts
+    minBadges: 3, requiredBadges: ["soul"], // Surf is enabled by Soul, independent of optional Gym order
     types: ["Electric"],
   },
   {
@@ -70,7 +72,7 @@ export const LEGENDARIES = [
     types: [],
   },
 ];
-export const legendaryQuestsFor = (p) => [...LEGENDARIES, ...hoennLegends.quests.filter(l=>regionOpen(p,l.region))];
+export const legendaryQuestsFor = (p) => [...LEGENDARIES, ...hoennLegends.quests, ...regionalLegends.quests].filter(l => regionOpen(p, l.region));
 export function periodKeys(now = Date.now()) {
   const date = new Date(now),
     day = date.toISOString().slice(0, 10),
@@ -897,7 +899,7 @@ function permitGoals(p, l, s) {
       : [
           {
             text: `Earn ${l.minBadges} ${l.region ? l.region[0].toUpperCase()+l.region.slice(1)+" " : ""}Gym badges.`,
-            value: l.region ? badgeCountIn(p,l.region) : badgeCount(p),
+            value: badgeCountIn(p, l.region || "kanto"),
             target: l.minBadges,
           },
         ]),
@@ -973,13 +975,15 @@ export function permitStatus(p, id, now = Date.now()) {
   if (!def) return "Open this investigation’s region first.";
   const need = def.minBadges || 0;
   if (!p.simulated && def.requiresChampion && !(p.regionChampions?.includes(def.region) || p.trainerBattles?.rival?.done?.includes(`champion-${def.region}`))) return `Become ${def.region === "hoenn" ? "Hoenn" : def.region} Champion first.`;
-  if (!p.simulated && (def.region ? badgeCountIn(p,def.region) : badgeCount(p)) < need)
+  if (!p.simulated && (def.requiredBadges || []).some(id => !(p.badges || []).includes(id))) return "Earn the Soul Badge to use Surf first.";
+  if (!p.simulated && badgeCountIn(p, def.region || "kanto") < need)
     return `Earn ${need} ${def.region ? def.region[0].toUpperCase()+def.region.slice(1)+" " : ""}Gym badges before research can be completed.`;
   if (legendaryGoals(p, id, now).some((g) => g.value < g.target))
     return "Complete the research objectives.";
   return null;
 }
 export function validateLegendary(p, id, now = Date.now()) {
+  if (p.gymRun?.active) throw Error("Finish or leave your Gym run first.");
   const q = ensureResearch(p, now),
     l = legendaryQuestsFor(p).find((l) => l.id === id);
   if (!l) throw Error("Legendary investigation not found.");
@@ -988,6 +992,7 @@ export function validateLegendary(p, id, now = Date.now()) {
   // No permit: finishing the investigation and research is what unlocks it.
   const blocked = permitStatus(p, id, now);
   if (blocked) throw Error(blocked);
+  assertAreaUnlocked(p, l.area);
   if (!p.tickets) throw Error("You need one expedition ticket.");
   if (p.encounter) throw Error("Finish your current encounter first.");
   return l;

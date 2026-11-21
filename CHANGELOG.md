@@ -1,3 +1,13 @@
+## Version 1.0.14 (November 20, 2026)
+
+- Gym challenges now use full ordered rosters with progress preserved during a visit.
+- Improved regional travel progression, encounter coverage and legendary investigations.
+- Idle expeditions support up to 32 encounters over four hours, increased EXP and more item finds.
+- Expedition party selection has type chips, HP bars and Good Fit or Great Fit indicators. Away Pokémon appear grey while remaining movable.
+- Expedition lists preserve their scroll position after changing tabs. Headers show expedition tickets.
+- Earn Old, Good and Super Rods through fishing quests with Trainer level requirements of 3, 10 and 20.
+- Complete the Celadon four-type expedition quest to receive Eevee. Existing unlocked rods and claimed gifts are preserved.
+
 ## Version 1.0.13 (2026-11-20)
 
 - Hunt Mode buttons now say Hunt. Ending a Hunt shows one combined summary after the final battle, with battle totals, catches, EXP, EVs and rewards.

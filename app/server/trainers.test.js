@@ -58,12 +58,12 @@ function guest({ simulated = false, level = 100, xp = 0, starter = "Bulbasaur", 
   return { c, edit, read, fight };
 }
 
-test("every trainer location has 1-3 real FireRed trainers with legal parties", () => {
+test("trainer locations have their intended real FireRed rosters, including all 16 ship trainers", () => {
   const areas = Object.entries(routeTrainers);
   assert.ok(areas.length >= 20);
   for (const [id, list] of areas) {
     assert.ok(areaFor(id), id);
-    assert.ok(list.length >= 1 && list.length <= 3, id);
+    assert.ok(id === "ss-anne" ? list.length === 16 : list.length >= 1 && list.length <= 3, id);
     for (const t of list) {
       assert.ok(t.class && t.party.length >= 1 && t.party.length <= 6, t.id);
       for (const m of t.party) assert.ok(m.species && m.level >= 2 && m.level <= 100);
@@ -191,11 +191,12 @@ test("locations unlock with Gym badges, in story order, and locked ones reject e
   assert.throws(() => g.c.api("expedition", { region: "route-3" }), /Beat Brock at Pewter Gym/);
   assert.throws(() => g.c.api("idle/start", { region: "cave", balls: 1 }), /Beat Brock/);
   assert.throws(() => g.c.api("expedition", { region: "cerulean-city" }), /Beat Brock/);
-  assert.throws(() => g.c.api("expedition", { region: "route-5" }), /Beat Misty at Cerulean Gym/);
+  assert.throws(() => g.c.api("expedition", { region: "route-5" }), /Beat Brock at Pewter Gym/);
   g.edit((d) => (d.player.badges = ["boulder"]));
   assert.doesNotThrow(() => g.c.api("expedition", { region: "route-3" }));
   g.c.api("flee", {});
-  assert.throws(() => g.c.api("expedition", { region: "route-5" }), /Beat Misty/);
+  assert.doesNotThrow(() => g.c.api("expedition", { region: "route-5" }));
+  g.c.api("flee", {});
   const sim = guest({ simulated: true });
   assert.doesNotThrow(() => sim.c.api("expedition", { region: "cerulean-cave" }));
 });
@@ -208,12 +209,12 @@ test("a Gym leader needs Trainer level, Pokédex catches and 3 Pokémon; a win e
   g.edit((d) => (d.player.trainer.xp = trainerThreshold(5)));
   assert.match(trainerStatus(g.read(), "pewter-gym").reason, /Catch 3 Pok/);
   withTeam(g, 1);
-  assert.match(trainerStatus(g.read(), "pewter-gym").reason, /1 trainer in the Gym/);
-  assert.throws(() => g.c.api("trainer/battle", { id: "pewter-gym" }), /1 trainer in the Gym/);
-  g.edit((d) => (d.player.trainerBattles = { version: 1, trainers: { [gymTrainers["pewter-gym"][0].id]: { wins: 1, lastWin: 0 } }, rival: { done: [], last: 0 } }));
-  assert.equal(trainerStatus(g.read(), "pewter-gym").state, "ready");
+  assert.match(trainerStatus(g.read(), "pewter-gym").reason, /at least 3/);
   assert.throws(() => g.c.api("trainer/battle", { id: "pewter-gym" }), /at least 3/);
   withTeam(g, 3);
+  assert.equal(trainerStatus(g.read(), "pewter-gym").state, "locked");
+  g.fight(gymTrainers["pewter-gym"][0].id);
+  assert.equal(trainerStatus(g.read(), "pewter-gym").state, "ready");
   const before = g.read();
   assert.equal(isNewArea(before, { id: "route-3", badges: 1 }), false); // still locked
   const { battle } = g.fight("pewter-gym");
@@ -236,7 +237,7 @@ test("with all 8 badges Gym leaders can be rematched with stronger parties, then
   assert.equal(trainerStatus(g.read(), "pewter-gym").state, "earned");
   g.edit((d) => (d.player.badges = ALL));
   g.edit((d) => (d.player.trainerBattles = { version: 1, trainers: { "pewter-gym": { wins: 1, lastWin: 0 } }, rival: { done: [], last: 0 } }));
-  const status = trainerStatus(g.read(), "pewter-gym");
+  const status = trainerStatus(g.read(), gymTrainers["pewter-gym"][0].id);
   assert.equal(status.state, "ready");
   assert.equal(status.ticket, true);
   const listed = trainerList(g.read(), "pewter-gym").find((t) => t.id === "pewter-gym");

@@ -6,6 +6,7 @@
 // region, finish `unlockReadiness(id)` and flip `available` in data/regions.json.
 //
 // This module is deliberately not imported by the frontend bundle while regions are locked.
+import { withAreaProgression } from "./area-progression.js";
 import registry from "./data/regions.json" with { type: "json" };
 import kanto from "./data/kanto.json" with { type: "json" };
 import johto from "./data/johto.json" with { type: "json" };
@@ -36,8 +37,9 @@ export function assertRegionAvailable(id) {
   if (!region.available) throw Error(`${region.name} is coming soon.`);
   return region;
 }
-export const regionAreas = (id) =>
-  [...(REGION_DATA[id]?.areas || [])].sort((a, b) => a.order - b.order);
+const REGION_AREAS = Object.fromEntries(Object.entries(REGION_DATA).map(([id, data]) =>
+  [id, (data.areas || []).map(withAreaProgression).sort((a, b) => a.order - b.order)]));
+export const regionAreas = (id) => [...(REGION_AREAS[id] || [])];
 export const regionAreaFor = (id) =>
   Object.keys(REGION_DATA)
     .flatMap(regionAreas)

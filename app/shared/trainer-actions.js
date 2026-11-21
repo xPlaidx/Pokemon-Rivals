@@ -1,3 +1,4 @@
+import { recordAreaCatch } from "./area-quests.js";
 import { speciesData } from "./game-data.js";
 import { MAX_SHINY_CHARMS, CHARM_MULTIPLIERS, charmMultiplier } from "./charms.js";
 import { logMoment } from "./timeline.js";
@@ -38,6 +39,7 @@ export function chainCountFor(p, species = p.huntTarget) {
     : 0;
 }
 export function recordCatch(p, c) {
+  recordAreaCatch(p, { ...c, area: c.area || p.expeditionLocation });
   stampRegion(p, c, c.area || p.expeditionLocation);
   registerDex(p, c.species, true);
   if (c.shiny) logMoment(p, "shiny", { species: c.species });

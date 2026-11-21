@@ -1,5 +1,5 @@
 {
-  "notice": "FireRed and LeafGreen encounter slots for Kanto (LeafGreen tables are added where they differ). Rivals selects grouped maps uniformly, supports its existing encounter methods, and excludes species outside the original 151. LeafGreen Safari Zone exclusives live on Route 15 until the Safari Zone is playable.",
+  "notice": "FireRed and LeafGreen encounter slots for Kanto (LeafGreen tables are added where they differ). Rivals selects grouped maps uniformly, supports its existing encounter methods, and excludes species outside the original 151. Safari exclusives retain their original Safari locations.",
   "areas": [
     {
       "id": "pallet-town",
@@ -205,7 +205,9 @@
       ],
       "defaultMethod": "surf",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "route-1",
@@ -302,7 +304,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 2,
-      "maxLevel": 5
+      "maxLevel": 5,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "viridian-city",
@@ -520,7 +524,9 @@
       ],
       "defaultMethod": "surf",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "route-22",
@@ -819,7 +825,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 2,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "route-2",
@@ -916,7 +924,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 2,
-      "maxLevel": 5
+      "maxLevel": 5,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "forest",
@@ -1093,7 +1103,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 3,
-      "maxLevel": 6
+      "maxLevel": 6,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "pewter-gym",
@@ -1107,7 +1119,9 @@
       "methods": [],
       "defaultMethod": null,
       "minLevel": null,
-      "maxLevel": null
+      "maxLevel": null,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "route-3",
@@ -1284,7 +1298,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 3,
-      "maxLevel": 8
+      "maxLevel": 8,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "cave",
@@ -1541,7 +1557,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 5,
-      "maxLevel": 12
+      "maxLevel": 12,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "route-4",
@@ -1908,7 +1926,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "cerulean-city",
@@ -2114,7 +2134,9 @@
       ],
       "defaultMethod": "surf",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "route-24",
@@ -2481,7 +2503,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "route-25",
@@ -2860,7 +2884,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "cerulean-gym",
@@ -2874,7 +2900,9 @@
       "methods": [],
       "defaultMethod": null,
       "minLevel": null,
-      "maxLevel": null
+      "maxLevel": null,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "route-5",
@@ -2882,7 +2910,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 15,
-      "badges": 2,
+      "badges": 1,
       "art": "forest",
       "tables": [
         {
@@ -3051,7 +3079,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 10,
-      "maxLevel": 16
+      "maxLevel": 16,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "route-6",
@@ -3059,7 +3089,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 16,
-      "badges": 2,
+      "badges": 1,
       "art": "forest",
       "tables": [
         {
@@ -3430,7 +3460,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "vermilion-city",
@@ -3438,7 +3470,7 @@
       "kind": "City / town",
       "region": "kanto",
       "order": 17,
-      "badges": 2,
+      "badges": 1,
       "art": "forest",
       "tables": [
         {
@@ -3636,7 +3668,9 @@
       ],
       "defaultMethod": "surf",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "ss-anne",
@@ -3644,7 +3678,7 @@
       "kind": "Landmark",
       "region": "kanto",
       "order": 18,
-      "badges": 2,
+      "badges": 1,
       "art": "coast",
       "tables": [
         {
@@ -3842,7 +3876,9 @@
       ],
       "defaultMethod": "surf",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "vermilion-gym",
@@ -3856,7 +3892,11 @@
       "methods": [],
       "defaultMethod": null,
       "minLevel": null,
-      "maxLevel": null
+      "maxLevel": null,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "route-11",
@@ -3864,7 +3904,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 20,
-      "badges": 3,
+      "badges": 1,
       "art": "forest",
       "tables": [
         {
@@ -4223,7 +4263,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "digletts-cave",
@@ -4231,7 +4273,7 @@
       "kind": "Landmark",
       "region": "kanto",
       "order": 21,
-      "badges": 3,
+      "badges": 1,
       "art": "cave",
       "tables": [
         {
@@ -4320,7 +4362,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 15,
-      "maxLevel": 31
+      "maxLevel": 31,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "route-9",
@@ -4328,7 +4372,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 22,
-      "badges": 3,
+      "badges": 2,
       "art": "forest",
       "tables": [
         {
@@ -4497,7 +4541,11 @@
       ],
       "defaultMethod": "land",
       "minLevel": 11,
-      "maxLevel": 17
+      "maxLevel": 17,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "route-10",
@@ -4505,7 +4553,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 23,
-      "badges": 3,
+      "badges": 2,
       "art": "forest",
       "tables": [
         {
@@ -4864,7 +4912,11 @@
       ],
       "defaultMethod": "land",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "rock-tunnel",
@@ -4872,7 +4924,7 @@
       "kind": "Landmark",
       "region": "kanto",
       "order": 24,
-      "badges": 3,
+      "badges": 2,
       "art": "cave",
       "tables": [
         {
@@ -5041,7 +5093,11 @@
       ],
       "defaultMethod": "land",
       "minLevel": 13,
-      "maxLevel": 17
+      "maxLevel": 17,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "route-8",
@@ -5049,7 +5105,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 25,
-      "badges": 3,
+      "badges": 2,
       "art": "forest",
       "tables": [
         {
@@ -5218,7 +5274,11 @@
       ],
       "defaultMethod": "land",
       "minLevel": 15,
-      "maxLevel": 20
+      "maxLevel": 20,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "route-7",
@@ -5226,7 +5286,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 26,
-      "badges": 3,
+      "badges": 2,
       "art": "forest",
       "tables": [
         {
@@ -5395,7 +5455,11 @@
       ],
       "defaultMethod": "land",
       "minLevel": 17,
-      "maxLevel": 22
+      "maxLevel": 22,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "celadon-city",
@@ -5403,7 +5467,7 @@
       "kind": "City / town",
       "region": "kanto",
       "order": 27,
-      "badges": 3,
+      "badges": 2,
       "art": "forest",
       "tables": [
         {
@@ -5575,7 +5639,11 @@
       ],
       "defaultMethod": "surf",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "celadon-gym",
@@ -5583,13 +5651,17 @@
       "kind": "Landmark",
       "region": "kanto",
       "order": 28,
-      "badges": 3,
+      "badges": 2,
       "art": "cave",
       "tables": [],
       "methods": [],
       "defaultMethod": null,
       "minLevel": null,
-      "maxLevel": null
+      "maxLevel": null,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "pokemon-tower",
@@ -5597,7 +5669,7 @@
       "kind": "Landmark",
       "region": "kanto",
       "order": 29,
-      "badges": 4,
+      "badges": 2,
       "art": "cave",
       "tables": [
         {
@@ -6006,7 +6078,11 @@
       ],
       "defaultMethod": "land",
       "minLevel": 13,
-      "maxLevel": 25
+      "maxLevel": 25,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "route-12",
@@ -6014,7 +6090,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 30,
-      "badges": 4,
+      "badges": 2,
       "art": "forest",
       "tables": [
         {
@@ -6373,7 +6449,11 @@
       ],
       "defaultMethod": "land",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "route-13",
@@ -6381,7 +6461,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 31,
-      "badges": 4,
+      "badges": 2,
       "art": "forest",
       "tables": [
         {
@@ -6740,7 +6820,11 @@
       ],
       "defaultMethod": "land",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "route-14",
@@ -6748,7 +6832,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 32,
-      "badges": 4,
+      "badges": 2,
       "art": "forest",
       "tables": [
         {
@@ -6917,7 +7001,11 @@
       ],
       "defaultMethod": "land",
       "minLevel": 22,
-      "maxLevel": 30
+      "maxLevel": 30,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "route-15",
@@ -6925,7 +7013,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 33,
-      "badges": 4,
+      "badges": 2,
       "art": "forest",
       "tables": [
         {
@@ -7085,12 +7173,6 @@
               "minLevel": 30,
               "maxLevel": 30,
               "weight": 1
-            },
-            {
-              "species": "Pinsir",
-              "minLevel": 23,
-              "maxLevel": 28,
-              "weight": 3
             }
           ]
         }
@@ -7100,7 +7182,11 @@
       ],
       "defaultMethod": "land",
       "minLevel": 22,
-      "maxLevel": 30
+      "maxLevel": 30,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "route-16",
@@ -7108,7 +7194,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 34,
-      "badges": 4,
+      "badges": 2,
       "art": "forest",
       "tables": [
         {
@@ -7197,7 +7283,11 @@
       ],
       "defaultMethod": "land",
       "minLevel": 18,
-      "maxLevel": 25
+      "maxLevel": 25,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "route-17",
@@ -7205,7 +7295,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 35,
-      "badges": 4,
+      "badges": 2,
       "art": "forest",
       "tables": [
         {
@@ -7294,7 +7384,11 @@
       ],
       "defaultMethod": "land",
       "minLevel": 20,
-      "maxLevel": 29
+      "maxLevel": 29,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "route-18",
@@ -7302,7 +7396,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 36,
-      "badges": 4,
+      "badges": 2,
       "art": "forest",
       "tables": [
         {
@@ -7391,7 +7485,11 @@
       ],
       "defaultMethod": "land",
       "minLevel": 20,
-      "maxLevel": 29
+      "maxLevel": 29,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "fuchsia-city",
@@ -7399,7 +7497,7 @@
       "kind": "City / town",
       "region": "kanto",
       "order": 37,
-      "badges": 4,
+      "badges": 2,
       "art": "forest",
       "tables": [
         {
@@ -7609,7 +7707,11 @@
       ],
       "defaultMethod": "surf",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "safari-zone",
@@ -7617,7 +7719,7 @@
       "kind": "Landmark",
       "region": "kanto",
       "order": 38,
-      "badges": 4,
+      "badges": 2,
       "art": "forest",
       "tables": [
         {
@@ -7701,6 +7803,86 @@
           ]
         },
         {
+          "version": "leafgreen",
+          "map": "MAP_SAFARI_ZONE_CENTER",
+          "method": "land",
+          "encounterRate": 21,
+          "slots": [
+            {
+              "species": "Rhyhorn",
+              "minLevel": 25,
+              "maxLevel": 25,
+              "weight": 20
+            },
+            {
+              "species": "Nidoran-F",
+              "minLevel": 22,
+              "maxLevel": 22,
+              "weight": 20
+            },
+            {
+              "species": "Exeggcute",
+              "minLevel": 24,
+              "maxLevel": 24,
+              "weight": 10
+            },
+            {
+              "species": "Exeggcute",
+              "minLevel": 25,
+              "maxLevel": 25,
+              "weight": 10
+            },
+            {
+              "species": "Venonat",
+              "minLevel": 22,
+              "maxLevel": 22,
+              "weight": 10
+            },
+            {
+              "species": "Nidorina",
+              "minLevel": 31,
+              "maxLevel": 31,
+              "weight": 10
+            },
+            {
+              "species": "Nidorino",
+              "minLevel": 31,
+              "maxLevel": 31,
+              "weight": 5
+            },
+            {
+              "species": "Parasect",
+              "minLevel": 30,
+              "maxLevel": 30,
+              "weight": 5
+            },
+            {
+              "species": "Venonat",
+              "minLevel": 22,
+              "maxLevel": 22,
+              "weight": 4
+            },
+            {
+              "species": "Pinsir",
+              "minLevel": 23,
+              "maxLevel": 23,
+              "weight": 4
+            },
+            {
+              "species": "Venonat",
+              "minLevel": 22,
+              "maxLevel": 22,
+              "weight": 1
+            },
+            {
+              "species": "Chansey",
+              "minLevel": 23,
+              "maxLevel": 23,
+              "weight": 1
+            }
+          ]
+        },
+        {
           "version": "firered",
           "map": "MAP_SAFARI_ZONE_CENTER",
           "method": "surf",
@@ -7732,6 +7914,44 @@
             },
             {
               "species": "Psyduck",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "leafgreen",
+          "map": "MAP_SAFARI_ZONE_CENTER",
+          "method": "surf",
+          "encounterRate": 2,
+          "slots": [
+            {
+              "species": "Slowpoke",
+              "minLevel": 20,
+              "maxLevel": 25,
+              "weight": 60
+            },
+            {
+              "species": "Slowpoke",
+              "minLevel": 20,
+              "maxLevel": 25,
+              "weight": 30
+            },
+            {
+              "species": "Slowpoke",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 5
+            },
+            {
+              "species": "Slowpoke",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Slowpoke",
               "minLevel": 35,
               "maxLevel": 40,
               "weight": 1
@@ -7810,6 +8030,44 @@
             },
             {
               "species": "Psyduck",
+              "minLevel": 15,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Dragonair",
+              "minLevel": 25,
+              "maxLevel": 35,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "leafgreen",
+          "map": "MAP_SAFARI_ZONE_CENTER",
+          "method": "super-rod",
+          "encounterRate": 20,
+          "slots": [
+            {
+              "species": "Goldeen",
+              "minLevel": 15,
+              "maxLevel": 25,
+              "weight": 40
+            },
+            {
+              "species": "Seaking",
+              "minLevel": 20,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Dratini",
+              "minLevel": 15,
+              "maxLevel": 25,
+              "weight": 15
+            },
+            {
+              "species": "Slowpoke",
               "minLevel": 15,
               "maxLevel": 35,
               "weight": 4
@@ -7903,6 +8161,86 @@
           ]
         },
         {
+          "version": "leafgreen",
+          "map": "MAP_SAFARI_ZONE_EAST",
+          "method": "land",
+          "encounterRate": 21,
+          "slots": [
+            {
+              "species": "Nidoran-F",
+              "minLevel": 24,
+              "maxLevel": 24,
+              "weight": 20
+            },
+            {
+              "species": "Doduo",
+              "minLevel": 26,
+              "maxLevel": 26,
+              "weight": 20
+            },
+            {
+              "species": "Exeggcute",
+              "minLevel": 23,
+              "maxLevel": 23,
+              "weight": 10
+            },
+            {
+              "species": "Exeggcute",
+              "minLevel": 25,
+              "maxLevel": 25,
+              "weight": 10
+            },
+            {
+              "species": "Paras",
+              "minLevel": 22,
+              "maxLevel": 22,
+              "weight": 10
+            },
+            {
+              "species": "Nidorina",
+              "minLevel": 33,
+              "maxLevel": 33,
+              "weight": 10
+            },
+            {
+              "species": "Nidoran-M",
+              "minLevel": 24,
+              "maxLevel": 24,
+              "weight": 5
+            },
+            {
+              "species": "Parasect",
+              "minLevel": 25,
+              "maxLevel": 25,
+              "weight": 5
+            },
+            {
+              "species": "Paras",
+              "minLevel": 22,
+              "maxLevel": 22,
+              "weight": 4
+            },
+            {
+              "species": "Kangaskhan",
+              "minLevel": 25,
+              "maxLevel": 25,
+              "weight": 4
+            },
+            {
+              "species": "Paras",
+              "minLevel": 22,
+              "maxLevel": 22,
+              "weight": 1
+            },
+            {
+              "species": "Pinsir",
+              "minLevel": 28,
+              "maxLevel": 28,
+              "weight": 1
+            }
+          ]
+        },
+        {
           "version": "firered",
           "map": "MAP_SAFARI_ZONE_EAST",
           "method": "surf",
@@ -7934,6 +8272,44 @@
             },
             {
               "species": "Psyduck",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "leafgreen",
+          "map": "MAP_SAFARI_ZONE_EAST",
+          "method": "surf",
+          "encounterRate": 2,
+          "slots": [
+            {
+              "species": "Slowpoke",
+              "minLevel": 20,
+              "maxLevel": 25,
+              "weight": 60
+            },
+            {
+              "species": "Slowpoke",
+              "minLevel": 20,
+              "maxLevel": 25,
+              "weight": 30
+            },
+            {
+              "species": "Slowpoke",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 5
+            },
+            {
+              "species": "Slowpoke",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Slowpoke",
               "minLevel": 35,
               "maxLevel": 40,
               "weight": 1
@@ -8012,6 +8388,44 @@
             },
             {
               "species": "Psyduck",
+              "minLevel": 15,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Dragonair",
+              "minLevel": 25,
+              "maxLevel": 35,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "leafgreen",
+          "map": "MAP_SAFARI_ZONE_EAST",
+          "method": "super-rod",
+          "encounterRate": 20,
+          "slots": [
+            {
+              "species": "Goldeen",
+              "minLevel": 15,
+              "maxLevel": 25,
+              "weight": 40
+            },
+            {
+              "species": "Seaking",
+              "minLevel": 20,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Dratini",
+              "minLevel": 15,
+              "maxLevel": 25,
+              "weight": 15
+            },
+            {
+              "species": "Slowpoke",
               "minLevel": 15,
               "maxLevel": 35,
               "weight": 4
@@ -8105,6 +8519,86 @@
           ]
         },
         {
+          "version": "leafgreen",
+          "map": "MAP_SAFARI_ZONE_NORTH",
+          "method": "land",
+          "encounterRate": 21,
+          "slots": [
+            {
+              "species": "Rhyhorn",
+              "minLevel": 26,
+              "maxLevel": 26,
+              "weight": 20
+            },
+            {
+              "species": "Nidoran-F",
+              "minLevel": 30,
+              "maxLevel": 30,
+              "weight": 20
+            },
+            {
+              "species": "Exeggcute",
+              "minLevel": 25,
+              "maxLevel": 25,
+              "weight": 10
+            },
+            {
+              "species": "Exeggcute",
+              "minLevel": 27,
+              "maxLevel": 27,
+              "weight": 10
+            },
+            {
+              "species": "Paras",
+              "minLevel": 23,
+              "maxLevel": 23,
+              "weight": 10
+            },
+            {
+              "species": "Nidorina",
+              "minLevel": 30,
+              "maxLevel": 30,
+              "weight": 10
+            },
+            {
+              "species": "Nidorino",
+              "minLevel": 30,
+              "maxLevel": 30,
+              "weight": 5
+            },
+            {
+              "species": "Venomoth",
+              "minLevel": 32,
+              "maxLevel": 32,
+              "weight": 5
+            },
+            {
+              "species": "Paras",
+              "minLevel": 23,
+              "maxLevel": 23,
+              "weight": 4
+            },
+            {
+              "species": "Chansey",
+              "minLevel": 26,
+              "maxLevel": 26,
+              "weight": 4
+            },
+            {
+              "species": "Paras",
+              "minLevel": 23,
+              "maxLevel": 23,
+              "weight": 1
+            },
+            {
+              "species": "Tauros",
+              "minLevel": 28,
+              "maxLevel": 28,
+              "weight": 1
+            }
+          ]
+        },
+        {
           "version": "firered",
           "map": "MAP_SAFARI_ZONE_NORTH",
           "method": "surf",
@@ -8136,6 +8630,44 @@
             },
             {
               "species": "Psyduck",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "leafgreen",
+          "map": "MAP_SAFARI_ZONE_NORTH",
+          "method": "surf",
+          "encounterRate": 2,
+          "slots": [
+            {
+              "species": "Slowpoke",
+              "minLevel": 20,
+              "maxLevel": 25,
+              "weight": 60
+            },
+            {
+              "species": "Slowpoke",
+              "minLevel": 20,
+              "maxLevel": 25,
+              "weight": 30
+            },
+            {
+              "species": "Slowpoke",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 5
+            },
+            {
+              "species": "Slowpoke",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Slowpoke",
               "minLevel": 35,
               "maxLevel": 40,
               "weight": 1
@@ -8214,6 +8746,44 @@
             },
             {
               "species": "Psyduck",
+              "minLevel": 15,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Dragonair",
+              "minLevel": 25,
+              "maxLevel": 35,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "leafgreen",
+          "map": "MAP_SAFARI_ZONE_NORTH",
+          "method": "super-rod",
+          "encounterRate": 20,
+          "slots": [
+            {
+              "species": "Goldeen",
+              "minLevel": 15,
+              "maxLevel": 25,
+              "weight": 40
+            },
+            {
+              "species": "Seaking",
+              "minLevel": 20,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Dratini",
+              "minLevel": 15,
+              "maxLevel": 25,
+              "weight": 15
+            },
+            {
+              "species": "Slowpoke",
               "minLevel": 15,
               "maxLevel": 35,
               "weight": 4
@@ -8307,6 +8877,86 @@
           ]
         },
         {
+          "version": "leafgreen",
+          "map": "MAP_SAFARI_ZONE_WEST",
+          "method": "land",
+          "encounterRate": 21,
+          "slots": [
+            {
+              "species": "Doduo",
+              "minLevel": 26,
+              "maxLevel": 26,
+              "weight": 20
+            },
+            {
+              "species": "Nidoran-F",
+              "minLevel": 22,
+              "maxLevel": 22,
+              "weight": 20
+            },
+            {
+              "species": "Exeggcute",
+              "minLevel": 25,
+              "maxLevel": 25,
+              "weight": 10
+            },
+            {
+              "species": "Exeggcute",
+              "minLevel": 27,
+              "maxLevel": 27,
+              "weight": 10
+            },
+            {
+              "species": "Venonat",
+              "minLevel": 23,
+              "maxLevel": 23,
+              "weight": 10
+            },
+            {
+              "species": "Nidorina",
+              "minLevel": 30,
+              "maxLevel": 30,
+              "weight": 10
+            },
+            {
+              "species": "Nidoran-M",
+              "minLevel": 30,
+              "maxLevel": 30,
+              "weight": 5
+            },
+            {
+              "species": "Venomoth",
+              "minLevel": 32,
+              "maxLevel": 32,
+              "weight": 5
+            },
+            {
+              "species": "Venonat",
+              "minLevel": 23,
+              "maxLevel": 23,
+              "weight": 4
+            },
+            {
+              "species": "Tauros",
+              "minLevel": 25,
+              "maxLevel": 25,
+              "weight": 4
+            },
+            {
+              "species": "Venonat",
+              "minLevel": 23,
+              "maxLevel": 23,
+              "weight": 1
+            },
+            {
+              "species": "Kangaskhan",
+              "minLevel": 28,
+              "maxLevel": 28,
+              "weight": 1
+            }
+          ]
+        },
+        {
           "version": "firered",
           "map": "MAP_SAFARI_ZONE_WEST",
           "method": "surf",
@@ -8338,6 +8988,44 @@
             },
             {
               "species": "Psyduck",
+              "minLevel": 35,
+              "maxLevel": 40,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "version": "leafgreen",
+          "map": "MAP_SAFARI_ZONE_WEST",
+          "method": "surf",
+          "encounterRate": 2,
+          "slots": [
+            {
+              "species": "Slowpoke",
+              "minLevel": 20,
+              "maxLevel": 25,
+              "weight": 60
+            },
+            {
+              "species": "Slowpoke",
+              "minLevel": 20,
+              "maxLevel": 25,
+              "weight": 30
+            },
+            {
+              "species": "Slowpoke",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 5
+            },
+            {
+              "species": "Slowpoke",
+              "minLevel": 30,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Slowpoke",
               "minLevel": 35,
               "maxLevel": 40,
               "weight": 1
@@ -8427,6 +9115,44 @@
               "weight": 1
             }
           ]
+        },
+        {
+          "version": "leafgreen",
+          "map": "MAP_SAFARI_ZONE_WEST",
+          "method": "super-rod",
+          "encounterRate": 20,
+          "slots": [
+            {
+              "species": "Goldeen",
+              "minLevel": 15,
+              "maxLevel": 25,
+              "weight": 40
+            },
+            {
+              "species": "Seaking",
+              "minLevel": 20,
+              "maxLevel": 30,
+              "weight": 40
+            },
+            {
+              "species": "Dratini",
+              "minLevel": 15,
+              "maxLevel": 25,
+              "weight": 15
+            },
+            {
+              "species": "Slowpoke",
+              "minLevel": 15,
+              "maxLevel": 35,
+              "weight": 4
+            },
+            {
+              "species": "Dragonair",
+              "minLevel": 25,
+              "maxLevel": 35,
+              "weight": 1
+            }
+          ]
         }
       ],
       "methods": [
@@ -8438,7 +9164,11 @@
       ],
       "defaultMethod": "land",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "fuchsia-gym",
@@ -8446,13 +9176,17 @@
       "kind": "Landmark",
       "region": "kanto",
       "order": 39,
-      "badges": 4,
+      "badges": 2,
       "art": "cave",
       "tables": [],
       "methods": [],
       "defaultMethod": null,
       "minLevel": null,
-      "maxLevel": null
+      "maxLevel": null,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "saffron-gym",
@@ -8460,13 +9194,17 @@
       "kind": "Landmark",
       "region": "kanto",
       "order": 40,
-      "badges": 5,
+      "badges": 2,
       "art": "cave",
       "tables": [],
       "methods": [],
       "defaultMethod": null,
       "minLevel": null,
-      "maxLevel": null
+      "maxLevel": null,
+      "requiredBadges": [
+        "cascade"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "power-plant",
@@ -8474,7 +9212,7 @@
       "kind": "Landmark",
       "region": "kanto",
       "order": 41,
-      "badges": 6,
+      "badges": 3,
       "art": "cave",
       "tables": [
         {
@@ -8643,7 +9381,12 @@
       ],
       "defaultMethod": "land",
       "minLevel": 22,
-      "maxLevel": 35
+      "maxLevel": 35,
+      "requiredBadges": [
+        "cascade",
+        "soul"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "route-19",
@@ -8651,7 +9394,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 42,
-      "badges": 6,
+      "badges": 3,
       "art": "coast",
       "tables": [
         {
@@ -8849,7 +9592,12 @@
       ],
       "defaultMethod": "surf",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [
+        "cascade",
+        "soul"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "route-20",
@@ -8857,7 +9605,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 43,
-      "badges": 6,
+      "badges": 3,
       "art": "coast",
       "tables": [
         {
@@ -9055,7 +9803,12 @@
       ],
       "defaultMethod": "surf",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [
+        "cascade",
+        "soul"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "seafoam-islands",
@@ -9063,7 +9816,7 @@
       "kind": "Landmark",
       "region": "kanto",
       "order": 44,
-      "badges": 6,
+      "badges": 3,
       "art": "cave",
       "tables": [
         {
@@ -10324,7 +11077,12 @@
       ],
       "defaultMethod": "land",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [
+        "cascade",
+        "soul"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "cinnabar-island",
@@ -10332,7 +11090,7 @@
       "kind": "City / town",
       "region": "kanto",
       "order": 45,
-      "badges": 6,
+      "badges": 3,
       "art": "forest",
       "tables": [
         {
@@ -10530,7 +11288,12 @@
       ],
       "defaultMethod": "surf",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [
+        "cascade",
+        "soul"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "pokemon-mansion",
@@ -10538,7 +11301,7 @@
       "kind": "Landmark",
       "region": "kanto",
       "order": 46,
-      "badges": 6,
+      "badges": 3,
       "art": "cave",
       "tables": [
         {
@@ -11187,7 +11950,12 @@
       ],
       "defaultMethod": "land",
       "minLevel": 26,
-      "maxLevel": 38
+      "maxLevel": 38,
+      "requiredBadges": [
+        "cascade",
+        "soul"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "cinnabar-gym",
@@ -11195,13 +11963,18 @@
       "kind": "Landmark",
       "region": "kanto",
       "order": 47,
-      "badges": 6,
+      "badges": 3,
       "art": "cave",
       "tables": [],
       "methods": [],
       "defaultMethod": null,
       "minLevel": null,
-      "maxLevel": null
+      "maxLevel": null,
+      "requiredBadges": [
+        "cascade",
+        "soul"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "route-21",
@@ -11209,7 +11982,7 @@
       "kind": "Route",
       "region": "kanto",
       "order": 48,
-      "badges": 7,
+      "badges": 3,
       "art": "coast",
       "tables": [
         {
@@ -11754,7 +12527,12 @@
       ],
       "defaultMethod": "land",
       "minLevel": 5,
-      "maxLevel": 40
+      "maxLevel": 40,
+      "requiredBadges": [
+        "cascade",
+        "soul"
+      ],
+      "requiresChampion": false
     },
     {
       "id": "viridian-gym",
@@ -11768,7 +12546,9 @@
       "methods": [],
       "defaultMethod": null,
       "minLevel": null,
-      "maxLevel": null
+      "maxLevel": null,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "route-23",
@@ -12147,7 +12927,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 5,
-      "maxLevel": 44
+      "maxLevel": 44,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "victory-road",
@@ -12644,7 +13426,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 32,
-      "maxLevel": 48
+      "maxLevel": 48,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "pokemon-league",
@@ -12658,7 +13442,9 @@
       "methods": [],
       "defaultMethod": null,
       "minLevel": null,
-      "maxLevel": null
+      "maxLevel": null,
+      "requiredBadges": [],
+      "requiresChampion": false
     },
     {
       "id": "cerulean-cave",
@@ -12725,6 +13511,12 @@
             },
             {
               "species": "Golbat",
+              "minLevel": 55,
+              "maxLevel": 55,
+              "weight": 4
+            },
+            {
+              "species": "Wobbuffet",
               "minLevel": 55,
               "maxLevel": 55,
               "weight": 4
@@ -12990,6 +13782,12 @@
               "weight": 5
             },
             {
+              "species": "Wobbuffet",
+              "minLevel": 58,
+              "maxLevel": 58,
+              "weight": 5
+            },
+            {
               "species": "Electrode",
               "minLevel": 61,
               "maxLevel": 61,
@@ -13083,6 +13881,12 @@
             },
             {
               "species": "Golbat",
+              "minLevel": 61,
+              "maxLevel": 61,
+              "weight": 1
+            },
+            {
+              "species": "Wobbuffet",
               "minLevel": 61,
               "maxLevel": 61,
               "weight": 1
@@ -13297,7 +14101,9 @@
       ],
       "defaultMethod": "land",
       "minLevel": 5,
-      "maxLevel": 67
+      "maxLevel": 67,
+      "requiredBadges": [],
+      "requiresChampion": true
     }
   ],
   "sources": [

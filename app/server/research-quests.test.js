@@ -255,10 +255,10 @@ test("permit research needs Gym badges: an extra objective and a clear message u
   p.badges = ["boulder", "cascade", "thunder"];
   birdReady(p);
   const goals = legendaryGoals(p, "zapdos", monday);
-  assert.match(goals[0].text, /Earn 6 Gym badges/);
+  assert.match(goals[0].text, /Earn 3 Gym badges/);
   assert.equal(goals[0].value, 3);
-  assert.match(permitStatus(p, "zapdos", monday), /Earn 6 Gym badges/);
-  assert.throws(() => consumePermit(p, "zapdos", monday), /Earn 6 Gym badges/);
+  assert.match(permitStatus(p, "zapdos", monday), /Soul Badge/);
+  assert.throws(() => consumePermit(p, "zapdos", monday), /Soul Badge/);
   p.badges = ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh"];
   assert.doesNotMatch(permitStatus(p, "zapdos", monday) || "", /Gym badges/);
   // A simulated account skips the gate.

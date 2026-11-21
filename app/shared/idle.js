@@ -1,3 +1,4 @@
+import { recordAreaCatch, recordAreaIdle } from "./area-quests.js";
 import { recordAreaEncounter } from "./area-encounters.js";
 import { stampRegion } from "./caught-region.js";
 import { useBasePP } from "./battle.js";
@@ -50,16 +51,19 @@ import {
   trainerXpFor,
   TRAINER_XP_MULTIPLIER,
 } from "./trainers.js";
-export const IDLE_INTERVAL = 10 * 60 * 1000;
+export const IDLE_ENCOUNTERS = 32;
+export const IDLE_INTERVAL = 7.5 * 60 * 1000;
+export const IDLE_XP_MULTIPLIER = 1.5;
+const intervalFor = s => s.rules?.intervalMs || 10 * 60 * 1000;
 export const IDLE_DURATION = 4 * 60 * 60 * 1000;
 const copy = (x) => JSON.parse(JSON.stringify(x));
 function elapsedEncounters(session, now) {
   return Math.min(
-    24,
+    session.rules?.encounters || 24,
     Math.max(
       0,
       Math.floor(
-        (Math.min(now, session.endsAt) - session.startedAt) / IDLE_INTERVAL,
+        (Math.min(now, session.endsAt) - session.startedAt) / intervalFor(session),
       ),
     ),
   );
@@ -88,7 +92,7 @@ export function idleView(p, engine, now = Date.now()) {
   if (!session) return null;
   const { seed, chainHistory, ...view } = session;
   const elapsed = elapsedEncounters(session, now);
-  const key = `${session.id}:${seed}:${elapsed}:${JSON.stringify(chainHistory)}`;
+  const key = `${session.id}:${seed}:${elapsed}:${JSON.stringify(session.rules)}:${JSON.stringify(chainHistory)}`;
   const cached = previews.get(session.id);
   let progress = cached?.key === key ? cached.progress : null;
   if (!progress) {
@@ -139,14 +143,14 @@ export function startIdle(
     ultra = body.ultra ?? 0;
   if (
     ![balls, great, ultra].every(
-      (n) => Number.isSafeInteger(n) && n >= 0 && n <= 24,
+      (n) => Number.isSafeInteger(n) && n >= 0 && n <= IDLE_ENCOUNTERS,
     ) ||
-    balls + great + ultra > 24 ||
+    balls + great + ultra > IDLE_ENCOUNTERS ||
     balls > p.balls ||
     great > p.great ||
     ultra > (p.ultra || 0)
   )
-    throw Error("Choose an available ball allowance, up to 24 total.");
+    throw Error(`Choose an available ball allowance, up to ${IDLE_ENCOUNTERS} total.`);
   if (ultra > 0 && !p.simulated && !projectReady(p, "ultra"))
     throw Error("Unlock Ultra Balls at Oak’s lab first.");
   // Who goes: the Pokémon the player picked from the party (or everyone but the last one when none were picked).
@@ -169,6 +173,7 @@ export function startIdle(
   if (picked && inParty.length > 1 && inParty.every((c) => chosen.some((x) => x.id === c.id))) throw Error("Keep at least one Pokémon home to play with.");
   const team = chosen.map(copy);
   const bonus = idleBonus(team, body.region, body.method || area.defaultMethod);
+  if (p.gymRun?.active) throw Error("Finish or leave your Gym run before starting an idle expedition.");
   if (p.leagueRun?.active)
     throw Error("Finish or end your League run before starting an idle expedition.");
   // The team heads out with the HP, PP and status it has right now.
@@ -195,6 +200,7 @@ export function startIdle(
   p.idleExpedition = {
     id,
     seed,
+    rules: { intervalMs: IDLE_INTERVAL, encounters: IDLE_ENCOUNTERS, xpMultiplier: IDLE_XP_MULTIPLIER, itemFindDenominator: 3 },
     region: body.region,
     method: body.method || area.defaultMethod,
     startedAt: now,
@@ -319,6 +325,7 @@ export function settleIdle(
       ];
     }),
   );
+  const startingTypes = team.flatMap(c => speciesData(c.species).types);
   const earned = Object.fromEntries(team.map((c) => [c.id, []]));
   const summary = {
     id: s.id,
@@ -354,7 +361,7 @@ export function settleIdle(
       break;
     }
     // Morning, day or night by the player's own clock at the moment of this encounter (Johto's tables only).
-    const time = timeOfDayFor(draft, s.startedAt + (index + 1) * IDLE_INTERVAL);
+    const time = timeOfDayFor(draft, s.startedAt + (index + 1) * intervalFor(s));
     let found = encounterFor(s.region, rand, { method: s.method, time, player: p });
     // Scouts (Psychic and Flying) sometimes spot something rarer: take the rarer of two sightings.
     if (bonus.rare > 0 && rand(100) < Math.round(bonus.rare * 100)) {
@@ -472,6 +479,7 @@ export function settleIdle(
         (draft.party.some((c) => c.species === wild.species) ||
           !!draft.pokedex?.caught?.includes(wild.species));
       if (caught) {
+        recordAreaCatch(draft, { id: `${s.id}:${index}`, species: wild.species, area: s.region, method: s.method });
         // Idle borrows the active chain at each encounter without mutating it.
         summary.research += awardWildResearch(
           draft,
@@ -493,14 +501,14 @@ export function settleIdle(
         }
       }
       if (caught || defeated) {
-        const foundItem = discoverItem(draft, lootRand, true);
+        const foundItem = discoverItem(draft, lootRand, true, null, s.rules?.itemFindDenominator || 4);
         if (foundItem)
           summary.items[foundItem] = (summary.items[foundItem] || 0) + 1;
         const tm = findTM(draft, lootRand, true);
         if (tm) summary.items[tm] = (summary.items[tm] || 0) + 1;
         // Foragers (Grass, Water and Bug) can turn up a second find.
         if (bonus.find > 0 && lootRand(100) < Math.round(bonus.find * 100)) {
-          const extra = discoverItem(draft, lootRand, true);
+          const extra = discoverItem(draft, lootRand, true, null, s.rules?.itemFindDenominator || 4);
           if (extra) summary.items[extra] = (summary.items[extra] || 0) + 1;
         }
       }
@@ -528,7 +536,7 @@ export function settleIdle(
             : healthy.every((c) => conditions[c.id].hp <= 0)
               ? "Party fainted"
               : "No catch",
-        at: s.startedAt + (index + 1) * IDLE_INTERVAL,
+        at: s.startedAt + (index + 1) * intervalFor(s),
       });
       if (defeated) {
         awardEVs({ party: team }, species, [...participants]);
@@ -544,7 +552,7 @@ export function settleIdle(
           amounts = splitExperience({
             base: speciesData(wild.species)?.baseExperience ?? 65,
             level: wild.level,
-            multiplier: bonus.xp * (caught ? CATCH_XP_MULTIPLIER : 1),
+            multiplier: (s.rules?.xpMultiplier || 1) * bonus.xp * (caught ? CATCH_XP_MULTIPLIER : 1),
             fighters,
             standing,
           });
@@ -560,7 +568,7 @@ export function settleIdle(
       }
       if (team.every((c) => conditions[c.id].hp <= 0)) {
         summary.reason = "Party fainted";
-        summary.stoppedAt = s.startedAt + (index + 1) * IDLE_INTERVAL;
+        summary.stoppedAt = s.startedAt + (index + 1) * intervalFor(s);
         break;
       }
     } finally {
@@ -655,7 +663,7 @@ export function settleIdle(
             (splitExperience({
               base: speciesData(m.species)?.baseExperience ?? 65,
               level: m.level,
-              multiplier: TRAINER_XP_MULTIPLIER,
+              multiplier: TRAINER_XP_MULTIPLIER * (s.rules?.xpMultiplier || 1),
               fighters: ids,
               standing: ids,
             }).get(ids[0]) || 0),
@@ -754,6 +762,7 @@ export function settleIdle(
     const egg = idleEggRoll(draft, s.region, summary.encounters.length, s.seed, now);
     if (egg) summary.egg = { tier: egg.tier };
   }
+  recordAreaIdle(draft, s, { fullTime: !reason && now >= s.endsAt, encounters: summary.encounters.length, types: startingTypes });
   // Back home: every Pokémon starts recovering from the end of the expedition.
   releaseConditionHold(draft, summary.endedAt);
   // Back home, the Pokémon that went on this expedition are fully healed. The rest of the party and the boxes are not

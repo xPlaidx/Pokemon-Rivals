@@ -7,6 +7,9 @@ export const regionOpen = (p, region) =>
   region === "kanto" ||
   (p?.regionsOpen || []).includes(region);
 
+export const regionChampion = (p, region = "kanto") => region === "kanto"
+  ? !!p?.trainerBattles?.rival?.done?.includes("champion")
+  : !!(p?.regionChampions?.includes(region) || p?.trainerBattles?.rival?.done?.includes(`champion-${region}`));
 export const openRegionsOf = (p) =>
   ["kanto", "johto", "hoenn"].filter((r) => regionOpen(p, r));
 

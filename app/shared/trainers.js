@@ -26,7 +26,7 @@ import {
 import { recordResearch } from "./research-quests.js";
 import { ensureItems, discoverItem, grantBadgeHMs, grantRegionHMs, consumeHeld } from "./items.js";
 import { grantRewards } from "./rewards.js";
-import { releaseConditionHold, healWholeParty } from "./condition.js";
+import { releaseConditionHold, healWholeParty, freezeCondition } from "./condition.js";
 import { trainerPrize, addMoney, loseMoney, LOSS_SHARE } from "./money.js";
 import { prizeMultiplier } from "./held-effects.js";
 
@@ -158,6 +158,7 @@ export const roadTrainersLeft = (p, region) => {
 export function leagueBlocked(p, region = leagueRegion(p)) {
   const tb = readTrainerBattles(p);
   if (leagueDone(p, region)) return "You are already the Champion.";
+  if (p.gymRun?.active) return "Finish or leave your Gym run first.";
   if (p.leagueRun?.active) return "Your League run is already under way.";
   if (p.idleExpedition) return "Finish your idle expedition first.";
   const sim = !!p.simulated;
@@ -216,12 +217,47 @@ export const trainersAt = (areaId) =>
   (data.areas[areaFor(areaId)?.id || areaId] || []).map((t) => byId.get(t.id));
 export const gymTrainersAt = (gymId) =>
   (allGymTrainers[gymId] || []).map((t) => byId.get(t.id));
-// Gym trainers still to beat before the leader (none once the badge is earned).
+// Progress belongs to the current attempt, independently of lifetime wins and badges.
 export function gymTrainersLeft(p, gymId) {
-  const def = allGyms.find((g) => g.id === gymId);
-  if (!def || (p.badges || []).includes(def.badge)) return [];
-  const rows = readTrainerBattles(p).trainers || {};
-  return gymTrainersAt(gymId).filter((t) => !rows[t.id]?.wins);
+  const step = p.gymRun?.active && p.gymRun.gym === gymId ? p.gymRun.step : 0;
+  return gymTrainersAt(gymId).slice(step);
+}
+export function endGymRun(p, outcome, now = Date.now()) {
+  if (!p.gymRun?.active) return;
+  p.gymRun = { ...p.gymRun, active: false, outcome, endedAt: now };
+  releaseConditionHold(p, now);
+}
+function gymGate(p, leader, now) {
+  if (p.leagueRun?.active) return "Finish or end your League run first.";
+  if (p.idleExpedition) return "Finish your idle expedition before starting a Gym run.";
+  if (p.simulated) return homeTeamSize(p) < MIN_BOSS_TEAM ? `Bring at least ${MIN_BOSS_TEAM} Pokémon in your active team.` : null;
+  const earned = (p.badges || []).includes(leader.badge);
+  if (!earned && trainerLevel(p) < leader.minTrainerLevel) return `Reach Trainer Lv. ${leader.minTrainerLevel}.`;
+  if (!earned && caughtCount(p) < leader.minDex) return `Catch ${leader.minDex} Pokémon (you have ${caughtCount(p)}).`;
+  if (earned && badgeCountIn(p, regionOf(leader)) < 8) return "Win all 8 badges in this region to challenge this Gym again.";
+  const row = readTrainerBattles(p).trainers?.[leader.id];
+  if (row?.lastWin && row.lastWin + REMATCH_COOLDOWN_MS > now) return "This Gym needs more time before another run.";
+  if (homeTeamSize(p) < MIN_BOSS_TEAM) return `Bring at least ${MIN_BOSS_TEAM} Pokémon in your active team.`;
+  if (earned && !(p.tickets > 0)) return "Rematches cost 1 Expedition ticket.";
+  return null;
+}
+function gymStatus(p, def, now) {
+  const leader = def.kind === "gym" ? def : trainerDef(def.gym),
+    run = p.gymRun?.active && p.gymRun.gym === leader.id ? p.gymRun : null,
+    step = run?.step || 0,
+    total = gymTrainersAt(leader.id).length,
+    index = def.kind === "gym" ? total : def.order,
+    rematch = (p.badges || []).includes(leader.badge);
+  if (index < step) return { state: "done", rematch: false };
+  if (!run) {
+    const reason = gymGate(p, leader, now);
+    if (reason) return { state: def.kind === "gym" && rematch && !p.simulated && badgeCountIn(p, regionOf(leader)) < 8 ? "earned" : "locked", reason, rematch };
+  }
+  if (index > step) return { state: "locked", reason: def.kind === "gym"
+    ? `Beat the ${total - step} trainer${total - step === 1 ? "" : "s"} in the Gym first.`
+    : "Beat the trainers before this one first.", rematch };
+  return { state: "ready", rematch: def.kind === "gym" && rematch,
+    ticket: !run && rematch && !p.simulated };
 }
 export const gymAt = (areaId) =>
   byId.get(allGyms.find((g) => g.area === (areaFor(areaId)?.id || areaId))?.id) || null;
@@ -289,6 +325,8 @@ export function trainerStatus(p, id, now = Date.now()) {
   if (area && !areaUnlocked(p, area))
     return { state: "locked", reason: lockText(area) };
   const region = regionOf(def);
+  if (p.gymRun?.active && def.id !== p.gymRun.gym && def.gym !== p.gymRun.gym)
+    return { state: "locked", reason: "Finish or leave your Gym run first." };
   if (isLeague(def)) {
     if (leagueDone(p, region)) return { state: "done", rematch: false };
     const idx = leagueStepsOf(region).findIndex((r) => r.id === id),
@@ -315,35 +353,7 @@ export function trainerStatus(p, id, now = Date.now()) {
   }
   const row = tb.trainers?.[id] || {},
     wins = row.wins || 0;
-  if (def.kind === "gymtrainer") {
-    const leader = allGyms.find((g) => g.id === def.gym);
-    // Beaten once, and never needed again once the badge is earned.
-    if (wins > 0 || (p.badges || []).includes(leader.badge)) return { state: "done", rematch: false };
-    const before = gymTrainersAt(def.gym).slice(0, def.order);
-    if (!sim && before.some((t) => !tb.trainers?.[t.id]?.wins))
-      return { state: "locked", reason: "Beat the trainers before this one first." };
-    return { state: "ready", rematch: false, ticket: false };
-  }
-  if (def.kind === "gym") {
-    const earned = (p.badges || []).includes(def.badge);
-    if (!earned) {
-      if (!sim && trainerLevel(p) < def.minTrainerLevel)
-        return { state: "locked", reason: `Reach Trainer Lv. ${def.minTrainerLevel}.` };
-      if (!sim && caughtCount(p) < def.minDex)
-        return {
-          state: "locked",
-          reason: `Catch ${def.minDex} Pokémon (you have ${caughtCount(p)}).`,
-        };
-      const left = sim ? [] : gymTrainersLeft(p, id);
-      if (left.length)
-        return {
-          state: "locked",
-          reason: `Beat the ${left.length} trainer${left.length === 1 ? "" : "s"} in the Gym first.`,
-        };
-    } else if (badgeCountIn(p, region) < 8 && !sim) {
-      return { state: "earned", rematch: false };
-    }
-  }
+  if (def.kind === "gymtrainer" || def.kind === "gym") return gymStatus(p, def, now);
   const rematch = wins > 0;
   // Losing costs nothing: only a win starts the rematch cooldown.
   const readyAt = row.lastWin ? row.lastWin + REMATCH_COOLDOWN_MS : 0;
@@ -358,7 +368,7 @@ const entryFor = (p, def, now) => {
     kind: def.kind,
     name: displayName(def, p),
     pic: def.pic,
-    party: partyFor(p, def, wins > 0),
+    party: partyFor(p, def, def.kind === "gym" ? (p.badges || []).includes(def.badge) : wins > 0),
     wins,
     ...(def.kind === "gym"
       ? { badge: { id: def.badge, name: def.badgeName, earned: (p.badges || []).includes(def.badge) } }
@@ -421,9 +431,15 @@ export function assertTrainerBattle(p, id, now = Date.now()) {
   return { def, status };
 }
 // Spends the ticket and returns the party the opponent will bring.
-export function beginTrainerBattle(p, id, now = Date.now()) {
+export function beginTrainerBattle(p, id, now = Date.now(), dex) {
   const { def, status } = assertTrainerBattle(p, id, now);
   if (status.ticket) p.tickets--;
+  if (["gym", "gymtrainer"].includes(def.kind) && !p.gymRun?.active) {
+    const leader = def.kind === "gym" ? def : trainerDef(def.gym);
+    p.gymRun = { active: true, gym: leader.id, area: leader.area, region: regionOf(leader), step: 0,
+      teamIds: [...p.teamIds], startedAt: now };
+    freezeCondition(p, now, dex, p.teamIds);
+  }
   // FireRed: a Gym Leader, Elite Four or Champion battle raises the whole team's friendship as it starts.
   if (["gym", "elite", "champion"].includes(def.kind))
     for (const id of p.teamIds || []) adjustFriendship(p.party.find((c) => c.id === id), "leagueBattle");
@@ -533,6 +549,11 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
       }
     }
   }
+  if (p.gymRun?.active && (def.id === p.gymRun.gym || def.gym === p.gymRun.gym)) {
+    const index = def.kind === "gym" ? gymTrainersAt(p.gymRun.gym).length : def.order;
+    if (index === p.gymRun.step) p.gymRun.step++;
+    if (def.kind === "gym") endGymRun(p, "won", now);
+  }
   return { xp, trainerXp, items, money, ...(badge ? { badge } : {}) };
 }
 export function recordTrainerLoss(p, entry, now = Date.now()) {
@@ -544,6 +565,7 @@ export function recordTrainerLoss(p, entry, now = Date.now()) {
   ensureTrainerBattles(p);
   // Losing (or leaving) a League battle ends the run; a new attempt costs a ticket.
   if (isLeague(def)) endLeagueRun(p, "lost", now);
+  if (def.kind === "gym" || def.kind === "gymtrainer") endGymRun(p, "lost", now);
   return { lost: true, moneyLost };
 }
 // Call after each turn: awards or records the result once the battle is over.

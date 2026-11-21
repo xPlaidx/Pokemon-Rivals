@@ -1,3 +1,4 @@
+import { IDLE_ENCOUNTERS } from "../shared/idle.js";
 import { SwipePage } from "./ui";
 import IdlePokemonPicker from "./IdlePokemonPicker";
 import { ITEMS, projectReady } from "../shared/items.js";
@@ -202,7 +203,7 @@ export default function IdleExpeditions({
           <dt>Encounters</dt>
           <dd>
             {encounters.length}
-            {session ? "/24" : ""}
+            {session ? `/${session.rules?.encounters || 24}` : ""}
           </dd>
         </div>
         {Number.isInteger(data.ballsRemaining) && (
@@ -445,13 +446,13 @@ export default function IdleExpeditions({
                   </button>
                   {goers.length > 0 && <ExpeditionBonus bonus={bonus} place={areaFor(plannedId)?.name} count={goers.length} />}
                   <section className="ix-balls" aria-label="Poké Balls to bring">
-                    <h3>Balls to bring <small>{balls + great + ultra}/24</small></h3>
+                    <h3>Balls to bring <small>{balls + great + ultra}/{IDLE_ENCOUNTERS}</small></h3>
                     {[
                       ["basic", "Poké Ball", p.balls, balls, setBalls],
                       ["great", "Great Ball", p.great, great, setGreat],
                       ...(p.simulated || projectReady(p, "ultra") ? [["ultra", "Ultra Ball", p.ultra || 0, ultra, setUltra]] : []),
                     ].map(([id, label, have, value, set]) => {
-                      const room = 24 - (balls + great + ultra) + value;
+                      const room = IDLE_ENCOUNTERS - (balls + great + ultra) + value;
                       return (
                         <div className="ix-ball" key={id}>
                           <ItemIcon id={id} size={32} />
@@ -482,7 +483,7 @@ export default function IdleExpeditions({
                       sent.length < 1 ||
                       (squad.length > 1 && squad.every((c) => sent.includes(c.id))) ||
                       sent.length > IDLE_PARTY_MAX ||
-                      balls + great + ultra > 24
+                      balls + great + ultra > IDLE_ENCOUNTERS
                     }
                     onClick={() => {
                       onStart({

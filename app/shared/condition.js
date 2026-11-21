@@ -47,7 +47,7 @@ export function conditionNow(c, now, dex, simulated = false) {
 // A condition as it was sent, brought forward to a later moment (so the screen
 // counts down without asking the server again).
 export function conditionLater(k, now) {
-  if (!k || !k.asOf || now <= k.asOf) return k;
+  if (!k || k.recoveryHeld || !k.asOf || now <= k.asOf) return k;
   const dt = now - k.asOf;
   if (k.hp <= 0 && k.downMs > 0) {
     if (dt < k.downMs) return { ...k, downMs: k.downMs - dt, fullInMs: Math.max(0, k.fullInMs - dt) };
@@ -64,7 +64,7 @@ function conditionAt(c, now, dex, simulated = false) {
   const base = full(c, dex);
   const k = c.cond;
   // Simulated accounts are always at full strength, except a Pokémon the test tools fainted.
-  if (!k || (simulated && !k.test)) return base;
+  if (!k || (simulated && !k.test && !k.hold)) return base;
   const max = base.maxhp;
   // Levelling up raises Max HP, and the new HP comes with it.
   let hp0 = Math.max(0, k.hp ?? max);
@@ -75,7 +75,7 @@ function conditionAt(c, now, dex, simulated = false) {
   const pp0 = Object.fromEntries(
     Object.keys(base.pp).map((id) => [id, Math.min(base.ppMax[id], k.pp?.[id] ?? base.ppMax[id])]),
   );
-  const state = { ...base, pp: { ...pp0 } };
+  const state = { ...base, pp: { ...pp0 }, ...(k.hold ? { recoveryHeld: true } : {}) };
   let progress; // how much of a full recovery has been earned
   if (hp0 <= 0) {
     if (elapsed < RECOVERY_MS) {
@@ -137,7 +137,7 @@ export function battleTeam(p, now, dex, region = null) {
   const team = all.filter((c) => !away.has(c.id) && !explorationBlock(p, c, region));
   if (!team.length && all.length)
     throw Error("Your Pokémon are out on an idle expedition. Use an Escape Rope to bring them home early, or wait for the four-hour timer.");
-  if (p.simulated) return team;
+  if (p.simulated && !p.gymRun?.active) return team;
   const states = new Map(team.map((c) => [c.id, conditionNow(c, now, dex)]));
   const ready = team.filter((c) => states.get(c.id).hp > 0);
   if (!ready.length) {
@@ -151,7 +151,7 @@ export function battleTeam(p, now, dex, region = null) {
 
 // Start a battle from what each Pokémon has now rather than from full.
 export function applyConditionToBattle(b, p, now, dex) {
-  if (p.simulated || !b?.p1) return;
+  if ((p.simulated && !p.gymRun?.active) || !b?.p1) return;
   useBasePP(b);
   for (const mon of b.p1.pokemon) {
     const c = p.party.find((x) => x.id === mon.set.rivalsId);
@@ -181,7 +181,7 @@ export function applyConditionToBattle(b, p, now, dex) {
 
 // After every action, copy what the battle did to the team into the save.
 export function syncConditionFromBattle(p, entry, now = Date.now()) {
-  if (p.simulated || !entry?.battle?.p1) return;
+  if ((p.simulated && !p.gymRun?.active) || !entry?.battle?.p1) return;
   if (!["wild", "trainer"].includes(entry.kind)) return;
   for (const mon of entry.battle.p1.pokemon) {
     const c = p.party.find((x) => x.id === mon.set.rivalsId);
@@ -274,7 +274,7 @@ export function healOutsideBattle(p, body, dex, now = Date.now()) {
     p.items[body.item]--;
     return;
   }
-  if (p.simulated) throw Error("Simulated accounts are always at full strength.");
+  if (p.simulated && !p.gymRun?.active) throw Error("Simulated accounts are always at full strength.");
   if (rule.party) {
     for (const c of p.party) {
       const st = conditionNow(c, now, dex);
@@ -323,7 +323,7 @@ export function healOutsideBattle(p, body, dex, now = Date.now()) {
 // True while a Pokémon is still fainted (it has not recovered yet). Fainted Pokémon earn no EXP.
 export function isFaintedNow(c, now = Date.now(), simulated = false) {
   const k = c?.cond;
-  if (!k || (simulated && !k.test)) return false;
+  if (!k || (simulated && !k.test && !k.hold)) return false;
   if (Math.max(0, k.hp ?? 1) > 0) return false;
   return k.hold || now - k.at < RECOVERY_MS;
 }
@@ -331,11 +331,11 @@ export const awayIds = (p) => new Set(p?.idleExpedition?.away || []);
 // Recovery is paused for everyone during a League run, and for the Pokémon that are out on an idle expedition (they heal when it ends).
 export const holding = (p, c) => {
   const idle = p.idleExpedition;
-  return !!(p.leagueRun?.active || (idle && (!idle.away || (c && idle.away.includes(c.id)))));
+  return !!(p.gymRun?.active || p.leagueRun?.active || (idle && (!idle.away || (c && idle.away.includes(c.id)))));
 };
 // Freeze the Pokémon that are leaving on an idle expedition as they are right now (the rest keep recovering).
 export function freezeCondition(p, now, dex, ids) {
-  if (p.simulated) return;
+  if (p.simulated && !p.gymRun?.active) return;
   for (const c of p.party || []) {
     if (ids && !ids.includes(c.id)) continue;
     const st = conditionNow(c, now, dex);
@@ -366,6 +366,7 @@ export function healWholeParty(p) {
 
 // Pokémon Center service heals only the active party that is currently home.
 export function healAtCenter(p, dex, now = Date.now()) {
+  if (p.gymRun?.active) throw Error("Leave your Gym run before visiting the Pokémon Center.");
   if (p.simulated) throw Error("Your party is already at full strength.");
   if (!Number.isFinite(p.tickets) || p.tickets < 2) throw Error("You need 2 expedition tickets.");
   const away = p.idleExpedition && !p.idleExpedition.away

@@ -2,6 +2,7 @@ import FavoriteMark from "./FavoriteMark";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Sprite, Icon, ShinyMark } from "./art";
+import { awayIds } from "../shared/condition.js";
 import { haptic } from "./haptics";
 import { storageSlots, planStorageDrop, BOX_SIZE } from "../shared/storage.js";
 export default function StorageBoard({
@@ -34,6 +35,7 @@ export default function StorageBoard({
     currentBox = Math.min(box, boxCount - 1);
   const pokemon = (id) => p.party.find((c) => c.id === id);
   const chosen = pokemon(selected);
+  const away = awayIds(p);
   function locate(x, y) {
     const el = document.elementFromPoint(x, y)?.closest("[data-storage-zone]");
     return el
@@ -196,8 +198,8 @@ export default function StorageBoard({
                 disabled={busy || releasing}
                 data-storage-zone="party"
                 data-storage-index={i}
-                className={`${selected === c.id ? "selected" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("party", i)}`}
-                aria-label={`Select party ${c.species}${c.favorite ? ", favorite" : ""}`}
+                className={`${away.has(c.id) ? "is-away " : ""}${selected === c.id ? "selected" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("party", i)}`}
+                aria-label={`Select party ${c.species}${c.favorite ? ", favorite" : ""}${away.has(c.id) ? ", away on expedition" : ""}`}
                 aria-pressed={selected === c.id}
                 aria-describedby="storage-instructions"
               >
@@ -317,10 +319,10 @@ export default function StorageBoard({
                 key={index}
                 {...handlers(c)}
                 disabled={busy}
-                className={`box-slot ${!releasing && selected === c.id ? "selected" : ""}${releasing && picked.has(c.id) ? " release-picked" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("box", index)}`}
+                className={`box-slot ${away.has(c.id) ? "is-away " : ""}${!releasing && selected === c.id ? "selected" : ""}${releasing && picked.has(c.id) ? " release-picked" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("box", index)}`}
                 data-storage-zone="box"
                 data-storage-index={index}
-                aria-label={`${c.species}, level ${c.level}, stored${c.favorite ? ", favorite" : ""}${releasing ? (picked.has(c.id) ? ", picked to release" : ", tap to pick") : ""}`}
+                aria-label={`${c.species}, level ${c.level}, stored${c.favorite ? ", favorite" : ""}${away.has(c.id) ? ", away on expedition" : ""}${releasing ? (picked.has(c.id) ? ", picked to release" : ", tap to pick") : ""}`}
                 aria-pressed={releasing ? picked.has(c.id) : selected === c.id}
                 aria-describedby="storage-instructions"
               >

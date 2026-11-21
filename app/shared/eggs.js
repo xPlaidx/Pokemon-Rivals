@@ -193,12 +193,14 @@ const POOLS = Object.fromEntries(
 // Reward eggs: the harder the family to catch, the rarer the egg (legendary eggs draw from the hardest).
 export const SPECIES_BY_TIER = { ...POOLS, legendary: POOLS.rare };
 // What this player may be given: Johto's own species only once Johto is open.
-const poolFor = (p, tier) =>
+export const rewardEggSpecies = (p, tier) =>
   SPECIES_BY_TIER[tier].filter(
     (n) =>
       speciesAvailable(p, n) &&
       !(regionOpen(p, "hoenn") && ["Marill", "Wobbuffet"].includes(n)),
   );
+
+const poolFor = rewardEggSpecies;
 
 // ---- state ------------------------------------------------------------------
 export function ensureEggState(p) {
@@ -474,7 +476,7 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
   }
   stampRegion(p, mon);
   p.party.push(mon);
-  if ((p.teamIds || []).length < 6) p.teamIds.push(mon.id);
+  if (!p.gymRun?.active && (p.teamIds || []).length < 6) p.teamIds.push(mon.id);
   registerDex(p, species, true);
   logMoment(p, "hatch", { species, shiny: !!mon.shiny, tier: egg.tier }, now);
   state.list = state.list.filter((e) => e.id !== egg.id);
@@ -586,6 +588,7 @@ export function depositDaycare(p, id, index, now = Date.now(), side = null) {
     throw Error("That Pokémon is already at the Day Care.");
   if (p.idleExpedition?.team.some((x) => x.id === id))
     throw Error("That Pokémon is on an expedition.");
+  if (p.gymRun?.active) throw Error("Finish or leave your Gym run first.");
   if (p.leagueRun?.active) throw Error("Finish or end your League run first.");
   if (p.teamIds.includes(id) && p.teamIds.length <= 1)
     throw Error("Keep at least one Pokémon in your party.");
@@ -626,7 +629,7 @@ export function withdrawDaycare(p, id, now = Date.now()) {
   else pair.b = null;
   pair.last = now;
   // Back into the party if there is room, otherwise into the box.
-  if (p.teamIds.length < 6) p.teamIds.push(id);
+  if (!p.gymRun?.active && p.teamIds.length < 6) p.teamIds.push(id);
 }
 export function collectDaycareEgg(p, index, now = Date.now()) {
   const pair = ensureDaycare(p).pairs[index];

@@ -239,7 +239,7 @@ test("item opportunities use independent rates and idle loot settles once withou
     ),
     null,
   );
-  assert.deepEqual(calls, [4]);
+  assert.deepEqual(calls, [3]);
   calls = [];
   assert.equal(
     discoverItem(

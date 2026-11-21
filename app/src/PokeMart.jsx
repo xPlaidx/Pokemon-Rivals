@@ -94,17 +94,18 @@ export function WalletPills({
   onMart,
   onTickets,
   ticketFooter,
+  showMoney = true,
   className = "",
 }) {
   const TicketTag = onTickets ? "button" : "span";
   return (
     <span className={`wallet-pills ${className}`.trim()}>
-      <MoneyPill
+      {showMoney && <MoneyPill
         money={p?.money}
         simulated={p?.simulated}
         onClick={onMart}
         className="header-pill"
-      />
+      />}
       <TicketTag
         type={onTickets ? "button" : undefined}
         className="ticket-pill header-pill"

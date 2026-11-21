@@ -33,6 +33,8 @@ export function storageSlots(p) {
   return slots;
 }
 export function applyParty(p, ids, slots) {
+  if (p.gymRun?.active && (!Array.isArray(ids) || ids.length !== p.teamIds.length || ids.some(id => !p.teamIds.includes(id))))
+    throw Error("Your party is locked until you finish or leave your Gym run.");
   if (
     !Array.isArray(ids) ||
     !ids.length ||
@@ -148,8 +150,8 @@ export function releasePokemon(p, ids) {
   if (ids.some((id) => away.has(id))) throw Error("A Pokémon on an expedition can't be released.");
   if (ids.some((id) => daycareIds(p).includes(id)))
     throw Error("Take Pokémon back from the Day Care before releasing them.");
-  if (p.leagueRun?.active && ids.some((id) => p.teamIds.includes(id)))
-    throw Error("Finish or end your League run first.");
+  if ((p.gymRun?.active || p.leagueRun?.active) && ids.some((id) => p.teamIds.includes(id)))
+    throw Error("Finish or leave your Gym or League run first.");
   const team = p.teamIds.filter((id) => !ids.includes(id));
   if (!team.length) throw Error("Keep at least one Pokémon in your party.");
   // Held items return to the Bag (validated before anything changes).

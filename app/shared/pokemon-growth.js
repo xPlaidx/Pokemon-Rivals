@@ -89,7 +89,7 @@ export function evolvePokemon(p, c, target, evolutions, encounter) {
     delete shedinja.nickname;
     delete shedinja.cond;
     p.party.push(shedinja);
-    (p.teamIds ??= []).push(shedinja.id);
+    if (!p.gymRun?.active) (p.teamIds ??= []).push(shedinja.id);
     registerDex(p, "Shedinja", true);
     noteHoennEvolution(p, "Shedinja");
     const extra = {

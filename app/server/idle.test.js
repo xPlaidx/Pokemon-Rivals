@@ -52,7 +52,7 @@ function player(level = 15) {
   };
 }
 const clone = (x) => JSON.parse(JSON.stringify(x));
-test("idle caps at 24, uses fixed seeds, and settles rewards once across both engines", () => {
+test("idle caps at 32, uses fixed seeds, and settles rewards once across both engines", () => {
   const p = player();
   startIdle(
     p,
@@ -74,7 +74,7 @@ test("idle caps at 24, uses fixed seeds, and settles rewards once across both en
   assert.deepEqual(other, p);
   assert.ok(
     p.idleSummary.encounters.length > 0 &&
-      p.idleSummary.encounters.length <= 24,
+      p.idleSummary.encounters.length <= 32,
   );
   assert.ok(
     new Set(p.idleSummary.encounters.map((e) => e.species)).size > 1,
@@ -515,7 +515,7 @@ test("an Expedition Party has at most 6 Pokémon", () => {
   startIdle(p, { region: "forest", team: ["m1", "m2", "m3", "m4", "m5", "m6"] }, 100, "s", 1);
   assert.equal(p.idleExpedition.team.length, 6);
 });
-test("idle wild EXP follows the cartridge: base experience x wild level / 7 for a lone fighter, plus the type bonus", () => {
+test("idle wild EXP follows the cartridge: base experience x wild level / 7 for a lone fighter, plus idle and type bonuses", () => {
   const p = player();
   startIdle(p, { region: "forest", balls: 3 }, 100, "exp-test", 99);
   const bonus = p.idleExpedition.bonus.xp;
@@ -526,7 +526,7 @@ test("idle wild EXP follows the cartridge: base experience x wild level / 7 for 
   // A lone fighter that is also the whole standing team: half of E as the fighter plus half of E as an Exp. Share holder.
   const expected = wins.reduce((sum, e) => {
     const E = Math.floor(((speciesData(e.species)?.baseExperience ?? 65) * e.level) / 7);
-    return sum + Math.floor((Math.floor(E / 2) * 2) * bonus * (e.result === "Caught" ? 0.5 : 1));
+    return sum + Math.floor((Math.floor(E / 2) * 2) * 1.5 * bonus * (e.result === "Caught" ? 0.5 : 1));
   }, 0);
   const trainerXp = s.trainer?.won ? s.trainer.xp : 0;
   assert.ok(Math.abs(s.xp - trainerXp - expected) <= wins.length, `wild EXP ${s.xp - trainerXp} vs cartridge ${expected}`);

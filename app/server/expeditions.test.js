@@ -56,12 +56,12 @@ test("Kanto covers all 25 routes and 7 towns/cities with wild Pokémon, in game 
         assert.ok(s.weight > 0);
       }
   assert.ok(areaFor("cerulean-cave").maxLevel > 50);
-  // LeafGreen-only wild Pokémon are merged in, with Safari exclusives on Route 15.
+  // LeafGreen-only wild Pokémon are merged in, with Safari exclusives retained in Safari.
   const speciesAt = (id) =>
     new Set(areaFor(id).tables.flatMap((t) => t.slots.map((s) => s.species)));
   assert.ok(speciesAt("route-5").has("Bellsprout") && speciesAt("route-5").has("Oddish"));
-  assert.ok(speciesAt("route-15").has("Pinsir"));
-  assert.ok(!speciesAt("safari-zone").has("Pinsir"));
+  assert.ok(!speciesAt("route-15").has("Pinsir"));
+  assert.ok(speciesAt("safari-zone").has("Pinsir"));
   for (const name of ["Sandshrew", "Vulpix", "Slowpoke", "Staryu", "Krabby", "Muk"])
     assert.ok(
       kantoAreas.some((a) => a.tables.some((t) => t.slots.some((s) => s.species === name))),
@@ -208,9 +208,10 @@ test("a location's wild level range widens as the trainer unlocks rods and Surf"
       unlockedLevelRange(areaFor(id), { trainer: { xp: trainerThreshold(level) }, badges }),
     route22 = (level) => at("route-22", level);
   assert.deepEqual(route22(1), { min: 2, max: 5 });
-  assert.deepEqual(route22(5), { min: 2, max: 5 }); // Old Rod only finds level 5s here
-  assert.deepEqual(route22(15), { min: 2, max: 15 }); // Good Rod
-  assert.deepEqual(route22(20), { min: 2, max: 15 }, "Surf needs the Soul Badge, not a level");
+  assert.deepEqual(route22(3), { min: 2, max: 5 }); // Old Rod only finds level 5s here
+  assert.deepEqual(route22(10), { min: 2, max: 15 }); // Good Rod
+  assert.deepEqual(route22(19), { min: 2, max: 15 });
+  assert.deepEqual(route22(20), { min: 2, max: 35 }, "Super Rod opens at Lv.20; Surf still needs the Soul Badge");
   assert.deepEqual(at("route-22", 20, ["boulder", "cascade", "thunder", "rainbow", "soul"]), { min: 2, max: 40 }); // Surf
   assert.equal(at("pallet-town", 1), null); // water only, nothing unlocked yet
   assert.deepEqual(at("route-1", 50), { min: 2, max: 5 }); // land only never widens

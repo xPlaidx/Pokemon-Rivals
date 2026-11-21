@@ -64,6 +64,7 @@ test("after the first steps it suggests what is relevant, and Brock only when th
   const rows = {};
   for (const t of gymTrainersLeft(ready, "pewter-gym")) rows[t.id] = { wins: 1 };
   ready.trainerBattles = { version: 1, trainers: rows, rival: { done: [], last: 0 } };
+  ready.gymRun = { active: true, gym: "pewter-gym", step: gymTrainersLeft(ready, "pewter-gym").length };
   const card = pickGuide(ready);
   assert.equal(card.title, "Challenge Brock");
   assert.equal(card.go.area, "pewter-gym");

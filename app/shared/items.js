@@ -1030,9 +1030,9 @@ export const PROJECT_BONUS = {
   jlucky: { ultra: 8, master: 1, tickets: 2, items: { rarecandy: 5 } },
   daycare3: { egg: "uncommon", items: { rarecandy: 2 } },
 };
-export function discoverItem(p, rand, idle = false, gate = null) {
+export function discoverItem(p, rand, idle = false, gate = null, idleDenominator = 3) {
   ensureItems(p);
-  if (rand(idle ? 4 : 20) !== 0) return null;
+  if (rand(idle ? idleDenominator : 20) !== 0) return null;
   if (gate && !gate()) return null;
   let value = rand(100),
     id;

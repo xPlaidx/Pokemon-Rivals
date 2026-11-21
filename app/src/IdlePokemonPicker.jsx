@@ -13,7 +13,7 @@ export default function IdlePokemonPicker({ player: p, source, selected, onToggl
   const current = Math.min(box, boxes - 1);
   const mon = id => p.party.find(c => c.id === id);
   const full = selected.length >= IDLE_PARTY_MAX;
-  const fits = c => speciesData(c.species).types.some(t => favored.includes(t));
+  const fitCount = c => speciesData(c.species).types.filter(t => favored.includes(t)).length;
   const disabled = c => busy || (!selected.includes(c.id) && full);
   const mark = c => <>{c.favorite && <FavoriteMark />}{selected.includes(c.id) && <span className="ix-check" aria-hidden="true"><Icon name="check" size={14} /></span>}</>;
   if (source === "party") return (
@@ -22,10 +22,16 @@ export default function IdlePokemonPicker({ player: p, source, selected, onToggl
         const health = conditionLater(c.condition, Date.now());
         return <li key={c.id}><button type="button" className="idle-picker-party-row" aria-pressed={selected.includes(c.id)} disabled={disabled(c)} onClick={() => onToggle(c.id)}>
           <Sprite species={c.species} shiny={c.shiny} size={52} />
-          <span className="idle-picker-copy"><strong>{c.nickname || speciesLabel(c.species)} {c.shiny && <ShinyMark />}</strong>
-            <small>Lv. {c.level} · {speciesData(c.species).types.join(" / ")}</small>
-            {health && <small>HP {health.hp}/{health.maxhp}{health.status ? ` · ${health.status.toUpperCase()}` : ""}</small>}
-            {fits(c) && <em className="idle-picker-fit">Good fit</em>}
+          <span className="idle-picker-copy"><span className="idle-picker-name"><strong>{c.nickname || speciesLabel(c.species)} {c.shiny && <ShinyMark />}</strong>
+              {fitCount(c) > 0 && <em className="idle-picker-fit">{fitCount(c) > 1 ? "Great Fit" : "Good Fit"}</em>}
+            </span>
+            <span className="idle-picker-types"><small>Lv. {c.level}</small>{speciesData(c.species).types.map(t => <span key={t} className={`type ${t.toLowerCase()}`}>{t}</span>)}</span>
+            {health && <>
+              <span className="idle-picker-hp" role="meter" aria-label="HP" aria-valuemin={0} aria-valuemax={health.maxhp} aria-valuenow={health.hp} data-tone={health.hp / health.maxhp > .5 ? "green" : health.hp / health.maxhp > .2 ? "yellow" : "red"}>
+                <i style={{ width: `${Math.max(0, Math.min(100, 100 * health.hp / health.maxhp))}%` }} />
+              </span>
+              <small>HP {health.hp}/{health.maxhp}{health.status ? ` · ${health.status.toUpperCase()}` : ""}</small>
+            </>}
           </span>{mark(c)}
         </button></li>;
       })}

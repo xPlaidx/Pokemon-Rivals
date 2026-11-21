@@ -6,7 +6,7 @@ import { ensureItems } from "../shared/items.js";
 import { buyItem } from "../shared/mart.js";
 test("level notifications report crossed approaches, legal learnsets and actual evolution once without reporting new catches", () => {
   const before = {
-    level: 4,
+    level: 2,
     projects: [],
     pokemon: [
       { id: "a", species: "Bulbasaur", level: 6 },
@@ -27,7 +27,7 @@ test("level notifications report crossed approaches, legal learnsets and actual 
   assert.ok(events[0].unlocks.some((x) => x.startsWith("Old Rod")));
   assert.ok(events[0].unlocks.some((x) => x.startsWith("Good Rod")));
   assert.ok(!events[0].unlocks.some((x) => x.startsWith("Surf")), "Surf comes with the Soul Badge, not a level");
-  assert.ok(!events[0].unlocks.some((x) => x.startsWith("Super Rod")));
+  assert.ok(events[0].unlocks.some((x) => x.startsWith("Super Rod")));
   assert.ok(events[1].unlocks.some((x) => x.includes("Evolved")));
   assert.ok(events[1].unlocks.some((x) => x.includes("Leech Seed")));
   assert.deepEqual(events[2].unlocks, []);

@@ -2026,6 +2026,9 @@ button:focus-visible {
   font-size: 0.8rem;
   color: var(--muted);
 }
+.legendary-heading small {
+  display: block;
+}
 .research-actions {
   display: flex;
   flex-wrap: wrap;
@@ -8557,6 +8560,8 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
 /* Trainers at a location */
 .trainer-battles { margin: 18px 0 8px; }
 .trainer-battles > .section-title-row { margin-bottom: 12px; }
+.gym-run-status { margin-bottom: 12px; }
+.gym-run-status p { margin: 8px 0 12px; }
 .trainer-battles h2 { margin: 0 0 4px; font-size: 1.1rem; }
 .trainer-battles > p { margin: 0 0 10px; font-size: 0.82rem; }
 .trainer-battles ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -12763,3 +12768,32 @@ html body .location-hunt-fact .location-hunt-toggle {
 .hunt-summary-list li { display: flex; align-items: center; gap: 8px; padding-block: 5px; }
 .hunt-summary-list li > span { flex: 1; min-width: 0; }
 .hunt-summary > .btn { flex: none; }
+
+.location-gift { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-block: 16px; }
+.location-gift > div { flex: 1 1 160px; min-width: 0; }
+.location-gift h2, .location-gift p { margin: 0 0 6px; }
+
+.trainer-unlocks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.trainer-unlocks li { display: grid; gap: 4px; padding: 12px; border-radius: 16px; background: var(--surface); }
+.trainer-unlocks li span, .trainer-unlocks li small { color: var(--muted); }
+
+/* Away is a presentation state: selection, details and storage movement still work. */
+html body .storage-board .is-away > .sprite,
+html body .home-party-sprites > .is-away .home-party-circle { filter: grayscale(1); opacity: .5; }
+.idle-picker-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.idle-picker-fit { white-space: nowrap; font-weight: 700; }
+.idle-picker-types { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.idle-picker-types .type { font-size: .65rem; padding: 2px 7px; }
+.idle-picker-hp { display: block; height: 5px; width: 100%; max-width: 190px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 3px; }
+.idle-picker-hp i { display: block; height: 100%; background: #52bc72; }
+.idle-picker-hp[data-tone="yellow"] i { background: #e5b83e; }
+.idle-picker-hp[data-tone="red"] i { background: #e5484d; }
+
+.area-quests { display: grid; gap: 10px; margin-top: 18px; }
+.area-quest { display: grid; gap: 10px; }
+.area-quest-heading { display: flex; align-items: center; gap: 10px; }
+.area-quest-heading h3, .area-quest p { margin: 0; }
+.area-quest-heading strong { color: var(--accent); font-size: .85rem; }
+.area-quest-progress { display: flex; align-items: center; gap: 10px; }
+.area-quest-progress progress { flex: 1; min-width: 0; }
+.area-quest-progress span { font-variant-numeric: tabular-nums; }

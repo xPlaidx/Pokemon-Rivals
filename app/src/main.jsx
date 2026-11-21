@@ -287,6 +287,7 @@ function App() {
   const [tabReset, setTabReset] = useState(0);
   // Last page seen in each bottom tab, restored when the user comes back to it.
   const tabMemory = useRef({});
+  const expeditionNavigation = useRef({});
   const [pokemonBack, setPokemonBack] = useState("collection");
   const [sound, setSound] = useState(battleAudioEnabled);
   const [haptic, setHaptic] = useState(hapticLevel);
@@ -1448,7 +1449,7 @@ function App() {
         variant="primary"
         className="party-transfer"
         disabled={
-          busy ||
+          busy || p.gymRun?.active ||
           (p.teamIds.includes(chosen.id) ? team.length <= 1 : team.length >= 6)
         }
         onClick={() =>
@@ -1462,7 +1463,9 @@ function App() {
       {side}
       </div>
       <p className="transfer-note">
-        {p.teamIds.includes(chosen.id) && team.length <= 1
+        {p.gymRun?.active
+            ? "Your party is locked until you finish or leave the Gym run."
+            : p.teamIds.includes(chosen.id) && team.length <= 1
             ? "Keep at least one Pokémon in your party."
             : !p.teamIds.includes(chosen.id) && team.length >= 6
               ? "Party full. Move a party member to the box first."
@@ -1524,6 +1527,7 @@ function App() {
       resetLocalProgress();
       rememberEmail("");
       tabMemory.current = {};
+      expeditionNavigation.current = {};
       lock.current = false;
       await exitSession();
     } catch (err) {
@@ -1923,9 +1927,11 @@ function App() {
       setP(await api("locations/seen", { id }));
     } catch {}
   }
-  async function leagueAction(path) {
+  async function leagueAction(path, onSuccess) {
     await run(async () => {
       setP(await api(path, {}));
+      if (path === "gym/abandon") { setLastExpeditionArea(null); tabMemory.current.explore = null; }
+      onSuccess?.();
     });
   }
   async function startTrainer(id, areaId) {
@@ -2575,6 +2581,7 @@ function App() {
                       // Nothing from a guest or simulated game comes over: a new account starts clean.
                       if (fresh) resetLocalProgress();
                       tabMemory.current = {};
+                      expeditionNavigation.current = {};
                       setLastExpeditionArea(null);
                       saveToken(newToken);
                       if (email) rememberEmail(email);
@@ -3019,8 +3026,8 @@ function App() {
                           }
                           onError={notify}
                           onRelease={(ids, done) => setReleaseAsk({ ids, done })}
-                          busy={busy || (!!activeBattle && !activeBattle.ended)}
-                          lockNote={activeBattle && !activeBattle.ended ? "Finish your battle to move or release Pokémon." : null}
+                          busy={busy || !!p.gymRun?.active || (!!activeBattle && !activeBattle.ended)}
+                          lockNote={p.gymRun?.active ? "Your party is locked until you finish or leave the Gym run." : activeBattle && !activeBattle.ended ? "Finish your battle to move or release Pokémon." : null}
                         />
                       ) : (
                         <div className="pokemon-list">
@@ -3121,13 +3128,15 @@ function App() {
                                       })()}
                                       <small>
                                         {hp} / {maxhp} HP
-                                        {downNow
+                                        {k?.recoveryHeld
+                                          ? " · Recovery paused"
+                                          : downNow
                                           ? ` · Revived in ${minutesText(k?.downMs > 0 ? k.downMs : 30 * 60000)}`
                                           : k?.fullInMs > 0
                                             ? ` · Fully healed in ${minutesText(k.fullInMs)}`
                                             : ""}
                                         {!live && k?.status
-                                          ? ` · ${STATUS_NAMES[k.status] || k.status} for ${minutesText(k.statusMs)}`
+                                          ? ` · ${STATUS_NAMES[k.status] || k.status}${k.recoveryHeld ? "" : ` for ${minutesText(k.statusMs)}`}`
                                           : ""}
                                       </small>
                                     </>
@@ -3335,7 +3344,20 @@ function App() {
                   onHuntMode={toggleHuntMode}
                   onHuntIntro={() => setHuntIntro(true)}
                   onTrainer={startTrainer}
+                  onAreaQuest={id => run(async () => {
+                    const result = await api("area-quests/claim", { id });
+                    setP(result.player);
+                    showRewards(p, result.player, result.title, result.lines, null, result.pokemon ? [{ species: result.pokemon.species, shiny: result.pokemon.shiny }] : []);
+                  })}
+                  onGift={id => run(async () => {
+                    const result = await api("gifts/claim", { id });
+                    setP(result.player);
+                    showRewards(p, result.player, `${result.pokemon.species} received`, ["The gift Pokémon is waiting in your Collection."], null, [{ species: result.pokemon.species, shiny: result.pokemon.shiny }]);
+                  })}
                   onLeague={leagueAction}
+                  onBag={() => {
+                    setBagReturn("explore"); setBagPokemon(null); setBagCategory("Battle"); setPage("items");
+                  }}
                   onSeen={markSeen}
                   battleActive={!!activeBattle && !activeBattle.ended}
                   onIdle={requestIdle}
@@ -3352,6 +3374,7 @@ function App() {
                       setP(d.player);
                     })
                   }
+                  navigationMemory={expeditionNavigation.current}
                   initialArea={lastExpeditionArea || tabMemory.current.explore || null}
                   onPosition={(pos) => {
                     tabMemory.current.explore = pos.region ? pos : null;
@@ -3493,7 +3516,7 @@ function App() {
                                         have = growth?.after?.badges?.length || 0;
                                       if (have <= had) return null;
                                       const badge = BADGES.find((b) => b.id === growth.after.badges.at(-1)),
-                                        opened = areasUnlockedBetween(had, have).filter((a) => a.tables.length || /gym|league/.test(a.id));
+                                        opened = areasUnlockedBetween(growth.before, growth.after).filter((a) => a.tables.length || /gym|league/.test(a.id));
                                       return (
                                         <section className="badge-earned" aria-label="Badge earned">
                                           <Celebrate kind="badge" />
@@ -4634,7 +4657,7 @@ function App() {
                 // scrolls to the top: rebuilding it for nothing showed as a flash (Expeditions did this on every tap).
                 const atRoot = id === "explore" && !tabMemory.current.explore && !lastExpeditionArea;
                 delete tabMemory.current[id];
-                if (id === "explore") setLastExpeditionArea(null);
+                if (id === "explore") { setLastExpeditionArea(null); expeditionNavigation.current = {}; }
                 if (!atRoot) setTabReset((value) => value + 1);
                 window.scrollTo({ top: 0, behavior: "smooth" });
                 return;

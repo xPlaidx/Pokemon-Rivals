@@ -261,6 +261,7 @@ export default function ResearchJournal({
                   <div>
                     <h2>{l.species}</h2>
                     <p>{l.title}</p>
+                    {l.region && <small>{l.region === "johto" ? "Johto" : "Hoenn"}{l.eventOnly ? " · Rivals event research" : ""}</small>}
                     <small>
                       {l.location} · Lv. {l.level}
                     </small>

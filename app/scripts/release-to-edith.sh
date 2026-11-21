@@ -235,7 +235,7 @@ if [ -z "$RESUME" ]; then
       else
         git -C "$REPO" commit -q -m "Source and docs for $LABEL
 
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+Co-Authored-By: Codex <noreply@openai.com>"
         note "Committed the release source locally (not pushed yet)."
       fi
     fi

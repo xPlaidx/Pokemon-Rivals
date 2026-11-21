@@ -19,7 +19,7 @@ export function tradeBlock(p, id) {
   const away = new Set([...(p.idleExpedition?.team || []).map((x) => x.id), ...(p.idleExpedition?.away || [])]);
   if (away.has(id)) return "That Pokémon is on an idle expedition.";
   if (daycareIds(p).includes(id)) return "Take it back from the Day Care first.";
-  if (p.leagueRun?.active && p.teamIds?.includes(id)) return "Finish or end your League run first.";
+  if ((p.gymRun?.active || p.leagueRun?.active) && p.teamIds?.includes(id)) return "Finish or leave your Gym or League run first.";
   if (p.party.length <= 1) return "You can't trade your only Pokémon.";
   if (p.teamIds?.includes(id) && p.teamIds.length <= 1) return "Keep at least one Pokémon in your party.";
   return null;
