@@ -934,6 +934,110 @@ GitHub: https://github.com/xPlaidx/Pokemon-Rivals/releases/tag/v1.0.16
 OTA: https://edith.tailfa5a02.ts.net:10000/install
 
 
+## Local Items navigation and Collection filters, November 21, 2026
+
+Reviewed latest published 1.0.16 (216) and implemented the requested UI changes. Third icon-only tab is Items with matching Bag header/tab glyphs, default Bag screen, and Bag/Pokémart segmented controls using the My Pokémon pattern. Removed My Pokémon's Bag shortcut; retained recipient-aware detail Item and Home/location return paths. Retained the existing shop-front glyph for Pokémart sub-tab and Home shop controls. Collection name/species/nickname search and favorite-star filter are shared by storage, idle picker, Day Care, held-item recipients, consumable recipients, trading, Oak research and Shiny Chain. Storage searches all boxes without changing saved slot indices; bulk-release selections clear when filters change, and selection/transfer restrictions remain. New chips are upper-right on Journal/goal, Oak project and location cards with content clearance.
+
+Verification: production web build/Capacitor sync passed; all 618 engine/API regressions passed. Seven focused production-browser scenarios passed, including cross-box nickname/species/favorite filtering, exact-index transfer, recipient cancellation, Day Care/idle pickers, zero Guest API calls and New-chip clearance at 320/393/852px. Settled Items screenshots checked. Build iOS Apps/XcodeBuildMCP final iPhone 18 Pro Simulator build/install/launch passed; all 3,870 production web files matched the Simulator app. Native accessibility exposes no actionable web buttons, so native feature interactions and physical-device behavior are not claimed. Simulator retains Version 1.0.16; no version bump, signed IPA/archive, GitHub/OTA publication, backend deployment or existing-server restart. Published release remains 1.0.16 (216). Isolated build: /private/tmp/rivals-items-20261121, Simulator product: /private/tmp/rivals-items-sim. Source originals, patch, hashes, tests and screenshots: work/items-collection-20261121/.
+
+
+## Local Game Order section ranges, November 21, 2026
+
+Changed every Kanto/Johto/Hoenn dropdown heading to its actual first destination → last destination, rather than naming the previous Gym. Example: Route 3 → Cerulean Gym. Single-stop sections show only their destination (Saffron Gym, Olivine Gym, Cerulean Cave); League/post-game sections also name their actual contents. Audited all 192 locations against existing access requirements: moved Johto Whirl Islands to the post-Glacier/pre-Blackthorn leg and Hoenn Route 111 desert to the post-Heat/pre-Petalburg leg. Access rules and optional/nonlinear Gym progression remain unchanged. Route 3 is verified locked with no badges and accessible with Boulder.
+
+Validation: 19 journey/progression tests passed, including all-region exact coverage/ordering/non-mutation, title ranges, every chapter's badge eligibility and Route 3 gating. Source-preview browser check verified all three regions' headings, 320/393/852px layout fit and zero Guest API calls; screenshots reviewed. Source-only change; no new production build, Capacitor sync, Simulator build, IPA, version bump or publication/deployment for this follow-up. Previous Items/filter changes are preserved. Evidence/backups: work/game-order-sections-20261121/.
+
+
+## Local EV-pill centering, November 21, 2026
+
+Centered the wild EV pill over the visible enemy HP card rather than left-aligning it or centering on the wider transparent canvas. Uses each HUD skin’s own visible-card midpoint; label text centers and wraps within card width. Added a HUD-theme data attribute to the shared Health wrapper. Only src/BattleStage.jsx and src/atlas.css changed.
+
+Verified actual rendered canvas pixels against the pill center for Emerald and Johto at 320×640, 393×852 and 852×393; all six errors below 0.015 CSS px, pill clears the card and remains in viewport. All 24 existing status/theme/side pixel checks also pass, preserving HP/EXP bars; no browser errors. Screenshots reviewed. Source-only follow-up, no new build/sync, IPA, version bump, publication or backend deployment. Prior Items/Collection/Game Order work preserved. Originals, patch, hashes and visual evidence: work/ev-pill-center-20261121/.
+
+
+## Local expedition Collection fit-label refinement, November 21, 2026
+
+Only the Expedition Party → Collection grid now displays Good/Great, replacing Good Fit/Great Fit. Pills stay on one line in an absolute bottom footer; every tile reserves the same footer space, keeping sprite/level positions identical for Good, Great and untagged Pokémon. Tile height stays 90px. Party-list fit text and other screens retain full wording, and accessible labels still describe Good Fit/Great Fit.
+
+Source-preview check passed at 320×740, 393×852 and 852×393: Good/Great text, selected state, matching sprite/level baselines within 1px, pill clearance, no horizontal overflow, no browser errors and zero Guest API calls. Screenshot reviewed. Only src/IdlePokemonPicker.jsx and src/atlas.css changed; previous work preserved. No new production build/sync, Simulator build, IPA, version bump or publication/deployment. Originals, patch, hashes and visual evidence: work/fit-labels-20261121/.
+
+
+## Local trainer-card Pokédex progress, November 21, 2026
+
+Own Trainer ID and friends’ trainer cards now label the former Pokémon owned statistic Pokédex and show unique permanently caught species / cumulative National Dex scope: 151 with Kanto only, 251 once Johto opens, 386 once Hoenn opens. Scope follows the card subject’s actual regionsOpen, independently of the viewer/current location. Counts deduplicate and exclude unseen/future-scope/invalid IDs, retain released/evolved history, and only fall back to unique owned species for legacy saves lacking caught records (pending placeholder starter excluded). Shared pure summary: shared/trainer-pokedex.js.
+
+The friends API now supplies card.pokedex:{caught,total} from the friend’s save, retaining card.pokemon for older clients. Only aggregate counts are exposed. New clients show an unavailable dash with older backends that lack the summary, rather than misrepresenting duplicate ownership as Dex progress. Matching backend deployment is REQUIRED for live friends’ new counts; no backend was deployed or restarted.
+
+Validation: all four focused helper/friends account-server tests passed, including an actual 260-duplicate account, 151/251/386 unlocks and compatibility fields. Own Trainer ID UI checked for 52/151→53/251→54/386; actual FriendsPanel card checked for all three scopes, missing-summary fallback, 320/393/852px fit and no browser errors. Guest own-card flow made zero game API calls. Screenshots reviewed. Source-only update: no production build/Capacitor sync, Simulator build, signed IPA, version bump, GitHub/OTA publication or backend deployment. Previous pending work preserved. Originals, patch, hashes and evidence: work/trainer-pokedex-20261121/.
+
+
+## Local Oak Collection research and collapsible fieldwork, November 21, 2026
+
+Field quests are now one native collapsible list, closed by default, after all Research projects. Existing four field quests retain their locations, guards and claim behavior. Oak Pokémon Research opens a dedicated Collection box picker rather than a species dropdown: actual saved boxes/names/positions, multi-select up to the existing 100-release limit, cross-box search and favorite filter. Party/Day Care Pokémon are excluded; favorites and busy/away Pokémon remain protected. Draft selection/cancel makes no save change. Applied selections show the exact Pokémon count, total candies and per-evolution-family breakdown, then reuse the existing permanent-release confirmation. Successful release clears selection; Keep retains it.
+
+User confirmed 1 Pokémon → 1 family candy. New Guest/Simulated/account gameplay uses that rule; existing candy stocks and 4-EV-per-candy spending are preserved. Shared preview matches authoritative family accounting. Guest/account player responses advertise researchCandyRate; older account servers safely display their known 3-candy rate until updated, rather than promising the new rate prematurely. Actual server awards never trust a client-visible override. Matching backend deployment is REQUIRED for online 1:1 rewards; no backend was deployed or restarted.
+
+Validation: all 626 engine/API tests passed, including actual Guest/account release, existing-stock preservation, once-only credit, inventory conservation, batch atomicity and field claims. Four focused source-preview browser scenarios passed, plus dark-mode and final modal checks: fieldwork ordering/collapse, actual box positions/search/favorites, cross-box multi-select/family preview, 320/393/852px layout fit, Keep/cancel/no mutation, final 1:1 release/held-item return/reload and zero Guest API calls. Screenshots reviewed. Updated existing Oak/fieldwork UI regressions. Source only: no new production build/Capacitor sync, Simulator build, signed IPA, version bump, GitHub/OTA publication or backend deployment. Previous pending work preserved. Originals, patch, hashes and evidence: work/oak-collection-fieldwork-20261121/.
+
+
+## Pokémon Stats candy popup, November 21, 2026
+
+Replaced the inline family-candy panel beneath Stats with a compact candy-sprite button at the right of the Stats heading, labeled Candies with the current family balance (including zero). It opens the existing EV stat/quantity controls in a dismissible dialog; balance updates after spending. Retained family sharing, server/Guest authoritative spending, 4 EVs per candy, stat/total caps and activity guards. Close, Escape and outside tap return to the same Pokémon without spending.
+
+Validation: two focused browser scenarios passed: research release then candy use and reload persistence; Stats/button center alignment at 320/393/852px, dismiss-without-spending, zero balance and disabled use, no Guest network calls or page errors. Screenshots reviewed. Source only; no production build, IPA or deployment. Evidence and originals: work/candy-popup-20261121/.
+
+
+## Tester-only Beta update branch, November 21, 2026
+
+Settings now includes App updates > Update branch (Main default, Beta). User explicitly chose testers only. Beta requires an invitation code verified by the server before activation; the app persists a signed 30-day feed token, not the raw code. Choice survives reload and changes no save/install. Code rotation/removal revokes saved feed access; expired/revoked tokens return the app to Main. Main/Beta Later/view cooldowns are independent; in-flight old-branch responses cannot offer the wrong build. Update prompts identify the branch and distinguish an empty feed from a current build. Existing Main keys, URLs, feed fallback and build-number comparison remain compatible.
+
+Server: RIVALS_BETA_CODE is a separate tester code; protected /app-update/beta/ios.json, POST /app-update/beta/access, /install/beta. Beta artifacts live in releases/beta/<build>, with independent latest-beta/previous-beta pointers. Main install codes/tokens cannot access Beta artifacts or staged builds; download links remain build-scoped, short-lived and rate limited. Beta page hides release metadata until code authorization. Main has no Beta fallback and Beta has no Main fallback. Both branches retain the same game backend, bundle ID, profile and player saves; globally increasing build numbers are required to return from newer Beta to Main without downgrading.
+
+Publishing: low-level publisher and rollback accept --channel beta, validate channel values, keep listings independent, block conflicting IPA bytes for a reused build across either branch and permit identical tested IPA promotion to Main. Complete release script requires the matching local main/beta Git branch, pushes only that branch, uses v<version>-beta.<build> tags, marks Beta GitHub releases prerelease/latest=false, verifies the protected Beta feed and rejects cross-channel resume. Beta Keychain service is Rivals Edith Beta (account rivals-ota); existing Main service is unchanged. Documentation includes setup, release and promotion procedures. No remote beta branch was created or pushed.
+
+Verification: full 627-test engine/account/server suite passed before the final publisher guard extraction; final 8 focused update/OTA tests passed, including a new publisher identity/promotion guard test. Two actual-app browser scenarios passed: wrong/valid tester code, no Beta check before authorization, persisted selection, matching Beta installer, manual Main checks, 320/393/852px layout fit, empty feed, revoked access and delayed old-branch response. No browser errors or player API calls (existing anonymous health probe mocked separately). Screenshot reviewed; Node and shell syntax checks passed. No signed Beta IPA or actual GitHub/Edith release flow was executed. Source only: no production compilation, Capacitor sync, Simulator claim, IPA, version bump, deployment, server restart, remote branch creation or publication. Requires a future app build, updated backend deployment, separate server RIVALS_BETA_CODE and local beta release checkout/Keychain setup before live use. Existing pending work preserved. Originals, patch, hashes, logs and screenshot: work/beta-update-channel-20261121/.
+
+
 ## Version 1.0.17 (217), verified IPA awaiting authorized publication, November 21, 2026
 
 User authorized all pending source changes plus 1 release → 2 family candies, IPA, GitHub and OTA. Shared rule, Guest/account responses, previews and tests updated; previous candy stock preserved. Details in docs/RELEASE-1.0.17.md. 628 engine/account/server tests passed in working source and clean snapshot; Simulator build/install/launch and version screenshot passed. Signed four-device Ad Hoc IPA independently extracted and verified; 3,870 web files match final source rebuild and Simulator. No physical-device claim. Publication and server package evidence will be recorded after completion.
+
+
+## Published Version 1.0.17 (217), November 21, 2026
+
+Published Main GitHub and Edith OTA, source 3406602fdcedb5e526724216aa90f6d6dc8b9369. Same signed IPA SHA-256 37512d53dfeacc307a6919d152c21784b15e68802d63f89be555184e7dc22886, 45,844,584 bytes. Ships Items/Bag/Pokémart navigation, shared Collection search/favorites, New chip placement, Game Order section corrections, centered EV pill and Good/Great grid alignment, trainer Pokédex counts, Collection batch Oak research, collapsed Field quests, Stats candy popup and tester-only Beta channel support. Latest reward is 1 released Pokémon → 2 family candies, preserving existing stock.
+
+All 628 engine/account/server tests passed in working source and clean release snapshot. Nineteen production browser test cases passed across full/focused runs after updating two outdated UI expectations; Friends card harness and two Beta-channel cases passed in correctly configured source previews. No app runtime changes were required by browser verification. Final working-source rebuild exactly matches all 3,870 web files in signed IPA and Simulator. iPhone 18 Pro build/install/launch and Version 1.0.17 screenshot verified. No physical-device gameplay claim. Independently extracted deep/strict signature, clean single Payload/App.app root, arm64 and four-device provisioning verified. 4,546 tracked release input files compared with release snapshot, excluding 145 historical duplicate generated Capacitor configs per sync-excludes.
+
+Publication initially stopped after source/tag push due to Bash 3.2 empty-array expansion; resumed successfully with same original IPA after a two-line portability fix. Fix separately committed/pushed to Main as 3f09397; release tag/source remains 3406602. Publisher verified staged manifest/full HTTPS IPA before activating build 217; live feed confirmed and GitHub release published.
+
+Backend NOT deployed or restarted. Matching manual server ZIP REQUIRED for online two-candy rewards, friends’ Pokédex counts and Beta endpoints, SHA-256 883d68d6b3d60792c43bbc9b944ea079a1b340ac3d19003c55026fec4474c384. Beta also needs RIVALS_BETA_CODE, future beta release checkout/Keychain setup and a Beta publication; no Beta IPA or branch was published. Automatic approval review rejected attaching the server ZIP to GitHub as a separately unauthorized server-package payload; delivered locally instead, with no retry.
+
+Deliverables in continuation/outputs and task outputs. Release/archive source: /Users/jaredarmstrong/Documents/Codex/2026-11-21/what-is-left/work/releases/1.0.17-b217-20261121-124726-dryrun. Evidence work/release-1.0.17 in the task and project. Next new build 1.0.18 (218), check releases first.
+
+GitHub: https://github.com/xPlaidx/Pokemon-Rivals/releases/tag/v1.0.17
+OTA: https://edith.tailfa5a02.ts.net:10000/install
+
+
+## Local Pokémon identity alignment and pager artwork, November 21, 2026
+
+Fixed gender alignment in text by making the shared SVG inline-compatible and optically aligning Party/catch headers. Pokémon detail identity marks now share a nonshrinking row anchored to the first name line, preventing gender/egg/Pokérus marks from centering between wrapped nickname lines. Previous/next buttons now use 36px FitSprite artwork with 2px internal padding, preserving normal/shiny appearance; the button height stays 44px, with sprites fully inside. Existing ordering, wraparound, selection and save logic unchanged.
+
+Browser-only verification: male/female names, a 12-character wrapping nickname, egg marker, normal/shiny neighbor art and both navigation directions checked at 320×740, 393×852 and 852×393. First-line alignment and all sprite/button bounds passed; zero browser errors or Guest API requests. Screenshots reviewed. User-provided Desktop image paths were unavailable, so verification used the actual current UI. No Simulator, production build/sync, IPA, version bump, GitHub/OTA publication or backend deployment. Source-only, pending next requested release. Evidence/originals/patch: work/detail-polish-20261121/.
+
+
+## Local Elite Four level 32, current PP, Hunt reliability and Items wallet, November 21, 2026
+
+League entry now requires Trainer Lv. 32 consistently in Kanto/Johto/Hoenn via shared LEAGUE_TRAINER_LEVEL; eight badges, previous rival/Victory Road wins, team and ticket guards remain. Removes the accidental entry requirement from taking the maximum of Elite/Champion metadata (36 for Kanto).
+
+Known moves in Pokémon details show current/max PP, including zero PP and earned PP Ups. Available/unlearned moves retain base PP. About/hold inspection shows the same current/max values. Added a shared current-moves presentation helper; conditionLater now advances PP alongside HP, respecting faint recovery delays and recoveryHeld (Gym/League/away holds) without mutating saved conditions. Detail Moves panel uses the existing app clock.
+
+Items Bag, recipient and item-action headers now use the same WalletPills as Pokémart, showing Pokédollars and tickets on either sub-tab.
+
+Hunt investigation found that run() silently discarded actions while locked and swallowed failed next-encounter requests, after which huntNext() turned Hunt off when no battle started. Added opt-in wait/results to run(), a single-flight continuation guard and a persistent Hunt paused card with Retry encounter/End Hunt; request errors no longer silently finish the session. A reload between battles restores a paused Hunt, and automatic win/catch effects respect the pause until Retry. Manual stop, loss and shiny handling remain. Ending a session also clears paused UI.
+
+Move handlers already submit touch on release, with no intentional input delay. Added immediate Resolving turn… dialogue while the authoritative action runs, restoring the choice prompt on failure. Did not change authoritative turn order or animation timing. Browser timing check deliberately delayed responses by 500ms and verified immediate feedback before result animation; this is not a production-network latency claim.
+
+Browser-only verification passed: all-region Lv.31 blocked/Lv.32 ready boundaries; exhausted Psychic 0/12 with one PP Up and Recover 7/20, known-move About popup, passive PP recovery/held PP; Bag/Pokémart wallets at 320×740, 393×852 and 852×393; real app with mocked account transport backed by the game engine, injected 503 continuation failure, Hunt remaining on, Retry, another auto-continuation win and exactly four expedition requests; paused reload remaining stable until Retry. Zero browser page errors. Settled Items and Hunt pause screenshots reviewed. Earlier fixture runs were corrected for region-specific badges, GET/null transport handling and team level caps; passing evidence is rivals-followup-verified-browser.log and rivals-followup-hunt-final.log.
+
+Source-only update, pending the next requested IPA. No Simulator, production build/Capacitor sync, signed IPA, version bump, GitHub/OTA publication, backend deployment or server restart. Online League gate needs the matching backend when released. Prior gender/pager changes preserved. Originals, patch, hashes and browser evidence: work/gameplay-followup-20261121/.

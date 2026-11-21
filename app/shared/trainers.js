@@ -139,6 +139,7 @@ export const trainerDef = (id) => byId.get(id) || null;
 export const leagueSteps = rivalSteps.filter(isLeague);
 export const leagueStepsOf = (region = "kanto") => rivalStepsOf(region).filter(isLeague);
 export const LEAGUE_TICKET_COST = 1;
+export const LEAGUE_TRAINER_LEVEL = 32;
 // Whether a region's Champion is beaten: Kanto's on the rival record, later regions' on `regionChampions` too.
 const leagueDone = (p, region = "kanto") =>
   readTrainerBattles(p).rival.done.includes(CHAMPION_ID[region]) || (region !== "kanto" && !!p?.regionChampions?.includes(region));
@@ -163,7 +164,7 @@ export function leagueBlocked(p, region = leagueRegion(p)) {
   if (p.idleExpedition) return "Finish your idle expedition first.";
   const sim = !!p.simulated;
   if (!sim) {
-    const need = Math.max(...leagueStepsOf(region).map((d) => d.minTrainerLevel || 0));
+    const need = LEAGUE_TRAINER_LEVEL;
     if (badgeCountIn(p, region) < 8) return "Earn all 8 Gym badges first.";
     if (trainerLevel(p) < need) return `Reach Trainer Lv. ${need} to start a League run.`;
   }

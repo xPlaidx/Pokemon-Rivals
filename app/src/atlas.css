@@ -5060,13 +5060,18 @@ main.swipe-page,
   width: 28px;
   height: 28px;
 }
+/* Inline descriptions keep their text baseline; flex identity rows use optical centering. */
 .gender-icon {
   width: 0.85em;
   height: 0.85em;
-  display: block;
+  display: inline-block;
+  vertical-align: -0.12em;
   align-self: center;
   margin: 0;
   font-size: 1em;
+}
+:is(.pokemon-name > strong, .values-hero h2, .catch-summary h2) > .gender-icon {
+  transform: translateY(-0.05em);
 }
 
 /* Liquid Glass controls materials only. Gesture springs and motion are shared. */
@@ -12336,7 +12341,22 @@ button.dex-caught-badge.is-shiny.active svg { color: #1b1200; stroke: #1b1200; }
 
 /* Previous / next Pokémon on the details page */
 .detail-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.detail-pager .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 14px; }
+.detail-pager .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; min-height: 44px; padding: 0 10px; border-radius: 14px; }
+.detail-pager .btn > .fit-sprite { width: 36px; height: 36px; flex: none; overflow: hidden; }
+.detail-pager .btn > svg:not(.sprite) { flex: none; }
+/* Keep identity marks beside the first name line when a nickname wraps. */
+.values-hero h2 > .pokemon-identity-marks {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  flex: none;
+  gap: 0.35em;
+  margin-top: 0.125em;
+  line-height: 1;
+}
+.pokemon-identity-marks:empty { display: none; }
+.pokemon-identity-marks > .gender-icon { margin: 0; transform: none; }
+.pokemon-identity-marks > .egg-provenance { margin: 0; }
 
 /* Release notes (What's changed and Update available): a hero header, then notes with a topic icon, a headline and detail */
 .rn-panel { position: relative; text-align: left; }

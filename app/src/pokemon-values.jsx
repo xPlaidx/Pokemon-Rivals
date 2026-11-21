@@ -84,39 +84,41 @@ export function PokemonValues({
             ) : (
               c.nickname || speciesLabel(c.species, true)
             )}{" "}
-            <GenderIcon gender={c.gender} />{c.hatched && <EggMark />}
-            {c.pokerus && (
-              <svg
-                className="pokerus-symbol"
-                role="img"
-                viewBox="0 0 24 24"
-                width="18"
-                height="18"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                aria-label={
-                  pokerusActive
-                    ? "Pokérus: infected, double EVs"
-                    : "Pokérus: cured, still double EVs"
-                }
-              >
-                <title>
-                  {pokerusActive
-                    ? "Pokérus: infected, double EVs"
-                    : "Pokérus: cured, still double EVs"}
-                </title>
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="5"
-                  fill="currentColor"
-                  stroke="none"
-                />
-                <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
-              </svg>
-            )}
+            <span className="pokemon-identity-marks">
+              <GenderIcon gender={c.gender} />{c.hatched && <EggMark />}
+              {c.pokerus && (
+                <svg
+                  className="pokerus-symbol"
+                  role="img"
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  aria-label={
+                    pokerusActive
+                      ? "Pokérus: infected, double EVs"
+                      : "Pokérus: cured, still double EVs"
+                  }
+                >
+                  <title>
+                    {pokerusActive
+                      ? "Pokérus: infected, double EVs"
+                      : "Pokérus: cured, still double EVs"}
+                  </title>
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="5"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+                  <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
+                </svg>
+              )}
+            </span>
           </h2>
           {c.nickname && (
             <p className="species-name">{speciesLabel(c.species, true)}</p>

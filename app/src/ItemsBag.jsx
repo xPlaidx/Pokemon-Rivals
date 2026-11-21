@@ -1,3 +1,4 @@
+import { WalletPills } from "./PokeMart";
 import CollectionFilters, { useCollectionFilters, CollectionEmpty } from "./CollectionFilters";
 import { itemAvailable } from "../shared/region-content.js";
 import { readFavorites, onFavoritesChange, favoriteRank } from "./bag-favorites";
@@ -484,7 +485,7 @@ export default function ItemsBag({
       gestureKey={action}
       className="items-bag"
     >
-      <header className="subpage-heading">
+      <header className="subpage-heading wallet-heading">
         {(action || back) && <BackButton
           label={
             action ? "Back to Bag" : recipient ? "Back to Pokémon" : backLabel
@@ -495,6 +496,7 @@ export default function ItemsBag({
           <Icon name="bag" size={26} />
           Items
         </h1>
+        <WalletPills player={p} />
         {onShop && !navigation && (
           <button
             type="button"

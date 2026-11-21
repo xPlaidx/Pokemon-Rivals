@@ -515,6 +515,8 @@ function App() {
     }),
     huntSession = useRef(null),
     [huntSummary, setHuntSummary] = useState(null),
+    [huntRetry, setHuntRetry] = useState(null),
+    huntNextPending = useRef(false),
     lastExplore = useRef(null),
     huntStarted = useRef(false),
     huntAfterCatch = useRef(false),
@@ -568,8 +570,13 @@ function App() {
       setLastExpeditionArea({ areaId, region: areaFor(areaId)?.region || "kanto" });
     }
     if (huntSession.current?.current?.settled && !p?.encounter && !huntSession.current.finished) {
-      saveHuntSession({ ...huntSession.current, finished: true });
-      setHuntMode(false);
+      if (huntMode && !huntSession.current.stopping) {
+        setHuntRetry("Your previous battle is complete. Continue when you are ready.");
+        setPage("battle");
+      } else {
+        saveHuntSession({ ...huntSession.current, finished: true });
+        setHuntMode(false);
+      }
     }
     setHuntSummary(huntSession.current?.finished ? huntSession.current : null);
   }, [huntStorageKey]);
@@ -590,8 +597,9 @@ function App() {
   }
   function endHuntSession() {
     const session = huntSession.current;
-    if (!session?.records.length) return;
+    setHuntRetry(null);
     setHuntMode(false);
+    if (!session?.records.length) return;
     const finished = { ...huntSession.current, finished: true };
     saveHuntSession(finished);
     setHuntSummary(finished);
@@ -614,10 +622,10 @@ function App() {
   }, [busy, presenting, moveLearned, battleLearnedQueue]);
   const pendingBattleMoves = !!p?.party.some((mon) => mon.pendingMoves?.length);
   useEffect(() => {
-    if (!growth?.hunt || busy || presenting || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || huntSummary) return;
+    if (!growth?.hunt || busy || presenting || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || huntSummary || huntRetry) return;
     if (huntMode && !huntSession.current?.stopping) huntAdvanceCatch();
     else endHuntSession();
-  }, [growth, busy, presenting, pendingBattleMoves, moveLearned, battleLearnedQueue.length, huntMode, huntSummary, p?.evolutionEvents?.length]);
+  }, [growth, busy, presenting, pendingBattleMoves, moveLearned, battleLearnedQueue.length, huntMode, huntSummary, huntRetry, p?.evolutionEvents?.length]);
 
   function claimReadyQuests() {
     return run(async () => {
@@ -996,17 +1004,22 @@ function App() {
     }
     return d;
   }
-  async function run(fn) {
-    if (lock.current) return;
+  async function run(fn, { wait = false, reportError = true } = {}) {
+    if (wait) {
+      for (let n = 0; lock.current && n < 200; n++) await new Promise((r) => setTimeout(r, 25));
+    }
+    if (lock.current) return { ok: false, error: "Another action is still saving. Try again in a moment." };
     lock.current = true;
     setBusy(true);
     try {
       await fn();
+      return { ok: true };
     } catch (e) {
-      notify(
+      if (reportError) notify(
         e.message || "Connection lost. Check the server and try again.",
         true,
       );
+      return { ok: false, error: e.message || "Connection lost. Try again." };
     } finally {
       lock.current = false;
       setBusy(false);
@@ -1723,7 +1736,7 @@ function App() {
       if (!growth?.capture) setBattleResult(null);
       return;
     }
-    if (page !== "battle" || busy || presenting || resultShown.current || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || huntSummary) return;
+    if (page !== "battle" || busy || presenting || resultShown.current || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || huntSummary || huntRetry) return;
     const timer = setTimeout(
       () => {
         if (huntSession.current && !huntSession.current.finished && battle?.kind === "wild" && !friendBattle && !growth?.capture) {
@@ -1783,6 +1796,7 @@ function App() {
     battleLearnedQueue.length,
     p?.evolutionEvents?.length,
     huntSummary,
+    huntRetry,
   ]);
   useLayoutEffect(() => {
     if (!battleResult) return;
@@ -1879,24 +1893,24 @@ function App() {
     });
   }
   async function huntNext() {
+    // Multiple presentation/receipt updates must never start overlapping encounters.
+    if (huntNextPending.current) return;
     if (huntSession.current?.stopping || huntSession.current?.finished) { endHuntSession(); return; }
     const l = lastExplore.current;
-    if (!l) return;
+    if (!l) { setHuntRetry("Choose a location before continuing your Hunt."); return; }
+    huntNextPending.current = true;
+    setHuntRetry(null);
     setBattleResult(null);
     setGrowth(null);
     huntStarted.current = false;
-    // The finished battle stays on screen (controls hidden) until the next one arrives, so the screen never
-    // flashes the empty "Ready to make your move?" state or rebuilds between battles.
     document.documentElement.dataset.huntSwitch = "1";
     try {
-      await explore(l.areaId, l.method, { confirmed: true });
+      const result = await explore(l.areaId, l.method, { confirmed: true, hunt: true });
+      if (!huntStarted.current && !huntSession.current?.stopping && !huntSession.current?.finished)
+        setHuntRetry(result?.error || "The next encounter could not start. Your Hunt is still saved.");
     } finally {
+      huntNextPending.current = false;
       delete document.documentElement.dataset.huntSwitch;
-    }
-    // If the next battle could not start (for example the whole team is out), land on the location page.
-    if (!huntStarted.current) {
-      setHuntMode(false);
-      endHuntSession();
     }
   }
   // Hunt mode after a won wild battle: no result card, straight into the next battle.
@@ -1940,7 +1954,8 @@ function App() {
       return;
     }
     lastExplore.current = { areaId, method };
-    await run(async () => {
+    return await run(async () => {
+      if (opts?.hunt && (huntSession.current?.stopping || huntSession.current?.finished)) return;
       setLastExpeditionArea({ region: areaFor(areaId)?.region || "kanto", areaId });
       await enterBattle((d) => {
         if (huntMode || (huntSession.current && !huntSession.current.finished)) beginHuntBattle(areaId, p);
@@ -1954,7 +1969,7 @@ function App() {
         setBattleMenu("fight");
         setPage("battle");
       }, api("expedition", { region: areaId, method }));
-    });
+    }, { wait: !!opts?.hunt, reportError: !opts?.hunt });
   }
   async function markSeen(id) {
     try {
@@ -1991,7 +2006,9 @@ function App() {
     });
   }
   async function move(choice) {
-    await run(async () => {
+    const result = await run(async () => {
+      // Acknowledge input immediately while the authoritative turn is resolving.
+      window.dispatchEvent(new CustomEvent("rivals:battle-message", { detail: "Resolving turn…" }));
       if (friendBattle) {
         const r = await api(`rooms/${roomId}/move`, { choice });
         setRooms((prev) => prev.map((x) => (x.id === r.id ? r : x)));
@@ -2002,6 +2019,9 @@ function App() {
       }
       setBattleMenu("fight");
     });
+    if (result?.ok === false) window.dispatchEvent(new CustomEvent("rivals:battle-message", {
+      detail: `What will\n${(activeBattle?.self?.name || activeBattle?.self?.species || "your Pokémon").toUpperCase()} do?`,
+    }));
   }
   async function doCatch(ball) {
     await run(async () => {
@@ -3255,11 +3275,11 @@ function App() {
                       <nav className="detail-pager" aria-label="Move between your Pokémon">
                         <button type="button" className="btn secondary" aria-label={`Previous: ${prev.nickname || speciesLabel(prev.species)}`} onClick={() => go(prev.id)}>
                           <Icon name="back" size={16} />
-                          <Sprite species={prev.species} size={28} shiny={prev.shiny} />
+                          <FitSprite species={prev.species} size={36} pad={2} shiny={prev.shiny} />
                         </button>
                         <span>{at + 1} / {order.length}</span>
                         <button type="button" className="btn secondary" aria-label={`Next: ${next.nickname || speciesLabel(next.species)}`} onClick={() => go(next.id)}>
-                          <Sprite species={next.species} size={28} shiny={next.shiny} />
+                          <FitSprite species={next.species} size={36} pad={2} shiny={next.shiny} />
                           <Icon name="arrow" size={16} />
                         </button>
                       </nav>
@@ -3460,6 +3480,13 @@ function App() {
                       </button>
                     </div>
                   </SectionHeading>
+                  {huntRetry && <section className="panel hunt-retry" aria-label="Hunt paused">
+                    <h2>Hunt paused</h2><p>{huntRetry}</p>
+                    <div className="button-row">
+                      <Button disabled={busy} onClick={huntNext}>Retry encounter</Button>
+                      <Button disabled={busy} variant="secondary" onClick={endHuntSession}>End Hunt</Button>
+                    </div>
+                  </section>}
                   {!activeBattle ? (
                     <section className="battle-empty panel">
                       <div className="empty-arena">
@@ -5203,6 +5230,7 @@ function App() {
               </>
             ) : (
               <MovesPanel
+                now={clock}
                 pokemon={chosen}
                 busy={busy}
                 onClose={() => setDetailPanel(null)}

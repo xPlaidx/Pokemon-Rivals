@@ -49,6 +49,12 @@ export function conditionNow(c, now, dex, simulated = false) {
 export function conditionLater(k, now) {
   if (!k || k.recoveryHeld || !k.asOf || now <= k.asOf) return k;
   const dt = now - k.asOf;
+  // PP recovers on the same clock as HP, after the fainted recovery delay.
+  if (k.pp && k.ppMax) {
+    const healingMs = k.hp <= 0 ? Math.max(0, dt - (k.downMs || 0)) : dt;
+    k = { ...k, pp: Object.fromEntries(Object.entries(k.pp).map(([id, pp]) =>
+      [id, Math.min(k.ppMax[id] ?? pp, Math.floor(pp + (k.ppMax[id] ?? pp) * healingMs / RECOVERY_MS))])) };
+  }
   if (k.hp <= 0 && k.downMs > 0) {
     if (dt < k.downMs) return { ...k, downMs: k.downMs - dt, fullInMs: Math.max(0, k.fullInMs - dt) };
     const progress = Math.min(1, (dt - k.downMs) / RECOVERY_MS);

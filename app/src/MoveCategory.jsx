@@ -35,7 +35,7 @@ export function MoveStats({ move }) {
     <span className="move-stats">
       <span><em>Pwr</em>{move.power || "—"}</span>
       <span><em>Acc</em>{acc}</span>
-      <span><em>PP</em>{move.pp}</span>
+      <span><em>PP</em>{move.currentPP != null ? `${move.currentPP}/${move.maxPP ?? move.pp}` : move.pp}</span>
     </span>
   );
 }

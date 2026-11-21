@@ -1,3 +1,4 @@
+import { currentMoves } from "./current-moves";
 import MoveCardContent from "./MoveCardContent";
 import MoveCategory, { MoveStats } from "./MoveCategory";
 import React, { useState } from "react";
@@ -40,7 +41,7 @@ function MoveInfoModal({ info, species, eggIds = new Set(), onClose }) {
         <dl className="move-info-stats">
           <div><dt>Power</dt><dd>{info.power || "—"}</dd></div>
           <div><dt>Accuracy</dt><dd>{info.accuracy ? `${info.accuracy}%` : "—"}</dd></div>
-          <div><dt>PP</dt><dd>{info.pp}</dd></div>
+          <div><dt>PP</dt><dd>{info.currentPP != null ? `${info.currentPP} / ${info.maxPP ?? info.pp}` : info.pp}</dd></div>
           <div><dt>Priority</dt><dd>{info.priority > 0 ? `+${info.priority}` : info.priority || "0"}</dd></div>
         </dl>
         <p className="move-info-text">{describe(info.id)}</p>
@@ -55,12 +56,12 @@ function MoveInfoModal({ info, species, eggIds = new Set(), onClose }) {
   );
 }
 
-export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
+export default function MoveManager({ pokemon, busy, pendingOnly, onChange, now }) {
   const [selected, setSelected] = useState("");
   const [replace, setReplace] = useState("");
   const [holdInfo, setHoldInfo] = useState(null);
   const eggIds = eggMoveIds(pokemon);
-  const current = pokemon.moves || [];
+  const current = currentMoves(pokemon, now);
   const pending = pokemon.pendingMoves || [];
   const available = [
     ...new Set([
@@ -192,7 +193,7 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
           </button>
         </div>
       )}
-      <MoveInfoModal info={holdInfo} species={pokemon.species} eggIds={eggIds} onClose={() => setHoldInfo(null)} />
+      <MoveInfoModal info={current.find((m) => m.id === holdInfo?.id) || holdInfo} species={pokemon.species} eggIds={eggIds} onClose={() => setHoldInfo(null)} />
     </>
   );
 }
@@ -200,13 +201,13 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
 // The Moves popup on the Pokémon detail screen: its picture and name, the moves it knows in their own
 // box, then the moves it can learn. Pick one to learn (green) and, if it knows four, one to forget (red);
 // then Learn (in place of the X) asks for a confirmation.
-export function MovesPanel({ pokemon, busy, onChange, onClose }) {
+export function MovesPanel({ pokemon, busy, onChange, onClose, now }) {
   const [learn, setLearn] = useState("");
   const [forget, setForget] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [info, setInfo] = useState(null);
   const eggIds = eggMoveIds(pokemon);
-  const current = pokemon.moves || [];
+  const current = currentMoves(pokemon, now);
   const available = [
     ...new Set([
       ...(pokemon.pendingMoves || []),
@@ -295,7 +296,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
           });
         })}
       </div>
-      <MoveInfoModal info={info} species={pokemon.species} eggIds={eggIds} onClose={() => setInfo(null)} />
+      <MoveInfoModal info={current.find((m) => m.id === info?.id) || info} species={pokemon.species} eggIds={eggIds} onClose={() => setInfo(null)} />
       {confirm && createPortal(
         <div className="modal-backdrop moves-confirm-backdrop" onClick={(e) => e.target === e.currentTarget && setConfirm(false)}>
           <SwipePage back={() => setConfirm(false)} className="panel modal moves-confirm" role="dialog" aria-modal="true" aria-label="Confirm">

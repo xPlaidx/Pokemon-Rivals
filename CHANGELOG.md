@@ -1,3 +1,14 @@
+## Unreleased (Beta)
+
+- Align gender/identity badges with the first name line and enlarge fitted previous/next Pokémon sprites.
+- Lower Elite Four/League entry to Trainer Lv. 32 in all three regions, retaining other progression requirements.
+- Show current/max PP on known moves and their detail popups, including PP Ups and passive recovery.
+- Keep Pokédollars and tickets visible throughout the Items header.
+- Preserve Hunt through interrupted continuation requests with a retryable pause, prevent overlapping encounter starts, and restore paused sessions after reload.
+- Acknowledge move submissions immediately while the authoritative turn resolves.
+
+Validated with browser checks only, including narrow/portrait/landscape layouts, PP and level boundaries, injected Hunt request failures, retry and paused reload. Source update only; no new IPA or OTA release. The online League rule requires the matching backend when released.
+
 ## Version 1.0.17 (November 21, 2026)
 
 - Items combines Bag and Pokémart, opens Bag by default, and uses matching Bag icons. Collection search and favorites are available throughout Pokémon selection.
