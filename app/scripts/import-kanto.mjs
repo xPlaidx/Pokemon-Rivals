@@ -1,3 +1,4 @@
+import { withAreaProgression } from "../shared/area-progression.js";
 // Generate Kanto expedition slots from the pinned FireRed cartridge data.
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -83,10 +84,9 @@ function add(id, name, kind, maps, art) {
     usedMaps.add(map);
     return methods.flatMap(([field, method]) => {
       const fr = slotsFor(encounter, field, method);
-      // LeafGreen differences are merged in as extra tables; the Safari Zone is
-      // not playable yet, so its LeafGreen exclusives are rehomed below.
+      // Keep LeafGreen differences at their original cartridge location, including Safari.
       const lg =
-        id === "safari-zone" ? null : slotsFor(leafGreen.get(map), field, method);
+        slotsFor(leafGreen.get(map), field, method);
       const out = [];
       if (fr) out.push({ version: "firered", map, method, ...fr });
       if (lg && (!fr || signature(lg.slots) !== signature(fr.slots)))
@@ -221,42 +221,10 @@ landmark("cerulean-cave", "Cerulean Cave", [
   "CERULEAN_CAVE_2F",
   "CERULEAN_CAVE_B1F",
 ]);
-// The Safari Zone is not playable yet, so Pokémon that only its LeafGreen
-// tables offer (Nidoran♀, Nidorina, Pinsir) are added to Route 15 beside Fuchsia.
-{
-  const known = new Set(
-    areas.flatMap((a) => a.tables.flatMap((t) => t.slots.map((s) => s.species))),
-  );
-  const exclusive = new Map();
-  for (const map of [
-    "MAP_SAFARI_ZONE_CENTER",
-    "MAP_SAFARI_ZONE_EAST",
-    "MAP_SAFARI_ZONE_NORTH",
-    "MAP_SAFARI_ZONE_WEST",
-  ]) {
-    const found = slotsFor(leafGreen.get(map), "land_mons", "land");
-    for (const s of found?.slots || [])
-      if (!known.has(s.species)) {
-        const row = exclusive.get(s.species) || { ...s, weight: 3 };
-        row.minLevel = Math.min(row.minLevel, s.minLevel);
-        row.maxLevel = Math.max(row.maxLevel, s.maxLevel);
-        exclusive.set(s.species, row);
-      }
-  }
-  const route15 = areas.find((a) => a.id === "route-15"),
-    table = route15.tables.find(
-      (t) => t.version === "leafgreen" && t.method === "land",
-    );
-  table.slots.push(...exclusive.values());
-  const levels = route15.tables.flatMap((t) => t.slots);
-  route15.minLevel = Math.min(...levels.map((s) => s.minLevel));
-  route15.maxLevel = Math.max(...levels.map((s) => s.maxLevel));
-  console.log("Rehomed Safari LeafGreen exclusives to Route 15:", [...exclusive.keys()].join(", "));
-}
 const data = {
   notice:
-    "FireRed and LeafGreen encounter slots for Kanto (LeafGreen tables are added where they differ). Rivals selects grouped maps uniformly, supports its existing encounter methods, and excludes species outside the original 151. LeafGreen Safari Zone exclusives live on Route 15 until the Safari Zone is playable.",
-  areas,
+    "FireRed and LeafGreen encounter slots for Kanto (LeafGreen tables are added where they differ). Rivals selects grouped maps uniformly, supports its existing encounter methods, and excludes species outside the original 151. Safari exclusives retain their original Safari locations.",
+  areas: areas.map(withAreaProgression),
   sources: [
     {
       version: "firered+leafgreen",

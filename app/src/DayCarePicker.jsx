@@ -1,3 +1,7 @@
+import CollectionFilters, {
+  useCollectionFilters,
+  CollectionEmpty,
+} from "./CollectionFilters";
 import React, { useState } from "react";
 import { speciesLabel } from "../shared/game-data.js";
 import { BackButton, SwipePage } from "./ui";
@@ -8,16 +12,26 @@ import { daycareIds } from "../shared/daycare.js";
 
 // Choose a Pokémon for the Day Care from your party and boxes. It looks like the
 // Collection, but a tap picks a Pokémon instead of moving it.
-export default function DayCarePicker({ player: p, pair, side, busy, back, onChoose }) {
+export default function DayCarePicker({
+  player: p,
+  pair,
+  side,
+  busy,
+  back,
+  onChoose,
+}) {
   const [box, setBox] = useState(0),
     [selected, setSelected] = useState(null);
+  const filters = useCollectionFilters();
   const slots = storageSlots(p),
     boxCount = Math.ceil(slots.length / BOX_SIZE),
     currentBox = Math.min(box, boxCount - 1);
   const mon = (id) => p.party.find((c) => c.id === id);
   const there = daycareIds(p);
   const state = p.daycare?.pairs?.[pair];
-  const other = mon(side === "a" ? state?.b : side === "b" ? state?.a : state?.a || state?.b);
+  const other = mon(
+    side === "a" ? state?.b : side === "b" ? state?.a : state?.a || state?.b,
+  );
   const wanted = side === "a" ? "Male" : side === "b" ? "Female" : null;
   // Why a Pokémon cannot go in (null when it can).
   const blocked = (c) =>
@@ -32,12 +46,14 @@ export default function DayCarePicker({ player: p, pair, side, busy, back, onCho
             : null;
   const matches = (c) => !!other && !!breedSpecies(other, c);
   const chosen = mon(selected);
+  const visible = slots.filter((id) => filters.matches(mon(id)));
+  const shownParty = p.teamIds.map(mon).filter(Boolean).filter(filters.matches);
   const tile = (c, key, className) => (
     <button
       key={key}
       type="button"
-      disabled={busy || !!blocked(c)}
-      className={`${className}${selected === c.id ? " selected" : ""}${matches(c) ? " daycare-match" : ""}`}
+      disabled={busy || !!blocked(c) || !filters.matches(c)}
+      className={`${!filters.matches(c) ? "collection-nonmatch " : ""}${className}${selected === c.id ? " selected" : ""}${matches(c) ? " daycare-match" : ""}`}
       aria-label={`${c.species}${c.gender === "M" ? ", male" : c.gender === "F" ? ", female" : ""}, level ${c.level}${matches(c) ? ", can make an egg" : ""}${blocked(c) ? `, ${blocked(c)}` : ""}`}
       aria-pressed={selected === c.id}
       onClick={() => setSelected(selected === c.id ? null : c.id)}
@@ -45,7 +61,12 @@ export default function DayCarePicker({ player: p, pair, side, busy, back, onCho
       <Sprite species={c.species} shiny={c.shiny} size={52} />
       <small>
         Lv. {c.level}
-        {c.shiny && <> <ShinyMark /></>}
+        {c.shiny && (
+          <>
+            {" "}
+            <ShinyMark />
+          </>
+        )}
       </small>
     </button>
   );
@@ -53,7 +74,11 @@ export default function DayCarePicker({ player: p, pair, side, busy, back, onCho
     <SwipePage back={back} className="eggs-page daycare-pick-page">
       <header className="subpage-heading">
         <BackButton label="Back to Day Care" onClick={back} />
-        <h1 className="page-title">{wanted ? `Choose a ${wanted === "Male" ? "male" : "female"}` : "Choose a Pokémon"}</h1>
+        <h1 className="page-title">
+          {wanted
+            ? `Choose a ${wanted === "Male" ? "male" : "female"}`
+            : "Choose a Pokémon"}
+        </h1>
       </header>
       <p className="muted daycare-pick-hint">
         {wanted
@@ -62,6 +87,8 @@ export default function DayCarePicker({ player: p, pair, side, busy, back, onCho
             ? `Pick a partner for ${other.nickname || speciesLabel(other.species)}. Pokémon marked with an egg can make an egg together.`
             : "Pick a Pokémon to train at the Day Care. A male and a female of one species, or a Ditto with anything else, can make eggs."}
       </p>
+      <CollectionFilters filters={filters} onChange={() => setSelected(null)} />
+      {!visible.length && !shownParty.length && <CollectionEmpty />}
       <div className="storage-board">
         <section className="box-party" aria-label="Party">
           <div className="party-slots">
@@ -70,7 +97,11 @@ export default function DayCarePicker({ player: p, pair, side, busy, back, onCho
               return c ? (
                 tile(c, i, "")
               ) : (
-                <div key={i} className="empty-party-slot" aria-label={`Empty party slot ${i + 1}`}>
+                <div
+                  key={i}
+                  className="empty-party-slot"
+                  aria-label={`Empty party slot ${i + 1}`}
+                >
                   +
                 </div>
               );
@@ -78,33 +109,79 @@ export default function DayCarePicker({ player: p, pair, side, busy, back, onCho
           </div>
         </section>
         <div className="storage-box" aria-label="Boxes">
-          <div className="box-toolbar">
-            <button aria-label="Previous box" disabled={currentBox === 0} onClick={() => setBox(currentBox - 1)}>
-              ‹
-            </button>
-            <div className="box-name-button" role="presentation">
-              <strong>{p.boxNames?.[currentBox] || `Box ${currentBox + 1}`}</strong>
-              <small>{slots.slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE).filter(Boolean).length} stored</small>
+          {!filters.active && (
+            <div className="box-toolbar">
+              <button
+                aria-label="Previous box"
+                disabled={currentBox === 0}
+                onClick={() => setBox(currentBox - 1)}
+              >
+                ‹
+              </button>
+              <div className="box-name-button" role="presentation">
+                <strong>
+                  {p.boxNames?.[currentBox] || `Box ${currentBox + 1}`}
+                </strong>
+                <small>
+                  {
+                    slots
+                      .slice(
+                        currentBox * BOX_SIZE,
+                        currentBox * BOX_SIZE + BOX_SIZE,
+                      )
+                      .filter(Boolean).length
+                  }{" "}
+                  stored
+                </small>
+              </div>
+              <button
+                aria-label="Next box"
+                disabled={currentBox >= boxCount - 1}
+                onClick={() => setBox(currentBox + 1)}
+              >
+                ›
+              </button>
             </div>
-            <button aria-label="Next box" disabled={currentBox >= boxCount - 1} onClick={() => setBox(currentBox + 1)}>
-              ›
-            </button>
-          </div>
+          )}
           <div className="box-grid" aria-label={`Box ${currentBox + 1}`}>
-            {slots.slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE).map((id, i) => {
+            {(filters.active
+              ? visible
+              : slots.slice(
+                  currentBox * BOX_SIZE,
+                  currentBox * BOX_SIZE + BOX_SIZE,
+                )
+            ).map((id, i) => {
               const c = mon(id),
                 index = currentBox * BOX_SIZE + i;
-              return c ? tile(c, index, "box-slot") : <div key={index} className="box-slot empty" aria-label={`Empty box slot ${index + 1}`} />;
+              return c ? (
+                tile(c, index, "box-slot")
+              ) : (
+                <div
+                  key={index}
+                  className="box-slot empty"
+                  aria-label={`Empty box slot ${index + 1}`}
+                />
+              );
             })}
           </div>
         </div>
       </div>
       {chosen && (
-        <section className="storage-selection daycare-pick-bar" aria-label="Selected Pokémon" role="status">
+        <section
+          className="storage-selection daycare-pick-bar"
+          aria-label="Selected Pokémon"
+          role="status"
+        >
           <strong>
-            {chosen.nickname || speciesLabel(chosen.species)} · Lv. {chosen.level}
+            {chosen.nickname || speciesLabel(chosen.species)} · Lv.{" "}
+            {chosen.level}
           </strong>
-          <button type="button" className="btn primary" disabled={busy} onClick={() => onChoose(chosen.id)}>
+          <button
+            type="button"
+            className="btn primary"
+            disabled={busy}
+            onClick={() => onChoose(chosen.id)}
+          >
             Leave at Day Care
           </button>
         </section>

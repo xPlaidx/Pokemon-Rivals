@@ -81,3 +81,19 @@ new build are not downgraded).
 ## Overrides
 
 `RIVALS_PUBLIC_URL`, `RIVALS_OTA_DEST`, `RIVALS_GH_REPO`, `RIVALS_REPO` (the clone), `RIVALS_RELEASE_ROOT`.
+
+## Tester Beta releases
+
+Deploy the updated update/OTA server first and configure a separate `RIVALS_BETA_CODE`. Invite testers with that code; they enable Beta in Settings > App updates > Update branch. The new settings and routes must ship before testers can use them.
+
+Use a local release checkout on the `beta` Git branch. If it does not exist yet, create it from the desired Main commit before syncing beta changes. Store the beta code in a separate login Keychain item, service **Rivals Edith Beta**, account **rivals-ota**. The existing **Rivals Edith OTA** item remains Main's code. Do not include the code in shell history or repository files.
+
+When explicitly authorized to build/publish:
+
+```sh
+scripts/release-to-edith.sh --release 1.0.17 --channel beta
+```
+
+Use the intended version, not necessarily the example above. This command pushes only `beta`, creates a GitHub prerelease tagged `v<version>-beta.<build>`, leaves GitHub Latest alone, and publishes the same signed IPA only to Beta's protected OTA feed. The local clone must already be on `beta`; the script does not switch branches or merge work. To resume, include the same `--channel beta` and `--resume <release-folder>`. A Main resume cannot use a Beta release record. Omitting `--channel` keeps all existing Main behavior.
+
+After testing, merge the chosen changes into Main and publish Main explicitly. Use increasing build numbers across both channels. Selecting Main in the app will offer the next newer Main build, preserving the installed save. To promote an existing verified IPA without recompiling, the low-level `publish-ota.mjs` accepts that IPA with `--channel main` (or no channel); keep its bytes unchanged and ensure its build is newer than the current Main listing. GitHub Main publication and source merge remain explicit release steps. See OTA_INSTALL.md for independent storage, access controls and rollback.

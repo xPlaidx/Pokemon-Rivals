@@ -200,7 +200,7 @@ export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, 
           onContextMenu={(e) => e.preventDefault()}
         >
           {live[id] && <span className="tab-live" aria-hidden="true" />}
-          <Icon name={id === "friends" ? "battle" : id} size={22} />
+          <Icon name={id === "friends" ? "battle" : id === "items" ? "bag" : id} size={22} />
           <span className="sr-only">
             {label}
             {live[id] ? ", battle in progress" : ""}

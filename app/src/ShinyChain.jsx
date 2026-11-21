@@ -1,3 +1,7 @@
+import CollectionFilters, {
+  useCollectionFilters,
+  CollectionEmpty,
+} from "./CollectionFilters";
 import React, { useState } from "react";
 import { BackButton, SwipePage } from "./ui";
 import { Sprite, Icon } from "./art";
@@ -9,11 +13,11 @@ import {
 } from "../shared/trainer-actions.js";
 import { ItemIcon } from "./item-art";
 export default function ShinyChain({ player: p, busy, onTrack, onStop, back }) {
-  const [query, setQuery] = useState("");
+  const filters = useCollectionFilters();
   const [pending, setPending] = useState(null);
-  const owned = [...new Set(p.party.map((c) => c.species))].sort((a, b) =>
-    a.localeCompare(b),
-  );
+  const owned = [
+    ...new Set(p.party.filter(filters.matches).map((c) => c.species)),
+  ].sort((a, b) => a.localeCompare(b));
   return (
     <section className="shiny-chain-page">
       <header className="subpage-heading">
@@ -22,9 +26,16 @@ export default function ShinyChain({ player: p, busy, onTrack, onStop, back }) {
           <Icon name="shiny" size={28} />
           Shiny Chain
         </h1>
-        {p.huntTarget && <button type="button" className="btn danger chain-stop" disabled={busy} onClick={onStop}>
-              Stop hunting
-            </button>}
+        {p.huntTarget && (
+          <button
+            type="button"
+            className="btn danger chain-stop"
+            disabled={busy}
+            onClick={onStop}
+          >
+            Stop hunting
+          </button>
+        )}
       </header>
       <section className="panel chain-status">
         {p.huntTarget ? (
@@ -35,7 +46,6 @@ export default function ShinyChain({ player: p, busy, onTrack, onStop, back }) {
               <h2>{p.huntTarget}</h2>
               <strong>{chainCountFor(p)} caught in this chain</strong>
             </div>
-
           </>
         ) : (
           <p>Choose a Pokémon you own to start hunting.</p>
@@ -45,7 +55,11 @@ export default function ShinyChain({ player: p, busy, onTrack, onStop, back }) {
         <section className="panel shiny-charm-status">
           <ItemIcon id="shinycharm" size={32} />
           <div>
-            <strong>{(p.items?.shinycharm || 0) > 1 ? `${p.items.shinycharm} Shiny Charms active` : "Shiny Charm active"}</strong>
+            <strong>
+              {(p.items?.shinycharm || 0) > 1
+                ? `${p.items.shinycharm} Shiny Charms active`
+                : "Shiny Charm active"}
+            </strong>
             <small>
               Shiny odds ×{charmMultiplier(p)}
               {p.huntTarget
@@ -59,39 +73,29 @@ export default function ShinyChain({ player: p, busy, onTrack, onStop, back }) {
         Tap a Pokémon to hunt it. Changing species starts a new active chain.
         Idle expeditions preserve it and share the hunted species’ boost.
       </p>
-      <label>
-        Find a Pokémon
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Pokémon name"
-        />
-      </label>
+      <CollectionFilters filters={filters} />
+      {!owned.length && <CollectionEmpty />}
       <div className="chain-choices">
-        {owned
-          .filter((s) => s.toLowerCase().includes(query.toLowerCase()))
-          .map((species) => (
-            <button
-              key={species}
-              className={`panel dex-row chain-choice ${p.huntTarget === species ? "is-tracked" : ""}`}
-              aria-pressed={p.huntTarget === species}
-              disabled={busy || !!p.encounter}
-              onClick={() => {
-                if (p.huntTarget && p.huntTarget !== species)
-                  setPending(species);
-                else if (!p.huntTarget) onTrack(species);
-              }}
-            >
-              <Sprite species={species} size={48} />
-              <strong>{species}</strong>
-              {p.huntTarget === species && (
-                <span className="tracking-badge">
-                  <Icon name="check" size={15} /> Hunting
-                </span>
-              )}
-            </button>
-          ))}
+        {owned.map((species) => (
+          <button
+            key={species}
+            className={`panel dex-row chain-choice ${p.huntTarget === species ? "is-tracked" : ""}`}
+            aria-pressed={p.huntTarget === species}
+            disabled={busy || !!p.encounter}
+            onClick={() => {
+              if (p.huntTarget && p.huntTarget !== species) setPending(species);
+              else if (!p.huntTarget) onTrack(species);
+            }}
+          >
+            <Sprite species={species} size={48} />
+            <strong>{species}</strong>
+            {p.huntTarget === species && (
+              <span className="tracking-badge">
+                <Icon name="check" size={15} /> Hunting
+              </span>
+            )}
+          </button>
+        ))}
       </div>
       <p className="small muted">
         Only active catches build the chain. Fleeing, an active encounter

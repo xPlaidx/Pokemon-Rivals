@@ -4,6 +4,7 @@ import React, {
   lazy,
   Suspense,
   useEffect,
+  useContext,
   useRef,
   useState,
   useLayoutEffect,
@@ -239,6 +240,7 @@ export function Health({
   balls = null,
   ballsVisible = false,
 }) {
+  const hudTheme = useContext(BattleThemeContext);
   const { progress, level } = useExperienceBar({
     before: experience,
     after: updated,
@@ -253,7 +255,7 @@ export function Health({
   const displayedHp = useDisplayedHp(mon);
   if (!mon) return null;
   return (
-    <div className={`hp-panel cartridge-health ${opponent ? "enemy" : "ally"}`}>
+    <div className={`hp-panel cartridge-health ${opponent ? "enemy" : "ally"}`} data-hud-theme={hudTheme || "emerald"}>
       <CartridgeCanvas
         width={128}
         height={opponent ? 40 : 48}

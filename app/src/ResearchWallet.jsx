@@ -32,7 +32,29 @@ export default function ResearchWallet({
         </strong>
       </header>
       <OakLab
-        fieldContent={<><AreaQuests player={p} busy={busy} blocked={blocked || !!p.gymRun?.active || !!p.leagueRun?.active} onClaim={onAreaQuest} /><OakResearch player={p} busy={busy || blocked} onRelease={onRelease} /></>}
+        researchContent={
+          <OakResearch
+            player={p}
+            busy={busy || blocked}
+            onRelease={onRelease}
+          />
+        }
+        fieldContent={
+          <details className="panel oak-field-quests">
+            <summary>
+              <Icon name="explore" size={24} />
+              <span>Field quests</span>
+              <Icon name="down" size={18} />
+            </summary>
+            <AreaQuests
+              hideHeading
+              player={p}
+              busy={busy}
+              blocked={blocked || !!p.gymRun?.active || !!p.leagueRun?.active}
+              onClaim={onAreaQuest}
+            />
+          </details>
+        }
         player={p}
         busy={busy}
         blocked={blocked}

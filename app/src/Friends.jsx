@@ -82,8 +82,8 @@ function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose, 
             <dd>{c.level ?? "—"} / {c.levelCap ?? 50}</dd>
           </div>
           <div>
-            <dt>Pokémon owned</dt>
-            <dd>{c.pokemon ?? "—"}</dd>
+            <dt>Pokédex</dt>
+            <dd>{c.pokedex ? `${c.pokedex.caught} / ${c.pokedex.total}` : "—"}</dd>
           </div>
           <div>
             <dt>Your battles</dt>

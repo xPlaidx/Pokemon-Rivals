@@ -1,3 +1,7 @@
+import CollectionFilters, {
+  useCollectionFilters,
+  CollectionEmpty,
+} from "./CollectionFilters";
 import EggMark from "./EggMark";
 import FavoriteMark from "./FavoriteMark";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -26,6 +30,7 @@ export default function StorageBoard({
     // Mass release: tap boxed Pokémon to pick them, then release them together.
     [releasing, setReleasing] = useState(false),
     [picked, setPicked] = useState(() => new Set());
+  const filters = useCollectionFilters();
   const scrollFrame = useRef(0);
   const pointer = useRef(null),
     ghost = useRef(null),
@@ -37,6 +42,18 @@ export default function StorageBoard({
   const pokemon = (id) => p.party.find((c) => c.id === id);
   const chosen = pokemon(selected);
   const away = awayIds(p);
+  const visibleSlots = filters.active
+    ? slots
+        .map((id, index) => ({ id, index }))
+        .filter(({ id }) => filters.matches(pokemon(id)))
+    : slots
+        .slice(currentBox * BOX_SIZE, (currentBox + 1) * BOX_SIZE)
+        .map((id, i) => ({ id, index: currentBox * BOX_SIZE + i }));
+  const matching = p.party.filter(filters.matches);
+  const resetFilterSelection = () => {
+    onSelect(null);
+    setPicked(new Set());
+  };
   function locate(x, y) {
     const el = document.elementFromPoint(x, y)?.closest("[data-storage-zone]");
     return el
@@ -72,7 +89,7 @@ export default function StorageBoard({
     setOver(null);
   }
   function down(e, c) {
-    if (busy || e.button !== 0 || !e.isPrimary) return;
+    if (!filters.matches(c) || busy || e.button !== 0 || !e.isPrimary) return;
     pointer.current = {
       id: c.id,
       pointerId: e.pointerId,
@@ -100,10 +117,7 @@ export default function StorageBoard({
     position.current = { x: e.clientX, y: e.clientY };
     placeGhost();
     const target = locate(e.clientX, e.clientY);
-    if (
-      target &&
-      (over?.zone !== target.zone || over?.index !== target.index)
-    )
+    if (target && (over?.zone !== target.zone || over?.index !== target.index))
       haptic("light");
     setOver((prev) =>
       prev?.zone === target?.zone && prev?.index === target?.index
@@ -184,6 +198,8 @@ export default function StorageBoard({
   }
   return (
     <div className="storage-board">
+      <CollectionFilters filters={filters} onChange={resetFilterSelection} />
+      {filters.active && !matching.length && <CollectionEmpty />}
       <section
         className={`box-party${targetClass("party")}`}
         data-storage-zone="party"
@@ -196,16 +212,17 @@ export default function StorageBoard({
               <button
                 key={i}
                 {...(releasing ? {} : handlers(c))}
-                disabled={busy || releasing}
+                disabled={busy || releasing || !filters.matches(c)}
                 data-storage-zone="party"
                 data-storage-index={i}
-                className={`${away.has(c.id) ? "is-away " : ""}${selected === c.id ? "selected" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("party", i)}`}
+                className={`${!filters.matches(c) ? "collection-nonmatch " : ""}${away.has(c.id) ? "is-away " : ""}${selected === c.id ? "selected" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("party", i)}`}
                 aria-label={`Select party ${c.species}${c.favorite ? ", favorite" : ""}${away.has(c.id) ? ", away on expedition" : ""}`}
                 aria-pressed={selected === c.id}
                 aria-describedby="storage-instructions"
               >
                 <Sprite species={c.species} shiny={c.shiny} size={52} />
-                {c.favorite && <FavoriteMark />}{c.hatched && <EggMark />}
+                {c.favorite && <FavoriteMark />}
+                {c.hatched && <EggMark />}
                 <small>Lv. {c.level}</small>
               </button>
             ) : (
@@ -227,94 +244,107 @@ export default function StorageBoard({
       </p>
       <div
         className={`storage-box${targetClass("box")}`}
-        data-storage-zone="box"
+        data-storage-zone={filters.active ? undefined : "box"}
         aria-label="Box drop area"
       >
-        <div className="box-toolbar">
-          <button
-            aria-label="Previous box"
-            disabled={boxCount <= 1}
-            onClick={() => {
-              setEditing(false);
-              onSelect(null);
-              // Boxes wrap: from the first box, back goes to the last.
-              setBox((currentBox - 1 + boxCount) % boxCount);
-            }}
-          >
-            ‹
-          </button>
-          {editing ? (
-            <form
-              className="box-name-form"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                await onRename(currentBox, name);
-                setEditing(false);
-              }}
-            >
-              <input
-                autoFocus
-                aria-label="Box name"
-                maxLength={20}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") setEditing(false);
-                }}
-              />
-              <button
-                aria-label="Save box name"
-                type="submit"
-                disabled={busy || !name.trim()}
-              >
-                <Icon name="check" />
-              </button>
-              <button
-                aria-label="Cancel box rename"
-                type="button"
-                onClick={() => setEditing(false)}
-              >
-                <Icon name="close" />
-              </button>
-            </form>
-          ) : (
+        {filters.active ? (
+          <p className="collection-result-count" role="status">
+            {visibleSlots.length} boxed Pokémon
+          </p>
+        ) : (
+          <div className="box-toolbar">
             <button
-              className="box-name-button"
-              aria-label="Rename box"
+              aria-label="Previous box"
+              disabled={boxCount <= 1}
               onClick={() => {
-                setName(p.boxNames?.[currentBox] || `Box ${currentBox + 1}`);
-                setEditing(true);
+                setEditing(false);
+                onSelect(null);
+                // Boxes wrap: from the first box, back goes to the last.
+                setBox((currentBox - 1 + boxCount) % boxCount);
               }}
             >
-              <strong>
-                {p.boxNames?.[currentBox] || `Box ${currentBox + 1}`}
-              </strong>
-              <small>
-                {
-                  slots
-                    .slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE)
-                    .filter(Boolean).length
-                }{" "}
-                stored <span aria-hidden="true">· ✎</span>
-              </small>
+              ‹
             </button>
-          )}
-          <button
-            aria-label="Next box"
-            disabled={boxCount <= 1}
-            onClick={() => {
-              setEditing(false);
-              onSelect(null);
-              setBox((currentBox + 1) % boxCount);
-            }}
-          >
-            ›
-          </button>
-        </div>
-        <div className="box-grid" aria-label={`Box ${currentBox + 1}`}>
-          {slots.slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE).map((id, i) => {
-            const c = pokemon(id),
-              index = currentBox * BOX_SIZE + i;
+            {editing ? (
+              <form
+                className="box-name-form"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  await onRename(currentBox, name);
+                  setEditing(false);
+                }}
+              >
+                <input
+                  autoFocus
+                  aria-label="Box name"
+                  maxLength={20}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setEditing(false);
+                  }}
+                />
+                <button
+                  aria-label="Save box name"
+                  type="submit"
+                  disabled={busy || !name.trim()}
+                >
+                  <Icon name="check" />
+                </button>
+                <button
+                  aria-label="Cancel box rename"
+                  type="button"
+                  onClick={() => setEditing(false)}
+                >
+                  <Icon name="close" />
+                </button>
+              </form>
+            ) : (
+              <button
+                className="box-name-button"
+                aria-label="Rename box"
+                onClick={() => {
+                  setName(p.boxNames?.[currentBox] || `Box ${currentBox + 1}`);
+                  setEditing(true);
+                }}
+              >
+                <strong>
+                  {p.boxNames?.[currentBox] || `Box ${currentBox + 1}`}
+                </strong>
+                <small>
+                  {
+                    slots
+                      .slice(
+                        currentBox * BOX_SIZE,
+                        currentBox * BOX_SIZE + BOX_SIZE,
+                      )
+                      .filter(Boolean).length
+                  }{" "}
+                  stored <span aria-hidden="true">· ✎</span>
+                </small>
+              </button>
+            )}
+            <button
+              aria-label="Next box"
+              disabled={boxCount <= 1}
+              onClick={() => {
+                setEditing(false);
+                onSelect(null);
+                setBox((currentBox + 1) % boxCount);
+              }}
+            >
+              ›
+            </button>
+          </div>
+        )}
+        <div
+          className="box-grid"
+          aria-label={
+            filters.active ? "Matching boxed Pokémon" : `Box ${currentBox + 1}`
+          }
+        >
+          {visibleSlots.map(({ id, index }) => {
+            const c = pokemon(id);
             return c ? (
               <button
                 key={index}
@@ -328,10 +358,16 @@ export default function StorageBoard({
                 aria-describedby="storage-instructions"
               >
                 <Sprite species={c.species} shiny={c.shiny} size={52} />
-                {c.favorite && <FavoriteMark />}{c.hatched && <EggMark />}
+                {c.favorite && <FavoriteMark />}
+                {c.hatched && <EggMark />}
                 <small>
                   Lv. {c.level}
-                  {c.shiny && <> <ShinyMark /></>}
+                  {c.shiny && (
+                    <>
+                      {" "}
+                      <ShinyMark />
+                    </>
+                  )}
                 </small>
               </button>
             ) : (
@@ -402,11 +438,9 @@ export default function StorageBoard({
               <button
                 type="button"
                 className="btn ghost release-select-box"
-                disabled={busy || !slots.slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE).some(Boolean)}
+                disabled={busy || !visibleSlots.some(({ id }) => id)}
                 onClick={() => {
-                  const here = slots
-                    .slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE)
-                    .filter(Boolean);
+                  const here = visibleSlots.map(({ id }) => id).filter(Boolean);
                   const all = here.every((id) => picked.has(id));
                   setPicked((prev) => {
                     const next = new Set(prev);
@@ -415,14 +449,24 @@ export default function StorageBoard({
                   });
                 }}
               >
-                {slots
-                  .slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE)
+                {visibleSlots
+                  .map(({ id }) => id)
                   .filter(Boolean)
-                  .every((id) => picked.has(id)) && slots.slice(currentBox * BOX_SIZE, currentBox * BOX_SIZE + BOX_SIZE).some(Boolean)
-                  ? "Deselect box"
-                  : "Select box"}
+                  .every((id) => picked.has(id)) &&
+                visibleSlots.some(({ id }) => id)
+                  ? filters.active
+                    ? "Deselect results"
+                    : "Deselect box"
+                  : filters.active
+                    ? "Select results"
+                    : "Select box"}
               </button>
-              <button type="button" className="btn secondary" disabled={busy} onClick={endRelease}>
+              <button
+                type="button"
+                className="btn secondary"
+                disabled={busy}
+                onClick={endRelease}
+              >
                 Cancel
               </button>
               <button
@@ -451,7 +495,10 @@ export default function StorageBoard({
         </div>
       )}
       {releasing && (
-        <p className="release-hint">Tap boxed Pokémon to pick them. Party Pokémon can be released from their details page.</p>
+        <p className="release-hint">
+          Tap boxed Pokémon to pick them. Party Pokémon can be released from
+          their details page.
+        </p>
       )}
       {dragged &&
         createPortal(

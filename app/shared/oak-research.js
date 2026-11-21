@@ -3,8 +3,18 @@ import { baseSpeciesOf } from "./eggs.js";
 import { releasePokemon } from "./storage.js";
 import { daycareIds } from "./daycare.js";
 import { STAT_KEYS } from "./individuals.js";
-export const CANDIES_PER_RELEASE = 3;
+export const CANDIES_PER_RELEASE = 2;
 export const EVS_PER_CANDY = 4;
+// Updated accounts advertise their authoritative rate. Older account servers
+// awarded three; local Guest/Simulated games use the current shared rule.
+export const researchReleaseRate = (p) =>
+  Number.isSafeInteger(p?.researchCandyRate) &&
+  p.researchCandyRate > 0 &&
+  p.researchCandyRate <= 100
+    ? p.researchCandyRate
+    : p?.guest || p?.simulated
+      ? CANDIES_PER_RELEASE
+      : 3;
 export const candyFamily = (species) => baseSpeciesOf(species);
 export const candyCount = (p, species) =>
   p.pokemonCandies?.[candyFamily(species)] || 0;
@@ -26,7 +36,7 @@ export function researchBlock(p, c) {
     return "This Pokémon is on an expedition.";
   return null;
 }
-export function releaseForResearch(p, ids) {
+export function researchCandyRewards(p, ids, rate = CANDIES_PER_RELEASE) {
   if (
     !Array.isArray(ids) ||
     !ids.length ||
@@ -41,8 +51,12 @@ export function releaseForResearch(p, ids) {
     if (why) throw Error(why);
     if (!speciesData(c.species)) throw Error("Unknown Pokémon.");
     const family = candyFamily(c.species);
-    rewards[family] = (rewards[family] || 0) + CANDIES_PER_RELEASE;
+    rewards[family] = (rewards[family] || 0) + rate;
   }
+  return rewards;
+}
+export function releaseForResearch(p, ids) {
+  const rewards = researchCandyRewards(p, ids);
   for (const [family, n] of Object.entries(rewards))
     if (!Number.isSafeInteger((p.pokemonCandies?.[family] || 0) + n))
       throw Error("Candy storage is full.");

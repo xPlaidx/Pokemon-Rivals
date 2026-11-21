@@ -113,3 +113,20 @@ token, rate-limit, range and path tests (`server/ota.test.js`); rollback logic. 
 **Not yet verified (needs a physical registered iPhone, and the server deployed on Edith):** the Safari install from `/install` over cellular/another network;
 that iOS accepts the manifest/IPA from Edith's real certificate; installing a newer build over an older one and the Guest save surviving and sign-in still working;
 the update prompt appearing on an older build, clearing after updating, and behaving with Edith offline; Developer Mode prompts; install over the tailnet.
+
+## Main and tester Beta branches
+
+Settings > App updates > **Update branch** defaults to **Main**. Choosing **Beta** asks for an invitation code before enabling it. The choice is saved on that device, across Guest/account sessions and app updates. The code is exchanged for a signed 30-day feed token; the raw code is not saved by the app. Rotating or removing the server's beta code invalidates saved feed tokens. Invalid/expired access returns the app to Main. Changing branch never reinstalls or downgrades the app and does not erase a save. Main must reach a higher build number before a device on a newer Beta will be offered another update.
+
+Beta requires deploying the updated server and setting **RIVALS_BETA_CODE** to a separate invitation code shared only with testers. Do not put it in source, release notes or a URL. Existing Main install configuration stays in place. Beta feed `/app-update/beta/ios.json` requires `Authorization: Bearer <tester-token>` obtained from `POST /app-update/beta/access` with `{code}`. Beta has no Main-feed fallback. `/install/beta` asks for the beta code and hides release details until authorized. Main's install code cannot obtain Beta downloads, including staged builds; both channels keep signed, build-scoped, two-hour download links and existing attempt limits.
+
+| Channel | Update feed | Install page | Latest/previous pointers | Signed artifacts |
+| --- | --- | --- | --- | --- |
+| Main | `/app-update/ios.json` | `/install` | `releases/latest.json`, `releases/previous.json` | `releases/<build>/` |
+| Beta | `/app-update/beta/ios.json` | `/install/beta` | `releases/latest-beta.json`, `releases/previous-beta.json` | `releases/beta/<build>/` |
+
+A fallback manually maintained feed can use `app-update-beta.json`; it has the same tester authorization. Existing Main URLs and files are unchanged. Both channels use the same bundle ID, provisioning profile, game server and player saves. This separates app distribution, not game-server data or API versions. Beta testers still need their device included in the Ad Hoc profile.
+
+For a signed IPA already exported, use the publisher with `--channel beta` and the beta code supplied as `RIVALS_INSTALL_CODE` in the process environment. Omitting the channel still publishes Main. `--rollback --channel beta` swaps only Beta's pointers. Keep build numbers globally increasing across both branches; never reuse a number for different IPA bytes. To promote tested code, merge it into Main and publish a Main release. An already verified IPA may be reused on Main if its build is newer than Main, preserving identical bytes.
+
+The complete release command also supports `--channel beta` (see RELEASING.md): it requires the local repository to be on `beta`, pushes to `origin/beta`, uses a distinct `v<version>-beta.<build>` tag and marks the GitHub release as a prerelease without changing GitHub Latest. Main remains the default. A saved release can only be resumed with its original channel. No channel is automatically published by selecting it in Settings.

@@ -2,6 +2,15 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.17", items: [
+    "Items combines Bag and Pokémart, opens Bag by default, and uses matching Bag icons. Collection search and favorites are available throughout Pokémon selection.",
+    "New labels sit in card corners. Game Order headings show their actual destination ranges, with corrected optional-area placement.",
+    "Wild EV labels are centered above enemy health cards. Expedition Collection Good/Great labels keep Pokémon sprites and levels aligned.",
+    "Trainer cards show unique caught Pokédex progress for each trainer’s unlocked regions.",
+    "Oak Research selects Pokémon from Collection boxes with batch family-candy previews. Each released Pokémon grants 2 family candies, preserving existing candy stock.",
+    "Field quests are collapsed below Research projects. The Candies button beside Stats opens EV allocation in a popup.",
+    "Settings offers Main and invited-tester Beta updates with separate feeds, protected access and independent release handling."
+  ]},
   { version: "1.0.16", items: [
     "Locked encounter methods and shop items stay hidden. Saved rod selections fall back to an available method, with server-authoritative unlocks and compatibility for older servers.",
     "Idle Expedition Collection shows Good Fit and Great Fit indicators using the location’s favored types.",

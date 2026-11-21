@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { Icon, Sprite, TrainerPortrait } from "./art";
+import { AppSelect } from "./ui";
 import { SettingSwitch } from "./game-preferences";
 import { BADGES } from "../shared/trainer-progress.js";
 import { STATUS_TEXT } from "./server-connection";
@@ -49,10 +50,17 @@ export default function SettingsHome({
   onReset,
   onDelete,
   version,
+  updateChannel = "main",
+  onUpdateChannel,
+  onEnableBeta,
   canCheckUpdates,
   checkingUpdate,
   onCheckUpdates,
 }) {
+  const [wantBeta, setWantBeta] = useState(false);
+  const [code, setCode] = useState("");
+  const [accessError, setAccessError] = useState("");
+  const [authorizing, setAuthorizing] = useState(false);
   const kind = p.simulated ? "Simulated" : guest ? "Guest" : "Account";
   return (
     <div className="settings-home">
@@ -116,6 +124,35 @@ export default function SettingsHome({
         </section>
       ))}
 
+      <section className="settings-group" aria-label="App updates">
+        <h2 className="settings-group-title">App updates</h2>
+        <div className="panel settings-update-channel">
+          <AppSelect disabled={authorizing} label="Update branch" value={wantBeta ? "beta" : updateChannel} onChange={(e) => {
+            setAccessError("");
+            setCode("");
+            if (e.target.value === "beta" && updateChannel !== "beta") setWantBeta(true);
+            else { setWantBeta(false); onUpdateChannel?.(e.target.value); }
+          }}>
+            <option value="main">Main</option>
+            <option value="beta">Beta</option>
+          </AppSelect>
+          {wantBeta && updateChannel !== "beta" && (
+            <form className="beta-access-form" onSubmit={async (e) => {
+              e.preventDefault();
+              setAuthorizing(true); setAccessError("");
+              try { await onEnableBeta(code); setCode(""); setWantBeta(false); }
+              catch (error) { setAccessError(error.message); }
+              finally { setAuthorizing(false); }
+            }}>
+              <label>Beta access code<input type="password" autoComplete="off" autoCapitalize="none" spellCheck={false} value={code} disabled={authorizing} onChange={(e) => setCode(e.target.value)} /></label>
+              <button type="submit" className="btn secondary" disabled={authorizing || !code.trim()}>{authorizing ? "Verifying…" : "Enable Beta"}</button>
+              {accessError && <p role="alert">{accessError}</p>}
+            </form>
+          )}
+          <p className="muted">{updateChannel === "beta" ? "Tester access enabled. Try beta updates before Main; features may be unfinished." : "Receive updates released to Main. Beta is available to invited testers with an access code."}</p>
+          <p className="muted">Changing branches keeps your installed version and save. Updates appear when a newer build is available on your selected branch.</p>
+        </div>
+      </section>
       <div className="settings-account-actions">
         <button className="settings-logout" onClick={onLogout}>
           <Icon name="exit" size={20} /> Log out

@@ -948,7 +948,7 @@ export function HomeDashboard({
     mart: onMart ? (
       <button className="panel home-mini home-mart" aria-label="Open the Poké Mart" onClick={onMart}>
         <span className="home-card-label">
-          <Icon name="bag" size={20} />
+          <Icon name="mart" size={20} />
           Poké Mart
           <Icon className="home-disclosure" name="chevron" size={16} />
         </span>

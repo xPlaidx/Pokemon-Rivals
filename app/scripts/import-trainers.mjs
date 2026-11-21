@@ -2,6 +2,8 @@
 // Usage: node scripts/import-trainers.mjs   (fetches raw files, cached in /tmp/rivals-trainers)
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+const localSource = process.argv[2];
 import { catalog } from "../shared/game-data.js";
 import kanto from "../shared/data/kanto.json" with { type: "json" };
 
@@ -13,6 +15,7 @@ mkdirSync(cache, { recursive: true });
 const sources = [];
 async function get(file) {
   const path = `${cache}/${file.replaceAll("/", "__")}`;
+  if (localSource) writeFileSync(path, execFileSync("git", ["show", revision + ":" + file], { cwd: localSource }));
   if (!existsSync(path)) {
     const res = await fetch(raw(file));
     if (!res.ok) throw Error(`${file}: ${res.status}`);
@@ -100,7 +103,9 @@ const maxOf = (party) => Math.max(...party.map((m) => m.level));
 const sumOf = (party) => party.reduce((n, m) => n + m.level, 0);
 const areaTrainers = {};
 for (const area of kanto.areas) {
-  const maps = [...new Set(area.tables.map((t) => t.map))];
+  const maps = area.id === "ss-anne"
+    ? dirs.filter(d => /^SSAnne_/.test(d))
+    : [...new Set(area.tables.map((t) => t.map))];
   const found = new Map();
   for (const map of maps) {
     const dir = dirByNorm.get(norm(map.replace(/^MAP_/, "")));
@@ -143,7 +148,7 @@ for (const area of kanto.areas) {
   if (!all.length) continue;
   // 1-3 trainers per location: the weakest, a middle one and the strongest.
   const pickIdx =
-    all.length <= 3
+    area.id === "ss-anne" || all.length <= 3
       ? all.map((_, i) => i)
       : [0, Math.floor((all.length - 1) / 2), all.length - 1];
   areaTrainers[area.id] = pickIdx.map((i) => all[i]);
@@ -289,7 +294,7 @@ const rival = [
 
 const out = {
   notice:
-    "Kanto route trainers (weakest, middle and strongest per location) and the rival, generated from pret/pokefirered with default level-up moves.",
+    "Kanto route trainers (weakest, middle and strongest per location; complete standard S.S. Anne roster) and the rival, generated from pret/pokefirered with default level-up moves.",
   sources,
   areas: areaTrainers,
   gyms,

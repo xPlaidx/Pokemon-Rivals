@@ -143,6 +143,7 @@ function OakRequests({ player: p, busy, blocked, onBlocked, onRequest }) {
 export default function OakLab({
   player: p,
   fieldContent,
+  researchContent,
   busy,
   blocked,
   onBlocked,
@@ -217,10 +218,10 @@ export default function OakLab({
               "You buy with Pokédollars, earned from battles, Oak's requests and battle goals.",
             ]}
           />
-          {fieldContent}
+          {researchContent}
           <OakRequests player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />
           {next && (
-            <section className="panel lab-next" aria-label="Next up">
+            <section className={`panel lab-next${freshNow.current.includes(next.id) ? " has-new-chip" : ""}`} aria-label="Next up">
               <span className="quest-reward-label">Next up</span>
               <div className="lab-next-head">
                 <ProjectIcon g={next} size={40} />
@@ -229,7 +230,7 @@ export default function OakLab({
                   <p className="muted">{next.text}</p>
                 </div>
                 {freshNow.current.includes(next.id) && (
-                  <span className="new-quest-badge" role="status">
+                  <span className="new-quest-badge card-new-chip" role="status">
                     New
                   </span>
                 )}
@@ -283,7 +284,7 @@ export default function OakLab({
                   {openHere.map((g) => {
                     const funded = p.oak?.projects[g.id] || 0;
                     return (
-                      <section className="panel lab-project" key={g.id}>
+                      <section className={`panel lab-project${freshNow.current.includes(g.id) ? " has-new-chip" : ""}`} key={g.id}>
                         <div className="lab-project-head">
                           <ProjectIcon g={g} size={34} />
                           <div>
@@ -291,7 +292,7 @@ export default function OakLab({
                             <p className="muted">{g.text}</p>
                           </div>
                           {freshNow.current.includes(g.id) && (
-                            <span className="new-quest-badge" role="status">
+                            <span className="new-quest-badge card-new-chip" role="status">
                               New
                             </span>
                           )}
@@ -325,6 +326,7 @@ export default function OakLab({
               );
             })}
           </div>
+          {fieldContent}
         </>
     </SwipePage>
   );

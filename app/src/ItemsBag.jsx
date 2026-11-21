@@ -1,3 +1,4 @@
+import CollectionFilters, { useCollectionFilters, CollectionEmpty } from "./CollectionFilters";
 import { itemAvailable } from "../shared/region-content.js";
 import { readFavorites, onFavoritesChange, favoriteRank } from "./bag-favorites";
 import { speciesData } from "../shared/game-data.js";
@@ -53,10 +54,13 @@ export default function ItemsBag({
   onGive,
   onTeach,
   onShop,
+  navigation,
   recipient,
   initialCategory = "All",
   backLabel = "Back to Home",
 }) {
+  const collectionFilters = useCollectionFilters();
+  const recipients = p.party.filter(collectionFilters.matches);
   const [evStat, setEVStat] = useState("");
   const [healMove, setHealMove] = useState("");
   const [forget, setForget] = useState("");
@@ -251,6 +255,7 @@ export default function ItemsBag({
             {capAlertText}
           </p>
         )}
+      {!recipient && <><CollectionFilters filters={collectionFilters} onChange={() => setTarget("")} />{!recipients.length && <CollectionEmpty />}</>}
       {recipient ? <p className="item-recipient">For <strong>{recipient.nickname || recipient.species}</strong></p> : <AppSelect
         label="Pokémon"
         value={target}
@@ -263,7 +268,7 @@ export default function ItemsBag({
         <option value="" disabled>
           Choose a Pokémon
         </option>
-        {p.party.map((c) => (
+        {recipients.map((c) => (
           <option key={c.id} value={c.id} disabled={!eligible(c, action)}>
             {c.species} · Lv. {c.level}
             {HEAL_ITEMS[action] && c.condition
@@ -420,8 +425,10 @@ export default function ItemsBag({
         {ITEMS[action].name} <small>×{p.items?.[action] || 0}</small>
       </h2>
       <p className="muted">Tap a Pokémon to use it.</p>
+      <CollectionFilters filters={collectionFilters} />
+      {!recipients.length && <CollectionEmpty />}
       <ul className="quick-use-list">
-        {p.party.map((c) => {
+        {recipients.map((c) => {
           const k = c.condition,
             ok = eligible(c, action) && !idleReserved(p, c.id);
           return (
@@ -478,17 +485,17 @@ export default function ItemsBag({
       className="items-bag"
     >
       <header className="subpage-heading">
-        <BackButton
+        {(action || back) && <BackButton
           label={
             action ? "Back to Bag" : recipient ? "Back to Pokémon" : backLabel
           }
           onClick={action ? () => setAction(null) : back}
-        />
+        />}
         <h1 className="page-title">
           <Icon name="bag" size={26} />
-          Bag
+          Items
         </h1>
-        {onShop && (
+        {onShop && !navigation && (
           <button
             type="button"
             className="btn secondary bag-shop"
@@ -501,6 +508,7 @@ export default function ItemsBag({
           </button>
         )}
       </header>
+      {navigation}
       {recipient && (
         <section className="panel bag-recipient">
           <Sprite

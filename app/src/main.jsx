@@ -1,5 +1,5 @@
 import { PokemonCandy } from "./OakResearch";
-import { candyFamily, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
+import { candyCount, candyFamily, researchReleaseRate } from "../shared/oak-research.js";
 import EggMark from "./EggMark";
 import { healingNotice } from "../shared/party-healing.js";
 import FriendMessages from "./FriendMessages";
@@ -59,6 +59,7 @@ import Goals from "./Goals";
 import TestTools from "./TestTools";
 import LevelUpNotices from "./LevelUpNotices";
 import ItemsBag from "./ItemsBag";
+import ItemsNavigation from "./ItemsNavigation";
 import SimulatedFriends from "./SimulatedFriends";
 import { syncAppNotifications, takePendingScreen } from "./app-notifications";
 import { registerPush, unregisterPush, sendTestPush } from "./push";
@@ -114,7 +115,6 @@ import { kantoAreas, areaFor } from "../shared/expeditions.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import MoveCardContent from "./MoveCardContent";
-import BackpackIcon from "./BackpackIcon";
 import FavoriteMark from "./FavoriteMark";
 import { Landscape, Sprite, FitSprite, Icon, TrainerPortrait, TrainerPic, BadgeIcon, ShinyMark } from "./art";
 import "./style.css";
@@ -715,7 +715,7 @@ function App() {
     setTimeout(() => (restoreScroll.current = false), 600);
     setPage(fallback, { back: true });
   };
-  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", items: "Bag", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
+  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
   // "Back to <the page you came from>".
   const backLabel = (fallback) => {
     const from = navStack.current.at(-1);
@@ -1342,6 +1342,17 @@ function App() {
         ))}
       </div>
     );
+  }
+  function openItemsBag(tab = false) {
+    setPendingGift(null);
+    setBagPokemon(null);
+    setBagReturn(null);
+    setBagCategory("All");
+    setPage("items", { tab });
+  }
+  function itemsSwitch(current) {
+    return <ItemsNavigation current={current} onBag={() => openItemsBag()}
+      onMart={() => openMart("all", null)} />;
   }
   function openMart(section = "all", from = currentPage.current) {
     if (!!p?.encounter || (activeBattle && !activeBattle.ended)) {
@@ -2244,11 +2255,11 @@ function App() {
     "test-tools": () => setPage("account"),
     online: () => setPage("account"),
     "pokemon-detail": () => setPage(pokemonBack),
-    items: () => {
+    items: bagPokemon || bagReturn ? () => {
       const back = bagPokemon ? "pokemon-detail" : bagReturn || "home";
       setBagReturn(null);
       setPage(back);
-    },
+    } : null,
     "research-points": () => setPage("home"),
     trade: () => setPage("friends"),
     timeline: () => setPage(timelineBack || "home"),
@@ -2314,7 +2325,7 @@ function App() {
               : page === "items"
               ? bagPokemon
                 ? "pokemon-detail"
-                : bagReturn || "home"
+                : bagReturn
             : page === "eggs"
               ? "collection"
               : page === "daycare"
@@ -2347,19 +2358,6 @@ function App() {
             <path d="M7 17h4v5H7zm14 0h4v5h-4z" fill="#8ac7d6" />
           </svg>
         </button>
-        <button
-          type="button"
-          className="egg-badge bag-badge"
-          aria-label="Bag"
-          onClick={() => {
-            setBagReturn("collection");
-            setBagPokemon(null);
-            setBagCategory("All");
-            setPage("items");
-          }}
-        >
-          <BackpackIcon size={28} />
-        </button>
         <EggBadge player={p} onOpen={() => setPage("eggs")} />
       </span>
     </SectionHeading>
@@ -2367,7 +2365,7 @@ function App() {
   const navs = [
     ["home", "Home"],
     ["collection", "Pokémon"],
-    ["mart", "Poké Mart"],
+    ["items", "Items"],
     ["explore", "Expeditions"],
     ["friends", "Battles"],
   ];
@@ -2410,10 +2408,10 @@ function App() {
             onClick={() => {
               setPendingGift(null);
               setBagPokemon(null);
-              navigateTo(() => setPage(id));
+              navigateTo(() => id === "items" ? openItemsBag(true) : setPage(id));
             }}
           >
-            <Icon name={id === "friends" ? "battle" : id} />
+            <Icon name={id === "friends" ? "battle" : id === "items" ? "bag" : id} />
             {label}
             {page === id && <span className="active-dot" />}
           </button>
@@ -2720,13 +2718,13 @@ function App() {
                   onIdleRecall={() => setIdleRecall(true)}
                   onIdle={() => setIdleViewRequest((n) => n + 1)}
                   onItems={() => {
-                    setBagReturn(null);
+                    setBagReturn("home");
                     setBagPokemon(null);
                     setBagCategory("All");
                     setPage("items");
                   }}
                   onItem={(id) => {
-                    setBagReturn(null);
+                    setBagReturn("home");
                     setBagPokemon(null);
                     const coreCat = { basic: "Battle", great: "Battle", ultra: "Battle", master: "Battle", candy: "Growth" };
                     const kindLabel = { tm: "TMs", hm: "TMs", vitamin: "Vitamins" };
@@ -2812,6 +2810,7 @@ function App() {
               )}
               {page === "items" && (
                 <ItemsBag
+                  navigation={itemsSwitch("bag")}
                   onBlocked={() => setEncounterBlock(true)}
                   player={p}
                   busy={busy}
@@ -2867,7 +2866,7 @@ function App() {
               {page === "research-points" && (
                 <ResearchWallet
                   player={p}
-                  onRelease={(ids) => setReleaseAsk({ ids, oak: true })}
+                  onRelease={(ids, done) => setReleaseAsk({ ids, oak: true, done })}
                   onAreaQuest={id => run(async () => {
                     const result = await api("area-quests/claim", { id });
                     setP(result.player);
@@ -2901,6 +2900,7 @@ function App() {
               )}
               {page === "mart" && (
                 <PokeMart
+                  navigation={itemsSwitch("mart")}
                   online={!guest && !p.simulated}
                   key={martSection}
                   player={p}
@@ -3267,7 +3267,8 @@ function App() {
                   })()}
                   <PokemonValues
                     pokemon={chosen}
-                    training={<PokemonCandy player={p} pokemon={chosen} busy={busy} blocked={!!p.encounter || !!(activeBattle && !activeBattle.ended) || !!p.gymRun?.active || !!p.leagueRun?.active || inDaycare(p, chosen.id) || (idleReserved(p, chosen.id) || p.idleExpedition?.away?.includes(chosen.id))} onUse={(body) => run(async () => { setP(await api("pokemon/candy", body)); notify("Candy EV training complete."); })} />}
+                    candyCount={candyCount(p, chosen.species)}
+                    onCandies={() => setDetailPanel("candies")}
                     owner={p.name}
                     busy={busy}
                     editingNickname={nicknameEditing}
@@ -4308,6 +4309,9 @@ function App() {
                     version={__APP_VERSION__}
                     online={online}
                     whatsNewUnseen={whatsNewUnseen}
+                    updateChannel={appUpdate.channel}
+                    onUpdateChannel={appUpdate.setChannel}
+                    onEnableBeta={appUpdate.enableBeta}
                     canCheckUpdates={appUpdate.supported}
                     checkingUpdate={appUpdate.checking}
                     onCheckUpdates={appUpdate.check}
@@ -4623,25 +4627,20 @@ function App() {
             screen={page}
             onLongPress={{ friends: openSettings }}
             live={{ friends: battleInProgress }}
-            badges={{ home: readyGoals(p).length + newness.projects.length + newness.quests.length, mart: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + (alerts.messages || []).reduce((n,r) => n+r.count,0) }}
+            badges={{ home: readyGoals(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + (alerts.messages || []).reduce((n,r) => n+r.count,0) }}
             active={(() => {
               // Which tab a page belongs to. Settings pages keep the tab they were opened from.
               const tabOf = (pg) =>
-                pg === "mart"
-                  ? martReturn && martReturn !== "mart" ? tabOf(martReturn) : "mart"
+                ["mart", "items"].includes(pg) || (pg === "collection" && pendingGift)
+                  ? "items"
                   : pg === "pokedex"
                     ? "collection"
                   : pg === "trade"
                     ? "friends"
                   : pg === "timeline"
                     ? timelineBack && timelineBack !== "timeline" ? tabOf(timelineBack) : "home"
-                  : ["research", "research-points", "shiny-chain", "goals"].includes(pg) ||
-                (pg === "items" && !bagPokemon && bagReturn !== "collection")
+                  : ["research", "research-points", "shiny-chain", "goals"].includes(pg)
                   ? "home"
-                  : pg === "items"
-                    ? bagPokemon
-                      ? pokemonBack
-                      : "collection"
                   : pg === "eggs" || pg === "daycare" || pg === "daycare-pick"
                     ? "collection"
                   : pg === "pokemon-detail"
@@ -4665,6 +4664,14 @@ function App() {
                 setPendingGift(null);
                 setBagPokemon(null);
                 setPage("battle", { tab: true });
+                return;
+              }
+              if (id === "items") {
+                openItemsBag(true);
+                delete tabMemory.current.items;
+                delete tabMemory.current.mart;
+                if (page === "items") setTabReset(value => value + 1);
+                window.scrollTo({ top: 0, behavior: "smooth" });
                 return;
               }
               const onDetail = page === "pokemon-detail" && pokemonBack === "collection";
@@ -4888,7 +4895,7 @@ function App() {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Learn a move"
-                className={`panel modal detail-modal${detailPanel === "moves" ? " moves-modal" : ""}`}
+                className={`panel modal detail-modal${detailPanel === "moves" ? " moves-modal" : detailPanel === "candies" ? " candies-modal" : ""}`}
               >
                 <h2>
                   {pokemon.nickname || speciesLabel(pokemon.species)} wants to learn{" "}
@@ -5169,12 +5176,22 @@ function App() {
         >
           <SwipePage
             back={() => setDetailPanel(null)}
-            className={`panel modal detail-modal${detailPanel === "moves" ? " moves-modal" : ""}`}
+            className={`panel modal detail-modal${detailPanel === "moves" ? " moves-modal" : detailPanel === "candies" ? " candies-modal" : ""}`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="detail-title"
           >
-            {detailPanel === "stats" ? (
+            {detailPanel === "candies" ? (
+              <>
+                <div className="panel-heading">
+                  <h2 id="detail-title">Candies · {speciesLabel(chosen.species)}</h2>
+                  <button className="icon-button" aria-label="Close candies" onClick={() => setDetailPanel(null)}>
+                    <Icon name="close" />
+                  </button>
+                </div>
+                <PokemonCandy player={p} pokemon={chosen} busy={busy} blocked={!!p.encounter || !!(activeBattle && !activeBattle.ended) || !!p.gymRun?.active || !!p.leagueRun?.active || inDaycare(p, chosen.id) || (idleReserved(p, chosen.id) || p.idleExpedition?.away?.includes(chosen.id))} onUse={(body) => run(async () => { setP(await api("pokemon/candy", body)); notify("Candy EV training complete."); })} />
+              </>
+            ) : detailPanel === "stats" ? (
               <>
                 <div className="panel-heading">
                   <h2 id="detail-title">Pokémon details · {chosen.species}</h2>
@@ -5559,7 +5576,7 @@ function App() {
                 {held > 0 && ` ${held === 1 && one ? "Its held item goes" : "Held items go"} back to your Bag.`} Your Pokédex keeps{" "}
                 {one ? "its entry" : "their entries"}.
               </p>
-              {releaseAsk.oak && <p>Oak will send {mons.length * CANDIES_PER_RELEASE} evolution-family candies in exchange{one ? ` (${candyFamily(one.species)})` : ""}. This release is permanent.</p>}
+              {releaseAsk.oak && <p>Oak will send {mons.length * researchReleaseRate(p)} evolution-family {mons.length * researchReleaseRate(p) === 1 ? "candy" : "candies"} in exchange{one ? ` (${candyFamily(one.species)})` : ""}. This release is permanent.</p>}
               {shinies > 0 && (
                 <p className="release-warning">
                   <ShinyMark /> {one ? "This Pokémon is shiny." : `${shinies} of them ${shinies === 1 ? "is" : "are"} shiny.`}

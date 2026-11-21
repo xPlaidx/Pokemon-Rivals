@@ -145,6 +145,7 @@ export default function PokeMart({
   back,
   backLabel = "Back",
   initialSection = "all",
+  navigation,
   onBuy,
   onSell,
 }) {
@@ -226,10 +227,11 @@ export default function PokeMart({
         {back && <BackButton label={backLabel} onClick={back} />}
         <h1 className="page-title">
           <Icon name="bag" size={26} />
-          Poké Mart
+          Items
         </h1>
         <WalletPills player={p} />
       </header>
+      {navigation}
       <div className="mart-toolbar">
         <div className="mart-toolbar-content" data-search-open={searchOpen}>
           <nav

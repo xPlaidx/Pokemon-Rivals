@@ -89,6 +89,7 @@ test("account Oak research, candy EVs and Ability Pills enforce ownership and pe
   ];
   p.teamIds = ["a"];
   p.items = { abilitypill: 1 };
+  p.pokemonCandies = { Rattata: 2 }; // Keep old stock and earn two new candies.
   db.prepare("UPDATE users SET data=? WHERE name=?").run(
     JSON.stringify(p),
     "HoennQA",
@@ -98,7 +99,12 @@ test("account Oak research, candy EVs and Ability Pills enforce ownership and pe
   assert.equal((await call("oak/release", { ids: ["b", "c"] })).status, 400);
   const released = await call("oak/release", { ids: ["b"] });
   assert.equal(released.status, 200);
-  assert.equal(released.data.pokemonCandies.Rattata, 3);
+  assert.equal(released.data.researchCandyRate, 2);
+  assert.equal(released.data.pokemonCandies.Rattata, 4);
+  assert.equal(
+    released.data.pokemonCandies.Rattata - p.pokemonCandies.Rattata,
+    2,
+  );
   assert.equal(released.data.items.oranberry, 1);
   assert.equal((await call("oak/release", { ids: ["b"] })).status, 400);
   assert.equal(
@@ -123,7 +129,7 @@ test("account Oak research, candy EVs and Ability Pills enforce ownership and pe
   assert.equal(read.data.party.length, 2);
   assert.equal(read.data.party[0].evs.atk, 12);
   assert.equal(read.data.party[0].ability, "Guts");
-  assert.equal(read.data.pokemonCandies.Rattata, 0);
+  assert.equal(read.data.pokemonCandies.Rattata, 1);
   const stored = new DatabaseSync(join(dir, "game.sqlite"));
   const saved = JSON.parse(
     stored.prepare("SELECT data FROM users WHERE name=?").get("HoennQA").data,

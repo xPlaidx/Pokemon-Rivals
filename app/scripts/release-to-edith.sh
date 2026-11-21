@@ -3,7 +3,8 @@
 # GitHub Releases and to Edith (the game server). See docs/RELEASING.md.
 #
 #   scripts/release-to-edith.sh --dry-run                    # everything local, nothing published
-#   scripts/release-to-edith.sh --release 0.1.11             # a real release of exactly that version
+#   scripts/release-to-edith.sh --release 0.1.11             # Main release
+#   scripts/release-to-edith.sh --release 1.0.17 --channel beta # Beta branch + prerelease + Beta OTA feed
 #   scripts/release-to-edith.sh --release 0.1.11 --resume DIR  # finish a release that stopped part-way (same IPA)
 #
 # A real release needs --release <version> and the version must match MARKETING_VERSION. Without it (or --dry-run)
@@ -36,9 +37,11 @@ RELEASE_ROOT="${RIVALS_RELEASE_ROOT:-$HOME/Rivals-Releases}"
 DRY=0
 WANT=""
 RESUME=""
+CHANNEL="main"
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY=1 ;;
+    --channel) CHANNEL="${2:-}"; shift ;;
     --release) WANT="${2:-}"; shift ;;
     --resume) RESUME="${2:-}"; shift ;;
     -h|--help) sed -n 2,13p "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
@@ -46,6 +49,11 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+case "$CHANNEL" in main|beta) ;; *) echo "--channel must be main or beta" >&2; exit 2 ;; esac
+[ "$CHANNEL" = main ] || KC_SERVICE="Rivals Edith Beta"
+REQUESTED_CHANNEL="$CHANNEL"
+FEED_PATH="/app-update/ios.json"
+[ "$CHANNEL" = main ] || FEED_PATH="/app-update/beta/ios.json"
 if [ "$DRY" = 0 ] && [ -z "$WANT" ]; then
   echo "Refusing to run: give --dry-run, or --release <version> to publish that exact version." >&2
   exit 2
@@ -61,6 +69,28 @@ block() { BLOCKERS+=("$*"); printf '    NOT READY: %s\n' "$1"; }
 die() { printf '\nstopped: %s\n' "$*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || block "Missing tool: $1"; }
 jget() { node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const v=JSON.parse(s)[process.argv[1]];console.log(v===undefined?"":v)}catch{console.log("")}})' "$1"; }
+# Beta feed authentication stays in process memory; no code/token is printed or put in arguments.
+get_feed() {
+  local feed_code=""
+  if [ "$CHANNEL" = beta ]; then
+    feed_code="$(security find-generic-password -s "$KC_SERVICE" -a "$KC_ACCOUNT" -w 2>/dev/null)" || return 1
+  fi
+  RIVALS_FEED_CODE="$feed_code" node --input-type=module -e '
+    const [base,channel,path] = process.argv.slice(1);
+    try {
+      let headers = {};
+      if (channel === "beta") {
+        const auth = await fetch(`${base}/app-update/beta/access`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:process.env.RIVALS_FEED_CODE}),signal:AbortSignal.timeout(15000)});
+        if (!auth.ok) process.exit(1);
+        headers.Authorization = `Bearer ${(await auth.json()).token}`;
+      }
+      const r = await fetch(base+path,{headers,signal:AbortSignal.timeout(15000)});
+      if (!r.ok) process.exit(1);
+      process.stdout.write(await r.text());
+    } catch { process.exit(1); }
+  ' "$BASE_URL" "$CHANNEL" "$FEED_PATH"
+}
+
 
 # Live-state bookkeeping, so a failure can say exactly what is already out there.
 ST_COMMIT=""; ST_TAG="no"; ST_DRAFT="no"; ST_ASSET="no"; ST_EDITH="no"; ST_GITHUB="no"
@@ -102,6 +132,7 @@ if [ -n "$RESUME" ]; then
   [ -f "$RESUME/release.env" ] || die "No release.env in $RESUME"
   # shellcheck disable=SC1091
   . "$RESUME/release.env"
+  [ "${RELEASE_CHANNEL:-main}" = "$REQUESTED_CHANNEL" ] || die "Resume channel differs. Use --channel ${RELEASE_CHANNEL:-main}."
   REL="$RESUME"
   [ "$VERSION" = "$WANT" ] || die "That release folder is for $VERSION, not $WANT."
   [ -f "$IPA" ] || die "The saved IPA is missing: $IPA"
@@ -172,7 +203,7 @@ if [ -s "$NOTES_TMP" ]; then note "CHANGELOG.md has a \"$LABEL\" section ($(grep
 else block "$CLOG_ROOT/CHANGELOG.md has no \"## $LABEL\" section (the GitHub release notes come from it)."; fi
 
 # Build number must beat what Edith serves now
-feed="$(curl -fsS -m 15 "$BASE_URL/app-update/ios.json" 2>/dev/null || true)"
+feed="$(get_feed 2>/dev/null || true)"
 LIVE="$(printf '%s' "$feed" | jget build)"
 if [ -z "$LIVE" ]; then warn "Edith's /app-update/ios.json did not answer; can't compare build numbers (the publisher still refuses a non-newer build)."
 elif [ "$BUILD" -gt "$LIVE" ]; then note "Build $BUILD is newer than Edith's live build $LIVE"
@@ -181,6 +212,7 @@ else block "Build $BUILD is not newer than Edith's live build $LIVE. Bump CURREN
 
 # GitHub tag/release must not already exist (unless resuming)
 TAG="v$VERSION"
+[ "$CHANNEL" = main ] || TAG="v$VERSION-beta.$BUILD"
 rtag="$(git -C "$REPO" ls-remote --tags origin "refs/tags/$TAG" 2>/dev/null | awk '{print $1}' | head -1 || true)"
 rel_state="$(gh release view "$TAG" --repo "$GH_REPO" --json isDraft --jq 'if .isDraft then "draft" else "published" end' 2>/dev/null || true)"
 if [ -z "$RESUME" ]; then
@@ -193,10 +225,10 @@ fi
 if [ -d "$REPO/.git" ]; then
   if [ "$DRY" = 0 ] && [ -z "$RESUME" ]; then
     br="$(git -C "$REPO" symbolic-ref --short HEAD 2>/dev/null || echo detached)"
-    [ "$br" = "main" ] || block "The repository clone is on '$br', not main."
+    [ "$br" = "$CHANNEL" ] || block "The repository clone is on '$br', not $CHANNEL. Switch to the intended release branch first."
     git -C "$REPO" fetch -q origin 2>/dev/null || warn "could not fetch origin"
-    if git -C "$REPO" rev-parse -q --verify origin/main >/dev/null 2>&1 && ! git -C "$REPO" merge-base --is-ancestor origin/main HEAD 2>/dev/null; then
-      block "The local repository is behind origin/main. Pull first."
+    if git -C "$REPO" rev-parse -q --verify origin/"$CHANNEL" >/dev/null 2>&1 && ! git -C "$REPO" merge-base --is-ancestor origin/"$CHANNEL" HEAD 2>/dev/null; then
+      block "The local repository is behind origin/$CHANNEL. Pull first."
     fi
     if [ "$MODE" = "repo" ] && [ -n "$(git -C "$REPO" status --porcelain)" ]; then block "The repository has uncommitted changes. Commit them first."; fi
   fi
@@ -274,8 +306,9 @@ Co-Authored-By: Codex <noreply@openai.com>"
   SHA="$(shasum -a 256 "$IPA" | cut -d' ' -f1)"
 
   say "5. Validate the IPA (publisher dry run)"
-  (cd "$BUILD_APP" && node scripts/publish-ota.mjs "$IPA" --public-url "$BASE_URL" --dest "$DEST" --dry-run) || die "The IPA did not validate."
+  (cd "$BUILD_APP" && node scripts/publish-ota.mjs "$IPA" --public-url "$BASE_URL" --dest "$DEST" --channel "$CHANNEL" --dry-run) || die "The IPA did not validate."
   {
+    printf 'RELEASE_CHANNEL=%q\n' "$CHANNEL"
     printf 'VERSION=%q\nBUILD=%q\nLABEL=%q\nCOMMIT=%q\nIPA=%q\nSHA=%q\nBUILD_APP=%q\n' "$VERSION" "$BUILD" "$LABEL" "$COMMIT" "$IPA" "$SHA" "$BUILD_APP"
   } > "$REL/release.env"
   note "IPA: $IPA"
@@ -310,7 +343,7 @@ if [ -n "$rtag" ]; then
     [ "$(git -C "$REPO" ls-remote --tags origin "refs/tags/$TAG^{}" | awk '{print $1}')" = "$COMMIT" ] || die "Tag $TAG exists but does not point at $COMMIT."
   ST_TAG="yes"; note "Tag $TAG already points at $COMMIT"
 else
-  git -C "$REPO" push -q origin "$COMMIT:refs/heads/main" || die "Could not push the source commit to main."
+  git -C "$REPO" push -q origin "$COMMIT:refs/heads/$CHANNEL" || die "Could not push the source commit to $CHANNEL."
   git -C "$REPO" tag -a "$TAG" "$COMMIT" -m "$LABEL" 2>/dev/null || true
   [ "$(git -C "$REPO" rev-parse "$TAG^{commit}")" = "$COMMIT" ] || die "Local tag $TAG does not point at $COMMIT (delete the stray local tag and resume)."
   git -C "$REPO" push -q origin "refs/tags/$TAG" || die "Could not push tag $TAG."
@@ -319,7 +352,9 @@ fi
 if [ -n "$rel_state" ]; then
   ST_DRAFT="yes"; note "GitHub release $TAG already exists ($rel_state)"
 else
-  gh release create "$TAG" --repo "$GH_REPO" --draft --verify-tag --title "$LABEL" --notes-file "$NOTES_TMP" >/dev/null
+  GH_CHANNEL_ARGS=()
+  [ "$CHANNEL" = main ] || GH_CHANNEL_ARGS=(--prerelease --latest=false)
+  gh release create "$TAG" --repo "$GH_REPO" --draft --verify-tag --title "$LABEL" --notes-file "$NOTES_TMP" "${GH_CHANNEL_ARGS[@]}" >/dev/null
   ST_DRAFT="yes"; note "Created the draft release $TAG"
 fi
 ASSET="$(basename "$IPA")"
@@ -338,28 +373,30 @@ ST_ASSET="yes"
 
 # ================= 7. Edith =================
 say "7. Edith: publish the same IPA"
-now_live="$(curl -fsS -m 15 "$BASE_URL/app-update/ios.json" 2>/dev/null | jget build || true)"
+now_live="$(get_feed 2>/dev/null | jget build || true)"
 if [ "$now_live" = "$BUILD" ]; then
   ST_EDITH="yes"; note "Edith already serves build $BUILD; skipping the upload."
 else
   code="$(security find-generic-password -s "$KC_SERVICE" -a "$KC_ACCOUNT" -w 2>/dev/null)" || die "Could not read the install code from the Keychain."
-  if (cd "$BUILD_APP" && RIVALS_INSTALL_CODE="$code" node scripts/publish-ota.mjs "$IPA" --public-url "$BASE_URL" --dest "$DEST"); then :; else
+  if (cd "$BUILD_APP" && RIVALS_INSTALL_CODE="$code" node scripts/publish-ota.mjs "$IPA" --public-url "$BASE_URL" --dest "$DEST" --channel "$CHANNEL"); then :; else
     unset code; die "Publishing to Edith failed."
   fi
   unset code
 fi
 for i in 1 2 3 4 5; do
-  got="$(curl -fsS -m 15 "$BASE_URL/app-update/ios.json" 2>/dev/null | jget build || true)"
+  got="$(get_feed 2>/dev/null | jget build || true)"
   [ "$got" = "$BUILD" ] && break; sleep 2
 done
 [ "$got" = "$BUILD" ] || die "Edith's feed reports build '${got:-nothing}', expected $BUILD."
 ST_EDITH="yes"
-feed="$(curl -fsS -m 15 "$BASE_URL/app-update/ios.json")"
+feed="$(get_feed)"
 note "Edith feed: $(printf '%s' "$feed" | jget displayVersion) (build $(printf '%s' "$feed" | jget build)) at $(printf '%s' "$feed" | jget url)"
 
 # ================= 8. Publish the GitHub release =================
 say "8. Publish the GitHub release"
-gh release edit "$TAG" --repo "$GH_REPO" --draft=false >/dev/null
+GH_CHANNEL_ARGS=()
+[ "$CHANNEL" = main ] || GH_CHANNEL_ARGS=(--prerelease --latest=false)
+gh release edit "$TAG" --repo "$GH_REPO" --draft=false "${GH_CHANNEL_ARGS[@]}" >/dev/null
 ST_GITHUB="yes"
 URL="$(gh release view "$TAG" --repo "$GH_REPO" --json url --jq .url)"
 

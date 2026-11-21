@@ -1,0 +1,11 @@
+# Version 1.0.16 (216)
+
+
+Published GitHub and Edith OTA from source commit 988018bf4d4a85d17f0d0c3e6d8e134d51b5c707. Ships server-aligned method/item visibility with safe older-server rod thresholds, Collection Good/Great Fit indicators, ₽3,000 single-stat EV Reset Bands alongside Punching Bag research, new-week roughly 3x objectives/4x numeric rewards (active weeks preserved until Monday UTC), and fishing/Eevee field quests moved into Professor Oak’s Lab. Includes saved Hunt summary sprite/pill redesign, clean status badges/above-enemy EV pill, and Gym-to-Gym Game Order with badge art.
+
+All 618 clean-release tests and 18 final production-browser scenarios passed. Scroll verification waits for fonts/finite entry animations before measuring; no anchoring patch shipped. Build iOS Apps Simulator build/install/launch and Version 1.0.16 screenshot verified; all 3,870 final production web files match the Simulator app. No physical-device gameplay claim. Signed arm64 Ad Hoc IPA independently extracted and deep/strict signature verified, four provisioned devices, clean single Payload/App.app root, no macOS metadata; 3,870 matching web files and 464 matching source/test/script files. Downloaded GitHub IPA SHA-256 7bbd7a63ea58381b0abf9280abb911664044b0e05248e9c5cf9738eeea3a0e29 matches local; OTA publisher verified staged manifest/full IPA before activating 216 and live feed confirmed. Same signed IPA on both destinations.
+
+Backend NOT deployed or restarted. Matching server ZIP is REQUIRED for new online EV Reset Band/weekly balance/unlock capabilities: continuation/outputs/Rivals-Version-1.0.16-server.zip (SHA-256 213db5f4a752b5db49878a02633ec136782a628500ec2fb2ee52e2aae1a05838). Older account servers retain conservative 5/15/30 rod thresholds until updated; current shared rules remain 3/10/20 plus quests. IPA and verification JSON are beside the server ZIP. Source/archive: /Users/jaredarmstrong/Rivals-Releases/1.0.16-b216-20261120-223959-dryrun; directory name reflects validation before publication. Evidence/backups work/release-1.0.16/. Details docs/WEEKLY-ITEMS-LAB-1.0.16.md. Next new build 1.0.17 (217), check releases first.
+
+GitHub: https://github.com/xPlaidx/Pokemon-Rivals/releases/tag/v1.0.16
+OTA: https://edith.tailfa5a02.ts.net:10000/install

@@ -35,17 +35,14 @@ export function QuestCard({ elementId, art, title, task, value, target, reward, 
   const shown = Math.min(value, target),
     pct = target ? Math.round((100 * shown) / target) : 0;
   return (
-    <article className="panel quest-card" id={elementId} data-ready={ready} aria-label={ariaLabel}>
+    <article className={`panel quest-card${fresh ? " has-new-chip" : ""}`} id={elementId} data-ready={ready} aria-label={ariaLabel}>
+      {fresh && <span className="new-quest-badge card-new-chip" role="status">New</span>}
       <header className="quest-head">
         <span className="quest-art">{art}</span>
         <div className="quest-titles">
           <h2>
             {title}
-            {fresh && (
-              <span className="new-quest-badge" role="status">
-                New
-              </span>
-            )}
+
           </h2>
           <p className="quest-task">{task}</p>
         </div>

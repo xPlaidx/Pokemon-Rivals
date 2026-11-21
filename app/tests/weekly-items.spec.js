@@ -62,7 +62,7 @@ async function seed(page, mode = "band") {
       localStorage.setItem("rivals.mode", "guest");
       if (!localStorage.getItem("rivals.guest.v1"))
         localStorage.setItem("rivals.guest.v1", JSON.stringify(d));
-      localStorage.setItem("rivals.whats-changed.v1", "1.0.16");
+      localStorage.setItem("rivals.whats-changed.v1", "1.0.17");
       localStorage.setItem(
         "rivals.encounterMethods",
         JSON.stringify({ "vermilion-city": "good-rod" }),
@@ -115,16 +115,17 @@ test("locked saved rods and shop items stay hidden; all area quests are in Oak�
   await page
     .getByRole("button", { name: "Open research", exact: true })
     .click();
-  await expect(
-    page.getByRole("region", { name: "Oak field quests" }),
-  ).toBeVisible();
+  await expect(page.getByRole("region", { name: "Oak field quests" })).toBeHidden();
+  await page.locator(".oak-field-quests > summary").click();
+  await expect(page.getByRole("region", { name: "Oak field quests" })).toBeVisible();
   await expect(page.locator(".area-quest")).toHaveCount(4);
   await expect(
     page.getByRole("article", { name: "The fisherman’s challenge" }),
   ).toContainText("Vermilion City");
   await nav(page)
-    .getByRole("button", { name: /^Mart|^Poké Mart/ })
+    .getByRole("button", { name: /^Items/ })
     .click();
+  await page.getByRole("tab", { name: "Pokémart", exact: true }).click();
   await expect(page.locator('[data-item-id="abilitypill"]')).toHaveCount(0);
   await expect(page.getByText("EV Reset Band", { exact: true })).toHaveCount(0);
   expect(errors).toEqual([]);

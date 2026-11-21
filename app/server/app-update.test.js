@@ -31,7 +31,7 @@ test("newer builds win even when the display version is the same", () => {
 test("the server publishes app-update.json without any sign-in, and 404s when there is none", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "rivals-update-"));
   const child = spawn(process.execPath, ["server/index.js"], {
-    env: { ...process.env, NODE_ENV: "test", PORT: "0", RIVALS_HOST: "127.0.0.1", RIVALS_DATA_DIR: dir, RIVALS_TRUSTED_PROXY_IPS: "" },
+    env: { ...process.env, NODE_ENV: "test", PORT: "0", RIVALS_HOST: "127.0.0.1", RIVALS_DATA_DIR: dir, RIVALS_TRUSTED_PROXY_IPS: "", RIVALS_BETA_CODE: "testers-code" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   t.after(async () => {
@@ -53,6 +53,15 @@ test("the server publishes app-update.json without any sign-in, and 404s when th
   const r = await fetch(`${base}/app-update/ios.json`);
   assert.equal(r.status, 200);
   assert.deepEqual(await r.json(), { build: 200, version: "0.2.00", displayVersion: "0.2.00", notes: ["Hello"], url: "https://example.test/install" });
+  assert.equal((await fetch(`${base}/app-update/beta/ios.json`)).status, 403);
+  const auth = await fetch(`${base}/app-update/beta/access`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: "testers-code" }) });
+  const headers = { Authorization: `Bearer ${(await auth.json()).token}` };
+  assert.equal((await fetch(`${base}/app-update/beta/ios.json`, { headers })).status, 404, "no fallback to Main");
+  await writeFile(join(dir, "app-update-beta.json"), JSON.stringify({ build: 201, version: "0.2.01", url: "https://example.test/install/beta" }));
+  const beta = await fetch(`${base}/app-update/beta/ios.json`, { headers });
+  assert.equal(beta.headers.get("cache-control"), "no-store");
+  assert.equal((await beta.json()).build, 201);
+  assert.equal((await (await fetch(`${base}/app-update/ios.json`)).json()).build, 200);
   await writeFile(join(dir, "app-update.json"), "not json");
   assert.equal((await fetch(`${base}/app-update/ios.json`)).status, 404, "bad file never breaks the server");
   assert.equal((await fetch(`${base}/api/health`)).status, 200);

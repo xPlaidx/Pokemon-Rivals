@@ -4,9 +4,9 @@ Implemented November 20, 2026 for Version 1.0.15 (215). Includes the previously 
 
 ## Oak and candies
 
-Research → Oak Pokémon Research releases a boxed Pokémon permanently after confirmation for three candies shared across its entire evolution family. Favorites, party members, Day Care Pokémon and expedition teams are protected. Active battles and Gym/League runs block research. Held items return to the Bag, preserving capacity and Pokédex records. Invalid multi-release requests are atomic; retrying an already-released ID cannot award again.
+Research → Oak Pokémon Research releases a boxed Pokémon permanently after confirmation for two candies shared across its entire evolution family. Favorites, party members, Day Care Pokémon and expedition teams are protected. Active battles and Gym/League runs block research. Held items return to the Bag, preserving capacity and Pokédex records. Invalid multi-release requests are atomic; retrying an already-released ID cannot award again.
 
-Pokémon details show the candy balance and EV training immediately after Stats. Choose the stat and quantity. Each candy adds up to four EVs, bounded by 255 per stat and 510 total; the final candy may add fewer when reaching a cap. Candies never alter IVs, nature, level or shiny status, and cannot train busy Pokémon. This separate family-candy inventory does not convert or overwrite Rare Candy or legacy duplicate candies. Guest/Simulated actions remain local; registered accounts use authoritative endpoints.
+Pokémon details show the Candies button and family balance beside Stats; tapping opens EV training in a popup. Choose the stat and quantity. Each candy adds up to four EVs, bounded by 255 per stat and 510 total; the final candy may add fewer when reaching a cap. Candies never alter IVs, nature, level or shiny status, and cannot train busy Pokémon. This separate family-candy inventory does not convert or overwrite Rare Candy or legacy duplicate candies. Guest/Simulated actions remain local; registered accounts use authoritative endpoints.
 
 ## Item behavior and Ability Pill
 

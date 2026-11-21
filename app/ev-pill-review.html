@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Battle HUD review</title></head><body><div id="review"></div><script type="module">
+import React from 'react';import{createRoot}from'react-dom/client';
+import{Health}from'./src/BattleStage.jsx';import{BattleThemeContext,loadArt,drawHealth}from'./src/CartridgeBattleArt.jsx';
+import './src/style.css';import './src/atlas.css';
+const self={id:'self',species:'Wartortle',name:'Wartortle',gender:'M',level:16,hp:44,maxhp:46,status:'par'};
+const foe={id:'foe',species:'Rattata',name:'Rattata',gender:'F',level:14,hp:30,maxhp:35,status:'par'};
+const root=createRoot(document.getElementById('review'));window.renderHUD=(theme=null)=>root.render(React.createElement(BattleThemeContext.Provider,{value:theme},React.createElement('div',{className:'cartridge-viewport',style:{margin:'30px auto',maxWidth:680}},React.createElement('div',{className:'battle-field',style:{aspectRatio:'240/112',background:'#9ea969'}},React.createElement(Health,{mon:foe,opponent:true,owned:true,evYield:{spe:1}}),React.createElement(Health,{mon:self})))));
+window.checkHUD=async()=>{
+ let checked=0;
+ for(const theme of [null,'johto']){
+  const assets=await loadArt(theme);
+  for(const opponent of [false,true])for(const status of ['psn','par','slp','frz','brn','tox']){
+   const canvas=document.createElement('canvas');canvas.width=128;canvas.height=48;const ctx=canvas.getContext('2d');
+   const args={mon:{...self,status:null},opponent,hp:44,level:16,progress:25,owned:true};drawHealth(ctx,assets,args);
+   const x=opponent?40:48,bar=ctx.getImageData(x,16,48,8).data,exp=ctx.getImageData(32,32,64,8).data;
+   ctx.clearRect(0,0,128,48);drawHealth(ctx,assets,{...args,mon:{...self,status}});
+   const after=ctx.getImageData(x,16,48,8).data;if(!bar.every((v,i)=>v===after[i]))throw Error(`${theme} ${opponent} ${status}: HP bar changed`);
+   if(!opponent){const xp=ctx.getImageData(32,32,64,8).data;if(!exp.every((v,i)=>v===xp[i]))throw Error('EXP bar changed')}
+   checked++;
+  }
+ }
+ return checked;
+};window.renderHUD();
+</script></body></html>

@@ -31,7 +31,8 @@ export function PokemonValues({
   pokemon: c,
   owner,
   actions,
-  training,
+  candyCount = 0,
+  onCandies,
   onHeldItem,
   onMoves,
   onNickname,
@@ -236,7 +237,16 @@ export function PokemonValues({
           )}
         </div>
       )}
-      <h3>Stats</h3>
+      <div className="pokemon-stats-heading">
+        <h3>Stats</h3>
+        {onCandies && (
+          <button type="button" className="btn secondary pokemon-candies-button" onClick={onCandies} aria-haspopup="dialog">
+            <ItemIcon id="candy" size={22} />
+            <span>Candies</span>
+            <strong>{candyCount.toLocaleString()}</strong>
+          </button>
+        )}
+      </div>
       <div className="stats-scroll">
         <table>
           <caption>
@@ -269,7 +279,6 @@ export function PokemonValues({
           </tbody>
         </table>
       </div>
-      {training}
       <NatureLegend nature={c.nature} labels={labels} />
       <h3>Moves</h3>
       <div className="learned-moves detail-current-moves">

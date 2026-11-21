@@ -1,3 +1,7 @@
+import CollectionFilters, {
+  useCollectionFilters,
+  CollectionEmpty,
+} from "./CollectionFilters";
 import React, { useState } from "react";
 import { ITEMS, idleReserved } from "../shared/items.js";
 import { BackButton, SwipePage } from "./ui";
@@ -12,7 +16,8 @@ export default function ItemRecipientCollection({
   back,
   onGive,
 }) {
-  const [query, setQuery] = useState("");
+  const filters = useCollectionFilters();
+  const matches = p.party.filter(filters.matches);
   return (
     <SwipePage back={back} className="gift-collection">
       <header className="subpage-heading">
@@ -35,46 +40,33 @@ export default function ItemRecipientCollection({
           giving it to a Pokémon.
         </p>
       )}
-      <label className="gift-search">
-        Find a Pokémon
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Name"
-        />
-      </label>
+      <CollectionFilters filters={filters} />
+      {!matches.length && <CollectionEmpty />}
       <div className="gift-pokemon-list">
-        {p.party
-          .filter((c) => c.species.toLowerCase().includes(query.toLowerCase()))
-          .map((c) => (
-            <button
-              className="panel gift-recipient"
-              key={c.id}
-              disabled={
-                busy ||
-                !(p.items?.[item] > 0) ||
-                idleReserved(p, c.id)
-              }
-              aria-label={`Give ${ITEMS[item].name} to ${c.species}`}
-              onClick={() => (blocked ? onBlocked?.() : onGive(c.id))}
-            >
-              <Sprite species={c.species} shiny={c.shiny} size={68} />
-              <span>
-                <strong>{c.species}</strong>
-                <small>
-                  Lv. {c.level} ·{" "}
-                  {p.teamIds.includes(c.id) ? "Party" : "Collection"}
-                </small>
-                <small>
-                  {idleReserved(p, c.id)
-                    ? "On idle expedition"
-                    : ITEMS[c.heldItem]?.name || "No held item"}
-                </small>
-              </span>
-              <Icon name="chevron" />
-            </button>
-          ))}
+        {matches.map((c) => (
+          <button
+            className="panel gift-recipient"
+            key={c.id}
+            disabled={busy || !(p.items?.[item] > 0) || idleReserved(p, c.id)}
+            aria-label={`Give ${ITEMS[item].name} to ${c.species}`}
+            onClick={() => (blocked ? onBlocked?.() : onGive(c.id))}
+          >
+            <Sprite species={c.species} shiny={c.shiny} size={68} />
+            <span>
+              <strong>{c.species}</strong>
+              <small>
+                Lv. {c.level} ·{" "}
+                {p.teamIds.includes(c.id) ? "Party" : "Collection"}
+              </small>
+              <small>
+                {idleReserved(p, c.id)
+                  ? "On idle expedition"
+                  : ITEMS[c.heldItem]?.name || "No held item"}
+              </small>
+            </span>
+            <Icon name="chevron" />
+          </button>
+        ))}
       </div>
     </SwipePage>
   );

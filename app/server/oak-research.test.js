@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   releaseForResearch,
+  researchCandyRewards,
+  researchReleaseRate,
   usePokemonCandy,
   candyFamily,
 } from "../shared/oak-research.js";
@@ -41,14 +43,15 @@ const player = () => ({
 test("Oak releases are atomic, family-shared and cannot double credit", () => {
   const p = player();
   p.party[1].heldItem = "oranberry";
-  assert.deepEqual(releaseForResearch(p, ["b"]), { Pidgey: 3 });
+  p.pokemonCandies = { Pidgey: 2 }; // Existing stock is preserved; the release adds two.
+  assert.deepEqual(releaseForResearch(p, ["b"]), { Pidgey: 2 });
   assert.equal(p.items.oranberry, 1);
   assert.equal(candyFamily("Pidgeot"), "Pidgey");
   assert.throws(() => releaseForResearch(p, ["b"]), /owned/);
-  assert.equal(p.pokemonCandies.Pidgey, 3);
+  assert.equal(p.pokemonCandies.Pidgey, 4);
   assert.equal(usePokemonCandy(p, { id: "a", stat: "atk", quantity: 2 }), 8);
   assert.equal(p.party[0].evs.atk, 8);
-  assert.equal(p.pokemonCandies.Pidgey, 1);
+  assert.equal(p.pokemonCandies.Pidgey, 2);
   assert.throws(() =>
     usePokemonCandy(p, { id: "a", stat: "atk", quantity: 1.2 }),
   );
@@ -182,12 +185,44 @@ test("Guest Oak research and candy use survive reload with no account API", asyn
     save = JSON.parse(store.getItem(GUEST_KEY));
   save.player.party = [mon("a"), mon("b", "Pidgeotto")];
   save.player.teamIds = ["a"];
+  save.player.pokemonCandies = { Pidgey: 2 };
   store.setItem(GUEST_KEY, JSON.stringify(save));
   const client = createGuestClient(store);
-  await client.api("oak/release", { ids: ["b"] });
+  const released = await client.api("oak/release", { ids: ["b"] });
+  assert.equal(released.pokemonCandies.Pidgey, 4);
   await client.api("pokemon/candy", { id: "a", stat: "spe", quantity: 3 });
   const next = await createGuestClient(store).api("me");
   assert.equal(next.party.length, 1);
   assert.equal(next.party[0].evs.spe, 12);
-  assert.equal(next.pokemonCandies.Pidgey, 0);
+  assert.equal(next.pokemonCandies.Pidgey, 1);
+});
+
+test("research batch preview matches credited families without releasing or changing the save", () => {
+  const p = player(),
+    before = structuredClone(p);
+  const preview = researchCandyRewards(p, ["b", "c"]);
+  assert.deepEqual(preview, { Pidgey: 2, Rattata: 2 });
+  assert.deepEqual(p, before);
+  assert.deepEqual(releaseForResearch(p, ["b", "c"]), preview);
+  assert.deepEqual(p.pokemonCandies, preview);
+  assert.throws(() => researchCandyRewards(p, ["b"]), /owned/);
+  assert.throws(() => researchCandyRewards(before, ["b", "b"]), /different/);
+});
+
+test("research previews follow server rates without trusting client-visible rates for actual rewards", () => {
+  assert.equal(researchReleaseRate({ guest: true }), 2);
+  assert.equal(researchReleaseRate({ simulated: true }), 2);
+  assert.equal(researchReleaseRate({ researchCandyRate: 1 }), 1);
+  assert.equal(
+    researchReleaseRate({}),
+    3,
+    "known older account servers award three",
+  );
+  const p = player();
+  p.researchCandyRate = 100;
+  assert.deepEqual(
+    releaseForResearch(p, ["b"]),
+    { Pidgey: 2 },
+    "server gameplay always uses the shared rule",
+  );
 });

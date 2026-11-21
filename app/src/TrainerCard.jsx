@@ -1,3 +1,4 @@
+import { trainerPokedex } from "../shared/trainer-pokedex.js";
 import { trainerUnlocks } from "../shared/trainer-unlocks.js";
 import React, { useEffect, useRef, useState } from "react";
 import { Icon, TrainerPortrait, BadgeIcon } from "./art";
@@ -15,6 +16,7 @@ import { trainerLevel, trainerThreshold, trainerLevelCap } from "../shared/train
 
 // The Trainer ID card, opened from the trainer avatar in the header.
 export default function TrainerCard({ p, guest, onRename, onClose, onSettings, onTimeline }) {
+  const dex = trainerPokedex(p);
   const box = useRef();
   const picker = useRef();
   const avatar = useAvatar();
@@ -208,8 +210,8 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               </dd>
             </div>
             <div>
-              <dt>Pokémon owned</dt>
-              <dd>{p.party.length}</dd>
+              <dt>Pokédex</dt>
+              <dd>{dex.caught} / {dex.total}</dd>
             </div>
             <div>
               <dt>Account type</dt>

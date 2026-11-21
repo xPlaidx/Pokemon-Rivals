@@ -61,6 +61,31 @@ test("friend requests, the friends list, challenging a friend, and removing a fr
   assert.equal(aliceList.friends[0].online, true, "someone who just used the app shows as online");
   assert.deepEqual([aliceList.incoming, aliceList.outgoing], [[], []]);
   assert.deepEqual((await list(bob)).friends.map((f) => f.name), ["Alice"]);
+  // Public cards use the friend's unique, permanent Dex and unlocked regions,
+  // independently of the viewing trainer and the number of duplicate Pokémon.
+  {
+    const { DatabaseSync } = await import("node:sqlite");
+    const db = new DatabaseSync(join(dir, "game.sqlite"));
+    try {
+      const original = db.prepare("SELECT data FROM users WHERE name=?").get("Bob").data;
+      try {
+        const theirs = JSON.parse(original);
+        theirs.party = Array.from({length:260}, (_, i) => ({...theirs.party[0], id:`duplicate-${i}`}));
+        theirs.pokedex = {seen:["bulbasaur","pikachu","chikorita","treecko","mew"],caught:["bulbasaur","bulbasaur","pikachu","chikorita","treecko"]};
+        for (const [regionsOpen, caught, total] of [[[],2,151], [["johto"],3,251], [["johto","hoenn"],4,386]]) {
+          theirs.regionsOpen = regionsOpen;
+          db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(theirs), "Bob");
+          const card = (await list(alice)).friends.find(f => f.name === "Bob").card;
+          assert.deepEqual(card.pokedex, {caught,total});
+          assert.equal(card.pokemon, 260, "older clients retain their existing field");
+          assert.deepEqual(Object.keys(card.pokedex).sort(), ["caught","total"], "only summary counts are public");
+        }
+      } finally {
+        db.prepare("UPDATE users SET data=? WHERE name=?").run(original, "Bob");
+      }
+    } finally { db.close(); }
+  }
+
   assert.equal((await call("friends/request", { name: "Bob" }, alice)).status, 409, "already friends");
 
   // Asking someone who already asked you makes you friends

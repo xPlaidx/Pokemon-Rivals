@@ -48,8 +48,9 @@ async function seed(page) {
   await page.addInitScript(
     ({ saved }) => {
       localStorage.setItem("rivals.mode", "guest");
-      if (!localStorage.getItem("rivals.guest.v1")) localStorage.setItem("rivals.guest.v1", saved);
-      localStorage.setItem("rivals.whats-changed.v1", "1.0.16");
+      if (!localStorage.getItem("rivals.guest.v1"))
+        localStorage.setItem("rivals.guest.v1", saved);
+      localStorage.setItem("rivals.whats-changed.v1", "1.0.17");
       localStorage.setItem(
         "rivals.tipsSeen.v1",
         JSON.stringify([
@@ -127,7 +128,17 @@ test("Oak confirmation cancels safely, grants shared candy once and EV training 
     .getByRole("button", { name: "Open research", exact: true })
     .click();
   const oak = page.getByRole("region", { name: "Oak Pokémon Research" });
-  await oak.getByRole("combobox").selectOption("qa-1");
+  await oak
+    .getByRole("button", { name: "Choose Pokémon", exact: true })
+    .click();
+  const collection = page.getByRole("dialog", {
+    name: "Collection for research",
+    exact: true,
+  });
+  await collection.getByRole("button", { name: /^Raticate,/ }).click();
+  await collection
+    .getByRole("button", { name: "Use selection", exact: true })
+    .click();
   await oak.getByRole("button", { name: "Release for candies" }).click();
   await page
     .getByRole("dialog")
@@ -140,18 +151,36 @@ test("Oak confirmation cancels safely, grants shared candy once and EV training 
     .getByRole("button", { name: "Release", exact: true })
     .click();
   await expect.poll(async () => (await saved(page)).party.length).toBe(2);
-  expect((await saved(page)).pokemonCandies.Rattata).toBe(7);
+  expect((await saved(page)).pokemonCandies.Rattata).toBe(6);
   await details(page);
-  const candy = page.getByRole("region", { name: "Candy EV training" });
+  const candyButton = page.getByRole("button", {
+    name: "Candies 6",
+    exact: true,
+  });
+  await expect(candyButton).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Candy EV training" }),
+  ).toHaveCount(0);
+  await candyButton.click();
+  const popup = page.getByRole("dialog", {
+    name: "Candies · Rattata",
+    exact: true,
+  });
+  const candy = popup.getByRole("region", { name: "Candy EV training" });
   await candy.getByRole("combobox", { name: "EV stat" }).selectOption("atk");
   await candy.getByRole("spinbutton", { name: "Candies" }).fill("3");
   await candy.getByRole("button", { name: /Use 3 candies/ }).click();
   await expect.poll(async () => (await saved(page)).party[0].evs.atk).toBe(12);
+  await popup.getByRole("button", { name: "Close candies" }).click();
+  await expect(
+    page.getByRole("button", { name: "Candies 3", exact: true }),
+  ).toBeVisible();
   await page.reload();
   await expect(nav(page)).toBeVisible();
   await expect(page.locator(".opening-animation")).toHaveCount(0);
   await details(page);
-  await expect(candy).toContainText("4");
+  await page.getByRole("button", { name: "Candies 3", exact: true }).click();
+  await expect(candy).toContainText("3");
   for (const v of [
     { width: 320, height: 740 },
     { width: 852, height: 393 },
@@ -187,7 +216,7 @@ test("hatched and egg move indicators plus wider compact collection shortcuts", 
     .getByRole("button", { name: /^Pokémon|^My Pokémon/ })
     .click();
   const shortcuts = page.locator(".heading-shortcuts > .egg-badge");
-  expect(await shortcuts.count()).toBe(3);
+  expect(await shortcuts.count()).toBe(2);
   for (const x of await shortcuts.all()) {
     const b = await x.boundingBox();
     expect(b.width).toBe(48);
@@ -196,6 +225,68 @@ test("hatched and egg move indicators plus wider compact collection shortcuts", 
   await page.getByRole("tab", { name: "Collection", exact: true }).click();
   await expect(page.locator(".party-slots .egg-provenance")).toHaveCount(1);
   await page.screenshot({ path: "/private/tmp/rivals-oak-collection.png" });
+  expect(errors).toEqual([]);
+  expect(calls).toEqual([]);
+});
+
+test("Candies button aligns with Stats, dismisses safely, and handles empty stock", async ({
+  page,
+}) => {
+  const { errors, calls } = await seed(page);
+  await details(page);
+  const button = page.getByRole("button", { name: "Candies 4", exact: true });
+  for (const viewport of [
+    { width: 320, height: 740 },
+    { width: 393, height: 852 },
+    { width: 852, height: 393 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await button.scrollIntoViewIfNeeded();
+    const heading = await page
+      .getByRole("heading", { name: "Stats", exact: true })
+      .boundingBox();
+    const pill = await button.boundingBox();
+    expect(
+      Math.abs(heading.y + heading.height / 2 - pill.y - pill.height / 2),
+    ).toBeLessThan(2);
+    expect(pill.x).toBeGreaterThan(heading.x + heading.width);
+    await button.click();
+    const popup = page.getByRole("dialog", {
+      name: "Candies · Rattata",
+      exact: true,
+    });
+    await expect(popup).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(popup).toHaveCount(0);
+    expect((await saved(page)).pokemonCandies.Rattata).toBe(4);
+  }
+  await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem("rivals.guest.v1"));
+    data.player.pokemonCandies.Rattata = 0;
+    localStorage.setItem("rivals.guest.v1", JSON.stringify(data));
+  });
+  await page.reload();
+  await expect(nav(page)).toBeVisible();
+  await expect(page.locator(".opening-animation")).toHaveCount(0);
+  await details(page);
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.getByRole("button", { name: "Candies 0", exact: true }).click();
+  const popup = page.getByRole("dialog", {
+    name: "Candies · Rattata",
+    exact: true,
+  });
+  await expect(
+    popup.getByRole("button", { name: /Use 1 candy/ }),
+  ).toBeDisabled();
+  await page.locator(".modal-backdrop").click({ position: { x: 3, y: 3 } });
+  await expect(popup).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Candies 0", exact: true })
+    .scrollIntoViewIfNeeded();
+  await page.screenshot({
+    path: "/private/tmp/rivals-candy-button.png",
+    animations: "disabled",
+  });
   expect(errors).toEqual([]);
   expect(calls).toEqual([]);
 });

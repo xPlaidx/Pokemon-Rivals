@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trainer Pokédex review</title></head><body><div id="review"></div><script type="module">
+import React from 'react';import {createRoot} from 'react-dom/client';import {FriendsPanel} from './src/Friends.jsx';import {trainerPokedex} from './shared/trainer-pokedex.js';import {catalog} from './shared/game-data.js';import './src/style.css';import './src/modern.css';import './src/atlas.css';
+document.documentElement.dataset.theme='dark';document.documentElement.dataset.glass='on';document.documentElement.dataset.palette='ocean';
+localStorage.setItem('rivals.tipsSeen.v1',JSON.stringify(['friends']));
+const root=createRoot(document.getElementById('review'));
+const caught=Object.values(catalog.pokemon).filter(s=>s.number<=52).map(s=>s.id).concat(['chikorita','treecko']);
+window.renderFriend=(regions=[],summary=true)=>root.render(React.createElement(FriendsPanel,{myName:'Viewer',data:{friends:[{name:'Grant',online:true,avatar:'red',card:{level:18,levelCap:50,badges:3,badgeIds:['boulder','cascade','thunder'],pokemon:260,...(summary?{pokedex:trainerPokedex({regionsOpen:regions,pokedex:{caught}})}:{})}}],incoming:[],outgoing:[],loaded:true},canChallenge:true,onRequest:()=>{},onCopyName:()=>{},onRespond:()=>{},onCancel:()=>{},onRemove:()=>{},onChallenge:()=>{}}));
+window.renderFriend();
+</script></body></html>

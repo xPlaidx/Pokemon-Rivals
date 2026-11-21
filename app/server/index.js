@@ -1,5 +1,6 @@
+import { trainerPokedex } from "../shared/trainer-pokedex.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
-import { releaseForResearch, usePokemonCandy } from "../shared/oak-research.js";
+import { releaseForResearch, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { createMessageStore } from "./messages.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
 import { claimGift } from "../shared/gifts.js";
@@ -193,13 +194,14 @@ app.use((req, res, next) => {
 ota.register(app, express);
 // The latest iOS build, for the app's "Update available" notice. Not part of the game API: no sign-in, and
 // nothing about the caller is used. The owner writes app-update.json in the data folder (see docs/UPDATES.md).
-app.get("/app-update/ios.json", (req, res) => {
-  let update = ota.update(); // a published release (served from the install page) wins
+for (const channel of ["main", "beta"]) app.get(channel === "beta" ? "/app-update/beta/ios.json" : "/app-update/ios.json", (req, res) => {
+  if (channel === "beta" && !ota.betaAccess(req.get("Authorization")?.replace(/^Bearer /, ""))) return res.status(403).json({ error: "Beta access required." });
+  let update = ota.update(channel); // a published release (served from the install page) wins
   if (!update) try {
-    update = cleanUpdate(JSON.parse(readFileSync(join(dataDir, "app-update.json"), "utf8")));
+    update = cleanUpdate(JSON.parse(readFileSync(join(dataDir, channel === "beta" ? "app-update-beta.json" : "app-update.json"), "utf8")));
   } catch {}
   if (!update) return res.status(404).json({ error: "No update information has been published." });
-  res.set("Cache-Control", "no-cache").json(update);
+  res.set("Cache-Control", channel === "beta" ? "no-store" : "no-cache").json(update);
 });
 // Unauthenticated liveness check for the host script and uptime monitoring.
 app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, push: push.configured }));
@@ -323,6 +325,7 @@ function player(p) {
   ensureEggs(p);
   return {
     ...p,
+    researchCandyRate: CANDIES_PER_RELEASE,
     fieldMethods: fieldMethodUnlocks(p),
     itemUnlocks: Object.fromEntries(Object.keys(MART).map(id => [id, !martLock(p,id)])),
     idleExpedition: idleView(p, { Battle, dex }),
@@ -587,7 +590,7 @@ const hostAvatar = (name) => {
 const friendView = (name, p) => {
   const t = lastSeen.get(name)?.t || 0;
   const rec = p?.friendRecords?.[name];
-  // Their trainer card: picture, level, badges and Pokémon owned (read straight from their saved data).
+  // Public trainer-card facts come from this friend’s saved progress.
   let theirs = {};
   try {
     const row = db.prepare("SELECT data FROM users WHERE name=?").get(name);
@@ -601,7 +604,8 @@ const friendView = (name, p) => {
       levelCap: trainerLevelCap(theirs),
       badges: (theirs.badges || []).length,
       badgeIds: theirs.badges || [],
-      pokemon: (theirs.party || []).length,
+      pokemon: (theirs.party || []).length, // Compatibility for older clients.
+      pokedex: trainerPokedex(theirs),
     },
     online: Date.now() - t < ONLINE_WINDOW,
     lastSeen: t || null,

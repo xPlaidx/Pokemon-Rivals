@@ -1,5 +1,5 @@
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
-import { releaseForResearch, usePokemonCandy } from "../shared/oak-research.js";
+import { releaseForResearch, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
 import { claimGift } from "../shared/gifts.js";
 import { assertGymAction } from "../shared/gym-actions.js";
@@ -162,6 +162,7 @@ function details(p) {
     ...refillSimulated(p),
     idleExpedition: idleView(p, { Battle, dex }),
     guest: true,
+    researchCandyRate: CANDIES_PER_RELEASE,
     fieldMethods: fieldMethodUnlocks(p),
     party: p.party.map((c) => {
       const s = dex.species.get(c.species);
