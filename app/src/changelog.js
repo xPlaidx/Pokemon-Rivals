@@ -2,6 +2,14 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.18", items: [
+    "Gender and identity badges align with wrapped Pokémon names. Previous/next buttons have larger fitted Pokémon sprites.",
+    "Elite Four and League entry opens at Trainer level 32 in all regions, with other progression requirements preserved.",
+    "Known moves show current/max PP, including PP Ups and passive recovery.",
+    "Items shows Pokédollars and tickets in both Bag and Pokémart.",
+    "Hunt waits for active saves and pauses for Retry after a failed continuation. Paused Hunts survive reload without starting duplicate encounters.",
+    "Move input is acknowledged immediately while the authoritative turn resolves."
+  ]},
   { version: "1.0.17", items: [
     "Items combines Bag and Pokémart, opens Bag by default, and uses matching Bag icons. Collection search and favorites are available throughout Pokémon selection.",
     "New labels sit in card corners. Game Order headings show their actual destination ranges, with corrected optional-area placement.",

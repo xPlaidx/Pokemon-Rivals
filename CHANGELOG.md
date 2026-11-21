@@ -1,4 +1,4 @@
-## Unreleased (Beta)
+## Version 1.0.18 (November 21, 2026)
 
 - Align gender/identity badges with the first name line and enlarge fitted previous/next Pokémon sprites.
 - Lower Elite Four/League entry to Trainer Lv. 32 in all three regions, retaining other progression requirements.
