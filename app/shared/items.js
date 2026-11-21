@@ -189,6 +189,139 @@ export const ITEMS = {
     weight: 3,
     text: "Boosts Water moves by 10%.",
   },
+  chestoberry: {
+    name: "Chesto Berry",
+    kind: "held",
+    consumable: true,
+    weight: 0,
+    text: "Cures sleep once.",
+  },
+  pechaberry: {
+    name: "Pecha Berry",
+    kind: "held",
+    consumable: true,
+    weight: 0,
+    text: "Cures poison once.",
+  },
+  rawstberry: {
+    name: "Rawst Berry",
+    kind: "held",
+    consumable: true,
+    weight: 0,
+    text: "Cures a burn once.",
+  },
+  aspearberry: {
+    name: "Aspear Berry",
+    kind: "held",
+    consumable: true,
+    weight: 0,
+    text: "Cures freezing once.",
+  },
+  persimberry: {
+    name: "Persim Berry",
+    kind: "held",
+    consumable: true,
+    weight: 0,
+    text: "Cures confusion once.",
+  },
+  leppaberry: {
+    name: "Leppa Berry",
+    kind: "held",
+    consumable: true,
+    weight: 0,
+    text: "Restores 10 PP to a move that runs out.",
+  },
+  nugget: {
+    name: "Nugget",
+    kind: "held",
+    valuable: true,
+    weight: 0,
+    text: "A nugget of pure gold. Sells for a lot.",
+  },
+  pearl: {
+    name: "Pearl",
+    kind: "held",
+    valuable: true,
+    weight: 0,
+    text: "A small pearl. Sells for a fair price.",
+  },
+  bigpearl: {
+    name: "Big Pearl",
+    kind: "held",
+    valuable: true,
+    weight: 0,
+    text: "A very pretty pearl. Sells for a high price.",
+  },
+  stardust: {
+    name: "Stardust",
+    kind: "held",
+    valuable: true,
+    weight: 0,
+    text: "Beautiful red sand. Sells for a high price.",
+  },
+  starpiece: {
+    name: "Star Piece",
+    kind: "held",
+    valuable: true,
+    weight: 0,
+    text: "A red gem shard. Sells for a high price.",
+  },
+  heartscale: {
+    name: "Heart Scale",
+    kind: "held",
+    valuable: true,
+    weight: 0,
+    text: "A lovely scale. Sells for a little.",
+  },
+  bigmushroom: {
+    name: "Big Mushroom",
+    kind: "held",
+    valuable: true,
+    weight: 0,
+    text: "A rare mushroom. Sells for a high price.",
+  },
+  tinymushroom: {
+    name: "Tiny Mushroom",
+    kind: "held",
+    valuable: true,
+    weight: 0,
+    text: "A plain little mushroom. Sells for a little.",
+  },
+  redshard: {
+    name: "Red Shard",
+    kind: "held",
+    valuable: true,
+    weight: 0,
+    text: "A pretty glass shard. Sells for a fair price.",
+  },
+  blueshard: {
+    name: "Blue Shard",
+    kind: "held",
+    valuable: true,
+    weight: 0,
+    text: "A pretty glass shard. Sells for a fair price.",
+  },
+  greenshard: {
+    name: "Green Shard",
+    kind: "held",
+    valuable: true,
+    weight: 0,
+    text: "A pretty glass shard. Sells for a fair price.",
+  },
+  yellowshard: {
+    name: "Yellow Shard",
+    kind: "held",
+    valuable: true,
+    weight: 0,
+    text: "A pretty glass shard. Sells for a fair price.",
+  },
+  smokeball: {
+    name: "Smoke Ball",
+    kind: "held",
+    valuable: true,
+    weight: 0,
+    text: "Lets its holder flee wild Pokémon in the cartridge games. Here it is only carried.",
+  },
   miracleseed: {
     name: "Miracle Seed",
     kind: "held",
@@ -1073,7 +1206,9 @@ export function idleReserved(p, id) {
   return !!p.idleExpedition?.team.some((c) => c.id === id);
 }
 export function heldName(c) {
-  return ITEMS[c.heldItem]?.kind === "held" ? ITEMS[c.heldItem].name : "";
+  const i = ITEMS[c.heldItem];
+  // Valuables (Nugget, Pearl...) are just carried: the battle simulator has no effect for them.
+  return i?.kind === "held" && !i.valuable ? i.name : "";
 }
 export function battleHeld(p, c) {
   return idleReserved(p, c.id) ? "" : heldName(c);

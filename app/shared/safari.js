@@ -1,5 +1,5 @@
 // The Safari Zone: a short, active expedition where the fun is deciding where to look and how long to risk
-// staying with a rare Pokémon. One ticket buys one run (12 searches and 10 Safari Balls). There is no battle:
+// staying with a rare Pokémon. One ticket buys one run (23 steps and 24 Safari Balls). There is no battle:
 // the party stays out of it, and the Pokémon's mood is read from cues (Eating, Looks ready to bolt).
 // This is kept apart from the regular Shiny Chain on purpose: nothing here breaks or builds a chain, because
 // leaving or losing an encounter is part of managing a Safari budget.
@@ -16,8 +16,8 @@ import { recordAreaEncounter } from "./area-encounters.js";
 
 // A run is a budget of steps (each walk or cast spends one) and Safari Balls. Not every walk turns up a Pokémon:
 // some find something lying in the grass, some find nothing. Changing area costs one extra step to get there.
-export const SAFARI_SEARCHES = 15;
-export const SAFARI_BALLS = 12;
+export const SAFARI_SEARCHES = 23;
+export const SAFARI_BALLS = 24;
 export const SAFARI_TRAVEL = 1;
 // What a walk can turn up (out of 100): a Pokémon, then a hidden find, then nothing. Water is less generous with finds.
 export const SAFARI_ODDS = { grass: { pokemon: 60, find: 25 }, fishing: { pokemon: 72, find: 8 } };

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { trainerThreshold } from "../shared/trainer-progress.js";
 import { trainerList, leagueBlocked, rivalStepsOf, leagueStepsOf } from "../shared/trainers.js";
 
 const player = (extra = {}) => ({
@@ -26,7 +27,8 @@ test("a Simulated account sees the Hoenn League, Victory Road's rival and Steven
 });
 
 test("a real account is told which rival battle comes next, and where, before the League opens", () => {
-  const p = player({ badges: ["stone", "knuckle", "dynamo", "heat", "balance", "feather", "mind", "rain"] });
+  // The League needs Trainer Lv. 32 (the cartridge entry level), so this account has it.
+  const p = player({ badges: ["stone", "knuckle", "dynamo", "heat", "balance", "feather", "mind", "rain"], trainer: { xp: trainerThreshold(32), sources: {}, areas: [], monLevels: {} } });
   const why = leagueBlocked(p, "hoenn");
   assert.match(why || "", /Win your earlier rival battles first\. Next: .+ at /);
   assert.deepEqual(trainerList(p, "hoenn-pokemon-league"), [], "the League members only show after those battles");

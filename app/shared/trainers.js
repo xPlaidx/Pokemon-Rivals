@@ -230,7 +230,6 @@ export function endGymRun(p, outcome, now = Date.now()) {
 }
 function gymGate(p, leader, now) {
   if (p.leagueRun?.active) return "Finish or end your League run first.";
-  if (p.idleExpedition) return "Finish your idle expedition before starting a Gym run.";
   if (p.simulated) return homeTeamSize(p) < MIN_BOSS_TEAM ? `Bring at least ${MIN_BOSS_TEAM} Pokémon in your active team.` : null;
   const earned = (p.badges || []).includes(leader.badge);
   if (!earned && trainerLevel(p) < leader.minTrainerLevel) return `Reach Trainer Lv. ${leader.minTrainerLevel}.`;

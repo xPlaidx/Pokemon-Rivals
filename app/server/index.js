@@ -106,7 +106,9 @@ import {
   recordCatch,
   breakChain,
   awardWildResearch,
+  applyChainIVs,
 } from "../shared/trainer-actions.js";
+import { giveWildHeld } from "../shared/wild-held.js";
 import { valuesFor } from "../shared/pokemon-details.js";
 import { snapshot, advanceAI } from "../shared/battle.js";
 import express from "express";
@@ -1344,6 +1346,8 @@ app.post("/api/expedition", (req, res) => {
     found.level,
     shinyChanceFor(p, found.species),
   );
+  applyChainIVs(p, p.encounter, randomInt);
+  giveWildHeld(p.encounter, randomInt);
   p.encounter.area = req.body.region;
   p.encounter.method = found.method;
   p.encounter.expeditionBonusPending = true;
@@ -1359,7 +1363,7 @@ app.post("/api/expedition", (req, res) => {
   const entry = beginWild(p);
   res.json({ player: player(p), battle: localView(entry) });
 });
-// ── Safari Zone: a short run (15 steps, 12 Safari Balls), no battles ──
+// ── Safari Zone: a short run (23 steps, 24 Safari Balls), no battles ──
 const safari = (work) => (req, res) => {
   try {
     work(req.p, req.body ?? {});

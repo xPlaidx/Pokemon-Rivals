@@ -52,7 +52,7 @@ test("the Safari endpoints run a whole run on the server", async (t) => {
   const started = await call("safari/start", {}, token);
   assert.equal(started.status, 200);
   assert.equal(started.data.player.tickets, 4, "one ticket buys the run");
-  assert.deepEqual([started.data.player.safari.searches, started.data.player.safari.balls], [15, 12]);
+  assert.deepEqual([started.data.player.safari.searches, started.data.player.safari.balls], [23, 24]);
   assert.equal((await call("safari/start", {}, token)).status, 400, "only one run at a time");
 
   // bad input is refused
@@ -62,7 +62,7 @@ test("the Safari endpoints run a whole run on the server", async (t) => {
 
   let found = await call("safari/search", { area: "north", mode: "grass" }, token);
   assert.equal(found.status, 200);
-  assert.equal(found.data.player.safari.searches, 14);
+  assert.equal(found.data.player.safari.searches, 22);
   // Some walks find an item or nothing: keep walking until a Pokémon shows up.
   for (let i = 0; i < 10 && !found.data.player.safari.encounter; i++) found = await call("safari/search", { area: "north", mode: "grass" }, token);
   assert.ok(found.data.player.safari.encounter.mon.species);

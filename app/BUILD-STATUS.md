@@ -1041,3 +1041,34 @@ Move handlers already submit touch on release, with no intentional input delay. 
 Browser-only verification passed: all-region Lv.31 blocked/Lv.32 ready boundaries; exhausted Psychic 0/12 with one PP Up and Recover 7/20, known-move About popup, passive PP recovery/held PP; Bag/Pokémart wallets at 320×740, 393×852 and 852×393; real app with mocked account transport backed by the game engine, injected 503 continuation failure, Hunt remaining on, Retry, another auto-continuation win and exactly four expedition requests; paused reload remaining stable until Retry. Zero browser page errors. Settled Items and Hunt pause screenshots reviewed. Earlier fixture runs were corrected for region-specific badges, GET/null transport handling and team level caps; passing evidence is rivals-followup-verified-browser.log and rivals-followup-hunt-final.log.
 
 Source-only update, pending the next requested IPA. No Simulator, production build/Capacitor sync, signed IPA, version bump, GitHub/OTA publication, backend deployment or server restart. Online League gate needs the matching backend when released. Prior gender/pager changes preserved. Originals, patch, hashes and browser evidence: work/gameplay-followup-20261121/.
+
+
+## Pending changes pushed to GitHub Beta, November 21, 2026
+
+At the user's request, created/pushed beta from Main 3f093970f41198177194e0b2a8d6290cb6f6977a. Verified remote beta head 6df40889825fd2dee19e56dd21068811e823f4c0. Includes all pending gender/identity alignment, enlarged fitted detail pager sprites, Trainer Lv.32 League entry, current/max PP with recovery, always-visible Items wallets, retryable/deduplicated Hunt continuation and immediate move feedback. Added Unreleased (Beta) changelog notes and maintained browser-verification status. Nine source files exactly matched the canonical app and browser-verified working copy; git diff --check passed, commit checkout clean. Existing browser checks were reused, with no new code edits or repeated tests for this push.
+
+Main remained 3f093970f41198177194e0b2a8d6290cb6f6977a, published app/OTA remains 1.0.17 (217). Source branch push only: no version bump, compilation, Simulator, IPA, GitHub release, OTA publication or backend deployment. Local release clone /private/tmp/rivals-214-clean now tracks origin/beta. Canonical app remains the development source. Future Beta OTA still needs its backend/code/Keychain setup and an explicitly requested release build.
+
+Beta: https://github.com/xPlaidx/Pokemon-Rivals/tree/beta
+Commit: https://github.com/xPlaidx/Pokemon-Rivals/commit/6df40889825fd2dee19e56dd21068811e823f4c0
+
+
+## Published Beta Version 1.0.18 (218), November 21, 2026
+
+Completed the user's clarified full Beta release: signed IPA, GitHub Beta branch/prerelease and protected Beta OTA. Release source c1fde81d97f64715447fc3266b024df5846ca6e1; tag v1.0.18-beta.218. Same original signed IPA on both destinations, SHA-256 962182b9749e8a562d9d8e2a99a98efd248e1fa263c8087a1c21b4ff1868a19e, 45,845,498 bytes. Independent full GitHub and authenticated HTTPS OTA downloads both matched. Beta feed reports 218; Main OTA remains 217, Main GitHub Latest v1.0.17, and Main branch unchanged.
+
+Includes all pending gender/identity alignment and fitted 36px detail pager sprites, League Trainer Lv.32, current/max PP and recovery, always-visible Items wallets, Hunt wait/single-flight/retry/reload protection, and immediate move acknowledgement.
+
+Browser validation only, per latest user direction. Prior source browser League boundaries, PP recovery, injected Hunt failure/retry and stable paused reload passed. Final exact production bundle checks passed for known PP/PP Ups/About, detail pager/identity layout and Bag/Pokémart wallets at 320/393/852px, with zero browser errors or Guest API calls; screenshots reviewed. No Simulator builds/install/launch and no new standalone engine test suite in this release. Native iPhone archive/export succeeded; independent clean extraction verified deep/strict signature, arm64, four provisioned devices, clean single Payload/App.app root and all 3,870 web files matching the browser-checked production bundle. All 4,693 tracked app source files match the committed release snapshot. No physical-device gameplay claim.
+
+Beta initially lacked a local Keychain code. User configured the same tester code on the server as RIVALS_BETA_CODE and in Keychain service Rivals Edith Beta / account rivals-ota; successful protected authorization verified without exposing code/token. Existing Main code and service retained. Beta publisher staged/probed manifest and IPA, activated only the Beta pointer, verified protected feed and published GitHub prerelease with latest=false. Code is not recorded in source, notes or reports.
+
+No game backend code was deployed or restarted by this chat. Matching manual server ZIP, including online League Lv.32 rules, is in continuation/outputs and task outputs. Server ZIP SHA-256: 08b77e5817a80d58357ab38e2119e7b27c39404703774dcb64338fc5a788ce9b. Never attached that ZIP to GitHub, preserving the earlier automatic-review rejection; local delivery only.
+
+Release/archive: /Users/jaredarmstrong/Documents/Codex/2026-11-21/what-is-left/work/releases/1.0.18-beta-b218. Evidence: work/release-1.0.18-beta. Local release checkout /private/tmp/rivals-214-clean tracks beta. Next new build 1.0.19 (219), check releases and both feeds first; identical-IPA promotion is separate from a new build.
+
+GitHub: https://github.com/xPlaidx/Pokemon-Rivals/releases/tag/v1.0.18-beta.218
+Beta OTA: https://edith.tailfa5a02.ts.net:10000/install/beta
+
+
+November 21, 2026, unreleased location badge validation review against current 1.0.18 source. Reported Cascade-to-Saffron access comes from the authored cartridge field-milestone map, not a sequential-Gym map. Local FireRed source confirms Saffron Gym’s Rocket blocker clears after Silph Co. Giovanni; Rivals lacks that story event. User explicitly chose badge/field-move requirements only, so retained authored travel data and optional branches, with no new Tea/Silph gates or sequential Kanto rewrite. Fixed duplicate badges inflating counts, count-only travel milestones accepting substituted regional badges instead of the named preceding wins, and all-Kanto-badges check accepting other-region wins. Shared checks cover UI/trainer/Guest/account callers. 54 targeted progression/region/trainer/Guest tests passed, including all represented count-only gates and no-spend active/idle denial. Broad suite attempted but hit account-server startup timeouts and was stopped; no full-suite or account-runtime pass claimed. No compilation/publication/backend deployment. Saffron remains accessible after Boulder/Cascade under the confirmed badge-only model.

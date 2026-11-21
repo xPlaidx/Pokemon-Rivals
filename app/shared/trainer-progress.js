@@ -65,18 +65,21 @@ export function capInfo(p) {
     raised: next + 1 < GYM_CAPS.length ? GYM_CAPS[next + 1] : CHAMPION_CAP,
   };
 }
-export const badgeIds = (p) => p?.badges || [];
+export const badgeIds = (p) => [...new Set(p?.badges || [])];
 export const badgeCount = (p) => badgeIds(p).length;
 // Badges held from one region's own eight (Kanto's unless told otherwise); a later region's places open with its own.
 const regionBadgeIds = (region) => (region === "kanto" ? BADGES.map((b) => b.id) : (regionData[region]?.badges || []).map((b) => b.id));
 export const badgeCountIn = (p, region = "kanto") => badgeIds(p).filter((id) => regionBadgeIds(region).includes(id)).length;
-export const hasAllBadges = (p) => badgeCount(p) >= BADGES.length;
+export const hasAllBadges = (p) => BADGES.every(b => badgeIds(p).includes(b.id));
 const gymNamed = (area) => kantoAreas.find((a) => a.id === area)?.name || area;
+// Named field milestones may intentionally skip optional Gyms. Count-only
+// milestones require the actual preceding regional badges, not interchangeable wins.
+const travelBadgeIds = a => a.requiredBadges?.length ? a.requiredBadges : regionBadgeIds(a.region || "kanto").slice(0, a.badges || 0);
 // Simulated accounts (testing) can travel anywhere.
 export function areaUnlocked(p, area) {
   const a = typeof area === "string" ? areaFor(area) : area;
   // A place of a region the player has not opened is never open to them, whatever badges they hold.
-  return !a || !!p?.simulated || (regionOpen(p, a.region) && (!a.requiresChampion || regionChampion(p, a.region)) && (a.requiredBadges || []).every(id => p?.badges?.includes(id)) && badgeCountIn(p, a.region || "kanto") >= (a.badges || 0));
+  return !a || !!p?.simulated || (regionOpen(p, a.region) && (!a.requiresChampion || regionChampion(p, a.region)) && travelBadgeIds(a).every(id => badgeIds(p).includes(id)) && badgeCountIn(p, a.region || "kanto") >= (a.badges || 0));
 }
 export function lockText(area) {
   const a = typeof area === "string" ? areaFor(area) : area;

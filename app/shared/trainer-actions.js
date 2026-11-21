@@ -38,6 +38,16 @@ export function chainCountFor(p, species = p.huntTarget) {
     ? p.huntChain.count
     : 0;
 }
+// A shiny-hunt chain also improves the Pokémon you find, as in the Poké Radar chains: 20 in a row guarantees 1 perfect
+// (31) IV, 30 guarantees 2, 40 guarantees 3 and 100 guarantees 5. The perfect stats are picked at random.
+export const chainPerfectIVs = (chain) => (chain >= 100 ? 5 : chain >= 40 ? 3 : chain >= 30 ? 2 : chain >= 20 ? 1 : 0);
+export function applyChainIVs(p, mon, randomInt) {
+  const n = chainPerfectIVs(chainCountFor(p, mon?.species));
+  if (!n || !mon?.ivs) return mon;
+  const open = Object.keys(mon.ivs).filter((k) => mon.ivs[k] < 31);
+  for (let i = 0; i < n && open.length; i++) mon.ivs[open.splice(randomInt(open.length), 1)[0]] = 31;
+  return mon;
+}
 export function recordCatch(p, c) {
   recordAreaCatch(p, { ...c, area: c.area || p.expeditionLocation });
   stampRegion(p, c, c.area || p.expeditionLocation);

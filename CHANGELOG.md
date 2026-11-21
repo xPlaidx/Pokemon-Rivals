@@ -1,3 +1,15 @@
+## Version 1.0.19 (November 21, 2026)
+
+- Hold an Ability on Pokémon Details to read what it does in a small popup.
+- Wild Pokémon can carry the items they hold in Emerald, with the cartridge chances (50% common, 5% rare, or always for some species), and you keep the item when you catch them. New items: Chesto, Pecha, Rawst, Aspear, Persim and Leppa Berries, Nugget, Pearl, Big Pearl, Stardust, Star Piece, Heart Scale, Big and Tiny Mushrooms, the four Shards and the Smoke Ball.
+- Shiny Hunt chains now improve IVs: a chain of 20 guarantees 1 perfect IV, 30 gives 2, 40 gives 3 and 100 gives 5.
+- Safari Zone runs are cheaper: 23 steps and 24 Safari Balls per ticket.
+- Gym runs are no longer blocked by an idle expedition. Gym trainers are listed in order, each unlocked by beating the one before.
+- Current and max PP show on the moves list on Pokémon Details. Messages only appears in battles with friends.
+- Moves no longer show a "Resolving turn" message while a turn is processed.
+
+Beta build. Idle-expedition Gym change and wild held items run on the same engine for Guest and online accounts; online accounts need the matching backend on Edith.
+
 ## Version 1.0.18 (November 21, 2026)
 
 - Align gender/identity badges with the first name line and enlarge fitted previous/next Pokémon sprites.

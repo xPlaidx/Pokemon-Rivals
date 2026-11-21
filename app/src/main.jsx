@@ -2008,7 +2008,6 @@ function App() {
   async function move(choice) {
     const result = await run(async () => {
       // Acknowledge input immediately while the authoritative turn is resolving.
-      window.dispatchEvent(new CustomEvent("rivals:battle-message", { detail: "Resolving turn…" }));
       if (friendBattle) {
         const r = await api(`rooms/${roomId}/move`, { choice });
         setRooms((prev) => prev.map((x) => (x.id === r.id ? r : x)));
@@ -3528,7 +3527,7 @@ function App() {
                         }
                       />
                       <section className="battle-controls panel">
-                        {!guest && !p.simulated && <button type="button" className="btn secondary battle-message-button" onClick={() => setMessageWith(currentRoom ? (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host) : "")}>Messages{(alerts.messages || []).reduce((n,r) => n+r.count,0) > 0 ? " •" : ""}</button>}
+                        {!guest && !p.simulated && friendBattle && <button type="button" className="btn secondary battle-message-button" onClick={() => setMessageWith(currentRoom ? (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host) : "")}>Messages{(alerts.messages || []).reduce((n,r) => n+r.count,0) > 0 ? " •" : ""}</button>}
                         {battleResult ? (
                           <section
                             className="battle-post-turn"

@@ -1,5 +1,6 @@
 import EggMark from "./EggMark";
 import MoveCardContent from "./MoveCardContent";
+import { currentMoves } from "./current-moves";
 import { EggMoveMark, eggMoveIds } from "./MoveManager";
 import { experienceNeeded } from "../shared/pokemon-growth.js";
 import { ITEMS } from "../shared/items.js";
@@ -9,6 +10,8 @@ import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { BackButton, SwipePage } from "./ui";
 import descriptions from "./move-descriptions.json";
+import abilityText from "./ability-descriptions.json";
+import { holdTip } from "./Tips";
 import GenderIcon from "./GenderIcon";
 import { ItemIcon } from "./item-art";
 import {
@@ -42,6 +45,7 @@ export function PokemonValues({
   busy,
 }) {
   const [move, setMove] = useState(null);
+  const [abilityOpen, setAbilityOpen] = useState(false);
   const friendship = friendshipOf(c);
   const inspect = (m) => setMove(m);
   const hearts = (
@@ -190,12 +194,31 @@ export function PokemonValues({
             ? [["Held item", ITEMS[c.heldItem]?.name || "None"]]
             : []),
         ].map(([label, value]) => (
-          <div key={label} data-fact={label}>
+          <div
+            key={label}
+            data-fact={label}
+            // Hold the ability to read what it does.
+            {...(label === "Ability" && abilityText[value] ? { ...holdTip(() => setAbilityOpen(true)), title: "Hold to read what this ability does" } : {})}
+          >
             <dt>{label}</dt>
             <dd>{value}</dd>
           </div>
         ))}
       </dl>
+      {abilityOpen &&
+        createPortal(
+          <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setAbilityOpen(false)}>
+            <SwipePage back={() => setAbilityOpen(false)} className="panel modal ability-popup" role="dialog" aria-modal="true" aria-label={`${c.ability} ability`}>
+              <span className="eyebrow">ABILITY</span>
+              <h2>{c.ability}</h2>
+              <p>{abilityText[c.ability]}</p>
+              <button type="button" className="btn primary" autoFocus onClick={() => setAbilityOpen(false)}>
+                Got it
+              </button>
+            </SwipePage>
+          </div>,
+          document.body,
+        )}
       {(onHeldItem || onMoves) && (
         <div className="detail-links">
           {onMoves && (
@@ -284,7 +307,7 @@ export function PokemonValues({
       <NatureLegend nature={c.nature} labels={labels} />
       <h3>Moves</h3>
       <div className="learned-moves detail-current-moves">
-        {c.moves?.map((m) => (
+        {currentMoves(c).map((m) => (
           <button
             type="button"
             className="detail-move-row move-card-surface"
@@ -390,7 +413,7 @@ export function PokemonValues({
                       ? "Always hits"
                       : `${move.accuracy}%`,
                   ],
-                  ["Base PP", move.pp],
+                  move.currentPP != null ? ["PP", `${move.currentPP} / ${move.maxPP ?? move.pp}`] : ["Base PP", move.pp],
                 ].map(([label, value]) => (
                   <div key={label}>
                     <dt>{label}</dt>

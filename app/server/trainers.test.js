@@ -201,6 +201,17 @@ test("locations unlock with Gym badges, in story order, and locked ones reject e
   assert.doesNotThrow(() => sim.c.api("expedition", { region: "cerulean-cave" }));
 });
 
+test("an idle expedition does not block a Gym run or its trainers, which go in order", () => {
+  const g = guest({ level: 100, xp: 0 });
+  g.edit((d) => (d.player.trainer.xp = trainerThreshold(5)));
+  withTeam(g, 3);
+  const p = g.read();
+  p.idleExpedition = { away: [], startedAt: Date.now(), endsAt: Date.now() + 3600000 };
+  const [first, second] = gymTrainers["pewter-gym"];
+  assert.equal(trainerStatus(p, first.id).state, "ready");
+  if (second) assert.match(trainerStatus(p, second.id).reason, /Beat the trainers before/);
+  assert.match(trainerStatus(p, "pewter-gym").reason, /trainer.* in the Gym first/);
+});
 test("a Gym leader needs Trainer level, Pokédex catches and 3 Pokémon; a win earns the badge and flags the new locations", () => {
   const brock = gymLeaders.find((x) => x.id === "pewter-gym");
   assert.equal(brock.name, "Brock");

@@ -104,7 +104,9 @@ import {
   recordCatch,
   breakChain,
   awardWildResearch,
+  applyChainIVs,
 } from "../shared/trainer-actions.js";
+import { giveWildHeld } from "../shared/wild-held.js";
 import { valuesFor } from "../shared/pokemon-details.js";
 import { Battle, Dex } from "@pkmn/sim";
 import { runTestTool, lockSimulatedRegions } from "../shared/test-tools.js";
@@ -556,6 +558,8 @@ export function createGuestClient(
           found.level,
           shinyChanceFor(p, found.species),
         );
+        applyChainIVs(p, p.encounter, randomInt);
+        giveWildHeld(p.encounter, randomInt);
         p.encounter.area = body.region;
         p.encounter.method = found.method;
         p.encounter.expeditionBonusPending = true;

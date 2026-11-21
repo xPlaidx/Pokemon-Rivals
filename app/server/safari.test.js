@@ -34,12 +34,12 @@ function searchFor(p, species, area = "north", mode = "grass") {
   return safariSearch(p, { area, mode }, deps(rolls(at)));
 }
 
-test("a ticket buys a run of 15 steps and 12 Safari Balls", () => {
+test("a ticket buys a run of 23 steps and 24 Safari Balls", () => {
   const p = player();
   const run = startSafari(p);
   assert.equal(p.tickets, 2);
   assert.deepEqual([run.searches, run.balls], [SAFARI_SEARCHES, SAFARI_BALLS]);
-  assert.deepEqual([SAFARI_SEARCHES, SAFARI_BALLS], [15, 12]);
+  assert.deepEqual([SAFARI_SEARCHES, SAFARI_BALLS], [23, 24]);
   assert.throws(() => startSafari(p), /already/);
   assert.throws(() => startSafari(player({ tickets: 0 })), /ticket/);
   assert.throws(() => startSafari(player({ badges: [] })), /Badge|badge|unlock|Rainbow/i, "it opens with the 4th badge");
@@ -68,11 +68,11 @@ test("a walk spends a step; a Pokémon comes from that area's pool; another area
     const allowed = new Set(safariPool(area.id, "grass").map((s) => s.species));
     let seen = 0;
     for (let i = 0; i < 80; i++) {
-      p.safari.searches = 15;
+      p.safari.searches = SAFARI_SEARCHES;
       p.safari.encounter = null;
       p.safari.area = area.id; // already there: no travel
       safariSearch(p, { area: area.id, mode: "grass" }, deps((max) => Math.floor(Math.random() * max)));
-      assert.equal(p.safari.searches, 14, "one step per walk");
+      assert.equal(p.safari.searches, SAFARI_SEARCHES - 1, "one step per walk");
       if (p.safari.encounter) {
         seen++;
         assert.ok(allowed.has(p.safari.encounter.mon.species));
@@ -83,13 +83,13 @@ test("a walk spends a step; a Pokémon comes from that area's pool; another area
   const q = player();
   startSafari(q);
   searchFor(q, "Chansey", "north");
-  assert.equal(q.safari.searches, 14, "the very first walk has no travel cost");
+  assert.equal(q.safari.searches, SAFARI_SEARCHES - 1, "the very first walk has no travel cost");
   assert.throws(() => safariSearch(q, { area: "east", mode: "grass" }, deps()), /in front of you/);
   safariAct(q, "leave", deps());
-  assert.equal(q.safari.searches, 14, "leaving does not give a step back");
+  assert.equal(q.safari.searches, SAFARI_SEARCHES - 1, "leaving does not give a step back");
   searchFor(q, "Kangaskhan", "east");
   assert.equal(q.safari.area, "east");
-  assert.equal(q.safari.searches, 12, "a new area costs one extra step to reach");
+  assert.equal(q.safari.searches, SAFARI_SEARCHES - 3, "a new area costs one extra step to reach");
   safariAct(q, "leave", deps());
   q.safari.searches = 1;
   assert.throws(() => safariSearch(q, { area: "north", mode: "grass" }, deps()), /Not enough steps/);
@@ -105,14 +105,14 @@ test("not every walk finds a Pokémon: items lie in the grass, and some walks fi
   // outcome roll 60 to 84 = a hidden find; the next roll picks it (0 = 2 Great Balls)
   safariSearch(p, { area: "north", mode: "grass" }, deps(rolls(0, 70, 0)));
   assert.equal(p.safari.encounter, null);
-  assert.equal(p.safari.searches, 14);
+  assert.equal(p.safari.searches, SAFARI_SEARCHES - 1);
   assert.equal(p.great, before.great + 2);
   assert.equal(p.safari.report.finds.length, 1);
   assert.match(p.safari.log, /2 Great Balls/);
   // outcome roll 90 = nothing at all
   safariSearch(p, { area: "north", mode: "grass" }, deps(rolls(0, 90, 0)));
   assert.equal(p.safari.encounter, null);
-  assert.equal(p.safari.searches, 13);
+  assert.equal(p.safari.searches, SAFARI_SEARCHES - 2);
   assert.equal(p.safari.report.finds.length, 1);
   // a find or an empty walk on the last step ends the run
   p.safari.searches = 1;
