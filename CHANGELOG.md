@@ -1,3 +1,10 @@
+## Version 1.0.20 (November 21, 2026)
+
+- Releasing Pokémon from a box now gives 2 evolution-family candies each. Oak's Pokémon Research release is removed from the Research page.
+- Items opened from the explore or battle screen only list your active team as targets.
+
+Beta build. Online accounts need the matching backend on Edith for the release candies.
+
 ## Version 1.0.19 (November 21, 2026)
 
 - Hold an Ability on Pokémon Details to read what it does in a small popup.

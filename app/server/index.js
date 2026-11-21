@@ -1,6 +1,6 @@
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
-import { releaseForResearch, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
+import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { createMessageStore } from "./messages.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
 import { claimGift } from "../shared/gifts.js";
@@ -328,6 +328,7 @@ function player(p) {
   return {
     ...p,
     researchCandyRate: CANDIES_PER_RELEASE,
+    releaseCandies: CANDIES_PER_RELEASE, // candies paid for each Pokémon released from a box
     fieldMethods: fieldMethodUnlocks(p),
     itemUnlocks: Object.fromEntries(Object.keys(MART).map(id => [id, !martLock(p,id)])),
     idleExpedition: idleView(p, { Battle, dex }),
@@ -1026,8 +1027,8 @@ for (const path of [
       else if (path === "league/abandon") endLeagueRun(p, "abandoned");
       else if (path === "gym/abandon") endGymRun(p, "left");
       else if (path === "pokemon/moves") manageMoves(p, req.body);
-      else if (path === "pokemon/release") releasePokemon(p, req.body.ids);
-      else if (path === "oak/release") releaseForResearch(p, req.body.ids);
+      else if (path === "pokemon/release") releaseWithCandies(p, req.body.ids);
+      else if (path === "oak/release") releaseForResearch(p, req.body.ids); // older clients still call this route
       else if (path === "pokemon/candy") usePokemonCandy(p, req.body);
       else if (path === "pokemon/evolution-seen")
         p.evolutionEvents = (p.evolutionEvents || []).filter(

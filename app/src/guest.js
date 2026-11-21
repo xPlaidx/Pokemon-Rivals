@@ -1,5 +1,5 @@
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
-import { releaseForResearch, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
+import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
 import { claimGift } from "../shared/gifts.js";
 import { assertGymAction } from "../shared/gym-actions.js";
@@ -165,6 +165,7 @@ function details(p) {
     idleExpedition: idleView(p, { Battle, dex }),
     guest: true,
     researchCandyRate: CANDIES_PER_RELEASE,
+    releaseCandies: CANDIES_PER_RELEASE, // candies paid for each Pokémon released from a box
     fieldMethods: fieldMethodUnlocks(p),
     party: p.party.map((c) => {
       const s = dex.species.get(c.species);
@@ -497,8 +498,8 @@ export function createGuestClient(
         else if (path === "league/abandon") endLeagueRun(p, "abandoned");
         else if (path === "gym/abandon") endGymRun(p, "left");
         else if (path === "pokemon/moves") manageMoves(p, body);
-        else if (path === "pokemon/release") releasePokemon(p, body.ids);
-        else if (path === "oak/release") releaseForResearch(p, body.ids);
+        else if (path === "pokemon/release") releaseWithCandies(p, body.ids);
+        else if (path === "oak/release") releaseForResearch(p, body.ids); // older clients still call this route
         else if (path === "pokemon/candy") usePokemonCandy(p, body);
         else if (path === "pokemon/evolution-seen")
           p.evolutionEvents = (p.evolutionEvents || []).filter(

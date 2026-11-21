@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   releaseForResearch,
+  releaseWithCandies,
   researchCandyRewards,
   researchReleaseRate,
   usePokemonCandy,
@@ -225,4 +226,18 @@ test("research previews follow server rates without trusting client-visible rate
     { Pidgey: 2 },
     "server gameplay always uses the shared rule",
   );
+});
+
+test("releasing from a box pays 2 family candies each, with held items returned and nothing paid on a refused release", () => {
+  const p = player();
+  p.party[1].heldItem = "oranberry";
+  p.pokemonCandies = { Pidgey: 1 };
+  const r = releaseWithCandies(p, ["b", "c"]);
+  assert.equal(r.count, 2);
+  assert.deepEqual(r.rewards, { Pidgey: 2, Rattata: 2 });
+  assert.deepEqual(p.pokemonCandies, { Pidgey: 3, Rattata: 2 });
+  assert.equal(p.items.oranberry, 1);
+  const q = player();
+  assert.throws(() => releaseWithCandies(q, ["a"]), /party|every/i); // the team's only Pokémon cannot go
+  assert.equal(q.pokemonCandies, undefined);
 });

@@ -57,11 +57,13 @@ export default function ItemsBag({
   onShop,
   navigation,
   recipient,
+  teamOnly = false,
   initialCategory = "All",
   backLabel = "Back to Home",
 }) {
   const collectionFilters = useCollectionFilters();
-  const recipients = p.party.filter(collectionFilters.matches);
+  // Opened from the battle/explore screen, only the active team can be picked; otherwise any Pokémon you own.
+  const recipients = p.party.filter((c) => (!teamOnly || (p.teamIds || []).includes(c.id)) && collectionFilters.matches(c));
   const [evStat, setEVStat] = useState("");
   const [healMove, setHealMove] = useState("");
   const [forget, setForget] = useState("");

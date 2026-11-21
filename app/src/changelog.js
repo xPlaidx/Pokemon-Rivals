@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.20", items: [
+    "Releasing Pokémon from a box now gives 2 evolution-family candies each. Oak's Pokémon Research release is removed from the Research page.",
+    "Items opened from the explore or battle screen only list your active team as targets."
+  ]},
   { version: "1.0.19", items: [
     "Hold an Ability on Pokémon Details to read what it does in a small popup.",
     "Wild Pokémon can carry the items they hold in Emerald, with the cartridge chances (50% common, 5% rare, or always for some species), and you keep the item when you catch them. New items: Chesto, Pecha, Rawst, Aspear, Persim and Leppa Berries, Nugget, Pearl, Big Pearl, Stardust, Star Piece, Heart Scale, Big and Tiny Mushrooms, the four Shards and the Smoke Ball.",

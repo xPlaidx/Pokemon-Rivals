@@ -1,5 +1,5 @@
 import { PokemonCandy } from "./OakResearch";
-import { candyCount, candyFamily, researchReleaseRate } from "../shared/oak-research.js";
+import { candyCount, candyFamily } from "../shared/oak-research.js";
 import EggMark from "./EggMark";
 import { healingNotice } from "../shared/party-healing.js";
 import FriendMessages from "./FriendMessages";
@@ -2840,6 +2840,7 @@ function App() {
                   initialCategory={bagCategory}
                   backLabel={backLabel(bagReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
                   recipient={p.party.find((c) => c.id === bagPokemon)}
+                  teamOnly={bagReturn === "explore"}
                   onGive={(item) => {
                     setBagCategory("Held");
                     if (bagPokemon) {
@@ -2885,8 +2886,7 @@ function App() {
               {page === "research-points" && (
                 <ResearchWallet
                   player={p}
-                  onRelease={(ids, done) => setReleaseAsk({ ids, oak: true, done })}
-                  onAreaQuest={id => run(async () => {
+                                    onAreaQuest={id => run(async () => {
                     const result = await api("area-quests/claim", { id });
                     setP(result.player);
                     showRewards(p, result.player, result.title, result.lines, null, result.pokemon ? [{ species: result.pokemon.species, shiny: result.pokemon.shiny }] : []);
@@ -5603,7 +5603,12 @@ function App() {
                 {held > 0 && ` ${held === 1 && one ? "Its held item goes" : "Held items go"} back to your Bag.`} Your Pokédex keeps{" "}
                 {one ? "its entry" : "their entries"}.
               </p>
-              {releaseAsk.oak && <p>Oak will send {mons.length * researchReleaseRate(p)} evolution-family {mons.length * researchReleaseRate(p) === 1 ? "candy" : "candies"} in exchange{one ? ` (${candyFamily(one.species)})` : ""}. This release is permanent.</p>}
+              {p?.releaseCandies > 0 && (
+                <p>
+                  You get {mons.length * p.releaseCandies} evolution-family {mons.length * p.releaseCandies === 1 ? "candy" : "candies"}
+                  {one ? ` (${candyFamily(one.species)})` : ""}, spent from the Candies button on a Pokémon&rsquo;s details.
+                </p>
+              )}
               {shinies > 0 && (
                 <p className="release-warning">
                   <ShinyMark /> {one ? "This Pokémon is shiny." : `${shinies} of them ${shinies === 1 ? "is" : "are"} shiny.`}
@@ -5618,7 +5623,7 @@ function App() {
                   disabled={busy}
                   onClick={() =>
                     run(async () => {
-                      const next = await api(releaseAsk.oak ? "oak/release" : "pokemon/release", { ids: releaseAsk.ids });
+                      const next = await api("pokemon/release", { ids: releaseAsk.ids });
                       const done = releaseAsk.done;
                       setReleaseAsk(null);
                       if (page === "pokemon-detail" && releaseAsk.ids.includes(selected)) {
