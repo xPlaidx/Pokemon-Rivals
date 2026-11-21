@@ -1,30 +1,186 @@
 import React from "react";
-import { Sprite } from "./art";
+import { Sprite, Icon, TrainerPortrait, ShinyMark } from "./art";
 import { ItemIcon } from "./item-art";
 import { speciesLabel } from "../shared/game-data.js";
-import { evYieldText } from "./hunt-session.js";
+import { EV_NAMES } from "./hunt-session.js";
+const number = (n) => (n || 0).toLocaleString();
+function Pill({ children, tone, icon }) {
+  return (
+    <span className="hunt-pill" data-tone={tone}>
+      {icon}
+      {children}
+    </span>
+  );
+}
 export default function HuntSummary({ session, onContinue }) {
-  const count = (outcome) => session.records.filter((r) => r.outcome === outcome).length;
-  const caught = session.records.flatMap((r) => r.caught ? [r.caught] : []);
-  return <div className="modal-backdrop">
-    <section className="panel modal hunt-summary" role="dialog" aria-modal="true" aria-labelledby="hunt-summary-title">
-      <h2 id="hunt-summary-title">Hunt summary</h2>
-      <p className="muted">{session.area}</p>
-      <div className="hunt-summary-scroll">
-        <dl className="hunt-summary-totals">
-          {[["Battles", session.records.length], ["Defeated", count("win")], ["Caught", count("catch")], ["Fled", count("flee")], ["Lost / drawn", count("loss")]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-          <div><dt>Research</dt><dd>+{session.research}</dd></div>
-          <div><dt>Trainer EXP</dt><dd>+{session.trainerXP}</dd></div>
-          <div><dt>Pokédollars</dt><dd>{session.money < 0 ? "−" : "+"}₽{Math.abs(session.money).toLocaleString()}</dd></div>
-        </dl>
-        <h3>Pokémon EXP</h3>
-        {Object.values(session.xp).length ? <ul className="hunt-summary-list">{Object.values(session.xp).map(({ mon, amount }) => <li key={mon.id}><Sprite species={mon.species} shiny={mon.shiny} size={36} /><span>{mon.nickname || speciesLabel(mon.species)}</span><strong>+{amount} EXP</strong></li>)}</ul> : <p className="muted">No EXP earned</p>}
-        <p><strong>EVs gained:</strong> {evYieldText(session.evs)}</p>
-        <h3>Items received</h3>
-        {Object.values(session.items).length ? <ul className="hunt-summary-list">{Object.values(session.items).map(({ id, name, amount }) => <li key={id}><ItemIcon id={id} size={28} /><span>{name}</span><strong>×{amount}</strong></li>)}</ul> : <p className="muted">No items received</p>}
-        {caught.length > 0 && <><h3>Pokémon caught</h3><ul className="hunt-summary-list">{caught.map((mon, i) => <li key={mon.id || i}><Sprite species={mon.species} shiny={mon.shiny} size={40} /><span>{speciesLabel(mon.species)}{mon.shiny ? " · Shiny" : ""}</span><strong>Lv. {mon.level}</strong></li>)}</ul></>}
-      </div>
-      <button type="button" className="btn primary" autoFocus onClick={onContinue}>Continue</button>
-    </section>
-  </div>;
+  const count = (outcome) =>
+    session.records.filter((r) => r.outcome === outcome).length;
+  const caught = session.records.flatMap((r) => (r.caught ? [r.caught] : []));
+  const xp = Object.values(session.xp),
+    items = Object.values(session.items);
+  const evs = Object.entries(EV_NAMES).filter(([id]) => session.evs?.[id] > 0);
+  const featured = caught.find((c) => c.shiny) || caught[0] || xp[0]?.mon;
+  return (
+    <div className="modal-backdrop">
+      <section
+        className="panel modal hunt-summary"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="hunt-summary-title"
+      >
+        <header className="hunt-summary-heading">
+          <span className="hunt-summary-emblem" aria-hidden="true">
+            {featured ? (
+              <Sprite
+                species={featured.species}
+                shiny={featured.shiny}
+                size={56}
+              />
+            ) : (
+              <ItemIcon id="basic" size={36} />
+            )}
+          </span>
+          <div>
+            <h2 id="hunt-summary-title">Hunt summary</h2>
+            <p className="muted">{session.area}</p>
+          </div>
+        </header>
+        <div className="hunt-summary-scroll">
+          <dl className="hunt-summary-totals" aria-label="Battle outcomes">
+            {[
+              ["Battles", session.records.length, "total"],
+              ["Caught", count("catch"), "catch"],
+              ["Defeated", count("win"), "win"],
+              ["Fled", count("flee"), "quiet"],
+              ["Lost / drawn", count("loss"), "quiet"],
+            ].map(([label, value, tone]) => (
+              <div key={label} data-tone={value ? tone : "quiet"}>
+                <dt>{label}</dt>
+                <dd>{number(value)}</dd>
+              </div>
+            ))}
+          </dl>
+          <section className="hunt-summary-group" aria-label="Hunt rewards">
+            <h3>Rewards</h3>
+            <div className="hunt-pill-group">
+              <Pill
+                tone={session.research ? "reward" : "quiet"}
+                icon={<Icon name="research" size={18} />}
+              >
+                <span>Research</span>
+                <b>+{number(session.research)}</b>
+              </Pill>
+              <Pill
+                tone={session.trainerXP ? "reward" : "quiet"}
+                icon={<TrainerPortrait size={22} />}
+              >
+                <span>Trainer EXP</span>
+                <b>+{number(session.trainerXP)}</b>
+              </Pill>
+              <Pill
+                tone={session.money ? "reward" : "quiet"}
+                icon={
+                  <span className="money-glyph" aria-hidden="true">
+                    ₽
+                  </span>
+                }
+              >
+                <span>Pokédollars</span>
+                <b>
+                  {session.money < 0 ? "−" : "+"}₽
+                  {number(Math.abs(session.money))}
+                </b>
+              </Pill>
+            </div>
+          </section>
+          {caught.length > 0 && (
+            <section className="hunt-summary-group" aria-label="Pokémon caught">
+              <h3>Pokémon caught</h3>
+              <ul className="hunt-summary-list">
+                {caught.map((mon, i) => (
+                  <li key={mon.id || i}>
+                    <Sprite species={mon.species} shiny={mon.shiny} size={48} />
+                    <span className="hunt-mon-name">
+                      {speciesLabel(mon.species)}
+                      {mon.shiny && (
+                        <span className="hunt-shiny">
+                          <ShinyMark /> Shiny
+                        </span>
+                      )}
+                    </span>
+                    <Pill>Lv. {mon.level}</Pill>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <section
+            className="hunt-summary-group"
+            aria-label="Pokémon EXP and EVs"
+          >
+            <h3>Pokémon growth</h3>
+            {xp.length ? (
+              <ul className="hunt-summary-list">
+                {xp.map(({ mon, amount }) => (
+                  <li key={mon.id}>
+                    <Sprite species={mon.species} shiny={mon.shiny} size={44} />
+                    <span className="hunt-mon-name">
+                      {mon.nickname || speciesLabel(mon.species)}
+                    </span>
+                    <Pill tone="xp">+{number(amount)} EXP</Pill>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="hunt-summary-empty">
+                <Icon name="collection" size={20} />
+                No Pokémon EXP earned
+              </p>
+            )}
+            <div className="hunt-ev-row">
+              <span>EVs gained</span>
+              <div className="hunt-pill-group">
+                {evs.length ? (
+                  evs.map(([id, name]) => (
+                    <Pill key={id} tone="xp">
+                      <b>+{number(session.evs[id])}</b> {name}
+                    </Pill>
+                  ))
+                ) : (
+                  <Pill tone="quiet">None</Pill>
+                )}
+              </div>
+            </div>
+          </section>
+          <section className="hunt-summary-group" aria-label="Items received">
+            <h3>Items received</h3>
+            {items.length ? (
+              <ul className="hunt-summary-list">
+                {items.map(({ id, name, amount }) => (
+                  <li key={id}>
+                    <ItemIcon id={id} size={36} />
+                    <span className="hunt-mon-name">{name}</span>
+                    <Pill tone="reward">×{number(amount)}</Pill>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="hunt-summary-empty">
+                <Icon name="bag" size={20} />
+                No items received
+              </p>
+            )}
+          </section>
+        </div>
+        <button
+          type="button"
+          className="btn primary"
+          autoFocus
+          onClick={onContinue}
+        >
+          Continue
+        </button>
+      </section>
+    </div>
+  );
 }

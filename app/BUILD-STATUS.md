@@ -888,3 +888,35 @@ Added persistent accepted-friend text messaging, unread/in-app alerts, and messa
 ## Version 1.0.15 (215), source ready for authorized release
 
 Oak Research grants three evolution-family candies per confirmed boxed release; candies add up to four selected EVs within 255/510 caps. Detail Item opens All and targets consumables directly. Rare normal-ability Pills unlock through late-game research. Day Care remains 8% per hour with consistent fractional accrual and 72-hour cap. Idle eggs reach 10% at 32 encounters; explicit Rare special families and previously-caught/open-region legendary species in Legendary reward eggs only. Added hatched/egg-move indicators, wider shortcuts and Home glyph. Includes pending social/notification/economy changes. 605 full tests plus new account endpoint check passed; three new phone browser checks passed. Final release validation/publication recorded below when complete. Details docs/OAK-CANDIES-EGGS.md and docs/EGG-POOL-AUDIT.json; originals/evidence work/release-1.0.15/.
+
+
+## Published Version 1.0.15 (215), November 20, 2026
+
+Published GitHub and Edith OTA from source commit 7fd06e84d8f9fb5c4575225336afb614a10da0ac. Ships Oak evolution-family candy research/EV training, detail Item All/direct-target consumables, rare normal-ability Pills, consistent 8%/hour Day Care XP, egg drop/pool tuning and caught-only legendary reward eggs, hatched/egg-move indicators and shortcut/Home egg refinements. Also ships all pending friend/battle messaging, social/healing notification fixes and approved mid/late money/ball tuning.
+
+All 606 clean-release tests passed with fresh dependencies; all 15 production browser scenarios passed after acknowledging the new version in social fixtures. Build iOS Apps Simulator build/install/launch and Version 1.0.15 screenshot verified. No physical-device gameplay claim. Signed arm64 Ad Hoc IPA independently extracted and deep/strict signature verified, four provisioned devices, clean single Payload/App.app root, no AppleDouble/macOS metadata, 3,870 matching web files and 459 matching source/test/script files. Downloaded GitHub IPA SHA-256 9b0d69520a5883b9fb5f8b5582300ff6860067b8f52775c8e9551f4260a7b82f matches local; OTA publisher verified staged manifest/full IPA download before activating 215 and live feed confirmed. Same signed IPA on both destinations.
+
+Backend NOT deployed or restarted. Matching server ZIP is REQUIRED for new online account features and is saved in continuation/outputs/Rivals-Version-1.0.15-server.zip (SHA-256 d80c307e892a901556523c42e1bd5ac0ce4e201d93dda084efd63ed0ed97e662). IPA and verification JSON are beside it. Source/archive: /Users/jaredarmstrong/Rivals-Releases/1.0.15-b215-20261120-214456-dryrun. Directory name reflects validation before publication. Evidence/backups work/release-1.0.15/; details docs/OAK-CANDIES-EGGS.md, docs/EGG-POOL-AUDIT.json and docs/SOCIAL-NOTIFICATIONS-ECONOMY.md. Next new build 1.0.16 (216), check releases first.
+
+GitHub: https://github.com/xPlaidx/Pokemon-Rivals/releases/tag/v1.0.15
+OTA: https://edith.tailfa5a02.ts.net:10000/install
+
+
+## Local Hunt summary UI, November 20, 2026
+
+Added sprite/emblem header, battle outcome pills, reward pills with Research/trainer/currency icons, caught/EXP/item sprite rows, shiny/level markers and per-stat EV pills. Empty states remain explicit; scrollable results keep Continue visible. Empty/reward-filled fixtures checked at 320×640, 393×852 and 852×393, light/dark screenshots reviewed, Continue clears the persisted summary, no Guest API calls. Only HuntSummary.jsx and scoped atlas.css changed; reward accounting unchanged. Originals/screenshots/manual verification in work/hunt-summary-ui-20261120/. Local source only; published remains 1.0.15 (215), no new build/deployment.
+
+
+## Local battle HUD polish, November 20, 2026
+
+Status label slot restores the active HUD skin before the status badge is drawn last, removing underlying HP-prefix/caught-marker fragments without covering the HP bar. Wild EV yield is now a compact “EV: 1 Speed” pill attached above the enemy health canvas, and follows the displayed enemy/capture visibility. Both Emerald/Johto skins, both sides and six status variants checked (24 pixel comparisons): HP and EXP bars unchanged. Actual Health component preview checked at 320px, portrait and landscape; EV pill clears card. Originals/manual checks/screenshots work/battle-hud-ui-20261120/. Local source only, no new IPA/GitHub/OTA/backend update. Published remains 1.0.15 (215). Hunt summary polish remains included in source.
+
+
+## Local Gym-to-Gym Game Order, November 20, 2026
+
+Game Order now uses explicit main-journey legs rather than badge-unlock-count groups across Kanto/Johto/Hoenn: eight successive Gym destinations, then the League and post-game. Covers all 192 locations exactly once without changing unlocks, encounter tables or source ordering metadata. Johto uses Cianwood before Olivine and Bell Tower before the League; Diglett’s Cave precedes Vermilion Gym; Hoenn Meteor Falls precedes Lavaridge and Sky Pillar precedes Sootopolis. Colored destination badges appear in chapter headers and on Gym rows. Search in Game Order follows the same journey order; Recent/Most to do retain their own sorts. Current leg selects the first missing badge, handling optional/nonlinear completions. Four coverage/order/immutability tests passed; actual three-region lists verified at 320px, portrait and landscape, all badge art loaded, search preserved, zero Guest API calls. Tab round-trip and actual back-swipe restored Kanto list scroll exactly (2262px). Originals, screenshots, tests/manual verification in work/gym-journey-ui-20261120/. Source only; published remains 1.0.15 (215). No IPA, GitHub/OTA or backend update. Prior Hunt summary and status/EV HUD refinements remain saved.
+
+
+## Version 1.0.16 (216), source ready for authorized release
+
+Added authoritative field/Mart unlock capabilities plus conservative legacy-server rod thresholds, unavailable-method fallback, Collection fit pills, ₽3,000 single-stat EV Reset Bands sharing Punching Bag research, versioned new-week 3x objectives/4x numeric rewards with active-week continuity, and centralized fishing/Eevee field quests in Oak’s Lab. Includes all saved Hunt summary, battle status/EV HUD, and Gym-to-Gym badge-list refinements. 617 full tests plus the new account endpoint check passed; all 18 final production-browser scenarios passed. Simulator build/install/launch and Version 1.0.16 screenshot passed, all 3,870 final production web files match Simulator app. No physical-device claim. Source originals/evidence work/release-1.0.16/; details docs/WEEKLY-ITEMS-LAB-1.0.16.md. Final signing/publication follows below.

@@ -10,9 +10,9 @@ export const ROD_QUESTS = [
   { id: OLD_ROD_QUEST, method: "old-rod", name: "Old Rod", level: 3, area: "viridian-city", place: "Viridian City", title: "A fisherman’s first lesson", target: 3,
     text: "Help a fisherman study bait: catch 3 Bug Pokémon in Viridian Forest using Land / interior. No fishing rod needed. Your Pokémon stay with you." },
   { id: FISHING_QUEST, method: "good-rod", name: "Good Rod", level: 10, previous: "old-rod", area: "vermilion-city", place: "Vermilion City", title: "The fisherman’s challenge", target: 10,
-    text: "Catch 10 Magikarp here using the Old Rod. Your Pokémon stay with you." },
+    text: "Catch 10 Magikarp in Vermilion City using the Old Rod. Your Pokémon stay with you." },
   { id: SUPER_ROD_QUEST, method: "super-rod", name: "Super Rod", level: 20, previous: "good-rod", area: "fuchsia-city", place: "Fuchsia City", title: "The angler’s field survey", target: 12,
-    text: "Catch 12 Pokémon here using the Good Rod, including 3 different species. Your Pokémon stay with you." },
+    text: "Catch 12 Pokémon in Fuchsia City using the Good Rod, including 3 different species. Your Pokémon stay with you." },
 ];
 export const ROD_LEVELS = Object.fromEntries(ROD_QUESTS.map(q => [q.method, q.level]));
 export const rodQuestFor = method => ROD_QUESTS.find(q => q.method === method);
@@ -77,7 +77,7 @@ export function areaQuestsAt(p, area) {
   }
   if (area === "celadon-city") return [{
     id: EEVEE_QUEST, title: "Eevee’s expedition", reward: "Eevee · Lv. 25",
-    text: "Complete a full four-hour idle expedition here with Normal, Water, Electric and Fire types on the starting team. Dual types can cover two requirements. Escape Rope returns do not count.",
+    text: "Complete a full four-hour idle expedition in Celadon City with Normal, Water, Electric and Fire types on the starting team. Dual types can cover two requirements. Escape Rope returns do not count.",
     value: q?.eeveeExpedition ? 1 : 0, target: 1,
     ready: !!q?.eeveeExpedition, claimed: !!p.gifts?.["celadon-eevee"],
     note: "The team must encounter at least one Pokémon. Pokémon that faint still complete their four-hour commitment.",

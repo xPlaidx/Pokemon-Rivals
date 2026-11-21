@@ -142,6 +142,7 @@ function OakRequests({ player: p, busy, blocked, onBlocked, onRequest }) {
 }
 export default function OakLab({
   player: p,
+  fieldContent,
   busy,
   blocked,
   onBlocked,
@@ -216,6 +217,7 @@ export default function OakLab({
               "You buy with Pokédollars, earned from battles, Oak's requests and battle goals.",
             ]}
           />
+          {fieldContent}
           <OakRequests player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />
           {next && (
             <section className="panel lab-next" aria-label="Next up">

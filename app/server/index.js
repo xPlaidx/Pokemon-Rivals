@@ -1,3 +1,4 @@
+import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
 import { releaseForResearch, usePokemonCandy } from "../shared/oak-research.js";
 import { createMessageStore } from "./messages.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
@@ -25,7 +26,7 @@ import {
 import { battleEnvironment } from "../shared/battle-environment.js";
 import { recordAreaEncounter } from "../shared/area-encounters.js";
 import { renamePokemon, favoritePokemon } from "../shared/pokemon-identity.js";
-import { buyItem, sellItem, teachTM } from "../shared/mart.js";
+import { buyItem, sellItem, teachTM, martLock, MART } from "../shared/mart.js";
 import { friendshipOf } from "../shared/friendship.js";
 import { tradeBlock, tradeCard, executeTrade } from "../shared/trades.js";
 import { isBallId, ballCount, spendBall, ballMultiplier } from "../shared/balls.js";
@@ -322,6 +323,8 @@ function player(p) {
   ensureEggs(p);
   return {
     ...p,
+    fieldMethods: fieldMethodUnlocks(p),
+    itemUnlocks: Object.fromEntries(Object.keys(MART).map(id => [id, !martLock(p,id)])),
     idleExpedition: idleView(p, { Battle, dex }),
     party: p.party.map((c) => details(c, p.simulated)),
   };
@@ -1024,7 +1027,7 @@ for (const path of [
         p.evolutionEvents = (p.evolutionEvents || []).filter(
           (event) => event.eventId !== req.body.eventId,
         );
-      else useRareCandy(p, req.body.id, req.body.item, req.body.quantity);
+      else useRareCandy(p, req.body.id, req.body.item, req.body.quantity, req.body.stat);
       save(p);
       res.json(player(p));
     } catch (e) {

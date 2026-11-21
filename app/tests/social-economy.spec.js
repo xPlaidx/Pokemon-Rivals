@@ -55,7 +55,7 @@ async function enter(page, token) {
       localStorage.removeItem("rivals.mode");
       localStorage.setItem("rivals.token", token);
       localStorage.setItem("rivals.token.server", "");
-      localStorage.setItem("rivals.whats-changed.v1", "1.0.15");
+      localStorage.setItem("rivals.whats-changed.v1", "1.0.16");
       localStorage.setItem(
         "rivals.tipsSeen.v1",
         JSON.stringify([
@@ -218,7 +218,7 @@ test("notification settings show one social category and one healing category", 
         "rivals.guest.v1",
         JSON.stringify({ version: 1, player: p }),
       );
-      localStorage.setItem("rivals.whats-changed.v1", "1.0.15");
+      localStorage.setItem("rivals.whats-changed.v1", "1.0.16");
     },
     { p },
   );
@@ -255,7 +255,7 @@ test("natural full-party recovery schedules one phone alert and announces once o
         "rivals.guest.v1",
         JSON.stringify({ version: 1, player: p }),
       );
-      localStorage.setItem("rivals.whats-changed.v1", "1.0.15");
+      localStorage.setItem("rivals.whats-changed.v1", "1.0.16");
       localStorage.setItem(
         "rivals.game-preferences.v1",
         JSON.stringify({

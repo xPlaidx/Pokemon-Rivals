@@ -120,6 +120,7 @@ export const MART = {
   abilitypill: { section: "vitamins", price: 20000, project: "abilitypill", limit: 1, period: "week" },
   escaperope: { section: "travel", price: 500 },
   punchingbag: { section: "vitamins", price: 20000, project: "evreset" },
+  evresetband: { section: "vitamins", price: 3000, project: "evreset" },
   // Rivals availability/prices for Hoenn items not sold in the cartridge.
   beautytreat: {
     project: "hfield", section: "evolution", price: 1000 },

@@ -2842,9 +2842,9 @@ function App() {
                       if (bagPokemon) setPage("pokemon-detail");
                     })
                   }
-                  onCandy={(id, item, quantity) =>
+                  onCandy={(id, item, quantity, stat) =>
                     run(async () =>
-                      setP(await api("items/candy", { id, item, quantity })),
+                      setP(await api("items/candy", { id, item, quantity, stat })),
                     )
                   }
                   onTeach={(id, item, replace) =>
@@ -2868,6 +2868,11 @@ function App() {
                 <ResearchWallet
                   player={p}
                   onRelease={(ids) => setReleaseAsk({ ids, oak: true })}
+                  onAreaQuest={id => run(async () => {
+                    const result = await api("area-quests/claim", { id });
+                    setP(result.player);
+                    showRewards(p, result.player, result.title, result.lines, null, result.pokemon ? [{ species: result.pokemon.species, shiny: result.pokemon.shiny }] : []);
+                  })}
                   freshProjects={newness.projects}
                   onProjectsSeen={newness.markProjects}
                   newExchanges={newExchanges}
@@ -2896,6 +2901,7 @@ function App() {
               )}
               {page === "mart" && (
                 <PokeMart
+                  online={!guest && !p.simulated}
                   key={martSection}
                   player={p}
                   busy={busy}
@@ -3355,6 +3361,7 @@ function App() {
               )}
               {page === "explore" && (
                 <ExpeditionRegions
+                  online={!guest && !p.simulated}
                   key={tabReset}
                   player={p}
                   onRegion={(region) => run(async () => setP(await api("region", { region })))}
@@ -3369,11 +3376,6 @@ function App() {
                   onHuntMode={toggleHuntMode}
                   onHuntIntro={() => setHuntIntro(true)}
                   onTrainer={startTrainer}
-                  onAreaQuest={id => run(async () => {
-                    const result = await api("area-quests/claim", { id });
-                    setP(result.player);
-                    showRewards(p, result.player, result.title, result.lines, null, result.pokemon ? [{ species: result.pokemon.species, shiny: result.pokemon.shiny }] : []);
-                  })}
                   onGift={id => run(async () => {
                     const result = await api("gifts/claim", { id });
                     setP(result.player);

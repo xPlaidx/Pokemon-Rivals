@@ -1,3 +1,14 @@
+## Version 1.0.16 (November 20, 2026)
+
+- Locked encounter methods and shop items stay hidden. Saved rod selections fall back to an available method, with server-authoritative unlocks and compatibility for older servers.
+- Idle Expedition Collection shows Good Fit and Great Fit indicators using the location’s favored types.
+- EV Reset Bands unlock with Punching Bag research and cost ₽3,000. Choose one stat to reset while preserving the other EVs.
+- New weekly quests have roughly triple objectives and quadruple numeric rewards, with improved egg rewards. Active weeks keep their existing rules until the next reset.
+- Fishing and Eevee field quests are now reviewed and claimed in Professor Oak’s Lab. Their field objectives and saved progress are preserved.
+- Hunt summaries use Pokémon and item sprites, reward pills, and clearer growth and outcome groups.
+- Battle status labels render cleanly, and wild EV yield appears in a compact pill above the enemy health card.
+- Game Order follows Gym-to-Gym chapters in all three regions, with badge artwork in chapter headers and Gym rows.
+
 ## Version 1.0.15 (November 20, 2026)
 
 - Release boxed Pokémon through Oak Research for evolution-family candies, then use candies beside Stats to train EVs.

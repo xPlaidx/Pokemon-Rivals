@@ -12830,3 +12830,60 @@ html body .heading-shortcuts:has(> .center-badge) > .egg-badge .egg-art { width:
 .pokemon-candy input { min-height: 44px; width: 100%; max-width: 8rem; }
 
 .home-party-circle .egg-provenance { position: absolute; bottom: 0; right: 0; font-size: .7rem; }
+
+/* Hunt results share the sprite rows and softly tinted pills used by rewards. */
+.hunt-summary { width: min(100%, 460px); gap: 16px; }
+.hunt-summary-heading { display: flex; align-items: center; gap: 12px; flex: none; }
+.hunt-summary-heading h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.025em; }
+.hunt-summary-heading p { margin: 4px 0 0; font-size: .9rem; }
+.hunt-summary-emblem { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: 20px; background: var(--well); border: 1px solid var(--line); }
+.hunt-summary-scroll { display: grid; gap: 16px; padding-right: 3px; scrollbar-width: thin; }
+.hunt-summary-totals { margin: 0; gap: 8px; }
+.hunt-summary-totals > div { align-items: center; padding: 9px 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--well); font-size: .82rem; }
+.hunt-summary-totals > div:first-child { grid-column: 1 / -1; }
+.hunt-summary-totals dt { color: var(--muted); }
+.hunt-summary-totals dd { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.hunt-summary-totals > div[data-tone="catch"], .hunt-summary-totals > div[data-tone="win"] { background: color-mix(in srgb, var(--accent) 12%, var(--well)); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.hunt-summary-group { min-width: 0; }
+.hunt-summary-group h3 { margin: 0 0 9px; font-size: .87rem; font-weight: 700; }
+.hunt-pill-group { display: flex; flex-wrap: wrap; gap: 7px; min-width: 0; }
+.hunt-pill { display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--well); font-size: .75rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.hunt-pill > :is(img, svg, .money-glyph) { flex: none; }
+.hunt-pill[data-tone="quiet"] { color: var(--muted); }
+.hunt-pill[data-tone="reward"] { background: color-mix(in srgb, var(--accent) 12%, var(--well)); }
+.hunt-pill[data-tone="xp"] { background: color-mix(in srgb, #829fef 14%, var(--well)); }
+.hunt-summary-list { display: grid; gap: 7px; margin: 0; }
+.hunt-summary-list li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--well); }
+.hunt-summary-list li > :is(img, svg) { flex: none; }
+.hunt-summary-list li > .hunt-mon-name { flex: 1; min-width: 0; font-weight: 600; font-size: .85rem; overflow-wrap: anywhere; }
+.hunt-summary-list li > .hunt-pill { flex: none; max-width: 48%; text-align: center; }
+.hunt-mon-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hunt-shiny { display: inline-flex; align-items: center; gap: 3px; color: #dfb757; font-size: .7rem; }
+.hunt-summary-empty { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: .82rem; padding: 8px 0; }
+.hunt-ev-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 9px; font-size: .78rem; color: var(--muted); }
+.hunt-summary > .btn { min-height: 44px; }
+@media (max-height: 500px) { .hunt-summary { gap: 10px; } .hunt-summary-emblem { width: 44px; height: 44px; } .hunt-summary-emblem img { max-width: 40px; max-height: 40px; } }
+.hunt-pill-group { align-items: center; }
+.hunt-pill > .trainer-portrait { width: 22px; height: 22px; display: block; }
+/* Anchor wild EV facts to the foe HUD, outside its name and HP canvas. */
+.battle-field .cartridge-health.enemy .wild-ev-indicator {
+  position: absolute; bottom: calc(100% + 2px); left: 6%; z-index: 3;
+  display: inline-flex; align-items: center; width: max-content; max-width: 94%;
+  margin: 0; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--well); color: var(--text); font-size: .62rem; font-weight: 600;
+  line-height: 1.2; text-align: left; box-shadow: 0 1px 3px #0002;
+}
+/* Gym-to-Gym journey milestones stay recognizable while scrolling. */
+.chapter-head .journey-title { flex: 1; min-width: 0; }
+.chapter-head .journey-badge { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 13px; background: var(--well); }
+.kanto-location .gym-badge-avatar { background: var(--well); }
+.kanto-location .gym-badge-avatar img { width: 34px; height: 34px; object-fit: contain; image-rendering: pixelated; border-radius: 0; }
+/* Collection candidates show the same favored-type fit as the Party picker. */
+html body .idle-storage-picker .box-slot { height: 84px; min-height: 84px; }
+.idle-picker-box-fit { max-width: 100%; padding: 1px 2px; border-radius: 999px; font-size: .5rem; line-height: 1.2; font-weight: 700; font-style: normal; white-space: nowrap; color: var(--text); background: color-mix(in srgb, var(--accent) 20%, var(--well)); }
+.idle-picker-box-fit[data-fit="great"] { background: color-mix(in srgb, #dfb757 27%, var(--well)); }
+.research-wallet .area-quests { margin-block: 18px; }
+
+html body .idle-storage-picker .box-slot { height: 90px; min-height: 90px; padding: 3px 1px; }
+html body .idle-storage-picker .box-slot > .sprite { width: 36px; height: 36px; max-width: 100%; }
+html body .idle-storage-picker .box-slot .idle-picker-box-fit { display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; white-space: normal; text-align: center; font-size: .55rem; line-height: 1.1; }

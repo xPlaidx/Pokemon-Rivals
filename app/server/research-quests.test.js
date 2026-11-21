@@ -150,7 +150,7 @@ test("weekly research no longer awards breakthroughs", () => {
   const p = player();
   ensureResearch(p, monday);
   p.quests.weekly.picks = ["explore", "daily", "types", "collector"];
-  p.quests.weekly.stats.areas = ["a", "b", "c", "d", "e", "f", "g", "h"];
+  p.quests.weekly.stats.areas = Array.from({ length: questGoals(p, "weekly", monday).find(g => g.id === "explore").target }, (_, i) => `area-${i}`);
   claimResearch(
     p,
     { period: "weekly", id: "explore", key: periodKeys(monday).week },

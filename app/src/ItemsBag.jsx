@@ -1,3 +1,4 @@
+import { itemAvailable } from "../shared/region-content.js";
 import { readFavorites, onFavoritesChange, favoriteRank } from "./bag-favorites";
 import { speciesData } from "../shared/game-data.js";
 import { evolutionFor } from "../shared/pokemon-growth.js";
@@ -56,6 +57,7 @@ export default function ItemsBag({
   initialCategory = "All",
   backLabel = "Back to Home",
 }) {
+  const [evStat, setEVStat] = useState("");
   const [healMove, setHealMove] = useState("");
   const [forget, setForget] = useState("");
   const [filter, setFilter] = useState(
@@ -108,7 +110,7 @@ export default function ItemsBag({
       .filter(
         ([id, i]) =>
           (filter === "All" || kindMatches(i.kind, filter)) &&
-          (p.items?.[id] || 0) > 0,
+          (p.items?.[id] || 0) > 0 && itemAvailable(p,id),
       )
       .map(([id, i]) => ({ id, name: i.name, kind: i.kind, item: i })),
   ]
@@ -148,7 +150,7 @@ export default function ItemsBag({
         : !idleReserved(p, c.id) &&
           (item === "abilitypill"
             ? new Set(speciesData(c.species)?.abilities || []).size === 2
-            : item === "punchingbag"
+            : item === "evresetband" || item === "punchingbag"
             ? hasEVs(c)
             : item === "beautytreat"
             ? c.species === "Feebas" && (c.beauty || 0) < 255
@@ -205,10 +207,11 @@ export default function ItemsBag({
       onHeal(recipient.id, id, "");
       return;
     }
-    if (recipient && !HEAL_ITEMS[id] && !teaches(id) && id !== "rarecandy") {
+    if (recipient && !HEAL_ITEMS[id] && !teaches(id) && id !== "rarecandy" && id !== "evresetband") {
       onCandy(recipient.id, id, 1);
       return;
     }
+    setEVStat("");
     setHealMove("");
     setForget("");
     setQuantity(1);
@@ -269,6 +272,10 @@ export default function ItemsBag({
             {idleReserved(p, c.id) ? " · On expedition" : ""}
           </option>
         ))}
+      </AppSelect>}
+      {action === "evresetband" && <AppSelect label="EV stat to reset" value={evStat} onChange={e => setEVStat(e.target.value)}>
+        <option value="" disabled>Choose a stat</option>
+        {Object.entries({ hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Attack", spd: "Sp. Defense", spe: "Speed" }).map(([id,name]) => <option key={id} value={id} disabled={!(targetMon?.evs?.[id] > 0)}>{name} · {targetMon?.evs?.[id] || 0} EVs</option>)}
       </AppSelect>}
       {HEAL_ITEMS[action]?.one && (
         <AppSelect
@@ -341,6 +348,7 @@ export default function ItemsBag({
           ? `${ITEMS[action].text} HP and PP then recover on their own over 30 minutes.`
           : ITEMS[action].kind === "held"
             ? "One held item per Pokémon. Replacing it returns the previous item to your bag. Items taken into idle stay reserved until settlement."
+            : action === "evresetband" ? ITEMS[action].text
             : action === "punchingbag"
               ? "Uses one Punching Bag to reset all six EVs to zero. Your Pokémon’s stats will decrease accordingly. Pokémon with no EVs are grayed out."
               : action === "beautytreat"
@@ -365,6 +373,7 @@ export default function ItemsBag({
             !eligible(targetMon, action) ||
             !p.items?.[action] ||
             (action === "rarecandy" && candyMax < 1) ||
+            (action === "evresetband" && (!evStat || !(targetMon?.evs?.[evStat] > 0))) ||
             (HEAL_ITEMS[action]?.one && !healMove) ||
             (needsForget && !forget)
           }
@@ -384,6 +393,7 @@ export default function ItemsBag({
                 target,
                 action,
                 action === "rarecandy" ? quantity : 1,
+                action === "evresetband" ? evStat : undefined,
               );
             setAction(null);
           }}

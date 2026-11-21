@@ -48,8 +48,8 @@ async function seed(page) {
   await page.addInitScript(
     ({ saved }) => {
       localStorage.setItem("rivals.mode", "guest");
-      localStorage.setItem("rivals.guest.v1", saved);
-      localStorage.setItem("rivals.whats-changed.v1", "1.0.15");
+      if (!localStorage.getItem("rivals.guest.v1")) localStorage.setItem("rivals.guest.v1", saved);
+      localStorage.setItem("rivals.whats-changed.v1", "1.0.16");
       localStorage.setItem(
         "rivals.tipsSeen.v1",
         JSON.stringify([

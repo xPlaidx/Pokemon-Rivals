@@ -232,6 +232,7 @@ export function Health({
   mon,
   opponent = false,
   owned = false,
+  evYield = null,
   experience,
   updated,
   growthReady,
@@ -267,6 +268,7 @@ export function Health({
           })
         }
       />
+      {opponent && evYield && <span className="wild-ev-indicator">EV: {evYieldText(evYield)}</span>}
       {opponent && balls?.length > 1 && <PartyBalls balls={balls} visible={ballsVisible} />}
       <div className="sr-only">
         <strong>{mon.name || mon.species}</strong>
@@ -484,6 +486,7 @@ export default function BattleStage({
             balls={battle.kind === "trainer" ? balls : null}
             ballsVisible={ballsVisible}
             opponent
+            evYield={wildEV && shown.opponent ? speciesData(shown.opponent.species)?.evYield : null}
             owned={
               !!shown.opponent &&
               caughtSpecies.includes(speciesData(shown.opponent.species)?.id)
@@ -498,7 +501,6 @@ export default function BattleStage({
         </div>
         <BattleText text={text} />
       </div>
-      {wildEV && shown.opponent && <p className="wild-ev-indicator">EV yield: {evYieldText(speciesData(shown.opponent.species)?.evYield)}</p>}
     </div>
     </BattleThemeContext.Provider>
   );

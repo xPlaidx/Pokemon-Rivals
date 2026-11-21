@@ -1,3 +1,4 @@
+import AreaQuests from "./AreaQuests";
 import { OakResearch } from "./OakResearch";
 import OakLab from "./OakLab";
 import React from "react";
@@ -11,6 +12,7 @@ export default function ResearchWallet({
   onBlocked,
   onDonate,
   onRelease,
+  onAreaQuest,
   onRequest,
   onOpenMart,
   newExchanges,
@@ -29,8 +31,8 @@ export default function ResearchWallet({
           {p.simulated ? "∞" : (p.research || 0).toLocaleString()} pts
         </strong>
       </header>
-      <OakResearch player={p} busy={busy || blocked} onRelease={onRelease} />
       <OakLab
+        fieldContent={<><AreaQuests player={p} busy={busy} blocked={blocked || !!p.gymRun?.active || !!p.leagueRun?.active} onClaim={onAreaQuest} /><OakResearch player={p} busy={busy || blocked} onRelease={onRelease} /></>}
         player={p}
         busy={busy}
         blocked={blocked}

@@ -170,17 +170,17 @@ export function drawHealth(
     tile(ctx, source, (offset + pixels) * 8, 0, healthX + 16 + i * 8, 16);
   }
 
-  if (status !== -1)
-    tile(
-      ctx,
-      assets.status,
-      0,
-      status * 8,
-      opponent ? 8 : 16,
-      16,
-      24,
-    );
-  if (opponent) return;
+  const drawStatus = () => {
+    if (status === -1) return;
+    const x = opponent ? 8 : 16;
+    // Restore this whole label slot from the current HUD skin. Transparent
+    // edges of the status tile must never reveal HP-label/marker fragments.
+    const base = opponent ? assets.opponent : assets.player;
+    const width = healthX + 16 - x;
+    ctx.drawImage(base, x, 15, width, 9, x, 15, width, 9);
+    tile(ctx, assets.status, 0, status * 8, x, 16, 24);
+  };
+  if (opponent) { drawStatus(); return; }
   const hpText = `${hp}/${mon.maxhp}`;
   print(ctx, assets, hpText, 96 - measure(hpText, "small"), 20, "small");
   const exp = level >= 100 ? 0 : Math.floor((progress * 64) / 100);
@@ -193,4 +193,5 @@ export function drawHealth(
       32 + i * 8,
       32,
     );
+  drawStatus();
 }

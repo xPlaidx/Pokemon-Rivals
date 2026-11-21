@@ -15,7 +15,7 @@ async function seed(page, away = false, quests = false, rods = false) {
  await page.route('**/api/**',r=>{calls.push(r.request().url());return r.abort()});
  await page.addInitScript(({saved})=>{
  localStorage.setItem('rivals.mode','guest');localStorage.setItem('rivals.guest.v1',saved);
- localStorage.setItem('rivals.tipsSeen.v1',JSON.stringify(['gym','trainers','research','quests','journal','pokemon','idle']));
+ localStorage.setItem('rivals.tipsSeen.v1',JSON.stringify(['gym','trainers','research','quests','journal','pokemon','idle','oak-lab']));
  },{saved:JSON.stringify(data)});
  await page.goto('/'); await expect(page.getByRole('navigation',{name:'Main navigation'})).toBeVisible({timeout:30000});
  await expect(page.locator('.opening-animation')).toHaveCount(0);
@@ -26,7 +26,7 @@ const nav=p=>p.getByRole('navigation',{name:'Main navigation'});
 async function kanto(p){await nav(p).getByRole('button',{name:/^Expeditions/}).click();await p.locator('.expedition-region').filter({hasText:'Kanto'}).click()}
 test('location list survives tab round-trip and real back swipe at the same scroll position',async({page})=>{
  const {errors,calls}=await seed(page);await kanto(page);
- const target=page.getByRole('button',{name:'Open Route 11',exact:true});await target.scrollIntoViewIfNeeded();
+ const target=page.getByRole('button',{name:'Open Route 11',exact:true});await page.evaluate(async()=>{await document.fonts.ready;await Promise.allSettled(document.getAnimations().filter(a=>a.effect?.getComputedTiming().iterations!==Infinity).map(a=>a.finished))});await target.scrollIntoViewIfNeeded();
  const y=await page.evaluate(()=>scrollY);expect(y).toBeGreaterThan(100);
  await target.click();await expect(page.locator('.expedition-title-row')).toContainText('Route 11');
  await nav(page).getByRole('button',{name:/^Home/}).click();await nav(page).getByRole('button',{name:/^Expeditions/}).click();
@@ -67,14 +67,12 @@ test('away collection Pokémon remain movable and Home party remains accessible'
  await page.screenshot({path:'/private/tmp/rivals-away-storage.png'});expect(errors).toEqual([]);expect(calls).toEqual([]);
 });
 
-test('area quest cards claim authoritative rewards once and remain readable in portrait and landscape',async({page})=>{
- const {errors,calls}=await seed(page,false,true);await kanto(page);
- const search=page.getByRole('searchbox',{name:'Find a location'});
- await search.fill('Vermilion City');await page.getByRole('button',{name:'Open Vermilion City',exact:true}).click();
+test('Lab field quest cards claim authoritative rewards once and remain readable in portrait and landscape',async({page})=>{
+ const {errors,calls}=await seed(page,false,true);await page.getByRole('button',{name:'Open research',exact:true}).click();
  const fisher=page.getByRole('article',{name:'The fisherman’s challenge'});await expect(fisher).toContainText('10/10');
  await fisher.getByRole('button',{name:'Claim reward',exact:true}).click();await expect(page.getByRole('heading',{name:'Good Rod received',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Done',exact:true}).click();await expect(fisher.getByRole('button',{name:'Received',exact:true})).toBeDisabled();
- await page.getByRole('button',{name:'Back to Kanto',exact:true}).click();await search.fill('Celadon City');await page.getByRole('button',{name:'Open Celadon City',exact:true}).click();
+
  const eevee=page.getByRole('article',{name:'Eevee’s expedition'});await expect(eevee).toContainText('1/1');
  for(const size of [{width:320,height:740},{width:852,height:393},{width:393,height:852}]){
   await page.setViewportSize(size);await eevee.scrollIntoViewIfNeeded();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -87,17 +85,15 @@ test('area quest cards claim authoritative rewards once and remain readable in p
 });
 
 test('all rod quest cards enforce the sequence and show fishing variety progress',async({page})=>{
- const {errors,calls}=await seed(page,false,false,true);await kanto(page);
- const open=async name=>{await page.getByRole('searchbox',{name:'Find a location'}).fill(name);await page.getByRole('button',{name:`Open ${name}`,exact:true}).click()};
- await open('Fuchsia City');const survey=page.getByRole('article',{name:'The angler’s field survey'});
+ const {errors,calls}=await seed(page,false,false,true);await page.getByRole('button',{name:'Open research',exact:true}).click();const survey=page.getByRole('article',{name:'The angler’s field survey'});
  await expect(survey).toContainText('12/12');await expect(survey).toContainText('Different species: 3/3');await expect(survey.getByRole('button',{name:'Claim reward',exact:true})).toBeDisabled();
- await page.getByRole('button',{name:'Back to Kanto',exact:true}).click();await open('Viridian City');
+
  const intro=page.getByRole('article',{name:'A fisherman’s first lesson'});await expect(intro).toContainText('3/3');await expect(intro).toContainText('Trainer Lv. 3');
  await intro.getByRole('button',{name:'Claim reward',exact:true}).click();await expect(page.getByRole('heading',{name:'Old Rod received',exact:true})).toBeVisible();await page.getByRole('button',{name:'Done',exact:true}).click();
- await page.getByRole('button',{name:'Back to Kanto',exact:true}).click();await open('Vermilion City');
+
  const good=page.getByRole('article',{name:'The fisherman’s challenge'});await expect(good).toContainText('Trainer Lv. 10');await good.getByRole('button',{name:'Claim reward',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Good Rod received',exact:true})).toBeVisible();await page.getByRole('button',{name:'Done',exact:true}).click();
- await page.getByRole('button',{name:'Back to Kanto',exact:true}).click();await open('Fuchsia City');await expect(survey).toContainText('Trainer Lv. 20');
+await expect(survey).toContainText('Trainer Lv. 20');
  for(const size of [{width:320,height:740},{width:852,height:393},{width:393,height:852}]){await page.setViewportSize(size);await survey.scrollIntoViewIfNeeded();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)}
  await page.screenshot({path:'/private/tmp/rivals-super-rod-quest.png'});await survey.getByRole('button',{name:'Claim reward',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Super Rod received',exact:true})).toBeVisible();await page.getByRole('button',{name:'Done',exact:true}).click();await expect(survey.getByRole('button',{name:'Received',exact:true})).toBeDisabled();

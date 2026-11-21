@@ -1,4 +1,4 @@
-import AreaQuests from "./AreaQuests";
+import { journeyChapters } from "../shared/location-journey.js";
 import Pokedex from "./Pokedex";
 import { readEncounterMethods, writeEncounterMethods, selectedEncounterMethod } from "./encounter-method.js";
 import AreaSightings from "./AreaSightings";
@@ -41,9 +41,9 @@ import {
   firstUnlockLevel,
 } from "../shared/trainer-progress.js";
 // Wild level range across every approach (land, rods, Surf) the trainer has unlocked.
-function range(area, player) {
+function range(area, player, online = false) {
   if (!area.tables.length) return "No wild encounters";
-  const r = unlockedLevelRange(area, player);
+  const r = unlockedLevelRange(area, player, online);
   if (!r) return `Unlocks at Trainer Lv. ${firstUnlockLevel(area)}`;
   return r.min === r.max ? `Lv. ${r.min}` : `Lv. ${r.min}–${r.max}`;
 }
@@ -90,17 +90,6 @@ function areaProgress(player, area, now) {
     (t) => !t.wins && !["earned", "done"].includes(t.state),
   ).length;
   return { total: found.length, caught, missing: found.length - caught, trainersLeft };
-}
-// Areas open at the same badge count form a chapter ("Mt. Moon to Cerulean City").
-function chapterOf(areas, badges) {
-  const list = areas.filter((a) => (a.badges || 0) === badges).sort((a, b) => a.order - b.order);
-  const first = list[0]?.name,
-    last = list.at(-1)?.name;
-  return {
-    badges,
-    areas: list,
-    title: !list.length ? "" : first === last ? first : `${first} to ${last}`,
-  };
 }
 function Avatar({ area, region, locked = false }) {
   // A locked region keeps its Pokémon secret: its starters show as silhouettes until it opens.
@@ -426,6 +415,7 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, o
 }
 export default function ExpeditionRegions({
   player,
+  online = false,
   busy,
   tickets,
   encounter,
@@ -438,7 +428,6 @@ export default function ExpeditionRegions({
   onHuntIntro,
   onTrainer,
   onGift,
-  onAreaQuest,
   onLeague,
   onBag,
   onSeen,
@@ -742,7 +731,7 @@ export default function ExpeditionRegions({
     writeList(FAVORITES_KEY, next);
   };
   if (area) {
-    const availableMethods = unlockedMethods(area, player);
+    const availableMethods = unlockedMethods(area, player, online);
     const chosenMethod = selectedEncounterMethod(methods, area.id, availableMethods);
     const locked = !chosenMethod;
     const idleHere = idle && areaFor(idle.region)?.id === area.id;
@@ -841,7 +830,7 @@ export default function ExpeditionRegions({
             <dl className={`location-expedition-facts${canHunt ? " has-hunt" : ""}`}>
               <div>
                 <dt>Levels</dt>
-                <dd>{range(area, player).replace(/^Lv\. /, "")}</dd>
+                <dd>{range(area, player, online).replace(/^Lv\. /, "")}</dd>
               </div>
               <div>
                 <dt>Idle</dt>
@@ -928,8 +917,7 @@ export default function ExpeditionRegions({
             </div>
           </>
         )}
-        {areaUnlocked(player, area) && <AreaQuests player={player} area={area} busy={busy} blocked={!!encounter || !!battleActive || !!player.gymRun?.active || !!player.leagueRun?.active} onClaim={onAreaQuest} />}
-        {areaUnlocked(player, area) && giftsAt(player, area.id).map(gift => (
+        {areaUnlocked(player, area) && giftsAt(player, area.id).filter(gift => gift.id !== "celadon-eevee").map(gift => (
           <section className="panel location-gift" key={gift.id} aria-label={`${gift.species} gift`}>
             <Sprite species={gift.species} size={64} />
             <div><h2>{gift.title}</h2><p>Receive {gift.species} · Lv. {gift.level}</p></div>
@@ -1002,9 +990,13 @@ export default function ExpeditionRegions({
         ? [...eligible].sort((p1, p2) => todo(p2) - todo(p1) || p1.order - p2.order)
         : null;
   const grouped = !filtering && sort === "order";
-  const chapters = grouped
-    ? Array.from({ length: 9 }, (_, n) => chapterOf(eligible, n)).filter((c) => c.areas.length)
-    : [];
+  const journey = journeyChapters(areasOf(region || "kanto"), region || "kanto");
+  const eligibleIds = new Set(eligible.map(a => a.id));
+  const chapters = grouped ? journey.map(c => ({ ...c, areas: c.areas.filter(a => eligibleIds.has(a.id)) })).filter(c => c.areas.length) : [];
+  const journeyRank = new Map(journey.flatMap(c => c.areas).map((a, i) => [a.id, i]));
+  const orderedEligible = [...eligible].sort((a,b) => journeyRank.get(a.id) - journeyRank.get(b.id));
+  const missingGym = regionBadges(region || "kanto").findIndex(b => !(player.badges || []).includes(b.id));
+  const currentLeg = missingGym >= 0 ? missingGym : championBeaten(player, region || "kanto") ? 9 : 8;
   // Explored = you have caught or beaten a wild Pokémon there. Gyms have no wild
   // Pokémon, so they count once you hold their badge (the League: the Champion).
   const wildDone = new Set(player?.quests?.totals?.areas || []);
@@ -1017,7 +1009,7 @@ export default function ExpeditionRegions({
   };
   const explored = { has: (id) => isExplored(placesHere.find((a) => a.id === id)) };
   const isOpen = (c) =>
-    chapterOpen[c.badges] ?? (c.badges === badges || c.areas.some((x) => isNewArea(player, x)));
+    chapterOpen[c.badges] ?? (c.badges === currentLeg || c.areas.some((x) => isNewArea(player, x)));
   const pickArea = (x) => {
     setQuery("");
     setSelected(x.id);
@@ -1074,7 +1066,7 @@ export default function ExpeditionRegions({
         )
       : [];
   const row = (x) => {
-    const g = progress[x.id];
+    const g = progress[x.id], gym = gymAt(x.id);
     return (
       <div className="kanto-row" key={x.id}>
         <button
@@ -1083,7 +1075,7 @@ export default function ExpeditionRegions({
           onClick={() => pickArea(x)}
           aria-label={`Open ${x.name}`}
         >
-          <Avatar area={x} />
+          {gym ? <span className="location-avatar gym-badge-avatar" role="img" aria-label={`${gym.badgeName}${(player.badges || []).includes(gym.badge) ? " · Earned" : " · Not yet earned"}`}><BadgeIcon id={gym.badge} size={34} /></span> : <Avatar area={x} />}
           <div>
             <strong>
               {x.name}
@@ -1095,7 +1087,7 @@ export default function ExpeditionRegions({
                 : (
                     <>
                       {x.kind === "City / town" ? "City / Town" : x.kind} ·{" "}
-                      {unlockedHere(x) ? range(x, player) : "Locked"}
+                      {unlockedHere(x) ? range(x, player, online) : "Locked"}
                     </>
                   )}
             </small>
@@ -1159,7 +1151,7 @@ export default function ExpeditionRegions({
               <button key={x.id} className="up-next-tile" onClick={() => pickArea(x)}>
                 <Avatar area={x} />
                 <strong>{x.name}</strong>
-                <small data-tag="hunt">{range(x, player)}</small>
+                <small data-tag="hunt">{range(x, player, online)}</small>
               </button>
             ))}
           </div>
@@ -1191,10 +1183,11 @@ export default function ExpeditionRegions({
                     aria-expanded={open}
                     onClick={() => setChapterOpen({ ...chapterOpen, [c.badges]: !open })}
                   >
-                    <span>
+                    <span className="journey-badge" aria-hidden="true">{c.gymId ? <BadgeIcon id={gymAt(c.gymId)?.badge} size={30} /> : <Icon name={c.badges === 9 ? "collection" : "battle"} size={26} />}</span>
+                    <span className="journey-title">
                       <strong>{c.title}</strong>
                       <small>
-                        {c.badges === 0 ? "From the start" : `${c.badges} badge${c.badges === 1 ? "" : "s"}`}
+                        {c.gymId ? gymAt(c.gymId)?.badgeName : c.badges === 9 ? "Post-game" : "Pokémon League"}
                         {" · "}
                         {seen} of {c.areas.length} explored
                       </small>
@@ -1209,7 +1202,7 @@ export default function ExpeditionRegions({
                 </section>
               );
             })
-          : (flat || eligible).map(row)}
+          : (flat || orderedEligible).map(row)}
       </div>
       {hiddenLocked > 0 && (
         <p className="locked-note">

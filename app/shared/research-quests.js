@@ -93,6 +93,7 @@ function stats() {
     defeatByType: {},
     species: [],
     kinds: [],
+    terrainClears: { route: 0, settlement: 0, landmark: 0 },
     idleCatches: 0,
     defeats20: 0,
     idleRuns: 0,
@@ -139,9 +140,10 @@ export function ensureResearch(p, now = Date.now()) {
   ]) {
     if (q[period]?.key !== key) {
       const previous = q[period]?.picks || [];
-      q[period] = { key, stats: stats(), claimed: [], previous };
+      q[period] = { key, stats: stats(), claimed: [], previous, ...(period === "weekly" ? { balanceVersion: 2, goalLevel: levelOf(p) } : {}) };
     }
     withCounters(q[period].stats);
+    if (period === "weekly") q[period].goalLevel ??= levelOf(p);
     // The day's (or week's) goals are drawn once and kept, so they never change under the player.
     if (!q[period].picks) q[period].picks = drawGoals(p, period, q[period]);
   }
@@ -201,21 +203,50 @@ export function drawGoals(p, period, state) {
 export function questGoals(p, period, now = Date.now()) {
   const q = ensureResearch(p, now),
     s = q[period].stats,
-    level = levelOf(p),
+    level = period === "weekly" ? q.weekly.goalLevel : levelOf(p),
     dailyVariant = Math.floor(Date.parse(q.daily.key) / 86400000) % 2;
   return q[period].picks
     .map((id) => POOL[period].find((g) => g.id === id))
     .filter(Boolean)
     .map((g) => {
-      const goal = g.make(s, level, dailyVariant);
+      let goal = g.make(s, level, dailyVariant);
+      const weeklyV2 = period === "weekly" && q.weekly.balanceVersion >= 2;
+      if (weeklyV2) goal = longerWeeklyGoal(goal, s);
       const tuned = tunedRewards(goal.rewards, level, g.tier, period);
       // Goals that pay in research get the raise (daily 25 / 40 / 75 by difficulty, weekly +40%); the ones that pay Pokédollars keep their money values.
       let rewards = MONEY_GOALS.has(g.id) ? payInMoney(p, tuned) : withResearchGain(tuned, period, g.tier);
       // A Large daily goal pays its research (75 at the base) as well as its Pokédollars, which keep their old values.
       if (MONEY_GOALS.has(g.id) && period === "daily" && g.tier === "L") rewards = { ...rewards, research: withResearchGain(tuned, period, g.tier).research };
+      if (weeklyV2) rewards = richerWeeklyRewards(rewards);
       if (rewards.research) rewards = { ...rewards, research: toFive(rewards.research) }; // always a multiple of 5
       return { tier: g.tier, ...goal, rewards: shownRewards(p, rewards) };
     });
+}
+export function longerWeeklyGoal(goal, stats) {
+  const target = goal.target * 3;
+  const texts = {
+    explore: `Successfully explore ${target} different locations.`,
+    daily: `Claim ${target} daily assignments.`,
+    types: `Catch wild Pokémon covering ${target} different types.`,
+    collector: `Catch ${target} different species.`,
+    typefocus: `Catch ${target} Pokémon that share a type.`,
+    idlehaul: `Catch ${target} Pokémon through idle expeditions.`,
+    marathon: `Catch ${target} wild Pokémon.`,
+    campaign: `Defeat ${target} wild Pokémon.`,
+    survey: `Win ${target} active battles against Lv. 40+ Pokémon.`,
+  };
+  // Only three terrain classes exist. Require three successful encounters in
+  // each, instead of asking for nine impossible unique terrain classes.
+  if (goal.id === "terrain") return { ...goal, target: 9,
+    value: ["route", "settlement", "landmark"].reduce((n,k) => n + Math.min(3, stats.terrainClears?.[k] || 0), 0),
+    text: "Finish 3 successful wild encounters on routes, 3 in cities/towns, and 3 in landmarks." };
+  return { ...goal, target, text: texts[goal.id] || goal.text };
+}
+export function richerWeeklyRewards(rewards) {
+  const next = Object.fromEntries(Object.entries(rewards).map(([k,v]) => [k, typeof v === "number" ? v * 4 : v]));
+  if (rewards.items) next.items = Object.fromEntries(Object.entries(rewards.items).map(([id,n]) => [id,n*4]));
+  if (rewards.egg) next.egg = { common: "uncommon", uncommon: "rare", rare: "legendary", legendary: "legendary" }[rewards.egg];
+  return next;
 }
 // Rewards grow with the trainer: research and party EXP up to 2.5x by Lv. 50, Poké
 // Balls turn into Great Balls from Lv. 30, the bigger goals add Rare Candy from Lv. 40,
@@ -760,7 +791,7 @@ export function claimResearch(p, body, now = Date.now()) {
   if (goal.value < goal.target)
     throw Error("Complete the research objectives first.");
   period.claimed.push(goal.id);
-  addTrainerXP(p, body.period === "weekly" ? 250 : 50, "quests");
+  addTrainerXP(p, body.period === "weekly" ? period.balanceVersion >= 2 ? 1000 : 250 : 50, "quests");
   addTrainerXP(p, goal.rewards.xpBasis ?? goal.rewards.research ?? 0, "research");
   const given = grantRewards(p, goal.rewards);
   if (body.period === "daily") q.weekly.stats.dailyClaims++;
@@ -782,6 +813,10 @@ export function recordResearch(p, event, now = Date.now()) {
     if (!event.legendary) {
       add(s.areas, event.area);
       add(s.kinds, kind);
+      if (kind) {
+        const terrain = kind === "Route" ? "route" : /city|town/i.test(kind) ? "settlement" : "landmark";
+        s.terrainClears[terrain] = (s.terrainClears[terrain] || 0) + 1;
+      }
     }
     if (event.kind === "catch") {
       for (const type of types) s.byType[type] = (s.byType[type] || 0) + 1;

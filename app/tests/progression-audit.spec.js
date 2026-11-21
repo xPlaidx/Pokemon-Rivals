@@ -17,7 +17,7 @@ async function seed(page, region = "kanto") {
   await page.route("**/api/**", r => { calls.push(r.request().url()); return r.abort(); });
   await page.addInitScript(({ saved }) => {
     localStorage.setItem("rivals.mode", "guest"); localStorage.setItem("rivals.guest.v1", saved);
-    localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["gym", "trainers", "research", "quests", "journal", "pokemon"]));
+    localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["gym", "trainers", "research", "quests", "journal", "pokemon", "oak-lab"]));
   }, { saved: JSON.stringify(data) });
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
@@ -27,7 +27,7 @@ async function seed(page, region = "kanto") {
   return { errors, calls };
 }
 const nav = page => page.getByRole("navigation", { name: "Main navigation" });
-test("Trainer ID shows locked field milestones, Celadon gift is claimable once, and ship lists standard trainers", async ({ page }) => {
+test("Trainer ID shows field milestones, Eevee is claimable once in Oak’s Lab, and ship lists standard trainers", async ({ page }) => {
   const { errors, calls } = await seed(page);
   await page.getByRole("button", { name: /^Trainer ID/ }).click();
   const id = page.getByRole("dialog", { name: "Trainer ID", exact: true });
@@ -38,10 +38,7 @@ test("Trainer ID shows locked field milestones, Celadon gift is claimable once, 
   await id.getByRole("heading", { name: "Upcoming unlocks", exact: true }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: "screenshots/progression-trainer-id.png" });
   await page.getByRole("button", { name: "Close Trainer ID", exact: true }).click();
-  await nav(page).getByRole("button", { name: /^Expeditions/ }).click();
-  await page.locator(".expedition-region").filter({ hasText: "Kanto" }).click();
-  await page.getByRole("searchbox", { name: "Find a location" }).fill("Celadon City");
-  await page.getByRole("button", { name: "Open Celadon City", exact: true }).click();
+  await page.getByRole("button", {name:"Open research",exact:true}).click();
   const gift = page.getByRole("article", { name: "Eevee’s expedition" });
   await expect(gift).toContainText("Lv. 25");
   await gift.scrollIntoViewIfNeeded();
@@ -54,7 +51,8 @@ test("Trainer ID shows locked field milestones, Celadon gift is claimable once, 
   expect(saved.party.find(c => c.id === saved.gifts["celadon-eevee"].pokemonId).species).toBe("Eevee");
   // Close the standard reward popup, then inspect the independent route-trainer roster.
   await page.getByRole("button", { name: "Done", exact: true }).click();
-  await page.getByRole("button", { name: "Back to Kanto", exact: true }).click();
+  await nav(page).getByRole("button", { name: /^Expeditions/ }).click();
+  await page.locator(".expedition-region").filter({ hasText: "Kanto" }).click();
   await page.getByRole("searchbox", { name: "Find a location" }).fill("S.S. Anne");
   await page.getByRole("button", { name: "Open S.S. Anne", exact: true }).click();
   await expect(page.locator(".trainer-row")).toHaveCount(17);

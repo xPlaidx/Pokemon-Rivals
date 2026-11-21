@@ -40,6 +40,7 @@ const evolutionItems = {
   linking_cord: "Linking Cord",
 };
 export const ITEMS = {
+  evresetband: { name: "EV Reset Band", kind: "growth", weight: 0, text: "Resets one chosen stat’s EVs to zero. Other EVs, IVs, nature and level stay unchanged. Single use." },
   abilitypill: {
     name: "Ability Pill", kind: "growth", weight: 0,
     text: "Switches between a Pokémon’s two normal abilities. No effect on species with only one normal ability. Does not grant hidden abilities.",
@@ -823,7 +824,7 @@ export const PROJECTS = [
     badges: 2,
     requires: "vitamins",
     icon: "punchingbag",
-    text: "Receive one Punching Bag to reset a Pokémon’s EVs. Unlock replacements in the Poké Mart for ₽20,000 each.",
+    text: "Receive one Punching Bag to reset a Pokémon’s EVs. Unlock replacements for ₽20,000 and single-stat EV Reset Bands for ₽3,000 in the Poké Mart.",
   },
   // Johto's research (only listed once Johto is open; each needs that many Johto badges). 17,200 RP in all.
   {
@@ -1109,7 +1110,7 @@ export function consumeHeld(p, b) {
   }
 }
 export const hasEVs = (c) => STAT_KEYS.some((stat) => (c.evs?.[stat] || 0) > 0);
-export function useGrowthItem(p, id, item = "rarecandy", quantity = 1) {
+export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = null) {
   ensureItems(p);
   const c = p.party.find((c) => c.id === id);
   if (!c || idleReserved(p, id))
@@ -1127,6 +1128,18 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1) {
     const current = abilities.includes(c.ability) ? c.ability : abilities[c.abilitySlot || 0];
     c.ability = abilities.find(a => a !== current);
     c.abilitySlot = speciesData(c.species).abilities.indexOf(c.ability);
+    p.items[item]--;
+    return;
+  }
+  if (item === "evresetband") {
+    if (quantity !== 1 || !STAT_KEYS.includes(stat)) throw Error("Choose one EV stat to reset.");
+    if (!(c.evs?.[stat] > 0)) throw Error("That stat already has zero EVs.");
+    c.evs = { ...c.evs, [stat]: 0 };
+    if (stat === "hp" && c.cond) {
+      const data = speciesData(c.species), level = Math.min(100, c.level);
+      const maxhp = data.number === 292 ? 1 : Math.floor(((2 * data.baseStats.hp + (c.ivs?.hp ?? 31)) * level) / 100) + level + 10;
+      c.cond.hp = Math.min(c.cond.hp, maxhp); c.cond.maxhp = maxhp;
+    }
     p.items[item]--;
     return;
   }

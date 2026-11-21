@@ -1,3 +1,4 @@
+import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
 import { releaseForResearch, usePokemonCandy } from "../shared/oak-research.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
 import { claimGift } from "../shared/gifts.js";
@@ -161,6 +162,7 @@ function details(p) {
     ...refillSimulated(p),
     idleExpedition: idleView(p, { Battle, dex }),
     guest: true,
+    fieldMethods: fieldMethodUnlocks(p),
     party: p.party.map((c) => {
       const s = dex.species.get(c.species);
       return {
@@ -499,7 +501,7 @@ export function createGuestClient(
           p.evolutionEvents = (p.evolutionEvents || []).filter(
             (event) => event.eventId !== body.eventId,
           );
-        else useRareCandy(p, body.id, body.item, body.quantity);
+        else useRareCandy(p, body.id, body.item, body.quantity, body.stat);
         result = details(p);
       } else if (path === "items/use") {
         rememberParticipant(entry);

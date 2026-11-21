@@ -138,6 +138,7 @@ export function WalletPills({
 
 export default function PokeMart({
   player: p,
+  online = false,
   busy,
   blocked,
   onBlocked,
@@ -177,7 +178,7 @@ export default function PokeMart({
           (a, b) => Number(b.id === "ticket") - Number(a.id === "ticket"),
         )
       : bySection[tab] || []
-  ).filter((item) => !item.lock && matches(item));
+  ).filter((item) => !item.lock && p.itemUnlocks?.[item.id] !== false && !(online && !p.itemUnlocks && item.id === "evresetband") && matches(item));
   const sellRows =
     tab === "sell"
       ? [

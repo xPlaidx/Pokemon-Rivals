@@ -50,9 +50,10 @@ export default function IdlePokemonPicker({ player: p, source, selected, onToggl
         <div className="box-grid" aria-label={p.boxNames?.[current] || `Box ${current + 1}`}>
           {slots.slice(current * BOX_SIZE, (current + 1) * BOX_SIZE).map((id, i) => {
             const c = mon(id);
-            return c ? <button type="button" key={i} className={`box-slot${selected.includes(c.id) ? " selected" : ""}`} aria-label={`${c.nickname || speciesLabel(c.species)}, level ${c.level}${c.favorite ? ", favorite" : ""}`} aria-pressed={selected.includes(c.id)} disabled={disabled(c)} onClick={() => onToggle(c.id)}>
+            return c ? <button type="button" key={i} className={`box-slot${selected.includes(c.id) ? " selected" : ""}`} aria-label={`${c.nickname || speciesLabel(c.species)}, level ${c.level}${c.favorite ? ", favorite" : ""}${fitCount(c) ? fitCount(c) > 1 ? ", Great Fit" : ", Good Fit" : ""}`} aria-pressed={selected.includes(c.id)} disabled={disabled(c)} onClick={() => onToggle(c.id)}>
               <Sprite species={c.species} shiny={c.shiny} size={52} />
-              <small>Lv. {c.level}{c.shiny && <ShinyMark />}</small>{mark(c)}
+              <small>Lv. {c.level}{c.shiny && <ShinyMark />}</small>
+              {fitCount(c) > 0 && <em className="idle-picker-box-fit" data-fit={fitCount(c) > 1 ? "great" : "good"}>{fitCount(c) > 1 ? "Great Fit" : "Good Fit"}</em>}{mark(c)}
             </button> : <div key={i} className="box-slot empty" aria-label={`Empty box slot ${current * BOX_SIZE + i + 1}`} />;
           })}
         </div>

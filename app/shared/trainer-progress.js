@@ -114,16 +114,27 @@ export function markAreaSeen(p, id) {
   if (!p.areasSeen.includes(a.id)) p.areasSeen.push(a.id);
 }
 // Encounter methods a trainer can use at a location, earliest unlock first.
-export function unlockedMethods(area, p) {
+export function fieldMethodUnlocks(p) {
+  return Object.fromEntries(["kanto", "johto", "hoenn"].map(region => [region, Object.keys(METHOD_NAMES).filter(method => !approachBlock(p, method, { region }))]));
+}
+export function unlockedMethods(area, p, online = false) {
   return Object.keys(METHOD_NAMES)
     .filter((m) => tablesFor(area.id, m, undefined, p).length > 0)
     .filter((m) => !approachBlock(p, m, area))
+    .filter(m => {
+      const authoritative = p?.fieldMethods?.[area.region || "kanto"];
+      if (Array.isArray(authoritative)) return authoritative.includes(m);
+      // Older account servers use the original rod levels. Until they expose
+      // capabilities, do not offer a newly lowered unlock they would reject.
+      const legacyLevel = { "old-rod": 5, "good-rod": 15, "super-rod": 30 }[m];
+      return !online || p?.simulated || !legacyLevel || trainerLevel(p) >= legacyLevel;
+    })
     .sort((a, b) => (APPROACH_ORDER[a] || 1) - (APPROACH_ORDER[b] || 1));
 }
 // Wild level range across every method the trainer has unlocked there, so
 // unlocking a rod (or Surf) widens the range. null when nothing is unlocked.
-export function unlockedLevelRange(area, p) {
-  const levels = unlockedMethods(area, p).flatMap((m) =>
+export function unlockedLevelRange(area, p, online = false) {
+  const levels = unlockedMethods(area, p, online).flatMap((m) =>
     tablesFor(area.id, m, undefined, p).flatMap((t) =>
       t.slots.flatMap((s) => [s.minLevel, s.maxLevel]),
     ),
