@@ -128,11 +128,6 @@ export function NotificationSettings({ onTestPush = null }) {
         {p.appNotices && (
           <>
             <SettingSwitch
-              label="Friend requests & battles"
-              checked={p.appFriends !== false}
-              onChange={(appFriends) => set({ appFriends })}
-            />
-            <SettingSwitch
               label="New app versions"
               checked={p.appUpdates !== false}
               onChange={(appUpdates) => set({ appUpdates })}
@@ -195,6 +190,8 @@ export function NotificationSettings({ onTestPush = null }) {
             </small>
           </>
         )}
+        <SettingSwitch label="Friend requests, battles & messages" checked={p.appFriends !== false && p.friendNotices !== false} onChange={(enabled) => set({ appFriends: enabled, friendNotices: enabled })} />
+        <SettingSwitch label="Party fully healed" checked={p.appHealing !== false} onChange={(appHealing) => set({ appHealing })} />
         <SettingSwitch
           label="In-Game Notifications"
           checked={p.inGameNotices}
@@ -204,7 +201,6 @@ export function NotificationSettings({ onTestPush = null }) {
           [
             ["generalNotices", "General updates"],
             ["levelNotices", "Level-up notices"],
-            ["friendNotices", "Friend requests & battles"],
           ].map(([id, label]) => (
             <SettingSwitch
               key={id}

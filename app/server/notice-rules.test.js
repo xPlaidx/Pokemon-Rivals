@@ -51,3 +51,9 @@ test("reward notice destinations preserve the exact Journal section and objectiv
   assert.deepEqual(noticeDestination("go:research-points"), { page: "research-points" });
   assert.equal(noticeDestination({ page: "unknown", period: "weekly" }), null);
 });
+
+test("message notices keep their friend destination without altering other navigation", async () => {
+ const {noticeDestination}=await import("../src/notice-rules.js");
+ assert.deepEqual(noticeDestination({page:"friends",friend:"Alice"}),{page:"friends",friend:"Alice"});
+ assert.deepEqual(noticeDestination({page:"friends",friend:123}),{page:"friends"});
+});

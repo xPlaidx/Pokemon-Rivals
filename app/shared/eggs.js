@@ -21,6 +21,7 @@ import { randomTraits } from "./individuals.js";
 import { registerDex } from "./trainer-progress.js";
 import { projectReady } from "./items.js";
 import { daycareIds } from "./daycare.js";
+import { capForMon } from "./region-progress.js";
 import {
   normalizeGrowth,
   experienceNeeded,
@@ -181,6 +182,7 @@ export const tierOfSpecies = (name) => {
   const base = ["Marill", "Wobbuffet"].includes(name)
     ? name
     : baseSpeciesOf(name);
+  if (new Set(["Bulbasaur","Charmander","Squirtle","Chikorita","Cyndaquil","Totodile","Treecko","Torchic","Mudkip","Eevee","Omanyte","Kabuto","Aerodactyl","Lileep","Anorith","Dratini","Larvitar","Bagon","Beldum"]).has(base)) return "rare";
   const rate = speciesData(base)?.catchRate ?? 255;
   return rate >= 200 ? "common" : rate >= 120 ? "uncommon" : "rare";
 };
@@ -200,7 +202,9 @@ export const rewardEggSpecies = (p, tier) =>
       !(regionOpen(p, "hoenn") && ["Marill", "Wobbuffet"].includes(n)),
   );
 
-const poolFor = rewardEggSpecies;
+export const LEGENDARY_EGG_SPECIES = ["Articuno","Zapdos","Moltres","Mewtwo","Mew","Raikou","Entei","Suicune","Lugia","Ho-Oh","Celebi","Regirock","Regice","Registeel","Latias","Latios","Kyogre","Groudon","Rayquaza","Jirachi","Deoxys"];
+export const caughtLegendaryEggSpecies = p => LEGENDARY_EGG_SPECIES.filter(n => speciesAvailable(p,n) && (p.pokedex?.caught || []).includes(speciesData(n)?.id));
+const poolFor = (p,tier) => tier === "legendary" ? [...rewardEggSpecies(p,tier), ...caughtLegendaryEggSpecies(p)] : rewardEggSpecies(p,tier);
 
 // ---- state ------------------------------------------------------------------
 export function ensureEggState(p) {
@@ -306,7 +310,7 @@ export function addEgg(
 ) {
   const state = ensureEggState(p);
   const t = tier || rollTier(p, rand),
-    pool = poolFor(p, t),
+    pool = source === "reward" ? poolFor(p, t) : rewardEggSpecies(p, t),
     name = species
       ? exactSpecies
         ? species
@@ -314,7 +318,7 @@ export function addEgg(
       : pool[Math.floor(rand() * pool.length)];
   if (
     !speciesData(name) ||
-    NEVER.has(name) ||
+    (NEVER.has(name) && !(source === "reward" && t === "legendary" && caughtLegendaryEggSpecies(p).includes(name))) ||
     ["Ditto", "Shedinja"].includes(name) ||
     !speciesAvailable(p, name)
   )
@@ -459,6 +463,8 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
     xp: 0,
     shiny: egg.testShiny || egg.guaranteedShiny || (egg.since != null && egg.slot === shinySlotIndex(p)) || rollShiny(chance, randomInt),
     hatched: true,
+    hatchedAt: now,
+    eggTier: egg.tier,
   };
   // Egg moves: known from birth (and always available to relearn).
   const pool = eggMovesOf(species),
@@ -469,6 +475,7 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
     const m = pool[randomInt(pool.length)];
     if (!picks.includes(m)) picks.push(m);
   }
+  mon.eggMoveIds = [...picks];
   if (picks.length) {
     const base = movesFor(species, 5);
     mon.moveIds = [...base, ...picks].slice(-4);
@@ -654,10 +661,22 @@ function settleTraining(p, now) {
       const c = id && ownedIn(p, id);
       if (!c || hours <= 0) continue;
       normalizeGrowth(c);
-      const amount = Math.floor(
-        experienceNeeded(c) * TRAIN_EXP_PER_HOUR * hours,
-      );
-      if (amount > 0) gainExperience(p, c, amount, undefined, undefined, false);
+      // Integrate each level separately and retain fractional XP. Checking
+      // every few seconds must earn the same training as one offline check.
+      let remaining = hours;
+      let fraction = Math.max(0, Math.min(1, c.daycareXpFraction || 0));
+      while (remaining > 1e-10 && c.level < Math.min(100, capForMon(p, c))) {
+        const needed = experienceNeeded(c), rate = needed * TRAIN_EXP_PER_HOUR;
+        const toLevel = Math.max(0, needed - c.xp - fraction);
+        const step = Math.min(remaining, toLevel / rate);
+        const earned = fraction + step * rate;
+        const whole = Math.floor(earned + 1e-8);
+        fraction = Math.max(0, earned - whole);
+        if (whole > 0) gainExperience(p, c, whole, undefined, undefined, false);
+        remaining -= step;
+        if (step === 0 && whole === 0) break;
+      }
+      c.daycareXpFraction = c.level >= capForMon(p, c) || c.level >= 100 ? 0 : fraction;
     }
     pair.expAt = now;
   }
@@ -738,9 +757,9 @@ export function daycareNextEgg(
 // A finished expedition can turn up an egg of something found there.
 export function idleEggRoll(p, region, encounters, seed, now = Date.now()) {
   if (!encounters) return null;
-  // 4% to 6%, a little better for a full run.
+  // 4% to 10%, a little better for a full 32-encounter run.
   const rand = seeded(`${seed}:egg`),
-    chance = 0.04 + 0.02 * Math.min(1, encounters / 24);
+    chance = 0.04 + 0.06 * Math.min(1, encounters / 32);
   if (rand() >= chance) return null;
   const here = [
     ...new Set(

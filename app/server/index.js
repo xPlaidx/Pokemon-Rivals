@@ -1,3 +1,5 @@
+import { releaseForResearch, usePokemonCandy } from "../shared/oak-research.js";
+import { createMessageStore } from "./messages.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
 import { claimGift } from "../shared/gifts.js";
 import { assertGymAction } from "../shared/gym-actions.js";
@@ -140,6 +142,7 @@ const dataDir =
 mkdirSync(dataDir, { recursive: true });
 const db = new DatabaseSync(`${dataDir}/game.sqlite`);
 migrateAccounts(db);
+const messages = createMessageStore(db);
 const sessions = createSessionStore(db);
 const mail = configureEmailCodes(dataDir);
 const emailCodes = mail && createEmailCodes(db, mail);
@@ -527,6 +530,7 @@ app.post("/api/account/delete", (req, res) => {
   try {
     db.prepare("DELETE FROM sessions WHERE name=?").run(name);
     push.forget(name);
+    messages.forget(name);
     if (user.email) db.prepare("DELETE FROM email_codes WHERE email=? COLLATE NOCASE").run(user.email);
     // Friends lists on other trainers' saves must not keep the old name, or a new trainer with the same
     // name would inherit the friendships.
@@ -636,17 +640,19 @@ function makeFriends(p, other) {
 app.get("/api/friends", (req, res) => {
   const fr = requestsOf(req.p);
   res.json({
-    friends: req.p.friends.map((n) => friendView(n, req.p)),
-    incoming: fr.incoming,
-    outgoing: fr.outgoing,
+    friends: [...new Set(req.p.friends)].map((n) => friendView(n, req.p)),
+    incoming: [...new Set(fr.incoming)],
+    outgoing: [...new Set(fr.outgoing)],
   });
 });
 // A small check the app makes while it is open: new friend requests and challenges waiting for this trainer.
 app.get("/api/alerts", (req, res) => {
   const p = req.p;
+  const unreadMessages = messages.unread(p.name, p.friends);
   const friendActivity = (p.friendActivity || []).filter((event) => p.friends.includes(event.friend));
   res.json({
-    requests: requestsOf(p).incoming,
+    requests: [...new Set(requestsOf(p).incoming)],
+    ...(unreadMessages.length && { messages: unreadMessages }),
     ...(friendActivity.length && { friendActivity }),
     challenges: [...rooms.values()]
       .filter((r) => r.invited === p.name && r.names.length === 1 && !r.battle)
@@ -656,6 +662,25 @@ app.get("/api/alerts", (req, res) => {
       .filter((t) => t.names.includes(p.name) && tradeWaitingOn(t, p.name))
       .map((t) => ({ id: t.id, with: t.names.find((n) => n !== p.name), status: t.status })),
   });
+});
+// Only mutual accepted friends can read or send; battle occupancy does not block chat.
+function messageFriend(req) {
+  const name = canonicalName.get(String(req.query.with || req.body?.name || ""))?.name;
+  const other = name && db.prepare("SELECT data FROM users WHERE name=?").get(name);
+  if (!name || name === req.p.name || !req.p.friends.includes(name) || !other || !JSON.parse(other.data).friends?.includes(req.p.name)) throw Error("Messages are available only between accepted friends.");
+  return name;
+}
+app.get("/api/messages", (req, res) => {
+  try { const name = messageFriend(req); res.json(messages.list(req.p.name, name, req.query.before === undefined ? Number.MAX_SAFE_INTEGER : Number(req.query.before))); }
+  catch (e) { fail(res, 400, e.message); }
+});
+app.post("/api/messages/send", (req, res) => {
+  try { const name = messageFriend(req); res.json({ message: messages.send(req.p.name, name, req.body?.text, req.body?.clientId) }); }
+  catch (e) { fail(res, /wait a moment/.test(e.message) ? 429 : 400, e.message); }
+});
+app.post("/api/messages/read", (req, res) => {
+  try { const name = messageFriend(req); messages.read(req.p.name, name, req.body?.through); res.json({ ok: true }); }
+  catch (e) { fail(res, 400, e.message); }
 });
 // ── Trading between friends ────────────────────────────────────────────────────────────────────────────
 // Open trades live in memory (like battle rooms). A trade: { id, names: [from, to], picks: {name: monId},
@@ -950,6 +975,8 @@ for (const path of [
   "pokemon/moves",
   "pokemon/evolution-seen",
   "pokemon/release",
+  "oak/release",
+  "pokemon/candy",
 ])
   app.post("/api/" + path, (req, res) => {
     const p = req.p;
@@ -991,6 +1018,8 @@ for (const path of [
       else if (path === "gym/abandon") endGymRun(p, "left");
       else if (path === "pokemon/moves") manageMoves(p, req.body);
       else if (path === "pokemon/release") releasePokemon(p, req.body.ids);
+      else if (path === "oak/release") releaseForResearch(p, req.body.ids);
+      else if (path === "pokemon/candy") usePokemonCandy(p, req.body);
       else if (path === "pokemon/evolution-seen")
         p.evolutionEvents = (p.evolutionEvents || []).filter(
           (event) => event.eventId !== req.body.eventId,

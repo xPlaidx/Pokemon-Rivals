@@ -1,3 +1,4 @@
+import EggMark from "./EggMark";
 import FavoriteMark from "./FavoriteMark";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -204,7 +205,7 @@ export default function StorageBoard({
                 aria-describedby="storage-instructions"
               >
                 <Sprite species={c.species} shiny={c.shiny} size={52} />
-                {c.favorite && <FavoriteMark />}
+                {c.favorite && <FavoriteMark />}{c.hatched && <EggMark />}
                 <small>Lv. {c.level}</small>
               </button>
             ) : (
@@ -327,7 +328,7 @@ export default function StorageBoard({
                 aria-describedby="storage-instructions"
               >
                 <Sprite species={c.species} shiny={c.shiny} size={52} />
-                {c.favorite && <FavoriteMark />}
+                {c.favorite && <FavoriteMark />}{c.hatched && <EggMark />}
                 <small>
                   Lv. {c.level}
                   {c.shiny && <> <ShinyMark /></>}

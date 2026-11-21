@@ -224,6 +224,7 @@ export function EggRules() {
       <li>Rarer eggs take longer to hatch.</li>
       <li>Rarer eggs hatch better Pokémon with more egg moves and a bigger shiny chance.</li>
       <li>Eggs do not need to be in your team.</li>
+      <li>Legendary reward eggs can include legendary Pokémon you have already caught, once their region is open. Breeding and expedition eggs cannot contain them.</li>
       <li>
         Eggs cannot be bought, but Professor Oak pays research points for one:{" "}
         {Object.entries(SELL_VALUE).map(([t, v]) => `${TIERS[t].label} ${v}`).join(", ")}.

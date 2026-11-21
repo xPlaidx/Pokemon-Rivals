@@ -1,3 +1,8 @@
+import { PokemonCandy } from "./OakResearch";
+import { candyFamily, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
+import EggMark from "./EggMark";
+import { healingNotice } from "../shared/party-healing.js";
+import FriendMessages from "./FriendMessages";
 import { spendBall } from "../shared/balls.js";
 import HuntSummary from "./HuntSummary";
 import { newHuntSession, recordHuntBattle } from "./hunt-session.js";
@@ -262,8 +267,10 @@ function CrashTest() {
 function App() {
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
-    const t = setInterval(() => setClock(Date.now()), 30000);
-    return () => clearInterval(t);
+    const refresh = () => { if (!document.hidden) setClock(Date.now()); };
+    const t = setInterval(refresh, 30000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", refresh); };
   }, []);
   useEffect(installHaptics, []);
   useEffect(() => {
@@ -323,6 +330,8 @@ function App() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [friendsData, setFriendsData] = useState({ friends: [], incoming: [], outgoing: [], loaded: false });
   // Friend requests and challenges waiting for this trainer (checked while the app is open).
+  const [messageWith, setMessageWith] = useState(null);
+  const messageWithRef = useRef(null); messageWithRef.current = messageWith;
   const [alerts, setAlerts] = useState({ requests: [], challenges: [], trades: [] });
   // Trading: open trades (from the server), the friend on the trade screen, and the save to show after a
   // finished trade's animation (so a trade evolution plays after it, not on top of it).
@@ -761,6 +770,7 @@ function App() {
     // A tap on a notice that points at a page ("go:research" and so on).
     const go = (e) => {
       const target = e.detail?.page;
+      if (target === "friends" && typeof e.detail?.friend === "string") { setMessageWith(e.detail.friend); return; }
       if (target === "collection") setCollectionMode("party");
       if (target === "research") {
         setJournalTab(e.detail?.period === "weekly" ? "weekly" : "daily");
@@ -891,6 +901,7 @@ function App() {
     evolutionFirst ||
     !!idleRegion ||
     !!idleRecall ||
+    messageWith !== null ||
     (!!activeBattle && !activeBattle.ended);
   useEffect(() => {
     if (inBattleFlow || !deferredNotices.current.length) return;
@@ -1031,6 +1042,7 @@ function App() {
       cancelled = true;
     };
   }, [token, guest]);
+  useEffect(() => setMessageWith(null), [token, p?.name]);
   // Friend rooms: poll quickly only while a battle room is open, slowly on the Battles tab, and not at all
   // elsewhere or while the app is in the background (saves data and battery).
   useEffect(() => {
@@ -1065,31 +1077,37 @@ function App() {
   // A new request or challenge shows a banner (tap it to open Battles) and a dot on the Battles tab.
   useEffect(() => {
     if (!token || !p || guest || p.simulated) return;
-    let cancelled = false;
+    let cancelled = false, checking = false;
     alertsSeen.current = null;
     const check = async () => {
-      if (document.hidden) return;
+      if (document.hidden || checking) return;
+      checking = true;
       try {
         const a = await api("alerts");
         if (cancelled) return;
+        a.requests = [...new Set(a.requests)];
+        a.challenges = [...new Map(a.challenges.map(c => [c.id,c])).values()];
         setAlerts(a);
-        const keys = [...a.requests.map((n) => `r:${n}`), ...a.challenges.map((c) => `c:${c.id}`), ...(a.trades || []).map((t) => `t:${t.id}:${t.status}`)];
+        const keys = [...(a.messages || []).map(m => `m:${m.friend}:${m.lastId}`), ...a.requests.map((n) => `r:${n}`), ...a.challenges.map((c) => `c:${c.id}`), ...(a.trades || []).map((t) => `t:${t.id}:${t.status}`)];
         if ((a.trades || []).length) loadTrades();
         // The first check only records what is already waiting; after that, anything new is announced.
         if (alertsSeen.current) {
           const prefs = gamePreferences();
+          for (const m of a.messages || [])
+            if (!alertsSeen.current.has(`m:${m.friend}:${m.lastId}`) && prefs.friendNotices !== false && prefs.appFriends !== false && messageWithRef.current !== m.friend)
+              pushNotice(`${m.friend} sent you a message.`, { title: "New message", category: "social", action: { page: "friends", friend: m.friend } });
           for (const c of a.challenges)
-            if (!alertsSeen.current.has(`c:${c.id}`) && prefs.friendNotices !== false)
+            if (!alertsSeen.current.has(`c:${c.id}`) && prefs.friendNotices !== false && prefs.appFriends !== false)
               pushNotice(`${c.host} wants to battle you in a ${c.mode === "rental" ? "rental" : "friendly"} battle!`, { title: "Battle request", category: "social", action: "go:friends" });
           for (const n of a.requests)
-            if (!alertsSeen.current.has(`r:${n}`) && prefs.friendNotices !== false)
+            if (!alertsSeen.current.has(`r:${n}`) && prefs.friendNotices !== false && prefs.appFriends !== false)
               pushNotice(`${n} wants to be your friend.`, { title: "Friend request", category: "social", action: "go:friends" });
           for (const t of a.trades || [])
-            if (!alertsSeen.current.has(`t:${t.id}:${t.status}`) && prefs.friendNotices !== false)
+            if (!alertsSeen.current.has(`t:${t.id}:${t.status}`) && prefs.friendNotices !== false && prefs.appFriends !== false)
               pushNotice(t.status === "done" ? `Your trade with ${t.with} is done!` : `${t.with} wants to trade.`, { title: "Trade", category: "social", action: "go:friends" });
         }
         alertsSeen.current = new Set(keys);
-      } catch {}
+      } catch {} finally { checking = false; }
     };
     check();
     const timer = setInterval(check, 20000);
@@ -1162,6 +1180,11 @@ function App() {
   const newness = useNewness(p, p && !p.simulated ? trainerLevel(p) : 100);
   // iPhone notifications: hand the phone the current list whenever the game or the
   // settings change, and again when the app comes back to the front.
+  useEffect(() => {
+    if (!p || (activeBattle && !activeBattle.ended)) return;
+    if (healingNotice(p, localStorage, clock) && prefs.appHealing !== false)
+      notifyLater("HP, PP and status recovery are complete.", { title: "Your party is fully healed", category: "healing", icon: "collection", action: "go:collection" });
+  }, [p, clock, !!activeBattle && !activeBattle.ended]);
   const latest = useRef({ p, prefs });
   latest.current = { p, prefs };
   useEffect(() => {
@@ -1181,7 +1204,7 @@ function App() {
     if (p && !guest && !p.simulated) api("avatar", { id: myAvatar }).catch(() => {});
   }, [myAvatar, !!p, guest]);
   // Push: while signed in to a server with notifications on, this phone is registered for friend requests and challenges.
-  const pushFriends = prefs.appFriends !== false,
+  const pushFriends = prefs.appFriends !== false && prefs.friendNotices !== false,
     pushUpdates = prefs.appUpdates !== false;
   const wantsPush = !!p && !guest && !!prefs.appNotices && (pushFriends || pushUpdates);
   useEffect(() => {
@@ -2844,6 +2867,7 @@ function App() {
               {page === "research-points" && (
                 <ResearchWallet
                   player={p}
+                  onRelease={(ids) => setReleaseAsk({ ids, oak: true })}
                   freshProjects={newness.projects}
                   onProjectsSeen={newness.markProjects}
                   newExchanges={newExchanges}
@@ -3075,7 +3099,7 @@ function App() {
                               <span className="pokemon-name">
                                 <strong>
                                   {c.nickname || speciesLabel(c.species, true)}{" "}
-                                  <GenderIcon gender={c.gender} />
+                                  <GenderIcon gender={c.gender} />{c.hatched && <EggMark />}
                                   {c.shiny && <> <ShinyMark /></>}
                                   {c.favorite && <FavoriteMark />}
                                 </strong>
@@ -3237,6 +3261,7 @@ function App() {
                   })()}
                   <PokemonValues
                     pokemon={chosen}
+                    training={<PokemonCandy player={p} pokemon={chosen} busy={busy} blocked={!!p.encounter || !!(activeBattle && !activeBattle.ended) || !!p.gymRun?.active || !!p.leagueRun?.active || inDaycare(p, chosen.id) || (idleReserved(p, chosen.id) || p.idleExpedition?.away?.includes(chosen.id))} onUse={(body) => run(async () => { setP(await api("pokemon/candy", body)); notify("Candy EV training complete."); })} />}
                     owner={p.name}
                     busy={busy}
                     editingNickname={nicknameEditing}
@@ -3255,7 +3280,7 @@ function App() {
                     onMoves={() => setDetailPanel("moves")}
                     onHeldItem={() => {
                       setBagPokemon(chosen.id);
-                      setBagCategory("Held");
+                      setBagCategory("All");
                       setPage("items");
                     }}
                     actions={
@@ -3473,6 +3498,7 @@ function App() {
                         }
                       />
                       <section className="battle-controls panel">
+                        {!guest && !p.simulated && <button type="button" className="btn secondary battle-message-button" onClick={() => setMessageWith(currentRoom ? (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host) : "")}>Messages{(alerts.messages || []).reduce((n,r) => n+r.count,0) > 0 ? " •" : ""}</button>}
                         {battleResult ? (
                           <section
                             className="battle-post-turn"
@@ -4114,6 +4140,8 @@ function App() {
                     onRemove={removeFriend}
                     onChallenge={challengeFriend}
                     onTrade={p.simulated ? null : openTrade}
+                    onMessage={p.simulated ? null : setMessageWith}
+                    unread={alerts.messages || []}
                   />
                   <details className="panel battle-code-card">
                     <summary>Battle with a code</summary>
@@ -4593,7 +4621,7 @@ function App() {
             screen={page}
             onLongPress={{ friends: openSettings }}
             live={{ friends: battleInProgress }}
-            badges={{ home: readyGoals(p).length + newness.projects.length + newness.quests.length, mart: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) }}
+            badges={{ home: readyGoals(p).length + newness.projects.length + newness.quests.length, mart: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + (alerts.messages || []).reduce((n,r) => n+r.count,0) }}
             active={(() => {
               // Which tab a page belongs to. Settings pages keep the tab they were opened from.
               const tabOf = (pg) =>
@@ -4969,6 +4997,7 @@ function App() {
             <span className="pill">Tickets: {p?.tickets || 0}</span>
             <button className="btn primary" disabled={busy || (p?.tickets || 0) < 2} onClick={() => run(async () => {
               const next = await api("center/heal", {});
+              healingNotice(next, localStorage, Date.now());
               setP(next);
               setCenterOpen(false);
               notify("Your party is fully healed!");
@@ -5249,6 +5278,7 @@ function App() {
           </SwipePage>
         </div>
       )}
+      {messageWith !== null && !guest && !p.simulated && <FriendMessages key={`${p.trainerId || p.name}:${messageWith}`} api={api} me={p.name} friends={friendsData.friends} initialFriend={friendsData.friends.some(f => f.name === messageWith) ? messageWith : ""} onClose={() => setMessageWith(null)} onRead={() => api("alerts").then(setAlerts).catch(() => {})} />}
       {idleRecall && (
         <div
           className="modal-backdrop"
@@ -5527,6 +5557,7 @@ function App() {
                 {held > 0 && ` ${held === 1 && one ? "Its held item goes" : "Held items go"} back to your Bag.`} Your Pokédex keeps{" "}
                 {one ? "its entry" : "their entries"}.
               </p>
+              {releaseAsk.oak && <p>Oak will send {mons.length * CANDIES_PER_RELEASE} evolution-family candies in exchange{one ? ` (${candyFamily(one.species)})` : ""}. This release is permanent.</p>}
               {shinies > 0 && (
                 <p className="release-warning">
                   <ShinyMark /> {one ? "This Pokémon is shiny." : `${shinies} of them ${shinies === 1 ? "is" : "are"} shiny.`}
@@ -5541,7 +5572,7 @@ function App() {
                   disabled={busy}
                   onClick={() =>
                     run(async () => {
-                      const next = await api("pokemon/release", { ids: releaseAsk.ids });
+                      const next = await api(releaseAsk.oak ? "oak/release" : "pokemon/release", { ids: releaseAsk.ids });
                       const done = releaseAsk.done;
                       setReleaseAsk(null);
                       if (page === "pokemon-detail" && releaseAsk.ids.includes(selected)) {

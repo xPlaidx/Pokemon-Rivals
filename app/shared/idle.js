@@ -37,7 +37,7 @@ import { splitExperience } from "./wild-result.js";
 import { valuesFor } from "./pokemon-details.js";
 import { catchChance } from "./economy.js";
 import { storageSlots } from "./storage.js";
-import { addMoney, loseMoney, wildPrize, trainerPrize, IDLE_LOSS_SHARE } from "./money.js";
+import { addMoney, loseMoney, wildPrize, trainerPrize, IDLE_LOSS_SHARE, catchPrize } from "./money.js";
 import { luckyEggXp, prizeMultiplier } from "./held-effects.js";
 import { timeOfDayFor } from "./time-of-day.js";
 import { findTM } from "./mart.js";
@@ -479,6 +479,7 @@ export function settleIdle(
         (draft.party.some((c) => c.species === wild.species) ||
           !!draft.pokedex?.caught?.includes(wild.species));
       if (caught) {
+        summary.money += addMoney(draft, catchPrize(wild.level, draft));
         recordAreaCatch(draft, { id: `${s.id}:${index}`, species: wild.species, area: s.region, method: s.method });
         // Idle borrows the active chain at each encounter without mutating it.
         summary.research += awardWildResearch(
@@ -497,7 +498,7 @@ export function settleIdle(
       } else {
         if (defeated) {
           summary.research += awardWildResearch(draft, "defeat");
-          summary.money += addMoney(draft, wildPrize(wild.level));
+          summary.money += addMoney(draft, wildPrize(wild.level, draft));
         }
       }
       if (caught || defeated) {

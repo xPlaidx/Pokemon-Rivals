@@ -1,3 +1,4 @@
+import EggMark from "./EggMark";
 import { FriendAvatar } from "./Friends";
 import { readFavorites, onFavoritesChange } from "./bag-favorites";
 import React, { useState, useEffect, useMemo, useRef } from "react";
@@ -769,7 +770,7 @@ export function HomeDashboard({
                       </svg>
                     )}
                     {c ? (
-                      <Sprite species={c.species} shiny={c.shiny} size={39} />
+                      <><Sprite species={c.species} shiny={c.shiny} size={39} />{c.hatched && <EggMark />}</>
                     ) : (
                       "+"
                     )}
@@ -968,7 +969,7 @@ export function HomeDashboard({
       return (
         <button className="panel home-mini home-eggs" aria-label="Eggs" onClick={onEggs}>
           <span className="home-card-label">
-            <EggArt tier={(inside[0] || stats[0])?.egg.tier || "common"} size={20} />
+            <EggMark label="Eggs" />
             Eggs
             <Icon className="home-disclosure" name="chevron" size={16} />
           </span>
@@ -983,7 +984,7 @@ export function HomeDashboard({
                       <circle cx="22" cy="22" r="19" className="track" />
                       <circle cx="22" cy="22" r="19" className="fill" strokeDasharray={`${2 * Math.PI * 19 * x.s.progress} ${2 * Math.PI * 19}`} transform="rotate(-90 22 22)" />
                     </svg>
-                    <EggArt tier={x.egg.tier} size={34} />
+                    <EggMark label="Incubating egg" />
                   </span>
                   {x.s.ready && <small className="home-incubator-info">Ready</small>}
                 </span>

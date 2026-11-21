@@ -403,7 +403,7 @@ test("a Day Care pair makes at most one egg, a small chance each real hour, and 
   );
 });
 
-test("idle expeditions find an egg 4% to 6% of the time, of something from that place", () => {
+test("idle expeditions find an egg 4% to 10% of the time, of something from that place", () => {
   const trials = 4000;
   let full = 0,
     short = 0;
@@ -411,7 +411,7 @@ test("idle expeditions find an egg 4% to 6% of the time, of something from that 
     const a = idleEggRoll(
       player({ simulated: true }),
       "forest",
-      24,
+      32,
       `full${n}`,
       t0,
     );
@@ -429,7 +429,7 @@ test("idle expeditions find an egg 4% to 6% of the time, of something from that 
     );
   }
   assert.ok(
-    full / trials > 0.05 && full / trials < 0.07,
+    full / trials > 0.085 && full / trials < 0.115,
     `a full run: ${full / trials}`,
   );
   assert.ok(

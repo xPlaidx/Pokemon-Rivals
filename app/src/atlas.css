@@ -12797,3 +12797,36 @@ html body .home-party-sprites > .is-away .home-party-circle { filter: grayscale(
 .area-quest-progress { display: flex; align-items: center; gap: 10px; }
 .area-quest-progress progress { flex: 1; min-width: 0; }
 .area-quest-progress span { font-variant-numeric: tabular-nums; }
+
+.friend-messages { display:flex; flex-direction:column; gap:10px; height:min(680px,calc(100dvh - var(--safe-top,0px) - var(--safe-bottom,0px) - 24px)); max-height:calc(100dvh - 24px); width:min(100%,520px); }
+.friend-messages h2 { margin:0; }
+.friend-messages label { display:grid; gap:5px; }
+.friend-messages select,.friend-messages textarea { width:100%; min-height:44px; box-sizing:border-box; font:inherit; color:var(--text); background:var(--well); border:1px solid var(--line); border-radius:12px; padding:8px; }
+.friend-message-list { overflow-y:auto; flex:1; min-height:80px; display:flex; flex-direction:column; gap:10px; overscroll-behavior:contain; }
+.friend-message { align-self:flex-start; max-width:90%; background:var(--well); border:1px solid var(--line); border-radius:14px; padding:10px 12px; overflow-wrap:anywhere; flex:none; }
+.friend-message.mine { align-self:flex-end; background:color-mix(in srgb,var(--accent) 18%,var(--well)); }
+.friend-message p { white-space:pre-wrap; margin:5px 0; }
+.friend-message strong,.friend-message time { font-size:.75rem; }
+.friend-message time { color:var(--muted); }
+.friend-message-compose { display:flex; align-items:center; justify-content:space-between; margin-top:8px; }
+.battle-message-button { justify-self:end; min-height:44px; }
+.friend-actions { flex-wrap:wrap; }
+/* Form labels inherit readable theme text in the chat and notification surfaces. */
+.friend-messages label,
+.app.page-notification-settings .audio-toggle-row,
+.app.page-notification-settings .audio-toggle-row strong { color: var(--text); }
+
+/* Compact egg provenance and collection shortcuts. */
+.egg-provenance { display: inline-block; font-size: .85rem; line-height: 1; vertical-align: middle; }
+.box-slot .egg-provenance, .party-slots > button .egg-provenance { position: absolute; right: 4px; top: 4px; }
+.home-incubator > .egg-provenance { font-size: 1.5rem; }
+html body .heading-shortcuts:has(> .center-badge) > .egg-badge { width: 48px; min-width: 48px; border-radius: 18px; }
+html body .heading-shortcuts:has(> .center-badge) > .egg-badge .egg-art { width: 18px !important; height: 20px !important; }
+
+.oak-pokemon-research, .pokemon-candy { display: grid; gap: 12px; margin-block: 16px; padding: 16px; }
+.pokemon-candy h3 { display: flex; justify-content: space-between; margin: 0; }
+.pokemon-candy p, .oak-pokemon-research p { margin: 0; color: var(--muted); font-size: .85rem; }
+.pokemon-candy label { display: grid; gap: 6px; color: var(--text); }
+.pokemon-candy input { min-height: 44px; width: 100%; max-width: 8rem; }
+
+.home-party-circle .egg-provenance { position: absolute; bottom: 0; right: 0; font-size: .7rem; }

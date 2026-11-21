@@ -1,4 +1,5 @@
 import { readFavorites, onFavoritesChange, favoriteRank } from "./bag-favorites";
+import { speciesData } from "../shared/game-data.js";
 import { evolutionFor } from "../shared/pokemon-growth.js";
 import { capForMon } from "../shared/region-progress.js";
 
@@ -58,11 +59,7 @@ export default function ItemsBag({
   const [healMove, setHealMove] = useState("");
   const [forget, setForget] = useState("");
   const [filter, setFilter] = useState(
-      recipient
-        ? initialCategory === "Use"
-          ? "All"
-          : "Held"
-        : initialCategory,
+      initialCategory === "Use" ? "All" : initialCategory,
     ),
     [sort, setSortState] = useState(() => {
       try {
@@ -130,7 +127,7 @@ export default function ItemsBag({
     );
   const topCount = rows.filter((r) => r.top).length;
   const eligible = (c, item) =>
-    HEAL_ITEMS[item]?.ppUp
+    !c ? false : HEAL_ITEMS[item]?.ppUp
       ? (c.moves || []).some((m) => (c.ppUps?.[m.id] || 0) < 3)
       : HEAL_ITEMS[item]
         ? (() => {
@@ -149,7 +146,9 @@ export default function ItemsBag({
             return Object.keys(k.pp).some((id) => k.pp[id] < k.ppMax[id]);
           })()
         : !idleReserved(p, c.id) &&
-          (item === "punchingbag"
+          (item === "abilitypill"
+            ? new Set(speciesData(c.species)?.abilities || []).size === 2
+            : item === "punchingbag"
             ? hasEVs(c)
             : item === "beautytreat"
             ? c.species === "Feebas" && (c.beauty || 0) < 255
@@ -200,11 +199,21 @@ export default function ItemsBag({
       onHeal?.(undefined, id);
       return;
     }
+    // Detail-origin use always targets the displayed Pokémon. Move/quantity
+    // decisions remain available when the item needs them.
+    if (recipient && HEAL_ITEMS[id] && !HEAL_ITEMS[id].one) {
+      onHeal(recipient.id, id, "");
+      return;
+    }
+    if (recipient && !HEAL_ITEMS[id] && !teaches(id) && id !== "rarecandy") {
+      onCandy(recipient.id, id, 1);
+      return;
+    }
     setHealMove("");
     setForget("");
     setQuantity(1);
     setAction(id);
-    setTarget(p.party.find((c) => eligible(c, id))?.id || "");
+    setTarget(recipient?.id || p.party.find((c) => eligible(c, id))?.id || "");
     setTimeout(
       () =>
         document
@@ -219,7 +228,7 @@ export default function ItemsBag({
           label:
             ITEMS[id].kind === "held" ? "Give" : teaches(id) ? "Teach" : "Use",
           disabled:
-            busy || (id === "escaperope" && !p.idleExpedition) ||
+            busy || (recipient && id !== "escaperope" && !HEAL_ITEMS[id]?.party && ITEMS[id].kind !== "held" && !eligible(recipient, id)) || (recipient && idleReserved(p, recipient.id)) || (id === "escaperope" && !p.idleExpedition) ||
             (ITEMS[id].kind === "held" &&
               recipient &&
               (idleReserved(p, recipient.id) || !p.items?.[id])) ||
@@ -239,7 +248,7 @@ export default function ItemsBag({
             {capAlertText}
           </p>
         )}
-      <AppSelect
+      {recipient ? <p className="item-recipient">For <strong>{recipient.nickname || recipient.species}</strong></p> : <AppSelect
         label="Pokémon"
         value={target}
         onChange={(e) => {
@@ -260,7 +269,7 @@ export default function ItemsBag({
             {idleReserved(p, c.id) ? " · On expedition" : ""}
           </option>
         ))}
-      </AppSelect>
+      </AppSelect>}
       {HEAL_ITEMS[action]?.one && (
         <AppSelect
           label="Move"
@@ -353,6 +362,7 @@ export default function ItemsBag({
           disabled={
             busy ||
             !target ||
+            !eligible(targetMon, action) ||
             !p.items?.[action] ||
             (action === "rarecandy" && candyMax < 1) ||
             (HEAL_ITEMS[action]?.one && !healMove) ||

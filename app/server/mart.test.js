@@ -81,7 +81,7 @@ test("stock opens with badges, Trainer level and Oak's projects", () => {
   p.badges = ["a", "b", "c"];
   buyItem(p, "great", 5, 0);
   assert.equal(p.great, 5);
-  assert.equal(p.money, 100000 - 3000);
+  assert.equal(p.money, 100000 - 2250);
   const view = martView(p, 0);
   assert.deepEqual(view.map((s) => s.id), ["balls", "medicine", "battle", "tms", "evolution", "vitamins", "held", "travel"]);
   assert.equal(view.find((s) => s.id === "tms").items.length, 50);

@@ -53,7 +53,7 @@ export function IncomingChallenges({ rooms, busy, onAccept, onDecline, avatarOf 
 }
 
 // A friend's trainer card, with the buttons to battle them or end the friendship.
-function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose }) {
+function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose, onMessage }) {
   const [confirming, setConfirming] = useState(false);
   const c = f.card || {};
   const earned = c.badgeIds || [];
@@ -98,6 +98,7 @@ function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose }
             </dd>
           </div>
         </dl>
+        {onMessage && <button className="btn secondary" onClick={() => { onMessage(f.name); onClose(); }}>Message</button>}
         <button type="button" className="btn primary friend-card-battle" disabled={busy || !canBattle || waiting} onClick={() => { onBattle(f.name); onClose(); }}>
           {waiting ? "Waiting for them…" : "Battle"}
         </button>
@@ -125,7 +126,7 @@ function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose }
 }
 
 // Friends list first, then requests, battle rules and adding a friend. Tap a friend to see their trainer card.
-export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade }) {
+export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade, onMessage, unread = [] }) {
   const [name, setName] = useState("");
   const [open, setOpen] = useState("");
   const { friends, incoming, outgoing, loaded = true } = data;
@@ -166,6 +167,7 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
                   </span>
                 </button>
                 <span className="friend-actions">
+                  {onMessage && <button className="btn secondary" onClick={() => onMessage(f.name)} aria-label={`Message ${f.name}`}>Message{unread.find(r => r.friend === f.name)?.count > 0 ? ` (${unread.find(r => r.friend === f.name).count})` : ""}</button>}
                   <button
                     type="button"
                     className="btn primary"
@@ -287,6 +289,7 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
           busy={busy}
           canBattle={canChallenge}
           waiting={openChallengeWith === selected.name}
+          onMessage={onMessage}
           onBattle={onChallenge}
           onRemove={onRemove}
           onClose={() => setOpen("")}

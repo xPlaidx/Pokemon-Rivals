@@ -90,7 +90,7 @@ export function settleWildResult(p, e, rand) {
     awardBattleXp(p, c, e.participants || [], 1, faintedIds(e.battle));
     awardExpeditionBonus(p, rand);
     awardWildResearch(p, "defeat", { active: true });
-    addMoney(p, wildPrize(c.level));
+    addMoney(p, wildPrize(c.level, p));
     awardEVs(p, c.species, e.participants || []);
     recordResearch(p, {
       kind: "defeat",

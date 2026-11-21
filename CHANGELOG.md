@@ -1,3 +1,15 @@
+## Version 1.0.15 (November 20, 2026)
+
+- Release boxed Pokémon through Oak Research for evolution-family candies, then use candies beside Stats to train EVs.
+- The Pokémon detail Item button opens all Bag items. Consumables target that Pokémon directly, and Give equips it.
+- Rare Ability Pills unlock through late-game research and switch between normal abilities.
+- Day Care keeps fractional EXP and trains consistently whether checked often or left offline.
+- Full idle expeditions have more egg finds. Special families use Rare eggs; Legendary reward eggs can include legendary Pokémon already caught in an open region.
+- Hatched Pokémon and egg moves have egg indicators. Collection shortcuts are wider with a smaller egg sprite; Home eggs use a glyph.
+- Friends can exchange messages, including during battles, with unread indicators and in-app alerts.
+- Social notifications are deduplicated, and fully healed parties have a notification option.
+- Daily ball gifts and wild-battle income grow with badges. Great Balls cost ₽450 and Ultra Balls ₽900.
+
 ## Version 1.0.14 (November 20, 2026)
 
 - Gym challenges now use full ordered rosters with progress preserved during a visit.

@@ -1,3 +1,4 @@
+import { partyRecovery } from "./party-healing.js";
 // iPhone notifications. Nothing runs in the background: the app works out what
 // should be delivered and hands the phone a list of local notifications to
 // schedule (it replaces the whole list each time, so changes never leave stale
@@ -7,6 +8,7 @@ import { REMATCH_COOLDOWN_MS } from "./trainers.js";
 import { eggStatus, eggSpeed, eggSpeedFor, daycareNextEgg } from "./eggs.js";
 
 export const NOTIFY_DEFAULTS = {
+  appHealing: true,
   appIdle: true, // an idle expedition finished
   appEggs: true, // an egg in an incubator is ready to hatch
   appDaycare: true, // the Day Care has an egg waiting
@@ -49,6 +51,9 @@ export function planNotifications(p, prefsIn, now = Date.now(), offsetMin = -new
   const items = [];
   const add = (type, id, priority, at, title, body, screen) =>
     items.push({ type, id, priority, at, title, body, screen });
+
+  const recovery = prefs.appHealing && partyRecovery(p, now);
+  if (recovery && !recovery.ready) add("healing", `party-healed:${recovery.key}`, 1, recovery.deadline, "Your party is fully healed", "HP, PP and status recovery are complete. Your party is ready.", "collection");
 
   if (prefs.appIdle && p.idleExpedition?.endsAt > now)
     add(

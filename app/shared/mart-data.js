@@ -117,6 +117,7 @@ const stones = [
   "linking_cord",
 ];
 export const MART = {
+  abilitypill: { section: "vitamins", price: 20000, project: "abilitypill", limit: 1, period: "week" },
   escaperope: { section: "travel", price: 500 },
   punchingbag: { section: "vitamins", price: 20000, project: "evreset" },
   // Rivals availability/prices for Hoenn items not sold in the cartridge.
@@ -140,8 +141,8 @@ export const MART = {
     project: "hfield", section: "held", price: 2000 },
   // Balls (stored as p.balls, p.great and p.ultra).
   basic: { section: "balls", price: 200 },
-  great: { section: "balls", price: 600, badges: 3 },
-  ultra: { section: "balls", price: 1200, badges: 4, project: "ultra" },
+  great: { section: "balls", price: 450, badges: 3 },
+  ultra: { section: "balls", price: 900, badges: 4, project: "ultra" },
   // Gen 3 specialty balls open with Trainer level (the Premier Ball is never sold: buy 10 Poké Balls at once).
   netball: { section: "balls", price: 1000, level: 15 },
   nestball: { section: "balls", price: 1000, level: 15 },

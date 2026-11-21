@@ -40,6 +40,10 @@ const evolutionItems = {
   linking_cord: "Linking Cord",
 };
 export const ITEMS = {
+  abilitypill: {
+    name: "Ability Pill", kind: "growth", weight: 0,
+    text: "Switches between a Pokémon’s two normal abilities. No effect on species with only one normal ability. Does not grant hidden abilities.",
+  },
   punchingbag: {
     name: "Punching Bag",
     kind: "growth",
@@ -587,6 +591,7 @@ export const ITEMS = {
 // gates are met and "complete" once it is fully funded and the Pokédex target
 // is reached.
 export const PROJECTS = [
+  { id: "abilitypill", name: "Ability studies", cost: 6000, level: 30, dex: 80, badges: 6, requires: "vitamins", icon: "abilitypill", text: "One Ability Pill, rare expedition finds, and one weekly Ability Pill in the Poké Mart. Switches normal abilities only." },
   {
     id: "supplies",
     name: "Field supply research",
@@ -907,7 +912,7 @@ export const PROJECT_TRACKS = [
   {
     id: "training",
     name: "Moves and training",
-    ids: ["stones", "tm1", "vitamins", "evreset", "tm2", "tm3"],
+    ids: ["stones", "tm1", "vitamins", "evreset", "abilitypill", "tm2", "tm3"],
   },
   {
     id: "johto",
@@ -1002,6 +1007,7 @@ export const PROJECT_BONUS = {
   ...HOENN_PROJECT_BONUS,
   supplies: { great: 5, tickets: 1 },
   ultra: { ultra: 10 },
+  abilitypill: { items: { abilitypill: 1 } },
   curios: { items: { rarecandy: 3 } },
   fieldkit: { ultra: 5, tickets: 1 },
   center: { tickets: 2, items: { maxrevive: 1, revive: 2 } },
@@ -1037,7 +1043,8 @@ export function discoverItem(p, rand, idle = false, gate = null, idleDenominator
   let value = rand(100),
     id;
   const ultra = projectReady(p, "ultra");
-  if (ultra && value < 5) id = "ultra";
+  if (projectReady(p, "abilitypill") && value === 99) id = "abilitypill";
+  else if (ultra && value < 5) id = "ultra";
   else {
     if (ultra) value -= 5;
     for (const [key, item] of Object.entries(ITEMS)) {
@@ -1113,6 +1120,16 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1) {
   )
     throw Error("You do not own that growth item.");
   if (!itemAvailable(p, item)) throw Error("Open that item’s region first.");
+  if (item === "abilitypill") {
+    if (quantity !== 1) throw Error("Use one Ability Pill at a time.");
+    const abilities = [...new Set(speciesData(c.species)?.abilities || [])];
+    if (abilities.length !== 2) throw Error("This Pokémon has only one normal ability.");
+    const current = abilities.includes(c.ability) ? c.ability : abilities[c.abilitySlot || 0];
+    c.ability = abilities.find(a => a !== current);
+    c.abilitySlot = speciesData(c.species).abilities.indexOf(c.ability);
+    p.items[item]--;
+    return;
+  }
   if (item === "punchingbag") {
     if (quantity !== 1) throw Error("Use one Punching Bag at a time.");
     if (!hasEVs(c)) throw Error("This Pokémon already has zero EVs.");

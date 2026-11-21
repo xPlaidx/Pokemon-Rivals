@@ -1,3 +1,4 @@
+import { OakResearch } from "./OakResearch";
 import OakLab from "./OakLab";
 import React from "react";
 import { Icon } from "./art";
@@ -9,6 +10,7 @@ export default function ResearchWallet({
   blocked,
   onBlocked,
   onDonate,
+  onRelease,
   onRequest,
   onOpenMart,
   newExchanges,
@@ -27,6 +29,7 @@ export default function ResearchWallet({
           {p.simulated ? "∞" : (p.research || 0).toLocaleString()} pts
         </strong>
       </header>
+      <OakResearch player={p} busy={busy || blocked} onRelease={onRelease} />
       <OakLab
         player={p}
         busy={busy}

@@ -9,8 +9,8 @@ import { eggMovesOf, baseSpeciesOf } from "../shared/eggs.js";
 import descriptions from "./move-descriptions.json";
 import { holdTip } from "./Tips";
 
-const EGG_ICON = () => `${import.meta.env.BASE_URL}emerald/eggs/tall-egg.png`;
-export const EggMoveMark = () => <img className="egg-move-icon" src={EGG_ICON()} alt="Egg move" title="Egg move" width="12" height="15" />;
+export const EggMoveMark = () => <span className="egg-move-icon" role="img" aria-label="Egg move" title="Egg move">🥚</span>;
+export const eggMoveIds = (c) => new Set(c.eggMoveIds || (c.hatched ? [...new Set([...(c.learnedMoveIds || []), ...(c.moveIds || [])])].filter(id => eggMovesOf(baseSpeciesOf(c.species)).includes(id)) : []));
 const describe = (id) => {
   const t = descriptions[id];
   return !t || t === "No additional effect." ? "A straightforward attack with no extra effect." : t;
@@ -59,6 +59,7 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
   const [selected, setSelected] = useState("");
   const [replace, setReplace] = useState("");
   const [holdInfo, setHoldInfo] = useState(null);
+  const eggIds = eggMoveIds(pokemon);
   const current = pokemon.moves || [];
   const pending = pokemon.pendingMoves || [];
   const available = [
@@ -113,7 +114,7 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
                   }}
                 >
                   <span className="move-main">
-                    <strong>{m.name} <MoveCategory category={m.category} size={18} /></strong>
+                    <strong>{m.name}{eggIds.has(m.id) && <EggMoveMark />} <MoveCategory category={m.category} size={18} /></strong>
                     <MoveStats move={m} />
                   </span>
                   <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
@@ -129,7 +130,7 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
           <div className="move-static" data-new="true" {...holdTip(() => setHoldInfo(info))}>
             <span className="move-main">
               <strong>
-                {info.name} <MoveCategory category={info.category} size={18} />
+                {info.name}{eggIds.has(info.id) && <EggMoveMark />} <MoveCategory category={info.category} size={18} />
                 <em className="move-new-tag">NEW</em>
               </strong>
               <MoveStats move={info} />
@@ -145,7 +146,7 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
           const inner = (
             <>
               <span className="move-main">
-                <strong>{m.name} <MoveCategory category={m.category} size={18} /></strong>
+                <strong>{m.name}{eggIds.has(m.id) && <EggMoveMark />} <MoveCategory category={m.category} size={18} /></strong>
                 <MoveStats move={m} />
               </span>
               <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
@@ -191,7 +192,7 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange }) {
           </button>
         </div>
       )}
-      <MoveInfoModal info={holdInfo} species={pokemon.species} onClose={() => setHoldInfo(null)} />
+      <MoveInfoModal info={holdInfo} species={pokemon.species} eggIds={eggIds} onClose={() => setHoldInfo(null)} />
     </>
   );
 }
@@ -204,7 +205,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose }) {
   const [forget, setForget] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [info, setInfo] = useState(null);
-  const eggIds = new Set(eggMovesOf(baseSpeciesOf(pokemon.species)));
+  const eggIds = eggMoveIds(pokemon);
   const current = pokemon.moves || [];
   const available = [
     ...new Set([

@@ -22,8 +22,8 @@ const handler = () => window.webkit?.messageHandlers?.rivalsNotifications;
 let last = "";
 export async function syncAppNotifications(p, prefs, now = Date.now()) {
   const native = handler();
-  if (!native || !p) return false;
-  const list = prefs.appNotices ? planNotifications(p, prefs, now) : [];
+  if (!native) return false;
+  const list = p && prefs.appNotices ? planNotifications(p, prefs, now) : [];
   // Skip the call when nothing changed (times are compared by the minute).
   const icon = activeIcon();
   const key = JSON.stringify([icon, ...list.map((n) => [n.id, Math.round(n.at / 60000), n.title])]);

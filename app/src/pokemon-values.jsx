@@ -1,4 +1,6 @@
+import EggMark from "./EggMark";
 import MoveCardContent from "./MoveCardContent";
+import { EggMoveMark, eggMoveIds } from "./MoveManager";
 import { experienceNeeded } from "../shared/pokemon-growth.js";
 import { ITEMS } from "../shared/items.js";
 import { friendshipOf, friendshipMood } from "../shared/friendship.js";
@@ -29,6 +31,7 @@ export function PokemonValues({
   pokemon: c,
   owner,
   actions,
+  training,
   onHeldItem,
   onMoves,
   onNickname,
@@ -80,7 +83,7 @@ export function PokemonValues({
             ) : (
               c.nickname || speciesLabel(c.species, true)
             )}{" "}
-            <GenderIcon gender={c.gender} />
+            <GenderIcon gender={c.gender} />{c.hatched && <EggMark />}
             {c.pokerus && (
               <svg
                 className="pokerus-symbol"
@@ -216,7 +219,7 @@ export function PokemonValues({
             <button
               className="panel held-item-link"
               onClick={onHeldItem}
-              aria-label={`Held item: ${ITEMS[c.heldItem]?.name || "None"}`}
+              aria-label="Item"
             >
               {c.heldItem ? (
                 <ItemIcon id={c.heldItem} size={36} />
@@ -225,9 +228,7 @@ export function PokemonValues({
               )}
               <span>
                 <strong>
-                  {c.heldItem
-                    ? ITEMS[c.heldItem]?.name || "Held Item"
-                    : "Held Item"}
+                  Item
                 </strong>
               </span>
               <Icon name="chevron" />
@@ -268,6 +269,7 @@ export function PokemonValues({
           </tbody>
         </table>
       </div>
+      {training}
       <NatureLegend nature={c.nature} labels={labels} />
       <h3>Moves</h3>
       <div className="learned-moves detail-current-moves">
@@ -278,7 +280,7 @@ export function PokemonValues({
             key={m.id}
             onClick={() => inspect(m)}
           >
-            <MoveCardContent move={m} />
+            <MoveCardContent move={m} badge={eggMoveIds(c).has(m.id) ? <EggMoveMark /> : null} />
             <span className="move-card-info" aria-hidden="true"><Icon name="info" size={22} /></span>
           </button>
         ))}
@@ -362,7 +364,7 @@ export function PokemonValues({
                 label="Close move details"
                 onClick={() => setMove(null)}
               />
-              <h2>{move.name}</h2>
+              <h2>{move.name}{eggMoveIds(c).has(move.id) && <EggMoveMark />}</h2>
               <span className={`type ${move.type.toLowerCase()}`}>
                 {move.type}
               </span>

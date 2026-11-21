@@ -41,7 +41,8 @@ export function trainerPrize(def, party = def?.party || []) {
   return 4 * (last?.level || 1) * classValue(def?.class);
 }
 // Wild wins pay a little (the cartridges paid nothing): the wild Pokémon's level x 2.
-export const wildPrize = (level) => Math.max(1, Math.floor(level || 1)) * 2;
+export const wildPrize = (level, p = null) => Math.max(1, Math.floor(level || 1)) * (badgeCount(p || {}) >= 8 ? 8 : badgeCount(p || {}) >= 6 ? 6 : badgeCount(p || {}) >= 3 ? 4 : 2);
+export const catchPrize = (level, p) => badgeCount(p || {}) >= 3 ? Math.floor(wildPrize(level, p) / 2) : 0;
 
 export function addMoney(p, amount) {
   const n = Math.max(0, Math.floor(amount || 0));

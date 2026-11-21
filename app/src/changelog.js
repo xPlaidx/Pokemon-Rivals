@@ -2,6 +2,17 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.15", items: [
+    "Release boxed Pokémon through Oak Research for evolution-family candies, then use candies beside Stats to train EVs.",
+    "The Pokémon detail Item button opens all Bag items. Consumables target that Pokémon directly, and Give equips it.",
+    "Rare Ability Pills unlock through late-game research and switch between normal abilities.",
+    "Day Care keeps fractional EXP and trains consistently whether checked often or left offline.",
+    "Full idle expeditions have more egg finds. Special families use Rare eggs; Legendary reward eggs can include legendary Pokémon already caught in an open region.",
+    "Hatched Pokémon and egg moves have egg indicators. Collection shortcuts are wider with a smaller egg sprite; Home eggs use a glyph.",
+    "Friends can exchange messages, including during battles, with unread indicators and in-app alerts.",
+    "Social notifications are deduplicated, and fully healed parties have a notification option.",
+    "Daily ball gifts and wild-battle income grow with badges. Great Balls cost ₽450 and Ultra Balls ₽900."
+  ]},
   { version: "1.0.14", items: ["Gym challenges now use full ordered rosters with progress preserved during a visit.", "Improved regional travel progression, encounter coverage and legendary investigations.", "Idle expeditions support up to 32 encounters over four hours, increased EXP and more item finds.", "Expedition party selection has type chips, HP bars and Good Fit or Great Fit indicators. Away Pokémon appear grey while remaining movable.", "Expedition lists preserve their scroll position after changing tabs. Headers show expedition tickets.", "Earn Old, Good and Super Rods through fishing quests with Trainer level requirements of 3, 10 and 20.", "Complete the Celadon four-type expedition quest to receive Eevee. Existing unlocked rods and claimed gifts are preserved."]},
   { version: "1.0.13", items: [
     "Hunt Mode buttons now say Hunt. Ending a Hunt shows one combined summary after the final battle, with battle totals, catches, EXP, EVs and rewards.",

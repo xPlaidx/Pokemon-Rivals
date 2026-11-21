@@ -1,3 +1,4 @@
+import { releaseForResearch, usePokemonCandy } from "../shared/oak-research.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
 import { claimGift } from "../shared/gifts.js";
 import { assertGymAction } from "../shared/gym-actions.js";
@@ -453,6 +454,8 @@ export function createGuestClient(
           "pokemon/moves",
           "pokemon/evolution-seen",
           "pokemon/release",
+  "oak/release",
+  "pokemon/candy",
         ].includes(path)
       ) {
         if (p.encounter || (entry && !entry.battle.ended))
@@ -490,6 +493,8 @@ export function createGuestClient(
         else if (path === "gym/abandon") endGymRun(p, "left");
         else if (path === "pokemon/moves") manageMoves(p, body);
         else if (path === "pokemon/release") releasePokemon(p, body.ids);
+        else if (path === "oak/release") releaseForResearch(p, body.ids);
+        else if (path === "pokemon/candy") usePokemonCandy(p, body);
         else if (path === "pokemon/evolution-seen")
           p.evolutionEvents = (p.evolutionEvents || []).filter(
             (event) => event.eventId !== body.eventId,

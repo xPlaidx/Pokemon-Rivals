@@ -1,8 +1,14 @@
+import { badgeCount } from "./trainer-progress.js";
+import { projectReady } from "./items.js";
 import { STACK_MAX } from "./stack.js";
 import { gainExperience } from "./pokemon-growth.js";
 import { awayIds, isFaintedNow } from "./condition.js";
 import { speciesData } from "./game-data.js";
 export const DAILY_BALLS = 10;
+export function dailyBallGift(p) {
+  const badges = badgeCount(p);
+  return { balls: badges >= 8 ? 25 : badges >= 6 ? 20 : badges >= 3 ? 15 : 10, great: badges >= 6 ? 5 : badges >= 3 ? 3 : 0, ultra: badges >= 6 && projectReady(p, "ultra") ? 3 : 0 };
+}
 export const day = () => new Date().toISOString().slice(0, 10);
 export function refresh(p) {
   const elapsed = Math.floor(
@@ -11,7 +17,12 @@ export function refresh(p) {
   if (elapsed > 0) {
     p.tickets = Math.min(10, p.tickets + elapsed * 2);
     // Daily gift of Poké Balls (once, however many days were missed).
-    p.balls = Math.min(STACK_MAX, (p.balls || 0) + DAILY_BALLS);
+    const gift = dailyBallGift(p);
+    for (const [field, amount] of Object.entries(gift)) {
+      const reserved = p.idleExpedition?.[field] || 0;
+      const owned = p[field] || 0;
+      p[field] = Math.max(owned, Math.min(Math.max(0, STACK_MAX - reserved), owned + amount));
+    }
     p.day = day();
   }
   return p;
