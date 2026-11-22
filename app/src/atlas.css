@@ -13055,3 +13055,36 @@ html body .storage-board :is(.box-slot, .party-slots > button) > .egg-provenance
 .ability-info-button { display:block; width:100%; min-height:44px; min-width:44px; border:0; border-radius:10px; padding:0; background:transparent; box-shadow:none; color:inherit; font:inherit; text-align:center; white-space:normal; word-break:normal; overflow-wrap:normal; cursor:pointer; }
 .ability-info-button:active { opacity:.65; }
 .area-actions button:disabled { filter:grayscale(1); opacity:.45; }
+
+.held-item-mark { display:inline-flex; width:14px; height:14px; color:var(--accent); }
+.storage-board :is(.box-slot, .party-slots > button) > .held-item-mark { position:absolute; bottom:3px; left:3px; z-index:1; pointer-events:none; }
+.tm-research-stock { margin-top:8px; font-size:.8rem; }
+.tm-research-stock summary { min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--accent); }
+.tm-research-stock ul { list-style:none; padding:0; margin:0; }
+.tm-research-stock li { display:flex; justify-content:space-between; gap:12px; padding:6px 0; }
+.tm-research-stock li strong { white-space:nowrap; }
+
+.friends-messages-open { width:100%; margin-bottom:12px; }
+.message-conversation-controls { display:flex; align-items:end; gap:8px; }
+.message-conversation-controls > label { flex:1; min-width:0; }
+.message-conversation-controls > button { flex:none; }
+.message-group-heading { display:grid; gap:6px; }
+.message-group-heading > small { overflow-wrap:anywhere; color:var(--muted); }
+.message-group-heading > button { justify-self:start; }
+.message-group-create { overflow-y:auto; min-height:0; display:grid; gap:12px; }
+.message-group-create > label > input { min-height:44px; border:1px solid var(--line); border-radius:10px; background:var(--well); color:var(--text); font:inherit; padding:8px; box-sizing:border-box; width:100%; }
+.message-group-create fieldset { border:1px solid var(--line); border-radius:12px; padding:8px; }
+.message-group-create fieldset > label { display:flex; flex-direction:row; align-items:center; min-height:44px; gap:10px; }
+.message-group-create input[type=checkbox] { width:20px; height:20px; flex:none; }
+
+.storage-board :is(.box-slot, .party-slots > button).has-held-item > small { box-sizing:border-box; width:100%; padding-left:15px; padding-right:1px; font-size:.55rem; white-space:nowrap; text-align:right; }
+@media (min-width:650px) and (max-height:500px) {
+  .friend-messages { display:grid; grid-template-columns:minmax(220px,.85fr) minmax(260px,1fr); grid-template-rows:44px 68px minmax(0,1fr); column-gap:16px; width:min(800px,calc(100vw - 40px)); height:calc(100dvh - 24px); }
+  .friend-messages > .panel-heading { grid-column:1; grid-row:1; margin:0; }
+  .friend-messages > .message-conversation-controls { grid-column:1; grid-row:2; }
+  .friend-messages > .message-group-heading { grid-column:1; grid-row:3; min-height:0; overflow-y:auto; align-content:start; }
+  .friend-messages > .friend-message-list { grid-column:2; grid-row:1 / 3; min-height:0; }
+  .friend-messages > form:not(.message-group-create) { grid-column:2; grid-row:3; min-height:0; overflow-y:auto; }
+  .friend-messages > .message-group-create { grid-column:2; grid-row:1 / 4; }
+  .friend-messages > p[role=alert] { grid-column:1 / -1; }
+}

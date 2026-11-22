@@ -203,7 +203,8 @@ export default function ItemsBag({
       return;
     }
     if (i.kind === "held") {
-      onGive(id);
+      if (recipient) onEquip(recipient.id, id);
+      else onGive(id);
       return;
     }
     if (id === "escaperope") { onRecall?.(); return; }
@@ -217,7 +218,7 @@ export default function ItemsBag({
     setForget("");
     setQuantity(1);
     setAction(id);
-    setChoosing(true);
+    setChoosing(!recipient);
     setTarget(recipient?.id || recipients.find((c) => eligible(c, id))?.id || "");
 
   };
@@ -242,7 +243,7 @@ export default function ItemsBag({
             {capAlertText}
           </p>
         )}
-      {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} shiny={targetMon.shiny} size={56} /><span><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{<button type="button" className="btn secondary" onClick={() => setChoosing(true)}>Change Pokémon</button>}</div>}
+      {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} shiny={targetMon.shiny} size={56} /><span><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={() => setChoosing(true)}>Change Pokémon</button>}</div>}
       {action === "evresetband" && <AppSelect label="EV stat to reset" value={evStat} onChange={e => setEVStat(e.target.value)}>
         <option value="" disabled>Choose a stat</option>
         {Object.entries({ hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Attack", spd: "Sp. Defense", spe: "Speed" }).map(([id,name]) => <option key={id} value={id} disabled={!(targetMon?.evs?.[id] > 0)}>{name} · {targetMon?.evs?.[id] || 0} EVs</option>)}
@@ -391,8 +392,8 @@ export default function ItemsBag({
     back={() => setAction(null)}
     onGive={id => { setTarget(id); setQuantity(1); setCapAlert(false); setChoosing(false); window.scrollTo(0, 0); }}
   />;
-  if (action) return <SwipePage back={() => setChoosing(true)} className="items-bag item-use-page">
-    <header className="subpage-heading"><BackButton label="Back to Collection" onClick={() => setChoosing(true)} /><h1 className="page-title"><ItemIcon id={action} size={28} />{ITEMS[action].name}</h1></header>
+  if (action) return <SwipePage back={() => recipient ? setAction(null) : setChoosing(true)} className="items-bag item-use-page">
+    <header className="subpage-heading"><BackButton label={recipient ? "Back to Bag" : "Back to Collection"} onClick={() => recipient ? setAction(null) : setChoosing(true)} /><h1 className="page-title"><ItemIcon id={action} size={28} />{ITEMS[action].name}</h1></header>
     {fullPanel}
   </SwipePage>;
   return (

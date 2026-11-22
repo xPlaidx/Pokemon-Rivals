@@ -37,6 +37,7 @@ export function addNotice(list, notice) {
 export function noticeDestination(action) {
   if (action && typeof action === "object") {
     if (!NOTICE_PAGES.includes(action.page)) return null;
+    if (action.page === "friends" && typeof action.group === "string" && /^[a-f0-9-]{36}$/.test(action.group)) return { page: "friends", group: action.group };
     if (action.page === "friends" && typeof action.friend === "string" && action.friend.length <= 29) return { page: "friends", friend: action.friend };
     if (action.page === "goals") return { page: "goals", goal: typeof action.goal === "string" ? action.goal : null };
     if (action.page === "research" && ["daily", "weekly"].includes(action.period))

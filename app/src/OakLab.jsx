@@ -1,3 +1,4 @@
+import { TMS, TM_LEVELS, tmId } from "../shared/mart-data.js";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -66,6 +67,10 @@ function NeedChips({ p, g }) {
 function timeLeft(ms) {
   const h = Math.max(1, Math.ceil(ms / 3600000));
   return h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h left` : `${h}h left`;
+}
+function TMStock({project: g, player: p, named = false}) {
+  if (!/^tm[123]$/.test(g.id)) return null;
+  return <details className="tm-research-stock"><summary>{named ? `${g.name}: stock and Trainer levels` : "TM stock and Trainer levels"}</summary><ul>{TMS.filter(t => t[3] === g.id).sort((a,b) => TM_LEVELS[tmId(a[0])] - TM_LEVELS[tmId(b[0])]).map(([n]) => <li key={n}><span>{ITEMS[tmId(n)].name}</span><strong>{projectReady(p,g.id) && (p.simulated || trainerLevel(p) >= TM_LEVELS[tmId(n)]) ? "Available · " : ""}Lv. {TM_LEVELS[tmId(n)]}</strong></li>)}</ul></details>;
 }
 // A project's picture: the incubator or the Day Care Lady where that is what it unlocks.
 function ProjectIcon({ g, size }) {
@@ -209,6 +214,7 @@ export default function OakLab({
           {researchContent}
           <OakRequests player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />
           <h2 className="lab-section-title illustrated-objective"><Icon name="research" size={36} />Research projects</h2>
+          {visible.some(g => /^tm[123]$/.test(g.id) && projectReady(p,g.id)) && <section className="panel researched-tms" aria-label="Researched TM availability"><h3>Researched TMs</h3><p className="muted">Research opens a batch. Individual TMs appear in the Pokémart as you reach their Trainer levels.</p>{visible.filter(g => /^tm[123]$/.test(g.id) && projectReady(p,g.id)).map(g => <TMStock key={g.id} project={g} player={p} named />)}</section>}
           <div className="lab-projects">
             {PROJECT_TRACKS.map((t) => {
               const list = t.ids.map((id) => visible.find((g) => g.id === id)).filter(Boolean),
@@ -242,6 +248,7 @@ export default function OakLab({
                           <div>
                             <h4>{g.name}</h4>
                             <p className="muted">{g.text}</p>
+                            <TMStock project={g} player={p} />
                           </div>
                           {freshNow.current.includes(g.id) && (
                             <span className="new-quest-badge card-new-chip" role="status">

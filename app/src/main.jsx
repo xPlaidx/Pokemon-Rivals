@@ -331,7 +331,8 @@ function App() {
   const [friendsData, setFriendsData] = useState({ friends: [], incoming: [], outgoing: [], loaded: false });
   // Friend requests and challenges waiting for this trainer (checked while the app is open).
   const [messageWith, setMessageWith] = useState(null);
-  const messageWithRef = useRef(null); messageWithRef.current = messageWith;
+  const messageWithRef = useRef(null);
+  useEffect(() => { messageWithRef.current = messageWith; }, [messageWith]);
   const [alerts, setAlerts] = useState({ requests: [], challenges: [], trades: [] });
   // Trading: open trades (from the server), the friend on the trade screen, and the save to show after a
   // finished trade's animation (so a trade evolution plays after it, not on top of it).
@@ -778,6 +779,7 @@ function App() {
     // A tap on a notice that points at a page ("go:research" and so on).
     const go = (e) => {
       const target = e.detail?.page;
+      if (target === "friends" && typeof e.detail?.group === "string") { setMessageWith(`group:${e.detail.group}`); return; }
       if (target === "friends" && typeof e.detail?.friend === "string") { setMessageWith(e.detail.friend); return; }
       if (target === "goals") setGoalFocus(e.detail?.goal || null);
       if (target === "collection") setCollectionMode("party");
@@ -1105,7 +1107,7 @@ function App() {
         a.requests = [...new Set(a.requests)];
         a.challenges = [...new Map(a.challenges.map(c => [c.id,c])).values()];
         setAlerts(a);
-        const keys = [...(a.messages || []).map(m => `m:${m.friend}:${m.lastId}`), ...a.requests.map((n) => `r:${n}`), ...a.challenges.map((c) => `c:${c.id}`), ...(a.trades || []).map((t) => `t:${t.id}:${t.status}`)];
+        const keys = [...(a.groupMessages || []).map(m => `g:${m.group}:${m.lastId}`), ...(a.messages || []).map(m => `m:${m.friend}:${m.lastId}`), ...a.requests.map((n) => `r:${n}`), ...a.challenges.map((c) => `c:${c.id}`), ...(a.trades || []).map((t) => `t:${t.id}:${t.status}`)];
         if ((a.trades || []).length) loadTrades();
         // The first check only records what is already waiting; after that, anything new is announced.
         if (alertsSeen.current) {
@@ -1113,6 +1115,9 @@ function App() {
           for (const m of a.messages || [])
             if (!alertsSeen.current.has(`m:${m.friend}:${m.lastId}`) && prefs.friendNotices !== false && prefs.appFriends !== false && messageWithRef.current !== m.friend)
               pushNotice(`${m.friend} sent you a message.`, { title: "New message", category: "social", action: { page: "friends", friend: m.friend } });
+          for (const m of a.groupMessages || [])
+            if (!alertsSeen.current.has(`g:${m.group}:${m.lastId}`) && prefs.friendNotices !== false && prefs.appFriends !== false && messageWithRef.current !== `group:${m.group}`)
+              pushNotice(`New messages in ${m.name}.`, { title: "Group message", category: "social", action: { page: "friends", group: m.group } });
           for (const c of a.challenges)
             if (!alertsSeen.current.has(`c:${c.id}`) && prefs.friendNotices !== false && prefs.appFriends !== false)
               pushNotice(`${c.host} wants to battle you in a ${c.mode === "rental" ? "rental" : "friendly"} battle!`, { title: "Battle request", category: "social", action: "go:friends" });
@@ -3522,7 +3527,7 @@ function App() {
                         }
                       />
                       <section className="battle-controls panel">
-                        {!guest && !p.simulated && friendBattle && <button type="button" className="btn secondary battle-message-button" onClick={() => setMessageWith(currentRoom ? (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host) : "")}>Messages{(alerts.messages || []).reduce((n,r) => n+r.count,0) > 0 ? " •" : ""}</button>}
+                        {!guest && !p.simulated && friendBattle && <button type="button" className="btn secondary battle-message-button" onClick={() => setMessageWith(currentRoom ? (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host) : "")}>Messages{[...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n,r) => n+r.count,0) > 0 ? " •" : ""}</button>}
                         {battleResult ? (
                           <section
                             className="battle-post-turn"
@@ -4165,6 +4170,8 @@ function App() {
                     onChallenge={challengeFriend}
                     onTrade={p.simulated ? null : openTrade}
                     onMessage={p.simulated ? null : setMessageWith}
+                    onMessages={p.simulated ? null : () => setMessageWith("")}
+                    groupUnread={(alerts.groupMessages || []).reduce((n,r) => n+r.count,0)}
                     unread={alerts.messages || []}
                   />
                   <details className="panel battle-code-card">
@@ -4648,7 +4655,7 @@ function App() {
             screen={page}
             onLongPress={{ friends: openSettings }}
             live={{ friends: battleInProgress }}
-            badges={{ home: readyGoals(p).length + readyLongTermGoals(p).length + readyOakRequests(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + (alerts.messages || []).reduce((n,r) => n+r.count,0) }}
+            badges={{ home: readyGoals(p).length + readyLongTermGoals(p).length + readyOakRequests(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + [...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n,r) => n+r.count,0) }}
             active={(() => {
               // Which tab a page belongs to. Settings pages keep the tab they were opened from.
               const tabOf = (pg) =>
@@ -5331,7 +5338,7 @@ function App() {
           </SwipePage>
         </div>
       )}
-      {messageWith !== null && !guest && !p.simulated && <FriendMessages key={`${p.trainerId || p.name}:${messageWith}`} api={api} me={p.name} friends={friendsData.friends} initialFriend={friendsData.friends.some(f => f.name === messageWith) ? messageWith : ""} onClose={() => setMessageWith(null)} onRead={() => api("alerts").then(setAlerts).catch(() => {})} />}
+      {messageWith !== null && !guest && !p.simulated && <FriendMessages key={`${p.trainerId || p.name}:${messageWith}`} api={api} me={p.name} friends={friendsData.friends} initialFriend={messageWith.startsWith("group:") || friendsData.friends.some(f => f.name === messageWith) ? messageWith : ""} onClose={() => setMessageWith(null)} onConversation={value => { messageWithRef.current = value; }} onRead={() => api("alerts").then(setAlerts).catch(() => {})} />}
       {idleRecall && (
         <div
           className="modal-backdrop"

@@ -936,7 +936,7 @@ export const PROJECTS = [
     badges: 5,
     requires: "tm2",
     icon: "tm24",
-    text: "The strongest TMs: Thunderbolt, Ice Beam, Flamethrower, Earthquake, Hyper Beam and more.",
+    text: "Stocks 10 powerful TMs as your Trainer level rises from Lv. 30–39. Flamethrower (TM35) opens at Lv. 34.",
   },
   {
     id: "vitamins",

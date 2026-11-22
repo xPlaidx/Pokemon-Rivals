@@ -1,3 +1,4 @@
+import { createGroupMessageStore } from "./group-messages.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
 import { friendBattleSet } from "../shared/friend-battle.js";
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
@@ -149,6 +150,7 @@ mkdirSync(dataDir, { recursive: true });
 const db = new DatabaseSync(`${dataDir}/game.sqlite`);
 migrateAccounts(db);
 const messages = createMessageStore(db);
+const groupMessages = createGroupMessageStore(db);
 const sessions = createSessionStore(db);
 const mail = configureEmailCodes(dataDir);
 const emailCodes = mail && createEmailCodes(db, mail);
@@ -542,6 +544,7 @@ app.post("/api/account/delete", (req, res) => {
     db.prepare("DELETE FROM sessions WHERE name=?").run(name);
     push.forget(name);
     messages.forget(name);
+    groupMessages.forget(name);
     if (user.email) db.prepare("DELETE FROM email_codes WHERE email=? COLLATE NOCASE").run(user.email);
     // Friends lists on other trainers' saves must not keep the old name, or a new trainer with the same
     // name would inherit the friendships.
@@ -661,10 +664,12 @@ app.get("/api/friends", (req, res) => {
 app.get("/api/alerts", (req, res) => {
   const p = req.p;
   const unreadMessages = messages.unread(p.name, p.friends);
+  const unreadGroups = groupMessages.groups(p.name).filter(g => g.unread > 0).map(g => ({ group: g.id, name: g.name, count: g.unread, lastId: g.lastId }));
   const friendActivity = (p.friendActivity || []).filter((event) => p.friends.includes(event.friend));
   res.json({
     requests: [...new Set(requestsOf(p).incoming)],
     ...(unreadMessages.length && { messages: unreadMessages }),
+    ...(unreadGroups.length && { groupMessages: unreadGroups }),
     ...(friendActivity.length && { friendActivity }),
     challenges: [...rooms.values()]
       .filter((r) => r.invited === p.name && r.names.length === 1 && !r.battle)
@@ -693,6 +698,31 @@ app.post("/api/messages/send", (req, res) => {
 app.post("/api/messages/read", (req, res) => {
   try { const name = messageFriend(req); messages.read(req.p.name, name, req.body?.through); res.json({ ok: true }); }
   catch (e) { fail(res, 400, e.message); }
+});
+// Named private groups: membership is authoritative and chat never consumes a battle turn.
+app.get("/api/groups", (req,res) => res.json({groups:groupMessages.groups(req.p.name)}));
+app.post("/api/groups/create", (req,res) => {
+  try {
+    if(!Array.isArray(req.body?.members)||req.body.members.length<1||req.body.members.length>7)throw Error("Select 1–7 friends for the group.");
+    const names=req.body.members.map(input=>messageFriend({p:req.p,query:{with:input}}));
+    res.json({group:groupMessages.create(req.p.name,req.body.name,names,req.body.clientId)});
+  } catch(e) { fail(res,400,e.message); }
+});
+app.get("/api/groups/messages", (req,res) => {
+  try {res.json(groupMessages.list(req.p.name,req.query.group,req.query.before===undefined?Number.MAX_SAFE_INTEGER:Number(req.query.before)));}
+  catch(e){fail(res,/Only group members/.test(e.message)?403:400,e.message);}
+});
+app.post("/api/groups/send", (req,res) => {
+  try {res.json({message:groupMessages.send(req.p.name,req.body?.group,req.body?.text,req.body?.clientId)});}
+  catch(e){fail(res,/Only group members/.test(e.message)?403:/wait a moment/.test(e.message)?429:400,e.message);}
+});
+app.post("/api/groups/read", (req,res) => {
+  try {groupMessages.read(req.p.name,req.body?.group,req.body?.through);res.json({ok:true});}
+  catch(e){fail(res,/Only group members/.test(e.message)?403:400,e.message);}
+});
+app.post("/api/groups/leave", (req,res) => {
+  try {groupMessages.leave(req.p.name,req.body?.group);res.json({ok:true});}
+  catch(e){fail(res,/Only group members/.test(e.message)?403:400,e.message);}
 });
 // ── Trading between friends ────────────────────────────────────────────────────────────────────────────
 // Open trades live in memory (like battle rooms). A trade: { id, names: [from, to], picks: {name: monId},

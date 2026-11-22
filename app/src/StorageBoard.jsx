@@ -1,3 +1,4 @@
+import HeldItemMark from "./HeldItemMark";
 import { useCollectionBox } from "./collection-position";
 import CollectionFilters, {
   useCollectionFilters,
@@ -216,7 +217,7 @@ export default function StorageBoard({
                 disabled={busy || releasing || !filters.matches(c)}
                 data-storage-zone="party"
                 data-storage-index={i}
-                className={`${!filters.matches(c) ? "collection-nonmatch " : ""}${away.has(c.id) ? "is-away " : ""}${selected === c.id ? "selected" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("party", i)}`}
+                className={`${c.heldItem ? "has-held-item " : ""}${!filters.matches(c) ? "collection-nonmatch " : ""}${away.has(c.id) ? "is-away " : ""}${selected === c.id ? "selected" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("party", i)}`}
                 aria-label={`Select party ${c.species}${c.favorite ? ", favorite" : ""}${away.has(c.id) ? ", away on expedition" : ""}`}
                 aria-pressed={selected === c.id}
                 aria-describedby="storage-instructions"
@@ -224,7 +225,8 @@ export default function StorageBoard({
                 <Sprite species={c.species} shiny={c.shiny} size={52} />
                 {c.favorite && <FavoriteMark />}
                 {c.hatched && <EggMark />}
-                <small>Lv. {c.level}</small>
+                <HeldItemMark item={c.heldItem} />
+                <small>{c.heldItem ? "Lv." : "Lv. "}{c.level}</small>
               </button>
             ) : (
               <div
@@ -351,7 +353,7 @@ export default function StorageBoard({
                 key={index}
                 {...handlers(c)}
                 disabled={busy}
-                className={`box-slot ${away.has(c.id) ? "is-away " : ""}${!releasing && selected === c.id ? "selected" : ""}${releasing && picked.has(c.id) ? " release-picked" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("box", index)}`}
+                className={`box-slot ${c.heldItem ? "has-held-item " : ""}${away.has(c.id) ? "is-away " : ""}${!releasing && selected === c.id ? "selected" : ""}${releasing && picked.has(c.id) ? " release-picked" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("box", index)}`}
                 data-storage-zone="box"
                 data-storage-index={index}
                 aria-label={`${c.species}, level ${c.level}, stored${c.favorite ? ", favorite" : ""}${away.has(c.id) ? ", away on expedition" : ""}${releasing ? (picked.has(c.id) ? ", picked to release" : ", tap to pick") : ""}`}
@@ -361,8 +363,9 @@ export default function StorageBoard({
                 <Sprite species={c.species} shiny={c.shiny} size={52} />
                 {c.favorite && <FavoriteMark />}
                 {c.hatched && <EggMark />}
+                <HeldItemMark item={c.heldItem} />
                 <small>
-                  Lv. {c.level}
+                  {c.heldItem ? "Lv." : "Lv. "}{c.level}
                   {c.shiny && (
                     <>
                       {" "}

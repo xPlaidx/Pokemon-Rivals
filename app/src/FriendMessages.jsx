@@ -9,8 +9,20 @@ export default function FriendMessages({
   initialFriend = "",
   onClose,
   onRead,
+  onConversation,
 }) {
   const [friend, setFriend] = useState(initialFriend || friends[0]?.name || "");
+  const [groups, setGroups] = useState([]),
+    [groupsReady, setGroupsReady] = useState(null),
+    [creating, setCreating] = useState(false),
+    [groupName, setGroupName] = useState(""),
+    [members, setMembers] = useState([]),
+    [leaving, setLeaving] = useState(false);
+  const groupId = friend.startsWith("group:") ? friend.slice(6) : null;
+  const group = groups.find((g) => g.id === groupId);
+  const createRetry = useRef(null);
+  const creatingNow = useRef(creating);
+  creatingNow.current = creating;
   const [rows, setRows] = useState([]),
     [older, setOlder] = useState(false),
     [draft, setDraft] = useState(""),
@@ -23,6 +35,36 @@ export default function FriendMessages({
     bottom = useRef(true);
   const apiNow = useRef(api);
   apiNow.current = api;
+  useEffect(() => {
+    let active = true,
+      inflight = false;
+    const refresh = async () => {
+      if (document.hidden || inflight) return;
+      inflight = true;
+      try {
+        const result = await apiNow.current("groups");
+        if (active) {
+          setGroups(result.groups);
+          setGroupsReady(true);
+        }
+      } catch {
+        if (active) setGroupsReady(false);
+      } finally {
+        inflight = false;
+      }
+    };
+    refresh();
+    const timer = setInterval(refresh, 5000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  useEffect(() => {
+    onConversation?.(creating ? null : friend);
+  }, [friend, creating]);
   useEffect(() => {
     if (!friend && friends.length)
       setFriend(
@@ -41,11 +83,13 @@ export default function FriendMessages({
     retry.current = null;
     let inflight = false;
     const poll = async () => {
-      if (!friend || document.hidden || inflight) return;
+      if (!friend || creatingNow.current || document.hidden || inflight) return;
       inflight = true;
       try {
         const result = await apiNow.current(
-          `messages?with=${encodeURIComponent(friend)}`,
+          groupId
+            ? `groups/messages?group=${encodeURIComponent(groupId)}`
+            : `messages?with=${encodeURIComponent(friend)}`,
         );
         if (generation.current !== key) return;
         setError("");
@@ -59,7 +103,14 @@ export default function FriendMessages({
         setOlder((old) => (read.current ? old : result.hasOlder));
         const through = result.messages.at(-1)?.id || 0;
         if (through > read.current) {
-          await apiNow.current("messages/read", { name: friend, through });
+          await apiNow.current(
+            groupId ? "groups/read" : "messages/read",
+            groupId ? { group: groupId, through } : { name: friend, through },
+          );
+          if (groupId)
+            setGroups((old) =>
+              old.map((g) => (g.id === groupId ? { ...g, unread: 0 } : g)),
+            );
           if (generation.current !== key) return;
           read.current = through;
           onRead?.();
@@ -98,11 +149,14 @@ export default function FriendMessages({
     setBusy(true);
     setError("");
     try {
-      const result = await apiNow.current("messages/send", {
-        name: friend,
-        text,
-        clientId: retry.current.id,
-      });
+      const result = await apiNow.current(
+        groupId ? "groups/send" : "messages/send",
+        {
+          ...(groupId ? { group: groupId } : { name: friend }),
+          text,
+          clientId: retry.current.id,
+        },
+      );
       if (generation.current !== key) return;
       bottom.current = true;
       setRows((old) =>
@@ -126,7 +180,9 @@ export default function FriendMessages({
       height = el.scrollHeight;
     try {
       const result = await apiNow.current(
-        `messages?with=${encodeURIComponent(friend)}&before=${rows[0].id}`,
+        groupId
+          ? `groups/messages?group=${encodeURIComponent(groupId)}&before=${rows[0].id}`
+          : `messages?with=${encodeURIComponent(friend)}&before=${rows[0].id}`,
       );
       if (generation.current !== key) return;
       bottom.current = false;
@@ -135,6 +191,52 @@ export default function FriendMessages({
       requestAnimationFrame(() => {
         el.scrollTop += el.scrollHeight - height;
       });
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const createGroup = async (e) => {
+    e.preventDefault();
+    if (busy || !groupName.trim() || !members.length) return;
+    const payload = { name: groupName.trim(), members: [...members].sort() };
+    const signature = JSON.stringify(payload);
+    if (createRetry.current?.signature !== signature)
+      createRetry.current = { signature, id: crypto.randomUUID() };
+    setBusy(true);
+    setError("");
+    try {
+      const result = await apiNow.current("groups/create", {
+        ...payload,
+        clientId: createRetry.current.id,
+      });
+      setGroups((old) => [
+        ...old.filter((g) => g.id !== result.group.id),
+        result.group,
+      ]);
+      setFriend(`group:${result.group.id}`);
+      setCreating(false);
+      setGroupName("");
+      setMembers([]);
+      createRetry.current = null;
+      onRead?.();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const leaveGroup = async () => {
+    if (!groupId || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await apiNow.current("groups/leave", { group: groupId });
+      setGroups((old) => old.filter((g) => g.id !== groupId));
+      setFriend(friends[0]?.name || "");
+      setLeaving(false);
+      onRead?.();
     } catch (e) {
       setError(e.message);
     } finally {
@@ -163,94 +265,228 @@ export default function FriendMessages({
             ×
           </button>
         </div>
-        <label>
-          Friend
-          <select
-            aria-label="Message friend"
-            value={friend}
-            disabled={busy}
-            onChange={(e) => {
-              bottom.current = true;
-              setFriend(e.target.value);
+        <div className="message-conversation-controls">
+          <label>
+            Conversation
+            <select
+              aria-label="Message conversation"
+              value={friend}
+              disabled={busy}
+              onChange={(e) => {
+                bottom.current = true;
+                setLeaving(false);
+                setFriend(e.target.value);
+              }}
+            >
+              {!friend && <option value="">Choose a conversation</option>}
+              <optgroup label="Friends">
+                {friends.map((f) => (
+                  <option key={f.name} value={f.name}>
+                    {f.name}
+                  </option>
+                ))}
+              </optgroup>
+              {!!groups.length && (
+                <optgroup label="Groups">
+                  {groups.map((g) => (
+                    <option key={g.id} value={`group:${g.id}`}>
+                      {g.name}
+                      {g.unread > 0 ? ` (${g.unread} unread)` : ""}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="btn secondary"
+            disabled={busy || !groupsReady || !friends.length}
+            onClick={() => {
+              setCreating(!creating);
+              setError("");
             }}
           >
-            {friends.map((f) => (
-              <option key={f.name} value={f.name}>
-                {f.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {!friends.length && <p>Add a friend to start a conversation.</p>}
-        <div
-          className="friend-message-list"
-          ref={list}
-          onScroll={(e) => {
-            bottom.current =
-              e.currentTarget.scrollHeight -
-                e.currentTarget.scrollTop -
-                e.currentTarget.clientHeight <
-              40;
-          }}
-          role="log"
-          aria-live="polite"
-          aria-relevant="additions text"
-          aria-label="Conversation"
-        >
-          {older && (
-            <button
-              className="btn secondary"
-              disabled={busy}
-              onClick={loadOlder}
-            >
-              Older messages
-            </button>
-          )}
-          {rows.map((r) => (
-            <article
-              className={`friend-message ${r.sender === me ? "mine" : ""}`}
-              key={r.id}
-            >
-              <strong>{r.sender === me ? "You" : r.sender}</strong>
-              <p>{r.text}</p>
-              <time dateTime={new Date(r.sentAt).toISOString()}>
-                {new Date(r.sentAt).toLocaleTimeString([], {
-                  hour: "numeric",
-                  minute: "2-digit",
-                })}
-              </time>
-            </article>
-          ))}
-          {friend && !rows.length && <p className="muted">No messages yet.</p>}
+            New group
+          </button>
         </div>
-        {error && <p role="alert">{error}</p>}
-        <form onSubmit={send}>
-          <label>
-            Message
-            <textarea
-              value={draft}
-              disabled={busy || !friend}
-              onChange={(e) => setDraft(e.target.value)}
-              maxLength={1000}
-              rows={2}
-              aria-label="Message"
-            />
-          </label>
-          <div className="friend-message-compose">
-            <small>{[...draft.trim()].length}/500</small>
-            <button
-              className="btn primary"
-              disabled={
-                busy ||
-                !friend ||
-                !draft.trim() ||
-                [...draft.trim()].length > 500
-              }
+        {groupsReady === false && (
+          <small className="muted">
+            Group messaging needs the latest server update.
+          </small>
+        )}
+        {creating ? (
+          <form
+            className="message-group-create"
+            aria-label="Create friend group"
+            onSubmit={createGroup}
+          >
+            <label>
+              Group name
+              <input
+                aria-label="Group name"
+                value={groupName}
+                maxLength={80}
+                disabled={busy}
+                onChange={(e) => setGroupName(e.target.value)}
+              />
+            </label>
+            <fieldset>
+              <legend>Select friends · {members.length}/7</legend>
+              {friends.map((f) => (
+                <label key={f.name}>
+                  <input
+                    type="checkbox"
+                    checked={members.includes(f.name)}
+                    disabled={
+                      busy || (!members.includes(f.name) && members.length >= 7)
+                    }
+                    onChange={() =>
+                      setMembers((old) =>
+                        old.includes(f.name)
+                          ? old.filter((n) => n !== f.name)
+                          : [...old, f.name],
+                      )
+                    }
+                  />
+                  {f.name}
+                </label>
+              ))}
+            </fieldset>
+            <div className="inline-actions">
+              <button
+                className="btn primary"
+                disabled={
+                  busy ||
+                  !members.length ||
+                  !groupName.trim() ||
+                  [...groupName.trim()].length > 40
+                }
+              >
+                Create group
+              </button>
+              <button
+                type="button"
+                className="btn secondary"
+                disabled={busy}
+                onClick={() => setCreating(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : (
+          <>
+            {group && (
+              <div className="message-group-heading">
+                <strong>{group.name}</strong>
+                <small>{group.members.join(", ")}</small>
+                {leaving ? (
+                  <div className="inline-actions">
+                    <span>Leave this group?</span>
+                    <button
+                      type="button"
+                      className="btn danger"
+                      disabled={busy}
+                      onClick={leaveGroup}
+                    >
+                      Leave group
+                    </button>
+                    <button
+                      type="button"
+                      className="btn secondary"
+                      onClick={() => setLeaving(false)}
+                    >
+                      Stay
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn secondary"
+                    onClick={() => setLeaving(true)}
+                  >
+                    Leave group
+                  </button>
+                )}
+              </div>
+            )}
+            {!friends.length && !groups.length && (
+              <p>Add a friend to start a conversation.</p>
+            )}
+            <div
+              className="friend-message-list"
+              ref={list}
+              onScroll={(e) => {
+                bottom.current =
+                  e.currentTarget.scrollHeight -
+                    e.currentTarget.scrollTop -
+                    e.currentTarget.clientHeight <
+                  40;
+              }}
+              role="log"
+              aria-live="polite"
+              aria-relevant="additions text"
+              aria-label="Conversation"
             >
-              Send
-            </button>
-          </div>
-        </form>
+              {older && (
+                <button
+                  className="btn secondary"
+                  disabled={busy}
+                  onClick={loadOlder}
+                >
+                  Older messages
+                </button>
+              )}
+              {rows.map((r) => (
+                <article
+                  className={`friend-message ${r.sender === me ? "mine" : ""}`}
+                  key={r.id}
+                >
+                  <strong>{r.sender === me ? "You" : r.sender}</strong>
+                  <p>{r.text}</p>
+                  <time dateTime={new Date(r.sentAt).toISOString()}>
+                    {new Date(r.sentAt).toLocaleTimeString([], {
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
+                  </time>
+                </article>
+              ))}
+              {friend && !rows.length && (
+                <p className="muted">No messages yet.</p>
+              )}
+            </div>
+            <form onSubmit={send}>
+              <label>
+                Message
+                <textarea
+                  value={draft}
+                  disabled={busy || !friend}
+                  onChange={(e) => setDraft(e.target.value)}
+                  maxLength={1000}
+                  rows={2}
+                  aria-label="Message"
+                />
+              </label>
+              <div className="friend-message-compose">
+                <small>{[...draft.trim()].length}/500</small>
+                <button
+                  className="btn primary"
+                  disabled={
+                    busy ||
+                    !friend ||
+                    !draft.trim() ||
+                    [...draft.trim()].length > 500
+                  }
+                >
+                  Send
+                </button>
+              </div>
+            </form>
+          </>
+        )}
+        {error && <p role="alert">{error}</p>}
       </SwipePage>
     </div>,
     document.body,
