@@ -13202,3 +13202,8 @@ html body .gym-banner > div { min-width:0; }
 html body .gym-level-cap { align-self:start; display:inline-flex; gap:4px; margin:0; padding:5px 8px; border:1px solid var(--line); border-radius:999px; background:var(--well); font-size:.65rem; white-space:nowrap; color:var(--text); }
 html body .gym-level-cap strong { font-size:inherit; color:inherit; }
 html body .storage-board :is(.box-slot,.party-slots > button) > small { font-size:.6rem; white-space:nowrap; }
+
+/* Each Journal objective keeps a separate track, including partial progress. */
+.home-quests-link .journal-bar { display: flex; gap: 4px; height: 5px; background: transparent; overflow: visible; }
+.journal-segment { display: block; flex: 1; min-width: 0; height: 100%; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--text) 14%, var(--well)); }
+html body .app.page-battle .battle-heading-actions :is(.battle-chain-pill, .hunt-badge, .battle-sound-toggle) { box-sizing: border-box; height: 44px; min-height: 44px; padding-block: 0; }

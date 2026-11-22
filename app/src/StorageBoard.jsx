@@ -393,7 +393,7 @@ export default function StorageBoard({
           {chosen ? (
             <>
               <strong>
-                {chosen.species} · Lv. {chosen.level}
+                {chosen.nickname || chosen.species} · Lv. {chosen.level}
               </strong>
               <div className="inline-actions">
                 <button

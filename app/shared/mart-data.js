@@ -314,7 +314,7 @@ export const MART = {
   // Expedition tickets: never above the 10 you can hold.
   ticket: {
     section: "travel",
-    price: 1500,
+    price: 1000,
     limit: 3,
     period: "day",
     boost: { logistics: 5 },

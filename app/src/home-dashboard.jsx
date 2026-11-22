@@ -66,9 +66,9 @@ function JournalCountdown({ daily, weekly, onOpen }) {
           }}
         >
           <span>
-            {label} <b>{left}</b>
+            {label} {q?.done || 0}/{q?.total || 0} <b>{left}</b>
           </span>
-          {q?.total > 0 && <i className="journal-bar" aria-hidden="true"><s style={{ width: `${(100 * q.done) / q.total}%` }} /></i>}
+          {q?.total > 0 && <i className="journal-bar" aria-hidden="true">{q.goals.map((goal, index) => <i className="journal-segment" key={goal.id || index}><s style={{ width: `${Math.min(100, Math.max(0, 100 * goal.value / Math.max(1, goal.target)))}%` }} /></i>)}</i>}
         </button>
       ))}
     </span>
@@ -847,11 +847,11 @@ export function HomeDashboard({
             <JournalCountdown
               daily={(() => {
                 const g = questGoals(p, "daily");
-                return { done: g.filter((x) => x.value >= x.target).length, total: g.length };
+                return { done: g.filter((x) => x.value >= x.target).length, total: g.length, goals: g };
               })()}
               weekly={(() => {
                 const g = questGoals(p, "weekly");
-                return { done: g.filter((x) => x.value >= x.target).length, total: g.length };
+                return { done: g.filter((x) => x.value >= x.target).length, total: g.length, goals: g };
               })()}
               onOpen={onQuests}
             />

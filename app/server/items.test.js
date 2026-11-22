@@ -333,7 +333,7 @@ test("expedition tickets can be bought in the Mart: 3 a day, never above 10 held
   const now = Date.parse("2026-11-09T12:00:00Z");
   buyItem(p, "ticket", 3, now);
   assert.equal(p.tickets, 10);
-  assert.equal(p.money, 10000 - 4500);
+  assert.equal(p.money, 10000 - 3000);
   assert.throws(() => buyItem(p, "ticket", 1, now), /limit/);
   p.tickets = 0;
   assert.throws(() => buyItem(p, "ticket", 1, now), /limit/);

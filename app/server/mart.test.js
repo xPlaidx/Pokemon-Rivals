@@ -215,3 +215,16 @@ test("Great and Ultra Balls purchase at their exact gates; Ultra stock respects 
   p.ultra=998;p.idleExpedition={ultra:1};const money=p.money;
   assert.throws(()=>buyItem(p,"ultra",1,0),/at most 999/);assert.equal(p.money,money);assert.equal(p.ultra,998);
 });
+
+
+test("Expedition Tickets cost 1000 each with existing quantity and wallet checks", () => {
+  assert.equal(MART.ticket.price, 1000);
+  const p = player({ money: 2000, tickets: 0 });
+  buyItem(p, "ticket", 2);
+  assert.equal(p.money, 0);
+  assert.equal(p.tickets, 2);
+  const poor = player({ money: 999, tickets: 0 });
+  assert.throws(() => buyItem(poor, "ticket", 1), /money|Pokédollar|afford/i);
+  assert.equal(poor.money, 999);
+  assert.equal(poor.tickets, 0);
+});

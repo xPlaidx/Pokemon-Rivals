@@ -3425,8 +3425,16 @@ function App() {
                   }
                   onSafari={(step, body) =>
                     run(async () => {
+                      const encounter = step === "act" && body?.action === "ball" ? p.safari?.encounter?.mon : null;
                       const d = await api(`safari/${step}`, body ?? {});
                       setP(d.player);
+                      const caught = encounter && d.player.party.find(mon => mon.id === encounter.id);
+                      if (caught) setCatchSummary({
+                        pokemon: { ...caught, hp: caught.condition?.hp ?? caught.stats?.hp, maxhp: caught.condition?.maxhp ?? caught.stats?.hp },
+                        message: `Gotcha! ${speciesLabel(caught.species)} was caught!`,
+                        rewards: rewardDetails(p, d.player, { omitBattleGroups: true }),
+                        groups: [],
+                      });
                     })
                   }
                   navigationMemory={expeditionNavigation.current}

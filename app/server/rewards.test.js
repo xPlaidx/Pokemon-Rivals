@@ -145,7 +145,7 @@ test("Oak requests that are hard pay rare rewards more often", async () => {
 
 test("anything that does not fit is paid out in Pokédollars at the Mart sell price (half)", async () => {
   const { overflowValue, creditOverflow } = await import("../shared/rewards.js");
-  assert.equal(overflowValue("tickets"), 750); // ₽1,500 ticket
+  assert.equal(overflowValue("tickets"), 500); // ₽1,000 ticket
   assert.equal(overflowValue("balls"), 100); // ₽200 Poké Ball
   assert.equal(overflowValue("great"), 225);
   assert.equal(overflowValue("ultra"), 450);
@@ -157,7 +157,7 @@ test("anything that does not fit is paid out in Pokédollars at the Mart sell pr
   p.items = { rarecandy: 998, revive: 999 };
   const given = grantRewards(p, { tickets: 3, balls: 5, ultra: 4, items: { rarecandy: 3, revive: 2 } });
   // 2 tickets, 3 balls, 3 ultra, 2 candy, 2 revive did not fit
-  const back = 2 * 750 + 3 * 100 + 3 * 450 + 2 * 2400 + 2 * 750;
+  const back = 2 * 500 + 3 * 100 + 3 * 450 + 2 * 2400 + 2 * 750;
   assert.equal(p.tickets, 10);
   assert.equal(p.balls, 999);
   assert.equal(p.ultra, 999);
