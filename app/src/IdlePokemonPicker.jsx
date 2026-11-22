@@ -1,3 +1,4 @@
+import { useCollectionBox } from "./collection-position";
 import CollectionFilters, {
   useCollectionFilters,
   CollectionEmpty,
@@ -19,7 +20,7 @@ export default function IdlePokemonPicker({
   favored = [],
   busy,
 }) {
-  const [box, setBox] = useState(0);
+  const [box, setBox] = useCollectionBox(p);
   const filters = useCollectionFilters();
   const slots = storageSlots(p),
     boxes = slots.length / BOX_SIZE;

@@ -1,3 +1,4 @@
+import { MoveCategoryNote } from "./MoveCategory";
 import { currentMoves } from "./current-moves";
 import MoveCardContent from "./MoveCardContent";
 import MoveCategory, { MoveStats } from "./MoveCategory";
@@ -45,6 +46,7 @@ function MoveInfoModal({ info, species, eggIds = new Set(), onClose }) {
           <div><dt>Priority</dt><dd>{info.priority > 0 ? `+${info.priority}` : info.priority || "0"}</dd></div>
         </dl>
         <p className="move-info-text">{describe(info.id)}</p>
+        <MoveCategoryNote move={info} />
         {eggIds.has(info.id) && species && (
           <p className="muted move-info-note">
             {species} can only learn this by hatching from an egg, so it can always relearn it here.

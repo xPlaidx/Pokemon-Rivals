@@ -1,3 +1,4 @@
+import { MoveCategoryNote } from "./MoveCategory";
 import descriptions from "./move-descriptions.json";
 import MoveCategory from "./MoveCategory";
 import React, { useRef, useState, useEffect } from "react";
@@ -175,6 +176,7 @@ export default function MoveButton({
               {(descriptions[data.id] || data.category === "Status") && (
                 <p className="move-info-text">{descriptions[data.id] || "Changes how the battle goes; it does no damage."}</p>
               )}
+              <MoveCategoryNote move={data} />
               <dl className="values-facts">
                 {[
                   ["Category", data.category],

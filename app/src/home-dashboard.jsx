@@ -12,7 +12,7 @@ import { Sprite, FitSprite, Icon, TrainerPic } from "./art";
 import QuestArt from "./QuestArt";
 import { pickGuide } from "../shared/guide.js";
 import { readLearning, noteShown, noteTap, snoozeCard, daysAway } from "./guide-learning";
-import { readyGoals } from "./quest-ready";
+import { readyGoals, readyLongTermGoals, readyOakRequests } from "./quest-ready";
 import { areaFor } from "../shared/expeditions.js";
 import { awayIds, conditionLater } from "../shared/condition.js";
 import { MILESTONES, milestoneReached } from "../shared/milestones.js";
@@ -797,11 +797,11 @@ export function HomeDashboard({
               Research
               <Icon className="home-disclosure" name="chevron" size={16} />
             </span>
-            {newLab > 0 && (
+            {(newLab > 0 || readyOakRequests(p).length > 0) && (
               <span
                 className="card-new-dot"
                 role="status"
-                aria-label={`${newLab} new in research`}
+                aria-label={readyOakRequests(p).length ? `${readyOakRequests(p).length} Oak rewards ready` : `${newLab} new in research`}
               />
             )}
             <div className="research-card-body">
@@ -860,9 +860,10 @@ export function HomeDashboard({
     ),
     goals: (() => {
       const list = chainViews(copyOf(p)),
-        ready = list.filter((c) => c.ready).length,
+        field = readyLongTermGoals(p).filter(r => r.key.startsWith('field:')).map(r => ({...r.goal, text: r.goal.text})),
+        ready = readyLongTermGoals(p).length,
         open = list.filter((c) => !c.done),
-        show = [...open.filter((c) => c.ready), ...open.filter((c) => !c.ready)].slice(0, 2),
+        show = [...field, ...open.filter((c) => c.ready), ...open.filter((c) => !c.ready)].slice(0, 2),
         chainsDone = list.filter((c) => c.done).length,
         mDone = MILESTONES.filter((m) => milestoneReached(p, m.id)).length;
       return (

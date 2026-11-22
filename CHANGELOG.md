@@ -1,10 +1,30 @@
+## Version 1.1.1 (224) · Beta · November 22, 2026
+
+- Collection remembers your last-used box across details, navigation and app launches, separately for each trainer.
+- Completed Oak requests now mark Research and the Home tab. Ready Field Research marks Goals and Home, appears in the Goals preview and sends a completion alert with the correct destination.
+- Idle is greyed out while an expedition is running. Existing progress and Escape Rope remain available from Home and expedition details.
+- Tap an Ability once to read its description, with keyboard and screen-reader support.
+- Reviewed all 354 move types and categories against both Gen III battle engines. Move details explain the type-based categories, including Bite as a Dark special attack.
+- Corrected Repeat Ball bonuses for both Nidoran forms, Dive Ball bonuses while diving, and Timer Ball completed-turn counting. Reviewed capture formulas and retained the intended catch balance.
+- Main release notes now list every change since the previous Main version, including intervening Beta updates.
+
+Based on Main 1.1.0 and includes all changes since Beta 1.0.22. Online specialty-ball fixes require the matching manual server package. No game-server deployment or restart.
+
 ## Version 1.1.0 (223) · Main · November 21, 2026
 
-- Promotes the verified 1.0.22 Beta gameplay and interface changes to Main.
-- Includes the candy EV grid, Collection item picker, idle catch inspection, remembered Pokémart filtering/sorting and item-use history, staged fishing goals, Day Care egg-rate increase, Friends refinements, egg glyphs/rarity sprites and status/HP repairs.
-- Main versions now increment the middle component; subsequent Betas increment the final component. Native build numbers continue increasing across channels.
+- Candy training shows all six EV stats, individual bars, total EVs out of 510, gain previews and quantity buttons.
+- Targeted Bag items use the shared searchable, favorites-filtered Collection picker and a dedicated use page. Item recipients retain eligibility checks and battle-party scope.
+- Idle-expedition catches open individual read-only details and return to the catch list. Escape Rope stays inside expedition details, and the ball allowance derives from the maximum encounter count.
+- Field Research lives in Goals. Fishing lessons advance through Old Rod, Good Rod and Super Rod stages, claimed goals disappear, and Oak’s duplicate Next up project card is removed.
+- Pokémart remembers category and sorting choices, including Most used. Actual item-use history drives sorting; new unlocked Bag and shop items show New until inspected.
+- Day Care pairs have a 10% egg chance each eligible hour, with existing compatibility and cooldown rules preserved.
+- Friends actions use equal-sized buttons and separate unread badges at narrow and landscape widths. Location New labels sit beside destination names.
+- Battle status tiles preserve the rounded HP track edge and a clear gap in both battle themes.
+- Egg origin glyphs match favorite-star size and sit opposite favorites. Home has a matching Eggs heading icon, and incubators show the actual egg rarity art.
+- Fainted-party expedition errors now say “Your party is fainted! Heal up before exploring”.
+- Main versions increment the minor component; Beta versions increment the patch component. Native build numbers keep increasing across channels.
 
-No gameplay changes from Beta 1.0.22. The Main marketing version requires a newly signed IPA. Game-server deployment remains manual; the matching Beta 1.0.22 backend also supports this Main release.
+Covers all changes since Main 1.0.21, including Beta 1.0.22. Online gameplay requires the matching manual server package. No game-server deployment or restart.
 
 ## Version 1.0.22 (222) · Beta · November 21, 2026
 

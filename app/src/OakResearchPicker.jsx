@@ -1,3 +1,4 @@
+import { useCollectionBox } from "./collection-position";
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { storageSlots, BOX_SIZE } from "../shared/storage.js";
@@ -18,7 +19,7 @@ export default function OakResearchPicker({
   onClose,
   onChoose,
 }) {
-  const [box, setBox] = useState(0);
+  const [box, setBox] = useCollectionBox(p);
   const [picked, setPicked] = useState(selected);
   const filters = useCollectionFilters();
   const slots = storageSlots(p),

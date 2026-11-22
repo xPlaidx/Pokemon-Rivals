@@ -1,3 +1,4 @@
+import { MoveCategoryNote } from "./MoveCategory";
 import EggMark from "./EggMark";
 import MoveCardContent from "./MoveCardContent";
 import { currentMoves } from "./current-moves";
@@ -11,7 +12,6 @@ import { createPortal } from "react-dom";
 import { BackButton, SwipePage } from "./ui";
 import descriptions from "./move-descriptions.json";
 import abilityText from "./ability-descriptions.json";
-import { holdTip } from "./Tips";
 import GenderIcon from "./GenderIcon";
 import { ItemIcon } from "./item-art";
 import {
@@ -197,11 +197,11 @@ export function PokemonValues({
           <div
             key={label}
             data-fact={label}
-            // Hold the ability to read what it does.
-            {...(label === "Ability" && abilityText[value] ? { ...holdTip(() => setAbilityOpen(true)), title: "Hold to read what this ability does" } : {})}
           >
             <dt>{label}</dt>
-            <dd>{value}</dd>
+            <dd>{label === "Ability" && abilityText[value] ? (
+              <button type="button" className="ability-info-button" aria-label={`Read about ${value}`} aria-haspopup="dialog" onClick={() => setAbilityOpen(true)}>{value}</button>
+            ) : value}</dd>
           </div>
         ))}
       </dl>
@@ -403,6 +403,7 @@ export function PokemonValues({
                 {move.type}
               </span>
               {descriptions[move.id] && <p>{descriptions[move.id]}</p>}
+              <MoveCategoryNote move={move} />
               <dl className="values-facts">
                 {[
                   ["Category", move.category],

@@ -86,3 +86,8 @@ Guest, account, and idle capture use the Emerald HP, status, species catch rate,
 ## Cartridge battle presentation
 
 `scripts/import-battle-hud.mjs` generates the pinned Emerald single-battle healthboxes, HP/EXP and status tiles, dialogue tilemap, bitmap fonts, sprite coordinates, and front-sprite frame sequences. See `public/emerald/battle/hud/sources.json` and `design/cartridge-parity-audit.md` for provenance and remaining differences. Species gender thresholds now come from Emerald's species table. Existing saved gender values remain in place.
+
+
+### November 22, 2026 move/capture review
+
+Audited all 354 catalog moves against both pinned Gen III engines, with no elemental-type/category mismatches. Retained type-based categories at user direction. `server/beta-refinements.test.js` independently checks Emerald's integer catch calculation from `Cmd_handleballthrow` for every loaded species, HP/status/ball boundary, and preserved Rivals shiny bonus. Source: pinned `src/battle_script_commands.c` at the Emerald revision above. Specialty-ball contexts now use canonical Pokédex IDs, include Dive, and count completed turns (engine turn minus one). Rivals' existing Surfing/fishing Dive Ball extension, idle catch penalty and other capture balance remain unchanged.

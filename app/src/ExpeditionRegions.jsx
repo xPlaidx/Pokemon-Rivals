@@ -881,7 +881,7 @@ export default function ExpeditionRegions({
               <button
                 className="btn secondary"
                 disabled={
-                  busy ||
+                  busy || !!idle ||
                   (!idleHere &&
                     (!tickets ||
                       locked ||

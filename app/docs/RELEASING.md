@@ -16,6 +16,10 @@ A real release needs `--release <version>`, and that version must equal `MARKETI
 
 Beta releases increment the patch component: `x.x.XX`. Main releases increment the minor component: `x.X.xx`, resetting the patch to zero. After Main 1.1.0, the next Betas are 1.1.1 and 1.1.2; the next Main promotion is 1.2.0. Native build numbers increase across both channels. Changing the marketing version requires signing a new IPA, even when promoting unchanged gameplay code. Publish the same resulting IPA to that channel’s GitHub and OTA destinations. Keep backend deployment manual.
 
+## Release-note baseline
+
+Each release’s notes must cover every implemented change since the previous published version on that same channel. For Main, compare with the previous Main tag and include all intervening Beta updates. For Beta, compare with the previous Beta tag and include any Main changes brought forward. Review the Git range, source changes and maintained build records; deferred plans are excluded. Write the complete list in both `src/changelog.js` and the root `CHANGELOG.md`, which supplies GitHub notes. Promotion notes must describe the shipped changes rather than merely saying they promote Beta.
+
 ## Before you run it
 
 1. Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` (the build number must beat Edith's live build; the update

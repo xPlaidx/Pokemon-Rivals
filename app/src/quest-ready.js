@@ -1,7 +1,15 @@
-import { questGoals } from "../shared/research-quests.js";
+import { ROD_QUESTS, areaQuestsAt } from "../shared/area-quests.js";
+import { oakRequestViews } from "../shared/oak-requests.js";
+import { chainViews, questGoals } from "../shared/research-quests.js";
 
 export const QUEST_SPECIES = {
-  hnotes:"Treecko",htrail:"Wingull",hroad:"Mudkip",hcircuit:"Makuhita",hchampion:"Metagross",hevo:"Beautifly",hbaby:"Wynaut",
+  hnotes: "Treecko",
+  htrail: "Wingull",
+  hroad: "Mudkip",
+  hcircuit: "Makuhita",
+  hchampion: "Metagross",
+  hevo: "Beautifly",
+  hbaby: "Wynaut",
   catch: "Pidgey",
   defeat: "Rattata",
   explore: "Squirtle",
@@ -41,16 +49,47 @@ export const QUEST_SPECIES = {
 // Pictures that suit a quest better than a Pokémon: a trainer, a ball, Professor Oak or the
 // player's own trainer picture. Anything not listed uses its Pokémon above.
 export const QUEST_ART = {
+  "viridian-bait-study": { species: "Caterpie" },
+  "vermilion-fisherman": { species: "Magikarp" },
+  "fuchsia-fishing-survey": { species: "Goldeen" },
+  "celadon-eevee-team": { species: "Eevee" },
   // Generic quests rotate through a small list: which one shows changes with the day or week.
-  catch: [{ item: "basic" }, ...["Pidgey", "Rattata", "Caterpie", "Oddish", "Spearow"].map((species) => ({ species }))],
-  marathon: [{ item: "great" }, ...["Eevee", "Growlithe", "Snorlax", "Doduo"].map((species) => ({ species }))],
-  collector: [{ item: "ultra" }, ...["Clefairy", "Jigglypuff", "Abra", "Meowth"].map((species) => ({ species }))],
-  defeat: ["Rattata", "Machop", "Geodude", "Mankey", "Meowth"].map((species) => ({ species })),
-  veteran: ["Growlithe", "Arcanine", "Machop", "Mankey"].map((species) => ({ species })),
-  campaign: ["Machop", "Mankey", "Spearow", "Rattata"].map((species) => ({ species })),
-  explore: ["picnicker", "camper", "hiker", "youngster", "lass"].map((trainer) => ({ trainer })),
-  sweep: ["bug_catcher", "camper", "picnicker", "bird_keeper"].map((trainer) => ({ trainer })),
-  terrain: ["camper", "hiker", "fisherman", "picnicker"].map((trainer) => ({ trainer })),
+  catch: [
+    { item: "basic" },
+    ...["Pidgey", "Rattata", "Caterpie", "Oddish", "Spearow"].map(
+      (species) => ({ species }),
+    ),
+  ],
+  marathon: [
+    { item: "great" },
+    ...["Eevee", "Growlithe", "Snorlax", "Doduo"].map((species) => ({
+      species,
+    })),
+  ],
+  collector: [
+    { item: "ultra" },
+    ...["Clefairy", "Jigglypuff", "Abra", "Meowth"].map((species) => ({
+      species,
+    })),
+  ],
+  defeat: ["Rattata", "Machop", "Geodude", "Mankey", "Meowth"].map(
+    (species) => ({ species }),
+  ),
+  veteran: ["Growlithe", "Arcanine", "Machop", "Mankey"].map((species) => ({
+    species,
+  })),
+  campaign: ["Machop", "Mankey", "Spearow", "Rattata"].map((species) => ({
+    species,
+  })),
+  explore: ["picnicker", "camper", "hiker", "youngster", "lass"].map(
+    (trainer) => ({ trainer }),
+  ),
+  sweep: ["bug_catcher", "camper", "picnicker", "bird_keeper"].map(
+    (trainer) => ({ trainer }),
+  ),
+  terrain: ["camper", "hiker", "fisherman", "picnicker"].map((trainer) => ({
+    trainer,
+  })),
   daily: { image: "professor-oak.png" },
   notes: { trainer: "pokemaniac" },
   trail: { trainer: "hiker" },
@@ -66,7 +105,8 @@ export const QUEST_ART = {
 };
 const hash = (text) => {
   let h = 2166136261;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  for (let i = 0; i < text.length; i++)
+    h = Math.imul(h ^ text.charCodeAt(i), 16777619);
   return h >>> 0;
 };
 // `seed` picks from a rotating list (use the day or week key, so it stays the same all day).
@@ -81,8 +121,13 @@ export function questSprite(id, avatarId, seed = "") {
   if (a.trainer) return { image: `trainers/${a.trainer}.png` };
   if (a.image) return { image: a.image };
   if (a.item)
-    return { image: `items/${{ basic: "poke_ball", great: "great_ball", ultra: "ultra_ball" }[a.item] || "poke_ball"}.png` };
-  if (a.avatar) return { image: `avatars/${avatarId === "leaf" ? "leaf" : "red"}-portrait.png` };
+    return {
+      image: `items/${{ basic: "poke_ball", great: "great_ball", ultra: "ultra_ball" }[a.item] || "poke_ball"}.png`,
+    };
+  if (a.avatar)
+    return {
+      image: `avatars/${avatarId === "leaf" ? "leaf" : "red"}-portrait.png`,
+    };
   return { species: a.species, shiny: !!a.shiny };
 }
 
@@ -96,6 +141,47 @@ export function readyGoals(p) {
         (g) =>
           g.value >= g.target && !copy.quests[period].claimed.includes(g.id),
       )
-      .map((goal) => ({ period, goal, key: `${copy.quests[period].key}:${goal.id}` })),
+      .map((goal) => ({
+        period,
+        goal,
+        key: `${copy.quests[period].key}:${goal.id}`,
+      })),
   );
+}
+
+// Read-only views: badge/notification inspection must never mutate saves or grant rewards.
+export function readyLongTermGoals(p) {
+  if (!p) return [];
+  const copy = structuredClone(p);
+  const field = [
+    ...ROD_QUESTS.map((r) => areaQuestsAt(copy, r.area)[0]),
+    ...areaQuestsAt(copy, "celadon-city"),
+  ];
+  const nextRod = field.find(
+    (q) => ROD_QUESTS.some((r) => r.id === q.id) && !q.claimed,
+  );
+  return [
+    ...field
+      .filter(
+        (q) =>
+          q.ready &&
+          !q.claimed &&
+          (!ROD_QUESTS.some((r) => r.id === q.id) || q.id === nextRod?.id),
+      )
+      .map((goal) => ({ goal, key: `field:${goal.id}`, page: "goals" })),
+    ...chainViews(copy)
+      .filter((c) => c.ready)
+      .map((goal) => ({
+        goal,
+        key: `chain:${goal.id}:${goal.claimed}`,
+        page: "goals",
+      })),
+  ];
+}
+export function readyOakRequests(p, now = Date.now()) {
+  return p
+    ? oakRequestViews(structuredClone(p), now).filter(
+        (r) => r.done && !r.claimed,
+      )
+    : [];
 }

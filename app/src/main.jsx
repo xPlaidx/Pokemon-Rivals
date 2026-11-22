@@ -37,7 +37,7 @@ import {
   gamePreferences,
 } from "./game-preferences";
 import MainTabs from "./MainTabs";
-import { readyGoals, QUEST_SPECIES, questSprite } from "./quest-ready";
+import { readyGoals, readyLongTermGoals, readyOakRequests, QUEST_SPECIES, questSprite } from "./quest-ready";
 import { getAvatar, useAvatar, setOpenAvatarRegions } from "./avatar";
 import { openRegionsOf } from "../shared/region-content.js";
 import { LEGENDARIES, questGoals, chainViews } from "../shared/research-quests.js";
@@ -779,6 +779,7 @@ function App() {
     const go = (e) => {
       const target = e.detail?.page;
       if (target === "friends" && typeof e.detail?.friend === "string") { setMessageWith(e.detail.friend); return; }
+      if (target === "goals") setGoalFocus(e.detail?.goal || null);
       if (target === "collection") setCollectionMode("party");
       if (target === "research") {
         setJournalTab(e.detail?.period === "weekly" ? "weekly" : "daily");
@@ -942,23 +943,25 @@ function App() {
       seenReady.current = null;
       return;
     }
-    const now = readyGoals(p);
+    const now = [...readyGoals(p), ...readyLongTermGoals(p), ...readyOakRequests(p).map(goal => ({goal, key: `oak:${goal.id}`, page: 'research-points'}))];
     const keys = new Set(now.map((r) => r.key));
     if (seenReady.current) {
       const fresh = now.filter((r) => !seenReady.current.has(r.key));
       const label = (r) =>
         `${r.goal.title} · ${r.period === "weekly" ? "Weekly" : "Daily"}`;
       // On Home (the Ready card) or in the Journal itself the player can already see it, so no notice.
-      if (["home", "research"].includes(currentPage.current)) {
+      if (!fresh.some(r => r.page) && ["home", "research"].includes(currentPage.current)) {
         /* nothing to announce */
-      } else for (const entry of fresh)
-        notifyLater(label(entry), {
+      } else for (const entry of fresh) {
+        if (entry.page && currentPage.current === entry.page) continue;
+        notifyLater(entry.page ? entry.goal.title : label(entry), {
           title: "Research objective complete",
           species: QUEST_SPECIES[entry.goal.id],
           category: "unlock",
-          action: { page: "research", period: entry.period, goal: entry.goal.id },
-          details: ["Claim your reward in the Journal."],
+          action: { page: entry.page || "research", period: entry.period, goal: entry.goal.id },
+          details: [entry.page === 'goals' ? "Claim your reward in Goals." : entry.page === 'research-points' ? "Claim your reward at Oak’s Lab." : "Claim your reward in the Journal."],
         });
+      }
     }
     seenReady.current = keys;
   }, [p]);
@@ -4645,7 +4648,7 @@ function App() {
             screen={page}
             onLongPress={{ friends: openSettings }}
             live={{ friends: battleInProgress }}
-            badges={{ home: readyGoals(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + (alerts.messages || []).reduce((n,r) => n+r.count,0) }}
+            badges={{ home: readyGoals(p).length + readyLongTermGoals(p).length + readyOakRequests(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + (alerts.messages || []).reduce((n,r) => n+r.count,0) }}
             active={(() => {
               // Which tab a page belongs to. Settings pages keep the tab they were opened from.
               const tabOf = (pg) =>

@@ -1,3 +1,4 @@
+import { useCollectionBox } from "./collection-position";
 import CollectionFilters, {
   useCollectionFilters,
   CollectionEmpty,
@@ -20,7 +21,7 @@ export default function DayCarePicker({
   back,
   onChoose,
 }) {
-  const [box, setBox] = useState(0),
+  const [box, setBox] = useCollectionBox(p),
     [selected, setSelected] = useState(null);
   const filters = useCollectionFilters();
   const slots = storageSlots(p),

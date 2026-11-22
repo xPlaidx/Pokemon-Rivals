@@ -1,3 +1,4 @@
+import { caughtSpeciesBefore } from "../shared/balls.js";
 import { friendBattleSet } from "../shared/friend-battle.js";
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
@@ -1522,8 +1523,8 @@ app.post("/api/catch", (req, res) => {
     species: p.encounter.species,
     level: p.encounter.level,
     method: p.encounter.method,
-    turns: e.battle.turn,
-    caughtBefore: !!p.pokedex?.caught?.includes(String(p.encounter.species).toLowerCase().replace(/[^a-z0-9]/g, "")),
+    turns: Math.max(0, e.battle.turn - 1),
+    caughtBefore: caughtSpeciesBefore(p, p.encounter.species),
   });
   const chance = catchChance(p.encounter.species, wild, ballId, p.encounter.shiny, mult);
   const caught = randomInt(100000) / 100000 < chance;

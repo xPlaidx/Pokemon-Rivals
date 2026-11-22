@@ -7,8 +7,8 @@ import { speciesData } from "./game-data.js";
 export const BALL_FIELDS = { basic: "balls", great: "great", ultra: "ultra", master: "master" };
 export const SPECIAL_BALLS = {
   netball: { name: "Net Ball", text: "Works especially well on Water- and Bug-type Pokémon (x3)." },
-  diveball: { name: "Dive Ball", text: "Works especially well on Pokémon found by Surfing or fishing (x3.5)." },
-  nestball: { name: "Nest Ball", text: "Works better the lower the wild Pokémon's level (up to x3 below Lv. 10)." },
+  diveball: { name: "Dive Ball", text: "Works especially well on Pokémon found by diving, Surfing or fishing (x3.5)." },
+  nestball: { name: "Nest Ball", text: "Works better the lower the wild Pokémon's level (up to x3.9 at Lv. 1)." },
   repeatball: { name: "Repeat Ball", text: "Works especially well on Pokémon you've already caught (x3)." },
   timerball: { name: "Timer Ball", text: "Works better the longer the battle goes on (up to x4 after 30 turns)." },
   luxuryball: { name: "Luxury Ball", text: "A comfortable ball: a Pokémon caught in it grows friendly faster." },
@@ -22,7 +22,7 @@ export function spendBall(p, id) {
   else p.items[id]--;
   recordItemUse(p, id);
 }
-const WATERY = new Set(["surf", "old-rod", "good-rod", "super-rod"]);
+const WATERY = new Set(["dive", "surf", "old-rod", "good-rod", "super-rod"]);
 // The ball's multiplier in tenths. ctx: { species, level, method, turns, caughtBefore }.
 export function ballMultiplier(id, ctx = {}) {
   switch (id) {
@@ -32,7 +32,7 @@ export function ballMultiplier(id, ctx = {}) {
       return 20;
     case "netball":
       return (speciesData(ctx.species)?.types || []).some((t) => t === "Water" || t === "Bug") ? 30 : 10;
-    // Emerald: x3.5 underwater. Kanto has no diving, so here it is Surfing and fishing.
+    // Emerald: x3.5 underwater. Rivals also retains its Surfing/fishing bonus.
     case "diveball":
       return WATERY.has(ctx.method) ? 35 : 10;
     case "nestball":
@@ -45,3 +45,6 @@ export function ballMultiplier(id, ctx = {}) {
       return 10; // Poké, Luxury, Premier
   }
 }
+
+// Pokédex IDs include the sex suffix for Nidoran; use the catalog identity everywhere.
+export const caughtSpeciesBefore = (p, species) => !!p.pokedex?.caught?.includes(speciesData(species)?.id);

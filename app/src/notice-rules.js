@@ -6,7 +6,7 @@ export const TOAST_MS = 2200;
 export const ERROR_MS = 4000;
 export const MAX_CARDS = 2;
 // Pages a notice may take the player to (the tap action is "go:<page>").
-export const NOTICE_PAGES = ["home", "research", "research-points", "collection", "friends", "explore", "pokedex", "eggs"];
+export const NOTICE_PAGES = ["home", "goals", "research", "research-points", "collection", "friends", "explore", "pokedex", "eggs"];
 
 export function noticeTier(options = {}) {
   if (options.tier === "card" || options.tier === "toast") return options.tier;
@@ -38,6 +38,7 @@ export function noticeDestination(action) {
   if (action && typeof action === "object") {
     if (!NOTICE_PAGES.includes(action.page)) return null;
     if (action.page === "friends" && typeof action.friend === "string" && action.friend.length <= 29) return { page: "friends", friend: action.friend };
+    if (action.page === "goals") return { page: "goals", goal: typeof action.goal === "string" ? action.goal : null };
     if (action.page === "research" && ["daily", "weekly"].includes(action.period))
       return { page: action.page, period: action.period, goal: typeof action.goal === "string" ? action.goal : null };
     return { page: action.page };

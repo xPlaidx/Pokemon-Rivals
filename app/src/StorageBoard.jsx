@@ -1,3 +1,4 @@
+import { useCollectionBox } from "./collection-position";
 import CollectionFilters, {
   useCollectionFilters,
   CollectionEmpty,
@@ -22,7 +23,7 @@ export default function StorageBoard({
   busy,
   lockNote,
 }) {
-  const [box, setBox] = useState(0),
+  const [box, setBox] = useCollectionBox(p),
     [dragged, setDragged] = useState(null),
     [over, setOver] = useState(null),
     [editing, setEditing] = useState(false),

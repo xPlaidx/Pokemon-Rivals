@@ -1,3 +1,4 @@
+import { caughtSpeciesBefore } from "../shared/balls.js";
 import { FRIEND_BATTLE_LEVEL, friendBattleSet } from "../shared/friend-battle.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
@@ -721,8 +722,8 @@ export function createGuestClient(
             species: p.encounter.species,
             level: p.encounter.level,
             method: p.encounter.method,
-            turns: entry.battle.turn,
-            caughtBefore: !!p.pokedex?.caught?.includes(String(p.encounter.species).toLowerCase().replace(/[^a-z0-9]/g, "")),
+            turns: Math.max(0, entry.battle.turn - 1),
+            caughtBefore: caughtSpeciesBefore(p, p.encounter.species),
           }),
         );
         const caught = randomInt(100000) / 100000 < chance;

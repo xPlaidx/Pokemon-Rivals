@@ -1216,3 +1216,14 @@ Permanent artifacts in continuation/outputs: Rivals-Version-1.0.22-Beta.ipa, ver
 
 Beta GitHub: https://github.com/xPlaidx/Pokemon-Rivals/releases/tag/v1.0.22-beta.222
 Beta OTA: https://edith.tailfa5a02.ts.net:10000/install/beta
+
+
+## Beta 1.1.1 (224) release preparation, November 22, 2026
+
+Reviewed published Main 1.1.0/223 and Beta 1.0.22/222 and brought Beta forward from Main without rewriting either historical tag. Main 1.1.0 notes now enumerate all changes since Main 1.0.21, including the intervening Beta; updated the published GitHub body and documented same-channel release-note baselines.
+
+Implemented remembered per-trainer Collection box across storage/idle/daycare/research pickers, tappable accessible Ability descriptions, ready Oak requests in Research/Home indicators, ready Field Research in Goals/Home preview/tab indicators, and completion alerts whose Goals destination and exact objective survive notification routing. Idle buttons are disabled/desaturated during any running expedition; progress/recall remain elsewhere.
+
+Audited all 354 move types/categories against @pkmn/sim and pokemon-showdown Gen III. Zero mismatches; Bite correctly remains Dark/Special. User explicitly chose to retain Gen III for now and revisit later. Move detail surfaces explain type-based categories. Capture probability matched independent Emerald integer arithmetic for every catalog species across HP/status/ball boundaries, including unchanged shiny bonus and Master Ball. Preserved idle penalty/balance. Fixed canonical caught IDs for both Nidoran forms (Repeat Ball), underwater Dive Ball bonus and Timer Ball completed-turn counting; corrected Nest Ball description.
+
+Initial full implementation suite: 670 passed. Added the Goals notification-router regression afterward; final committed-snapshot checks and signed release evidence will be recorded in work/release-1.1.1-beta and continuation/outputs. Browser validation only; no Simulator or physical-device runtime claim. Online specialty-ball fixes require the matching manual server package; no backend deployment authorized/performed.
