@@ -1,3 +1,16 @@
+## Version 1.1.2 (225) · Beta · November 22, 2026
+
+- Create private named groups with existing friends, persistent group messages, unread alerts and a confirmed Leave group action.
+- Collection shows a small held-item Poké Ball indicator in the bottom-left corner of Pokémon tiles.
+- Giving an item from Pokémon Details now uses that selected Pokémon directly. Detail-origin consumables and TMs retain the same recipient.
+- TM Research now lists individual Trainer-level requirements and availability. Flamethrower unlocks at Trainer Lv. 34 after TM Research III.
+- Battle shortcut buttons show the item sprite and remaining quantity, with compact layouts in portrait and landscape.
+- Escape Rope is centered at the bottom of idle expedition progress and asks for confirmation before use.
+- Improved EV training with a fixed inner border, clearer candy and EV totals, equal stat tiles, quantity controls and full/empty states.
+- Family EV candy has a distinct round cream design with horizontal stripes matching the Pokémon’s type colors. Rare Candy keeps its separate artwork.
+
+Covers all implemented changes since Beta 1.1.1. Private group messaging requires the matching manual server package. Three-way battles remain a proposal and are not included. No game-server deployment or restart.
+
 ## Version 1.1.1 (224) · Beta · November 22, 2026
 
 - Collection remembers your last-used box across details, navigation and app launches, separately for each trainer.
