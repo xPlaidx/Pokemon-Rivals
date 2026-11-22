@@ -1,3 +1,28 @@
+## Version 1.2.0 (227) · Main · November 22, 2026
+
+- Pokémon Details keeps Previous and Next in the header while you scroll. Collection remembers the last-used box across navigation, launches and reused pickers, separately for each trainer.
+- Tap an Ability once to read its description, with keyboard and screen-reader support. Ability pills now match the other detail pills.
+- Collection shows a small held-item Poké Ball marker in the bottom-left corner of Pokémon tiles.
+- Giving an item from Pokémon Details uses the already-selected Pokémon directly. Detail-origin consumables and TMs retain that recipient; the main Bag still lets you choose.
+- Ready Oak requests mark Research and Home. Ready Field Research marks Goals and Home, appears in the preview and sends a completion alert to the correct objective. Field Research has a left-aligned heading and compact cards.
+- Idle is greyed out while an expedition runs. Escape Rope remains available in progress, centered at the bottom with confirmation before use.
+- Battle shortcuts show only the item sprite and remaining stock with an x prefix, using consistent button sizes in portrait and landscape.
+- EV training has clearer candy and EV totals, a fixed inner border, equal stat tiles, gain previews, quantity controls and full/empty states. Family candy is round and cream-colored with horizontal stripes matching the Pokémon’s types; Rare Candy remains distinct.
+- Create private named friend groups with persistent group messages, unread alerts, notification routing and a confirmed Leave group action.
+- TM Research lists individual Trainer-level requirements and availability. Flamethrower unlocks at Trainer Lv. 34 after TM Research III.
+- All 354 move types and categories were reviewed against both Gen III engines. Gen III type-based categories remain, including Bite as a Dark special attack, with an explanation in move details.
+- Corrected Repeat Ball bonuses for both Nidoran forms, Dive Ball bonuses while diving and Timer Ball completed-turn counting. Capture formulas were reviewed with the intended balance preserved; the Nest Ball description is corrected.
+- Blocked battle switches retain a visible explanation. Trapping, fainted and already-active choices now give clear reasons without changing battle rules.
+- Gym locations show your current regional level cap. Pokédex entries show the EVs earned from defeating each species.
+- Wild battles show an upper-toolbar pill with the active shiny-chain count.
+- Pokémart controls appear in one row: Sort, Filter, Sell and Search. Show all items restores stock hidden by saved filters, and empty-category guidance is clearer. Ultra Ball quantities account for expedition-reserved stock; existing badge and research gates remain.
+- Release confirmation shows Pokémon sprites, family-candy gains and current balances. Batch releases group candies by family and retain shiny warnings.
+- Rod rewards use fishing-rod glyphs, generic reward headings use appropriate gift/research imagery, and rewards without Pokémon EXP omit unrelated level-cap notes.
+- Egg-move indicators use the updated spotted egg glyph throughout moves and details.
+- Bag dropdown headings are hidden while their accessible labels and controls remain.
+
+Covers all changes since Main 1.1.0, including Betas 1.1.1–1.1.3. Promotes the tested 1.1.3 gameplay with a new Main version/build under the channel numbering policy. Matching backend remains a manual deployment; no game server is deployed or restarted. Three-way battles remain a proposal.
+
 ## Version 1.1.3 (226) · Beta · November 22, 2026
 
 - Previous and Next Pokémon controls now stay in the detail header while you scroll through stats and moves.
