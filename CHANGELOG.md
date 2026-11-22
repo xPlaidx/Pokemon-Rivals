@@ -1,3 +1,11 @@
+## Version 1.1.0 (223) · Main · November 21, 2026
+
+- Promotes the verified 1.0.22 Beta gameplay and interface changes to Main.
+- Includes the candy EV grid, Collection item picker, idle catch inspection, remembered Pokémart filtering/sorting and item-use history, staged fishing goals, Day Care egg-rate increase, Friends refinements, egg glyphs/rarity sprites and status/HP repairs.
+- Main versions now increment the middle component; subsequent Betas increment the final component. Native build numbers continue increasing across channels.
+
+No gameplay changes from Beta 1.0.22. The Main marketing version requires a newly signed IPA. Game-server deployment remains manual; the matching Beta 1.0.22 backend also supports this Main release.
+
 ## Version 1.0.22 (222) · Beta · November 21, 2026
 
 - Candy training shows all six EVs, total training, gain previews and quantity buttons. Targeted Bag items open a searchable Collection picker, including boxed Pokémon.

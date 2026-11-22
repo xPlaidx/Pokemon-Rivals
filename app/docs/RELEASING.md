@@ -12,6 +12,10 @@ scripts/release-to-edith.sh --release 0.1.11 --resume DIR   # finish a stopped r
 A real release needs `--release <version>`, and that version must equal `MARKETING_VERSION`. With neither `--dry-run` nor
 `--release` the script refuses to run.
 
+## Version numbering (November 21, 2026)
+
+Beta releases increment the patch component: `x.x.XX`. Main releases increment the minor component: `x.X.xx`, resetting the patch to zero. After Main 1.1.0, the next Betas are 1.1.1 and 1.1.2; the next Main promotion is 1.2.0. Native build numbers increase across both channels. Changing the marketing version requires signing a new IPA, even when promoting unchanged gameplay code. Publish the same resulting IPA to that channel’s GitHub and OTA destinations. Keep backend deployment manual.
+
 ## Before you run it
 
 1. Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` (the build number must beat Edith's live build; the update

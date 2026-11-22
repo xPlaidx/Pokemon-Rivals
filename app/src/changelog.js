@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.1.0", items: [
+    "Main release of the tested Beta update: improved candy training and Collection item picking, idle catch details, remembered Pokémart filters and sorting, staged fishing goals, and refined Friends and egg icons.",
+    "Includes the Day Care egg-rate increase, battle status/HP fix, and clearer expedition messages."
+  ]},
   { version: "1.0.22", items: [
     "Improved candy training with all six EVs visible, gain previews and quantity buttons. Bag items now use a searchable Collection picker.",
     "Inspect individual idle-expedition catches. Escape Rope stays inside expedition details, and ball allowance follows the maximum encounter count.",
