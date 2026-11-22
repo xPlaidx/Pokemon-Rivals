@@ -1700,7 +1700,7 @@ function App() {
                 ? ball ? doCatch(id) : useBattleItem(id, activeBattle.self?.id)
                 : openBattleSettings()}
             >
-              {item ? <><ItemIcon id={id} size={24} /><span className="shortcut-count" aria-hidden="true">{(count || 0).toLocaleString()}</span></> : <span className="shortcut-add" aria-hidden="true">+</span>}
+              {item ? <><ItemIcon id={id} size={24} /><span className="shortcut-count" aria-hidden="true">x{(count || 0).toLocaleString()}</span></> : <span className="shortcut-add" aria-hidden="true">+</span>}
             </button>
           );
         })}

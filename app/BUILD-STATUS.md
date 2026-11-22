@@ -1256,3 +1256,10 @@ This source update includes and preserves the earlier pending private groups, he
 ## Beta 1.1.2 (225) release preparation, November 22, 2026
 
 User explicitly requested signed Beta IPA, GitHub and OTA publication. Live GitHub branches and authenticated OTA verified: Beta 1.1.1/224, Main 1.1.0/223. Release notes cover every pending implemented change since Beta 1.1.1: private friend groups, held-item Collection indicators, detail-origin item targeting, explicit TM levels/Flamethrower, sprite/count shortcuts, centered confirmed idle Rope, EV popup refinements and custom type-striped cream family candy. Three-way battles are excluded as proposal only. Build from the committed clean source, run the full suite and final production-browser checks, verify extracted IPA signature/source/web/profile/structure and independently download both published copies. Backend remains manual. Final evidence will be saved in work/release-1.1.2-beta/ and continuation/outputs.
+
+
+## Consistent Ability and battle shortcut pills, November 22, 2026 (implemented, unreleased)
+
+Corrected the Ability button's internal minimum height so its surrounding fact pill matches Nature and Experience. A transparent 44px minimum pseudo-element hit area preserves easy tap access without enlarging the visible pill; single-tap and keyboard activation remain. Both battle shortcuts now use a consistent 104×44 CSS-pixel footprint in portrait and landscape, with sprite plus x-prefixed tabular stock counts. Portrait keeps the two-column command/shortcut layout and landscape keeps toolbar placement. Existing availability/actions remain unchanged. Updated the existing shortcut browser expectation for x-prefixed counts.
+
+Production web build and diff checks passed. Browser review checks x0/x1/x22/x99/x115/x9,999, identical dimensions and no count/page overflow at 320/393/852 widths, matching Ability/Nature/Experience pill heights and tap/keyboard popup behavior. Evidence: work/pill-sizing/. No native build, GitHub push, OTA publication or backend deployment. Live Beta remains 1.1.2/225 and Main 1.1.0/223. Include this pending source in the next explicitly requested release.
