@@ -2,7 +2,7 @@
 // UI refreshes. Older saves have no count, so existing eggs are not reannounced.
 export function eggReceivedNotice(player, scope, storage, seen) {
   if (!player) return null;
-  const count = player.eggs?.receivedCount || 0;
+  const count = Math.max(0, (player.eggs?.receivedCount || 0) - (player.eggs?.specialReceivedCount || 0));
   const key = `rivals.egg-notice.v1:${scope}:${player.trainerId || player.name}`;
   let previous = seen.get(key) || 0;
   try {

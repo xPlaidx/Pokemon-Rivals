@@ -15,7 +15,7 @@ const ago = (t, now = Date.now()) => {
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 // "1 win, 2 losses" against one opponent; empty until they have battled.
 export const recordText = (r) => (r && r.wins + r.losses > 0 ? `${plural(r.wins, "win")}, ${plural(r.losses, "loss").replace("losss", "losses")}` : "");
-const modeLabel = (mode) => (mode === "rental" ? "Level 50 rentals" : "Owned party");
+const modeLabel = (mode) => (mode === "rental" ? "Level 50 rentals" : "Level 50 · Owned party");
 
 // A trainer's chosen picture in a round frame (falls back to their initial before the picture is known).
 export function FriendAvatar({ name, avatar, size = 40 }) {

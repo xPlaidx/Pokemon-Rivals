@@ -63,7 +63,7 @@ import ItemsNavigation from "./ItemsNavigation";
 import SimulatedFriends from "./SimulatedFriends";
 import { syncAppNotifications, takePendingScreen } from "./app-notifications";
 import { registerPush, unregisterPush, sendTestPush } from "./push";
-import { EggsPanel, DayCare, DayCareButton, EggBadge, HatchPopup, EggRules, SoldPopup } from "./Eggs";
+import { EggsPanel, DayCare, DayCareButton, EggBadge, HatchPopup, SpecialEggPopup, EggRules, SoldPopup } from "./Eggs";
 import {
   ITEMS,
   battleUsable,
@@ -810,6 +810,7 @@ function App() {
     (!activeBattle || activeBattle.ended) &&
     (!p.idleSummary || p.idleSummary.acknowledged);
   const friendBattle = !!currentRoom?.battle;
+  const normalizedFriendBattle = friendBattle || activeBattle?.kind === "simulated-friend";
   const [soldEgg, setSoldEgg] = useState(null);
   function notify(text, error = false) {
     if (currentPage.current === "battle")
@@ -3027,6 +3028,7 @@ function App() {
                   onBlocked={() => setEncounterBlock(true)}
                   player={p}
                   item={pendingGift}
+                  teamOnly={bagReturn === "explore"}
                   busy={busy}
                   blocked={
                     !!p.encounter || (!!activeBattle && !activeBattle.ended)
@@ -3520,8 +3522,8 @@ function App() {
                         onPresentationChange={setPresenting}
                         wildEV={battle?.kind === "wild" && !friendBattle}
                         caughtSpecies={battle?.kind === "wild" ? p.pokedex?.caught || [] : []}
-                        experienceBefore={growth?.before.party || p.party}
-                        experienceAfter={growth?.after.party}
+                        experienceBefore={normalizedFriendBattle ? undefined : growth?.before.party || p.party}
+                        experienceAfter={normalizedFriendBattle ? undefined : growth?.after.party}
                         growthReady={
                           !!growth && (growth.capture || !presenting)
                         }
@@ -4890,6 +4892,18 @@ function App() {
               )
             }
           />
+        )}
+      {p?.eggs?.specialDiscoveries?.[0] &&
+        !p.eggs?.hatched?.length && !p.evolutionEvents?.length &&
+        !changedOpen && !busy && !presenting && !confirm && !detailPanel &&
+        !idleRegion && !idleRecall && !huntSummary &&
+        !rewards.length && !growth && !catchSummary && !moveLearned &&
+        !soldEgg && !setup && !trainerCardOpen &&
+        (!activeBattle || activeBattle.ended) &&
+        (!p.idleSummary || p.idleSummary.acknowledged) && (
+          <SpecialEggPopup busy={busy} onClose={() => run(async () =>
+            setP(await api("eggs/special-seen", { eggId: p.eggs.specialDiscoveries[0].eggId })),
+          )} />
         )}
       {huntSummary && !pendingBattleMoves && !moveLearned && !battleLearnedQueue.length && <HuntSummary session={huntSummary} onContinue={() => {
         saveHuntSession(null);

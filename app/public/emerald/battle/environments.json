@@ -4,6 +4,21 @@
   "notice": "Original Emerald battle environment tiles/maps/palettes. Third-party Pokémon IP.",
   "inputs": [
     {
+      "path": "graphics/battle_environment/tall_grass/tiles.png",
+      "sha256": "51718058919d02c824f8f4cba9587bb083e8f5306e935cb8450202c2c764f104",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/tall_grass/tiles.png"
+    },
+    {
+      "path": "graphics/battle_environment/tall_grass/palette.pal",
+      "sha256": "651a7c2155c1614d1038cb9754d078595ec20752bf7a1f32ace70b1a777c6d2a",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/tall_grass/palette.pal"
+    },
+    {
+      "path": "graphics/battle_environment/tall_grass/map.bin",
+      "sha256": "9998a214d3e803313279070772c3fff6eaa1506b49f9fff3cde6583a7bc2fb60",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/tall_grass/map.bin"
+    },
+    {
       "path": "graphics/battle_environment/water/tiles.png",
       "sha256": "c8ab099dbe18c0217ef97404f24e63d589e4634438291f5a88ef8b9ee2b8b477",
       "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_environment/water/tiles.png"
@@ -96,6 +111,12 @@
   ],
   "outputs": [
     {
+      "path": "emerald/battle/tall-grass.png",
+      "sha256": "43f3c2ffe29bee6d2b0e4ba03414796957e03ac188ac3cb5a1258716e0f2976d",
+      "width": 256,
+      "height": 512
+    },
+    {
       "path": "emerald/battle/water.png",
       "sha256": "3ebd6b5433d98654e0f90b8c2e8dd1adebf64f0da9347f4fb08602986390d43d",
       "width": 256,
@@ -115,13 +136,13 @@
     },
     {
       "path": "emerald/battle/sand.png",
-      "sha256": "56f4ca2b09af497b151886848b1761ebde997ef6632a4fb37e30565760e07778",
+      "sha256": "f1b486dc89722611a2710f45715bd4169fa118e37a8dc626cfe0a8331b6457c2",
       "width": 256,
       "height": 512
     },
     {
       "path": "emerald/battle/building.png",
-      "sha256": "10d6963c391d3f45725cd544d644be33647c1023f2945526d23d971b5500ff7a",
+      "sha256": "aee3946a49a78c13a993f70f0d4d108a9fd3317ae7b77b65d8f6b283663934f1",
       "width": 256,
       "height": 512
     },

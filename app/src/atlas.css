@@ -12965,3 +12965,13 @@ html body .oak-lab > .lab-next.has-new-chip { padding-top: 38px; }
 
 .beta-access-form, .beta-access-form label { display: grid; gap: 10px; }
 .beta-access-form input { width: 100%; min-height: 44px; }
+
+/* Custom Special Egg artwork has its own shell and gold/opal palette. */
+.egg-art[data-tier="special"] img { filter: drop-shadow(0 0 5px #edcb7c); }
+.egg-square[data-tier="special"] { border-color: #ddb45e; }
+.special-egg-popup { text-align: center; }
+.special-egg-popup > .egg-art { display: inline-flex; margin: 12px auto; }
+.hx-stage[data-tier="special"] { --hc: #edcb7c; }
+
+.modal-backdrop > .special-egg-popup { width: min(420px, calc(100vw - 32px)); max-width: 420px; }
+.hx-stage[data-tier="special"] .hx-egg img { animation: hx-egg-glow var(--tb) ease-in both; }

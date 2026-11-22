@@ -51,3 +51,20 @@ Remaining verification for implemented features:
 - Physical-device gameplay, swipe-back, long-press without accidental moves, audio/haptic feel, safe areas, foreground lead-party Poké-Pet, portrait/landscape layout, and actual alternate-icon switching still need phone testing. These are validation tasks, not unimplemented UI features.
 
 All other gameplay/UI items from the last long request, including the approved adaptive Home, welcome scene and opening animation, are implemented with production/native Simulator evidence recorded in BUILD-STATUS.md. Build 7 contains them. No automatic reminder was created. Login/hosting must remain paused even when continuing other work tomorrow unless the user explicitly resumes it.
+
+
+## Implemented, awaiting release: Special Eggs, November 21, 2026
+
+Hidden hatch milestones award mystery Special Eggs for missing egg-only families in open regions. Stops after completion and resumes with new-region eligibility. Persistent discovery popup, separate Special art/label and hatch scene, no duplicate pending families, no selling and no Special hatch self-credit. Shared Guest/account support including eggs/special-seen. All 80 targeted checks plus the portrait/small-phone/landscape browser incubation and hatch flow passed. See design/special-eggs.md and BUILD-STATUS.md. No build or publication requested/performed; matching backend required when released. Existing unrelated pending changes remain pending.
+
+November 21 art follow-up, also implemented/unbuilt: Special Egg now has a unique navy/gold/opal sprite with no ivory star, plus matching crack stages, replacing the earlier mint recolor. Final browser asset/layout/incubation/hatch checks passed.
+
+
+## Implemented, awaiting release: friend battle Lv.50, November 21, 2026
+
+Both online and simulated friend teams use isolated Lv.50 battle copies with recalculated stats and their owned moves/training preserved. Saved levels and progression stay unchanged; setup copy and battle HUD use the normalized rule. Four targeted engine/account/Guest/friends tests and real browser battle-level check passed. See work/friend-level-50/ and BUILD-STATUS.md. Matching server release required. No build or publication performed.
+
+
+## Implemented, awaiting release: battle background repair, November 21, 2026
+
+Removed Route 21/shore black lines and indoor black speckles by fixing native indexed palette decoding and palette-bank offset. Only shore and indoor runtime PNGs changed; 25 backdrop reference/render checks, all 192 location/method mappings, 20 move-background hashes and 9 regression tests passed. Includes underwater preloading. See work/battle-background-audit and BUILD-STATUS.md. No build/publication.

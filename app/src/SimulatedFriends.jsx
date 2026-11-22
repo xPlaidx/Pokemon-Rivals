@@ -1,3 +1,4 @@
+import { FRIEND_BATTLE_LEVEL } from "../shared/friend-battle.js";
 import { TEST_TRAINER } from "../shared/friend-activity.js";
 import React, { useState } from "react";
 import { Sprite, Icon } from "./art";
@@ -64,7 +65,7 @@ export default function SimulatedFriends({
       {rival && (
         <section className="panel simulated-invite">
           <h2>Battle {rival.name}</h2>
-          <p className="small muted">Your first three Pokémon face a rival team at a similar level.</p>
+          <p className="small muted">Your first three Pokémon face a rival team. Both teams battle at Lv. {FRIEND_BATTLE_LEVEL}.</p>
           <div className="button-row">
             <button className="btn secondary" onClick={() => setRival(null)}>
               Cancel

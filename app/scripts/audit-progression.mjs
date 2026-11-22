@@ -8,7 +8,7 @@ import { catalog, speciesData, evolutionLive } from "../shared/game-data.js";
 import { regionalDex } from "../shared/region-progress.js";
 import { rewardEggSpecies } from "../shared/eggs.js";
 import { legendaryQuestsFor } from "../shared/research-quests.js";
-import { GIFTS, giftsAt } from "../shared/gifts.js";
+import { GIFTS } from "../shared/gifts.js";
 import { speciesAvailable } from "../shared/species-availability.js";
 import { AREA_PROGRESSION } from "../shared/area-progression.js";
 const root = resolve(process.argv[2] || ".");
@@ -85,7 +85,8 @@ for (const [i,region] of ["kanto","johto","hoenn"].entries()) {
   const add=(species,path)=>{const s=speciesData(species);if(!s)return;if(!paths.has(s.id))paths.set(s.id,[]);if(!paths.get(s.id).includes(path))paths.get(s.id).push(path);};
   for(const r of regions)for(const area of areasOf(r)){
     for(const table of area.tables)for(const slot of table.slots)add(slot.species,`wild: ${r}/${area.id}/${table.method}${table.requiresChampion?" (post-Champion)":""}`);
-    for(const gift of giftsAt(p,area.id))add(gift.species,`gift: ${gift.area} Lv. ${gift.level}`);
+    // Unclaimed gifts are obtainable too; giftsAt intentionally hides them in the UI.
+    for(const gift of GIFTS.filter(g=>g.area===area.id))add(gift.species,`gift: ${gift.area} Lv. ${gift.level}`);
   }
   for(const tier of ["common","uncommon","rare","legendary"])for(const species of rewardEggSpecies(p,tier))add(species,`reward egg: ${tier}`);
   for(const quest of legendaryQuestsFor(p))add(quest.species,`research: ${quest.region||"kanto"}/${quest.id}${quest.eventOnly?" (Rivals event adaptation)":""}`);

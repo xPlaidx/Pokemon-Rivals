@@ -12,11 +12,12 @@ import { stampRegion } from "./caught-region.js";
 // need to be in your team to hatch.
 import { catalog, speciesData, evolutionLive } from "./game-data.js";
 import eggGroups from "./data/egg-groups.json" with { type: "json" };
-import { regionOpen } from "./region-content.js";
+import { regionOpen, openRegionsOf } from "./region-content.js";
+import { GIFTS } from "./gifts.js";
 import { speciesAvailable, isHoennNative } from "./species-availability.js";
 import { noteHoennHatch } from "./hoenn-journal.js";
 import { noteBabyHatched } from "./johto-journal.js";
-import { tablesFor } from "./expeditions.js";
+import { tablesFor, areasOf } from "./expeditions.js";
 import { randomTraits } from "./individuals.js";
 import { registerDex } from "./trainer-progress.js";
 import { projectReady } from "./items.js";
@@ -202,6 +203,59 @@ export const rewardEggSpecies = (p, tier) =>
       !(regionOpen(p, "hoenn") && ["Marill", "Wobbuffet"].includes(n)),
   );
 
+export const eggLabel = egg => egg.special ? "Special" : TIERS[egg.tier].label;
+const specialFamilies = new Map();
+for (const s of all) {
+  const root = baseSpeciesOf(s.name);
+  if (!specialFamilies.has(root)) specialFamilies.set(root, []);
+  specialFamilies.get(root).push(s);
+}
+const wildFamilyCache = new Map();
+const wildFamilies = region => {
+  const areas = areasOf(region), cached = wildFamilyCache.get(region);
+  if (cached?.areas === areas) return cached.families;
+  const families = new Set(areas.flatMap(a => a.tables.flatMap(t => t.slots.map(s => baseSpeciesOf(s.species)))));
+  wildFamilyCache.set(region, { areas, families });
+  return families;
+};
+// Only families without a wild or gift route in the player's open regions need
+// this guarantee. Permanent caught entries survive release and evolution.
+export function specialEggSpecies(p, { includeReserved = false } = {}) {
+  const open = openRegionsOf(p);
+  const direct = new Set(open.flatMap(r => [...wildFamilies(r)]));
+  for (const gift of GIFTS) if (open.some(r => areasOf(r).some(a => a.id === gift.area))) direct.add(baseSpeciesOf(gift.species));
+  const caught = new Set([...(p.pokedex?.caught || []), ...(p.party || []).map(c => speciesData(c.species)?.id)]);
+  const reserved = new Set(includeReserved ? [] : (p.eggs?.list || []).filter(e => e.special).map(e => baseSpeciesOf(e.species)));
+  const eligible = new Set(["common", "uncommon", "rare"].flatMap(t => rewardEggSpecies(p, t)));
+  return BASE_SPECIES.filter(base => {
+    const root = baseSpeciesOf(base);
+    if (!eligible.has(base) || direct.has(root) || reserved.has(root)) return false;
+    const family = (specialFamilies.get(root) || []).filter(s => speciesAvailable(p, s.name));
+    // The Hitmon branches need separate Tyrogue opportunities until each is
+    // registered. A single Tyrogue or Hitmonlee must not exclude Hitmonchan.
+    if (base === "Tyrogue") return family.some(s => s.name !== base && !caught.has(s.id));
+    return !family.some(s => caught.has(s.id));
+  });
+}
+
+function specialEggAfterHatch(p, egg, now) {
+  const state = p.eggs;
+  if (!specialEggSpecies(p, { includeReserved: true }).length) {
+    state.specialHatchProgress = 0;
+    return;
+  }
+  if (egg.special) return;
+  state.specialHatchProgress = Math.min(10, state.specialHatchProgress + 1);
+  if (state.specialHatchProgress < 10) return;
+  const pool = specialEggSpecies(p);
+  if (!pool.length) return; // Already-promised families cannot be awarded twice.
+  const special = addEgg(p, { species: pool[randomInt(pool.length)], exactSpecies: true, tier: "rare", source: "special", now });
+  special.special = true;
+  state.specialReceivedCount = (state.specialReceivedCount || 0) + 1;
+  state.specialDiscoveries.push({ eggId: special.id });
+  state.specialHatchProgress = 0;
+}
+
 export const LEGENDARY_EGG_SPECIES = ["Articuno","Zapdos","Moltres","Mewtwo","Mew","Raikou","Entei","Suicune","Lugia","Ho-Oh","Celebi","Regirock","Regice","Registeel","Latias","Latios","Kyogre","Groudon","Rayquaza","Jirachi","Deoxys"];
 export const caughtLegendaryEggSpecies = p => LEGENDARY_EGG_SPECIES.filter(n => speciesAvailable(p,n) && (p.pokedex?.caught || []).includes(speciesData(n)?.id));
 const poolFor = (p,tier) => tier === "legendary" ? [...rewardEggSpecies(p,tier), ...caughtLegendaryEggSpecies(p)] : rewardEggSpecies(p,tier);
@@ -213,6 +267,9 @@ export function ensureEggState(p) {
   p.eggs.breed ??= {};
   p.eggs.hatched ??= [];
   p.eggs.counter ??= 0;
+  // Existing saves start this new feature from zero, without a retroactive flood.
+  p.eggs.specialHatchProgress ??= 0;
+  p.eggs.specialDiscoveries ??= [];
   // Each egg in an incubator keeps its own slot (0 is the first incubator), so placing an egg in the
   // second one leaves the first empty. Older saves get slots in their list order.
   const taken = new Set();
@@ -429,6 +486,7 @@ export function sellEgg(p, id) {
   const state = ensureEggState(p),
     egg = state.list.find((e) => e.id === id);
   if (!egg) throw Error("Egg not found.");
+  if (egg.special) throw Error("Special Eggs must be hatched and cannot be sold.");
   const points = SELL_VALUE[egg.tier];
   state.list = state.list.filter((e) => e.id !== id);
   p.research = (p.research || 0) + points;
@@ -441,8 +499,18 @@ export const eggMovesOf = (species) =>
     .filter((e) => e.methods.includes("egg") && !e.methods.includes("level"))
     .map((e) => e.move);
 export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
-  const state = ensureEggState(p),
-    t = TIERS[egg.tier],
+  const state = ensureEggState(p);
+  if (!state.list.some(e => e.id === egg.id)) throw Error("Egg not found.");
+  // If another reward supplied this family while the egg waited, prefer a
+  // different missing family. A fully completed pool keeps the promised egg.
+  if (egg.special) {
+    const missing = specialEggSpecies(p, { includeReserved: true });
+    if (!missing.includes(egg.species)) {
+      const alternatives = specialEggSpecies(p);
+      if (alternatives.length) egg.species = alternatives[randomInt(alternatives.length)];
+    }
+  }
+  const t = TIERS[egg.tier],
     species = egg.species,
     traits = randomTraits(species, randomInt);
   if (egg.nature) traits.nature = egg.nature;
@@ -496,9 +564,11 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
     species,
     shiny: mon.shiny,
     tier: egg.tier,
+    special: !!egg.special,
     eggMoves: picks.map((m) => catalog.moves[m]?.name || m),
     at: now,
   });
+  specialEggAfterHatch(p, egg, now);
   return mon;
 }
 
@@ -801,4 +871,8 @@ export function ensureEggs(p, now = Date.now()) {
 export const dismissHatch = (p, eventId) => {
   const state = ensureEggState(p);
   state.hatched = state.hatched.filter((h) => h.eventId !== eventId);
+};
+export const dismissSpecialEgg = (p, eggId) => {
+  const state = ensureEggState(p);
+  state.specialDiscoveries = state.specialDiscoveries.filter(e => e.eggId !== eggId);
 };

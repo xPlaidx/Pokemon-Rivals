@@ -2,6 +2,12 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.21", items: [
+    "Special Eggs can now appear as you hatch eggs, helping you discover missing Pokémon families from your unlocked regions. They have a unique navy-and-gold design and a surprise discovery popup.",
+    "Friend battles now scale both teams to Lv. 50, including the simulated Test Trainer. Your Pokémon keep their saved levels, moves and training.",
+    "Fixed black stripes on shore battle backgrounds, including Route 21, and stray black pixels indoors. Reviewed every regional battle backdrop.",
+    "Fixed item selection from Expeditions so both consumables and held items consistently target your active party."
+  ]},
   { version: "1.0.20", items: [
     "Releasing Pokémon from a box now gives 2 evolution-family candies each. Oak's Pokémon Research release is removed from the Research page.",
     "Items opened from the explore or battle screen only list your active team as targets."

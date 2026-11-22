@@ -5,6 +5,16 @@
 
 Beta build. Online accounts need the matching backend on Edith for the release candies.
 
+## Version 1.0.21 (221) · Beta · November 21, 2026
+
+- Special Eggs help discover missing Pokémon families in unlocked regions, with hidden hatch milestones, a saved discovery popup and duplicate-family protection. Their new navy-and-gold artwork has matching crack stages.
+- Friend battles scale every Pokémon to Lv.50 with recalculated stats while preserving owned moves and training. Saved levels and XP stay unchanged.
+- Fixed Route 21/shore battle stripes and indoor black pixels; audited all regional backgrounds.
+- Fixed Expedition-origin item targeting for consumables and held items.
+- Includes species availability and terrain-source audit tools and references.
+
+Matching backend required for online Special Eggs and level-50 friend battles. App-only publication; game server deployment remains manual.
+
 ## Version 1.0.19 (November 21, 2026)
 
 - Hold an Ability on Pokémon Details to read what it does in a small popup.

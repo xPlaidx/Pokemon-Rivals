@@ -1,3 +1,4 @@
+import { friendBattleSet } from "../shared/friend-battle.js";
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
@@ -18,7 +19,7 @@ import {
 } from "../shared/condition.js";
 import { catalog } from "../shared/game-data.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
-import { ensureEggs, incubateEgg, removeEgg, dismissHatch, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg } from "../shared/eggs.js";
+import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg } from "../shared/eggs.js";
 import {
   manageMoves,
   normalizeGrowth,
@@ -981,6 +982,7 @@ for (const path of [
   "daycare/withdraw",
   "daycare/collect",
   "eggs/seen",
+  "eggs/special-seen",
   "eggs/sell",
   "pokemon/moves",
   "pokemon/evolution-seen",
@@ -1019,6 +1021,7 @@ for (const path of [
       else if (path === "daycare/withdraw") withdrawDaycare(p, req.body.id);
       else if (path === "daycare/collect") collectDaycareEgg(p, req.body.pair);
       else if (path === "eggs/seen") dismissHatch(p, req.body.eventId);
+      else if (path === "eggs/special-seen") dismissSpecialEgg(p, req.body.eggId);
       else if (path === "eggs/sell") sellEgg(p, req.body.id);
       else if (path === "oak/claim") claimOakRequest(p, req.body.id);
       else if (path === "oak/skip") skipOakRequest(p, req.body.id);
@@ -1724,7 +1727,7 @@ app.post("/api/rooms/:id/accept", (req, res) => {
             return (chosen.length ? chosen : team.slice(0, 3)).map((c) => set(c));
           })(),
     );
-    r.battle = createBattle(r.names, teams);
+    r.battle = createBattle(r.names, teams.map(team => team.map(friendBattleSet)));
   }
   res.json(roomData(r, name));
 });

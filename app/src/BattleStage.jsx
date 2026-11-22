@@ -46,7 +46,7 @@ const warmed = [];
 function warmBattleAssets() {
   const base = import.meta.env.BASE_URL + "emerald/";
   const files = [
-    ...["tall-grass", "building", "cave", "rock", "sand", "water"].map(
+    ...["tall-grass", "building", "cave", "rock", "sand", "water", "underwater"].map(
       (name) => `battle/${name}.png`,
     ),
     "avatars/red-sendout.png",

@@ -1,3 +1,4 @@
+import { readIndexedPNG } from "./lib/indexed-png.mjs";
 /** Import original Emerald graphics; render indexed GBA tiles with their original palettes. */
 import { PNG } from "pngjs";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
@@ -37,56 +38,9 @@ async function palette(path) {
     .map((l) => l.trim().split(/\s+/).map(Number));
 }
 async function indexed(path) {
-  const bytes = await input(path),
-    png = PNG.sync.read(bytes);
-  let offset = 8,
-    colors = [];
-  while (offset < bytes.length) {
-    const length = bytes.readUInt32BE(offset),
-      type = bytes.toString("ascii", offset + 4, offset + 8);
-    if (type === "PLTE") {
-      for (let i = 0; i < length; i += 3)
-        colors.push([...bytes.subarray(offset + 8 + i, offset + 11 + i)]);
-    }
-    offset += length + 12;
-  }
-  if (!colors.length) throw Error("No indexed palette: " + path);
-  const table = new Map(colors.map((c, i) => [c.join(","), i]));
-  const indices = new Uint8Array(png.width * png.height);
-  for (let i = 0; i < indices.length; i++) {
-    const key = [
-      png.data[i * 4],
-      png.data[i * 4 + 1],
-      png.data[i * 4 + 2],
-    ].join(",");
-    if (!table.has(key)) throw Error("Invalid palette index");
-    indices[i] = table.get(key);
-  }
-  const result = { width: png.width, height: png.height, indices };
-  if (path === "data/tilesets/primary/general/tiles.png") {
-    for (const [name, start, count] of [
-      ["flower", 508, 4],
-      ["water", 432, 30],
-      ["sand_water_edge", 464, 10],
-      ["waterfall", 496, 6],
-      ["land_water_edge", 480, 10],
-    ]) {
-      const anim = await indexed(
-        `data/tilesets/primary/general/anim/${name}/0.png`,
-      );
-      for (let tile = 0; tile < count; tile++)
-        for (let y = 0; y < 8; y++)
-          for (let x = 0; x < 8; x++) {
-            const sx = (tile % (anim.width / 8)) * 8 + x,
-              sy = Math.floor(tile / (anim.width / 8)) * 8 + y,
-              dx = ((start + tile) % (png.width / 8)) * 8 + x,
-              dy = Math.floor((start + tile) / (png.width / 8)) * 8 + y;
-            indices[dy * png.width + dx] = anim.indices[sy * anim.width + sx];
-          }
-    }
-  }
-  return result;
+  return readIndexedPNG(await input(path));
 }
+
 function colorPixel(png, x, y, c, alpha = 255) {
   const i = (y * png.width + x) * 4;
   png.data[i] = c[0];
@@ -124,22 +78,15 @@ async function renderSprite(
 }
 if (commit !== "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881")
   throw Error("Unexpected source revision");
-for (const name of ["water", "cave", "rock", "sand", "building", "underwater"]) {
+for (const name of ["tall_grass", "water", "cave", "rock", "sand", "building", "underwater"]) {
   // Decode the original 32x64-tile Emerald battle background with its original palette.
   const terrain = `graphics/battle_environment/${name}`,
     atlas = await indexed(terrain + "/tiles.png"),
     pal = await palette(terrain + "/palette.pal"),
     tilemap = await input(terrain + "/map.bin");
   const battle = new PNG({ width: 256, height: 512 });
-  const banks = [
-    ...new Set(
-      Array.from(
-        { length: tilemap.length / 2 },
-        (_, i) => tilemap.readUInt16LE(i * 2) >>> 12,
-      ),
-    ),
-  ];
-  const first = Math.min(...banks);
+  // Terrain palettes are loaded at BG_PLTT_ID(2); ignore unused bank-zero padding.
+const first = 2;
   for (let i = 0; i < tilemap.length / 2; i++) {
     const word = tilemap.readUInt16LE(i * 2),
       tile = word & 1023,

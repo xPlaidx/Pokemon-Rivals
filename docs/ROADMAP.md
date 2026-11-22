@@ -9,7 +9,7 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Planned
 
-- **Hoenn follow-ups.** Double battles, including Tate/Liza, and event-only Jirachi/Deoxys encounters remain deferred. Current Hoenn battles use Rivals singles.
+- **Hoenn follow-ups.** Double battles, including Tate/Liza, remain deferred. Jirachi/Deoxys research is already implemented. Current Hoenn battles use Rivals singles.
 - **More Kanto story and quests.** More goals and counters, and more legendary research.
 - **Sturdier saves.** Move the on-device save out of web storage into a native file, and optionally upload daily backups for signed-in players.
 - **More polish.** Further animation, sound and art passes, including the Pokémon send-out and battle introduction.

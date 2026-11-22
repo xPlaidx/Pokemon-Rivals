@@ -1,3 +1,4 @@
+import { readIndexedPNG } from "./lib/indexed-png.mjs";
 /** Import original Emerald graphics; render indexed GBA tiles with their original palettes. */
 import { PNG } from "pngjs";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
@@ -327,19 +328,12 @@ await save(
 );
 // Decode the original 32x64-tile Emerald battle background with its original palette.
 const terrain = "graphics/battle_environment/tall_grass",
-  atlas = await indexed(terrain + "/tiles.png"),
+  atlas = readIndexedPNG(await input(terrain + "/tiles.png")),
   pal = await palette(terrain + "/palette.pal"),
   tilemap = await input(terrain + "/map.bin");
 const battle = new PNG({ width: 256, height: 512 });
-const banks = [
-  ...new Set(
-    Array.from(
-      { length: tilemap.length / 2 },
-      (_, i) => tilemap.readUInt16LE(i * 2) >>> 12,
-    ),
-  ),
-];
-const first = Math.min(...banks);
+// Terrain palettes are loaded at BG_PLTT_ID(2); ignore unused bank-zero padding.
+const first = 2;
 for (let i = 0; i < tilemap.length / 2; i++) {
   const word = tilemap.readUInt16LE(i * 2),
     tile = word & 1023,

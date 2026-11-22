@@ -5,13 +5,15 @@ import { SwipePage } from "./ui";
 import { Celebrate } from "./premium";
 import { cue, playEggKnock, playEggCrack, playHatchBurst } from "./polish";
 import { hapticPattern } from "./polish";
-import { TIERS, SELL_VALUE, eggStatus, incubatorSlots, breedSpecies, baseSpeciesOf, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
+import { TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, breedSpecies, baseSpeciesOf, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { EggMoveMark } from "./MoveManager";
 
 // Each rarity has its own colour, body and spots.
+const visualTier = egg => egg.special ? "special" : egg.tier;
 export const EGG_COLORS = {
+  special: { body: "#212747", edge: "#ddb45e", spot: "#86d9ee", glow: "#edcb7c" },
   common: { body: "#f1ead2", edge: "#cdbf9a", spot: "#a9c98b", glow: "#cdbf9a" },
   uncommon: { body: "#a9d6ff", edge: "#5e9fe0", spot: "#3f7fcc", glow: "#6fb4ff" },
   rare: { body: "#d3b3ff", edge: "#9a6fe0", spot: "#7b4fc4", glow: "#b48cff" },
@@ -20,10 +22,12 @@ export const EGG_COLORS = {
 // The Emerald cartridge egg, tinted by rarity (see .egg-art img in atlas.css).
 // Cracks appear as it nears hatching.
 const EGG_BASE = `${import.meta.env.BASE_URL}emerald/eggs/`;
+const SPECIAL_EGG_BASE = `${import.meta.env.BASE_URL}art/special-eggs/`;
 export function EggArt({ tier = "common", size = 72, hatching = false, level = 0 }) {
   const base = hatching ? "tall-egg-crack-3" : level >= 4 ? "tall-egg-crack-2" : level >= 3 ? "tall-egg-crack-1" : "tall-egg";
-  // Only the spots change colour with rarity; the shell stays the same.
+  // Ordinary eggs retain their cartridge shell. Special Eggs use custom artwork.
   const frame = ["uncommon", "rare", "legendary"].includes(tier) ? `${base}-${tier}` : base;
+  const src = tier === "special" ? `${SPECIAL_EGG_BASE}${base}.png` : `${EGG_BASE}${frame}.png`;
   return (
     <span
       className={`egg-art${hatching ? " hatching" : ""}`}
@@ -32,7 +36,7 @@ export function EggArt({ tier = "common", size = 72, hatching = false, level = 0
       style={{ width: size, height: size }}
       aria-hidden="true"
     >
-      <img src={`${EGG_BASE}${frame}.png`} alt="" draggable="false" />
+      <img src={src} alt="" draggable="false" />
     </span>
   );
 }
@@ -119,8 +123,8 @@ export function IncubatorArt({ egg = null, size = 96, level = 0, progress = 0, g
         <rect x="40" y="2" width="16" height="6" rx="3" className="inc-base" />
       </svg>
       {filled && (
-        <span className="incubator-egg" data-tier={egg.tier}>
-          <EggArt tier={egg.tier} size={Math.round(size * 0.46)} level={level} />
+        <span className="incubator-egg" data-tier={visualTier(egg)}>
+          <EggArt tier={visualTier(egg)} size={Math.round(size * 0.46)} level={level} />
         </span>
       )}
     </span>
@@ -164,7 +168,7 @@ export const eggLevel = (s) => (s.ready ? 4 : s.progress >= 0.75 ? 3 : s.progres
 export function EggBadge({ player: p, onOpen }) {
   // The badge is for eggs still waiting (not yet in an incubator); eggs that are incubating show in the incubators.
   const waiting = (p?.eggs?.list || []).filter((e) => e.since == null),
-    top = waiting[0] || null;
+    top = waiting.find(e => e.special) || waiting[0] || null;
   return (
     <button
       type="button"
@@ -174,7 +178,7 @@ export function EggBadge({ player: p, onOpen }) {
       aria-label={top ? `Eggs waiting: ${waiting.length}` : "Eggs"}
       onClick={onOpen}
     >
-      <EggArt tier={top?.tier || "common"} size={22} level={0} />
+      <EggArt tier={top ? visualTier(top) : "common"} size={22} level={0} />
       {waiting.length > 0 && <span className="egg-badge-count">{waiting.length}</span>}
     </button>
   );
@@ -194,7 +198,7 @@ function WaitingCard({ egg, busy, onOpen, drag, dragging, over }) {
     <button
       type="button"
       className="egg-square"
-      data-tier={egg.tier}
+      data-tier={visualTier(egg)}
       data-gesture-lock="true"
       data-drop={`card:${egg.id}`}
       data-over={over}
@@ -202,11 +206,11 @@ function WaitingCard({ egg, busy, onOpen, drag, dragging, over }) {
       disabled={busy}
       onClick={() => onOpen(egg)}
       onPointerDown={drag}
-      aria-label={`${TIERS[egg.tier].label} egg, ${pct}% hatched`}
+      aria-label={`${eggLabel(egg)} egg, ${pct}% hatched`}
     >
-      <EggArt tier={egg.tier} size={40} />
+      <EggArt tier={visualTier(egg)} size={40} />
       <span className="egg-square-info">
-        <strong>{TIERS[egg.tier].label}</strong>
+        <strong>{eggLabel(egg)}</strong>
         <small>{pct}% hatched</small>
         <span className="egg-square-bar">
           <i style={{ width: `${pct}%` }} />
@@ -546,7 +550,7 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
               key={egg?.id || `free-${i}`}
               data-filled={!!egg}
               aria-pressed={sel === i}
-              aria-label={`Incubator ${i + 1}: ${egg ? `${TIERS[egg.tier].label} egg` : "empty"}`}
+              aria-label={`Incubator ${i + 1}: ${egg ? `${eggLabel(egg)} egg` : "empty"}`}
               data-gesture-lock={egg ? "true" : undefined}
               data-drop={`slot:${i}`}
               data-over={drag?.over === `slot:${i}`}
@@ -559,7 +563,7 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
               }}
             >
               <IncubatorArt key={egg?.id || 'none'} egg={egg} shiny={i === shinySlotIndex(p)} size={92} level={egg ? eggLevel(eggStatus(egg, now, eggSpeedFor(p, egg))) : 0} progress={egg ? eggStatus(egg, now, eggSpeedFor(p, egg)).progress : 0} grade={grade} />
-              <small>{egg ? TIERS[egg.tier].label : i === shinySlotIndex(p) ? "Shiny" : "Empty"}</small>
+              <small>{egg ? eggLabel(egg) : i === shinySlotIndex(p) ? "Shiny" : "Empty"}</small>
             </button>
           );
         })}
@@ -599,9 +603,9 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
                           else await onIncubate(w.id, sel);
                         }}
                       >
-                        <EggArt tier={w.tier} size={40} />
+                        <EggArt tier={visualTier(w)} size={40} />
                         <span>
-                          <strong>{TIERS[w.tier].label}</strong>
+                          <strong>{eggLabel(w)}</strong>
                           <small>{hatchedText(w, now)}</small>
                         </span>
                       </button>
@@ -619,9 +623,9 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
                   return (
                     <>
                       <div className="incubator-detail-head">
-                        <EggArt tier={egg.tier} size={44} level={eggLevel(st)} />
+                        <EggArt tier={visualTier(egg)} size={44} level={eggLevel(st)} />
                         <div className="egg-info">
-                          <strong>{TIERS[egg.tier].label}</strong>
+                          <strong>{eggLabel(egg)}</strong>
                           <small>{hatchedText(egg, now, eggSpeedFor(p, egg))}</small>
                         </div>
                       </div>
@@ -681,7 +685,7 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
       </div>
       {drag && (
         <div className="egg-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden="true">
-          <EggArt tier={drag.egg.tier} size={56} />
+          <EggArt tier={visualTier(drag.egg)} size={56} />
         </div>
       )}
       {picked && (() => {
@@ -691,14 +695,14 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
         const close = () => setPicked(null);
         return (
           <div className="modal-backdrop incubator-sheet-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>
-            <SwipeSheet className="panel modal incubator-sheet" onClose={close} role="dialog" aria-modal="true" aria-label={`${TIERS[egg.tier].label} egg`}>
+            <SwipeSheet className="panel modal incubator-sheet" onClose={close} role="dialog" aria-modal="true" aria-label={`${eggLabel(egg)} egg`}>
 <button type="button" className="icon-button egg-sheet-x" onClick={close} aria-label="Close">
 <Icon name="close" />
 </button>
               <div className="incubator-detail-head">
-                <EggArt tier={egg.tier} size={44} />
+                <EggArt tier={visualTier(egg)} size={44} />
                 <div className="egg-info">
-                  <strong>{TIERS[egg.tier].label}</strong>
+                  <strong>{eggLabel(egg)}</strong>
                   <small>{hatchedText(egg, now)}</small>
                 </div>
               </div>
@@ -719,7 +723,7 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
                 >
                   Incubate
                 </button>
-                <button
+                {!egg.special && <button
                   type="button"
                   className="btn danger egg-sell"
                   disabled={busy}
@@ -729,7 +733,7 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
                   }}
                 >
                   Sell
-                </button>
+                </button>}
               </div>
             </SwipeSheet>
           </div>
@@ -739,7 +743,7 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
         <div className="modal-backdrop incubator-sheet-backdrop" onClick={(e) => e.target === e.currentTarget && setIncoming(null)}>
           <SwipeSheet className="panel modal incubator-sheet" onClose={() => setIncoming(null)} role="dialog" aria-modal="true" aria-label="Swap with which egg">
             <h3>Swap with which egg?</h3>
-            <p className="muted">Your incubators are full. Choose the egg to take out for your {TIERS[incoming.tier].label.toLowerCase()} egg.</p>
+            <p className="muted">Your incubators are full. Choose the egg to take out for your {eggLabel(incoming).toLowerCase()} egg.</p>
             <div className="egg-pick-list">
               {inside.map((w) => (
                 <button
@@ -753,9 +757,9 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
                     await onSwap(next.id, w.id);
                   }}
                 >
-                  <EggArt tier={w.tier} size={36} />
+                  <EggArt tier={visualTier(w)} size={36} />
                   <span>
-                    <strong>{TIERS[w.tier].label}</strong>
+                    <strong>{eggLabel(w)}</strong>
                     <small>{Math.round(eggStatus(w, now, eggSpeedFor(p, w)).progress * 100)}% hatched</small>
                   </span>
                 </button>
@@ -772,8 +776,8 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
       {confirming && (
         <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setConfirming(null)}>
           <div className="panel modal egg-sell-popup" role="dialog" aria-modal="true" aria-labelledby="sell-title">
-            <EggArt tier={confirming.tier} size={56} />
-            <h2 id="sell-title">Sell this {TIERS[confirming.tier].label.toLowerCase()} egg?</h2>
+            <EggArt tier={visualTier(confirming)} size={56} />
+            <h2 id="sell-title">Sell this {eggLabel(confirming).toLowerCase()} egg?</h2>
             <p className="muted">
               Professor Oak pays {SELL_VALUE[confirming.tier]} research points for it. You can't get it back.
             </p>
@@ -805,10 +809,10 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
 // halves, a bloom of light and a ring, and the Pokémon appears from a white silhouette. Rarer eggs take longer
 // and gather more light. `burst` is when the shell breaks, in seconds.
 const HATCH_TIMING = { common: 3.1, uncommon: 3.5, rare: 4.1, legendary: 5.0 };
-const HATCH_COLORS = { common: "#f1e6c0", uncommon: "#7ec8ff", rare: "#c58cff", legendary: "#ffd45e" };
+const HATCH_COLORS = { special: "#edcb7c", common: "#f1e6c0", uncommon: "#7ec8ff", rare: "#c58cff", legendary: "#ffd45e" };
 // Light gathering into the egg: [angle, distance, delay as a share of the build-up, size].
 const GATHER = Array.from({ length: 22 }, (_, i) => ({ a: (i * 137.5) % 360, r: 96 + ((i * 31) % 56), d: ((i * 17) % 60) / 100 + 0.18, s: 3 + (i % 3) }));
-const GATHER_COUNT = { common: 0, uncommon: 8, rare: 16, legendary: 22 };
+const GATHER_COUNT = { special: 16, common: 0, uncommon: 8, rare: 16, legendary: 22 };
 // Shell shards thrown out when it breaks: [x, peak height, fall, turn, delay].
 const SHARDS = Array.from({ length: 24 }, (_, i) => ({ x: ((i % 12) - 5.5) * 24 + (i < 12 ? -6 : 8), up: 60 + ((i * 37) % 90), turn: 200 + ((i * 53) % 320), w: 7 + (i % 4) * 3, d: (i % 5) * 0.025, spot: i % 3 === 0 }));
 // Sparkles that drift up around the Pokémon once it has appeared (rarer eggs only).
@@ -817,8 +821,8 @@ const SHINY_STARS = Array.from({ length: 20 }, (_, i) => ({ a: i * 18 + (i % 2) 
 const SPARKLES = Array.from({ length: 12 }, (_, i) => ({ x: ((i * 47) % 200) - 100, y: ((i * 29) % 90) - 20, d: (i % 6) * 0.22, s: 7 + (i % 3) * 4 }));
 const moveByName = (name) => Object.values(catalog.moves).find((m) => m.name === name);
 export function HatchPopup({ event, onClose }) {
-  const tier = event.tier || "common";
-  const tb = HATCH_TIMING[tier] || HATCH_TIMING.common;
+  const tier = event.special ? "special" : event.tier || "common";
+  const tb = HATCH_TIMING[event.tier] || HATCH_TIMING.common;
   const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [done, setDone] = useState(reduce);
   const [burst, setBurst] = useState(reduce);
@@ -849,7 +853,7 @@ export function HatchPopup({ event, onClose }) {
     );
     at(t, () => {
       setBurst(true);
-      playHatchBurst(tier);
+      playHatchBurst(event.tier);
       hapticPattern("hatchburst");
     });
     at(t + 1500, () => setDone(true));
@@ -862,7 +866,7 @@ export function HatchPopup({ event, onClose }) {
     setBurst(true);
     setDone(true);
   };
-  const fancy = tier === "rare" || tier === "legendary" || event.shiny;
+  const fancy = event.special || tier === "rare" || tier === "legendary" || event.shiny;
   const gather = GATHER.slice(0, GATHER_COUNT[tier] || 0);
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && done && onClose()}>
@@ -877,8 +881,8 @@ export function HatchPopup({ event, onClose }) {
         >
           <div className="hx-camera" aria-hidden="true">
             <span className="hx-bg" />
-            {(tier === "rare" || tier === "legendary") && <span className="hx-rays" />}
-            {(tier === "uncommon" || tier === "rare" || tier === "legendary") && <span className="hx-aura" />}
+            {(event.special || tier === "rare" || tier === "legendary") && <span className="hx-rays" />}
+            {(event.special || tier === "uncommon" || tier === "rare" || tier === "legendary") && <span className="hx-aura" />}
             {gather.map((g, i) => (
               <i key={i} className="hx-gather" style={{ "--a": `${g.a}deg`, "--r": `${g.r}px`, "--gd": `${g.d}`, width: g.s, height: g.s }} />
             ))}
@@ -923,7 +927,7 @@ export function HatchPopup({ event, onClose }) {
               {event.shiny && <Icon name="shiny" size={20} className="hx-title-shiny" />}
             </h2>
             <p className="hx-tags">
-              <span className="hx-tag">{TIERS[tier]?.label || "Common"} egg</span>
+              <span className="hx-tag">{event.special ? "Special" : TIERS[tier]?.label || "Common"} egg</span>
             </p>
           </div>
           {event.eggMoves?.length > 0 && (
@@ -970,6 +974,19 @@ export function SoldPopup({ sold, onClose }) {
           Done
         </button>
       </div>
+    </div>
+  );
+}
+
+export function SpecialEggPopup({ onClose, busy }) {
+  return (
+    <div className="modal-backdrop">
+      <SwipePage back={busy ? undefined : onClose} className="panel modal special-egg-popup" role="dialog" aria-modal="true" aria-labelledby="special-egg-title">
+        <EggArt tier="special" size={96} />
+        <h2 id="special-egg-title">You found a Special Egg!</h2>
+        <p className="muted">Hatch it to see what is inside.</p>
+        <button type="button" className="btn primary" disabled={busy} onClick={onClose} autoFocus>Wonderful!</button>
+      </SwipePage>
     </div>
   );
 }

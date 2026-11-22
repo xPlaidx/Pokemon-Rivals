@@ -12,12 +12,13 @@ export default function ItemRecipientCollection({
   item,
   busy,
   blocked,
+  teamOnly = false,
   onBlocked,
   back,
   onGive,
 }) {
   const filters = useCollectionFilters();
-  const matches = p.party.filter(filters.matches);
+  const matches = p.party.filter(c => (!teamOnly || (p.teamIds || []).includes(c.id)) && filters.matches(c));
   return (
     <SwipePage back={back} className="gift-collection">
       <header className="subpage-heading">

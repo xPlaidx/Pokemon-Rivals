@@ -223,7 +223,7 @@ export default function ItemsBag({
     setForget("");
     setQuantity(1);
     setAction(id);
-    setTarget(recipient?.id || p.party.find((c) => eligible(c, id))?.id || "");
+    setTarget(recipient?.id || recipients.find((c) => eligible(c, id))?.id || "");
     setTimeout(
       () =>
         document

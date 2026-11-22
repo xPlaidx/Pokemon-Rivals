@@ -1,3 +1,4 @@
+import { FRIEND_BATTLE_LEVEL } from "../shared/friend-battle.js";
 import React, { useState } from "react";
 import { speciesLabel } from "../shared/game-data.js";
 import { createPortal } from "react-dom";
@@ -18,7 +19,7 @@ export default function BattleSetup({ title, team, busy, onConfirm, onClose }) {
           </button>
         </div>
             <h2>Pick your team</h2>
-            <p className="muted small">Choose up to 3 Pokémon from your party. They'll lead in the order you tap them.</p>
+            <p className="muted small">Choose up to 3 Pokémon from your party. They'll lead in the order you tap them. Everyone battles at Lv. 50, with stats scaled to match. Their saved levels stay unchanged.</p>
             <ul className="battle-setup-list" role="group" aria-label="Your party">
               {team.map((c) => {
                 const at = picked.indexOf(c.id);
@@ -35,7 +36,7 @@ export default function BattleSetup({ title, team, busy, onConfirm, onClose }) {
                       <Sprite species={c.species} shiny={c.shiny} size={44} />
                       <span className="battle-setup-name">
                         <strong>{c.nickname || speciesLabel(c.species)}</strong>
-                        <small>Lv. {c.level}</small>
+                        <small>Battle Lv. {FRIEND_BATTLE_LEVEL}</small>
                         {c.types?.length > 0 && (
                           <span className="type-list party-types">
                             {c.types.map((t) => (
