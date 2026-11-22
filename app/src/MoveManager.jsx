@@ -1,3 +1,4 @@
+import { EggGlyph } from "./EggMark";
 import { MoveCategoryNote } from "./MoveCategory";
 import { currentMoves } from "./current-moves";
 import MoveCardContent from "./MoveCardContent";
@@ -11,7 +12,7 @@ import { eggMovesOf, baseSpeciesOf } from "../shared/eggs.js";
 import descriptions from "./move-descriptions.json";
 import { holdTip } from "./Tips";
 
-export const EggMoveMark = () => <span className="egg-move-icon" role="img" aria-label="Egg move" title="Egg move">🥚</span>;
+export const EggMoveMark = () => <span className="egg-move-icon" role="img" aria-label="Egg move" title="Egg move"><EggGlyph size={14} solid /></span>;
 export const eggMoveIds = (c) => new Set(c.eggMoveIds || (c.hatched ? [...new Set([...(c.learnedMoveIds || []), ...(c.moveIds || [])])].filter(id => eggMovesOf(baseSpeciesOf(c.species)).includes(id)) : []));
 const describe = (id) => {
   const t = descriptions[id];

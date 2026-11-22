@@ -10,9 +10,9 @@ export default function AreaQuests({ player, area, busy, blocked, onClaim, hideH
   const nextRod = rods.find(q => !q.claimed);
   const quests = available.filter(q => !q.claimed && (!rods.some(r => r.id === q.id) || q.id === nextRod?.id));
   if (!quests.length) return null;
-  const card = q => <article className={`panel area-quest${q.ready ? " is-ready" : ""}`} id={`goal-${q.id}`} key={q.id} aria-label={q.title}>
+  const card = (q, nested = false) => <article className={`${nested ? "" : "panel "}area-quest${q.ready ? " is-ready" : ""}`} id={`goal-${q.id}`} key={q.id} aria-label={q.title}>
     <div className="area-quest-heading">
-      <Sprite species={art[q.id] || "Eevee"} size={52} />
+      <Sprite species={art[q.id] || "Eevee"} size={40} />
       <div><h3>{q.title}</h3><strong>{q.reward}</strong></div>
     </div>
     {q.location && <small className="muted">Location: {q.location}</small>}
@@ -29,7 +29,7 @@ export default function AreaQuests({ player, area, busy, blocked, onClaim, hideH
       <div className="fishing-goal-stages" aria-label="Fishing rod stages">
         {rods.map(r => <span key={r.id} data-done={r.claimed} aria-current={r.id === q.id ? "step" : undefined}><i aria-hidden="true" />{r.reward}</span>)}
       </div>
-      {card(q)}
+      {card(q, true)}
     </section> : card(q))}
   </section>;
 }

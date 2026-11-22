@@ -228,12 +228,13 @@ export default function PokeMart({
       <div className="mart-toolbar">
         <div className="mart-toolbar-content" data-search-open={searchOpen}>
           <div className="mart-browse-controls" inert={searchOpen}>
-            <AppSelect label="Item category" hideLabel value={prefs.category} disabled={selling} onChange={e => changePreferences({category:e.target.value})}>
-              {MART_CATEGORIES.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
-            </AppSelect>
             <AppSelect label="Sort items" hideLabel value={prefs.sort} onChange={e => changePreferences({sort:e.target.value})}>
               {MART_SORTS.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
             </AppSelect>
+            <AppSelect label="Item category" hideLabel value={prefs.category} disabled={selling} onChange={e => changePreferences({category:e.target.value})}>
+              {MART_CATEGORIES.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
+            </AppSelect>
+            <button type="button" className="btn secondary mart-sell-toggle" aria-label={selling ? "Back to shop" : "Sell items"} aria-pressed={selling} onClick={() => { setSelling(!selling); setSheet(null); sound("tick"); }}>{selling ? "Shop" : "Sell"}</button>
           </div>
           <div className="mart-search-panel" inert={!searchOpen}>
             <input
@@ -263,7 +264,6 @@ export default function PokeMart({
       </div>
       <div className="mart-mode-row">
         <span>{selling ? "Sell from your Bag" : "Shop items"}</span>
-        <button type="button" className="btn secondary" onClick={() => { setSelling(!selling); setSheet(null); sound("tick"); }}>{selling ? "Back to shop" : "Sell items"}</button>
       </div>
       {tab !== "sell" && (
         <ul

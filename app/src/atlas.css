@@ -13145,3 +13145,22 @@ html body .app.page-battle.has-battle .battle-quick-actions .battle-shortcut.btn
 }
 
 .battle-action-error { flex:none; margin:0 0 10px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--well); color:var(--ink); font-size:.85rem; font-weight:600; line-height:1.4; }
+
+/* Compact field goals keep the heading and objective content together. */
+.area-quests > .goals-section { justify-content:flex-start; text-align:left; margin:8px 0 2px; }
+html body .area-quests > :is(.area-quest,.fishing-goal-chain) { padding:12px; }
+.area-quests .area-quest, .area-quests .fishing-goal-chain { gap:7px; }
+.area-quests .area-quest-heading { gap:8px; }
+.area-quests :is(.area-quest-heading,.fishing-goal-heading) h3 { font-size:.9rem; line-height:1.25; }
+.area-quests .area-quest-heading strong { font-size:.75rem; }
+.area-quests .area-quest p { font-size:.8rem; line-height:1.4; }
+.area-quests .area-quest > small { font-size:.7rem; line-height:1.35; }
+.area-quests .area-quest .area-quest-progress { margin:2px 0; font-size:.8rem; }
+.area-quests .area-quest-progress progress { height:8px; }
+.area-quests .fishing-goal-stages > span { gap:4px; font-size:.65rem; }
+.egg-move-icon { display:inline-flex; align-items:center; vertical-align:middle; color:var(--accent); }
+.egg-move-icon > svg { display:block; flex:none; }
+/* Shop controls stay ordered Sort, Filter, Sell, Search on one row. */
+.mart-browse-controls { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto; gap:6px; }
+html body .mart-browse-controls .mart-sell-toggle { height:44px; min-height:44px; min-width:44px; padding:0 8px; font-size:.75rem; white-space:nowrap; }
+html body .mart-browse-controls select { text-overflow:ellipsis; padding-left:8px; }
