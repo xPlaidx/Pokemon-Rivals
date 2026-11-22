@@ -871,12 +871,14 @@ export function HomeDashboard({
           <button type="button" className="home-card-label" aria-label="Open goals" onClick={() => onGoals()}>
             <Icon name="check" size={20} />
             Goals
+            <span className="home-goals-trailing">
             {ready > 0 && (
               <span className="journal-ready" role="status" aria-label={`${ready} ready`}>
                 <span className="card-new-dot" aria-hidden="true" />
               </span>
             )}
             <Icon className="home-disclosure" name="chevron" size={16} />
+            </span>
           </button>
           <span className="home-goals-list">
             {show.map((c) => (

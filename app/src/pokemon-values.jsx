@@ -246,7 +246,7 @@ export function PokemonValues({
             <button
               className="panel held-item-link"
               onClick={onHeldItem}
-              aria-label="Item"
+              aria-label={c.heldItem ? ITEMS[c.heldItem]?.name || c.heldItem : "Item"}
             >
               {c.heldItem ? (
                 <ItemIcon id={c.heldItem} size={36} />
@@ -255,7 +255,7 @@ export function PokemonValues({
               )}
               <span>
                 <strong>
-                  Item
+                  {c.heldItem ? ITEMS[c.heldItem]?.name || c.heldItem : "Item"}
                 </strong>
               </span>
               <Icon name="chevron" />

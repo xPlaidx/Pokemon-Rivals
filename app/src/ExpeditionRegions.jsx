@@ -811,8 +811,8 @@ export default function ExpeditionRegions({
             <div>
               <strong>{gymAt(area.id).name}</strong>
               <p>{gymAt(area.id).badgeName}</p>
-              <span className="gym-level-cap" role="status">Current level cap <strong>Lv. {levelCapIn(player, area.region || "kanto")}</strong></span>
             </div>
+            <span className="gym-level-cap" role="status" aria-label={`Current level cap ${levelCapIn(player, area.region || "kanto")}`}>Lv. cap <strong>{levelCapIn(player, area.region || "kanto")}</strong></span>
           </section>
         ) : !area.tables.length ? (
           <section className="panel">

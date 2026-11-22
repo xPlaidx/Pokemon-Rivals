@@ -4,7 +4,6 @@ import CollectionFilters, {
   useCollectionFilters,
   CollectionEmpty,
 } from "./CollectionFilters";
-import EggMark from "./EggMark";
 import FavoriteMark from "./FavoriteMark";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -224,9 +223,8 @@ export default function StorageBoard({
               >
                 <Sprite species={c.species} shiny={c.shiny} size={52} />
                 {c.favorite && <FavoriteMark />}
-                {c.hatched && <EggMark />}
                 <HeldItemMark item={c.heldItem} />
-                <small>{c.heldItem ? "Lv." : "Lv. "}{c.level}</small>
+                <small>Lv. {c.level}</small>
               </button>
             ) : (
               <div
@@ -362,10 +360,9 @@ export default function StorageBoard({
               >
                 <Sprite species={c.species} shiny={c.shiny} size={52} />
                 {c.favorite && <FavoriteMark />}
-                {c.hatched && <EggMark />}
                 <HeldItemMark item={c.heldItem} />
                 <small>
-                  {c.heldItem ? "Lv." : "Lv. "}{c.level}
+                  Lv. {c.level}
                   {c.shiny && (
                     <>
                       {" "}

@@ -103,8 +103,8 @@ test("gym location shows its current regional cap and Dex entry shows actual EV 
   await page
     .getByRole("button", { name: "Open Pewter Gym", exact: true })
     .click();
-  await expect(page.locator(".gym-level-cap")).toContainText(
-    `Lv. ${levelCapIn(d.player, "kanto")}`,
+  await expect(page.locator(".gym-level-cap")).toHaveAttribute(
+    "aria-label", `Current level cap ${levelCapIn(d.player, "kanto")}`,
   );
   await page.screenshot({ path: "work/beta226/gym-cap.png" });
   await nav(page)

@@ -134,7 +134,7 @@ export const ITEMS = {
     name: "Escape Rope",
     kind: "travel",
     weight: 5,
-    text: "Uses one rope to bring your idle expedition team home before its four-hour return time.",
+    text: "Bring your idle expedition team home immediately",
   },
   superpotion: {
     name: "Super Potion",
