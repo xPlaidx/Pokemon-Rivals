@@ -1,3 +1,4 @@
+import FamilyCandy from "./FamilyCandy";
 import { PokemonCandy } from "./OakResearch";
 import { candyCount, candyFamily } from "../shared/oak-research.js";
 import EggMark from "./EggMark";
@@ -5604,30 +5605,35 @@ function App() {
           shinies = mons.filter((c) => c.shiny).length,
           held = mons.filter((c) => c.heldItem).length,
           name = one ? one.nickname || speciesLabel(one.species) : `${mons.length} Pokémon`;
+        const candyRewards = Object.values(mons.reduce((groups, mon) => {
+          const family = candyFamily(mon.species);
+          const row = groups[family] ||= { family, species: mon.species, owned: candyCount(p, mon.species), gain: 0 };
+          row.gain += p?.releaseCandies || 0;
+          return groups;
+        }, {}));
         const close = () => !busy && setReleaseAsk(null);
         return (
           <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>
             <SwipePage back={close} className="panel modal release-modal" role="dialog" aria-modal="true" aria-labelledby="release-title">
-              <span className="eyebrow">JUST CHECKING</span>
-              <h2 id="release-title">Release {name}?</h2>
+              <header className="release-heading">
+                {one && <Sprite species={one.species} shiny={one.shiny} size={64} />}
+                <h2 id="release-title">Release {name}?</h2>
+              </header>
               {mons.length > 1 && (
-                <div className="release-sprites" aria-hidden="true">
-                  {mons.slice(0, 12).map((c) => (
-                    <Sprite key={c.id} species={c.species} shiny={c.shiny} size={40} />
-                  ))}
+                <div className="release-sprites" aria-label="Pokémon to release">
+                  {mons.slice(0, 12).map((c) => <Sprite key={c.id} species={c.species} shiny={c.shiny} size={40} />)}
                   {mons.length > 12 && <small>+{mons.length - 12}</small>}
                 </div>
               )}
-              <p className="muted">
-                {one ? "It goes back to the wild" : "They go back to the wild"} and can't be brought back.
-                {held > 0 && ` ${held === 1 && one ? "Its held item goes" : "Held items go"} back to your Bag.`} Your Pokédex keeps{" "}
-                {one ? "its entry" : "their entries"}.
-              </p>
+              <p className="muted release-permanent">Release is permanent.{held > 0 && ` ${held === 1 ? "Held item returns" : "Held items return"} to your Bag.`}</p>
               {p?.releaseCandies > 0 && (
-                <p>
-                  You get {mons.length * p.releaseCandies} evolution-family {mons.length * p.releaseCandies === 1 ? "candy" : "candies"}
-                  {one ? ` (${candyFamily(one.species)})` : ""}, spent from the Candies button on a Pokémon&rsquo;s details.
-                </p>
+                <div className="release-candy-list" role="list" aria-label="Candy rewards">
+                  {candyRewards.map(row => <div className="release-candy-row" role="listitem" key={row.family}>
+                    <FamilyCandy species={row.species} size={32} />
+                    <span><b>{speciesLabel(row.family)} candies</b><small>You have {row.owned.toLocaleString()}</small></span>
+                    <strong aria-label={`${row.gain} candies gained`}>+{row.gain.toLocaleString()}</strong>
+                  </div>)}
+                </div>
               )}
               {shinies > 0 && (
                 <p className="release-warning">

@@ -13164,3 +13164,15 @@ html body .area-quests > :is(.area-quest,.fishing-goal-chain) { padding:12px; }
 .mart-browse-controls { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto; gap:6px; }
 html body .mart-browse-controls .mart-sell-toggle { height:44px; min-height:44px; min-width:44px; padding:0 8px; font-size:.75rem; white-space:nowrap; }
 html body .mart-browse-controls select { text-overflow:ellipsis; padding-left:8px; }
+
+/* Release previews prioritize the Pokémon and exact family candy balances. */
+.release-modal .release-heading { display:flex; align-items:center; gap:12px; }
+.release-heading > .sprite { flex:none; }
+.release-modal .release-heading h2 { margin:0; font-size:1.25rem; overflow-wrap:anywhere; }
+.release-modal .release-permanent { margin:10px 0 14px; font-size:.8rem; line-height:1.4; }
+.release-candy-list { display:grid; gap:8px; max-height:40dvh; overflow-y:auto; margin-bottom:16px; }
+.release-candy-row { display:flex; align-items:center; gap:10px; border-radius:14px; background:var(--well); padding:12px; }
+.release-candy-row > span:not(.family-candy-sprite) { flex:1; min-width:0; display:grid; gap:4px; }
+.release-candy-row b { font-size:.85rem; overflow-wrap:anywhere; }
+.release-candy-row small { color:var(--muted); font-size:.75rem; }
+.release-candy-row > strong { font-size:1.5rem; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--accent); }

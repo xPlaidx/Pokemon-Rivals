@@ -28,10 +28,7 @@ export function rewardDetails(
     ["tickets", "Tickets"],
     ["research", "Research points"],
   ]) {
-    if (
-      omitBattleGroups &&
-      ["balls", "great", "ultra", "master"].includes(key)
-    )
+    if (omitBattleGroups && ["balls", "great", "ultra", "master"].includes(key))
       continue;
     const n = (after[key] || 0) - (before[key] || 0);
     if (n > 0) rows.push(`+${n} ${name}`);
@@ -39,11 +36,15 @@ export function rewardDetails(
   // Eggs and Oak's egg perks.
   const had = new Set((before.eggs?.list || []).map((e) => e.id));
   for (const e of after.eggs?.list || [])
-    if (!had.has(e.id)) rows.push(`${e.tier[0].toUpperCase() + e.tier.slice(1)} egg`);
-  if ((after.eggs?.luck || 0) > (before.eggs?.luck || 0)) rows.push(`Better egg odds`);
+    if (!had.has(e.id))
+      rows.push(`${e.tier[0].toUpperCase() + e.tier.slice(1)} egg`);
+  if ((after.eggs?.luck || 0) > (before.eggs?.luck || 0))
+    rows.push(`Better egg odds`);
   if ((after.eggs?.incubator || 0) > (before.eggs?.incubator || 0)) {
     const g = INCUBATOR_GRADES[after.eggs.incubator];
-    rows.push(`${g.name} incubators: eggs hatch ${g.speed >= 2 ? "twice as fast" : `${Math.round((g.speed - 1) * 100)}% faster`}`);
+    rows.push(
+      `${g.name} incubators: eggs hatch ${g.speed >= 2 ? "twice as fast" : `${Math.round((g.speed - 1) * 100)}% faster`}`,
+    );
   }
   const cash = (after.money || 0) - (before.money || 0);
   if (cash > 0) rows.push(`+₽${cash.toLocaleString("en-US")}`);
@@ -53,12 +54,16 @@ export function rewardDetails(
   if (!omitBattleGroups) {
     rows.push(
       ...groups.xp.map(
-        ({ mon, amount }) => `${mon.nickname || speciesLabel(mon.species)}: +${amount} EXP`,
+        ({ mon, amount }) =>
+          `${mon.nickname || speciesLabel(mon.species)}: +${amount} EXP`,
       ),
     );
     rows.push(
       ...groups.items
-        .filter(({ id }) => !["basic", "great", "ultra", "master", "candy"].includes(id))
+        .filter(
+          ({ id }) =>
+            !["basic", "great", "ultra", "master", "candy"].includes(id),
+        )
         .map(({ name, amount }) => `${name} ×${amount}`),
     );
   }
@@ -105,17 +110,26 @@ export function battleRewardGroups(before, after, finisherId = null) {
   const capped = (after.party || []).filter((mon) => {
     const cap = capForMon(after, mon),
       old = before.party?.find((c) => c.id === mon.id);
-    return cap < 100 && mon.level >= cap && (!old || old.level >= cap) && (!after.teamIds || after.teamIds.includes(mon.id));
+    return (
+      cap < 100 &&
+      mon.level >= cap &&
+      (!old || old.level >= cap) &&
+      (!after.teamIds || after.teamIds.includes(mon.id))
+    );
   });
   // EXP Share gives everyone a cut, so the result names only the Pokémon that
   // was out when the battle ended; the rest are covered by one line.
-  const finisher = finisherId ? xp.find((x) => x.mon.id === finisherId) || null : null;
+  const finisher = finisherId
+    ? xp.find((x) => x.mon.id === finisherId) || null
+    : null;
   const shared = xp.some((x) => x.mon.id !== finisherId);
   return { xp, items, capped, finisher, shared };
 }
 export function CappedNote({ capped }) {
   if (!capped?.length) return null;
-  const names = capped.slice(0, 3).map((m) => m.nickname || speciesLabel(m.species));
+  const names = capped
+    .slice(0, 3)
+    .map((m) => m.nickname || speciesLabel(m.species));
   return (
     <p className="rewards-none level-cap-note">
       Level cap reached: {names.join(", ")}
@@ -164,7 +178,11 @@ export function StatGrowth({ before, after }) {
             {/* A stat that did not grow shows no pill, but keeps its column. */}
             <strong
               className="reward-bubble"
-              style={(after.stats?.[id] || 0) === (before.stats?.[id] || 0) ? { visibility: "hidden" } : undefined}
+              style={
+                (after.stats?.[id] || 0) === (before.stats?.[id] || 0)
+                  ? { visibility: "hidden" }
+                  : undefined
+              }
             >
               {new Intl.NumberFormat(undefined, {
                 signDisplay: "exceptZero",
@@ -189,7 +207,9 @@ export function cardPokemonIds(groups, stats) {
 export function PartyResults({ groups, stats, finisherId }) {
   const grown = new Map((stats || []).map((s) => [s.after.id, s]));
   const ids = cardPokemonIds(groups, stats);
-  const [open, setOpen] = React.useState(() => new Set(ids.filter((id) => grown.has(id)).slice(0, 1)));
+  const [open, setOpen] = React.useState(
+    () => new Set(ids.filter((id) => grown.has(id)).slice(0, 1)),
+  );
   const toggle = (id) =>
     setOpen((o) => {
       const n = new Set(o);
@@ -214,7 +234,9 @@ export function PartyResults({ groups, stats, finisherId }) {
             <li key={id} className="party-result-row">
               <div className="party-result-top">
                 <Sprite species={mon.species} shiny={mon.shiny} size={40} />
-                <span className="xp-mon-name">{mon.nickname || speciesLabel(mon.species)}</span>
+                <span className="xp-mon-name">
+                  {mon.nickname || speciesLabel(mon.species)}
+                </span>
                 {xp && (
                   <strong className="reward-bubble">
                     +<CountUp value={xp.amount} duration={800} /> EXP
@@ -232,12 +254,16 @@ export function PartyResults({ groups, stats, finisherId }) {
                   </button>
                 )}
               </div>
-              {g && expanded && <StatGrowth before={g.before} after={g.after} />}
+              {g && expanded && (
+                <StatGrowth before={g.before} after={g.after} />
+              )}
             </li>
           );
         })}
       </ul>
-      {groups.shared && <p className="party-result-shared">Your Pokémon gained EXP!</p>}
+      {groups.shared && (
+        <p className="party-result-shared">Your Pokémon gained EXP!</p>
+      )}
       <CappedNote capped={groups.capped} />
     </section>
   );
@@ -269,6 +295,15 @@ export function BattleLevelStats({ stats }) {
 }
 export default function RewardPopup({ reward, onClose }) {
   const node = useRef();
+  const headerIcon = /\b(?:Old|Good|Super) Rod\b/i.test(reward.title)
+    ? "fishing"
+    : reward.title.startsWith("Battle ")
+      ? "battle"
+      : /research/i.test(reward.title)
+        ? "research"
+        : /shiny|charm/i.test(reward.title)
+          ? "shiny"
+          : "gift";
   useEffect(() => {
     const prior = document.activeElement;
     node.current?.querySelector("button")?.focus();
@@ -310,7 +345,12 @@ export default function RewardPopup({ reward, onClose }) {
               </i>
             </span>
           ) : reward.sprites?.[0]?.image ? (
-            <img src={`${import.meta.env.BASE_URL}emerald/${reward.sprites[0].image}`} alt="" width="36" height="36" />
+            <img
+              src={`${import.meta.env.BASE_URL}emerald/${reward.sprites[0].image}`}
+              alt=""
+              width="36"
+              height="36"
+            />
           ) : reward.sprites?.length ? (
             <Sprite
               species={reward.sprites[0].species}
@@ -318,16 +358,7 @@ export default function RewardPopup({ reward, onClose }) {
               size={36}
             />
           ) : (
-            <Icon
-              name={
-                reward.title.startsWith("Battle ")
-                  ? "battle"
-                  : /research/i.test(reward.title)
-                    ? "research"
-                    : "shiny"
-              }
-              size={30}
-            />
+            <Icon name={headerIcon} data-reward-icon={headerIcon} size={30} />
           )}
           <h2>{reward.title}</h2>
           <button
@@ -355,7 +386,9 @@ export default function RewardPopup({ reward, onClose }) {
                         <li key={id} style={{ "--i": i }}>
                           <ItemIcon id={id} size={32} />
                           <span>{name}</span>
-                          <strong className="reward-bubble">×<CountUp value={amount} duration={600} /></strong>
+                          <strong className="reward-bubble">
+                            ×<CountUp value={amount} duration={600} />
+                          </strong>
                         </li>
                       ))}
                     </ul>
@@ -367,16 +400,24 @@ export default function RewardPopup({ reward, onClose }) {
                     <ul className="xp-reward-list rewards-xp">
                       {reward.groups.xp.map(({ mon, amount }, i) => (
                         <li key={mon.id} style={{ "--i": i }}>
-                          <Sprite species={mon.species} shiny={mon.shiny} size={40} />
-                          <span className="xp-mon-name">{mon.nickname || speciesLabel(mon.species)}</span>
-                          <strong className="reward-bubble">+<CountUp value={amount} duration={800} /> EXP</strong>
+                          <Sprite
+                            species={mon.species}
+                            shiny={mon.shiny}
+                            size={40}
+                          />
+                          <span className="xp-mon-name">
+                            {mon.nickname || speciesLabel(mon.species)}
+                          </span>
+                          <strong className="reward-bubble">
+                            +<CountUp value={amount} duration={800} /> EXP
+                          </strong>
                         </li>
                       ))}
                     </ul>
                     <CappedNote capped={reward.groups.capped} />
                   </section>
                 )}
-                {!reward.groups.xp.length && !!reward.groups.capped?.length && (
+                {reward.title.startsWith("Battle ") && !reward.groups.xp.length && !!reward.groups.capped?.length && (
                   <section className="rewards-section">
                     <h3>Pokémon EXP received</h3>
                     <CappedNote capped={reward.groups.capped} />

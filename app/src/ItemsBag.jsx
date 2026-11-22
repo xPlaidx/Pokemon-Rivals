@@ -457,6 +457,7 @@ export default function ItemsBag({
       <div className="bag-filters">
         <AppSelect
           label="Sort by"
+          hideLabel
           value={sort}
           onChange={(e) => setSort(e.target.value)}
         >
@@ -465,6 +466,7 @@ export default function ItemsBag({
         </AppSelect>
         <AppSelect
           label="Show"
+          hideLabel
           value={filter}
           onChange={(e) => {
             sound("tick");

@@ -59,7 +59,8 @@ export function groupRewardLines(lines = []) {
     }
     const line = r.line;
     let icon;
-    if (/odds/i.test(line)) icon = <EggArt tier="rare" size={24} />;
+    if (/\b(?:Old|Good|Super) Rod\b/i.test(line)) icon = <Icon name="fishing" size={22} />;
+    else if (/odds/i.test(line)) icon = <EggArt tier="rare" size={24} />;
     else if (/incubator/i.test(line)) icon = <IncubatorArt size={24} />;
     else if (/^\+₽/.test(line)) icon = <span className="money-glyph" aria-hidden="true">₽</span>;
     else if (/Research point|research encounter permit|research reports/i.test(line)) icon = <Icon name="research" size={20} />;
