@@ -13088,3 +13088,49 @@ html body .storage-board :is(.box-slot, .party-slots > button) > .egg-provenance
   .friend-messages > .message-group-create { grid-column:2; grid-row:1 / 4; }
   .friend-messages > p[role=alert] { grid-column:1 / -1; }
 }
+
+/* Battle shortcuts show only the chosen item sprite and live stock. */
+.battle-quick-actions .battle-shortcut { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+.shortcut-count { font-size:.85rem; font-weight:800; font-variant-numeric:tabular-nums; line-height:1; }
+@media (orientation:landscape) and (max-height:600px) {
+  html body .app.page-battle.has-battle .battle-heading-actions .battle-shortcut.btn { width:auto; min-width:62px; height:44px; padding:0 8px; gap:5px; border-radius:999px; }
+}
+.idle-recall-footer { display:flex; justify-content:center; width:100%; margin-top:12px; padding-top:4px; }
+.idle-recall-footer > button { min-height:44px; }
+.family-candy-sprite { display:inline-flex; align-items:center; justify-content:center; flex:none; vertical-align:middle; }
+.family-candy-sprite svg { display:block; width:100%; height:100%; image-rendering:pixelated; }
+/* A single outer modal surface, with clear resource totals and equal stat tiles. */
+.candies-modal .pokemon-candy { display:grid; gap:12px; border:0; border-radius:0; outline:0; background:none; box-shadow:none; margin:0; padding:0; }
+.candy-overview { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.candy-overview > div { display:grid; align-content:start; gap:5px; min-width:0; border-radius:16px; padding:12px; background:var(--well); margin:0; }
+.candy-overview > div > span { font-size:.75rem; color:var(--muted); font-weight:650; }
+.candy-overview > div > strong { display:flex; align-items:center; gap:6px; font-size:1.65rem; line-height:1.15; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.candy-overview strong > small { font-size:.85rem; font-weight:600; color:var(--muted); }
+.candy-overview > div > small { color:var(--muted); font-size:.7rem; line-height:1.3; }
+.candy-total-bar { height:5px; border-radius:99px; overflow:hidden; background:color-mix(in srgb,var(--text) 12%,transparent); }
+.candy-total-bar > i { display:block; height:100%; background:var(--accent); }
+.candies-modal .candy-ev-grid { gap:8px; margin:0; }
+.candies-modal .candy-ev-stat { gap:5px; padding:10px; border-color:var(--line); background:var(--well); min-height:102px; }
+.candies-modal .candy-ev-stat[aria-pressed=true] { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,var(--well)); }
+.candies-modal .candy-ev-stat > span:first-child { font-size:.8rem; font-weight:650; }
+.candies-modal .candy-ev-stat > strong { font-size:1.35rem; line-height:1.1; font-variant-numeric:tabular-nums; }
+.candies-modal .candy-ev-stat strong > small { color:var(--muted); font-size:.7rem; }
+.candies-modal .candy-ev-bar { background:color-mix(in srgb,var(--text) 12%,transparent); }
+.candies-modal .candy-ev-bar > i { background:var(--accent); }
+.candy-stat-preview { min-height:1em; font-weight:700 !important; color:var(--accent); }
+.candy-allocation { display:grid; gap:6px; justify-items:center; }
+.candy-quantity-label { font-size:.75rem; font-weight:650; color:var(--muted); }
+.pokemon-candy .quantity-stepper { margin:0; gap:12px; }
+.pokemon-candy .quantity-stepper output { display:grid; place-items:center; min-width:64px; min-height:44px; border-radius:12px; background:var(--well); font-size:1.3rem; font-weight:800; font-variant-numeric:tabular-nums; }
+.candy-train-action { width:100%; min-height:48px; font-weight:750; }
+@media (min-width:650px) and (max-height:500px) {
+  .candies-modal { width:min(800px,calc(100vw - 40px)); max-width:800px; padding:16px; }
+  .candies-modal .pokemon-candy { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); column-gap:16px; }
+  .candies-modal .candy-overview { grid-column:1; grid-row:1 / 3; }
+  .candies-modal .candy-total-bar { grid-column:1; grid-row:3; }
+  .candies-modal .pokemon-candy > p { grid-column:1; grid-row:4; }
+  .candies-modal .candy-ev-grid { grid-column:2; grid-row:1 / 5; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .candies-modal .candy-ev-stat { min-height:86px; padding:8px; }
+  .candies-modal .candy-allocation { grid-column:1; grid-row:5; }
+  .candies-modal .candy-train-action { grid-column:2; grid-row:5; align-self:end; }
+}

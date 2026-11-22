@@ -1693,15 +1693,14 @@ function App() {
           const ball = isBall(id);
           return (
             <button key={index} className="btn battle-shortcut"
-              aria-label={name || "Configure battle shortcut"} title={name || "Configure battle shortcut"}
+              aria-label={item ? `${name}, ${count || 0} remaining` : "Configure battle shortcut"} title={name || "Configure battle shortcut"}
               disabled={busy || presenting || !!activeBattle.request?.forceSwitch ||
                 (item && (!count || (ball && (friendBattle || battle?.kind !== "wild"))))}
               onClick={() => item
                 ? ball ? doCatch(id) : useBattleItem(id, activeBattle.self?.id)
                 : openBattleSettings()}
             >
-              <span className="shortcut-label">{name || "Shortcut +"}</span>
-              {item ? <ItemIcon id={id} size={22} /> : <span className="shortcut-add" aria-hidden="true">+</span>}
+              {item ? <><ItemIcon id={id} size={24} /><span className="shortcut-count" aria-hidden="true">{(count || 0).toLocaleString()}</span></> : <span className="shortcut-add" aria-hidden="true">+</span>}
             </button>
           );
         })}

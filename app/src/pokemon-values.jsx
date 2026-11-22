@@ -1,3 +1,4 @@
+import FamilyCandy from "./FamilyCandy";
 import { MoveCategoryNote } from "./MoveCategory";
 import EggMark from "./EggMark";
 import MoveCardContent from "./MoveCardContent";
@@ -266,7 +267,7 @@ export function PokemonValues({
         <h3>Stats</h3>
         {onCandies && (
           <button type="button" className="btn secondary pokemon-candies-button" onClick={onCandies} aria-haspopup="dialog">
-            <ItemIcon id="candy" size={22} />
+            <FamilyCandy species={c.species} size={24} />
             <span>Candies</span>
             <strong>{candyCount.toLocaleString()}</strong>
           </button>

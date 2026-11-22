@@ -617,11 +617,6 @@ export default function IdleExpeditions({
                       {session.away ? ". They can't battle until they're back." : "."}
                     </p>
                   )}
-                  {session && onRecall && (
-                    <button className="btn secondary" disabled={busy || !(p.items?.escaperope > 0)} onClick={onRecall}>
-                      <ItemIcon id="escaperope" size={22} /> Use Escape Rope
-                    </button>
-                  )}
                   {session && p.simulated && (
                     <button
                       className="btn primary"
@@ -630,6 +625,11 @@ export default function IdleExpeditions({
                     >
                       Finish 4 hours now
                     </button>
+                  )}
+                  {session && onRecall && (
+                    <footer className="idle-recall-footer"><button type="button" className="btn secondary" disabled={busy || !(p.items?.escaperope > 0)} onClick={onRecall} aria-haspopup="dialog">
+                      <ItemIcon id="escaperope" size={22} /> Use Escape Rope
+                    </button></footer>
                   )}
                   {!session && (
                     <>

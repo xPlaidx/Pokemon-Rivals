@@ -1,3 +1,4 @@
+import FamilyCandy from "./FamilyCandy";
 import React, { useState } from "react";
 import { Sprite, Icon } from "./art";
 import OakResearchPicker from "./OakResearchPicker";
@@ -107,44 +108,122 @@ export function PokemonCandy({ player: p, pokemon: c, busy, blocked, onUse }) {
   };
   const stock = candyCount(p, c.species),
     max = Math.min(stock, Math.ceil(candyRoom(c, stat) / EVS_PER_CANDY)),
-    amount = Math.min(quantity, Math.max(1, max));
+    amount = max > 0 ? Math.min(quantity, max) : 0,
+    total = Object.keys(labels).reduce((n, k) => n + (c.evs?.[k] || 0), 0),
+    gain = Math.max(0, Math.min(candyRoom(c, stat), amount * EVS_PER_CANDY));
   return (
-    <section className="panel pokemon-candy" aria-label="Candy EV training">
-      <h3>
-        {candyFamily(c.species)} candy <span>{stock.toLocaleString()}</span>
-      </h3>
+    <section className="pokemon-candy" aria-label="Candy EV training">
+      <div className="candy-overview">
+        <div className="candy-balance">
+          <span>Family candies</span>
+          <strong>
+            <FamilyCandy species={c.species} size={32} />
+            {stock.toLocaleString()}
+          </strong>
+          <small>{candyFamily(c.species)} family</small>
+        </div>
+        <div className="candy-ev-total">
+          <span>EVs used</span>
+          <strong>
+            {total}
+            <small> / 510</small>
+          </strong>
+          <small>
+            {510 - total} {510 - total === 1 ? "EV" : "EVs"} remaining
+          </small>
+        </div>
+      </div>
+      <div
+        className="candy-total-bar"
+        role="progressbar"
+        aria-label="Total EVs"
+        aria-valuemin={0}
+        aria-valuemax={510}
+        aria-valuenow={total}
+      >
+        <i style={{ width: `${(100 * total) / 510}%` }} />
+      </div>
       <p>
-        Each candy adds up to {EVS_PER_CANDY} EVs in one stat. Maximum 255 per
-        stat, 510 total. Shared by this evolution family.
+        Each candy trains up to {EVS_PER_CANDY} EVs in one stat. Maximum 255 per
+        stat, 510 total.
       </p>
-      <div className="candy-ev-total"><strong>Total EVs</strong><span>{Object.keys(labels).reduce((n, k) => n + (c.evs?.[k] || 0), 0)} / 510</span></div>
       <div className="candy-ev-grid" role="group" aria-label="EV stat">
         {Object.entries(labels).map(([k, label]) => {
           const value = c.evs?.[k] || 0;
-          return <button type="button" key={k} className="candy-ev-stat" aria-pressed={stat === k} disabled={busy} onClick={() => { setStat(k); setQuantity(1); }}>
-            <span>{label}</span><strong>{value}<small> / 255</small></strong>
-            <span className="candy-ev-bar" aria-hidden="true"><i style={{ width: `${100 * value / 255}%` }} /></span>
-            {stat === k && <small>+{Math.min(candyRoom(c, k), Math.min(amount, max) * EVS_PER_CANDY)} EVs</small>}
-          </button>;
+          return (
+            <button
+              type="button"
+              key={k}
+              className="candy-ev-stat"
+              aria-pressed={stat === k}
+              disabled={busy}
+              onClick={() => {
+                setStat(k);
+                setQuantity(1);
+              }}
+            >
+              <span>{label}</span>
+              <strong>
+                {value}
+                <small> / 255</small>
+              </strong>
+              <span className="candy-ev-bar" aria-hidden="true">
+                <i style={{ width: `${(100 * value) / 255}%` }} />
+              </span>
+              <small className="candy-stat-preview" aria-hidden={stat !== k}>
+                {stat === k ? `+${gain} ${gain === 1 ? "EV" : "EVs"}` : " "}
+              </small>
+            </button>
+          );
         })}
       </div>
-      <div className="quantity-stepper" role="group" aria-label="Candy quantity">
-        <button type="button" className="icon-button" aria-label="Decrease candy quantity" disabled={busy || amount <= 1} onClick={() => setQuantity(Math.max(1, Math.min(amount, max) - 1))}>−</button>
-        <output aria-label="Candy quantity">×{amount}</output>
-        <button type="button" className="icon-button" aria-label="Increase candy quantity" disabled={busy || amount >= max} onClick={() => setQuantity(amount + 1)}>+</button>
+      <div className="candy-allocation">
+        <span className="candy-quantity-label">Candies to use</span>
+        <div
+          className="quantity-stepper"
+          role="group"
+          aria-label="Candy quantity"
+        >
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Decrease candy quantity"
+            disabled={busy || amount <= 1}
+            onClick={() => setQuantity(Math.max(1, Math.min(amount, max) - 1))}
+          >
+            −
+          </button>
+          <output aria-label="Candy quantity">×{amount}</output>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Increase candy quantity"
+            disabled={busy || amount >= max}
+            onClick={() => setQuantity(amount + 1)}
+          >
+            +
+          </button>
+        </div>
       </div>
       <button
-        className="btn secondary"
-        disabled={
-          busy ||
-          blocked ||
-          max < 1
+        className="btn primary candy-train-action"
+        disabled={busy || blocked || max < 1}
+        onClick={() =>
+          onUse({ id: c.id, stat, quantity: Math.min(amount, max) })
         }
-        onClick={() => onUse({ id: c.id, stat, quantity: Math.min(amount, max) })}
       >
-        Use {amount} {amount === 1 ? "candy" : "candies"} · +
-        {Math.max(0, Math.min(candyRoom(c, stat), Math.min(amount, max) * EVS_PER_CANDY))}{" "}
-        EVs
+        {max < 1 ? (
+          stock < 1 ? (
+            "No candies available"
+          ) : (
+            "EV limit reached"
+          )
+        ) : (
+          <>
+            Use {amount} {amount === 1 ? "candy" : "candies"} · +{gain}{" "}
+            {gain === 1 ? "EV" : "EVs"}
+          </>
+        )}
       </button>
       {blocked && (
         <p className="muted">Finish this Pokémon’s activity before training.</p>

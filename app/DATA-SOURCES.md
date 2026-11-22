@@ -91,3 +91,8 @@ Guest, account, and idle capture use the Emerald HP, status, species catch rate,
 ### November 22, 2026 move/capture review
 
 Audited all 354 catalog moves against both pinned Gen III engines, with no elemental-type/category mismatches. Retained type-based categories at user direction. `server/beta-refinements.test.js` independently checks Emerald's integer catch calculation from `Cmd_handleballthrow` for every loaded species, HP/status/ball boundary, and preserved Rivals shiny bonus. Source: pinned `src/battle_script_commands.c` at the Emerald revision above. Specialty-ball contexts now use canonical Pokédex IDs, include Dive, and count completed turns (engine turn minus one). Rivals' existing Surfing/fishing Dive Ball extension, idle catch penalty and other capture balance remain unchanged.
+
+
+## Custom family EV candy, November 22, 2026
+
+At the user's explicit direction, `src/FamilyCandy.jsx` supplies original code-native SVG artwork: a round cream candy with horizontal bands colored for the selected Pokémon's current one or two types. This is an authorized custom-art exception, not extracted cartridge artwork. Existing type-chip colors supply the bands. Family EV candy uses this artwork in the Pokémon detail button and EV training popup; the original Emerald Rare Candy sprite remains distinct and unchanged.
