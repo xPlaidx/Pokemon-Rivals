@@ -11,3 +11,5 @@ The backend now negotiates compression on authenticated game API responses using
 Regression evidence: a 100-Pokémon response was 433,401 bytes uncompressed, 10,164 gzip and 4,457 Brotli. Its move response was 10,980 gzip bytes. Decoded state matched identity responses except the expected observation timestamp; the compressed move advanced the authoritative turn and included move events/full collection. Invalid sessions remained unauthorized.
 
 Deployment is still required for any live improvement. This source change requires installing the updated production dependencies from package-lock.json and restarting the game backend through the existing manual deployment procedure. It does not require a new IPA. Preserve persistent data and existing server environment. Actual phone improvement and the precise cause of the reported 2–3-second pause remain unverified until deployed and retested.
+
+Validation complete: all 684 Node tests passed, production Vite build passed and git diff check passed. Existing pending UI changes remain included in the checkout. No native build, GitHub push, OTA publication or backend deployment occurred.
