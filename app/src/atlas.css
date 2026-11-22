@@ -13143,3 +13143,5 @@ html body .app.page-battle.has-battle .battle-quick-actions .battle-shortcut.btn
 @media (orientation:portrait), (min-height:601px) {
   :root .battle-command-row { grid-template-columns:minmax(0,1fr) 104px; }
 }
+
+.battle-action-error { flex:none; margin:0 0 10px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--well); color:var(--ink); font-size:.85rem; font-weight:600; line-height:1.4; }

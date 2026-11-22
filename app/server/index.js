@@ -1,3 +1,4 @@
+import { battleChoiceError } from "../shared/battle-choice.js";
 import { createGroupMessageStore } from "./group-messages.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
 import { friendBattleSet } from "../shared/friend-battle.js";
@@ -1526,7 +1527,7 @@ app.post("/api/move", (req, res) => {
     choice = req.body.choice;
   if (!e || e.battle.ended) return fail(res, 400, "Start a battle first.");
   if (!validChoice(choice) || !e.battle.choose("p1", choice))
-    return fail(res, 400, "Choose an available move or a healthy teammate.");
+    return fail(res, 400, battleChoiceError(e.battle, "p1", choice));
   rememberParticipant(e);
   advanceAI(e.battle);
   rememberParticipant(e);
@@ -1808,7 +1809,7 @@ app.post("/api/rooms/:id/move", (req, res) => {
     !r.battle[side].choose(req.body.choice) ||
     !r.battle[side].isChoiceDone()
   )
-    return fail(res, 400, "Choose an available move or healthy teammate.");
+    return fail(res, 400, battleChoiceError(r.battle, side, req.body.choice));
   commitRoomChoices(r);
   res.json(roomData(r, name));
 });

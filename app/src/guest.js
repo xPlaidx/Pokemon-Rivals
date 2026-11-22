@@ -1,3 +1,4 @@
+import { battleChoiceError } from "../shared/battle-choice.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
 import { FRIEND_BATTLE_LEVEL, friendBattleSet } from "../shared/friend-battle.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
@@ -690,7 +691,7 @@ export function createGuestClient(
           !/^(move [1-4]|switch [1-6])$/.test(body.choice) ||
           !entry.battle.choose("p1", body.choice)
         )
-          throw Error("Choose an available move or healthy teammate.");
+          throw Error(battleChoiceError(entry.battle, "p1", body.choice));
         rememberParticipant(entry);
         advanceAI(entry.battle);
         rememberParticipant(entry);

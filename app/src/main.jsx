@@ -493,6 +493,7 @@ function App() {
     [collectionMode, setCollectionMode] = useState("party"),
     [battle, setBattle] = useState(null),
     [battleMenu, setBattleMenu] = useState("fight"),
+    [battleActionError, setBattleActionError] = useState(""),
     [battleBagItem, setBattleBagItem] = useState(null),
     [rooms, setRooms] = useState([]),
     [roomId, setRoomId] = useState(null),
@@ -1724,7 +1725,9 @@ function App() {
     )
       setGrowth(battleGrowth(p, d.player));
   }
+  useEffect(() => { setBattleActionError(""); }, [page, activeBattle?.turn, activeBattle?.self?.id, activeBattle?.ended]);
   function openBattleMenu(menu) {
+    setBattleActionError("");
     setBattleBagItem(null);
     setBattleMenu(menu);
   }
@@ -2014,6 +2017,7 @@ function App() {
     });
   }
   async function move(choice) {
+    setBattleActionError("");
     const result = await run(async () => {
       // Acknowledge input immediately while the authoritative turn is resolving.
       if (friendBattle) {
@@ -2025,11 +2029,13 @@ function App() {
         applyBattleUpdate(d);
       }
       setBattleMenu("fight");
-    });
-    if (result?.ok === false) window.dispatchEvent(new CustomEvent("rivals:battle-message", {
-      detail: `What will\n${(activeBattle?.self?.name || activeBattle?.self?.species || "your Pokémon").toUpperCase()} do?`,
-    }));
+    }, { reportError: false });
+    if (result?.ok === false) {
+      setBattleActionError(result.error);
+      notify(result.error, true);
+    }
   }
+
   async function doCatch(ball) {
     await run(async () => {
       let resolveOutcome;
@@ -3703,6 +3709,7 @@ function App() {
                               </div>
                             ) : (
                               <>
+                                {battleActionError && <p className="battle-action-error" role="alert">{battleActionError}</p>}
                                 <div className="battle-command-row">
                                   <div className="battle-tabs">
                                     {[
