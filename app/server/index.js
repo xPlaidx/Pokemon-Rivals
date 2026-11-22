@@ -1,4 +1,6 @@
 import { battleChoiceError } from "../shared/battle-choice.js";
+import compression from "compression";
+import { constants as zlibConstants } from "node:zlib";
 import { createGroupMessageStore } from "./group-messages.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
 import { friendBattleSet } from "../shared/friend-battle.js";
@@ -523,6 +525,13 @@ app.use("/api", (req, res, next) => {
   if (req.query.tz !== undefined && Number.isInteger(tz) && Math.abs(tz) <= 840) req.p.tzOffset = tz;
   next();
 });
+// Turn responses include the collection. Compress their repeated JSON before
+// sending it over mobile connections, without changing the authoritative payload.
+// Keep auth/token responses and OTA downloads outside this middleware.
+app.use("/api", compression({
+  level: 1,
+  brotli: { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 1 } },
+}));
 // Deletes the signed-in trainer and everything that belongs to them, so the email address and trainer name can
 // be used to create a brand-new account. The password is required as confirmation.
 app.post("/api/account/delete", (req, res) => {
