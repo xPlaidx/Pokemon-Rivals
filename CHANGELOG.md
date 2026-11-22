@@ -1,3 +1,19 @@
+## Version 1.1.3 (226) · Beta · November 22, 2026
+
+- Previous and Next Pokémon controls now stay in the detail header while you scroll through stats and moves.
+- Gym locations show your current regional level cap. Pokédex entries show the EVs earned from defeating each species.
+- Wild battles show a pill with your active shiny-chain count in the upper toolbar.
+- Pokémart has a Show all items action for stock hidden by saved filters, with clearer empty-category guidance. Great and Ultra Ball purchases were checked at their badge/research unlocks; Ultra Ball purchase quantities now account for expedition-reserved stock.
+- Ability pills match the other detail pills. Battle shortcuts keep a consistent size and show sprite plus x-prefixed stock counts.
+- Blocked battle switches retain a visible explanation instead of silently returning to the normal prompt. Trapping, fainted and already-active choices use clear reasons without changing battle rules.
+- Field Research has a left-aligned heading and condensed cards with objectives, progress and requirements preserved.
+- Egg-move indicators use the updated spotted egg glyph throughout moves and details.
+- Pokémart controls appear in one row: Sort, Filter, Sell and Search. Bag dropdown headings are hidden while accessible labels remain.
+- Release confirmation shows Pokémon sprites, family-candy gains and your current candy balances. Batch releases group candies by family and retain shiny warnings.
+- Rod reward popups use fishing-rod glyphs. Generic rewards use matching gift/research imagery, and rewards without Pokémon EXP omit unrelated level-cap notes.
+
+Covers all implemented changes since Beta 1.1.2. Matching manual server package includes clearer online switch errors and shared purchase-capacity checks. Existing badge/research gates and catch balance remain unchanged. No game-server deployment or restart.
+
 ## Version 1.1.2 (225) · Beta · November 22, 2026
 
 - Create private named groups with existing friends, persistent group messages, unread alerts and a confirmed Leave group action.

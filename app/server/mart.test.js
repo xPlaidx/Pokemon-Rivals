@@ -204,3 +204,14 @@ test("wild battles can turn up a TM the player can already buy", () => {
   const q = player(); // nothing open yet: no TM research
   assert.equal(findTM(q, () => 0, true), null);
 });
+
+test("Great and Ultra Balls purchase at their exact gates; Ultra stock respects expedition reservations", () => {
+  const p = player({money:100000,badges:["a","b","c"],great:0,ultra:0});
+  buyItem(p,"great",2,0);assert.equal(p.great,2);
+  assert.throws(()=>buyItem(p,"ultra",1,0),/Badge 4/);
+  p.badges.push("d");assert.throws(()=>buyItem(p,"ultra",1,0),/research/i);
+  p.oak.projects.ultra=1000; p.trainer.xp=trainerThreshold(10); p.pokedex.caught=Array.from({length:20},(_,i)=>String(i+1));
+  ensureItems(p);const beforeUltra=p.ultra;buyItem(p,"ultra",2,0);assert.equal(p.ultra,beforeUltra+2);
+  p.ultra=998;p.idleExpedition={ultra:1};const money=p.money;
+  assert.throws(()=>buyItem(p,"ultra",1,0),/at most 999/);assert.equal(p.money,money);assert.equal(p.ultra,998);
+});

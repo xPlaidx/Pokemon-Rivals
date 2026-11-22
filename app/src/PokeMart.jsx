@@ -6,7 +6,7 @@ import { sound, cue } from "./polish";
 import { STACK_MAX } from "../shared/stack.js";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { martView, ownedCount, sellable, martName } from "../shared/mart.js";
+import { martView, ownedCount, sellable, martName, martPurchaseRoom } from "../shared/mart.js";
 import { sellPrice } from "../shared/mart-data.js";
 import { ITEMS } from "../shared/items.js";
 import { formatMoney } from "../shared/money.js";
@@ -191,21 +191,22 @@ export default function PokeMart({
   // How many of an item can be bought right now, and why not when it's none.
   const buyable = (it) => {
     const cap = it.id === "ticket" ? 10 : STACK_MAX;
+    const room = martPurchaseRoom(p, it.id);
     const max = Math.max(
       0,
       Math.min(
         it.remaining,
-        cap - it.owned,
+        room,
         unlimited ? STACK_MAX : Math.floor(money / it.price),
       ),
     );
     const reason =
       unlimited && it.id === "ticket"
         ? null
-        : it.owned >= cap
+        : room < 1
           ? it.id === "ticket"
             ? "Ticket wallet full"
-            : "Bag full"
+            : it.owned < cap ? "Space reserved for your expedition" : "Bag full"
           : !it.remaining
             ? "Limit reached"
             : !unlimited && money < it.price
@@ -264,6 +265,7 @@ export default function PokeMart({
       </div>
       <div className="mart-mode-row">
         <span>{selling ? "Sell from your Bag" : "Shop items"}</span>
+        {!selling && (prefs.category !== "all" || query.trim()) && <button type="button" className="btn secondary mart-clear-filter" onClick={() => { changePreferences({category:"all"}); setQuery(""); }}>Show all items</button>}
       </div>
       {tab !== "sell" && (
         <ul
@@ -272,7 +274,7 @@ export default function PokeMart({
         >
           {!buyRows.length && (
             <li className="muted mart-empty">
-              {query.trim() ? "No matching items." : "No items unlocked yet."}
+              {query.trim() ? "No matching items. Try another search or show all items." : prefs.category !== "all" ? "No available items in this category. Show all items to browse your unlocked stock." : "No items unlocked yet."}
             </li>
           )}
           {buyRows.map((it) => {

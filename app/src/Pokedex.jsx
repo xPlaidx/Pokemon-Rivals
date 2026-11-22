@@ -1,3 +1,5 @@
+import { speciesData } from "../shared/game-data.js";
+import { evYieldText } from "./hunt-session.js";
 import { BackButton, SwipePage, AppSelect, capturePeek } from "./ui";
 import { avatarPortrait } from "./avatar";
 import { areasOf, speciesAt } from "../shared/expeditions.js";
@@ -162,6 +164,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
           <div className="dex-entry-content">
             {tab === "Info" && (
               <>
+                <section className="dex-ev-yield" aria-label="EV gains"><strong>EVs from defeating</strong><span>{evYieldText(speciesData(s.name)?.evYield)}</span></section>
                 {viewShiny && !hasShiny ? (
                   <p className="dex-incomplete">
                     You don't have a shiny {speciesLabel(s.name)} yet. Catch or hatch one to add it to the Shiny Pokédex.

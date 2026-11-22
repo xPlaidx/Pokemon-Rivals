@@ -3222,6 +3222,7 @@ function App() {
                   className="pokemon-detail-page"
                   aria-label="Pokémon details page"
                 >
+                  <div className="pokemon-detail-sticky">
                   <div className="detail-heading">
                     <BackButton
                       label={backLabel(pokemonBack === "home" ? "Back to Home" : "Back to Pokémon")}
@@ -3290,6 +3291,7 @@ function App() {
                       </nav>
                     );
                   })()}
+                  </div>
                   <PokemonValues
                     pokemon={chosen}
                     candyCount={candyCount(p, chosen.species)}
@@ -3470,6 +3472,7 @@ function App() {
                     }
                   >
                     <div className="battle-heading-actions">
+                      {battle?.kind === "wild" && !friendBattle && p.huntTarget && chainCountFor(p) > 0 && <span className="battle-chain-pill" aria-label={`Shiny chain ${chainCountFor(p)}`} title={`${speciesLabel(p.huntTarget)} chain`}><ShinyMark /><span>{chainCountFor(p).toLocaleString()}</span></span>}
                       {activeBattle && !activeBattle.ended && !activeBattle.waiting && !battleResult && !growth?.capture && renderBattleShortcuts(true)}
                     {battle?.kind === "wild" && !friendBattle && (
                       <button type="button" className="hunt-badge" disabled={busy || !!huntSummary} {...holdTip(() => setHuntIntro(true))} onClick={() => toggleHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">

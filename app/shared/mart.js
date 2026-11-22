@@ -47,6 +47,10 @@ export function ownedCount(p, id) {
   return FIELD[id] ? p[FIELD[id]] || 0 : p.items?.[id] || 0;
 }
 const capOf = (id) => (id === "ticket" ? 10 : STACK_MAX);
+export function martPurchaseRoom(p, id) {
+  const reserved = id === "ultra" ? p.idleExpedition?.ultra || 0 : 0;
+  return Math.max(0, capOf(id) - ownedCount(p, id) - reserved);
+}
 
 // Why an item is not on sale yet (null when it is), e.g. "Badge 3", "Trainer Lv. 10", "Oak: Ultra Ball research".
 export function martLock(p, id) {
@@ -124,8 +128,7 @@ export function buyItem(p, id, quantity = 1, now = Date.now()) {
     throw Error("You've reached the limit for this item. Come back later.");
   if (id === "ticket" && p.simulated)
     throw Error("Simulated accounts have unlimited tickets.");
-  const reserved = id === "ultra" ? p.idleExpedition?.ultra || 0 : 0;
-  if (ownedCount(p, id) + reserved + quantity > capOf(id))
+  if (quantity > martPurchaseRoom(p, id))
     throw Error(
       id === "ticket"
         ? "You can hold at most 10 tickets."
