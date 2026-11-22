@@ -24,7 +24,7 @@ import {
 } from "../shared/condition.js";
 import { catalog } from "../shared/game-data.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
-import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg } from "../shared/eggs.js";
+import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs } from "../shared/eggs.js";
 import {
   manageMoves,
   normalizeGrowth,
@@ -1060,7 +1060,7 @@ for (const path of [
       else if (path === "eggs/swap") swapEgg(p, req.body.inId, req.body.outId);
       else if (path === "daycare/deposit") depositDaycare(p, req.body.id, req.body.pair, Date.now(), req.body.slot || null);
       else if (path === "daycare/withdraw") withdrawDaycare(p, req.body.id);
-      else if (path === "daycare/collect") collectDaycareEgg(p, req.body.pair);
+      else if (path === "daycare/collect") (req.body.all === true ? collectDaycareEggs : collectDaycareEgg)(p, req.body.pair);
       else if (path === "eggs/seen") dismissHatch(p, req.body.eventId);
       else if (path === "eggs/special-seen") dismissSpecialEgg(p, req.body.eggId);
       else if (path === "eggs/sell") sellEgg(p, req.body.id);

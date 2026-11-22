@@ -93,8 +93,8 @@ export const SELL_VALUE = {
   rare: 800,
   legendary: 2500,
 };
-export const BREED_CHANCE_PER_HOUR = 0.10;
-export const BREED_COOLDOWN_MS = 12 * HOUR;
+export const BREED_CHANCE_PER_HOUR = 0.125;
+export const DAYCARE_EGG_CAPACITY = 3;
 // Undiscovered includes babies, which can hatch but cannot breed.
 const BABIES = new Set([
   "Pichu",
@@ -575,8 +575,7 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
 // ---- the Day Care -----------------------------------------------------------
 // Pokémon left at the Day Care (see shared/daycare.js) train while they are there. A pair
 // that can breed (a male and a female of one species, or a Ditto with anything else) has a
-// small chance each real hour of making one egg, which waits at the Day Care until it is
-// collected.
+// chance each real hour of making an egg. Up to three wait per pair until collected.
 export const TRAIN_EXP_PER_HOUR = 0.08; // of the EXP the next level needs
 const TRAIN_CATCHUP_HOURS = 72;
 const breedable = (c) =>
@@ -610,6 +609,8 @@ export function offspringSpecies(x, y) {
   if (base === "Wynaut" && !held.includes("laxincense")) return "Wobbuffet";
   return base;
 }
+// Preserve the first waiting egg for older installed clients; the queue owns state.
+export const daycareEggs = pair => Array.isArray(pair?.eggs) ? pair.eggs : pair?.egg ? [pair.egg] : [];
 export function ensureDaycare(p) {
   p.daycare ??= { pairs: [] };
   p.daycare.pairs ??= [];
@@ -618,9 +619,14 @@ export function ensureDaycare(p) {
       a: null,
       b: null,
       last: null,
-      cooldownUntil: 0,
+      eggs: [],
       egg: null,
     });
+  for (const pair of p.daycare.pairs) {
+    pair.eggs = daycareEggs(pair);
+    pair.egg = pair.eggs[0] || null;
+    delete pair.cooldownUntil;
+  }
   return p.daycare;
 }
 const ownedIn = (p, id) => p.party.find((c) => c.id === id);
@@ -709,11 +715,11 @@ export function withdrawDaycare(p, id, now = Date.now()) {
   if (!p.gymRun?.active && p.teamIds.length < 6) p.teamIds.push(id);
 }
 export function collectDaycareEgg(p, index, now = Date.now()) {
+  daycareTick(p, now);
   const pair = ensureDaycare(p).pairs[index];
   if (!pair?.egg) throw Error("There is no egg to collect.");
-  const e = pair.egg;
-  pair.egg = null;
-  return addEgg(p, {
+  const e = pair.eggs[0];
+  const collected = addEgg(p, {
     species: e.species,
     tier: e.tier,
     source: "breeding",
@@ -721,6 +727,15 @@ export function collectDaycareEgg(p, index, now = Date.now()) {
     now,
     exactSpecies: true,
   });
+  pair.eggs.shift();
+  pair.egg = pair.eggs[0] || null;
+  return collected;
+}
+export function collectDaycareEggs(p, index, now = Date.now()) {
+  daycareTick(p, now);
+  const pair = ensureDaycare(p).pairs[index];
+  if (!pair?.eggs.length) throw Error("There is no egg to collect.");
+  return Array.from({ length: pair.eggs.length }, () => collectDaycareEgg(p, index, now));
 }
 // Trains the Pokémon at the Day Care for the hours since they were last counted.
 function settleTraining(p, now) {
@@ -758,7 +773,7 @@ export function daycareTick(p, now = Date.now()) {
   settleTraining(p, now);
   for (const [i, pair] of state.pairs.entries()) {
     const { x, y, species } = pairInfo(p, pair);
-    if (!species || pair.egg) {
+    if (!species || pair.eggs.length >= DAYCARE_EGG_CAPACITY) {
       pair.last = now;
       continue;
     }
@@ -774,28 +789,27 @@ export function daycareTick(p, now = Date.now()) {
       hour <= Math.floor(now / HOUR);
       hour++
     ) {
-      if (pair.cooldownUntil > hour * HOUR) continue;
       const rand = seeded(
         `${p.trainerId || p.name || ""}:daycare:${i}:${hour}:${key}`,
       );
       if (rand() >= BREED_CHANCE_PER_HOUR) continue;
       const parents = [x, y].filter((c) => c.species !== "Ditto"),
         parent = parents[Math.floor(rand() * parents.length)];
-      pair.egg = {
+      pair.eggs.push({
         species,
         tier: rollTier(p, rand),
         nature: parent?.nature || null,
         madeAt: hour * HOUR,
-      };
-      pair.cooldownUntil = hour * HOUR + BREED_COOLDOWN_MS;
-      break;
+      });
+      pair.egg = pair.eggs[0];
+      if (pair.eggs.length >= DAYCARE_EGG_CAPACITY) break;
     }
     pair.last = now;
   }
 }
 
 // When a pair's next egg will appear if nothing changes (the rolls are deterministic), or
-// null: no compatible pair, an egg already waiting, or none within the horizon.
+// null: no compatible pair, a full queue, or none within the horizon.
 export function daycareNextEgg(
   p,
   index,
@@ -803,7 +817,7 @@ export function daycareNextEgg(
   horizonHours = 7 * 24,
 ) {
   const pair = p.daycare?.pairs?.[index];
-  if (!pair || pair.egg) return null;
+  if (!pair || daycareEggs(pair).length >= DAYCARE_EGG_CAPACITY) return null;
   const { species } = pairInfo(p, pair);
   if (!species) return null;
   const key = `${pair.a}+${pair.b}`;
@@ -814,7 +828,6 @@ export function daycareNextEgg(
     hour <= Math.floor(from / HOUR) + horizonHours;
     hour++
   ) {
-    if (pair.cooldownUntil > hour * HOUR) continue;
     const rand = seeded(
       `${p.trainerId || p.name || ""}:daycare:${index}:${hour}:${key}`,
     );

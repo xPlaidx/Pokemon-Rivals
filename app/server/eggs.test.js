@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import {
   TIERS,
   BREED_CHANCE_PER_HOUR,
+  DAYCARE_EGG_CAPACITY,
+  daycareEggs,
+  collectDaycareEggs,
   TIER_ORDER,
   HOUR,
   DAY_MS,
@@ -367,41 +370,39 @@ test("Day Care Pokémon train while they are there", () => {
   );
 });
 
-test("a Day Care pair makes at most one egg, a small chance each real hour, and it waits to be collected", () => {
-  const found = [];
-  for (let n = 0; n < 40; n++) {
-    const p = player({ trainerId: `b${n}`, simulated: true });
-    p.party = [
-      mon("a", "Pidgeotto", "M"),
-      mon("b", "Pidgeotto", "F", { nature: "Bold" }),
-      mon("c", "Rattata", "M"),
-    ];
-    p.teamIds = ["c"];
-    depositDaycare(p, "a", 0, t0);
-    depositDaycare(p, "b", 0, t0);
-    daycareTick(p, t0);
-    assert.equal(p.daycare.pairs[0].egg, null); // no credit for time before they were together
-    daycareTick(p, t0 + 24 * HOUR);
-    daycareTick(p, t0 + 48 * HOUR);
-    const egg = p.daycare.pairs[0].egg;
-    found.push(egg ? 1 : 0);
-    assert.equal(p.eggs?.list.length || 0, 0, "the egg waits at the Day Care");
-    if (egg) {
-      assert.equal(egg.species, "Pidgey");
-      assert.ok(["Jolly", "Bold"].includes(egg.nature));
-      assert.ok(TIER_ORDER.includes(egg.tier));
-      const got = collectDaycareEgg(p, 0, t0 + 49 * HOUR);
-      assert.equal(got.species, "Pidgey");
-      assert.equal(got.source, "breeding");
-      assert.equal(p.daycare.pairs[0].egg, null);
-      assert.throws(() => collectDaycareEgg(p, 0), /no egg/);
-    }
+test("Day Care stacks three eggs and collects each exactly once", () => {
+  const p = player({ trainerId: "stacking", simulated: true });
+  p.party = [mon("a", "Pidgeotto", "M"), mon("b", "Pidgeotto", "F", { nature: "Bold" }), mon("c", "Rattata", "M")];
+  p.teamIds = ["c"];
+  depositDaycare(p, "a", 0, t0); depositDaycare(p, "b", 0, t0);
+  daycareTick(p, t0);
+  assert.equal(daycareEggs(p.daycare.pairs[0]).length, 0);
+  for (let h = 24; h <= 240; h += 24) daycareTick(p, t0 + h * HOUR);
+  const pair = p.daycare.pairs[0];
+  assert.equal(pair.eggs.length, DAYCARE_EGG_CAPACITY);
+  const waiting = structuredClone(pair.eggs);
+  assert.equal(p.eggs?.list.length || 0, 0);
+  daycareTick(p, t0 + 264 * HOUR);
+  assert.deepEqual(pair.eggs, waiting, "full queues do not replace eggs");
+  assert.equal(daycareNextEgg(p, 0, t0 + 264 * HOUR), null);
+  for (const egg of waiting) {
+    assert.equal(egg.species, "Pidgey");
+    assert.ok(["Jolly", "Bold"].includes(egg.nature));
+    assert.ok(TIER_ORDER.includes(egg.tier));
   }
-  const total = found.reduce((a, b) => a + b, 0);
-  assert.ok(
-    total > 30 && total <= 40,
-    `10% an hour over 48 hours: ${total}/40`,
-  );
+  const got = collectDaycareEgg(p, 0, t0 + 264 * HOUR);
+  assert.equal(got.source, "breeding");
+  assert.equal(pair.eggs.length, 2, "older clients can still collect one");
+  assert.deepEqual(pair.egg, waiting[1]);
+  const rest = collectDaycareEggs(p, 0, t0 + 264 * HOUR);
+  assert.equal(rest.length, 2);
+  assert.equal(pair.egg, null);
+  assert.equal(pair.eggs.length, 0);
+  assert.equal(p.eggs.list.length, 3);
+  assert.throws(() => collectDaycareEggs(p, 0, t0 + 264 * HOUR), /no egg/);
+  daycareTick(p, t0 + 264 * HOUR);
+  assert.equal(pair.eggs.length, 0, "collection does not backfill hours spent full");
+  assert.ok(daycareNextEgg(p, 0, t0 + 264 * HOUR), "production resumes after collection");
 });
 
 test("idle expeditions find an egg 4% to 10% of the time, of something from that place", () => {
@@ -626,11 +627,7 @@ test("the next Day Care egg time is known ahead and matches what the tick makes"
   assert.equal(p.daycare.pairs[0].egg, null);
   daycareTick(p, next.at + 1000);
   assert.ok(p.daycare.pairs[0].egg, "the egg appears at the predicted hour");
-  assert.equal(
-    daycareNextEgg(p, 0, next.at + 1000),
-    null,
-    "none predicted while one is waiting",
-  );
+  assert.ok(daycareNextEgg(p, 0, next.at + 1000), "another egg can arrive while one waits");
 });
 
 test("Oak's egg quests: luck raises rarity a little, incubator grades hatch faster", async () => {
@@ -868,8 +865,8 @@ test("the Day Care's first slot is for a male, the second for a female, and a Di
   assert.equal(q.daycare.pairs[0].b, "r");
 });
 
-test("eligible Day Care pairs roll ten percent per hour", () => {
-  assert.equal(BREED_CHANCE_PER_HOUR, 0.1);
+test("eligible Day Care pairs roll 12.5 percent per real hour", () => {
+  assert.equal(BREED_CHANCE_PER_HOUR, 0.125);
   let eggs = 0;
   for (let n = 0; n < 500; n++) {
     const p = player({ trainerId: `hourly-rate-${n}`, simulated: true });
@@ -880,5 +877,79 @@ test("eligible Day Care pairs roll ten percent per hour", () => {
     daycareTick(p, t0 + HOUR);
     eggs += Number(!!p.daycare.pairs[0].egg);
   }
-  assert.ok(eggs >= 30 && eggs <= 75, `10% across 500 deterministic hourly rolls: ${eggs}`);
+  assert.ok(eggs >= 40 && eggs <= 90, `12.5% across 500 deterministic hourly rolls: ${eggs}`);
+});
+
+
+test("Day Care migrates a legacy waiting egg and ignores the old cooldown", () => {
+  const p = player({ trainerId: "legacy-stack", simulated: true });
+  p.party = [mon("a", "Pidgeotto", "M"), mon("b", "Pidgeotto", "F"), mon("c", "Rattata", "M")];
+  p.teamIds = ["c"];
+  const egg = { species: "Pidgey", tier: "rare", nature: "Bold", madeAt: t0 - HOUR };
+  p.daycare = { pairs: [{ a: "a", b: "b", key: "a+b", last: t0, egg, cooldownUntil: t0 + 999 * HOUR }] };
+  ensureDaycare(p); ensureDaycare(p);
+  assert.deepEqual(p.daycare.pairs[0].eggs, [egg]);
+  assert.equal(p.daycare.pairs[0].cooldownUntil, undefined);
+  for (let h = 24; h <= 240; h += 24) daycareTick(p, t0 + h * HOUR);
+  assert.equal(p.daycare.pairs[0].eggs.length, 3);
+  assert.deepEqual(p.daycare.pairs[0].eggs[0], egg);
+  const restored = JSON.parse(JSON.stringify(p));
+  ensureDaycare(restored);
+  assert.equal(restored.daycare.pairs[0].eggs.length, 3, "reload does not duplicate the compatibility egg");
+  assert.equal(collectDaycareEggs(restored, 0, t0 + 240 * HOUR).length, 3);
+});
+
+test("hourly Day Care checks match offline catchup and polling never adds rolls", () => {
+  for (let n = 0; n < 30; n++) {
+    const p = player({ trainerId: `poll-${n}`, simulated: true });
+    p.party = [mon("a", "Pidgeotto", "M"), mon("b", "Pidgeotto", "F"), mon("c", "Rattata", "M")];
+    p.teamIds = ["c"];
+    depositDaycare(p, "a", 0, t0); depositDaycare(p, "b", 0, t0); daycareTick(p, t0);
+    const offline = structuredClone(p);
+    for (let h = 1; h <= 48; h++) {
+      daycareTick(p, t0 + h * HOUR);
+      const before = structuredClone(p.daycare.pairs[0].eggs);
+      daycareTick(p, t0 + h * HOUR + 1000);
+      assert.deepEqual(p.daycare.pairs[0].eggs, before);
+    }
+    daycareTick(offline, t0 + 48 * HOUR);
+    assert.deepEqual(p.daycare.pairs[0].eggs, offline.daycare.pairs[0].eggs);
+  }
+});
+
+
+test("Guest stack collection persists through reload without duplicating eggs", async () => {
+  const { createGuestClient, GUEST_KEY } = await import("../src/guest.js");
+  const data = new Map();
+  const store = { getItem: key => data.get(key) || null, setItem: (key, value) => data.set(key, value) };
+  const client = createGuestClient(store);
+  client.start("Bulbasaur");
+  const save = JSON.parse(store.getItem(GUEST_KEY));
+  const now = Date.now();
+  const waiting = ["common", "uncommon", "rare"].map(tier => ({ species: "Pidgey", tier, nature: "Bold", madeAt: now }));
+  save.player.daycare = { pairs: [{ a: null, b: null, last: now, eggs: waiting, egg: waiting[0] }] };
+  store.setItem(GUEST_KEY, JSON.stringify(save));
+  const result = client.api("daycare/collect", { pair: 0, all: true });
+  assert.equal(result.daycare.pairs[0].eggs.length, 0);
+  assert.deepEqual(result.eggs.list.map(e => e.tier), ["common", "uncommon", "rare"]);
+  const restored = createGuestClient(store).api("me");
+  assert.equal(restored.eggs.list.length, 3);
+  assert.equal(restored.daycare.pairs[0].egg, null);
+  assert.throws(() => client.api("daycare/collect", { pair: 0, all: true }), /no egg/);
+});
+
+test("Day Care can produce on consecutive hours without a cooldown", () => {
+  let consecutive = false;
+  for (let n = 0; n < 500 && !consecutive; n++) {
+    const p = player({ trainerId: `consecutive-${n}`, simulated: true });
+    p.party = [mon("a", "Pidgeotto", "M"), mon("b", "Pidgeotto", "F"), mon("c", "Rattata", "M")];
+    p.teamIds = ["c"];
+    depositDaycare(p, "a", 0, t0); depositDaycare(p, "b", 0, t0); daycareTick(p, t0);
+    daycareTick(p, t0 + 2 * HOUR);
+    if (p.daycare.pairs[0].eggs.length === 2) {
+      assert.equal(p.daycare.pairs[0].eggs[1].madeAt - p.daycare.pairs[0].eggs[0].madeAt, HOUR);
+      consecutive = true;
+    }
+  }
+  assert.ok(consecutive, "a successful roll can follow the previous hour's egg immediately");
 });

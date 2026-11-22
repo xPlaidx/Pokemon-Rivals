@@ -114,7 +114,7 @@ import { valuesFor } from "../shared/pokemon-details.js";
 import { Battle, Dex } from "@pkmn/sim";
 import { runTestTool, lockSimulatedRegions } from "../shared/test-tools.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
-import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg } from "../shared/eggs.js";
+import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs } from "../shared/eggs.js";
 import { day, refresh, gain, catchChance } from "../shared/economy.js";
 import { snapshot, advanceAI } from "../shared/battle.js";
 export const GUEST_KEY = "rivals.guest.v1";
@@ -492,7 +492,7 @@ export function createGuestClient(
         else if (path === "eggs/swap") swapEgg(p, body.inId, body.outId);
         else if (path === "daycare/deposit") depositDaycare(p, body.id, body.pair, Date.now(), body.slot || null);
         else if (path === "daycare/withdraw") withdrawDaycare(p, body.id);
-        else if (path === "daycare/collect") collectDaycareEgg(p, body.pair);
+        else if (path === "daycare/collect") (body.all === true ? collectDaycareEggs : collectDaycareEgg)(p, body.pair);
         else if (path === "eggs/seen") dismissHatch(p, body.eventId);
         else if (path === "eggs/special-seen") dismissSpecialEgg(p, body.eggId);
         else if (path === "eggs/sell") sellEgg(p, body.id);

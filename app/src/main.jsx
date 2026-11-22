@@ -2809,7 +2809,7 @@ function App() {
                       setPage("daycare-pick");
                     }}
                     onWithdraw={(id) => run(async () => setP(await api("daycare/withdraw", { id })))}
-                    onCollect={(pair) => run(async () => setP(await api("daycare/collect", { pair })))}
+                    onCollect={(pair) => run(async () => setP(await api("daycare/collect", { pair, all: true })))}
                   />
                 </SwipePage>
               )}

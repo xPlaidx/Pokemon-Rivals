@@ -1,0 +1,61 @@
+import { test, expect } from "@playwright/test";
+import { setup } from "../server/test-support/hoenn-journey.js";
+import { GUEST_KEY } from "../src/guest.js";
+import { mkdirSync } from "node:fs";
+
+test("Day Care shows a three-egg stack and collects it once at phone sizes", async ({ page }) => {
+  page.setDefaultTimeout(10000);
+  const { store } = setup();
+  const d = JSON.parse(store.getItem(GUEST_KEY));
+  Object.assign(d.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [] });
+  d.player.trainerBattles.rival.done = [];
+  d.player.party.push(...["M", "F"].map((gender, i) => ({ id: `parent-${i}`, species: "Pidgeotto", gender, level: 20, xp: 0, nature: "Jolly", region: "kanto" })));
+  const now = Date.now();
+  const waiting = ["common", "rare", "uncommon"].map(tier => ({ species: "Pidgey", tier, nature: "Bold", madeAt: now }));
+  d.player.daycare = { pairs: [{ a: "parent-0", b: "parent-1", key: "parent-0+parent-1", last: now, eggs: waiting, egg: waiting[0] }] };
+  d.player.eggs = { list: [], counter: 0, breed: {}, hatched: [] };
+  const errors = [], calls = [];
+  page.on("pageerror", e => errors.push(e.message));
+  await page.route("**/api/**", route => { calls.push(route.request().url()); return route.abort(); });
+  await page.addInitScript(d => {
+    localStorage.setItem("rivals.mode", "guest");
+    localStorage.setItem("rivals.homeLayout.v1", JSON.stringify({ added: ["eggs"] }));
+    if (!localStorage.getItem("rivals.guest.v1")) localStorage.setItem("rivals.guest.v1", JSON.stringify(d));
+    localStorage.setItem("rivals.whats-changed.v1", "1.2.0");
+    localStorage.setItem("rivals.appearance", "dark");
+    localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["eggs", "daycare", "pokemon", "oak-lab", "idle", "quests", "journal"]));
+  }, d);
+  await page.goto("/");
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await expect(page.locator(".opening-animation")).toHaveCount(0);
+  const got = page.getByRole("button", { name: "Got it", exact: true });
+  if (await got.isVisible()) await got.click();
+  await page.getByRole("button", { name: "Eggs", exact: true }).click();
+  await page.getByRole("button", { name: "Day Care, 3 eggs ready", exact: true }).click();
+  mkdirSync("work/daycare-stack", { recursive: true });
+  for (const [width, height] of [[320, 852], [393, 852], [852, 393]]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => page.getByRole("navigation", { name: "Main navigation" }).evaluate(el => { const r = el.getBoundingClientRect(); return Math.abs(r.x + r.width / 2 - innerWidth / 2); })).toBeLessThan(2);
+    await expect(page.getByText("3 / 3 eggs waiting. Collect to make room for more.", { exact: true })).toBeVisible();
+    const button = page.getByRole("button", { name: "Collect 3 eggs", exact: true });
+    await expect(button).toBeVisible();
+    await button.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect.poll(() => button.evaluate(el => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest("button") === el; })).toBe(true);
+    expect(await button.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: `work/daycare-stack/full-${width}.png`, fullPage: true });
+  }
+  await page.getByRole("button", { name: "Collect 3 eggs", exact: true }).click();
+  await expect(page.getByRole("button", { name: /Collect.*egg/ })).toHaveCount(0);
+  await expect(page.getByText("They can make a Pidgey egg. About a 12.5% chance every real hour.", { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.screenshot({ path: "work/daycare-stack/empty-393.png", fullPage: true });
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("rivals.guest.v1")).player);
+  expect((await saved()).eggs.list).toHaveLength(3);
+  expect((await saved()).daycare.pairs[0].eggs).toHaveLength(0);
+  await page.reload();
+  expect((await saved()).eggs.list).toHaveLength(3);
+  expect((await saved()).daycare.pairs[0].egg).toBeNull();
+  expect(errors).toEqual([]);
+  expect(calls).toEqual([]);
+});

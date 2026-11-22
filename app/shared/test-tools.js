@@ -1,7 +1,7 @@
 // Test tools for Simulated accounts: ways to reach slow things (waiting hours, hatching,
 // fainting, badges) without playing for days. Every action refuses to run on a real account.
 import { BADGES } from "./trainer-progress.js";
-import { addEgg, TIER_ORDER, HOUR, ensureEggState, ensureEggs, breedSpecies, baseSpeciesOf, rollTier } from "./eggs.js";
+import { addEgg, TIER_ORDER, HOUR, ensureEggState, ensureEggs, breedSpecies, baseSpeciesOf, rollTier, ensureDaycare, DAYCARE_EGG_CAPACITY } from "./eggs.js";
 import { valuesFor } from "./pokemon-details.js";
 import { ensureTrainerBattles, grandChampion, GRAND_CHAMPION_BONUS } from "./trainers.js";
 import { grantRewards } from "./rewards.js";
@@ -34,8 +34,7 @@ export function skipTime(p, hours, now = Date.now()) {
   for (const pair of p.daycare?.pairs || []) {
     pair.last = (pair.last || now) - ms;
     pair.expAt = (pair.expAt || now) - ms;
-    if (pair.cooldownUntil) pair.cooldownUntil -= ms;
-    if (pair.egg) pair.egg.madeAt -= ms;
+    for (const egg of pair.eggs || (pair.egg ? [pair.egg] : [])) egg.madeAt -= ms;
   }
   for (const c of p.party || []) {
     if (c.cond) {
@@ -81,13 +80,14 @@ export function runTestTool(p, action, body = {}, dex, now = Date.now()) {
     }
     case "daycare-egg": {
       let made = 0;
-      for (const pair of p.daycare?.pairs || []) {
+      for (const pair of ensureDaycare(p).pairs) {
         const x = p.party.find((c) => c.id === pair.a),
           y = p.party.find((c) => c.id === pair.b),
           species = x && y ? breedSpecies(x, y) : null;
-        if (!species || pair.egg) continue;
+        if (!species || pair.eggs.length >= DAYCARE_EGG_CAPACITY) continue;
         const parent = [x, y].find((c) => c.species !== "Ditto");
-        pair.egg = { species: baseSpeciesOf(species), tier: rollTier(p, Math.random), nature: parent?.nature || null, madeAt: now };
+        pair.eggs.push({ species: baseSpeciesOf(species), tier: rollTier(p, Math.random), nature: parent?.nature || null, madeAt: now });
+        pair.egg = pair.eggs[0];
         made++;
       }
       if (!made) throw Error("Leave a pair that can breed at the Day Care first.");

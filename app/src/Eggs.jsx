@@ -5,7 +5,7 @@ import { SwipePage } from "./ui";
 import { Celebrate } from "./premium";
 import { cue, playEggKnock, playEggCrack, playHatchBurst } from "./polish";
 import { hapticPattern } from "./polish";
-import { BREED_CHANCE_PER_HOUR, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, breedSpecies, baseSpeciesOf, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
+import { BREED_CHANCE_PER_HOUR, DAYCARE_EGG_CAPACITY, daycareEggs, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, breedSpecies, baseSpeciesOf, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { EggMoveMark } from "./MoveManager";
@@ -243,7 +243,7 @@ export function EggRules() {
 // The Day Care button for the Eggs page header: the Day Care Lady and, when an egg is waiting, a dot.
 export function DayCareButton({ player: p, onOpen }) {
   const pairs = p.daycare?.pairs || [],
-    ready = pairs.filter((x) => x.egg).length;
+    ready = pairs.reduce((total, pair) => total + daycareEggs(pair).length, 0);
   return (
     <button
       type="button"
@@ -277,8 +277,8 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
       title="How the Day Care works"
       points={[
         "Leave Pokémon here and they train while you are away.",
-        `Put a male in the Male slot and a female in the Female slot. A male and a female of one species, or a Ditto (in either slot) with anything else, can make an egg. About a ${Math.round(BREED_CHANCE_PER_HOUR * 100)}% chance every hour.`,
-        "Collect the egg here, then hatch it from the Eggs page.",
+        `Put a male in the Male slot and a female in the Female slot. A male and a female of one species, or a Ditto (in either slot) with anything else, can make an egg. About a ${BREED_CHANCE_PER_HOUR * 100}% chance every real hour.`,
+        `Up to ${DAYCARE_EGG_CAPACITY} eggs can wait per pair, with no cooldown. Collect them here, then hatch them from the Eggs page.`,
       ]}
     />
   );
@@ -314,7 +314,8 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
       {pairs.map((pair, i) => {
         const x = mon(pair.a),
           y = mon(pair.b),
-          species = x && y ? breedSpecies(x, y) : null;
+          species = x && y ? breedSpecies(x, y) : null,
+          waiting = daycareEggs(pair);
         return (
           <article className="panel daycare-pair" key={i}>
             <div className="daycare-slots">
@@ -322,20 +323,20 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
               {slot(i, pair.b, "b")}
             </div>
             <p className="muted daycare-note">
-              {pair.egg
-                ? "They left an egg for you."
+              {waiting.length
+                ? `${waiting.length} / ${DAYCARE_EGG_CAPACITY} eggs waiting.${waiting.length === DAYCARE_EGG_CAPACITY ? " Collect to make room for more." : species ? " They can keep making eggs." : " Ready to collect."}`
                 : !x && !y
                   ? "Leave Pokémon here and they train while you are away."
                   : species
-                      ? `They can make a ${baseOf(species)} egg. About a ${Math.round(BREED_CHANCE_PER_HOUR * 100)}% chance every hour.`
+                      ? `They can make a ${baseOf(species)} egg. About a ${BREED_CHANCE_PER_HOUR * 100}% chance every real hour.`
                       : x && y
                         ? "These two train together, but cannot make an egg."
                         : "Add the other parent: a male and a female of one species, or a Ditto with anything else, can make an egg."}
             </p>
-            {pair.egg && (
+            {waiting.length > 0 && (
               <button type="button" className="btn primary daycare-egg" disabled={busy} onClick={() => onCollect(i)}>
-                <EggArt tier={pair.egg.tier} size={26} />
-                <span>Collect egg</span>
+                <EggArt tier={waiting[0].tier} size={26} />
+                <span>Collect {waiting.length === 1 ? "egg" : `${waiting.length} eggs`}</span>
               </button>
             )}
           </article>
