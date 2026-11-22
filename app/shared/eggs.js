@@ -93,7 +93,7 @@ export const SELL_VALUE = {
   rare: 800,
   legendary: 2500,
 };
-export const BREED_CHANCE_PER_HOUR = 0.02;
+export const BREED_CHANCE_PER_HOUR = 0.10;
 export const BREED_COOLDOWN_MS = 12 * HOUR;
 // Undiscovered includes babies, which can hatch but cannot breed.
 const BABIES = new Set([

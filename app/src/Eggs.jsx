@@ -5,7 +5,7 @@ import { SwipePage } from "./ui";
 import { Celebrate } from "./premium";
 import { cue, playEggKnock, playEggCrack, playHatchBurst } from "./polish";
 import { hapticPattern } from "./polish";
-import { TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, breedSpecies, baseSpeciesOf, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
+import { BREED_CHANCE_PER_HOUR, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, breedSpecies, baseSpeciesOf, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { EggMoveMark } from "./MoveManager";
@@ -277,7 +277,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
       title="How the Day Care works"
       points={[
         "Leave Pokémon here and they train while you are away.",
-        "Put a male in the Male slot and a female in the Female slot. A male and a female of one species, or a Ditto (in either slot) with anything else, can make an egg. About a 2% chance every hour.",
+        `Put a male in the Male slot and a female in the Female slot. A male and a female of one species, or a Ditto (in either slot) with anything else, can make an egg. About a ${Math.round(BREED_CHANCE_PER_HOUR * 100)}% chance every hour.`,
         "Collect the egg here, then hatch it from the Eggs page.",
       ]}
     />
@@ -327,7 +327,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
                 : !x && !y
                   ? "Leave Pokémon here and they train while you are away."
                   : species
-                      ? `They can make a ${baseOf(species)} egg. About a 2% chance every hour.`
+                      ? `They can make a ${baseOf(species)} egg. About a ${Math.round(BREED_CHANCE_PER_HOUR * 100)}% chance every hour.`
                       : x && y
                         ? "These two train together, but cannot make an egg."
                         : "Add the other parent: a male and a female of one species, or a Ditto with anything else, can make an egg."}

@@ -16,6 +16,7 @@ import {
   idleGrowth,
   IDLE_DURATION,
   IDLE_INTERVAL,
+  IDLE_ENCOUNTERS,
 } from "../shared/idle.js";
 import { valuesFor } from "../shared/pokemon-details.js";
 import { awayIds, battleTeam, holding } from "../shared/condition.js";
@@ -419,7 +420,7 @@ test("an idle team that is all out of energy cannot head out, and a League run b
   const c = p.party[0];
   const max = valuesFor(c, engine.dex).stats.hp;
   c.cond = { hp: 0, maxhp: max, pp: {}, at: 100 };
-  assert.throws(() => startIdle(p, { region: "forest", balls: 5 }, 200, "x", 1, engine.dex), /out of energy/);
+  assert.throws(() => startIdle(p, { region: "forest", balls: 5 }, 200, "x", 1, engine.dex), /Your party is fainted! Heal up before exploring/);
   c.cond = undefined;
   p.leagueRun = { active: true, step: 0 };
   assert.throws(() => startIdle(p, { region: "forest", balls: 5 }, 200, "x", 1, engine.dex), /League run/);
@@ -579,4 +580,42 @@ test("idle bonuses are applied when the expedition is settled and the result is 
   settleIdle(b, engine, IDLE_DURATION + 1);
   assert.deepEqual(a.idleSummary.encounters.map((e) => e.species), b.idleSummary.encounters.map((e) => e.species), "same seed and team, same result");
   assert.ok(a.idleExpedition === null && a.idleSummary.xp >= 0);
+});
+
+// Mixed ball types share the same encounter-derived allowance in both clients.
+test("idle ball allowance tracks the full expedition encounter capacity", () => {
+  assert.equal(IDLE_ENCOUNTERS, Math.floor(IDLE_DURATION / IDLE_INTERVAL));
+  const p = player();
+  p.balls = p.great = IDLE_ENCOUNTERS + 1;
+  startIdle(p, { region: "forest", balls: IDLE_ENCOUNTERS - 1, great: 1 }, 100, "cap", 1234);
+  assert.equal(p.idleExpedition.rules.encounters, IDLE_ENCOUNTERS);
+  assert.equal(p.idleExpedition.balls + p.idleExpedition.great, IDLE_ENCOUNTERS);
+  const q = player();
+  q.balls = q.great = IDLE_ENCOUNTERS + 1;
+  const before = clone(q);
+  assert.throws(() => startIdle(q, { region: "forest", balls: IDLE_ENCOUNTERS, great: 1 }), /ball allowance/);
+  assert.deepEqual(q, before, "rejecting too many balls must not spend supplies or start an expedition");
+});
+
+test("idle catch previews expose exact identities and display values without granting rewards", () => {
+  const p = player(50);
+  p.party[0].species = "Mewtwo";
+  p.party[0].moveIds = ["falseswipe"];
+  startIdle(p, { region: "forest", balls: 20, great: 0 }, 100, "inspect-catches", 1234);
+  const before = clone(p), now = 100 + 8 * IDLE_INTERVAL;
+  const view = idleView(p, engine, now);
+  assert.ok(view.catches.length > 0);
+  assert.deepEqual(p, before);
+  for (const c of view.catches) {
+    assert.ok(c.stats.hp > 0);
+    assert.ok(c.types.length > 0);
+    assert.ok(c.moves.length > 0);
+    assert.ok(c.number > 0);
+    assert.ok(view.encounters.some(e => e.pokemonId === c.id && e.result === "Caught"));
+    assert.ok(!p.party.some(owned => owned.id === c.id));
+  }
+  assert.deepEqual(idleView(p, engine, now).catches, view.catches);
+  p.items.escaperope = 1;
+  settleIdle(p, engine, now, "Recalled");
+  assert.deepEqual(p.idleSummary.catches.map(c => c.id), view.catches.map(c => c.id));
 });

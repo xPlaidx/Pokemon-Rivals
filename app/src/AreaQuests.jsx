@@ -1,23 +1,35 @@
 import React from "react";
-import { areaQuestsAt } from "../shared/area-quests.js";
+import { areaQuestsAt, ROD_QUESTS } from "../shared/area-quests.js";
 import { Sprite, Icon } from "./art";
 
+const locations = {"viridian-city":"Viridian Forest", "vermilion-city":"Vermilion City", "fuchsia-city":"Fuchsia City", "celadon-city":"Celadon City"};
+const art = {"viridian-bait-study":"Caterpie", "vermilion-fisherman":"Magikarp", "fuchsia-fishing-survey":"Goldeen", "celadon-eevee-team":"Eevee"};
 export default function AreaQuests({ player, area, busy, blocked, onClaim, hideHeading = false }) {
-  const quests = area ? areaQuestsAt(player, area.id) : ["viridian-city", "vermilion-city", "fuchsia-city", "celadon-city"].flatMap(id => areaQuestsAt(player,id).map(q => ({...q, location: {"viridian-city":"Viridian Forest", "vermilion-city":"Vermilion City", "fuchsia-city":"Fuchsia City", "celadon-city":"Celadon City"}[id]})));
+  const available = area ? areaQuestsAt(player, area.id) : Object.entries(locations).flatMap(([id, location]) => areaQuestsAt(player, id).map(q => ({...q, location})));
+  const rods = ROD_QUESTS.map(r => areaQuestsAt(player, r.area)[0]);
+  const nextRod = rods.find(q => !q.claimed);
+  const quests = available.filter(q => !q.claimed && (!rods.some(r => r.id === q.id) || q.id === nextRod?.id));
   if (!quests.length) return null;
-  return <section className="area-quests" aria-label={area ? "Area quests" : "Oak field quests"}>
-    {!hideHeading && <h2>{area ? "Area quests" : "Field quests"}</h2>}
-    {quests.map(q => <article className="panel area-quest" key={q.id} aria-label={q.title}>
-      <div className="area-quest-heading">
-        {q.id === "celadon-eevee-team" ? <Sprite species="Eevee" size={52} /> : <Icon name="explore" size={30} />}
-        <div><h3>{q.title}</h3><strong>{q.reward}</strong></div>
+  const card = q => <article className={`panel area-quest${q.ready ? " is-ready" : ""}`} id={`goal-${q.id}`} key={q.id} aria-label={q.title}>
+    <div className="area-quest-heading">
+      <Sprite species={art[q.id] || "Eevee"} size={52} />
+      <div><h3>{q.title}</h3><strong>{q.reward}</strong></div>
+    </div>
+    {q.location && <small className="muted">Location: {q.location}</small>}
+    <p>{q.text}</p>
+    <div className="area-quest-progress"><progress value={q.value} max={q.target} aria-label={`${q.title} progress`} /><span>{q.value}/{q.target}</span></div>
+    {q.speciesTarget && <small>Different species: {q.species}/{q.speciesTarget}</small>}
+    <small className="muted">{q.note}</small>
+    {q.ready ? <button className="btn primary" disabled={busy || blocked} onClick={() => onClaim(q.id)}>Claim reward</button> : <small className="goal-status">In progress</small>}
+  </article>;
+  return <section className="area-quests" aria-label={area ? "Area quests" : "Field Research"}>
+    {!hideHeading && <h2 className="goals-section"><Icon name="explore" size={24} />{area ? "Area quests" : "Field Research"}</h2>}
+    {quests.map(q => rods.some(r => r.id === q.id) ? <section className="panel fishing-goal-chain" aria-label="Fishing lessons" key="fishing">
+      <div className="fishing-goal-heading"><h3>Fishing lessons</h3><span>Stage {rods.findIndex(r => r.id === q.id) + 1} of {rods.length}</span></div>
+      <div className="fishing-goal-stages" aria-label="Fishing rod stages">
+        {rods.map(r => <span key={r.id} data-done={r.claimed} aria-current={r.id === q.id ? "step" : undefined}><i aria-hidden="true" />{r.reward}</span>)}
       </div>
-      {q.location && <small className="muted">Location: {q.location}</small>}
-      <p>{q.text}</p>
-      <div className="area-quest-progress"><progress value={q.value} max={q.target} aria-label={`${q.title} progress`} /><span>{q.value}/{q.target}</span></div>
-      {q.speciesTarget && <small>Different species: {q.species}/{q.speciesTarget}</small>}
-      <small className="muted">{q.note}</small>
-      <button className="btn secondary" disabled={busy || blocked || q.claimed || !q.ready} onClick={() => onClaim(q.id)}>{q.claimed ? "Received" : "Claim reward"}</button>
-    </article>)}
+      {card(q)}
+    </section> : card(q))}
   </section>;
 }

@@ -1,3 +1,4 @@
+import { recordItemUse } from "./item-usage.js";
 // Route trainers, Gym leaders, rematches, the rival and the Pokémon League (Kanto,
 // from pret/pokefirered). Battles are manual; rules live here so the guest client
 // and the server agree.
@@ -185,7 +186,7 @@ export function startLeagueRun(p, now = Date.now()) {
   const region = currentRegion(p),
     reason = leagueBlocked(p, region);
   if (reason) throw Error(reason);
-  if (!p.simulated) p.tickets--;
+  if (!p.simulated) { p.tickets--; recordItemUse(p, "ticket"); }
   p.leagueRun = { active: true, step: 0, startedAt: now, region };
   p.leagueAttempts = (p.leagueAttempts || 0) + 1;
   // One full heal to begin; after that HP and PP persist until the run ends.
@@ -433,7 +434,7 @@ export function assertTrainerBattle(p, id, now = Date.now()) {
 // Spends the ticket and returns the party the opponent will bring.
 export function beginTrainerBattle(p, id, now = Date.now(), dex) {
   const { def, status } = assertTrainerBattle(p, id, now);
-  if (status.ticket) p.tickets--;
+  if (status.ticket) { p.tickets--; recordItemUse(p, "ticket"); }
   if (["gym", "gymtrainer"].includes(def.kind) && !p.gymRun?.active) {
     const leader = def.kind === "gym" ? def : trainerDef(def.gym);
     p.gymRun = { active: true, gym: leader.id, area: leader.area, region: regionOf(leader), step: 0,

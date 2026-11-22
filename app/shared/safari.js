@@ -1,3 +1,4 @@
+import { recordItemUse } from "./item-usage.js";
 // The Safari Zone: a short, active expedition where the fun is deciding where to look and how long to risk
 // staying with a rare Pokémon. One ticket buys one run (23 steps and 24 Safari Balls). There is no battle:
 // the party stays out of it, and the Pokémon's mood is read from cues (Eating, Looks ready to bolt).
@@ -196,6 +197,7 @@ export function startSafari(p, { now = Date.now() } = {}) {
   if (!p.simulated) {
     if ((p.tickets || 0) < 1) throw Error("A Safari run needs one Expedition ticket.");
     p.tickets--;
+    recordItemUse(p, "ticket");
   }
   p.safari = {
     id: `${now.toString(36)}`,

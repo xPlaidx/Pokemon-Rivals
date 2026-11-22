@@ -1,3 +1,4 @@
+import { PokemonValues } from "./pokemon-values";
 import { IDLE_ENCOUNTERS } from "../shared/idle.js";
 import { SwipePage } from "./ui";
 import IdlePokemonPicker from "./IdlePokemonPicker";
@@ -32,7 +33,7 @@ function hpTone(hp, maxhp) {
   return filled > 24 ? "hp-green" : filled > 9 ? "hp-yellow" : "hp-red";
 }
 import { idleBonus, MATCH, IDLE_PARTY_MAX } from "../shared/idle-bonus.js";
-import { speciesLabel } from "../shared/game-data.js";
+import { speciesData, speciesLabel } from "../shared/game-data.js";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 // Plain-language "what does sending these Pokémon do here".
 function ExpeditionBonus({ bonus, place, count }) {
@@ -84,6 +85,7 @@ export default function IdleExpeditions({
 }) {
   const [open, setOpen] = useState(null),
     [result, setResult] = useState(null),
+    [inspected, setInspected] = useState(null),
     [now, setNow] = useState(Date.now()),
     [balls, setBalls] = useState(0),
     [great, setGreat] = useState(0),
@@ -111,7 +113,7 @@ export default function IdleExpeditions({
       setSent([]);
       setPicking(false);
       setSource("party");
-      setBalls(Math.min(10, p.balls));
+      setBalls(Math.min(10, p.balls, IDLE_ENCOUNTERS));
       setGreat(0);
       setUltra(0);
     }
@@ -120,13 +122,15 @@ export default function IdleExpeditions({
     if (viewRequest) {
       setNow(Date.now());
       setResult(null);
+      setInspected(null);
       setOpen("review");
     }
   }, [viewRequest]);
   const visible = !blocked && (startRegion || open);
   function close() {
     if (busy) return;
-    if (startRegion) onCloseStart();
+    if (inspected) setInspected(null);
+    else if (startRegion) onCloseStart();
     else if (result) setResult(null);
     else {
       setOpen(null);
@@ -166,11 +170,17 @@ export default function IdleExpeditions({
       box?.removeEventListener("keydown", keys);
       previous?.focus();
     };
-  }, [visible, startRegion, open, busy, summary?.id, result]);
+  }, [visible, startRegion, open, busy, summary?.id, result, inspected]);
   const data = session || summary;
   const encounters = data?.encounters || [];
   const results = ["Caught", "Defeated"];
   const rows = encounters.filter((e) => e.result === result);
+  // Match by stable catch identity, never species: several catches can be identical.
+  const catchFor = e => {
+    const id = e.pokemonId || `${data.id}-${encounters.indexOf(e)}`;
+    const caught = p.party.find(c => c.id === id) || data.catches?.find(c => c.id === id);
+    return caught ? { ...caught, types: caught.types || speciesData(caught.species).types } : null;
+  };
   const locationTitle = data && (
     <div className="idle-location">
       <img
@@ -336,7 +346,7 @@ export default function IdleExpeditions({
                   </span>
                 )}
               <h2 id="idle-title">
-                {startRegion
+                {inspected ? "Pokémon details" : startRegion
                   ? picking
                     ? "Expedition Party"
                     : "Idle expedition"
@@ -580,20 +590,17 @@ export default function IdleExpeditions({
                   })}
                 </ol>
               </>
+            ) : inspected ? (
+              <PokemonValues pokemon={p.party.find(c => c.id === inspected.id) || inspected} owner={p.name} />
             ) : result ? (
               <>
                 {locationTitle}
                 <ol className="idle-encounters">
-                  {rows.map((e, i) => (
-                    <li key={e.at || i}>
-                      <Sprite species={e.species} shiny={e.shiny} size={48} />
-                      <strong>
-                        {e.species}
-                        {e.shiny && <> <ShinyMark /></>}
-                      </strong>
-                      {Number.isInteger(e.level) && <span>Lv. {e.level}</span>}
-                    </li>
-                  ))}
+                  {rows.map((e, i) => {
+                    const caught = result === "Caught" ? catchFor(e) : null;
+                    const content = <><Sprite species={e.species} shiny={e.shiny} size={48} /><strong>{speciesLabel(e.species)}{e.shiny && <> <ShinyMark /></>}</strong>{Number.isInteger(e.level) && <span>Lv. {e.level}</span>}</>;
+                    return <li key={e.pokemonId || e.at || i}>{caught ? <button type="button" className="idle-caught-detail" aria-label={`View ${speciesLabel(e.species)} details, level ${e.level}`} onClick={() => setInspected(caught)}>{content}</button> : content}</li>;
+                  })}
                 </ol>
                 {rows.length === 0 && (
                   <p>No Pokémon {result.toLowerCase()} yet.</p>

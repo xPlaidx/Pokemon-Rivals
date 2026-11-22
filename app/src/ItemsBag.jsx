@@ -1,5 +1,8 @@
+import NewItemBadge from "./NewItemBadge";
+import { useItemNewness } from "./item-newness";
+import ItemRecipientCollection from "./ItemRecipientCollection";
 import { WalletPills } from "./PokeMart";
-import CollectionFilters, { useCollectionFilters, CollectionEmpty } from "./CollectionFilters";
+
 import { itemAvailable } from "../shared/region-content.js";
 import { readFavorites, onFavoritesChange, favoriteRank } from "./bag-favorites";
 import { speciesData } from "../shared/game-data.js";
@@ -61,9 +64,10 @@ export default function ItemsBag({
   initialCategory = "All",
   backLabel = "Back to Home",
 }) {
-  const collectionFilters = useCollectionFilters();
   // Opened from the battle/explore screen, only the active team can be picked; otherwise any Pokémon you own.
-  const recipients = p.party.filter((c) => (!teamOnly || (p.teamIds || []).includes(c.id)) && collectionFilters.matches(c));
+  const recipients = p.party.filter((c) => (!teamOnly || (p.teamIds || []).includes(c.id)));
+  const isNewItem = useItemNewness(p);
+  const [choosing, setChoosing] = useState(false);
   const [evStat, setEVStat] = useState("");
   const [healMove, setHealMove] = useState("");
   const [forget, setForget] = useState("");
@@ -208,41 +212,21 @@ export default function ItemsBag({
       onHeal?.(undefined, id);
       return;
     }
-    // Detail-origin use always targets the displayed Pokémon. Move/quantity
-    // decisions remain available when the item needs them.
-    if (recipient && HEAL_ITEMS[id] && !HEAL_ITEMS[id].one) {
-      onHeal(recipient.id, id, "");
-      return;
-    }
-    if (recipient && !HEAL_ITEMS[id] && !teaches(id) && id !== "rarecandy" && id !== "evresetband") {
-      onCandy(recipient.id, id, 1);
-      return;
-    }
     setEVStat("");
     setHealMove("");
     setForget("");
     setQuantity(1);
     setAction(id);
+    setChoosing(true);
     setTarget(recipient?.id || recipients.find((c) => eligible(c, id))?.id || "");
-    setTimeout(
-      () =>
-        document
-          .querySelector(".inventory-action")
-          ?.scrollIntoView({ block: "center", behavior: "smooth" }),
-      60,
-    );
+
   };
   useItemActions((id) =>
     canAct(id)
       ? {
           label:
             ITEMS[id].kind === "held" ? "Give" : teaches(id) ? "Teach" : "Use",
-          disabled:
-            busy || (recipient && id !== "escaperope" && !HEAL_ITEMS[id]?.party && ITEMS[id].kind !== "held" && !eligible(recipient, id)) || (recipient && idleReserved(p, recipient.id)) || (id === "escaperope" && !p.idleExpedition) ||
-            (ITEMS[id].kind === "held" &&
-              recipient &&
-              (idleReserved(p, recipient.id) || !p.items?.[id])) ||
-            (ITEMS[id].kind !== "held" && !(p.items?.[id] > 0)),
+          disabled: busy || !(p.items?.[id] > 0) || (id === "escaperope" && !p.idleExpedition),
           run: () => startAction(id),
         }
       : null,
@@ -258,29 +242,7 @@ export default function ItemsBag({
             {capAlertText}
           </p>
         )}
-      {!recipient && <><CollectionFilters filters={collectionFilters} onChange={() => setTarget("")} />{!recipients.length && <CollectionEmpty />}</>}
-      {recipient ? <p className="item-recipient">For <strong>{recipient.nickname || recipient.species}</strong></p> : <AppSelect
-        label="Pokémon"
-        value={target}
-        onChange={(e) => {
-          setTarget(e.target.value);
-          setQuantity(1);
-          setCapAlert(false);
-        }}
-      >
-        <option value="" disabled>
-          Choose a Pokémon
-        </option>
-        {recipients.map((c) => (
-          <option key={c.id} value={c.id} disabled={!eligible(c, action)}>
-            {c.species} · Lv. {c.level}
-            {HEAL_ITEMS[action] && c.condition
-              ? ` · ${c.condition.hp}/${c.condition.maxhp} HP`
-              : ""}
-            {idleReserved(p, c.id) ? " · On expedition" : ""}
-          </option>
-        ))}
-      </AppSelect>}
+      {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} shiny={targetMon.shiny} size={56} /><span><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{<button type="button" className="btn secondary" onClick={() => setChoosing(true)}>Change Pokémon</button>}</div>}
       {action === "evresetband" && <AppSelect label="EV stat to reset" value={evStat} onChange={e => setEVStat(e.target.value)}>
         <option value="" disabled>Choose a stat</option>
         {Object.entries({ hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Attack", spd: "Sp. Defense", spe: "Speed" }).map(([id,name]) => <option key={id} value={id} disabled={!(targetMon?.evs?.[id] > 0)}>{name} · {targetMon?.evs?.[id] || 0} EVs</option>)}
@@ -419,68 +381,20 @@ export default function ItemsBag({
       </div>
     </section>
   ) : null;
-  // Potions, Antidotes and the like: tap the Pokémon and it is used straight away (no drop-down, no confirm button),
-  // and the list stays open so the next Pokémon can be tended to while the item lasts.
-  const quickUse = !!action && !!HEAL_ITEMS[action] && !HEAL_ITEMS[action].one && !HEAL_ITEMS[action].party;
-  const quickPanel = quickUse ? (
-    <section className="panel inventory-action quick-use">
-      <h2>
-        {ITEMS[action].name} <small>×{p.items?.[action] || 0}</small>
-      </h2>
-      <p className="muted">Tap a Pokémon to use it.</p>
-      <CollectionFilters filters={collectionFilters} />
-      {!recipients.length && <CollectionEmpty />}
-      <ul className="quick-use-list">
-        {recipients.map((c) => {
-          const k = c.condition,
-            ok = eligible(c, action) && !idleReserved(p, c.id);
-          return (
-            <li key={c.id}>
-              <button
-                type="button"
-                className="quick-use-row"
-                disabled={busy || !ok || !p.items?.[action]}
-                onClick={async () => {
-                  if (blocked) {
-                    setAction(null);
-                    onBlocked?.();
-                    return;
-                  }
-                  sound("itempick");
-                  await onHeal(c.id, action, "");
-                }}
-              >
-                <Sprite species={c.species} size={40} shiny={c.shiny} />
-                <span className="quick-use-info">
-                  <strong>{c.nickname || c.species}</strong>
-                  <small>
-                    Lv. {c.level}
-                    {k ? ` · ${k.hp <= 0 ? "Fainted" : `${k.hp}/${k.maxhp} HP`}` : ""}
-                    {k?.status ? ` · ${String(k.status).toUpperCase()}` : ""}
-                    {idleReserved(p, c.id) ? " · On expedition" : ""}
-                  </small>
-                  {k && k.maxhp > 0 && (
-                    <span className="quick-use-bar" aria-hidden="true">
-                      <i style={{ width: `${Math.max(0, Math.min(100, (100 * k.hp) / k.maxhp))}%` }} />
-                    </span>
-                  )}
-                </span>
-                {!ok && <small className="muted">Can&rsquo;t use</small>}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <button className="btn secondary" onClick={() => setAction(null)}>
-        Done
-      </button>
-    </section>
-  ) : null;
-  const actionPanel = quickUse ? quickPanel : fullPanel;
   // Out of the item: close the picker.
   useEffect(() => {
     if (action && ITEMS[action] && !p.items?.[action]) setAction(null);
   }, [p.items?.[action]]);
+  if (action && choosing) return <ItemRecipientCollection
+    player={p} item={action} busy={busy} blocked={blocked} onBlocked={onBlocked}
+    use teamOnly={teamOnly} eligible={c => eligible(c, action)}
+    back={() => setAction(null)}
+    onGive={id => { setTarget(id); setQuantity(1); setCapAlert(false); setChoosing(false); window.scrollTo(0, 0); }}
+  />;
+  if (action) return <SwipePage back={() => setChoosing(true)} className="items-bag item-use-page">
+    <header className="subpage-heading"><BackButton label="Back to Collection" onClick={() => setChoosing(true)} /><h1 className="page-title"><ItemIcon id={action} size={28} />{ITEMS[action].name}</h1></header>
+    {fullPanel}
+  </SwipePage>;
   return (
     <SwipePage
       back={action ? () => setAction(null) : back}
@@ -597,7 +511,7 @@ export default function ItemsBag({
                   />
                 )}
                 <div>
-                  <strong>{row.name}</strong>
+                  <strong>{row.name} {isNewItem(row.id) && <NewItemBadge />}</strong>
                   <p>
                     {row.id === "master"
                       ? "Never fails to catch a wild Pokémon."
@@ -615,7 +529,7 @@ export default function ItemsBag({
               <section className="panel inventory-item" data-item-id={id}>
                 <ItemIcon id={id} size={40} />
                 <div>
-                  <strong>{i.name}</strong>
+                  <strong>{i.name} {isNewItem(id) && <NewItemBadge />}</strong>
                   <p>{i.text}</p>
                 </div>
                 {i.kind === "charm" ? (
@@ -626,7 +540,6 @@ export default function ItemsBag({
                   </small>
                 )}
               </section>
-              {action === id && actionPanel}
               {topCount > 0 &&
                 rowIndex === topCount - 1 &&
                 rowIndex < rows.length - 1 && (

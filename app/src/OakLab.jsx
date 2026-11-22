@@ -166,18 +166,6 @@ export default function OakLab({
     (g) => projectAvailable(p, g) && !projectReady(p, g.id),
   );
   const locked = visible.filter((g) => !projectAvailable(p, g));
-  // What Oak suggests next: the open project closest to done, or else the nearest locked one.
-  // The Next up card keeps its project while you work on it, even when another project's bar catches
-  // up (so it does not swap between, say, the second and third incubator). It changes only when that
-  // project is finished, or when you open the Lab again.
-  const stuck = useRef(null);
-  const bestOpen = [...open].sort((a, b) => (p.oak?.projects[b.id] || 0) / b.cost - (p.oak?.projects[a.id] || 0) / a.cost)[0];
-  const next =
-    open.find((g) => g.id === stuck.current) ||
-    bestOpen ||
-    [...locked].sort((a, b) => needChips(p, a).filter((c) => !c.met).length - needChips(p, b).filter((c) => !c.met).length || a.level - b.level)[0] ||
-    null;
-  stuck.current = next?.id ?? null;
   const contributions = (g) => {
     const funded = p.oak?.projects[g.id] || 0;
     return funded < g.cost ? (
@@ -220,49 +208,13 @@ export default function OakLab({
           />
           {researchContent}
           <OakRequests player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />
-          {next && (
-            <section className={`panel lab-next${freshNow.current.includes(next.id) ? " has-new-chip" : ""}`} aria-label="Next up">
-              <span className="quest-reward-label">Next up</span>
-              <div className="lab-next-head">
-                <ProjectIcon g={next} size={40} />
-                <div>
-                  <h3>{next.name}</h3>
-                  <p className="muted">{next.text}</p>
-                </div>
-                {freshNow.current.includes(next.id) && (
-                  <span className="new-quest-badge card-new-chip" role="status">
-                    New
-                  </span>
-                )}
-              </div>
-              {projectAvailable(p, next) ? (
-                <>
-                  <div className="quest-bar" role="progressbar" aria-valuemin={0} aria-valuemax={next.cost} aria-valuenow={p.oak?.projects[next.id] || 0}>
-                    <i style={{ width: `${Math.min(100, Math.round((100 * (p.oak?.projects[next.id] || 0)) / next.cost))}%` }} />
-                  </div>
-                  <p className="lab-next-count">
-                    <b>{(p.oak?.projects[next.id] || 0).toLocaleString()}</b> / {next.cost.toLocaleString()} points
-                  </p>
-                  {(p.oak?.projects[next.id] || 0) >= next.cost && needChips(p, next).some((c) => !c.met) && (
-                    <p className="muted lab-next-count">Fully funded. It finishes when the rest is met.</p>
-                  )}
-                  {needChips(p, next).some((c) => !c.met) && <NeedChips p={p} g={next} />}
-                  {contributions(next)}
-                </>
-              ) : (
-                <>
-                  <NeedChips p={p} g={next} />
-                </>
-              )}
-            </section>
-          )}
           <h2 className="lab-section-title illustrated-objective"><Icon name="research" size={36} />Research projects</h2>
           <div className="lab-projects">
             {PROJECT_TRACKS.map((t) => {
               const list = t.ids.map((id) => visible.find((g) => g.id === id)).filter(Boolean),
                 finished = list.filter((g) => projectReady(p, g.id)),
-                openHere = list.filter((g) => projectAvailable(p, g) && !projectReady(p, g.id) && g.id !== next?.id),
-                lockedHere = list.filter((g) => !projectAvailable(p, g) && g.id !== next?.id);
+                openHere = list.filter((g) => projectAvailable(p, g) && !projectReady(p, g.id)),
+                lockedHere = list.filter((g) => !projectAvailable(p, g));
               if (!list.length) return null; // Johto's track exists only once Johto is open
               return (
                 <section className="lab-track" key={t.id} aria-label={t.name}>

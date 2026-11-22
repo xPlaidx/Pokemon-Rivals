@@ -2,6 +2,14 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.0.22", items: [
+    "Improved candy training with all six EVs visible, gain previews and quantity buttons. Bag items now use a searchable Collection picker.",
+    "Inspect individual idle-expedition catches. Escape Rope stays inside expedition details, and ball allowance follows the maximum encounter count.",
+    "Fishing lessons are now a staged goal under Goals. Claimed field quests disappear, and Oak’s duplicate Next up card is removed.",
+    "Pokémart has remembered category and sorting dropdowns, including Most used. Unseen items show New until inspected.",
+    "Day Care pairs now have a 10% egg chance each eligible hour. Egg origin marks and Home headings use matching glyphs; incubators show the actual rarity sprite.",
+    "Tidied Friends controls and location New tags, repaired battle status/HP spacing, and clarified the fainted-party expedition message."
+  ]},
   { version: "1.0.21", items: [
     "Special Eggs can now appear as you hatch eggs, helping you discover missing Pokémon families from your unlocked regions. They have a unique navy-and-gold design and a surprise discovery popup.",
     "Friend battles now scale both teams to Lv. 50, including the simulated Test Trainer. Your Pokémon keep their saved levels, moves and training.",

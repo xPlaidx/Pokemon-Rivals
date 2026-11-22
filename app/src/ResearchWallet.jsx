@@ -1,4 +1,3 @@
-import AreaQuests from "./AreaQuests";
 import OakLab from "./OakLab";
 import React from "react";
 import { Icon } from "./art";
@@ -10,7 +9,6 @@ export default function ResearchWallet({
   blocked,
   onBlocked,
   onDonate,
-  onAreaQuest,
   onRequest,
   onOpenMart,
   newExchanges,
@@ -30,22 +28,6 @@ export default function ResearchWallet({
         </strong>
       </header>
       <OakLab
-        fieldContent={
-          <details className="panel oak-field-quests">
-            <summary>
-              <Icon name="explore" size={24} />
-              <span>Field quests</span>
-              <Icon name="down" size={18} />
-            </summary>
-            <AreaQuests
-              hideHeading
-              player={p}
-              busy={busy}
-              blocked={blocked || !!p.gymRun?.active || !!p.leagueRun?.active}
-              onClaim={onAreaQuest}
-            />
-          </details>
-        }
         player={p}
         busy={busy}
         blocked={blocked}

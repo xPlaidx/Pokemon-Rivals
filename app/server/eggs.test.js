@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   TIERS,
+  BREED_CHANCE_PER_HOUR,
   TIER_ORDER,
   HOUR,
   DAY_MS,
@@ -398,8 +399,8 @@ test("a Day Care pair makes at most one egg, a small chance each real hour, and 
   }
   const total = found.reduce((a, b) => a + b, 0);
   assert.ok(
-    total > 10 && total < 40,
-    `about 2% an hour over 48 hours: ${total}/40`,
+    total > 30 && total <= 40,
+    `10% an hour over 48 hours: ${total}/40`,
   );
 });
 
@@ -865,4 +866,19 @@ test("the Day Care's first slot is for a male, the second for a female, and a Di
   );
   depositDaycare(q, "r", 0, t0, "b");
   assert.equal(q.daycare.pairs[0].b, "r");
+});
+
+test("eligible Day Care pairs roll ten percent per hour", () => {
+  assert.equal(BREED_CHANCE_PER_HOUR, 0.1);
+  let eggs = 0;
+  for (let n = 0; n < 500; n++) {
+    const p = player({ trainerId: `hourly-rate-${n}`, simulated: true });
+    p.party = [mon("a", "Pidgeotto", "M"), mon("b", "Pidgeotto", "F"), mon("c", "Rattata", "M")];
+    p.teamIds = ["c"];
+    depositDaycare(p, "a", 0, t0); depositDaycare(p, "b", 0, t0);
+    daycareTick(p, t0);
+    daycareTick(p, t0 + HOUR);
+    eggs += Number(!!p.daycare.pairs[0].egg);
+  }
+  assert.ok(eggs >= 30 && eggs <= 75, `10% across 500 deterministic hourly rolls: ${eggs}`);
 });

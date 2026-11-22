@@ -1,3 +1,4 @@
+import { markItemSeen } from "./item-newness";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ITEMS } from "../shared/items.js";
@@ -78,6 +79,7 @@ export default function ItemInfoHost({ player: p }) {
       // quantity stepper...) keeps doing its own job.
       if (e.target.closest("button, a, [role=button], input, select, label")) return;
       if (!itemInfo(node.dataset.itemId, p || {})) return;
+      markItemSeen(p, node.dataset.itemId);
       setId(node.dataset.itemId);
     };
     document.addEventListener("click", open);

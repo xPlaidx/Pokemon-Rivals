@@ -1,3 +1,4 @@
+import { recordItemUse } from "./item-usage.js";
 import {
   addTrainerXP,
   awardExploration,
@@ -1045,6 +1046,7 @@ export function consumePermit(p, id, now = Date.now()) {
     lastExpedition: null,
   };
   p.tickets--;
+  recordItemUse(p, "ticket");
   return l;
 }
 

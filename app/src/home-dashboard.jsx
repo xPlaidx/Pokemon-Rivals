@@ -1,4 +1,4 @@
-import EggMark from "./EggMark";
+import EggMark, { EggGlyph } from "./EggMark";
 import { FriendAvatar } from "./Friends";
 import { readFavorites, onFavoritesChange } from "./bag-favorites";
 import React, { useState, useEffect, useMemo, useRef } from "react";
@@ -96,7 +96,7 @@ export function IdleCountdown({ endsAt }) {
   );
 }
 
-function IdleActivity({ session, onOpen, onRecall, ropes, busy }) {
+function IdleActivity({ session, onOpen }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -148,9 +148,6 @@ function IdleActivity({ session, onOpen, onRecall, ropes, busy }) {
           </span>
         )}
       </span>
-    </button>
-    <button type="button" className="btn secondary home-idle-recall" disabled={busy || !ropes} onClick={onRecall}>
-      <ItemIcon id="escaperope" size={20} /> Use Escape Rope
     </button>
     </section>
   );
@@ -658,7 +655,6 @@ export function HomeDashboard({
   onQuests,
   onClaimQuests,
   onIdle,
-  onIdleRecall,
   onItems,
   onItem,
   onParty,
@@ -785,7 +781,7 @@ export function HomeDashboard({
     idle: (
       <>
         {p.idleExpedition && (
-          <IdleActivity session={p.idleExpedition} onOpen={onIdle} onRecall={onIdleRecall} ropes={p.items?.escaperope || 0} busy={busy} />
+          <IdleActivity session={p.idleExpedition} onOpen={onIdle} />
         )}
       </>
     ),
@@ -969,7 +965,7 @@ export function HomeDashboard({
       return (
         <button className="panel home-mini home-eggs" aria-label="Eggs" onClick={onEggs}>
           <span className="home-card-label">
-            <EggMark label="Eggs" />
+            <EggGlyph size={20} />
             Eggs
             <Icon className="home-disclosure" name="chevron" size={16} />
           </span>
@@ -984,7 +980,7 @@ export function HomeDashboard({
                       <circle cx="22" cy="22" r="19" className="track" />
                       <circle cx="22" cy="22" r="19" className="fill" strokeDasharray={`${2 * Math.PI * 19 * x.s.progress} ${2 * Math.PI * 19}`} transform="rotate(-90 22 22)" />
                     </svg>
-                    <EggMark label="Incubating egg" />
+                    <EggArt tier={x.egg.special ? "special" : x.egg.tier} size={32} level={x.s.level || 0} />
                   </span>
                   {x.s.ready && <small className="home-incubator-info">Ready</small>}
                 </span>

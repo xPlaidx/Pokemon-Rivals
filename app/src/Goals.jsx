@@ -1,3 +1,4 @@
+import AreaQuests from "./AreaQuests";
 import React, { useEffect, useRef } from "react";
 import { BackButton, SwipePage } from "./ui";
 import { FitSprite, Icon } from "./art";
@@ -7,7 +8,7 @@ import { QuestCard } from "./ResearchJournal";
 import QuestArt from "./QuestArt";
 
 // Long-term goals that never reset: Oak's chains and the one-time milestones.
-export default function Goals({ focusId, player, back, busy, blocked, onBlocked, onClaim, onClaimAll, onSimulate, freshQuests = [], onQuestsSeen }) {
+export default function Goals({ focusId, player, back, busy, blocked, onBlocked, onClaim, onClaimAll, onAreaQuest, onSimulate, freshQuests = [], onQuestsSeen }) {
   const freshNow = useRef(freshQuests);
   useEffect(() => {
     onQuestsSeen?.();
@@ -59,6 +60,7 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
         )}
       </header>
       <p className="research-reset">Long-term goals. They never reset.</p>
+      <AreaQuests player={p} busy={busy} blocked={blocked || !!p.gymRun?.active || !!p.leagueRun?.active} onClaim={onAreaQuest} />
       <h2 className="goals-section">Chains</h2>
       {p.simulated && (
         <button className="btn secondary" disabled={busy} onClick={() => (blocked ? onBlocked?.() : onSimulate({ period: "chain" }))}>

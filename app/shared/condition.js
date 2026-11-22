@@ -1,3 +1,4 @@
+import { recordItemUse } from "./item-usage.js";
 // Lasting HP and PP. After a battle a Pokémon keeps what it has left, then
 // recovers in a straight line to full over 30 minutes (worked out from the
 // clock whenever it is needed, so nothing runs while the app is closed). A
@@ -147,10 +148,7 @@ export function battleTeam(p, now, dex, region = null) {
   const states = new Map(team.map((c) => [c.id, conditionNow(c, now, dex)]));
   const ready = team.filter((c) => states.get(c.id).hp > 0);
   if (!ready.length) {
-    const soonest = Math.min(...team.map((c) => states.get(c.id).downMs));
-    throw Error(
-      `Your Pokémon are all out of energy. The first one is back in about ${Math.max(1, Math.ceil(soonest / 60000))} min, or use a Revive or Pokémon Center Voucher.`,
-    );
+    throw Error("Your party is fainted! Heal up before exploring");
   }
   return [...ready, ...team.filter((c) => states.get(c.id).hp <= 0)];
 }
@@ -266,6 +264,7 @@ export function healOutsideBattle(p, body, dex, now = Date.now()) {
     if ((p.repel?.left || 0) > 0) throw Error(`Your ${ITEMS[p.repel.item]?.name || "Repel"} is still working (${p.repel.left} explores left).`);
     p.repel = { left: rule.repel, item: body.item };
     p.items[body.item]--;
+    recordItemUse(p, body.item);
     return;
   }
   // PP Up / PP Max: a permanent change, so it works on simulated saves too.
@@ -278,6 +277,7 @@ export function healOutsideBattle(p, body, dex, now = Date.now()) {
     if (now >= MAX_PP_UPS) throw Error("That move's PP can't go any higher.");
     c.ppUps[body.move] = Math.min(MAX_PP_UPS, now + rule.ppUp);
     p.items[body.item]--;
+    recordItemUse(p, body.item);
     return;
   }
   if (p.simulated && !p.gymRun?.active) throw Error("Simulated accounts are always at full strength.");
@@ -322,6 +322,7 @@ export function healOutsideBattle(p, body, dex, now = Date.now()) {
     writeCond(c, st, now, holding(p, c));
   }
   p.items[body.item]--;
+  recordItemUse(p, body.item);
 }
 
 // The ids of Pokémon that are out on an idle expedition right now.
@@ -386,4 +387,5 @@ export function healAtCenter(p, dex, now = Date.now()) {
   if (!needsHealing) throw Error("Your party is already at full strength.");
   for (const c of team) c.cond = undefined;
   p.tickets -= 2;
+  recordItemUse(p, "ticket", 2);
 }

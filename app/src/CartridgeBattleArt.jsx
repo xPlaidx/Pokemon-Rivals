@@ -179,6 +179,10 @@ export function drawHealth(
     const width = healthX + 16 - x;
     ctx.drawImage(base, x, 15, width, 9, x, 15, width, 9);
     tile(ctx, assets.status, 0, status * 8, x, 16, 24);
+    // The HP label normally supplies the rounded left end of the track.
+    // Replace just that cap after clearing the label, leaving a full gap
+    // between the status tile and the 48-pixel HP fill.
+    tile(ctx, assets.hp, 8, 0, healthX + 13, 16, 3);
   };
   if (opponent) { drawStatus(); return; }
   const hpText = `${hp}/${mon.maxhp}`;

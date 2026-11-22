@@ -1,3 +1,7 @@
+import { MART_CATEGORIES, MART_SORTS, martCategoryMatches, sortMartRows } from "../shared/mart-browse.js";
+import { readMartPreferences, writeMartPreferences } from "./mart-preferences";
+import NewItemBadge from "./NewItemBadge";
+import { useItemNewness, markItemSeen } from "./item-newness";
 import { sound, cue } from "./polish";
 import { STACK_MAX } from "../shared/stack.js";
 import React, { useLayoutEffect, useRef, useState } from "react";
@@ -6,27 +10,10 @@ import { martView, ownedCount, sellable, martName } from "../shared/mart.js";
 import { sellPrice } from "../shared/mart-data.js";
 import { ITEMS } from "../shared/items.js";
 import { formatMoney } from "../shared/money.js";
-import { BackButton, SwipePage } from "./ui";
+import { BackButton, SwipePage, AppSelect } from "./ui";
 import { Icon } from "./art";
 import { ItemIcon } from "./item-art";
 
-const TABS = [
-  { id: "all", name: "All" },
-  { id: "tms", name: "TMs" },
-  { id: "vitamins", name: "Vitamins" },
-  { id: "sell", name: "Sell" },
-];
-// All puts the ticket first, followed by stock in section order.
-const ALL_ORDER = [
-  "travel",
-  "balls",
-  "medicine",
-  "battle",
-  "evolution",
-  "held",
-  "vitamins",
-  "tms",
-];
 const BALLS = [
   ["basic", "Poké Ball"],
   ["great", "Great Ball"],
@@ -149,10 +136,17 @@ export default function PokeMart({
   onBuy,
   onSell,
 }) {
+  const isNewItem = useItemNewness(p);
   const sections = martView(p);
-  const [tab, setTab] = useState(
-    TABS.some((t) => t.id === initialSection) ? initialSection : "all",
-  );
+  const [prefs, setPrefs] = useState(() => readMartPreferences(p, initialSection));
+  const [selling, setSelling] = useState(initialSection === "sell");
+  const tab = selling ? "sell" : prefs.category;
+  const changePreferences = patch => {
+    const next = { ...prefs, ...patch };
+    setPrefs(next);
+    writeMartPreferences(p, next);
+    sound("tick");
+  };
   const [sheet, setSheet] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -172,15 +166,14 @@ export default function PokeMart({
   const unlimited = p.simulated;
   const act = (fn) => (blocked ? onBlocked?.() : fn());
 
-  const bySection = Object.fromEntries(sections.map((s) => [s.id, s.items]));
-  const buyRows = (
-    tab === "all"
-      ? ALL_ORDER.flatMap((id) => bySection[id] || []).sort(
-          (a, b) => Number(b.id === "ticket") - Number(a.id === "ticket"),
-        )
-      : bySection[tab] || []
-  ).filter((item) => !item.lock && p.itemUnlocks?.[item.id] !== false && !(online && !p.itemUnlocks && item.id === "evresetband") && matches(item));
-  const sellRows =
+  const buyRows = sortMartRows(
+    sections.flatMap(section => section.items).filter(item =>
+      !item.lock && p.itemUnlocks?.[item.id] !== false &&
+      !(online && !p.itemUnlocks && item.id === "evresetband") &&
+      martCategoryMatches(item.id, prefs.category) && matches(item)),
+    prefs.sort, p.itemUsage, prefs.category === "all",
+  );
+  const sellRows = sortMartRows(
     tab === "sell"
       ? [
           ...BALLS.map(([id, name]) => ({
@@ -193,8 +186,8 @@ export default function PokeMart({
             name: i.name,
             owned: p.items?.[id] || 0,
           })),
-        ].filter((r) => r.owned > 0 && sellable(r.id) && matches(r))
-      : [];
+        ].filter((r) => r.owned > 0 && sellable(r.id) && matches(r)).map(r => ({...r, price: sellPrice(r.id)}))
+      : [], prefs.sort, p.itemUsage);
   // How many of an item can be bought right now, and why not when it's none.
   const buyable = (it) => {
     const cap = it.id === "ticket" ? 10 : STACK_MAX;
@@ -234,26 +227,14 @@ export default function PokeMart({
       {navigation}
       <div className="mart-toolbar">
         <div className="mart-toolbar-content" data-search-open={searchOpen}>
-          <nav
-            className="mart-tabs"
-            aria-label="Poké Mart sections"
-            inert={searchOpen}
-          >
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className={tab === t.id ? "active" : ""}
-                aria-pressed={tab === t.id}
-                onClick={() => {
-                  sound("tick");
-                  setTab(t.id);
-                }}
-              >
-                {t.name}
-              </button>
-            ))}
-          </nav>
+          <div className="mart-browse-controls" inert={searchOpen}>
+            <AppSelect label="Item category" hideLabel value={prefs.category} disabled={selling} onChange={e => changePreferences({category:e.target.value})}>
+              {MART_CATEGORIES.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
+            </AppSelect>
+            <AppSelect label="Sort items" hideLabel value={prefs.sort} onChange={e => changePreferences({sort:e.target.value})}>
+              {MART_SORTS.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
+            </AppSelect>
+          </div>
           <div className="mart-search-panel" inert={!searchOpen}>
             <input
               ref={searchField}
@@ -280,10 +261,14 @@ export default function PokeMart({
           <Icon name={searchOpen ? "close" : "search"} size={20} />
         </button>
       </div>
+      <div className="mart-mode-row">
+        <span>{selling ? "Sell from your Bag" : "Shop items"}</span>
+        <button type="button" className="btn secondary" onClick={() => { setSelling(!selling); setSheet(null); sound("tick"); }}>{selling ? "Back to shop" : "Sell items"}</button>
+      </div>
       {tab !== "sell" && (
         <ul
           className="mart-list"
-          aria-label={TABS.find((t) => t.id === tab)?.name}
+          aria-label={MART_CATEGORIES.find(([id]) => id === prefs.category)?.[1]}
         >
           {!buyRows.length && (
             <li className="muted mart-empty">
@@ -302,7 +287,7 @@ export default function PokeMart({
                 <ItemIcon id={it.id} size={40} />
                 <div className="mart-row-text">
                   <strong>
-                    {it.name}
+                    {it.name} {isNewItem(it.id) && <NewItemBadge />}
                     {it.limit && <span className="mart-limit"> {it.limit}</span>}
                   </strong>
                   <span className={`mart-price${poor ? " is-short" : ""}`}>
@@ -316,7 +301,8 @@ export default function PokeMart({
                   disabled={busy || max < 1}
                   aria-label={`Buy ${it.name}, ${formatMoney(it.price)} each`}
                   onClick={() =>
-                    act(() =>
+                    act(() => {
+                      markItemSeen(p, it.id);
                       setSheet({
                         kind: "buy",
                         id: it.id,
@@ -326,8 +312,8 @@ export default function PokeMart({
                         unit: it.price,
                         max,
                         quantity: 1,
-                      }),
-                    )
+                      });
+                    })
                   }
                 >
                   Buy

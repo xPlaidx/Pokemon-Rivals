@@ -1,3 +1,4 @@
+import { recordItemUse } from "./item-usage.js";
 // Poké Balls. The first four are counters on the player (p.balls, p.great, p.ultra, p.master); the Gen 3
 // specialty balls are Bag items. Catch multipliers are Emerald's (pokeemerald battle_script_commands.c,
 // Cmd_handleballthrow; 10 = x1).
@@ -19,6 +20,7 @@ export function spendBall(p, id) {
   if (!isBallId(id) || ballCount(p, id) < 1) throw Error("You have no balls of that type.");
   if (BALL_FIELDS[id]) p[BALL_FIELDS[id]]--;
   else p.items[id]--;
+  recordItemUse(p, id);
 }
 const WATERY = new Set(["surf", "old-rod", "good-rod", "super-rod"]);
 // The ball's multiplier in tenths. ctx: { species, level, method, turns, caughtBefore }.

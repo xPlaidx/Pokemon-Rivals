@@ -1,3 +1,4 @@
+import { recordItemUse } from "./item-usage.js";
 import { recordAreaCatch, recordAreaIdle } from "./area-quests.js";
 import { recordAreaEncounter } from "./area-encounters.js";
 import { stampRegion } from "./caught-region.js";
@@ -51,11 +52,13 @@ import {
   trainerXpFor,
   TRAINER_XP_MULTIPLIER,
 } from "./trainers.js";
-export const IDLE_ENCOUNTERS = 32;
+export const IDLE_DURATION = 4 * 60 * 60 * 1000;
 export const IDLE_INTERVAL = 7.5 * 60 * 1000;
+// One ball can be used per encounter. Keep setup, validation and simulation
+// in sync whenever the expedition duration or encounter interval changes.
+export const IDLE_ENCOUNTERS = Math.floor(IDLE_DURATION / IDLE_INTERVAL);
 export const IDLE_XP_MULTIPLIER = 1.5;
 const intervalFor = s => s.rules?.intervalMs || 10 * 60 * 1000;
-export const IDLE_DURATION = 4 * 60 * 60 * 1000;
 const copy = (x) => JSON.parse(JSON.stringify(x));
 function elapsedEncounters(session, now) {
   return Math.min(
@@ -99,11 +102,23 @@ export function idleView(p, engine, now = Date.now()) {
     if (elapsed) {
       const copyOfPlayer = copy(p);
       settleIdle(copyOfPlayer, engine, now, "Progress");
-      const { encounters, ballsRemaining, party } = copyOfPlayer.idleSummary;
-      progress = { encounters, ballsRemaining, party };
+      const { encounters, ballsRemaining, party, catches } = copyOfPlayer.idleSummary;
+      progress = {
+        encounters, ballsRemaining, party,
+        catches: catches.map(c => {
+          const species = engine.dex.species.get(c.species);
+          return {
+            ...c, ...valuesFor(c, engine.dex),
+            types: species.types, number: species.num,
+            ability: abilityFor(c, engine.dex),
+            moves: ownedMoves(c).map(id => catalog.moves[id]),
+          };
+        }),
+      };
     } else
       progress = {
         encounters: [],
+        catches: [],
         party: session.team.map((c) => {
           const max = valuesFor(c, engine.dex).stats.hp,
             from = session.start?.[c.id];
@@ -138,7 +153,7 @@ export function startIdle(
     throw Error("Review your completed expedition first.");
   if (p.encounter) throw Error("Finish your current encounter first.");
   if (!p.tickets) throw Error("No tickets left. Two more arrive each UTC day.");
-  const balls = body.balls ?? Math.min(10, p.balls),
+  const balls = body.balls ?? Math.min(10, p.balls, IDLE_ENCOUNTERS),
     great = body.great ?? 0,
     ultra = body.ultra ?? 0;
   if (
@@ -185,7 +200,7 @@ export function startIdle(
       start[c.id] = { hp: st.hp, maxhp: st.maxhp, status: st.status || "", pp: { ...st.pp } };
     }
     if (!team.some((c) => start[c.id].hp > 0))
-      throw Error("Your Pokémon are all out of energy. Let them recover, or use a Revive or Pokémon Center Voucher first.");
+      throw Error("Your party is fainted! Heal up before exploring");
   }
   ensureItems(p);
   delete p.idleHealPending;
@@ -193,6 +208,7 @@ export function startIdle(
   // Only the team that goes is frozen; Pokémon at home are never touched by the expedition.
   if (dex) freezeCondition(p, now, dex, picked ? team.map((c) => c.id) : undefined);
   p.tickets--;
+  recordItemUse(p, "ticket");
   p.balls -= balls;
   p.great -= great;
   p.ultra -= ultra;
@@ -304,7 +320,7 @@ export function settleIdle(
   draft.momentClock = Math.min(Number.isFinite(now) ? now : Date.now(), s.endsAt);
   ensureTrainer(draft);
   ensureItems(draft);
-  if (useRope) draft.items.escaperope--;
+  if (useRope) { draft.items.escaperope--; recordItemUse(draft, "escaperope"); }
   const lootRand = randomSource(s.seed ^ 0xa53f019d),
     initialHeld = Object.fromEntries(s.team.map((c) => [c.id, c.heldItem]));
   const count = elapsedEncounters(s, now);
@@ -439,6 +455,7 @@ export function settleIdle(
             ultra--;
             summary.ultraSpent++;
           }
+          recordItemUse(draft, ball);
           const activeChance = catchChance(species, enemy, ball, wild.shiny);
           caught = rand(100000) / 100000 < activeChance * 0.5 * bonus.catch;
           if (caught) break;
@@ -466,7 +483,7 @@ export function settleIdle(
       const heldBefore = Object.fromEntries(
         team.map((c) => [c.id, c.heldItem]),
       );
-      consumeHeld({ party: team }, b);
+      consumeHeld({ party: team, itemUsage: draft.itemUsage ??= {} }, b);
       for (const c of team)
         if (heldBefore[c.id] && !c.heldItem)
           summary.itemsUsed[heldBefore[c.id]] =
@@ -527,6 +544,7 @@ export function settleIdle(
           Number.isFinite(now) ? now : Date.now(),
         );
       summary.encounters.push({
+        ...(caught ? { pokemonId: wild.id } : {}),
         species,
         level: wild.level,
         shiny: wild.shiny,

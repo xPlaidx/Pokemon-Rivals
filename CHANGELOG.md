@@ -1,3 +1,15 @@
+## Version 1.0.22 (222) · Beta · November 21, 2026
+
+- Candy training shows all six EVs, total training, gain previews and quantity buttons. Targeted Bag items open a searchable Collection picker, including boxed Pokémon.
+- Idle-expedition catches open individual details. Escape Rope appears inside expedition details rather than on Home, and ball capacity derives from the maximum encounter count.
+- Pokémart has remembered category and sorting dropdowns, including Most used. Unseen unlocked items show New until inspected; item-use history starts with this update.
+- Field Research moves into Goals. Fishing rewards advance through Old Rod, Good Rod and Super Rod stages; claimed objectives disappear. Removed Oak’s duplicate Next up card.
+- Day Care egg chance is now 10% per eligible pair per hour, preserving compatibility and cooldown rules.
+- Reworked Friends action rows and unread badges, moved location New tags beside names, and repaired battle status/HP spacing.
+- Egg origin marks are small glyphs opposite favorites. Home uses a matching egg heading glyph and actual rarity sprites inside incubators. Clarified the all-fainted expedition message.
+
+Beta app publication only. Online accounts require the matching backend for new usage history, daycare rate, expedition catch previews and revised messages. Game-server deployment remains manual; matching server package is supplied separately.
+
 ## Version 1.0.20 (November 21, 2026)
 
 - Releasing Pokémon from a box now gives 2 evolution-family candies each. Oak's Pokémon Research release is removed from the Research page.

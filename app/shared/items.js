@@ -1,3 +1,4 @@
+import { recordItemUse } from "./item-usage.js";
 import { STACK_MAX } from "./stack.js";
 import {
   evolutionFor,
@@ -1230,7 +1231,7 @@ export function equipItem(p, id, item) {
     throw Error("You do not own that item.");
   if (!p.simulated && c.heldItem && (p.items[c.heldItem] || 0) >= STACK_MAX)
     throw Error("Make room in your bag first.");
-  if (item) p.items[item]--;
+  if (item) { p.items[item]--; if (!ITEMS[item].consumable) recordItemUse(p, item); }
   if (c.heldItem)
     p.items[c.heldItem] = Math.min(STACK_MAX, (p.items[c.heldItem] || 0) + 1);
   c.heldItem = item;
@@ -1240,8 +1241,10 @@ export function consumeHeld(p, b) {
     const c = p.party.find((c) => c.id === mon.set.rivalsId);
     if (!c || !ITEMS[c.heldItem]?.consumable) continue;
     const initial = mon.set.item?.toLowerCase().replace(/[^a-z]/g, "");
-    if (initial === c.heldItem && (mon.ateBerry || !mon.item))
+    if (initial === c.heldItem && (mon.ateBerry || !mon.item)) {
+      recordItemUse(p, c.heldItem);
       c.heldItem = null;
+    }
   }
 }
 export const hasEVs = (c) => STAT_KEYS.some((stat) => (c.evs?.[stat] || 0) > 0);
@@ -1264,6 +1267,7 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
     c.ability = abilities.find(a => a !== current);
     c.abilitySlot = speciesData(c.species).abilities.indexOf(c.ability);
     p.items[item]--;
+    recordItemUse(p, item);
     return;
   }
   if (item === "evresetband") {
@@ -1276,6 +1280,7 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
       c.cond.hp = Math.min(c.cond.hp, maxhp); c.cond.maxhp = maxhp;
     }
     p.items[item]--;
+    recordItemUse(p, item);
     return;
   }
   if (item === "punchingbag") {
@@ -1293,6 +1298,7 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
       c.cond.maxhp = maxhp;
     }
     p.items[item]--;
+    recordItemUse(p, item);
     return;
   }
   if (item === "beautytreat") {
@@ -1301,12 +1307,14 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
       throw Error("It won’t have any effect.");
     c.beauty = Math.min(255, (c.beauty || 0) + 40);
     p.items[item]--;
+    recordItemUse(p, item);
     return;
   }
   if (ITEMS[item].kind === "vitamin") {
     if (quantity !== 1) throw Error("Use one vitamin at a time.");
     useVitamin(c, item);
     p.items[item]--;
+    recordItemUse(p, item);
     return;
   }
   if (item === "rarecandy" && c.level >= capForMon(p, c))
@@ -1342,6 +1350,7 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
     evolvePokemon(p, c, evolution.target);
   }
   p.items[item] -= quantity;
+  recordItemUse(p, item, quantity);
 }
 
 const REGION_LABELS = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn" };
@@ -1468,6 +1477,7 @@ export function prepareBattleItem(p, b, sideId, body) {
 export function lockBattleItem(p, b, side, body) {
   const apply = prepareBattleItem(p, b, side, body);
   p.items[body.item]--;
+  recordItemUse(p, body.item);
   // X items raise the friendship of the Pokémon they're used on (FireRed's BATTLE_ITEM event).
   if (ITEMS[body.item]?.boost) {
     const mon = b[side].pokemon.find((m) =>

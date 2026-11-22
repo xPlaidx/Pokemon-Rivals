@@ -9,7 +9,6 @@ import {
   researchReleaseRate,
   EVS_PER_CANDY,
 } from "../shared/oak-research.js";
-import { AppSelect } from "./ui";
 
 export function OakResearch({ player: p, busy, onRelease }) {
   const rate = researchReleaseRate(p);
@@ -107,7 +106,8 @@ export function PokemonCandy({ player: p, pokemon: c, busy, blocked, onUse }) {
     spe: "Speed",
   };
   const stock = candyCount(p, c.species),
-    max = Math.min(stock, Math.ceil(candyRoom(c, stat) / EVS_PER_CANDY));
+    max = Math.min(stock, Math.ceil(candyRoom(c, stat) / EVS_PER_CANDY)),
+    amount = Math.min(quantity, Math.max(1, max));
   return (
     <section className="panel pokemon-candy" aria-label="Candy EV training">
       <h3>
@@ -117,43 +117,33 @@ export function PokemonCandy({ player: p, pokemon: c, busy, blocked, onUse }) {
         Each candy adds up to {EVS_PER_CANDY} EVs in one stat. Maximum 255 per
         stat, 510 total. Shared by this evolution family.
       </p>
-      <AppSelect
-        label="EV stat"
-        value={stat}
-        onChange={(e) => {
-          setStat(e.target.value);
-          setQuantity(1);
-        }}
-      >
-        {Object.entries(labels).map(([k, v]) => (
-          <option key={k} value={k} disabled={!candyRoom(c, k)}>
-            {v} · {c.evs?.[k] || 0}/255
-          </option>
-        ))}
-      </AppSelect>
-      <label>
-        Candies
-        <input
-          type="number"
-          min="1"
-          max={max || 1}
-          value={quantity}
-          onChange={(e) => setQuantity(Number(e.target.value))}
-        />
-      </label>
+      <div className="candy-ev-total"><strong>Total EVs</strong><span>{Object.keys(labels).reduce((n, k) => n + (c.evs?.[k] || 0), 0)} / 510</span></div>
+      <div className="candy-ev-grid" role="group" aria-label="EV stat">
+        {Object.entries(labels).map(([k, label]) => {
+          const value = c.evs?.[k] || 0;
+          return <button type="button" key={k} className="candy-ev-stat" aria-pressed={stat === k} disabled={busy} onClick={() => { setStat(k); setQuantity(1); }}>
+            <span>{label}</span><strong>{value}<small> / 255</small></strong>
+            <span className="candy-ev-bar" aria-hidden="true"><i style={{ width: `${100 * value / 255}%` }} /></span>
+            {stat === k && <small>+{Math.min(candyRoom(c, k), Math.min(amount, max) * EVS_PER_CANDY)} EVs</small>}
+          </button>;
+        })}
+      </div>
+      <div className="quantity-stepper" role="group" aria-label="Candy quantity">
+        <button type="button" className="icon-button" aria-label="Decrease candy quantity" disabled={busy || amount <= 1} onClick={() => setQuantity(Math.max(1, Math.min(amount, max) - 1))}>−</button>
+        <output aria-label="Candy quantity">×{amount}</output>
+        <button type="button" className="icon-button" aria-label="Increase candy quantity" disabled={busy || amount >= max} onClick={() => setQuantity(amount + 1)}>+</button>
+      </div>
       <button
         className="btn secondary"
         disabled={
           busy ||
           blocked ||
-          !Number.isSafeInteger(quantity) ||
-          quantity < 1 ||
-          quantity > max
+          max < 1
         }
-        onClick={() => onUse({ id: c.id, stat, quantity })}
+        onClick={() => onUse({ id: c.id, stat, quantity: Math.min(amount, max) })}
       >
-        Use {quantity} {quantity === 1 ? "candy" : "candies"} · +
-        {Math.max(0, Math.min(candyRoom(c, stat), quantity * EVS_PER_CANDY))}{" "}
+        Use {amount} {amount === 1 ? "candy" : "candies"} · +
+        {Math.max(0, Math.min(candyRoom(c, stat), Math.min(amount, max) * EVS_PER_CANDY))}{" "}
         EVs
       </button>
       {blocked && (

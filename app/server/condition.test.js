@@ -78,7 +78,7 @@ test("the battle team puts fighters first and refuses when everyone is down", ()
   const p = { teamIds: ["a", "b"], party: [a, b] };
   assert.deepEqual(battleTeam(p, T + 1000, dex).map((c) => c.id), ["b", "a"]);
   b.cond = { hp: 0, maxhp: max(b), pp: {}, at: T };
-  assert.throws(() => battleTeam(p, T + 1000, dex), /out of energy/);
+  assert.throws(() => battleTeam(p, T + 1000, dex), /Your party is fainted! Heal up before exploring/);
   assert.equal(battleTeam({ ...p, simulated: true }, T + 1000, dex).length, 2);
 });
 

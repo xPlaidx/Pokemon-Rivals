@@ -2735,7 +2735,6 @@ function App() {
                     setJournalTab(tab === "weekly" ? "weekly" : "daily");
                     setPage("research");
                   }}
-                  onIdleRecall={() => setIdleRecall(true)}
                   onIdle={() => setIdleViewRequest((n) => n + 1)}
                   onItems={() => {
                     setBagReturn("home");
@@ -2844,17 +2843,8 @@ function App() {
                   teamOnly={bagReturn === "explore"}
                   onGive={(item) => {
                     setBagCategory("Held");
-                    if (bagPokemon) {
-                      run(async () => {
-                        setP(
-                          await api("items/equip", { id: bagPokemon, item }),
-                        );
-                        setPage("pokemon-detail");
-                      });
-                    } else {
-                      setPendingGift(item);
-                      setPage("collection");
-                    }
+                    setPendingGift(item);
+                    setPage("collection");
                   }}
                   onEquip={(id, item) =>
                     run(async () => {
@@ -2887,11 +2877,6 @@ function App() {
               {page === "research-points" && (
                 <ResearchWallet
                   player={p}
-                                    onAreaQuest={id => run(async () => {
-                    const result = await api("area-quests/claim", { id });
-                    setP(result.player);
-                    showRewards(p, result.player, result.title, result.lines, null, result.pokemon ? [{ species: result.pokemon.species, shiny: result.pokemon.shiny }] : []);
-                  })}
                   freshProjects={newness.projects}
                   onProjectsSeen={newness.markProjects}
                   newExchanges={newExchanges}
@@ -2987,6 +2972,11 @@ function App() {
               )}
               {page === "goals" && (
                 <Goals
+                  onAreaQuest={id => run(async () => {
+                    const result = await api("area-quests/claim", { id });
+                    setP(result.player);
+                    showRewards(p, result.player, result.title, result.lines, null, result.pokemon ? [{ species: result.pokemon.species, shiny: result.pokemon.shiny }] : []);
+                  })}
                   focusId={goalFocus}
                   player={p}
                   back={pageBack}

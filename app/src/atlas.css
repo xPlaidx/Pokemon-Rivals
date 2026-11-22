@@ -12769,7 +12769,6 @@ html body .idle-storage-picker .box-slot { touch-action: pan-y; }
 html body .idle-storage-picker .box-slot .ix-check { top: 3px; right: 3px; width: 16px; height: 16px; }
 
 html body .home-idle-main { width: 100%; border: 0; padding: 0; background: transparent; color: inherit; text-align: left; font: inherit; display: grid; gap: 10px; }
-html body .home-idle-card > .home-idle-recall { width: 100%; min-height: 44px; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 
 /* Hunt sessions and the source-species EV yield remain readable in either orientation. */
 html body .section-heading .hunt-badge,
@@ -12975,3 +12974,79 @@ html body .oak-lab > .lab-next.has-new-chip { padding-top: 38px; }
 
 .modal-backdrop > .special-egg-popup { width: min(420px, calc(100vw - 32px)); max-width: 420px; }
 .hx-stage[data-tier="special"] .hx-egg img { animation: hx-egg-glow var(--tb) ease-in both; }
+
+/* Candy training and item recipients share compact, touch-friendly grids. */
+.candy-ev-total { display:flex; justify-content:space-between; gap:12px; margin:12px 0; }
+.candy-ev-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+.candy-ev-stat { min-width:0; min-height:76px; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:10px 12px; border:1px solid var(--border, #444); border-radius:16px; background:rgba(255,255,255,.04); color:inherit; text-align:left; }
+.candy-ev-stat[aria-pressed="true"] { border-color:#91d6bb; background:rgba(145,214,187,.14); }
+.candy-ev-stat strong { font-size:16px; }
+.candy-ev-stat small { font-size:12px; font-weight:400; }
+.candy-ev-bar { width:100%; height:4px; border-radius:4px; background:rgba(255,255,255,.12); overflow:hidden; }
+.candy-ev-bar i { height:100%; display:block; background:#91d6bb; }
+.pokemon-candy .quantity-stepper { justify-content:center; margin:16px 0; }
+html body .item-recipient-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+html body .item-recipient-grid .gift-recipient { display:flex; flex-direction:column; align-items:center; text-align:center; min-width:0; gap:8px; padding:12px 8px; }
+.item-recipient-grid .gift-recipient > span { min-width:0; overflow-wrap:anywhere; }
+.item-recipient-grid .gift-recipient > svg:not(.sprite) { display:none; }
+.bag-selected-recipient { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:12px 0; }
+.bag-selected-recipient > span { display:flex; flex-direction:column; }
+.bag-selected-recipient > button { margin-left:auto; }
+html body .idle-caught-detail { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; width:100%; height:100%; padding:0; border:0; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+html body .idle-caught-detail:focus-visible { outline:2px solid #91d6bb; outline-offset:5px; border-radius:8px; }
+
+.new-item-badge { display:inline-flex; align-items:center; vertical-align:middle; padding:2px 7px; margin-inline-start:4px; border-radius:999px; font-size:10px; line-height:1.5; font-weight:800; letter-spacing:.03em; background:var(--accent); color:var(--ink); white-space:nowrap; }
+.area-quests .goals-section { display:flex; align-items:center; gap:8px; }
+.area-quest.is-ready { border-color:var(--accent); }
+.area-quest .area-quest-progress { margin:12px 0; }
+
+/* Fishing rewards advance as one goal, preserving every saved stage. */
+.fishing-goal-chain { display:grid; gap:12px; }
+.fishing-goal-heading { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.fishing-goal-heading h3 { margin:0; }
+.fishing-goal-heading > span { font-size:.75rem; color:var(--muted); white-space:nowrap; }
+.fishing-goal-stages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.fishing-goal-stages > span { display:grid; gap:6px; font-size:.7rem; color:var(--muted); }
+.fishing-goal-stages i { display:block; height:4px; border-radius:4px; background:var(--line); }
+.fishing-goal-stages [data-done="true"] i, .fishing-goal-stages [aria-current="step"] i { background:var(--accent); }
+.fishing-goal-stages [aria-current="step"] { color:var(--text); font-weight:700; }
+html body .fishing-goal-chain > .area-quest { padding:0; border:0; margin:0; background:transparent; box-shadow:none; }
+/* Location labels stay on the title line and add no dedicated badge row. */
+html body .kanto-location .location-name { display:flex; align-items:center; gap:6px; }
+.location-name > span:first-child { min-width:0; }
+html body .kanto-location .location-new { position:static; flex-shrink:0; margin:0; font-size:.6rem; padding:2px 6px; line-height:1.2; }
+/* Friend identity and actions each get a full row rather than competing for width. */
+html body .friends-panel .friend-list > .friend-row { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding:16px 0; }
+html body .friends-panel .friend-list .friend-open { width:100%; gap:12px; min-height:48px; }
+.friends-panel .friend-list .friend-name { min-width:0; }
+.friends-panel .friend-list .friend-name > strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html body .friends-panel .friend-list .friend-actions { display:grid; width:100%; gap:8px; }
+html body .friends-panel .friend-list .friend-actions .btn { min-width:0; width:100%; min-height:44px; padding:8px 4px; margin:0; font-size:.8rem; justify-content:center; }
+html body .friends-panel .friends-add { margin-top:14px; }
+html body .friends-panel .friends-add > summary { min-height:44px; padding:10px 12px; font-size:.9rem; }
+.friends-panel .panel-heading > .status-chip { border-radius:999px; padding:4px 10px; font-size:.75rem; }
+html body .friends-panel .friend-requests .friend-row { grid-template-columns:auto minmax(0,1fr); }
+.friends-panel .friend-requests .friend-actions { grid-column:1 / -1; justify-content:flex-end; }
+.friends-panel .friend-requests .friend-actions .btn { min-height:44px; }
+html body .battle-code-card > summary { font-size:1rem; min-height:44px; padding:8px 0; }
+html body .friends-panel .friend-list .friend-actions .btn { height:44px; box-sizing:border-box; line-height:1.2; display:flex; align-items:center; }
+
+html body .friends-panel .friend-list .friend-actions .btn { position:relative; overflow:visible; }
+.friend-unread { position:absolute; top:-5px; right:3px; display:grid; place-items:center; min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:var(--accent); color:var(--ink); font-size:.6rem; line-height:1; font-weight:800; }
+
+/* Two remembered selectors replace the horizontal shop category tabs. */
+.mart-browse-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); align-items:center; gap:8px; }
+.mart-browse-controls .app-select-field { min-width:0; margin:0; }
+.mart-browse-controls .app-select-control { min-width:0; width:100%; }
+html body .mart-browse-controls select { width:100%; height:44px; min-height:44px; padding:8px 25px 8px 10px; font-size:.75rem; }
+.mart-browse-controls .app-select-control > svg { width:14px; height:14px; right:8px; }
+.mart-toolbar-content[data-search-open="true"] .mart-browse-controls { transform:translateY(-100%); }
+.mart-mode-row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:4px 0 10px; }
+.mart-mode-row > span { color:var(--muted); font-size:.8rem; }
+html body .mart-mode-row > .btn { min-height:44px; padding:6px 12px; font-size:.8rem; }
+
+/* Egg origin marks share the favorite star's footprint; card headings use outline glyphs. */
+html body .egg-provenance { display:inline-flex; align-items:center; justify-content:center; flex:none; width:14px; height:14px; font-size:0; line-height:0; color:var(--accent); }
+.egg-provenance svg { width:100%; height:100%; }
+html body .storage-board :is(.box-slot, .party-slots > button) > .egg-provenance { position:absolute; right:4px; top:4px; z-index:1; pointer-events:none; }
+.home-card-label > .egg-glyph { flex:none; color:var(--accent); }

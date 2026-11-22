@@ -1070,17 +1070,16 @@ export default function ExpeditionRegions({
     return (
       <div className="kanto-row" key={x.id}>
         <button
-          className={`panel kanto-location${isNewArea(player, x) ? " has-new-chip" : ""}`}
+          className="panel kanto-location"
           data-locked={!unlockedHere(x)}
           onClick={() => pickArea(x)}
           aria-label={`Open ${x.name}`}
         >
-          {isNewArea(player, x) && <span className="new-pill card-new-chip">New</span>}
           {gym ? <span className="location-avatar gym-badge-avatar" role="img" aria-label={`${gym.badgeName}${(player.badges || []).includes(gym.badge) ? " · Earned" : " · Not yet earned"}`}><BadgeIcon id={gym.badge} size={34} /></span> : <Avatar area={x} />}
           <div>
-            <strong>
-              {x.name}
-
+            <strong className="location-name">
+              <span>{x.name}</span>
+              {isNewArea(player, x) && <span className="new-pill location-new">New</span>}
             </strong>
             <small>
               {gymAt(x.id)

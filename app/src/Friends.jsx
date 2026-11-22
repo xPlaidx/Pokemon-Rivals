@@ -131,6 +131,7 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
   const [open, setOpen] = useState("");
   const { friends, incoming, outgoing, loaded = true } = data;
   const selected = friends.find((f) => f.name === open);
+  const unreadFor = name => unread.find(r => r.friend === name)?.count || 0;
   const tip = useTip("friends", { ready: loaded });
   return (
     <section className="panel friends-panel">
@@ -166,18 +167,19 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
                     <small className="record-line">{recordText(f.record) || "No battles yet"}</small>
                   </span>
                 </button>
-                <span className="friend-actions">
-                  {onMessage && <button className="btn secondary" onClick={() => onMessage(f.name)} aria-label={`Message ${f.name}`}>Message{unread.find(r => r.friend === f.name)?.count > 0 ? ` (${unread.find(r => r.friend === f.name).count})` : ""}</button>}
+                <span className="friend-actions" style={{gridTemplateColumns: `repeat(${1 + Number(!!onMessage) + Number(!!onTrade)}, minmax(0, 1fr))`}}>
+                  {onMessage && <button type="button" className="btn secondary" disabled={busy} onClick={() => onMessage(f.name)} aria-label={`Message ${f.name}`} aria-description={unreadFor(f.name) ? `${unreadFor(f.name)} unread messages` : undefined}><span>Message</span>{unreadFor(f.name) > 0 && <span className="friend-unread" aria-hidden="true">{unreadFor(f.name) > 99 ? "99+" : unreadFor(f.name)}</span>}</button>}
                   <button
                     type="button"
                     className="btn primary"
+                    aria-label={`Battle ${f.name}`}
                     disabled={busy || !canChallenge || openChallengeWith === f.name}
                     onClick={() => onChallenge(f.name)}
                   >
                     {openChallengeWith === f.name ? "Waiting…" : "Battle"}
                   </button>
                   {onTrade && (
-                    <button type="button" className="btn secondary trade-button" disabled={busy} onClick={() => onTrade(f.name)}>
+                    <button type="button" className="btn secondary trade-button" aria-label={`Trade with ${f.name}`} disabled={busy} onClick={() => onTrade(f.name)}>
                       Trade
                     </button>
                   )}
