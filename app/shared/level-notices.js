@@ -1,4 +1,4 @@
-import { gymLeadersOf, gymTrainersAt, trainerStatus, rivalStepsOf, displayName, leagueBlocked, LEAGUE_TRAINER_LEVEL } from "./trainers.js";
+import { gymLeadersOf, gymTrainersAt, trainerStatus, rivalStepsOf, displayName, leagueDone, LEAGUE_TRAINER_LEVEL } from "./trainers.js";
 import { openRegionsOf } from "./region-content.js";
 import { MART, martLock } from "./mart.js";
 import { ITEMS } from "./items.js";
@@ -17,7 +17,8 @@ function levelChallenges(p) {
     }
     for (const stage of rivalStepsOf(region)) if (stage.minTrainerLevel && trainerStatus(p, stage.id).state === "ready")
       rows.push({id:stage.id,name:`${displayName(stage,p)} · ${region}`,level:stage.minTrainerLevel});
-    if (!leagueBlocked(p, region)) rows.push({id:`league:${region}`,name:`${region[0].toUpperCase()+region.slice(1)} Pokémon League`,level:LEAGUE_TRAINER_LEVEL});
+    // The Elite Four and Champion open at a Trainer level, so announce them when it is reached (badges are a separate gate).
+    if (!leagueDone(p, region)) rows.push({id:`league:${region}`,name:`${region[0].toUpperCase()+region.slice(1)} Elite Four and Champion`,level:LEAGUE_TRAINER_LEVEL});
   }
   return rows;
 }

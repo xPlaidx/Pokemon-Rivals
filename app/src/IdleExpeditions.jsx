@@ -3,6 +3,7 @@ import { IDLE_ENCOUNTERS } from "../shared/idle.js";
 import { SwipePage } from "./ui";
 import IdlePokemonPicker from "./IdlePokemonPicker";
 import { ITEMS, projectReady } from "../shared/items.js";
+import { fossilById } from "../shared/fossils.js";
 import { ItemIcon } from "./item-art";
 import { EggArt } from "./Eggs";
 import { areaFor } from "../shared/expeditions.js";
@@ -259,6 +260,11 @@ export default function IdleExpeditions({
               </li>
             ))}
         </ul>
+      )}
+      {!session && summary.fossils?.length > 0 && (
+        <p className="idle-fossil-find" role="status">
+          Found {summary.fossils.map((id) => fossilById(id)?.name || id).join(", ")}. Take it to Professor Oak’s Lab.
+        </p>
       )}
       {!session && summary.trainer && (
         <section

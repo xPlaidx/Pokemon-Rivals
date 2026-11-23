@@ -6,6 +6,8 @@ export const itemFiles = {
   abilitypill: "zinc", // Existing Emerald bottle art for this Rivals item.
   escaperope: "escape_rope",
   evresetband: "focus_band",
+  bottlecap: "silver_bottle_cap",
+  goldbottlecap: "gold_bottle_cap",
   punchingbag: "lucky_punch", // Emerald boxing-glove art for Rivals’ training consumable.
   beautytreat: "pokeblock_case",
   seaincense: "sea_incense",

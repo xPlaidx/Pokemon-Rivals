@@ -142,7 +142,7 @@ export const leagueStepsOf = (region = "kanto") => rivalStepsOf(region).filter(i
 export const LEAGUE_TICKET_COST = 1;
 export const LEAGUE_TRAINER_LEVEL = 32;
 // Whether a region's Champion is beaten: Kanto's on the rival record, later regions' on `regionChampions` too.
-const leagueDone = (p, region = "kanto") =>
+export const leagueDone = (p, region = "kanto") =>
   readTrainerBattles(p).rival.done.includes(CHAMPION_ID[region]) || (region !== "kanto" && !!p?.regionChampions?.includes(region));
 // The region a League run is for: the one under way, else the one the player is playing in.
 const leagueRegion = (p) => p.leagueRun?.region || (p.leagueRun?.active ? "kanto" : currentRegion(p));

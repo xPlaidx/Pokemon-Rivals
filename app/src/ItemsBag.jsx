@@ -46,6 +46,9 @@ const FILTER_KIND = {
   Vitamins: "vitamin",
   TMs: "tm",
 };
+import { HYPER_TRAIN_LEVEL } from "../shared/items.js";
+const STAT_NAMES = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Attack", spd: "Sp. Defense", spe: "Speed" };
+const STAT_IDS = Object.keys(STAT_NAMES);
 export default function ItemsBag({
   player: p,
   busy,
@@ -164,6 +167,8 @@ export default function ItemsBag({
             ? new Set(speciesData(c.species)?.abilities || []).size === 2
             : EV_BERRIES[item]
             ? evBerryEffect(c, item)?.effective
+            : item === "bottlecap" || item === "goldbottlecap"
+            ? c.level >= HYPER_TRAIN_LEVEL && STAT_IDS.some((id) => (c.ivs?.[id] ?? 31) < 31)
             : item === "evresetband" || item === "punchingbag"
             ? hasEVs(c)
             : item === "beautytreat"
@@ -248,6 +253,10 @@ export default function ItemsBag({
         )}
       {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} shiny={targetMon.shiny} size={56} /><span><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={() => setChoosing(true)}>Change Pokémon</button>}</div>}
       {EV_BERRIES[action] && targetMon && <p className="ev-berry-preview"><strong>{EV_BERRIES[action].label}: {evBerryEffect(targetMon, action).before} → {evBerryEffect(targetMon, action).after} EVs</strong><br />Friendship increases if it is not already full.</p>}
+      {action === "bottlecap" && <AppSelect label="Stat to hyper train" value={evStat} onChange={e => setEVStat(e.target.value)}>
+        <option value="" disabled>Choose a stat</option>
+        {Object.entries(STAT_NAMES).map(([id, name]) => <option key={id} value={id} disabled={(targetMon?.ivs?.[id] ?? 31) >= 31}>{name} · IV {targetMon?.ivs?.[id] ?? 31}</option>)}
+      </AppSelect>}
       {action === "evresetband" && <AppSelect label="EV stat to reset" value={evStat} onChange={e => setEVStat(e.target.value)}>
         <option value="" disabled>Choose a stat</option>
         {Object.entries({ hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Attack", spd: "Sp. Defense", spe: "Speed" }).map(([id,name]) => <option key={id} value={id} disabled={!(targetMon?.evs?.[id] > 0)}>{name} · {targetMon?.evs?.[id] || 0} EVs</option>)}
@@ -324,7 +333,7 @@ export default function ItemsBag({
           : ITEMS[action].kind === "held"
             ? "One held item per Pokémon. Replacing it returns the previous item to your bag. Items taken into idle stay reserved until settlement."
             : EV_BERRIES[action] ? ITEMS[action].text
-            : action === "evresetband" ? ITEMS[action].text
+            : action === "evresetband" || action === "bottlecap" || action === "goldbottlecap" ? ITEMS[action].text
             : action === "punchingbag"
               ? "Uses one Punching Bag to reset all six EVs to zero. Your Pokémon’s stats will decrease accordingly. Pokémon with no EVs are grayed out."
               : action === "beautytreat"
@@ -349,6 +358,7 @@ export default function ItemsBag({
             !eligible(targetMon, action) ||
             !p.items?.[action] ||
             (action === "rarecandy" && candyMax < 1) ||
+            (action === "bottlecap" && (!evStat || (targetMon?.ivs?.[evStat] ?? 31) >= 31)) ||
             (action === "evresetband" && (!evStat || !(targetMon?.evs?.[evStat] > 0))) ||
             (HEAL_ITEMS[action]?.one && !healMove) ||
             (needsForget && !forget)
@@ -369,7 +379,7 @@ export default function ItemsBag({
                 target,
                 action,
                 action === "rarecandy" ? quantity : 1,
-                action === "evresetband" ? evStat : undefined,
+                action === "evresetband" || action === "bottlecap" ? evStat : undefined,
               );
             setAction(null);
           }}

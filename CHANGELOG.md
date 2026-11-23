@@ -1,3 +1,15 @@
+## Version 1.3.6 (236) · Beta · November 23, 2026
+
+- Fossils: caves, tunnels and mountains have a 1% chance per encounter to turn up a fossil (Helix, Dome, Old Amber; Root and Claw once Hoenn is open), each only once. Professor Oak’s Lab has a new Fossil Revival: revive one fossil at a time for 500 research points and 6 hours into an egg of its Pokémon.
+- Snorlax can wander onto a Route during a walked idle expedition (5% per expedition) until you have one registered. Lapras now surfs rarely on Routes 19 to 21, and Mr. Mime turns up rarely on Route 2.
+- Silver and Gold Bottle Caps (Pokémart, after becoming Kanto Champion at Trainer Lv. 50) hyper train Pokémon of Lv. 50 or higher: Silver sets one chosen IV to 31, Gold sets all six.
+- The Trainer level-up popup now announces the Elite Four and Champion when you reach Trainer Lv. 32.
+- Safari Zone: area descriptions are replaced by a small green arrow on Pokémon that appear more often in that area, the activity message sits in a card above the search button, and Area Sightings no longer offers Hunt there.
+- Collection: your search stays when you open a Pokémon’s details, and Previous/Next in the details page only through the matching Pokémon. Selecting a Pokémon shows its type, nature, ability, HP and held item under the box.
+- The idle expedition picker’s Good and Great Fit labels line up in every slot, the green new-item dots are centered on their tabs, and online actions that stop getting an answer now time out after 25 seconds instead of freezing the screen.
+
+Covers all implemented changes since Beta 1.3.5. Main remains 1.3.4 (234). Fossil drops, the Fossil Revival routes, Bottle Caps and the new wild encounters need the matching server update for online accounts.
+
 ## Version 1.3.5 (235) · Beta · November 23, 2026
 
 - Safari runs use Safari Balls, with their own icon. They exist only inside the Safari Zone, and Pokémon caught with one show a Safari Ball on their details.

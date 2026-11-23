@@ -1,4 +1,4 @@
-import React, { useId, useState } from "react";
+import React, { useId, useState, useSyncExternalStore } from "react";
 import { Icon } from "./art";
 import { speciesLabel } from "../shared/game-data.js";
 
@@ -20,16 +20,30 @@ export function matchesCollection(c, query = "", favorites = false) {
     )
   );
 }
-export function useCollectionFilters() {
+// The Collection tab's search is shared so it survives opening a Pokémon's details (and the details can page through the results).
+let shared = { query: "", favorites: false };
+const listeners = new Set();
+const setShared = (patch) => {
+  shared = { ...shared, ...patch };
+  listeners.forEach((l) => l());
+};
+const subscribe = (l) => (listeners.add(l), () => listeners.delete(l));
+export const sharedCollectionFilter = () => shared;
+export const clearSharedCollectionFilter = () => setShared({ query: "", favorites: false });
+export const sharedCollectionMatches = (c) => matchesCollection(c, shared.query, shared.favorites);
+export const sharedCollectionActive = () => !!shared.query.trim() || shared.favorites;
+export function useCollectionFilters(keep = false) {
   const [query, setQuery] = useState("");
   const [favorites, setFavorites] = useState(false);
+  const kept = useSyncExternalStore(subscribe, sharedCollectionFilter);
+  const q = keep ? kept.query : query, f = keep ? kept.favorites : favorites;
   return {
-    query,
-    setQuery,
-    favorites,
-    setFavorites,
-    active: !!query.trim() || favorites,
-    matches: (c) => matchesCollection(c, query, favorites),
+    query: q,
+    setQuery: keep ? (query) => setShared({ query }) : setQuery,
+    favorites: f,
+    setFavorites: keep ? (favorites) => setShared({ favorites }) : setFavorites,
+    active: !!q.trim() || f,
+    matches: (c) => matchesCollection(c, q, f),
   };
 }
 export default function CollectionFilters({ filters, onChange }) {

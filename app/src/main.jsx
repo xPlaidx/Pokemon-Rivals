@@ -1,3 +1,4 @@
+import { sharedCollectionActive, sharedCollectionMatches } from "./CollectionFilters";
 import FamilyCandy from "./FamilyCandy";
 import { PokemonCandy } from "./OakResearch";
 import { pendingThanks } from "../shared/thanks-gift.js";
@@ -1002,6 +1003,10 @@ function App() {
       throw Error(
         "This version has no server address. Use Guest to play on this device.",
       );
+    // A request that never answers (a dropped connection, a stalled server) must not hold the whole screen: give up
+    // after a while so the action lock is released and the player can try again.
+    const guard = new AbortController(),
+      giveUp = setTimeout(() => guard.abort(), 25000);
     let r;
     try {
       // The phone's UTC offset rides along as a query value (not a header, so an older server needs no change).
@@ -1012,12 +1017,16 @@ function App() {
           ...(session ? { Authorization: "Bearer " + session } : {}),
         },
         body: body === undefined ? undefined : JSON.stringify(body),
+        signal: guard.signal,
       });
     } catch {
-      throw Error("Can't reach the server. Check Settings > Online and your connection.");
+      clearTimeout(giveUp);
+      throw Error(guard.signal.aborted ? "The server took too long to answer. Try again in a moment." : "Can't reach the server. Check Settings > Online and your connection.");
     }
-    if (r.status === 204) return null;
+    if (r.status === 204) { clearTimeout(giveUp); return null; }
     const d = await r.json().catch(() => null);
+    clearTimeout(giveUp);
+    if (guard.signal.aborted) throw Error("The server took too long to answer. Try again in a moment.");
     if (d === null && r.status === 404)
       throw Object.assign(Error("The game server doesn't have this feature yet. It needs to be updated."), { status: 404 });
     if (!r.ok) {
@@ -2938,6 +2947,8 @@ function App() {
                       setP(next);
                       if (path === "oak/claim")
                         showRewards(p, next, "Oak's reward", [], null, [{ image: "professor-oak.png" }]);
+                      if (path === "oak/fossil-collect")
+                        showRewards(p, next, "Fossil revived", [], null, [{ image: "professor-oak.png" }]);
                     })
                   }
                 />
@@ -3292,7 +3303,8 @@ function App() {
                   {(() => {
                     // Move between your Pokémon without going back: the team first, then the boxes in order.
                     const byId = new Map(p.party.map((c) => [c.id, c])),
-                      order = [...(p.teamIds || []), ...storageSlots(p).filter(Boolean)].filter((id, i, all) => byId.has(id) && all.indexOf(id) === i),
+                      // With a Collection search active, page only through the matches (the open Pokémon always stays in the list).
+                      order = [...(p.teamIds || []), ...storageSlots(p).filter(Boolean)].filter((id, i, all) => byId.has(id) && all.indexOf(id) === i && (id === chosen.id || !sharedCollectionActive() || sharedCollectionMatches(byId.get(id)))),
                       at = order.indexOf(chosen.id),
                       go = (id) => {
                         setNicknameEditing(false);

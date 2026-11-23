@@ -64,6 +64,7 @@ import {
   simulateResearch,
 } from "../shared/research-quests.js";
 import { assertArea, encounterFor, areaFor } from "../shared/expeditions.js";
+import { rollFossil, startFossilRevival, collectFossilEgg } from "../shared/fossils.js";
 import { assertTeamCanExplore, openRegion } from "../shared/region-progress.js";
 import { setCurrentRegion } from "../shared/caught-region.js";
 import { trainerAiFlags, trainerItems, SIMULATED_FRIEND_AI } from "../shared/trainer-ai.js";
@@ -455,6 +456,8 @@ export function createGuestClient(
           "oak/claim",
           "oak/skip",
           "oak/simulate",
+          "oak/fossil-start",
+          "oak/fossil-collect",
           "eggs/incubate",
           "eggs/remove",
           "eggs/reorder",
@@ -504,6 +507,8 @@ export function createGuestClient(
         else if (path === "oak/claim") claimOakRequest(p, body.id);
         else if (path === "oak/skip") skipOakRequest(p, body.id);
         else if (path === "oak/simulate") simulateOakRequests(p);
+        else if (path === "oak/fossil-start") startFossilRevival(p, body.id);
+        else if (path === "oak/fossil-collect") collectFossilEgg(p);
         else if (path === "league/start") startLeagueRun(p);
         else if (path === "league/abandon") endLeagueRun(p, "abandoned");
         else if (path === "gym/abandon") endGymRun(p, "left");
@@ -761,6 +766,7 @@ export function createGuestClient(
             legendary: c.legendaryQuest,
           });
           discoverItem(p, randomInt, false);
+          rollFossil(p, c.area || p.expeditionLocation, randomInt);
           if (reward.keep) {
             p.party.push(c);
             if (p.teamIds.length < 6) p.teamIds.push(c.id);

@@ -915,6 +915,12 @@
               "minLevel": 5,
               "maxLevel": 5,
               "weight": 1
+            },
+            {
+              "species": "Mr. Mime",
+              "minLevel": 5,
+              "maxLevel": 8,
+              "weight": 4
             }
           ]
         }
@@ -9432,6 +9438,12 @@
               "minLevel": 35,
               "maxLevel": 40,
               "weight": 1
+            },
+            {
+              "species": "Lapras",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 3
             }
           ]
         },
@@ -9643,6 +9655,12 @@
               "minLevel": 35,
               "maxLevel": 40,
               "weight": 1
+            },
+            {
+              "species": "Lapras",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 3
             }
           ]
         },
@@ -12100,6 +12118,12 @@
               "minLevel": 35,
               "maxLevel": 40,
               "weight": 1
+            },
+            {
+              "species": "Lapras",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 3
             }
           ]
         },
@@ -12366,6 +12390,12 @@
               "minLevel": 35,
               "maxLevel": 40,
               "weight": 1
+            },
+            {
+              "species": "Lapras",
+              "minLevel": 25,
+              "maxLevel": 30,
+              "weight": 3
             }
           ]
         },

@@ -123,6 +123,9 @@ export const MART = {
   escaperope: { section: "travel", price: 500 },
   punchingbag: { section: "vitamins", price: 20000, project: "evreset" },
   evresetband: { section: "vitamins", price: 3000, project: "evreset" },
+  // Hyper training: perfect one stat's IV. Opens with the Kanto Champion title at Trainer Lv. 50.
+  bottlecap: { section: "vitamins", price: 30000, level: 50, champion: "kanto" },
+  goldbottlecap: { section: "vitamins", price: 150000, level: 50, champion: "kanto" },
   // Rivals availability/prices for Hoenn items not sold in the cartridge.
   beautytreat: {
     project: "hfield", section: "evolution", price: 1000 },

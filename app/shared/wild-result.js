@@ -7,6 +7,7 @@ import { awardEVs } from "./individuals.js";
 import { awardWildResearch, breakChain } from "./trainer-actions.js";
 import { recordResearch } from "./research-quests.js";
 import { discoverItem, consumeHeld } from "./items.js";
+import { rollFossil } from "./fossils.js";
 import { spendBudget } from "./active-budget.js";
 import { addMoney, wildPrize } from "./money.js";
 import { findTM } from "./mart.js";
@@ -102,6 +103,7 @@ export function settleWildResult(p, e, rand) {
       legendary: c.legendaryQuest,
     });
     discoverItem(p, rand, false, () => spendBudget(p, "items"));
+    rollFossil(p, c.area || p.expeditionLocation, rand);
     findTM(p, rand); // a small chance of a TM the player can already buy
     // A small trickle of Poké Balls from active wins.
     if (rand(3) === 0 && spendBudget(p, "balls"))

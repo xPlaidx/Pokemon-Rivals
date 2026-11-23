@@ -127,6 +127,12 @@ export function safariFinds(areaId, mode) {
     })
     .sort((a, b) => b.share - a.share);
 }
+// Species that turn up clearly more often in this area than they do across the Safari Zone as a whole.
+export function safariBoosted(areaId, mode) {
+  const shares = SAFARI_AREAS.map((a) => new Map(safariFinds(a.id, mode).map((f) => [f.species, f.share])));
+  const here = shares[SAFARI_AREAS.findIndex((a) => a.id === areaId)] || new Map();
+  return new Set([...here].filter(([species, share]) => share >= 1.4 * (shares.reduce((n, m) => n + (m.get(species) || 0), 0) / shares.length)).map(([species]) => species));
+}
 const draw = (areaId, mode, randomInt, rustle = false) => {
   const pool = safariPool(areaId, mode).map((s) => ({ ...s })),
     total = pool.reduce((n, s) => n + s.weight, 0);

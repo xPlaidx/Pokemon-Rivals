@@ -22,6 +22,7 @@ import { ItemIcon } from "./item-art";
 import { IncubatorArt } from "./Eggs";
 import RewardChips from "./RewardChips";
 import { QuestCard } from "./ResearchJournal";
+import FossilRevival from "./FossilRevival";
 const SEEN_KEY = "rivals.exchangeSeen";
 // Poké Mart items the player can buy now (the rest are locked behind badges, level or a project).
 export function unlockedExchanges(p) {
@@ -213,6 +214,7 @@ export default function OakLab({
           />
           {researchContent}
           <OakRequests player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />
+          <FossilRevival player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />
           <h2 className="lab-section-title illustrated-objective"><Icon name="research" size={36} />Research projects</h2>
           {visible.some(g => /^tm[123]$/.test(g.id) && projectReady(p,g.id)) && <section className="panel researched-tms" aria-label="Researched TM availability"><h3>Researched TMs</h3><p className="muted">Research opens a batch. Individual TMs appear in the Pokémart as you reach their Trainer levels.</p>{visible.filter(g => /^tm[123]$/.test(g.id) && projectReady(p,g.id)).map(g => <TMStock key={g.id} project={g} player={p} named />)}</section>}
           <div className="lab-projects">

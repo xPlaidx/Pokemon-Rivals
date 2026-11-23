@@ -5,6 +5,7 @@ import CollectionFilters, {
   CollectionEmpty,
 } from "./CollectionFilters";
 import FavoriteMark from "./FavoriteMark";
+import { ITEMS } from "../shared/items.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Sprite, Icon, ShinyMark } from "./art";
@@ -31,7 +32,7 @@ export default function StorageBoard({
     // Mass release: tap boxed Pokémon to pick them, then release them together.
     [releasing, setReleasing] = useState(false),
     [picked, setPicked] = useState(() => new Set());
-  const filters = useCollectionFilters();
+  const filters = useCollectionFilters(true);
   const scrollFrame = useRef(0);
   const pointer = useRef(null),
     ghost = useRef(null),
@@ -395,6 +396,14 @@ export default function StorageBoard({
               <strong>
                 {chosen.nickname || chosen.species} · Lv. {chosen.level}
               </strong>
+              <ul className="storage-selection-facts" aria-label="Details">
+                {chosen.types?.length > 0 && <li>{chosen.types.join(" / ")}</li>}
+                {chosen.nature && <li>{chosen.nature} nature</li>}
+                {chosen.ability && <li>Ability: {typeof chosen.ability === "string" ? chosen.ability : chosen.ability.name}</li>}
+                {chosen.condition?.maxhp > 0 && <li>HP {chosen.condition.hp}/{chosen.condition.maxhp}</li>}
+                {chosen.heldItem && <li>Holding: {ITEMS[chosen.heldItem]?.name || chosen.heldItem}</li>}
+                {chosen.shiny && <li>Shiny</li>}
+              </ul>
               <div className="inline-actions">
                 <button
                   className="btn secondary"

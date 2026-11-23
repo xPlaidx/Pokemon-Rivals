@@ -44,6 +44,8 @@ const evolutionItems = {
 export const ITEMS = {
   ...Object.fromEntries(Object.entries(EV_BERRIES).map(([id, berry]) => [id, { name: berry.name, kind: "growth", weight: 0, text: `Reduces ${berry.label} by up to 10 EVs and raises friendship. Single use.` }])),
   evresetband: { name: "EV Reset Band", kind: "growth", weight: 0, text: "Resets one chosen stat’s EVs to zero. Other EVs, IVs, nature and level stay unchanged. Single use." },
+  bottlecap: { name: "Silver Bottle Cap", kind: "growth", weight: 0, text: "Hyper trains one chosen stat: its IV becomes 31. Needs a Pokémon of Lv. 50 or higher. EVs, nature and level stay unchanged. Single use." },
+  goldbottlecap: { name: "Gold Bottle Cap", kind: "growth", weight: 0, text: "Hyper trains every stat: all six IVs become 31. Needs a Pokémon of Lv. 50 or higher. EVs, nature and level stay unchanged. Single use." },
   abilitypill: {
     name: "Ability Pill", kind: "growth", weight: 0,
     text: "Switches between a Pokémon’s two normal abilities. No effect on species with only one normal ability. Does not grant hidden abilities.",
@@ -1262,6 +1264,7 @@ export function consumeHeld(p, b) {
     }
   }
 }
+export const HYPER_TRAIN_LEVEL = 50;
 export const hasEVs = (c) => STAT_KEYS.some((stat) => (c.evs?.[stat] || 0) > 0);
 export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = null) {
   ensureItems(p);
@@ -1287,6 +1290,24 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
     const current = abilities.includes(c.ability) ? c.ability : abilities[c.abilitySlot || 0];
     c.ability = abilities.find(a => a !== current);
     c.abilitySlot = speciesData(c.species).abilities.indexOf(c.ability);
+    p.items[item]--;
+    recordItemUse(p, item);
+    return;
+  }
+  if (item === "bottlecap" || item === "goldbottlecap") {
+    const gold = item === "goldbottlecap";
+    if (quantity !== 1) throw Error("Use one Bottle Cap at a time.");
+    if (c.level < HYPER_TRAIN_LEVEL) throw Error(`Hyper training needs a Pokémon of Lv. ${HYPER_TRAIN_LEVEL} or higher.`);
+    if (!gold && !STAT_KEYS.includes(stat)) throw Error("Choose one stat to hyper train.");
+    const stats = gold ? STAT_KEYS : [stat];
+    if (stats.every((k) => (c.ivs?.[k] ?? 31) >= 31)) throw Error(gold ? "Every IV is already 31." : "That stat’s IV is already 31.");
+    c.ivs = { ...(c.ivs || {}), ...Object.fromEntries(stats.map((k) => [k, 31])) };
+    if (stats.includes("hp") && c.cond) {
+      const data = speciesData(c.species), level = Math.min(100, c.level);
+      const maxhp = data.number === 292 ? 1 : Math.floor(((2 * data.baseStats.hp + 31 + Math.floor((c.evs?.hp || 0) / 4)) * level) / 100) + level + 10;
+      if (c.cond.hp > 0) c.cond.hp += Math.max(0, maxhp - c.cond.maxhp);
+      c.cond.hp = Math.min(c.cond.hp, maxhp); c.cond.maxhp = maxhp;
+    }
     p.items[item]--;
     recordItemUse(p, item);
     return;

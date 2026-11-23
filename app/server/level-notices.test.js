@@ -87,3 +87,10 @@ test("Mart purchases apply bounded quantities and limits atomically at authorita
   assert.throws(() => buyItem(p, "fullheal", 2, 0), /enough money/);
   assert.deepEqual(p, before);
 });
+
+test("reaching the League trainer level announces the Elite Four and Champion even before badges are earned", () => {
+  const before = { level: 31, challenges: [], methods: [], stock: [], research: [], projects: [], pokemon: [] };
+  const after = { ...before, level: 32, challenges: [{ id: "league:kanto", name: "Kanto Elite Four and Champion", level: 32 }] };
+  const [notice] = levelNotices(before, after);
+  assert.ok(notice.unlocks.includes("Kanto Elite Four and Champion"));
+});

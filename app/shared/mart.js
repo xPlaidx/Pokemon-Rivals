@@ -25,7 +25,7 @@ import { spendMoney, addMoney } from "./money.js";
 import { speciesData } from "./game-data.js";
 import { ownedMoves } from "./pokemon-growth.js";
 import { adjustFriendship } from "./friendship.js";
-import { itemAvailable } from "./region-content.js";
+import { itemAvailable, regionChampion } from "./region-content.js";
 import { WHIRLPOOL_ID, canLearnWhirlpool } from "./johto-hms.js";
 
 export { MART, MART_SECTIONS };
@@ -62,6 +62,7 @@ export function martLock(p, id) {
   if (e.badges && badgeCount(p) < e.badges) return `Badge ${e.badges}`;
   if (e.project && !projectReady(p, e.project))
     return `Oak: ${PROJECTS.find((g) => g.id === e.project)?.name || e.project}`;
+  if (e.champion && !regionChampion(p, e.champion)) return `Become ${e.champion[0].toUpperCase() + e.champion.slice(1)} Champion`;
   if (e.level && trainerLevel(p) < e.level) return `Trainer Lv. ${e.level}`;
   return null;
 }

@@ -13296,6 +13296,28 @@ html body .dex-header-tools select { padding-left: 26px; padding-right: 26px; }
 
 /* A green dot on the Bag/Pokémart tab you are not on when it holds items you have not seen yet. */
 .segmented > button { position: relative; }
-.segmented .tab-new-dot { position: absolute; top: 7px; right: 10px; width: 9px; height: 9px; box-shadow: 0 0 0 2px var(--well, var(--nav)); }
+.segmented .tab-new-dot { position: absolute; top: 50%; transform: translateY(-50%); right: 14px; width: 9px; height: 9px; box-shadow: 0 0 0 2px var(--well, var(--nav)); }
 /* A tab that also shows a ready-to-claim count keeps its dot on the other side. */
 .segmented .tab-label:has(.claim-count) ~ .tab-new-dot { right: auto; left: 10px; }
+
+/* Idle picker box: sprite and level sit at the same height in every slot; the fit pill is pinned to the bottom. */
+html body .idle-storage-picker .box-slot:not(.empty) { position: relative; height: 92px; min-height: 92px; padding: 8px 2px 24px; justify-content: flex-start; gap: 3px; }
+html body .idle-storage-picker .box-slot:not(.empty) > .sprite { width: 40px; height: 40px; flex: none; }
+html body .idle-storage-picker .box-slot:not(.empty) > small { display: block; height: 14px; line-height: 14px; font-size: .72rem; text-align: center; white-space: nowrap; }
+html body .idle-storage-picker .box-slot:not(.empty) .idle-picker-box-fit { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); width: auto; min-width: 44px; max-width: calc(100% - 6px); padding: 2px 6px; font-size: .6rem; line-height: 1.2; text-align: center; box-sizing: border-box; }
+
+/* Safari: the activity message is a card above the search button. */
+.safari-run-controls .safari-log { min-height: 44px; padding: 10px 14px; background: var(--well); border: 1px solid var(--line); border-radius: 14px; color: var(--text); font-size: .9rem; }
+.safari-finds li .safari-boost { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, #34c759 22%, var(--well)); color: #34c759; }
+
+/* Fossil Revival (Oak's Lab) */
+.fossil-revival { display: grid; gap: 10px; }
+.fossil-revival header { display: flex; align-items: baseline; justify-content: space-between; }
+.fossil-revival h3, .fossil-revival p { margin: 0; }
+.fossil-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: var(--well); }
+.fossil-row small { display: block; color: var(--muted); }
+.fossil-badge { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, #dfb757 30%, var(--well)); font-weight: 800; }
+.idle-fossil-find { margin: 8px 0 0; padding: 10px 14px; border-radius: 14px; background: var(--well); text-align: center; }
+
+.storage-selection-facts { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.storage-selection-facts li { padding: 3px 9px; border-radius: 999px; background: var(--well); font-size: .78rem; color: var(--muted); }

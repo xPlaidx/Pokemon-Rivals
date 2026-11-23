@@ -24,6 +24,7 @@ import { idleBonus, NO_BONUS, rarityShare, IDLE_PARTY_MAX, CATCH_XP_MULTIPLIER }
 import { conditionNow, STATUS_MS, freezeCondition, releaseConditionHold, healWholeParty } from "./condition.js";
 import { explorationBlock } from "./region-progress.js";
 import { assertArea, encounterFor, tablesFor } from "./expeditions.js";
+import { rollFossil, snorlaxEncounter, SNORLAX_LEVEL } from "./fossils.js";
 import { randomTraits, abilityFor, awardEVs } from "./individuals.js";
 import {
   pools,
@@ -353,6 +354,7 @@ export function settleIdle(
     catches: [],
     evolutions: [],
     items: {},
+    fossils: [],
     itemsUsed: {},
     research: 0,
     money: 0,
@@ -370,6 +372,7 @@ export function settleIdle(
     ultra = s.ultra || 0;
   const hasEncounterTable = tablesFor(s.region, s.method).length > 0;
   if (!hasEncounterTable) summary.reason = "Location changed";
+  const snorlaxAt = snorlaxEncounter(draft, s, count);
   for (let index = 0; hasEncounterTable && index < count; index++) {
     const healthy = team.filter((c) => conditions[c.id].hp > 0);
     if (!healthy.length) {
@@ -384,6 +387,8 @@ export function settleIdle(
       const other = encounterFor(s.region, rand, { method: s.method, time, player: p });
       if (rarityShare(s.region, s.method, other.species) < rarityShare(s.region, s.method, found.species)) found = other;
     }
+    // A wandering Snorlax, until the trainer has one registered.
+    if (index === snorlaxAt && !draft.pokedex?.caught?.includes(speciesData("Snorlax")?.id)) found = { ...found, species: "Snorlax", level: SNORLAX_LEVEL };
     const species = found.species;
     registerDex(draft, species);
     recordAreaEncounter(draft, s.region, species, "idle");
@@ -519,6 +524,8 @@ export function settleIdle(
         }
       }
       if (caught || defeated) {
+        const fossil = rollFossil(draft, s.region, lootRand);
+        if (fossil) summary.fossils.push(fossil);
         const foundItem = discoverItem(draft, lootRand, true, null, s.rules?.itemFindDenominator || 4);
         if (foundItem)
           summary.items[foundItem] = (summary.items[foundItem] || 0) + 1;
