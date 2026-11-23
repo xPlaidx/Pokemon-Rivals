@@ -19,6 +19,9 @@ import { recordAreaEncounter } from "./area-encounters.js";
 // some find something lying in the grass, some find nothing. Changing area costs one extra step to get there.
 export const SAFARI_SEARCHES = 23;
 export const SAFARI_BALLS = 24;
+// Safari Balls exist only inside a run: they are not Bag items, not sold and not a reward (see balls.js, which has no
+// entry for them). A Pokémon caught with one keeps this ball.
+export const SAFARI_BALL_ID = "safariball";
 export const SAFARI_TRAVEL = 1;
 // What a walk can turn up (out of 100): a Pokémon, then a hidden find, then nothing. Water is less generous with finds.
 export const SAFARI_ODDS = { grass: { pokemon: 60, find: 25 }, fishing: { pokemon: 72, find: 8 } };
@@ -40,15 +43,37 @@ export const SAFARI_MODES = {
 
 // Things lying in the Safari Zone. The area adds its own stone to the usual finds.
 const AREA_STONE = { center: "leaf_stone", east: "thunder_stone", north: "fire_stone", west: "water_stone" };
+// Weights are out of 1000: the egg is the rarest find at 2%, then Ultra Ball and Max Revive at about 5% each.
 const FIND_TABLE = [
-  { weight: 5, reward: { great: 2 } },
-  { weight: 5, reward: { balls: 3 } },
-  { weight: 4, reward: { research: 150 } },
-  { weight: 2, reward: { items: { rarecandy: 1 } } },
-  { weight: 2, reward: "stone" },
-  { weight: 1, reward: { ultra: 1 } },
-  { weight: 1, reward: { items: { maxrevive: 1 } } },
+  { weight: 245, reward: { great: 2 } },
+  { weight: 245, reward: { balls: 3 } },
+  { weight: 196, reward: "research" }, // 50 to 100 points, in steps of 5
+  { weight: 98, reward: { items: { rarecandy: 1 } } },
+  { weight: 98, reward: "stone" },
+  { weight: 49, reward: { ultra: 1 } },
+  { weight: 49, reward: { items: { maxrevive: 1 } } },
+  { weight: 20, reward: "egg" }, // 2%; usually a common egg, now and then better
 ];
+export const FIND_RESEARCH_MIN = 50,
+  FIND_RESEARCH_MAX = 100,
+  FIND_RESEARCH_STEP = 5;
+export const FIND_EGG_PERCENT = 2;
+const FIND_EGG_TIERS = [["common", 70], ["uncommon", 25], ["rare", 5]];
+export const WARDEN_RESEARCH_PER_CATCH = 50;
+const resolveFind = (reward, area, randomInt) => {
+  if (reward === "stone") return { items: { [AREA_STONE[area] || "leaf_stone"]: 1 } };
+  if (reward === "research")
+    return { research: FIND_RESEARCH_MIN + FIND_RESEARCH_STEP * randomInt((FIND_RESEARCH_MAX - FIND_RESEARCH_MIN) / FIND_RESEARCH_STEP + 1) };
+  if (reward === "egg") {
+    let roll = randomInt(100);
+    for (const [tier, share] of FIND_EGG_TIERS) {
+      if (roll < share) return { egg: tier };
+      roll -= share;
+    }
+    return { egg: "common" };
+  }
+  return reward;
+};
 const NOTHING = {
   grass: ["You wandered through the tall grass, but nothing stirred.", "Only footprints here. Whatever made them is long gone.", "A cool breeze rustles the grass. Nothing else."],
   fishing: ["No bites. The water is still.", "Your line comes back empty.", "Something swam past, but did not bite."],
@@ -68,10 +93,10 @@ const pickFind = (area, randomInt) => {
   const total = FIND_TABLE.reduce((n, f) => n + f.weight, 0);
   let roll = randomInt(total);
   for (const f of FIND_TABLE) {
-    if (roll < f.weight) return f.reward === "stone" ? { items: { [AREA_STONE[area] || "leaf_stone"]: 1 } } : f.reward;
+    if (roll < f.weight) return resolveFind(f.reward, area, randomInt);
     roll -= f.weight;
   }
-  return FIND_TABLE[0].reward;
+  return resolveFind(FIND_TABLE[0].reward, area, randomInt);
 };
 
 export const hasRun = (p) => !!p?.safari && !p.safari.ended;
@@ -290,7 +315,7 @@ function wardenReward(p, run) {
   const caught = run.report.catches,
     rare = caught.some((c) => safariFindsAnywhere(c.species) || c.shiny);
   const reward = {};
-  if (caught.length) reward.research = 150 * caught.length;
+  if (caught.length) reward.research = WARDEN_RESEARCH_PER_CATCH * caught.length;
   if (caught.length >= 2) reward.great = 3;
   if (caught.length >= 4 || rare) {
     reward.ultra = 2;
@@ -333,6 +358,7 @@ function award(p, mon) {
   registerDex(p, mon.species, true);
   recordResearch(p, { kind: "catch", species: mon.species, level: mon.level, area: SAFARI_AREA_ID, active: true });
   stampRegion(p, mon, SAFARI_AREA_ID);
+  mon.ball = SAFARI_BALL_ID;
   p.party.push(mon);
   if (p.teamIds && p.teamIds.length < 6) p.teamIds.push(mon.id);
   return { first, research, candy };

@@ -34,7 +34,7 @@ function Hud({ run, onLeave, busy }) {
         <small>steps</small>
       </span>
       <span className="safari-stat" aria-label={`${run.balls} Safari Balls left`}>
-        <Icon name="ball" size={16} /> <b>{run.balls}</b>
+        <ItemIcon id="safariball" size={22} /> <b>{run.balls}</b>
         <small>balls</small>
       </span>
       <button type="button" className="btn ghost safari-exit" disabled={busy} onClick={onLeave}>
@@ -66,7 +66,7 @@ function Entry({ p, busy, onStep }) {
       </div>
       <ul className="safari-rules">
         <li><Icon name="explore" size={18} /> {SAFARI_SEARCHES} steps</li>
-        <li><Icon name="ball" size={18} /> {SAFARI_BALLS} Safari Balls</li>
+        <li><ItemIcon id="safariball" size={22} /> {SAFARI_BALLS} Safari Balls</li>
         <li><Icon name="ticket" size={18} /> 1 ticket</li>
       </ul>
       <button type="button" className="btn primary" disabled={busy || noTicket} onClick={() => onStep("start")}>
@@ -141,7 +141,7 @@ function RunHome({ p, run, busy, onStep }) {
 }
 
 const ACTIONS = [
-  { id: "ball", label: "Throw Ball", icon: "ball", primary: true },
+  { id: "ball", label: "Throw Safari Ball", icon: "ball", primary: true },
   { id: "bait", label: "Bait", note: "Less likely to run" },
   { id: "rock", label: "Rock", note: "Easier to catch, may bolt" },
   { id: "leave", label: "Leave", note: "Let it go" },
@@ -178,7 +178,7 @@ function Encounter({ p, run, busy, onStep }) {
             disabled={busy || (a.id === "ball" && run.balls < 1)}
             onClick={() => onStep("act", { action: a.id })}
           >
-            <strong>{a.id === "ball" ? <><Icon name="ball" size={16} /> {a.label}</> : a.label}</strong>
+            <strong>{a.id === "ball" ? <><ItemIcon id="safariball" size={22} /> {a.label}</> : a.label}</strong>
             <small>{a.id === "ball" ? `${run.balls} left` : a.note}</small>
           </button>
         ))}

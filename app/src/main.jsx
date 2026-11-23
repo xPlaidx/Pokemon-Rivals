@@ -94,6 +94,8 @@ import {
 } from "../shared/trainer-progress.js";
 import ResearchJournal from "./ResearchJournal";
 import { useNewness } from "./newness";
+import { useMyPokemonNewness } from "./my-pokemon-newness";
+import TabDot from "./TabDot";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { storageSlots, applyParty } from "../shared/storage.js";
 import { experienceProgress } from "../shared/pokemon-growth.js";
@@ -1218,6 +1220,7 @@ function App() {
           .filter((id) => id && !seenExchanges.includes(id)).length
       : 0;
   const newness = useNewness(p, p && !p.simulated ? trainerLevel(p) : 100);
+  const myPokemonNew = useMyPokemonNewness(p, page === "pokedex" ? "pokedex" : page === "collection" && collectionMode === "all" ? "collection" : null);
   // iPhone notifications: hand the phone the current list whenever the game or the
   // settings change, and again when the app comes back to the front.
   useEffect(() => {
@@ -1378,6 +1381,7 @@ function App() {
         ].map(([mode, label]) => (
           <button key={mode} role="tab" aria-selected={current === mode} className={current === mode ? "active" : ""} onClick={() => go(mode)}>
             {label}
+            <TabDot show={mode === "all" ? myPokemonNew.collection : mode === "dex" ? myPokemonNew.pokedex : false} label={mode === "dex" ? "new entries" : "new Pokémon"} />
           </button>
         ))}
       </div>
@@ -1391,7 +1395,7 @@ function App() {
     setPage("items", { tab });
   }
   function itemsSwitch(current) {
-    return <ItemsNavigation current={current} onBag={() => openItemsBag()}
+    return <ItemsNavigation current={current} player={p} onBag={() => openItemsBag()}
       onMart={() => openMart("all", null)} />;
   }
   function openMart(section = "all", from = currentPage.current) {

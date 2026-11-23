@@ -152,7 +152,8 @@ test("the Warden pays for what you caught when the run ends", () => {
   const research = p.research || 0;
   endSafari(p, "left");
   const w = p.safari.report.warden;
-  assert.ok(w.given.research >= 150 && w.given.ultra !== 0, "one catch pays research; a rare Chansey adds more");
+  assert.equal(w.given.research, 50, "the Warden pays 50 research per Pokémon caught");
+  assert.ok(w.given.ultra !== 0, "a rare Chansey adds more");
   assert.match(w.text, /research points/);
   assert.match(p.safari.log, /The Warden thanks you/);
   assert.ok((p.research || 0) > research);
@@ -199,6 +200,7 @@ test("throwing a ball: it can break free, or be caught and join the collection",
   assert.equal(p.safari.encounter, null);
   assert.equal(p.party.length, partyBefore + 1, "it joined the collection");
   assert.equal(p.party.at(-1).species, "Chansey");
+  assert.equal(p.party.at(-1).ball, "safariball", "caught in a Safari Ball");
   assert.ok(p.pokedex.caught.includes("chansey"));
   assert.equal(p.party[0].xp, xpBefore, "the party stays out of it: no EXP");
   assert.deepEqual(p.safari.report.catches.map((c) => c.species), ["Chansey"]);
@@ -346,4 +348,46 @@ test("repeat catches pay like regular ones and a legit second Chansey is kept", 
   safariAct(p, "ball", deps(rolls(ALWAYS, ALWAYS, ALWAYS, ALWAYS)));
   assert.equal(p.party.filter((c) => c.species === "Chansey").length, 2);
   assert.equal(p.safari.report.catches[0].first, false);
+});
+
+test("Safari Balls only exist inside a run: they are not a Bag item, a shop item or a ball you can spend elsewhere", async () => {
+  const { isBallId, ballCount } = await import("../shared/balls.js");
+  const { ITEMS } = await import("../shared/items.js");
+  const { MART } = await import("../shared/mart-data.js");
+  assert.equal(isBallId("safariball"), false);
+  assert.equal(ITEMS.safariball, undefined);
+  assert.equal(MART.safariball, undefined);
+});
+
+test("a research find in the grass pays 50 to 100 points in steps of 5", () => {
+  for (const step of [0, 4, 10]) {
+    const p = player();
+    startSafari(p);
+    const before = p.research || 0;
+    // outcome roll 70 = a hidden find; 500 lands on the research find; the last roll picks the step
+    safariSearch(p, { area: "north", mode: "grass" }, deps(rolls(0, 70, 500, step)));
+    assert.equal((p.research || 0) - before, 50 + 5 * step);
+    assert.match(p.safari.log, new RegExp(`${50 + 5 * step} research points`));
+  }
+});
+test("a hidden find can be an egg: the rarest find, 2% of finds", async () => {
+  const { FIND_EGG_PERCENT } = await import("../shared/safari.js");
+  assert.equal(FIND_EGG_PERCENT, 2);
+  const p = player();
+  startSafari(p);
+  const eggsBefore = p.eggs?.list?.length || 0;
+  safariSearch(p, { area: "north", mode: "grass" }, deps(rolls(0, 70, 985, 0)));
+  assert.equal((p.eggs?.list?.length || 0) - eggsBefore, 1);
+  assert.match(p.safari.log, /an egg/);
+  assert.equal(p.safari.report.finds.length, 1);
+  // The share of each find: the egg is 20 of 1000 and every other find is more likely than that.
+  let eggs = 0, other = 0;
+  for (let roll = 0; roll < 1000; roll++) {
+    const q = player();
+    startSafari(q);
+    safariSearch(q, { area: "north", mode: "grass" }, deps(rolls(0, 70, roll, 0)));
+    if (/an egg/.test(q.safari.log)) eggs++; else other++;
+  }
+  assert.equal(eggs, 20);
+  assert.equal(other, 980);
 });

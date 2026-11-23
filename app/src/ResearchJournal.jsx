@@ -1,3 +1,4 @@
+import TabDot from "./TabDot";
 import { QUEST_SPECIES } from "./quest-ready";
 import { BackButton, SwipePage } from "./ui";
 import React, { useEffect, useRef, useState } from "react";
@@ -115,6 +116,10 @@ export default function ResearchJournal({
   useEffect(() => {
     onQuestsSeen?.();
   }, []);
+  // A category you have not opened this visit shows a green dot when it holds New objectives.
+  const [visited, setVisited] = useState(() => new Set([initialTab]));
+  useEffect(() => setVisited((v) => (v.has(tab) ? v : new Set(v).add(tab))), [tab]);
+  const hasFresh = (id) => !visited.has(id) && freshNow.current.some((k) => k.startsWith(`${id}:`));
   const p = JSON.parse(JSON.stringify(player)); // Rendering never mutates the saved player while calculating period views.
   const q = p.quests;
   if (!q) return null;
@@ -189,6 +194,7 @@ export default function ResearchJournal({
                 </span>
               )}
             </span>
+            <TabDot show={id !== tab && hasFresh(id)} label="new objectives" />
           </button>
         ))}
       </div>

@@ -89,11 +89,11 @@ test("Safari catches open the regular popup and dismiss back to the same run", a
   await page.getByRole("button", { name: /^Kanto .*destinations/ }).click();
   await page.getByRole("button", { name: "Open Safari Zone", exact: true }).click();
   await page.evaluate(() => { crypto.getRandomValues = array => array.fill(99999); });
-  await page.getByRole("button", { name: /Throw Ball/ }).click();
+  await page.getByRole("button", { name: /Throw (Safari )?Ball/ }).click();
   await expect(page.getByRole("dialog", { name: "Pokémon caught" })).toHaveCount(0);
   expect((await saved(page)).party.some(c => c.id === "safari-catch")).toBe(false);
   await page.evaluate(() => { crypto.getRandomValues = array => array.fill(0); });
-  await page.getByRole("button", { name: /Throw Ball/ }).click();
+  await page.getByRole("button", { name: /Throw (Safari )?Ball/ }).click();
   const dialog = page.getByRole("dialog", { name: "Pokémon caught" });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText("Venonat");

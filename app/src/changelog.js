@@ -2,6 +2,12 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.3.5", items: [
+    "Safari runs use Safari Balls, with their own icon. They exist only inside the Safari Zone, and Pokémon caught with one show a Safari Ball on their details.",
+    "Safari rewards: the Warden pays 50 research per Pokémon caught, a research find in the grass pays 50 to 100 points in steps of 5, and a hidden find has a 2% chance to be an egg, the rarest find.",
+    "A green dot marks a tab that holds something new you have not seen: Bag and Pokémart, the Journal’s Daily and Weekly tabs, and My Pokémon’s Collection and Pokédex tabs.",
+    "Dropdown text is centered. On the Pokémart row the sort selector is wider and the category selector shorter, and the Pokédex header dropdowns are centered too."
+  ]},
   { version: "1.3.4", items: [
     "Held items a wild Pokémon can carry (Thick Club, Lucky Egg, King’s Rock, Light Ball, Stick, Metal Powder, Dragon Scale, Sun Stone) are usable in any region and always show in your Bag.",
     "Johto and Hoenn items that cannot be found on a wild Pokémon stay locked until that region opens: if a traded Pokémon arrives holding one early, the item moves to your Bag instead of taking effect."

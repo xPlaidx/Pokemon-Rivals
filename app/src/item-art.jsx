@@ -98,6 +98,7 @@ export const itemFiles = {
   yellowshard: "yellow_shard",
   moomoomilk: "moomoo_milk",
   smokeball: "smoke_ball",
+  safariball: "safari_ball", // run-only: not an item in the Bag
   luckyegg: "lucky_egg",
   amuletcoin: "amulet_coin",
   soothebell: "soothe_bell",

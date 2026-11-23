@@ -191,6 +191,7 @@ export function PokemonValues({
             ? [["Beauty", `${c.beauty || 0}/255`]]
             : []),
           ["Caught in", caughtRegion(c).replace(/^./, (x) => x.toUpperCase())],
+          ...(c.ball === "safariball" ? [["Ball", "Safari Ball"]] : []),
           ...(!onHeldItem
             ? [["Held item", ITEMS[c.heldItem]?.name || "None"]]
             : []),

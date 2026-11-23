@@ -18,6 +18,7 @@ export function safariReportRewards(given, texts = []) {
     for (const [id, amount] of Object.entries(given.items || {})) add({ id, label: ITEMS[id]?.name || id, kind: "item" }, amount);
     add({ kind: "research", label: "Research points" }, given.research);
     add({ kind: "money", label: "Pokédollars" }, given.money);
+    if (given.egg) add({ kind: "egg", label: `${String(given.egg)[0].toUpperCase()}${String(given.egg).slice(1)} egg` }, 1);
   } else for (const text of texts) for (const part of String(text).split(/,\s+/)) {
     const m = /^(\d[\d,]*)\s+(.+)$/.exec(part.trim());
     const name = m?.[2].toLowerCase();

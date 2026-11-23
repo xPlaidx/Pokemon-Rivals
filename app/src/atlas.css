@@ -13278,3 +13278,24 @@ html body .mart-toolbar .mart-reset-filters { display: grid; place-items: center
 .safari-run-controls .safari-log { min-height: 0; padding: 4px 8px; background: none; border: 0; color: var(--muted); font-size: 0.85rem; }
 .safari-finds li { position: relative; }
 .safari-caught { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgb(0 0 0 / 0.35); color: var(--text); }
+
+/* Dropdown text is centered. On the Pokémart row the sort gets a little more room and the category a little less. */
+html body .mart-browse-controls select,
+html body .dex-header-tools select { text-align: center; text-align-last: center; }
+@media (max-width: 600px) {
+  .mart-browse-controls { grid-template-columns: 84px minmax(0, 1fr) 44px; }
+  html body .mart-browse-controls select { padding-left: 22px; padding-right: 22px; }
+  .mart-browse-controls .app-select-compact-display { left: 22px; right: 22px; text-align: center; font-size: .72rem; }
+  .mart-browse-controls .app-select-control > svg { right: 6px; }
+}
+@media (max-width: 370px) {
+  .mart-browse-controls { grid-template-columns: 76px minmax(0, 1fr) 44px; }
+  html body .mart-browse-controls select { padding-left: 18px; padding-right: 18px; }
+}
+html body .dex-header-tools select { padding-left: 26px; padding-right: 26px; }
+
+/* A green dot on the Bag/Pokémart tab you are not on when it holds items you have not seen yet. */
+.segmented > button { position: relative; }
+.segmented .tab-new-dot { position: absolute; top: 7px; right: 10px; width: 9px; height: 9px; box-shadow: 0 0 0 2px var(--well, var(--nav)); }
+/* A tab that also shows a ready-to-claim count keeps its dot on the other side. */
+.segmented .tab-label:has(.claim-count) ~ .tab-new-dot { right: auto; left: 10px; }

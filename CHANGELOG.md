@@ -1,3 +1,12 @@
+## Version 1.3.5 (235) · Beta · November 23, 2026
+
+- Safari runs use Safari Balls, with their own icon. They exist only inside the Safari Zone, and Pokémon caught with one show a Safari Ball on their details.
+- Safari rewards: the Warden pays 50 research per Pokémon caught, a research find in the grass pays 50 to 100 points in steps of 5, and a hidden find has a 2% chance to be an egg, the rarest find.
+- A green dot marks a tab that holds something new you have not seen: Bag and Pokémart, the Journal’s Daily and Weekly tabs, and My Pokémon’s Collection and Pokédex tabs.
+- Dropdown text is centered. On the Pokémart row the sort selector is wider and the category selector shorter, and the Pokédex header dropdowns are centered too.
+
+Covers all implemented changes since Main and Beta 1.3.4. Main remains 1.3.4 (234). The Safari Ball record and the new Safari rewards need the matching server update, supplied for manual deployment; this release publishes the app only.
+
 ## Version 1.3.4 (233 Beta, 234 Main) · November 23, 2026
 
 - Held items a wild Pokémon can carry (Thick Club, Lucky Egg, King’s Rock, Light Ball, Stick, Metal Powder, Dragon Scale, Sun Stone) are usable in any region and always show in your Bag.
