@@ -40,7 +40,7 @@ async function safari(page) {
 test("New rows remain while reading and clear after scrolling or leaving",async({page})=>{
  await enter(page,fixture(p=>{p.great=50;p.ultra=50;p.items={...p.items,potion:5,rarecandy:3};}));
  await nav(page,"Items").click();
- const rows=page.locator('.inventory-list [data-item-id]');
+ const rows=page.locator('.inventory-list .inventory-item[data-item-id]');
  await expect(rows.first()).toBeVisible();
  const first=rows.first(), id=await first.getAttribute('data-item-id');
  await expect(first).toContainText('New');

@@ -39,7 +39,7 @@ export function useItemNewness(p) {
       for (const node of observed) if (!root.contains(node)) {
         acknowledge([node]); observer.unobserve(node); observed.delete(node); viewed.delete(node);
       }
-      for (const node of root.querySelectorAll('[data-item-id]')) if (!observed.has(node)) { observed.add(node); observer.observe(node); }
+      for (const node of root.querySelectorAll('.inventory-item[data-item-id]')) if (!observed.has(node)) { observed.add(node); observer.observe(node); }
     };
     sync();
     const changes = new MutationObserver(sync);

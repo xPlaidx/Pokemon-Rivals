@@ -1358,3 +1358,5 @@ Implemented view-and-scroll acknowledgement of New items in Bag/Pokémart; Safar
 ## Beta1.3.1/build230 release preparation, November22,2026
 
 User requested signed IPA/GitHub Beta/protected Beta OTA for all pending Safari/inventory refinements. Bring Main1.3.0 and source04f5adf forward from Beta1.2.1, then update version/build and four cumulative notes. Main branch/feed/Latest stays1.3.0/229. UI only, backend unchanged. Browser validation only, no Simulator. Clean-snapshot tests, archive/export, exact bundled-browser checks and same-IPA publication follow.
+
+Final prepublication browser review tightened New tracking to complete inventory cards only, excluding nested item-art IDs. Rebuild and rerun verification for this exact source.
