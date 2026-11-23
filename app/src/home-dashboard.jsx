@@ -1008,14 +1008,14 @@ export function HomeDashboard({
         </span>
         {friendActivity.length > 0 ? (
           <span className="home-friend-activity">
-            {friendActivity.slice(0, 3).map((event, index) => (
+            {friendActivity.slice(0, 2).map((event, index) => (
               <span className="home-friend-event" key={`${event.at}-${index}`}>
-                <FriendAvatar name={event.friend} avatar={friends.find((friend) => friend.name === event.friend)?.avatar} size={28} />
-                <span>
-                  <strong>{event.kind === "battle" ? (event.won ? "Won" : "Lost") : "Trade"}</strong>
-                  <small>{event.friend}</small>
+                <FriendAvatar name={event.friend} avatar={friends.find((friend) => friend.name === event.friend)?.avatar} size={32} />
+                <span className="home-friend-summary">
+                  <strong>{event.kind === "battle" ? `${event.won ? "Won" : "Lost"} vs ${event.friend}` : `Trade with ${event.friend}`}</strong>
                   {event.kind === "trade" && <small className="home-friend-trade">
-                    <Sprite species={event.sent} size={18} /> {event.sent} <span aria-label="for">⇄</span> <Sprite species={event.received} size={18} /> {event.received}
+                    <span className="home-friend-mon"><Sprite species={event.sent} size={22} /><span>{speciesLabel(event.sent)}</span></span>
+                    <span className="home-friend-mon"><span aria-label="for">⇄</span><Sprite species={event.received} size={22} /><span>{speciesLabel(event.received)}</span></span>
                   </small>}
                 </span>
               </span>

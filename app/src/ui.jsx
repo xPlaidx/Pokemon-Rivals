@@ -21,10 +21,11 @@ export function AppSelect({
   children,
   fitContent = false,
   hideLabel = false,
+  compactDisplay,
   ...props
 }) {
   return (
-    <label className={`app-select-field${fitContent ? " app-select-fit" : ""}`}>
+    <label className={`app-select-field${fitContent ? " app-select-fit" : ""}${compactDisplay ? " app-select-compact" : ""}`}>
       <span className={hideLabel ? "sr-only" : undefined}>{label}</span>
       <span className="app-select-control">
         {fitContent && (
@@ -39,6 +40,7 @@ export function AppSelect({
         <select aria-label={label} {...props}>
           {children}
         </select>
+        {compactDisplay && <span className="app-select-compact-display" aria-hidden="true">{compactDisplay}</span>}
         <Icon name="chevron" size={18} />
       </span>
     </label>
