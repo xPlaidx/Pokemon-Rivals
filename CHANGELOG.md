@@ -1,10 +1,10 @@
-## Version 1.3.7 (237) · Beta · November 23, 2026
+## Version 1.3.7 (237 Beta, 238 Main) · November 23, 2026
 
 - Oak’s Lab: completed research projects move to a Completed projects card at the bottom of the page, and finished tracks no longer take up space above.
 - The Fossil Revival card now reads: Caves and mountains sometimes hold fossils. If you find one, bring it to Professor Oak!
 - Pokémon details: the Ball line is removed, and there is a little less empty space above and below the sprite, name and type block.
 
-Covers all implemented changes since Beta 1.3.6. Main remains 1.3.4 (234). The app update needs no new server code beyond 1.3.6's.
+Main and Beta are both Version 1.3.7. Main also receives everything from Beta 1.3.5 and 1.3.6. Online accounts need the matching server update (1.3.6 server ZIP) for fossils, Bottle Caps, Safari rewards and the new wild encounters.
 
 ## Version 1.3.6 (236) · Beta · November 23, 2026
 
