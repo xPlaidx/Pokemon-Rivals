@@ -1339,3 +1339,8 @@ Reviewed supplied7.51-second Wartortle/Bite/Kakuna→Metapod recording and repro
 Before production browser regression failed with attackHP100→100 and first-faintHP100. After: two consecutive KOs at1× and two at3× show intermediate damage, zero HP at faint, correct outgoing species through faint and then the replacement. Five focused HUD unit checks, production web build and diff check passed. Final screenshots reviewed; before/after per-frame evidence and summary in work/trainer-ko/. Details docs/TRAINER-KO-PRESENTATION.md. Earlier pending work retained. No IPA/native build, push, OTA or backend deployment/restart; presentation fix needs the next explicitly requested app release.
 
 Final KO regression: all693 Node tests passed; both final production browser scenarios passed, covering four KO transitions total.
+
+
+## Beta1.2.1/build228 release preparation, November22,2026
+
+User authorized signed IPA, GitHub Beta and protected Beta OTA release with all pending changes. Clean Beta checkout /private/tmp/rivals-beta-228 fast-forwards all pending Main source through d7ddd47; remote Main remains1.2.0/227. Marketing version1.2.1/build228 follows current channel/global numbering. Twelve cumulative app/GitHub notes cover every implemented update since Beta1.1.3/226; Main1.2.0 contributes version/notes only. Includes corner/copy refinements, compression,12.5%/no-cooldown/three-egg Day Care, Journal/Safari/ticket/nickname/pill changes and trainer KO presentation. Existing source693 tests/browser checks passed; clean snapshot, signed archive and exact bundled-browser validation follow. Backend remains manual; matching server ZIP will be provided. No Simulator.

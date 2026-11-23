@@ -1,3 +1,22 @@
+## Version 1.2.1 (228) · Beta · November 22, 2026
+
+- Trainer one-hit KOs now drain the defeated Pokémon’s HP to zero before its faint and replacement. HP animation follows the selected Battle Speed.
+- Online gameplay responses use compression to reduce large collection and battle downloads while preserving authoritative results.
+- Day Care pairs have a 12.5% egg chance per real hour, no cooldown, and room for three waiting eggs. The screen shows the stack and collects it together; existing waiting eggs are preserved.
+- Home Journal bars have one segment per Daily or Weekly objective, with individual progress fills and completed/total counts.
+- Safari catches open the regular detailed catch popup with sprite, stats, nickname controls and rewards, returning to the same run when closed.
+- Expedition Tickets now cost ₽1,000. Existing purchase limits and the ten-ticket capacity remain; excess reward tickets convert at the usual half-price value.
+- Selected Collection Pokémon show their nickname, falling back to their species name, with their current level.
+- Pokémon Details shows the actual held-item name beside its sprite instead of the generic Item label.
+- Escape Rope’s description is now “Bring your idle expedition team home immediately”.
+- Collection held-item Poké Balls sit in the upper-right corner, replacing egg marks. They match favorite-star sizing, with both markers behind the Pokémon sprite.
+- The Home Goals arrow aligns at the right edge, and Gym leader cards show the current level cap in an upper-right pill.
+- The battle chain tracker, Hunt button and sound control now share a consistent height in portrait and landscape.
+
+Covers all implemented changes since Beta 1.1.3 (226), including pending Main source brought forward after Main 1.2.0. Matching server update is required for online Day Care production, ticket pricing and response compression. The server package is provided for manual deployment; no game backend is deployed or restarted by this app release.
+
+Validation: 693 clean-source Node tests; production browser checks for Day Care stacking, Journal/Safari/ticket/nickname changes, repeated trainer one-hit KOs, held-item targeting and Gym/Pokédex details. Signed Ad Hoc IPA and identical GitHub/Beta OTA bytes are verified separately during release.
+
 ## Version 1.2.0 (227) · Main · November 22, 2026
 
 - Pokémon Details keeps Previous and Next in the header while you scroll. Collection remembers the last-used box across navigation, launches and reused pickers, separately for each trainer.
