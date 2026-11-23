@@ -1,3 +1,14 @@
+## Version 1.3.1 (230) · Beta · November 22, 2026
+
+- New item tags stay visible while you read, then clear after you scroll past the item or leave the list. Items you have not viewed stay marked New.
+- Safari Zone activity and Search now appear above the Pokémon list.
+- Safari summaries have clearer reward rows with item sprites and quantities, plus Pokémon sprites, levels and concise catch and escape details.
+- Idle Collection tiles are shorter, with Good and Great directly beneath the level and consistent Pokémon sprite sizes.
+
+Covers all implemented updates since Beta 1.2.1 (228). Includes Main 1.3.0 version and cumulative-note metadata brought forward; its gameplay already shipped in Beta 1.2.1. Main remains 1.3.0 (229). These changes affect the app UI only; no game backend deployment or restart.
+
+Validation: clean-snapshot tests, signed Ad Hoc IPA, production-browser checks and matching GitHub/Beta OTA downloads are verified during release.
+
 ## Version 1.3.0 (229) · Main · November 22, 2026
 
 - Trainer one-hit KOs now drain the defeated Pokémon’s HP to zero before its faint and replacement. HP animation follows the selected Battle Speed.

@@ -1353,3 +1353,8 @@ User authorized promoting tested Beta1.2.1 to Main, including signed IPA/GitHub/
 ## November 22, 2026 — pending Safari/inventory UI refinements
 
 Implemented view-and-scroll acknowledgement of New items in Bag/Pokémart; Safari activity/Search above sightings; sprite/quantity reward rows and cleaner report groups; compact 76px idle picker tiles with 2px level-to-fit gaps and consistent 36px sprites. See docs/SAFARI-INVENTORY-POLISH.md. Web build and 19 focused Node tests passed; final four browser scenarios cover 320/393/852px. Source only; published Main 1.3.0/229 and Beta 1.2.1/228 remain unchanged.
+
+
+## Beta1.3.1/build230 release preparation, November22,2026
+
+User requested signed IPA/GitHub Beta/protected Beta OTA for all pending Safari/inventory refinements. Bring Main1.3.0 and source04f5adf forward from Beta1.2.1, then update version/build and four cumulative notes. Main branch/feed/Latest stays1.3.0/229. UI only, backend unchanged. Browser validation only, no Simulator. Clean-snapshot tests, archive/export, exact bundled-browser checks and same-IPA publication follow.
