@@ -37,3 +37,38 @@ test("with no replacement the HUD simply follows the state", () => {
   shown = applyPresentationEnd(shown, latest, awaiting);
   assert.equal(shown.opponent.species, "Geodude");
 });
+
+test("a one-hit KO drains the outgoing Pokémon before its replacement's snapshot is shown", () => {
+  const awaiting = { self: false, opponent: false };
+  const latest = { self: mankey, opponent: onix };
+  let shown = { self: mankey, opponent: { ...geodude, hp: 30 } };
+  shown = applyImpact(shown, latest, "opponent", "hit", awaiting, 0);
+  assert.equal(shown.opponent.id, geodude.id);
+  assert.equal(shown.opponent.species, "Geodude");
+  assert.equal(shown.opponent.hp, 0);
+  assert.equal(shown.opponent.maxhp, 30);
+  assert.equal(latest.opponent.hp, 40, "replacement snapshot stays untouched");
+  shown = applyImpact(shown, latest, "opponent", "faint", awaiting);
+  assert.equal(shown.opponent.id, geodude.id);
+  shown = applyImpact(shown, latest, "opponent", "entry", awaiting);
+  assert.equal(shown.opponent.id, onix.id);
+  assert.equal(shown.opponent.hp, 40);
+});
+
+test("one-hit replacements of the same species retain their distinct identities", () => {
+  const next = { ...geodude, id: "g2", hp: 30 };
+  const latest = { self: mankey, opponent: next };
+  const awaiting = { self: false, opponent: false };
+  const shown = applyImpact({ self: mankey, opponent: geodude }, latest, "opponent", "hit", awaiting, 0);
+  assert.equal(shown.opponent.id, "g");
+  assert.equal(shown.opponent.hp, 0);
+  assert.equal(applyImpact(shown, latest, "opponent", "entry", awaiting).opponent.id, "g2");
+});
+
+test("ordinary hits retain authoritative HP and a missing drain never guesses replacement damage", () => {
+  const awaiting = { self: false, opponent: false };
+  const shown = { self: mankey, opponent: geodude };
+  const damaged = { ...geodude, hp: 3 };
+  assert.equal(applyImpact(shown, { self: mankey, opponent: damaged }, "opponent", "hit", awaiting, 0.1).opponent.hp, 3);
+  assert.equal(applyImpact(shown, { self: mankey, opponent: onix }, "opponent", "hit", awaiting).opponent.hp, 7);
+});

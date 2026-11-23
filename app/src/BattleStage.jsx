@@ -157,6 +157,7 @@ function useExperienceBar({ before, after, ready }) {
 
 // Emerald advances HP once per video frame, using fixed-point steps for small max HP.
 function useDisplayedHp(mon) {
+  const [prefs] = useGamePreferences();
   const identity = mon?.id ?? mon?.species;
   const hp = mon?.hp;
   const max = mon?.maxhp;
@@ -179,7 +180,7 @@ function useDisplayedHp(mon) {
     const initial = current.current.value;
     const direction = Math.sign(hp * 256 - initial);
     const tick = (time) => {
-      const ticks = Math.floor(((time - start) * 59.7275) / 1000);
+      const ticks = Math.floor(((time - start) * 59.7275 * prefs.battleSpeed) / 1000);
       const difference = Math.min(Math.abs(hp * 256 - initial), ticks * step);
       const value = initial + direction * difference;
       current.current.value = value;
@@ -190,7 +191,7 @@ function useDisplayedHp(mon) {
     };
     if (direction) frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [identity, hp, max]);
+  }, [identity, hp, max, prefs.battleSpeed]);
   return displayed ?? hp;
 }
 // The foe trainer's team as a tray of little balls under their HP box, drawn from Emerald's own status summary bar
@@ -255,7 +256,7 @@ export function Health({
   const displayedHp = useDisplayedHp(mon);
   if (!mon) return null;
   return (
-    <div className={`hp-panel cartridge-health ${opponent ? "enemy" : "ally"}`} data-hud-theme={hudTheme || "emerald"}>
+    <div className={`hp-panel cartridge-health ${opponent ? "enemy" : "ally"}`} data-hud-theme={hudTheme || "emerald"} data-species={mon.species} data-hp={displayedHp}>
       <CartridgeCanvas
         width={128}
         height={opponent ? 40 : 48}
@@ -427,7 +428,7 @@ export default function BattleStage({
   // Bring a side's HUD up to date mid-animation: damage (same Pokémon), a faint
   // (empty the bar of the Pokémon that fell, even if the newest state already
   // holds its replacement) or a send-out (show the Pokémon now on stage).
-  function impact(side, kind = "hit") {
+  function impact(side, kind = "hit", hpFraction = null) {
     if (side === "opponent" && (kind === "faint" || kind === "entry")) setBalls(latest.current.opponentBalls || null);
     if (side === "opponent" && kind === "faint") {
       clearTimeout(ballsTimer.current);
@@ -438,7 +439,7 @@ export default function BattleStage({
       clearTimeout(ballsTimer.current);
       ballsTimer.current = setTimeout(() => setBallsVisible(false), 1800);
     }
-    setShown((s) => applyImpact(s, latest.current, side, kind, awaiting.current));
+    setShown((s) => applyImpact(s, latest.current, side, kind, awaiting.current, hpFraction));
   }
   const environment = battle.environment?.background || "tall-grass",
     // Johto battles in Johto places use Heart & Soul's backdrops for the time of day; everything else the Emerald ones.

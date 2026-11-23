@@ -914,7 +914,7 @@ export default function Arena({
         this.time.delayedCall(plan.impact, () => {
           if (e.miss) return;
           if (e.damage) {
-            callbacks.current.onImpact(targetSide);
+            callbacks.current.onImpact(targetSide, "hit", e.drain?.frac);
             // Most cartridge scripts shake the target themselves.
             if (!this.reduced && !plan.shakes)
               this.tweens.add({
