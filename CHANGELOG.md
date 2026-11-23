@@ -1,3 +1,11 @@
+## Version 1.3.7 (237) · Beta · November 23, 2026
+
+- Oak’s Lab: completed research projects move to a Completed projects card at the bottom of the page, and finished tracks no longer take up space above.
+- The Fossil Revival card now reads: Caves and mountains sometimes hold fossils. If you find one, bring it to Professor Oak!
+- Pokémon details: the Ball line is removed, and there is a little less empty space above and below the sprite, name and type block.
+
+Covers all implemented changes since Beta 1.3.6. Main remains 1.3.4 (234). The app update needs no new server code beyond 1.3.6's.
+
 ## Version 1.3.6 (236) · Beta · November 23, 2026
 
 - Fossils: caves, tunnels and mountains have a 1% chance per encounter to turn up a fossil (Helix, Dome, Old Amber; Root and Claw once Hoenn is open), each only once. Professor Oak’s Lab has a new Fossil Revival: revive one fossil at a time for 500 research points and 6 hours into an egg of its Pokémon.

@@ -224,6 +224,7 @@ export default function OakLab({
                 openHere = list.filter((g) => projectAvailable(p, g) && !projectReady(p, g.id)),
                 lockedHere = list.filter((g) => !projectAvailable(p, g));
               if (!list.length) return null; // Johto's track exists only once Johto is open
+              if (!openHere.length && !lockedHere.length) return null; // a finished track moves to Completed projects below
               return (
                 <section className="lab-track" key={t.id} aria-label={t.name}>
                   <header>
@@ -232,15 +233,6 @@ export default function OakLab({
                       {finished.length} of {list.length}
                     </small>
                   </header>
-                  {finished.length > 0 && (
-                    <ul className="lab-done">
-                      {finished.map((g) => (
-                        <li key={g.id}>
-                          <Icon name="check" size={12} /> {g.name}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
                   {openHere.map((g) => {
                     const funded = p.oak?.projects[g.id] || 0;
                     return (
@@ -288,6 +280,26 @@ export default function OakLab({
             })}
           </div>
           {fieldContent}
+          {PROJECT_TRACKS.some((t) => t.ids.some((id) => visible.some((g) => g.id === id && projectReady(p, g.id)))) && (
+            <section className="panel lab-completed" aria-label="Completed projects">
+              <h3>Completed projects</h3>
+              {PROJECT_TRACKS.map((t) => {
+                const done = t.ids.map((id) => visible.find((g) => g.id === id)).filter((g) => g && projectReady(p, g.id));
+                return done.length ? (
+                  <div key={t.id}>
+                    <small>{t.name}</small>
+                    <ul className="lab-done">
+                      {done.map((g) => (
+                        <li key={g.id}>
+                          <Icon name="check" size={12} /> {g.name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null;
+              })}
+            </section>
+          )}
         </>
     </SwipePage>
   );

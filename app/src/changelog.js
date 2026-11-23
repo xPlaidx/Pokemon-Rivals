@@ -2,6 +2,11 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.3.7", items: [
+    "Oak’s Lab: completed research projects move to a Completed projects card at the bottom of the page, and finished tracks no longer take up space above.",
+    "The Fossil Revival card now reads: Caves and mountains sometimes hold fossils. If you find one, bring it to Professor Oak!",
+    "Pokémon details: the Ball line is removed, and there is a little less empty space above and below the sprite, name and type block."
+  ]},
   { version: "1.3.6", items: [
     "Fossils: caves, tunnels and mountains have a 1% chance per encounter to turn up a fossil (Helix, Dome, Old Amber; Root and Claw once Hoenn is open), each only once. Professor Oak’s Lab has a new Fossil Revival: revive one fossil at a time for 500 research points and 6 hours into an egg of its Pokémon.",
     "Snorlax can wander onto a Route during a walked idle expedition (5% per expedition) until you have one registered. Lapras now surfs rarely on Routes 19 to 21, and Mr. Mime turns up rarely on Route 2.",

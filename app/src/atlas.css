@@ -13321,3 +13321,10 @@ html body .idle-storage-picker .box-slot:not(.empty) .idle-picker-box-fit { posi
 
 .storage-selection-facts { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .storage-selection-facts li { padding: 3px 9px; border-radius: 999px; background: var(--well); font-size: .78rem; color: var(--muted); }
+.lab-completed { display: grid; gap: 8px; margin-top: 14px; }
+.lab-completed h3 { margin: 0; }
+.lab-completed small { color: var(--muted); }
+
+/* Pokémon details: a little less air above and below the sprite, name and type block. */
+.pokemon-detail-sticky { margin-bottom: 4px; }
+.pokemon-detail-page .values-hero { padding: 0; margin: 0 0 6px; }

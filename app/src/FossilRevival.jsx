@@ -25,7 +25,7 @@ export default function FossilRevival({ player, busy, blocked, onBlocked, onRequ
         <h3>Fossil Revival</h3>
         <small>{found.length}/{total} found</small>
       </header>
-      <p className="muted">Caves and mountains sometimes hold a fossil (1% per encounter, one of each). Oak revives one at a time into an egg for {FOSSIL_REVIVE_COST} research points.</p>
+      <p className="muted">Caves and mountains sometimes hold fossils. If you find one, bring it to Professor Oak!</p>
       {active && (
         <div className="fossil-row fossil-job">
           <Sprite species={active.species} size={40} />
