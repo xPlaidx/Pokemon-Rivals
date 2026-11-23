@@ -936,7 +936,7 @@ export default function ExpeditionRegions({
           onBag={onBag}
         />
         )}
-        {!(area.id === "safari-zone" && player?.safari && !player.safari.ended) && (
+        {!(area.id === "safari-zone" && player?.safari) && (
           <AreaSightings player={player} area={area} onSelect={setDexEntry} onHunt={(species, huntMethod) => { if (species !== player.huntTarget) setMethod(huntMethod); onHunt?.(species); }} method={chosenMethod} methods={availableMethods} huntBusy={busy || !!encounter || !!battleActive} />
         )}
       </section>,

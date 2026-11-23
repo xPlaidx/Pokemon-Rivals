@@ -13207,3 +13207,23 @@ html body .storage-board :is(.box-slot,.party-slots > button) > small { font-siz
 .home-quests-link .journal-bar { display: flex; gap: 4px; height: 5px; background: transparent; overflow: visible; }
 .journal-segment { display: block; flex: 1; min-width: 0; height: 100%; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--text) 14%, var(--well)); }
 html body .app.page-battle .battle-heading-actions :is(.battle-chain-pill, .hunt-badge, .battle-sound-toggle) { box-sizing: border-box; height: 44px; min-height: 44px; padding-block: 0; }
+
+/* Safari keeps the next action above its discovery list and rewards in readable rows. */
+.safari-run-controls { display: grid; gap: 10px; margin-block: 12px; }
+.safari-run-controls .safari-log { margin: 0; }
+.safari-run-controls .safari-search { width: 100%; min-height: 48px; }
+.safari-run-controls .safari-travel { margin: 0; }
+.safari-report > :is(h2, p) { margin: 0; }
+.safari-report > h2 { font-size: 1.3rem; line-height: 1.2; }
+.safari-report-group { min-width: 0; }
+.safari-report-list { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+.safari-report-list li { padding: 8px 6px; align-content: start; }
+.safari-report-rewards { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.safari-report-rewards li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 14px; background: var(--well); font-size: .82rem; }
+.safari-report-rewards strong { white-space: nowrap; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.safari-report-rewards > li > :first-child { justify-self: center; }
+/* Keep fit directly under the level, without a separate footer band. */
+html body .idle-storage-picker .box-slot { height: 76px; min-height: 76px; padding: 4px 1px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; }
+html body .idle-storage-picker .box-slot > small { line-height: 1.1; margin: 0; flex: none; }
+html body .idle-storage-picker .box-slot .idle-picker-box-fit { position: static; width: auto; max-width: calc(100% - 4px); margin: 0; padding: 1px 4px; line-height: 1.1; flex: none; }
+html body .idle-storage-picker .box-slot > .sprite { flex: none; }

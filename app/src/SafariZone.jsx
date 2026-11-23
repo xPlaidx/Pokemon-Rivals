@@ -1,6 +1,8 @@
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import React, { useState } from "react";
 import { Icon, ShinyMark } from "./art";
+import { ItemIcon } from "./item-art";
+import { safariReportRewards } from "./safari-report";
 import { spriteUrl } from "./sprites";
 import { speciesData } from "../shared/game-data.js";
 import {
@@ -103,6 +105,13 @@ function RunHome({ p, run, busy, onStep }) {
           ))}
         </div>
         <p className="muted safari-note">{mode === "fishing" ? "Water is the same in every area: the place for Dratini and Dragonair." : info.note}</p>
+        <div className="safari-run-controls">
+          <p className="safari-log" role="status">{run.log}</p>
+          <button type="button" className="btn primary safari-search" disabled={busy || run.searches < cost} onClick={() => onStep("search", { area, mode })}>
+            <Icon name="explore" size={18} /> {SAFARI_MODES[mode].verb} · {cost} {cost > 1 ? "steps" : "step"} · {run.searches} left
+          </button>
+          {travel > 0 && <p className="small muted safari-travel">Going to {info.name} costs {SAFARI_TRAVEL} extra step.{run.searches < cost ? " Not enough steps left: stay in the current area for the last one." : ""}</p>}
+        </div>
         <ul className="safari-finds" aria-label="What might be here">
           {finds.map((f) => {
             const known = seen.has(speciesData(f.species)?.id);
@@ -117,11 +126,7 @@ function RunHome({ p, run, busy, onStep }) {
         </ul>
         {rareHere.length > 0 && <p className="small safari-rare">Rare here: {rareHere.map((f) => (seen.has(speciesData(f.species)?.id) ? nameOf(f.species) : "???")).join(", ")}</p>}
       </section>
-      <p className="safari-log" role="status">{run.log}</p>
-      <button type="button" className="btn primary safari-search" disabled={busy || run.searches < cost} onClick={() => onStep("search", { area, mode })}>
-        <Icon name="explore" size={18} /> {SAFARI_MODES[mode].verb} · {cost} {cost > 1 ? "steps" : "step"} · {run.searches} left
-      </button>
-      {travel > 0 && <p className="small muted safari-travel">Going to {info.name} costs {SAFARI_TRAVEL} extra step.{run.searches < cost ? " Not enough steps left: stay in the current area for the last one." : ""}</p>}
+
     </>
   );
 }
@@ -192,6 +197,17 @@ function Group({ title, items, render }) {
     </section>
   );
 }
+function ReportRewards({ title, rows }) {
+  if (!rows.length) return null;
+  return <section className="safari-report-group">
+    <h3>{title}</h3>
+    <ul className="safari-report-rewards">{rows.map((row, i) => <li key={`${row.id || row.kind}-${i}`}>
+      {row.kind === "item" ? <ItemIcon id={row.id} size={30} /> : <Icon name={row.kind === "research" ? "research" : "gift"} size={25} />}
+      <span>{row.label}</span>
+      {row.amount != null && <strong>{row.kind === "money" ? "+₽" : row.kind === "research" ? "+" : "×"}{row.amount.toLocaleString()}</strong>}
+    </li>)}</ul>
+  </section>;
+}
 function Report({ run, busy, onStep }) {
   const r = run.report;
   const reasons = { balls: "You ran out of Safari Balls.", searches: "You used all your steps.", left: "You left the Safari Zone." };
@@ -216,7 +232,7 @@ function Report({ run, busy, onStep }) {
           <li key={`c${i}`}>
             <Pic species={c.species} shiny={c.shiny} size={56} />
             <strong>{nameOf(c.species)}{c.shiny && <> <ShinyMark /></>}</strong>
-            <small>{c.first ? "New to your Pokédex!" : `Lv. ${c.level}`}</small>
+            <small>Lv. {c.level}{c.first ? " · New entry" : ""}</small>
           </li>
         )}
       />
@@ -227,7 +243,7 @@ function Report({ run, busy, onStep }) {
           <li key={`s${i}`}>
             <Pic species={c.species} shiny={c.shiny} size={56} />
             <strong>{nameOf(c.species)}{c.shiny && <> <ShinyMark /></>}{count(c)}</strong>
-            <small>Pokédex entry · {HOW[c.how] || "got away"}</small>
+            <small>{HOW[c.how] || "Got away"}</small>
           </li>
         )}
       />
@@ -242,18 +258,8 @@ function Report({ run, busy, onStep }) {
           </li>
         )}
       />
-      {r.finds?.length > 0 && (
-        <section className="safari-report-group">
-          <h3>Found along the way</h3>
-          <ul className="safari-report-list">{r.finds.map((t, i) => <li key={`f${i}`}><strong>{t}</strong></li>)}</ul>
-        </section>
-      )}
-      {r.warden?.text && (
-        <section className="safari-report-group">
-          <h3>From the Warden</h3>
-          <ul className="safari-report-list"><li><strong>{r.warden.text}</strong><small>A thank-you for your catches</small></li></ul>
-        </section>
-      )}
+      <ReportRewards title="Found along the way" rows={safariReportRewards(null, r.finds || [])} />
+      <ReportRewards title="From the Warden" rows={safariReportRewards(r.warden?.given, r.warden?.text ? [r.warden.text] : [])} />
       {!r.catches.length && !r.escaped.length && !r.finds?.length && <p className="muted">Nothing turned up this time.</p>}
       <button type="button" className="btn primary" disabled={busy} onClick={() => onStep("close")}>
         Done

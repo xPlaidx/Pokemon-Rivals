@@ -136,7 +136,7 @@ export default function PokeMart({
   onBuy,
   onSell,
 }) {
-  const isNewItem = useItemNewness(p);
+  const { isNewItem, itemsRef } = useItemNewness(p);
   const sections = martView(p);
   const [prefs, setPrefs] = useState(() => readMartPreferences(p, initialSection));
   const [selling, setSelling] = useState(initialSection === "sell");
@@ -270,6 +270,7 @@ export default function PokeMart({
       {tab !== "sell" && (
         <ul
           className="mart-list"
+          ref={itemsRef}
           aria-label={MART_CATEGORIES.find(([id]) => id === prefs.category)?.[1]}
         >
           {!buyRows.length && (

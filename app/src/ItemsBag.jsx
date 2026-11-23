@@ -66,7 +66,7 @@ export default function ItemsBag({
 }) {
   // Opened from the battle/explore screen, only the active team can be picked; otherwise any Pokémon you own.
   const recipients = p.party.filter((c) => (!teamOnly || (p.teamIds || []).includes(c.id)));
-  const isNewItem = useItemNewness(p);
+  const { isNewItem, itemsRef } = useItemNewness(p);
   const [choosing, setChoosing] = useState(false);
   const [evStat, setEVStat] = useState("");
   const [healMove, setHealMove] = useState("");
@@ -492,7 +492,7 @@ export default function ItemsBag({
           ))}
         </AppSelect>
       </div>
-      <div className="inventory-list">
+      <div className="inventory-list" ref={itemsRef}>
         {rows.length === 0 && <p className="muted">Nothing here yet.</p>}
         {rows.map((row, rowIndex) => {
           if (row.ball)

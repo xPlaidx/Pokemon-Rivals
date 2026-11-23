@@ -1349,3 +1349,7 @@ User authorized signed IPA, GitHub Beta and protected Beta OTA release with all 
 ## Main1.3.0/build229 release preparation, November22,2026
 
 User authorized promoting tested Beta1.2.1 to Main, including signed IPA/GitHub/Main OTA. Main fast-forwards Beta source59164d2, then only marketing/build metadata, cumulative notes and this record change. Main1.3.0/build229 follows saved Main minor/global build policy. Twelve notes cover every change since Main1.2.0. Beta branch/prerelease/protected feed stays1.2.1/228. New signed Main IPA is required; no Simulator. Matching server ZIP remains manual; no backend deployment/restart.
+
+## November 22, 2026 — pending Safari/inventory UI refinements
+
+Implemented view-and-scroll acknowledgement of New items in Bag/Pokémart; Safari activity/Search above sightings; sprite/quantity reward rows and cleaner report groups; compact 76px idle picker tiles with 2px level-to-fit gaps and consistent 36px sprites. See docs/SAFARI-INVENTORY-POLISH.md. Web build and 19 focused Node tests passed; final four browser scenarios cover 320/393/852px. Source only; published Main 1.3.0/229 and Beta 1.2.1/228 remain unchanged.
