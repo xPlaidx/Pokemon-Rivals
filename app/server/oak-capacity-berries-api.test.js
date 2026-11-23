@@ -25,8 +25,8 @@ test('account capacity and berries enforce server progress, stock, targets and r
  const edit=change=>{const db=new DatabaseSync(join(dir,'game.sqlite'));const p=JSON.parse(db.prepare('SELECT data FROM users WHERE name=?').get('CapacityQA').data);change(p);db.prepare('UPDATE users SET data=? WHERE name=?').run(JSON.stringify(p),'CapacityQA');db.close()};
  const fixture=JSON.parse(setup().store.getItem(GUEST_KEY)).player;
  edit(p=>Object.assign(p,fixture,{name:'CapacityQA',tickets:10,money:99999,areaQuests:{version:2,claimed:{},ticketRuns:[],catches:[],baitCatches:[],superCatches:[],legacyRods:[]},pokedex:{seen:Object.keys(catalog.pokemon),caught:Object.keys(catalog.pokemon)}}));
- assert.equal((await call('area-quests/claim',{id:'ticket-capacity-1',runs:5,capacity:999})).status,400);
- edit(p=>{p.areaQuests.ticketRuns=Array.from({length:5},(_,i)=>`real-run-${i}`);p.oak.projects=Object.fromEntries(PROJECTS.map(g=>[g.id,g.cost]));p.oak.bonuses=Object.fromEntries(PROJECTS.map(g=>[g.id,true]));p.party[0].evs={atk:100};p.party[1].evs={atk:200};p.items.kelpsyberry=2;});
+ assert.equal((await call('area-quests/claim',{id:'ticket-capacity-1',runs:15,capacity:999})).status,400);
+ edit(p=>{p.areaQuests.ticketRuns=Array.from({length:15},(_,i)=>`real-run-${i}`);p.oak.projects=Object.fromEntries(PROJECTS.map(g=>[g.id,g.cost]));p.oak.bonuses=Object.fromEntries(PROJECTS.map(g=>[g.id,true]));p.party[0].evs={atk:100};p.party[1].evs={atk:200};p.items.kelpsyberry=2;});
  let r=await ok('area-quests/claim',{id:'ticket-capacity-1',capacity:999});assert.equal(ticketCapacity(r.player),15);assert.equal(r.player.tickets,10);
  assert.equal((await call('area-quests/claim',{id:'ticket-capacity-1'})).status,400);
  await ok('mart/buy',{item:'ticket',quantity:1});assert.equal((await ok('me')).tickets,11);

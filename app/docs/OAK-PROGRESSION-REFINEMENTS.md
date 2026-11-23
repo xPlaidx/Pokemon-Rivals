@@ -4,9 +4,9 @@ Pending source changes after Beta 1.3.1/build 230. No version bump, IPA, GitHub 
 
 ## Ticket capacity
 
-Oak’s expedition supplies appears in Oak’s Lab and Goals → Field Research, with readiness indicators. Complete 5, 15, then 30 full four-hour idle expeditions, cumulatively, and claim each stage to expand capacity 10 → 15 → 20 → 25. The user explicitly selected 25 as the maximum. Progress starts with this feature; unique session IDs prevent duplicate credit. Empty runs and Escape Rope recalls do not count. A team that remains committed for the full four hours can count even if it stopped fighting earlier.
+Oak’s expedition supplies appears in Oak’s Lab and Goals → Field Research, with readiness indicators. Complete 15, 30, then 60 full four-hour idle expeditions, cumulatively, and claim each stage to expand capacity 10 → 15 → 20 → 25. The user explicitly selected 25 as the maximum. Progress starts with this feature; unique session IDs prevent duplicate credit. Empty runs and Escape Rope recalls do not count. A team that remains committed for the full four hours can count even if it stopped fighting earlier.
 
-Capacity derives from sequential authoritative claims. Claiming adds storage room without supplying free tickets. Refill remains two per UTC day; ticket price and daily purchase limits are unchanged. Refill, rewards/overflow, purchases, wallet displays, item information, suggestions and scheduled full-wallet notifications use the same earned capacity. Claims remain blocked during battles/Gym/League runs; larger capacity does not change an existing expedition.
+Capacity derives from sequential authoritative claims. Any already-claimed upgrades remain earned. Claiming adds storage room without supplying free tickets. Refill remains two per UTC day; ticket price and daily purchase limits are unchanged. Refill, rewards/overflow, purchases, wallet displays, item information, suggestions and scheduled full-wallet notifications use the same earned capacity. Claims remain blocked during battles/Gym/League runs; larger capacity does not change an existing expedition.
 
 ## Egg hatches and hunting
 
@@ -24,7 +24,7 @@ Pomeg/HP, Kelpsy/Attack, Qualot/Defense, Hondew/Sp. Attack, Grepa/Sp. Defense an
 
 Emerald rules: subtract up to 10 EVs from only the associated stat, clamped to zero; raise friendship by 10/5/2 according to its tier, with the existing Soothe Bell/Luxury Ball modifiers. No later-generation reset-to-100 shortcut. Friendship-only use is valid; a berry is not spent if neither EVs nor friendship can change. Reserved Pokémon and invalid quantities are rejected. HP maximum is recalculated for Pomeg, clamping current HP without healing/reviving. Level, IVs, nature and other EVs are unchanged.
 
-All six original sprites were imported with original palettes from pinned pret/pokeemerald commit 731ad5bfd6e6f265508d0efcca0ba42f9dcf5881. Reproduce with scripts/import-ev-berries.mjs and the pinned source directory. public/emerald/ev-berries-sources.json records input/output hashes and provenance. Berries are shop-only, preserving existing loot rates and weights.
+All six original sprites were imported with original palettes from pinned pret/pokeemerald commit 731ad5bfd6e6f265508d0efcca0ba42f9dcf5881. Reproduce with scripts/import-ev-berries.mjs and the pinned source directory. public/emerald/ev-berries-sources.json records input/output hashes and provenance. All six berries can also be found after successful active or idle exploration encounters, including before Vitamin research. They share 12% of successful finds (2% each), replacing part of the Potion range. Overall find chances, active find budgets, Ultra Ball/Ability Pill/rare-item ranges and RNG draw counts are unchanged. Full berry stacks use the existing ₽250 overflow payout.
 
 ## Weekly balance V3
 
@@ -34,6 +34,8 @@ At Trainer Lv. 25, representative new targets are 20 daily claims (five full day
 
 ## Verification
 
-All 705 Node tests passed, including disposable authoritative account API progress/reward rejection, exact berry target/stock and restart persistence. Production web build and diff check passed. Six final production-browser scenarios passed at 320/393/852px: Oak claim/purchase above ten/reload; detail berry preview/use/loaded sprite; deferred/persistent/acknowledged trainer popup; ordinary-level notice; legacy-owned egg Hunt at a real location; and longer weekly cards/rewards. Screenshots reviewed; six original sprite output hashes verified. Evidence: work/progression-refinements/.
+The initial bundle passed 705 Node tests, including disposable authoritative account API progress/reward rejection, exact berry target/stock and restart persistence. Production web build and diff check passed. Six final production-browser scenarios passed at 320/393/852px: Oak claim/purchase above ten/reload; detail berry preview/use/loaded sprite; deferred/persistent/acknowledged trainer popup; ordinary-level notice; legacy-owned egg Hunt at a real location; and longer weekly cards/rewards. Screenshots reviewed; six original sprite output hashes verified. Evidence: work/progression-refinements/.
 
 Account gameplay requires the matching future server deployment for capacity, berries and V3 weeks. Guest changes are local. No real accounts were mutated in tests, and no live backend was deployed or restarted.
+
+November 23 follow-up: ticket milestones raised to 15/30/60 and the unique-session buffer extended to 60. All six berries now enter active/idle exploration finds through existing rolls 13–24, two slots each, replacing only Potion share. Overall item-find chances, budgets, Ultra/Ability Pill/rare-item ranges and RNG calls are unchanged. The revision passes 708 Node tests, 12 focused progression/find tests, production build and the updated Oak browser scenario at 320/393/852px. Revision evidence: work/ticket-berry-revision/. Still source only, no publication or deployment.

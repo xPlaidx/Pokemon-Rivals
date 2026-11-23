@@ -30,7 +30,7 @@ async function enter(page,d,options={}) {
  await page.goto('/');await expect(page.locator('.opening-animation')).toHaveCount(0);mkdirSync('work/progression-refinements',{recursive:true});
 }
 test('Oak capacity claim expands wallet, enables buying above ten and persists',async({page})=>{
- await enter(page,fixture(p=>{p.tickets=10;p.areaQuests.ticketRuns=Array.from({length:5},(_,i)=>`run-${i}`);}));
+ await enter(page,fixture(p=>{p.tickets=10;p.areaQuests.ticketRuns=Array.from({length:15},(_,i)=>`run-${i}`);}));
  await expect(page.locator('.research-wallet-link .card-new-dot')).toBeVisible();await page.getByRole('button',{name:'Open research',exact:true}).click();
  const quest=page.getByRole('article',{name:'Oak’s expedition supplies',exact:true});await expect(quest).toContainText('10 → 15');
  for(const [width,height] of [[320,740],[393,852],[852,393]]){await page.setViewportSize({width,height});expect(await quest.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);await quest.screenshot({path:`work/progression-refinements/oak-${width}.png`});}

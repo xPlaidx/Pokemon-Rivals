@@ -1,5 +1,5 @@
 // Permanent Oak Field Research rewards, derived from authoritative sequential claims.
-export const TICKET_UPGRADES = [5, 15, 30].map((target, i) => ({ id: `ticket-capacity-${i + 1}`, target, capacity: 15 + i * 5 }));
+export const TICKET_UPGRADES = [15, 30, 60].map((target, i) => ({ id: `ticket-capacity-${i + 1}`, target, capacity: 15 + i * 5 }));
 export function ticketCapacity(p) {
   let capacity = 10;
   for (const step of TICKET_UPGRADES) {
@@ -20,5 +20,5 @@ export function recordTicketExpedition(p, session, { fullTime, encounters }) {
   if (!fullTime || !encounters || !session?.id) return;
   p.areaQuests ??= {};
   const ids = p.areaQuests.ticketRuns ??= [];
-  if (ids.length < 30 && !ids.includes(session.id)) ids.push(session.id);
+  if (ids.length < TICKET_UPGRADES.at(-1).target && !ids.includes(session.id)) ids.push(session.id);
 }

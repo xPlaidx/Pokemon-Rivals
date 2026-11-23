@@ -22,18 +22,18 @@ const player=()=>JSON.parse(setup().store.getItem(GUEST_KEY)).player;
 const now=Date.UTC(2026,10,23,12);
 test('Oak ticket stages require full unique expeditions, claim in order and stop at 25',()=>{
  const p=player();p.areaQuests={version:2,claimed:{},catches:[],baitCatches:[],superCatches:[],legacyRods:[]};delete p.encounter;p.gymRun=null;p.leagueRun=null;
- assert.equal(ticketCapacity(p),10);assert.equal(ticketQuest(p).target,5);
+ assert.equal(ticketCapacity(p),10);assert.equal(ticketQuest(p).target,15);
  for(const flags of [{fullTime:false,encounters:4},{fullTime:true,encounters:0}])recordTicketExpedition(p,{id:'bad'},flags);
  assert.equal(p.areaQuests.ticketRuns,undefined);
  assert.throws(()=>claimAreaQuest(p,'ticket-capacity-2',()=>{}),/current/);
  const stock=p.tickets;
- for(let i=1;i<=30;i++) {
+ for(let i=1;i<=60;i++) {
    recordAreaIdle(p,{id:`run-${i}`,region:'route-1'},{fullTime:true,encounters:1});
    recordAreaIdle(p,{id:`run-${i}`,region:'route-1'},{fullTime:true,encounters:1});
    const step=TICKET_UPGRADES.find(q=>q.target===i);
    if(step){ assert.equal(ticketCapacity(p),step.capacity-5);assert.ok(readyLongTermGoals(p).some(r=>r.goal.id===step.id));claimAreaQuest(p,step.id,()=>{},now);assert.equal(ticketCapacity(p),step.capacity);assert.throws(()=>claimAreaQuest(p,step.id,()=>{},now),/already/); }
  }
- assert.equal(p.areaQuests.ticketRuns.length,30);assert.equal(ticketCapacity(p),25);assert.equal(ticketQuest(p),null);assert.equal(p.tickets,stock);
+ assert.equal(p.areaQuests.ticketRuns.length,60);assert.equal(ticketCapacity(p),25);assert.equal(ticketQuest(p),null);assert.equal(p.tickets,stock);
 });
 test('earned ticket room applies to refill, reward overflow and Mart; no retroactive refill on claim',()=>{
  const p=player();p.areaQuests={claimed:{'ticket-capacity-1':{at:now}}};p.tickets=14;p.money=99999;
@@ -43,10 +43,10 @@ test('earned ticket room applies to refill, reward overflow and Mart; no retroac
  const old=player();old.tickets=10;assert.equal(ticketCapacity(old),10);assert.equal(martPurchaseRoom(old,'ticket'),0);
 });
 test('Guest capacity claim persists and ignores client-supplied capacity and progress',()=>{
- const {store}=setup();const d=JSON.parse(store.getItem(GUEST_KEY));d.player.areaQuests={version:2,claimed:{},ticketRuns:Array.from({length:5},(_,i)=>`r${i}`),catches:[],baitCatches:[],superCatches:[],legacyRods:[]};store.setItem(GUEST_KEY,JSON.stringify(d));
+ const {store}=setup();const d=JSON.parse(store.getItem(GUEST_KEY));d.player.areaQuests={version:2,claimed:{},ticketRuns:Array.from({length:15},(_,i)=>`r${i}`),catches:[],baitCatches:[],superCatches:[],legacyRods:[]};store.setItem(GUEST_KEY,JSON.stringify(d));
  const client=createGuestClient(store);client.api('area-quests/claim',{id:'ticket-capacity-1',capacity:999});
  assert.equal(ticketCapacity(createGuestClient(store).api('me')),15);
- assert.throws(()=>client.api('area-quests/claim',{id:'ticket-capacity-3',runs:30}),/current/);
+ assert.throws(()=>client.api('area-quests/claim',{id:'ticket-capacity-3',runs:60}),/current/);
 });
 test('each Emerald EV berry lowers only its stat by ten and raises friendship',()=>{
  for(const [id,berry] of Object.entries(EV_BERRIES)){

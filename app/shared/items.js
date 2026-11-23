@@ -1182,6 +1182,9 @@ export function discoverItem(p, rand, idle = false, gate = null, idleDenominator
   const ultra = projectReady(p, "ultra");
   if (projectReady(p, "abilitypill") && value === 99) id = "abilitypill";
   else if (ultra && value < 5) id = "ultra";
+  // Six EV berries share 12% of successful finds, replacing part of Potion's
+  // existing 0–24 range. No extra RNG draw or change to the find chance.
+  else if (value >= 13 && value < 25) id = Object.keys(EV_BERRIES)[Math.floor((value - 13) / 2)];
   else {
     if (ultra) value -= 5;
     for (const [key, item] of Object.entries(ITEMS)) {
