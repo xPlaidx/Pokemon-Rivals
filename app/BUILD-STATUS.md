@@ -1344,3 +1344,8 @@ Final KO regression: all693 Node tests passed; both final production browser sce
 ## Beta1.2.1/build228 release preparation, November22,2026
 
 User authorized signed IPA, GitHub Beta and protected Beta OTA release with all pending changes. Clean Beta checkout /private/tmp/rivals-beta-228 fast-forwards all pending Main source through d7ddd47; remote Main remains1.2.0/227. Marketing version1.2.1/build228 follows current channel/global numbering. Twelve cumulative app/GitHub notes cover every implemented update since Beta1.1.3/226; Main1.2.0 contributes version/notes only. Includes corner/copy refinements, compression,12.5%/no-cooldown/three-egg Day Care, Journal/Safari/ticket/nickname/pill changes and trainer KO presentation. Existing source693 tests/browser checks passed; clean snapshot, signed archive and exact bundled-browser validation follow. Backend remains manual; matching server ZIP will be provided. No Simulator.
+
+
+## Main1.3.0/build229 release preparation, November22,2026
+
+User authorized promoting tested Beta1.2.1 to Main, including signed IPA/GitHub/Main OTA. Main fast-forwards Beta source59164d2, then only marketing/build metadata, cumulative notes and this record change. Main1.3.0/build229 follows saved Main minor/global build policy. Twelve notes cover every change since Main1.2.0. Beta branch/prerelease/protected feed stays1.2.1/228. New signed Main IPA is required; no Simulator. Matching server ZIP remains manual; no backend deployment/restart.
