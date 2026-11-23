@@ -37,3 +37,31 @@ test("hyper training needs a Pokémon of Lv. 50 or higher, and the Gold Bottle C
   assert.equal(p.items.goldbottlecap, 0);
   assert.throws(() => useGrowthItem(p, "a", "bottlecap", 1, "hp"), /already 31/);
 });
+
+import { NATURE_NAMES } from "../shared/natures.js";
+test("a Nature Mint changes the Nature to the chosen one, once per mint, and is locked behind the Johto Champion at Lv. 60", () => {
+  const p = player({ items: { naturemint: 1 } });
+  ensureItems(p);
+  p.party[0].nature = "Hardy";
+  assert.throws(() => useGrowthItem(p, "a", "naturemint", 1, "Hardy"), /already/);
+  assert.throws(() => useGrowthItem(p, "a", "naturemint", 1, "Nope"), /Choose a Nature/);
+  useGrowthItem(p, "a", "naturemint", 1, "Timid");
+  assert.equal(p.party[0].nature, "Timid");
+  assert.equal(p.party[0].originalNature, "Hardy");
+  assert.equal(p.items.naturemint, 0);
+  assert.equal(NATURE_NAMES.length, 25);
+  assert.match(martLock(player(), "naturemint"), /Johto Champion/);
+  assert.equal(martLock(player({ simulated: true }), "naturemint"), null);
+});
+
+import { grantUnlockGifts } from "../shared/unlock-gifts.js";
+test("the first Nature Mint is a one-time gift when the Johto Champion reaches Trainer Lv. 60", () => {
+  const rich = { trainer: { xp: 10_000_000 }, regionsOpen: ["johto"], regionChampions: ["johto"], trainerBattles: { rival: { done: ["champion"] } } };
+  assert.equal(grantUnlockGifts(player(rich)), true, "level and champion met");
+  const p = player(rich);
+  assert.equal(grantUnlockGifts(p), true);
+  assert.equal(p.items.naturemint, 1);
+  assert.equal(grantUnlockGifts(p), false, "only once");
+  assert.equal(grantUnlockGifts(player({ ...rich, regionChampions: [] })), false, "not before the Johto Champion title");
+  assert.equal(grantUnlockGifts(player({ ...rich, trainer: { xp: 0 } })), false, "not below Lv. 60");
+});

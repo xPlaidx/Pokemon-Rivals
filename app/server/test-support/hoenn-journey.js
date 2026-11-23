@@ -65,7 +65,31 @@ export function setup() {
   return { store, client };
 }
 
+// A double battle (Tate and Liza): one action per Pokémon, each move aimed at a living foe, replacements picked in order.
+function doublesChoice(b) {
+  const request = b.request,
+    used = new Set(),
+    foe = Math.max(0, (b.opponentActive || []).findIndex((m) => m && !m.fainted)) + 1;
+  return request.side.pokemon
+    .slice(0, 2)
+    .map((own, i) => {
+      if (request.forceSwitch) {
+        if (!request.forceSwitch[i]) return "pass";
+        const target = request.side.pokemon.findIndex((m, k) => !m.active && !/fnt/.test(m.condition) && !used.has(k));
+        if (target < 0) return "pass";
+        used.add(target);
+        return `switch ${target + 1}`;
+      }
+      if (/fnt/.test(own.condition) || !request.active?.[i]) return "pass";
+      const moves = request.active[i].moves;
+      const pick = moves.findIndex((m) => !m.disabled && m.pp);
+      const aimed = ["normal", "any", "adjacentFoe"].includes(moves[pick < 0 ? 0 : pick].target);
+      return `move ${(pick < 0 ? 0 : pick) + 1}${aimed ? ` ${foe}` : ""}`;
+    })
+    .join(", ");
+}
 export function battleChoice(b) {
+  if (b.format === "doubles") return doublesChoice(b);
   const request = b.request;
   let choice;
   if (request.forceSwitch?.[0]) {

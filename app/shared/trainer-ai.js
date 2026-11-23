@@ -172,9 +172,10 @@ function hpAwarePenalty(me, foe, move, rand) {
 }
 
 // One score per usable move for the active Pokémon, by the flags.
-export function scoreMoves(b, flags, rand = (n) => b.random(n)) {
-  const me = b.p2.active[0], foe = b.p1.active[0];
-  const moves = b.p2.activeRequest?.active?.[0]?.moves || [];
+// In a double battle `at` names the AI's Pokémon (`slot`, 0 or 1) and the foe it is scored against (`target`, 0 or 1).
+export function scoreMoves(b, flags, rand = (n) => b.random(n), at = { slot: 0, target: 0 }) {
+  const me = b.p2.active[at.slot], foe = b.p1.active[at.target];
+  const moves = b.p2.activeRequest?.active?.[at.slot]?.moves || [];
   const out = [];
   moves.forEach((m, i) => {
     if (m.disabled || m.pp === 0) return;
@@ -229,7 +230,7 @@ const hasSuperEffective = (b, mon, foe) =>
 // ranks the type matchup by which teammate would take the MOST damage, which looks like a slip; here the one that
 // stands up best wins.) `from` limits the choice to given { mon, i } entries.
 export function chooseSendOut(b, rand = (n) => b.random(n), from = null) {
-  const foe = b.p1.active[0];
+  const foe = b.p1.active.find((m) => m && !m.fainted && m.hp > 0) || b.p1.active[0];
   const candidates = from || bench(b);
   if (!candidates.length) return -1;
   if (!foe) return candidates[0].i + 1;
@@ -370,4 +371,43 @@ export function useTrainerItem(b, index) {
   b.p2.choice.actions = [{ choice: "pass" }];
   b.p2.choice.cantUndo = true;
   if (b.allChoicesDone()) b.commitChoices();
+}
+
+// ── Double battles ───────────────────────────────────────────────────────────────────────────────────────────────
+// Emerald scores every move against every foe on the field for each of the trainer's Pokémon, then takes the best
+// (BattleAI_ChooseMoveOrAction_Doubles): the same scripts as in a single battle, aimed at one target at a time.
+const AIMED_AT_ONE = new Set(["normal", "any", "adjacentFoe"]);
+export function chooseDoublesActions(b, flags = 0, rand = (n) => b.random(n)) {
+  const request = b.p2.activeRequest;
+  const foes = b.p1.active.map((m, i) => ({ m, i })).filter(({ m }) => m && !m.fainted && m.hp > 0);
+  const out = [];
+  for (let slot = 0; slot < (request?.active?.length || 0); slot++) {
+    const me = b.p2.active[slot];
+    if (!request.active[slot] || !me || me.fainted || me.hp <= 0 || !foes.length) { out.push("pass"); continue; }
+    let best = [], top = -1;
+    for (const { i } of foes) {
+      const scored = scoreMoves(b, flags, rand, { slot, target: i });
+      for (const s of scored) {
+        if (s.score > top) { top = s.score; best = []; }
+        if (s.score === top) best.push({ index: s.index, move: s.move, target: i + 1 });
+      }
+    }
+    if (!best.length) { out.push("move 1"); continue; } // Struggle
+    const pick = best[rand(best.length)];
+    out.push(AIMED_AT_ONE.has(pick.move.target) ? `move ${pick.index} ${pick.target}` : `move ${pick.index}`);
+  }
+  return out.join(", ");
+}
+// A replacement for each slot that must be refilled, no two the same.
+export function chooseDoublesSendOuts(b, rand = (n) => b.random(n)) {
+  const needed = b.p2.activeRequest?.forceSwitch || [];
+  const taken = new Set();
+  return needed.map((need) => {
+    if (!need) return "pass";
+    const from = bench(b).filter(({ i }) => !taken.has(i));
+    const pick = from.length ? chooseSendOut(b, rand, from) : -1;
+    if (pick < 0) return "pass";
+    taken.add(pick - 1);
+    return `switch ${pick}`;
+  }).join(", ");
 }

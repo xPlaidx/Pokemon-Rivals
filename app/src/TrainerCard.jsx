@@ -1,4 +1,6 @@
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
+import { equippedCosmetics } from "../shared/cosmetics.js";
+import { ItemIcon } from "./item-art";
 import { trainerUnlocks } from "../shared/trainer-unlocks.js";
 import React, { useEffect, useRef, useState } from "react";
 import { Icon, TrainerPortrait, BadgeIcon } from "./art";
@@ -15,7 +17,8 @@ import { shinyDexUnlocked, shinyTotal, shinyHunterTitle, topShinyFrame } from ".
 import { trainerLevel, trainerThreshold, trainerLevelCap } from "../shared/trainer-progress.js";
 
 // The Trainer ID card, opened from the trainer avatar in the header.
-export default function TrainerCard({ p, guest, onRename, onClose, onSettings, onTimeline }) {
+export default function TrainerCard({ p, guest, onRename, onClose, onSettings, onTimeline, onCustomize }) {
+  const look = equippedCosmetics(p);
   const dex = trainerPokedex(p);
   const box = useRef();
   const picker = useRef();
@@ -118,6 +121,8 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
         back={onClose}
         className="panel catch-summary trainer-card-popup trainer-id"
         data-shiny-frame={topShinyFrame(p)?.id}
+        data-card-style={look.style}
+        data-card-bg={look.background}
         role="dialog"
         aria-modal="true"
         aria-label="Trainer ID"
@@ -138,6 +143,18 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
           </button>
         </div>
         <>
+          {look.background !== "none" && (
+            <div className="trainer-card-banner" style={{ backgroundImage: `url("${import.meta.env.BASE_URL}emerald/battle/${look.background}.png")` }} aria-hidden="true" />
+          )}
+          {look.seals.length > 0 && (
+            <div className="trainer-card-seals" aria-label="Seals">
+              {look.seals.map((id) => (
+                <span key={id} className="trainer-card-seal">
+                  <ItemIcon id={id} size={26} />
+                </span>
+              ))}
+            </div>
+          )}
           {(grandChampion(p) || shinyHunterTitle(p)) && (
             <div className="trainer-titles">
               {grandChampion(p) && <span className="trainer-grand-title">Grand Champion</span>}
@@ -173,6 +190,11 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               </button>
             ))}
           </div>
+          {onCustomize && (
+            <button type="button" className="btn secondary trainer-card-customize" onClick={onCustomize}>
+              Customize card
+            </button>
+          )}
           <dl className="values-facts">
             <div>
               <dt>Trainer name</dt>

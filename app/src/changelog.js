@@ -2,6 +2,16 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.3.8", items: [
+    "Double battles: friend battles can be Singles or Doubles (both friends pick the same, 2 to 4 Pokémon each, still Lv. 50). Hoenn’s double-battle trainers now wait on their routes and landmarks (Amy & Liv on Route 103, Gina & Mia, Lisa & Ray, Mel & Paul, Tori & Tia, Tyra & Ivy, Anna & Meg, Kate & Joy, Miu & Yuki, Lila & Roy, Kim & Iris, Reli & Ian, Dez & Luke at Mt. Pyre, John & Jay at Meteor Falls, Kira & Dan at the Abandoned Ship), and Tate and Liza fight as a double battle. Trainers play with Emerald’s double-battle AI.",
+    "Nature Mint: choose any Nature for one Pokémon. Sold in the Poké Mart after becoming Johto Champion at Trainer Lv. 60 for ₽150,000 (one a week), and your first is a free gift when it unlocks.",
+    "Silver and Gold Bottle Caps hyper train a Pokémon of Lv. 50 or higher: Silver sets one IV to 31, Gold sets all six. Sold after becoming Kanto Champion at Trainer Lv. 50.",
+    "Gather items: next to Release in the Collection, pick several Pokémon and take their held items into your Bag. Selecting a Pokémon shows its types, nature, ability, stats and held item under the box.",
+    "Fossils from caves and mountains, Oak’s Fossil Revival, and rare Snorlax, Lapras and Mr. Mime encounters (from 1.3.6) now sit with new Trainer ID cosmetics: buy card styles, backgrounds and Poké Ball seals with Pokédollars from Customize card on your Trainer ID.",
+    "Online accounts can export their save from Settings > Backup and restore it as an offline Guest save if the game server is ever unavailable.",
+    "The first Pokémon Center visit each day is free. The Trainer level-up popup lists the Elite Four and Champion at Trainer Lv. 32. Safari Zone shows a green arrow on Pokémon that are likelier in that area, and its Area Sightings no longer have Hunt buttons.",
+    "Collection search stays when you open a Pokémon and the details page pages only through the matches. The chain counter in battle uses a chain icon, the idle picker’s Good and Great Fit labels line up, and green new-item dots are centered on tabs."
+  ]},
   { version: "1.3.7", items: [
     "Oak’s Lab: completed research projects move to a Completed projects card at the bottom of the page, and finished tracks no longer take up space above.",
     "The Fossil Revival card now reads: Caves and mountains sometimes hold fossils. If you find one, bring it to Professor Oak!",

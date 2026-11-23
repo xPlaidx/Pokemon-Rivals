@@ -47,6 +47,7 @@ const FILTER_KIND = {
   TMs: "tm",
 };
 import { HYPER_TRAIN_LEVEL } from "../shared/items.js";
+import { NATURE_NAMES, natureEffect } from "../shared/natures.js";
 const STAT_NAMES = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Attack", spd: "Sp. Defense", spe: "Speed" };
 const STAT_IDS = Object.keys(STAT_NAMES);
 export default function ItemsBag({
@@ -167,6 +168,8 @@ export default function ItemsBag({
             ? new Set(speciesData(c.species)?.abilities || []).size === 2
             : EV_BERRIES[item]
             ? evBerryEffect(c, item)?.effective
+            : item === "naturemint"
+            ? true
             : item === "bottlecap" || item === "goldbottlecap"
             ? c.level >= HYPER_TRAIN_LEVEL && STAT_IDS.some((id) => (c.ivs?.[id] ?? 31) < 31)
             : item === "evresetband" || item === "punchingbag"
@@ -253,6 +256,10 @@ export default function ItemsBag({
         )}
       {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} shiny={targetMon.shiny} size={56} /><span><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={() => setChoosing(true)}>Change Pokémon</button>}</div>}
       {EV_BERRIES[action] && targetMon && <p className="ev-berry-preview"><strong>{EV_BERRIES[action].label}: {evBerryEffect(targetMon, action).before} → {evBerryEffect(targetMon, action).after} EVs</strong><br />Friendship increases if it is not already full.</p>}
+      {action === "naturemint" && <AppSelect label="New Nature" value={evStat} onChange={e => setEVStat(e.target.value)}>
+        <option value="" disabled>Choose a Nature</option>
+        {[...NATURE_NAMES].sort().map((n) => { const { plus, minus } = natureEffect(n); return <option key={n} value={n} disabled={(targetMon?.nature || "Serious") === n}>{n} · {plus ? `+${STAT_NAMES[plus]} −${STAT_NAMES[minus]}` : "neutral"}</option>; })}
+      </AppSelect>}
       {action === "bottlecap" && <AppSelect label="Stat to hyper train" value={evStat} onChange={e => setEVStat(e.target.value)}>
         <option value="" disabled>Choose a stat</option>
         {Object.entries(STAT_NAMES).map(([id, name]) => <option key={id} value={id} disabled={(targetMon?.ivs?.[id] ?? 31) >= 31}>{name} · IV {targetMon?.ivs?.[id] ?? 31}</option>)}
@@ -333,7 +340,7 @@ export default function ItemsBag({
           : ITEMS[action].kind === "held"
             ? "One held item per Pokémon. Replacing it returns the previous item to your bag. Items taken into idle stay reserved until settlement."
             : EV_BERRIES[action] ? ITEMS[action].text
-            : action === "evresetband" || action === "bottlecap" || action === "goldbottlecap" ? ITEMS[action].text
+            : action === "evresetband" || action === "bottlecap" || action === "goldbottlecap" || action === "naturemint" ? ITEMS[action].text
             : action === "punchingbag"
               ? "Uses one Punching Bag to reset all six EVs to zero. Your Pokémon’s stats will decrease accordingly. Pokémon with no EVs are grayed out."
               : action === "beautytreat"
@@ -358,6 +365,7 @@ export default function ItemsBag({
             !eligible(targetMon, action) ||
             !p.items?.[action] ||
             (action === "rarecandy" && candyMax < 1) ||
+            (action === "naturemint" && (!evStat || (targetMon?.nature || "Serious") === evStat)) ||
             (action === "bottlecap" && (!evStat || (targetMon?.ivs?.[evStat] ?? 31) >= 31)) ||
             (action === "evresetband" && (!evStat || !(targetMon?.evs?.[evStat] > 0))) ||
             (HEAL_ITEMS[action]?.one && !healMove) ||
@@ -379,7 +387,7 @@ export default function ItemsBag({
                 target,
                 action,
                 action === "rarecandy" ? quantity : 1,
-                action === "evresetband" || action === "bottlecap" ? evStat : undefined,
+                action === "evresetband" || action === "bottlecap" || action === "naturemint" ? evStat : undefined,
               );
             setAction(null);
           }}

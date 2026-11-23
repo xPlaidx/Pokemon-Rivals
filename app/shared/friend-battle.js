@@ -6,3 +6,7 @@ export const friendBattleSet = set => ({
   ...structuredClone(set),
   level: FRIEND_BATTLE_LEVEL,
 });
+
+// A friend battle is Singles (1 to 3 Pokémon each) or Doubles (2 to 4 each, two on the field at a time).
+export const FRIEND_STYLES = ["singles", "doubles"];
+export const FRIEND_TEAM_SIZE = { singles: { min: 1, max: 3 }, doubles: { min: 2, max: 4 } };

@@ -1,3 +1,7 @@
+import CosmeticsShop from "./CosmeticsShop";
+import DoublesStage from "./DoublesStage";
+import DoublesControls from "./DoublesControls";
+import { centerFreeToday } from "../shared/condition.js";
 import { sharedCollectionActive, sharedCollectionMatches } from "./CollectionFilters";
 import FamilyCandy from "./FamilyCandy";
 import { PokemonCandy } from "./OakResearch";
@@ -95,7 +99,6 @@ import {
 } from "../shared/trainer-progress.js";
 import ResearchJournal from "./ResearchJournal";
 import { useNewness } from "./newness";
-import { useMyPokemonNewness } from "./my-pokemon-newness";
 import TabDot from "./TabDot";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { storageSlots, applyParty } from "../shared/storage.js";
@@ -121,7 +124,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import MoveCardContent from "./MoveCardContent";
 import FavoriteMark from "./FavoriteMark";
-import { Landscape, Sprite, FitSprite, Icon, TrainerPortrait, TrainerPic, BadgeIcon, ShinyMark } from "./art";
+import { Landscape, Sprite, FitSprite, Icon, TrainerPortrait, TrainerPic, BadgeIcon, ShinyMark, ChainMark } from "./art";
 import "./style.css";
 import "./modern.css";
 import "./atlas.css";
@@ -1229,7 +1232,6 @@ function App() {
           .filter((id) => id && !seenExchanges.includes(id)).length
       : 0;
   const newness = useNewness(p, p && !p.simulated ? trainerLevel(p) : 100);
-  const myPokemonNew = useMyPokemonNewness(p, page === "pokedex" ? "pokedex" : page === "collection" && collectionMode === "all" ? "collection" : null);
   // iPhone notifications: hand the phone the current list whenever the game or the
   // settings change, and again when the app comes back to the front.
   useEffect(() => {
@@ -1390,7 +1392,6 @@ function App() {
         ].map(([mode, label]) => (
           <button key={mode} role="tab" aria-selected={current === mode} className={current === mode ? "active" : ""} onClick={() => go(mode)}>
             {label}
-            <TabDot show={mode === "all" ? myPokemonNew.collection : mode === "dex" ? myPokemonNew.pokedex : false} label={mode === "dex" ? "new entries" : "new Pokémon"} />
           </button>
         ))}
       </div>
@@ -2209,6 +2210,7 @@ function App() {
   }
   // Tapping Battle opens a popup: Party or Rental, then which 3 Pokémon to bring. `setup` says what it is for.
   const [setup, setSetup] = useState(null);
+  const [cosmeticsOpen, setCosmeticsOpen] = useState(false);
   // Professor Oak's offer of Johto (once Kanto's Champion is beaten): shown once a session unless put off.
   const [offerLater, setOfferLater] = useState(null);
   // Set once a region opens, so the new partner can be shown joining before the player is taken there.
@@ -2220,9 +2222,9 @@ function App() {
   const offeredRegion = nextRegionReady(p);
   useEffect(() => setOfferLater(null), [p?.trainerId]);
   const createRoom = () => setSetup({ kind: "create", title: "Create a battle" });
-  async function createRoomWith({ mode, team }) {
+  async function createRoomWith({ mode, team, style }) {
     await run(async () => {
-      const r = await api("rooms", { mode, team });
+      const r = await api("rooms", { mode, team, style });
       setRooms((prev) => [...prev, r]);
       setRoomId(r.id);
       notify("Battle created. Share the code with your friend.");
@@ -2262,18 +2264,18 @@ function App() {
     });
   // One tap: opens a challenge only this friend can see. They accept from their Battles tab.
   const challengeFriend = (name) => setSetup({ kind: "challenge", name, title: `Battle ${name}` });
-  const challengeFriendWith = (name, { mode, team }) =>
+  const challengeFriendWith = (name, { mode, team, style }) =>
     run(async () => {
-      const r = await api("friends/challenge", { name, mode, team });
+      const r = await api("friends/challenge", { name, mode, team, style });
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
       setRoomId(r.id);
       notify(`Battle request sent to ${name}. The battle starts when they accept.`);
     });
   // Joins (if needed) and agrees to a battle, with the chosen team when it is a Party battle.
-  const acceptRoom = (r, team) =>
+  const acceptRoom = (r, team, style) =>
     run(async () => {
       if (!r.names?.includes?.(p.name) && r.host !== p.name && r.guest !== p.name) await api("rooms/join", { code: r.id });
-      const updated = await api(`rooms/${r.id}/accept`, team ? { team } : {});
+      const updated = await api(`rooms/${r.id}/accept`, { ...(team ? { team } : {}), ...(style ? { style } : {}) });
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), updated]);
       setAlerts((a) => ({ ...a, challenges: a.challenges.filter((x) => x.id !== r.id) }));
       setRoomId(r.id);
@@ -2287,7 +2289,7 @@ function App() {
     setSetup(null);
     if (s.kind === "challenge") await challengeFriendWith(s.name, choice);
     else if (s.kind === "create") await createRoomWith(choice);
-    else if (s.kind === "accept") await acceptRoom(s.room, choice.team);
+    else if (s.kind === "accept") await acceptRoom(s.room, choice.team, choice.style);
   };
   const declineInvite = (r) =>
     run(async () => {
@@ -3117,6 +3119,13 @@ function App() {
                           }
                           onError={notify}
                           onRelease={(ids, done) => setReleaseAsk({ ids, done })}
+                          onGather={(ids, done) =>
+                            run(async () => {
+                              setP(await api("items/gather", { ids }));
+                              done();
+                              notify("Held items moved to your bag.");
+                            })
+                          }
                           busy={busy || !!p.gymRun?.active || (!!activeBattle && !activeBattle.ended)}
                           lockNote={p.gymRun?.active ? "Your party is locked until you finish or leave the Gym run." : activeBattle && !activeBattle.ended ? "Finish your battle to move or release Pokémon." : null}
                         />
@@ -3517,7 +3526,7 @@ function App() {
                     }
                   >
                     <div className="battle-heading-actions">
-                      {battle?.kind === "wild" && !friendBattle && p.huntTarget && chainCountFor(p) > 0 && <span className="battle-chain-pill" aria-label={`Shiny chain ${chainCountFor(p)}`} title={`${speciesLabel(p.huntTarget)} chain`}><ShinyMark /><span>{chainCountFor(p).toLocaleString()}</span></span>}
+                      {battle?.kind === "wild" && !friendBattle && p.huntTarget && chainCountFor(p) > 0 && <span className="battle-chain-pill" aria-label={`Shiny chain ${chainCountFor(p)}`} title={`${speciesLabel(p.huntTarget)} chain`}><ChainMark /><span>{chainCountFor(p).toLocaleString()}</span></span>}
                       {activeBattle && !activeBattle.ended && !activeBattle.waiting && !battleResult && !growth?.capture && renderBattleShortcuts(true)}
                     {battle?.kind === "wild" && !friendBattle && (
                       <button type="button" className="hunt-badge" disabled={busy || !!huntSummary} {...holdTip(() => setHuntIntro(true))} onClick={() => toggleHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">
@@ -3565,6 +3574,15 @@ function App() {
                     </section>
                   ) : (
                     <div className="battle-layout">
+                      {activeBattle.format === "doubles" ? (
+                        <DoublesStage
+                          key={currentRoom?.id || `doubles-${wildBattleSequence}`}
+                          battle={activeBattle}
+                          playIntro={battleIntro}
+                          onIntroStarted={() => setBattleIntro(false)}
+                          onPresentationChange={setPresenting}
+                        />
+                      ) : (
                       <BattleStage
                         key={wildBattleSequence}
                         battle={activeBattle}
@@ -3580,6 +3598,7 @@ function App() {
                           !!growth && (growth.capture || !presenting)
                         }
                       />
+                      )}
                       <section className="battle-controls panel">
                         {!guest && !p.simulated && friendBattle && <button type="button" className="btn secondary battle-message-button" onClick={() => setMessageWith(currentRoom ? (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host) : "")}>Messages{[...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n,r) => n+r.count,0) > 0 ? " •" : ""}</button>}
                         {battleResult ? (
@@ -3756,6 +3775,17 @@ function App() {
                                   "your friend"}
                                 …
                               </div>
+                            ) : activeBattle.format === "doubles" ? (
+                              <DoublesControls
+                                battle={activeBattle}
+                                busy={busy}
+                                presenting={presenting}
+                                error={battleActionError}
+                                waitingFor={currentRoom && (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host)}
+                                onChoose={move}
+                                onForfeit={() => setConfirm(friendBattle ? "Forfeit this battle? Your friend will win." : "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle.")}
+                                onDone={() => setPage(friendBattle ? "friends" : "explore")}
+                              />
                             ) : (
                               <>
                                 {battleActionError && <p className="battle-action-error" role="alert">{battleActionError}</p>}
@@ -4661,7 +4691,7 @@ function App() {
                     />
                     <h1 className="page-title">Backup</h1>
                   </header>
-                  <BackupSettings />
+                  <BackupSettings onExportAccount={guest ? undefined : () => api("account/export")} />
                 </>
               )}
               {page === "app-theme" && (
@@ -5042,10 +5072,20 @@ function App() {
         <BattleSetup
           title={setup.title}
           fixedMode={setup.fixedMode}
+          initialStyle={setup.room?.style}
           team={p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean)}
           busy={busy}
           onConfirm={confirmSetup}
           onClose={() => setSetup(null)}
+        />
+      )}
+      {p && cosmeticsOpen && (
+        <CosmeticsShop
+          p={p}
+          busy={busy}
+          onBuy={(kind, id) => run(async () => setP(await api("cosmetics/buy", { kind, id })))}
+          onEquip={(kind, value) => run(async () => setP(await api("cosmetics/equip", kind === "seals" ? { kind, ids: value } : { kind, id: value })))}
+          onClose={() => setCosmeticsOpen(false)}
         />
       )}
       {p && trainerCardOpen && (
@@ -5058,6 +5098,7 @@ function App() {
             setTimelineBack(currentPage.current === "timeline" ? "home" : currentPage.current);
             setPage("timeline");
           }}
+          onCustomize={() => setCosmeticsOpen(true)}
           onSettings={() => {
             setTrainerCardOpen(false);
             openSettings();
@@ -5101,16 +5142,16 @@ function App() {
           <div className="panel modal tip-popup center-popup" role="dialog" aria-modal="true" aria-labelledby="center-title" onClick={e => e.stopPropagation()}>
             <span className="nurse-joy-sprite" role="img" aria-label="Nurse Joy" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}emerald/people/nurse.png)` }} />
             <h2 id="center-title">Welcome to the Pokémon Center!</h2>
-            <p>Would you like me to heal your party for <strong>2 expedition tickets</strong>?</p>
+            <p>Would you like me to heal your party for <strong>{centerFreeToday(p) ? "free (your first visit today)" : "2 expedition tickets"}</strong>?</p>
             <small className="muted">Restores HP and PP, cures status conditions and revives fainted Pokémon. Pokémon away on an expedition stay with their team.</small>
-            <span className="pill">Tickets: {p?.tickets || 0}</span>
-            <button className="btn primary" disabled={busy || (p?.tickets || 0) < 2} onClick={() => run(async () => {
+            <span className="pill">{centerFreeToday(p) ? "First visit today: free" : `Tickets: ${p?.tickets || 0}`}</span>
+            <button className="btn primary" disabled={busy || (!centerFreeToday(p) && (p?.tickets || 0) < 2)} onClick={() => run(async () => {
               const next = await api("center/heal", {});
               healingNotice(next, localStorage, Date.now());
               setP(next);
               setCenterOpen(false);
               notify("Your party is fully healed!");
-            })}>Heal party · 2 tickets</button>
+            })}>{centerFreeToday(p) ? "Heal party · Free" : "Heal party · 2 tickets"}</button>
             <button className="btn secondary" disabled={busy} onClick={() => setCenterOpen(false)}>Not now</button>
           </div>
         </div>

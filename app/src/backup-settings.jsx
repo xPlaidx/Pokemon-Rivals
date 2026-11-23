@@ -3,6 +3,7 @@ import {
   backupFileName,
   backupStore,
   createBackup,
+  createBackupFromSave,
   hasSave,
   lastBackup,
   parseBackup,
@@ -139,7 +140,8 @@ export function RestoreFromBackup({ onDone }) {
   );
 }
 
-export default function BackupSettings() {
+// `onExportAccount` (online accounts only) returns the account as a Guest save to put in a backup file.
+export default function BackupSettings({ onExportAccount }) {
   const store = useMemo(() => backupStore(localStorage), []);
   const [info, setInfo] = useState({ hasFolder: false, available: true });
   const [last, setLast] = useState(() => lastBackup(localStorage));
@@ -256,6 +258,31 @@ export default function BackupSettings() {
           </p>
         )}
       </section>
+      {onExportAccount && (
+        <section className="panel settings-card">
+          <div className="card-title-row">
+            <h2>Online account</h2>
+          </div>
+          <p>Keep a copy of your online save that you can play offline on this device.</p>
+          <p className="backup-hint">
+            The file is restored from Import a backup file, here or on the welcome screen, and opens as a Guest save. It no longer syncs with your account, and
+            friends and battles stay online.
+          </p>
+          <button
+            className="btn secondary"
+            disabled={busy}
+            onClick={() =>
+              act(async () => {
+                const { save } = await onExportAccount();
+                const backup = await createBackupFromSave(save, APP_VERSION);
+                await store.share(backupFileName(), JSON.stringify(backup));
+              })
+            }
+          >
+            Export my online save
+          </button>
+        </section>
+      )}
       <RestoreFromBackup />
     </>
   );

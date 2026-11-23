@@ -3,6 +3,9 @@ import { caughtSpeciesBefore } from "../shared/balls.js";
 import { FRIEND_BATTLE_LEVEL, friendBattleSet } from "../shared/friend-battle.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
 import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/thanks-gift.js";
+import { grantUnlockGifts } from "../shared/unlock-gifts.js";
+import { buyCosmetic, equipCosmetic } from "../shared/cosmetics.js";
+import { validBattleChoice } from "../shared/battle-choice.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
 import { claimGift } from "../shared/gifts.js";
@@ -36,6 +39,7 @@ import {
   projectReady,
   donateResearch,
   equipItem,
+  gatherHeldItems,
   useRareCandy,
   useBattleItem,
   spendCatchTurn,
@@ -72,6 +76,7 @@ import { timeOfDayFor } from "../shared/time-of-day.js";
 import { startSafari, safariSearch, safariAct, endSafari, closeSafari, hasRun } from "../shared/safari.js";
 import {
   beginTrainerBattle,
+  trainerDef,
   startLeagueRun,
   endLeagueRun,
   endGymRun,
@@ -161,6 +166,7 @@ function toSet(c) {
 }
 function details(p) {
   grantThanksGifts(p);
+  grantUnlockGifts(p);
   ensureItems(p);
   ensureOakRequests(p);
   ensureEggs(p);
@@ -291,6 +297,7 @@ export function createGuestClient(
     if (!data) throw Error("Start your guest adventure first.");
     const p = refresh(data.player);
     grantThanksGifts(p);
+    grantUnlockGifts(p);
     let entry = null;
     let recoveryNotice = data.notice;
     function begin(kind, opponent) {
@@ -447,6 +454,9 @@ export function createGuestClient(
           "mart/sell",
           "items/teach",
           "items/equip",
+          "items/gather",
+          "cosmetics/buy",
+          "cosmetics/equip",
           "items/candy",
           "items/heal",
           "center/heal",
@@ -492,6 +502,9 @@ export function createGuestClient(
         else if (path === "items/teach") teachTM(p, body.id, body.item, body.replace ?? null);
         else if (path === "items/equip")
           equipItem(p, body.id, body.item ?? null);
+        else if (path === "items/gather") gatherHeldItems(p, body.ids);
+        else if (path === "cosmetics/buy") buyCosmetic(p, body.kind, body.id);
+        else if (path === "cosmetics/equip") equipCosmetic(p, body.kind, body.kind === "seals" ? body.ids : body.id);
         else if (path === "items/heal") healOutsideBattle(p, body, dex);
         else if (path === "center/heal") healAtCenter(p, dex);
         else if (path === "eggs/incubate") incubateEgg(p, body.id, Date.now(), Number.isInteger(body.slot) ? body.slot : undefined);
@@ -620,9 +633,10 @@ export function createGuestClient(
         // Check the team can fight before a ticket or cooldown is spent.
         const now = Date.now();
         const lineup = battleTeam(p, now, dex);
+        if (trainerDef(body.id)?.double && lineup.length < 2) throw Error("A double battle needs at least 2 Pokémon that can fight.");
         const { def, party, rematch } = beginTrainerBattle(p, body.id, now, dex);
         entry?.battle.destroy();
-        const b = new Battle({ formatid: "gen3customgame" });
+        const b = new Battle({ formatid: def.double ? "gen3doublescustomgame" : "gen3customgame" });
         b.setPlayer("p1", {
           name: p.name,
           team: lineup.map((c) => ({ ...toSet(c), item: battleHeld(p, c) })),
@@ -698,8 +712,7 @@ export function createGuestClient(
       } else if (path === "move") {
         if (!entry || entry.battle.ended) throw Error("Start a battle first.");
         if (
-          typeof body.choice !== "string" ||
-          !/^(move [1-4]|switch [1-6])$/.test(body.choice) ||
+          !validBattleChoice(body.choice, entry.battle.gameType === "doubles") ||
           !entry.battle.choose("p1", body.choice)
         )
           throw Error(battleChoiceError(entry.battle, "p1", body.choice));

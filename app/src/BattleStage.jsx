@@ -295,7 +295,7 @@ export function Health({
     </div>
   );
 }
-function BattleText({ text }) {
+export function BattleText({ text }) {
   const [prefs] = useGamePreferences();
   const [visible, setVisible] = useState(text);
   useEffect(() => {

@@ -146,6 +146,15 @@ export const iconPaths = {
 };
 // The shiny marker: three four-point sparkles, a large one, a medium one and a small one.
 const SPARKLE = "M12 0C12.9 7.3 16.7 11.1 24 12C16.7 12.9 12.9 16.7 12 24C11.1 16.7 7.3 12.9 0 12C7.3 11.1 11.1 7.3 12 0Z";
+// Two interlocking links: marks a running chain (the shiny sparkle stays for shiny Pokémon themselves).
+export function ChainMark({ size = "0.95em", title = "Chain" }) {
+  return (
+    <svg className="chain-mark" width={size} height={size} viewBox="0 0 24 24" role="img" aria-label={title} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10 14a4.2 4.2 0 0 0 5.9 0l3-3a4.2 4.2 0 0 0-5.9-5.9l-1.1 1.1" />
+      <path d="M14 10a4.2 4.2 0 0 0-5.9 0l-3 3a4.2 4.2 0 0 0 5.9 5.9l1.1-1.1" />
+    </svg>
+  );
+}
 export function ShinyMark({ size = "0.95em", title = "Shiny" }) {
   return (
     <svg className="shiny-mark" width={size} height={size} viewBox="0 0 24 24" role="img" aria-label={title}>

@@ -13,3 +13,12 @@ export function battleChoiceError(battle, sideId, choice) {
   }
   return "Choose an available move or a healthy teammate.";
 }
+
+// A choice string: one action for a single battle ("move 2", "switch 3"), or one per active Pokémon for a double battle,
+// separated by commas ("move 1 2, switch 3"). A move may name its target: 1 or 2 is a foe, -1 or -2 an ally.
+const ACTION = /^(move [1-4]( -?[12])?|switch [1-6]|pass)$/;
+export function validBattleChoice(choice, doubles = false) {
+  if (typeof choice !== "string" || choice.length > 60) return false;
+  const parts = choice.split(",").map((s) => s.trim());
+  return parts.length === (doubles ? 2 : 1) && parts.every((s) => ACTION.test(s));
+}

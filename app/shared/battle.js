@@ -1,6 +1,8 @@
 // Shared battle rules and presentation; online authority remains on the server.
 import { speciesData } from "./game-data.js";
 import {
+  chooseDoublesActions,
+  chooseDoublesSendOuts,
   chooseMove,
   chooseSendOut,
   shouldSwitch,
@@ -108,6 +110,25 @@ export function statusNarration(parts, viewerSide = null) {
   if (kind === "-curestatus" && parts[3] === "slp") return `${name} woke up!`;
   return null;
 }
+export const isDoubles = (b) => b?.gameType === "doubles";
+// One active Pokémon as the screen needs it (the player's own, with exact HP; the foe's HP as a percentage).
+const activeView = (mon, own) =>
+  mon
+    ? {
+        id: mon.set.rivalsId,
+        slot: mon.position,
+        species: mon.species.name,
+        types: mon.getTypes(),
+        name: mon.name,
+        gender: mon.gender,
+        hp: own ? mon.hp : Math.ceil((mon.hp / mon.maxhp) * 100),
+        maxhp: own ? mon.maxhp : 100,
+        level: mon.level,
+        status: mon.status,
+        shiny: !!mon.set.shiny,
+        fainted: !!mon.fainted || mon.hp <= 0,
+      }
+    : null;
 export function snapshot(b, side = "p1") {
   useBasePP(b);
   const s = b[side],
@@ -116,6 +137,11 @@ export function snapshot(b, side = "p1") {
     e = enemy.active[0];
   return {
     side,
+    // "doubles" puts two Pokémon on each side; selfActive/opponentActive list them by slot (left, right).
+    format: isDoubles(b) ? "doubles" : "singles",
+    ...(isDoubles(b)
+      ? { selfActive: s.active.map((m) => activeView(m, true)), opponentActive: enemy.active.map((m) => activeView(m, false)) }
+      : {}),
     party: s.pokemon.map((mon) => ({
       id: mon.set.rivalsId,
       species: mon.species.name,
@@ -193,6 +219,9 @@ export function snapshot(b, side = "p1") {
             id,
             kind,
             actor: parts[2]?.slice(0, 2),
+            // The position letter ("a" left, "b" right in a double battle) of whoever acted and whoever it was aimed at.
+            actorSlot: parts[2]?.slice(2, 3),
+            targetSlot: kind === "move" ? parts[4]?.slice(2, 3) : parts[2]?.slice(2, 3),
             target:
               kind === "move" ? parts[4]?.slice(0, 2) : parts[2]?.slice(0, 2),
             move: kind === "move" ? parts[3] : undefined,
@@ -256,7 +285,21 @@ export function snapshot(b, side = "p1") {
   };
 }
 
+// A double battle: the trainer chooses for both of its Pokémon at once (or both replacements after a faint).
+function advanceDoublesAI(b) {
+  for (let step = 0; step < 8; step++) {
+    if (b.ended || !b.p2.activeRequest) return;
+    const r = b.p2.activeRequest;
+    let choice = null;
+    if (r.forceSwitch) choice = chooseDoublesSendOuts(b);
+    else if (r.active) choice = chooseDoublesActions(b, b.rivalsAI || 0);
+    else return;
+    if (!choice || !b.choose("p2", choice)) return;
+    if (!b.p2.activeRequest?.forceSwitch) return;
+  }
+}
 export function advanceAI(b) {
+  if (isDoubles(b)) return advanceDoublesAI(b);
   // A trainer with several Pokémon may need to send out a replacement right
   // after its lead faints, so keep going while it is asked to switch.
   // `b.rivalsAI` holds the opponent's AI flags (shared/trainer-ai.js): none for a wild Pokémon, which picks any usable move.

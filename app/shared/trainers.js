@@ -5,6 +5,8 @@ import { recordItemUse } from "./item-usage.js";
 import data from "./data/trainers.json" with { type: "json" };
 import hoennData from "./data/hoenn-trainers.json" with { type: "json" };
 import johtoData from "./data/johto-trainers.json" with { type: "json" };
+// Hoenn's route and landmark double-battle trainers (the Twins, Young Couples and so on), by place.
+import hoennDouble from "./data/hoenn-double-trainers.json" with { type: "json" };
 import { areaFor } from "./expeditions.js";
 import { stampRegion, currentRegion } from "./caught-region.js";
 import { awayIds } from "./condition.js";
@@ -107,6 +109,7 @@ const byId = new Map([
   ...hoennData.gyms.map(g => [g.id, g]),
   ...Object.entries(hoennData.gymTrainers).flatMap(([gym, list]) => list.map((t, order) => [t.id, {...t, area:gym, gym, order}])),
   ...[...hoennData.rival,...hoennData.league,...hoennData.post].map(t => [t.id,t]),
+  ...Object.entries(hoennDouble.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
   ...johtoSteps.map((r) => [r.id, { ...r }]),
 ]);
 const isStory = (def) => ["rival", "elite", "champion"].includes(def.kind);
@@ -215,8 +218,10 @@ export function leagueInfo(p, region = leagueRegion(p)) {
     last: saved && !saved.active ? saved.outcome : null,
   };
 }
-export const trainersAt = (areaId) =>
-  (data.areas[areaFor(areaId)?.id || areaId] || []).map((t) => byId.get(t.id));
+export const trainersAt = (areaId) => {
+  const key = areaFor(areaId)?.id || areaId;
+  return [...(data.areas[key] || []), ...(hoennDouble.areas[key] || [])].map((t) => byId.get(t.id));
+};
 export const gymTrainersAt = (gymId) =>
   (allGymTrainers[gymId] || []).map((t) => byId.get(t.id));
 // Progress belongs to the current attempt, independently of lifetime wins and badges.
@@ -369,6 +374,7 @@ const entryFor = (p, def, now) => {
     kind: def.kind,
     name: displayName(def, p),
     pic: def.pic,
+    ...(def.double ? { double: true } : {}),
     party: partyFor(p, def, def.kind === "gym" ? (p.badges || []).includes(def.badge) : wins > 0),
     wins,
     ...(def.kind === "gym"
@@ -426,6 +432,8 @@ export function assertTrainerBattle(p, id, now = Date.now()) {
   if (status.state === "locked") throw Error(status.reason);
   if (status.state === "cooldown")
     throw Error("This trainer needs more time before another battle.");
+  if (def.double && homeTeamSize(p) < 2)
+    throw Error("A double battle needs at least 2 Pokémon on your active team.");
   if (needsTeam(def) && homeTeamSize(p) < MIN_BOSS_TEAM)
     throw Error(`Bring at least ${MIN_BOSS_TEAM} Pokémon in your active team.`);
   if (status.ticket && !p.tickets) throw Error("Rematches cost 1 Expedition ticket.");

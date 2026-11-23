@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Dex} from '@pkmn/sim';
-import {healAtCenter,conditionNow} from '../shared/condition.js';
+import {healAtCenter,conditionNow,centerFreeToday} from '../shared/condition.js';
 import {createGuestClient,GUEST_KEY} from '../src/guest.js';
 const dex=Dex.mod('gen3'),now=Date.now();
 const mon=(id)=>({id,species:'Pikachu',level:12,moveIds:['thundershock'],ivs:{},evs:{},cond:{hp:0,maxhp:35,pp:{thundershock:0},status:'par',statusUntil:now+900000,at:now}});
-const player=()=>({tickets:5,party:[mon('a'),mon('b'),mon('box')],teamIds:['a','b']});
+// Today's free visit is already used in these fixtures, so a heal costs tickets as before.
+const player=()=>({tickets:5,party:[mon('a'),mon('b'),mon('box')],teamIds:['a','b'],centerFree:{day:new Date().toISOString().slice(0,10)}});
 test('Center spends exactly two tickets, revives and fully restores active party only',()=>{
  const p=player(),box=structuredClone(p.party[2]);healAtCenter(p,dex,now);assert.equal(p.tickets,3);
  for(const c of p.party.slice(0,2)){const st=conditionNow(c,now,dex);assert.equal(st.hp,st.maxhp);assert.equal(st.status,null);assert.deepEqual(st.pp,st.ppMax);}
@@ -98,4 +99,15 @@ test("account Center uses server tickets and rejects repeat heals without spendi
 test('legacy all-party expeditions and simulated saves never spend tickets',()=>{
  const p=player();p.idleExpedition={};assert.throws(()=>healAtCenter(p,dex,now),/available/);assert.equal(p.tickets,5);
  delete p.idleExpedition;p.simulated=true;assert.throws(()=>healAtCenter(p,dex,now),/full strength/);assert.equal(p.tickets,5);
+});
+
+test('the first Center visit of each UTC day is free and later ones cost two tickets',()=>{
+ const p=player();delete p.centerFree;p.tickets=0;
+ assert.equal(centerFreeToday(p,now),true);
+ healAtCenter(p,dex,now);assert.equal(p.tickets,0,'free: no tickets needed or spent');
+ assert.equal(centerFreeToday(p,now),false);
+ p.party[0].cond={hp:0,maxhp:35,pp:{thundershock:0},status:null,at:now};
+ assert.throws(()=>healAtCenter(p,dex,now),/2 expedition/);
+ p.tickets=2;healAtCenter(p,dex,now);assert.equal(p.tickets,0);
+ assert.equal(centerFreeToday(p,now+86400000),true,'free again the next day');
 });

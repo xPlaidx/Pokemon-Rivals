@@ -125,6 +125,8 @@ export const MART = {
   evresetband: { section: "vitamins", price: 3000, project: "evreset" },
   // Hyper training: perfect one stat's IV. Opens with the Kanto Champion title at Trainer Lv. 50.
   bottlecap: { section: "vitamins", price: 30000, level: 50, champion: "kanto" },
+  // Hard to get: Johto Champion at Trainer Lv. 60, one a week.
+  naturemint: { section: "vitamins", price: 150000, level: 60, champion: "johto", limit: 1, period: "week" },
   goldbottlecap: { section: "vitamins", price: 150000, level: 50, champion: "kanto" },
   // Rivals availability/prices for Hoenn items not sold in the cartridge.
   beautytreat: {

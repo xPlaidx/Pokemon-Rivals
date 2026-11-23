@@ -3,10 +3,14 @@ import compression from "compression";
 import { constants as zlibConstants } from "node:zlib";
 import { createGroupMessageStore } from "./group-messages.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
-import { friendBattleSet } from "../shared/friend-battle.js";
+import { friendBattleSet, FRIEND_TEAM_SIZE, FRIEND_STYLES } from "../shared/friend-battle.js";
+import { validBattleChoice } from "../shared/battle-choice.js";
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
 import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/thanks-gift.js";
+import { grantUnlockGifts } from "../shared/unlock-gifts.js";
+import { guestSaveFromAccount } from "../shared/save-export.js";
+import { buyCosmetic, equipCosmetic } from "../shared/cosmetics.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { createMessageStore } from "./messages.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
@@ -44,6 +48,7 @@ import {
   projectReady,
   donateResearch,
   equipItem,
+  gatherHeldItems,
   useRareCandy,
   useBattleItem,
   spendCatchTurn,
@@ -81,6 +86,7 @@ import { trainerAiFlags, trainerItems } from "../shared/trainer-ai.js";
 import { timeOfDayFor } from "../shared/time-of-day.js";
 import {
   beginTrainerBattle,
+  trainerDef,
   startLeagueRun,
   endLeagueRun,
   endGymRun,
@@ -285,7 +291,7 @@ function load(name) {
   p.trainerId ??= "trainer-" + p.name;
   ensureTrainer(p);
   ensureResearch(p);
-  const thanked = grantThanksGifts(p);
+  const thanked = grantThanksGifts(p) | grantUnlockGifts(p);
   const checkpointed = checkpointIdleChain(p);
   if (settleIdle(p, { Battle, dex }) || checkpointed || thanked) save(p);
   return p;
@@ -310,10 +316,10 @@ function ownTeam(p) {
     .filter(Boolean);
 }
 // A trainer's chosen battle team: 1 to 3 different Pokémon from their party (ids). Returns the ids, or throws.
-function pickTeam(p, ids) {
+function pickTeam(p, ids, style = "singles") {
   if (!Array.isArray(ids)) return null;
-  const chosen = [...new Set(ids.map(String))];
-  if (chosen.length < 1 || chosen.length > 3) throw Error("Pick 1 to 3 Pokémon for your team.");
+  const chosen = [...new Set(ids.map(String))], size = FRIEND_TEAM_SIZE[style] || FRIEND_TEAM_SIZE.singles;
+  if (chosen.length < size.min || chosen.length > size.max) throw Error(`Pick ${size.min} to ${size.max} Pokémon for your team.`);
   if (!chosen.every((id) => p.teamIds.includes(id) && p.party.some((c) => c.id === id)))
     throw Error("Choose Pokémon from your party.");
   return chosen;
@@ -951,18 +957,20 @@ app.post("/api/friends/challenge", (req, res) => {
     return fail(res, 409, "Use or close your existing battle first.");
   const mode = req.body?.mode;
   if (!["owned", "rental"].includes(mode)) return fail(res, 400, "Choose owned or rental mode.");
+  const style = req.body?.style ?? "singles";
+  if (!FRIEND_STYLES.includes(style)) return fail(res, 400, "Choose Singles or Doubles.");
   let picks = null;
   try {
-    picks = mode === "owned" ? pickTeam(p, req.body?.team) : null;
+    picks = mode === "owned" ? pickTeam(p, req.body?.team, style) : null;
   } catch (error) {
     return fail(res, 400, error.message);
   }
   const id = randomBytes(4).toString("hex").toUpperCase();
-  const r = { id, mode, names: [p.name], consents: [p.name], created: Date.now(), invited: name, picks: picks ? { [p.name]: picks } : {} };
+  const r = { id, mode, names: [p.name], consents: [p.name], created: Date.now(), invited: name, picks: picks ? { [p.name]: picks } : {}, styles: { [p.name]: style } };
   rooms.set(id, r);
   push.notify(name, {
     title: "Battle request",
-    body: `${p.name} wants to battle you in a ${mode === "rental" ? "rental" : "friendly"} battle!`,
+    body: `${p.name} wants to battle you in a ${style === "doubles" ? "double " : ""}${mode === "rental" ? "rental" : "friendly"} battle!`,
     screen: "friends",
   });
   res.json(roomData(r, p.name));
@@ -1000,6 +1008,14 @@ app.post("/api/push/unregister", (req, res) => {
   if (token) push.unregister(token);
   res.sendStatus(204);
 });
+// The account as a Guest save, so a player can keep playing on their own device if this server ever goes away.
+app.get("/api/account/export", (req, res) => {
+  try {
+    res.json({ save: guestSaveFromAccount(req.p), exportedAt: Date.now() });
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
 app.get("/api/me", (req, res) => {
   save(req.p);
   res.json(player(req.p));
@@ -1010,6 +1026,9 @@ for (const path of [
   "mart/sell",
   "items/teach",
   "items/equip",
+  "items/gather",
+  "cosmetics/buy",
+  "cosmetics/equip",
   "items/candy",
   "items/heal",
   "center/heal",
@@ -1059,6 +1078,9 @@ for (const path of [
       else if (path === "items/teach") teachTM(p, req.body.id, req.body.item, req.body.replace ?? null);
       else if (path === "items/equip")
         equipItem(p, req.body.id, req.body.item ?? null);
+      else if (path === "items/gather") gatherHeldItems(p, req.body.ids);
+      else if (path === "cosmetics/buy") buyCosmetic(p, req.body.kind, req.body.id);
+      else if (path === "cosmetics/equip") equipCosmetic(p, req.body.kind, req.body.kind === "seals" ? req.body.ids : req.body.id);
       else if (path === "items/heal") healOutsideBattle(p, req.body, dex);
       else if (path === "center/heal") healAtCenter(p, dex);
       else if (path === "eggs/incubate") incubateEgg(p, req.body.id, Date.now(), Number.isInteger(req.body.slot) ? req.body.slot : undefined);
@@ -1205,8 +1227,8 @@ function set(c, rental = false) {
     item: rental ? "" : c.heldItem ? ITEMS[c.heldItem]?.name || "" : "",
   };
 }
-function createBattle(names, teams) {
-  const b = new Battle({ formatid: "gen3customgame" });
+function createBattle(names, teams, doubles = false) {
+  const b = new Battle({ formatid: doubles ? "gen3doublescustomgame" : "gen3customgame" });
   b.setPlayer("p1", { name: names[0], team: teams[0] });
   b.setPlayer("p2", { name: names[1], team: teams[1] });
   return b;
@@ -1501,6 +1523,8 @@ app.post("/api/trainer/battle", (req, res) => {
   try {
     // Check the team can fight before a ticket or cooldown is spent.
     lineup = battleTeam(p, now, dex);
+    if (trainerDef(req.body?.id)?.double && lineup.length < 2)
+      return fail(res, 400, "A double battle needs at least 2 Pokémon that can fight.");
     started = beginTrainerBattle(p, req.body?.id, now, dex);
   } catch (error) {
     return fail(res, 400, error.message);
@@ -1512,6 +1536,7 @@ app.post("/api/trainer/battle", (req, res) => {
       lineup.map((c) => ({ ...set(c), item: battleHeld(p, c) })),
       party.map((m) => set({ ...creature(m.species, m.level), ...m, shiny: false })),
     ],
+    !!def.double,
   );
   applyConditionToBattle(b, p, now, dex);
   b.rivalsAI = trainerAiFlags(def); // Emerald's AI tier for this kind of trainer (shared/trainer-ai.js)
@@ -1535,17 +1560,15 @@ app.post("/api/trainer/battle", (req, res) => {
   save(p);
   res.json({ player: player(p), battle: localView(e) });
 });
-function validChoice(choice) {
-  return (
-    typeof choice === "string" && /^(move [1-4]|switch [1-6])$/.test(choice)
-  );
+function validChoice(choice, doubles = false) {
+  return validBattleChoice(choice, doubles);
 }
 app.post("/api/move", (req, res) => {
   const p = req.p,
     e = battles.get(p.name),
     choice = req.body.choice;
   if (!e || e.battle.ended) return fail(res, 400, "Start a battle first.");
-  if (!validChoice(choice) || !e.battle.choose("p1", choice))
+  if (!validChoice(choice, e.battle.gameType === "doubles") || !e.battle.choose("p1", choice))
     return fail(res, 400, battleChoiceError(e.battle, "p1", choice));
   rememberParticipant(e);
   advanceAI(e.battle);
@@ -1642,6 +1665,8 @@ function roomData(r, name) {
     host: r.names[0],
     guest: r.names[1] || null,
     invited: r.invited || null,
+    style: r.styles?.[r.names[0]] ?? "singles",
+    styles: r.styles || {},
     consent: r.consents,
     started: !!r.battle,
     battle: r.battle ? snapshot(r.battle, side) : null,
@@ -1694,14 +1719,16 @@ app.post("/api/rooms", (req, res) => {
   const mode = req.body.mode;
   if (!["owned", "rental"].includes(mode))
     return fail(res, 400, "Choose owned or rental mode.");
+  const style = req.body.style ?? "singles";
+  if (!FRIEND_STYLES.includes(style)) return fail(res, 400, "Choose Singles or Doubles.");
   let picks = null;
   try {
-    picks = mode === "owned" ? pickTeam(p, req.body?.team) : null;
+    picks = mode === "owned" ? pickTeam(p, req.body?.team, style) : null;
   } catch (error) {
     return fail(res, 400, error.message);
   }
   const id = randomBytes(4).toString("hex").toUpperCase();
-  const r = { id, mode, names: [p.name], consents: [], created: Date.now(), picks: picks ? { [p.name]: picks } : {} };
+  const r = { id, mode, names: [p.name], consents: [], created: Date.now(), picks: picks ? { [p.name]: picks } : {}, styles: { [p.name]: style } };
   rooms.set(id, r);
   res.json(roomData(r, p.name));
 });
@@ -1744,14 +1771,25 @@ app.post("/api/rooms/:id/accept", (req, res) => {
   if (!r || !r.names.includes(name))
     return fail(res, 404, "Battle not found.");
   if (r.battle) return res.json(roomData(r, name));
+  if (req.body?.style !== undefined) {
+    if (!FRIEND_STYLES.includes(req.body.style)) return fail(res, 400, "Choose Singles or Doubles.");
+    (r.styles ??= {})[name] = req.body.style;
+  }
+  const style = r.styles?.[name] ?? "singles";
   if (r.mode === "owned" && req.body?.team !== undefined) {
     try {
-      (r.picks ??= {})[name] = pickTeam(req.p, req.body.team);
+      (r.picks ??= {})[name] = pickTeam(req.p, req.body.team, style);
     } catch (error) {
       return fail(res, 400, error.message);
     }
   }
   if (!r.consents.includes(name)) r.consents.push(name);
+  const styles = r.names.map((n) => r.styles?.[n] ?? "singles");
+  if (r.names.length === 2 && r.names.every((n) => r.consents.includes(n)) && styles[0] !== styles[1]) {
+    // Both trainers must pick the same style; the one who accepted last has to change theirs (or their friend does).
+    r.consents = r.consents.filter((n) => n !== name);
+    return fail(res, 409, `You chose ${style === "doubles" ? "Doubles" : "Singles"} but your friend chose ${style === "doubles" ? "Singles" : "Doubles"}. Pick the same battle style to start.`);
+  }
   if (r.names.length === 2 && r.names.every((n) => r.consents.includes(n))) {
     if (
       r.names.some(
@@ -1776,10 +1814,12 @@ app.post("/api/rooms/:id/accept", (req, res) => {
             const q = load(n),
               team = ownTeam(q),
               chosen = (r.picks?.[n] || []).map((id) => team.find((c) => c.id === id)).filter(Boolean);
-            return (chosen.length ? chosen : team.slice(0, 3)).map((c) => set(c));
+            return (chosen.length ? chosen : team.slice(0, style === "doubles" ? 4 : 3)).map((c) => set(c));
           })(),
     );
-    r.battle = createBattle(r.names, teams.map(team => team.map(friendBattleSet)));
+    if (style === "doubles" && teams.some((team) => team.length < 2))
+      return fail(res, 400, "Doubles needs at least 2 Pokémon on each team.");
+    r.battle = createBattle(r.names, teams.map(team => team.map(friendBattleSet)), style === "doubles");
   }
   res.json(roomData(r, name));
 });
@@ -1825,7 +1865,7 @@ app.post("/api/rooms/:id/move", (req, res) => {
   if (r.battle[side].choice?.actions?.length)
     return fail(res, 409, "Your choice is locked. Waiting for your friend.");
   if (
-    !validChoice(req.body.choice) ||
+    !validChoice(req.body.choice, r.battle.gameType === "doubles") ||
     !r.battle[side].choose(req.body.choice) ||
     !r.battle[side].isChoiceDone()
   )

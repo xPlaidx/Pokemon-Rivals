@@ -392,7 +392,7 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, o
                 )}
                 <small>
                   {lo === hi ? `Lv. ${lo}` : `Lv. ${lo}–${hi}`} ·{" "}
-                  {t.party.length} Pokémon
+                  {t.party.length} Pokémon{t.double ? " · Double battle" : ""}
                   {t.wins ? ` · Won ${t.wins}×` : ""}
                 </small>
                 {t.state === "locked" && <small className="muted">{t.reason}</small>}

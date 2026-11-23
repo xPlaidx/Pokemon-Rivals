@@ -371,11 +371,16 @@ export function healWholeParty(p) {
   for (const c of p.party || []) c.cond = undefined;
 }
 
+// The first Pokémon Center visit each UTC day is free; later visits cost 2 expedition tickets.
+export const CENTER_TICKETS = 2;
+const centerDay = (now) => new Date(now).toISOString().slice(0, 10);
+export const centerFreeToday = (p, now = Date.now()) => !p?.simulated && p?.centerFree?.day !== centerDay(now);
 // Pokémon Center service heals only the active party that is currently home.
 export function healAtCenter(p, dex, now = Date.now()) {
   if (p.gymRun?.active) throw Error("Leave your Gym run before visiting the Pokémon Center.");
   if (p.simulated) throw Error("Your party is already at full strength.");
-  if (!Number.isFinite(p.tickets) || p.tickets < 2) throw Error("You need 2 expedition tickets.");
+  const free = centerFreeToday(p, now);
+  if (!free && (!Number.isFinite(p.tickets) || p.tickets < CENTER_TICKETS)) throw Error("You need 2 expedition tickets.");
   const away = p.idleExpedition && !p.idleExpedition.away
     ? new Set(p.party.map(c => c.id)) : awayIds(p);
   const team = (p.teamIds || []).map(id => p.party.find(c => c.id === id)).filter(c => c && !away.has(c.id));
@@ -386,6 +391,9 @@ export function healAtCenter(p, dex, now = Date.now()) {
   });
   if (!needsHealing) throw Error("Your party is already at full strength.");
   for (const c of team) c.cond = undefined;
-  p.tickets -= 2;
-  recordItemUse(p, "ticket", 2);
+  if (free) p.centerFree = { day: centerDay(now) };
+  else {
+    p.tickets -= CENTER_TICKETS;
+    recordItemUse(p, "ticket", CENTER_TICKETS);
+  }
 }

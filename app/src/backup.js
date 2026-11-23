@@ -79,6 +79,21 @@ export async function createBackup(storage, appVersion, now = new Date()) {
   };
 }
 
+/** A backup file built from a save that did not come from this device (an online account exported as a Guest save). */
+export async function createBackupFromSave(save, appVersion, now = new Date()) {
+  const entries = { "rivals.guest.v1": JSON.stringify(save), "rivals.mode": "guest" };
+  const body = { entries };
+  return {
+    format: BACKUP_FORMAT,
+    backupVersion: BACKUP_VERSION,
+    appVersion,
+    createdAt: now.toISOString(),
+    ...summarize(entries),
+    checksum: await sha256(JSON.stringify(body)),
+    save: body,
+  };
+}
+
 export async function parseBackup(text) {
   let data;
   try {

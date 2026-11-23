@@ -73,8 +73,10 @@ export function awardEVs(p, species, ids) {
   }
 }
 export function rememberParticipant(entry) {
-  const id = entry?.battle.p1.active[0]?.set.rivalsId;
-  if (id) {
+  // Every Pokémon on the field takes part (two in a double battle).
+  for (const mon of entry?.battle.p1.active || []) {
+    const id = mon?.set.rivalsId;
+    if (!id) continue;
     entry.participants ??= [];
     if (!entry.participants.includes(id)) entry.participants.push(id);
   }

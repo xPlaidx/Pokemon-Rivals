@@ -1,3 +1,4 @@
+import { NATURE_NAMES } from "./natures.js";
 import { EV_BERRIES, useEVBerry } from "./ev-berries.js";
 import { recordItemUse } from "./item-usage.js";
 import { STACK_MAX } from "./stack.js";
@@ -44,6 +45,7 @@ const evolutionItems = {
 export const ITEMS = {
   ...Object.fromEntries(Object.entries(EV_BERRIES).map(([id, berry]) => [id, { name: berry.name, kind: "growth", weight: 0, text: `Reduces ${berry.label} by up to 10 EVs and raises friendship. Single use.` }])),
   evresetband: { name: "EV Reset Band", kind: "growth", weight: 0, text: "Resets one chosen stat’s EVs to zero. Other EVs, IVs, nature and level stay unchanged. Single use." },
+  naturemint: { name: "Nature Mint", kind: "growth", weight: 0, text: "Changes a Pokémon’s Nature to the one you choose, which sets which stat grows faster and which slower. IVs, EVs and level stay unchanged. Single use." },
   bottlecap: { name: "Silver Bottle Cap", kind: "growth", weight: 0, text: "Hyper trains one chosen stat: its IV becomes 31. Needs a Pokémon of Lv. 50 or higher. EVs, nature and level stay unchanged. Single use." },
   goldbottlecap: { name: "Gold Bottle Cap", kind: "growth", weight: 0, text: "Hyper trains every stat: all six IVs become 31. Needs a Pokémon of Lv. 50 or higher. EVs, nature and level stay unchanged. Single use." },
   abilitypill: {
@@ -1253,6 +1255,26 @@ export function equipItem(p, id, item) {
     p.items[c.heldItem] = Math.min(STACK_MAX, (p.items[c.heldItem] || 0) + 1);
   c.heldItem = item;
 }
+// Takes the held items off several Pokémon at once and puts them in the bag. Pokémon away on an expedition, and items whose
+// bag stack is full, are left alone. Returns what was gathered.
+export function gatherHeldItems(p, ids) {
+  ensureItems(p);
+  if (!Array.isArray(ids) || !ids.length || ids.length > 1000 || new Set(ids).size !== ids.length) throw Error("Choose Pokémon to gather from.");
+  const gathered = {};
+  let skipped = 0;
+  for (const id of ids) {
+    const c = p.party.find((c) => c.id === id);
+    if (!c) throw Error("Choose owned Pokémon.");
+    if (!c.heldItem) continue;
+    if (idleReserved(p, id) || (!p.simulated && (p.items[c.heldItem] || 0) >= STACK_MAX)) { skipped++; continue; }
+    p.items[c.heldItem] = Math.min(STACK_MAX, (p.items[c.heldItem] || 0) + 1);
+    gathered[c.heldItem] = (gathered[c.heldItem] || 0) + 1;
+    c.heldItem = null;
+  }
+  const count = Object.values(gathered).reduce((n, v) => n + v, 0);
+  if (!count) throw Error(skipped ? "Those items cannot be gathered right now (Pokémon away, or your bag is full of them)." : "None of those Pokémon are holding an item.");
+  return { gathered, count, skipped };
+}
 export function consumeHeld(p, b) {
   for (const mon of b?.p1?.pokemon || []) {
     const c = p.party.find((c) => c.id === mon.set.rivalsId);
@@ -1290,6 +1312,16 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
     const current = abilities.includes(c.ability) ? c.ability : abilities[c.abilitySlot || 0];
     c.ability = abilities.find(a => a !== current);
     c.abilitySlot = speciesData(c.species).abilities.indexOf(c.ability);
+    p.items[item]--;
+    recordItemUse(p, item);
+    return;
+  }
+  if (item === "naturemint") {
+    if (quantity !== 1) throw Error("Use one Nature Mint at a time.");
+    if (!NATURE_NAMES.includes(stat)) throw Error("Choose a Nature.");
+    if ((c.nature || "Serious") === stat) throw Error(`This Pokémon already has a ${stat} Nature.`);
+    c.originalNature ??= c.nature || "Serious";
+    c.nature = stat;
     p.items[item]--;
     recordItemUse(p, item);
     return;

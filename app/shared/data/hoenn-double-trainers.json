@@ -1,0 +1,1054 @@
+{
+  "provenance": {
+    "revision": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+    "note": "Emerald double-battle trainers (first tier only), built by scripts/build-hoenn-double-trainers.mjs"
+  },
+  "areas": {
+    "hoenn-route-103": [
+      {
+        "id": "hoenn-amy_and_liv_1",
+        "class": "Twins",
+        "name": "Amy & Liv",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_twins",
+        "sourcePic": "twins",
+        "items": [],
+        "party": [
+          {
+            "species": "Plusle",
+            "level": 15,
+            "personality": 625792,
+            "nature": "Quiet",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Plus",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Minun",
+            "level": 15,
+            "personality": 1200256,
+            "nature": "Docile",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Minus",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    ],
+    "hoenn-route-104": [
+      {
+        "id": "hoenn-gina_and_mia_1",
+        "class": "Twins",
+        "name": "Gina & Mia",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_twins",
+        "sourcePic": "twins",
+        "items": [],
+        "party": [
+          {
+            "species": "Seedot",
+            "level": 6,
+            "personality": 661888,
+            "nature": "Jolly",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Chlorophyll",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Lotad",
+            "level": 6,
+            "personality": 1271936,
+            "nature": "Hasty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    ],
+    "hoenn-route-107": [
+      {
+        "id": "hoenn-lisa_and_ray",
+        "class": "Sis and Bro",
+        "name": "Lisa & Ray",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_sis_and_bro",
+        "sourcePic": "sis_and_bro",
+        "items": [],
+        "party": [
+          {
+            "species": "Goldeen",
+            "level": 27,
+            "personality": 715904,
+            "nature": "Naughty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Tentacool",
+            "level": 25,
+            "personality": 1537920,
+            "nature": "Calm",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Clear Body",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    ],
+    "hoenn-route-109": [
+      {
+        "id": "hoenn-mel_and_paul",
+        "class": "Young Couple",
+        "name": "Mel & Paul",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_young_couple",
+        "sourcePic": "young_couple",
+        "items": [],
+        "party": [
+          {
+            "species": "Dustox",
+            "level": 27,
+            "personality": 677504,
+            "nature": "Naughty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Shield Dust",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "gust",
+              "psybeam",
+              "toxic",
+              "protect"
+            ]
+          },
+          {
+            "species": "Beautifly",
+            "level": 27,
+            "personality": 1497216,
+            "nature": "Mild",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Swarm",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "gust",
+              "megadrain",
+              "attract",
+              "stunspore"
+            ]
+          }
+        ]
+      }
+    ],
+    "hoenn-route-113": [
+      {
+        "id": "hoenn-tori_and_tia",
+        "class": "Twins",
+        "name": "Tori & Tia",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_twins",
+        "sourcePic": "twins",
+        "items": [],
+        "party": [
+          {
+            "species": "Spinda",
+            "level": 19,
+            "personality": 670336,
+            "nature": "Hasty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Own Tempo",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Spinda",
+            "level": 19,
+            "personality": 1340544,
+            "nature": "Rash",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Own Tempo",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    ],
+    "hoenn-route-114": [
+      {
+        "id": "hoenn-tyra_and_ivy",
+        "class": "Sr. and Jr.",
+        "name": "Tyra & Ivy",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_sr_and_jr",
+        "sourcePic": "sr_and_jr",
+        "items": [],
+        "party": [
+          {
+            "species": "Roselia",
+            "level": 18,
+            "personality": 729216,
+            "nature": "Mild",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Natural Cure",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "growth",
+              "stunspore",
+              "megadrain",
+              "leechseed"
+            ]
+          },
+          {
+            "species": "Graveler",
+            "level": 20,
+            "personality": 1508224,
+            "nature": "Quirky",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Rock Head",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "defensecurl",
+              "rollout",
+              "mudsport",
+              "rockthrow"
+            ]
+          }
+        ]
+      }
+    ],
+    "hoenn-route-117": [
+      {
+        "id": "hoenn-anna_and_meg_1",
+        "class": "Sr. and Jr.",
+        "name": "Anna & Meg",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_sr_and_jr",
+        "sourcePic": "sr_and_jr",
+        "items": [],
+        "party": [
+          {
+            "species": "Zigzagoon",
+            "level": 15,
+            "personality": 818304,
+            "nature": "Naughty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Pickup",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "growl",
+              "tailwhip",
+              "headbutt",
+              "odorsleuth"
+            ]
+          },
+          {
+            "species": "Makuhita",
+            "level": 17,
+            "personality": 1579648,
+            "nature": "Careful",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "tackle",
+              "focusenergy",
+              "armthrust"
+            ]
+          }
+        ]
+      }
+    ],
+    "hoenn-route-121": [
+      {
+        "id": "hoenn-kate_and_joy",
+        "class": "Sr. and Jr.",
+        "name": "Kate & Joy",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_sr_and_jr",
+        "sourcePic": "sr_and_jr",
+        "items": [],
+        "party": [
+          {
+            "species": "Spinda",
+            "level": 30,
+            "personality": 669056,
+            "nature": "Docile",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Own Tempo",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "hypnosis",
+              "psybeam",
+              "dizzypunch",
+              "teeterdance"
+            ]
+          },
+          {
+            "species": "Slaking",
+            "level": 32,
+            "personality": 1388160,
+            "nature": "Timid",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Truant",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "focuspunch",
+              "yawn",
+              "slackoff",
+              "feintattack"
+            ]
+          }
+        ]
+      }
+    ],
+    "hoenn-route-123": [
+      {
+        "id": "hoenn-miu_and_yuki",
+        "class": "Twins",
+        "name": "Miu & Yuki",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_twins",
+        "sourcePic": "twins",
+        "items": [],
+        "party": [
+          {
+            "species": "Beautifly",
+            "level": 26,
+            "personality": 827264,
+            "nature": "Naive",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Swarm",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Dustox",
+            "level": 26,
+            "personality": 1512064,
+            "nature": "Naive",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Shield Dust",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    ],
+    "hoenn-route-124": [
+      {
+        "id": "hoenn-lila_and_roy_1",
+        "class": "Sis and Bro",
+        "name": "Lila & Roy",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_sis_and_bro",
+        "sourcePic": "sis_and_bro",
+        "items": [],
+        "party": [
+          {
+            "species": "Chinchou",
+            "level": 34,
+            "personality": 770176,
+            "nature": "Lonely",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Volt Absorb",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Carvanha",
+            "level": 33,
+            "personality": 1536896,
+            "nature": "Gentle",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Rough Skin",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    ],
+    "hoenn-route-125": [
+      {
+        "id": "hoenn-kim_and_iris",
+        "class": "Sr. and Jr.",
+        "name": "Kim & Iris",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_sr_and_jr",
+        "sourcePic": "sr_and_jr",
+        "items": [],
+        "party": [
+          {
+            "species": "Swablu",
+            "level": 32,
+            "personality": 673152,
+            "nature": "Brave",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Natural Cure",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "sing",
+              "furyattack",
+              "safeguard",
+              "aerialace"
+            ]
+          },
+          {
+            "species": "Numel",
+            "level": 35,
+            "personality": 1295232,
+            "nature": "Relaxed",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Oblivious",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "flamethrower",
+              "takedown",
+              "rest",
+              "earthquake"
+            ]
+          }
+        ]
+      }
+    ],
+    "hoenn-route-131": [
+      {
+        "id": "hoenn-reli_and_ian",
+        "class": "Sis and Bro",
+        "name": "Reli & Ian",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_sis_and_bro",
+        "sourcePic": "sis_and_bro",
+        "items": [],
+        "party": [
+          {
+            "species": "Azumarill",
+            "level": 35,
+            "personality": 819840,
+            "nature": "Modest",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Wingull",
+            "level": 33,
+            "personality": 1540480,
+            "nature": "Bold",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    ],
+    "hoenn-mt-pyre": [
+      {
+        "id": "hoenn-dez_and_luke",
+        "class": "Young Couple",
+        "name": "Dez & Luke",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_young_couple",
+        "sourcePic": "young_couple",
+        "items": [],
+        "party": [
+          {
+            "species": "Delcatty",
+            "level": 31,
+            "personality": 770432,
+            "nature": "Relaxed",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Cute Charm",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Manectric",
+            "level": 31,
+            "personality": 1587328,
+            "nature": "Adamant",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Static",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    ],
+    "hoenn-meteor-falls": [
+      {
+        "id": "hoenn-john_and_jay_1",
+        "class": "Old Couple",
+        "name": "John & Jay",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_old_couple",
+        "sourcePic": "old_couple",
+        "items": [],
+        "party": [
+          {
+            "species": "Medicham",
+            "level": 39,
+            "personality": 761472,
+            "nature": "Sassy",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 24,
+              "atk": 24,
+              "def": 24,
+              "spa": 24,
+              "spd": 24,
+              "spe": 24
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "psychic",
+              "firepunch",
+              "psychup",
+              "protect"
+            ]
+          },
+          {
+            "species": "Hariyama",
+            "level": 39,
+            "personality": 1527936,
+            "nature": "Hasty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 24,
+              "atk": 24,
+              "def": 24,
+              "spa": 24,
+              "spd": 24,
+              "spe": 24
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "focuspunch",
+              "rocktomb",
+              "rest",
+              "bellydrum"
+            ]
+          }
+        ]
+      }
+    ],
+    "hoenn-abandoned-ship": [
+      {
+        "id": "hoenn-kira_and_dan_1",
+        "class": "Young Couple",
+        "name": "Kira & Dan",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_young_couple",
+        "sourcePic": "young_couple",
+        "items": [],
+        "party": [
+          {
+            "species": "Volbeat",
+            "level": 25,
+            "personality": 712832,
+            "nature": "Relaxed",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Illuminate",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Illumise",
+            "level": 25,
+            "personality": 1479040,
+            "nature": "Modest",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Oblivious",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

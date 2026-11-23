@@ -8,6 +8,7 @@ export const itemFiles = {
   evresetband: "focus_band",
   bottlecap: "silver_bottle_cap",
   goldbottlecap: "gold_bottle_cap",
+  naturemint: "nature_mint",
   punchingbag: "lucky_punch", // Emerald boxing-glove art for Rivals’ training consumable.
   beautytreat: "pokeblock_case",
   seaincense: "sea_incense",

@@ -13184,7 +13184,7 @@ html body .app .pokemon-detail-sticky > .detail-heading { position:static; margi
 .gym-level-cap { display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:.8rem; color:var(--muted); margin-top:8px; }
 .gym-level-cap strong { color:var(--text); font-variant-numeric:tabular-nums; }
 .battle-chain-pill { display:inline-flex; align-items:center; justify-content:center; gap:5px; flex:none; min-height:36px; padding:0 10px; border:1px solid var(--accent); border-radius:999px; background:var(--well); color:var(--text); font-size:.8rem; font-weight:750; font-variant-numeric:tabular-nums; }
-.battle-chain-pill .shiny-mark { width:16px; height:16px; }
+.battle-chain-pill :is(.shiny-mark, .chain-mark) { width:16px; height:16px; }
 .dex-ev-yield { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; margin:10px 0; padding:10px 12px; border-radius:12px; background:var(--well); font-size:.8rem; }
 .dex-ev-yield > span { font-variant-numeric:tabular-nums; color:var(--text); }
 .battle-chain-pill > span { color:var(--text); }
@@ -13328,3 +13328,75 @@ html body .idle-storage-picker .box-slot:not(.empty) .idle-picker-box-fit { posi
 /* Pokémon details: a little less air above and below the sprite, name and type block. */
 .pokemon-detail-sticky { margin-bottom: 4px; }
 .pokemon-detail-page .values-hero { padding: 0; margin: 0 0 6px; }
+
+.storage-selection-facts .storage-selection-item { display: inline-flex; align-items: center; gap: 5px; }
+.storage-selection-stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0 0 10px; }
+.storage-selection-stats > div { display: grid; justify-items: center; padding: 6px 2px; border-radius: 12px; background: var(--well); }
+.storage-selection-stats dt { font-size: .66rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.storage-selection-stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+
+/* Double battles: two Pokémon a side on a DOM stage (see DoublesStage.jsx); single battles never use these. */
+.doubles-field { image-rendering: pixelated; }
+.doubles-field .hp-panel { position: static; transform-origin: top left; }
+.doubles-hud { position: absolute; z-index: 3; width: 40%; }
+.doubles-hud.foe { left: 1%; }
+.doubles-hud.foe.slot1 { top: 2%; }
+.doubles-hud.foe.slot0 { top: 25%; }
+.doubles-hud.ally { right: 1%; }
+.doubles-hud.ally.slot0 { bottom: 24%; }
+.doubles-hud.ally.slot1 { bottom: 1%; }
+.doubles-hud .hp-panel canvas { width: 100%; height: auto; display: block; }
+.doubles-sprite { position: absolute; z-index: 2; image-rendering: pixelated; transition: opacity .3s, transform .3s; }
+.doubles-sprite.opponent { width: 23%; }
+.doubles-sprite.opponent.slot0 { right: 5%; top: 6%; }
+.doubles-sprite.opponent.slot1 { right: 30%; top: 14%; }
+.doubles-sprite.self { width: 28%; }
+.doubles-sprite.self.slot0 { left: 7%; bottom: 3%; }
+.doubles-sprite.self.slot1 { left: 31%; bottom: 8%; }
+.doubles-sprite.is-fainted { opacity: 0; transform: translateY(40%); }
+.doubles-sprite.enter { animation: doubles-enter .6s ease-out; }
+.doubles-sprite.attack.self { animation: doubles-lunge-self .45s ease-in-out; }
+.doubles-sprite.attack.opponent { animation: doubles-lunge-foe .45s ease-in-out; }
+.doubles-sprite.hit { animation: doubles-hit .45s steps(2, jump-none); }
+.doubles-sprite.faint { animation: doubles-faint .65s ease-in forwards; }
+@keyframes doubles-enter { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes doubles-lunge-self { 50% { transform: translate(18%, -10%); } }
+@keyframes doubles-lunge-foe { 50% { transform: translate(-18%, 10%); } }
+@keyframes doubles-hit { 0%, 50%, 100% { opacity: 1; } 25%, 75% { opacity: .2; } }
+@keyframes doubles-faint { to { opacity: 0; transform: translateY(40%); } }
+@media (prefers-reduced-motion: reduce) { .doubles-sprite { animation: none !important; } }
+.doubles-field .hp-panel.ally, .doubles-field .hp-panel.enemy { position: static; top: auto; bottom: auto; left: auto; right: auto; width: 100%; }
+.doubles-message { min-height: 56px; display: flex; align-items: center; }
+.doubles-controls { display: grid; gap: 10px; }
+.doubles-controls h2 { margin: 0; font-size: 1.05rem; }
+.doubles-controls .move-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.doubles-controls .move-button { display: flex; justify-content: space-between; gap: 6px; }
+.battle-style { margin: 8px 0; }
+
+/* Trainer ID cosmetics: card styles, backgrounds and seals (shared/cosmetics.js). */
+.trainer-id[data-card-style="crimson"] { --card-tint: #b6384a; background-image: linear-gradient(160deg, color-mix(in srgb, #b6384a 28%, var(--surface, #1d2738)), var(--surface, #1d2738) 60%); box-shadow: inset 0 0 0 2px color-mix(in srgb, #b6384a 70%, transparent); }
+.trainer-id[data-card-style="ocean"] { --card-tint: #2f7fc4; background-image: linear-gradient(160deg, color-mix(in srgb, #2f7fc4 28%, var(--surface, #1d2738)), var(--surface, #1d2738) 60%); box-shadow: inset 0 0 0 2px color-mix(in srgb, #2f7fc4 70%, transparent); }
+.trainer-id[data-card-style="forest"] { --card-tint: #3f9a5a; background-image: linear-gradient(160deg, color-mix(in srgb, #3f9a5a 28%, var(--surface, #1d2738)), var(--surface, #1d2738) 60%); box-shadow: inset 0 0 0 2px color-mix(in srgb, #3f9a5a 70%, transparent); }
+.trainer-id[data-card-style="sunset"] { --card-tint: #e0813a; background-image: linear-gradient(160deg, color-mix(in srgb, #e0813a 30%, var(--surface, #1d2738)), color-mix(in srgb, #8a3f93 22%, var(--surface, #1d2738)) 70%); box-shadow: inset 0 0 0 2px color-mix(in srgb, #e0813a 70%, transparent); }
+.trainer-id[data-card-style="silver"] { --card-tint: #aab6c8; background-image: linear-gradient(160deg, color-mix(in srgb, #dfe7f2 24%, var(--surface, #1d2738)), var(--surface, #1d2738) 55%, color-mix(in srgb, #aab6c8 18%, var(--surface, #1d2738))); box-shadow: inset 0 0 0 2px #aab6c8; }
+.trainer-id[data-card-style="gold"] { --card-tint: #e0b53f; background-image: linear-gradient(160deg, color-mix(in srgb, #f3d77a 30%, var(--surface, #1d2738)), var(--surface, #1d2738) 55%, color-mix(in srgb, #e0b53f 20%, var(--surface, #1d2738))); box-shadow: inset 0 0 0 2px #e0b53f, 0 0 14px color-mix(in srgb, #e0b53f 40%, transparent); }
+.trainer-card-banner { height: 64px; margin: 0 -4px 8px; border-radius: 12px; background-size: 106.667% auto; background-position: top left; background-repeat: no-repeat; image-rendering: pixelated; opacity: .95; }
+.trainer-card-seals { display: flex; gap: 6px; justify-content: flex-end; margin: -2px 0 6px; }
+.trainer-card-seal { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--well); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--card-tint, #8aa) 60%, transparent); transform: rotate(-8deg); }
+.trainer-card-seal:nth-child(2) { transform: rotate(6deg); }
+.trainer-card-customize { width: 100%; margin: 4px 0 8px; }
+.cosmetics-shop { max-height: calc(100dvh - 48px); overflow-y: auto; display: grid; gap: 10px; }
+.cosmetics-shop h2 { margin: 0; }
+.cosmetics-tabs { margin: 4px 0; }
+.cosmetics-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cosmetics-list li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: var(--well); }
+.cosmetic-name { display: grid; }
+.cosmetic-name small { color: var(--muted); }
+.cosmetic-swatch { width: 56px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--surface, #1d2738); box-shadow: inset 0 0 0 1.5px var(--line, #3a4660); }
+.cosmetic-swatch.trainer-id { padding: 0; }
+.cosmetic-bg { background-size: 106.667% auto; background-position: top left; background-repeat: no-repeat; image-rendering: pixelated; }
+.cosmetic-seal { background: var(--well); }
+.cosmetic-bg { height: 28px; align-self: center; }
+.cosmetic-name { text-align: left; }
+.trainer-card-banner + .trainer-card-seals { margin-top: -42px; padding-right: 8px; position: relative; }
