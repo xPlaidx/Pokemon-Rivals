@@ -1379,3 +1379,8 @@ All708 tests,12 focused progression/find tests, production web build, updated Oa
 Home Friends shows only the latest two activities as readable stacked rows, with trade sprites/names and battle outcomes; full history/destination preserved. Pokémart uses a compact X in the filter row instead of the Show all items button. Reset clears category/search, closes search and persists All, preserving sort/Buy-Sell mode. Native selects retain full picker names with compact closed sort labels on narrow screens and rounded inset focus styling. Other dropdowns retain existing behavior.
 
 Production web build, diff check and three browser scenarios passed across320/393/852 light/dark, plus a half-width Friends card. Reset verified for category-only/combined/no-results filters, sorting and reload persistence. Screenshots reviewed; docs/HOME-FRIENDS-MART-POLISH.md and work/home-friends-mart/. Game/server code unchanged, previous708 tests applicable; all pending progression changes retained. No IPA/GitHub push/OTA/backend deployment. LiveBeta1.3.1/230/Main1.3.0/229 unchanged.
+
+
+## Beta1.3.2/build231 release preparation, November23,2026
+
+User authorized signed IPA/GitHub Beta/protected Beta OTA for all pending changes through a318adf. Eight cumulative notes cover every update since Beta1.3.1: Oak15/30/60 ticket upgrades capped25, legitimate egg/legacy Hunt, persistent trainer unlocks, six EV berries/shop/exploration, weeklyV3, latest-two Friends and Mart X/native dropdown refinements. Main branch/feed/Latest stays1.3.0/229. Clean-source tests, signed archive, exact-bundle browser checks and publication follow. Matching server ZIP is manual only; no backend deployment/restart or server ZIP GitHub upload. No Simulator.

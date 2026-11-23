@@ -1,3 +1,18 @@
+## Version 1.3.2 (231) · Beta · November 23, 2026
+
+- Oak’s expedition supplies expands ticket capacity from 10 to 15, 20 and 25 after 15, 30 and 60 completed full expeditions. Claim each permanent upgrade in Oak’s Lab or Field Research; daily refill remains two tickets.
+- Owned egg-hatched Pokémon remain available to hunt at their original habitats, including when older Pokédex flags are missing. Original encounter tables and method unlocks are preserved.
+- Trainer levels that unlock content now show a dedicated trainer portrait, level and unlock list. It includes newly usable methods, research, shop items, TMs and eligible challenges, waits behind other summaries, and stays saved until dismissed.
+- Added Pomeg, Kelpsy, Qualot, Hondew, Grepa and Tamato Berries with original Emerald sprites. Each reduces its matching stat by up to 10 EVs and raises friendship, with a clear selected-Pokémon preview. Buy them for ₽500 after Vitamin research.
+- All six EV-reducing berries can also be found during active and idle exploration, even before Vitamin research. Overall item-find odds and rare-item rolls are unchanged.
+- New weekly assignments have longer objectives, larger numeric rewards and 2,000 Trainer EXP per claim. Existing weekly assignments keep their current targets, progress and rewards until the next weekly reset; daily goals stay unchanged.
+- Home Friends shows the latest two activities as readable stacked rows, with trainer names, trade sprites and battle outcomes.
+- Pokémart uses a compact X in the filter row to reset category and search to All while keeping sort order. Native dropdowns have rounded focus styling and compact closed sort labels on narrow screens.
+
+Covers all implemented changes since Beta 1.3.1 (230). Main remains 1.3.0 (229). Online ticket upgrades, berry rules and new weekly balance require the matching server update, supplied for manual deployment. This release publishes the app only and does not deploy or restart the game backend.
+
+Validation: clean-source regression tests, exact production-bundle browser checks, signed Ad Hoc IPA validation and matching GitHub/protected Beta OTA downloads are verified during release.
+
 ## Version 1.3.1 (230) · Beta · November 22, 2026
 
 - New item tags stay visible while you read, then clear after you scroll past the item or leave the list. Items you have not viewed stay marked New.
