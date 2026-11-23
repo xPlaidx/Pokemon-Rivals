@@ -4,7 +4,7 @@ import { useItemNewness } from "./item-newness";
 import ItemRecipientCollection from "./ItemRecipientCollection";
 import { WalletPills } from "./PokeMart";
 
-import { itemAvailable } from "../shared/region-content.js";
+import { itemUsable } from "../shared/region-content.js";
 import { readFavorites, onFavoritesChange, favoriteRank } from "./bag-favorites";
 import { speciesData } from "../shared/game-data.js";
 import { evolutionFor } from "../shared/pokemon-growth.js";
@@ -122,7 +122,7 @@ export default function ItemsBag({
       .filter(
         ([id, i]) =>
           (filter === "All" || kindMatches(i.kind, filter)) &&
-          (p.items?.[id] || 0) > 0 && itemAvailable(p,id),
+          (p.items?.[id] || 0) > 0, // owned items always show, even Johto ones picked up early (they stay locked until Johto opens)
       )
       .map(([id, i]) => ({ id, name: i.name, kind: i.kind, item: i })),
   ]
@@ -230,7 +230,7 @@ export default function ItemsBag({
       ? {
           label:
             ITEMS[id].kind === "held" ? "Give" : teaches(id) ? "Teach" : "Use",
-          disabled: busy || !(p.items?.[id] > 0) || (id === "escaperope" && !p.idleExpedition),
+          disabled: busy || !itemUsable(p, id) || !(p.items?.[id] > 0) || (id === "escaperope" && !p.idleExpedition),
           run: () => startAction(id),
         }
       : null,

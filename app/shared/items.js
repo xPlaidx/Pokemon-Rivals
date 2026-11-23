@@ -19,7 +19,7 @@ import { TMS, tmId, HMS, hmId, VITAMINS } from "./mart-data.js";
 import { WHIRLPOOL_ID, WHIRLPOOL_BADGE } from "./johto-hms.js";
 import { HOENN_PROJECTS, HOENN_PROJECT_BONUS } from "./hoenn-research.js";
 import { HOENN_HMS } from "./hoenn-hms.js";
-import { regionOpen, itemAvailable } from "./region-content.js";
+import { regionOpen, itemAvailable, itemUsable } from "./region-content.js";
 import { STAT_KEYS } from "./individuals.js";
 import { SPECIAL_BALLS } from "./balls.js";
 import { adjustFriendship } from "./friendship.js";
@@ -1108,8 +1108,18 @@ const week = (now) => {
   d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
   return day(d);
 };
+// A held item the player cannot use yet (a Johto or Hoenn item that arrived on a traded Pokémon before that region opened)
+// goes to the Bag instead, so it never takes effect early. Items a wild Pokémon can hold are always usable.
+function reclaimLockedHeld(p) {
+  for (const c of p.party || []) {
+    if (!c?.heldItem || itemUsable(p, c.heldItem) || idleReserved(p, c.id)) continue;
+    p.items[c.heldItem] = Math.min(STACK_MAX, (p.items[c.heldItem] || 0) + 1);
+    c.heldItem = null;
+  }
+}
 export function ensureItems(p) {
   p.items ??= {};
+  reclaimLockedHeld(p);
   // Candy from catches used to sit in a separate counter that could not be
   // spent; it is the same Rare Candy as the one in the bag.
   if (p.candies > 0 && !p.simulated) {
@@ -1227,7 +1237,7 @@ export function equipItem(p, id, item) {
     throw Error(
       "This Pokémon’s held item is reserved for its idle expedition.",
     );
-  if (item && !itemAvailable(p, item))
+  if (item && !itemUsable(p, item))
     throw Error("Open that item’s region first.");
   if (item !== null && ITEMS[item]?.kind !== "held")
     throw Error("Choose a supported held item.");
@@ -1263,7 +1273,7 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
     !["growth", "vitamin"].includes(ITEMS[item]?.kind)
   )
     throw Error("You do not own that growth item.");
-  if (!itemAvailable(p, item)) throw Error("Open that item’s region first.");
+  if (!itemUsable(p, item)) throw Error("Open that item’s region first.");
   if (EV_BERRIES[item]) {
     if (quantity !== 1) throw Error("Use one berry at a time.");
     useEVBerry(c, item);

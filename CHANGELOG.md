@@ -1,3 +1,10 @@
+## Version 1.3.4 (233) · Beta and Main · November 23, 2026
+
+- Held items a wild Pokémon can carry (Thick Club, Lucky Egg, King’s Rock, Light Ball, Stick, Metal Powder, Dragon Scale, Sun Stone) are usable in any region and always show in your Bag.
+- Johto and Hoenn items that cannot be found on a wild Pokémon stay locked until that region opens: if a traded Pokémon arrives holding one early, the item moves to your Bag instead of taking effect.
+
+Covers all implemented changes since Beta 1.3.3 (232). Main is promoted to this same version, so it also includes everything from Beta 1.3.1, 1.3.2 and 1.3.3: Safari polish and item tags, Oak ticket upgrades and daily tickets (2 to 5), EV berries, tougher weekly goals with the 3x cap, the Thanks for playing gift, Home Friends and Pokemart refinements. The game server update for these is a manual deployment; this release publishes the app only.
+
 ## Version 1.3.3 (232) · Beta · November 23, 2026
 
 - Thanks for playing! Existing players receive 2 of each EV berry (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tamato), 5 Expedition tickets and 1,000 research points once, shown in a popup after updating. New trainers are not included.

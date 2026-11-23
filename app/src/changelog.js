@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.3.4", items: [
+    "Held items a wild Pokémon can carry (Thick Club, Lucky Egg, King’s Rock, Light Ball, Stick, Metal Powder, Dragon Scale, Sun Stone) are usable in any region and always show in your Bag.",
+    "Johto and Hoenn items that cannot be found on a wild Pokémon stay locked until that region opens: if a traded Pokémon arrives holding one early, the item moves to your Bag instead of taking effect."
+  ]},
   { version: "1.3.3", items: [
     "Thanks for playing! Existing players receive 2 of each EV berry (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tamato), 5 Expedition tickets and 1,000 research points once, shown in a popup after updating. New trainers are not included.",
     "Oak has three new requests between the ticket-capacity ones: after 20, 45 and 75 full idle expeditions your daily tickets rise from 2 to 3, 4 and 5. Existing capacity upgrades are kept.",

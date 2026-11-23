@@ -1,3 +1,4 @@
+import wildHeld from "./data/wild-held-items.json" with { type: "json" };
 // Content that belongs to a region other than Kanto stays hidden and unobtainable until the player opens that
 // region (the Johto plan, decision 10): not sold, not given as a reward, not listed. Kanto is always open; a
 // region opens when `p.regionsOpen` names it (set by the region unlock event). Simulated accounts follow the same
@@ -50,3 +51,10 @@ const ITEM_REGION = Object.fromEntries(
 );
 export const itemRegion = (id) => ITEM_REGION[id] || null;
 export const itemAvailable = (p, id) => regionOpen(p, itemRegion(id));
+// Items a wild Pokémon can be caught holding (Emerald's table, see wild-held.js) are fair game in any region, even
+// when the item is a Johto or Hoenn one: you found it yourself. Everything else from a region you have not opened stays
+// unusable, so a traded Pokémon cannot bring one in. The shop and rewards still follow itemAvailable (the region gate).
+const STONES = { moonstone: "moon_stone", sunstone: "sun_stone" };
+const WILD_ITEMS = new Set(Object.values(wildHeld).flatMap((slots) => slots.map(([item]) => STONES[item] || item)));
+export const wildObtainable = (id) => WILD_ITEMS.has(id);
+export const itemUsable = (p, id) => itemAvailable(p, id) || wildObtainable(id);
