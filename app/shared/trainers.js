@@ -312,6 +312,11 @@ export function levelBonus(p, def) {
 export function partyFor(p, def, rematch) {
   // Kanto's rival picks the starter that beats yours; Silver's parties are listed by the starter you chose in Johto.
   const base = def.parties ? def.parties[regionOf(def) === "hoenn" ? String(p.regionStarters?.hoenn || "Treecko").toLowerCase() : regionOf(def) === "johto" ? String(p.regionStarters?.johto || "Chikorita").toLowerCase() : RIVAL_COUNTER[starterOf(p)]] : def.party;
+  // A pair with Match Call tiers brings a stronger party each time you beat it, as in Emerald, in place of a level bonus.
+  if (rematch && def.tiers?.length) {
+    const wins = readTrainerBattles(p).trainers?.[def.id]?.wins || 1;
+    return def.tiers[Math.min(def.tiers.length, Math.max(1, wins)) - 1].map((m) => ({ ...m, level: Math.min(100, m.level) }));
+  }
   const bonus = (def.kind === "route" || def.kind === "gym") && rematch ? levelBonus(p, def) : 0;
   return base.map((m) => ({
     ...m,

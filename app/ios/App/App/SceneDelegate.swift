@@ -6,6 +6,7 @@ import AVFAudio
 import UserNotifications
 import MessageUI
 import CoreMotion
+import HealthKit
 
 // Bundle-only native playback avoids WKWebView AudioContext suspension on device.
 final class RivalsAudio: NSObject, AVAudioPlayerDelegate {
@@ -533,15 +534,19 @@ final class RivalsBackup: NSObject, UIDocumentPickerDelegate {
     }
 }
 
-// Counts the player's steps for "walk to hatch" eggs. The app asks for a window of time; the answer is the number of
-// steps the phone's motion coprocessor counted in it. Nothing leaves the phone except that number.
+// Counts the player's steps for "walk to hatch" eggs. Apple Health is the main source: it already combines the phone, an
+// Apple Watch and any wearable that syncs to Health, without counting the same walk twice. The phone's own motion counter is a
+// fallback. Only a step count ever leaves this class, and it stays on the phone.
 final class RivalsSteps {
     private let pedometer = CMPedometer()
+    private let health = HKHealthStore()
+    private var stepType: HKQuantityType? { HKObjectType.quantityType(forIdentifier: .stepCount) }
 
     func handle(_ body: Any, reply: @escaping (Any?, String?) -> Void) {
         let args = body as? [String: Any]
         let action = args?["action"] as? String ?? "status"
-        let available = CMPedometer.isStepCountingAvailable()
+        let motionAvailable = CMPedometer.isStepCountingAvailable()
+        let healthAvailable = HKHealthStore.isHealthDataAvailable() && stepType != nil
         let authorization: String
         switch CMPedometer.authorizationStatus() {
         case .authorized: authorization = "authorized"
@@ -550,17 +555,46 @@ final class RivalsSteps {
         default: authorization = "undetermined"
         }
         if action == "status" {
-            reply(["available": available, "authorization": authorization], nil)
+            reply(["available": motionAvailable || healthAvailable, "motion": motionAvailable, "health": healthAvailable, "authorization": authorization], nil)
             return
         }
-        guard action == "query", available,
-              let from = (args?["from"] as? NSNumber)?.doubleValue,
+        // Asks iOS to let the app read step counts from Health (iOS never says whether read access was granted).
+        if action == "healthAccess" {
+            guard healthAvailable, let type = stepType else { reply(["health": false], nil); return }
+            health.requestAuthorization(toShare: nil, read: [type]) { _, _ in
+                DispatchQueue.main.async { reply(["health": true], nil) }
+            }
+            return
+        }
+        guard let from = (args?["from"] as? NSNumber)?.doubleValue,
               let to = (args?["to"] as? NSNumber)?.doubleValue, to > from else {
             reply(nil, "Step counting is unavailable.")
             return
         }
+        let start = Date(timeIntervalSince1970: from / 1000), end = Date(timeIntervalSince1970: to / 1000)
+        // Total steps in Health for a stretch of time, with overlapping sources already merged.
+        if action == "health" {
+            guard healthAvailable, let type = stepType else { reply(nil, "Apple Health is unavailable."); return }
+            let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: [])
+            let query = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: predicate, options: .cumulativeSum) { _, stats, error in
+                DispatchQueue.main.async {
+                    if let error = error {
+                        reply(nil, error.localizedDescription)
+                    } else {
+                        let count = stats?.sumQuantity()?.doubleValue(for: HKUnit.count()) ?? 0
+                        reply(["steps": Int(count.rounded())], nil)
+                    }
+                }
+            }
+            health.execute(query)
+            return
+        }
+        guard action == "query", motionAvailable else {
+            reply(nil, "Step counting is unavailable.")
+            return
+        }
         // The first query makes iOS ask for Motion & Fitness access.
-        pedometer.queryPedometerData(from: Date(timeIntervalSince1970: from / 1000), to: Date(timeIntervalSince1970: to / 1000)) { data, error in
+        pedometer.queryPedometerData(from: start, to: end) { data, error in
             DispatchQueue.main.async {
                 if let error = error {
                     reply(nil, error.localizedDescription)

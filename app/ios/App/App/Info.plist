@@ -70,6 +70,8 @@
 	<string>Dark</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Pokemon Rivals reads your step count from Apple Health, including steps from a wearable, so walking can help your eggs hatch. Only the step count is used, and it stays on your phone.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Pokemon Rivals counts your steps so walking can help your eggs hatch. Only the step count is used, and it stays on your phone.</string>
 </dict>

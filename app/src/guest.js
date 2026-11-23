@@ -6,6 +6,7 @@ import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/tha
 import { grantUnlockGifts } from "../shared/unlock-gifts.js";
 import { buyCosmetic, equipCosmetic } from "../shared/cosmetics.js";
 import { applyEggSteps } from "../shared/egg-steps.js";
+import { splitItemChoice, prepareDoublesItems, chooseWithItems } from "../shared/doubles-items.js";
 import { validBattleChoice } from "../shared/battle-choice.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
@@ -124,7 +125,7 @@ import { runTestTool, lockSimulatedRegions } from "../shared/test-tools.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
 import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs } from "../shared/eggs.js";
 import { day, refresh, gain, catchChance } from "../shared/economy.js";
-import { snapshot, advanceAI } from "../shared/battle.js";
+import { snapshot, advanceAI, banWildMoves } from "../shared/battle.js";
 export const GUEST_KEY = "rivals.guest.v1";
 export const SIMULATED_KEY = "rivals.simulated.v1";
 const dex = Dex.mod("gen3");
@@ -306,6 +307,7 @@ export function createGuestClient(
     function begin(kind, opponent) {
       // Wild battles start from what the team has left; practice stays at full.
       const now = Date.now();
+      if (kind === "wild") banWildMoves(opponent); // no Perish Song on a wild Pokémon, nor on one caught from it
       const lineup = kind === "wild" ? battleTeam(p, now, dex, areaFor(p.encounter?.area)?.region) : team(p);
       entry?.battle.destroy();
       const b = new Battle({ formatid: "gen3customgame" });
@@ -717,10 +719,16 @@ export function createGuestClient(
       } else if (path === "move") {
         if (!entry || entry.battle.ended) throw Error("Start a battle first.");
         if (
-          !validBattleChoice(body.choice, entry.battle.gameType === "doubles") ||
-          !entry.battle.choose("p1", body.choice)
+          !validBattleChoice(body.choice, entry.battle.gameType === "doubles")
         )
           throw Error(battleChoiceError(entry.battle, "p1", body.choice));
+        // In a double battle a Pokémon's turn can be spent on a Bag item ("item <id> <Pokémon id>").
+        const doublesTurn = entry.battle.gameType === "doubles",
+          { engine, items } = doublesTurn ? splitItemChoice(body.choice) : { engine: body.choice, items: [] },
+          commitItems = prepareDoublesItems(p, entry.battle, "p1", items);
+        if (!chooseWithItems(entry.battle, "p1", engine, items))
+          throw Error(battleChoiceError(entry.battle, "p1", body.choice));
+        commitItems();
         rememberParticipant(entry);
         advanceAI(entry.battle);
         rememberParticipant(entry);

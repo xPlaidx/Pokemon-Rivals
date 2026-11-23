@@ -80,3 +80,17 @@ test("a Local save takes steps through the same eggs/steps route", () => {
   assert.equal(view.eggs.steps.today, 2000);
   assert.throws(() => client.api("eggs/steps", { steps: -5, from: now, to: now }), /step/i);
 });
+
+test("the steps question is asked once: after the answer (or if it was already on) it is never asked again", async () => {
+  const mem = new Map();
+  globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+  const steps = await import("../src/steps.js");
+  assert.equal(steps.stepsAsked(), false);
+  steps.markStepsAsked();
+  assert.equal(steps.stepsAsked(), true);
+  mem.clear();
+  mem.set("rivals.steps.on", "1"); // turned on in the earlier beta
+  assert.equal(steps.stepsAsked(), true, "someone who already has it on is not asked");
+  assert.equal(steps.stepsAvailable(), false, "no native bridge outside the iPhone app, so nobody there is asked");
+  delete globalThis.localStorage;
+});

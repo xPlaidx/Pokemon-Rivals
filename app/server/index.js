@@ -12,6 +12,7 @@ import { grantUnlockGifts } from "../shared/unlock-gifts.js";
 import { guestSaveFromAccount } from "../shared/save-export.js";
 import { buyCosmetic, equipCosmetic } from "../shared/cosmetics.js";
 import { applyEggSteps } from "../shared/egg-steps.js";
+import { splitItemChoice, prepareDoublesItems, chooseWithItems } from "../shared/doubles-items.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { createMessageStore } from "./messages.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
@@ -125,7 +126,7 @@ import {
 } from "../shared/trainer-actions.js";
 import { giveWildHeld } from "../shared/wild-held.js";
 import { valuesFor } from "../shared/pokemon-details.js";
-import { snapshot, advanceAI } from "../shared/battle.js";
+import { snapshot, advanceAI, banWildMoves } from "../shared/battle.js";
 import express from "express";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -1247,6 +1248,7 @@ function localView(entry) {
 }
 function beginWild(p, resume = false) {
   const now = Date.now();
+  banWildMoves(p.encounter); // no Perish Song on a wild Pokémon, nor on one caught from it
   let lineup;
   try {
     lineup = battleTeam(p, now, dex, areaFor(p.encounter?.area)?.region);
@@ -1571,8 +1573,18 @@ app.post("/api/move", (req, res) => {
     e = battles.get(p.name),
     choice = req.body.choice;
   if (!e || e.battle.ended) return fail(res, 400, "Start a battle first.");
-  if (!validChoice(choice, e.battle.gameType === "doubles") || !e.battle.choose("p1", choice))
-    return fail(res, 400, battleChoiceError(e.battle, "p1", choice));
+  const doubles = e.battle.gameType === "doubles";
+  if (!validChoice(choice, doubles)) return fail(res, 400, battleChoiceError(e.battle, "p1", choice));
+  // In a double battle a Pokémon's turn can be spent on a Bag item ("item <id> <Pokémon id>").
+  const { engine, items } = doubles ? splitItemChoice(choice) : { engine: choice, items: [] };
+  let commitItems;
+  try {
+    commitItems = prepareDoublesItems(p, e.battle, "p1", items);
+  } catch (error) {
+    return fail(res, 400, error.message);
+  }
+  if (!chooseWithItems(e.battle, "p1", engine, items)) return fail(res, 400, battleChoiceError(e.battle, "p1", choice));
+  commitItems();
   rememberParticipant(e);
   advanceAI(e.battle);
   rememberParticipant(e);
@@ -1829,13 +1841,21 @@ app.post("/api/rooms/:id/accept", (req, res) => {
 function commitRoomChoices(room) {
   if (!room.battle.allChoicesDone()) return;
   for (const side of ["p1", "p2"]) {
-    const item = room.pendingItems?.[side];
-    if (!item) continue;
-    const owner = load(item.name);
-    if ((owner.items[item.id] || 0) > 0) {
-      owner.items[item.id]--;
-      save(owner);
-      item.apply();
+    const pending = room.pendingItems?.[side];
+    if (!pending) continue;
+    // A single battle holds one item; a double battle can hold one per Pokémon.
+    for (const item of Array.isArray(pending) ? pending : [pending]) {
+      if (item.commit) {
+        item.commit();
+        save(load(item.name));
+        continue;
+      }
+      const owner = load(item.name);
+      if ((owner.items[item.id] || 0) > 0) {
+        owner.items[item.id]--;
+        save(owner);
+        item.apply();
+      }
     }
   }
   room.pendingItems = {};
@@ -1867,12 +1887,19 @@ app.post("/api/rooms/:id/move", (req, res) => {
   const side = r.names[0] === name ? "p1" : "p2";
   if (r.battle[side].choice?.actions?.length)
     return fail(res, 409, "Your choice is locked. Waiting for your friend.");
-  if (
-    !validChoice(req.body.choice, r.battle.gameType === "doubles") ||
-    !r.battle[side].choose(req.body.choice) ||
-    !r.battle[side].isChoiceDone()
-  )
+  const doubles = r.battle.gameType === "doubles";
+  if (!validChoice(req.body.choice, doubles)) return fail(res, 400, battleChoiceError(r.battle, side, req.body.choice));
+  // A Pokémon's turn in a double battle can be spent on a Bag item.
+  const { engine, items } = doubles ? splitItemChoice(req.body.choice) : { engine: req.body.choice, items: [] };
+  let commitItems;
+  try {
+    commitItems = prepareDoublesItems(req.p, r.battle, side, items);
+  } catch (error) {
+    return fail(res, 400, error.message);
+  }
+  if (!chooseWithItems(r.battle, side, engine, items, { commit: false }) || !r.battle[side].isChoiceDone())
     return fail(res, 400, battleChoiceError(r.battle, side, req.body.choice));
+  if (items.length) (r.pendingItems ??= {})[side] = [{ name: req.p.name, commit: commitItems }];
   commitRoomChoices(r);
   res.json(roomData(r, name));
 });

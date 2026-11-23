@@ -66,6 +66,240 @@
               "spe": 0
             }
           }
+        ],
+        "tiers": [
+          [
+            {
+              "species": "Plusle",
+              "level": 27,
+              "personality": 625792,
+              "nature": "Quiet",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Plus",
+              "ivs": {
+                "hp": 1,
+                "atk": 1,
+                "def": 1,
+                "spa": 1,
+                "spd": 1,
+                "spe": 1
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            },
+            {
+              "species": "Minun",
+              "level": 27,
+              "personality": 1200256,
+              "nature": "Docile",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Minus",
+              "ivs": {
+                "hp": 1,
+                "atk": 1,
+                "def": 1,
+                "spa": 1,
+                "spd": 1,
+                "spe": 1
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            }
+          ],
+          [
+            {
+              "species": "Plusle",
+              "level": 30,
+              "personality": 625792,
+              "nature": "Quiet",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Plus",
+              "ivs": {
+                "hp": 2,
+                "atk": 2,
+                "def": 2,
+                "spa": 2,
+                "spd": 2,
+                "spe": 2
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            },
+            {
+              "species": "Minun",
+              "level": 30,
+              "personality": 1200256,
+              "nature": "Docile",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Minus",
+              "ivs": {
+                "hp": 2,
+                "atk": 2,
+                "def": 2,
+                "spa": 2,
+                "spd": 2,
+                "spe": 2
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            }
+          ],
+          [
+            {
+              "species": "Plusle",
+              "level": 33,
+              "personality": 625792,
+              "nature": "Quiet",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Plus",
+              "ivs": {
+                "hp": 3,
+                "atk": 3,
+                "def": 3,
+                "spa": 3,
+                "spd": 3,
+                "spe": 3
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "spark",
+                "charge",
+                "faketears",
+                "helpinghand"
+              ]
+            },
+            {
+              "species": "Minun",
+              "level": 33,
+              "personality": 1200256,
+              "nature": "Docile",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Minus",
+              "ivs": {
+                "hp": 3,
+                "atk": 3,
+                "def": 3,
+                "spa": 3,
+                "spd": 3,
+                "spe": 3
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "spark",
+                "charge",
+                "charm",
+                "helpinghand"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "Plusle",
+              "level": 36,
+              "personality": 625792,
+              "nature": "Quiet",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Plus",
+              "ivs": {
+                "hp": 4,
+                "atk": 4,
+                "def": 4,
+                "spa": 4,
+                "spd": 4,
+                "spe": 4
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "thunder",
+                "charge",
+                "faketears",
+                "helpinghand"
+              ]
+            },
+            {
+              "species": "Minun",
+              "level": 36,
+              "personality": 1200256,
+              "nature": "Docile",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Minus",
+              "ivs": {
+                "hp": 4,
+                "atk": 4,
+                "def": 4,
+                "spa": 4,
+                "spd": 4,
+                "spe": 4
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "thunder",
+                "charge",
+                "charm",
+                "helpinghand"
+              ]
+            }
+          ]
         ]
       }
     ],
@@ -131,6 +365,68 @@
               "spe": 0
             }
           }
+        ],
+        "tiers": [
+          [
+            {
+              "species": "Duskull",
+              "level": 10,
+              "personality": 717696,
+              "nature": "Gentle",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Levitate",
+              "ivs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "nightshade",
+                "disable"
+              ]
+            },
+            {
+              "species": "Shroomish",
+              "level": 10,
+              "personality": 1536640,
+              "nature": "Modest",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Effect Spore",
+              "ivs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "absorb",
+                "leechseed"
+              ]
+            }
+          ]
         ]
       }
     ],
@@ -491,6 +787,260 @@
               "armthrust"
             ]
           }
+        ],
+        "tiers": [
+          [
+            {
+              "species": "Zigzagoon",
+              "level": 28,
+              "personality": 818304,
+              "nature": "Naughty",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Pickup",
+              "ivs": {
+                "hp": 1,
+                "atk": 1,
+                "def": 1,
+                "spa": 1,
+                "spd": 1,
+                "spe": 1
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "growl",
+                "tailwhip",
+                "headbutt",
+                "odorsleuth"
+              ]
+            },
+            {
+              "species": "Makuhita",
+              "level": 30,
+              "personality": 1579648,
+              "nature": "Careful",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Thick Fat",
+              "ivs": {
+                "hp": 1,
+                "atk": 1,
+                "def": 1,
+                "spa": 1,
+                "spd": 1,
+                "spe": 1
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "tackle",
+                "focusenergy",
+                "armthrust"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "Zigzagoon",
+              "level": 31,
+              "personality": 818304,
+              "nature": "Naughty",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Pickup",
+              "ivs": {
+                "hp": 2,
+                "atk": 2,
+                "def": 2,
+                "spa": 2,
+                "spd": 2,
+                "spe": 2
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "growl",
+                "tailwhip",
+                "headbutt",
+                "odorsleuth"
+              ]
+            },
+            {
+              "species": "Makuhita",
+              "level": 33,
+              "personality": 1579648,
+              "nature": "Careful",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Thick Fat",
+              "ivs": {
+                "hp": 2,
+                "atk": 2,
+                "def": 2,
+                "spa": 2,
+                "spd": 2,
+                "spe": 2
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "tackle",
+                "focusenergy",
+                "armthrust"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "Linoone",
+              "level": 34,
+              "personality": 713856,
+              "nature": "Docile",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Pickup",
+              "ivs": {
+                "hp": 3,
+                "atk": 3,
+                "def": 3,
+                "spa": 3,
+                "spd": 3,
+                "spe": 3
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "growl",
+                "tailwhip",
+                "headbutt",
+                "odorsleuth"
+              ]
+            },
+            {
+              "species": "Makuhita",
+              "level": 36,
+              "personality": 1475200,
+              "nature": "Hardy",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Thick Fat",
+              "ivs": {
+                "hp": 3,
+                "atk": 3,
+                "def": 3,
+                "spa": 3,
+                "spd": 3,
+                "spe": 3
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "tackle",
+                "focusenergy",
+                "armthrust"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "Linoone",
+              "level": 36,
+              "personality": 713856,
+              "nature": "Docile",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Pickup",
+              "ivs": {
+                "hp": 4,
+                "atk": 4,
+                "def": 4,
+                "spa": 4,
+                "spd": 4,
+                "spe": 4
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "growl",
+                "tailwhip",
+                "headbutt",
+                "odorsleuth"
+              ]
+            },
+            {
+              "species": "Hariyama",
+              "level": 38,
+              "personality": 1473152,
+              "nature": "Brave",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Thick Fat",
+              "ivs": {
+                "hp": 4,
+                "atk": 4,
+                "def": 4,
+                "spa": 4,
+                "spd": 4,
+                "spe": 4
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "tackle",
+                "focusenergy",
+                "armthrust"
+              ]
+            }
+          ]
         ]
       }
     ],
@@ -636,6 +1186,345 @@
         ]
       }
     ],
+    "hoenn-route-111": [
+      {
+        "id": "hoenn-gabby_and_ty_1",
+        "class": "Interviewer",
+        "name": "Gabby & Ty",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_interviewer",
+        "sourcePic": "interviewer",
+        "items": [],
+        "party": [
+          {
+            "species": "Magnemite",
+            "level": 17,
+            "personality": 816768,
+            "nature": "Bashful",
+            "gender": "N",
+            "abilitySlot": 0,
+            "ability": "Magnet Pull",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Whismur",
+            "level": 17,
+            "personality": 1544320,
+            "nature": "Calm",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Soundproof",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "tiers": [
+          [
+            {
+              "species": "Magnemite",
+              "level": 27,
+              "personality": 816768,
+              "nature": "Bashful",
+              "gender": "N",
+              "abilitySlot": 0,
+              "ability": "Magnet Pull",
+              "ivs": {
+                "hp": 12,
+                "atk": 12,
+                "def": 12,
+                "spa": 12,
+                "spd": 12,
+                "spe": 12
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            },
+            {
+              "species": "Loudred",
+              "level": 27,
+              "personality": 1536128,
+              "nature": "Adamant",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Soundproof",
+              "ivs": {
+                "hp": 12,
+                "atk": 12,
+                "def": 12,
+                "spa": 12,
+                "spd": 12,
+                "spe": 12
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            }
+          ],
+          [
+            {
+              "species": "Magneton",
+              "level": 30,
+              "personality": 769664,
+              "nature": "Naive",
+              "gender": "N",
+              "abilitySlot": 0,
+              "ability": "Magnet Pull",
+              "ivs": {
+                "hp": 18,
+                "atk": 18,
+                "def": 18,
+                "spa": 18,
+                "spd": 18,
+                "spe": 18
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            },
+            {
+              "species": "Loudred",
+              "level": 30,
+              "personality": 1489024,
+              "nature": "Quirky",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Soundproof",
+              "ivs": {
+                "hp": 18,
+                "atk": 18,
+                "def": 18,
+                "spa": 18,
+                "spd": 18,
+                "spe": 18
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            }
+          ],
+          [
+            {
+              "species": "Magneton",
+              "level": 33,
+              "personality": 769664,
+              "nature": "Naive",
+              "gender": "N",
+              "abilitySlot": 0,
+              "ability": "Magnet Pull",
+              "ivs": {
+                "hp": 24,
+                "atk": 24,
+                "def": 24,
+                "spa": 24,
+                "spd": 24,
+                "spe": 24
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            },
+            {
+              "species": "Loudred",
+              "level": 33,
+              "personality": 1489024,
+              "nature": "Quirky",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Soundproof",
+              "ivs": {
+                "hp": 24,
+                "atk": 24,
+                "def": 24,
+                "spa": 24,
+                "spd": 24,
+                "spe": 24
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            }
+          ],
+          [
+            {
+              "species": "Magneton",
+              "level": 36,
+              "personality": 769664,
+              "nature": "Naive",
+              "gender": "N",
+              "abilitySlot": 0,
+              "ability": "Magnet Pull",
+              "ivs": {
+                "hp": 30,
+                "atk": 30,
+                "def": 30,
+                "spa": 30,
+                "spd": 30,
+                "spe": 30
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            },
+            {
+              "species": "Loudred",
+              "level": 36,
+              "personality": 1489024,
+              "nature": "Quirky",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Soundproof",
+              "ivs": {
+                "hp": 30,
+                "atk": 30,
+                "def": 30,
+                "spa": 30,
+                "spd": 30,
+                "spe": 30
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            }
+          ],
+          [
+            {
+              "species": "Magneton",
+              "level": 39,
+              "personality": 769664,
+              "nature": "Naive",
+              "gender": "N",
+              "abilitySlot": 0,
+              "ability": "Magnet Pull",
+              "ivs": {
+                "hp": 30,
+                "atk": 30,
+                "def": 30,
+                "spa": 30,
+                "spd": 30,
+                "spe": 30
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "sonicboom",
+                "thunderwave",
+                "metalsound",
+                "thunderbolt"
+              ]
+            },
+            {
+              "species": "Exploud",
+              "level": 39,
+              "personality": 1493632,
+              "nature": "Relaxed",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Soundproof",
+              "ivs": {
+                "hp": 30,
+                "atk": 30,
+                "def": 30,
+                "spa": 30,
+                "spd": 30,
+                "spe": 30
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "astonish",
+                "stomp",
+                "supersonic",
+                "hypervoice"
+              ]
+            }
+          ]
+        ]
+      }
+    ],
     "hoenn-route-124": [
       {
         "id": "hoenn-lila_and_roy_1",
@@ -698,6 +1587,216 @@
               "spe": 0
             }
           }
+        ],
+        "tiers": [
+          [
+            {
+              "species": "Chinchou",
+              "level": 42,
+              "personality": 770176,
+              "nature": "Lonely",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Volt Absorb",
+              "ivs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            },
+            {
+              "species": "Carvanha",
+              "level": 40,
+              "personality": 1536896,
+              "nature": "Gentle",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Rough Skin",
+              "ivs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            }
+          ],
+          [
+            {
+              "species": "Lanturn",
+              "level": 45,
+              "personality": 727424,
+              "nature": "Quirky",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Volt Absorb",
+              "ivs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            },
+            {
+              "species": "Carvanha",
+              "level": 43,
+              "personality": 1494144,
+              "nature": "Rash",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Rough Skin",
+              "ivs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            }
+          ],
+          [
+            {
+              "species": "Lanturn",
+              "level": 48,
+              "personality": 727424,
+              "nature": "Quirky",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Volt Absorb",
+              "ivs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            },
+            {
+              "species": "Sharpedo",
+              "level": 46,
+              "personality": 1498752,
+              "nature": "Brave",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Rough Skin",
+              "ivs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            }
+          ],
+          [
+            {
+              "species": "Lanturn",
+              "level": 51,
+              "personality": 727424,
+              "nature": "Quirky",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Volt Absorb",
+              "ivs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            },
+            {
+              "species": "Sharpedo",
+              "level": 49,
+              "personality": 1498752,
+              "nature": "Brave",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Rough Skin",
+              "ivs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            }
+          ]
         ]
       }
     ],
@@ -982,6 +2081,264 @@
               "bellydrum"
             ]
           }
+        ],
+        "tiers": [
+          [
+            {
+              "species": "Medicham",
+              "level": 43,
+              "personality": 761472,
+              "nature": "Sassy",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Pure Power",
+              "ivs": {
+                "hp": 25,
+                "atk": 25,
+                "def": 25,
+                "spa": 25,
+                "spd": 25,
+                "spe": 25
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "psychic",
+                "firepunch",
+                "psychup",
+                "protect"
+              ]
+            },
+            {
+              "species": "Hariyama",
+              "level": 43,
+              "personality": 1527936,
+              "nature": "Hasty",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Thick Fat",
+              "ivs": {
+                "hp": 25,
+                "atk": 25,
+                "def": 25,
+                "spa": 25,
+                "spd": 25,
+                "spe": 25
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "focuspunch",
+                "rocktomb",
+                "rest",
+                "bellydrum"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "Medicham",
+              "level": 46,
+              "personality": 761472,
+              "nature": "Sassy",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Pure Power",
+              "ivs": {
+                "hp": 26,
+                "atk": 26,
+                "def": 26,
+                "spa": 26,
+                "spd": 26,
+                "spe": 26
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "psychic",
+                "firepunch",
+                "psychup",
+                "protect"
+              ]
+            },
+            {
+              "species": "Hariyama",
+              "level": 46,
+              "personality": 1527936,
+              "nature": "Hasty",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Thick Fat",
+              "ivs": {
+                "hp": 26,
+                "atk": 26,
+                "def": 26,
+                "spa": 26,
+                "spd": 26,
+                "spe": 26
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "focuspunch",
+                "rocktomb",
+                "rest",
+                "bellydrum"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "Medicham",
+              "level": 49,
+              "personality": 761472,
+              "nature": "Sassy",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Pure Power",
+              "ivs": {
+                "hp": 27,
+                "atk": 27,
+                "def": 27,
+                "spa": 27,
+                "spd": 27,
+                "spe": 27
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "psychic",
+                "firepunch",
+                "psychup",
+                "protect"
+              ]
+            },
+            {
+              "species": "Hariyama",
+              "level": 49,
+              "personality": 1527936,
+              "nature": "Hasty",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Thick Fat",
+              "ivs": {
+                "hp": 27,
+                "atk": 27,
+                "def": 27,
+                "spa": 27,
+                "spd": 27,
+                "spe": 27
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "focuspunch",
+                "rocktomb",
+                "rest",
+                "bellydrum"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "Medicham",
+              "level": 52,
+              "personality": 761472,
+              "nature": "Sassy",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Pure Power",
+              "ivs": {
+                "hp": 29,
+                "atk": 29,
+                "def": 29,
+                "spa": 29,
+                "spd": 29,
+                "spe": 29
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "psychic",
+                "firepunch",
+                "psychup",
+                "protect"
+              ]
+            },
+            {
+              "species": "Hariyama",
+              "level": 52,
+              "personality": 1527936,
+              "nature": "Hasty",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Thick Fat",
+              "ivs": {
+                "hp": 29,
+                "atk": 29,
+                "def": 29,
+                "spa": 29,
+                "spd": 29,
+                "spe": 29
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              },
+              "moveIds": [
+                "focuspunch",
+                "rocktomb",
+                "rest",
+                "bellydrum"
+              ]
+            }
+          ]
         ]
       }
     ],
@@ -1047,6 +2404,216 @@
               "spe": 0
             }
           }
+        ],
+        "tiers": [
+          [
+            {
+              "species": "Volbeat",
+              "level": 30,
+              "personality": 712832,
+              "nature": "Relaxed",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Illuminate",
+              "ivs": {
+                "hp": 1,
+                "atk": 1,
+                "def": 1,
+                "spa": 1,
+                "spd": 1,
+                "spe": 1
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            },
+            {
+              "species": "Illumise",
+              "level": 30,
+              "personality": 1479040,
+              "nature": "Modest",
+              "gender": "F",
+              "abilitySlot": 0,
+              "ability": "Oblivious",
+              "ivs": {
+                "hp": 1,
+                "atk": 1,
+                "def": 1,
+                "spa": 1,
+                "spd": 1,
+                "spe": 1
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            }
+          ],
+          [
+            {
+              "species": "Volbeat",
+              "level": 33,
+              "personality": 712832,
+              "nature": "Relaxed",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Illuminate",
+              "ivs": {
+                "hp": 2,
+                "atk": 2,
+                "def": 2,
+                "spa": 2,
+                "spd": 2,
+                "spe": 2
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            },
+            {
+              "species": "Illumise",
+              "level": 33,
+              "personality": 1479040,
+              "nature": "Modest",
+              "gender": "F",
+              "abilitySlot": 0,
+              "ability": "Oblivious",
+              "ivs": {
+                "hp": 2,
+                "atk": 2,
+                "def": 2,
+                "spa": 2,
+                "spd": 2,
+                "spe": 2
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            }
+          ],
+          [
+            {
+              "species": "Volbeat",
+              "level": 36,
+              "personality": 712832,
+              "nature": "Relaxed",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Illuminate",
+              "ivs": {
+                "hp": 3,
+                "atk": 3,
+                "def": 3,
+                "spa": 3,
+                "spd": 3,
+                "spe": 3
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            },
+            {
+              "species": "Illumise",
+              "level": 36,
+              "personality": 1479040,
+              "nature": "Modest",
+              "gender": "F",
+              "abilitySlot": 0,
+              "ability": "Oblivious",
+              "ivs": {
+                "hp": 3,
+                "atk": 3,
+                "def": 3,
+                "spa": 3,
+                "spd": 3,
+                "spe": 3
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            }
+          ],
+          [
+            {
+              "species": "Volbeat",
+              "level": 39,
+              "personality": 712832,
+              "nature": "Relaxed",
+              "gender": "M",
+              "abilitySlot": 0,
+              "ability": "Illuminate",
+              "ivs": {
+                "hp": 4,
+                "atk": 4,
+                "def": 4,
+                "spa": 4,
+                "spd": 4,
+                "spe": 4
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            },
+            {
+              "species": "Illumise",
+              "level": 39,
+              "personality": 1479040,
+              "nature": "Modest",
+              "gender": "F",
+              "abilitySlot": 0,
+              "ability": "Oblivious",
+              "ivs": {
+                "hp": 4,
+                "atk": 4,
+                "def": 4,
+                "spa": 4,
+                "spd": 4,
+                "spe": 4
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
+              }
+            }
+          ]
         ]
       }
     ]

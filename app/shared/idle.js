@@ -25,6 +25,7 @@ import { conditionNow, STATUS_MS, freezeCondition, releaseConditionHold, healWho
 import { explorationBlock } from "./region-progress.js";
 import { assertArea, encounterFor, tablesFor } from "./expeditions.js";
 import { rollFossil, snorlaxEncounter, SNORLAX_LEVEL } from "./fossils.js";
+import { wildMoves } from "./battle.js";
 import { randomTraits, abilityFor, awardEVs } from "./individuals.js";
 import {
   pools,
@@ -409,6 +410,7 @@ export function settleIdle(
       xp: 0,
       shiny: rollShiny(shinyChanceFor(chain, species), rand),
       ...randomTraits(species, rand),
+      moveIds: wildMoves(species, found.level),
     };
     const memberIds = Object.fromEntries(
       healthy.map((c, i) => [`Slot${i + 1}`, c.id]),

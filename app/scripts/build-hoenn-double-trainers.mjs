@@ -1,7 +1,7 @@
 // Emerald's double-battle trainers (the Twins, Young Couples and the like) with the places they wait, from the pinned
 // pokeemerald decomp, in the shape of Kanto's route trainers. Writes shared/data/hoenn-double-trainers.json.
-// Left out on purpose: the Match Call rematch tiers (_2 and up), Gabby and Ty (interviewers who roam by script), and
-// Lea and Jed (SS Tidal, which the game has no place for).
+// Each pair carries its Match Call rematch tiers (_2 and up) as `tiers`: the party it brings on the 2nd, 3rd... fight.
+// Left out on purpose: Lea and Jed (SS Tidal, which the game has no place for).
 // Usage: node scripts/build-hoenn-double-trainers.mjs   (run from the app folder)
 import { writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
@@ -24,7 +24,7 @@ const title = (s) => s.toLowerCase().replace(/(^|[ '\-.&])([a-z])/g, (_, a, b) =
 const PLACES = {
   AMY_AND_LIV_1: "hoenn-route-103", GINA_AND_MIA_1: "hoenn-route-104", LISA_AND_RAY: "hoenn-route-107", MEL_AND_PAUL: "hoenn-route-109",
   TORI_AND_TIA: "hoenn-route-113", TYRA_AND_IVY: "hoenn-route-114", ANNA_AND_MEG_1: "hoenn-route-117", KATE_AND_JOY: "hoenn-route-121",
-  MIU_AND_YUKI: "hoenn-route-123", LILA_AND_ROY_1: "hoenn-route-124", KIM_AND_IRIS: "hoenn-route-125", RELI_AND_IAN: "hoenn-route-131",
+  MIU_AND_YUKI: "hoenn-route-123", GABBY_AND_TY_1: "hoenn-route-111", LILA_AND_ROY_1: "hoenn-route-124", KIM_AND_IRIS: "hoenn-route-125", RELI_AND_IAN: "hoenn-route-131",
   DEZ_AND_LUKE: "hoenn-mt-pyre", JOHN_AND_JAY_1: "hoenn-meteor-falls", KIRA_AND_DAN_1: "hoenn-abandoned-ship",
 };
 function build(constant) {
@@ -76,6 +76,16 @@ function build(constant) {
   };
 }
 const areas = {};
-for (const [constant, area] of Object.entries(PLACES)) (areas[area] ??= []).push(build(constant));
+for (const [constant, area] of Object.entries(PLACES)) {
+  const entry = build(constant);
+  // The stronger parties later in the same family (AMY_AND_LIV_2, _3, ...), in order.
+  const base = constant.replace(/_1$/, "");
+  const tiers = [];
+  if (constant.endsWith("_1")) for (let n = 2; blocks.has(`${base}_${n}`); n++) tiers.push(build(`${base}_${n}`).party);
+  // Stronger fights only, easiest first (the numbering in the source is not always in order of strength).
+  const strength = (party) => party.reduce((n, m) => n + m.level, 0) / party.length;
+  const later = tiers.filter((t) => strength(t) > strength(entry.party)).sort((a, b) => strength(a) - strength(b));
+  (areas[area] ??= []).push(later.length ? { ...entry, tiers: later } : entry);
+}
 await writeFile("shared/data/hoenn-double-trainers.json", JSON.stringify({ provenance: { revision, note: "Emerald double-battle trainers (first tier only), built by scripts/build-hoenn-double-trainers.mjs" }, areas }, null, 2) + "\n");
 console.log(`${Object.values(areas).flat().length} double-battle trainers in ${Object.keys(areas).length} places`);

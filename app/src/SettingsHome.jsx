@@ -4,6 +4,7 @@ import { AppSelect } from "./ui";
 import { SettingSwitch } from "./game-preferences";
 import { BADGES } from "../shared/trainer-progress.js";
 import { STATUS_TEXT } from "./server-connection";
+import { stepsAvailable } from "./steps";
 
 const GROUPS = [
   {
@@ -12,6 +13,7 @@ const GROUPS = [
       ["battle-settings", "Battle Settings", "Battle speed, text, haptics, border", "battle", "#e4684f"],
       ["notification-settings", "Notifications", "Alerts for expeditions and quests", "bell", "#e9a23b"],
       ["online", "Online", "Server address and connection", "chat", "#4aa8e0"],
+      ["steps-settings", "Walk to hatch", "Let your steps help eggs hatch", "explore", "#34b8a8"],
     ],
   },
   {
@@ -100,7 +102,7 @@ export default function SettingsHome({
         <section key={g.title} className="settings-group">
           <h2 className="settings-group-title">{g.title}</h2>
           <div className="panel settings-list">
-            {g.rows.map(([id, title, sub, icon, tile]) => (
+            {g.rows.filter(([id]) => id !== "steps-settings" || stepsAvailable()).map(([id, title, sub, icon, tile]) => (
               <button key={id} className="settings-item" onClick={() => (id === "check-updates" ? onCheckUpdates?.() : onOpen(id))} disabled={id === "check-updates" && checkingUpdate}>
                 <span className="settings-tile" style={{ "--tile": tile }}>
                   <Icon name={icon} size={20} />

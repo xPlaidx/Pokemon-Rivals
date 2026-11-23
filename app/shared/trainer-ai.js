@@ -265,14 +265,16 @@ export function chooseSendOut(b, rand = (n) => b.random(n), from = null) {
 // Wonder Guard it cannot break, a teammate that absorbs the Fire, Water or Electric move that just hit, Natural Cure
 // curing sleep, then (unless it has a super-effective move or has raised its stats) a teammate that is immune to or
 // resists the last move that hit it and has a super-effective move against the attacker.
-export function shouldSwitch(b, rand = (n) => b.random(n)) {
-  const me = b.p2.active[0], foe = b.p1.active[0];
+// In a double battle `at` names the Pokémon that is thinking (`slot`) and the foe it weighs up (`target`), and `exclude` holds
+// the 0-based party positions its partner already chose to bring in this turn.
+export function shouldSwitch(b, rand = (n) => b.random(n), at = { slot: 0, target: 0 }, exclude = new Set()) {
+  const me = b.p2.active[at.slot], foe = b.p1.active[at.target];
   if (!me || !foe || me.fainted) return 0;
-  const request = b.p2.activeRequest?.active?.[0];
+  const request = b.p2.activeRequest?.active?.[at.slot];
   if (request?.trapped || me.volatiles?.partiallytrapped || me.volatiles?.ingrain) return 0;
   if (foe.ability === "shadowtag" || foe.ability === "arenatrap") return 0;
   if (foe.ability === "magnetpull" && typesOf(me).includes("Steel")) return 0;
-  const team = bench(b);
+  const team = bench(b).filter(({ i }) => !exclude.has(i));
   if (!team.length) return 0;
   const last = me.attackedBy?.at(-1);
   const lastMove = last ? b.dex.moves.get(last.move) : null;
@@ -333,9 +335,9 @@ const canCure = (mon, cure) => (cure === true ? !!mon.status || !!mon.volatiles?
 // item slot, Full Restore under a quarter of health, a healing item under a quarter or when the missing HP is more than
 // it restores, a cure for a status the Pokémon has, X items, Dire Hit and Guard Spec. only on the Pokémon's first turn.
 // Later slots are only used when few teammates are left (the cartridge saves them).
-export function shouldUseItem(b) {
+export function shouldUseItem(b, slot = 0) {
   const items = b.rivalsItems;
-  const me = b.p2.active[0];
+  const me = b.p2.active[slot];
   if (!items?.length || !me || me.fainted || me.hp <= 0) return -1;
   const alive = b.p2.pokemon.filter((m) => !m.fainted && m.hp > 0).length;
   const total = b.rivalsItemCount ?? items.length;
@@ -353,8 +355,9 @@ export function shouldUseItem(b) {
   return -1;
 }
 // Uses the item: its effect, a line in the battle log, the slot emptied, and the trainer's turn spent.
-export function useTrainerItem(b, index) {
-  const id = b.rivalsItems[index], it = BATTLE_ITEMS[id], me = b.p2.active[0];
+// `slot` is the Pokémon that used it; in a double battle the caller turns that slot's action into a pass (see chooseWithItems).
+export function useTrainerItem(b, index, slot = 0) {
+  const id = b.rivalsItems[index], it = BATTLE_ITEMS[id], me = b.p2.active[slot];
   b.rivalsItems[index] = null;
   b.add("message", `${b.p2.name} used ${it.name}!`);
   if (it.heal) {
@@ -368,6 +371,7 @@ export function useTrainerItem(b, index) {
   if (it.boost) b.boost({ [it.boost]: 1 }, me, me, { id, name: it.name, effectType: "Item" });
   if (it.crit) me.addVolatile("focusenergy");
   if (it.mist) b.p2.addSideCondition("mist", me);
+  if (b.gameType === "doubles") return; // the double-battle caller builds the whole turn
   b.p2.choice.actions = [{ choice: "pass" }];
   b.p2.choice.cantUndo = true;
   if (b.allChoicesDone()) b.commitChoices();
@@ -377,13 +381,21 @@ export function useTrainerItem(b, index) {
 // Emerald scores every move against every foe on the field for each of the trainer's Pokémon, then takes the best
 // (BattleAI_ChooseMoveOrAction_Doubles): the same scripts as in a single battle, aimed at one target at a time.
 const AIMED_AT_ONE = new Set(["normal", "any", "adjacentFoe"]);
-export function chooseDoublesActions(b, flags = 0, rand = (n) => b.random(n)) {
+// Plans the trainer's whole turn: for each Pokémon, Emerald's order of thought (switch out, use an item, otherwise the best move
+// against the best target). Returns the choice string and the slots whose turn went on an item.
+export function planDoublesTurn(b, flags = 0, rand = (n) => b.random(n)) {
   const request = b.p2.activeRequest;
   const foes = b.p1.active.map((m, i) => ({ m, i })).filter(({ m }) => m && !m.fainted && m.hp > 0);
-  const out = [];
+  const out = [], itemSlots = [], taken = new Set();
   for (let slot = 0; slot < (request?.active?.length || 0); slot++) {
     const me = b.p2.active[slot];
     if (!request.active[slot] || !me || me.fainted || me.hp <= 0 || !foes.length) { out.push("pass"); continue; }
+    if (flags) {
+      const swap = shouldSwitch(b, rand, { slot, target: foes[0].i }, taken);
+      if (swap) { taken.add(swap - 1); out.push(`switch ${swap}`); continue; }
+      const item = shouldUseItem(b, slot);
+      if (item >= 0) { useTrainerItem(b, item, slot); itemSlots.push({ slot }); out.push("pass"); continue; }
+    }
     let best = [], top = -1;
     for (const { i } of foes) {
       const scored = scoreMoves(b, flags, rand, { slot, target: i });
@@ -396,8 +408,9 @@ export function chooseDoublesActions(b, flags = 0, rand = (n) => b.random(n)) {
     const pick = best[rand(best.length)];
     out.push(AIMED_AT_ONE.has(pick.move.target) ? `move ${pick.index} ${pick.target}` : `move ${pick.index}`);
   }
-  return out.join(", ");
+  return { choice: out.join(", "), itemSlots };
 }
+export const chooseDoublesActions = (b, flags = 0, rand = (n) => b.random(n)) => planDoublesTurn(b, flags, rand).choice;
 // A replacement for each slot that must be refilled, no two the same.
 export function chooseDoublesSendOuts(b, rand = (n) => b.random(n)) {
   const needed = b.p2.activeRequest?.forceSwitch || [];

@@ -1,6 +1,15 @@
+## Version 1.4.0 (241 Beta, 242 Main) · November 23, 2026
+
+- Walk to hatch now reads your steps from Apple Health, so a watch or fitness tracker that syncs to Health counts too (the phone’s own counter is the fallback). After updating you are asked once whether to turn it on, and iOS asks to allow Health access. Settings has a Walk to hatch row to turn it on or off later. Only your step count is read, and it stays on your phone.
+- Double battles are finished: you can use the Bag in a double battle (an item takes one Pokémon’s turn while the other still acts), and double-battle trainers now switch Pokémon and use their items like Emerald’s trainers.
+- Hoenn’s double-battle pairs bring a stronger party each time you beat them again (Amy & Liv, Anna & Meg, Lila & Roy, John & Jay, Kira & Dan and Gina & Mia have later tiers), and Gabby & Ty wait on Route 111.
+- Wild Pokémon no longer know Perish Song, and neither does one you catch from the wild. Pokémon you already own are unchanged.
+
+Main and Beta are both Version 1.4.0; Main also receives everything from Beta 1.3.8 and 1.3.9. Online accounts need the matching server update for double-battle Bag items, the steps route, cosmetics, Gather, Nature Mints, Bottle Caps and wild moves. This build adds the Apple Health entitlement and usage text.
+
 ## Version 1.3.9 (240) · Beta · November 23, 2026
 
-- Walk to hatch: on the iPhone, turn it on from the Eggs screen and every 1,000 steps you walk with an egg in an incubator saves it an hour of hatching, up to 20,000 steps a day. It asks for Motion & Fitness access, only the step count is used, and it stays on your phone.
+- Walk to hatch: on the iPhone, every 1,000 steps you walk with an egg in an incubator saves it an hour of hatching, up to 20,000 steps a day. You are asked once whether to turn it on (see Version 1.4.0), and only the step count is used.
 - Guest is now called Local everywhere in the app: the sign-in tab, the Settings and Trainer ID account type, backups and messages. Existing Guest saves keep working, and the default trainer name “Guest” becomes “Local”.
 - The Trainer ID is cleaner: your badges sit under Trainer Lv. and swipe sideways by region, Upcoming unlocks and Permanent upgrades collapse, Customize is at the bottom below Timeline, and the trainer pictures moved into Customize (a Pictures tab). The header is aligned.
 - The Safari Zone start card is clearer: the steps, balls and ticket cost are tiles in one row, with a short description of the run, its four areas, the Warden’s research and the hidden finds.

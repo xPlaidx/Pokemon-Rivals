@@ -128,3 +128,75 @@ test("a Guest can fight a Hoenn double-battle trainer end to end", () => {
   }
   assert.ok(view.ended, "the battle finished");
 });
+
+import { splitItemChoice } from "../shared/doubles-items.js";
+test("a Bag item spends one Pokémon's turn in a double battle while the other still acts", () => {
+  assert.deepEqual(splitItemChoice("item potion g1, move 1 2"), { engine: "pass, move 1 2", items: [{ slot: 0, item: "potion", id: "g1" }] });
+  assert.equal(validBattleChoice("item potion g1, move 1 2", true), true);
+  assert.equal(validBattleChoice("item potion g1", false), false, "items stay out of single-battle choices");
+  assert.equal(validBattleChoice("item potion g1; x, move 1", true), false);
+  const m = new Map(), storage = { getItem: (k) => m.get(k) || null, setItem: (k, v) => m.set(k, v) };
+  const client = createGuestClient(storage);
+  client.start("Bulbasaur");
+  const save = JSON.parse(m.get(GUEST_KEY));
+  const base = save.player.party[0];
+  save.player.regionsOpen = ["johto", "hoenn"];
+  save.player.regionChampions = ["johto"];
+  save.player.trainerBattles = { version: 1, trainers: {}, rival: { done: ["champion"], last: 0 } };
+  save.player.trainer = { xp: 10_000_000 };
+  save.player.tickets = 5;
+  save.player.items = { potion: 3 };
+  save.player.party = [0, 1, 2].map((i) => ({ ...structuredClone(base), id: "g" + i, level: 12 }));
+  save.player.teamIds = ["g0", "g1", "g2"];
+  m.set(GUEST_KEY, JSON.stringify(save));
+  let view = client.api("trainer/battle", { id: "hoenn-amy_and_liv_1" }).battle;
+  // A full-health Pokémon cannot use a Potion, and nothing is spent.
+  assert.throws(() => client.api("move", { choice: "item potion g0, move 1 1" }), /full HP/);
+  assert.equal(client.api("me").items.potion, 3);
+  // Play until one of ours is hurt, then heal it with a Potion while the other attacks.
+  let healed = false;
+  for (let turn = 0; turn < 20 && !view.ended; turn++) {
+    const hurt = view.party.find((c, i) => !c.fainted && c.hp < c.maxhp && view.request?.side?.pokemon?.[i]);
+    if (hurt) {
+      const slot = view.request.active.length > 1 ? 0 : 0;
+      const before = client.api("me").items.potion;
+      const other = view.request.side.pokemon[1] && !/fnt/.test(view.request.side.pokemon[1].condition) ? "move 1 1" : "pass";
+      view = client.api("move", { choice: `item potion ${hurt.id}, ${other}` }).battle;
+      assert.equal(client.api("me").items.potion, before - 1, "the Potion was spent");
+      healed = true;
+      break;
+    }
+    const foe = Math.max(0, view.opponentActive.findIndex((f) => f && !f.fainted)) + 1;
+    view = client.api("move", { choice: `move 1 ${foe}, move 1 ${foe}` }).battle;
+  }
+  assert.ok(healed, "one of ours was hurt and healed within 20 turns");
+});
+
+test("a double-battle trainer with a healing item uses it on a hurt Pokémon while the other one acts", () => {
+  const b = new Battle({ formatid: "gen3doublescustomgame" });
+  b.setPlayer("p1", { name: "Ann", team: [mon("Pikachu", "a1"), mon("Rattata", "a2")] });
+  b.setPlayer("p2", { name: "Twins", team: [mon("Plusle", "b1"), mon("Minun", "b2"), mon("Spinda", "b3")] });
+  b.rivalsAI = AI.CHECK_BAD_MOVE | AI.TRY_TO_FAINT | AI.CHECK_VIABILITY;
+  b.rivalsItems = ["hyperpotion"];
+  b.rivalsItemCount = 1;
+  b.p2.active[0].hp = 5; // nearly out
+  assert.ok(b.p1.choose("move 1 1, move 1 2"));
+  advanceAI(b);
+  const used = b.log.some((l) => /used Hyper Potion/.test(l));
+  const switched = b.log.some((l) => l.startsWith("|switch|p2a") && /Spinda/.test(l));
+  assert.ok(used || switched, "the trainer either healed or swapped the hurt Pokémon out");
+  assert.equal(b.turn >= 2, true, "the turn resolved with the other Pokémon still acting");
+});
+
+import { partyFor } from "../shared/trainers.js";
+test("a double-battle pair brings a stronger Match Call party each time you beat it, and Gabby & Ty wait on Route 111", () => {
+  const def = trainerDef("hoenn-amy_and_liv_1");
+  const levels = (wins) => partyFor({ trainer: { xp: 0 }, trainerBattles: { version: 1, trainers: { [def.id]: { wins } }, rival: { done: [], last: 0 } } }, def, wins > 0).map((m) => m.level);
+  assert.deepEqual(levels(0), [15, 15], "the first fight");
+  assert.deepEqual(levels(1), [27, 27]);
+  assert.deepEqual(levels(2), [30, 30]);
+  assert.deepEqual(levels(5), [36, 36]);
+  assert.deepEqual(levels(9), [36, 36], "the strongest party is the last");
+  assert.ok(trainersAt("hoenn-route-111").some((t) => t.name === "Gabby & Ty" && t.double));
+  assert.equal(trainersAt("hoenn-route-107")[0].tiers, undefined, "pairs with no later tiers keep their one party (and the usual level bonus)");
+});

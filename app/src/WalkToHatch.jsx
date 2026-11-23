@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { DAILY_STEP_CAP, STEPS_PER_HOUR } from "../shared/egg-steps.js";
-import { disableSteps, enableSteps, stepsAvailable, stepsEnabled } from "./steps";
+import { disableSteps, enableSteps, markStepsAsked, stepsAvailable, stepsEnabled } from "./steps";
 
-// The "walk to hatch" card on the Eggs screen. Hidden outside the iPhone app, where there is no step counter.
+// Settings > Walk to hatch: the way back to the one-time steps question. Hidden outside the iPhone app, where there is no step counter.
 export default function WalkToHatch({ player: p }) {
   const [on, setOn] = useState(stepsEnabled);
   const [busy, setBusy] = useState(false);
@@ -13,6 +13,7 @@ export default function WalkToHatch({ player: p }) {
   const hours = Math.round(((steps.savedMs || 0) / 3600000) * 10) / 10;
   async function toggle() {
     setMessage("");
+    markStepsAsked(); // choosing here settles the one-time question too
     if (on) {
       disableSteps();
       setOn(false);
@@ -34,7 +35,7 @@ export default function WalkToHatch({ player: p }) {
         <strong>Walk to hatch</strong>
         <p className="muted small">
           Every {STEPS_PER_HOUR.toLocaleString()} steps you walk with an egg in an incubator saves it an hour of hatching, up to{" "}
-          {DAILY_STEP_CAP.toLocaleString()} steps a day. Only your step count is used, and it stays on your phone.
+          {DAILY_STEP_CAP.toLocaleString()} steps a day. Steps come from Apple Health, so a watch or tracker that syncs to Health counts too. Only your step count is read, and it stays on your phone.
         </p>
         {on && (
           <p className="small" role="status">

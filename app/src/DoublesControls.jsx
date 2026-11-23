@@ -1,5 +1,6 @@
 // The command panel for a double battle: pick an action for each of your two Pokémon in turn, then send both at once.
 import React, { useEffect, useMemo, useState } from "react";
+import { ITEMS, battleUsable } from "../shared/items.js";
 
 // Moves aimed at one chosen Pokémon. "normal" and "any" may hit a foe or an ally; the others are narrower.
 const AIMED = new Set(["normal", "any", "adjacentFoe", "adjacentAlly", "adjacentAllyOrSelf"]);
@@ -19,7 +20,7 @@ export function targetChoices(kind, slot, foes, mine) {
   return out;
 }
 
-export default function DoublesControls({ battle, busy, presenting, error, waitingFor, onChoose, onForfeit, onDone }) {
+export default function DoublesControls({ battle, busy, presenting, error, waitingFor, onChoose, onForfeit, onDone, items = {} }) {
   const request = battle.request;
   const mine = battle.selfActive || [];
   const foes = battle.opponentActive || [];
@@ -29,12 +30,14 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
   );
   const [picks, setPicks] = useState([]); // the actions chosen so far, one per slot that needs a decision
   const [pending, setPending] = useState(null); // a move waiting for its target
-  const [mode, setMode] = useState("moves"); // "moves" | "switch"
+  const [mode, setMode] = useState("moves"); // "moves" | "switch" | "bag" | "bagtarget"
+  const [bagItem, setBagItem] = useState(null);
   const key = `${battle.turn}:${JSON.stringify(request?.forceSwitch || null)}`;
   useEffect(() => {
     setPicks([]);
     setPending(null);
     setMode("moves");
+    setBagItem(null);
   }, [key]);
 
   if (battle.ended) {
@@ -70,6 +73,7 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
       setPicks(next);
       setPending(null);
       setMode("moves");
+      setBagItem(null);
     }
   };
   if (slot === undefined) {
@@ -82,7 +86,8 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
   }
   const back = () => {
     if (pending) return setPending(null);
-    if (mode === "switch") return setMode("moves");
+    if (mode === "bagtarget") return setMode("bag");
+    if (mode === "bag" || mode === "switch") return setMode("moves");
     setPicks((p) => p.slice(0, -1));
   };
   const who = mine[slot];
@@ -104,6 +109,35 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
         {forced && choices.length === 0 && (
           <button type="button" className="btn secondary" disabled={disabled} onClick={() => advance("pass")}>Continue</button>
         )}
+      </div>
+    );
+  } else if (mode === "bag") {
+    title = `Use which item with ${nameOf(who)}'s turn?`;
+    const usable = Object.keys(items).filter((id) => items[id] > 0 && battleUsable(id));
+    body = (
+      <div className="move-grid battle-switch-list">
+        {usable.length === 0 && <p className="muted">You have no items you can use in battle.</p>}
+        {usable.map((id) => (
+          <button key={id} type="button" className="btn secondary" disabled={disabled} onClick={() => { setBagItem(id); setMode("bagtarget"); }}>
+            <span>{ITEMS[id]?.name || id}</span>
+            <small>×{items[id]}</small>
+          </button>
+        ))}
+      </div>
+    );
+  } else if (mode === "bagtarget") {
+    title = `Use ${ITEMS[bagItem]?.name || "the item"} on…`;
+    body = (
+      <div className="move-grid battle-switch-list">
+        {(request.side?.pokemon || []).map((c, i) => {
+          const id = battle.party?.[i]?.id;
+          return (
+            <button key={c.ident} type="button" className="btn secondary switch-row" disabled={disabled || isFainted(c) || !id} onClick={() => advance(`item ${bagItem} ${id}`)}>
+              <span>{c.details?.split(",")[0] || c.ident}</span>
+              <small>{String(c.condition).split(" ")[0]}</small>
+            </button>
+          );
+        })}
       </div>
     );
   } else if (pending) {
@@ -143,6 +177,9 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
         <button type="button" className="btn secondary" disabled={disabled || bench.length === usedSwitches.size} onClick={() => setMode("switch")}>
           Switch
         </button>
+        <button type="button" className="btn secondary" disabled={disabled} onClick={() => setMode("bag")}>
+          Bag
+        </button>
       </div>
     );
   }
@@ -152,7 +189,7 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
       {error && <p className="battle-action-error" role="alert">{error}</p>}
       {body}
       <div className="button-row">
-        {(picks.length > 0 || pending || mode === "switch") && !forced && (
+        {(picks.length > 0 || pending || mode !== "moves") && !forced && (
           <button type="button" className="btn ghost" disabled={disabled} onClick={back}>Back</button>
         )}
         <button type="button" className="btn ghost danger" disabled={busy} onClick={onForfeit}>Forfeit</button>

@@ -5,6 +5,7 @@ import { recordItemUse } from "./item-usage.js";
 // This is kept apart from the regular Shiny Chain on purpose: nothing here breaks or builds a chain, because
 // leaving or losing an encounter is part of managing a Safari budget.
 import { areaFor } from "./expeditions.js";
+import { banWildMoves } from "./battle.js";
 import { stampRegion } from "./caught-region.js";
 import { speciesData } from "./game-data.js";
 import { registerDex, assertAreaUnlocked } from "./trainer-progress.js";
@@ -276,7 +277,7 @@ export function safariSearch(p, { area, mode }, { creature, randomInt }) {
   // A Pokémon. In the grass, sometimes it is the rustling kind that favours rare species.
   const rustle = mode === "grass" && randomInt(100) >= 100 - SAFARI_RUSTLE_PERCENT;
   const pick = rustle ? draw(area, mode, randomInt, true) : found;
-  const mon = creature(pick.species, pick.level, safariShinyChance(p));
+  const mon = banWildMoves(creature(pick.species, pick.level, safariShinyChance(p)));
   mon.area = SAFARI_AREA_ID;
   mon.method = SAFARI_MODES[mode].method;
   mon.safari = true;

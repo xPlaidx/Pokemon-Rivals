@@ -1,4 +1,6 @@
-import { syncSteps } from "./steps";
+import WalkToHatch from "./WalkToHatch";
+import StepsPrompt from "./StepsPrompt";
+import { syncSteps, stepsAsked, stepsAvailable } from "./steps";
 import CosmeticsShop from "./CosmeticsShop";
 import DoublesStage from "./DoublesStage";
 import DoublesControls from "./DoublesControls";
@@ -1470,6 +1472,7 @@ function App() {
     "whats-new",
     "test-tools",
     "online",
+    "steps-settings",
   ];
   function openSettings() {
     if (!SETTINGS_PAGES.includes(page)) setSettingsBack(page);
@@ -2212,6 +2215,7 @@ function App() {
   // Tapping Battle opens a popup: Party or Rental, then which 3 Pokémon to bring. `setup` says what it is for.
   const [setup, setSetup] = useState(null);
   const [cosmeticsOpen, setCosmeticsOpen] = useState(false);
+  const [stepsAskOpen, setStepsAskOpen] = useState(() => stepsAvailable() && !stepsAsked());
   // Walk to hatch: hand the steps counted since last time to the game when the app opens or returns to the front, and every
   // few minutes while it is open.
   const stepTrainer = p?.trainerId;
@@ -2401,7 +2405,7 @@ function App() {
         ? settingsBack === "battle"
           ? "battle"
           : "account"
-        : ["app-theme", "notification-settings", "backup", "feedback", "whats-new", "test-tools", "online"].includes(page)
+        : ["app-theme", "notification-settings", "backup", "feedback", "whats-new", "test-tools", "online", "steps-settings"].includes(page)
           ? "account"
           : // Pages opened from Home always go back to Home, even when they
             // were reached from another tab (the ticket pill, a notification).
@@ -3806,6 +3810,7 @@ function App() {
                                 error={battleActionError}
                                 waitingFor={currentRoom && (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host)}
                                 onChoose={move}
+                                items={p.items}
                                 onForfeit={() => setConfirm(friendBattle ? "Forfeit this battle? Your friend will win." : "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle.")}
                                 onDone={() => setPage(friendBattle ? "friends" : "explore")}
                               />
@@ -4681,6 +4686,15 @@ function App() {
                   <OnlineSettings signedIn={!!token && !guest} />
                 </>
               )}
+              {page === "steps-settings" && (
+                <>
+                  <header className="subpage-heading">
+                    <BackButton label="Back to Settings" onClick={() => goBack("account")} />
+                    <h1 className="page-title">Walk to hatch</h1>
+                  </header>
+                  <WalkToHatch player={p} />
+                </>
+              )}
               {page === "whats-new" && (
                 <>
                   <header className="subpage-heading">
@@ -5287,6 +5301,9 @@ function App() {
         />
       )}
       <UpdatePrompt prompt={appUpdate.prompt} onView={appUpdate.view} onLater={appUpdate.later} />
+      {p && stepsAskOpen && !whatsNewUnseen && !changedOpen && !encounterBlock && !p.encounter && !(activeBattle && !activeBattle.ended) && (
+        <StepsPrompt trainerId={p.trainerId} onDone={() => setStepsAskOpen(false)} />
+      )}
       {p && (
         <WhatsChanged
           key={`changed:${p.name}`}

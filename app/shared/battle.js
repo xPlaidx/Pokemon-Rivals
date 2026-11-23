@@ -1,7 +1,8 @@
 // Shared battle rules and presentation; online authority remains on the server.
 import { speciesData } from "./game-data.js";
+import { chooseWithItems } from "./doubles-items.js";
 import {
-  chooseDoublesActions,
+  planDoublesTurn,
   chooseDoublesSendOuts,
   chooseMove,
   chooseSendOut,
@@ -10,15 +11,26 @@ import {
   useTrainerItem,
 } from "./trainer-ai.js";
 // Initial/caught moves: the last four distinct Emerald level-up moves at this level.
-export function movesFor(species, level = 5) {
+// `exclude` lists moves to skip, so the next most recent move takes their place.
+export function movesFor(species, level = 5, exclude = []) {
   const record = speciesData(species);
   if (!record) throw new Error(`Unsupported Pokémon: ${species}`);
   const learned = [];
   for (const entry of record.levelUp) {
     if (entry.level > Math.min(100, level)) continue;
+    if (exclude.includes(entry.move)) continue;
     if (!learned.includes(entry.move)) learned.push(entry.move);
   }
   return learned.slice(-4);
+}
+// Moves a wild Pokémon never knows (so none is ever caught with them either).
+export const WILD_BANNED_MOVES = ["perishsong"];
+export const wildMoves = (species, level) => movesFor(species, level, WILD_BANNED_MOVES);
+// Gives a wild Pokémon its moves without the banned ones, keeping any moves it already has.
+export function banWildMoves(c) {
+  if (!c) return c;
+  c.moveIds = c.moveIds ? c.moveIds.filter((m) => !WILD_BANNED_MOVES.includes(m)) : wildMoves(c.species, c.level);
+  return c;
 }
 
 // Rivals has no PP Ups: the simulator otherwise grants three to every move.
@@ -290,11 +302,11 @@ function advanceDoublesAI(b) {
   for (let step = 0; step < 8; step++) {
     if (b.ended || !b.p2.activeRequest) return;
     const r = b.p2.activeRequest;
-    let choice = null;
+    let choice = null, itemSlots = [];
     if (r.forceSwitch) choice = chooseDoublesSendOuts(b);
-    else if (r.active) choice = chooseDoublesActions(b, b.rivalsAI || 0);
+    else if (r.active) ({ choice, itemSlots } = planDoublesTurn(b, b.rivalsAI || 0));
     else return;
-    if (!choice || !b.choose("p2", choice)) return;
+    if (!choice || !chooseWithItems(b, "p2", choice, itemSlots)) return;
     if (!b.p2.activeRequest?.forceSwitch) return;
   }
 }
