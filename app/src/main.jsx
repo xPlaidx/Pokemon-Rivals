@@ -1,5 +1,6 @@
 import FamilyCandy from "./FamilyCandy";
 import { PokemonCandy } from "./OakResearch";
+import { pendingThanks } from "../shared/thanks-gift.js";
 import { candyCount, candyFamily } from "../shared/oak-research.js";
 import EggMark from "./EggMark";
 import { healingNotice } from "../shared/party-healing.js";
@@ -852,6 +853,21 @@ function App() {
       },
     ]);
   }
+  // "Thanks for playing!": a gift the server or Guest save added after an update is shown once, then marked seen.
+  useEffect(() => {
+    const gift = p && !p.simulated ? pendingThanks(p) : null;
+    if (!gift || p.encounter || (activeBattle && !activeBattle.ended) || rewards.some((r) => r.thanksId === gift.id)) return;
+    setRewards((q) => [
+      ...q,
+      {
+        thanksId: gift.id,
+        title: gift.title,
+        details: [gift.text, `+${gift.tickets} Tickets`, `+${gift.research.toLocaleString("en-US")} Research points`],
+        groups: { xp: [], capped: [], items: Object.entries(gift.items).map(([id, amount]) => ({ id, name: ITEMS[id]?.name || id, amount })) },
+        sprites: null,
+      },
+    ]);
+  }, [p?.thanksGifts, p?.encounter, activeBattle?.ended]);
   useEffect(() => {
     const previous = previousResearchPlayer.current;
     previousResearchPlayer.current = p;
@@ -4999,7 +5015,11 @@ function App() {
         <RewardPopup
           key={rewards[0].title}
           reward={rewards[0]}
-          onClose={() => setRewards((q) => q.slice(1))}
+          onClose={() => {
+            const thanksId = rewards[0].thanksId;
+            setRewards((q) => q.slice(1));
+            if (thanksId) api("thanks/seen", { id: thanksId }).then(setP).catch(() => {});
+          }}
         />
       )}
       {setup && p && (

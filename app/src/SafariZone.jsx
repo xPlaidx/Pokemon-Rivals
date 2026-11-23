@@ -82,7 +82,8 @@ function RunHome({ p, run, busy, onStep }) {
     [mode, setMode] = useState(run.mode || "grass");
   const info = SAFARI_AREAS.find((a) => a.id === area);
   const finds = safariFinds(area, mode);
-  const seen = seenSet(p);
+  const seen = seenSet(p),
+    caught = new Set(p.pokedex?.caught || []);
   const rareHere = finds.filter((f) => f.rarity === "rare");
   const travel = run.report.searches > 0 && run.area !== area ? SAFARI_TRAVEL : 0,
     cost = 1 + travel;
@@ -106,17 +107,25 @@ function RunHome({ p, run, busy, onStep }) {
         </div>
         <p className="muted safari-note">{mode === "fishing" ? "Water is the same in every area: the place for Dratini and Dragonair." : info.note}</p>
         <div className="safari-run-controls">
-          <p className="safari-log" role="status">{run.log}</p>
           <button type="button" className="btn primary safari-search" disabled={busy || run.searches < cost} onClick={() => onStep("search", { area, mode })}>
-            <Icon name="explore" size={18} /> {SAFARI_MODES[mode].verb} · {cost} {cost > 1 ? "steps" : "step"} · {run.searches} left
+            <span className="safari-search-label"><Icon name="explore" size={20} /> {SAFARI_MODES[mode].verb}</span>
+            <span className="safari-search-cost">{cost} {cost > 1 ? "steps" : "step"}</span>
           </button>
+          <p className="safari-log" role="status">{run.log}</p>
           {travel > 0 && <p className="small muted safari-travel">Going to {info.name} costs {SAFARI_TRAVEL} extra step.{run.searches < cost ? " Not enough steps left: stay in the current area for the last one." : ""}</p>}
         </div>
         <ul className="safari-finds" aria-label="What might be here">
           {finds.map((f) => {
-            const known = seen.has(speciesData(f.species)?.id);
+            const id = speciesData(f.species)?.id,
+              known = seen.has(id),
+              owned = caught.has(id);
             return (
-              <li key={f.species} className={`rarity-${f.rarity}`}>
+              <li key={f.species} className={`rarity-${f.rarity}${owned ? " is-owned" : ""}`}>
+                {owned && (
+                  <span className="safari-caught" role="img" aria-label="Already caught" title="Already caught">
+                    <Icon name="ball" size={14} />
+                  </span>
+                )}
                 <Pic species={f.species} known={known} size={48} />
                 <strong>{known ? nameOf(f.species) : "???"}</strong>
                 <small>{RARITY[f.rarity]}</small>

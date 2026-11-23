@@ -1,4 +1,4 @@
-import { TICKET_UPGRADES, ticketQuest, ticketCapacity } from "./ticket-capacity.js";
+import { TICKET_UPGRADES, ticketQuest, ticketCapacity, ticketDaily } from "./ticket-capacity.js";
 import { ensureTrainer, trainerLevel, assertAreaUnlocked } from "./trainer-progress.js";
 import { ensureAreaQuests, ROD_QUESTS, fishingReady, rodEarned, EEVEE_QUEST } from "./area-quests.js";
 import { claimGift } from "./gifts.js";
@@ -15,10 +15,12 @@ export function claimAreaQuest(p, id, createPokemon, now = Date.now()) {
   if (ticket) {
     if (q.claimed[id]) throw Error("You already received this quest reward.");
     const quest = ticketQuest(draft);
-    if (quest?.id !== id || !quest.ready) throw Error("Complete the current ticket-capacity research first.");
-    const before = ticketCapacity(draft);
+    if (quest?.id !== id || !quest.ready) throw Error("Complete the current ticket research first.");
+    const before = ticket.kind === "capacity" ? ticketCapacity(draft) : ticketDaily(draft);
     q.claimed[id] = { at: now };
     Object.assign(p, draft);
+    if (ticket.kind === "daily")
+      return { pokemon: null, title: "Daily tickets increased", lines: [`Daily tickets ${before} → ${ticketDaily(p)}.`, `You now earn ${ticketDaily(p)} tickets every day.`] };
     return { pokemon: null, title: "Ticket pouch expanded", lines: [`Ticket capacity ${before} → ${ticketCapacity(p)}.`, "You can now save 5 more tickets."] };
   }
   const area = rod?.area || "celadon-city";

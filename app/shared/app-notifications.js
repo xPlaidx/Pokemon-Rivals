@@ -1,4 +1,4 @@
-import { ticketCapacity } from "./ticket-capacity.js";
+import { ticketCapacity, ticketDaily } from "./ticket-capacity.js";
 import { partyRecovery } from "./party-healing.js";
 // iPhone notifications. Nothing runs in the background: the app works out what
 // should be delivered and hands the phone a list of local notifications to
@@ -104,7 +104,7 @@ export function planNotifications(p, prefsIn, now = Date.now(), offsetMin = -new
     }
   }
   if (prefs.appTickets && !p.simulated && (p.tickets ?? ticketCapacity(p)) < ticketCapacity(p)) {
-    const days = Math.ceil((ticketCapacity(p) - p.tickets) / 2);
+    const days = Math.ceil((ticketCapacity(p) - p.tickets) / ticketDaily(p));
     add(
       "tickets", "tickets", 3, nextUtcMidnight(now) + (days - 1) * DAY,
       "Tickets are full",

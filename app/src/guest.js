@@ -2,6 +2,7 @@ import { battleChoiceError } from "../shared/battle-choice.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
 import { FRIEND_BATTLE_LEVEL, friendBattleSet } from "../shared/friend-battle.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
+import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/thanks-gift.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
 import { claimGift } from "../shared/gifts.js";
@@ -158,6 +159,7 @@ function toSet(c) {
   };
 }
 function details(p) {
+  grantThanksGifts(p);
   ensureItems(p);
   ensureOakRequests(p);
   ensureEggs(p);
@@ -278,6 +280,7 @@ export function createGuestClient(
       friends: [],
       rewards: [],
     };
+    skipThanksGifts(p);
     refillSimulated(p);
     write({ version: 1, player: p, battle: null });
     return details(p);
@@ -286,6 +289,7 @@ export function createGuestClient(
     const data = read();
     if (!data) throw Error("Start your guest adventure first.");
     const p = refresh(data.player);
+    grantThanksGifts(p);
     let entry = null;
     let recoveryNotice = data.notice;
     function begin(kind, opponent) {
@@ -466,6 +470,7 @@ export function createGuestClient(
           "pokemon/release",
   "oak/release",
   "pokemon/candy",
+  "thanks/seen",
         ].includes(path)
       ) {
         if (p.encounter || (entry && !entry.battle.ended))
@@ -506,6 +511,7 @@ export function createGuestClient(
         else if (path === "pokemon/release") releaseWithCandies(p, body.ids);
         else if (path === "oak/release") releaseForResearch(p, body.ids); // older clients still call this route
         else if (path === "pokemon/candy") usePokemonCandy(p, body);
+        else if (path === "thanks/seen") markThanksSeen(p, body.id);
         else if (path === "pokemon/evolution-seen")
           p.evolutionEvents = (p.evolutionEvents || []).filter(
             (event) => event.eventId !== body.eventId,

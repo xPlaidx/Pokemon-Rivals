@@ -243,6 +243,7 @@ export function longerWeeklyGoal(goal, stats) {
     text: "Finish 3 successful wild encounters on routes, 3 in cities/towns, and 3 in landmarks." };
   return { ...goal, target, text: texts[goal.id] || goal.text };
 }
+const CAPPED_AT_TRIPLE = new Set(["typefocus", "survey", "idlehaul"]);
 export function demandingWeeklyGoal(goal, stats, level) {
   const targets = { explore: Math.min(32, 8 + Math.floor(level / 3)), daily: 20,
     types: Math.min(15, 8 + Math.floor(level / 5)), collector: Math.min(40, 12 + Math.floor(level / 2)),
@@ -251,7 +252,8 @@ export function demandingWeeklyGoal(goal, stats, level) {
   if (goal.id === "terrain") return { ...goal, target: 24,
     value: ["route", "settlement", "landmark"].reduce((n, k) => n + Math.min(8, stats.terrainClears?.[k] || 0), 0),
     text: "Finish 8 successful wild encounters on routes, 8 in cities/towns, and 8 in landmarks." };
-  const target = Math.max(goal.target * 3, targets[goal.id] || goal.target);
+  // These three get exactly 3x the previous (V2) weekly target: their level-scaled floors made them 5-8x harder for 2x the pay.
+  const target = CAPPED_AT_TRIPLE.has(goal.id) ? longerWeeklyGoal(goal, stats).target * 3 : Math.max(goal.target * 3, targets[goal.id] || goal.target);
   const text = { explore: `Successfully explore ${target} different locations.`, daily: `Claim ${target} daily assignments.`,
     types: `Catch wild Pokémon covering ${target} different types.`, collector: `Catch ${target} different species.`,
     typefocus: `Catch ${target} Pokémon that share a type.`, idlehaul: `Catch ${target} Pokémon through idle expeditions.`,

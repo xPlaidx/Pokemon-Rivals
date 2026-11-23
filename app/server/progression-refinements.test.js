@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setup} from './test-support/hoenn-journey.js';
 import {GUEST_KEY,createGuestClient} from '../src/guest.js';
-import {ticketCapacity,ticketQuest,recordTicketExpedition,TICKET_UPGRADES} from '../shared/ticket-capacity.js';
+import {ticketCapacity,ticketDaily,ticketQuest,recordTicketExpedition,TICKET_UPGRADES} from '../shared/ticket-capacity.js';
 import {claimAreaQuest} from '../shared/area-quest-rewards.js';
 import {recordAreaIdle} from '../shared/area-quests.js';
 import {refresh} from '../shared/economy.js';
@@ -20,20 +20,20 @@ import {encounterFor,areasOf} from '../shared/expeditions.js';
 import {readyLongTermGoals} from '../src/quest-ready.js';
 const player=()=>JSON.parse(setup().store.getItem(GUEST_KEY)).player;
 const now=Date.UTC(2026,10,23,12);
-test('Oak ticket stages require full unique expeditions, claim in order and stop at 25',()=>{
+test('Oak ticket stages require full unique expeditions, claim in order and stop at 25 capacity and 5 daily',()=>{
  const p=player();p.areaQuests={version:2,claimed:{},catches:[],baitCatches:[],superCatches:[],legacyRods:[]};delete p.encounter;p.gymRun=null;p.leagueRun=null;
  assert.equal(ticketCapacity(p),10);assert.equal(ticketQuest(p).target,15);
  for(const flags of [{fullTime:false,encounters:4},{fullTime:true,encounters:0}])recordTicketExpedition(p,{id:'bad'},flags);
  assert.equal(p.areaQuests.ticketRuns,undefined);
  assert.throws(()=>claimAreaQuest(p,'ticket-capacity-2',()=>{}),/current/);
  const stock=p.tickets;
- for(let i=1;i<=60;i++) {
+ for(let i=1;i<=75;i++) {
    recordAreaIdle(p,{id:`run-${i}`,region:'route-1'},{fullTime:true,encounters:1});
    recordAreaIdle(p,{id:`run-${i}`,region:'route-1'},{fullTime:true,encounters:1});
    const step=TICKET_UPGRADES.find(q=>q.target===i);
-   if(step){ assert.equal(ticketCapacity(p),step.capacity-5);assert.ok(readyLongTermGoals(p).some(r=>r.goal.id===step.id));claimAreaQuest(p,step.id,()=>{},now);assert.equal(ticketCapacity(p),step.capacity);assert.throws(()=>claimAreaQuest(p,step.id,()=>{},now),/already/); }
+   if(step){ const [cap0,daily0]=[ticketCapacity(p),ticketDaily(p)];assert.ok(readyLongTermGoals(p).some(r=>r.goal.id===step.id));claimAreaQuest(p,step.id,()=>{},now);if(step.kind==='capacity'){assert.equal(cap0,step.capacity-5);assert.equal(ticketCapacity(p),step.capacity);}else{assert.equal(daily0,step.daily-1);assert.equal(ticketDaily(p),step.daily);assert.equal(ticketCapacity(p),cap0);}assert.throws(()=>claimAreaQuest(p,step.id,()=>{},now),/already/); }
  }
- assert.equal(p.areaQuests.ticketRuns.length,60);assert.equal(ticketCapacity(p),25);assert.equal(ticketQuest(p),null);assert.equal(p.tickets,stock);
+ assert.equal(p.areaQuests.ticketRuns.length,75);assert.equal(ticketCapacity(p),25);assert.equal(ticketDaily(p),5);assert.equal(ticketQuest(p),null);assert.equal(p.tickets,stock);
 });
 test('earned ticket room applies to refill, reward overflow and Mart; no retroactive refill on claim',()=>{
  const p=player();p.areaQuests={claimed:{'ticket-capacity-1':{at:now}}};p.tickets=14;p.money=99999;
@@ -76,7 +76,7 @@ test('hatched Tentacruel can be tracked and hunted in actual Johto tables, never
  const encounter=encounterFor('johto-new-bark-town',()=>0,{method:'super-rod',target:'Tentacruel',player:p});assert.equal(encounter.species,'Tentacruel');assert.ok(!areasOf('kanto').some(a=>a.tables.some(t=>t.slots.some(s=>s.species==='Tentacruel'))));
 });
 test('new weeks use longer V3 goals with twice V2 rewards, active V2 weeks never change',()=>{
- const p=player();ensureResearch(p,now);assert.equal(p.quests.weekly.balanceVersion,3);p.quests.weekly.picks=['daily','typefocus','marathon','terrain'];const goals=questGoals(p,'weekly',now);assert.deepEqual(goals.map(g=>g.target),[20,150,400,24]);
+ const p=player();ensureResearch(p,now);assert.equal(p.quests.weekly.balanceVersion,3);p.quests.weekly.picks=['daily','typefocus','marathon','terrain'];const goals=questGoals(p,'weekly',now);assert.deepEqual(goals.map(g=>g.target),[20,27,400,24]);
  const prior=structuredClone(p);prior.quests.weekly.balanceVersion=2;const v2=questGoals(prior,'weekly',now);goals.forEach((g,i)=>{assert.ok(g.target>v2[i].target);if(g.rewards.research)assert.equal(g.rewards.research,v2[i].rewards.research*2);});
  const before=structuredClone(prior.quests.weekly);ensureResearch(prior,now+86400000);assert.deepEqual(prior.quests.weekly,before);
  p.quests.weekly.stats.dailyClaims=20;claimResearch(p,{period:'weekly',key:periodKeys(now).week,id:'daily'},now);assert.throws(()=>claimResearch(p,{period:'weekly',key:periodKeys(now).week,id:'daily'},now),/already/);

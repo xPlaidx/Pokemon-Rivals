@@ -6,6 +6,7 @@ import { caughtSpeciesBefore } from "../shared/balls.js";
 import { friendBattleSet } from "../shared/friend-battle.js";
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
+import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/thanks-gift.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { createMessageStore } from "./messages.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
@@ -283,8 +284,9 @@ function load(name) {
   p.trainerId ??= "trainer-" + p.name;
   ensureTrainer(p);
   ensureResearch(p);
+  const thanked = grantThanksGifts(p);
   const checkpointed = checkpointIdleChain(p);
-  if (settleIdle(p, { Battle, dex }) || checkpointed) save(p);
+  if (settleIdle(p, { Battle, dex }) || checkpointed || thanked) save(p);
   return p;
 }
 function save(p) {
@@ -458,6 +460,7 @@ app.post("/api/auth", (req, res) => {
       rewards: [],
       friends: [],
     };
+    skipThanksGifts(p);
     let createdName = name;
     const insert = () => {
       // Trainers can pick the same name: the first keeps it plain, the next ones get a #number (Ash#4821), so
@@ -1030,6 +1033,7 @@ for (const path of [
   "pokemon/release",
   "oak/release",
   "pokemon/candy",
+  "thanks/seen",
 ])
   app.post("/api/" + path, (req, res) => {
     const p = req.p;
@@ -1074,6 +1078,7 @@ for (const path of [
       else if (path === "pokemon/release") releaseWithCandies(p, req.body.ids);
       else if (path === "oak/release") releaseForResearch(p, req.body.ids); // older clients still call this route
       else if (path === "pokemon/candy") usePokemonCandy(p, req.body);
+      else if (path === "thanks/seen") markThanksSeen(p, req.body.id);
       else if (path === "pokemon/evolution-seen")
         p.evolutionEvents = (p.evolutionEvents || []).filter(
           (event) => event.eventId !== req.body.eventId,

@@ -1,3 +1,12 @@
+## Version 1.3.3 (232) · Beta · November 23, 2026
+
+- Thanks for playing! Existing players receive 2 of each EV berry (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tamato), 5 Expedition tickets and 1,000 research points once, shown in a popup after updating. New trainers are not included.
+- Oak has three new requests between the ticket-capacity ones: after 20, 45 and 75 full idle expeditions your daily tickets rise from 2 to 3, 4 and 5. Existing capacity upgrades are kept.
+- Weekly goals are gentler: Lv. 40+ wins, same-type catches and idle-expedition catches ask for 3 times the old weekly target instead of far more.
+- Safari Zone: caught species show a Poké Ball in the corner of their tile, and the Search button is cleaner with its step cost beside it.
+
+Covers all implemented changes since Beta 1.3.2 (231). Main remains 1.3.0 (229). The gift and the new Oak requests need the matching server update, supplied for manual deployment; this release publishes the app only and does not deploy or restart the game backend.
+
 ## Version 1.3.2 (231) · Beta · November 23, 2026
 
 - Oak’s expedition supplies expands ticket capacity from 10 to 15, 20 and 25 after 15, 30 and 60 completed full expeditions. Claim each permanent upgrade in Oak’s Lab or Field Research; daily refill remains two tickets.
