@@ -1,4 +1,4 @@
-## Version 1.3.4 (233) · Beta and Main · November 23, 2026
+## Version 1.3.4 (233 Beta, 234 Main) · November 23, 2026
 
 - Held items a wild Pokémon can carry (Thick Club, Lucky Egg, King’s Rock, Light Ball, Stick, Metal Powder, Dragon Scale, Sun Stone) are usable in any region and always show in your Bag.
 - Johto and Hoenn items that cannot be found on a wild Pokémon stay locked until that region opens: if a traded Pokémon arrives holding one early, the item moves to your Bag instead of taking effect.
