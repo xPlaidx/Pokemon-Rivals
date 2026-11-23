@@ -1,3 +1,4 @@
+import { ticketQuest, recordTicketExpedition } from "./ticket-capacity.js";
 import { speciesData } from "./game-data.js";
 import { areaFor } from "./expeditions.js";
 
@@ -21,6 +22,7 @@ export const rodQuestFor = method => ROD_QUESTS.find(q => q.method === method);
 export function ensureAreaQuests(p, legacyGoodRod = false, legacyRods = []) {
   p.areaQuests ??= { version: 1, legacyGoodRod, catches: [], eeveeExpedition: null, claimed: {} };
   const q = p.areaQuests;
+  q.version ??= 1; q.claimed ??= {}; q.catches ??= [];
   if (q.version < 2) {
     q.legacyRods = ROD_QUESTS.filter(r => r.method === "good-rod" ? q.legacyGoodRod : legacyRods.includes(r.method)).map(r => r.method);
     q.baitCatches = [];
@@ -61,6 +63,7 @@ export function recordAreaCatch(p, { id, species, area, method }) {
   }
 }
 export function recordAreaIdle(p, session, { fullTime, encounters, types }) {
+  recordTicketExpedition(p, session, { fullTime, encounters });
   if (!fullTime || !encounters || session.region !== "celadon-city") return;
   const represented = new Set(types || session.team.flatMap(c => speciesData(c.species).types));
   if (!EEVEE_TYPES.every(t => represented.has(t))) return;
@@ -68,6 +71,7 @@ export function recordAreaIdle(p, session, { fullTime, encounters, types }) {
 }
 export function areaQuestsAt(p, area) {
   const q = p.areaQuests;
+  if (area === "pallet-town") { const quest = ticketQuest(p); return quest ? [quest] : []; }
   const rod = ROD_QUESTS.find(r => r.area === area);
   if (rod) {
     const owned = rodEarned(p, rod.method);

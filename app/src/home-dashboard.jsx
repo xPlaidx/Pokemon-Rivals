@@ -1,3 +1,4 @@
+import { ticketQuest } from "../shared/ticket-capacity.js";
 import EggMark, { EggGlyph } from "./EggMark";
 import { FriendAvatar } from "./Friends";
 import { readFavorites, onFavoritesChange } from "./bag-favorites";
@@ -797,11 +798,11 @@ export function HomeDashboard({
               Research
               <Icon className="home-disclosure" name="chevron" size={16} />
             </span>
-            {(newLab > 0 || readyOakRequests(p).length > 0) && (
+            {(newLab > 0 || readyOakRequests(p).length > 0 || ticketQuest(p)?.ready) && (
               <span
                 className="card-new-dot"
                 role="status"
-                aria-label={readyOakRequests(p).length ? `${readyOakRequests(p).length} Oak rewards ready` : `${newLab} new in research`}
+                aria-label={(readyOakRequests(p).length || ticketQuest(p)?.ready) ? `${readyOakRequests(p).length + Number(!!ticketQuest(p)?.ready)} Oak rewards ready` : `${newLab} new in research`}
               />
             )}
             <div className="research-card-body">

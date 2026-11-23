@@ -13227,3 +13227,13 @@ html body .idle-storage-picker .box-slot { height: 76px; min-height: 76px; paddi
 html body .idle-storage-picker .box-slot > small { line-height: 1.1; margin: 0; flex: none; }
 html body .idle-storage-picker .box-slot .idle-picker-box-fit { position: static; width: auto; max-width: calc(100% - 4px); margin: 0; padding: 1px 4px; line-height: 1.1; flex: none; }
 html body .idle-storage-picker .box-slot > .sprite { flex: none; }
+
+/* Permanent trainer unlocks remain readable until acknowledged. */
+.trainer-unlock-popup { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 12px; padding: 24px; text-align: center; }
+.trainer-unlock-popup .trainer-portrait { width: 72px; height: 80px; justify-self: center; }
+.trainer-unlock-popup h2 { margin: 0; font-size: 2rem; }
+.trainer-unlock-popup p { margin: 0; color: var(--muted); }
+.trainer-unlock-popup ul { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; text-align: left; }
+.trainer-unlock-popup li { padding: 12px 14px; border-radius: 16px; background: var(--well); font-weight: 600; }
+.trainer-unlock-popup .btn { min-height: 48px; width: 100%; }
+.ev-berry-preview { padding: 12px; border-radius: 14px; background: var(--well); }

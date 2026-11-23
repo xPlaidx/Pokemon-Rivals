@@ -1,3 +1,4 @@
+import { EV_BERRIES, evBerryEffect } from "../shared/ev-berries.js";
 import NewItemBadge from "./NewItemBadge";
 import { useItemNewness } from "./item-newness";
 import ItemRecipientCollection from "./ItemRecipientCollection";
@@ -161,6 +162,8 @@ export default function ItemsBag({
         : !idleReserved(p, c.id) &&
           (item === "abilitypill"
             ? new Set(speciesData(c.species)?.abilities || []).size === 2
+            : EV_BERRIES[item]
+            ? evBerryEffect(c, item)?.effective
             : item === "evresetband" || item === "punchingbag"
             ? hasEVs(c)
             : item === "beautytreat"
@@ -244,6 +247,7 @@ export default function ItemsBag({
           </p>
         )}
       {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} shiny={targetMon.shiny} size={56} /><span><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={() => setChoosing(true)}>Change Pokémon</button>}</div>}
+      {EV_BERRIES[action] && targetMon && <p className="ev-berry-preview"><strong>{EV_BERRIES[action].label}: {evBerryEffect(targetMon, action).before} → {evBerryEffect(targetMon, action).after} EVs</strong><br />Friendship increases if it is not already full.</p>}
       {action === "evresetband" && <AppSelect label="EV stat to reset" value={evStat} onChange={e => setEVStat(e.target.value)}>
         <option value="" disabled>Choose a stat</option>
         {Object.entries({ hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Attack", spd: "Sp. Defense", spe: "Speed" }).map(([id,name]) => <option key={id} value={id} disabled={!(targetMon?.evs?.[id] > 0)}>{name} · {targetMon?.evs?.[id] || 0} EVs</option>)}
@@ -319,6 +323,7 @@ export default function ItemsBag({
           ? `${ITEMS[action].text} HP and PP then recover on their own over 30 minutes.`
           : ITEMS[action].kind === "held"
             ? "One held item per Pokémon. Replacing it returns the previous item to your bag. Items taken into idle stay reserved until settlement."
+            : EV_BERRIES[action] ? ITEMS[action].text
             : action === "evresetband" ? ITEMS[action].text
             : action === "punchingbag"
               ? "Uses one Punching Bag to reset all six EVs to zero. Your Pokémon’s stats will decrease accordingly. Pokémon with no EVs are grayed out."

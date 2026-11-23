@@ -1,8 +1,9 @@
+import { ItemIcon } from "./item-art";
 import React from "react";
 import { areaQuestsAt, ROD_QUESTS } from "../shared/area-quests.js";
 import { Sprite, Icon } from "./art";
 
-const locations = {"viridian-city":"Viridian Forest", "vermilion-city":"Vermilion City", "fuchsia-city":"Fuchsia City", "celadon-city":"Celadon City"};
+const locations = {"pallet-town":"Professor Oak’s Lab","viridian-city":"Viridian Forest", "vermilion-city":"Vermilion City", "fuchsia-city":"Fuchsia City", "celadon-city":"Celadon City"};
 const art = {"viridian-bait-study":"Caterpie", "vermilion-fisherman":"Magikarp", "fuchsia-fishing-survey":"Goldeen", "celadon-eevee-team":"Eevee"};
 export default function AreaQuests({ player, area, busy, blocked, onClaim, hideHeading = false }) {
   const available = area ? areaQuestsAt(player, area.id) : Object.entries(locations).flatMap(([id, location]) => areaQuestsAt(player, id).map(q => ({...q, location})));
@@ -12,7 +13,7 @@ export default function AreaQuests({ player, area, busy, blocked, onClaim, hideH
   if (!quests.length) return null;
   const card = (q, nested = false) => <article className={`${nested ? "" : "panel "}area-quest${q.ready ? " is-ready" : ""}`} id={`goal-${q.id}`} key={q.id} aria-label={q.title}>
     <div className="area-quest-heading">
-      <Sprite species={art[q.id] || "Eevee"} size={40} />
+      {q.id.startsWith("ticket-capacity-") ? <ItemIcon id="ticket" size={40} /> : <Sprite species={art[q.id] || "Eevee"} size={40} />}
       <div><h3>{q.title}</h3><strong>{q.reward}</strong></div>
     </div>
     {q.location && <small className="muted">Location: {q.location}</small>}

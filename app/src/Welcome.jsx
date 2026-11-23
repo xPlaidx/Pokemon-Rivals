@@ -601,7 +601,7 @@ export default function Welcome({
     hello: [["ball", "Catch and train Pokémon"], ["battle", "Beat Gym leaders"], ["explore", "Explore all of Kanto"]],
     explore: [["ball", "10 free Poké Balls every day"], ["gift", "More from trainer wins"], ["research", "Buy more with research points"]],
     badges: [["shield", "Each badge opens new places"], ["battle", "Caps rise with every leader"], ["spark", "8 badges, then the Elite Four"]],
-    idle: [["ticket", "2 tickets a day, hold up to 10"], ["explore", "4 hours, 24 encounters"], ["bag", "Buy tickets at Oak's Lab"]],
+    idle: [["ticket", "2 tickets a day, expand storage from 10 to 25"], ["explore", "4 hours, 24 encounters"], ["bag", "Buy tickets in the Pokémart"]],
     research: [["journal", "Daily and weekly goals"], ["gift", "Rewards are never limited"], ["research", "Spend points at Oak's Lab"]],
   }[id];
   return (

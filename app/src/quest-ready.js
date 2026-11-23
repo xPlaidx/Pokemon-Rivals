@@ -156,6 +156,7 @@ export function readyLongTermGoals(p) {
   const field = [
     ...ROD_QUESTS.map((r) => areaQuestsAt(copy, r.area)[0]),
     ...areaQuestsAt(copy, "celadon-city"),
+    ...areaQuestsAt(copy, "pallet-town"),
   ];
   const nextRod = field.find(
     (q) => ROD_QUESTS.some((r) => r.id === q.id) && !q.claimed,

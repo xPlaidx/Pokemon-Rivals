@@ -41,7 +41,7 @@ export default function AreaSightings({ player: p, area, onSelect, onHunt, metho
       <p className="small muted">Active and idle encounters</p>
       <div className="area-sighting-list">
         {entries.map((s) => {
-          const known = seen.has(s.id),
+          const known = seen.has(s.id) || caught.has(s.id) || !!owned(s.id),
             n = (counts[s.id]?.active || 0) + (counts[s.id]?.idle || 0),
             hm = onHunt && known ? huntMethod(s.id) : null,
             // Caught is enough: the one you caught may have evolved, been traded or released since.

@@ -9,6 +9,7 @@ export const MAX_FRIENDSHIP = 255;
 export const FRIENDSHIP_EVENTS = {
   levelUp: [5, 3, 2], // FRIENDSHIP_EVENT_GROW_LEVEL (Rare Candy too)
   vitamin: [5, 3, 2],
+  evBerry: [10, 5, 2], // Emerald EV_BERRY_FRIENDSHIP_CHANGE
   battleItem: [1, 1, 0], // X items used on it in battle
   leagueBattle: [3, 2, 1], // the start of a Gym Leader, Elite Four or Champion battle (whole team)
   learnTMHM: [1, 1, 0],

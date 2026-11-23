@@ -1,12 +1,33 @@
+import { gymLeadersOf, gymTrainersAt, trainerStatus, rivalStepsOf, displayName, leagueBlocked, LEAGUE_TRAINER_LEVEL } from "./trainers.js";
+import { openRegionsOf } from "./region-content.js";
+import { MART, martLock } from "./mart.js";
+import { ITEMS } from "./items.js";
 import { trainerLevel, APPROACH_LEVELS, approachBlock } from "./trainer-progress.js";
 import { speciesData, catalog } from "./game-data.js";
 import { METHOD_NAMES } from "./expeditions.js";
-import { PROJECTS, projectReady } from "./items.js";
+import { PROJECTS, projectReady, projectAvailable } from "./items.js";
 import { ownedMoves } from "./pokemon-growth.js";
+function levelChallenges(p) {
+  const rows = [];
+  for (const region of openRegionsOf(p)) {
+    for (const gym of gymLeadersOf(region)) {
+      const first = gymTrainersAt(gym.id)[0] || gym;
+      if (!(p.badges || []).includes(gym.badge) && trainerStatus(p, first.id).state === "ready")
+        rows.push({id:gym.id, name:`${gym.name} Gym challenge`, level:gym.minTrainerLevel});
+    }
+    for (const stage of rivalStepsOf(region)) if (stage.minTrainerLevel && trainerStatus(p, stage.id).state === "ready")
+      rows.push({id:stage.id,name:`${displayName(stage,p)} · ${region}`,level:stage.minTrainerLevel});
+    if (!leagueBlocked(p, region)) rows.push({id:`league:${region}`,name:`${region[0].toUpperCase()+region.slice(1)} Pokémon League`,level:LEAGUE_TRAINER_LEVEL});
+  }
+  return rows;
+}
 export function progressSnapshot(p) {
   return {
     level: trainerLevel(p),
+    challenges: levelChallenges(p),
     methods: Object.keys(APPROACH_LEVELS).filter(m => !approachBlock(p, m)),
+    stock: Object.keys(MART).filter(id => MART[id].level && !martLock(p, id)),
+    research: PROJECTS.filter(g => projectAvailable(p, g)).map(g => g.id),
     projects: PROJECTS.filter((g) => projectReady(p, g.id)).map((g) => g.id),
     pokemon: (p.party || []).map((c) => ({
       id: c.id,
@@ -33,7 +54,17 @@ export function levelNotices(before, after) {
     for (const g of PROJECTS)
       if (after.projects.includes(g.id) && !before.projects.includes(g.id))
         unlocks.push(g.name);
-    notices.push({ title: `Trainer reached Lv. ${after.level}`, unlocks });
+    for (const id of after.stock || [])
+      if (before.stock ? !before.stock.includes(id) : MART[id]?.level > before.level)
+        unlocks.push(`${ITEMS[id]?.name || id} · Pokémart`);
+    for (const id of after.research || []) {
+      const project = PROJECTS.find(g => g.id === id);
+      if (project && !after.projects.includes(id) && (before.research ? !before.research.includes(id) : project.level > before.level))
+        unlocks.push(`${project.name} · Oak’s Lab`);
+    }
+    for (const challenge of after.challenges || [])
+      if (challenge.level > before.level && challenge.level <= after.level) unlocks.push(challenge.name);
+    notices.push({ trainer: true, level: after.level, title: `Trainer reached Lv. ${after.level}`, unlocks: [...new Set(unlocks)] });
   }
   for (const c of after.pokemon) {
     const old = before.pokemon.find((x) => x.id === c.id);

@@ -1,3 +1,4 @@
+import { ticketCapacity } from "../shared/ticket-capacity.js";
 import { markItemSeen } from "./item-newness";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -47,7 +48,7 @@ const COUNTERS = {
   ticket: {
     name: "Expedition Ticket",
     kind: "Ticket",
-    text: "Pays for idle expeditions and trainer rematches. You earn tickets every UTC day and can hold up to 10.",
+    text: "Pays for idle expeditions and trainer rematches. You earn tickets every UTC day. Oak’s Field Research expands your ticket capacity.",
     count: (p) => p.tickets,
   },
 };
@@ -55,7 +56,7 @@ const KINDS = { battle: "Battle item", held: "Held item", growth: "Growth item" 
 export function itemInfo(id, p) {
   if (COUNTERS[id]) {
     const c = COUNTERS[id];
-    return { name: c.name, kind: c.kind, text: c.text, count: c.count(p) };
+    return { name: c.name, kind: c.kind, text: id === "ticket" ? `Pays for idle expeditions and trainer rematches. You earn 2 tickets every UTC day and can hold up to ${ticketCapacity(p)}. Increase capacity through Oak’s Field Research.` : c.text, count: c.count(p) };
   }
   const key = id === "candy" ? "rarecandy" : id;
   const i = ITEMS[key];

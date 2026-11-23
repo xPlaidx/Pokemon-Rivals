@@ -1,3 +1,4 @@
+import { ticketCapacity } from "./ticket-capacity.js";
 import { badgeCount } from "./trainer-progress.js";
 import { projectReady } from "./items.js";
 import { STACK_MAX } from "./stack.js";
@@ -15,7 +16,7 @@ export function refresh(p) {
     (Date.parse(day()) - Date.parse(p.day)) / 86400000,
   );
   if (elapsed > 0) {
-    p.tickets = Math.min(10, p.tickets + elapsed * 2);
+    p.tickets = Math.max(p.tickets, Math.min(ticketCapacity(p), p.tickets + elapsed * 2));
     // Daily gift of Poké Balls (once, however many days were missed).
     const gift = dailyBallGift(p);
     for (const [field, amount] of Object.entries(gift)) {

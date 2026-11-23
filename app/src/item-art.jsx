@@ -1,6 +1,8 @@
+import { EV_BERRIES } from "../shared/ev-berries.js";
 import React from "react";
 import { ITEMS } from "../shared/items.js";
 export const itemFiles = {
+  ...Object.fromEntries(Object.entries(EV_BERRIES).map(([id, berry]) => [id, berry.file])),
   abilitypill: "zinc", // Existing Emerald bottle art for this Rivals item.
   escaperope: "escape_rope",
   evresetband: "focus_band",

@@ -1,9 +1,10 @@
+import { ticketCapacity } from "./ticket-capacity.js";
 // One place that pays rewards (quests, chains, Oak's requests, projects, badges).
 // Rare things (Ultra Balls, Master Balls, tickets, Rare Candy, revives) go through
 // here so the rules are the same everywhere:
 // - Ultra Balls only work once Oak's Ultra Ball research is done, so until then
 //   they arrive as two Great Balls each instead of sitting unusable.
-// - Tickets never go above the 10 you can hold; every other stack stops at 999.
+// - Tickets never go above the player’s earned capacity; every other stack stops at 999.
 // - Whatever does not fit is not lost: it is paid out in Pokédollars at the Poké
 //   Mart sell price (half its price), as if you had sold it.
 // - `money` pays Pokédollars (capped at ₽999,999).
@@ -57,7 +58,7 @@ export function grantRewards(p, rewards = {}) {
   }
   if (great) fill("great", "great", great, STACK_MAX);
   if (rewards.master) fill("master", "master", rewards.master, STACK_MAX);
-  if (rewards.tickets) fill("tickets", "tickets", rewards.tickets, 10);
+  if (rewards.tickets) fill("tickets", "tickets", rewards.tickets, ticketCapacity(p));
   for (const [id, n] of Object.entries(rewards.items || {})) {
     // A region's items are never given before that region is open.
     if (!itemAvailable(p, id)) continue;

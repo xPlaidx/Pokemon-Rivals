@@ -1,3 +1,4 @@
+import { EV_BERRIES, useEVBerry } from "./ev-berries.js";
 import { recordItemUse } from "./item-usage.js";
 import { STACK_MAX } from "./stack.js";
 import {
@@ -41,6 +42,7 @@ const evolutionItems = {
   linking_cord: "Linking Cord",
 };
 export const ITEMS = {
+  ...Object.fromEntries(Object.entries(EV_BERRIES).map(([id, berry]) => [id, { name: berry.name, kind: "growth", weight: 0, text: `Reduces ${berry.label} by up to 10 EVs and raises friendship. Single use.` }])),
   evresetband: { name: "EV Reset Band", kind: "growth", weight: 0, text: "Resets one chosen stat’s EVs to zero. Other EVs, IVs, nature and level stay unchanged. Single use." },
   abilitypill: {
     name: "Ability Pill", kind: "growth", weight: 0,
@@ -1259,6 +1261,12 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
   )
     throw Error("You do not own that growth item.");
   if (!itemAvailable(p, item)) throw Error("Open that item’s region first.");
+  if (EV_BERRIES[item]) {
+    if (quantity !== 1) throw Error("Use one berry at a time.");
+    useEVBerry(c, item);
+    p.items[item]--; recordItemUse(p, item);
+    return;
+  }
   if (item === "abilitypill") {
     if (quantity !== 1) throw Error("Use one Ability Pill at a time.");
     const abilities = [...new Set(speciesData(c.species)?.abilities || [])];

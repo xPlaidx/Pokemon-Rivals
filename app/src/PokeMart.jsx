@@ -1,3 +1,4 @@
+import { ticketCapacity } from "../shared/ticket-capacity.js";
 import { MART_CATEGORIES, MART_SORTS, martCategoryMatches, sortMartRows } from "../shared/mart-browse.js";
 import { readMartPreferences, writeMartPreferences } from "./mart-preferences";
 import NewItemBadge from "./NewItemBadge";
@@ -115,7 +116,7 @@ export function WalletPills({
               {p?.tickets ?? 0}
             </span>
           )}
-          {!p?.simulated && <span className="ticket-max">/10</span>}
+          {!p?.simulated && <span className="ticket-max">/{ticketCapacity(p)}</span>}
         </b>
       </TicketTag>
       {ticketFooter}
@@ -190,7 +191,7 @@ export default function PokeMart({
       : [], prefs.sort, p.itemUsage);
   // How many of an item can be bought right now, and why not when it's none.
   const buyable = (it) => {
-    const cap = it.id === "ticket" ? 10 : STACK_MAX;
+    const cap = it.id === "ticket" ? ticketCapacity(p) : STACK_MAX;
     const room = martPurchaseRoom(p, it.id);
     const max = Math.max(
       0,

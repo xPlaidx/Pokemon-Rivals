@@ -2890,6 +2890,11 @@ function App() {
               )}
               {page === "research-points" && (
                 <ResearchWallet
+                  onAreaQuest={id => run(async () => {
+                    const result = await api("area-quests/claim", { id });
+                    setP(result.player);
+                    showRewards(p, result.player, result.title, result.lines, null, result.pokemon ? [{ species: result.pokemon.species, shiny: result.pokemon.shiny }] : []);
+                  })}
                   player={p}
                   freshProjects={newness.projects}
                   onProjectsSeen={newness.markProjects}
@@ -4795,6 +4800,7 @@ function App() {
             !!catchSummary ||
             rewards.length > 0 ||
             evolutionFirst ||
+            !!p.eggs?.hatched?.length ||
             !!idleRegion ||
             changedOpen ||
             (page === "battle" && activeBattle && !activeBattle.ended)

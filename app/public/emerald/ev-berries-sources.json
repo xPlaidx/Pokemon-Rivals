@@ -1,0 +1,93 @@
+{
+  "repository": "pret/pokeemerald",
+  "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "notice": "Original Emerald berry pixels and palettes. Third-party Pokémon IP; no generated game artwork.",
+  "inputs": [
+    {
+      "path": "graphics/items/icons/pomeg_berry.png",
+      "sha256": "be4f962edf08ae4f792dae5c8fc9cb1d7f810175fccdf9005944c5ea10c2f48f",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/pomeg_berry.png"
+    },
+    {
+      "path": "graphics/items/icon_palettes/pomeg_berry.pal",
+      "sha256": "07cdb08e9848f4e6d1909a19efc8921936324dc92e50f83af9b5ac7118d40058",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/pomeg_berry.pal"
+    },
+    {
+      "path": "graphics/items/icons/kelpsy_berry.png",
+      "sha256": "47bf1e72b5a08a0ac0aa2d46f69b5ffccac0443662efd67203bc628811b0b3c4",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/kelpsy_berry.png"
+    },
+    {
+      "path": "graphics/items/icon_palettes/kelpsy_berry.pal",
+      "sha256": "168ebd0d0f5b0a5027aadb8388480b15091bad1c8962030f82d32e7f5a74df39",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/kelpsy_berry.pal"
+    },
+    {
+      "path": "graphics/items/icons/qualot_berry.png",
+      "sha256": "1ee273599ea572d629007bf9450205a87dc5c4e45956ecefb104c469dfab03f4",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/qualot_berry.png"
+    },
+    {
+      "path": "graphics/items/icon_palettes/qualot_berry.pal",
+      "sha256": "e5b3d2acaf9e4d9b09be587e51ba4621ff89d6bdd7414ef3eee7670bd3b8cd50",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/qualot_berry.pal"
+    },
+    {
+      "path": "graphics/items/icons/hondew_berry.png",
+      "sha256": "baf61e6762dd0efb514c063450c62ef2442020e127e93cb601799bf6524775a4",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/hondew_berry.png"
+    },
+    {
+      "path": "graphics/items/icon_palettes/hondew_berry.pal",
+      "sha256": "834ac26d71ac6935e09d9a7e6eb9438b03c88a39eca50fbbb1d7caca272f0b4c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/hondew_berry.pal"
+    },
+    {
+      "path": "graphics/items/icons/grepa_berry.png",
+      "sha256": "d9d959f432c8db0de38885211f1d872bf1d8ff1baee95ce659636ece7f4b8b4b",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/grepa_berry.png"
+    },
+    {
+      "path": "graphics/items/icon_palettes/grepa_berry.pal",
+      "sha256": "9ebccf1cbd8dab370b95ec4641b4aaefb160cc2e8e6d9daf1efd4641115a7ac5",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/grepa_berry.pal"
+    },
+    {
+      "path": "graphics/items/icons/tamato_berry.png",
+      "sha256": "d4348b207da39ca427872159761bfbd509e9614ca8a74e97263601c3dcb1570d",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icons/tamato_berry.png"
+    },
+    {
+      "path": "graphics/items/icon_palettes/tamato_berry.pal",
+      "sha256": "37c6c772df9e39479295017481155e784bd415040b61627755a0a2afd2317784",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/items/icon_palettes/tamato_berry.pal"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "public/emerald/inventory/pomeg_berry.png",
+      "sha256": "a359b32c5e49d055a674cad6468273214f2c6cedd144e7b1c92937cbeab1bb5f"
+    },
+    {
+      "path": "public/emerald/inventory/kelpsy_berry.png",
+      "sha256": "adb96daa980eb632f19020097fc1d6d317f4dc09d0cf22feb8cf91b5beaf9d3c"
+    },
+    {
+      "path": "public/emerald/inventory/qualot_berry.png",
+      "sha256": "7946c2d0bcf8bfb522265eb0286b7d6615041153398162baf02fb4a79ba86ba1"
+    },
+    {
+      "path": "public/emerald/inventory/hondew_berry.png",
+      "sha256": "a6bd41efc1b2026224fcf5528651af57ca14e3d3b1661a6cbf9b82f97008c842"
+    },
+    {
+      "path": "public/emerald/inventory/grepa_berry.png",
+      "sha256": "7116fe5ad4bf9e6b330139146460d8efed3c055f9ee2c255b7958636020d8644"
+    },
+    {
+      "path": "public/emerald/inventory/tamato_berry.png",
+      "sha256": "f0f6b2c2348a2ce0e81301b5bd42289bba48859d3d38b43cf83ede5faaec80c7"
+    }
+  ]
+}

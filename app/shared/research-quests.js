@@ -141,7 +141,7 @@ export function ensureResearch(p, now = Date.now()) {
   ]) {
     if (q[period]?.key !== key) {
       const previous = q[period]?.picks || [];
-      q[period] = { key, stats: stats(), claimed: [], previous, ...(period === "weekly" ? { balanceVersion: 2, goalLevel: levelOf(p) } : {}) };
+      q[period] = { key, stats: stats(), claimed: [], previous, ...(period === "weekly" ? { balanceVersion: 3, goalLevel: levelOf(p) } : {}) };
     }
     withCounters(q[period].stats);
     if (period === "weekly") q[period].goalLevel ??= levelOf(p);
@@ -212,13 +212,13 @@ export function questGoals(p, period, now = Date.now()) {
     .map((g) => {
       let goal = g.make(s, level, dailyVariant);
       const weeklyV2 = period === "weekly" && q.weekly.balanceVersion >= 2;
-      if (weeklyV2) goal = longerWeeklyGoal(goal, s);
+      if (weeklyV2) goal = q.weekly.balanceVersion >= 3 ? demandingWeeklyGoal(goal, s, level) : longerWeeklyGoal(goal, s);
       const tuned = tunedRewards(goal.rewards, level, g.tier, period);
       // Goals that pay in research get the raise (daily 25 / 40 / 75 by difficulty, weekly +40%); the ones that pay Pokédollars keep their money values.
       let rewards = MONEY_GOALS.has(g.id) ? payInMoney(p, tuned) : withResearchGain(tuned, period, g.tier);
       // A Large daily goal pays its research (75 at the base) as well as its Pokédollars, which keep their old values.
       if (MONEY_GOALS.has(g.id) && period === "daily" && g.tier === "L") rewards = { ...rewards, research: withResearchGain(tuned, period, g.tier).research };
-      if (weeklyV2) rewards = richerWeeklyRewards(rewards);
+      if (weeklyV2) rewards = richerWeeklyRewards(rewards, q.weekly.balanceVersion >= 3 ? 8 : 4);
       if (rewards.research) rewards = { ...rewards, research: toFive(rewards.research) }; // always a multiple of 5
       return { tier: g.tier, ...goal, rewards: shownRewards(p, rewards) };
     });
@@ -243,9 +243,24 @@ export function longerWeeklyGoal(goal, stats) {
     text: "Finish 3 successful wild encounters on routes, 3 in cities/towns, and 3 in landmarks." };
   return { ...goal, target, text: texts[goal.id] || goal.text };
 }
-export function richerWeeklyRewards(rewards) {
-  const next = Object.fromEntries(Object.entries(rewards).map(([k,v]) => [k, typeof v === "number" ? v * 4 : v]));
-  if (rewards.items) next.items = Object.fromEntries(Object.entries(rewards.items).map(([id,n]) => [id,n*4]));
+export function demandingWeeklyGoal(goal, stats, level) {
+  const targets = { explore: Math.min(32, 8 + Math.floor(level / 3)), daily: 20,
+    types: Math.min(15, 8 + Math.floor(level / 5)), collector: Math.min(40, 12 + Math.floor(level / 2)),
+    typefocus: Math.min(150, 60 + level * 2), idlehaul: Math.min(80, 30 + level),
+    marathon: Math.min(400, 150 + level * 5), campaign: Math.min(600, 250 + level * 5), survey: Math.min(200, 60 + level * 2) };
+  if (goal.id === "terrain") return { ...goal, target: 24,
+    value: ["route", "settlement", "landmark"].reduce((n, k) => n + Math.min(8, stats.terrainClears?.[k] || 0), 0),
+    text: "Finish 8 successful wild encounters on routes, 8 in cities/towns, and 8 in landmarks." };
+  const target = Math.max(goal.target * 3, targets[goal.id] || goal.target);
+  const text = { explore: `Successfully explore ${target} different locations.`, daily: `Claim ${target} daily assignments.`,
+    types: `Catch wild Pokémon covering ${target} different types.`, collector: `Catch ${target} different species.`,
+    typefocus: `Catch ${target} Pokémon that share a type.`, idlehaul: `Catch ${target} Pokémon through idle expeditions.`,
+    marathon: `Catch ${target} wild Pokémon.`, campaign: `Defeat ${target} wild Pokémon.`, survey: `Win ${target} active battles against Lv. 40+ Pokémon.` }[goal.id];
+  return { ...goal, target, text: text || goal.text };
+}
+export function richerWeeklyRewards(rewards, multiplier = 4) {
+  const next = Object.fromEntries(Object.entries(rewards).map(([k,v]) => [k, typeof v === "number" ? v * multiplier : v]));
+  if (rewards.items) next.items = Object.fromEntries(Object.entries(rewards.items).map(([id,n]) => [id,n*multiplier]));
   if (rewards.egg) next.egg = { common: "uncommon", uncommon: "rare", rare: "legendary", legendary: "legendary" }[rewards.egg];
   return next;
 }
@@ -792,7 +807,7 @@ export function claimResearch(p, body, now = Date.now()) {
   if (goal.value < goal.target)
     throw Error("Complete the research objectives first.");
   period.claimed.push(goal.id);
-  addTrainerXP(p, body.period === "weekly" ? period.balanceVersion >= 2 ? 1000 : 250 : 50, "quests");
+  addTrainerXP(p, body.period === "weekly" ? period.balanceVersion >= 3 ? 2000 : period.balanceVersion >= 2 ? 1000 : 250 : 50, "quests");
   addTrainerXP(p, goal.rewards.xpBasis ?? goal.rewards.research ?? 0, "research");
   const given = grantRewards(p, goal.rewards);
   if (body.period === "daily") q.weekly.stats.dailyClaims++;

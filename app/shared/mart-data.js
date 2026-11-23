@@ -1,3 +1,4 @@
+import { EV_BERRIES } from "./ev-berries.js";
 // What the Poké Mart sells, at what price, and what opens each item. Plain data with no imports, so the
 // reward code can read prices without a circular import. The rules live in mart.js.
 //
@@ -117,6 +118,7 @@ const stones = [
   "linking_cord",
 ];
 export const MART = {
+  ...Object.fromEntries(Object.keys(EV_BERRIES).map(id => [id, { section: "vitamins", price: 500, project: "vitamins" }])),
   abilitypill: { section: "vitamins", price: 20000, project: "abilitypill", limit: 1, period: "week" },
   escaperope: { section: "travel", price: 500 },
   punchingbag: { section: "vitamins", price: 20000, project: "evreset" },
@@ -311,7 +313,7 @@ export const MART = {
     limit: 1,
     period: "week",
   },
-  // Expedition tickets: never above the 10 you can hold.
+  // Expedition tickets: never above the player’s earned capacity.
   ticket: {
     section: "travel",
     price: 1000,

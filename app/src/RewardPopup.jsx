@@ -295,7 +295,7 @@ export function BattleLevelStats({ stats }) {
 }
 export default function RewardPopup({ reward, onClose }) {
   const node = useRef();
-  const headerIcon = /\b(?:Old|Good|Super) Rod\b/i.test(reward.title)
+  const headerIcon = /ticket pouch|ticket capacity/i.test(reward.title) ? "ticket" : /\b(?:Old|Good|Super) Rod\b/i.test(reward.title)
     ? "fishing"
     : reward.title.startsWith("Battle ")
       ? "battle"

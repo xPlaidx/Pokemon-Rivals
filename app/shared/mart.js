@@ -1,3 +1,4 @@
+import { ticketCapacity } from "./ticket-capacity.js";
 import { recordItemUse } from "./item-usage.js";
 // The Poké Mart: buy with Pokédollars, sell for half price. Stock opens with Gym badges, Trainer level and
 // Oak's Lab projects (see mart-data.js). Also teaching TMs. Shared by the server and the guest client.
@@ -46,10 +47,10 @@ const FIELD = {
 export function ownedCount(p, id) {
   return FIELD[id] ? p[FIELD[id]] || 0 : p.items?.[id] || 0;
 }
-const capOf = (id) => (id === "ticket" ? 10 : STACK_MAX);
+const capOf = (p, id) => (id === "ticket" ? ticketCapacity(p) : STACK_MAX);
 export function martPurchaseRoom(p, id) {
   const reserved = id === "ultra" ? p.idleExpedition?.ultra || 0 : 0;
-  return Math.max(0, capOf(id) - ownedCount(p, id) - reserved);
+  return Math.max(0, capOf(p, id) - ownedCount(p, id) - reserved);
 }
 
 // Why an item is not on sale yet (null when it is), e.g. "Badge 3", "Trainer Lv. 10", "Oak: Ultra Ball research".
@@ -131,7 +132,7 @@ export function buyItem(p, id, quantity = 1, now = Date.now()) {
   if (quantity > martPurchaseRoom(p, id))
     throw Error(
       id === "ticket"
-        ? "You can hold at most 10 tickets."
+        ? `You can hold at most ${ticketCapacity(p)} tickets.`
         : `You can carry at most ${STACK_MAX} of an item.`,
     );
   // Simulated (test) saves shop for free, like their unlimited tickets.

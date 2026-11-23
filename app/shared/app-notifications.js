@@ -1,3 +1,4 @@
+import { ticketCapacity } from "./ticket-capacity.js";
 import { partyRecovery } from "./party-healing.js";
 // iPhone notifications. Nothing runs in the background: the app works out what
 // should be delivered and hands the phone a list of local notifications to
@@ -13,7 +14,7 @@ export const NOTIFY_DEFAULTS = {
   appEggs: true, // an egg in an incubator is ready to hatch
   appDaycare: true, // the Day Care has an egg waiting
   appQuests: true, // new daily goals (and the free Poké Balls); weekly on Mondays
-  appTickets: false, // Expedition tickets are back at the 10 you can hold
+  appTickets: false, // Expedition tickets are back at the player’s earned capacity
   appRematch: false, // a trainer you beat is ready to fight again
   appComeback: false, // a nudge after 3 days away
   quietHours: true,
@@ -102,12 +103,12 @@ export function planNotifications(p, prefsIn, now = Date.now(), offsetMin = -new
       );
     }
   }
-  if (prefs.appTickets && !p.simulated && (p.tickets ?? 10) < 10) {
-    const days = Math.ceil((10 - p.tickets) / 2);
+  if (prefs.appTickets && !p.simulated && (p.tickets ?? ticketCapacity(p)) < ticketCapacity(p)) {
+    const days = Math.ceil((ticketCapacity(p) - p.tickets) / 2);
     add(
       "tickets", "tickets", 3, nextUtcMidnight(now) + (days - 1) * DAY,
       "Tickets are full",
-      "You have 10 Expedition tickets, send a team out so none go to waste.",
+      `You have ${ticketCapacity(p)} Expedition tickets, send a team out so none go to waste.`,
       "explore",
     );
   }

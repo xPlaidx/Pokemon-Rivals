@@ -1,3 +1,5 @@
+import AreaQuests from "./AreaQuests";
+import { ticketQuest } from "../shared/ticket-capacity.js";
 import OakLab from "./OakLab";
 import React from "react";
 import { Icon } from "./art";
@@ -10,6 +12,7 @@ export default function ResearchWallet({
   onBlocked,
   onDonate,
   onRequest,
+  onAreaQuest,
   onOpenMart,
   newExchanges,
   freshProjects,
@@ -28,6 +31,7 @@ export default function ResearchWallet({
         </strong>
       </header>
       <OakLab
+        fieldContent={ticketQuest(p) && <section aria-label="Oak ticket-capacity research"><h2>Expedition supplies</h2><AreaQuests player={p} area={{id:"pallet-town"}} hideHeading busy={busy} blocked={blocked || !!p.gymRun?.active || !!p.leagueRun?.active} onClaim={onAreaQuest} /></section>}
         player={p}
         busy={busy}
         blocked={blocked}

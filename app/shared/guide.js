@@ -1,3 +1,4 @@
+import { ticketCapacity } from "./ticket-capacity.js";
 // The Home "Up Next" card: a guide that shows what matters to THIS player right now.
 //  - A brand-new trainer gets a Welcome card with a few first steps (no Gym leader yet).
 //  - After that, suggestions are scored by how relevant they are to where the player is (a Gym when the
@@ -142,10 +143,10 @@ export function guideCandidates(p, ctx = {}) {
     out.push({ id: "dex", kind: "dex", score: 52, eyebrow: `Up Next · ${REGION_NAMES[g.region] || "Kanto"}`, title: g.title, subtitle: g.subtitle, progress: g.progress, icon: "ball", go: { page: "pokedex" } });
   }
 
-  // Tickets stop refilling at 10, so a full set is wasted time.
+  // Tickets stop refilling at the earned capacity, so a full set is wasted time.
   const idleBusy = !!p.idleExpedition || (p.idleSummary && !p.idleSummary.acknowledged);
-  if ((p.tickets || 0) >= 10 && !idleBusy)
-    out.push({ id: "tickets-full", kind: "tickets", score: 68, eyebrow: "Suggested", title: "Your tickets are full", subtitle: "They stop refilling at 10. Use one to explore, or send the team on an idle expedition.", icon: "ticket", go: { page: "explore" } });
+  if ((p.tickets || 0) >= ticketCapacity(p) && !idleBusy)
+    out.push({ id: "tickets-full", kind: "tickets", score: 68, eyebrow: "Suggested", title: "Your tickets are full", subtitle: `They stop refilling at ${ticketCapacity(p)}. Use one to explore, or send the team on an idle expedition.`, icon: "ticket", go: { page: "explore" } });
   if (ctx.newAreas > 0)
     out.push({ id: "new-areas", kind: "areas", score: 62, eyebrow: "Suggested", title: `${plural(ctx.newAreas, "new place")} to explore`, subtitle: (ctx.newAreaNames || []).slice(0, 2).join(", ") || "Unlocked by your progress.", icon: "explore", go: { page: "explore" } });
   if (!steps[3].done && (p.tickets || 0) >= 2)

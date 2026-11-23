@@ -21,6 +21,7 @@ const player = () => JSON.parse(setup().store.getItem(GUEST_KEY)).player;
 test("new weekly goals have triple targets, quadruple rewards, finite terrain counters, and frozen level", () => {
   const p = player();
   ensureResearch(p, now);
+  p.quests.weekly.balanceVersion = 2; // Existing V2 weeks retain their published balance.
   p.quests.weekly.picks = ["explore", "daily", "types", "terrain"];
   let goals = questGoals(p, "weekly", now);
   assert.deepEqual(
@@ -59,7 +60,7 @@ test("active legacy weeks keep progress, requirements and rewards; next Monday a
   assert.deepEqual(after, before);
   assert.equal(after.value, 2);
   ensureResearch(p, now + 7 * 86400000);
-  assert.equal(p.quests.weekly.balanceVersion, 2);
+  assert.equal(p.quests.weekly.balanceVersion, 3);
   assert.equal(p.quests.weekly.stats.areas.length, 0);
 });
 test("new weekly claims are once-only and pay the richer published rewards", () => {
