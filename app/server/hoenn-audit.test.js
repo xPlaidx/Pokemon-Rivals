@@ -153,7 +153,7 @@ test("Hoenn Safari discovery and search species exclude expansion tables until C
 
 const online = createRequire(import.meta.url)("pokemon-showdown");
 for (const [name, Cls] of [
-  ["Guest", Battle],
+  ["Local", Battle],
   ["Account", online.Battle],
 ]) {
   test(`${name}: Hoenn species-specific held boosts use Gen III effects`, () => {

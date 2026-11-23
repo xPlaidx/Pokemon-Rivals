@@ -227,7 +227,7 @@ test("first catches award twenty research, repeat catches ten and a rare candy; 
       );
       battle = client.api("move", { choice: `move ${slot + 1}` }).battle;
     }
-    assert.equal(battle.winner, "Guest");
+    assert.equal(battle.winner, "Local");
     assert.equal(client.api("me").research, 65); // 60 plus 5 for the defeat
     assert.throws(
       () => client.api("move", { choice: "move 4" }),

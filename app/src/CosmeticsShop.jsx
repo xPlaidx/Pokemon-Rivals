@@ -2,12 +2,14 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { COSMETICS, MAX_SEALS, ensureCosmetics } from "../shared/cosmetics.js";
-import { Icon } from "./art";
+import { Icon, TrainerPortrait } from "./art";
+import { openAvatars, setAvatar, useAvatar } from "./avatar";
 import { ItemIcon } from "./item-art";
 import { SwipePage } from "./ui";
 import { formatMoney } from "../shared/money.js";
 
 const TABS = [
+  ["pictures", "Pictures"],
   ["styles", "Styles"],
   ["backgrounds", "Backgrounds"],
   ["seals", "Seals"],
@@ -15,7 +17,8 @@ const TABS = [
 const bgUrl = (id) => `url("${import.meta.env.BASE_URL}emerald/battle/${id}.png")`;
 
 export default function CosmeticsShop({ p, busy, onBuy, onEquip, onClose }) {
-  const [tab, setTab] = useState("styles");
+  const [tab, setTab] = useState("pictures");
+  const avatar = useAvatar();
   const state = ensureCosmetics(structuredClone({ cosmetics: p.cosmetics || {}, simulated: p.simulated }));
   const owned = (kind, id) => state.owned[kind].includes(id);
   const free = !!p.simulated;
@@ -82,8 +85,26 @@ export default function CosmeticsShop({ p, busy, onBuy, onEquip, onClose }) {
           ))}
         </div>
         {tab === "seals" && <p className="muted small">Pick up to {MAX_SEALS} seals to stick on your card ({state.equipped.seals.length}/{MAX_SEALS}).</p>}
-        <ul className="cosmetics-list">
-          {COSMETICS[tab].map((item) => (
+        {tab === "pictures" && (
+          <ul className="cosmetics-list">
+            {openAvatars().map((a) => (
+              <li key={a.id}>
+                <span className="cosmetic-swatch avatar-pic" aria-hidden="true">
+                  <TrainerPortrait avatar={a.id} />
+                </span>
+                <span className="cosmetic-name">
+                  <strong>{a.name}</strong>
+                  <small>Free</small>
+                </span>
+                <button type="button" className="btn secondary" disabled={avatar === a.id} onClick={() => setAvatar(a.id)}>
+                  {avatar === a.id ? "In use" : "Use"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <ul className="cosmetics-list" hidden={tab === "pictures"}>
+          {(COSMETICS[tab] || []).map((item) => (
             <li key={item.id}>
               {preview(tab, item)}
               <span className="cosmetic-name">

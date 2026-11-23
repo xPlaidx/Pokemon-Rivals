@@ -5,6 +5,7 @@ import WebKit
 import AVFAudio
 import UserNotifications
 import MessageUI
+import CoreMotion
 
 // Bundle-only native playback avoids WKWebView AudioContext suspension on device.
 final class RivalsAudio: NSObject, AVAudioPlayerDelegate {
@@ -532,11 +533,51 @@ final class RivalsBackup: NSObject, UIDocumentPickerDelegate {
     }
 }
 
+// Counts the player's steps for "walk to hatch" eggs. The app asks for a window of time; the answer is the number of
+// steps the phone's motion coprocessor counted in it. Nothing leaves the phone except that number.
+final class RivalsSteps {
+    private let pedometer = CMPedometer()
+
+    func handle(_ body: Any, reply: @escaping (Any?, String?) -> Void) {
+        let args = body as? [String: Any]
+        let action = args?["action"] as? String ?? "status"
+        let available = CMPedometer.isStepCountingAvailable()
+        let authorization: String
+        switch CMPedometer.authorizationStatus() {
+        case .authorized: authorization = "authorized"
+        case .denied: authorization = "denied"
+        case .restricted: authorization = "restricted"
+        default: authorization = "undetermined"
+        }
+        if action == "status" {
+            reply(["available": available, "authorization": authorization], nil)
+            return
+        }
+        guard action == "query", available,
+              let from = (args?["from"] as? NSNumber)?.doubleValue,
+              let to = (args?["to"] as? NSNumber)?.doubleValue, to > from else {
+            reply(nil, "Step counting is unavailable.")
+            return
+        }
+        // The first query makes iOS ask for Motion & Fitness access.
+        pedometer.queryPedometerData(from: Date(timeIntervalSince1970: from / 1000), to: Date(timeIntervalSince1970: to / 1000)) { data, error in
+            DispatchQueue.main.async {
+                if let error = error {
+                    reply(nil, error.localizedDescription)
+                } else {
+                    reply(["steps": data?.numberOfSteps.intValue ?? 0], nil)
+                }
+            }
+        }
+    }
+}
+
 class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler, WKScriptMessageHandlerWithReply {
     private weak var rivalsBridge: RivalsBridgeViewController?
     private let audio = RivalsAudio()
     private let backup = RivalsBackup()
     private let mail = RivalsMail()
+    private let steps = RivalsSteps()
     private let feedback = UIImpactFeedbackGenerator(style: .light)
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -570,6 +611,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { replyHandler(nil, "Unavailable."); return }
                 self.backup.handle(body, presenter: self.rivalsBridge, reply: replyHandler)
+            }
+            return
+        }
+        if message.name == "rivalsSteps" {
+            guard message.frameInfo.isMainFrame else { replyHandler(nil, "Main frame only."); return }
+            let body = message.body
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { replyHandler(nil, "Unavailable."); return }
+                self.steps.handle(body, reply: replyHandler)
             }
             return
         }
@@ -648,6 +698,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsAudio")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsBackup")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsMail")
+        bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsSteps")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsNotifications")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsAppInfo")
         feedback.prepare()

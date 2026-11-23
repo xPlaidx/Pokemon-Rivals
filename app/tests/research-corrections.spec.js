@@ -4,7 +4,7 @@ test("Research balance saves headroom and both Lab back controls return Home", a
 }) => {
   await page.route("**/api/**", (r) => r.abort());
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
@@ -51,7 +51,7 @@ test("Research balance saves headroom and both Lab back controls return Home", a
 test("zero-stock items disappear from the Bag", async ({ page }) => {
   await page.route("**/api/**", (r) => r.abort());
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();

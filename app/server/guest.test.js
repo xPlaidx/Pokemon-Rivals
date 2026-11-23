@@ -13,7 +13,7 @@ test("guest is local, persistent and resumes the exact Gen III battle state", ()
   const storage = memory();
   const client = createGuestClient(storage);
   const first = client.start("Bulbasaur");
-  assert.equal(first.name, "Guest");
+  assert.equal(first.name, "Local");
   assert.equal(client.api("battle"), null);
   assert.equal(first.party.length, 1);
   assert.equal(first.tickets, 7);

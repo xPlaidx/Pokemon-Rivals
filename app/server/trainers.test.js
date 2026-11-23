@@ -80,7 +80,7 @@ test("a first trainer battle is free, pays party EXP, Trainer EXP and items, and
   const { started, battle } = g.fight("bug-catcher-doug");
   assert.equal(started.battle.kind, "trainer");
   assert.equal(started.player.tickets, before.tickets); // first fight is free
-  assert.ok(battle.ended && battle.winner === "Guest");
+  assert.ok(battle.ended && battle.winner === "Local");
   const after = g.read();
   assert.ok(after.party[0].xp > before.party[0].xp || after.party[0].level > before.party[0].level);
   assert.ok(after.trainer.xp > before.trainer.xp);
@@ -133,7 +133,7 @@ test("the rival counters your starter, follows a ladder, and the champion waits 
   assert.ok(list[0].party.some((m) => m.species === "Squirtle")); // Charmander player faces Squirtle
   assert.equal(trainerStatus(g.read(), "rival-2").state, "locked");
   const { battle } = g.fight("rival-1");
-  assert.equal(battle.winner, "Guest");
+  assert.equal(battle.winner, "Local");
   assert.equal(trainerStatus(g.read(), "rival-1").state, "done");
   assert.equal(trainerList(g.read(), "route-22").length, 0); // the next rival step is in Cerulean City
   assert.equal(trainerList(g.read(), "cerulean-city")[0].id, "rival-2"); // locked until Cerulean City opens
@@ -229,7 +229,7 @@ test("a Gym leader needs Trainer level, Pokédex catches and 3 Pokémon; a win e
   const before = g.read();
   assert.equal(isNewArea(before, { id: "route-3", badges: 1 }), false); // still locked
   const { battle } = g.fight("pewter-gym");
-  assert.equal(battle.winner, "Guest");
+  assert.equal(battle.winner, "Local");
   const after = g.read();
   assert.deepEqual(after.badges, ["boulder"]);
   assert.equal(trainerStatus(after, "pewter-gym").state, "earned");
@@ -341,7 +341,7 @@ test("a Gym trainer can be fought through the game, is beaten once and then open
   const { started, battle } = g.fight(diana.id);
   assert.equal(started.battle.kind, "trainer");
   assert.equal(started.player.tickets, g.read().tickets);
-  assert.ok(battle.ended && battle.winner === "Guest");
+  assert.ok(battle.ended && battle.winner === "Local");
   const after = g.read();
   assert.equal(after.trainerBattles.trainers[diana.id].wins, 1);
   assert.equal(trainerStatus(after, diana.id).state, "done");

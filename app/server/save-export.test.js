@@ -34,7 +34,7 @@ test("an account save becomes a Guest save without the online-only parts", () =>
 test("the exported file restores on a device and opens as a playable Guest save", async () => {
   const backup = await createBackupFromSave(guestSaveFromAccount(account()), "1.3.8");
   const parsed = await parseBackup(JSON.stringify(backup));
-  assert.equal(parsed.mode, "Guest");
+  assert.equal(parsed.mode, "Local");
   assert.equal(parsed.trainerName, "Ash");
   const store = new Store();
   restoreBackup(store, parsed);

@@ -61,7 +61,7 @@ function summarize(entries) {
   return {
     trainerName: player?.name || "Trainer",
     pokemon: Array.isArray(player?.party) ? player.party.length : 0,
-    mode: entries["rivals.guest.v1"] ? "Guest" : "Simulated",
+    mode: entries["rivals.guest.v1"] ? "Local" : "Simulated",
   };
 }
 
@@ -79,7 +79,7 @@ export async function createBackup(storage, appVersion, now = new Date()) {
   };
 }
 
-/** A backup file built from a save that did not come from this device (an online account exported as a Guest save). */
+/** A backup file built from a save that did not come from this device (an online account exported as a Local save). */
 export async function createBackupFromSave(save, appVersion, now = new Date()) {
   const entries = { "rivals.guest.v1": JSON.stringify(save), "rivals.mode": "guest" };
   const body = { entries };

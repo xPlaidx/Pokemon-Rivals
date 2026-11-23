@@ -11,6 +11,7 @@ import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/tha
 import { grantUnlockGifts } from "../shared/unlock-gifts.js";
 import { guestSaveFromAccount } from "../shared/save-export.js";
 import { buyCosmetic, equipCosmetic } from "../shared/cosmetics.js";
+import { applyEggSteps } from "../shared/egg-steps.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { createMessageStore } from "./messages.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
@@ -1029,6 +1030,7 @@ for (const path of [
   "items/gather",
   "cosmetics/buy",
   "cosmetics/equip",
+  "eggs/steps",
   "items/candy",
   "items/heal",
   "center/heal",
@@ -1079,6 +1081,7 @@ for (const path of [
       else if (path === "items/equip")
         equipItem(p, req.body.id, req.body.item ?? null);
       else if (path === "items/gather") gatherHeldItems(p, req.body.ids);
+      else if (path === "eggs/steps") applyEggSteps(p, req.body);
       else if (path === "cosmetics/buy") buyCosmetic(p, req.body.kind, req.body.id);
       else if (path === "cosmetics/equip") equipCosmetic(p, req.body.kind, req.body.kind === "seals" ? req.body.ids : req.body.id);
       else if (path === "items/heal") healOutsideBattle(p, req.body, dex);

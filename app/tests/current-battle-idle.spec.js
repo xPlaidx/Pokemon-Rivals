@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 async function guest(page) {
   await page.route("**/api/**", (route) => route.abort());
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page.getByRole("button", { name: "Play as guest" }).click();
   await expect(page.locator(".opening-animation")).toHaveCount(0);
 }

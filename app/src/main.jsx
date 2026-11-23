@@ -1,3 +1,4 @@
+import { syncSteps } from "./steps";
 import CosmeticsShop from "./CosmeticsShop";
 import DoublesStage from "./DoublesStage";
 import DoublesControls from "./DoublesControls";
@@ -1004,7 +1005,7 @@ function App() {
     const API = getServerUrl();
     if (IN_APP && !API)
       throw Error(
-        "This version has no server address. Use Guest to play on this device.",
+        "This version has no server address. Use Local to play on this device.",
       );
     // A request that never answers (a dropped connection, a stalled server) must not hold the whole screen: give up
     // after a while so the action lock is released and the player can try again.
@@ -2211,6 +2212,28 @@ function App() {
   // Tapping Battle opens a popup: Party or Rental, then which 3 Pokémon to bring. `setup` says what it is for.
   const [setup, setSetup] = useState(null);
   const [cosmeticsOpen, setCosmeticsOpen] = useState(false);
+  // Walk to hatch: hand the steps counted since last time to the game when the app opens or returns to the front, and every
+  // few minutes while it is open.
+  const stepTrainer = p?.trainerId;
+  useEffect(() => {
+    if (!stepTrainer) return undefined;
+    let stopped = false;
+    const sync = async () => {
+      try {
+        const next = await syncSteps({ trainerId: stepTrainer, api });
+        if (next && !stopped) setP(next);
+      } catch {}
+    };
+    sync();
+    const timer = setInterval(sync, 5 * 60000);
+    const onShow = () => document.visibilityState === "visible" && sync();
+    document.addEventListener("visibilitychange", onShow);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onShow);
+    };
+  }, [stepTrainer]);
   // Professor Oak's offer of Johto (once Kanto's Champion is beaten): shown once a session unless put off.
   const [offerLater, setOfferLater] = useState(null);
   // Set once a region opens, so the new partner can be shown joining before the player is taken there.
@@ -2635,7 +2658,7 @@ function App() {
                         : m === "simulated"
                           ? "Simulated"
                           : m === "guest"
-                            ? "Guest"
+                            ? "Local"
                             : "Sign in"}
                     </button>
                   ))}
@@ -2691,8 +2714,8 @@ function App() {
                           ? "Play simulated"
                           : authMode === "guest"
                             ? hasGuestSave
-                              ? "Continue guest adventure"
-                              : "Play as guest"
+                              ? "Continue local adventure"
+                              : "Play locally"
                             : "Continue adventure"}
                   </Button>
                 </form>
@@ -2701,7 +2724,7 @@ function App() {
                   {authMode === "simulated"
                     ? "Simulated progress stays in a separate local save."
                     : authMode === "guest"
-                      ? "No account needed. Your progress is saved on this device. An existing guest save resumes automatically."
+                      ? "No account needed. Your progress is saved on this device. An existing local save resumes automatically."
                       : "Account progress saves to the game server. You stay signed in on this device."}
                 </p>
                 <p
@@ -4157,18 +4180,18 @@ function App() {
                     <Icon name="friends" size={36} />
                     <h2>Bring your rivals along.</h2>
                     <p className="muted">
-                      Guest mode is solo and stays on this device. Friend
+                      Local mode is solo and stays on this device. Friend
                       battles require an account so both trainers can connect.
                     </p>
                     <p className="small muted">
-                      Your guest save is kept here when you switch to an
-                      account. Guest progress is not uploaded or merged.
+                      Your local save is kept here when you switch to an
+                      account. Local progress is not uploaded or merged.
                     </p>
                     <Button variant="primary" onClick={() => run(exitSession)}>
                       Use an account
                     </Button>
                     <Button variant="secondary" onClick={() => setPage("home")}>
-                      Keep playing as guest
+                      Keep playing locally
                     </Button>
                   </section>
                 </>
@@ -5498,7 +5521,7 @@ function App() {
             <h2 id="logout-title">Log out of Pokémon Rivals?</h2>
             <p className="muted">
               {guest
-                ? "Your progress stays saved on this device. Choose Guest on the sign-in screen to carry on where you left off."
+                ? "Your progress stays saved on this device. Choose Local on the sign-in screen to carry on where you left off."
                 : "Your progress is saved. Sign back in with your trainer name and password to carry on."}
             </p>
             <div className="button-row">

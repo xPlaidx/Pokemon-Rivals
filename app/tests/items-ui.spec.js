@@ -7,7 +7,7 @@ async function login(page, simulated = false) {
     for (let i = 0; i < 5; i++) await page.locator(".wv2-footer").click();
   else
     await page
-      .getByRole("button", { name: "Guest", exact: true })
+      .getByRole("button", { name: "Local", exact: true })
       .click();
   await page
     .getByRole("button", {

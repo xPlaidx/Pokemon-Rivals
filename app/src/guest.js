@@ -5,6 +5,7 @@ import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
 import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/thanks-gift.js";
 import { grantUnlockGifts } from "../shared/unlock-gifts.js";
 import { buyCosmetic, equipCosmetic } from "../shared/cosmetics.js";
+import { applyEggSteps } from "../shared/egg-steps.js";
 import { validBattleChoice } from "../shared/battle-choice.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
@@ -238,6 +239,8 @@ export function createGuestClient(
         throw Error();
       ensureTrainer(data.player);
       data.player.trainerId ??= crypto.randomUUID();
+      // The mode used to be called Guest: its default trainer name follows the new name.
+      if (data.player.guest && !data.player.simulated && data.player.name === "Guest") data.player.name = "Local";
       for (const c of data.player.party) {
         ensureTraits(c, randomInt);
         normalizeGrowth(c);
@@ -247,7 +250,7 @@ export function createGuestClient(
       return data;
     } catch {
       throw Error(
-        "Your local guest save could not be read. It has been kept unchanged.",
+        "Your local save could not be read. It has been kept unchanged.",
       );
     }
   }
@@ -271,7 +274,7 @@ export function createGuestClient(
       starter: starter.toLowerCase(),
       starterPending: true,
       rivalPending: true,
-      name: simulated ? "Simulated" : "Guest",
+      name: simulated ? "Simulated" : "Local",
       trainerId: crypto.randomUUID(),
       simulated,
       guest: true,
@@ -294,7 +297,7 @@ export function createGuestClient(
   }
   function api(path, body) {
     const data = read();
-    if (!data) throw Error("Start your guest adventure first.");
+    if (!data) throw Error("Start your local adventure first.");
     const p = refresh(data.player);
     grantThanksGifts(p);
     grantUnlockGifts(p);
@@ -457,6 +460,7 @@ export function createGuestClient(
           "items/gather",
           "cosmetics/buy",
           "cosmetics/equip",
+          "eggs/steps",
           "items/candy",
           "items/heal",
           "center/heal",
@@ -503,6 +507,7 @@ export function createGuestClient(
         else if (path === "items/equip")
           equipItem(p, body.id, body.item ?? null);
         else if (path === "items/gather") gatherHeldItems(p, body.ids);
+        else if (path === "eggs/steps") applyEggSteps(p, body);
         else if (path === "cosmetics/buy") buyCosmetic(p, body.kind, body.id);
         else if (path === "cosmetics/equip") equipCosmetic(p, body.kind, body.kind === "seals" ? body.ids : body.id);
         else if (path === "items/heal") healOutsideBattle(p, body, dex);
@@ -813,7 +818,7 @@ export function createGuestClient(
         result = details(p);
       } else
         throw Error(
-          "Friend battles require an account. Guest progress stays on this device.",
+          "Friend battles require an account. Local progress stays on this device.",
         );
       if (entry?.kind === "simulated-friend" && entry.battle.ended && !entry.settled) {
         entry.settled = true;

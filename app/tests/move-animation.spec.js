@@ -20,7 +20,7 @@ for (const [species, move, kind] of [
     page.on("pageerror", (e) => errors.push(e.message));
     await page.route("**/api/**", (r) => r.abort());
     await page.goto("/");
-    await page.getByRole("button", { name: "Guest", exact: true }).click();
+    await page.getByRole("button", { name: "Local", exact: true }).click();
     await page
       .getByRole("button", { name: "Play as guest", exact: true })
       .click();

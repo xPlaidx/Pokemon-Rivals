@@ -1,3 +1,4 @@
+import { natureClass, NatureArrow } from "./NatureMark";
 import HeldItemMark from "./HeldItemMark";
 import { useCollectionBox } from "./collection-position";
 import CollectionFilters, {
@@ -400,11 +401,14 @@ export default function StorageBoard({
         >
           {chosen ? (
             <>
-              <strong>
-                {chosen.nickname || chosen.species} · Lv. {chosen.level}
-              </strong>
+              <div className="storage-selection-title">
+                <Sprite species={chosen.species} shiny={chosen.shiny} size={48} />
+                <strong>
+                  {chosen.nickname || chosen.species} · Lv. {chosen.level}
+                </strong>
+              </div>
               <ul className="storage-selection-facts" aria-label="Details">
-                {chosen.types?.length > 0 && <li>{chosen.types.join(" / ")}</li>}
+                {(chosen.types || []).map((t) => <li key={t} className={`type ${t.toLowerCase()}`}>{t}</li>)}
                 {chosen.nature && <li>{chosen.nature} nature</li>}
                 {chosen.ability && <li>Ability: {typeof chosen.ability === "string" ? chosen.ability : chosen.ability.name}</li>}
                 <li className="storage-selection-item">
@@ -415,8 +419,8 @@ export default function StorageBoard({
               {chosen.stats && (
                 <dl className="storage-selection-stats" aria-label="Stats">
                   {[["hp", "HP"], ["atk", "Atk"], ["def", "Def"], ["spa", "SpA"], ["spd", "SpD"], ["spe", "Spe"]].map(([k, label]) => (
-                    <div key={k}>
-                      <dt>{label}</dt>
+                    <div key={k} className={natureClass(chosen.nature, k)}>
+                      <dt>{label}<NatureArrow nature={chosen.nature} stat={k} /></dt>
                       <dd>{chosen.stats[k]}</dd>
                     </div>
                   ))}

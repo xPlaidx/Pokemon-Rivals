@@ -1,3 +1,4 @@
+import WalkToHatch from "./WalkToHatch";
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Sprite, Icon } from "./art";
 import { InfoButton, TipPopup, useTip } from "./Tips";
@@ -541,6 +542,7 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
           {grade >= 2 && " The Flame Body keeps every egg burning warm."}
         </p>
       )}
+      <WalkToHatch player={p} />
       <div className="incubator-row">
         {Array.from({ length: slots }, (_, i) => {
           const egg = bySlot[i];

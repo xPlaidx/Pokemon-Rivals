@@ -199,7 +199,7 @@ test("guest needs no account or API and resumes local progress and battles", asy
   await page.route("**/api/**", (route) => route.abort());
   await page.setViewportSize({ width: 393, height: 852 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await expect(page.getByLabel("Trainer name", { exact: true })).toHaveCount(0);
   await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
   await page.locator(".starter").filter({ hasText: "Bulbasaur" }).click();
@@ -259,7 +259,7 @@ test("guest needs no account or API and resumes local progress and battles", asy
     .getByRole("button", { name: "Use an account", exact: true })
     .click();
   await expect(page.getByLabel("Trainer name", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page.getByRole("button", { name: "Continue guest adventure" }).click();
   await expect(
     page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),
@@ -271,7 +271,7 @@ test("guest needs no account or API and resumes local progress and battles", asy
   ).toBe(6);
   await page.getByRole("button", { name: "Trainer account" }).click();
   await expect(page.locator(".trainer-id")).toContainText("On this device");
-  await expect(page.locator(".trainer-id")).toContainText("Guest");
+  await expect(page.locator(".trainer-id")).toContainText("Local");
   await page.screenshot({
     path: "../../outputs/pokemon-rivals/screenshots/guest-account-phone.png",
     fullPage: false,
@@ -282,7 +282,7 @@ test("guest needs no account or API and resumes local progress and battles", asy
 test("local dashboard and box party transfers persist", async ({ page }) => {
   await page.route("**/api/**", (route) => route.abort());
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
@@ -340,7 +340,7 @@ test("accessible presentation keeps navigation usable with larger text and reduc
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce", contrast: "more" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
@@ -375,7 +375,7 @@ test("appearance persists and map routes use the real expedition flow", async ({
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
@@ -424,7 +424,7 @@ test("full Pokémon values, native haptic dispatch and both attack animations", 
     };
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
@@ -505,7 +505,7 @@ test("compact Home, palette persistence, owned-species tracking and research wor
 }) => {
   await page.route("**/api/**", (route) => route.abort());
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
@@ -696,7 +696,7 @@ test("private hunt odds, tap-through party details, compact expeditions and batt
     );
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
@@ -790,7 +790,7 @@ test("Home header, full-page details and two-tap touch drag/drop storage", async
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
@@ -924,7 +924,7 @@ test("idle expedition progress, same-location active play, completion and summar
     return route.abort();
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
@@ -1038,7 +1038,7 @@ test("resolved idle shiny catches are highlighted on reopening without a notific
 }) => {
   await page.route("**/api/**", (route) => route.abort());
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
@@ -1375,7 +1375,7 @@ test("offline research claims daily rewards once and legendary permits start ret
     crypto.getRandomValues = (a) => a.fill(0);
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
@@ -1537,7 +1537,7 @@ test("Trainer levels, permanent Pokédex, approach unlocks and expedition back g
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
@@ -1716,7 +1716,7 @@ test("Emerald battle music/effects play on first encounter, mute persists and ne
     window.addEventListener("rivals:audio", (e) => window.heard.push(e.detail));
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();
@@ -1813,7 +1813,7 @@ test("polished Home research wallet, quiet editable Collection, tracked state an
 }) => {
   await page.route("**/api/**", (r) => r.abort());
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();

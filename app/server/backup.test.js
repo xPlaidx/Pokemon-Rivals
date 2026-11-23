@@ -42,7 +42,7 @@ test("file names sort by time and use the .rivalsave extension", () => {
 test("a backup verifies, summarises the save and round-trips", async () => {
   const storage = seeded();
   const backup = await createBackup(storage, "Alpha 0.1");
-  assert.equal(backup.trainerName, "Guest");
+  assert.equal(backup.trainerName, "Local");
   assert.equal(backup.pokemon, 1);
   const parsed = await parseBackup(JSON.stringify(backup));
   const original = storage.getItem("rivals.guest.v1");

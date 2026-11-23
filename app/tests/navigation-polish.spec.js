@@ -3,7 +3,7 @@ const nav = (page) => page.getByRole("navigation", { name: "Main navigation" });
 async function login(page) {
   await page.route("**/api/**", (r) => r.abort());
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page
     .getByRole("button", { name: "Play as guest", exact: true })
     .click();

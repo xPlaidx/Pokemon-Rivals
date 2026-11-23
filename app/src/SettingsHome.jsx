@@ -61,7 +61,7 @@ export default function SettingsHome({
   const [code, setCode] = useState("");
   const [accessError, setAccessError] = useState("");
   const [authorizing, setAuthorizing] = useState(false);
-  const kind = p.simulated ? "Simulated" : guest ? "Guest" : "Account";
+  const kind = p.simulated ? "Simulated" : guest ? "Local" : "Account";
   return (
     <div className="settings-home">
       <button className="panel settings-profile" onClick={onTrainerCard}>
@@ -164,7 +164,7 @@ export default function SettingsHome({
         )}
         {(p.simulated || guest) && (
           <button className="btn danger" onClick={onReset}>
-            {p.simulated ? "Reset simulated account" : "Reset guest account"}
+            {p.simulated ? "Reset simulated account" : "Reset local account"}
           </button>
         )}
       </div>

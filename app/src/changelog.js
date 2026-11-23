@@ -2,6 +2,13 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.3.9", items: [
+    "Walk to hatch: on the iPhone, turn it on from the Eggs screen and every 1,000 steps you walk with an egg in an incubator saves it an hour of hatching, up to 20,000 steps a day. It asks for Motion & Fitness access, only the step count is used, and it stays on your phone.",
+    "Guest is now called Local everywhere in the app: the sign-in tab, the Settings and Trainer ID account type, backups and messages. Existing Guest saves keep working, and the default trainer name “Guest” becomes “Local”.",
+    "The Trainer ID is cleaner: your badges sit under Trainer Lv. and swipe sideways by region, Upcoming unlocks and Permanent upgrades collapse, Customize is at the bottom below Timeline, and the trainer pictures moved into Customize (a Pictures tab). The header is aligned.",
+    "The Safari Zone start card is clearer: the steps, balls and ticket cost are tiles in one row, with a short description of the run, its four areas, the Warden’s research and the hidden finds.",
+    "The card under the Collection box shows a sprite by the Pokémon’s name, colored type pills, and stats colored red or blue when its Nature raises or lowers them."
+  ]},
   { version: "1.3.8", items: [
     "Double battles: friend battles can be Singles or Doubles (both friends pick the same, 2 to 4 Pokémon each, still Lv. 50). Hoenn’s double-battle trainers now wait on their routes and landmarks (Amy & Liv on Route 103, Gina & Mia, Lisa & Ray, Mel & Paul, Tori & Tia, Tyra & Ivy, Anna & Meg, Kate & Joy, Miu & Yuki, Lila & Roy, Kim & Iris, Reli & Ian, Dez & Luke at Mt. Pyre, John & Jay at Meteor Falls, Kira & Dan at the Abandoned Ship), and Tate and Liza fight as a double battle. Trainers play with Emerald’s double-battle AI.",
     "Nature Mint: choose any Nature for one Pokémon. Sold in the Poké Mart after becoming Johto Champion at Trainer Lv. 60 for ₽150,000 (one a week), and your first is a free gift when it unlocks.",

@@ -1154,7 +1154,7 @@ export function HomeDashboard({
           <p className="local-save-note">
             {p.simulated
               ? "Simulated adventure · Test save on this device"
-              : "Guest adventure · Saved on this device"}
+              : "Local adventure · Saved on this device"}
           </p>
         )}
       </div>

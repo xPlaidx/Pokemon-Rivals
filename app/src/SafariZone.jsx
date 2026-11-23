@@ -6,7 +6,7 @@ import { safariReportRewards } from "./safari-report";
 import { spriteUrl } from "./sprites";
 import { speciesData } from "../shared/game-data.js";
 import {
-  SAFARI_AREAS, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_TRAVEL, hasRun, safariFinds, safariBoosted, safariCues,
+  SAFARI_AREAS, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_TRAVEL, WARDEN_RESEARCH_PER_CATCH, hasRun, safariFinds, safariBoosted, safariCues,
 } from "../shared/safari.js";
 
 const seenSet = (p) => new Set(p.pokedex?.seen || []);
@@ -59,17 +59,36 @@ function Entry({ p, busy, onStep }) {
           "The Warden rewards what you catch.",
         ]}
       />
-      <span className="eyebrow">SAFARI ZONE</span>
-      <div className="section-title-row">
-        <h2>A short run, a few big decisions</h2>
+      <header className="safari-entry-head">
+        <div>
+          <span className="eyebrow">SAFARI ZONE</span>
+          <h2>A short run, a few big decisions</h2>
+        </div>
         <InfoButton onClick={tip.show} label="How the Safari Zone works" />
-      </div>
-      <ul className="safari-rules">
-        <li><Icon name="explore" size={18} /> {SAFARI_SEARCHES} steps</li>
-        <li><ItemIcon id="safariball" size={22} /> {SAFARI_BALLS} Safari Balls</li>
-        <li><Icon name="ticket" size={18} /> 1 ticket</li>
+      </header>
+      <p className="muted safari-entry-copy">
+        One ticket buys a limited run. Search the grass or cast a line, then choose how to approach each Pokémon: no battles, only Safari Balls, bait and rocks.
+      </p>
+      <dl className="safari-entry-stats">
+        <div>
+          <dt>Steps</dt>
+          <dd><Icon name="explore" size={20} /> {SAFARI_SEARCHES}</dd>
+        </div>
+        <div>
+          <dt>Safari Balls</dt>
+          <dd><ItemIcon id="safariball" size={24} /> {SAFARI_BALLS}</dd>
+        </div>
+        <div>
+          <dt>Cost</dt>
+          <dd><Icon name="ticket" size={20} /> 1</dd>
+        </div>
+      </dl>
+      <ul className="safari-entry-points">
+        <li><Icon name="explore" size={18} /> <span><strong>Four areas</strong> to walk: Center, East, North and West, each with its own mix of Pokémon. Moving between areas costs {SAFARI_TRAVEL} extra step.</span></li>
+        <li><Icon name="research" size={18} /> <span><strong>The Warden</strong> pays {WARDEN_RESEARCH_PER_CATCH} research points for every Pokémon you catch.</span></li>
+        <li><Icon name="gift" size={18} /> <span><strong>Hidden finds</strong> turn up along the way: balls, stones, research, rare candies, and now and then a rare egg.</span></li>
       </ul>
-      <button type="button" className="btn primary" disabled={busy || noTicket} onClick={() => onStep("start")}>
+      <button type="button" className="btn primary safari-start" disabled={busy || noTicket} onClick={() => onStep("start")}>
         Start a run · 1 ticket
       </button>
       {noTicket && <p className="small muted">You need an Expedition ticket.</p>}

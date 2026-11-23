@@ -4,7 +4,7 @@ test("Supply Exchange hides locked items, greys unaffordable Buy red and badges 
 }) => {
   await page.route("**/api/**", (r) => r.abort());
   await page.goto("/");
-  await page.getByRole("button", { name: "Guest", exact: true }).click();
+  await page.getByRole("button", { name: "Local", exact: true }).click();
   await page.getByRole("button", { name: "Play as guest", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/ }),

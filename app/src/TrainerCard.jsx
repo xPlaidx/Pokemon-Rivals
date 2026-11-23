@@ -5,7 +5,7 @@ import { trainerUnlocks } from "../shared/trainer-unlocks.js";
 import React, { useEffect, useRef, useState } from "react";
 import { Icon, TrainerPortrait, BadgeIcon } from "./art";
 import { SwipePage } from "./ui";
-import { openAvatars, useAvatar, setAvatar } from "./avatar";
+import { usePagerSwipe } from "./use-pager-swipe";
 import { PROJECTS, projectReady } from "../shared/items.js";
 import { regionBadges, regionBadgeCount } from "../shared/region-progress.js";
 import { eggLuck, incubatorGrade, INCUBATOR_GRADES, shinyIncubatorOwned } from "../shared/eggs.js";
@@ -21,8 +21,6 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
   const look = equippedCosmetics(p);
   const dex = trainerPokedex(p);
   const box = useRef();
-  const picker = useRef();
-  const avatar = useAvatar();
   // The rival's name is edited in place: tap it, type, and it saves when you press Return or tap away.
   const [editingRival, setEditingRival] = useState(false);
   const rival = p.rivalName || "Blue";
@@ -31,77 +29,12 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
     const name = String(value || "").trim();
     if (name && name !== rival) await onRename(name);
   };
-  // Sideways swiping on the picture row is handled here, not left to the browser: inside a scrolling card the
-  // browser sometimes gives a sideways drag to the card instead. A mostly-sideways drag scrolls the row (with a
-  // little momentum); a mostly-vertical one is left alone so the card can still scroll.
-  useEffect(() => {
-    const el = picker.current;
-    if (!el) return;
-    let sx = 0, sy = 0, sl = 0, axis = null, moved = false, vx = 0, lastX = 0, lastT = 0, raf = 0;
-    const down = (e) => {
-      cancelAnimationFrame(raf);
-      const t = e.touches[0];
-      sx = lastX = t.clientX;
-      sy = t.clientY;
-      sl = el.scrollLeft;
-      lastT = e.timeStamp;
-      axis = null;
-      moved = false;
-      vx = 0;
-    };
-    const move = (e) => {
-      const t = e.touches[0],
-        dx = t.clientX - sx,
-        dy = t.clientY - sy;
-      if (!axis) {
-        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-        axis = Math.abs(dx) >= Math.abs(dy) * 0.8 ? "x" : "y";
-      }
-      if (axis !== "x") return;
-      if (e.cancelable) e.preventDefault();
-      e.stopPropagation();
-      moved = true;
-      el.scrollLeft = sl - dx;
-      const dt = e.timeStamp - lastT;
-      if (dt > 0) {
-        vx = (lastX - t.clientX) / dt;
-        lastX = t.clientX;
-        lastT = e.timeStamp;
-      }
-    };
-    const up = () => {
-      if (axis === "x") {
-        let v = vx * 16;
-        const glide = () => {
-          if (Math.abs(v) < 0.4) return;
-          el.scrollLeft += v;
-          v *= 0.94;
-          raf = requestAnimationFrame(glide);
-        };
-        raf = requestAnimationFrame(glide);
-      }
-      if (moved) {
-        el.dataset.dragged = "1"; // a drag is not a tap on a picture
-        setTimeout(() => delete el.dataset.dragged, 80);
-      }
-    };
-    el.addEventListener("touchstart", down, { passive: true });
-    el.addEventListener("touchmove", move, { passive: false });
-    el.addEventListener("touchend", up);
-    el.addEventListener("touchcancel", up);
-    return () => {
-      cancelAnimationFrame(raf);
-      el.removeEventListener("touchstart", down);
-      el.removeEventListener("touchmove", move);
-      el.removeEventListener("touchend", up);
-      el.removeEventListener("touchcancel", up);
-    };
-  }, []);
-  // Open with the chosen picture in view.
-  useEffect(() => {
-    const el = picker.current?.querySelector(".avatar-option.active");
-    if (el) picker.current.scrollLeft = Math.max(0, el.offsetLeft - (picker.current.clientWidth - el.offsetWidth) / 2);
-  }, []);
+  // Badges: one page per opened region, swiped sideways.
+  const badgeRegions = ["kanto", "johto", "hoenn"].filter((r) => regionOpen(p, r) && regionBadges(r).length);
+  const badges = useRef();
+  const [badgePage, setBadgePage] = useState(0);
+  usePagerSwipe(badges, [badgeRegions.length]);
+  const goBadgePage = (i) => badges.current?.scrollTo({ left: i * badges.current.clientWidth, behavior: "smooth" });
   useEffect(() => {
     const prior = document.activeElement;
     box.current?.querySelector("button")?.focus();
@@ -129,9 +62,6 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
         onClick={(e) => e.stopPropagation()}
       >
         <div className="catch-summary-heading">
-          <span className="trainer-card-avatar">
-            <TrainerPortrait size={36} />
-          </span>
           <span className="eyebrow">TRAINER ID</span>
           {onSettings && (
             <button className="icon-button trainer-card-settings" onClick={onSettings} aria-label="Settings">
@@ -174,26 +104,33 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
                 : ` · Trainer level cap (Lv. ${trainerLevelCap(p)})`}
             </span>
           </div>
-          <div className="avatar-picker" role="radiogroup" aria-label="Trainer picture" data-gesture-lock="true" ref={picker}>
-            {openAvatars().map((a) => (
-              <button
-                key={a.id}
-                role="radio"
-                aria-checked={avatar === a.id}
-                className={`avatar-option${avatar === a.id ? " active" : ""}`}
-                onClick={() => !picker.current?.dataset.dragged && setAvatar(a.id)}
+          {badgeRegions.length > 0 && (
+            <section className="trainer-badges" aria-label="Badges">
+              <div
+                className="badge-pages"
+                ref={badges}
+                data-gesture-lock="true"
+                onScroll={(e) => setBadgePage(Math.round(e.currentTarget.scrollLeft / (e.currentTarget.clientWidth || 1)))}
               >
-                <span className="avatar-option-pic">
-                  <TrainerPortrait avatar={a.id} />
-                </span>
-                {a.name}
-              </button>
-            ))}
-          </div>
-          {onCustomize && (
-            <button type="button" className="btn secondary trainer-card-customize" onClick={onCustomize}>
-              Customize card
-            </button>
+                {badgeRegions.map((r) => (
+                  <div className="badge-page" key={r}>
+                    <h3>{r[0].toUpperCase() + r.slice(1)} badges · {regionBadgeCount(p, r)} / {regionBadges(r).length}</h3>
+                    <div className="region-badge-icons">
+                      {regionBadges(r).map((b) => (
+                        <BadgeIcon key={b.id} id={b.id} earned={(p.badges || []).includes(b.id)} size={32} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {badgeRegions.length > 1 && (
+                <div className="badge-dots" role="tablist" aria-label="Badge regions">
+                  {badgeRegions.map((r, i) => (
+                    <button key={r} type="button" role="tab" aria-selected={badgePage === i} aria-label={`${r} badges`} className={badgePage === i ? "active" : ""} onClick={() => goBadgePage(i)} />
+                  ))}
+                </div>
+              )}
+            </section>
           )}
           <dl className="values-facts">
             <div>
@@ -241,7 +178,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
                 {p.simulated
                   ? "Simulated"
                   : guest
-                    ? "Guest"
+                    ? "Local"
                     : "Registered"}
               </dd>
             </div>
@@ -250,25 +187,6 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               <dd>{guest ? "On this device" : "Game server"}</dd>
             </div>
           </dl>
-          {trainerUnlocks(p).some(u => !u.unlocked) && (
-            <section className="trainer-unlocks" aria-label="Upcoming Trainer unlocks">
-              <h3>Upcoming unlocks</h3>
-              <ul>{trainerUnlocks(p).filter(u => !u.unlocked).map(unlock => (
-                <li key={unlock.id}><strong>{unlock.name}</strong><span>{unlock.requirement}</span><small>{unlock.progress}</small></li>
-              ))}</ul>
-            </section>
-          )}
-          {/* Badges: Kanto first; Johto and Hoenn join the list when they are opened. Every row uses the same size. */}
-          {["kanto", "johto", "hoenn"].filter((r) => regionOpen(p, r) && regionBadges(r).length).map((r) => (
-            <div className="trainer-region-badges" key={r}>
-              <h3>{r[0].toUpperCase() + r.slice(1)} badges · {regionBadgeCount(p, r)} / {regionBadges(r).length}</h3>
-              <div className="region-badge-icons">
-                {regionBadges(r).map((b) => (
-                  <BadgeIcon key={b.id} id={b.id} earned={(p.badges || []).includes(b.id)} size={32} />
-                ))}
-              </div>
-            </div>
-          ))}
           {shinyDexUnlocked(p) && (() => {
             const odds = Math.round(1 / Math.min(SHINY_CEILING, shinyChance(0) * charmMultiplier(p)));
             return (
@@ -287,6 +205,14 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               </div>
             );
           })()}
+          {trainerUnlocks(p).some((u) => !u.unlocked) && (
+            <details className="trainer-collapsible trainer-unlocks" aria-label="Upcoming Trainer unlocks">
+              <summary>Upcoming unlocks · {trainerUnlocks(p).filter((u) => !u.unlocked).length}</summary>
+              <ul>{trainerUnlocks(p).filter((u) => !u.unlocked).map((unlock) => (
+                <li key={unlock.id}><strong>{unlock.name}</strong><span>{unlock.requirement}</span><small>{unlock.progress}</small></li>
+              ))}</ul>
+            </details>
+          )}
           {(() => {
             // Permanent upgrades: the Shiny Charms, the Shiny Incubator, Oak's egg studies and every finished Oak project.
             const charms = Math.min(MAX_SHINY_CHARMS, p.items?.shinycharm || 0),
@@ -302,8 +228,8 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
                 ...PROJECTS.filter((g) => projectReady(p, g.id)),
               ];
             return (
-              <div className="trainer-upgrades">
-                <h3>Permanent upgrades · {upgrades.length}</h3>
+              <details className="trainer-collapsible trainer-upgrades">
+                <summary>Permanent upgrades · {upgrades.length}</summary>
                 {upgrades.length ? (
                   <ul>
                     {upgrades.map((g) => (
@@ -316,12 +242,17 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
                 ) : (
                   <small>None yet. Fund Oak's projects to unlock them.</small>
                 )}
-              </div>
+              </details>
             );
           })()}
           {onTimeline && (
             <button type="button" className="btn secondary trainer-timeline-button" onClick={onTimeline}>
               <Icon name="journal" size={18} /> Timeline
+            </button>
+          )}
+          {onCustomize && (
+            <button type="button" className="btn secondary trainer-card-customize" onClick={onCustomize}>
+              <Icon name="palette" size={18} /> Customize
             </button>
           )}
         </>

@@ -7,7 +7,7 @@ export default function OnlineSettings({ signedIn }) {
   return (
     <div className="online-settings">
       <p className="muted">
-        Friend battles and online accounts need the Pokemon Rivals server. Guest and Simulated play never need it.
+        Friend battles and online accounts need the Pokemon Rivals server. Local and Simulated play never need it.
       </p>
       <section className="panel online-card" aria-label="Connection status">
         <div className="online-status-row">
