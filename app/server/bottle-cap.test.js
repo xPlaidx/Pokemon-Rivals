@@ -1,17 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { martLock, buyItem } from "../shared/mart.js";
+import { MART } from "../shared/mart-data.js";
 import { ensureItems, useGrowthItem } from "../shared/items.js";
 
 const mon = (extra = {}) => ({ id: "a", species: "Pikachu", level: 50, xp: 0, ivs: { hp: 10, atk: 31, def: 5, spa: 31, spd: 31, spe: 31 }, evs: {}, ...extra });
 const player = (extra = {}) => ({ name: "T", items: {}, party: [mon()], teamIds: ["a"], regionsOpen: [], money: 100000, badges: [], pokedex: { seen: [], caught: [] }, ...extra });
 
-test("Silver and Gold Bottle Caps are sold only to a Kanto Champion at Trainer Lv. 50", () => {
-  const p = player();
-  assert.match(martLock(p, "bottlecap"), /Kanto Champion/);
-  const champion = player({ trainerBattles: { rival: { done: ["champion-kanto"] } } });
-  assert.notEqual(martLock(champion, "bottlecap"), null);
-  assert.equal(martLock(player({ simulated: true }), "bottlecap"), null);
+test("Bottle Caps and Nature Mints are no longer sold in the Poké Mart", () => {
+  for (const id of ["bottlecap", "goldbottlecap", "naturemint"]) assert.equal(MART[id], undefined, id);
 });
 test("a Bottle Cap sets one stat's IV to 31 and is used up", () => {
   const p = player({ items: { bottlecap: 2 } });
@@ -39,7 +36,7 @@ test("hyper training needs a Pokémon of Lv. 50 or higher, and the Gold Bottle C
 });
 
 import { NATURE_NAMES } from "../shared/natures.js";
-test("a Nature Mint changes the Nature to the chosen one, once per mint, and is locked behind the Johto Champion at Lv. 60", () => {
+test("a Nature Mint changes the Nature to the chosen one, once per mint", () => {
   const p = player({ items: { naturemint: 1 } });
   ensureItems(p);
   p.party[0].nature = "Hardy";
@@ -50,8 +47,6 @@ test("a Nature Mint changes the Nature to the chosen one, once per mint, and is 
   assert.equal(p.party[0].originalNature, "Hardy");
   assert.equal(p.items.naturemint, 0);
   assert.equal(NATURE_NAMES.length, 25);
-  assert.match(martLock(player(), "naturemint"), /Johto Champion/);
-  assert.equal(martLock(player({ simulated: true }), "naturemint"), null);
 });
 
 import { grantUnlockGifts } from "../shared/unlock-gifts.js";

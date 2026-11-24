@@ -1,3 +1,9 @@
+## Version 1.4.2 (244) · Beta · November 23, 2026
+
+- Silver and Gold Bottle Caps and Nature Mints are no longer sold in the Poké Mart. They will return as Battle Point purchases when the Battle Tower opens. Any you already own still work.
+
+Online accounts need the matching server update.
+
 ## Version 1.4.1 (243) · Beta · November 23, 2026
 
 - Moves now pick their own stat. Until now a move was physical or special by its type; each move has its own category now (Fire Punch, Bite, Waterfall and about 50 others changed). Everything you already own gets a free retrain for two days: move a Pokémon’s EV points between stats once, and change its Nature once, from its details page. You also get 1 Nature Mint and 1 Punching Bag. Pokémon you get later, and eggs that hatch after the update, already use the new rules.
