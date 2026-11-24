@@ -10,6 +10,7 @@ export default function SimulatedFriends({
   onTrade,
 }) {
   const [rival, setRival] = useState(null);
+  const [style, setStyle] = useState("singles");
   const friends = [
     {
       id: "test",
@@ -65,7 +66,16 @@ export default function SimulatedFriends({
       {rival && (
         <section className="panel simulated-invite">
           <h2>Battle {rival.name}</h2>
-          <p className="small muted">Your first three Pokémon face a rival team. Both teams battle at Lv. {FRIEND_BATTLE_LEVEL}.</p>
+          <div className="segmented battle-style" role="group" aria-label="Battle style">
+            {[["singles", "Singles"], ["doubles", "Doubles"]].map(([id, label]) => (
+              <button key={id} type="button" className={style === id ? "active" : ""} aria-pressed={style === id} onClick={() => setStyle(id)}>{label}</button>
+            ))}
+          </div>
+          <p className="small muted">
+            {style === "doubles"
+              ? `Your first four Pokémon face a rival team, two at a time on each side. Both teams battle at Lv. ${FRIEND_BATTLE_LEVEL}.`
+              : `Your first three Pokémon face a rival team. Both teams battle at Lv. ${FRIEND_BATTLE_LEVEL}.`}
+          </p>
           <div className="button-row">
             <button className="btn secondary" onClick={() => setRival(null)}>
               Cancel
@@ -76,7 +86,7 @@ export default function SimulatedFriends({
               onClick={() =>
                 blocked
                   ? onBlocked?.()
-                  : onChallenge({ rival: rival.id, rental: false })
+                  : onChallenge({ rival: rival.id, rental: false, style })
               }
             >
               Start simulated battle

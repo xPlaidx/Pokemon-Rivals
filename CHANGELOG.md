@@ -1,3 +1,12 @@
+## Version 1.4.24 (272) · Beta · November 24, 2026
+
+- Simulated rivals can be fought in doubles: pick Singles or Doubles when you start a battle with Maya, Ethan or the test rival. Doubles uses your first four Pokémon.
+- Fixed an HP bar draining early. A bar could drop to its final value while an earlier move was still being announced, when poison, a sandstorm or recoil finished the Pokémon later in the same turn. Each hit now drains the bar by its own damage, and that kind of damage gets its own line first (like “Foe MANKEY is buffeted by the sandstorm!”) and its own drop.
+- Fixed a computer opponent that sometimes never took its turn in a double battle, which left you waiting: it tried to aim a Pokémon that was halfway through a two-turn move like Solar Beam. It now plays its turn, and the game picks a move for it if its plan is ever refused.
+- The Online settings screen shows which app version the server matches, and says so when the server is older than the app. Online battles need the matching server for the “Hit N time(s)!” text and per-hit HP.
+
+Online accounts need the matching server update.
+
 ## Version 1.4.23 (271) · Beta · November 24, 2026
 
 - Multi-hit moves now say how many times they hit in the battle text, like “Hit 4 time(s)!”.

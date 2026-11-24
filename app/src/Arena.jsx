@@ -399,6 +399,19 @@ export default function Arena({
           events = state.events || [];
         for (let i = 0; i < events.length; i++) {
           const e = events[i];
+          // Poison, sandstorm, recoil and the like: its own line, then its own HP drop (see "residual" in playNext).
+          if (e.id > this.lastEventId && e.kind === "-damage" && e.residual) {
+            const fracOf = e.hpAfter === 0 ? 0 : e.maxhpAfter ? e.hpAfter / e.maxhpAfter : null;
+            this.pending.push({
+              kind: "residual",
+              id: e.id,
+              target: e.target,
+              side: state.side || "p1",
+              text: e.residualText || null,
+              drain: fracOf == null ? null : { side: e.target === (state.side || "p1") ? "self" : "opponent", frac: fracOf },
+            });
+            continue;
+          }
           if (
             e.id <= this.lastEventId ||
             !["move", "switch", "faint", "message", "form"].includes(e.kind)
@@ -420,16 +433,19 @@ export default function Arena({
           const dside = e.target === (state.side || "p1") ? "self" : "opponent";
           // The bar after the move's last hit comes from the battle state (empty when the very next event is that Pokémon
           // fainting); the bar after an earlier hit comes from that hit's own event.
+          const afterHit = (v) => (v?.hpAfter === 0 ? 0 : v?.maxhpAfter ? v.hpAfter / v.maxhpAfter : null);
           let drain = null;
           if (e.kind === "move" && landed > 0) {
+            // What the move's last hit left (its own damage event), never the end-of-turn state: poison, a sandstorm or the
+            // other Pokémon's move can change HP later in the same turn, and that must not drain the bar early.
+            const own = afterHit(hitEvents[plays - 1]);
             const nextEvent = next < 0 ? null : events[next],
               mon = state[dside];
             drain = {
               side: dside,
-              frac: nextEvent?.kind === "faint" && nextEvent.target === e.target ? 0 : mon?.maxhp ? mon.hp / mon.maxhp : 1,
+              frac: own != null ? own : nextEvent?.kind === "faint" && nextEvent.target === e.target ? 0 : mon?.maxhp ? mon.hp / mon.maxhp : 1,
             };
           }
-          const afterHit = (v) => (v?.hpAfter === 0 ? 0 : v?.maxhpAfter ? v.hpAfter / v.maxhpAfter : null);
           for (let hit = 1; hit < plays; hit++) {
             const frac = afterHit(hitEvents[hit - 1]);
             this.pending.push({
@@ -628,6 +644,19 @@ export default function Arena({
         }
         callbacks.current.onPresentationChange(true);
         const e = this.pending.shift();
+        if (e.kind === "residual") {
+          this.playing = true;
+          const side = e.target === (e.side || state.side || "p1") ? "self" : "opponent";
+          if (e.text) this.announce(e.text);
+          // The line comes first; the bar drops a moment later and the next thing waits for it.
+          const lead = this.reduced ? 80 : 350;
+          this.time.delayedCall(lead, () => {
+            if (e.drain) callbacks.current.onImpact(side, "hit", e.drain.frac);
+          });
+          const wait = e.drain ? this.drainWait(e, { impact: lead, duration: lead }) : 0;
+          this.complete(Math.max(this.reduced ? 280 : 700, lead + wait));
+          return;
+        }
         if (e.kind === "message") {
           this.playing = true;
           this.announce(e.text);

@@ -79,3 +79,27 @@ test("a multi-hit move says how many times it hit, after the hits", () => {
   assert.equal(said.text, `Hit ${hits.length} time(s)!`);
   assert.ok(said.id > hits.at(-1).id, "after the last hit");
 });
+
+import { residualNarration } from "../shared/battle.js";
+test("damage that is not from a move says what caused it, and carries its own HP", () => {
+  assert.equal(residualNarration("|-damage|p2a: Mankey|5/20|[from] Sandstorm".split("|"), "p1"), "Foe MANKEY is buffeted by the sandstorm!");
+  assert.equal(residualNarration("|-damage|p1a: Pikachu|40/60 psn|[from] psn".split("|"), "p1"), "PIKACHU is hurt by poison!");
+  assert.equal(residualNarration("|-damage|p1a: Pikachu|40/60|[from] Recoil".split("|"), "p1"), "PIKACHU is hit with recoil!");
+  assert.equal(residualNarration("|-damage|p1a: Pikachu|40/60".split("|"), "p1"), null);
+});
+test("a Pokémon poisoned during the turn gets its own damage event with the reason and the HP it left", () => {
+  const b = new Battle({ formatid: "gen3customgame", seed: [3, 4, 5, 6] });
+  b.setPlayer("p1", { name: "Ann", team: [mon("Gengar", "a", ["toxic", "tackle"])] });
+  b.setPlayer("p2", { name: "Bob", team: [mon("Snorlax", "b", ["tackle"])] });
+  for (let i = 0; i < 3 && !b.ended; i++) {
+    b.p1.choose("move 1");
+    b.p2.choose("move 1");
+    b.commitChoices();
+  }
+  const events = snapshot(b, "p1").events.filter((e) => e.kind === "-damage" && e.residual);
+  assert.ok(events.length >= 1, "poison damage shows up as residual damage");
+  for (const e of events) {
+    assert.match(e.residualText, /poison/);
+    assert.ok(Number.isFinite(e.hpAfter));
+  }
+});

@@ -8,3 +8,4 @@ playwright-report/
 test-results/
 ios/App/App/public/
 ios/App/App/capacitor.config.json
+server/build-info.json

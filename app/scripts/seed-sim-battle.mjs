@@ -37,6 +37,27 @@ for (const a of accounts) {
   await call("starter", { starter: a.starter }, token);
   await call("rival/name", { name: a.rival }, token);
 }
+child.kill();
+await new Promise((r) => setTimeout(r, 500));
+// A double battle needs 2 to 4 Pokémon each, and a new account has only its starter: give each trainer a small team.
+{
+  const { DatabaseSync } = await import("node:sqlite");
+  const { speciesData } = await import("../shared/game-data.js");
+  const { randomUUID } = await import("node:crypto");
+  const db = new DatabaseSync(`${dir}/game.sqlite`);
+  const extra = ["Pikachu", "Rattata", "Pidgey", "Geodude"];
+  for (const a of accounts) {
+    const row = db.prepare("SELECT data FROM users WHERE name = ?").get(a.name);
+    const data = JSON.parse(row.data);
+    for (const species of extra.filter((x) => x !== data.party[0].species).slice(0, 3)) {
+      const abilities = speciesData(species).abilities;
+      data.party.push({ gender: "M", ivs: { hp: 20, atk: 20, def: 20, spa: 20, spd: 20, spe: 20 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, nature: "Hardy", abilitySlot: 0, ability: abilities[0], id: randomUUID(), species, level: 10, xp: 0, shiny: false, region: "kanto", growthVersion: 1 });
+    }
+    data.teamIds = data.party.map((c) => c.id);
+    db.prepare("UPDATE users SET data = ? WHERE name = ?").run(JSON.stringify(data), a.name);
+  }
+  db.close();
+}
 writeFileSync(`${dir}/sim-accounts.json`, JSON.stringify(accounts.map(({ name, email, password }) => ({ name, email, password })), null, 2), { mode: 0o600 });
 child.kill();
 console.log("Seeded", accounts.map((a) => a.email).join(", "), "->", `${dir}/sim-accounts.json`);

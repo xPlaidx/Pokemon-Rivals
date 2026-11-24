@@ -93,6 +93,11 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
     } else if (event.kind === "-damage") {
       const now = stateMon(tSide, t);
       const hit = shownRef.current[tSide][t];
+      // Poison, a sandstorm or recoil say what hurt the Pokémon before its bar drops.
+      if (event.residual && event.residualText) {
+        setText(event.residualText);
+        await dwell(event.residualText, 600);
+      }
       const m = multi.current;
       if (m && !event.residual && m.key === `${event.target}${event.targetSlot}`) {
         if (m.seen > 0) await field("move", { ...m.info, damage: true, miss: false });

@@ -406,7 +406,9 @@ export function planDoublesTurn(b, flags = 0, rand = (n) => b.random(n)) {
     }
     if (!best.length) { out.push("move 1"); continue; } // Struggle
     const pick = best[rand(best.length)];
-    out.push(AIMED_AT_ONE.has(pick.move.target) ? `move ${pick.index} ${pick.target}` : `move ${pick.index}`);
+    // A Pokémon in the middle of a two-turn move (Solar Beam, Skull Bash) is only offered that move, with no target to name.
+    const locked = request.active[slot].moves?.[pick.index - 1]?.target == null;
+    out.push(AIMED_AT_ONE.has(pick.move.target) && !locked ? `move ${pick.index} ${pick.target}` : `move ${pick.index}`);
   }
   return { choice: out.join(", "), itemSlots };
 }

@@ -125,6 +125,28 @@ export function statusNarration(parts, viewerSide = null) {
 }
 // "63/110", "63/110 psn" or "0 fnt" from a |-damage| line. Your own Pokémon keep exact HP; a foe's is a percentage of 100, as in
 // the snapshot (the log carries the foe's exact HP too, and it must not leak).
+// What hurt a Pokémon outside a move ("|-damage|...|[from] Sandstorm"): the line shown before its HP drops.
+const RESIDUAL = {
+  sandstorm: (n) => `${n} is buffeted by the sandstorm!`,
+  hail: (n) => `${n} is pelted by hail!`,
+  psn: (n) => `${n} is hurt by poison!`,
+  tox: (n) => `${n} is hurt by poison!`,
+  brn: (n) => `${n} is hurt by its burn!`,
+  "leech seed": (n) => `${n}'s health is sapped by LEECH SEED!`,
+  recoil: (n) => `${n} is hit with recoil!`,
+  confusion: () => "It hurt itself in its confusion!",
+  curse: (n) => `${n} is afflicted by the CURSE!`,
+  nightmare: (n) => `${n} is locked in a NIGHTMARE!`,
+  spikes: (n) => `${n} was hurt by SPIKES!`,
+};
+export function residualNarration(parts, viewerSide) {
+  const from = parts.find((x) => x.startsWith("[from]"));
+  if (!from) return null;
+  const key = from.replace("[from]", "").replace(/^\s*(move|ability|item): /i, "").trim().toLowerCase();
+  const bare = parts[2]?.split(": ")[1] || "The Pokémon";
+  const foe = viewerSide && parts[2] && !parts[2].startsWith(viewerSide);
+  return RESIDUAL[key]?.(foe ? `Foe ${bare.toUpperCase()}` : bare.toUpperCase()) ?? null;
+}
 const damageHp = (text, own) => {
   const m = String(text || "").match(/^(\d+)(?:\/(\d+))?/);
   if (!m) return {};
@@ -266,7 +288,7 @@ export function snapshot(b, side = "p1") {
             move: kind === "move" ? parts[3] : undefined,
             // The target's HP right after this hit ("63/110"; a foe's is out of 100, as in the snapshot), so a turn with two
             // hits on one Pokémon can show each bar step instead of jumping to the end.
-            ...(kind === "-damage" ? { ...damageHp(parts[3], parts[2]?.slice(0, 2) === side), ...(parts.some((x) => x.startsWith("[from]")) ? { residual: true } : {}) } : {}),
+            ...(kind === "-damage" ? { ...damageHp(parts[3], parts[2]?.slice(0, 2) === side), ...(parts.some((x) => x.startsWith("[from]")) ? { residual: true, residualText: residualNarration(parts, side) } : {}) } : {}),
             // Who came out, as the log says it ("Species, L50, M, shiny"), so the screen draws that Pokémon even when
             // the battle state has already moved on to the next one.
             details: kind === "switch" ? parts[3] : undefined,
@@ -338,7 +360,12 @@ function advanceDoublesAI(b) {
     if (r.forceSwitch) choice = chooseDoublesSendOuts(b);
     else if (r.active) ({ choice, itemSlots } = planDoublesTurn(b, b.rivalsAI || 0));
     else return;
-    if (!choice || !chooseWithItems(b, "p2", choice, itemSlots)) return;
+    if (!choice || !chooseWithItems(b, "p2", choice, itemSlots)) {
+      // The AI's own plan was not accepted: let the engine pick for it, so the player is never left waiting for an opponent
+      // that will not play.
+      b.p2.clearChoice?.();
+      if (!b.choose("p2", "default")) return;
+    }
     if (!b.p2.activeRequest?.forceSwitch) return;
   }
 }

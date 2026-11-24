@@ -52,3 +52,42 @@ test("simulated friend battles use level 50 for both teams and preserve saved pr
   for (const [i, c] of before.entries()) for (const key of ["level", "xp", "ivs", "evs", "moveIds", "friendship"])
     assert.deepEqual(after[i][key], c[key], key);
 });
+
+test("a simulated rival can be fought in doubles: four Pokémon each, two on the field, and the rival plays on its own to the end", () => {
+  const data = new Map(), storage = { getItem: (k) => data.get(k), setItem: (k, v) => data.set(k, v) };
+  const client = createGuestClient(storage, { simulated: true });
+  client.start();
+  const raw = JSON.parse(storage.getItem(SIMULATED_KEY));
+  raw.player.party = [5, 50, 100, 20].map((level, i) => ({ ...fixture(level, i % 3), id: `d-${i}` }));
+  raw.player.teamIds = raw.player.party.map((c) => c.id);
+  raw.player.starterPending = false;
+  raw.player.rivalPending = false;
+  storage.setItem(SIMULATED_KEY, JSON.stringify(raw));
+  let view = client.api("simulated/friend", { rival: "maya", style: "doubles" }).battle;
+  assert.equal(view.format, "doubles");
+  assert.equal(view.selfActive.length, 2);
+  assert.equal(view.opponentActive.length, 2);
+  assert.equal(view.request.side.pokemon.length, 4, "four Pokémon on your side");
+  // Play it out: a move for each live Pokémon, or a replacement when one is asked for.
+  for (let turn = 0; turn < 120 && !view.ended; turn++) {
+    const req = view.request;
+    if (!req || req.wait) break;
+    const forced = Array.isArray(req.forceSwitch) ? req.forceSwitch : null;
+    const slots = forced ? forced.length : req.active?.length || 2;
+    const down = (c) => /\bfnt\b/.test(String(c.condition));
+    const bench = req.side.pokemon.map((c, i) => ({ c, i: i + 1 })).filter(({ c }) => !c.active && !down(c));
+    const used = new Set();
+    const parts = [];
+    for (let i = 0; i < slots; i++) {
+      if (forced ? !forced[i] : down(req.side.pokemon[i]) || !req.active?.[i]) parts.push("pass");
+      else if (forced) {
+        const next = bench.find((x) => !used.has(x.i));
+        if (next) used.add(next.i);
+        parts.push(next ? `switch ${next.i}` : "pass");
+      } else parts.push("move 1 1");
+    }
+    const result = client.api("move", { choice: parts.join(", ") });
+    view = result.battle ?? result;
+  }
+  assert.ok(view.ended, "the doubles battle against the simulated rival ends");
+});

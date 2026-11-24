@@ -68,3 +68,37 @@ test("a double friend battle never has both trainers waiting, even when a Pokém
   }
   assert.ok(halfChosen > 0, "the fainted-slot case was exercised");
 });
+
+import { Battle as SimBattle } from "@pkmn/sim";
+import { advanceAI } from "../shared/battle.js";
+import { SIMULATED_FRIEND_AI } from "../shared/trainer-ai.js";
+test("the trainer AI always plays its turn in a double battle, even in the middle of a two-turn move like Solar Beam", () => {
+  const set = (species, id, moves) => mon(species, id, 50, moves);
+  for (let g = 0; g < 60; g++) {
+    const b = new SimBattle({ formatid: "gen3doublescustomgame", seed: [g, g + 1, g + 2, g + 3] });
+    b.setPlayer("p1", { name: "Me", team: [set("Snorlax", "a", ["tackle"]), set("Pikachu", "b", ["tackle"]), set("Machop", "c", ["tackle"])] });
+    b.setPlayer("p2", { name: "Rival", team: [set("Bulbasaur", "r1", ["solarbeam", "tackle"]), set("Squirtle", "r2", ["skullbash", "watergun"]), set("Pidgey", "r3", ["tackle"])] });
+    b.rivalsAI = SIMULATED_FRIEND_AI;
+    for (let turn = 0; turn < 200 && !b.ended; turn++) {
+      const req = b.p1.activeRequest;
+      if (!req || req.wait) { advanceAI(b); continue; }
+      const forced = Array.isArray(req.forceSwitch) ? req.forceSwitch : null;
+      const down = (c) => /\bfnt\b/.test(String(c.condition));
+      const bench = req.side.pokemon.map((c, i) => ({ c, i: i + 1 })).filter(({ c }) => !c.active && !down(c));
+      const used = new Set();
+      const parts = (forced || req.active).map((x, i) => {
+        if (forced ? !forced[i] : down(req.side.pokemon[i]) || !req.active[i]) return "pass";
+        if (forced) {
+          const n = bench.find((y) => !used.has(y.i));
+          if (n) used.add(n.i);
+          return n ? `switch ${n.i}` : "pass";
+        }
+        return "move 1 1";
+      });
+      assert.ok(b.choose("p1", parts.join(", ")));
+      advanceAI(b);
+      assert.ok(b.ended || !b.p1.choice.actions.length, `the rival did not play (battle ${g}, turn ${turn})`);
+    }
+    assert.ok(b.ended, `battle ${g} ended`);
+  }
+});

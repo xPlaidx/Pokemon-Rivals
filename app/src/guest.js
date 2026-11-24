@@ -735,23 +735,27 @@ export function createGuestClient(
           throw Error("Finish your current battle first.");
         if (!["maya", "ethan", "test"].includes(body.rival))
           throw Error("Choose a simulated rival.");
-        const b = new Battle({ formatid: "gen3customgame" }),
+        // Singles (3 Pokémon each) or, like a real friend, Doubles (4 each, two on the field at a time).
+        const doubles = body.style === "doubles";
+        const b = new Battle({ formatid: doubles ? "gen3doublescustomgame" : "gen3customgame" }),
           level = FRIEND_BATTLE_LEVEL;
         const species =
           body.rival === "maya"
-            ? ["Squirtle", "Pikachu", "Bulbasaur"]
-            : body.rival === "ethan" ? ["Charmander", "Pidgey", "Squirtle"] : ["Pikachu", "Abra", "Bulbasaur"];
+            ? ["Squirtle", "Pikachu", "Bulbasaur", "Pidgey"]
+            : body.rival === "ethan" ? ["Charmander", "Pidgey", "Squirtle", "Rattata"] : ["Pikachu", "Abra", "Bulbasaur", "Geodude"];
+        const size = doubles ? 4 : 3;
+        if (doubles && team(p).length < 2) throw Error("Doubles needs at least 2 Pokémon.");
         const own = body.rental
-          ? ["Bulbasaur", "Charmander", "Squirtle"].map((s) =>
+          ? ["Bulbasaur", "Charmander", "Squirtle", "Pikachu"].slice(0, size).map((s) =>
               toSet({ ...creature(s, 50), shiny: false }),
             )
           : team(p)
-              .slice(0, 3)
+              .slice(0, size)
               .map((c) => ({ ...toSet(c), item: battleHeld(p, c) }));
         b.setPlayer("p1", { name: p.name, team: own.map(friendBattleSet) });
         b.setPlayer("p2", {
           name: body.rival === "maya" ? "Maya" : body.rival === "ethan" ? "Ethan" : TEST_TRAINER,
-          team: species.map((s) =>
+          team: species.slice(0, size).map((s) =>
             toSet({ ...creature(s, level), shiny: false }),
           ),
         });

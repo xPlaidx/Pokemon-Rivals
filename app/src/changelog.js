@@ -2,6 +2,12 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.24", items: [
+    "Simulated rivals can be fought in doubles: pick Singles or Doubles when you start a battle with Maya, Ethan or the test rival. Doubles uses your first four Pokémon.",
+    "Fixed an HP bar draining early. A bar could drop to its final value while an earlier move was still being announced, when poison, a sandstorm or recoil finished the Pokémon later in the same turn. Each hit now drains the bar by its own damage, and that kind of damage gets its own line first (like “Foe MANKEY is buffeted by the sandstorm!”) and its own drop.",
+    "Fixed a computer opponent that sometimes never took its turn in a double battle, which left you waiting: it tried to aim a Pokémon that was halfway through a two-turn move like Solar Beam. It now plays its turn, and the game picks a move for it if its plan is ever refused.",
+    "The Online settings screen shows which app version the server matches, and says so when the server is older than the app. Online battles need the matching server for the “Hit N time(s)!” text and per-hit HP."
+  ]},
   { version: "1.4.23", items: [
     "Multi-hit moves now say how many times they hit in the battle text, like “Hit 4 time(s)!”.",
     "Double battles: the target buttons use each Pokémon’s nickname, your two HP boxes are larger and sit together, and the EXP strip is gone from your Pokémon’s box in friend, Tower and double battles, where there is no EXP to show.",

@@ -228,7 +228,12 @@ for (const channel of ["main", "beta"]) app.get(channel === "beta" ? "/app-updat
   res.set("Cache-Control", channel === "beta" ? "no-store" : "no-cache").json(update);
 });
 // Unauthenticated liveness check for the host script and uptime monitoring.
-app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, push: push.configured }));
+// `build` is the app version this server was packaged with (scripts/package-server.sh writes server/build-info.json).
+let serverBuild = null;
+try {
+  serverBuild = JSON.parse(readFileSync(fileURLToPath(new URL("./build-info.json", import.meta.url)), "utf8"));
+} catch {}
+app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
 // Player feedback: a message plus a few screenshots, saved as files for review.
 const feedbackHits = new Map();
 app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
