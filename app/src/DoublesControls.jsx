@@ -13,10 +13,10 @@ const nameOf = (mon) => mon?.name || mon?.species || "Pokémon";
 const isFainted = (c) => /\bfnt\b/.test(String(c?.condition || ""));
 
 // Who a move can be aimed at: foes are 1 and 2, allies -1 and -2 (the user's own slot only for ally-or-self moves). Each choice
-// carries the Pokémon's species (never its nickname) and its sprite details.
+// carries the Pokémon's name (its nickname when it has one) and its sprite details.
 export function targetChoices(kind, slot, foes, mine) {
   const out = [];
-  const pick = (m, target, ally) => out.push({ target, ally, species: m.species, shiny: m.shiny, label: speciesLabel(m.species) });
+  const pick = (m, target, ally) => out.push({ target, ally, species: m.species, shiny: m.shiny, label: m.name || speciesLabel(m.species) });
   if (kind !== "adjacentAlly") foes.forEach((m, i) => m && !m.fainted && pick(m, i + 1, false));
   if (["normal", "any", "adjacentAlly", "adjacentAllyOrSelf"].includes(kind))
     mine.forEach((m, i) => {

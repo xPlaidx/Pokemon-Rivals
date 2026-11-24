@@ -1,3 +1,11 @@
+## Version 1.4.23 (271) · Beta · November 24, 2026
+
+- Multi-hit moves now say how many times they hit in the battle text, like “Hit 4 time(s)!”.
+- Double battles: the target buttons use each Pokémon’s nickname, your two HP boxes are larger and sit together, and the EXP strip is gone from your Pokémon’s box in friend, Tower and double battles, where there is no EXP to show.
+- The Messages button in friend battles is a squared-off button like the others, and the Messages window opens at a comfortable size instead of filling the screen.
+
+Online accounts need the matching server update (the multi-hit text).
+
 ## Version 1.4.22 (269) · Beta · November 24, 2026
 
 - Fixed double friend battles where both trainers were left waiting for each other. It happened when one of your two Pokémon had fainted with nothing to replace it. Your turn is now only treated as made once you have actually chosen, and the trainer who has nothing to choose sees “Waiting for your friend…”.

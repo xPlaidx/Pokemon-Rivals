@@ -124,9 +124,11 @@ function tile(ctx, source, sx, sy, x, y, width = 8) {
 export function drawHealth(
   ctx,
   assets,
-  { mon, opponent, hp, level, progress, owned = false },
+  { mon, opponent, hp, level, progress, owned = false, compact = false },
 ) {
-  ctx.drawImage(opponent ? assets.opponent : assets.player, 0, 0);
+  // `compact` (your own Pokémon when there is no EXP to show) leaves off the EXP strip under the box.
+  if (compact && !opponent) ctx.drawImage(assets.player, 0, 0, 128, 34, 0, 0, 128, 34);
+  else ctx.drawImage(opponent ? assets.opponent : assets.player, 0, 0);
   const levelText = "㏒" + level;
   const levelX = (opponent ? 88 : 98) - measure(levelText, "small");
   const name = (mon.name || mon.species).toUpperCase();
@@ -188,7 +190,7 @@ export function drawHealth(
   const hpText = `${hp}/${mon.maxhp}`;
   print(ctx, assets, hpText, 96 - measure(hpText, "small"), 20, "small");
   const exp = level >= 100 ? 0 : Math.floor((progress * 64) / 100);
-  for (let i = 0; i < 8; i++)
+  for (let i = 0; i < 8 && !compact; i++)
     tile(
       ctx,
       assets.exp,

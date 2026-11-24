@@ -64,3 +64,18 @@ test("each hit of a multi-hit move lowers the shown HP step by step, ending on t
   assert.equal(replaced.opponent.hp, 0);
   assert.equal(replaced.opponent.species, "Snorlax");
 });
+
+test("a multi-hit move says how many times it hit, after the hits", () => {
+  const b = new Battle({ formatid: "gen3customgame", seed: [1, 2, 3, 5] });
+  b.setPlayer("p1", { name: "Ann", team: [mon("Persian", "a", ["furyswipes"])] });
+  b.setPlayer("p2", { name: "Bob", team: [mon("Snorlax", "b", ["rest"])] });
+  b.p1.choose("move 1");
+  b.p2.choose("move 1");
+  b.commitChoices();
+  const events = snapshot(b, "p1").events;
+  const hits = events.filter((e) => e.kind === "-damage" && e.target === "p2");
+  const said = events.find((e) => e.kind === "message" && /^Hit \d+ time\(s\)!$/.test(e.text));
+  assert.ok(hits.length > 1 && said, "a multi-hit move reports its hit count");
+  assert.equal(said.text, `Hit ${hits.length} time(s)!`);
+  assert.ok(said.id > hits.at(-1).id, "after the last hit");
+});

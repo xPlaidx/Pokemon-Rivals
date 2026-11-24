@@ -13930,3 +13930,13 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 /* Double battles: choosing a Pokémon to switch in is the same list as a single battle, one full-width row each. */
 .doubles-controls .move-grid.battle-switch-list { display: flex; flex-direction: column; gap: 10px; }
 .doubles-controls .battle-switch-list .switch-row { display: flex; width: 100%; }
+
+/* Double battles: your two HP boxes are larger and sit right on top of each other (no EXP bar to show). */
+.doubles-hud.ally { width: 40%; }
+.doubles-hud.ally.slot0 { right: 5%; top: auto; bottom: 26%; }
+.doubles-hud.ally.slot1 { right: 0; bottom: 0; }
+/* The Messages button is a squared-off button like the others, not a pill. */
+:root .battle-command-row .battle-quick-actions.battle-messages-slot .battle-message-button { border-radius: 12px; }
+/* Messages sheet: a comfortable size, centred, and only as tall as the visible screen when the keyboard is up. */
+.modal-backdrop.message-sheet { align-items: center; }
+.message-sheet .friend-messages { height: min(100%, 560px); }

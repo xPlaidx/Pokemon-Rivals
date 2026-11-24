@@ -203,6 +203,9 @@ export function snapshot(b, side = "p1") {
         }
         if (kind === "message" && parts[2])
           return [{ id, kind: "message", text: parts[2] }];
+        // A multi-hit move says how many times it hit, as on the cartridge.
+        if (kind === "-hitcount" && Number(parts[3]) > 0)
+          return [{ id, kind: "message", text: `Hit ${Number(parts[3])} time(s)!` }];
         if (kind === "-enditem" && parts.includes("[eat]")) {
           const name = parts[2]?.split(": ")[1] || "The Pokémon";
           return [

@@ -2,6 +2,11 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.23", items: [
+    "Multi-hit moves now say how many times they hit in the battle text, like “Hit 4 time(s)!”.",
+    "Double battles: the target buttons use each Pokémon’s nickname, your two HP boxes are larger and sit together, and the EXP strip is gone from your Pokémon’s box in friend, Tower and double battles, where there is no EXP to show.",
+    "The Messages button in friend battles is a squared-off button like the others, and the Messages window opens at a comfortable size instead of filling the screen."
+  ]},
   { version: "1.4.22", items: [
     "Fixed double friend battles where both trainers were left waiting for each other. It happened when one of your two Pokémon had fainted with nothing to replace it. Your turn is now only treated as made once you have actually chosen, and the trainer who has nothing to choose sees “Waiting for your friend…”."
   ]},

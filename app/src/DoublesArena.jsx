@@ -14,7 +14,7 @@ import { trace } from "./battle-trace";
 // Where each Pokémon stands on the 720 x 336 field (feet), left to right as the player sees them, and how big it is drawn.
 const SPOTS = {
   self: [[150, 336], [300, 336]],
-  opponent: [[455, 208], [600, 192]],
+  opponent: [[440, 196], [585, 180]],
 };
 const SIZE = 128; // two 64-pixel cartridge sprites side by side need to be smaller than the 192 of a single battle
 const SCALE = SIZE / 64;
