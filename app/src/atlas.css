@@ -1437,7 +1437,7 @@ button:focus-visible {
 }
 .storage-board .box-slot.selected,
 .storage-board .party-slots > button.selected {
-  touch-action: pan-y;
+  touch-action: none;
   outline: 2px solid var(--accent);
   outline-offset: 1px;
   cursor: grab;
@@ -5300,7 +5300,7 @@ button:active:not(:disabled) {
 /* One continuous touch can pick up any occupied slot. Blank space still scrolls. */
 .storage-board .box-slot:not(.empty),
 .storage-board .party-slots > button {
-  touch-action: pan-y;
+  touch-action: none;
 }
 /* The Home Bag is a grouped card, like the neighboring overview sections. */
 .dashboard .home-supplies.panel {
@@ -13729,3 +13729,8 @@ html body .frontier-card .frontier-symbol, html body .frontier-card .frontier-sy
 html body .tower-setup .idle-storage-picker .box-slot { height: 62px; min-height: 62px; padding: 4px 1px; gap: 0; }
 html body .tower-setup .idle-storage-picker .box-slot > .sprite { width: 38px; height: 38px; }
 html body .tower-setup .idle-storage-picker .box-slot > small { font-size: .62rem; line-height: 1.1; }
+
+/* Pickers (idle expeditions, Battle Tower, Oak's research, Day Care) only tap to choose, so a finger on a Pokémon must still scroll the page.
+   The Collection page itself keeps picking a Pokémon up by dragging. */
+.storage-board:is(.idle-storage-picker, .oak-research-storage, .picker-board) .box-slot:not(.empty),
+.storage-board:is(.idle-storage-picker, .oak-research-storage, .picker-board) .box-slot { touch-action: pan-y; }

@@ -90,7 +90,7 @@ export default function DayCarePicker({
       </p>
       <CollectionFilters filters={filters} onChange={() => setSelected(null)} />
       {!visible.length && !shownParty.length && <CollectionEmpty />}
-      <div className="storage-board">
+      <div className="storage-board picker-board">
         <section className="box-party" aria-label="Party">
           <div className="party-slots">
             {Array.from({ length: 6 }, (_, i) => {

@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.7", items: [
+    "Correction to 1.4.6: the Collection page picks up a Pokémon as soon as you drag it, like before, with no need to hold. Scrolling over Pokémon works in the pickers instead (idle expeditions, the Battle Tower team picker, Oak’s research and the Day Care), where a finger on a Pokémon now scrolls the page and a tap still chooses it."
+  ]},
   { version: "1.4.6", items: [
     "You can scroll the Collection again when your finger starts on a Pokémon. A quick swipe scrolls the page; to move a Pokémon, rest your finger on it for a moment first, then drag.",
     "The Bag and Pokémart tabs stay pinned at the top with the Items heading while you scroll.",

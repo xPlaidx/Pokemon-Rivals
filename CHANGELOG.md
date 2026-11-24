@@ -1,3 +1,7 @@
+## Version 1.4.7 (249) · Beta · November 24, 2026
+
+- Correction to 1.4.6: the Collection page picks up a Pokémon as soon as you drag it, like before, with no need to hold. Scrolling over Pokémon works in the pickers instead (idle expeditions, the Battle Tower team picker, Oak’s research and the Day Care), where a finger on a Pokémon now scrolls the page and a tap still chooses it.
+
 ## Version 1.4.6 (248) · Beta · November 24, 2026
 
 - You can scroll the Collection again when your finger starts on a Pokémon. A quick swipe scrolls the page; to move a Pokémon, rest your finger on it for a moment first, then drag.
