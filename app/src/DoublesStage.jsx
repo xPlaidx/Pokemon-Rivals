@@ -179,12 +179,12 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
           </Suspense>
           {[1, 0].map((i) => shown.opponent[i] && (
             <div key={`ohud${i}`} className={`doubles-hud foe slot${i}`}>
-              <Health mon={shown.opponent[i]} opponent />
+              <Health mon={shown.opponent[i]} opponent doubles />
             </div>
           ))}
           {[0, 1].map((i) => shown.self[i] && (
             <div key={`shud${i}`} className={`doubles-hud ally slot${i}`}>
-              <Health mon={shown.self[i]} />
+              <Health mon={shown.self[i]} doubles />
             </div>
           ))}
         </div>

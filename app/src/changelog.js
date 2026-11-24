@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.25", items: [
+    "Double battle HP boxes look like Emerald’s: every box is the same size, the two on each side touch, there is a small arrow on the outer edge instead of a shadow underneath, and your boxes no longer show HP numbers.",
+    "Status chips (PSN, PAR, SLP, BRN, FRZ) now sit to the left of the HP label, so the label and the whole HP bar stay visible. This applies to every battle."
+  ]},
   { version: "1.4.24", items: [
     "Simulated rivals can be fought in doubles: pick Singles or Doubles when you start a battle with Maya, Ethan or the test rival. Doubles uses your first four Pokémon.",
     "Fixed an HP bar draining early. A bar could drop to its final value while an earlier move was still being announced, when poison, a sandstorm or recoil finished the Pokémon later in the same turn. Each hit now drains the bar by its own damage, and that kind of damage gets its own line first (like “Foe MANKEY is buffeted by the sandstorm!”) and its own drop.",

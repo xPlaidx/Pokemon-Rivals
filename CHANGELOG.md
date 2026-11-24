@@ -1,3 +1,8 @@
+## Version 1.4.25 (273) · Beta · November 25, 2026
+
+- Double battle HP boxes look like Emerald’s: every box is the same size, the two on each side touch, there is a small arrow on the outer edge instead of a shadow underneath, and your boxes no longer show HP numbers.
+- Status chips (PSN, PAR, SLP, BRN, FRZ) now sit to the left of the HP label, so the label and the whole HP bar stay visible. This applies to every battle.
+
 ## Version 1.4.24 (272) · Beta · November 24, 2026
 
 - Simulated rivals can be fought in doubles: pick Singles or Doubles when you start a battle with Maya, Ethan or the test rival. Doubles uses your first four Pokémon.

@@ -124,10 +124,21 @@ function tile(ctx, source, sx, sy, x, y, width = 8) {
 export function drawHealth(
   ctx,
   assets,
-  { mon, opponent, hp, level, progress, owned = false, compact = false },
+  { mon, opponent, hp, level, progress, owned = false, compact = false, doubles = false },
 ) {
+  if (doubles) {
+    // A double battle's boxes are all the same size and stack with no shadow underneath: just the box and a small arrow on the
+    // outer side (right for a foe, left for yours). Yours is the foe's box moved in to leave room for its arrow.
+    if (opponent) {
+      ctx.drawImage(assets.opponent, 0, 0, 128, 26, 0, 0, 128, 26);
+      ctx.drawImage(assets.opponent, 84, 26, 18, 4, 84, 26, 18, 4);
+    } else {
+      ctx.drawImage(assets.opponent, 0, 0, 100, 26, 8, 0, 100, 26);
+      ctx.drawImage(assets.player, 3, 30, 14, 8, 3, 22, 14, 8);
+    }
+  }
   // `compact` (your own Pokémon when there is no EXP to show) leaves off the EXP strip under the box.
-  if (compact && !opponent) ctx.drawImage(assets.player, 0, 0, 128, 34, 0, 0, 128, 34);
+  else if (compact && !opponent) ctx.drawImage(assets.player, 0, 0, 128, 34, 0, 0, 128, 34);
   else ctx.drawImage(opponent ? assets.opponent : assets.player, 0, 0);
   const levelText = "㏒" + level;
   const levelX = (opponent ? 88 : 98) - measure(levelText, "small");
@@ -161,9 +172,13 @@ export function drawHealth(
       [...row].forEach((c, x) => c !== "." && px(x, y, colors[c])),
     );
   }
-  const healthX = opponent ? 24 : 32;
+  // The HP label and bar sit at healthX. With a status (PSN, PAR, SLP...) the chip goes in the free space to the left of the
+  // label and the label and bar move right by the width that leaves, so everything is visible and fits the box exactly.
+  const healthBase = opponent ? 24 : 32;
+  const statusShift = status === -1 ? 0 : 3;
+  const healthX = healthBase + statusShift;
   const filled = hp > 0 ? Math.max(1, Math.floor((48 * hp) / mon.maxhp)) : 0;
-  if (status === -1) tile(ctx, assets.hp, 8, 0, healthX, 16, 16);
+  tile(ctx, assets.hp, 8, 0, healthX, 16, 16);
   for (let i = 0; i < 6; i++) {
     const pixels = Math.max(0, Math.min(8, filled - i * 8));
     const green = filled > 24 || pixels === 0;
@@ -171,26 +186,19 @@ export function drawHealth(
     const offset = green ? 3 : filled > 9 ? 0 : 9;
     tile(ctx, source, (offset + pixels) * 8, 0, healthX + 16 + i * 8, 16);
   }
-
   const drawStatus = () => {
     if (status === -1) return;
-    const x = opponent ? 8 : 16;
-    // Restore this whole label slot from the current HUD skin. Transparent
-    // edges of the status tile must never reveal HP-label/marker fragments.
-    const base = opponent ? assets.opponent : assets.player;
-    const width = healthX + 16 - x;
-    ctx.drawImage(base, x, 15, width, 9, x, 15, width, 9);
-    tile(ctx, assets.status, 0, status * 8, x, 16, 24);
-    // The HP label normally supplies the rounded left end of the track.
-    // Replace just that cap after clearing the label, leaving a full gap
-    // between the status tile and the 48-pixel HP fill.
-    tile(ctx, assets.hp, 8, 0, healthX + 13, 16, 3);
+    // The chip fills the box's inside edge to the label: x 3 (a foe) or 11 (yours), 24 pixels wide.
+    tile(ctx, assets.status, 0, status * 8, opponent ? 3 : 11, 16, 24);
   };
   if (opponent) { drawStatus(); return; }
-  const hpText = `${hp}/${mon.maxhp}`;
-  print(ctx, assets, hpText, 96 - measure(hpText, "small"), 20, "small");
+  // Your HP numbers are not shown in a double battle.
+  if (!doubles) {
+    const hpText = `${hp}/${mon.maxhp}`;
+    print(ctx, assets, hpText, 96 - measure(hpText, "small"), 20, "small");
+  }
   const exp = level >= 100 ? 0 : Math.floor((progress * 64) / 100);
-  for (let i = 0; i < 8 && !compact; i++)
+  for (let i = 0; i < 8 && !compact && !doubles; i++)
     tile(
       ctx,
       assets.exp,
