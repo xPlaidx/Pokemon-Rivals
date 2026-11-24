@@ -62,6 +62,7 @@ export default function CosmeticsShop({ p, busy, onBuy, onEquip, onClose }) {
             </button>
           ))}
         </div>
+        <div className="cosmetics-body">
         {tab === "pictures" && (
           <ul className="cosmetics-list">
             {openAvatars().map((a) => (
@@ -128,6 +129,7 @@ export default function CosmeticsShop({ p, busy, onBuy, onEquip, onClose }) {
             </li>
           ))}
         </ul>
+        </div>
       </SwipePage>
     </div>,
     document.body,

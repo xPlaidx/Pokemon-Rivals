@@ -1,3 +1,4 @@
+import { TOWER_ONLY_ITEMS, towerLive } from "./battle-tower.js";
 import { isBallId } from "./balls.js";
 import { ticketCapacity } from "./ticket-capacity.js";
 import { recordItemUse } from "./item-usage.js";
@@ -55,9 +56,12 @@ export function martPurchaseRoom(p, id) {
 }
 
 // Why an item is not on sale yet (null when it is), e.g. "Badge 3", "Trainer Lv. 10", "Oak: Ultra Ball research".
+// Once the Tower is open to everyone, EV training items are Battle Point prizes only.
+const movedToTower = (id) => towerLive() && TOWER_ONLY_ITEMS.includes(id);
 export function martLock(p, id) {
   const e = MART[id];
   if (!e) return "Not sold here";
+  if (movedToTower(id)) return "Now a Battle Tower prize";
   if (!itemAvailable(p, id)) return "Open its region first";
   if (p.simulated) return null;
   if (e.badges && badgeCount(p) < e.badges) return `Badge ${e.badges}`;
@@ -102,7 +106,7 @@ export function martView(p, now = Date.now()) {
   return MART_SECTIONS.map((s) => ({
     ...s,
     items: Object.entries(MART)
-      .filter(([id, e]) => e.section === s.id && itemAvailable(p, id))
+      .filter(([id, e]) => e.section === s.id && itemAvailable(p, id) && !movedToTower(id))
       .map(([id, e]) => ({
         id,
         name: martName(id),
@@ -123,7 +127,7 @@ export function buyItem(p, id, quantity = 1, now = Date.now()) {
     throw Error("Choose a quantity between 1 and 99.");
   ensureItems(p);
   const e = MART[id];
-  if (!e || !itemAvailable(p, id))
+  if (!e || !itemAvailable(p, id) || movedToTower(id))
     throw Error("The Poké Mart doesn't sell that.");
   const lock = martLock(p, id);
   if (lock) throw Error(`Not on sale yet (${lock}).`);

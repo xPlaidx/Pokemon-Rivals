@@ -4213,7 +4213,7 @@ function App() {
                 </>
               )}
               {page === "friends" && (
-                <BattleFrontier player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id) => run(async () => setP(await api("tower/buy", { id })))} />
+                <BattleFrontier player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
               )}
               {page === "friends" && p.simulated && (
                 <SimulatedFriends

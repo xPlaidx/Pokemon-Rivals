@@ -717,7 +717,7 @@ export function createGuestClient(
         leaveTower(p);
         result = details(p);
       } else if (path === "tower/buy") {
-        buyTowerItem(p, body?.id);
+        buyTowerItem(p, body?.id, Number(body?.quantity) || 1);
         result = details(p);
       } else if (path === "simulated/trade" && simulated && p.simulated) {
         if (p.encounter || (entry && !entry.battle.ended)) throw Error("Finish your current battle first.");

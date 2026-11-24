@@ -1650,7 +1650,7 @@ app.post("/api/tower/leave", (req, res) => {
 app.post("/api/tower/buy", (req, res) => {
   const p = req.p;
   try {
-    buyTowerItem(p, req.body?.id);
+    buyTowerItem(p, req.body?.id, Number(req.body?.quantity) || 1);
     save(p);
     res.json(player(p));
   } catch (error) {

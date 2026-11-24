@@ -13791,3 +13791,21 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 .build-reasons li.ok svg { color: #35c46a; }
 .build-reasons li.no svg { color: #f2735b; }
 .build-reasons li.tip { color: var(--muted); }
+
+/* Builds dropdown: a little room under the Level-Up Learnset, and green checks / red crosses that beat the symbol tint. */
+.species-learnset + .build-advice { margin-top: 10px; }
+:root .build-reasons li.ok svg[aria-hidden="true"], :root[data-tint] .build-reasons li.ok svg[aria-hidden="true"] { color: #35c46a !important; stroke-width: 2.4; }
+:root .build-reasons li.no svg[aria-hidden="true"], :root[data-tint] .build-reasons li.no svg[aria-hidden="true"] { color: #f2554a !important; stroke-width: 2.4; }
+:root .build-reasons li.tip svg[aria-hidden="true"], :root[data-tint] .build-reasons li.tip svg[aria-hidden="true"] { color: var(--muted) !important; }
+
+/* BP shop: items grouped by what they are for, with a x5 button for the cheap ones. */
+.frontier-shop-group { display: grid; gap: 6px; }
+.frontier-shop-group h3 { margin: 6px 0 0; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: left; }
+.frontier-shop .frontier-buy { display: inline-flex; gap: 6px; }
+.frontier-shop .frontier-buy .btn { min-height: 36px; padding: 0 12px; }
+.frontier-shop { overflow-y: auto; }
+
+/* Trainer ID customizing: the heading and tabs stay put and only the list scrolls, in its own scroll area (the same layout as the Tower picker, which scrolls on a phone). */
+.cosmetics-shop { display: flex !important; flex-direction: column; gap: 10px; overflow: hidden !important; }
+.cosmetics-shop > * { flex: none; }
+.cosmetics-shop .cosmetics-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; display: grid; gap: 10px; align-content: start; padding-bottom: 4px; }

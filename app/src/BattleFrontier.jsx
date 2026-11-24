@@ -87,7 +87,7 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
           </div>
         ) : (
           <>
-            <p className="muted small">Win 7 battles in a row at Lv. 50 with three of your Pokémon. Your team keeps its HP and PP between battles until a round is done. Earn Battle Points for the shop.</p>
+            <p className="muted small">Win 7 battles in a row at Lv. 50 with three of your Pokémon. Your team is fully restored between battles. Earn Battle Points for the shop.</p>
             <div className="frontier-actions">
               <button type="button" className="btn primary" disabled={busy} onClick={() => setPicking(true)}>Enter the Tower</button>
               <button type="button" className="btn secondary" onClick={() => setShop(true)}><Icon name="bag" size={16} /> BP shop</button>
@@ -119,7 +119,7 @@ function TowerSetup({ player: p, busy, onClose, onConfirm }) {
           <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
         <h2>Pick your team</h2>
-        <p className="muted small">Three Pokémon, all at Lv. 50, no two of the same species or holding the same item. No Bag items; each keeps its HP and PP from battle to battle.</p>
+        <p className="muted small">Three Pokémon, all at Lv. 50, no two of the same species or holding the same item. No Bag items; your team is fully restored between battles.</p>
         <div className="ix-tabs" role="tablist">
           {[["party", "Party"], ["collection", "Collection"]].map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={source === id} className={source === id ? "on" : ""} onClick={() => setSource(id)}>{label}</button>
@@ -164,22 +164,30 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
         </div>
         <h2>{t.bp || 0} Battle Points</h2>
         <p className="muted small">Win Battle Tower battles to earn Battle Points: 1 for each win, 4 for finishing a round and 10 for beating the Frontier Brain. You can earn {left} more today.</p>
-        <ul className="frontier-shop-list">
-          {Object.entries(TOWER_SHOP).map(([id, e]) => {
-            const remaining = shopLeft(p, id);
-            const short = (t.bp || 0) < e.bp;
-            return (
-              <li key={id}>
-                <ItemIcon id={id} size={32} />
-                <span>
-                  <strong>{ITEMS[id]?.name || id}</strong>
-                  <small>{p.items?.[id] ? `You have ${p.items[id]}` : "None yet"}{Number.isFinite(remaining) ? ` · ${remaining} left this week` : ""}</small>
-                </span>
-                <button type="button" className="btn secondary" disabled={busy || short || remaining < 1} onClick={() => onBuy(id)}>{e.bp} BP</button>
-              </li>
-            );
-          })}
-        </ul>
+        {[...new Set(Object.values(TOWER_SHOP).map((e) => e.group))].map((group) => (
+          <section key={group} className="frontier-shop-group" aria-label={group}>
+            <h3>{group}</h3>
+            <ul className="frontier-shop-list">
+              {Object.entries(TOWER_SHOP).filter(([, e]) => e.group === group).map(([id, e]) => {
+                const remaining = shopLeft(p, id);
+                const afford = (n) => (t.bp || 0) >= e.bp * n && remaining >= n;
+                return (
+                  <li key={id}>
+                    <ItemIcon id={id} size={32} />
+                    <span>
+                      <strong>{ITEMS[id]?.name || id}</strong>
+                      <small>{p.items?.[id] ? `You have ${p.items[id]}` : "None yet"}{Number.isFinite(remaining) ? ` · ${remaining} left this week` : ""}</small>
+                    </span>
+                    <span className="frontier-buy">
+                      <button type="button" className="btn secondary" disabled={busy || !afford(1)} onClick={() => onBuy(id, 1)}>{e.bp} BP</button>
+                      {e.bp <= 5 && <button type="button" className="btn ghost" disabled={busy || !afford(5)} onClick={() => onBuy(id, 5)} aria-label={`Buy 5 ${ITEMS[id]?.name || id} for ${e.bp * 5} BP`}>×5</button>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
       </div>
     </div>,
     document.body,
@@ -207,7 +215,7 @@ export function TowerResult({ result, trainer, busy, onNext, onDone }) {
       {!result.lost && (
         <ul className="rewards-chips">
           <li><span className="reward-chip-text">+{result.bp} Battle Point{result.bp === 1 ? "" : "s"}</span></li>
-          {result.roundDone && <li><span className="reward-chip-text">Team fully restored</span></li>}
+          <li><span className="reward-chip-text">Team fully restored</span></li>
         </ul>
       )}
       <div className="frontier-actions">

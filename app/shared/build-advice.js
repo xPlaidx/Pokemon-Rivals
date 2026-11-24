@@ -7,7 +7,6 @@
 // is judged by what it grows into (and an Eevee shows its best builds across every Eeveelution it can become).
 import { catalog, speciesData } from "./game-data.js";
 import { natureEffect } from "./natures.js";
-import { ITEMS } from "./items.js";
 
 export const MAX_BUILDS = 3;
 const STATS = ["hp", "atk", "def", "spa", "spd", "spe"];
@@ -243,7 +242,6 @@ export function fitFor(mon, build) {
   const score = Math.max(0, Math.min(100, nature + iv + ev + moves));
   const extras = [];
   if (build.ability && mon.ability && mon.ability !== build.ability) extras.push(`Ability: ${build.ability} suits this build (yours is ${mon.ability}).`);
-  if (build.item && mon.heldItem !== build.item) extras.push(`Held item: ${ITEMS[build.item]?.name || build.item}.`);
   return { score, grade: grade(score), reasons, extras };
 }
 

@@ -169,7 +169,7 @@ export const MART = {
     level: 25,
   },
   ppup: { section: "vitamins", price: 9800, project: "vitamins" },
-  ppmax: { section: "vitamins", price: 9800, project: "vitamins", level: 35 },
+  ppmax: { section: "vitamins", price: 20000, project: "vitamins", level: 35 },
   // Medicine.
   potion: { section: "medicine", price: 300 },
   superpotion: { section: "medicine", price: 700, badges: 1 },

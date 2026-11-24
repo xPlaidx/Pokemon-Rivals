@@ -1,7 +1,7 @@
 // The Battle Tower: a streak of back-to-back battles, 7 to a round, Lv. 50 with three of your own Pokémon.
 // Everything here is shared by the server and the Local engine. The engines only create the battle (they own the
 // simulator), so the rules live here: who can enter, the opposing teams (made from a seed, so they never need to be
-// stored), carrying HP and PP from one battle to the next, Battle Points and the BP shop.
+// stored), a full heal between battles, Battle Points and the BP shop.
 import { catalog, speciesData } from "./game-data.js";
 import { randomTraits, STAT_KEYS } from "./individuals.js";
 import { regionChampion } from "./region-content.js";
@@ -22,13 +22,17 @@ export const BRAIN_BATTLES = { 35: "silver", 70: "gold" }; // Emerald: Anabel is
 
 // What Battle Points buy. `week` limits how many can be bought each week (Monday to Sunday, UTC).
 export const TOWER_SHOP = {
-  bottlecap: { bp: 40, week: 3 },
-  goldbottlecap: { bp: 120, week: 1 },
-  naturemint: { bp: 60, week: 2 },
-  leftovers: { bp: 20 },
-  choiceband: { bp: 20 },
-  punchingbag: { bp: 30, week: 2 },
+  // Hyper training and Natures.
+  bottlecap: { bp: 40, week: 3, group: "Hyper training" },
+  goldbottlecap: { bp: 120, week: 1, group: "Hyper training" },
+  naturemint: { bp: 60, week: 2, group: "Hyper training" },
+  // EV training: the resets (vitamins and EV berries stay in the Poké Mart).
+  evresetband: { bp: 10, group: "EV training" },
+  punchingbag: { bp: 30, week: 2, group: "EV training" },
 };
+// Items that leave the Poké Mart for good once the Tower is open to everyone (they are Battle Point prizes then). While the Tower is
+// locked the Mart keeps selling them, so nobody is left unable to train EVs.
+export const TOWER_ONLY_ITEMS = Object.keys(TOWER_SHOP).filter((id) => TOWER_SHOP[id].group === "EV training");
 
 const day = (now) => new Date(now).toISOString().slice(0, 10);
 const weekKey = (now) => {
@@ -44,7 +48,7 @@ export function towerOf(p) {
 // The Tower is switched off for everyone except the simulator while it is being tested. Turn it on for all accounts by setting
 // TOWER_LIVE to true (the server also reads RIVALS_TOWER_LIVE=1, which the tests use), and it then opens for a Kanto Champion.
 export const TOWER_LIVE = false;
-const towerLive = () => TOWER_LIVE || (typeof process !== "undefined" && process.env?.RIVALS_TOWER_LIVE === "1");
+export const towerLive = () => TOWER_LIVE || (typeof process !== "undefined" && process.env?.RIVALS_TOWER_LIVE === "1");
 export const towerOpen = (p) => !!p?.simulated || (towerLive() && regionChampion(p, "kanto"));
 export const towerRound = (wins) => Math.floor(wins / BATTLES_PER_ROUND) + 1;
 export const towerFreeToday = (p, now = Date.now()) => !p?.simulated && towerOf(p).free?.day !== day(now);
@@ -228,20 +232,6 @@ export function applyTowerState(b, run) {
   b.p1.pokemonLeft = b.p1.pokemon.filter((m) => !m.fainted).length;
   if (b.requestState && !b.ended) b.makeRequest(b.requestState);
 }
-function captureTowerState(b, run) {
-  for (const mon of b.p1.pokemon) {
-    const m = run.team.find((x) => x.id === mon.set.rivalsId);
-    if (!m) continue;
-    const fainted = mon.hp <= 0 || mon.fainted;
-    m.state = {
-      hp: fainted ? 0 : mon.hp,
-      maxhp: mon.maxhp,
-      pp: Object.fromEntries(mon.moveSlots.map((s) => [s.id, s.pp])),
-      ...(!fainted && mon.status && mon.status !== "fnt" ? { status: mon.status } : {}),
-    };
-  }
-}
-
 // Creates the battle entry's opposing side; both engines call this with their own Battle class and set builder.
 export function towerBattleSetup(p, run, toSet) {
   const next = towerNext(run);
@@ -288,7 +278,8 @@ export function settleTowerResult(p, e, now = Date.now()) {
     t.run = null;
     return true;
   }
-  captureTowerState(e.battle, run);
+  // The whole team is fully restored (HP, PP, status, fainted Pokémon) before every battle (balance test, Nov 24, 2026).
+  for (const m of run.team) delete m.state;
   run.wins = battleNo;
   let bp = BP_PER_WIN;
   const result = { won: true, wins: run.wins, battle: battleNo };
@@ -300,7 +291,6 @@ export function settleTowerResult(p, e, now = Date.now()) {
   if (run.wins % BATTLES_PER_ROUND === 0) {
     bp += BP_PER_ROUND;
     result.roundDone = true;
-    for (const m of run.team) delete m.state; // a finished round restores the whole team
   }
   result.bp = grant(p, bp, now);
   t.best = Math.max(t.best || 0, run.wins);
@@ -318,17 +308,18 @@ export function leaveTower(p) {
   t.run = null;
 }
 
-export function buyTowerItem(p, id, now = Date.now()) {
+export function buyTowerItem(p, id, quantity = 1, now = Date.now()) {
   const e = TOWER_SHOP[id];
   if (!e) throw Error("That is not for sale.");
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) throw Error("Choose a quantity between 1 and 10.");
   const t = towerOf(p);
   if (!towerOpen(p)) throw Error("The Battle Tower is not open yet.");
-  if ((t.bp || 0) < e.bp) throw Error(`You need ${e.bp} Battle Points.`);
-  if (shopLeft(p, id, now) < 1) throw Error("You have bought all you can of that this week.");
+  if ((t.bp || 0) < e.bp * quantity) throw Error(`You need ${e.bp * quantity} Battle Points.`);
+  if (shopLeft(p, id, now) < quantity) throw Error("You have bought all you can of that this week.");
   p.items ??= {};
-  if ((p.items[id] || 0) >= STACK_MAX) throw Error("Your Bag is full of that item.");
-  t.bp -= e.bp;
-  p.items[id] = (p.items[id] || 0) + 1;
-  if (e.week) t.bought = { ...(t.bought || {}), [id]: { week: weekKey(now), n: (t.bought?.[id]?.week === weekKey(now) ? t.bought[id].n : 0) + 1 } };
+  if ((p.items[id] || 0) + quantity > STACK_MAX) throw Error("Your Bag is full of that item.");
+  t.bp -= e.bp * quantity;
+  p.items[id] = (p.items[id] || 0) + quantity;
+  if (e.week) t.bought = { ...(t.bought || {}), [id]: { week: weekKey(now), n: (t.bought?.[id]?.week === weekKey(now) ? t.bought[id].n : 0) + quantity } };
   return p;
 }

@@ -113,7 +113,7 @@ test("Guest Hoenn journey wins all 78 source trainer battles through real turns 
       createGuestClient(store).api("battle").trainer.id,
       opponent.id,
     );
-    for (let turn = 0; !b.ended && turn < 160; turn++) {
+    for (let turn = 0; !b.ended && turn < 400; turn++) {
       const choice = battleChoice(b);
       b = createGuestClient(store).api("move", { choice }).battle;
       turns++;

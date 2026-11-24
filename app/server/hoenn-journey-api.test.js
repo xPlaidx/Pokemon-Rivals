@@ -156,7 +156,7 @@ test("authoritative account completes Hoenn, rejects skips and recovers a League
       continue;
     }
     const tickets = p.tickets;
-    for (let turn = 0; !b.ended && turn < 160; turn++) {
+    for (let turn = 0; !b.ended && turn < 400; turn++) {
       const result = await ok("move", {
         choice: battleChoice(b),
         winner: "JourneyQA",

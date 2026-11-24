@@ -101,27 +101,27 @@ test("a Tower battle runs in the simulator with a real opponent team", () => {
   assert.equal(b.p2.pokemon.length, 3);
 });
 
-test("a win carries HP and PP to the next battle, pays 1 BP, and the 7th win finishes a round with a full heal", () => {
+test("a win pays 1 BP and fully restores the team before the next battle; the 7th win finishes a round", () => {
   const p = champion();
   const run = startTowerRun(p, ["a", "b", "c"], 7);
   beginTowerBattle(p);
   const e = entry(p, true);
   e.battle.p1.pokemon[0].hp = 10;
+  e.battle.p1.pokemon[1].fainted = true;
   assert.equal(settleTowerResult(p, e), true);
   assert.equal(settleTowerResult(p, e), false);
   assert.equal(run.wins, 1);
   assert.equal(towerOf(p).bp, 1);
-  assert.equal(run.team[0].state.hp, 10);
-  // Next battle starts from that HP.
+  assert.ok(run.team.every((m) => !m.state), "nothing is carried over");
+  // The next battle starts with everyone at full strength.
   const next = entry(p, true);
-  assert.equal(next.battle.p1.pokemon.find((m) => m.set.rivalsId === run.team[0].id).hp, 10);
+  assert.ok(next.battle.p1.pokemon.every((m) => m.hp === m.maxhp && !m.fainted));
   for (let i = 1; i < BATTLES_PER_ROUND; i++) {
     run.phase = "battle";
     settleTowerResult(p, entry(p, true));
   }
   assert.equal(run.wins, 7);
   assert.equal(towerOf(p).bp, 7 + 4);
-  assert.ok(run.team.every((m) => !m.state), "a finished round restores the team");
   assert.equal(towerOf(p).best, 7);
 });
 
@@ -161,7 +161,7 @@ test("the BP shop sells Bottle Caps, Mints and held items with weekly limits", (
   assert.throws(() => buyTowerItem(p, "goldbottlecap"), /this week/);
   assert.throws(() => buyTowerItem(champion({ tower: { bp: 1, symbols: {}, run: null } }), "bottlecap"), /Battle Points/);
   assert.throws(() => buyTowerItem(p, "rarecandy"), /not for sale/);
-  assert.throws(() => buyTowerItem({ ...champion(), trainerBattles: {} }, "leftovers"), /not open yet/);
+  assert.throws(() => buyTowerItem({ ...champion(), trainerBattles: {} }, "naturemint"), /not open yet/);
 });
 
 import { createGuestClient, GUEST_KEY } from "../src/guest.js";
@@ -280,4 +280,29 @@ test("an account plays the Tower through the server: start, battle, next or leav
   assert.equal(bought.status, 200);
   assert.equal(bought.data.items.naturemint, 1);
   assert.equal(bought.data.tower.bp, 100 - TOWER_SHOP.naturemint.bp);
+});
+
+test("the BP shop sells the EV resets (not the vitamins or berries, which stay in the Mart), and the Mart lets the resets go when the Tower opens", async () => {
+  const { TOWER_ONLY_ITEMS } = await import("../shared/battle-tower.js");
+  const { martLock, buyItem } = await import("../shared/mart.js");
+  for (const id of ["evresetband", "punchingbag", "bottlecap", "goldbottlecap", "naturemint"]) assert.ok(TOWER_SHOP[id], id);
+  for (const id of ["hpup", "protein", "iron", "calcium", "zinc", "carbos", "pomegberry", "tamatoberry", "leftovers", "choiceband"]) assert.equal(TOWER_SHOP[id], undefined, `${id} is not a Battle Point prize`);
+  const p = champion({ tower: { bp: 100, symbols: {}, run: null } });
+  buyTowerItem(p, "evresetband", 3);
+  assert.equal(p.items.evresetband, 3);
+  assert.equal(towerOf(p).bp, 70);
+  assert.throws(() => buyTowerItem(p, "evresetband", 0), /quantity/);
+  assert.throws(() => buyTowerItem(p, "evresetband", 11), /quantity/);
+  assert.throws(() => buyTowerItem(champion({ tower: { bp: 4, symbols: {}, run: null } }), "evresetband", 1), /10 Battle Points/);
+  // The Mart still sells the resets while the Tower is locked, and stops once it is open to everyone; vitamins and berries never leave.
+  delete process.env.RIVALS_TOWER_LIVE;
+  try {
+    assert.notEqual(martLock(champion({ simulated: true }), "evresetband"), "Now a Battle Tower prize");
+  } finally {
+    process.env.RIVALS_TOWER_LIVE = "1";
+  }
+  assert.equal(martLock(champion({ simulated: true }), "evresetband"), "Now a Battle Tower prize");
+  assert.throws(() => buyItem(champion({ simulated: true, money: 1e6, items: {} }), "punchingbag", 1, 0), /doesn't sell/);
+  assert.notEqual(martLock(champion({ simulated: true }), "protein"), "Now a Battle Tower prize");
+  assert.deepEqual([...TOWER_ONLY_ITEMS].sort(), ["evresetband", "punchingbag"]);
 });

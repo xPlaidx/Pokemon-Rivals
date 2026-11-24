@@ -363,24 +363,6 @@ export function PokemonValues({
             </div>
           </details>
           <BuildAdvice pokemon={c} />
-          <p className="muted small">
-            Reference:{" "}
-            <a
-              href={c.referenceData.reference}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Pokémon Database
-            </a>{" "}
-            ·{" "}
-            <a
-              href={c.referenceData.learnsetReference}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Gen III moves
-            </a>
-          </p>
         </>
       )}
       {move &&
