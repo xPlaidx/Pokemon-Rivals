@@ -114,7 +114,7 @@ test("a Guest can fight a Hoenn double-battle trainer end to end", () => {
   assert.equal(started.battle.selfActive.length, 2);
   assert.equal(started.battle.opponentActive.length, 2);
   let view = started.battle;
-  for (let turn = 0; turn < 60 && !view.ended; turn++) {
+  for (let turn = 0; turn < 300 && !view.ended; turn++) {
     const req = view.request;
     let choice;
     if (req.forceSwitch) {

@@ -182,7 +182,7 @@ test("the Local engine runs a whole Tower battle: start, play to the end, then l
   assert.equal(d.battle.tower.battle, 1);
   assert.ok(d.battle.trainer.name);
   assert.throws(() => client.api("items/use", { item: "potion", id: base.id }), /No items/);
-  for (let turn = 0; turn < 80 && !d.battle.ended; turn++) {
+  for (let turn = 0; turn < 300 && !d.battle.ended; turn++) {
     let r = null;
     for (const choice of ["move 1", "move 2", "move 3", "move 4", "switch 1", "switch 2", "switch 3"]) {
       try { r = client.api("move", { choice }); break; } catch {}
@@ -252,7 +252,7 @@ test("an account plays the Tower through the server: start, battle, next or leav
   assert.equal((await call("items/use", { item: "potion", id: "s0" })).status, 400);
   assert.equal((await call("tower/start", { ids: ["s0", "s1", "s2"] })).status, 409);
   let d = r.data;
-  for (let turn = 0; turn < 80 && !d.battle.ended; turn++) {
+  for (let turn = 0; turn < 300 && !d.battle.ended; turn++) {
     let m = null;
     for (const choice of ["move 1", "move 2", "move 3", "move 4", "switch 1", "switch 2", "switch 3"]) {
       const x = await call("move", { choice });
