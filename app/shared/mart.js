@@ -1,3 +1,4 @@
+import { isBallId } from "./balls.js";
 import { ticketCapacity } from "./ticket-capacity.js";
 import { recordItemUse } from "./item-usage.js";
 // The Poké Mart: buy with Pokédollars, sell for half price. Stock opens with Gym badges, Trainer level and
@@ -140,11 +141,11 @@ export function buyItem(p, id, quantity = 1, now = Date.now()) {
   if (!p.simulated || p.finiteSupplies) spendMoney(p, e.price * quantity);
   if (FIELD[id]) p[FIELD[id]] = ownedCount(p, id) + quantity;
   else p.items[id] = ownedCount(p, id) + quantity;
-  // Gen 3: buy 10 or more Poké Balls at once and the clerk adds a Premier Ball.
+  // Gen 3: the clerk adds a Premier Ball for every 10 balls of any kind bought at once (29 Repeat Balls give 2).
   let premier = 0;
-  if (id === "basic" && quantity >= 10 && (p.items.premierball || 0) < STACK_MAX) {
-    p.items.premierball = (p.items.premierball || 0) + 1;
-    premier = 1;
+  if (isBallId(id) && id !== "master" && id !== "premierball") {
+    premier = Math.min(Math.floor(quantity / 10), Math.max(0, STACK_MAX - (p.items.premierball || 0)));
+    if (premier) p.items.premierball = (p.items.premierball || 0) + premier;
   }
   if (e.limit) {
     p.mart ??= {};

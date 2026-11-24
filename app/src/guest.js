@@ -519,7 +519,7 @@ export function createGuestClient(
         else if (path === "items/gather") gatherHeldItems(p, body.ids);
         else if (path === "eggs/steps") applyEggSteps(p, body);
         else if (path === "cosmetics/buy") buyCosmetic(p, body.kind, body.id);
-        else if (path === "cosmetics/equip") equipCosmetic(p, body.kind, body.kind === "seals" ? body.ids : body.id);
+        else if (path === "cosmetics/equip") equipCosmetic(p, body.kind, body.kind === "seals" || body.kind === "pins" ? body.ids : body.id);
         else if (path === "items/heal") healOutsideBattle(p, body, dex);
         else if (path === "center/heal") healAtCenter(p, dex);
         else if (path === "eggs/incubate") incubateEgg(p, body.id, Date.now(), Number.isInteger(body.slot) ? body.slot : undefined);

@@ -1,3 +1,13 @@
+## Version 1.4.4 (246) · Beta · November 24, 2026
+
+- Trainer ID customizing was reworked. Card styles now restyle the whole card (they were not showing before), and a Scene fills a band behind your picture and name. The Seals tab now holds achievements you earn and stick on your card, up to 6: region Champion, Grand Champion, all badges in a region, shinies, Pokédex milestones, Trainer level and Battle Tower Symbols. The old Poké Ball seals are gone.
+- Trainer ID sections are rounded cards, all 8 badges of a region fit on one line, and swiping between regions’ badges is smoother.
+- The Battle Tower team picker is the same Party and Collection picker as idle expeditions, with Start always in view, and the Battle Frontier card has a new look with labelled Silver and Gold Symbols.
+- Buy 10 balls of any kind at the Poké Mart and the clerk adds a Premier Ball: one for every full 10 (50 Poké Balls give 5, 29 Repeat Balls give 2).
+- The free retrain’s EV screen is easier to use: a pool of EVs to move between six stat bars with − and + buttons. On the battle screen, a wild Pokémon that gives several EVs no longer cuts off its badge, and long move names break at a natural point (Thunder-bolt).
+
+Online accounts need the matching server update (Seals, Premier Ball bonus).
+
 ## Version 1.4.3 (245) · Beta · November 24, 2026
 
 - The Battle Tower opens for Kanto Champions: a Battle Frontier card on the Battle tab, above Friends. Pick three of your Pokémon (different species and items, all Lv. 50) and win battles in a row, 7 to a round. No Bag items, and your team keeps its HP and PP between battles until a round is finished. The Frontier Brain, Anabel, is the 35th and 70th opponent (Silver and Gold Symbols).

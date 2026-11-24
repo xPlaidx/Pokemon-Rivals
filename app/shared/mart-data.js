@@ -147,7 +147,7 @@ export const MART = {
   basic: { section: "balls", price: 200 },
   great: { section: "balls", price: 450, badges: 3 },
   ultra: { section: "balls", price: 900, badges: 4, project: "ultra" },
-  // Gen 3 specialty balls open with Trainer level (the Premier Ball is never sold: buy 10 Poké Balls at once).
+  // Gen 3 specialty balls open with Trainer level (the Premier Ball is never sold: the clerk adds one for every 10 balls of any kind bought at once).
   netball: { section: "balls", price: 1000, level: 15 },
   nestball: { section: "balls", price: 1000, level: 15 },
   repeatball: { section: "balls", price: 1000, level: 20 },

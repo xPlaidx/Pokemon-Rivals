@@ -19,6 +19,7 @@ export default function IdlePokemonPicker({
   onToggle,
   favored = [],
   busy,
+  max = IDLE_PARTY_MAX,
 }) {
   const [box, setBox] = useCollectionBox(p);
   const filters = useCollectionFilters();
@@ -26,7 +27,7 @@ export default function IdlePokemonPicker({
     boxes = slots.length / BOX_SIZE;
   const current = Math.min(box, boxes - 1);
   const mon = (id) => p.party.find((c) => c.id === id);
-  const full = selected.length >= IDLE_PARTY_MAX;
+  const full = selected.length >= max;
   const fitCount = (c) =>
     speciesData(c.species).types.filter((t) => favored.includes(t)).length;
   const disabled = (c) => busy || (!selected.includes(c.id) && full);

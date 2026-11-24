@@ -1,6 +1,9 @@
 export const EV_NAMES = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Atk", spd: "Sp. Def", spe: "Speed" };
-export function evYieldText(yieldEV) {
-  return Object.entries(EV_NAMES).filter(([id]) => yieldEV?.[id] > 0).map(([id, name]) => `${yieldEV[id]} ${name}`).join(" · ") || "None";
+// `short` uses small labels (Atk, Def...) for the little badge on the battle screen, so it stays on one line.
+const EV_SHORT = { hp: "HP", atk: "Atk", def: "Def", spa: "SpA", spd: "SpD", spe: "Spe" };
+export function evYieldText(yieldEV, short = false) {
+  const names = short ? EV_SHORT : EV_NAMES;
+  return Object.entries(names).filter(([id]) => yieldEV?.[id] > 0).map(([id, name]) => `${yieldEV[id]} ${name}`).join(" · ") || "None";
 }
 export function newHuntSession(owner, area) {
   return { owner, area, records: [], xp: {}, evs: {}, items: {}, research: 0, trainerXP: 0, money: 0 };

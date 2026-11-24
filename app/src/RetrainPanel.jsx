@@ -50,15 +50,34 @@ export default function RetrainPanel({ player, pokemon, busy, onRetrain }) {
       )}
       {mode === "evs" && (
         <div className="retrain-evs">
-          <p className="small">Total stays {total}. {remaining === 0 ? "All assigned." : remaining > 0 ? `${remaining} left to assign.` : `${-remaining} too many.`}</p>
-          <div className="retrain-ev-grid">
-            {STAT_KEYS.map((k) => (
-              <label key={k}>
-                <span>{LABELS[k]}</span>
-                <input type="number" inputMode="numeric" min="0" max={EV_STAT_MAX} value={evs[k] ?? 0} onChange={(e) => setEvs((cur) => ({ ...cur, [k]: e.target.value === "" ? 0 : Math.max(0, Math.min(EV_STAT_MAX, parseInt(e.target.value, 10) || 0)) }))} />
-              </label>
-            ))}
+          <div className="retrain-pool" role="status" aria-live="polite" data-state={remaining === 0 ? "done" : remaining > 0 ? "free" : "over"}>
+            <span><small>Total</small><strong>{total}</strong></span>
+            <span><small>Left to assign</small><strong>{remaining}</strong></span>
+            <button type="button" className="btn ghost" disabled={busy} onClick={() => setEvs({ ...(pokemon.evs || {}) })}>Reset</button>
           </div>
+          <p className="muted small">Take EVs from one stat, then give them to another. Drag a bar, or use − and +.</p>
+          <ul className="retrain-rows">
+            {STAT_KEYS.map((k) => {
+              const value = Number(evs[k]) || 0;
+              const was = pokemon.evs?.[k] || 0;
+              const room = Math.min(EV_STAT_MAX, value + Math.max(0, remaining));
+              const set = (n) => setEvs((cur) => ({ ...cur, [k]: Math.max(0, Math.min(room, Math.round(n))) }));
+              return (
+                <li key={k} className={value !== was ? "changed" : ""}>
+                  <span className="retrain-label">
+                    <strong>{LABELS[k]}</strong>
+                    {value !== was && <small>was {was}</small>}
+                  </span>
+                  <input type="range" min="0" max={EV_STAT_MAX} step="1" value={value} aria-label={`${LABELS[k]} EVs`} onChange={(e) => set(Number(e.target.value))} style={{ "--fill": `${(value / EV_STAT_MAX) * 100}%` }} />
+                  <span className="retrain-stepper">
+                    <button type="button" aria-label={`Lower ${LABELS[k]}`} disabled={busy || value <= 0} onClick={() => set(value - 4)}>−</button>
+                    <output>{value}</output>
+                    <button type="button" aria-label={`Raise ${LABELS[k]}`} disabled={busy || value >= room} onClick={() => set(value + 4)}>+</button>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
           <div className="button-row">
             <button type="button" className="btn ghost" disabled={busy} onClick={() => setMode(null)}>Cancel</button>
             <button type="button" className="btn primary" disabled={busy || !valid} onClick={() => onRetrain({ kind: "evs", id: pokemon.id, evs: Object.fromEntries(STAT_KEYS.map((k) => [k, Number(evs[k]) || 0])) })}>Save EVs</button>

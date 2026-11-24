@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Sprite, TrainerPic } from "./art";
 import { ItemIcon } from "./item-art";
 import { ITEMS } from "../shared/items.js";
+import IdlePokemonPicker from "./IdlePokemonPicker";
 import { speciesLabel } from "../shared/game-data.js";
 import {
   towerOf, towerOpen, towerFreeToday, towerEntryProblem, towerNext, towerRound, shopLeft, bpLeftToday, TOWER_SHOP, TOWER_TICKETS,
@@ -10,6 +11,25 @@ import {
 } from "../shared/battle-tower.js";
 
 const SYMBOLS = [["silver", "Silver Symbol", 35], ["gold", "Gold Symbol", 70]];
+
+// A tower silhouette behind the card, in the accent color.
+function TowerArt() {
+  return (
+    <svg className="frontier-art" viewBox="0 0 120 160" aria-hidden="true" focusable="false">
+      <path d="M44 150V70l-10-6V46l10-6V22l16-14 16 14v18l10 6v18l-10 6v80z" fill="currentColor" opacity=".9" />
+      <path d="M60 8v20M52 52h16M52 76h16M52 100h16M52 124h16" stroke="var(--frontier-bg, #0b1218)" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M20 150h80" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}
+function Medal({ kind }) {
+  return (
+    <svg className="frontier-medal-art" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      <path d="M20 3l14 7v13c0 8-6 12-14 15C12 35 6 31 6 23V10z" fill="currentColor" opacity={kind === "gold" ? 1 : 0.95} />
+      <path d="m20 11 2.6 5.4 6 .8-4.3 4.2 1 5.9L20 24.4l-5.3 2.9 1-5.9-4.3-4.2 6-.8z" fill="var(--frontier-bg, #0b1218)" opacity=".55" />
+    </svg>
+  );
+}
 
 // The Battle Frontier card on the Battle tab: the Tower streak, Battle Points and the BP shop.
 export default function BattleFrontier({ player: p, busy, onStart, onNext, onLeave, onBuy }) {
@@ -22,19 +42,27 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
   const free = towerFreeToday(p);
   return (
     <section className="panel frontier-card" aria-label="Battle Frontier">
-      <div className="panel-heading">
-        <h3>Battle Frontier</h3>
-        <span className="status-chip frontier-bp" title="Battle Points">{t.bp || 0} BP</span>
-      </div>
+      <TowerArt />
+      <header className="frontier-head">
+        <span className="eyebrow">BATTLE FRONTIER</span>
+        <h3>Battle Tower</h3>
+        <span className="status-chip frontier-bp" title="Battle Points"><b>{t.bp || 0}</b> BP</span>
+      </header>
       <div className="frontier-body">
         <div className="frontier-stats">
           <span><small>Best streak</small><strong>{t.best || 0}</strong></span>
           <span><small>Today</small><strong>{p.simulated || free ? "Free run" : `${TOWER_TICKETS} tickets`}</strong></span>
-          <span className="frontier-symbols">
-            {SYMBOLS.map(([id, name]) => (
-              <i key={id} className={`frontier-symbol ${id}${t.symbols?.[id] ? " earned" : ""}`} title={t.symbols?.[id] ? name : `${name}: beat Anabel`} aria-label={`${name}${t.symbols?.[id] ? " earned" : " not earned"}`} />
-            ))}
-          </span>
+        </div>
+        <div className="frontier-medals" role="group" aria-label="Frontier Symbols, earned by beating Frontier Brain Anabel">
+          {SYMBOLS.map(([id, name, wins]) => (
+            <span key={id} className={`frontier-medal ${id}${t.symbols?.[id] ? " earned" : ""}`}>
+              <Medal kind={id} />
+              <span>
+                <strong>{name}</strong>
+                <small>{t.symbols?.[id] ? "Earned" : `Beat Anabel at ${wins} wins`}</small>
+              </span>
+            </span>
+          ))}
         </div>
         {run ? (
           <div className="frontier-run">
@@ -82,47 +110,42 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
 
 function TowerSetup({ player: p, busy, onClose, onConfirm }) {
   const [picked, setPicked] = useState([]);
-  const [q, setQ] = useState("");
-  const list = useMemo(
-    () =>
-      [...(p.party || [])]
-        .filter((c) => !q || `${c.nickname || ""} ${speciesLabel(c.species)}`.toLowerCase().includes(q.toLowerCase()))
-        .sort((a, b) => (picked.includes(b.id) ? 1 : 0) - (picked.includes(a.id) ? 1 : 0) || b.level - a.level),
-    [p.party, q, picked],
-  );
-  const toggle = (id) => setPicked((now) => (now.includes(id) ? now.filter((x) => x !== id) : now.length < TOWER_TEAM_SIZE ? [...now, id] : now));
+  const [source, setSource] = useState("party");
+  const toggle = (id) => setPicked((now) => (now.includes(id) ? now.filter((x) => x !== id) : now.length >= TOWER_TEAM_SIZE ? now : [...now, id]));
   const problem = picked.length === TOWER_TEAM_SIZE ? towerEntryProblem(p, picked) : `Choose ${TOWER_TEAM_SIZE} Pokémon (${picked.length} chosen).`;
   return createPortal(
     <div className="catch-summary-backdrop" onClick={onClose}>
-      <div className="panel catch-summary battle-setup" role="dialog" aria-modal="true" aria-label="Enter the Battle Tower" onClick={(e) => e.stopPropagation()}>
+      <div className="panel catch-summary battle-setup tower-setup" role="dialog" aria-modal="true" aria-label="Enter the Battle Tower" onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">BATTLE TOWER</span>
           <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
         <h2>Pick your team</h2>
-        <p className="muted small">Three Pokémon, all at Lv. 50. No two of the same species or holding the same item. No Bag items. Each Pokémon keeps its HP and PP from battle to battle.</p>
-        <input className="frontier-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your Pokémon" aria-label="Search your Pokémon" />
-        <ul className="battle-setup-list" role="group" aria-label="Your Pokémon">
-          {list.slice(0, 60).map((c) => {
-            const at = picked.indexOf(c.id);
-            return (
-              <li key={c.id}>
-                <button type="button" className={`battle-setup-pick${at >= 0 ? " picked" : ""}`} aria-pressed={at >= 0} disabled={at < 0 && picked.length >= TOWER_TEAM_SIZE} onClick={() => toggle(c.id)}>
-                  <span className="battle-setup-order" aria-hidden="true">{at >= 0 ? at + 1 : ""}</span>
-                  <Sprite species={c.species} shiny={c.shiny} size={44} />
-                  <span className="battle-setup-name">
-                    <strong>{c.nickname || speciesLabel(c.species)}</strong>
-                    <small>Lv. {c.level} → 50{c.heldItem ? ` · ${ITEMS[c.heldItem]?.name || c.heldItem}` : ""}</small>
-                  </span>
-                </button>
-              </li>
+        <p className="muted small">Three Pokémon, all at Lv. 50, no two of the same species or holding the same item. No Bag items; each keeps its HP and PP from battle to battle.</p>
+        <div className="ix-tabs" role="tablist">
+          {[["party", "Party"], ["collection", "Collection"]].map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={source === id} className={source === id ? "on" : ""} onClick={() => setSource(id)}>{label}</button>
+          ))}
+        </div>
+        <div className="ix-strip tower-strip" aria-label="Your Tower team">
+          {Array.from({ length: TOWER_TEAM_SIZE }, (_, i) => {
+            const c = p.party.find((x) => x.id === picked[i]);
+            return c ? (
+              <button key={c.id} type="button" className="ix-slot on" aria-label={`Remove ${c.nickname || speciesLabel(c.species)}`} onClick={() => toggle(c.id)}>
+                <Sprite species={c.species} shiny={c.shiny} size={40} />
+              </button>
+            ) : (
+              <span key={i} className="ix-slot" aria-hidden="true">+</span>
             );
           })}
-        </ul>
-        {problem && <p className="small frontier-problem" role="status">{problem}</p>}
-        <button type="button" className="btn primary" disabled={busy || !!problem} onClick={() => onConfirm(picked)}>
-          Start {towerFreeToday(p) || p.simulated ? "(free run)" : `(${TOWER_TICKETS} tickets)`}
-        </button>
+        </div>
+        <IdlePokemonPicker player={p} source={source} selected={picked} busy={busy} max={TOWER_TEAM_SIZE} onToggle={toggle} />
+        <div className="tower-setup-footer">
+          {problem && <p className="small frontier-problem" role="status">{problem}</p>}
+          <button type="button" className="btn primary" disabled={busy || !!problem} onClick={() => onConfirm(picked)}>
+            Start {towerFreeToday(p) || p.simulated ? "(free run)" : `(${TOWER_TICKETS} tickets)`}
+          </button>
+        </div>
       </div>
     </div>,
     document.body,

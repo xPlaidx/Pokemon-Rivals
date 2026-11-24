@@ -271,7 +271,7 @@ export function Health({
           })
         }
       />
-      {opponent && evYield && <span className="wild-ev-indicator">EV: {evYieldText(evYield)}</span>}
+      {opponent && evYield && <span className="wild-ev-indicator">EV: {evYieldText(evYield, true)}</span>}
       {opponent && balls?.length > 1 && <PartyBalls balls={balls} visible={ballsVisible} />}
       <div className="sr-only">
         <strong>{mon.name || mon.species}</strong>

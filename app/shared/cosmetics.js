@@ -1,6 +1,7 @@
 // Trainer ID cosmetics bought with Pokédollars. Purely visual: card styles, card backgrounds (the Emerald battle
 // backdrops) and Poké Ball seals (up to three stuck on the card).
 import { spendMoney } from "./money.js";
+import { MAX_PINS, PIN_IDS, earnedPinIds } from "./trainer-pins.js";
 
 export const MAX_SEALS = 3;
 export const COSMETICS = {
@@ -53,11 +54,14 @@ export function ensureCosmetics(p) {
   c.equipped ||= {};
   c.equipped.style = c.owned.styles.includes(c.equipped.style) ? c.equipped.style : "classic";
   c.equipped.background = c.owned.backgrounds.includes(c.equipped.background) ? c.equipped.background : "none";
+  // Pins are achievements, so only earned ones stay on the card.
+  const earned = new Set(p.simulated ? PIN_IDS : earnedPinIds(p));
+  c.equipped.pins = (Array.isArray(c.equipped.pins) ? c.equipped.pins : []).filter((id, i, all) => earned.has(id) && all.indexOf(id) === i).slice(0, MAX_PINS);
   c.equipped.seals = (Array.isArray(c.equipped.seals) ? c.equipped.seals : []).filter((id, i, all) => c.owned.seals.includes(id) && all.indexOf(id) === i).slice(0, MAX_SEALS);
   return c;
 }
 // What is on the card now, for drawing it.
-export const equippedCosmetics = (p) => ensureCosmetics(structuredClone({ cosmetics: p?.cosmetics || {} })).equipped;
+export const equippedCosmetics = (p) => ensureCosmetics({ ...p, cosmetics: structuredClone(p?.cosmetics || {}) }).equipped;
 
 export function buyCosmetic(p, kind, id) {
   const item = find(kind, id);
@@ -75,6 +79,13 @@ export function buyCosmetic(p, kind, id) {
 // Styles and backgrounds take one id; seals take the whole list you want shown (up to three).
 export function equipCosmetic(p, kind, value) {
   const c = ensureCosmetics(p);
+  if (kind === "pins") {
+    if (!Array.isArray(value) || value.length > MAX_PINS || new Set(value).size !== value.length) throw Error(`Choose up to ${MAX_PINS} different pins.`);
+    const earned = new Set(p.simulated ? PIN_IDS : earnedPinIds(p));
+    if (!value.every((id) => earned.has(id))) throw Error("You have not earned that pin yet.");
+    c.equipped.pins = [...value];
+    return;
+  }
   if (!KINDS.includes(kind)) throw Error("Choose a style, background or seals.");
   if (kind === "seals") {
     if (!Array.isArray(value) || value.length > MAX_SEALS || new Set(value).size !== value.length) throw Error(`Choose up to ${MAX_SEALS} different seals.`);

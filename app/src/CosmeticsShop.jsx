@@ -1,25 +1,26 @@
-// Trainer ID cosmetics: card styles, backgrounds and Poké Ball seals, bought with Pokédollars.
+// Trainer ID customizing: pictures, card styles and scenes (bought with Pokédollars), and seals (earned achievements).
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
-import { COSMETICS, MAX_SEALS, ensureCosmetics } from "../shared/cosmetics.js";
+import { COSMETICS, ensureCosmetics } from "../shared/cosmetics.js";
 import { Icon, TrainerPortrait } from "./art";
 import { openAvatars, setAvatar, useAvatar } from "./avatar";
-import { ItemIcon } from "./item-art";
 import { SwipePage } from "./ui";
 import { formatMoney } from "../shared/money.js";
+import PinBadge from "./PinBadge";
+import { pinStatus, MAX_PINS } from "../shared/trainer-pins.js";
 
 const TABS = [
   ["pictures", "Pictures"],
   ["styles", "Styles"],
   ["backgrounds", "Scenes"],
-  ["seals", "Seals"],
+  ["pins", "Seals"],
 ];
 const bgUrl = (id) => `url("${import.meta.env.BASE_URL}emerald/battle/${id}.png")`;
 
 export default function CosmeticsShop({ p, busy, onBuy, onEquip, onClose }) {
   const [tab, setTab] = useState("pictures");
   const avatar = useAvatar();
-  const state = ensureCosmetics(structuredClone({ cosmetics: p.cosmetics || {}, simulated: p.simulated }));
+  const state = ensureCosmetics({ ...p, cosmetics: structuredClone(p.cosmetics || {}) });
   const owned = (kind, id) => state.owned[kind].includes(id);
   const free = !!p.simulated;
   const preview = (kind, item) =>
@@ -27,32 +28,9 @@ export default function CosmeticsShop({ p, busy, onBuy, onEquip, onClose }) {
       <span className="cosmetic-swatch trainer-id" data-card-style={item.id} aria-hidden="true" />
     ) : kind === "backgrounds" ? (
       <span className="cosmetic-swatch cosmetic-bg" style={item.id === "none" ? undefined : { backgroundImage: bgUrl(item.id) }} aria-hidden="true" />
-    ) : (
-      <span className="cosmetic-swatch cosmetic-seal" aria-hidden="true">
-        <ItemIcon id={item.id} size={28} />
-      </span>
-    );
+    ) : null;
   const action = (kind, item) => {
     const have = owned(kind, item.id);
-    if (kind === "seals") {
-      const on = state.equipped.seals.includes(item.id);
-      if (!have)
-        return (
-          <button type="button" className="btn primary" disabled={busy || (!free && (p.money || 0) < item.price)} onClick={() => onBuy(kind, item.id)}>
-            {free ? "Get" : `Buy · ${formatMoney(item.price)}`}
-          </button>
-        );
-      return (
-        <button
-          type="button"
-          className={`btn ${on ? "secondary" : "primary"}`}
-          disabled={busy || (!on && state.equipped.seals.length >= MAX_SEALS)}
-          onClick={() => onEquip("seals", on ? state.equipped.seals.filter((s) => s !== item.id) : [...state.equipped.seals, item.id])}
-        >
-          {on ? "Remove" : state.equipped.seals.length >= MAX_SEALS ? "Card is full" : "Stick on"}
-        </button>
-      );
-    }
     const current = kind === "styles" ? state.equipped.style : state.equipped.background;
     if (!have)
       return (
@@ -84,7 +62,6 @@ export default function CosmeticsShop({ p, busy, onBuy, onEquip, onClose }) {
             </button>
           ))}
         </div>
-        {tab === "seals" && <p className="muted small">Pick up to {MAX_SEALS} seals to stick on your card ({state.equipped.seals.length}/{MAX_SEALS}).</p>}
         {tab === "pictures" && (
           <ul className="cosmetics-list">
             {openAvatars().map((a) => (
@@ -103,7 +80,43 @@ export default function CosmeticsShop({ p, busy, onBuy, onEquip, onClose }) {
             ))}
           </ul>
         )}
-        <ul className="cosmetics-list" hidden={tab === "pictures"}>
+        {tab === "pins" && (() => {
+          const pins = pinStatus(p);
+          const on = state.equipped.pins;
+          const groups = [...new Set(pins.map((x) => x.group))];
+          return (
+            <>
+              <p className="muted small">Stick up to {MAX_PINS} achievements on your card as seals ({on.length}/{MAX_PINS}). Seals are earned by playing; they can’t be bought.</p>
+              {groups.map((g) => (
+                <section key={g} className="pin-group" aria-label={g}>
+                  <h3>{g}</h3>
+                  <ul className="cosmetics-list pins-list">
+                    {pins.filter((x) => x.group === g).map((pin) => {
+                      const pinned = on.includes(pin.id);
+                      return (
+                        <li key={pin.id} className={pin.earned ? "" : "pin-locked"}>
+                          <PinBadge pin={pin} size={44} locked={!pin.earned} />
+                          <span className="cosmetic-name">
+                            <strong>{pin.name}</strong>
+                            <small>{pin.earned ? pin.text : `${pin.text}${pin.progress ? ` · ${pin.progress}` : ""}`}</small>
+                          </span>
+                          {pin.earned ? (
+                            <button type="button" className={`btn ${pinned ? "secondary" : "primary"}`} disabled={busy || (!pinned && on.length >= MAX_PINS)} onClick={() => onEquip("pins", pinned ? on.filter((x) => x !== pin.id) : [...on, pin.id])}>
+                              {pinned ? "Remove" : on.length >= MAX_PINS ? "Full" : "Stick on"}
+                            </button>
+                          ) : (
+                            <span className="pin-lock-label">Locked</span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </>
+          );
+        })()}
+        <ul className="cosmetics-list" hidden={tab === "pictures" || tab === "pins"}>
           {(COSMETICS[tab] || []).map((item) => (
             <li key={item.id}>
               {preview(tab, item)}

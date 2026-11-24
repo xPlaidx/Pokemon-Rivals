@@ -3038,8 +3038,9 @@ function App() {
                   onBuy={(item, quantity) =>
                     run(async () => {
                       const next = await api("mart/buy", { item, quantity });
+                      const premier = (next.items?.premierball || 0) - (p.items?.premierball || 0);
                       setP(next);
-                      notify(`Bought ${quantity} ${martName(item)} for ${formatMoney(priceOf(item) * quantity)}.${item === "basic" && quantity >= 10 ? " The clerk added a Premier Ball!" : ""}`);
+                      notify(`Bought ${quantity} ${martName(item)} for ${formatMoney(priceOf(item) * quantity)}.${premier > 0 && item !== "premierball" ? ` The clerk added ${premier === 1 ? "a Premier Ball" : `${premier} Premier Balls`}!` : ""}`);
                     })
                   }
                   onSell={(item, quantity) =>
@@ -5157,7 +5158,7 @@ function App() {
           p={p}
           busy={busy}
           onBuy={(kind, id) => run(async () => setP(await api("cosmetics/buy", { kind, id })))}
-          onEquip={(kind, value) => run(async () => setP(await api("cosmetics/equip", kind === "seals" ? { kind, ids: value } : { kind, id: value })))}
+          onEquip={(kind, value) => run(async () => setP(await api("cosmetics/equip", kind === "seals" || kind === "pins" ? { kind, ids: value } : { kind, id: value })))}
           onClose={() => setCosmeticsOpen(false)}
         />
       )}

@@ -5,6 +5,14 @@ import React, { useRef, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { catalog } from "../shared/game-data.js";
 import { SwipePage, BackButton } from "./ui";
+// A long one-word move name breaks at its natural join (Thunder-bolt) instead of anywhere, by marking where it may split.
+const NAME_PARTS = ["thunder", "flame", "solar", "razor", "poison", "shadow", "double", "hyper", "mega", "body", "giga", "water", "mud", "rock", "sand", "leech", "light", "quick", "sword", "belly", "brick", "cross", "dynamic", "aerial", "bullet", "bubble", "dream", "extreme", "faint", "fury", "heat", "leaf", "mean", "mirror", "night", "psycho", "rolling", "sacred", "shock", "skull", "sleep", "sludge", "smoke", "sweet", "swift", "tail", "teeter", "vital", "wing", "whirl", "sheer", "spike", "metal", "magic", "lock", "lovely", "iron", "focus", "false", "icy", "fire", "ice", "aqua", "blast", "dragon", "hydro", "rapid", "seed", "fake", "pound", "ancient", "will", "mach", "sand", "gunk", "baby", "wake", "drill"].sort((a, b) => b.length - a.length);
+export function breakName(name) {
+  if (typeof name !== "string" || name.includes(" ") || name.length < 9) return name;
+  const lower = name.toLowerCase();
+  const part = NAME_PARTS.find((p) => lower.startsWith(p) && name.length - p.length >= 3);
+  return part ? `${name.slice(0, part.length)}\u00AD${name.slice(part.length)}` : name;
+}
 export default function MoveButton({
   move: m,
   disabled,
@@ -139,7 +147,7 @@ export default function MoveButton({
         }}
       >
         <span className="battle-move-name">
-          <strong>{m.move}</strong>
+          <strong>{breakName(m.move)}</strong>
           <MoveCategory category={data.category} size={16} />
         </span>
         <span className="battle-move-meta">

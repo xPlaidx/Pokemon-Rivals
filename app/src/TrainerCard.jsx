@@ -1,6 +1,7 @@
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
 import { equippedCosmetics } from "../shared/cosmetics.js";
-import { ItemIcon } from "./item-art";
+import PinBadge from "./PinBadge";
+import { pinDef } from "../shared/trainer-pins.js";
 import { trainerUnlocks } from "../shared/trainer-unlocks.js";
 import React, { useEffect, useRef, useState } from "react";
 import { Icon, TrainerPortrait, BadgeIcon } from "./art";
@@ -73,16 +74,37 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
           </button>
         </div>
         <>
-          {look.background !== "none" && (
-            <div className="trainer-card-banner" style={{ backgroundImage: `url("${import.meta.env.BASE_URL}emerald/battle/${look.background}.png")` }} aria-hidden="true" />
-          )}
-          {look.seals.length > 0 && (
-            <div className="trainer-card-seals" aria-label="Seals">
-              {look.seals.map((id) => (
-                <span key={id} className="trainer-card-seal">
-                  <ItemIcon id={id} size={26} />
+          <div className={`trainer-card-hero${look.background !== "none" ? " has-scene" : ""}`}>
+            {look.background !== "none" && (
+              <div className="trainer-card-scene" style={{ backgroundImage: `url("${import.meta.env.BASE_URL}emerald/battle/${look.background}.png")` }} aria-hidden="true" />
+            )}
+            <div className="trainer-card-hero-body">
+              <span className="trainer-card-avatar" aria-label="Your trainer picture">
+                <TrainerPortrait size={72} />
+              </span>
+              <div className="trainer-card-id-text">
+                <span className="trainer-card-name">{p.name}</span>
+                <h2>Trainer Lv. {trainerLevel(p)}</h2>
+                <span className="trainer-xp">
+                  EXP {(p.trainer?.xp || 0).toLocaleString()}
+                  {trainerLevel(p) < trainerLevelCap(p)
+                    ? ` / ${trainerThreshold(trainerLevel(p) + 1).toLocaleString()}`
+                    : ` · Level cap (Lv. ${trainerLevelCap(p)})`}
                 </span>
-              ))}
+              </div>
+            </div>
+          </div>
+          {look.pins.length > 0 && (
+            <div className="trainer-card-pins" aria-label="Seals">
+              {look.pins.map((id) => {
+                const pin = pinDef(id);
+                return pin ? (
+                  <span key={id} className="trainer-card-pin">
+                    <PinBadge pin={pin} size={44} />
+                    <small>{pin.name}</small>
+                  </span>
+                ) : null;
+              })}
             </div>
           )}
           {(grandChampion(p) || shinyHunterTitle(p)) && (
@@ -95,20 +117,6 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               )}
             </div>
           )}
-          <div className="card-title-row trainer-card-identity">
-            <span className="trainer-card-avatar" aria-label="Your trainer picture">
-              <TrainerPortrait size={52} />
-            </span>
-            <div className="trainer-card-id-text">
-              <h2>Trainer Lv. {trainerLevel(p)}</h2>
-              <span className="trainer-xp">
-                EXP {(p.trainer?.xp || 0).toLocaleString()}
-                {trainerLevel(p) < trainerLevelCap(p)
-                  ? ` / ${trainerThreshold(trainerLevel(p) + 1).toLocaleString()}`
-                  : ` · Trainer level cap (Lv. ${trainerLevelCap(p)})`}
-              </span>
-            </div>
-          </div>
           {badgeRegions.length > 0 && (
             <section className="trainer-badges" aria-label="Badges">
               <div

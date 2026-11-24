@@ -1091,7 +1091,7 @@ for (const path of [
       else if (path === "items/gather") gatherHeldItems(p, req.body.ids);
       else if (path === "eggs/steps") applyEggSteps(p, req.body);
       else if (path === "cosmetics/buy") buyCosmetic(p, req.body.kind, req.body.id);
-      else if (path === "cosmetics/equip") equipCosmetic(p, req.body.kind, req.body.kind === "seals" ? req.body.ids : req.body.id);
+      else if (path === "cosmetics/equip") equipCosmetic(p, req.body.kind, req.body.kind === "seals" || req.body.kind === "pins" ? req.body.ids : req.body.id);
       else if (path === "items/heal") healOutsideBattle(p, req.body, dex);
       else if (path === "center/heal") healAtCenter(p, dex);
       else if (path === "eggs/incubate") incubateEgg(p, req.body.id, Date.now(), Number.isInteger(req.body.slot) ? req.body.slot : undefined);

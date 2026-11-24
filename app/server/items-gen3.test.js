@@ -38,13 +38,30 @@ test("a Luxury Ball adds a point of friendship whenever it grows", () => {
   assert.equal(b.friendship, 76);
 });
 
-test("buying 10 Poké Balls at once adds a Premier Ball", () => {
-  const p = { money: 5000, items: {}, party: [], balls: 0 };
+test("the clerk adds a Premier Ball for every full 10 balls of any kind bought at once", () => {
+  const buy = (id, n, money = 1e7) => {
+    const p = { money, items: {}, party: [], balls: 0, great: 0, ultra: 0, trainer: { xp: 1e6 }, trainerBattles: { rival: { done: ["champion"] } }, simulated: true };
+    ensureItems(p);
+    buyItem(p, id, n, 0);
+    return p.items.premierball || 0;
+  };
+  assert.equal(buy("basic", 9), 0);
+  assert.equal(buy("basic", 10), 1);
+  assert.equal(buy("basic", 50), 5);
+  assert.equal(buy("great", 73), 7);
+  assert.equal(buy("ultra", 19), 1);
+});
+
+test("a Premier Ball bonus stops at a full stack", () => {
+  const p = { money: 1e7, items: { premierball: 998 }, party: [], balls: 0, trainer: { xp: 1e6 }, simulated: true };
   ensureItems(p);
-  buyItem(p, "basic", 10, 0);
-  assert.equal(p.items.premierball, 1);
-  buyItem(p, "basic", 9, 0);
-  assert.equal(p.items.premierball, 1);
+  buyItem(p, "basic", 50, 0);
+  assert.equal(p.items.premierball, 999);
+  const q = { money: 1e7, items: {}, party: [], balls: 0, trainer: { xp: 1e6 }, simulated: true, trainerBattles: { rival: { done: ["champion"] } } };
+  ensureItems(q);
+  q.items.repeatball = 0;
+  buyItem(q, "repeatball", 29, 0);
+  assert.equal(q.items.premierball, 2);
 });
 
 test("Repels keep weaker wild Pokémon away for a number of explores", () => {
