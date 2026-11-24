@@ -45,10 +45,11 @@ export function towerOf(p) {
   p.tower ??= { bp: 0, best: 0, symbols: {}, run: null };
   return p.tower;
 }
-// The Tower is switched off for everyone except the simulator while it is being tested. Turn it on for all accounts by setting
-// TOWER_LIVE to true (the server also reads RIVALS_TOWER_LIVE=1, which the tests use), and it then opens for a Kanto Champion.
-export const TOWER_LIVE = false;
-export const towerLive = () => TOWER_LIVE || (typeof process !== "undefined" && process.env?.RIVALS_TOWER_LIVE === "1");
+// The Tower is open to every Kanto Champion. To lock it again for everyone except the simulator, set TOWER_LIVE to false
+// (the server also reads RIVALS_TOWER_LIVE: "0" forces the lock, which the lock tests use, and "1" forces it open).
+export const TOWER_LIVE = true;
+const towerEnv = () => (typeof process !== "undefined" ? process.env?.RIVALS_TOWER_LIVE : undefined);
+export const towerLive = () => towerEnv() !== "0" && (TOWER_LIVE || towerEnv() === "1");
 export const towerOpen = (p) => !!p?.simulated || (towerLive() && regionChampion(p, "kanto"));
 export const towerRound = (wins) => Math.floor(wins / BATTLES_PER_ROUND) + 1;
 export const towerFreeToday = (p, now = Date.now()) => !p?.simulated && towerOf(p).free?.day !== day(now);

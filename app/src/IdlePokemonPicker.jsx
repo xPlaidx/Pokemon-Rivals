@@ -2,6 +2,7 @@ import { useCollectionBox } from "./collection-position";
 import CollectionFilters, {
   useCollectionFilters,
   CollectionEmpty,
+  sortBySpecies,
 } from "./CollectionFilters";
 import React, { useState } from "react";
 import { Sprite, Icon, ShinyMark } from "./art";
@@ -20,17 +21,26 @@ export default function IdlePokemonPicker({
   favored = [],
   busy,
   max = IDLE_PARTY_MAX,
+  canPick = () => true,
+  note,
 }) {
   const [box, setBox] = useCollectionBox(p);
   const filters = useCollectionFilters();
-  const slots = storageSlots(p),
-    boxes = slots.length / BOX_SIZE;
+  const mon0 = (id) => p.party.find((c) => c.id === id);
+  const bySpecies = filters.sort === "species";
+  const baseSlots = storageSlots(p);
+  // Species view: boxed Pokémon A to Z, padded to whole boxes (the saved layout is not changed).
+  const sortedIds = bySpecies ? sortBySpecies(baseSlots.map(mon0).filter(Boolean)).map((c) => c.id) : [];
+  const slots = bySpecies
+    ? [...sortedIds, ...Array(Math.max(1, Math.ceil(sortedIds.length / BOX_SIZE)) * BOX_SIZE - sortedIds.length).fill(null)]
+    : baseSlots;
+  const boxes = slots.length / BOX_SIZE;
   const current = Math.min(box, boxes - 1);
   const mon = (id) => p.party.find((c) => c.id === id);
   const full = selected.length >= max;
   const fitCount = (c) =>
     speciesData(c.species).types.filter((t) => favored.includes(t)).length;
-  const disabled = (c) => busy || (!selected.includes(c.id) && full);
+  const disabled = (c) => busy || !canPick(c) || (!selected.includes(c.id) && full);
   const mark = (c) => (
     <>
       {c.favorite && <FavoriteMark />}
@@ -47,7 +57,7 @@ export default function IdlePokemonPicker({
       : slots.map(mon).filter(Boolean).filter(filters.matches);
   const controls = (
     <>
-      <CollectionFilters filters={filters} />
+      <CollectionFilters filters={filters} sortable={source !== "party"} />
       {!visible.length && <CollectionEmpty />}
     </>
   );
@@ -88,6 +98,7 @@ export default function IdlePokemonPicker({
                         </span>
                       ))}
                     </span>
+                    {note?.(c) && <small className="idle-picker-note">{note(c)}</small>}
                     {health && (
                       <>
                         <span
@@ -149,7 +160,7 @@ export default function IdlePokemonPicker({
             >
               {Array.from({ length: boxes }, (_, i) => (
                 <option key={i} value={i}>
-                  {p.boxNames?.[i] || `Box ${i + 1}`}
+                  {bySpecies ? `Species ${i + 1}` : p.boxNames?.[i] || `Box ${i + 1}`}
                 </option>
               ))}
             </AppSelect>
@@ -179,8 +190,8 @@ export default function IdlePokemonPicker({
               <button
                 type="button"
                 key={i}
-                className={`box-slot${selected.includes(c.id) ? " selected" : ""}`}
-                aria-label={`${c.nickname || speciesLabel(c.species)}, level ${c.level}${c.favorite ? ", favorite" : ""}${fitCount(c) ? (fitCount(c) > 1 ? ", Great Fit" : ", Good Fit") : ""}`}
+                className={`box-slot${selected.includes(c.id) ? " selected" : ""}${canPick(c) ? "" : " unavailable"}`}
+                aria-label={`${c.nickname || speciesLabel(c.species)}, level ${c.level}${note?.(c) ? `, ${note(c)}` : ""}${c.favorite ? ", favorite" : ""}${fitCount(c) ? (fitCount(c) > 1 ? ", Great Fit" : ", Good Fit") : ""}`}
                 aria-pressed={selected.includes(c.id)}
                 disabled={disabled(c)}
                 onClick={() => onToggle(c.id)}

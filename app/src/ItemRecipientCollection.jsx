@@ -1,12 +1,12 @@
-import CollectionFilters, {
-  useCollectionFilters,
-  CollectionEmpty,
-} from "./CollectionFilters";
 import React, { useState } from "react";
 import { ITEMS, idleReserved } from "../shared/items.js";
 import { BackButton, SwipePage } from "./ui";
-import { Sprite, Icon } from "./art";
+import { Icon } from "./art";
 import { ItemIcon } from "./item-art";
+import IdlePokemonPicker from "./IdlePokemonPicker";
+
+// Choose the Pokémon to give an item to or use it on: the same Party / Collection picker the idle expeditions and the
+// Battle Tower use. Tapping a Pokémon chooses it.
 export default function ItemRecipientCollection({
   player: p,
   item,
@@ -19,15 +19,27 @@ export default function ItemRecipientCollection({
   use = false,
   eligible = () => true,
 }) {
-  const filters = useCollectionFilters();
-  const matches = p.party.filter(c => (!teamOnly || (p.teamIds || []).includes(c.id)) && filters.matches(c));
+  const [source, setSource] = useState("party");
+  const have = p.items?.[item] > 0;
+  const canPick = (c) => have && !idleReserved(p, c.id) && eligible(c);
+  const note = (c) =>
+    idleReserved(p, c.id)
+      ? "On idle expedition"
+      : !eligible(c)
+        ? "Can’t use"
+        : use
+          ? null
+          : c.heldItem && ITEMS[c.heldItem]
+            ? `Holding ${ITEMS[c.heldItem].name}`
+            : "No held item";
+  const tabs = teamOnly ? [["party", "Party"]] : [["party", "Party"], ["collection", "Collection"]];
   return (
     <SwipePage back={back} className="gift-collection">
       <header className="subpage-heading">
         <BackButton label="Back to Bag" onClick={back} />
         <h1 className="page-title">
           <Icon name="collection" size={26} />
-          Collection
+          {use ? "Use item" : "Give item"}
         </h1>
       </header>
       <section className="panel gift-heading">
@@ -37,40 +49,29 @@ export default function ItemRecipientCollection({
           <p>{use ? "Choose a Pokémon to use this item on." : "Choose a Pokémon. Its current item returns to your Bag."}</p>
         </div>
       </section>
-      {!(p.items?.[item] > 0) && (
+      {!have && (
         <p className="gift-availability" role="status">
           No {ITEMS[item].name} in your Bag. Find or exchange for one before
           giving it to a Pokémon.
         </p>
       )}
-      <CollectionFilters filters={filters} />
-      {!matches.length && <CollectionEmpty />}
-      <div className="gift-pokemon-list item-recipient-grid">
-        {matches.map((c) => (
-          <button
-            className="panel gift-recipient"
-            key={c.id}
-            disabled={busy || !(p.items?.[item] > 0) || idleReserved(p, c.id) || !eligible(c)}
-            aria-label={`${use ? "Use" : "Give"} ${ITEMS[item].name} ${use ? "on" : "to"} ${c.nickname || c.species}`}
-            onClick={() => (blocked ? onBlocked?.() : onGive(c.id))}
-          >
-            <Sprite species={c.species} shiny={c.shiny} size={68} />
-            <span>
-              <strong>{c.nickname || c.species}</strong>
-              <small>
-                Lv. {c.level} ·{" "}
-                {p.teamIds.includes(c.id) ? "Party" : "Collection"}
-              </small>
-              <small>
-                {idleReserved(p, c.id)
-                  ? "On idle expedition"
-                  : !eligible(c) ? "Can’t use" : use ? (c.condition ? `${c.condition.hp}/${c.condition.maxhp} HP` : "Ready") : ITEMS[c.heldItem]?.name || "No held item"}
-              </small>
-            </span>
-            <Icon name="chevron" />
-          </button>
-        ))}
-      </div>
+      {tabs.length > 1 && (
+        <div className="ix-tabs" role="tablist">
+          {tabs.map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={source === id} className={source === id ? "on" : ""} onClick={() => setSource(id)}>{label}</button>
+          ))}
+        </div>
+      )}
+      <IdlePokemonPicker
+        player={p}
+        source={teamOnly ? "party" : source}
+        selected={[]}
+        busy={busy}
+        max={1}
+        canPick={canPick}
+        note={note}
+        onToggle={(id) => (blocked ? onBlocked?.() : onGive(id))}
+      />
     </SwipePage>
   );
 }

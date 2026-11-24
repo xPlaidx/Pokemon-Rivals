@@ -29,7 +29,7 @@ const entry = (p, won, run = towerOf(p).run) => {
 };
 
 test("while the Tower is locked only the simulator can use it", () => {
-  delete process.env.RIVALS_TOWER_LIVE;
+  process.env.RIVALS_TOWER_LIVE = "0";
   try {
     assert.equal(towerOpen(champion()), false);
     assert.match(towerEntryProblem(champion(), ["a", "b", "c"]), /not open yet/);
@@ -295,7 +295,7 @@ test("the BP shop sells the EV resets (not the vitamins or berries, which stay i
   assert.throws(() => buyTowerItem(p, "evresetband", 11), /quantity/);
   assert.throws(() => buyTowerItem(champion({ tower: { bp: 4, symbols: {}, run: null } }), "evresetband", 1), /10 Battle Points/);
   // The Mart still sells the resets while the Tower is locked, and stops once it is open to everyone; vitamins and berries never leave.
-  delete process.env.RIVALS_TOWER_LIVE;
+  process.env.RIVALS_TOWER_LIVE = "0";
   try {
     assert.notEqual(martLock(champion({ simulated: true }), "evresetband"), "Now a Battle Tower prize");
   } finally {

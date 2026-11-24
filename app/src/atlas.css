@@ -13857,3 +13857,15 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 
 /* Tower team picker: stay inside the safe area (clear of the Dynamic Island and the home bar). */
 .battle-setup.tower-setup { max-height: calc(100dvh - max(16px, env(safe-area-inset-top, 0px)) - max(16px, env(safe-area-inset-bottom, 0px)) - 24px); }
+
+/* Item recipient picker: dim Pokémon that cannot take the item, and show why. */
+.idle-picker-note { color: var(--muted); font-size: .78rem; }
+.box-slot.unavailable { opacity: .45; }
+.gift-collection .ix-tabs { margin-top: 4px; }
+
+/* Collection search: a clear (x) button, a slimmer search box and a sort dropdown beside the favorites star. */
+.collection-search input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.collection-search-clear { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--muted) 30%, transparent); color: var(--text); }
+.collection-filters .app-select-field { flex: none; margin: 0; }
+.collection-filters .app-select-control select { min-height: 44px; }
+.collection-filters .collection-search { min-width: 0; }

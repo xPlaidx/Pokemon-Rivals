@@ -9,6 +9,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
+// These cover the Poké Mart sale of the EV tools; once the Tower is open they are Battle Tower prizes (see battle-tower.test.js).
+process.env.RIVALS_TOWER_LIVE = "0";
 
 test("account unlock capabilities and EV Reset Band validate, spend and persist authoritatively", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "rivals-oak-api-"));

@@ -1,5 +1,6 @@
 import React, { useId, useState, useSyncExternalStore } from "react";
 import { Icon } from "./art";
+import { AppSelect } from "./ui";
 import { speciesLabel } from "../shared/game-data.js";
 
 export function matchesCollection(c, query = "", favorites = false) {
@@ -21,7 +22,7 @@ export function matchesCollection(c, query = "", favorites = false) {
   );
 }
 // The Collection tab's search is shared so it survives opening a Pokémon's details (and the details can page through the results).
-let shared = { query: "", favorites: false };
+let shared = { query: "", favorites: false, sort: "default" };
 const listeners = new Set();
 const setShared = (patch) => {
   shared = { ...shared, ...patch };
@@ -30,11 +31,20 @@ const setShared = (patch) => {
 const subscribe = (l) => (listeners.add(l), () => listeners.delete(l));
 export const sharedCollectionFilter = () => shared;
 export const clearSharedCollectionFilter = () => setShared({ query: "", favorites: false });
+// Species sorting only changes how boxes are shown (A to Z by species); the saved box layout is never rearranged.
+export const sortBySpecies = (list) =>
+  [...list].sort(
+    (a, b) =>
+      speciesLabel(a.species).localeCompare(speciesLabel(b.species)) ||
+      (b.level || 0) - (a.level || 0) ||
+      String(a.id).localeCompare(String(b.id)),
+  );
 export const sharedCollectionMatches = (c) => matchesCollection(c, shared.query, shared.favorites);
 export const sharedCollectionActive = () => !!shared.query.trim() || shared.favorites;
 export function useCollectionFilters(keep = false) {
   const [query, setQuery] = useState("");
   const [favorites, setFavorites] = useState(false);
+  const [sort, setSort] = useState("default");
   const kept = useSyncExternalStore(subscribe, sharedCollectionFilter);
   const q = keep ? kept.query : query, f = keep ? kept.favorites : favorites;
   return {
@@ -42,11 +52,13 @@ export function useCollectionFilters(keep = false) {
     setQuery: keep ? (query) => setShared({ query }) : setQuery,
     favorites: f,
     setFavorites: keep ? (favorites) => setShared({ favorites }) : setFavorites,
+    sort: keep ? kept.sort : sort,
+    setSort: keep ? (sort) => setShared({ sort }) : setSort,
     active: !!q.trim() || f,
     matches: (c) => matchesCollection(c, q, f),
   };
 }
-export default function CollectionFilters({ filters, onChange }) {
+export default function CollectionFilters({ filters, onChange, sortable = false }) {
   const id = useId();
   return (
     <div className="collection-filters" role="search" aria-label="Collection">
@@ -63,7 +75,35 @@ export default function CollectionFilters({ filters, onChange }) {
             onChange?.();
           }}
         />
+        {filters.query && (
+          <button
+            type="button"
+            className="collection-search-clear"
+            aria-label="Clear search"
+            onClick={() => {
+              filters.setQuery("");
+              onChange?.();
+            }}
+          >
+            <Icon name="close" size={14} />
+          </button>
+        )}
       </label>
+      {sortable && (
+        <AppSelect
+          label="Sort"
+          hideLabel
+          fitContent
+          value={filters.sort}
+          onChange={(e) => {
+            filters.setSort(e.target.value);
+            onChange?.();
+          }}
+        >
+          <option value="default">Default</option>
+          <option value="species">Species</option>
+        </AppSelect>
+      )}
       <button
         type="button"
         className={`btn secondary collection-favorites${filters.favorites ? " active" : ""}`}

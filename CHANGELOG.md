@@ -1,3 +1,13 @@
+## Version 1.4.15 (259) · Beta · November 24, 2026
+
+- The Battle Tower is open! Become Kanto Champion and a Battle Frontier card appears on the Battle tab, above Friends. Pick three Pokémon (all set to Lv. 50, no two the same species or holding the same item) and win battle after battle: seven battles make a round, and a Frontier Brain, Anabel, waits at 35 and 70 wins for the Silver and Gold Symbols. Your team is fully restored after every win and stays locked for the whole run. You get one free run a day, then runs cost 2 tickets.
+- Battle Points (BP) come from Tower wins and are spent in the BP shop: Silver and Gold Bottle Caps, Nature Mint, EV Reset Band and Punching Bag. The EV Reset Band and Punching Bag are now sold only there, no longer in the Poké Mart. Vitamins, EV berries, Leftovers and Choice Band stay in the Mart.
+- Tower Seals can be pinned to your Trainer ID, and the Tower card has a night-time look with a win-streak counter.
+- Giving or using an item on a Pokémon now uses the same Party / Collection picker as idle expeditions and the Battle Tower, instead of a long list of cards.
+- Collection search has a small × to clear it. The search box is slimmer, with a new sort dropdown beside it: Default (your own box arrangement) or Species (boxed Pokémon A to Z). Species is only a view, so your arrangement is untouched when you switch back.
+
+Online accounts need the matching server update (the Battle Tower opening).
+
 ## Version 1.4.14 (257) · Beta · November 24, 2026
 
 - The Battle Tower team picker no longer runs into the Dynamic Island or the top of the screen: it now fits inside the safe area, with the Pokémon list scrolling inside it.

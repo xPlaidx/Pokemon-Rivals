@@ -4,6 +4,7 @@ import { useCollectionBox } from "./collection-position";
 import CollectionFilters, {
   useCollectionFilters,
   CollectionEmpty,
+  sortBySpecies,
 } from "./CollectionFilters";
 import FavoriteMark from "./FavoriteMark";
 import { ITEMS } from "../shared/items.js";
@@ -42,19 +43,32 @@ export default function StorageBoard({
     ghost = useRef(null),
     position = useRef({ x: 0, y: 0 }),
     suppressClick = useRef(0);
-  const slots = storageSlots(p),
-    boxCount = Math.ceil(slots.length / BOX_SIZE),
-    currentBox = Math.min(box, boxCount - 1);
+  const slots = storageSlots(p);
   const pokemon = (id) => p.party.find((c) => c.id === id);
+  // Species sorting is a view only: boxed Pokémon A to Z in pages of BOX_SIZE. The saved layout (slots) is untouched, so Default
+  // brings back your own arrangement, and anything released meanwhile just leaves a gap there.
+  const bySpecies = filters.sort === "species";
+  const sortedBoxed = bySpecies ? sortBySpecies(slots.map(pokemon).filter(Boolean)) : [];
+  const boxCount = bySpecies
+      ? Math.max(1, Math.ceil(sortedBoxed.length / BOX_SIZE))
+      : Math.ceil(slots.length / BOX_SIZE),
+    currentBox = Math.min(box, boxCount - 1);
   const chosen = pokemon(selected);
   const away = awayIds(p);
-  const visibleSlots = filters.active
-    ? slots
-        .map((id, index) => ({ id, index }))
-        .filter(({ id }) => filters.matches(pokemon(id)))
-    : slots
-        .slice(currentBox * BOX_SIZE, (currentBox + 1) * BOX_SIZE)
-        .map((id, i) => ({ id, index: currentBox * BOX_SIZE + i }));
+  const visibleSlots = bySpecies
+    ? filters.active
+      ? sortedBoxed.filter((c) => filters.matches(c)).map((c) => ({ id: c.id, index: slots.indexOf(c.id) }))
+      : Array.from({ length: BOX_SIZE }, (_, i) => {
+          const c = sortedBoxed[currentBox * BOX_SIZE + i];
+          return { id: c ? c.id : null, index: currentBox * BOX_SIZE + i, sorted: true };
+        })
+    : filters.active
+      ? slots
+          .map((id, index) => ({ id, index }))
+          .filter(({ id }) => filters.matches(pokemon(id)))
+      : slots
+          .slice(currentBox * BOX_SIZE, (currentBox + 1) * BOX_SIZE)
+          .map((id, i) => ({ id, index: currentBox * BOX_SIZE + i }));
   const matching = p.party.filter(filters.matches);
   // Pokémon holding an item that can be gathered now (party and boxes, honouring the search).
   const holders = p.party.filter((c) => c.heldItem && filters.matches(c) && !away.has(c.id)).map((c) => c.id);
@@ -166,6 +180,8 @@ export default function StorageBoard({
     finish();
   }
   function transfer(c, zone, index = null) {
+    // In the Species view a box slot is not a real slot, so moving a boxed Pokémon around inside it does nothing.
+    if (bySpecies && zone === "box" && !p.teamIds.includes(c.id)) return;
     try {
       const plan = planStorageDrop(p, c.id, zone, index);
       onTransfer(plan, c.species);
@@ -208,7 +224,7 @@ export default function StorageBoard({
   }
   return (
     <div className="storage-board">
-      <CollectionFilters filters={filters} onChange={resetFilterSelection} />
+      <CollectionFilters filters={filters} onChange={resetFilterSelection} sortable />
       {filters.active && !matching.length && <CollectionEmpty />}
       <section
         className={`box-party${targetClass("party")}`}
@@ -309,6 +325,11 @@ export default function StorageBoard({
                   <Icon name="close" />
                 </button>
               </form>
+            ) : bySpecies ? (
+              <div className="box-name-button" role="status">
+                <strong>Species A–Z · {currentBox + 1} of {boxCount}</strong>
+                <small>{sortedBoxed.length} stored</small>
+              </div>
             ) : (
               <button
                 className="box-name-button"
@@ -353,7 +374,7 @@ export default function StorageBoard({
             filters.active ? "Matching boxed Pokémon" : `Box ${currentBox + 1}`
           }
         >
-          {visibleSlots.map(({ id, index }) => {
+          {visibleSlots.map(({ id, index, sorted }) => {
             const c = pokemon(id);
             return c ? (
               <button
@@ -362,7 +383,7 @@ export default function StorageBoard({
                 disabled={busy || (gathering && !c.heldItem)}
                 className={`box-slot ${c.heldItem ? "has-held-item " : ""}${away.has(c.id) ? "is-away " : ""}${!releasing && !gathering && selected === c.id ? "selected" : ""}${(releasing || gathering) && picked.has(c.id) ? " release-picked" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("box", index)}`}
                 data-storage-zone="box"
-                data-storage-index={index}
+                data-storage-index={sorted ? undefined : index}
                 aria-label={`${c.species}, level ${c.level}, stored${c.favorite ? ", favorite" : ""}${away.has(c.id) ? ", away on expedition" : ""}${releasing ? (picked.has(c.id) ? ", picked to release" : ", tap to pick") : ""}`}
                 aria-pressed={releasing ? picked.has(c.id) : selected === c.id}
                 aria-describedby="storage-instructions"
@@ -383,9 +404,9 @@ export default function StorageBoard({
             ) : (
               <div
                 key={index}
-                className={`box-slot empty${targetClass("box", index)}`}
-                data-storage-zone="box"
-                data-storage-index={index}
+                className={`box-slot empty${sorted ? "" : targetClass("box", index)}`}
+                data-storage-zone={sorted ? undefined : "box"}
+                data-storage-index={sorted ? undefined : index}
                 aria-label={`Empty box slot ${index + 1}`}
               />
             );

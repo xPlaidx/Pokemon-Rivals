@@ -16,6 +16,8 @@ import {
   trainerThreshold,
 } from "../shared/trainer-progress.js";
 import { areaFor } from "../shared/expeditions.js";
+// These cover the Poké Mart sale of the EV tools; once the Tower is open they are Battle Tower prizes (see battle-tower.test.js).
+process.env.RIVALS_TOWER_LIVE = "0";
 const now = Date.UTC(2026, 10, 16, 12);
 const player = () => JSON.parse(setup().store.getItem(GUEST_KEY)).player;
 test("new weekly goals have triple targets, quadruple rewards, finite terrain counters, and frozen level", () => {

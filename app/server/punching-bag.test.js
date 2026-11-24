@@ -18,6 +18,8 @@ import { conditionNow } from "../shared/condition.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
 import { KANTO_DEX_IDS } from "../shared/kanto-dex.js";
 import { createGuestClient, GUEST_KEY } from "../src/guest.js";
+// These cover the Poké Mart sale of the EV tools; once the Tower is open they are Battle Tower prizes (see battle-tower.test.js).
+process.env.RIVALS_TOWER_LIVE = "0";
 const dex = Dex.mod("gen3");
 function player() {
   return {
