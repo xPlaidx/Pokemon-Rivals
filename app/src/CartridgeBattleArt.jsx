@@ -127,14 +127,25 @@ export function drawHealth(
   { mon, opponent, hp, level, progress, owned = false, compact = false, doubles = false },
 ) {
   if (doubles) {
-    // A double battle's boxes are all the same size and stack with no shadow underneath: just the box and a small arrow on the
-    // outer side (right for a foe, left for yours). Yours is the foe's box moved in to leave room for its arrow.
-    if (opponent) {
-      ctx.drawImage(assets.opponent, 0, 0, 128, 26, 0, 0, 128, 26);
-      ctx.drawImage(assets.opponent, 84, 26, 18, 4, 84, 26, 18, 4);
-    } else {
-      ctx.drawImage(assets.opponent, 0, 0, 100, 26, 8, 0, 100, 26);
-      ctx.drawImage(assets.player, 3, 30, 14, 8, 3, 22, 14, 8);
+    // A double battle's boxes are all the same size and stack with no shadow underneath: just the box and a small wedge at
+    // the bottom of the outer side (right for a foe, left for yours). Yours is the foe's box moved in to leave room for it.
+    // The wedge is the box art's own shadow colour, drawn first so the box covers where they meet.
+    for (let row = 0; row < 9; row++) {
+      const reach = Math.min(row + 1, 8),
+        x = opponent ? 89 : 9 - reach;
+      ctx.drawImage(assets.opponent, 40, 28, 1, 1, x, 18 + row, reach + 4, 1);
+    }
+    ctx.drawImage(assets.opponent, 0, 0, 93, 27, opponent ? 0 : 8, 0, 93, 27);
+    if (!opponent) {
+      // The foe art is only fully rounded on its left. Your open side is the right, so give it the same two corners, mirrored.
+      ctx.save();
+      ctx.translate(101, 0);
+      ctx.scale(-1, 1);
+      for (const y of [2, 22]) {
+        ctx.clearRect(0, y, 8, 5);
+        ctx.drawImage(assets.opponent, 1, y, 8, 5, 0, y, 8, 5);
+      }
+      ctx.restore();
     }
   }
   // `compact` (your own Pokémon when there is no EXP to show) leaves off the EXP strip under the box.
@@ -188,8 +199,9 @@ export function drawHealth(
   }
   const drawStatus = () => {
     if (status === -1) return;
-    // The chip fills the box's inside edge to the label: x 3 (a foe) or 11 (yours), 24 pixels wide.
-    tile(ctx, assets.status, 0, status * 8, opponent ? 3 : 11, 16, 24);
+    // The pill is 20 pixels of its 24-pixel tile. There are 24 between the box's inside edge (x 3 for a foe, 11 for yours)
+    // and the HP label, so it sits 2 in: the same gap on both sides.
+    tile(ctx, assets.status, 0, status * 8, opponent ? 5 : 13, 16, 24);
   };
   if (opponent) { drawStatus(); return; }
   // Your HP numbers are not shown in a double battle.

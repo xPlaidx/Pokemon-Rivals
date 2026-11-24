@@ -261,7 +261,7 @@ export function Health({
     <div className={`hp-panel cartridge-health ${opponent ? "enemy" : "ally"}`} data-hud-theme={hudTheme || "emerald"} data-species={mon.species} data-hp={displayedHp}>
       <CartridgeCanvas
         width={128}
-        height={doubles ? 30 : opponent ? 40 : experience ? 48 : 34}
+        height={doubles ? 28 : opponent ? 40 : experience ? 48 : 34}
         draw={(ctx, assets) =>
           drawHealth(ctx, assets, {
             mon,

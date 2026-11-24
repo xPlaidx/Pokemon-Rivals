@@ -1,3 +1,9 @@
+## Version 1.4.27 (275) · Beta · November 24, 2026
+
+- Double battle HP boxes are bigger and sit closer together, with a small pointer on the outer side of each box instead of a shadow underneath.
+- Your side’s double battle boxes now have rounded corners like the opponents’.
+- The status chip (PSN, PAR, SLP, BRN, FRZ) is centered between the box’s left edge and the HP label, in every battle.
+
 ## Version 1.4.26 (274) · Beta · November 24, 2026
 
 - Day Care eggs can now inherit from their parents. A parent holding an Everstone can pass on its Nature (50% with one Everstone; always when both parents hold one and share a Nature; 50% either when they differ), otherwise the Nature is random. The egg also inherits 3 IVs from its parents, or 5 if a parent holds a Destiny Knot.

@@ -2,6 +2,11 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.27", items: [
+    "Double battle HP boxes are bigger and sit closer together, with a small pointer on the outer side of each box instead of a shadow underneath.",
+    "Your side’s double battle boxes now have rounded corners like the opponents’.",
+    "The status chip (PSN, PAR, SLP, BRN, FRZ) is centered between the box’s left edge and the HP label, in every battle."
+  ]},
   { version: "1.4.26", items: [
     "Day Care eggs can now inherit from their parents. A parent holding an Everstone can pass on its Nature (50% with one Everstone; always when both parents hold one and share a Nature; 50% either when they differ), otherwise the Nature is random. The egg also inherits 3 IVs from its parents, or 5 if a parent holds a Destiny Knot.",
     "Inherited IVs are lifted to the egg’s rarity minimum (Uncommon 8, Rare 16, Legendary 24). Rare eggs hatch with at least one perfect IV and Legendary eggs with at least two.",
