@@ -1,3 +1,7 @@
+## Version 1.4.11 (254) · Beta · November 24, 2026
+
+- Pokémon builds: a new Builds dropdown on the Pokémon details page, below the Level-Up Learnset. It shows up to three ways to build the Pokémon (for its final form, so a Charmander shows Charizard builds): Nature, EV spread, Ability, held item and four moves, and how well your Pokémon fits each one, with reasons. Ratings use your Nature, IVs, EVs and whether your attacking moves match its attacking stat after the move split. A few popular Pokémon have hand-picked builds; the rest are worked out from their stats and what they can learn. A handful (Ditto, Unown, Wobbuffet, Wynaut, Smeargle) have no standard build.
+
 ## Version 1.4.10 (253) · Beta · November 24, 2026
 
 - The quick card under the Collection box is simpler: tap anywhere on it to open the Pokémon’s details, and the party button is now a small “+ Party” in its title row (it says “Move to box” for a Pokémon already in your party).

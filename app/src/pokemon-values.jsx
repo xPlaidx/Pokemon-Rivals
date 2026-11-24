@@ -1,4 +1,5 @@
 import FamilyCandy from "./FamilyCandy";
+import BuildAdvice from "./BuildAdvice";
 import { MoveCategoryNote } from "./MoveCategory";
 import EggMark from "./EggMark";
 import MoveCardContent from "./MoveCardContent";
@@ -361,6 +362,7 @@ export function PokemonValues({
               ))}
             </div>
           </details>
+          <BuildAdvice pokemon={c} />
           <p className="muted small">
             Reference:{" "}
             <a

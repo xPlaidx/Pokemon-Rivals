@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.11", items: [
+    "Pokémon builds: a new Builds dropdown on the Pokémon details page, below the Level-Up Learnset. It shows up to three ways to build the Pokémon (for its final form, so a Charmander shows Charizard builds): Nature, EV spread, Ability, held item and four moves, and how well your Pokémon fits each one, with reasons. Ratings use your Nature, IVs, EVs and whether your attacking moves match its attacking stat after the move split. A few popular Pokémon have hand-picked builds; the rest are worked out from their stats and what they can learn. A handful (Ditto, Unown, Wobbuffet, Wynaut, Smeargle) have no standard build."
+  ]},
   { version: "1.4.10", items: [
     "The quick card under the Collection box is simpler: tap anywhere on it to open the Pokémon’s details, and the party button is now a small “+ Party” in its title row (it says “Move to box” for a Pokémon already in your party).",
     "The Messages button on the Friends card looks the same as the Add button.",
