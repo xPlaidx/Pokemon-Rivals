@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.16", items: [
+    "The Collection sort dropdown has a new Shiny option that shows only your shiny Pokémon. The Species and Shiny views name the boxes “Box 1 of 7” and show the stored count with the view beside it, like “24 stored (A-Z)” or “3 stored (Shiny)”."
+  ]},
   { version: "1.4.15", items: [
     "The Battle Tower is open! Become Kanto Champion and a Battle Frontier card appears on the Battle tab, above Friends. Pick three Pokémon (all set to Lv. 50, no two the same species or holding the same item) and win battle after battle: seven battles make a round, and a Frontier Brain, Anabel, waits at 35 and 70 wins for the Silver and Gold Symbols. Your team is fully restored after every win and stays locked for the whole run. You get one free run a day, then runs cost 2 tickets.",
     "Battle Points (BP) come from Tower wins and are spent in the BP shop: Silver and Gold Bottle Caps, Nature Mint, EV Reset Band and Punching Bag. The EV Reset Band and Punching Bag are now sold only there, no longer in the Poké Mart. Vitamins, EV berries, Leftovers and Choice Band stay in the Mart.",

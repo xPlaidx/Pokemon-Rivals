@@ -27,10 +27,11 @@ export default function IdlePokemonPicker({
   const [box, setBox] = useCollectionBox(p);
   const filters = useCollectionFilters();
   const mon0 = (id) => p.party.find((c) => c.id === id);
-  const bySpecies = filters.sort === "species";
+  const bySpecies = filters.sort === "species" || filters.sort === "shiny";
   const baseSlots = storageSlots(p);
   // Species view: boxed Pokémon A to Z, padded to whole boxes (the saved layout is not changed).
-  const sortedIds = bySpecies ? sortBySpecies(baseSlots.map(mon0).filter(Boolean)).map((c) => c.id) : [];
+  const boxedAll = baseSlots.map(mon0).filter(Boolean);
+  const sortedIds = (filters.sort === "shiny" ? boxedAll.filter((c) => c.shiny) : bySpecies ? sortBySpecies(boxedAll) : []).map((c) => c.id);
   const slots = bySpecies
     ? [...sortedIds, ...Array(Math.max(1, Math.ceil(sortedIds.length / BOX_SIZE)) * BOX_SIZE - sortedIds.length).fill(null)]
     : baseSlots;
@@ -160,7 +161,7 @@ export default function IdlePokemonPicker({
             >
               {Array.from({ length: boxes }, (_, i) => (
                 <option key={i} value={i}>
-                  {bySpecies ? `Species ${i + 1}` : p.boxNames?.[i] || `Box ${i + 1}`}
+                  {bySpecies ? `Box ${i + 1} of ${boxes}` : p.boxNames?.[i] || `Box ${i + 1}`}
                 </option>
               ))}
             </AppSelect>

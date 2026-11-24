@@ -39,14 +39,15 @@ export const sortBySpecies = (list) =>
       (b.level || 0) - (a.level || 0) ||
       String(a.id).localeCompare(String(b.id)),
   );
-export const sharedCollectionMatches = (c) => matchesCollection(c, shared.query, shared.favorites);
-export const sharedCollectionActive = () => !!shared.query.trim() || shared.favorites;
+export const sharedCollectionMatches = (c) => matchesCollection(c, shared.query, shared.favorites) && (shared.sort !== "shiny" || !!c.shiny);
+export const sharedCollectionActive = () => !!shared.query.trim() || shared.favorites || shared.sort === "shiny";
 export function useCollectionFilters(keep = false) {
   const [query, setQuery] = useState("");
   const [favorites, setFavorites] = useState(false);
   const [sort, setSort] = useState("default");
   const kept = useSyncExternalStore(subscribe, sharedCollectionFilter);
   const q = keep ? kept.query : query, f = keep ? kept.favorites : favorites;
+  const sortMode = keep ? kept.sort : sort;
   return {
     query: q,
     setQuery: keep ? (query) => setShared({ query }) : setQuery,
@@ -54,8 +55,9 @@ export function useCollectionFilters(keep = false) {
     setFavorites: keep ? (favorites) => setShared({ favorites }) : setFavorites,
     sort: keep ? kept.sort : sort,
     setSort: keep ? (sort) => setShared({ sort }) : setSort,
+    // "Shiny" in the dropdown is a filter: only shiny Pokémon are shown (the boxes list them, page by page).
     active: !!q.trim() || f,
-    matches: (c) => matchesCollection(c, q, f),
+    matches: (c) => matchesCollection(c, q, f) && (sortMode !== "shiny" || !!c.shiny),
   };
 }
 export default function CollectionFilters({ filters, onChange, sortable = false }) {
@@ -102,6 +104,7 @@ export default function CollectionFilters({ filters, onChange, sortable = false 
         >
           <option value="default">Default</option>
           <option value="species">Species</option>
+          <option value="shiny">Shiny</option>
         </AppSelect>
       )}
       <button

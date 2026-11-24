@@ -1,3 +1,7 @@
+## Version 1.4.16 (261) · Beta · November 24, 2026
+
+- The Collection sort dropdown has a new Shiny option that shows only your shiny Pokémon. The Species and Shiny views name the boxes “Box 1 of 7” and show the stored count with the view beside it, like “24 stored (A-Z)” or “3 stored (Shiny)”.
+
 ## Version 1.4.15 (259) · Beta · November 24, 2026
 
 - The Battle Tower is open! Become Kanto Champion and a Battle Frontier card appears on the Battle tab, above Friends. Pick three Pokémon (all set to Lv. 50, no two the same species or holding the same item) and win battle after battle: seven battles make a round, and a Frontier Brain, Anabel, waits at 35 and 70 wins for the Silver and Gold Symbols. Your team is fully restored after every win and stays locked for the whole run. You get one free run a day, then runs cost 2 tickets.

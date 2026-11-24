@@ -47,8 +47,11 @@ export default function StorageBoard({
   const pokemon = (id) => p.party.find((c) => c.id === id);
   // Species sorting is a view only: boxed Pokémon A to Z in pages of BOX_SIZE. The saved layout (slots) is untouched, so Default
   // brings back your own arrangement, and anything released meanwhile just leaves a gap there.
-  const bySpecies = filters.sort === "species";
-  const sortedBoxed = bySpecies ? sortBySpecies(slots.map(pokemon).filter(Boolean)) : [];
+  const listMode = filters.sort === "species" || filters.sort === "shiny";
+  const bySpecies = listMode;
+  const boxed = slots.map(pokemon).filter(Boolean);
+  const sortedBoxed = filters.sort === "species" ? sortBySpecies(boxed) : filters.sort === "shiny" ? boxed.filter((c) => c.shiny) : [];
+  const listLabel = filters.sort === "shiny" ? "Shiny" : "A-Z";
   const boxCount = bySpecies
       ? Math.max(1, Math.ceil(sortedBoxed.length / BOX_SIZE))
       : Math.ceil(slots.length / BOX_SIZE),
@@ -327,8 +330,8 @@ export default function StorageBoard({
               </form>
             ) : bySpecies ? (
               <div className="box-name-button" role="status">
-                <strong>Species A–Z · {currentBox + 1} of {boxCount}</strong>
-                <small>{sortedBoxed.length} stored</small>
+                <strong>Box {currentBox + 1} of {boxCount}</strong>
+                <small>{sortedBoxed.length} stored ({listLabel})</small>
               </div>
             ) : (
               <button
