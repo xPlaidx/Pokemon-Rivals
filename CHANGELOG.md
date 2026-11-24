@@ -1,3 +1,13 @@
+## Version 1.4.12 (255) · Beta · November 24, 2026
+
+- The Battle Tower now fully restores your team after every win, so each battle starts with a healthy team. Your three Pokémon stay locked in for the whole run.
+- Battle Point shop (Tower, when it opens): Silver and Gold Bottle Caps, Nature Mint, EV Reset Band and Punching Bag. Items that cost a few Battle Points can be bought five at a time. Vitamins, EV berries, Leftovers and Choice Band stay in the Poké Mart.
+- PP Max now costs ₽20,000.
+- You can scroll the Scenes and Seals lists when assigning them on your Trainer ID. The heading and tabs stay put while the list scrolls.
+- Builds dropdown polish: green checks and red crosses, a little space under the Level-Up Learnset, and the held-item tip and reference line are gone.
+
+Online accounts need the matching server update (Tower healing and quantity buying).
+
 ## Version 1.4.11 (254) · Beta · November 24, 2026
 
 - Pokémon builds: a new Builds dropdown on the Pokémon details page, below the Level-Up Learnset. It shows up to three ways to build the Pokémon (for its final form, so a Charmander shows Charizard builds): Nature, EV spread, Ability, held item and four moves, and how well your Pokémon fits each one, with reasons. Ratings use your Nature, IVs, EVs and whether your attacking moves match its attacking stat after the move split. A few popular Pokémon have hand-picked builds; the rest are worked out from their stats and what they can learn. A handful (Ditto, Unown, Wobbuffet, Wynaut, Smeargle) have no standard build.
