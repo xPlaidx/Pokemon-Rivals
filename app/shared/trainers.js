@@ -1,3 +1,4 @@
+import { withMoveFixes } from "./trainer-move-fixes.js";
 import { recordItemUse } from "./item-usage.js";
 // Route trainers, Gym leaders, rematches, the rival and the Pokémon League (Kanto,
 // from pret/pokefirered). Battles are manual; rules live here so the guest client
@@ -315,14 +316,14 @@ export function partyFor(p, def, rematch) {
   // A pair with Match Call tiers brings a stronger party each time you beat it, as in Emerald, in place of a level bonus.
   if (rematch && def.tiers?.length) {
     const wins = readTrainerBattles(p).trainers?.[def.id]?.wins || 1;
-    return def.tiers[Math.min(def.tiers.length, Math.max(1, wins)) - 1].map((m) => ({ ...m, level: Math.min(100, m.level) }));
+    return withMoveFixes(def, def.tiers[Math.min(def.tiers.length, Math.max(1, wins)) - 1].map((m) => ({ ...m, level: Math.min(100, m.level) })));
   }
   const bonus = (def.kind === "route" || def.kind === "gym") && rematch ? levelBonus(p, def) : 0;
-  return base.map((m) => ({
+  return withMoveFixes(def, base.map((m) => ({
     ...m,
     species: m.species,
     level: Math.min(100, m.level + bonus),
-  }));
+  })));
 }
 
 const caughtCount = (p) => p.pokedex?.caught?.length || 0;

@@ -13690,3 +13690,13 @@ html body .trainer-id[data-card-style]:not([data-card-style="classic"]) .trainer
 .retrain-stepper button:disabled { opacity: .35; }
 .retrain-stepper output { font-weight: 700; font-variant-numeric: tabular-nums; font-size: .9rem; }
 html body .retrain-rows li input[type="range"] { border: 0; padding: 0; min-height: 0; box-shadow: none; background: transparent; border-radius: 0; }
+
+/* Friends header: title with the online count, then Messages and Add. */
+.friends-panel .panel-heading { flex-wrap: wrap; row-gap: 8px; }
+.friends-panel .friends-title { display: flex; align-items: center; gap: 8px; margin-right: auto; }
+.friends-online { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; }
+.friends-online i { width: 8px; height: 8px; border-radius: 50%; background: var(--green, #35c46a); }
+.friends-mail { width: auto; padding: 0 12px 0 10px; display: inline-flex; gap: 6px; font: inherit; font-size: .82rem; font-weight: 600; }
+.friends-mail span:not(.friends-mail-dot) { line-height: 1; }
+.friends-mail-dot { top: 4px; right: 4px; }
+.friend-card .trainer-card-hero { margin-bottom: 10px; }

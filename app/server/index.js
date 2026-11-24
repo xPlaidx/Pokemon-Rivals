@@ -12,7 +12,7 @@ import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
 import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/thanks-gift.js";
 import { grantUnlockGifts } from "../shared/unlock-gifts.js";
 import { guestSaveFromAccount } from "../shared/save-export.js";
-import { buyCosmetic, equipCosmetic } from "../shared/cosmetics.js";
+import { buyCosmetic, equipCosmetic, equippedCosmetics } from "../shared/cosmetics.js";
 import { applyEggSteps } from "../shared/egg-steps.js";
 import { grantSplitUpdate, skipSplitUpdate, markSplitSeen, retrainEVs, retrainNature } from "../shared/split-update.js";
 import { splitItemChoice, prepareDoublesItems, chooseWithItems } from "../shared/doubles-items.js";
@@ -101,6 +101,7 @@ import {
   trainerCard,
   renameRival,
   chooseStarter,
+  grandChampion,
 } from "../shared/trainers.js";
 import {
   abilityFor,
@@ -641,6 +642,16 @@ const friendView = (name, p) => {
       badgeIds: theirs.badges || [],
       pokemon: (theirs.party || []).length, // Compatibility for older clients.
       pokedex: trainerPokedex(theirs),
+      // How their Trainer ID looks: style, scene and the seals they stuck on (earned achievements).
+      look: (() => {
+        try {
+          const e = equippedCosmetics(theirs);
+          return { style: e.style, background: e.background, pins: e.pins };
+        } catch {
+          return { style: "classic", background: "none", pins: [] };
+        }
+      })(),
+      grandChampion: grandChampion(theirs),
     },
     online: Date.now() - t < ONLINE_WINDOW,
     lastSeen: t || null,

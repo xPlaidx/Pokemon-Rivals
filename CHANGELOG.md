@@ -1,3 +1,11 @@
+## Version 1.4.5 (247) · Beta · November 24, 2026
+
+- Friends can now see how your Trainer ID looks: your card style, scene and Seals show on your trainer card when a friend opens it.
+- The Friends card header is simpler: the number of friends online sits next to the title, and the mail button says Messages.
+- Gym, League and rival fights were checked against the new move categories. A few Pokémon whose attacks got much weaker with the move split have new movesets: Lance’s and the Champion’s Gyarados and Aerodactyl, Will’s and Lorelei’s Jynx, Jasmine’s and the Johto rival’s Magnemite and Magneton, Koga’s and Janine’s Muk, Erika’s Tangela and Surge’s Voltorb.
+
+Online accounts need the matching server update (friends see Trainer ID looks).
+
 ## Version 1.4.4 (246) · Beta · November 24, 2026
 
 - Trainer ID customizing was reworked. Card styles now restyle the whole card (they were not showing before), and a Scene fills a band behind your picture and name. The Seals tab now holds achievements you earn and stick on your card, up to 6: region Champion, Grand Champion, all badges in a region, shinies, Pokédex milestones, Trainer level and Battle Tower Symbols. The old Poké Ball seals are gone.

@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, TrainerPortrait, BadgeIcon } from "./art";
-import { InfoButton, TipPopup, useTip } from "./Tips";
+import { TipPopup, useTip } from "./Tips";
 import { BADGES } from "../shared/trainer-progress.js";
+import PinBadge from "./PinBadge";
+import { pinDef } from "../shared/trainer-pins.js";
 
 const ago = (t, now = Date.now()) => {
   if (!t) return "Not seen yet";
@@ -57,25 +59,43 @@ function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose, 
   const [confirming, setConfirming] = useState(false);
   const c = f.card || {};
   const earned = c.badgeIds || [];
+  const look = c.look || {};
+  const pins = (look.pins || []).map(pinDef).filter(Boolean);
   // Rendered on the page itself (not inside the Friends card), so the card's own layout can't squash or clip it.
   return createPortal(
     <div className="catch-summary-backdrop" onClick={onClose}>
-      <div className="panel catch-summary trainer-card-popup trainer-id friend-card" role="dialog" aria-modal="true" aria-label={`${f.name}'s trainer card`} onClick={(e) => e.stopPropagation()}>
+      <div className="panel catch-summary trainer-card-popup trainer-id friend-card" data-card-style={look.style || "classic"} role="dialog" aria-modal="true" aria-label={`${f.name}'s trainer card`} onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">TRAINER CARD</span>
           <button type="button" className="icon-button" onClick={onClose} aria-label="Close trainer card">
             <Icon name="close" />
           </button>
         </div>
-        <div className="friend-card-top">
-          <FriendAvatar name={f.name} avatar={f.avatar} size={64} />
-          <span className="friend-name">
-            <strong>{f.name}</strong>
-            <small className={f.online ? "presence online" : "presence"}>
-              <i aria-hidden="true" /> {f.online ? "Online" : ago(f.lastSeen)}
-            </small>
-          </span>
+        <div className={`trainer-card-hero${look.background && look.background !== "none" ? " has-scene" : ""}`}>
+          {look.background && look.background !== "none" && (
+            <div className="trainer-card-scene" style={{ backgroundImage: `url("${import.meta.env.BASE_URL}emerald/battle/${look.background}.png")` }} aria-hidden="true" />
+          )}
+          <div className="trainer-card-hero-body">
+            <span className="trainer-card-avatar" aria-hidden="true">
+              <FriendAvatar name={f.name} avatar={f.avatar} size={76} />
+            </span>
+            <div className="trainer-card-id-text">
+              <span className="trainer-card-name">{f.online ? "Online" : ago(f.lastSeen)}</span>
+              <h2>{f.name}</h2>
+              <span className="trainer-xp">Trainer Lv. {c.level ?? "—"}{c.grandChampion ? " · Grand Champion" : ""}</span>
+            </div>
+          </div>
         </div>
+        {pins.length > 0 && (
+          <div className="trainer-card-pins" aria-label="Seals">
+            {pins.map((pin) => (
+              <span key={pin.id} className="trainer-card-pin">
+                <PinBadge pin={pin} size={44} />
+                <small>{pin.name}</small>
+              </span>
+            ))}
+          </div>
+        )}
         <dl className="values-facts">
           <div>
             <dt>Trainer level</dt>
@@ -135,6 +155,7 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
   const unreadFor = name => unread.find(r => r.friend === name)?.count || 0;
   const tip = useTip("friends", { ready: loaded });
   const messageCount = groupUnread + unread.reduce((n, r) => n + (r.count || 0), 0);
+  const onlineCount = friends.filter((f) => f.online).length;
   const showAdd = adding || (loaded && friends.length === 0);
   return (
     <section className="panel friends-panel">
@@ -148,13 +169,14 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
         ]}
       />
       <div className="panel-heading">
-        <div className="friends-title"><h3>Friends</h3>
-          <InfoButton onClick={tip.show} label="How friends and battles work" />
+        <div className="friends-title">
+          <h3>Friends</h3>
+          <span className="status-chip friends-online" title="Friends online now"><i aria-hidden="true" />{onlineCount} online</span>
         </div>
-        <span className="status-chip">{friends.length}</span>
         {onMessages && (
           <button type="button" className="friends-mail" onClick={onMessages} aria-label={messageCount > 0 ? `Messages and groups, ${messageCount} unread` : "Messages and groups"}>
-            <Icon name="mail" size={20} />
+            <Icon name="mail" size={18} />
+            <span>Messages</span>
             {messageCount > 0 && <span className="friends-mail-dot" aria-hidden="true" />}
           </button>
         )}
