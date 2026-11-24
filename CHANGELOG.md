@@ -1,3 +1,7 @@
+## Version 1.4.9 (251) · Beta · November 24, 2026
+
+- Fixed checkmarks and icons on colored controls that were hard to see when a Symbol tint is chosen: the tint no longer paints a pale icon on a pale accent. This covers the selection checks in pickers, buttons, active tabs, reward bubbles and badges.
+
 ## Version 1.4.8 (250) · Beta · November 24, 2026
 
 - The Battle Tower is closed for now while it is being tested. The Battle Frontier card, its Seals and the Battle Point shop are hidden, and the server refuses new runs. Bottle Caps and Nature Mints will be sold again when the Tower opens.

@@ -13736,3 +13736,11 @@ html body .tower-setup .idle-storage-picker .box-slot > small { font-size: .62re
 .storage-board:is(.idle-storage-picker, .oak-research-storage, .picker-board) .box-slot { touch-action: pan-y; }
 /* Selection checkmarks sit on the accent color, so they use the matching ink color (readable in every theme, palette and tint) and a firmer stroke. */
 .ix-check svg, .oak-research-check svg { stroke-width: 2.6; }
+/* A symbol tint colors the decorative icons, but an icon sitting on an accent-filled badge, button or tab must keep that element's own
+   readable ink color (otherwise a pale tint lands on a pale accent: white-on-light checkmarks). */
+:root[data-tint]:not([data-tint="default"]) :is(
+  .btn.primary, .battle-tabs button.active, .segmented button.active, .mart-tabs button.active, .chip-toggle[aria-pressed="true"],
+  .ix-check, .ix-row.on .ix-radio, .oak-research-check, .rewards-badge, .welcome-goal.done .welcome-goal-check,
+  .detail-header-track.is-tracked, .region-card-enter, .battle-setup-pick.picked .battle-setup-order, .johto-now, .move-new-tag,
+  .new-item-badge, .tab-badge, .exchange-new-badge, .reward-bubble, .egg-badge-count, .friend-unread, .area-actions > .btn:active
+) svg[aria-hidden="true"] { color: inherit; }

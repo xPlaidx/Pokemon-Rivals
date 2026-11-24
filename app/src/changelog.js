@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.9", items: [
+    "Fixed checkmarks and icons on colored controls that were hard to see when a Symbol tint is chosen: the tint no longer paints a pale icon on a pale accent. This covers the selection checks in pickers, buttons, active tabs, reward bubbles and badges."
+  ]},
   { version: "1.4.8", items: [
     "The Battle Tower is closed for now while it is being tested. The Battle Frontier card, its Seals and the Battle Point shop are hidden, and the server refuses new runs. Bottle Caps and Nature Mints will be sold again when the Tower opens.",
     "Checkmarks and small badges on the accent color are easier to read in every theme, palette and tint: the selection check in the idle expedition picker, the expedition list radio, Oak’s research check, the reward count bubble and the New badge."
