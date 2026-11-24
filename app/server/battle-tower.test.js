@@ -184,7 +184,7 @@ test("the Local engine runs a whole Tower battle: start, play to the end, then l
   assert.throws(() => client.api("items/use", { item: "potion", id: base.id }), /No items/);
   for (let turn = 0; turn < 80 && !d.battle.ended; turn++) {
     let r = null;
-    for (const choice of ["move 1", "switch 2", "switch 3", "move 2"]) {
+    for (const choice of ["move 1", "move 2", "move 3", "move 4", "switch 1", "switch 2", "switch 3"]) {
       try { r = client.api("move", { choice }); break; } catch {}
     }
     assert.ok(r, "some choice is always legal");
@@ -254,7 +254,7 @@ test("an account plays the Tower through the server: start, battle, next or leav
   let d = r.data;
   for (let turn = 0; turn < 80 && !d.battle.ended; turn++) {
     let m = null;
-    for (const choice of ["move 1", "switch 2", "switch 3", "move 2"]) {
+    for (const choice of ["move 1", "move 2", "move 3", "move 4", "switch 1", "switch 2", "switch 3"]) {
       const x = await call("move", { choice });
       if (x.status === 200) { m = x; break; }
     }
