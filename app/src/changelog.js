@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.22", items: [
+    "Fixed double friend battles where both trainers were left waiting for each other. It happened when one of your two Pokémon had fainted with nothing to replace it. Your turn is now only treated as made once you have actually chosen, and the trainer who has nothing to choose sees “Waiting for your friend…”."
+  ]},
   { version: "1.4.21", items: [
     "Double battle polish: the HP boxes are laid out like Emerald’s double battles (foes stacked at the top left, yours at the bottom right, each box about a third of the screen wide), your Pokémon stand flush with the text box, target buttons show the Pokémon above its centered name, and the Bag and the switch list look exactly like the ones in single battles.",
     "In friend battles the Messages button is as tall as the four battle buttons."

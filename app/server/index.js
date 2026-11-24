@@ -130,7 +130,7 @@ import {
 } from "../shared/trainer-actions.js";
 import { giveWildHeld } from "../shared/wild-held.js";
 import { valuesFor } from "../shared/pokemon-details.js";
-import { snapshot, advanceAI, banWildMoves, useBasePP } from "../shared/battle.js";
+import { snapshot, advanceAI, banWildMoves, useBasePP, choiceLocked } from "../shared/battle.js";
 import express from "express";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -1979,7 +1979,7 @@ app.post("/api/rooms/:id/move", (req, res) => {
   if (!r || !r.names.includes(name) || !r.battle || r.battle.ended)
     return fail(res, 400, "No active friend battle.");
   const side = r.names[0] === name ? "p1" : "p2";
-  if (r.battle[side].choice?.actions?.length)
+  if (choiceLocked(r.battle, side))
     return fail(res, 409, "Your choice is locked. Waiting for your friend.");
   const doubles = r.battle.gameType === "doubles";
   if (!validChoice(req.body.choice, doubles)) return fail(res, 400, battleChoiceError(r.battle, side, req.body.choice));
@@ -1991,8 +1991,10 @@ app.post("/api/rooms/:id/move", (req, res) => {
   } catch (error) {
     return fail(res, 400, error.message);
   }
-  if (!chooseWithItems(r.battle, side, engine, items, { commit: false }) || !r.battle[side].isChoiceDone())
+  if (!chooseWithItems(r.battle, side, engine, items, { commit: false }) || !r.battle[side].isChoiceDone()) {
+    r.battle[side].clearChoice?.(); // never leave half a choice behind
     return fail(res, 400, battleChoiceError(r.battle, side, req.body.choice));
+  }
   if (items.length) (r.pendingItems ??= {})[side] = [{ name: req.p.name, commit: commitItems }];
   commitRoomChoices(r);
   res.json(roomData(r, name));

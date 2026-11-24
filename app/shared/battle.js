@@ -133,6 +133,9 @@ const damageHp = (text, own) => {
   return { hpAfter: max ? Math.ceil((hp / max) * 100) : hp, maxhpAfter: 100 };
 };
 export const isDoubles = (b) => b?.gameType === "doubles";
+// Has this side finished choosing for the turn (or has nothing to choose)? In a double battle the engine fills in a slot by itself
+// when its Pokémon fainted with nothing to replace it, so a half-made choice is not a locked one: only a finished choice is.
+export const choiceLocked = (b, sideId) => (isDoubles(b) ? !!b[sideId]?.isChoiceDone?.() : !!b[sideId]?.choice?.actions?.length);
 // One active Pokémon as the screen needs it (the player's own, with exact HP; the foe's HP as a percentage).
 const activeView = (mon, own) =>
   mon
@@ -274,7 +277,7 @@ export function snapshot(b, side = "p1") {
     turn: b.turn,
     ended: b.ended,
     winner: b.winner,
-    waiting: !!s.choice?.actions?.length,
+    waiting: choiceLocked(b, side),
     request: s.activeRequest,
     self: a
       ? {
