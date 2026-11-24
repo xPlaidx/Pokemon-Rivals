@@ -1,3 +1,16 @@
+## Version 1.4.19 (265) · Beta · November 24, 2026
+
+- Double battles look and play like single battles: the Pokémon are drawn in full with the real move animations, the controls are Fight, Bag, Pokémon and Forfeit, moves show PP, type and category, choosing a target shows the Pokémon’s picture and species name (and asks before you hit your own Pokémon), and sending out a replacement uses the normal switch screen. Each hit moves the HP bar, and a Pokémon that switches in and is hit starts from the HP it came in with.
+- Battle text always finishes typing before the next line replaces it, at every text speed and battle speed. After a Pokémon faints the box asks you to choose your next Pokémon instead of asking what the fainted one will do.
+- While you choose a replacement in a single battle, the Fight, Bag and Run buttons are hidden. In normal battles the buttons are Fight and Bag over Pokémon and Run (Forfeit in trainer and friend battles). In the Battle Tower, Retire takes Bag’s place. Catch shortcuts are gone from friend and Tower battles, and the Messages button takes their place in friend battles.
+- Multi-hit moves such as Fury Swipes no longer animate more hits than they landed.
+- The Messages window fills the visible screen and fits above the keyboard, with the conversation scrolling and the writing box pinned below it.
+- Battle Tower and Nurse Joy visits cost 1 ticket each. A streak saved by an older version no longer sends out a fainted Pokémon.
+- Day Care Pokémon no longer appear in battle and hunt EXP lists. Day Care training stops 10 levels above where a stay began.
+- EV training stops at 252 per stat. Collection and details paging follow the Shiny and Species sort, and the Collection sort has a Shiny option.
+
+Online accounts need the matching server update (double battle events, ticket costs, Day Care cap).
+
 ## Version 1.4.18 (263) · Beta · November 24, 2026
 
 - Day Care training now stops 10 levels above where a stay began (the normal level caps still apply). Taking a Pokémon out and putting it back starts a new stay.

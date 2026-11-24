@@ -43,6 +43,17 @@ test("while the Tower is locked only the simulator can use it", () => {
   }
 });
 
+test("a streak saved by an older version loses its leftover HP and fainted state and starts the next battle healthy", () => {
+  const p = champion();
+  startTowerRun(p, ["a", "b", "c"], 1);
+  const run = towerOf(p).run;
+  run.team[0].state = { hp: 0, maxhp: 100, status: null };
+  run.team[1].state = { hp: 12, maxhp: 100, status: "par" };
+  assert.equal(towerOf(p).run.team.some((m) => m.state), false);
+  const b = entry(p, true).battle;
+  applyTowerState(b, towerOf(p).run);
+  assert.equal(b.p1.pokemon.every((m) => !m.fainted && m.hp === m.maxhp && !m.status), true);
+});
 test("the Tower opens for a Kanto Champion", () => {
   assert.equal(towerOpen({ trainerBattles: { rival: { done: [] } } }), false);
   assert.equal(towerOpen(champion()), true);
@@ -65,10 +76,10 @@ test("the first run each day is free, the next costs tickets, and a streak block
   assert.match(towerEntryProblem(p, ["a", "b", "c"], Date.UTC(2026, 10, 23, 11)), /already/);
   leaveTower(p);
   startTowerRun(p, ["a", "b", "c"], 2, Date.UTC(2026, 10, 23, 12));
-  assert.equal(p.tickets, 3);
+  assert.equal(p.tickets, 4);
   leaveTower(p);
-  const poor = champion({ tickets: 1, tower: { bp: 0, free: { day: "2026-11-23" }, run: null } });
-  assert.match(towerEntryProblem(poor, ["a", "b", "c"], Date.UTC(2026, 10, 23, 12)), /tickets/);
+  const poor = champion({ tickets: 0, tower: { bp: 0, free: { day: "2026-11-23" }, run: null } });
+  assert.match(towerEntryProblem(poor, ["a", "b", "c"], Date.UTC(2026, 10, 23, 12)), /ticket/);
 });
 
 test("opponents are made from the seed: the same every time, three species, legal moves, stronger later", () => {

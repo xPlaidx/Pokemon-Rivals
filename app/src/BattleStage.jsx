@@ -10,6 +10,7 @@ import React, {
   useLayoutEffect,
 } from "react";
 import { useGamePreferences } from "./game-preferences";
+import { trace } from "./battle-trace";
 import { expFillSound } from "./polish";
 import { speciesData } from "../shared/game-data.js";
 import { EFFECT_SIZES as effects } from "./move-animation";
@@ -299,11 +300,13 @@ export function BattleText({ text }) {
   const [prefs] = useGamePreferences();
   const [visible, setVisible] = useState(text);
   useEffect(() => {
+    trace("shown", { text });
     if (
       prefs.textSpeed === "instant" ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       setVisible(text);
+      trace("typed", { text });
       return;
     }
     let n = 0;
@@ -313,7 +316,10 @@ export function BattleText({ text }) {
         n +=
           prefs.textSpeed === "slow" ? 1 : prefs.textSpeed === "fast" ? 4 : 2;
         setVisible(text.slice(0, n));
-        if (n >= text.length) clearInterval(timer);
+        if (n >= text.length) {
+          clearInterval(timer);
+          trace("typed", { text });
+        }
       },
       prefs.textSpeed === "slow" ? 42 : prefs.textSpeed === "fast" ? 16 : 24,
     );

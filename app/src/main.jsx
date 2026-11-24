@@ -68,6 +68,7 @@ import OpeningAnimation from "./OpeningAnimation";
 import MoveButton from "./MoveButton";
 import GenderIcon from "./GenderIcon";
 import ItemRecipientCollection from "./ItemRecipientCollection";
+import SwitchRow from "./SwitchRow";
 import { RewardChipItems } from "./reward-chips";
 import DayCarePicker from "./DayCarePicker";
 import Goals from "./Goals";
@@ -1726,6 +1727,18 @@ function App() {
     if (!SETTINGS_PAGES.includes(page)) setSettingsBack(page);
     setPage("battle-settings");
   };
+  // In a friend battle the Messages button takes the place of the catch / item shortcuts.
+  function renderBattleMessages() {
+    if (guest || p.simulated) return null;
+    const unread = [...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n, r) => n + r.count, 0) > 0;
+    return (
+      <div className="battle-quick-actions battle-messages-slot">
+        <button type="button" className="btn secondary battle-message-button" onClick={() => setMessageWith(currentRoom ? (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host) : "")}>
+          Messages{unread ? " •" : ""}
+        </button>
+      </div>
+    );
+  }
   function renderBattleShortcuts(compact = false) {
     return (
       <div className={`battle-quick-actions${compact ? " landscape-quick-actions" : ""}`}>
@@ -3676,7 +3689,6 @@ function App() {
                       />
                       )}
                       <section className="battle-controls panel">
-                        {!guest && !p.simulated && friendBattle && <button type="button" className="btn secondary battle-message-button" onClick={() => setMessageWith(currentRoom ? (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host) : "")}>Messages{[...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n,r) => n+r.count,0) > 0 ? " •" : ""}</button>}
                         {battleResult ? (
                           <section
                             className="battle-post-turn"
@@ -3867,6 +3879,7 @@ function App() {
                                 error={battleActionError}
                                 waitingFor={currentRoom && (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host)}
                                 onChoose={move}
+                                shortcuts={friendBattle ? renderBattleMessages() : null}
                                 items={p.items}
                                 onForfeit={() => setConfirm(friendBattle ? "Forfeit this battle? Your friend will win." : "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle.")}
                                 onDone={() => setPage(friendBattle ? "friends" : "explore")}
@@ -3874,14 +3887,24 @@ function App() {
                             ) : (
                               <>
                                 {battleActionError && <p className="battle-action-error" role="alert">{battleActionError}</p>}
+                                {/* Choosing a replacement for a fainted Pokémon: only the partner list, no Fight / Bag / Run. */}
+                                {!activeBattle.request?.forceSwitch && (
                                 <div className="battle-command-row">
                                   <div className="battle-tabs">
-                                    {[
-                                      ["fight", "Fight", "battle"],
-                                      ["bag", "Bag", "bag"],
-                                      ["team", "Pokémon", "collection"],
-                                      ["run", battle?.tower ? "Retire" : "Run", "arrow"],
-                                    ].filter(([id]) => !(id === "bag" && battle?.tower)).map(([id, label, icon]) => (
+                                    {/* Fight | Bag over Pokémon | Run; with no Bag (the Battle Tower) Retire takes the Bag's place. */}
+                                    {(battle?.tower
+                                      ? [
+                                          ["fight", "Fight", "battle"],
+                                          ["run", "Retire", "arrow"],
+                                          ["team", "Pokémon", "collection"],
+                                        ]
+                                      : [
+                                          ["fight", "Fight", "battle"],
+                                          ["bag", "Bag", "bag"],
+                                          ["team", "Pokémon", "collection"],
+                                          ["run", battle?.kind === "wild" && !friendBattle ? "Run" : "Forfeit", "arrow"],
+                                        ]
+                                    ).map(([id, label, icon]) => (
                                       <button
                                         key={id}
                                         className={
@@ -3918,105 +3941,21 @@ function App() {
                                       </button>
                                     ))}
                                   </div>
-                                  {!growth?.capture && renderBattleShortcuts()}
+                                  {!growth?.capture && (friendBattle ? renderBattleMessages() : battle?.tower ? null : renderBattleShortcuts())}
                                 </div>
+                                )}
                                 {activeBattle.request?.forceSwitch ||
                                 battleMenu === "team" ? (
                                   <div className="move-grid battle-switch-list">
-                                    {activeBattle.request?.side?.pokemon.map(
-                                      (c, i) => {
-                                        const mate = activeBattle.party?.[i];
-                                        const fainted = c.condition === "0 fnt";
-                                        const [hpText, status] =
-                                          c.condition.split(" ");
-                                        const held = c.item || mate?.item;
-                                        return (
-                                          <Button
-                                            key={`${c.ident}-${i}`}
-                                            variant="secondary"
-                                            className="switch-row"
-                                            disabled={
-                                              busy ||
-                                              presenting ||
-                                              c.active ||
-                                              fainted
-                                            }
-                                            onClick={() =>
-                                              move(`switch ${i + 1}`)
-                                            }
-                                          >
-                                            <Sprite
-                                              species={
-                                                mate?.species ||
-                                                c.details.split(",")[0]
-                                              }
-                                              shiny={mate?.shiny}
-                                              size={64}
-                                            />
-                                            <span className="switch-info">
-                                              <b>
-                                                {c.ident.split(": ")[1]}
-                                                {(mate?.level ||
-                                                  c.details.match(/L(\d+)/)?.[1]) && (
-                                                  <span className="switch-level">
-                                                    {" "}
-                                                    Lv.{" "}
-                                                    {mate?.level ||
-                                                      c.details.match(/L(\d+)/)[1]}
-                                                  </span>
-                                                )}
-                                              </b>
-                                              {!fainted && (
-                                                <span
-                                                  className="switch-hp-bar"
-                                                  role="img"
-                                                  aria-label={`${hpText} HP`}
-                                                >
-                                                  <i
-                                                    style={{
-                                                      width: `${Math.max(2, Math.min(100, (100 * parseInt(hpText)) / (parseInt(hpText.split("/")[1]) || 1)))}%`,
-                                                    }}
-                                                    data-tone={(() => {
-                                                      const [h, m] = hpText
-                                                        .split("/")
-                                                        .map(Number);
-                                                      const f = Math.max(
-                                                        1,
-                                                        Math.floor(
-                                                          (48 * h) / (m || 1),
-                                                        ),
-                                                      );
-                                                      return f > 24
-                                                        ? "green"
-                                                        : f > 9
-                                                          ? "yellow"
-                                                          : "red";
-                                                    })()}
-                                                  />
-                                                </span>
-                                              )}
-                                              <small>
-                                                {c.active ? "Active · " : ""}
-                                                {fainted
-                                                  ? "Fainted"
-                                                  : `${hpText} HP`}
-                                                {status && !fainted
-                                                  ? ` · ${status.toUpperCase()}`
-                                                  : ""}
-                                              </small>
-                                            </span>
-                                            {held && (
-                                              <span className="switch-held">
-                                                <ItemIcon id={held} size={28} />
-                                                <small>
-                                                  {ITEMS[held]?.name || held}
-                                                </small>
-                                              </span>
-                                            )}
-                                          </Button>
-                                        );
-                                      },
-                                    )}
+                                    {activeBattle.request?.side?.pokemon.map((c, i) => (
+                                      <SwitchRow
+                                        key={`${c.ident}-${i}`}
+                                        c={c}
+                                        mate={activeBattle.party?.[i]}
+                                        disabled={busy || presenting}
+                                        onClick={() => move(`switch ${i + 1}`)}
+                                      />
+                                    ))}
                                   </div>
                                 ) : battleMenu === "bag" ? (
                                   battleBagItem ? (
@@ -5217,16 +5156,16 @@ function App() {
           <div className="panel modal tip-popup center-popup" role="dialog" aria-modal="true" aria-labelledby="center-title" onClick={e => e.stopPropagation()}>
             <span className="nurse-joy-sprite" role="img" aria-label="Nurse Joy" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}emerald/people/nurse.png)` }} />
             <h2 id="center-title">Welcome to the Pokémon Center!</h2>
-            <p>Would you like me to heal your party for <strong>{centerFreeToday(p) ? "free (your first visit today)" : "2 expedition tickets"}</strong>?</p>
+            <p>Would you like me to heal your party for <strong>{centerFreeToday(p) ? "free (your first visit today)" : "1 expedition ticket"}</strong>?</p>
             <small className="muted">Restores HP and PP, cures status conditions and revives fainted Pokémon. Pokémon away on an expedition stay with their team.</small>
             <span className="pill">{centerFreeToday(p) ? "First visit today: free" : `Tickets: ${p?.tickets || 0}`}</span>
-            <button className="btn primary" disabled={busy || (!centerFreeToday(p) && (p?.tickets || 0) < 2)} onClick={() => run(async () => {
+            <button className="btn primary" disabled={busy || (!centerFreeToday(p) && (p?.tickets || 0) < 1)} onClick={() => run(async () => {
               const next = await api("center/heal", {});
               healingNotice(next, localStorage, Date.now());
               setP(next);
               setCenterOpen(false);
               notify("Your party is fully healed!");
-            })}>{centerFreeToday(p) ? "Heal party · Free" : "Heal party · 2 tickets"}</button>
+            })}>{centerFreeToday(p) ? "Heal party · Free" : "Heal party · 1 ticket"}</button>
             <button className="btn secondary" disabled={busy} onClick={() => setCenterOpen(false)}>Not now</button>
           </div>
         </div>

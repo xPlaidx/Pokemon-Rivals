@@ -16,7 +16,7 @@ export const THANKS_GIFTS = [
   {
     id: "tower-passes-2026-11",
     title: "For that whiny bitch Scott",
-    text: "Three free Battle Tower runs, on the house. Each run after the free one of the day costs 2 tickets, so here are 6.",
+    text: "Free Battle Tower runs, on the house. Each run after the free one of the day costs 1 ticket, so here are 6.",
     items: {},
     tickets: 6,
     research: 0,

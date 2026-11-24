@@ -13339,13 +13339,13 @@ html body .idle-storage-picker .box-slot:not(.empty) .idle-picker-box-fit { posi
 /* Double battles: two Pokémon a side on a DOM stage (see DoublesStage.jsx); single battles never use these. */
 .doubles-field { image-rendering: pixelated; }
 .doubles-field .hp-panel { position: static; transform-origin: top left; }
-.doubles-hud { position: absolute; z-index: 3; width: 40%; }
+.doubles-hud { position: absolute; z-index: 3; width: 28%; }
 .doubles-hud.foe { left: 1%; }
 .doubles-hud.foe.slot1 { top: 2%; }
-.doubles-hud.foe.slot0 { top: 25%; }
+.doubles-hud.foe.slot0 { top: 24%; }
 .doubles-hud.ally { right: 1%; }
-.doubles-hud.ally.slot0 { bottom: 24%; }
-.doubles-hud.ally.slot1 { bottom: 1%; }
+.doubles-hud.ally.slot0 { bottom: 26%; }
+.doubles-hud.ally.slot1 { bottom: 2%; }
 .doubles-hud .hp-panel canvas { width: 100%; height: auto; display: block; }
 .doubles-sprite { position: absolute; z-index: 2; image-rendering: pixelated; transition: opacity .3s, transform .3s; }
 .doubles-sprite.opponent { width: 23%; }
@@ -13371,7 +13371,6 @@ html body .idle-storage-picker .box-slot:not(.empty) .idle-picker-box-fit { posi
 .doubles-controls { display: grid; gap: 10px; }
 .doubles-controls h2 { margin: 0; font-size: 1.05rem; }
 .doubles-controls .move-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.doubles-controls .move-button { display: flex; justify-content: space-between; gap: 6px; }
 .battle-style { margin: 8px 0; }
 
 /* Trainer ID cosmetics: card styles, backgrounds and seals (shared/cosmetics.js). */
@@ -13869,3 +13868,42 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 .collection-filters .app-select-field { flex: none; margin: 0; }
 .collection-filters .app-select-control select { min-height: 44px; }
 .collection-filters .collection-search { min-width: 0; }
+
+/* Friend battles: the Messages button sits where the catch / item shortcuts are, filling both rows. */
+.battle-quick-actions.battle-messages-slot { grid-template-rows: 1fr; }
+.battle-quick-actions.battle-messages-slot .battle-message-button { height: 100%; min-height: 44px; padding: 4px 10px; font-size: .78rem; }
+
+/* Messages: a sheet that fills the visible screen (above the keyboard), with the conversation scrolling and the writing box pinned below it. */
+.modal-backdrop.message-sheet { position: fixed; left: 0; right: 0; top: var(--vv-top, 0px); bottom: auto; height: var(--vv-h, 100dvh); display: flex; align-items: stretch; justify-content: center; padding: max(8px, var(--safe-top, 0px)) 8px 8px; box-sizing: border-box; }
+.message-sheet .friend-messages { height: 100%; max-height: none; width: min(100%, 560px); padding: 12px; box-sizing: border-box; overflow: hidden; }
+.message-sheet .friend-messages .friend-message-list { flex: 1 1 auto; min-height: 0; justify-content: flex-start; }
+.message-sheet .friend-messages > form { flex: none; display: grid; gap: 4px; }
+.message-sheet .friend-messages .friend-message-compose { margin-top: 0; }
+.message-sheet .friend-messages textarea { min-height: 52px; max-height: 120px; resize: none; }
+@media (min-width: 700px) { .modal-backdrop.message-sheet { align-items: center; } .message-sheet .friend-messages { height: min(680px, 100%); } }
+
+/* Double battle controls: same look as a single battle. */
+.doubles-controls { display: grid; gap: 10px; }
+.doubles-controls > h2 { margin: 2px 0 0; font-size: 1.05rem; }
+.doubles-controls .doubles-slot-note { margin: 0; color: var(--muted); }
+.doubles-targets { display: grid; gap: 10px; }
+.doubles-target-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.doubles-target-row .target-button { display: grid; grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 8px; min-height: 84px; padding: 6px 10px; text-align: left; }
+.doubles-target-row .target-button .sprite { justify-self: center; }
+.doubles-ally-confirm { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 8px 0; }
+.doubles-ally-confirm p { margin: 0; }
+.doubles-ally-confirm .button-row { display: flex; gap: 8px; width: 100%; }
+.doubles-ally-confirm .button-row .btn { flex: 1; }
+
+:root[data-messages-compact="1"] .message-sheet .friend-messages { padding: 8px 10px; gap: 6px; }
+:root[data-messages-compact="1"] .message-sheet .friend-messages .panel-heading { margin: 0; min-height: 0; }
+:root[data-messages-compact="1"] .message-sheet .friend-messages h2 { font-size: 1rem; }
+:root[data-messages-compact="1"] .message-sheet .friend-messages .icon-button { width: 36px; height: 36px; min-height: 0; }
+:root[data-messages-compact="1"] .message-sheet .message-conversation-controls { align-items: center; gap: 6px; }
+:root[data-messages-compact="1"] .message-sheet .message-conversation-controls > label { font-size: 0; gap: 0; }
+:root[data-messages-compact="1"] .message-sheet .message-conversation-controls > label select { font-size: .9rem; min-height: 40px; }
+:root[data-messages-compact="1"] .message-sheet .message-conversation-controls > button { min-height: 40px; padding: 4px 12px; }
+:root[data-messages-compact="1"] .message-sheet .friend-messages > form label { font-size: 0; gap: 0; }
+:root[data-messages-compact="1"] .message-sheet .friend-messages textarea { min-height: 44px; font-size: 1rem; }
+:root[data-messages-compact="1"] .modal-backdrop.message-sheet .panel.modal.friend-messages { padding: 12px 12px 10px; }
+:root .modal-backdrop.message-sheet .panel.modal.friend-messages { padding-top: 14px; }

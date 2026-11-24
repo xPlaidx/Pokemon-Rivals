@@ -123,6 +123,15 @@ export function statusNarration(parts, viewerSide = null) {
   if (kind === "-curestatus" && parts[3] === "slp") return `${name} woke up!`;
   return null;
 }
+// "63/110", "63/110 psn" or "0 fnt" from a |-damage| line. Your own Pokémon keep exact HP; a foe's is a percentage of 100, as in
+// the snapshot (the log carries the foe's exact HP too, and it must not leak).
+const damageHp = (text, own) => {
+  const m = String(text || "").match(/^(\d+)(?:\/(\d+))?/);
+  if (!m) return {};
+  const hp = Number(m[1]), max = m[2] ? Number(m[2]) : 0;
+  if (own) return { hpAfter: hp, ...(max ? { maxhpAfter: max } : {}) };
+  return { hpAfter: max ? Math.ceil((hp / max) * 100) : hp, maxhpAfter: 100 };
+};
 export const isDoubles = (b) => b?.gameType === "doubles";
 // One active Pokémon as the screen needs it (the player's own, with exact HP; the foe's HP as a percentage).
 const activeView = (mon, own) =>
@@ -215,6 +224,17 @@ export function snapshot(b, side = "p1") {
           })()
         )
           return [];
+        // Same for damage: after a |split| marker the log carries the line twice (owner's view, then the public one).
+        if (
+          kind === "-damage" &&
+          id > 1 &&
+          b.log[id - 2].startsWith("|split|") &&
+          (() => {
+            const before = b.log[id - 1].split("|");
+            return before[1] === "-damage" && before[2] === parts[2];
+          })()
+        )
+          return [];
         if (
           ![
             "move",
@@ -238,10 +258,15 @@ export function snapshot(b, side = "p1") {
             target:
               kind === "move" ? parts[4]?.slice(0, 2) : parts[2]?.slice(0, 2),
             move: kind === "move" ? parts[3] : undefined,
+            // The target's HP right after this hit ("63/110"; a foe's is out of 100, as in the snapshot), so a turn with two
+            // hits on one Pokémon can show each bar step instead of jumping to the end.
+            ...(kind === "-damage" ? { ...damageHp(parts[3], parts[2]?.slice(0, 2) === side), ...(parts.some((x) => x.startsWith("[from]")) ? { residual: true } : {}) } : {}),
             // Who came out, as the log says it ("Species, L50, M, shiny"), so the screen draws that Pokémon even when
             // the battle state has already moved on to the next one.
             details: kind === "switch" ? parts[3] : undefined,
             nick: kind === "switch" ? parts[2]?.split(": ")[1] : undefined,
+            // Its HP as it came in (before anything that hit it later in the same turn), same form as a damage event.
+            ...(kind === "switch" ? damageHp(parts[4], parts[2]?.slice(0, 2) === side) : {}),
           },
         ];
       })

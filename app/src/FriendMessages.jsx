@@ -243,9 +243,30 @@ export default function FriendMessages({
       setBusy(false);
     }
   };
+  // Size the sheet to what is actually visible: with the keyboard up the visual viewport is much shorter than the screen.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const root = document.documentElement;
+    const fit = () => {
+      root.style.setProperty("--vv-h", `${Math.round(vv ? vv.height : window.innerHeight)}px`);
+      root.style.setProperty("--vv-top", `${Math.round(vv ? vv.offsetTop : 0)}px`);
+      // With the keyboard up there is little room: the sheet tightens up so the conversation still has space.
+      root.dataset.messagesCompact = (vv ? vv.height : window.innerHeight) < 560 ? "1" : "0";
+    };
+    fit();
+    vv?.addEventListener("resize", fit);
+    vv?.addEventListener("scroll", fit);
+    return () => {
+      vv?.removeEventListener("resize", fit);
+      vv?.removeEventListener("scroll", fit);
+      root.style.removeProperty("--vv-h");
+      root.style.removeProperty("--vv-top");
+      delete root.dataset.messagesCompact;
+    };
+  }, []);
   return createPortal(
     <div
-      className="modal-backdrop"
+      className="modal-backdrop message-sheet"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <SwipePage

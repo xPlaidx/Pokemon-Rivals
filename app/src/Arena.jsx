@@ -11,6 +11,8 @@ import {
 import { EFFECT_SIZES as effects, moveAnimation } from "./move-animation";
 import { MOVE_BACKGROUNDS, playMoveAnimation } from "./move-animation-player";
 import { gamePreferences } from "./game-preferences";
+import { trace } from "./battle-trace";
+import { textHoldMs } from "./battle-text-timing";
 import { haptic } from "./haptics";
 import { hapticPattern } from "./polish";
 import { avatarSendout } from "./avatar";
@@ -251,6 +253,7 @@ export default function Arena({
         this.game.events.on("battle-events", this.receive, this);
         this.game.events.on("snapshot", this.repaint, this);
         this.events.once("shutdown", () => {
+          clearTimeout(this.holdTimer);
           this.captureComplete?.();
           window.removeEventListener("rivals:throw-ball", this.catchListener);
           this.game.events.off("battle-events", this.receive, this);
@@ -461,6 +464,9 @@ export default function Arena({
         this.playNext();
       }
       announce(text) {
+        // However fast the battle runs, a line stays up until it has been typed out and read (see playNext).
+        this.holdUntil = performance.now() + textHoldMs(text, this.reduced);
+        trace("text", { text });
         callbacks.current.onMessage(text);
       }
       complete(delay = 200) {
@@ -584,6 +590,16 @@ export default function Arena({
       }
       playNext() {
         if (this.playing) return;
+        // Do not replace the line on screen before it has finished typing: battle speed only speeds up the animations.
+        const wait = (this.holdUntil || 0) - performance.now();
+        if (wait > 0) {
+          if (!this.holdTimer)
+            this.holdTimer = setTimeout(() => {
+              this.holdTimer = null;
+              this.playNext();
+            }, wait + 5);
+          return;
+        }
         const state = this.game.registry.get("battle");
         if (!this.pending.length) {
           if (state.ended)
@@ -599,8 +615,12 @@ export default function Arena({
                   ? `${state.self.trainer} blacked out!`
                   : `${state.winner} won the battle!`
                 : "The battle ended in a draw."
-              : `What will\n${(state.self?.name || state.self?.species || "your Pokémon").toUpperCase()} do?`,
+              : state.self && state.self.hp <= 0
+                ? "Choose your next\nPOKéMON." // the active Pokémon fainted: do not ask what it will do
+                : `What will\n${(state.self?.name || state.self?.species || "your Pokémon").toUpperCase()} do?`,
           );
+          // The prompt is not a line that has to be read before the next events can play.
+          this.holdUntil = 0;
           return;
         }
         callbacks.current.onPresentationChange(true);
@@ -696,6 +716,7 @@ export default function Arena({
               a.setTexture(next, "gen3-frame");
           }
           // The HUD follows the Pokémon: switch it to the one being sent out.
+          trace("entry", { who, species: mon.species });
           callbacks.current.onImpact(who, "entry");
           ref.current.dataset.recall = previous ? "true" : "false";
           // A Pokémon that fainted is not called back (it already sank away); only a chosen switch recalls.
@@ -876,6 +897,7 @@ export default function Arena({
           this.announce(
             `${(this.onField[who]?.name || state[who]?.name || state[who]?.species || "The Pokémon").toUpperCase()}\nfainted!`,
           );
+          trace("faint", { who });
           callbacks.current.onImpact(who, "faint");
           playCry(this.onField[who]?.species || state[who]?.species || "");
           if (!this.reduced)
@@ -914,6 +936,7 @@ export default function Arena({
         this.time.delayedCall(plan.impact, () => {
           if (e.miss) return;
           if (e.damage) {
+            trace("hit", { side: targetSide, frac: e.drain?.frac });
             callbacks.current.onImpact(targetSide, "hit", e.drain?.frac);
             // Most cartridge scripts shake the target themselves.
             if (!this.reduced && !plan.shakes)

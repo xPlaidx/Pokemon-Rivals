@@ -13,7 +13,7 @@ import { movesFor } from "./battle.js";
 
 export const TOWER_TEAM_SIZE = 3;
 export const BATTLES_PER_ROUND = 7;
-export const TOWER_TICKETS = 2; // a run after the free one of the day
+export const TOWER_TICKETS = 1; // a run after the free one of the day
 export const BP_PER_WIN = 1;
 export const BP_PER_ROUND = 4; // bonus for finishing a round of 7
 export const BP_PER_BRAIN = 10; // bonus for beating the Frontier Brain
@@ -43,6 +43,9 @@ const weekKey = (now) => {
 
 export function towerOf(p) {
   p.tower ??= { bp: 0, best: 0, symbols: {}, run: null };
+  // Teams are fully restored before every battle. Streaks saved by older versions still carry the HP, PP and fainted state of
+  // their last battle: drop it, so such a streak starts its next battle healthy instead of sending out a fainted Pokémon.
+  for (const m of p.tower.run?.team || []) if (m.state) delete m.state;
   return p.tower;
 }
 // The Tower is open to every Kanto Champion. To lock it again for everyone except the simulator, set TOWER_LIVE to false
@@ -191,7 +194,7 @@ export function towerEntryProblem(p, ids, now = Date.now()) {
   const held = team.map((c) => c.heldItem).filter(Boolean);
   if (new Set(held).size < held.length) return "No two Pokémon may hold the same item.";
   if (p.idleExpedition && team.some((c) => (p.idleExpedition.ids || []).includes?.(c.id))) return "A chosen Pokémon is out on an idle expedition.";
-  if (!p.simulated && !towerFreeToday(p, now) && !(p.tickets >= TOWER_TICKETS)) return `You need ${TOWER_TICKETS} expedition tickets for another run today.`;
+  if (!p.simulated && !towerFreeToday(p, now) && !(p.tickets >= TOWER_TICKETS)) return `You need ${TOWER_TICKETS} expedition ticket for another run today.`;
   return null;
 }
 export function startTowerRun(p, ids, seed, now = Date.now()) {

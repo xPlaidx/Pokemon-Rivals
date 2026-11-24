@@ -81,7 +81,7 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
       <div className="frontier-body">
         <div className="frontier-stats">
           <span><small><Icon name="star" size={12} /> Best streak</small><strong>{t.best || 0}</strong></span>
-          <span><small><Icon name="battle" size={12} /> Today</small><strong>{p.simulated || free ? "Free run" : `${TOWER_TICKETS} tickets`}</strong></span>
+          <span><small><Icon name="battle" size={12} /> Today</small><strong>{p.simulated || free ? "Free run" : `${TOWER_TICKETS} ticket`}</strong></span>
         </div>
         {run ? (
           <div className="frontier-run">
@@ -103,7 +103,7 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
               })}
             </ul>
             <div className="frontier-actions">
-              <button type="button" className="btn primary" disabled={busy || run.team.every((m) => m.state && m.state.hp <= 0)} onClick={onNext}>Next battle</button>
+              <button type="button" className="btn primary" disabled={busy} onClick={onNext}>Next battle</button>
               <button type="button" className="btn secondary" disabled={busy} onClick={onLeave}>Retire</button>
             </div>
           </div>
@@ -165,7 +165,7 @@ function TowerSetup({ player: p, busy, onClose, onConfirm }) {
         <div className="tower-setup-footer">
           {problem && <p className="small frontier-problem" role="status">{problem}</p>}
           <button type="button" className="btn primary" disabled={busy || !!problem} onClick={() => onConfirm(picked)}>
-            Start {towerFreeToday(p) || p.simulated ? "(free run)" : `(${TOWER_TICKETS} tickets)`}
+            Start {towerFreeToday(p) || p.simulated ? "(free run)" : `(${TOWER_TICKETS} ticket)`}
           </button>
         </div>
       </div>
