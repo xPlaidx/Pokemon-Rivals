@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.17", items: [
+    "Going to the previous or next Pokémon on a details page now follows your Collection sort and filter, like it already did for Favorites and search: Shiny pages only through your shiny Pokémon, and Species pages through your party first and then your boxed Pokémon A to Z."
+  ]},
   { version: "1.4.16", items: [
     "The Collection sort dropdown has a new Shiny option that shows only your shiny Pokémon. The Species and Shiny views name the boxes “Box 1 of 7” and show the stored count with the view beside it, like “24 stored (A-Z)” or “3 stored (Shiny)”."
   ]},

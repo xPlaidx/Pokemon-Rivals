@@ -10,7 +10,7 @@ import CosmeticsShop from "./CosmeticsShop";
 import DoublesStage from "./DoublesStage";
 import DoublesControls from "./DoublesControls";
 import { centerFreeToday } from "../shared/condition.js";
-import { sharedCollectionActive, sharedCollectionMatches } from "./CollectionFilters";
+import { sharedCollectionActive, sharedCollectionMatches, sharedCollectionOrder } from "./CollectionFilters";
 import FamilyCandy from "./FamilyCandy";
 import { PokemonCandy } from "./OakResearch";
 import { pendingThanks } from "../shared/thanks-gift.js";
@@ -3382,8 +3382,8 @@ function App() {
                   {(() => {
                     // Move between your Pokémon without going back: the team first, then the boxes in order.
                     const byId = new Map(p.party.map((c) => [c.id, c])),
-                      // With a Collection search active, page only through the matches (the open Pokémon always stays in the list).
-                      order = [...(p.teamIds || []), ...storageSlots(p).filter(Boolean)].filter((id, i, all) => byId.has(id) && all.indexOf(id) === i && (id === chosen.id || !sharedCollectionActive() || sharedCollectionMatches(byId.get(id)))),
+                      // With a Collection search, Favorites or Shiny filter active, page only through the matches; Species pages the boxes A to Z (the open Pokémon always stays in the list).
+                      order = [...(p.teamIds || []), ...sharedCollectionOrder(storageSlots(p).filter(Boolean).map((id) => byId.get(id)).filter(Boolean)).map((c) => c.id)].filter((id, i, all) => byId.has(id) && all.indexOf(id) === i && (id === chosen.id || !sharedCollectionActive() || sharedCollectionMatches(byId.get(id)))),
                       at = order.indexOf(chosen.id),
                       go = (id) => {
                         setNicknameEditing(false);

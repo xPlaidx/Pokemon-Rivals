@@ -1,3 +1,7 @@
+## Version 1.4.17 (262) · Beta · November 24, 2026
+
+- Going to the previous or next Pokémon on a details page now follows your Collection sort and filter, like it already did for Favorites and search: Shiny pages only through your shiny Pokémon, and Species pages through your party first and then your boxed Pokémon A to Z.
+
 ## Version 1.4.16 (261) · Beta · November 24, 2026
 
 - The Collection sort dropdown has a new Shiny option that shows only your shiny Pokémon. The Species and Shiny views name the boxes “Box 1 of 7” and show the stored count with the view beside it, like “24 stored (A-Z)” or “3 stored (Shiny)”.

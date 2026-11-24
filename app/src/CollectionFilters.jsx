@@ -40,6 +40,8 @@ export const sortBySpecies = (list) =>
       String(a.id).localeCompare(String(b.id)),
   );
 export const sharedCollectionMatches = (c) => matchesCollection(c, shared.query, shared.favorites) && (shared.sort !== "shiny" || !!c.shiny);
+// Paging through details follows the Collection sort too: with Species chosen, the boxed Pokémon page A to Z.
+export const sharedCollectionOrder = (boxed) => (shared.sort === "species" ? sortBySpecies(boxed) : boxed);
 export const sharedCollectionActive = () => !!shared.query.trim() || shared.favorites || shared.sort === "shiny";
 export function useCollectionFilters(keep = false) {
   const [query, setQuery] = useState("");
