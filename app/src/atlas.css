@@ -13339,13 +13339,13 @@ html body .idle-storage-picker .box-slot:not(.empty) .idle-picker-box-fit { posi
 /* Double battles: two Pokémon a side on a DOM stage (see DoublesStage.jsx); single battles never use these. */
 .doubles-field { image-rendering: pixelated; }
 .doubles-field .hp-panel { position: static; transform-origin: top left; }
-.doubles-hud { position: absolute; z-index: 3; width: 28%; }
-.doubles-hud.foe { left: 1%; }
-.doubles-hud.foe.slot1 { top: 2%; }
-.doubles-hud.foe.slot0 { top: 24%; }
-.doubles-hud.ally { right: 1%; }
-.doubles-hud.ally.slot0 { bottom: 26%; }
-.doubles-hud.ally.slot1 { bottom: 2%; }
+/* Emerald's double-battle layout: the foes' boxes stack at the top left, the right foe's a little further in; yours stack at the
+   bottom right, the left one a little further in. Each box is about a third of the field wide. */
+.doubles-hud { position: absolute; z-index: 3; width: 34%; }
+.doubles-hud.foe.slot1 { left: 6%; top: 3%; }
+.doubles-hud.foe.slot0 { left: 1%; top: 29%; }
+.doubles-hud.ally.slot0 { right: 5%; top: 45%; }
+.doubles-hud.ally.slot1 { right: 0; bottom: 0; }
 .doubles-hud .hp-panel canvas { width: 100%; height: auto; display: block; }
 .doubles-sprite { position: absolute; z-index: 2; image-rendering: pixelated; transition: opacity .3s, transform .3s; }
 .doubles-sprite.opponent { width: 23%; }
@@ -13918,3 +13918,15 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 :root .battle-command-row .battle-tabs.tower-tabs > :nth-child(1) { grid-column: 1; grid-row: 1; }
 :root .battle-command-row .battle-tabs.tower-tabs > :nth-child(2) { grid-column: 2; grid-row: 1 / span 2; }
 :root .battle-command-row .battle-tabs.tower-tabs > :nth-child(3) { grid-column: 1; grid-row: 2; }
+
+/* Friend battles: the Messages button is as tall as the four command buttons. */
+:root .battle-command-row .battle-quick-actions.battle-messages-slot { grid-template-rows: minmax(0, 1fr); }
+:root .battle-command-row .battle-quick-actions.battle-messages-slot .battle-message-button { height: 100%; min-height: 0; align-self: stretch; }
+/* Double battle targets: the Pokémon above, its name centred underneath. */
+.doubles-target-row .target-button { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; justify-items: center; align-content: center; gap: 2px; min-height: 112px; padding: 8px 6px; text-align: center; }
+.doubles-target-row .target-button .sprite, .doubles-target-row .target-button img { width: 72px; height: 72px; object-fit: contain; justify-self: center; }
+.doubles-target-row .target-button > span:last-child { font-weight: 700; text-align: center; }
+
+/* Double battles: choosing a Pokémon to switch in is the same list as a single battle, one full-width row each. */
+.doubles-controls .move-grid.battle-switch-list { display: flex; flex-direction: column; gap: 10px; }
+.doubles-controls .battle-switch-list .switch-row { display: flex; width: 100%; }

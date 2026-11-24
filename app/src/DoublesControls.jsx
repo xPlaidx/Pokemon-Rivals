@@ -4,6 +4,7 @@ import { ITEMS, battleUsable } from "../shared/items.js";
 import { Icon, Sprite } from "./art";
 import MoveButton from "./MoveButton";
 import SwitchRow from "./SwitchRow";
+import { ItemIcon } from "./item-art";
 import { speciesLabel } from "../shared/game-data.js";
 
 // Moves aimed at one chosen Pokémon. "normal" and "any" may hit a foe or an ally; the others are narrower.
@@ -117,27 +118,38 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
       </>
     );
   } else if (mode === "bag") {
-    title = `Use which item with ${nameOf(who)}'s turn?`;
-    const usable = Object.keys(items).filter((id) => items[id] > 0 && battleUsable(id));
+    // The same Bag as a single battle: an icon, the name and how many you have.
+    title = null;
+    const usable = Object.entries(ITEMS).filter(([id]) => battleUsable(id) && (items[id] || 0) > 0);
     body = (
-      <div className="move-grid battle-switch-list">
+      <div className="move-grid">
         {usable.length === 0 && <p className="muted">You have no items you can use in battle.</p>}
-        {usable.map((id) => (
+        {usable.map(([id, item]) => (
           <button key={id} type="button" className="btn secondary" disabled={disabled} onClick={() => { setBagItem(id); setMode("bagtarget"); }}>
-            <span>{ITEMS[id]?.name || id}</span>
-            <small>×{items[id]}</small>
+            <ItemIcon id={id} />
+            <span>
+              {item.name}
+              <small>x{items[id]}</small>
+            </span>
           </button>
         ))}
       </div>
     );
   } else if (mode === "bagtarget") {
-    title = `Use ${ITEMS[bagItem]?.name || "the item"} on…`;
+    title = null;
     body = (
-      <div className="move-grid battle-switch-list">
-        {(request.side?.pokemon || []).map((c, i) => {
-          const id = battle.party?.[i]?.id;
-          return <SwitchRow key={`${c.ident}-${i}`} c={{ ...c, active: false }} mate={battle.party?.[i]} disabled={disabled || !id} onClick={() => advance(`item ${bagItem} ${id}`)} />;
-        })}
+      <div className="move-grid battle-item-recipients">
+        <p role="status">Use {ITEMS[bagItem]?.name} on which Pokémon?</p>
+        {(battle.party || []).map((c) => (
+          <button key={c.id || c.species} type="button" className="btn secondary" disabled={disabled || c.fainted || !c.id} onClick={() => advance(`item ${bagItem} ${c.id}`)}>
+            <Sprite species={c.species} size={32} />
+            <span>
+              {c.species}
+              <small>{c.hp}/{c.maxhp} HP</small>
+            </span>
+          </button>
+        ))}
+        <button type="button" className="btn ghost" onClick={() => setMode("bag")}>Back to Bag</button>
       </div>
     );
   } else if (ally) {
@@ -239,9 +251,9 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
           {shortcuts}
         </div>
       )}
-      <h2>{title}</h2>
+      {title && <h2>{title}</h2>}
       {body}
-      {(picks.length > 0 || pending || ally || mode === "bagtarget") && !forced && (
+      {(picks.length > 0 || pending || ally) && mode !== "bagtarget" && !forced && (
         <div className="button-row">
           <button type="button" className="btn ghost" disabled={disabled} onClick={back}>Back</button>
         </div>

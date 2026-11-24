@@ -1,3 +1,8 @@
+## Version 1.4.21 (267) · Beta · November 24, 2026
+
+- Double battle polish: the HP boxes are laid out like Emerald’s double battles (foes stacked at the top left, yours at the bottom right, each box about a third of the screen wide), your Pokémon stand flush with the text box, target buttons show the Pokémon above its centered name, and the Bag and the switch list look exactly like the ones in single battles.
+- In friend battles the Messages button is as tall as the four battle buttons.
+
 ## Version 1.4.20 (266) · Beta · November 24, 2026
 
 - Multi-hit moves (Fury Swipes, Double Kick and the like) now play their animation once for every hit that lands, and the HP bar drops after each hit: animation, HP drop, animation, HP drop. Poison and other end-of-turn damage no longer count as an extra hit. This works in single and double battles.

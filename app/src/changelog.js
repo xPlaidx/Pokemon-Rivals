@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.21", items: [
+    "Double battle polish: the HP boxes are laid out like Emerald’s double battles (foes stacked at the top left, yours at the bottom right, each box about a third of the screen wide), your Pokémon stand flush with the text box, target buttons show the Pokémon above its centered name, and the Bag and the switch list look exactly like the ones in single battles.",
+    "In friend battles the Messages button is as tall as the four battle buttons."
+  ]},
   { version: "1.4.20", items: [
     "Multi-hit moves (Fury Swipes, Double Kick and the like) now play their animation once for every hit that lands, and the HP bar drops after each hit: animation, HP drop, animation, HP drop. Poison and other end-of-turn damage no longer count as an extra hit. This works in single and double battles.",
     "The Battle Tower buttons are Fight over Pokémon on the left three quarters, with a tall Retire button on the right. Trainer battles drop the shortcut buttons, so the battle buttons use the full width.",
