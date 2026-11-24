@@ -225,6 +225,7 @@ export default function PokeMart({
 
   return (
     <SwipePage back={back} className="poke-mart">
+      <div className="items-sticky">
       <header className="subpage-heading wallet-heading">
         {back && <BackButton label={backLabel} onClick={back} />}
         <h1 className="page-title">
@@ -234,6 +235,7 @@ export default function PokeMart({
         <WalletPills player={p} />
       </header>
       {navigation}
+      </div>
       <div className="mart-toolbar">
         <div className="mart-toolbar-content" data-search-open={searchOpen}>
           <div className="mart-browse-controls" inert={searchOpen}>

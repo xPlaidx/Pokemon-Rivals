@@ -1437,7 +1437,7 @@ button:focus-visible {
 }
 .storage-board .box-slot.selected,
 .storage-board .party-slots > button.selected {
-  touch-action: none;
+  touch-action: pan-y;
   outline: 2px solid var(--accent);
   outline-offset: 1px;
   cursor: grab;
@@ -5300,7 +5300,7 @@ button:active:not(:disabled) {
 /* One continuous touch can pick up any occupied slot. Blank space still scrolls. */
 .storage-board .box-slot:not(.empty),
 .storage-board .party-slots > button {
-  touch-action: none;
+  touch-action: pan-y;
 }
 /* The Home Bag is a grouped card, like the neighboring overview sections. */
 .dashboard .home-supplies.panel {
@@ -13700,3 +13700,32 @@ html body .retrain-rows li input[type="range"] { border: 0; padding: 0; min-heig
 .friends-mail span:not(.friends-mail-dot) { line-height: 1; }
 .friends-mail-dot { top: 4px; right: 4px; }
 .friend-card .trainer-card-hero { margin-bottom: 10px; }
+
+/* One row: title and online count on the left, Messages then Add on the right. */
+.friends-panel .panel-heading { flex-wrap: nowrap; gap: 8px; }
+.friends-panel .friends-title { flex: 1 1 auto; min-width: 0; }
+.friends-panel .friends-mail, .friends-panel .friends-add-button { flex: none; }
+
+/* Battle Frontier card: the Symbols sit left of the Battle Point count. */
+.frontier-card .frontier-head-right { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 8px; }
+.frontier-card .frontier-bp { grid-column: auto; grid-row: auto; }
+.frontier-symbols { display: inline-flex; gap: 4px; }
+.frontier-symbol { display: grid; place-items: center; width: 28px; height: 28px; color: #8d98a4; opacity: .55; filter: grayscale(.7); }
+.frontier-symbol .frontier-medal-art { width: 100%; height: 100%; }
+.frontier-symbol.earned { opacity: 1; filter: none; }
+.frontier-symbol.silver.earned { color: #d8dee6; filter: drop-shadow(0 0 4px #d8dee699); }
+.frontier-symbol.gold.earned { color: #f2c94c; filter: drop-shadow(0 0 5px #f2c94cbb); }
+/* Tower picker: the list scrolls between a fixed header and a fixed Start button. */
+.battle-setup.tower-setup { display: flex; flex-direction: column; gap: 10px; overflow: hidden; max-height: calc(100dvh - 48px); }
+.tower-setup > * { flex: none; }
+.tower-setup .tower-setup-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+.tower-setup .tower-setup-footer { position: static; flex: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); background: transparent; backdrop-filter: none; }
+html body .frontier-card .frontier-symbol, html body .frontier-card .frontier-symbol.silver, html body .frontier-card .frontier-symbol.gold, html body .frontier-card .frontier-symbol.earned { border: 0; border-radius: 0; background: none; box-shadow: none; }
+
+/* Bag and Poké Mart: the heading and the Bag / Mart switch stay pinned while the list scrolls. */
+.items-sticky { position: sticky; top: var(--rivals-topbar-height, var(--safe-top, 0px)); z-index: 7; background: var(--bg); box-shadow: 0 -14px 0 0 var(--bg); padding-bottom: 6px; margin-bottom: 8px; }
+.items-sticky .items-switch { margin-bottom: 4px; }
+/* The Tower picker has no Good / Great Fit badge, so its Collection slots do not need the room for one. */
+html body .tower-setup .idle-storage-picker .box-slot { height: 62px; min-height: 62px; padding: 4px 1px; gap: 0; }
+html body .tower-setup .idle-storage-picker .box-slot > .sprite { width: 38px; height: 38px; }
+html body .tower-setup .idle-storage-picker .box-slot > small { font-size: .62rem; line-height: 1.1; }

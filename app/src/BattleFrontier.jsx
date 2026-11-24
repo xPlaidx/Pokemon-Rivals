@@ -46,23 +46,21 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
       <header className="frontier-head">
         <span className="eyebrow">BATTLE FRONTIER</span>
         <h3>Battle Tower</h3>
-        <span className="status-chip frontier-bp" title="Battle Points"><b>{t.bp || 0}</b> BP</span>
+        <span className="frontier-head-right">
+          <span className="frontier-symbols" role="group" aria-label="Frontier Symbols, earned by beating Frontier Brain Anabel">
+            {SYMBOLS.map(([id, name, wins]) => (
+              <span key={id} className={`frontier-symbol ${id}${t.symbols?.[id] ? " earned" : ""}`} title={t.symbols?.[id] ? `${name}: earned` : `${name}: beat Anabel at ${wins} wins`} aria-label={`${name}, ${t.symbols?.[id] ? "earned" : `beat Anabel at ${wins} wins`}`}>
+                <Medal kind={id} />
+              </span>
+            ))}
+          </span>
+          <span className="status-chip frontier-bp" title="Battle Points"><b>{t.bp || 0}</b> BP</span>
+        </span>
       </header>
       <div className="frontier-body">
         <div className="frontier-stats">
           <span><small>Best streak</small><strong>{t.best || 0}</strong></span>
           <span><small>Today</small><strong>{p.simulated || free ? "Free run" : `${TOWER_TICKETS} tickets`}</strong></span>
-        </div>
-        <div className="frontier-medals" role="group" aria-label="Frontier Symbols, earned by beating Frontier Brain Anabel">
-          {SYMBOLS.map(([id, name, wins]) => (
-            <span key={id} className={`frontier-medal ${id}${t.symbols?.[id] ? " earned" : ""}`}>
-              <Medal kind={id} />
-              <span>
-                <strong>{name}</strong>
-                <small>{t.symbols?.[id] ? "Earned" : `Beat Anabel at ${wins} wins`}</small>
-              </span>
-            </span>
-          ))}
         </div>
         {run ? (
           <div className="frontier-run">
@@ -139,7 +137,9 @@ function TowerSetup({ player: p, busy, onClose, onConfirm }) {
             );
           })}
         </div>
-        <IdlePokemonPicker player={p} source={source} selected={picked} busy={busy} max={TOWER_TEAM_SIZE} onToggle={toggle} />
+        <div className="tower-setup-scroll">
+          <IdlePokemonPicker player={p} source={source} selected={picked} busy={busy} max={TOWER_TEAM_SIZE} onToggle={toggle} />
+        </div>
         <div className="tower-setup-footer">
           {problem && <p className="small frontier-problem" role="status">{problem}</p>}
           <button type="button" className="btn primary" disabled={busy || !!problem} onClick={() => onConfirm(picked)}>

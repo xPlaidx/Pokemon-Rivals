@@ -81,6 +81,14 @@ export default function StorageBoard({
   }
   useLayoutEffect(placeGhost, [dragged]);
   useEffect(() => () => cancelAnimationFrame(scrollFrame.current), []);
+  // Once a Pokémon is picked up by a held finger, the page must not scroll under the drag.
+  useEffect(() => {
+    const block = (e) => {
+      if (pointer.current?.armed && !pointer.current.mouse && e.cancelable) e.preventDefault();
+    };
+    document.addEventListener("touchmove", block, { passive: false });
+    return () => document.removeEventListener("touchmove", block);
+  }, []);
   function scrollWhileDragging() {
     if (!pointer.current?.dragging) return;
     const y = position.current.y,
@@ -93,6 +101,7 @@ export default function StorageBoard({
   }
   function finish() {
     cancelAnimationFrame(scrollFrame.current);
+    clearTimeout(pointer.current?.timer);
     pointer.current = null;
     setDragged(null);
     setOver(null);
@@ -107,16 +116,35 @@ export default function StorageBoard({
       wasSelected: selected === c.id,
       mouse: e.pointerType === "mouse",
       dragging: false,
+      armed: e.pointerType === "mouse",
     };
-    e.currentTarget.setPointerCapture(e.pointerId);
+    const d = pointer.current;
+    if (d.mouse) {
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+    }
+    // A finger has to rest on a Pokémon for a moment to pick it up; a quick swipe over it scrolls the page instead.
+    else
+      d.timer = setTimeout(() => {
+        if (pointer.current !== d) return;
+        d.armed = true;
+        haptic("light");
+      }, 220);
   }
   function move(e, c) {
     const d = pointer.current;
     if (!d || d.id !== c.id || d.pointerId !== e.pointerId) return;
+    if (!d.armed) {
+      // Moved before the hold: this touch is a scroll, so let the page have it.
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) >= 8) {
+        clearTimeout(d.timer);
+        pointer.current = null;
+      }
+      return;
+    }
     if (!d.dragging) {
       if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
       d.dragging = true;
-      e.currentTarget.setPointerCapture(e.pointerId);
       onSelect(c.id);
       setDragged(c);
       haptic("medium");
@@ -137,6 +165,7 @@ export default function StorageBoard({
   function drop(e, c) {
     const d = pointer.current;
     if (!d || d.id !== c.id) return;
+    clearTimeout(d.timer);
     if (d.dragging) {
       suppressClick.current = performance.now() + 400;
       const target = locate(e.clientX, e.clientY);

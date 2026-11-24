@@ -2,6 +2,12 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.6", items: [
+    "You can scroll the Collection again when your finger starts on a Pokémon. A quick swipe scrolls the page; to move a Pokémon, rest your finger on it for a moment first, then drag.",
+    "The Bag and Pokémart tabs stay pinned at the top with the Items heading while you scroll.",
+    "The Battle Tower team picker keeps its Start button fixed at the bottom with the list scrolling above it, and its Collection boxes are shorter. The Silver and Gold Symbols are small medals next to your Battle Points on the Battle Frontier card.",
+    "The Friends card header fits on one line: friends online, Messages, then Add."
+  ]},
   { version: "1.4.5", items: [
     "Friends can now see how your Trainer ID looks: your card style, scene and Seals show on your trainer card when a friend opens it.",
     "The Friends card header is simpler: the number of friends online sits next to the title, and the mail button says Messages.",

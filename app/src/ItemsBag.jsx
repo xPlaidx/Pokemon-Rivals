@@ -425,6 +425,7 @@ export default function ItemsBag({
       gestureKey={action}
       className="items-bag"
     >
+      <div className="items-sticky">
       <header className="subpage-heading wallet-heading">
         {(action || back) && <BackButton
           label={
@@ -451,6 +452,7 @@ export default function ItemsBag({
         )}
       </header>
       {navigation}
+      </div>
       {recipient && (
         <section className="panel bag-recipient">
           <Sprite

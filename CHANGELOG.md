@@ -1,3 +1,10 @@
+## Version 1.4.6 (248) · Beta · November 24, 2026
+
+- You can scroll the Collection again when your finger starts on a Pokémon. A quick swipe scrolls the page; to move a Pokémon, rest your finger on it for a moment first, then drag.
+- The Bag and Pokémart tabs stay pinned at the top with the Items heading while you scroll.
+- The Battle Tower team picker keeps its Start button fixed at the bottom with the list scrolling above it, and its Collection boxes are shorter. The Silver and Gold Symbols are small medals next to your Battle Points on the Battle Frontier card.
+- The Friends card header fits on one line: friends online, Messages, then Add.
+
 ## Version 1.4.5 (247) · Beta · November 24, 2026
 
 - Friends can now see how your Trainer ID looks: your card style, scene and Seals show on your trainer card when a friend opens it.

@@ -171,7 +171,7 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
       <div className="panel-heading">
         <div className="friends-title">
           <h3>Friends</h3>
-          <span className="status-chip friends-online" title="Friends online now"><i aria-hidden="true" />{onlineCount} online</span>
+          <span className="status-chip friends-online" title="Friends online now" aria-label={`${onlineCount} friends online`}><i aria-hidden="true" />{onlineCount}</span>
         </div>
         {onMessages && (
           <button type="button" className="friends-mail" onClick={onMessages} aria-label={messageCount > 0 ? `Messages and groups, ${messageCount} unread` : "Messages and groups"}>
