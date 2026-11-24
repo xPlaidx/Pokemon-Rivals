@@ -20,7 +20,10 @@ export function applyImpact(shown, latest, side, kind, awaiting, hpFraction = nu
   // A one-hit KO can already have a replacement in `latest`. The move's
   // drain belongs to the outgoing Pokémon, so empty its bar without swapping it.
   if (kind === "hit" && old && !sameMon(next, old) && Number.isFinite(hpFraction))
-    return { ...shown, [side]: { ...old, hp: Math.ceil(old.maxhp * Math.max(0, Math.min(1, hpFraction))) } };
+    return { ...shown, [side]: { ...old, hp: Math.round(old.maxhp * Math.max(0, Math.min(1, hpFraction))) } };
+  // Each hit of a multi-hit move lowers the bar to what that hit left (the newest state already holds the last hit's HP).
+  if (kind === "hit" && old && next && sameMon(next, old) && Number.isFinite(hpFraction))
+    return { ...shown, [side]: { ...next, hp: Math.round(next.maxhp * Math.max(0, Math.min(1, hpFraction))) } };
   if (!old || !next || sameMon(next, old)) return { ...shown, [side]: next };
   if (kind === "faint") {
     awaiting[side] = true;

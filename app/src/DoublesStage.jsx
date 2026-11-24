@@ -34,6 +34,7 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
   latest.current = battle;
   const [shown, setShown] = useState(() => (playIntro ? { self: [null, null], opponent: [null, null] } : { self: pad(battle.selfActive), opponent: pad(battle.opponentActive) }));
   const arena = useRef(null);
+  const multi = useRef(null);
   // Calls the field (a puppet that draws sprites and plays the move animations); waits while it is still loading.
   const field = async (name, ...args) => {
     for (let i = 0; i < 80 && !arena.current && mounted.current; i++) await wait(100);
@@ -84,10 +85,20 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       }
       const damage = after.some((v) => v.kind === "-damage" && v.target === event.target && v.targetSlot === event.targetSlot);
       const miss = after.some((v) => ["-miss", "-immune", "-fail"].includes(v.kind));
-      await Promise.all([field("move", { side, slot: i, tSide, tSlot: t, move: event.move, damage, miss }), dwell(line, 450)]);
+      // A move that hit the same Pokémon several times plays once for each hit, each followed by that hit's HP drop.
+      const hits = after.filter((v) => v.kind === "-damage" && v.target === event.target && v.targetSlot === event.targetSlot && !v.residual).length;
+      const info = { side, slot: i, tSide, tSlot: t, move: event.move, damage, miss };
+      multi.current = hits > 1 ? { info, total: hits, seen: 0, key: `${event.target}${event.targetSlot}` } : null;
+      await Promise.all([field("move", info), dwell(line, 450)]);
     } else if (event.kind === "-damage") {
       const now = stateMon(tSide, t);
       const hit = shownRef.current[tSide][t];
+      const m = multi.current;
+      if (m && !event.residual && m.key === `${event.target}${event.targetSlot}`) {
+        if (m.seen > 0) await field("move", { ...m.info, damage: true, miss: false });
+        m.seen++;
+        if (m.seen >= m.total) multi.current = null;
+      }
       // This hit's own HP when the event carries it (two hits on one Pokémon in a turn each move the bar); otherwise
       // whatever the battle state says now (events from an older server).
       const to = hit && event.hpAfter != null ? event.hpAfter : hit && now && now.species === hit.species ? now.hp : null;

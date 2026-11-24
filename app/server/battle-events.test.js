@@ -47,3 +47,20 @@ test("a Pokémon that switches in and is hit the same turn comes in with the HP 
   const foe = events.find((e) => e.kind === "switch" && e.actor === "p2");
   if (foe?.maxhpAfter !== undefined) assert.equal(foe.maxhpAfter, 100);
 });
+
+import { applyImpact } from "../src/battle-hud.js";
+test("each hit of a multi-hit move lowers the shown HP step by step, ending on the real HP", () => {
+  const mon = (hp) => ({ id: "x", species: "Snorlax", hp, maxhp: 235 });
+  const latest = { opponent: mon(155) }; // the battle state already holds the last hit
+  let shown = { opponent: mon(235) };
+  const seen = [];
+  for (const hp of [222, 194, 180, 155]) {
+    shown = applyImpact(shown, latest, "opponent", "hit", {}, hp / 235);
+    seen.push(shown.opponent.hp);
+  }
+  assert.deepEqual(seen, [222, 194, 180, 155]);
+  // The first hit of a KO'd or replaced Pokémon still empties its own bar rather than the newcomer's.
+  const replaced = applyImpact({ opponent: mon(10) }, { opponent: { id: "y", species: "Pidgey", hp: 20, maxhp: 20 } }, "opponent", "hit", {}, 0);
+  assert.equal(replaced.opponent.hp, 0);
+  assert.equal(replaced.opponent.species, "Snorlax");
+});

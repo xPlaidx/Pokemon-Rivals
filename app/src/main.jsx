@@ -3889,8 +3889,8 @@ function App() {
                                 {battleActionError && <p className="battle-action-error" role="alert">{battleActionError}</p>}
                                 {/* Choosing a replacement for a fainted Pokémon: only the partner list, no Fight / Bag / Run. */}
                                 {!activeBattle.request?.forceSwitch && (
-                                <div className="battle-command-row">
-                                  <div className="battle-tabs">
+                                <div className={`battle-command-row${!friendBattle && (battle?.tower || battle?.kind !== "wild") ? " no-quick" : ""}`}>
+                                  <div className={`battle-tabs${battle?.tower ? " tower-tabs" : ""}`}>
                                     {/* Fight | Bag over Pokémon | Run; with no Bag (the Battle Tower) Retire takes the Bag's place. */}
                                     {(battle?.tower
                                       ? [
@@ -3941,7 +3941,7 @@ function App() {
                                       </button>
                                     ))}
                                   </div>
-                                  {!growth?.capture && (friendBattle ? renderBattleMessages() : battle?.tower ? null : renderBattleShortcuts())}
+                                  {!growth?.capture && (friendBattle ? renderBattleMessages() : battle?.tower || battle?.kind !== "wild" ? null : renderBattleShortcuts())}
                                 </div>
                                 )}
                                 {activeBattle.request?.forceSwitch ||

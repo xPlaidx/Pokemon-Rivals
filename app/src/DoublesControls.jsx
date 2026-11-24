@@ -215,7 +215,7 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
     <div className="doubles-controls">
       {error && <p className="battle-action-error" role="alert">{error}</p>}
       {!forced && (
-        <div className="battle-command-row">
+        <div className={`battle-command-row${shortcuts ? "" : " no-quick"}`}>
           <div className="battle-tabs">
             {tabs.map(([id, label, icon]) => (
               <button

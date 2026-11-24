@@ -411,12 +411,27 @@ export default function Arena({
             i + 1,
             next < 0 ? events.length : next,
           );
-          // A multi-hit move plays its animation once for each hit that landed.
-          const landed = following.filter(
-            (v) => v.kind === "-damage" && v.target === e.target,
-          ).length;
+          // A multi-hit move plays its animation once for each hit that landed, and the HP bar drops after every hit (the
+          // damage events carry the HP each hit left). Poison and other end-of-turn damage is not a hit.
+          const hitEvents = following.filter((v) => v.kind === "-damage" && v.target === e.target && !v.residual);
+          const landed = hitEvents.length;
           const most = e.kind === "move" ? moveAnimation(e.move, true).hits : 0;
-          for (let hit = 1; most && hit < Math.min(most, landed); hit++)
+          const plays = most && landed > 1 ? Math.min(most, landed) : landed > 0 ? 1 : 0;
+          const dside = e.target === (state.side || "p1") ? "self" : "opponent";
+          // The bar after the move's last hit comes from the battle state (empty when the very next event is that Pokémon
+          // fainting); the bar after an earlier hit comes from that hit's own event.
+          let drain = null;
+          if (e.kind === "move" && landed > 0) {
+            const nextEvent = next < 0 ? null : events[next],
+              mon = state[dside];
+            drain = {
+              side: dside,
+              frac: nextEvent?.kind === "faint" && nextEvent.target === e.target ? 0 : mon?.maxhp ? mon.hp / mon.maxhp : 1,
+            };
+          }
+          const afterHit = (v) => (v?.hpAfter === 0 ? 0 : v?.maxhpAfter ? v.hpAfter / v.maxhpAfter : null);
+          for (let hit = 1; hit < plays; hit++) {
+            const frac = afterHit(hitEvents[hit - 1]);
             this.pending.push({
               ...e,
               side: state.side || "p1",
@@ -425,28 +440,15 @@ export default function Arena({
               failure: null,
               repeat: hit,
               last: false,
+              drain: frac == null ? null : { side: dside, frac },
             });
-          // Where the target's HP bar ends up after this move (it drains one step per frame, as on the cartridge, and
-          // the next event waits for it). Events carry no HP (it is never leaked), so it is read from the battle state:
-          // empty when the very next event is that Pokémon fainting, otherwise what it has now.
-          let drain = null;
-          if (e.kind === "move" && landed > 0) {
-            const dside = e.target === (state.side || "p1") ? "self" : "opponent",
-              nextEvent = next < 0 ? null : events[next],
-              mon = state[dside];
-            drain = {
-              side: dside,
-              frac: nextEvent?.kind === "faint" && nextEvent.target === e.target ? 0 : mon?.maxhp ? mon.hp / mon.maxhp : 1,
-            };
           }
           this.pending.push({
             ...e,
             side: state.side || "p1",
             drain,
-            repeat: most && landed > 1 ? Math.min(most, landed) : 0,
-            damage: following.some(
-              (v) => v.kind === "-damage" && v.target === e.target,
-            ),
+            repeat: plays > 1 ? plays : 0,
+            damage: landed > 0,
             failure: following.some((v) => v.kind === "-immune")
               ? "It had no effect!"
               : following.some((v) => v.kind === "-fail")
@@ -511,6 +513,7 @@ export default function Arena({
       }
       animateMove(e, a, target, self) {
         const entry = moveAnimation(e.move, e.damage);
+        trace("anim", { move: e.move, damage: e.damage, miss: e.miss, repeat: e.repeat });
         ref.current.dataset.animationKind = entry.kind;
         ref.current.dataset.animationScript = entry.script || "";
         const who = self ? "self" : "opponent",

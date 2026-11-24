@@ -9,6 +9,7 @@ import { EFFECT_SIZES as effects, moveAnimation } from "./move-animation";
 import { MOVE_BACKGROUNDS, playMoveAnimation } from "./move-animation-player";
 import { gamePreferences } from "./game-preferences";
 import coords from "./emerald-battle-coordinates.json";
+import { trace } from "./battle-trace";
 
 // Where each Pokémon stands on the 720 x 336 field (feet), left to right as the player sees them, and how big it is drawn.
 const SPOTS = {
@@ -165,6 +166,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
           a = this.fighters[k],
           target = this.fighters[keyOf(tSide, tSlot)] || a;
         if (!a?.active) return Promise.resolve();
+        trace("anim", { move, damage, miss });
         const entry = moveAnimation(move, damage);
         const wasHidden = !!this.hidden[k],
           prepare = !!entry.prepare && !damage && !miss,

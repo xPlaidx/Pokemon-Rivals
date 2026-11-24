@@ -2,6 +2,11 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.20", items: [
+    "Multi-hit moves (Fury Swipes, Double Kick and the like) now play their animation once for every hit that lands, and the HP bar drops after each hit: animation, HP drop, animation, HP drop. Poison and other end-of-turn damage no longer count as an extra hit. This works in single and double battles.",
+    "The Battle Tower buttons are Fight over Pokémon on the left three quarters, with a tall Retire button on the right. Trainer battles drop the shortcut buttons, so the battle buttons use the full width.",
+    "The online-friends count on the Friends card is a rounded pill like the Messages and Add buttons."
+  ]},
   { version: "1.4.19", items: [
     "Double battles look and play like single battles: the Pokémon are drawn in full with the real move animations, the controls are Fight, Bag, Pokémon and Forfeit, moves show PP, type and category, choosing a target shows the Pokémon’s picture and species name (and asks before you hit your own Pokémon), and sending out a replacement uses the normal switch screen. Each hit moves the HP bar, and a Pokémon that switches in and is hit starts from the HP it came in with.",
     "Battle text always finishes typing before the next line replaces it, at every text speed and battle speed. After a Pokémon faints the box asks you to choose your next Pokémon instead of asking what the fainted one will do.",
