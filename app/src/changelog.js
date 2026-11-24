@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.14", items: [
+    "The Battle Tower team picker no longer runs into the Dynamic Island or the top of the screen: it now fits inside the safe area, with the Pokémon list scrolling inside it."
+  ]},
   { version: "1.4.13", items: [
     "EV training now stops at 252 per stat (it could reach 255): Oak’s research candies and battle EVs both follow the new cap. Pokémon already above 252 keep what they have.",
     "The Battle Tower card on the Battle tab has a new night-time look: a lit tower with flickering windows and sweeping searchlights, a glowing title, a big win-streak counter during a run and a shining gold main button."

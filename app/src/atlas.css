@@ -13854,3 +13854,6 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 @media (prefers-reduced-motion: reduce) {
   .frontier-card .ft-window, .frontier-card .ft-stars circle, .frontier-card .ft-beacon, .frontier-card .ft-beam, .frontier-streak b, .frontier-card .btn.primary::after { animation: none !important; }
 }
+
+/* Tower team picker: stay inside the safe area (clear of the Dynamic Island and the home bar). */
+.battle-setup.tower-setup { max-height: calc(100dvh - max(16px, env(safe-area-inset-top, 0px)) - max(16px, env(safe-area-inset-bottom, 0px)) - 24px); }

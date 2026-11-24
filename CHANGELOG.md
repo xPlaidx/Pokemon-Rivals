@@ -1,3 +1,7 @@
+## Version 1.4.14 (257) · Beta · November 24, 2026
+
+- The Battle Tower team picker no longer runs into the Dynamic Island or the top of the screen: it now fits inside the safe area, with the Pokémon list scrolling inside it.
+
 ## Version 1.4.13 (256) · Beta · November 24, 2026
 
 - EV training now stops at 252 per stat (it could reach 255): Oak’s research candies and battle EVs both follow the new cap. Pokémon already above 252 keep what they have.
