@@ -274,7 +274,7 @@
  "geodude": [
   [
    "everstone",
-   5
+   20
   ]
  ],
  "girafarig": [
@@ -292,13 +292,13 @@
  "golem": [
   [
    "everstone",
-   5
+   20
   ]
  ],
  "graveler": [
   [
    "everstone",
-   5
+   20
   ]
  ],
  "grimer": [
@@ -759,6 +759,42 @@
   [
    "oranberry",
    5
+  ]
+ ],
+ "eevee": [
+  [
+   "destinyknot",
+   20
+  ]
+ ],
+ "vaporeon": [
+  [
+   "destinyknot",
+   20
+  ]
+ ],
+ "jolteon": [
+  [
+   "destinyknot",
+   20
+  ]
+ ],
+ "flareon": [
+  [
+   "destinyknot",
+   20
+  ]
+ ],
+ "espeon": [
+  [
+   "destinyknot",
+   20
+  ]
+ ],
+ "umbreon": [
+  [
+   "destinyknot",
+   20
   ]
  ]
 }

@@ -5,7 +5,7 @@ import { SwipePage } from "./ui";
 import { Celebrate } from "./premium";
 import { cue, playEggKnock, playEggCrack, playHatchBurst } from "./polish";
 import { hapticPattern } from "./polish";
-import { BREED_CHANCE_PER_HOUR, DAYCARE_EGG_CAPACITY, daycareEggs, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, breedSpecies, baseSpeciesOf, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
+import { breedChance, DAYCARE_EGG_CAPACITY, daycareEggs, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, breedSpecies, baseSpeciesOf, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { EggMoveMark } from "./MoveManager";
@@ -291,7 +291,8 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
       title="How the Day Care works"
       points={[
         "Leave Pokémon here and they train while you are away (up to 10 levels per stay).",
-        `Put a male in the Male slot and a female in the Female slot. A male and a female of one species, or a Ditto (in either slot) with anything else, can make an egg. About a ${BREED_CHANCE_PER_HOUR * 100}% chance every real hour.`,
+        `Put a male in the Male slot and a female in the Female slot. A male and a female of one species, or a Ditto (in either slot) with anything else, can make an egg. About a 12.5% chance every real hour (18.75% for a pair with Comfier Beds, an Oak project).`,
+        "A parent holding an Everstone can pass on its Nature (50% with one Everstone, always when both parents hold one and share a Nature). The egg inherits 3 IVs from its parents, or 5 if a parent holds a Destiny Knot. Give the items to the parents before you leave them here.",
         `Up to ${DAYCARE_EGG_CAPACITY} eggs can wait per pair, with no cooldown. Collect them here, then hatch them from the Eggs page.`,
       ]}
     />
@@ -342,7 +343,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
                 : !x && !y
                   ? "Leave Pokémon here and they train while you are away (up to 10 levels per stay)."
                   : species
-                      ? `They can make a ${baseOf(species)} egg. About a ${BREED_CHANCE_PER_HOUR * 100}% chance every real hour.`
+                      ? `They can make a ${baseOf(species)} egg. About a ${Math.round(breedChance(p, i) * 10000) / 100}% chance every real hour. The egg inherits 3 IVs from them (5 if one holds a Destiny Knot), and may inherit a Nature if one holds an Everstone.`
                       : x && y
                         ? "These two train together, but cannot make an egg."
                         : "Add the other parent: a male and a female of one species, or a Ditto with anything else, can make an egg."}

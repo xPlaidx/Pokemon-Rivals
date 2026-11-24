@@ -387,7 +387,7 @@ test("Day Care stacks three eggs and collects each exactly once", () => {
   assert.equal(daycareNextEgg(p, 0, t0 + 264 * HOUR), null);
   for (const egg of waiting) {
     assert.equal(egg.species, "Pidgey");
-    assert.ok(["Jolly", "Bold"].includes(egg.nature));
+    assert.equal(egg.nature, null, "no Everstone: the egg gets a random Nature when it hatches");
     assert.ok(TIER_ORDER.includes(egg.tier));
   }
   const got = collectDaycareEgg(p, 0, t0 + 264 * HOUR);

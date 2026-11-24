@@ -2,6 +2,13 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.26", items: [
+    "Day Care eggs can now inherit from their parents. A parent holding an Everstone can pass on its Nature (50% with one Everstone; always when both parents hold one and share a Nature; 50% either when they differ), otherwise the Nature is random. The egg also inherits 3 IVs from its parents, or 5 if a parent holds a Destiny Knot.",
+    "Inherited IVs are lifted to the egg’s rarity minimum (Uncommon 8, Rare 16, Legendary 24). Rare eggs hatch with at least one perfect IV and Legendary eggs with at least two.",
+    "New item: the Destiny Knot. Both it and the Everstone can now be found in any region (1% of item finds each). Wild Geodude, Graveler and Golem hold an Everstone 20% of the time, and wild Eevee and its evolutions hold a Destiny Knot 20% of the time.",
+    "New Oak research, Comfier Beds, one for each Day Care pair: that pair makes eggs 50% more often (12.5% an hour becomes 18.75%). The first needs Trainer Lv. 50 and 120 Pokédex entries (3,200 RP), the second Lv. 60 and 150 (4,800 RP), the third Lv. 75 and 200 (7,200 RP).",
+    "Egg Study level 3 now removes Common eggs from random finds. With every badge and all the study, eggs are about 60.6% Uncommon, 28.2% Rare and 11.3% Legendary."
+  ]},
   { version: "1.4.25", items: [
     "Double battle HP boxes look like Emerald’s: every box is the same size, the two on each side touch, there is a small arrow on the outer edge instead of a shadow underneath, and your boxes no longer show HP numbers.",
     "Status chips (PSN, PAR, SLP, BRN, FRZ) now sit to the left of the HP label, so the label and the whole HP bar stay visible. This applies to every battle."

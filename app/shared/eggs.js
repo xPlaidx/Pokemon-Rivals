@@ -18,7 +18,7 @@ import { speciesAvailable, isHoennNative } from "./species-availability.js";
 import { noteHoennHatch } from "./hoenn-journal.js";
 import { noteBabyHatched } from "./johto-journal.js";
 import { tablesFor, areasOf } from "./expeditions.js";
-import { randomTraits } from "./individuals.js";
+import { randomTraits, STAT_KEYS } from "./individuals.js";
 import { registerDex } from "./trainer-progress.js";
 import { projectReady } from "./items.js";
 import { daycareIds } from "./daycare.js";
@@ -61,6 +61,7 @@ export const TIERS = {
     ivFloor: 16,
     shiny: 2.5,
     eggMoves: 2,
+    perfect: 1,
   },
   legendary: {
     label: "Legendary",
@@ -94,7 +95,64 @@ export const SELL_VALUE = {
   legendary: 2500,
 };
 export const BREED_CHANCE_PER_HOUR = 0.125;
+// Oak's Comfier Beds research (one per Day Care pair, "beds1" to "beds3") makes that pair's eggs 50% likelier each hour
+// (12.5% an hour becomes 18.75%).
+export const BREEDING_RESEARCH_BOOST = 1.5;
+export const BED_PROJECTS = ["beds1", "beds2", "beds3"];
+export const comfierBeds = (p, index = 0) => projectReady(p, BED_PROJECTS[index] || "beds1");
+export const breedChance = (p, index = 0) => BREED_CHANCE_PER_HOUR * (comfierBeds(p, index) ? BREEDING_RESEARCH_BOOST : 1);
 export const DAYCARE_EGG_CAPACITY = 3;
+// What a Day Care egg inherits from its two parents (chosen when the egg is made, from the parents as they are then).
+// Nature: random, unless a parent holds an Everstone. One Everstone: a 50% chance of that parent's Nature, otherwise random.
+// Two Everstones: the shared Nature always when both agree, otherwise a 50% chance of either parent's. Returns a Nature or null
+// (null = a random one when it hatches).
+export function inheritedNature(x, y, rand) {
+  const holders = [x, y].filter((c) => c?.heldItem === "everstone" && c.nature);
+  if (!holders.length) return null;
+  if (holders.length === 2) {
+    if (holders[0].nature === holders[1].nature) return holders[0].nature;
+    return rand() < 0.5 ? holders[0].nature : holders[1].nature;
+  }
+  return rand() < 0.5 ? holders[0].nature : null;
+}
+// IVs: three of the six stats are copied from a random parent each; with a Destiny Knot on either parent, five. Returns
+// { stat: value } for the inherited stats only.
+export const INHERITED_IVS = 3;
+export const INHERITED_IVS_KNOT = 5;
+export function inheritedIvs(x, y, rand) {
+  const knot = [x, y].some((c) => c?.heldItem === "destinyknot");
+  const count = knot ? INHERITED_IVS_KNOT : INHERITED_IVS;
+  const open = [...STAT_KEYS],
+    out = {};
+  for (let i = 0; i < count; i++) {
+    const stat = open.splice(Math.floor(rand() * open.length), 1)[0];
+    const parent = rand() < 0.5 ? x : y;
+    const value = parent?.ivs?.[stat];
+    if (Number.isFinite(value)) out[stat] = value;
+  }
+  return out;
+}
+// How the pieces fit together when an egg hatches (inherited IVs and the rarity guarantees):
+//  1. Every IV is rolled at random and raised to the rarity's floor.
+//  2. The inherited IVs overwrite those stats, but never below the rarity's floor: a Rare egg that is handed an 8 gets a 16.
+//  3. The rarity guarantees perfect IVs (Rare 1, Legendary 2). Perfect IVs already there, inherited or rolled, count. If
+//     more are needed they go to stats that were not inherited first, then to the lowest inherited stats. Nothing is lowered.
+export function hatchIvs(rolled, tier, inherited = {}, rand = Math.random) {
+  const t = TIERS[tier] || TIERS.common;
+  const ivs = {};
+  for (const k of STAT_KEYS) ivs[k] = Math.max(rolled[k] ?? 0, t.ivFloor);
+  for (const [k, v] of Object.entries(inherited || {})) if (k in ivs) ivs[k] = Math.max(v, t.ivFloor);
+  const want = t.perfect || 0;
+  let have = STAT_KEYS.filter((k) => ivs[k] === 31).length;
+  const free = STAT_KEYS.filter((k) => !(k in (inherited || {})) && ivs[k] !== 31);
+  const taken = STAT_KEYS.filter((k) => k in (inherited || {}) && ivs[k] !== 31).sort((a, b) => ivs[a] - ivs[b]);
+  while (have < want && (free.length || taken.length)) {
+    const k = free.length ? free.splice(Math.floor(rand() * free.length), 1)[0] : taken.shift();
+    ivs[k] = 31;
+    have++;
+  }
+  return ivs;
+}
 // Undiscovered includes babies, which can hatch but cannot breed.
 const BABIES = new Set([
   "Pichu",
@@ -339,12 +397,15 @@ export function rollTier(p, rand) {
       Math.min(0.08, 0.02 + 0.004 * badges) + LUCK_STEP.legendary * luck,
     rare = Math.min(0.2, 0.08 + 0.01 * badges) + LUCK_STEP.rare * luck,
     uncommon = Math.min(0.45, 0.25 + 0.02 * badges) + LUCK_STEP.uncommon * luck,
-    r = rand();
+    // Egg Study level 3 (luck 3) takes Common eggs away: their share is spread over the other three in proportion to
+    // their own odds (with every badge and all of Oak's study that is about 60.6% Uncommon, 28.2% Rare, 11.3% Legendary).
+    noCommon = luck >= 3,
+    r = rand() * (noCommon ? legendary + rare + uncommon : 1);
   return r < legendary
     ? "legendary"
     : r < legendary + rare
       ? "rare"
-      : r < legendary + rare + uncommon
+      : noCommon || r < legendary + rare + uncommon
         ? "uncommon"
         : "common";
 }
@@ -360,6 +421,7 @@ export function addEgg(
     tier,
     source = "reward",
     nature = null,
+    ivs = null,
     now = Date.now(),
     rand = Math.random,
     exactSpecies = false,
@@ -391,6 +453,7 @@ export function addEgg(
     doneMs: 0,
     winsDone: 0,
     ...(nature ? { nature } : {}),
+    ...(ivs && Object.keys(ivs).length ? { ivs } : {}),
   };
   state.list.push(egg);
   // Receipt counter catches every acquisition, even if an egg hatches before the next UI refresh.
@@ -514,12 +577,8 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
     species = egg.species,
     traits = randomTraits(species, randomInt);
   if (egg.nature) traits.nature = egg.nature;
-  // Better eggs: a floor under every stat, and the best ones get perfect stats.
-  const keys = Object.keys(traits.ivs);
-  for (const k of keys) traits.ivs[k] = Math.max(traits.ivs[k], t.ivFloor);
-  const open = [...keys];
-  for (let i = 0; i < (t.perfect || 0) && open.length; i++)
-    traits.ivs[open.splice(randomInt(open.length), 1)[0]] = 31;
+  // Better eggs: a floor under every stat, perfect stats for Rare and Legendary, and whatever the Day Care parents passed down.
+  traits.ivs = hatchIvs(traits.ivs, egg.tier, egg.ivs, () => randomInt(1000) / 1000);
   noteHoennHatch(p, species);
   noteBabyHatched(p, species); // Johto's Baby Pokémon Study counts it
   const chance = Math.min(1, shinyChanceFor(p, species) * t.shiny * (projectReady(p, "shinyresearch") ? 1.25 : 1));
@@ -734,6 +793,7 @@ export function collectDaycareEgg(p, index, now = Date.now()) {
     tier: e.tier,
     source: "breeding",
     nature: e.nature,
+    ivs: e.ivs,
     now,
     exactSpecies: true,
   });
@@ -803,13 +863,15 @@ export function daycareTick(p, now = Date.now()) {
       const rand = seeded(
         `${p.trainerId || p.name || ""}:daycare:${i}:${hour}:${key}`,
       );
-      if (rand() >= BREED_CHANCE_PER_HOUR) continue;
-      const parents = [x, y].filter((c) => c.species !== "Ditto"),
-        parent = parents[Math.floor(rand() * parents.length)];
+      if (rand() >= breedChance(p, i)) continue;
+      const tier = rollTier(p, rand),
+        nature = inheritedNature(x, y, rand),
+        ivs = inheritedIvs(x, y, rand);
       pair.eggs.push({
         species,
-        tier: rollTier(p, rand),
-        nature: parent?.nature || null,
+        tier,
+        nature,
+        ivs,
         madeAt: hour * HOUR,
       });
       pair.egg = pair.eggs[0];
@@ -842,7 +904,7 @@ export function daycareNextEgg(
     const rand = seeded(
       `${p.trainerId || p.name || ""}:daycare:${index}:${hour}:${key}`,
     );
-    if (rand() < BREED_CHANCE_PER_HOUR) return { at: hour * HOUR, species };
+    if (rand() < breedChance(p, index)) return { at: hour * HOUR, species };
   }
   return null;
 }

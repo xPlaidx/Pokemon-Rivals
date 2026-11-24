@@ -111,8 +111,16 @@ export const ITEMS = {
   everstone: {
     name: "Everstone",
     kind: "held",
-    weight: 0,
-    text: "Prevents the holder from evolving.",
+    weight: 0, // found through the special values in discoverItem
+    text: "Prevents the holder from evolving. Held by a Day Care parent, the egg may inherit its Nature (50% with one Everstone; always when both parents hold one and share a Nature; 50% either way when they differ).",
+  },
+  // A Gen 4 item: the battle simulator has no use for it, it is only carried. Day Care parents pass on five IVs instead of three.
+  destinyknot: {
+    name: "Destiny Knot",
+    kind: "held",
+    valuable: true,
+    weight: 0, // found through the special values in discoverItem
+    text: "Held by a Day Care parent, the egg inherits five IVs from its parents instead of three.",
   },
   hm08: {
     name: "HM08 Dive",
@@ -807,6 +815,18 @@ export const PROJECTS = [
     text: "A second pair of Day Care spaces.",
   },
   {
+    id: "beds1",
+    name: "Comfier Beds (first pair)",
+    cost: 3200,
+    level: 50,
+    dex: 120,
+    badges: 0,
+    requires: "daycare",
+    art: "daycare",
+    icon: "destinyknot",
+    text: "Fluffier pillows and softer blankets for the first Day Care pair. They get cozy faster: eggs are 50% likelier each hour (12.5% becomes 18.75%).",
+  },
+  {
     id: "incubator1",
     name: "Second incubator",
     cost: 1500,
@@ -1027,6 +1047,30 @@ export const PROJECTS = [
     icon: "rarecandy",
     text: "A third pair of Day Care spaces.",
   },
+  {
+    id: "beds2",
+    name: "Comfier Beds (second pair)",
+    cost: 4800,
+    level: 60,
+    dex: 150,
+    badges: 0,
+    requires: "daycare2",
+    art: "daycare",
+    icon: "destinyknot",
+    text: "Fluffier pillows and softer blankets for the second Day Care pair. They get cozy faster: eggs are 50% likelier each hour (12.5% becomes 18.75%).",
+  },
+  {
+    id: "beds3",
+    name: "Comfier Beds (third pair)",
+    cost: 7200,
+    level: 75,
+    dex: 200,
+    badges: 0,
+    requires: "daycare3",
+    art: "daycare",
+    icon: "destinyknot",
+    text: "Fluffier pillows and softer blankets for the third Day Care pair. They get cozy faster: eggs are 50% likelier each hour (12.5% becomes 18.75%).",
+  },
   ...HOENN_PROJECTS,
 ];
 // The projects a player can see: Johto's only once Johto is open.
@@ -1043,7 +1087,7 @@ export const PROJECT_TRACKS = [
   {
     id: "eggs",
     name: "Eggs and Day Care",
-    ids: ["daycare", "incubator1", "incubator2", "daycare2", "shinyresearch"],
+    ids: ["daycare", "beds1", "incubator1", "incubator2", "daycare2", "beds2", "beds3", "shinyresearch"],
   },
   {
     id: "gear",
@@ -1174,6 +1218,9 @@ export const PROJECT_BONUS = {
   },
   daycare: { egg: "common", items: { rarecandy: 2 } },
   daycare2: { egg: "uncommon", items: { rarecandy: 2 } },
+  beds1: {},
+  beds2: {},
+  beds3: {},
   incubator1: { egg: "common" },
   incubator2: { egg: "uncommon" },
   stones: { great: 3 },
@@ -1196,6 +1243,9 @@ export function discoverItem(p, rand, idle = false, gate = null, idleDenominator
   const ultra = projectReady(p, "ultra");
   if (projectReady(p, "abilitypill") && value === 99) id = "abilitypill";
   else if (ultra && value < 5) id = "ultra";
+  // Everstone and Destiny Knot take 1% each of finds, from the top of Potion's share, so no other item's range moves.
+  else if (value === 12) id = "everstone";
+  else if (value === 11) id = "destinyknot";
   // Six EV berries share 12% of successful finds, replacing part of Potion's
   // existing 0–24 range. No extra RNG draw or change to the find chance.
   else if (value >= 13 && value < 25) id = Object.keys(EV_BERRIES)[Math.floor((value - 13) / 2)];
@@ -1211,6 +1261,8 @@ export function discoverItem(p, rand, idle = false, gate = null, idleDenominator
     }
   }
   id ??= "potion";
+  // Not region-locked, but anything else from a region that is not open yet is not found: it turns into a Potion.
+  if (!itemAvailable(p, id) && id !== "everstone") id = "potion";
   const count = id === "ultra" ? p.ultra : p.items[id] || 0;
   const reserved = id === "ultra" ? p.idleExpedition?.ultra || 0 : 0;
   if (count + reserved >= STACK_MAX) {

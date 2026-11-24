@@ -19,6 +19,7 @@ export const itemFiles = {
   whiteherb: "white_herb",
   mentalherb: "mental_herb",
   everstone: "everstone",
+  destinyknot: "destiny_knot",
   fire_stone: "fire_stone",
   water_stone: "water_stone",
   thunder_stone: "thunder_stone",

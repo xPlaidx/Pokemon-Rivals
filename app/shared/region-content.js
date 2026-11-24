@@ -26,7 +26,6 @@ export const REGION_ITEMS = {
     "souldew",
     "whiteherb",
     "mentalherb",
-    "everstone",
   ],
   johto: [
     "hm_whirlpool", // Johto's HM, earned with the Glacier Badge
