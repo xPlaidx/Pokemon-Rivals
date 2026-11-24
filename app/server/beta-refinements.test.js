@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {Dex} from '@pkmn/sim';
 import {createRequire} from 'node:module';
 import {catalog} from '../shared/game-data.js';
+import {applyMoveSplitTo} from '../shared/move-split.js';
 import {catchChance} from '../shared/economy.js';
 import {ballMultiplier,caughtSpeciesBefore} from '../shared/balls.js';
 import {readCollectionBox,writeCollectionBox} from '../src/collection-position.js';
@@ -12,11 +13,12 @@ import {GUEST_KEY} from '../src/guest.js';
 import {ensureOakRequests,simulateOakRequests} from '../shared/oak-requests.js';
 const require=createRequire(import.meta.url);
 test('all 354 move types and categories agree with both Gen III battle engines',()=>{
+ applyMoveSplitTo(require('pokemon-showdown').Dex);
  assert.equal(Object.keys(catalog.moves).length,354);
  for(const dex of [Dex.mod('gen3'),require('pokemon-showdown').Dex.mod('gen3')])for(const m of Object.values(catalog.moves)) {
   const engine=dex.moves.get(m.id);assert.equal(m.type,engine.type,m.id);assert.equal(m.category,engine.category,m.id);
  }
- assert.equal(catalog.moves.bite.category,'Special');
+ assert.equal(catalog.moves.bite.category,'Physical');
 });
 test('capture probabilities match Emerald integer arithmetic for every species, HP, status and ball boundary',()=>{
  const sqrt=n=>{let lo=0,hi=n;while(lo<hi){const mid=Math.floor((lo+hi+1)/2);if(mid*mid<=n)lo=mid;else hi=mid-1;}return lo;};

@@ -41,5 +41,5 @@ export function MoveStats({ move }) {
 }
 
 export function MoveCategoryNote({ move }) {
-  return move.category !== "Status" ? <p className="muted move-info-note">Gen III categories follow the move’s type. {move.type} moves are {move.category.toLowerCase()}.</p> : null;
+  return move.category !== "Status" ? <p className="muted move-info-note">Each move has its own category: {move.name} is {move.category.toLowerCase()}, so it uses {move.category === "Physical" ? "Attack and Defense" : "Sp. Atk and Sp. Def"}.</p> : null;
 }

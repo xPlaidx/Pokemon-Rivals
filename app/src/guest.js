@@ -6,6 +6,7 @@ import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/tha
 import { grantUnlockGifts } from "../shared/unlock-gifts.js";
 import { buyCosmetic, equipCosmetic } from "../shared/cosmetics.js";
 import { applyEggSteps } from "../shared/egg-steps.js";
+import { grantSplitUpdate, skipSplitUpdate, markSplitSeen, retrainEVs, retrainNature } from "../shared/split-update.js";
 import { splitItemChoice, prepareDoublesItems, chooseWithItems } from "../shared/doubles-items.js";
 import { validBattleChoice } from "../shared/battle-choice.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
@@ -169,6 +170,7 @@ function toSet(c) {
 function details(p) {
   grantThanksGifts(p);
   grantUnlockGifts(p);
+  grantSplitUpdate(p);
   ensureItems(p);
   ensureOakRequests(p);
   ensureEggs(p);
@@ -292,6 +294,7 @@ export function createGuestClient(
       rewards: [],
     };
     skipThanksGifts(p);
+    skipSplitUpdate(p);
     refillSimulated(p);
     write({ version: 1, player: p, battle: null });
     return details(p);
@@ -302,6 +305,7 @@ export function createGuestClient(
     const p = refresh(data.player);
     grantThanksGifts(p);
     grantUnlockGifts(p);
+    grantSplitUpdate(p);
     let entry = null;
     let recoveryNotice = data.notice;
     function begin(kind, opponent) {
@@ -490,6 +494,8 @@ export function createGuestClient(
   "oak/release",
   "pokemon/candy",
   "thanks/seen",
+  "split/seen",
+  "pokemon/retrain",
         ].includes(path)
       ) {
         if (p.encounter || (entry && !entry.battle.ended))
@@ -537,6 +543,8 @@ export function createGuestClient(
         else if (path === "oak/release") releaseForResearch(p, body.ids); // older clients still call this route
         else if (path === "pokemon/candy") usePokemonCandy(p, body);
         else if (path === "thanks/seen") markThanksSeen(p, body.id);
+        else if (path === "split/seen") markSplitSeen(p);
+        else if (path === "pokemon/retrain") (body.kind === "nature" ? retrainNature(p, body.id, body.nature) : retrainEVs(p, body.id, body.evs));
         else if (path === "pokemon/evolution-seen")
           p.evolutionEvents = (p.evolutionEvents || []).filter(
             (event) => event.eventId !== body.eventId,

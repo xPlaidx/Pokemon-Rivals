@@ -1,3 +1,4 @@
+import { applyMoveSplitTo } from "../shared/move-split.js";
 import { RESEARCH_REWARDS } from "../shared/trainer-actions.js";
 import { experienceNeeded } from "../shared/pokemon-growth.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
@@ -23,6 +24,7 @@ import { awayIds, battleTeam, holding } from "../shared/condition.js";
 import { idleBonus, favoredTypes } from "../shared/idle-bonus.js";
 import { createGuestClient, GUEST_KEY } from "../src/guest.js";
 const online = createRequire(import.meta.url)("pokemon-showdown");
+applyMoveSplitTo(online.Dex);
 const engine = { Battle, dex: Dex.mod("gen3") };
 function player(level = 15) {
   return {

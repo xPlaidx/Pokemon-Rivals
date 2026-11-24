@@ -95,14 +95,19 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               )}
             </div>
           )}
-          <div className="card-title-row">
-            <h2>Trainer Lv. {trainerLevel(p)}</h2>
-            <span className="trainer-xp">
-              EXP {(p.trainer?.xp || 0).toLocaleString()}
-              {trainerLevel(p) < trainerLevelCap(p)
-                ? ` / ${trainerThreshold(trainerLevel(p) + 1).toLocaleString()}`
-                : ` · Trainer level cap (Lv. ${trainerLevelCap(p)})`}
+          <div className="card-title-row trainer-card-identity">
+            <span className="trainer-card-avatar" aria-label="Your trainer picture">
+              <TrainerPortrait size={52} />
             </span>
+            <div className="trainer-card-id-text">
+              <h2>Trainer Lv. {trainerLevel(p)}</h2>
+              <span className="trainer-xp">
+                EXP {(p.trainer?.xp || 0).toLocaleString()}
+                {trainerLevel(p) < trainerLevelCap(p)
+                  ? ` / ${trainerThreshold(trainerLevel(p) + 1).toLocaleString()}`
+                  : ` · Trainer level cap (Lv. ${trainerLevelCap(p)})`}
+              </span>
+            </div>
           </div>
           {badgeRegions.length > 0 && (
             <section className="trainer-badges" aria-label="Badges">

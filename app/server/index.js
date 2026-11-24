@@ -1,3 +1,4 @@
+import { applyMoveSplitTo } from "../shared/move-split.js";
 import { battleChoiceError } from "../shared/battle-choice.js";
 import compression from "compression";
 import { constants as zlibConstants } from "node:zlib";
@@ -12,6 +13,7 @@ import { grantUnlockGifts } from "../shared/unlock-gifts.js";
 import { guestSaveFromAccount } from "../shared/save-export.js";
 import { buyCosmetic, equipCosmetic } from "../shared/cosmetics.js";
 import { applyEggSteps } from "../shared/egg-steps.js";
+import { grantSplitUpdate, skipSplitUpdate, markSplitSeen, retrainEVs, retrainNature } from "../shared/split-update.js";
 import { splitItemChoice, prepareDoublesItems, chooseWithItems } from "../shared/doubles-items.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { createMessageStore } from "./messages.js";
@@ -155,6 +157,7 @@ import { configureEmailCodes, createEmailCodes } from "./email-codes.js";
 import { createSessionStore } from "./sessions.js";
 
 const { Battle, Dex } = createRequire(import.meta.url)("pokemon-showdown");
+applyMoveSplitTo(Dex);
 const dex = Dex.mod("gen3");
 const dataDir =
   process.env.RIVALS_DATA_DIR ||
@@ -293,7 +296,7 @@ function load(name) {
   p.trainerId ??= "trainer-" + p.name;
   ensureTrainer(p);
   ensureResearch(p);
-  const thanked = grantThanksGifts(p) | grantUnlockGifts(p);
+  const thanked = grantThanksGifts(p) | grantUnlockGifts(p) | grantSplitUpdate(p);
   const checkpointed = checkpointIdleChain(p);
   if (settleIdle(p, { Battle, dex }) || checkpointed || thanked) save(p);
   return p;
@@ -470,6 +473,7 @@ app.post("/api/auth", (req, res) => {
       friends: [],
     };
     skipThanksGifts(p);
+    skipSplitUpdate(p);
     let createdName = name;
     const insert = () => {
       // Trainers can pick the same name: the first keeps it plain, the next ones get a #number (Ash#4821), so
@@ -1059,6 +1063,8 @@ for (const path of [
   "oak/release",
   "pokemon/candy",
   "thanks/seen",
+  "split/seen",
+  "pokemon/retrain",
 ])
   app.post("/api/" + path, (req, res) => {
     const p = req.p;
@@ -1110,6 +1116,8 @@ for (const path of [
       else if (path === "oak/release") releaseForResearch(p, req.body.ids); // older clients still call this route
       else if (path === "pokemon/candy") usePokemonCandy(p, req.body);
       else if (path === "thanks/seen") markThanksSeen(p, req.body.id);
+      else if (path === "split/seen") markSplitSeen(p);
+      else if (path === "pokemon/retrain") (req.body.kind === "nature" ? retrainNature(p, req.body.id, req.body.nature) : retrainEVs(p, req.body.id, req.body.evs));
       else if (path === "pokemon/evolution-seen")
         p.evolutionEvents = (p.evolutionEvents || []).filter(
           (event) => event.eventId !== req.body.eventId,

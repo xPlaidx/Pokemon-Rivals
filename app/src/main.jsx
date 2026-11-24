@@ -1,3 +1,7 @@
+import RetrainPanel from "./RetrainPanel";
+import SplitPopup from "./SplitPopup";
+import { splitPopupDue } from "../shared/split-update.js";
+import TradeOffers from "./TradeOffers";
 import WalkToHatch from "./WalkToHatch";
 import StepsPrompt from "./StepsPrompt";
 import { syncSteps, stepsAsked, stepsAvailable } from "./steps";
@@ -3406,6 +3410,12 @@ function App() {
                       </div>
                     }
                   />
+                  <RetrainPanel
+                    player={p}
+                    pokemon={chosen}
+                    busy={busy}
+                    onRetrain={(body) => run(async () => setP(await api("pokemon/retrain", body)))}
+                  />
                   {transferControls(
                     (p.daycare?.pairs?.length || 0) > 0 &&
                       (inDaycare(p, chosen.id) ? (
@@ -4206,31 +4216,7 @@ function App() {
                   <div className="panel-heading">
                     <h3>Trades</h3>
                   </div>
-                  {trades
-                    .filter((t) => t.status === "open" || (t.status === "done" && !t.seen))
-                    .map((t) => (
-                      <div className="friend-row" key={t.id}>
-                        <span className="friend-name">
-                          <strong>{t.with}</strong>
-                          <small className="muted">
-                            {t.status === "done"
-                              ? "Trade complete. Tap to watch."
-                              : !t.mine
-                                ? `Offers ${t.theirs ? speciesLabel(t.theirs.species) : "a Pokémon"}`
-                                : !t.theirs
-                                  ? `Waiting for ${t.with} to choose`
-                                  : t.iConfirmed
-                                    ? `Waiting for ${t.with} to confirm`
-                                    : "Ready to confirm"}
-                          </small>
-                        </span>
-                        <span className="friend-actions">
-                          <button type="button" className="btn primary" onClick={() => openTrade(t.with)}>
-                            Open
-                          </button>
-                        </span>
-                      </div>
-                    ))}
+                  <TradeOffers trades={trades.filter((t) => t.status === "open" || (t.status === "done" && !t.seen))} onOpen={openTrade} />
                 </section>
               )}
               {page === "timeline" && <Timeline player={p} back={() => goBack(timelineBack || "home")} />}
@@ -5301,7 +5287,10 @@ function App() {
         />
       )}
       <UpdatePrompt prompt={appUpdate.prompt} onView={appUpdate.view} onLater={appUpdate.later} />
-      {p && stepsAskOpen && !whatsNewUnseen && !changedOpen && !encounterBlock && !p.encounter && !(activeBattle && !activeBattle.ended) && (
+      {p && !p.simulated && splitPopupDue(p) && !whatsNewUnseen && !changedOpen && !p.encounter && !(activeBattle && !activeBattle.ended) && (
+        <SplitPopup player={p} onClose={() => run(async () => setP(await api("split/seen", {})))} />
+      )}
+      {p && stepsAskOpen && !(p && !p.simulated && splitPopupDue(p)) && !whatsNewUnseen && !changedOpen && !encounterBlock && !p.encounter && !(activeBattle && !activeBattle.ended) && (
         <StepsPrompt trainerId={p.trainerId} onDone={() => setStepsAskOpen(false)} />
       )}
       {p && (

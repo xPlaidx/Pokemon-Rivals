@@ -34,8 +34,7 @@ export default function WalkToHatch({ player: p }) {
       <div>
         <strong>Walk to hatch</strong>
         <p className="muted small">
-          Every {STEPS_PER_HOUR.toLocaleString()} steps you walk with an egg in an incubator saves it an hour of hatching, up to{" "}
-          {DAILY_STEP_CAP.toLocaleString()} steps a day. Steps come from Apple Health, so a watch or tracker that syncs to Health counts too. Only your step count is read, and it stays on your phone.
+          Walk to make your eggs hatch faster. Every {STEPS_PER_HOUR.toLocaleString()} steps saves an hour, up to {DAILY_STEP_CAP.toLocaleString()} a day. Steps come from Apple Health.
         </p>
         {on && (
           <p className="small" role="status">

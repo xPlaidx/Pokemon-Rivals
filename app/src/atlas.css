@@ -13464,3 +13464,48 @@ html body .idle-storage-picker .box-slot:not(.empty) .idle-picker-box-fit { posi
 .storage-selection-title .sprite { flex: none; }
 .storage-selection-stats > div.nature-up dd, .storage-selection-stats > div.nature-up dt { color: #ff6b6b; }
 .storage-selection-stats > div.nature-down dd, .storage-selection-stats > div.nature-down dt { color: #6fa8ff; }
+
+/* Trainer ID: the chosen picture sits beside the level. */
+.trainer-card-identity { display: flex; align-items: center; gap: 12px; }
+.trainer-card-identity h2 { margin: 0; flex: 1; min-width: 0; }
+.trainer-card-avatar { flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 16%, var(--well)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+.trainer-card-avatar svg { width: 56px; height: 56px; image-rendering: pixelated; }
+
+/* Customize: everything stays inside the card on a phone, and the text lines up on the left. */
+.cosmetics-shop { overflow-x: hidden; box-sizing: border-box; }
+.cosmetics-shop > * { min-width: 0; }
+.cosmetics-shop h2, .cosmetics-shop p { text-align: left; }
+.cosmetics-shop .cosmetics-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 4px; }
+.cosmetics-shop .cosmetics-tabs button { min-width: 0; padding: 9px 2px; font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cosmetics-list li { grid-template-columns: 56px minmax(0, 1fr) auto; }
+.cosmetics-list li .btn { min-width: 84px; padding-inline: 12px; }
+.trainer-card-id-text { display: grid; gap: 6px; min-width: 0; flex: 1; justify-items: start; }
+.trainer-card-id-text h2 { margin: 0; }
+.trainer-card-id-text .trainer-xp { margin: 0; justify-self: start; }
+.cosmetics-shop .cosmetics-tabs button { font-size: .68rem; letter-spacing: -.01em; padding-inline: 1px; }
+.panel.catch-summary.cosmetics-shop > h2, .panel.catch-summary.cosmetics-shop > p { text-align: left !important; }
+
+/* Trade offers on the Friends page: one compact row per trade, led by the offered Pokémon's sprite. */
+.trade-offer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.trade-offer-card { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px; background: var(--well); box-shadow: inset 0 0 0 1.5px var(--line, rgba(255,255,255,.08)); }
+.trade-offer-card[data-state="action"] { box-shadow: inset 0 0 0 2px var(--accent); }
+.trade-offer-sprite { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 12px; background: var(--surface, rgba(255,255,255,.04)); }
+.trade-offer-sprite .sprite, .trade-offer-sprite img { max-width: 52px; max-height: 52px; }
+.trade-offer-unknown { font-size: 1.4rem; font-weight: 800; color: var(--muted); }
+.trade-offer-text { display: grid; gap: 2px; min-width: 0; text-align: left; }
+.trade-offer-text strong { font-size: .92rem; line-height: 1.2; overflow-wrap: anywhere; }
+.trade-offer-text small { color: var(--muted); font-size: .76rem; line-height: 1.25; overflow-wrap: anywhere; }
+.trade-offer-open { min-height: 38px; padding: 0 14px; font-size: .86rem; }
+
+/* Gen 4 move split: free retrain panel and the explainer popup. */
+.retrain-panel { display: grid; gap: 10px; margin-top: 12px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); }
+.retrain-panel header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.retrain-panel h3, .retrain-panel p { margin: 0; text-align: left; }
+.retrain-ev-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.retrain-ev-grid label { display: grid; gap: 3px; font-size: .72rem; color: var(--muted); }
+.retrain-ev-grid input { width: 100%; min-height: 40px; padding: 4px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--well); color: var(--text); font: inherit; font-size: 1rem; text-align: center; box-sizing: border-box; }
+.split-popup { max-height: calc(100dvh - 48px); overflow-y: auto; display: grid; gap: 10px; text-align: left; }
+.split-popup h2, .split-popup p { margin: 0; text-align: left; }
+.split-points { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.split-gift { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 700; }
+.split-gift span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: var(--well); }

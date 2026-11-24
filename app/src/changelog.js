@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.1", items: [
+    "Moves now pick their own stat. Until now a move was physical or special by its type; each move has its own category now (Fire Punch, Bite, Waterfall and about 50 others changed). Everything you already own gets a free retrain for two days: move a Pokémon’s EV points between stats once, and change its Nature once, from its details page. You also get 1 Nature Mint and 1 Punching Bag. Pokémon you get later, and eggs that hatch after the update, already use the new rules.",
+    "Trade offers in the Battle tab are compact rows that show the Pokémon being offered, and the Trainer ID card shows your chosen picture, with the Customize screen lined up properly."
+  ]},
   { version: "1.4.0", items: [
     "Walk to hatch now reads your steps from Apple Health, so a watch or fitness tracker that syncs to Health counts too (the phone’s own counter is the fallback). After updating you are asked once whether to turn it on, and iOS asks to allow Health access. Settings has a Walk to hatch row to turn it on or off later. Only your step count is read, and it stays on your phone.",
     "Double battles are finished: you can use the Bag in a double battle (an item takes one Pokémon’s turn while the other still acts), and double-battle trainers now switch Pokémon and use their items like Emerald’s trainers.",

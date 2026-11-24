@@ -1,3 +1,4 @@
+import { applyMoveSplitTo } from "../shared/move-split.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -11,6 +12,7 @@ import { startIdle, settleIdle, IDLE_DURATION } from "../shared/idle.js";
 import { battleEnvironment } from "../shared/battle-environment.js";
 import { regionBadges } from "../shared/region-progress.js";
 const online = createRequire(import.meta.url)("pokemon-showdown");
+applyMoveSplitTo(online.Dex);
 const player = () => ({
   name: "HoennQA", trainerId: "hoenn-qa", regionsOpen: ["johto", "hoenn"], badges: [],
   party: [{ id: "a", species: "Bulbasaur", level: 15, xp: 0 }], teamIds: ["a"],

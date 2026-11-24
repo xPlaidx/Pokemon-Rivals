@@ -1,3 +1,10 @@
+## Version 1.4.1 (243) · Beta · November 23, 2026
+
+- Moves now pick their own stat. Until now a move was physical or special by its type; each move has its own category now (Fire Punch, Bite, Waterfall and about 50 others changed). Everything you already own gets a free retrain for two days: move a Pokémon’s EV points between stats once, and change its Nature once, from its details page. You also get 1 Nature Mint and 1 Punching Bag. Pokémon you get later, and eggs that hatch after the update, already use the new rules.
+- Trade offers in the Battle tab are compact rows that show the Pokémon being offered, and the Trainer ID card shows your chosen picture, with the Customize screen lined up properly.
+
+Online accounts need the matching server update (move categories, the free retrain, the new routes).
+
 ## Version 1.4.0 (241 Beta, 242 Main) · November 23, 2026
 
 - Walk to hatch now reads your steps from Apple Health, so a watch or fitness tracker that syncs to Health counts too (the phone’s own counter is the fallback). After updating you are asked once whether to turn it on, and iOS asks to allow Health access. Settings has a Walk to hatch row to turn it on or off later. Only your step count is read, and it stays on your phone.

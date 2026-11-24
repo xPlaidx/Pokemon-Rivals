@@ -2,6 +2,7 @@ import catalog from "./data/gen3.json" with { type: "json" };
 import enhancements from "./data/gen3-enhancements.json" with { type: "json" };
 import johtoSpecies from "./data/gen3-johto.json" with { type: "json" };
 import hoennSpecies from "./data/gen3-hoenn.json" with { type: "json" };
+import moveSplit from "./data/move-split.json" with { type: "json" };
 // Kanto's own Gen II evolutions and babies are part of the game for everyone (the Johto plan: enhancements to Kanto are fine before Johto).
 Object.assign(catalog.pokemon, enhancements.pokemon);
 Object.assign(catalog.abilities, enhancements.abilities);
@@ -11,6 +12,8 @@ Object.assign(catalog.abilities, johtoSpecies.abilities);
 // Hoenn follows Johto: loaded for lookups, offered only once the player's region opens.
 Object.assign(catalog.pokemon, hoennSpecies.pokemon);
 Object.assign(catalog.abilities, hoennSpecies.abilities);
+// Gen 4 move split: each move has its own physical or special category (Gen 3 decided it by type). Only the category changes.
+for (const [id, category] of Object.entries(moveSplit.moves)) if (catalog.moves[id]) catalog.moves[id].category = category;
 export { catalog };
 // How a species name reads on screen: "Nidoran-M" becomes "Nidoran♂" (or plain "Nidoran" next to a gender icon).
 export const speciesLabel = (name, plain = false) =>

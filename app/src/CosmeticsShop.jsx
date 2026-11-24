@@ -11,7 +11,7 @@ import { formatMoney } from "../shared/money.js";
 const TABS = [
   ["pictures", "Pictures"],
   ["styles", "Styles"],
-  ["backgrounds", "Backgrounds"],
+  ["backgrounds", "Scenes"],
   ["seals", "Seals"],
 ];
 const bgUrl = (id) => `url("${import.meta.env.BASE_URL}emerald/battle/${id}.png")`;

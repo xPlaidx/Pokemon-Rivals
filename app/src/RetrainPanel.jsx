@@ -1,0 +1,89 @@
+import React, { useEffect, useState } from "react";
+import { retrainFor, EV_STAT_MAX } from "../shared/split-update.js";
+import { NATURE_NAMES, natureEffect } from "../shared/natures.js";
+import { STAT_KEYS } from "../shared/individuals.js";
+import { AppSelect } from "./ui";
+
+const LABELS = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Atk", spd: "Sp. Def", spe: "Speed" };
+const left = (ms) => {
+  const m = Math.max(0, Math.ceil(ms / 60000));
+  return m >= 1440 ? `${Math.floor(m / 1440)} d ${Math.floor((m % 1440) / 60)} h` : m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+};
+
+// The free retrain after the Gen 4 move split update: one EV redistribution and one Nature change per Pokémon, for two days.
+export default function RetrainPanel({ player, pokemon, busy, onRetrain }) {
+  const [now, setNow] = useState(Date.now());
+  const [mode, setMode] = useState(null); // "evs" | "nature"
+  const [evs, setEvs] = useState({});
+  const [nature, setNature] = useState("");
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => {
+    setMode(null);
+    setEvs({ ...(pokemon?.evs || {}) });
+    setNature("");
+  }, [pokemon?.id, pokemon?.retrain?.evs, pokemon?.retrain?.nature]);
+  const free = retrainFor(player, pokemon, now);
+  if (!free) return null;
+  const total = STAT_KEYS.reduce((n, k) => n + (pokemon.evs?.[k] || 0), 0);
+  const spent = STAT_KEYS.reduce((n, k) => n + (Number(evs[k]) || 0), 0);
+  const remaining = total - spent;
+  const valid = remaining === 0 && STAT_KEYS.every((k) => Number.isInteger(Number(evs[k])) && evs[k] >= 0 && evs[k] <= EV_STAT_MAX);
+  return (
+    <section className="panel retrain-panel" aria-label="Free retrain">
+      <header>
+        <h3>Free retrain</h3>
+        <small>Ends in {left(free.until - now)}</small>
+      </header>
+      <p className="muted small">The move split changed how some moves work. Re-spread this Pokémon’s EVs or pick a new Nature, once each, free.</p>
+      {mode === null && (
+        <div className="button-row">
+          <button type="button" className="btn secondary" disabled={busy || !free.evs || total === 0} onClick={() => setMode("evs")}>
+            {free.evs ? (total === 0 ? "No EVs to move" : "Move EVs") : "EVs retrained"}
+          </button>
+          <button type="button" className="btn secondary" disabled={busy || !free.nature} onClick={() => setMode("nature")}>
+            {free.nature ? "Change Nature" : "Nature changed"}
+          </button>
+        </div>
+      )}
+      {mode === "evs" && (
+        <div className="retrain-evs">
+          <p className="small">Total stays {total}. {remaining === 0 ? "All assigned." : remaining > 0 ? `${remaining} left to assign.` : `${-remaining} too many.`}</p>
+          <div className="retrain-ev-grid">
+            {STAT_KEYS.map((k) => (
+              <label key={k}>
+                <span>{LABELS[k]}</span>
+                <input type="number" inputMode="numeric" min="0" max={EV_STAT_MAX} value={evs[k] ?? 0} onChange={(e) => setEvs((cur) => ({ ...cur, [k]: e.target.value === "" ? 0 : Math.max(0, Math.min(EV_STAT_MAX, parseInt(e.target.value, 10) || 0)) }))} />
+              </label>
+            ))}
+          </div>
+          <div className="button-row">
+            <button type="button" className="btn ghost" disabled={busy} onClick={() => setMode(null)}>Cancel</button>
+            <button type="button" className="btn primary" disabled={busy || !valid} onClick={() => onRetrain({ kind: "evs", id: pokemon.id, evs: Object.fromEntries(STAT_KEYS.map((k) => [k, Number(evs[k]) || 0])) })}>Save EVs</button>
+          </div>
+        </div>
+      )}
+      {mode === "nature" && (
+        <div className="retrain-nature">
+          <AppSelect label="New Nature" value={nature} onChange={(e) => setNature(e.target.value)}>
+            <option value="" disabled>Choose a Nature</option>
+            {[...NATURE_NAMES].sort().map((n) => {
+              const { plus, minus } = natureEffect(n);
+              return (
+                <option key={n} value={n} disabled={(pokemon.nature || "Serious") === n}>
+                  {n} · {plus ? `+${LABELS[plus]} −${LABELS[minus]}` : "neutral"}
+                </option>
+              );
+            })}
+          </AppSelect>
+          <div className="button-row">
+            <button type="button" className="btn ghost" disabled={busy} onClick={() => setMode(null)}>Cancel</button>
+            <button type="button" className="btn primary" disabled={busy || !nature} onClick={() => onRetrain({ kind: "nature", id: pokemon.id, nature })}>Change Nature</button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
