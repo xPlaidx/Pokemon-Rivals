@@ -80,10 +80,11 @@ test("family candies respect per-stat and total caps and never change nature, IV
   const p = player(),
     c = p.party[0];
   p.pokemonCandies = { Pidgey: 100 };
-  c.evs = { hp: 254, atk: 254 };
+  c.evs = { hp: 251, atk: 251, def: 6 };
   const before = structuredClone(c);
   assert.equal(usePokemonCandy(p, { id: "a", stat: "hp" }), 1);
-  assert.equal(c.evs.hp, 255);
+  assert.equal(c.evs.hp, 252);
+  assert.throws(() => usePokemonCandy(p, { id: "a", stat: "hp" }));
   assert.equal(usePokemonCandy(p, { id: "a", stat: "def" }), 1);
   assert.throws(() => usePokemonCandy(p, { id: "a", stat: "spe" }));
   assert.equal(c.level, before.level);

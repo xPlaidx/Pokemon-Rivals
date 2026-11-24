@@ -1,3 +1,10 @@
+## Version 1.4.13 (256) · Beta · November 24, 2026
+
+- EV training now stops at 252 per stat (it could reach 255): Oak’s research candies and battle EVs both follow the new cap. Pokémon already above 252 keep what they have.
+- The Battle Tower card on the Battle tab has a new night-time look: a lit tower with flickering windows and sweeping searchlights, a glowing title, a big win-streak counter during a run and a shining gold main button.
+
+Online accounts need the matching server update (EV cap).
+
 ## Version 1.4.12 (255) · Beta · November 24, 2026
 
 - The Battle Tower now fully restores your team after every win, so each battle starts with a healthy team. Your three Pokémon stay locked in for the whole run.

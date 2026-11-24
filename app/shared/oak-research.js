@@ -87,7 +87,7 @@ export function releaseWithCandies(p, ids) {
 export function candyRoom(c, stat) {
   if (!STAT_KEYS.includes(stat)) return 0;
   const total = STAT_KEYS.reduce((n, k) => n + (c.evs?.[k] || 0), 0);
-  return Math.max(0, Math.min(255 - (c.evs?.[stat] || 0), 510 - total));
+  return Math.max(0, Math.min(252 - (c.evs?.[stat] || 0), 510 - total));
 }
 export function usePokemonCandy(p, { id, stat, quantity = 1 } = {}) {
   const c = p.party.find((x) => x.id === id);

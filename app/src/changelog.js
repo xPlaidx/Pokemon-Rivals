@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.13", items: [
+    "EV training now stops at 252 per stat (it could reach 255): Oak’s research candies and battle EVs both follow the new cap. Pokémon already above 252 keep what they have.",
+    "The Battle Tower card on the Battle tab has a new night-time look: a lit tower with flickering windows and sweeping searchlights, a glowing title, a big win-streak counter during a run and a shining gold main button."
+  ]},
   { version: "1.4.12", items: [
     "The Battle Tower now fully restores your team after every win, so each battle starts with a healthy team. Your three Pokémon stay locked in for the whole run.",
     "Battle Point shop (Tower, when it opens): Silver and Gold Bottle Caps, Nature Mint, EV Reset Band and Punching Bag. Items that cost a few Battle Points can be bought five at a time. Vitamins, EV berries, Leftovers and Choice Band stay in the Poké Mart.",

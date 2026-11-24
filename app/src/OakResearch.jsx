@@ -144,7 +144,7 @@ export function PokemonCandy({ player: p, pokemon: c, busy, blocked, onUse }) {
         <i style={{ width: `${(100 * total) / 510}%` }} />
       </div>
       <p>
-        Each candy trains up to {EVS_PER_CANDY} EVs in one stat. Maximum 255 per
+        Each candy trains up to {EVS_PER_CANDY} EVs in one stat. Maximum 252 per
         stat, 510 total.
       </p>
       <div className="candy-ev-grid" role="group" aria-label="EV stat">

@@ -65,7 +65,7 @@ export function awardEVs(p, species, ids) {
     for (const k of STAT_KEYS) {
       const amount = Math.max(
         0,
-        Math.min((yieldEV[k] ?? 0) * mult, 255 - c.evs[k], remaining),
+        Math.min((yieldEV[k] ?? 0) * mult, 252 - c.evs[k], remaining),
       );
       c.evs[k] += amount;
       remaining -= amount;

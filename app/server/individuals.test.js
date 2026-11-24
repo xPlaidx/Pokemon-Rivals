@@ -54,12 +54,12 @@ test("random individuals use only legal Emerald IVs, abilities and natures with 
   }
   assert.ok(seen.size > 1);
 });
-test("wild EV yields follow Emerald with participant-only 255 per-stat and 510 total caps", () => {
+test("wild EV yields follow Emerald with participant-only 252 per-stat and 510 total caps", () => {
   assert.equal(speciesData("Pikachu").evYield.spe, 2);
   assert.equal(speciesData("Bulbasaur").evYield.spa, 1);
   const p = {
     party: [
-      { id: "a", evs: { hp: 255, atk: 253, def: 0, spa: 0, spd: 0, spe: 0 } },
+      { id: "a", evs: { hp: 252, atk: 252, def: 4, spa: 0, spd: 0, spe: 0 } },
       { id: "b" },
     ],
   };
@@ -68,9 +68,9 @@ test("wild EV yields follow Emerald with participant-only 255 per-stat and 510 t
   assert.equal(p.party[1].evs, undefined);
   awardEVs(p, "Pikachu", ["a"]);
   assert.equal(p.party[0].evs.spe, 2);
-  const q = { party: [{ id: "x", evs: { spe: 254 } }] };
+  const q = { party: [{ id: "x", evs: { spe: 251 } }] };
   awardEVs(q, "Pikachu", ["x"]);
-  assert.equal(q.party[0].evs.spe, 255);
+  assert.equal(q.party[0].evs.spe, 252);
   for (const c of Object.values(catalog.pokemon)) {
     const sum = Object.values(c.evYield).reduce((a, b) => a + b, 0);
     assert.ok(sum >= 1 && sum <= 3);

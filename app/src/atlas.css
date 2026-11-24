@@ -13809,3 +13809,48 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 .cosmetics-shop { display: flex !important; flex-direction: column; gap: 10px; overflow: hidden !important; }
 .cosmetics-shop > * { flex: none; }
 .cosmetics-shop .cosmetics-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; display: grid; gap: 10px; align-content: start; padding-bottom: 4px; }
+
+/* Battle Frontier, take two: a night-time Tower scene with moving searchlights, a glowing title and a streak counter. */
+.frontier-card { min-height: 0; border-color: color-mix(in srgb, #ffd86b 55%, transparent);
+  background: linear-gradient(160deg, #0a1030, #1d2a5a);
+  box-shadow: 0 12px 32px #0008, 0 0 0 1px #ffd86b22, inset 0 1px 0 #ffffff2e; }
+.frontier-card::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, #0a1030f2 0%, #0a1030d9 45%, #0a103066 78%, #0a103033 100%); }
+.frontier-card .frontier-art { inset: 0; right: auto; bottom: auto; width: 100%; max-width: none; height: 100%; opacity: 1; z-index: -2; color: inherit; }
+.frontier-card .frontier-head .eyebrow { color: #ffd86b; letter-spacing: .22em; text-shadow: 0 0 10px #ffd86b88; }
+.frontier-card .frontier-head h3 { font-size: 1.7rem; font-weight: 900; letter-spacing: .01em; text-transform: uppercase;
+  background: linear-gradient(180deg, #fff 20%, #ffd86b 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 6px #000a); }
+.frontier-card .frontier-bp { background: linear-gradient(180deg, #ffe48a, #f2b53c); border: 0; color: #3a2600; box-shadow: 0 0 14px #ffd86b88, inset 0 1px 0 #fff9; font-weight: 800; }
+.frontier-card .frontier-bp b { color: #3a2600; }
+.frontier-card .frontier-stats > span { background: #0a1030b3; border: 1px solid #ffd86b38; backdrop-filter: blur(6px); }
+.frontier-card .frontier-stats small { display: inline-flex; align-items: center; gap: 4px; color: #ffd86b; font-weight: 700; letter-spacing: .04em; }
+.frontier-card .frontier-stats strong { font-size: 1.15rem; color: #fff; }
+.frontier-card .frontier-team li { background: #0a1030b3; border-color: #ffd86b38; }
+.frontier-card p.muted { color: #e1e8ff; text-shadow: 0 1px 4px #000a; }
+.frontier-card .btn.primary { position: relative; overflow: hidden; background: linear-gradient(180deg, #ffe48a, #f2a93c); color: #3a2200; border: 0; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 6px 18px #f2a93c66, inset 0 1px 0 #fffb; }
+.frontier-card .btn.primary::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, #ffffffaa, transparent); transform: skewX(-20deg); animation: ft-shine 3.6s ease-in-out infinite; }
+.frontier-card .btn.primary:disabled::after { display: none; }
+.frontier-card .btn.secondary, .frontier-card .btn.ghost { background: #0a1030b3; border-color: #ffd86b55; color: #ffe9a8; }
+.frontier-streak { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.frontier-streak b { font-size: 2.6rem; line-height: 1; font-weight: 900; color: #fff; text-shadow: 0 0 18px #ff9a3c, 0 0 4px #ffd86b; animation: ft-pulse 2.2s ease-in-out infinite; }
+.frontier-streak span { text-transform: uppercase; letter-spacing: .16em; font-size: .72rem; font-weight: 800; color: #ffd86b; }
+.frontier-run p { display: none; }
+.frontier-run .frontier-streak ~ p { display: grid; }
+.frontier-run .frontier-streak ~ p strong { display: none; }
+.frontier-card .ft-window { animation: ft-window 4s ease-in-out infinite; }
+.frontier-card .ft-stars circle { animation: ft-twinkle 2.7s ease-in-out infinite; }
+.frontier-card .ft-beacon { animation: ft-beacon 1.6s ease-in-out infinite; }
+.frontier-card .ft-beam { transform-box: fill-box; transform-origin: 50% 100%; }
+.frontier-card .ft-beam.a { animation: ft-sweep-a 6s ease-in-out infinite alternate; }
+.frontier-card .ft-beam.b { animation: ft-sweep-b 7s ease-in-out infinite alternate; }
+@keyframes ft-sweep-a { from { transform: rotate(-14deg); } to { transform: rotate(12deg); } }
+@keyframes ft-sweep-b { from { transform: rotate(14deg); } to { transform: rotate(-12deg); } }
+@keyframes ft-twinkle { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes ft-window { 0%, 100% { opacity: 1; } 45% { opacity: .35; } 60% { opacity: .9; } }
+@keyframes ft-beacon { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes ft-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes ft-shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) {
+  .frontier-card .ft-window, .frontier-card .ft-stars circle, .frontier-card .ft-beacon, .frontier-card .ft-beam, .frontier-streak b, .frontier-card .btn.primary::after { animation: none !important; }
+}
