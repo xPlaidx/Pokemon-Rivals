@@ -1,4 +1,5 @@
 import RetrainPanel from "./RetrainPanel";
+import BattleFrontier, { TowerResult } from "./BattleFrontier";
 import SplitPopup from "./SplitPopup";
 import { splitPopupDue } from "../shared/split-update.js";
 import TradeOffers from "./TradeOffers";
@@ -1758,6 +1759,7 @@ function App() {
     setBattleMenu("fight");
     if (
       (p.encounter || d.battle?.kind === "trainer") &&
+      !d.battle?.tower &&
       d.battle?.ended &&
       !d.player.encounter &&
       d.battle.winner === p.name
@@ -1801,6 +1803,10 @@ function App() {
           return;
         }
         resultShown.current = true;
+        if (activeBattle.tower) {
+          setBattleResult({ outcome: "", step: 0, tower: true });
+          return;
+        }
         const outcome =
           activeBattle.winner === p.name
             ? "You won!"
@@ -1909,7 +1915,7 @@ function App() {
       }
     } else {
       setBattle(null);
-      setPage(["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends");
+      setPage(!battle?.tower && ["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends");
       if (next) huntNext();
     }
     setBattleResult(null);
@@ -2045,6 +2051,35 @@ function App() {
         setBattleMenu("fight");
         setPage("battle");
       }, api("trainer/battle", { id }));
+    });
+  }
+  // The Battle Tower: each call opens the next battle of the streak in the same battle screen.
+  async function startTower(ids) {
+    await run(async () => {
+      await enterBattle((d) => {
+        setBattleIntro(true);
+        setGrowth(null);
+        setBattleResult(null);
+        setP(d.player);
+        setBattle(d.battle);
+        setRoomId(null);
+        setBattleMenu("fight");
+        setPage("battle");
+      }, api("tower/start", { ids }));
+    });
+  }
+  async function nextTower() {
+    await run(async () => {
+      await enterBattle((d) => {
+        setBattleIntro(true);
+        setGrowth(null);
+        setBattleResult(null);
+        setP(d.player);
+        setBattle(d.battle);
+        setRoomId(null);
+        setBattleMenu("fight");
+        setPage("battle");
+      }, api("tower/next", {}));
     });
   }
   async function runFromBanner() {
@@ -2207,7 +2242,7 @@ function App() {
       }
       setConfirm(null);
       if (huntSession.current && !huntSession.current.finished && battle?.kind === "wild") endHuntSession();
-      else setPage(["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends");
+      else setPage(!battle?.tower && ["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends");
     });
   }
   async function toggleParty(c) {
@@ -2390,6 +2425,8 @@ function App() {
         setConfirm(
           friendBattle || battle?.kind === "simulated-friend"
             ? "Forfeit this battle? Your friend will win."
+            : battle?.tower
+              ? "Retire from the Battle Tower? Your streak ends here; what you won so far still counts."
             : battle?.kind === "trainer"
               ? "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle."
               : "Leave this battle? Your current encounter will end.",
@@ -2397,7 +2434,7 @@ function App() {
       else {
         setBattle(null);
         setRoomId(null);
-        setPage(["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends");
+        setPage(!battle?.tower && ["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends");
       }
     },
   }[page];
@@ -3643,7 +3680,15 @@ function App() {
                             className="battle-post-turn"
                             aria-label="Battle progression"
                           >
-                            {battleResult.showingRewards ? (
+                            {battleResult.tower ? (
+                              <TowerResult
+                                result={activeBattle.tower?.result}
+                                trainer={battle?.trainer}
+                                busy={busy}
+                                onNext={() => { setBattleResult(null); nextTower(); }}
+                                onDone={() => { setBattle(null); setBattleResult(null); setGrowth(null); setPage("friends"); }}
+                              />
+                            ) : battleResult.showingRewards ? (
                               <>
                                 <Button
                                   variant="primary"
@@ -3788,7 +3833,7 @@ function App() {
                                 huntMode && battle?.kind === "wild" && !friendBattle
                                   ? finishBattleResult({ next: true })
                                   : setPage(
-                                      ["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends",
+                                      !battle?.tower && ["wild", "trainer"].includes(battle?.kind) ? "explore" : "friends",
                                     )
                               }
                             >
@@ -3833,8 +3878,8 @@ function App() {
                                       ["fight", "Fight", "battle"],
                                       ["bag", "Bag", "bag"],
                                       ["team", "Pokémon", "collection"],
-                                      ["run", "Run", "arrow"],
-                                    ].map(([id, label, icon]) => (
+                                      ["run", battle?.tower ? "Retire" : "Run", "arrow"],
+                                    ].filter(([id]) => !(id === "bag" && battle?.tower)).map(([id, label, icon]) => (
                                       <button
                                         key={id}
                                         className={
@@ -3853,6 +3898,8 @@ function App() {
                                               : setConfirm(
                                                 friendBattle || battle?.kind === "simulated-friend"
                                                   ? "Forfeit this battle? Your friend will win."
+                                                  : battle?.tower
+                                                    ? "Retire from the Battle Tower? Your streak ends here; what you won so far still counts."
                                                   : battle?.kind === "trainer"
                                                     ? "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle."
                                                   : battle?.kind === "wild"
@@ -4162,6 +4209,9 @@ function App() {
                     </section>
                   )}
                 </>
+              )}
+              {page === "friends" && (
+                <BattleFrontier player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id) => run(async () => setP(await api("tower/buy", { id })))} />
               )}
               {page === "friends" && p.simulated && (
                 <SimulatedFriends

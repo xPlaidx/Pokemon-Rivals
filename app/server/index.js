@@ -1,4 +1,5 @@
 import { applyMoveSplitTo } from "../shared/move-split.js";
+import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, settleTowerResult, leaveTower, buyTowerItem, TOWER_ENVIRONMENT, towerBattleView } from "../shared/battle-tower.js";
 import { battleChoiceError } from "../shared/battle-choice.js";
 import compression from "compression";
 import { constants as zlibConstants } from "node:zlib";
@@ -128,7 +129,7 @@ import {
 } from "../shared/trainer-actions.js";
 import { giveWildHeld } from "../shared/wild-held.js";
 import { valuesFor } from "../shared/pokemon-details.js";
-import { snapshot, advanceAI, banWildMoves } from "../shared/battle.js";
+import { snapshot, advanceAI, banWildMoves, useBasePP } from "../shared/battle.js";
 import express from "express";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -1132,6 +1133,7 @@ for (const path of [
 app.post("/api/items/use", (req, res) => {
   const p = req.p,
     e = battles.get(p.name);
+  if (e?.kind === "tower") return fail(res, 400, "No items in the Battle Tower.");
   try {
     rememberParticipant(e);
     useBattleItem(p, e, req.body);
@@ -1250,6 +1252,7 @@ function localView(entry) {
     ...snapshot(entry.battle),
     kind: entry.kind,
     environment: entry.environment,
+    ...(entry.kind === "tower" ? towerBattleView(entry) : {}),
     ...(entry.kind === "trainer" ? { trainer: trainerCard(entry.trainerId, entry.trainerName) } : {}),
     ...(entry.kind === "trainer" && entry.result?.moneyLost ? { moneyLost: entry.result.moneyLost } : {}),
   };
@@ -1573,6 +1576,76 @@ app.post("/api/trainer/battle", (req, res) => {
   save(p);
   res.json({ player: player(p), battle: localView(e) });
 });
+// The Battle Tower: start a streak with three of your Pokémon, fight the next battle, leave, or spend Battle Points.
+function openTowerBattle(p, current) {
+  const run = beginTowerBattle(p, !!(current && !current.battle.ended));
+  const setup = towerBattleSetup(p, run, set);
+  const b = createBattle([p.name, setup.opponentName], [setup.playerTeam, setup.next.team]);
+  useBasePP(b);
+  applyTowerState(b, run);
+  b.rivalsAI = setup.ai;
+  b.rivalsItems = [];
+  b.rivalsItemCount = 0;
+  current?.battle.destroy();
+  const e = { battle: b, kind: "tower", participants: [], environment: TOWER_ENVIRONMENT, trainer: setup.next.trainer, towerBattle: setup.next.battle, settled: false };
+  battles.set(p.name, e);
+  return e;
+}
+function towerGuard(p, res) {
+  if (occupied(p.name)) return fail(res, 409, "Finish your friend battle first.");
+  if (p.encounter) return fail(res, 409, "Finish your current encounter first.");
+  return null;
+}
+app.post("/api/tower/start", (req, res) => {
+  const p = req.p;
+  if (towerGuard(p, res)) return;
+  const current = battles.get(p.name);
+  if (current && !current.battle.ended) return fail(res, 409, "Finish your current battle first.");
+  try {
+    startTowerRun(p, req.body?.ids, randomInt(0x100000000));
+    const e = openTowerBattle(p, current);
+    save(p);
+    res.json({ player: player(p), battle: localView(e) });
+  } catch (error) {
+    leaveTower(p);
+    fail(res, 400, error.message);
+  }
+});
+app.post("/api/tower/next", (req, res) => {
+  const p = req.p;
+  if (towerGuard(p, res)) return;
+  const current = battles.get(p.name);
+  try {
+    if (!towerOf(p).run) throw Error("Start a streak first.");
+    if (current && !current.battle.ended && current.kind !== "tower") throw Error("Finish your current battle first.");
+    const e = openTowerBattle(p, current?.kind === "tower" ? current : null);
+    save(p);
+    res.json({ player: player(p), battle: localView(e) });
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
+app.post("/api/tower/leave", (req, res) => {
+  const p = req.p;
+  const current = battles.get(p.name);
+  if (current?.kind === "tower") {
+    current.battle.destroy();
+    battles.delete(p.name);
+  }
+  leaveTower(p);
+  save(p);
+  res.json(player(p));
+});
+app.post("/api/tower/buy", (req, res) => {
+  const p = req.p;
+  try {
+    buyTowerItem(p, req.body?.id);
+    save(p);
+    res.json(player(p));
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
 function validChoice(choice, doubles = false) {
   return validBattleChoice(choice, doubles);
 }
@@ -1599,6 +1672,7 @@ app.post("/api/move", (req, res) => {
   syncConditionFromBattle(p, e);
   settleWildResult(p, e, randomInt);
   settleTrainerResult(p, e, randomInt);
+  settleTowerResult(p, e);
   save(p);
   res.json({ battle: localView(e), player: player(p) });
 });
@@ -1673,6 +1747,7 @@ app.post("/api/catch", (req, res) => {
 app.post("/api/flee", (req, res) => {
   const p = req.p;
   forfeitTrainer(p, battles.get(p.name));
+  if (battles.get(p.name)?.kind === "tower") leaveTower(p); // leaving a Tower battle ends the streak
   if (p.encounter) breakChain(p);
   p.encounter = null;
   battles.get(p.name)?.battle.destroy();

@@ -497,7 +497,7 @@ export default function BattleStage({
           />
           <Health
             mon={shown.self}
-            experience={experienceBefore?.find((c) => c.id === shown.self?.id)}
+            experience={shown.tower ? undefined : experienceBefore?.find((c) => c.id === shown.self?.id)}
             updated={experienceAfter?.find((c) => c.id === shown.self?.id)}
             growthReady={growthReady}
           />

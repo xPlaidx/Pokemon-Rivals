@@ -126,7 +126,8 @@ import { runTestTool, lockSimulatedRegions } from "../shared/test-tools.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
 import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs } from "../shared/eggs.js";
 import { day, refresh, gain, catchChance } from "../shared/economy.js";
-import { snapshot, advanceAI, banWildMoves } from "../shared/battle.js";
+import { snapshot, advanceAI, banWildMoves, useBasePP } from "../shared/battle.js";
+import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, settleTowerResult, leaveTower, buyTowerItem, TOWER_ENVIRONMENT, towerBattleView } from "../shared/battle-tower.js";
 export const GUEST_KEY = "rivals.guest.v1";
 export const SIMULATED_KEY = "rivals.simulated.v1";
 const dex = Dex.mod("gen3");
@@ -212,6 +213,7 @@ function view(e) {
         ...snapshot(e.battle),
         kind: e.kind,
         environment: e.environment,
+        ...(e.kind === "tower" ? towerBattleView(e) : {}),
         ...(e.kind === "trainer" ? { trainer: trainerCard(e.trainerId, e.trainerName) } : {}),
         ...(e.kind === "trainer" && e.result?.moneyLost ? { moneyLost: e.result.moneyLost } : {}),
       }
@@ -552,6 +554,7 @@ export function createGuestClient(
         else useRareCandy(p, body.id, body.item, body.quantity, body.stat);
         result = details(p);
       } else if (path === "items/use") {
+        if (entry?.kind === "tower") throw Error("No items in the Battle Tower.");
         rememberParticipant(entry);
         useBattleItem(p, entry, body);
         rememberParticipant(entry);
@@ -681,6 +684,41 @@ export function createGuestClient(
         rememberParticipant(entry);
         syncConditionFromBattle(p, entry);
         result = { player: details(p), battle: view(entry) };
+      } else if (path === "tower/start" || path === "tower/next") {
+        if (p.encounter) throw Error("Finish your current encounter first.");
+        if (entry && !entry.battle.ended && entry.kind !== "tower") throw Error("Finish your current battle first.");
+        if (path === "tower/start") {
+          if (entry && !entry.battle.ended) throw Error("Finish your current battle first.");
+          startTowerRun(p, body?.ids, randomInt(0x100000000));
+        } else if (!towerOf(p).run) throw Error("Start a streak first.");
+        try {
+          const run = beginTowerBattle(p, !!(entry && entry.kind === "tower" && !entry.battle.ended));
+          const setup = towerBattleSetup(p, run, toSet);
+          const b = new Battle({ formatid: "gen3customgame" });
+          b.setPlayer("p1", { name: p.name, team: setup.playerTeam });
+          b.setPlayer("p2", { name: setup.opponentName, team: setup.next.team });
+          useBasePP(b);
+          applyTowerState(b, run);
+          b.rivalsAI = setup.ai;
+          b.rivalsItems = [];
+          b.rivalsItemCount = 0;
+          entry?.battle.destroy();
+          entry = { kind: "tower", battle: b, participants: [], environment: TOWER_ENVIRONMENT, trainer: setup.next.trainer, towerBattle: setup.next.battle, settled: false };
+        } catch (error) {
+          if (path === "tower/start") leaveTower(p);
+          throw error;
+        }
+        result = { player: details(p), battle: view(entry) };
+      } else if (path === "tower/leave") {
+        if (entry?.kind === "tower") {
+          entry.battle.destroy();
+          entry = null;
+        }
+        leaveTower(p);
+        result = details(p);
+      } else if (path === "tower/buy") {
+        buyTowerItem(p, body?.id);
+        result = details(p);
       } else if (path === "simulated/trade" && simulated && p.simulated) {
         if (p.encounter || (entry && !entry.battle.ended)) throw Error("Finish your current battle first.");
         const block = tradeBlock(p, body.mon);
@@ -743,6 +781,7 @@ export function createGuestClient(
         syncConditionFromBattle(p, entry);
         settleWildResult(p, entry, randomInt);
         settleTrainerResult(p, entry, randomInt);
+        settleTowerResult(p, entry);
         result = { player: details(p), battle: view(entry) };
       } else if (path === "catch") {
         if (
@@ -825,6 +864,7 @@ export function createGuestClient(
         };
       } else if (path === "flee") {
         forfeitTrainer(p, entry);
+        if (entry?.kind === "tower") leaveTower(p); // leaving a Tower battle ends the streak
         if (entry?.kind === "simulated-friend" && !entry.battle.ended)
           recordFriendActivity(p, { kind: "battle", friend: entry.battle.p2.name, won: false });
         if (p.encounter) breakChain(p);

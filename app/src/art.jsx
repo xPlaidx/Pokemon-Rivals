@@ -133,6 +133,7 @@ export const iconPaths = {
   backup: "M12 4v11 M7 10l5 5 5-5 M4 20h16",
   palette: "M12 3a9 9 0 1 0 0 18c1.6 0 2.2-1 1.6-2.1-.6-1.1 0-2.1 1.4-2.1H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z M7.5 11.5h.01 M10 7.5h.01 M14.5 7.5h.01",
   chat: "M4 5h16v11H9l-5 4z M8 9h8 M8 12h5",
+  mail: "M3 6h18v12H3z M3.5 7l8.5 6.5L20.5 7",
   down: "m6 9 6 6 6-6",
   exit: "M9 4H4v16h5 M10 12h11 M16 7l5 5-5 5",
   shiny:

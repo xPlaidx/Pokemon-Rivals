@@ -1,3 +1,11 @@
+## Version 1.4.3 (245) · Beta · November 24, 2026
+
+- The Battle Tower opens for Kanto Champions: a Battle Frontier card on the Battle tab, above Friends. Pick three of your Pokémon (different species and items, all Lv. 50) and win battles in a row, 7 to a round. No Bag items, and your team keeps its HP and PP between battles until a round is finished. The Frontier Brain, Anabel, is the 35th and 70th opponent (Silver and Gold Symbols).
+- Battle Points: 1 for each win, 4 for finishing a round and 10 for beating Anabel, up to 60 a day. The BP shop sells Silver and Gold Bottle Caps, Nature Mints, Punching Bags, Leftovers and Choice Band, with weekly limits. Each day’s first run is free; more cost 2 tickets.
+- The Friends card on the Battle tab has the Add button and a mail icon for Messages and groups in its header, with a green dot for unread messages.
+
+Online accounts need the matching server update (Tower routes).
+
 ## Version 1.4.2 (244) · Beta · November 23, 2026
 
 - Silver and Gold Bottle Caps and Nature Mints are no longer sold in the Poké Mart. They will return as Battle Point purchases when the Battle Tower opens. Any you already own still work.

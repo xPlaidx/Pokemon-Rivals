@@ -129,10 +129,13 @@ function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose, 
 export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade, onMessage, onMessages, groupUnread = 0, unread = [] }) {
   const [name, setName] = useState("");
   const [open, setOpen] = useState("");
+  const [adding, setAdding] = useState(false);
   const { friends, incoming, outgoing, loaded = true } = data;
   const selected = friends.find((f) => f.name === open);
   const unreadFor = name => unread.find(r => r.friend === name)?.count || 0;
   const tip = useTip("friends", { ready: loaded });
+  const messageCount = groupUnread + unread.reduce((n, r) => n + (r.count || 0), 0);
+  const showAdd = adding || (loaded && friends.length === 0);
   return (
     <section className="panel friends-panel">
       <TipPopup
@@ -149,9 +152,18 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
           <InfoButton onClick={tip.show} label="How friends and battles work" />
         </div>
         <span className="status-chip">{friends.length}</span>
+        {onMessages && (
+          <button type="button" className="friends-mail" onClick={onMessages} aria-label={messageCount > 0 ? `Messages and groups, ${messageCount} unread` : "Messages and groups"}>
+            <Icon name="mail" size={20} />
+            {messageCount > 0 && <span className="friends-mail-dot" aria-hidden="true" />}
+          </button>
+        )}
+        {(friends.length > 0 || !loaded) && (
+          <button type="button" className="btn secondary friends-add-button" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+            {adding ? "Close" : "+ Add"}
+          </button>
+        )}
       </div>
-
-      {onMessages && <button type="button" className="btn secondary friends-messages-open" onClick={onMessages}>Messages & groups{groupUnread > 0 ? ` · ${groupUnread} unread` : ""}</button>}
 
       {friends.length ? (
         <div className="friend-list">
@@ -244,8 +256,8 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
         </div>
       )}
 
-      <details className="friends-add" open={loaded && friends.length === 0}>
-        <summary>Add a friend</summary>
+      {showAdd && (
+      <div className="friends-add">
         {myName && (
           <div className="my-friend-name">
             <span>
@@ -285,7 +297,8 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
             </span>
           </label>
         </form>
-      </details>
+      </div>
+      )}
 
       {selected && (
         <FriendCard
