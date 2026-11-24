@@ -78,7 +78,7 @@ import ItemsNavigation from "./ItemsNavigation";
 import SimulatedFriends from "./SimulatedFriends";
 import { syncAppNotifications, takePendingScreen } from "./app-notifications";
 import { registerPush, unregisterPush, sendTestPush } from "./push";
-import { EggsPanel, DayCare, DayCareButton, EggBadge, HatchPopup, SpecialEggPopup, EggRules, SoldPopup } from "./Eggs";
+import { EggsPanel, DayCare, DayCareButton, StepsChip, EggBadge, HatchPopup, SpecialEggPopup, EggRules, SoldPopup } from "./Eggs";
 import {
   ITEMS,
   battleUsable,
@@ -2873,6 +2873,7 @@ function App() {
                   <header className="subpage-heading">
                     <BackButton label={backLabel("Back to Home")} onClick={pageBack} />
                     <h1 className="page-title">Eggs</h1>
+                    <StepsChip player={p} />
                     <DayCareButton player={p} onOpen={() => setPage("daycare")} />
                   </header>
                   <EggsPanel

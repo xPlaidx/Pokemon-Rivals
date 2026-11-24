@@ -9,6 +9,8 @@ import { BREED_CHANCE_PER_HOUR, DAYCARE_EGG_CAPACITY, daycareEggs, TIERS, eggLab
 import { daycareIds } from "../shared/daycare.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { EggMoveMark } from "./MoveManager";
+import { stepsAvailable, stepsEnabled } from "./steps";
+import { DAILY_STEP_CAP } from "../shared/egg-steps.js";
 
 // Each rarity has its own colour, body and spots.
 const visualTier = egg => egg.special ? "special" : egg.tier;
@@ -241,6 +243,18 @@ export function EggRules() {
   );
 }
 // The Day Care button for the Eggs page header: the Day Care Lady and, when an egg is waiting, a dot.
+// A small counter in the Eggs header: the steps walked today that count toward hatching (shown when Walk to hatch is on).
+export function StepsChip({ player: p }) {
+  if (!stepsAvailable() || !stepsEnabled()) return null;
+  const steps = p.eggs?.steps || {};
+  const today = steps.day === new Date().toISOString().slice(0, 10) ? steps.today || 0 : 0;
+  return (
+    <span className="steps-chip" role="status" aria-label={`${today.toLocaleString()} steps today count toward hatching, up to ${DAILY_STEP_CAP.toLocaleString()}`} title={`Up to ${DAILY_STEP_CAP.toLocaleString()} steps a day count toward hatching`}>
+      <Icon name="steps" size={14} />
+      {today.toLocaleString()}
+    </span>
+  );
+}
 export function DayCareButton({ player: p, onOpen }) {
   const pairs = p.daycare?.pairs || [],
     ready = pairs.reduce((total, pair) => total + daycareEggs(pair).length, 0);

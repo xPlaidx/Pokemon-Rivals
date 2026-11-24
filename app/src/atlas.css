@@ -13744,3 +13744,18 @@ html body .tower-setup .idle-storage-picker .box-slot > small { font-size: .62re
   .detail-header-track.is-tracked, .region-card-enter, .battle-setup-pick.picked .battle-setup-order, .johto-now, .move-new-tag,
   .new-item-badge, .tab-badge, .exchange-new-badge, .reward-bubble, .egg-badge-count, .friend-unread, .area-actions > .btn:active
 ) svg[aria-hidden="true"] { color: inherit; }
+
+/* Collection quick card: the whole card opens the Pokémon's details; the party button sits in its title row. */
+.storage-selection.is-openable { cursor: pointer; }
+.storage-selection.is-openable:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.storage-selection .storage-selection-title { display: flex; align-items: center; gap: 10px; }
+.storage-selection .storage-selection-title > strong { flex: 1 1 auto; min-width: 0; text-align: left; }
+.storage-selection .storage-party-button { flex: none; min-height: 36px; padding: 0 14px; font-size: .82rem; white-space: nowrap; }
+
+/* Messages looks exactly like Add (same pill button), with the unread dot on its corner. */
+html body .friends-panel .friends-messages-button { position: relative; display: inline-flex; align-items: center; gap: 6px; width: auto; height: auto; min-height: 36px; padding: 0 12px; border-radius: 999px; }
+.friends-panel .friends-messages-button .friends-mail-dot { top: 3px; right: 5px; }
+
+/* Eggs header: today's counted steps, small, beside the Day Care button. */
+.steps-chip { display: inline-flex; align-items: center; gap: 5px; flex: none; margin-left: auto; padding: 4px 10px; border-radius: 999px; background: var(--well); color: var(--text); font-size: .78rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.steps-chip + .daycare-chip { margin-left: 8px; }

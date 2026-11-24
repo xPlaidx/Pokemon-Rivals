@@ -395,9 +395,21 @@ export default function StorageBoard({
 
       {chosen && !releasing && !gathering && (
         <section
-          className="storage-selection"
-          aria-label="Selected Pokémon"
-          role="status"
+          className="storage-selection is-openable"
+          aria-label={`${chosen.nickname || chosen.species}, open details`}
+          role="button"
+          tabIndex={0}
+          onClick={(e) => {
+            // The page clears the selection when a blank area is tapped; this card is not blank, it opens the details.
+            e.stopPropagation();
+            if (!busy) onOpen(chosen);
+          }}
+          onKeyDown={(e) => {
+            if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) {
+              e.preventDefault();
+              if (!busy) onOpen(chosen);
+            }
+          }}
         >
           {chosen ? (
             <>
@@ -406,6 +418,22 @@ export default function StorageBoard({
                 <strong>
                   {chosen.nickname || chosen.species} · Lv. {chosen.level}
                 </strong>
+                <button
+                  type="button"
+                  className="btn secondary storage-party-button"
+                  disabled={
+                    busy ||
+                    (p.teamIds.includes(chosen.id)
+                      ? p.teamIds.length <= 1
+                      : p.teamIds.length >= 6)
+                  }
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    transfer(chosen, p.teamIds.includes(chosen.id) ? "box" : "party");
+                  }}
+                >
+                  {p.teamIds.includes(chosen.id) ? "Move to box" : "+ Party"}
+                </button>
               </div>
               <ul className="storage-selection-facts" aria-label="Details">
                 {(chosen.types || []).map((t) => <li key={t} className={`type ${t.toLowerCase()}`}>{t}</li>)}
@@ -426,34 +454,6 @@ export default function StorageBoard({
                   ))}
                 </dl>
               )}
-              <div className="inline-actions">
-                <button
-                  className="btn secondary"
-                  disabled={
-                    busy ||
-                    (p.teamIds.includes(chosen.id)
-                      ? p.teamIds.length <= 1
-                      : p.teamIds.length >= 6)
-                  }
-                  onClick={() =>
-                    transfer(
-                      chosen,
-                      p.teamIds.includes(chosen.id) ? "box" : "party",
-                    )
-                  }
-                >
-                  {p.teamIds.includes(chosen.id)
-                    ? "Move to box"
-                    : "Add to party"}
-                </button>
-                <button
-                  className="btn primary"
-                  disabled={busy}
-                  onClick={() => onOpen(chosen)}
-                >
-                  View details
-                </button>
-              </div>
             </>
           ) : null}
         </section>

@@ -2,6 +2,11 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.10", items: [
+    "The quick card under the Collection box is simpler: tap anywhere on it to open the Pokémon’s details, and the party button is now a small “+ Party” in its title row (it says “Move to box” for a Pokémon already in your party).",
+    "The Messages button on the Friends card looks the same as the Add button.",
+    "The Eggs screen header has a small step counter showing the steps counted toward hatching today (on the iPhone app when Walk to hatch is on)."
+  ]},
   { version: "1.4.9", items: [
     "Fixed checkmarks and icons on colored controls that were hard to see when a Symbol tint is chosen: the tint no longer paints a pale icon on a pale accent. This covers the selection checks in pickers, buttons, active tabs, reward bubbles and badges."
   ]},

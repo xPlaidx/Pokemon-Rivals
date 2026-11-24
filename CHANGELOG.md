@@ -1,3 +1,9 @@
+## Version 1.4.10 (253) · Beta · November 24, 2026
+
+- The quick card under the Collection box is simpler: tap anywhere on it to open the Pokémon’s details, and the party button is now a small “+ Party” in its title row (it says “Move to box” for a Pokémon already in your party).
+- The Messages button on the Friends card looks the same as the Add button.
+- The Eggs screen header has a small step counter showing the steps counted toward hatching today (on the iPhone app when Walk to hatch is on).
+
 ## Version 1.4.9 (251) · Beta · November 24, 2026
 
 - Fixed checkmarks and icons on colored controls that were hard to see when a Symbol tint is chosen: the tint no longer paints a pale icon on a pale accent. This covers the selection checks in pickers, buttons, active tabs, reward bubbles and badges.
