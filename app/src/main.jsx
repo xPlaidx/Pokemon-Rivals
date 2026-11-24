@@ -876,7 +876,7 @@ function App() {
       {
         thanksId: gift.id,
         title: gift.title,
-        details: [gift.text, `+${gift.tickets} Tickets`, `+${gift.research.toLocaleString("en-US")} Research points`],
+        details: [gift.text, gift.tickets > 0 && `+${gift.tickets} Tickets`, gift.research > 0 && `+${gift.research.toLocaleString("en-US")} Research points`].filter(Boolean),
         groups: { xp: [], capped: [], items: Object.entries(gift.items).map(([id, amount]) => ({ id, name: ITEMS[id]?.name || id, amount })) },
         sprites: null,
       },

@@ -13,6 +13,14 @@ export const THANKS_GIFTS = [
     tickets: 5, // may take you above your ticket capacity; the daily refill never removes them
     research: 1000,
   },
+  {
+    id: "tower-passes-2026-11",
+    title: "For that whiny bitch Scott",
+    text: "Three free Battle Tower runs, on the house. Each run after the free one of the day costs 2 tickets, so here are 6.",
+    items: {},
+    tickets: 6,
+    research: 0,
+  },
 ];
 // Gives every gift this save has not had yet. Returns true when something was given (the save needs writing).
 export function grantThanksGifts(p, now = Date.now()) {

@@ -1,3 +1,4 @@
+import { daycareIds } from "../shared/daycare.js";
 import {
   experienceNeeded,
   experienceProgress,
@@ -71,9 +72,11 @@ export function rewardDetails(
 }
 export function battleRewardGroups(before, after, finisherId = null) {
   const xp = [];
+  // Pokémon at the Day Care earn EXP over time, not from battles, so they never belong in a battle or hunt summary.
+  const boarded = new Set([...daycareIds(before), ...daycareIds(after)]);
   for (const mon of after.party || []) {
     const old = before.party?.find((c) => c.id === mon.id);
-    if (!old) continue;
+    if (!old || boarded.has(mon.id)) continue;
     const progress =
       mon.species === old.species
         ? mon.xp

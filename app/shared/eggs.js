@@ -577,7 +577,13 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
 // that can breed (a male and a female of one species, or a Ditto with anything else) has a
 // chance each real hour of making an egg. Up to three wait per pair until collected.
 export const TRAIN_EXP_PER_HOUR = 0.08; // of the EXP the next level needs
+export const TRAIN_MAX_LEVELS = 10; // levels a Pokémon can earn in one Day Care stay
 const TRAIN_CATCHUP_HOURS = 72;
+// The highest level Day Care training can take this Pokémon to: the normal level cap, or 10 levels above where it started.
+const trainCeiling = (p, c) => {
+  c.daycareFrom ??= c.level;
+  return Math.min(100, capForMon(p, c), c.daycareFrom + TRAIN_MAX_LEVELS);
+};
 const breedable = (c) =>
   c && !groupsOf(c.species).includes("NO_EGGS_DISCOVERED");
 export const daycarePairs = (p) =>
@@ -698,6 +704,8 @@ export function depositDaycare(p, id, index, now = Date.now(), side = null) {
   if (why) throw Error(why);
   settleTraining(p, now);
   pair[slot] = id;
+  c.daycareFrom = c.level;
+  c.daycareXpFraction = 0;
   p.teamIds = p.teamIds.filter((x) => x !== id);
   pair.last = now;
   pair.expAt = now;
@@ -710,6 +718,8 @@ export function withdrawDaycare(p, id, now = Date.now()) {
   settleTraining(p, now);
   if (pair.a === id) pair.a = null;
   else pair.b = null;
+  const left = ownedIn(p, id);
+  if (left) delete left.daycareFrom;
   pair.last = now;
   // Back into the party if there is room, otherwise into the box.
   if (!p.gymRun?.active && p.teamIds.length < 6) p.teamIds.push(id);
@@ -750,7 +760,8 @@ function settleTraining(p, now) {
       // every few seconds must earn the same training as one offline check.
       let remaining = hours;
       let fraction = Math.max(0, Math.min(1, c.daycareXpFraction || 0));
-      while (remaining > 1e-10 && c.level < Math.min(100, capForMon(p, c))) {
+      const ceiling = trainCeiling(p, c);
+      while (remaining > 1e-10 && c.level < ceiling) {
         const needed = experienceNeeded(c), rate = needed * TRAIN_EXP_PER_HOUR;
         const toLevel = Math.max(0, needed - c.xp - fraction);
         const step = Math.min(remaining, toLevel / rate);
@@ -761,7 +772,7 @@ function settleTraining(p, now) {
         remaining -= step;
         if (step === 0 && whole === 0) break;
       }
-      c.daycareXpFraction = c.level >= capForMon(p, c) || c.level >= 100 ? 0 : fraction;
+      c.daycareXpFraction = c.level >= ceiling ? 0 : fraction;
     }
     pair.expAt = now;
   }

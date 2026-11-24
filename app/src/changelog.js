@@ -2,6 +2,11 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.18", items: [
+    "Day Care training now stops 10 levels above where a stay began (the normal level caps still apply). Taking a Pokémon out and putting it back starts a new stay.",
+    "Pokémon at the Day Care no longer show up in the EXP list of battle and hunt summaries (a Ditto at the Day Care kept appearing with +1 EXP).",
+    "A gift for everyone: 6 tickets, enough for three extra Battle Tower runs. It shows once as a pop-up the first time you open the app after updating."
+  ]},
   { version: "1.4.17", items: [
     "Going to the previous or next Pokémon on a details page now follows your Collection sort and filter, like it already did for Favorites and search: Shiny pages only through your shiny Pokémon, and Species pages through your party first and then your boxed Pokémon A to Z."
   ]},

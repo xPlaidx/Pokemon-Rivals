@@ -15,6 +15,7 @@ import {
   caughtLegendaryEggSpecies,
   tierOfSpecies,
   depositDaycare,
+  withdrawDaycare,
   daycareTick,
   HOUR,
   TRAIN_EXP_PER_HOUR,
@@ -181,6 +182,25 @@ test("Day Care earns equal XP with frequent checks and offline catch-up, retains
   assert.equal(long.party[1].level, cap.party[1].level);
   assert.equal(long.party[1].xp, cap.party[1].xp);
   assert.equal(TRAIN_EXP_PER_HOUR, 0.08);
+});
+test("Day Care training stops 10 levels above where a stay began, and a new stay starts fresh", () => {
+  const p = player();
+  p.simulated = true;
+  p.party[1] = mon("b", "Pidgey");
+  const start = p.party[1].level;
+  depositDaycare(p, "b", 0, 1000000);
+  daycareTick(p, 1000000 + 72 * HOUR);
+  daycareTick(p, 1000000 + 144 * HOUR);
+  daycareTick(p, 1000000 + 216 * HOUR);
+  assert.ok(p.party[1].level <= start + 10);
+  assert.equal(p.party[1].level, Math.min(start + 10, p.party[1].level));
+  const gained = p.party[1].level - start;
+  daycareTick(p, 1000000 + 500 * HOUR);
+  assert.equal(p.party[1].level, start + gained);
+  withdrawDaycare(p, "b", 1000000 + 500 * HOUR);
+  assert.equal(p.party[1].daycareFrom, undefined);
+  depositDaycare(p, "b", 0, 1000000 + 501 * HOUR);
+  assert.equal(p.party[1].daycareFrom, p.party[1].level);
 });
 test("Guest Oak research and candy use survive reload with no account API", async () => {
   const { store } = setup(),

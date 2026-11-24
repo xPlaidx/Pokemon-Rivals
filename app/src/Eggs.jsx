@@ -290,7 +290,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
       tip={dayTip}
       title="How the Day Care works"
       points={[
-        "Leave Pokémon here and they train while you are away.",
+        "Leave Pokémon here and they train while you are away (up to 10 levels per stay).",
         `Put a male in the Male slot and a female in the Female slot. A male and a female of one species, or a Ditto (in either slot) with anything else, can make an egg. About a ${BREED_CHANCE_PER_HOUR * 100}% chance every real hour.`,
         `Up to ${DAYCARE_EGG_CAPACITY} eggs can wait per pair, with no cooldown. Collect them here, then hatch them from the Eggs page.`,
       ]}
@@ -340,7 +340,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
               {waiting.length
                 ? `${waiting.length} / ${DAYCARE_EGG_CAPACITY} eggs waiting.${waiting.length === DAYCARE_EGG_CAPACITY ? " Collect to make room for more." : species ? " They can keep making eggs." : " Ready to collect."}`
                 : !x && !y
-                  ? "Leave Pokémon here and they train while you are away."
+                  ? "Leave Pokémon here and they train while you are away (up to 10 levels per stay)."
                   : species
                       ? `They can make a ${baseOf(species)} egg. About a ${BREED_CHANCE_PER_HOUR * 100}% chance every real hour.`
                       : x && y

@@ -14,12 +14,14 @@ test("the Thanks for playing gift is 2 of each EV berry, 5 tickets and 1,000 res
   assert.equal(grantThanksGifts(p, 1000), true);
   assert.equal(p.items.pomegberry, 3);
   for (const id of Object.keys(EV_BERRIES).filter((id) => id !== "pomegberry")) assert.equal(p.items[id], 2);
-  assert.equal(p.tickets, 9);
+  assert.equal(p.tickets, 15); // 4 + 5 (Thanks) + 6 (the Battle Tower runs gift)
   assert.equal(p.research, 1010);
   assert.equal(pendingThanks(p).id, gift.id);
   assert.equal(grantThanksGifts(p, 2000), false); // never twice
-  assert.equal(p.tickets, 9);
+  assert.equal(p.tickets, 15);
   markThanksSeen(p, gift.id);
+  assert.equal(pendingThanks(p).id, "tower-passes-2026-11");
+  markThanksSeen(p, "tower-passes-2026-11");
   assert.equal(pendingThanks(p), null);
   assert.throws(() => markThanksSeen(p, "nope"), /Unknown/);
 });
@@ -28,7 +30,7 @@ test("the tickets may go above capacity and the daily refill keeps them", async 
   const p = player({ tickets: 10, day: new Date(Date.now() - 86400000).toISOString().slice(0, 10) });
   grantThanksGifts(p);
   refresh(p);
-  assert.ok(p.tickets >= 15);
+  assert.ok(p.tickets >= 21);
 });
 test("simulated test accounts are skipped", () => {
   const p = player({ simulated: true });
@@ -46,7 +48,9 @@ test("an existing Guest save gets the gift when the app opens, shows it, and mar
   const c = createGuestClient(store);
   const view = c.start("Bulbasaur");
   assert.equal(pendingThanks(view)?.id, THANKS_GIFTS[0].id);
-  const seen = c.api("thanks/seen", { id: THANKS_GIFTS[0].id });
+  const first = c.api("thanks/seen", { id: THANKS_GIFTS[0].id });
+  assert.equal(pendingThanks(first)?.id, THANKS_GIFTS[1].id);
+  const seen = c.api("thanks/seen", { id: THANKS_GIFTS[1].id });
   assert.equal(pendingThanks(seen), null);
   const saved = JSON.parse(raw).player;
   assert.equal(saved.items.pomegberry, 2);
