@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.8", items: [
+    "The Battle Tower is closed for now while it is being tested. The Battle Frontier card, its Seals and the Battle Point shop are hidden, and the server refuses new runs. Bottle Caps and Nature Mints will be sold again when the Tower opens.",
+    "Checkmarks and small badges on the accent color are easier to read in every theme, palette and tint: the selection check in the idle expedition picker, the expedition list radio, Oak’s research check, the reward count bubble and the New badge."
+  ]},
   { version: "1.4.7", items: [
     "Correction to 1.4.6: the Collection page picks up a Pokémon as soon as you drag it, like before, with no need to hold. Scrolling over Pokémon works in the pickers instead (idle expeditions, the Battle Tower team picker, Oak’s research and the Day Care), where a finger on a Pokémon now scrolls the page and a tap still chooses it."
   ]},

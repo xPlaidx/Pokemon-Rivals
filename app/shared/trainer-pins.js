@@ -60,7 +60,7 @@ const level = (n) => ({
   earned: (p) => trainerLevel(p) >= n,
   progress: (p) => `${Math.min(trainerLevel(p), n)} / ${n}`,
 });
-const tower = (id, name, text, earned, progress, tone) => ({ id, name, group: "Battle Tower", tone, icon: "battle", text, earned, progress, visible: (p) => !!p?.tower || regionChampion(p, "kanto") });
+const tower = (id, name, text, earned, progress, tone) => ({ id, name, group: "Battle Tower", tone, icon: "battle", text, earned, progress, visible: (p) => !!p?.simulated || !!p?.tower });
 
 export const PINS = [
   champion("kanto", "Kanto"),

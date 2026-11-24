@@ -28,6 +28,21 @@ const entry = (p, won, run = towerOf(p).run) => {
   return { kind: "tower", battle: b, settled: false };
 };
 
+test("while the Tower is locked only the simulator can use it", () => {
+  delete process.env.RIVALS_TOWER_LIVE;
+  try {
+    assert.equal(towerOpen(champion()), false);
+    assert.match(towerEntryProblem(champion(), ["a", "b", "c"]), /not open yet/);
+    assert.throws(() => startTowerRun(champion(), ["a", "b", "c"], 1), /not open yet/);
+    assert.throws(() => buyTowerItem(champion({ tower: { bp: 500, symbols: {}, run: null } }), "naturemint"), /not open yet/);
+    const sim = champion({ simulated: true });
+    assert.equal(towerOpen(sim), true);
+    assert.equal(towerEntryProblem(sim, ["a", "b", "c"]), null);
+  } finally {
+    process.env.RIVALS_TOWER_LIVE = "1";
+  }
+});
+
 test("the Tower opens for a Kanto Champion", () => {
   assert.equal(towerOpen({ trainerBattles: { rival: { done: [] } } }), false);
   assert.equal(towerOpen(champion()), true);
@@ -146,7 +161,7 @@ test("the BP shop sells Bottle Caps, Mints and held items with weekly limits", (
   assert.throws(() => buyTowerItem(p, "goldbottlecap"), /this week/);
   assert.throws(() => buyTowerItem(champion({ tower: { bp: 1, symbols: {}, run: null } }), "bottlecap"), /Battle Points/);
   assert.throws(() => buyTowerItem(p, "rarecandy"), /not for sale/);
-  assert.throws(() => buyTowerItem({ ...champion(), trainerBattles: {} }, "leftovers"), /Kanto Champion/);
+  assert.throws(() => buyTowerItem({ ...champion(), trainerBattles: {} }, "leftovers"), /not open yet/);
 });
 
 import { createGuestClient, GUEST_KEY } from "../src/guest.js";

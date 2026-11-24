@@ -8409,7 +8409,7 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
 :root .reward-bubble,
 :root .rewards-tiles li strong.reward-bubble,
 :root .battle-reward-groups li strong.reward-bubble {
-  color: #1a1523;
+  color: var(--ink);
 }
 
 /* Notification overflow pill */
@@ -8455,7 +8455,7 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
 }
 
 /* Text inside accent-filled pills is dark everywhere, matching the reward bubbles */
-:root .exchange-new-badge { color: #1a1523; }
+:root .exchange-new-badge { color: var(--ink); }
 
 /* Every progress bar (Oak's Lab, idle cards, wallet, journal): a track lighter
    than the card in dark themes and darker in light themes, so empty reads clearly */
@@ -10938,7 +10938,7 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .ix-mon .type-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
 .ix-mon.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
 .ix-fit { font-style: normal; font-size: 0.66rem; font-weight: 800; color: var(--accent); }
-.ix-check { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #101810; }
+.ix-check { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--ink); }
 
 /* First-time tips */
 .section-title-row { display: flex; align-items: center; gap: 10px; }
@@ -10988,7 +10988,7 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .ix-row-name small { color: var(--muted); }
 .ix-row .type-list { display: flex; gap: 4px; flex: none; }
 .ix-row .type { font-size: 0.66rem; padding: 2px 7px; }
-.ix-radio { width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--line); color: #101810; }
+.ix-radio { width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--line); color: var(--ink); }
 .ix-row.on .ix-radio { background: var(--accent); border-color: var(--accent); }
 .idle-modal .panel-heading .info-button { margin-left: 8px; margin-right: auto; flex: none; }
 .idle-modal > .btn.primary, .idle-modal .btn.primary { width: 100%; }
@@ -11010,7 +11010,7 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .ix-mon .type { font-size: 0.6rem; padding: 1px 6px; }
 .ix-mon.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
 .ix-mon .ix-fit { position: absolute; top: 5px; left: 6px; font-size: 0.58rem; margin: 0; }
-.ix-check { position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #101810; }
+.ix-check { position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--ink); }
 .ix-none { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 16px 0; }
 .ix-pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 2px 0 8px; color: var(--muted); font-size: 0.85rem; }
 .ix-pager button { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--well); color: var(--text); display: grid; place-items: center; padding: 0; }
@@ -13734,3 +13734,5 @@ html body .tower-setup .idle-storage-picker .box-slot > small { font-size: .62re
    The Collection page itself keeps picking a Pokémon up by dragging. */
 .storage-board:is(.idle-storage-picker, .oak-research-storage, .picker-board) .box-slot:not(.empty),
 .storage-board:is(.idle-storage-picker, .oak-research-storage, .picker-board) .box-slot { touch-action: pan-y; }
+/* Selection checkmarks sit on the accent color, so they use the matching ink color (readable in every theme, palette and tint) and a firmer stroke. */
+.ix-check svg, .oak-research-check svg { stroke-width: 2.6; }

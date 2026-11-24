@@ -41,7 +41,11 @@ export function towerOf(p) {
   p.tower ??= { bp: 0, best: 0, symbols: {}, run: null };
   return p.tower;
 }
-export const towerOpen = (p) => !!p?.simulated || regionChampion(p, "kanto");
+// The Tower is switched off for everyone except the simulator while it is being tested. Turn it on for all accounts by setting
+// TOWER_LIVE to true (the server also reads RIVALS_TOWER_LIVE=1, which the tests use), and it then opens for a Kanto Champion.
+export const TOWER_LIVE = false;
+const towerLive = () => TOWER_LIVE || (typeof process !== "undefined" && process.env?.RIVALS_TOWER_LIVE === "1");
+export const towerOpen = (p) => !!p?.simulated || (towerLive() && regionChampion(p, "kanto"));
 export const towerRound = (wins) => Math.floor(wins / BATTLES_PER_ROUND) + 1;
 export const towerFreeToday = (p, now = Date.now()) => !p?.simulated && towerOf(p).free?.day !== day(now);
 export const bpLeftToday = (p, now = Date.now()) => {
@@ -171,7 +175,7 @@ export function towerOpponent(run, battle) {
 
 // --- who can enter and running a streak -----------------------------------------------------------------------------
 export function towerEntryProblem(p, ids, now = Date.now()) {
-  if (!towerOpen(p)) return "The Battle Tower opens when you become Kanto Champion.";
+  if (!towerOpen(p)) return towerLive() ? "The Battle Tower opens when you become Kanto Champion." : "The Battle Tower is not open yet.";
   const t = towerOf(p);
   if (t.run) return "You already have a streak going.";
   if (p.encounter) return "Finish your current encounter first.";
@@ -318,7 +322,7 @@ export function buyTowerItem(p, id, now = Date.now()) {
   const e = TOWER_SHOP[id];
   if (!e) throw Error("That is not for sale.");
   const t = towerOf(p);
-  if (!towerOpen(p)) throw Error("The Battle Tower opens when you become Kanto Champion.");
+  if (!towerOpen(p)) throw Error("The Battle Tower is not open yet.");
   if ((t.bp || 0) < e.bp) throw Error(`You need ${e.bp} Battle Points.`);
   if (shopLeft(p, id, now) < 1) throw Error("You have bought all you can of that this week.");
   p.items ??= {};
