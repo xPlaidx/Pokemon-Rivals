@@ -1,3 +1,4 @@
+import BattleItemTargets from "./BattleItemTargets";
 import RetrainPanel from "./RetrainPanel";
 import BattleFrontier, { TowerResult } from "./BattleFrontier";
 import SplitPopup from "./SplitPopup";
@@ -83,6 +84,7 @@ import { EggsPanel, DayCare, DayCareButton, StepsChip, EggBadge, HatchPopup, Spe
 import {
   ITEMS,
   battleUsable,
+  BATTLE_RESTORE,
   PROJECTS,
   projectReady,
   projectAvailable,
@@ -1716,7 +1718,8 @@ function App() {
     : [];
   const isBall = (id) => ["basic", "great", "ultra", "master"].includes(id) || ITEMS[id]?.kind === "ball";
   const allowedShortcuts = battleItems.filter(
-    ([id]) => isBall(id) || battleUsable(id),
+    // (Revives and Ethers need a choice of Pokémon or move, so they are not one-tap shortcuts.)
+    ([id]) => isBall(id) || (battleUsable(id) && !BATTLE_RESTORE[id]),
   );
   const shortcuts = [
     allowedShortcuts.find(([id]) => id === prefs.catchShortcut) ||
@@ -1785,14 +1788,14 @@ function App() {
     setBattleBagItem(null);
     setBattleMenu(menu);
   }
-  async function useBattleItem(item, id) {
+  async function useBattleItem(item, id, move) {
     await run(async () => {
       if (friendBattle) {
-        const r = await api(`rooms/${roomId}/item`, { item, id });
+        const r = await api(`rooms/${roomId}/item`, { item, id, move });
         setRooms((prev) => prev.map((x) => (x.id === r.room.id ? r.room : x)));
         setP(r.player);
         setBattleMenu("fight");
-      } else applyBattleUpdate(await api("items/use", { item, id }));
+      } else applyBattleUpdate(await api("items/use", { item, id, move }));
     });
   }
   useEffect(() => {
@@ -3959,46 +3962,18 @@ function App() {
                                   </div>
                                 ) : battleMenu === "bag" ? (
                                   battleBagItem ? (
-                                    <div className="move-grid battle-item-recipients">
-                                      <p role="status">
-                                        Use {ITEMS[battleBagItem].name} on which
-                                        Pokémon?
-                                      </p>
-                                      {activeBattle.party?.map((c) => (
-                                        <Button
-                                          key={c.id || c.species}
-                                          variant="secondary"
-                                          disabled={
-                                            busy ||
-                                            presenting ||
-                                            c.fainted ||
-                                            !c.id
-                                          }
-                                          onClick={() => {
-                                            const item = battleBagItem;
-                                            setBattleBagItem(null);
-                                            useBattleItem(item, c.id);
-                                          }}
-                                        >
-                                          <Sprite
-                                            species={c.species}
-                                            size={32}
-                                          />
-                                          <span>
-                                            {c.species}
-                                            <small>
-                                              {c.hp}/{c.maxhp} HP
-                                            </small>
-                                          </span>
-                                        </Button>
-                                      ))}
-                                      <Button
-                                        variant="ghost"
-                                        onClick={() => setBattleBagItem(null)}
-                                      >
-                                        Back to Bag
-                                      </Button>
-                                    </div>
+                                    <BattleItemTargets
+                                      key={battleBagItem}
+                                      item={battleBagItem}
+                                      party={activeBattle.party}
+                                      disabled={busy || presenting}
+                                      onBack={() => setBattleBagItem(null)}
+                                      onPick={(id, move) => {
+                                        const item = battleBagItem;
+                                        setBattleBagItem(null);
+                                        useBattleItem(item, id, move);
+                                      }}
+                                    />
                                   ) : (
                                     <div className="move-grid">
                                       {!friendBattle &&

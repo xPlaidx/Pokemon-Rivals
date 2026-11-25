@@ -197,6 +197,8 @@ export function snapshot(b, side = "p1") {
       maxhp: mon.maxhp,
       fainted: mon.fainted,
       active: mon.isActive,
+      // Their PP, for choosing which move an Ether goes on (this is your own side only).
+      moves: mon.moveSlots.map((m) => ({ id: m.id, name: m.move, pp: m.pp, maxpp: m.maxpp })),
     })),
     events: b.log
       .flatMap((line, id) => {

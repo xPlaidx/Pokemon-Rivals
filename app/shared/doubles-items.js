@@ -1,6 +1,6 @@
 // Using a Bag item in a double battle spends that Pokémon's turn while the other one still acts. The choice string carries it
-// as "item <item id> <Pokémon id>" in the slot that used it, e.g. "item hyperpotion m3, move 1 2".
-import { ITEMS, prepareBattleItem, battleUsable } from "./items.js";
+// as "item <item id> <Pokémon id> [move id]" in the slot that used it, e.g. "item hyperpotion m3, move 1 2".
+import { ITEMS, prepareBattleItem, battleUsable, BATTLE_RESTORE } from "./items.js";
 import { recordItemUse } from "./item-usage.js";
 import { adjustFriendship } from "./friendship.js";
 
@@ -8,9 +8,9 @@ import { adjustFriendship } from "./friendship.js";
 export function splitItemChoice(choice) {
   const items = [];
   const engine = String(choice).split(",").map((part, slot) => {
-    const m = part.trim().match(/^item (\S+) (\S+)$/);
+    const m = part.trim().match(/^item (\S+) (\S+)(?: (\S+))?$/);
     if (!m) return part.trim();
-    items.push({ slot, item: m[1], id: m[2] });
+    items.push({ slot, item: m[1], id: m[2], ...(m[3] ? { move: m[3] } : {}) });
     return "pass";
   });
   return { engine: engine.join(", "), items };
@@ -25,7 +25,9 @@ export function prepareDoublesItems(p, b, sideId, items) {
     counts[it.item] = (counts[it.item] || 0) + 1;
     if ((p.items?.[it.item] || 0) < counts[it.item]) throw Error("You do not own that item.");
   }
-  const applies = items.map((it) => prepareBattleItem(p, b, sideId, { item: it.item, id: it.id }));
+  const revived = items.filter((it) => BATTLE_RESTORE[it.item]?.revive).map((it) => it.id);
+  if (new Set(revived).size < revived.length) throw Error("One Revive is enough for that Pokémon.");
+  const applies = items.map((it) => prepareBattleItem(p, b, sideId, { item: it.item, id: it.id, move: it.move }));
   return () => {
     items.forEach((it, i) => {
       p.items[it.item]--;
@@ -45,18 +47,24 @@ export function prepareDoublesItems(p, b, sideId, items) {
 export function chooseWithItems(b, sideId, choice, items, { commit = true } = {}) {
   const side = b[sideId];
   if (!items.length) return commit ? b.choose(sideId, choice) : side.choose(choice);
-  const slots = new Set(items.map((i) => i.slot));
+  const slots = [...new Set(items.map((i) => i.slot))];
   const parts = String(choice).split(",").map((s) => s.trim());
-  for (let m = 1; m <= 4; m++)
-    for (const fill of [`move ${m} 1`, `move ${m}`]) {
-      side.clearChoice?.();
-      if (side.choose(parts.map((part, i) => (slots.has(i) ? fill : part)).join(", "))) {
-        for (const slot of slots) side.choice.actions[slot] = { choice: "pass" };
-        side.choice.cantUndo = true;
-        if (commit && b.allChoicesDone()) b.commitChoices();
-        return true;
-      }
+  // Each item slot needs a move of its own that the engine takes (one may be out of PP, or need a target while the other
+  // does not), so every combination is tried.
+  const fills = [];
+  for (let m = 1; m <= 4; m++) fills.push(`move ${m} 1`, `move ${m}`);
+  let tries = [[]];
+  for (const slot of slots) tries = tries.flatMap((t) => fills.map((f) => [...t, [slot, f]]));
+  for (const attempt of tries) {
+    const filled = new Map(attempt);
+    side.clearChoice?.();
+    if (side.choose(parts.map((part, i) => filled.get(i) ?? part).join(", "))) {
+      for (const slot of slots) side.choice.actions[slot] = { choice: "pass" };
+      side.choice.cantUndo = true;
+      if (commit && b.allChoicesDone()) b.commitChoices();
+      return true;
     }
+  }
   side.clearChoice?.();
   return false;
 }

@@ -11,7 +11,7 @@ import {
 } from "./pokemon-growth.js";
 import { trainerLevel } from "./trainer-progress.js";
 import { capForMon } from "./region-progress.js";
-import { advanceAI } from "./battle.js";
+import { advanceAI, useBasePP } from "./battle.js";
 import { badgeCount, badgeCountIn, BADGES } from "./trainer-progress.js";
 import { milestoneReached, MILESTONES } from "./milestones.js";
 import { grantRewards, creditOverflow } from "./rewards.js";
@@ -1536,8 +1536,50 @@ const berryActions = {
   sitrusberry: { heal: 30 },
   lumberry: { cure: true },
 };
+// Revives and PP restorers work in battle too, with the same effects as from the Bag outside it. `one`: the player picks
+// which move.
+export const BATTLE_RESTORE = {
+  revive: { revive: 0.5 },
+  maxrevive: { revive: 1 },
+  revivalherb: { revive: 1 },
+  ether: { pp: 10, one: true },
+  maxether: { pp: "all", one: true },
+  elixir: { pp: 10 },
+  maxelixir: { pp: "all" },
+};
 export function battleUsable(id) {
-  return ITEMS[id]?.kind === "battle" || Object.hasOwn(berryActions, id);
+  return ITEMS[id]?.kind === "battle" || Object.hasOwn(berryActions, id) || Object.hasOwn(BATTLE_RESTORE, id);
+}
+// Brings back a fainted Pokémon on the bench, or refills move PP.
+function prepareRestore(p, b, side, item, rule, mon, body) {
+  if (rule.revive) {
+    if (!mon.fainted && mon.hp > 0) throw Error("That Pokémon has not fainted.");
+    if (mon.position < side.active.length) throw Error("A Revive only works on a Pokémon waiting on your bench.");
+    return () => {
+      b.add("message", `${p.name} used ${item.name}!`);
+      mon.fainted = false;
+      mon.faintQueued = false;
+      mon.subFainted = false;
+      mon.status = "";
+      mon.hp = Math.max(1, Math.ceil(mon.maxhp * rule.revive));
+      side.pokemonLeft++;
+      b.add("message", `${mon.name} was revived!`);
+    };
+  }
+  if (mon.fainted || mon.hp <= 0) throw Error("That Pokémon has fainted. Use a Revive.");
+  const slots = [...new Set([...mon.baseMoveSlots, ...mon.moveSlots])];
+  const chosen = rule.one ? slots.filter((s) => s.id === body.move) : slots;
+  if (!chosen.length) throw Error("Choose a move.");
+  const refill = (s) => (rule.pp === "all" ? s.maxpp : Math.min(s.maxpp, s.pp + rule.pp));
+  if (!chosen.some((s) => refill(s) > s.pp)) throw Error("Its moves are already full.");
+  return () => {
+    b.add("message", `${p.name} used ${item.name}!`);
+    for (const s of chosen) {
+      s.pp = refill(s);
+      if (s.pp > 0 && s.disabledSource === "") s.disabled = false;
+    }
+    b.add("message", rule.one ? `${mon.name}'s ${chosen[0].move} PP was restored.` : `${mon.name}'s PP was restored.`);
+  };
 }
 export function prepareBattleItem(p, b, sideId, body) {
   ensureItems(p);
@@ -1554,9 +1596,14 @@ export function prepareBattleItem(p, b, sideId, body) {
   const mon = side.pokemon.find((c) =>
     body.id ? c.set.rivalsId === body.id : c.isActive,
   );
-  if (!mon || mon.fainted || mon.hp <= 0)
+  const rule = BATTLE_RESTORE[body.item];
+  if (!mon || (!rule && (mon.fainted || mon.hp <= 0)))
     throw Error("Choose a conscious party Pokémon.");
   if (!(p.items[body.item] > 0)) throw Error("You do not own that item.");
+  if (rule) {
+    useBasePP(b);
+    return prepareRestore(p, b, side, item, rule, mon, body);
+  }
   const { heal, cure, boost, crit, mist } = berryActions[body.item] || item;
   const cures =
     cure === true

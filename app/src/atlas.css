@@ -13945,5 +13945,11 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 .doubles-hud, .doubles-hud.ally { width: 44%; }
 .doubles-hud.foe.slot1 { left: 6%; top: 2%; }
 .doubles-hud.foe.slot0 { left: 1%; top: 22%; }
-.doubles-hud.ally.slot0 { right: 3%; top: auto; bottom: 21%; }
-.doubles-hud.ally.slot1 { right: -2%; bottom: 1%; }
+.doubles-hud.ally.slot0 { right: -2.5%; top: auto; bottom: 21%; }
+.doubles-hud.ally.slot1 { right: -7.5%; bottom: 1%; }
+
+/* -/+ quantity controls: hold a button to keep counting, tap the number to type it. */
+.hold-button { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+:root .qty-value { all: unset; display: inline-flex; align-items: center; justify-content: center; min-width: 34px; min-height: 36px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; touch-action: manipulation; }
+:root .qty-value:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+:root input.qty-input { width: 5ch; min-width: 0; min-height: 36px; height: 36px; margin: 0; padding: 0 2px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; border-radius: 8px; }

@@ -2,6 +2,12 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.28", items: [
+    "Revives and Ethers now work in battle from the Bag: Revive, Max Revive, Revival Herb, Ether, Max Ether, Elixir and Max Elixir. A Revive works on a fainted Pokémon waiting on your bench, and an Ether lets you pick the move. The Battle Tower still allows no items.",
+    "Faster quantity buttons: hold + or − to keep counting, or tap the number to type the amount you want. This works in the Poké Mart, Rare Candy and idle expedition pickers and EV retraining.",
+    "Fixed a double battle turn that could be refused when both of your Pokémon used a Bag item.",
+    "Double battles: your two HP boxes sit a little further to the right."
+  ]},
   { version: "1.4.27", items: [
     "Double battle HP boxes are bigger and sit closer together, with a small pointer on the outer side of each box instead of a shadow underneath.",
     "Your side’s double battle boxes now have rounded corners like the opponents’.",

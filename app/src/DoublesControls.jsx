@@ -1,6 +1,7 @@
 // The command panel for a double battle: pick an action for each of your two Pokémon in turn, then send both at once.
 import React, { useEffect, useMemo, useState } from "react";
-import { ITEMS, battleUsable } from "../shared/items.js";
+import { ITEMS, battleUsable, BATTLE_RESTORE } from "../shared/items.js";
+import BattleItemTargets from "./BattleItemTargets";
 import { Icon, Sprite } from "./art";
 import MoveButton from "./MoveButton";
 import SwitchRow from "./SwitchRow";
@@ -120,7 +121,7 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
   } else if (mode === "bag") {
     // The same Bag as a single battle: an icon, the name and how many you have.
     title = null;
-    const usable = Object.entries(ITEMS).filter(([id]) => battleUsable(id) && (items[id] || 0) > 0);
+    const usable = Object.entries(ITEMS).filter(([id]) => battleUsable(id) && (items[id] || 0) - picks.filter((p) => p.startsWith(`item ${id} `)).length > 0);
     body = (
       <div className="move-grid">
         {usable.length === 0 && <p className="muted">You have no items you can use in battle.</p>}
@@ -138,19 +139,16 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
   } else if (mode === "bagtarget") {
     title = null;
     body = (
-      <div className="move-grid battle-item-recipients">
-        <p role="status">Use {ITEMS[bagItem]?.name} on which Pokémon?</p>
-        {(battle.party || []).map((c) => (
-          <button key={c.id || c.species} type="button" className="btn secondary" disabled={disabled || c.fainted || !c.id} onClick={() => advance(`item ${bagItem} ${c.id}`)}>
-            <Sprite species={c.species} size={32} />
-            <span>
-              {c.species}
-              <small>{c.hp}/{c.maxhp} HP</small>
-            </span>
-          </button>
-        ))}
-        <button type="button" className="btn ghost" onClick={() => setMode("bag")}>Back to Bag</button>
-      </div>
+      <BattleItemTargets
+        key={bagItem}
+        item={bagItem}
+        party={battle.party || []}
+        activeCount={slots}
+        taken={new Set(picks.map((p) => p.split(" ")).filter((p) => p[0] === "item" && BATTLE_RESTORE[p[1]]?.revive).map((p) => p[2]))}
+        disabled={disabled}
+        onBack={() => setMode("bag")}
+        onPick={(id, move) => advance(`item ${bagItem} ${id}${move ? ` ${move}` : ""}`)}
+      />
     );
   } else if (ally) {
     title = `Aim ${pending?.move} at your own ${ally.label}?`;

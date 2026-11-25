@@ -14,6 +14,7 @@ import { formatMoney } from "../shared/money.js";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { Icon } from "./art";
 import { ItemIcon } from "./item-art";
+import { HoldButton, QuantityValue } from "./quantity";
 
 const BALLS = [
   ["basic", "Poké Ball"],
@@ -28,29 +29,27 @@ function Stepper({ name, value, max, onChange, busy }) {
       role="group"
       aria-label={`${name} quantity`}
     >
-      <button
+      <HoldButton
         className="icon-button"
-        type="button"
         aria-label={`Decrease ${name} quantity`}
         disabled={busy || value <= 1}
-        onClick={() => onChange(value - 1)}
+        onStep={() => onChange(value - 1)}
       >
         <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
           <path d="M2 6h8" />
         </svg>
-      </button>
-      <output aria-label={`${name} quantity`}>×{value}</output>
-      <button
+      </HoldButton>
+      <QuantityValue label={`${name} quantity`} prefix="×" value={value} max={max} disabled={busy} onChange={onChange} />
+      <HoldButton
         className="icon-button"
-        type="button"
         aria-label={`Increase ${name} quantity`}
         disabled={busy || value >= max}
-        onClick={() => onChange(value + 1)}
+        onStep={() => onChange(value + 1)}
       >
         <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
           <path d="M2 6h8M6 2v8" />
         </svg>
-      </button>
+      </HoldButton>
     </div>
   );
 }

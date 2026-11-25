@@ -10,6 +10,7 @@ import {
   researchReleaseRate,
   EVS_PER_CANDY,
 } from "../shared/oak-research.js";
+import { HoldButton, QuantityValue } from "./quantity";
 
 export function OakResearch({ player: p, busy, onRelease }) {
   const rate = researchReleaseRate(p);
@@ -184,25 +185,23 @@ export function PokemonCandy({ player: p, pokemon: c, busy, blocked, onUse }) {
           role="group"
           aria-label="Candy quantity"
         >
-          <button
-            type="button"
+          <HoldButton
             className="icon-button"
             aria-label="Decrease candy quantity"
             disabled={busy || amount <= 1}
-            onClick={() => setQuantity(Math.max(1, Math.min(amount, max) - 1))}
+            onStep={() => setQuantity(Math.max(1, Math.min(amount, max) - 1))}
           >
             −
-          </button>
-          <output aria-label="Candy quantity">×{amount}</output>
-          <button
-            type="button"
+          </HoldButton>
+          <QuantityValue label="Candy quantity" prefix="×" value={amount} max={max} disabled={busy} onChange={setQuantity} />
+          <HoldButton
             className="icon-button"
             aria-label="Increase candy quantity"
             disabled={busy || amount >= max}
-            onClick={() => setQuantity(amount + 1)}
+            onStep={() => setQuantity(amount + 1)}
           >
             +
-          </button>
+          </HoldButton>
         </div>
       </div>
       <button

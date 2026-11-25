@@ -48,6 +48,7 @@ const FILTER_KIND = {
 };
 import { HYPER_TRAIN_LEVEL } from "../shared/items.js";
 import { NATURE_NAMES, natureEffect } from "../shared/natures.js";
+import { HoldButton, QuantityValue } from "./quantity";
 const STAT_NAMES = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Attack", spd: "Sp. Defense", spe: "Speed" };
 const STAT_IDS = Object.keys(STAT_NAMES);
 export default function ItemsBag({
@@ -309,29 +310,27 @@ export default function ItemsBag({
           role="group"
           aria-label="Rare Candy quantity"
         >
-          <button
+          <HoldButton
             className="icon-button"
-            type="button"
             aria-label="Decrease Rare Candy quantity"
             disabled={busy || quantity <= 1}
-            onClick={() => setQuantity(quantity - 1)}
+            onStep={() => setQuantity(quantity - 1)}
           >
             −
-          </button>
-          <output aria-label="Rare Candy quantity">×{quantity}</output>
-          <button
+          </HoldButton>
+          <QuantityValue label="Rare Candy quantity" prefix="×" value={quantity} max={candyMax} disabled={busy} onChange={setQuantity} onOverMax={() => capLimited && setCapAlert(true)} />
+          <HoldButton
             className="icon-button"
-            type="button"
             aria-label="Increase Rare Candy quantity"
             disabled={busy || (quantity >= candyMax && !capLimited)}
-            onClick={() =>
+            onStep={() =>
               quantity >= candyMax
                 ? setCapAlert(true)
                 : setQuantity(quantity + 1)
             }
           >
             +
-          </button>
+          </HoldButton>
         </div>
       )}
       <p>

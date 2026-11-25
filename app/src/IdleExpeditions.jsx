@@ -36,6 +36,7 @@ function hpTone(hp, maxhp) {
 import { idleBonus, MATCH, IDLE_PARTY_MAX } from "../shared/idle-bonus.js";
 import { speciesData, speciesLabel } from "../shared/game-data.js";
 import { InfoButton, TipPopup, useTip } from "./Tips";
+import { HoldButton, QuantityValue } from "./quantity";
 // Plain-language "what does sending these Pokémon do here".
 function ExpeditionBonus({ bonus, place, count }) {
   const lines = [];
@@ -477,9 +478,9 @@ export default function IdleExpeditions({
                             <small className="ix-left" data-low={have - value <= 0}>{have - value} left in bag</small>
                           </span>
                           <div className="ix-stepper">
-                            <button type="button" aria-label={`Fewer ${label}s`} disabled={value <= 0} onClick={() => set(value - 1)}>−</button>
-                            <output>{value}</output>
-                            <button type="button" aria-label={`More ${label}s`} disabled={value >= Math.min(have, room)} onClick={() => set(value + 1)}>+</button>
+                            <HoldButton aria-label={`Fewer ${label}s`} disabled={value <= 0} onStep={() => set(value - 1)}>−</HoldButton>
+                            <QuantityValue label={`${label}s to bring`} value={value} min={0} max={Math.min(have, room)} onChange={set} />
+                            <HoldButton aria-label={`More ${label}s`} disabled={value >= Math.min(have, room)} onStep={() => set(value + 1)}>+</HoldButton>
                           </div>
                         </div>
                       );

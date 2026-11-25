@@ -1,3 +1,10 @@
+## Version 1.4.28 (276) · Beta · November 25, 2026
+
+- Revives and Ethers now work in battle from the Bag: Revive, Max Revive, Revival Herb, Ether, Max Ether, Elixir and Max Elixir. A Revive works on a fainted Pokémon waiting on your bench, and an Ether lets you pick the move. The Battle Tower still allows no items.
+- Faster quantity buttons: hold + or − to keep counting, or tap the number to type the amount you want. This works in the Poké Mart, Rare Candy and idle expedition pickers and EV retraining.
+- Fixed a double battle turn that could be refused when both of your Pokémon used a Bag item.
+- Double battles: your two HP boxes sit a little further to the right.
+
 ## Version 1.4.27 (275) · Beta · November 24, 2026
 
 - Double battle HP boxes are bigger and sit closer together, with a small pointer on the outer side of each box instead of a shadow underneath.
