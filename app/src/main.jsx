@@ -1,4 +1,5 @@
 import BattleItemTargets from "./BattleItemTargets";
+import { nextBattleSerial, FIRST_SERIAL } from "./battle-serial";
 import RetrainPanel from "./RetrainPanel";
 import BattleFrontier, { TowerResult } from "./BattleFrontier";
 import SplitPopup from "./SplitPopup";
@@ -787,6 +788,9 @@ function App() {
     if (page !== "home") setHomeEdit(false);
   }, [page]);
   const activeBattle = currentRoom?.battle || battle;
+  // Part of the battle screen's key, so a screen is never carried over to another battle.
+  const battleSerial = useRef(FIRST_SERIAL);
+  battleSerial.current = nextBattleSerial(battleSerial.current, activeBattle);
   const appUpdate = useAppUpdate({ hold: changedOpen || (page === "battle" && !!activeBattle && !activeBattle.ended) });
   // While an encounter or battle is in progress the Battle tab is that battle.
   const battleInProgress =
@@ -2073,6 +2077,8 @@ function App() {
   async function startTower(ids) {
     await run(async () => {
       await enterBattle((d) => {
+        // A new screen for each battle: the old one would skip this battle's first events as already played.
+        setWildBattleSequence((sequence) => sequence + 1);
         setBattleIntro(true);
         setGrowth(null);
         setBattleResult(null);
@@ -2087,6 +2093,8 @@ function App() {
   async function nextTower() {
     await run(async () => {
       await enterBattle((d) => {
+        // A new screen for each battle: the old one would skip this battle's first events as already played.
+        setWildBattleSequence((sequence) => sequence + 1);
         setBattleIntro(true);
         setGrowth(null);
         setBattleResult(null);
@@ -3668,7 +3676,7 @@ function App() {
                     <div className="battle-layout">
                       {activeBattle.format === "doubles" ? (
                         <DoublesStage
-                          key={currentRoom?.id || `doubles-${wildBattleSequence}`}
+                          key={`${currentRoom?.id || `doubles-${wildBattleSequence}`}:${battleSerial.current.serial}`}
                           battle={activeBattle}
                           playIntro={battleIntro}
                           onIntroStarted={() => setBattleIntro(false)}
@@ -3676,7 +3684,7 @@ function App() {
                         />
                       ) : (
                       <BattleStage
-                        key={wildBattleSequence}
+                        key={`${wildBattleSequence}:${battleSerial.current.serial}`}
                         battle={activeBattle}
                         playIntro={battleIntro}
                         skipInitialSelfEntry={huntMode && battle?.kind === "wild" && !friendBattle}

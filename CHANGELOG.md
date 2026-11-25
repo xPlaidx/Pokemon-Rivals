@@ -1,3 +1,7 @@
+## Version 1.4.29 (277) · Beta · November 25, 2026
+
+- Fixed Battle Tower battles losing their move descriptions and animations as a run went on. Later battles could jump straight to the new HP with no text, so you could not tell which move was used or who moved first.
+
 ## Version 1.4.28 (276) · Beta · November 25, 2026
 
 - Revives and Ethers now work in battle from the Bag: Revive, Max Revive, Revival Herb, Ether, Max Ether, Elixir and Max Elixir. A Revive works on a fainted Pokémon waiting on your bench, and an Ether lets you pick the move. The Battle Tower still allows no items.

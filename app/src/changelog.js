@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.29", items: [
+    "Fixed Battle Tower battles losing their move descriptions and animations as a run went on. Later battles could jump straight to the new HP with no text, so you could not tell which move was used or who moved first."
+  ]},
   { version: "1.4.28", items: [
     "Revives and Ethers now work in battle from the Bag: Revive, Max Revive, Revival Herb, Ether, Max Ether, Elixir and Max Elixir. A Revive works on a fainted Pokémon waiting on your bench, and an Ether lets you pick the move. The Battle Tower still allows no items.",
     "Faster quantity buttons: hold + or − to keep counting, or tap the number to type the amount you want. This works in the Poké Mart, Rare Candy and idle expedition pickers and EV retraining.",
