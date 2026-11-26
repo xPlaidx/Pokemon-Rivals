@@ -2,6 +2,12 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.35", items: [
+    "Oak’s Lab now lists the projects you have put points into first, under Working on.",
+    "Tap a group in Oak’s Lab to close it, including Fossil Revival, Researched TMs and Completed projects. What you close stays closed.",
+    "The EV training boxes now show the 252 limit per stat instead of 255.",
+    "Releasing a large number of Pokémon at once no longer fails with “Request is too large”."
+  ]},
   { version: "1.4.34", items: [
     "Your Collection has a new IVs sort that lists the Pokémon with the highest total IVs first.",
     "The Species sort now shows the better IVs first within each species.",

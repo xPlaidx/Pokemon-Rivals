@@ -166,10 +166,10 @@ export function PokemonCandy({ player: p, pokemon: c, busy, blocked, onUse }) {
               <span>{label}</span>
               <strong>
                 {value}
-                <small> / 255</small>
+                <small> / 252</small>
               </strong>
               <span className="candy-ev-bar" aria-hidden="true">
-                <i style={{ width: `${(100 * value) / 255}%` }} />
+                <i style={{ width: `${Math.min(100, (100 * value) / 252)}%` }} />
               </span>
               <small className="candy-stat-preview" aria-hidden={stat !== k}>
                 {stat === k ? `+${gain} ${gain === 1 ? "EV" : "EVs"}` : " "}

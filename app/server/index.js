@@ -283,6 +283,8 @@ app.post(
 // Storage sends the full validated slot map. Even the default 720 slots can
 // exceed 8 KB once occupied, so only this endpoint gets the larger bound.
 app.post("/api/party", express.json({ limit: "256kb" }));
+// Releasing or gathering from a whole selection sends one id per Pokémon, which passes 8 KB at about 200.
+app.post(["/api/pokemon/release", "/api/oak/release", "/api/items/gather"], express.json({ limit: "256kb" }));
 app.use(express.json({ limit: "8kb" }));
 const roster = dex.species
   .all()

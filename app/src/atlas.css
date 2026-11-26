@@ -13966,3 +13966,14 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 
 /* Every "New" tag is a green pill with dark lettering, whatever the theme, palette or tint (the same green as the new dots). */
 :root:root :is(.new-item-badge, .new-quest-badge, .move-new-tag, .location-new, .exchange-new-badge) { background: #34c759; color: #0b2a14; }
+
+/* Oak's Lab sections that can be closed */
+html body .oak-lab .lab-fold { display: grid; gap: 8px; }
+html body .oak-lab .lab-fold-head { margin: 0; font-size: 1rem; }
+html body .oak-lab .lab-fold-head > button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font: inherit; text-align: left; }
+.oak-lab .lab-fold-head svg { flex: none; color: var(--muted); }
+.oak-lab .lab-fold-head [aria-expanded="true"] svg { transform: rotate(90deg); }
+.oak-lab .lab-fold-head span:not(.new-quest-badge) { flex: 1; min-width: 0; }
+.oak-lab .lab-fold-head .new-quest-badge { position: static; flex: none; }
+.oak-lab .lab-fold-head small { flex: none; color: var(--muted); font-size: 0.8rem; font-weight: 500; }
+html body .oak-lab .panel.lab-fold { padding-block: 8px; }

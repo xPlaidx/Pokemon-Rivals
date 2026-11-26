@@ -1,3 +1,10 @@
+## Version 1.4.35 (287) · Beta · November 26, 2026
+
+- Oak’s Lab now lists the projects you have put points into first, under Working on.
+- Tap a group in Oak’s Lab to close it, including Fossil Revival, Researched TMs and Completed projects. What you close stays closed.
+- The EV training boxes now show the 252 limit per stat instead of 255.
+- Releasing a large number of Pokémon at once no longer fails with “Request is too large”.
+
 ## Version 1.4.34 (286) · Beta · November 25, 2026
 
 - Your Collection has a new IVs sort that lists the Pokémon with the highest total IVs first.

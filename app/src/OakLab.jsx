@@ -23,6 +23,7 @@ import { IncubatorArt } from "./Eggs";
 import RewardChips from "./RewardChips";
 import { QuestCard } from "./ResearchJournal";
 import FossilRevival from "./FossilRevival";
+import LabFold from "./LabFold";
 const SEEN_KEY = "rivals.exchangeSeen";
 // Poké Mart items the player can buy now (the rest are locked behind badges, level or a project).
 export function unlockedExchanges(p) {
@@ -193,6 +194,40 @@ export default function OakLab({
       </div>
     ) : null;
   };
+  // Projects with points already in them are listed first, so what you're working on is never buried in its group.
+  const working = open.filter((g) => (p.oak?.projects[g.id] || 0) > 0);
+  const projectCard = (g) => {
+    const funded = p.oak?.projects[g.id] || 0;
+    return (
+      <section className={`panel lab-project${freshNow.current.includes(g.id) ? " has-new-chip" : ""}`} key={g.id}>
+        <div className="lab-project-head">
+          <ProjectIcon g={g} size={34} />
+          <div>
+            <h4>{g.name}</h4>
+            <p className="muted">{g.text}</p>
+            <TMStock project={g} player={p} />
+          </div>
+          {freshNow.current.includes(g.id) && (
+            <span className="new-quest-badge card-new-chip" role="status">
+              New
+            </span>
+          )}
+        </div>
+        <div className="quest-bar" role="progressbar" aria-valuemin={0} aria-valuemax={g.cost} aria-valuenow={funded}>
+          <i style={{ width: `${Math.min(100, Math.round((100 * funded) / g.cost))}%` }} />
+        </div>
+        <p className="lab-next-count">
+          <b>{funded.toLocaleString()}</b> / {g.cost.toLocaleString()} points
+        </p>
+        {needChips(p, g).some((c) => !c.met) && <NeedChips p={p} g={g} />}
+        {contributions(g)}
+      </section>
+    );
+  };
+  // A fossil to revive or collect keeps that section near the top; otherwise it waits below the projects.
+  const fossilFirst = !!(p.fossils?.project || p.fossils?.held?.length);
+  const fossils = <FossilRevival player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />;
+  const researchedTMs = visible.filter((g) => /^tm[123]$/.test(g.id) && projectReady(p, g.id));
   return (
     <SwipePage back={null} className="oak-lab">
         <>
@@ -213,54 +248,36 @@ export default function OakLab({
             ]}
           />
           {researchContent}
+          {working.length > 0 && (
+            <section className="lab-track lab-working" aria-label="Working on">
+              <header>
+                <h3>Working on</h3>
+                <small>{working.length} {working.length === 1 ? "project" : "projects"}</small>
+              </header>
+              {working.map(projectCard)}
+            </section>
+          )}
           <OakRequests player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />
-          <FossilRevival player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />
+          {fossilFirst && fossils}
           <h2 className="lab-section-title illustrated-objective"><Icon name="research" size={36} />Research projects</h2>
-          {visible.some(g => /^tm[123]$/.test(g.id) && projectReady(p,g.id)) && <section className="panel researched-tms" aria-label="Researched TM availability"><h3>Researched TMs</h3><p className="muted">Research opens a batch. Individual TMs appear in the Pokémart as you reach their Trainer levels.</p>{visible.filter(g => /^tm[123]$/.test(g.id) && projectReady(p,g.id)).map(g => <TMStock key={g.id} project={g} player={p} named />)}</section>}
           <div className="lab-projects">
             {PROJECT_TRACKS.map((t) => {
               const list = t.ids.map((id) => visible.find((g) => g.id === id)).filter(Boolean),
                 finished = list.filter((g) => projectReady(p, g.id)),
-                openHere = list.filter((g) => projectAvailable(p, g) && !projectReady(p, g.id)),
+                openHere = list.filter((g) => projectAvailable(p, g) && !projectReady(p, g.id) && !working.includes(g)),
                 lockedHere = list.filter((g) => !projectAvailable(p, g));
               if (!list.length) return null; // Johto's track exists only once Johto is open
               if (!openHere.length && !lockedHere.length) return null; // a finished track moves to Completed projects below
               return (
-                <section className="lab-track" key={t.id} aria-label={t.name}>
-                  <header>
-                    <h3>{t.name}</h3>
-                    <small>
-                      {finished.length} of {list.length}
-                    </small>
-                  </header>
-                  {openHere.map((g) => {
-                    const funded = p.oak?.projects[g.id] || 0;
-                    return (
-                      <section className={`panel lab-project${freshNow.current.includes(g.id) ? " has-new-chip" : ""}`} key={g.id}>
-                        <div className="lab-project-head">
-                          <ProjectIcon g={g} size={34} />
-                          <div>
-                            <h4>{g.name}</h4>
-                            <p className="muted">{g.text}</p>
-                            <TMStock project={g} player={p} />
-                          </div>
-                          {freshNow.current.includes(g.id) && (
-                            <span className="new-quest-badge card-new-chip" role="status">
-                              New
-                            </span>
-                          )}
-                        </div>
-                        <div className="quest-bar" role="progressbar" aria-valuemin={0} aria-valuemax={g.cost} aria-valuenow={funded}>
-                          <i style={{ width: `${Math.min(100, Math.round((100 * funded) / g.cost))}%` }} />
-                        </div>
-                        <p className="lab-next-count">
-                          <b>{funded.toLocaleString()}</b> / {g.cost.toLocaleString()} points
-                        </p>
-                        {needChips(p, g).some((c) => !c.met) && <NeedChips p={p} g={g} />}
-                        {contributions(g)}
-                      </section>
-                    );
-                  })}
+                <LabFold
+                  key={t.id}
+                  id={t.id}
+                  title={t.name}
+                  count={`${finished.length} of ${list.length} done`}
+                  isNew={openHere.some((g) => freshNow.current.includes(g.id))}
+                  className="lab-track"
+                >
+                  {openHere.map(projectCard)}
                   {lockedHere.length > 0 && !p.simulated && (
                     <details className="lab-locked">
                       <summary>{lockedHere.length} more unlock later</summary>
@@ -275,14 +292,26 @@ export default function OakLab({
                       ))}
                     </details>
                   )}
-                </section>
+                </LabFold>
               );
             })}
           </div>
+          {!fossilFirst && fossils}
+          {researchedTMs.length > 0 && (
+            <LabFold id="researched-tms" title="Researched TMs" closed className="panel researched-tms" label="Researched TM availability">
+              <p className="muted">Research opens a batch. Individual TMs appear in the Pokémart as you reach their Trainer levels.</p>
+              {researchedTMs.map((g) => <TMStock key={g.id} project={g} player={p} named />)}
+            </LabFold>
+          )}
           {fieldContent}
           {PROJECT_TRACKS.some((t) => t.ids.some((id) => visible.some((g) => g.id === id && projectReady(p, g.id)))) && (
-            <section className="panel lab-completed" aria-label="Completed projects">
-              <h3>Completed projects</h3>
+            <LabFold
+              id="completed"
+              title="Completed projects"
+              count={`${visible.filter((g) => projectReady(p, g.id)).length}`}
+              closed
+              className="panel lab-completed"
+            >
               {PROJECT_TRACKS.map((t) => {
                 const done = t.ids.map((id) => visible.find((g) => g.id === id)).filter((g) => g && projectReady(p, g.id));
                 return done.length ? (
@@ -298,7 +327,7 @@ export default function OakLab({
                   </div>
                 ) : null;
               })}
-            </section>
+            </LabFold>
           )}
         </>
     </SwipePage>

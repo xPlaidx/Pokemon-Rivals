@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { FOSSILS, FOSSIL_REVIVE_COST, fossilById } from "../shared/fossils.js";
 import { speciesAvailable } from "../shared/species-availability.js";
 import { Sprite } from "./art";
+import LabFold from "./LabFold";
 
 const left = (ms) => {
   const m = Math.max(0, Math.ceil(ms / 60000));
@@ -20,11 +21,7 @@ export default function FossilRevival({ player, busy, blocked, onBlocked, onRequ
   const act = (path, id) => () => (blocked ? onBlocked?.() : onRequest(path, id));
   const active = job && fossilById(job.fossil);
   return (
-    <section className="panel fossil-revival" aria-label="Fossil Revival">
-      <header>
-        <h3>Fossil Revival</h3>
-        <small>{found.length}/{total} found</small>
-      </header>
+    <LabFold id="fossils" title="Fossil Revival" count={job && now >= job.endsAt ? "Ready to collect" : `${found.length}/${total} found`} className="panel fossil-revival">
       <p className="muted">Caves and mountains sometimes hold fossils. If you find one, bring it to Professor Oak!</p>
       {active && (
         <div className="fossil-row fossil-job">
@@ -52,6 +49,6 @@ export default function FossilRevival({ player, busy, blocked, onBlocked, onRequ
         );
       })}
       {!job && !held.length && <p className="small muted">No fossils to revive yet.</p>}
-    </section>
+    </LabFold>
   );
 }
