@@ -2,6 +2,11 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.32", items: [
+    "Nurse Joy now holds your Pokémon Center Vouchers. A visit uses your free daily heal first, then a voucher, and a ticket only when you have neither. Vouchers no longer sit in the Bag, except during a Gym run when the Center is closed.",
+    "Oak’s Punching Bag research is gone, since Punching Bags are Battle Tower prizes. Research points left in an unfinished project are returned to you.",
+    "Every New tag is now a green pill."
+  ]},
   { version: "1.4.31", items: [
     "A status condition (PSN, PAR, SLP, BRN, FRZ) no longer pushes the HP bar off its box: the status pill is smaller and the bar stays in its usual place.",
     "The parent picture on a bred egg is larger and sits in the upper right corner of the egg."

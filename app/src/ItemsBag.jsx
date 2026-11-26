@@ -15,7 +15,7 @@ import { useItemActions } from "./ItemInfo";
 import React, { useEffect, useState } from "react";
 import { ITEMS, idleReserved, vitaminRoom, hasEVs } from "../shared/items.js";
 import { canLearnTM } from "../shared/mart.js";
-import { HEAL_ITEMS } from "../shared/condition.js";
+import { HEAL_ITEMS, heldByNurse } from "../shared/condition.js";
 import { Sprite, Icon } from "./art";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { ItemIcon } from "./item-art";
@@ -127,7 +127,7 @@ export default function ItemsBag({
       .filter(
         ([id, i]) =>
           (filter === "All" || kindMatches(i.kind, filter)) &&
-          (p.items?.[id] || 0) > 0, // owned items always show, even Johto ones picked up early (they stay locked until Johto opens)
+          (p.items?.[id] || 0) > 0 && !heldByNurse(p, id), // owned items always show, even Johto ones picked up early (they stay locked until Johto opens)
       )
       .map(([id, i]) => ({ id, name: i.name, kind: i.kind, item: i })),
   ]
@@ -204,7 +204,7 @@ export default function ItemsBag({
   const canAct = (id) => {
     const i = ITEMS[id];
     return (
-      !!i && i.kind !== "charm" && (i.kind !== "battle" || !!HEAL_ITEMS[id])
+      !!i && i.kind !== "charm" && !heldByNurse(p, id) && (i.kind !== "battle" || !!HEAL_ITEMS[id])
     );
   };
   const startAction = (id) => {
@@ -505,7 +505,7 @@ export default function ItemsBag({
             "Growth",
             ...["Healing", "Vitamins", "TMs"].filter((f) =>
               Object.entries(ITEMS).some(
-                ([id, i]) => kindMatches(i.kind, f) && (p.items?.[id] || 0) > 0,
+                ([id, i]) => kindMatches(i.kind, f) && (p.items?.[id] || 0) > 0 && !heldByNurse(p, id),
               ),
             ),
             ...((p.items?.shinycharm || 0) > 0 ? ["Charm"] : []),

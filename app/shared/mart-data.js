@@ -121,8 +121,8 @@ export const MART = {
   ...Object.fromEntries(Object.keys(EV_BERRIES).map(id => [id, { section: "vitamins", price: 500, project: "vitamins" }])),
   abilitypill: { section: "vitamins", price: 20000, project: "abilitypill", limit: 1, period: "week" },
   escaperope: { section: "travel", price: 500 },
-  punchingbag: { section: "vitamins", price: 20000, project: "evreset" },
-  evresetband: { section: "vitamins", price: 3000, project: "evreset" },
+  punchingbag: { section: "vitamins", price: 20000, project: "vitamins" },
+  evresetband: { section: "vitamins", price: 3000, project: "vitamins" },
   // Silver and Gold Bottle Caps and Nature Mints are not sold here: they will be Battle Point purchases only (Battle Tower).
   // Rivals availability/prices for Hoenn items not sold in the cartridge.
   beautytreat: {

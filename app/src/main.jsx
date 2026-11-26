@@ -12,7 +12,7 @@ import { syncSteps, stepsAsked, stepsAvailable } from "./steps";
 import CosmeticsShop from "./CosmeticsShop";
 import DoublesStage from "./DoublesStage";
 import DoublesControls from "./DoublesControls";
-import { centerFreeToday } from "../shared/condition.js";
+import { CENTER_VOUCHER, centerPayment } from "../shared/condition.js";
 import { sharedCollectionActive, sharedCollectionFilter, sharedCollectionMatches, sharedCollectionOrder } from "./CollectionFilters";
 import FamilyCandy from "./FamilyCandy";
 import { PokemonCandy } from "./OakResearch";
@@ -5137,16 +5137,19 @@ function App() {
           <div className="panel modal tip-popup center-popup" role="dialog" aria-modal="true" aria-labelledby="center-title" onClick={e => e.stopPropagation()}>
             <span className="nurse-joy-sprite" role="img" aria-label="Nurse Joy" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}emerald/people/nurse.png)` }} />
             <h2 id="center-title">Welcome to the Pokémon Center!</h2>
-            <p>Would you like me to heal your party for <strong>{centerFreeToday(p) ? "free (your first visit today)" : "1 expedition ticket"}</strong>?</p>
+            <p>Would you like me to heal your party for <strong>{{ free: "free (your first visit today)", voucher: "1 Center Voucher", ticket: "1 expedition ticket" }[centerPayment(p)]}</strong>?</p>
             <small className="muted">Restores HP and PP, cures status conditions and revives fainted Pokémon. Pokémon away on an expedition stay with their team.</small>
-            <span className="pill">{centerFreeToday(p) ? "First visit today: free" : `Tickets: ${p?.tickets || 0}`}</span>
-            <button className="btn primary" disabled={busy || (!centerFreeToday(p) && (p?.tickets || 0) < 1)} onClick={() => run(async () => {
+            <div className="center-held">
+              <span className="pill"><ItemIcon id={CENTER_VOUCHER} size={20} /> Vouchers: {p?.items?.[CENTER_VOUCHER] || 0}</span>
+              <span className="pill">{centerPayment(p) === "free" ? "First visit today: free" : `Tickets: ${p?.tickets || 0}`}</span>
+            </div>
+            <button className="btn primary" disabled={busy || (centerPayment(p) === "ticket" && (p?.tickets || 0) < 1)} onClick={() => run(async () => {
               const next = await api("center/heal", {});
               healingNotice(next, localStorage, Date.now());
               setP(next);
               setCenterOpen(false);
               notify("Your party is fully healed!");
-            })}>{centerFreeToday(p) ? "Heal party · Free" : "Heal party · 1 ticket"}</button>
+            })}>{{ free: "Heal party · Free", voucher: "Heal party · 1 voucher", ticket: "Heal party · 1 ticket" }[centerPayment(p)]}</button>
             <button className="btn secondary" disabled={busy} onClick={() => setCenterOpen(false)}>Not now</button>
           </div>
         </div>

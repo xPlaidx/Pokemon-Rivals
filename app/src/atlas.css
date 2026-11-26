@@ -12699,13 +12699,16 @@ html body .center-popup p { margin: 0; font-size: .95rem; line-height: 1.45; }
 .center-popup small { line-height: 1.4; }
 
 .heading-shortcuts:has(.center-badge) { gap: 8px; }
+/* The vouchers Nurse Joy is holding, beside the visit's price. */
+.center-held { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.center-held .pill { display: inline-flex; align-items: center; gap: 6px; }
 html body .center-popup { box-sizing: border-box; max-height: calc(100dvh - 32px - var(--safe-top, 0px) - var(--safe-bottom, 0px)); overflow-y: auto; }
 @media (max-height: 500px) and (min-width: 600px) {
   html body .center-popup { max-width: 580px; width: 100%; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; padding: 16px; text-align: left; }
   .center-popup .nurse-joy-sprite { grid-column: 1; grid-row: 1 / 4; align-self: center; }
   html body .center-popup h2, html body .center-popup p, .center-popup > small { grid-column: 2 / 4; justify-self: stretch; }
   html body .center-popup h2 { font-size: 1.1rem; }
-  .center-popup > .pill { grid-column: 1 / 4; }
+  .center-popup > .center-held { grid-column: 1 / 4; }
   .center-popup > .btn.primary { grid-column: 2; }
   .center-popup > .btn.secondary { grid-column: 3; }
 }
@@ -13960,3 +13963,6 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 /* On a waiting egg card the parent sits in the card's upper right corner. */
 .egg-square { position: relative; }
 .egg-square > .egg-parent { top: 4px; right: 4px; }
+
+/* Every "New" tag is a green pill with dark lettering, whatever the theme, palette or tint (the same green as the new dots). */
+:root:root :is(.new-item-badge, .new-quest-badge, .move-new-tag, .location-new, .exchange-new-badge) { background: #34c759; color: #0b2a14; }

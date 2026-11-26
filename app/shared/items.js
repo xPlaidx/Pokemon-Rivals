@@ -408,7 +408,7 @@ export const ITEMS = {
     name: "Pokémon Center Voucher",
     kind: "healing",
     weight: 0,
-    text: "Fully heals your whole party at once: HP, PP and fainted Pokémon.",
+    text: "Nurse Joy holds these for you. After your free visit each day, the Pokémon Center uses one to heal your party instead of a ticket.",
   },
   hyperpotion: {
     name: "Hyper Potion",
@@ -789,7 +789,7 @@ export const PROJECTS = [
     badges: 3,
     requires: "supplies",
     icon: "centervoucher",
-    text: "Pokémon Center Vouchers in the Poké Mart: fully heal your whole party at once. Up to 2 a day.",
+    text: "Pokémon Center Vouchers in the Poké Mart: a Center visit without spending a ticket. Up to 2 a day.",
   },
   {
     id: "daycare",
@@ -976,17 +976,6 @@ export const PROJECTS = [
     icon: "protein",
     text: "HP Up, Protein, Iron, Calcium, Zinc and Carbos in the Poké Mart.",
   },
-  {
-    id: "evreset",
-    name: "Punching Bag research",
-    cost: 4000,
-    level: 18,
-    dex: 30,
-    badges: 2,
-    requires: "vitamins",
-    icon: "punchingbag",
-    text: "Receive one Punching Bag to reset a Pokémon’s EVs. Unlock replacements for ₽20,000 and single-stat EV Reset Bands for ₽3,000 in the Poké Mart.",
-  },
   // Johto's research (only listed once Johto is open; each needs that many Johto badges). 17,200 RP in all.
   {
     id: "jstones",
@@ -1098,7 +1087,7 @@ export const PROJECT_TRACKS = [
   {
     id: "training",
     name: "Moves and training",
-    ids: ["stones", "tm1", "vitamins", "evreset", "abilitypill", "tm2", "tm3"],
+    ids: ["stones", "tm1", "vitamins", "abilitypill", "tm2", "tm3"],
   },
   {
     id: "johto",
@@ -1179,6 +1168,12 @@ export function ensureItems(p) {
   ensureTimeline(p);
   grantBadgeHMs(p);
   grantRegionHMs(p);
+  // Punching Bag research is gone (the Bag and the EV Reset Band are Battle Tower prizes). Points left in an unfinished one
+  // come back; a finished one already paid out its Punching Bag.
+  if (p.oak.projects.evreset && !p.oak.bonuses?.evreset) {
+    p.research = (p.research || 0) + p.oak.projects.evreset;
+    delete p.oak.projects.evreset;
+  }
   // A finished research project pays its completion bonus once (old saves get theirs too).
   if (!p.simulated) {
     p.oak.bonuses ??= {};
@@ -1194,7 +1189,6 @@ export function ensureItems(p) {
 // What finishing each Oak project pays, once. Ultra Balls arrive as Great Balls
 // until the Ultra Ball research is done.
 export const PROJECT_BONUS = {
-  evreset: { items: { punchingbag: 1 } },
   shinyresearch: { great: 10, tickets: 2 },
   ...HOENN_PROJECT_BONUS,
   supplies: { great: 5, tickets: 1 },

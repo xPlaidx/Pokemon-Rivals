@@ -1,3 +1,9 @@
+## Version 1.4.32 (282) · Beta · November 25, 2026
+
+- Nurse Joy now holds your Pokémon Center Vouchers. A visit uses your free daily heal first, then a voucher, and a ticket only when you have neither. Vouchers no longer sit in the Bag, except during a Gym run when the Center is closed.
+- Oak’s Punching Bag research is gone, since Punching Bags are Battle Tower prizes. Research points left in an unfinished project are returned to you.
+- Every New tag is now a green pill.
+
 ## Version 1.4.31 (280) · Beta · November 25, 2026
 
 - A status condition (PSN, PAR, SLP, BRN, FRZ) no longer pushes the HP bar off its box: the status pill is smaller and the bar stays in its usual place.
