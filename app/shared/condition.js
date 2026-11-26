@@ -1,10 +1,11 @@
+import { toBattleHp, realHp } from "./level-scale.js";
+import { gameDay } from "./reset-clock.js";
 import { recordItemUse } from "./item-usage.js";
 // Lasting HP and PP. After a battle a Pokémon keeps what it has left, then
 // recovers in a straight line to full over 30 minutes (worked out from the
 // clock whenever it is needed, so nothing runs while the app is closed). A
 // fainted Pokémon stays down for the first 30 minutes, revives, and heals over
 // a further 30. Simulated accounts are always at full strength.
-import { explorationBlock } from "./region-progress.js";
 import { valuesFor } from "./pokemon-details.js";
 import { ownedMoves } from "./pokemon-growth.js";
 import { catalog } from "./game-data.js";
@@ -141,7 +142,8 @@ export function battleTeam(p, now, dex, region = null) {
   const away = awayIds(p);
   const all = p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean);
   // Pokémon on an idle expedition are away: they cannot be used in active play until they are back.
-  const team = all.filter((c) => !away.has(c.id) && !explorationBlock(p, c, region));
+  // Pokémon above a region's level cap come along: they are scaled down in the battle itself (level-scale.js).
+  const team = all.filter((c) => !away.has(c.id));
   if (!team.length && all.length)
     throw Error("Your Pokémon are out on an idle expedition. Use an Escape Rope to bring them home early, or wait for the four-hour timer.");
   if (p.simulated && !p.gymRun?.active) return team;
@@ -161,7 +163,7 @@ export function applyConditionToBattle(b, p, now, dex) {
     const c = p.party.find((x) => x.id === mon.set.rivalsId);
     if (!c) continue;
     const st = conditionNow(c, now, dex);
-    mon.hp = Math.max(0, Math.min(mon.maxhp, st.hp));
+    mon.hp = toBattleHp(mon, st.hp, st.maxhp);
     if (st.hp <= 0) {
       mon.fainted = true;
       mon.status = "fnt";
@@ -191,11 +193,12 @@ export function syncConditionFromBattle(p, entry, now = Date.now()) {
     const c = p.party.find((x) => x.id === mon.set.rivalsId);
     if (!c) continue;
     const pp = Object.fromEntries(mon.moveSlots.map((s) => [s.id, s.pp]));
+    const real = realHp(mon);
     if (mon.hp <= 0 || mon.fainted) {
       // Keep the original fall time while it stays down.
       // (A Pokémon whose 30 minutes down are over has revived, so a new faint starts a new clock.)
       const stillDown = c.cond && c.cond.hp === 0 && (c.cond.hold || now - c.cond.at < RECOVERY_MS);
-      if (!stillDown) c.cond = { hp: 0, maxhp: mon.maxhp, pp, at: now, ...(holding(p, c) ? { hold: true } : {}) };
+      if (!stillDown) c.cond = { hp: 0, maxhp: real.maxhp, pp, at: now, ...(holding(p, c) ? { hold: true } : {}) };
       continue;
     }
     // A status keeps its original end time while it stays the same one.
@@ -206,8 +209,8 @@ export function syncConditionFromBattle(p, entry, now = Date.now()) {
         : now + STATUS_MS;
     c.cond = {
       ...(holding(p, c) ? { hold: true } : {}),
-      hp: mon.hp,
-      maxhp: mon.maxhp,
+      hp: real.hp,
+      maxhp: real.maxhp,
       pp,
       at: now,
       ...(status ? { status, statusUntil } : {}),
@@ -371,9 +374,9 @@ export function healWholeParty(p) {
   for (const c of p.party || []) c.cond = undefined;
 }
 
-// The first Pokémon Center visit each UTC day is free; later visits cost 1 expedition ticket.
+// The first Pokémon Center visit each day (midnight Central) is free; later visits cost 1 expedition ticket.
 export const CENTER_TICKETS = 1;
-const centerDay = (now) => new Date(now).toISOString().slice(0, 10);
+const centerDay = gameDay;
 export const centerFreeToday = (p, now = Date.now()) => !p?.simulated && p?.centerFree?.day !== centerDay(now);
 // Pokémon Center service heals only the active party that is currently home.
 export function healAtCenter(p, dex, now = Date.now()) {

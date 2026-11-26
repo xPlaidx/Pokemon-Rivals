@@ -1,3 +1,4 @@
+import { scaleSet } from "../shared/level-scale.js";
 import { applyMoveSplitTo } from "../shared/move-split.js";
 import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, settleTowerResult, leaveTower, buyTowerItem, TOWER_ENVIRONMENT, towerBattleView } from "../shared/battle-tower.js";
 import { battleChoiceError } from "../shared/battle-choice.js";
@@ -84,7 +85,7 @@ import {
 } from "../shared/research-quests.js";
 import { assertArea, encounterFor, areaFor } from "../shared/expeditions.js";
 import { rollFossil, startFossilRevival, collectFossilEgg } from "../shared/fossils.js";
-import { assertTeamCanExplore, openRegion } from "../shared/region-progress.js";
+import { openRegion } from "../shared/region-progress.js";
 import { setCurrentRegion } from "../shared/caught-region.js";
 import { regionOpen } from "../shared/region-content.js";
 import { trainerAiFlags, trainerItems } from "../shared/trainer-ai.js";
@@ -1129,7 +1130,7 @@ for (const path of [
       else if (path === "league/abandon") endLeagueRun(p, "abandoned");
       else if (path === "gym/abandon") endGymRun(p, "left");
       else if (path === "pokemon/moves") manageMoves(p, req.body);
-      else if (path === "pokemon/release") releaseWithCandies(p, req.body.ids);
+      else if (path === "pokemon/release") releaseWithCandies(p, req.body.ids, req.body.closeGaps === true);
       else if (path === "oak/release") releaseForResearch(p, req.body.ids); // older clients still call this route
       else if (path === "pokemon/candy") usePokemonCandy(p, req.body);
       else if (path === "thanks/seen") markThanksSeen(p, req.body.id);
@@ -1278,7 +1279,7 @@ function beginWild(p, resume = false) {
   banWildMoves(p.encounter); // no Perish Song on a wild Pokémon, nor on one caught from it
   let lineup;
   try {
-    lineup = battleTeam(p, now, dex, areaFor(p.encounter?.area)?.region);
+    lineup = battleTeam(p, now, dex);
   } catch (error) {
     if (!resume) throw error;
     lineup = ownTeam(p);
@@ -1286,7 +1287,7 @@ function beginWild(p, resume = false) {
   const b = createBattle(
     [p.name, "Wild encounter"],
     [
-      lineup.map((c) => ({ ...set(c), item: battleHeld(p, c) })),
+      lineup.map((c) => scaleSet(p, c, { ...set(c), item: battleHeld(p, c) }, areaFor(p.encounter?.area)?.region, dex)),
       [set(p.encounter)],
     ],
   );
@@ -1433,7 +1434,6 @@ app.post("/api/expedition", (req, res) => {
   try {
     assertArea(req.body.region, req.body.method, p);
     assertApproach(p, req.body.region, req.body.method);
-    assertTeamCanExplore(p, areaFor(req.body.region)?.region);
   } catch (error) {
     return fail(res, 400, error.message);
   }
@@ -1565,7 +1565,7 @@ app.post("/api/trainer/battle", (req, res) => {
   const b = createBattle(
     [p.name, displayName(def, p)],
     [
-      lineup.map((c) => ({ ...set(c), item: battleHeld(p, c) })),
+      lineup.map((c) => scaleSet(p, c, { ...set(c), item: battleHeld(p, c) }, areaFor(def.area)?.region || def.region || "kanto", dex)),
       party.map((m) => set({ ...creature(m.species, m.level), ...m, shiny: false })),
     ],
     !!def.double,

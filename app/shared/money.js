@@ -19,7 +19,7 @@ export const CLASS_VALUES = {
   "Old Couple": 10, "Bug Maniac": 15, Psychic: 6, Gentleman: 20, "Elite Four": 25, "Gym Leader": 25,
   "School Kid": 5, "Sr. and Jr.": 4, "Pokéfan": 20, Expert: 10, Youngster: 4, Champion: 50, Fisherman: 10,
   Triathlete: 10, "Dragon Tamer": 12, "Bird Keeper": 8, "Ninja Boy": 3, "Battle Girl": 6, "Parasol Lady": 10,
-  "Swimmer♀": 2, Picnicker: 4, Twins: 3, Sailor: 8, Collector: 15, Rival: 15, "Pokémon Breeder": 10,
+  "Swimmer♀": 2, Picnicker: 4, "Ace Trainer": 12, Firebreather: 8, Scientist: 12, Policeman: 10, Teacher: 8, Sage: 8, Executive: 20, "Double Team": 12, Tuber: 1, Boss: 25, "Dragon Masters": 25, Elder: 8, "Kimono Girl": 15, "Mystery Man": 15, "Pokémon Trainer": 50, Twins: 3, Sailor: 8, Collector: 15, Rival: 15, "Pokémon Breeder": 10,
   "Pokémon Ranger": 12, "Team Magma": 5, "Magma Admin": 10, "Magma Leader": 20, Lass: 4, "Bug Catcher": 4,
   Hiker: 10, "Young Couple": 8, "Winstrate": 10,
   // Kanto-only classes (FireRed values)

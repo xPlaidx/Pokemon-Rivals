@@ -1,5 +1,5 @@
 {
- "notice": "Kanto route trainers (weakest, middle and strongest per location; complete standard S.S. Anne roster) and the rival, generated from pret/pokefirered with default level-up moves.",
+ "notice": "Every Kanto route trainer the cartridge places in each location, and the rival, generated from pret/pokefirered with default level-up moves.",
  "sources": [
   {
    "file": "src/data/trainers.h",
@@ -166,6 +166,206 @@
    "sha256": "9d6464b9972ff2744d35e69124484829253f28706f5b07a0b3fb23c2fe00c3e1"
   },
   {
+   "file": "data/maps/SSAnne_1F_Corridor/map.json",
+   "sha256": "5e38eb169c99c7cf0bc571702fc761a93e9e9475c5a1d2774ca98e3bed443940"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Corridor/scripts.inc",
+   "sha256": "617c700483eab06eaef21bf22db6e12fdf233fc54ae41abaf2903c24c0e9b02f"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Corridor/map.json",
+   "sha256": "f01af2f316a184b89145a21e0fbb4d31b9222279c95f55a84cfc05a296313bb7"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Corridor/scripts.inc",
+   "sha256": "91d88d8000a96abfc7b8a41fd925c11663a0a00a706e56e2bf0784a03e073a6d"
+  },
+  {
+   "file": "data/maps/SSAnne_3F_Corridor/map.json",
+   "sha256": "5abe650c1c590ced0e5a8336a70f82e2327ace45a62c246319d616e3a6c6ca6a"
+  },
+  {
+   "file": "data/maps/SSAnne_3F_Corridor/scripts.inc",
+   "sha256": "3504a321dfcbbe1dcb28c43bed156ef0a86bce2fa03d5ae1528659c9ab42c636"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Corridor/map.json",
+   "sha256": "d461b347e81b72229e2869fcc6122c4fe2cb9880d79a2dc548450a4e77201797"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Corridor/scripts.inc",
+   "sha256": "1445e8dd86982567dcda3cf8f8305b8c73bdb5601c5f05ec651c6db2b48a613e"
+  },
+  {
+   "file": "data/maps/SSAnne_Deck/map.json",
+   "sha256": "f73efcf1ae6de12e4c0a5c9c704c8274b485bf0232b45e06cbe69b6468d04be1"
+  },
+  {
+   "file": "data/maps/SSAnne_Deck/scripts.inc",
+   "sha256": "d0c43eaca14a4b9b334cfcda1ecbfb241e39dbef9fdbbf0c2c732e5a45156b2e"
+  },
+  {
+   "file": "data/maps/SSAnne_Kitchen/map.json",
+   "sha256": "30e2de2146a0009c7dfb6d1f0140ee67f9aead914c0988bd6887e50528a41726"
+  },
+  {
+   "file": "data/maps/SSAnne_Kitchen/scripts.inc",
+   "sha256": "699cc7e5a81af4144467dbaa7c0aa2f380e2cd0ad214293220e90ba962f1d5b8"
+  },
+  {
+   "file": "data/maps/SSAnne_CaptainsOffice/map.json",
+   "sha256": "aaf2356e01c1f2f5cdf79d6309513cbcd07a627cb442eb7aac2a5a782fdc9970"
+  },
+  {
+   "file": "data/maps/SSAnne_CaptainsOffice/scripts.inc",
+   "sha256": "6effe02479f7263830c238b90c906b7809cd5830613b885118176a770edb88aa"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room1/map.json",
+   "sha256": "73b8d0c04f3015ff4e01d2ad59484913a17ae63af9977bdb8c190bc112eb5ea7"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room1/scripts.inc",
+   "sha256": "267af63ca18edff4ed07cfdd9a80bf9e911b66adc261a5bcdfa9261f65d49996"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room2/map.json",
+   "sha256": "c2711d8c2de8213e5fd8d6fcb89ccb9875a878529f4a29b0b5f31d941a7576c3"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room2/scripts.inc",
+   "sha256": "1c0b1f88866fffeca852aadf2f47b54cd4b1a1eea6b0d9e538422f947b7cb9fc"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room3/map.json",
+   "sha256": "c61e4204a41797fb2a75dfe22601ae1dd253b0b25572a91c268d4f1c79c8d308"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room3/scripts.inc",
+   "sha256": "f29fa9f74d6d779e60489776b7afecc47d2bde4680e29922c045cc0d40e24262"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room4/map.json",
+   "sha256": "875debfa9a9f3b689829a5985f3cb90c86220bb9bb5657dd4340173d1841262b"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room4/scripts.inc",
+   "sha256": "f0a6b057d917d946edec1540694fefda7647515d05fab92addcf804afe6b6a20"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room5/map.json",
+   "sha256": "60fd6f0adc2f7907611713b511f0607d7e69afb39523343110b7e34bccfc8471"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room5/scripts.inc",
+   "sha256": "ba9b8618fc9c72dac6acc97cf23208c669fca5b26c5b3b0a71c1565bd847ba0f"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room7/map.json",
+   "sha256": "d52c89114d37af0877b74b6a09f5c48d8632d0cc14601ef467af9be33273b0b2"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room7/scripts.inc",
+   "sha256": "45f24708777b2c0099c649ab5f344854e94aebaa7709cd81a5eaafbf68c1ab69"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room1/map.json",
+   "sha256": "dc549fa707c381bed030d207fc0be18c9fe461cfed0fb7346d0ddffd0f24c7f0"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room1/scripts.inc",
+   "sha256": "d535b319067b4cd33cec04921cef50f979c603ebbfef70cce65a050503ab334f"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room2/map.json",
+   "sha256": "0006381f503e0ad2e3f62a40b6a4cf5c15ebc4625c80e25d0c1676a9362cabd2"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room2/scripts.inc",
+   "sha256": "ef0212a41d9f1d6a9fef2a5cf0bf648d380bbe675259cf8b46879e3d47b63997"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room3/map.json",
+   "sha256": "54402e0926fc1ef63c8955944a4c7643f7ec9e33d7e2c8ce73a478aca3330dd1"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room3/scripts.inc",
+   "sha256": "d2b1badcc36db847c9277a49f7a3ec24296c12b71976ea76983faf725322b3de"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room4/map.json",
+   "sha256": "d2ff41a019082575957a94df125fdeea787872d3cf2bacbcbb5a9e71d4e3f49a"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room4/scripts.inc",
+   "sha256": "70b8449b3978651c822c13f1348a98f8e592dc317007b754fed88ecc5e29728e"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room5/map.json",
+   "sha256": "d19834601be2c5c81632af5f0adf8e88743d1e1ef2d2f03f4fd450a845f77569"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room5/scripts.inc",
+   "sha256": "25ae26e6fc2f05f6bd275ed520219bb82d38df34fc4df65c99284f2498477977"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room6/map.json",
+   "sha256": "74e8f753087458b9a8307d5f115c79b7e460500e218f472bbf80401129093a02"
+  },
+  {
+   "file": "data/maps/SSAnne_2F_Room6/scripts.inc",
+   "sha256": "f0d430e954824f305e897d7a4a51e8f6dd8ff75fe64bec977560a28ddc839dba"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room1/map.json",
+   "sha256": "7b2e8e622aafe5fe6f2ff78df98cf6bf01e0c96f4d8ae3a0131be9699c94344b"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room1/scripts.inc",
+   "sha256": "b0d06b2fd885fe10474d9184e68e376c25efcb128bfcadcc7461e46c08fca8a5"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room2/map.json",
+   "sha256": "63224893d6625b292254bf5de4d61772ecb48f43e95738abf51aed11fe54a823"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room2/scripts.inc",
+   "sha256": "400ec4e21f5c00af7bb85eda4ccb0123beabc8401368d03049d0aba268652cf5"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room3/map.json",
+   "sha256": "dac6bc49a289fd673f555d540f7498ee87d962a660cdac8ccb66302cdf89ddfc"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room3/scripts.inc",
+   "sha256": "4e88c5f66d0fbf3ee0f038154c6aeaf24daa3353c83f3daeb11ad8ef1165b1a6"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room4/map.json",
+   "sha256": "628c81e6abe7f7ffc270fbdc42b6cc3d65b8af95a18475cb413a57404c613e29"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room4/scripts.inc",
+   "sha256": "433a64c1faff18e2bc0cea86bcf46c39b84429422826a6244c1d041c05b4ff6c"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room5/map.json",
+   "sha256": "5dedef6a108304fc0c9bb510d8357b0aea55e8f5c96b270abec1e8ae22a8ad86"
+  },
+  {
+   "file": "data/maps/SSAnne_B1F_Room5/scripts.inc",
+   "sha256": "4c32196a0dc4b85b672a906631464d676834c24d5b62d51e35369427a69e2b29"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room6/map.json",
+   "sha256": "0315f7aa57c6e7b20dc0cbd4c7f588f502554b3c8b674629540223de142a9d62"
+  },
+  {
+   "file": "data/maps/SSAnne_1F_Room6/scripts.inc",
+   "sha256": "0548e56b2b4cb37a68908aa9b5203297a6160e30b3e0ba83c73530a1a2e62daa"
+  },
+  {
    "file": "data/maps/Route11/map.json",
    "sha256": "9626c6641d153831486cec66e04e91e846f66982aab569fed1e23269475cf826"
   },
@@ -230,12 +430,164 @@
    "sha256": "ac1ffb29834db27fd68b59d8f97ceb6eb14c81762bd92c5263770a1839936732"
   },
   {
+   "file": "data/maps/SilphCo_1F/map.json",
+   "sha256": "65a659d9d28b7ff09cd4a30bfc7858b2f9ce90b2977749327ff44bf5bfaafbb5"
+  },
+  {
+   "file": "data/maps/SilphCo_1F/scripts.inc",
+   "sha256": "f95bd6f58d732abad159850cfd91043241ec6a87b328e4f3a3be0f2dcd157ead"
+  },
+  {
+   "file": "data/maps/SilphCo_2F/map.json",
+   "sha256": "9351a47d3569cd858c3eb3d80e24c7e8fd0a06aa1e1893fcfd547b2051ede6b1"
+  },
+  {
+   "file": "data/maps/SilphCo_2F/scripts.inc",
+   "sha256": "8bca764b3e2e8f6338659b307deb363542daf54e81bb3edf6339c41e63fc75ae"
+  },
+  {
+   "file": "data/maps/SilphCo_3F/map.json",
+   "sha256": "7d57a23b7dfeadb66571ebf7e5d1418f25476c30d7145d236bdc5d82af8eca8e"
+  },
+  {
+   "file": "data/maps/SilphCo_3F/scripts.inc",
+   "sha256": "de8cf2428970d57ee9f6190f5c294f7d8fc1211de3df50f82227c34e5818ff89"
+  },
+  {
+   "file": "data/maps/SilphCo_4F/map.json",
+   "sha256": "2cb1fc75d1979bc26d16d35de2a7b0933a6325fcb1c9ae6783b4dab164515ae5"
+  },
+  {
+   "file": "data/maps/SilphCo_4F/scripts.inc",
+   "sha256": "431c7c8059c14efd11f28b18c4dd69bb7dd2ab9c11447817fb84a46c3a66c77f"
+  },
+  {
+   "file": "data/maps/SilphCo_5F/map.json",
+   "sha256": "e9570461cb5efd30022a6b2645637dafc7ea39021718cff7c0aea1c508504fc4"
+  },
+  {
+   "file": "data/maps/SilphCo_5F/scripts.inc",
+   "sha256": "7e1bebe3f4e201970c075c9c6c103790e2ff8891e73b9f5e2ea2321a95d0c73d"
+  },
+  {
+   "file": "data/maps/SilphCo_6F/map.json",
+   "sha256": "c0663bfddabda69315c48f7a1945641aa61f18d0d84db215f3e1d10f5ab78659"
+  },
+  {
+   "file": "data/maps/SilphCo_6F/scripts.inc",
+   "sha256": "ff7bdbb55add2b442d0f8f8dba57a972689d63bdea691025a9c08ee2af5a6098"
+  },
+  {
+   "file": "data/maps/SilphCo_7F/map.json",
+   "sha256": "827925311231f67dd5cafbd5fd970672c92bf5b0aa5cfd9e0875757733f65252"
+  },
+  {
+   "file": "data/maps/SilphCo_7F/scripts.inc",
+   "sha256": "87760a3d9105e4f441fecd443c67e67fde075a40e4379a5bb2d944fe5b9687c9"
+  },
+  {
+   "file": "data/maps/SilphCo_8F/map.json",
+   "sha256": "3a5a5354b589664c1b2de9d4fa9d08b165ebea91f18656102003c58b73940435"
+  },
+  {
+   "file": "data/maps/SilphCo_8F/scripts.inc",
+   "sha256": "7d8a7b1b5cfa5fecdbc79c4d7f9a551d6bd3994592c8504826ab060a82b95f5d"
+  },
+  {
+   "file": "data/maps/SilphCo_9F/map.json",
+   "sha256": "90c4e8711d3c757f1b586e44df03e0aa94ebd457b83d8df439a2357805d92bc7"
+  },
+  {
+   "file": "data/maps/SilphCo_9F/scripts.inc",
+   "sha256": "7bcd8b77e3f16b1a56e697bbad270bedf4ce6408dc87611af1063c1554b4f20d"
+  },
+  {
+   "file": "data/maps/SilphCo_10F/map.json",
+   "sha256": "8fc43eb2b395065f3c08d3b10c664fbc9abcfa02dab0a6c6460c7722ea70f8b5"
+  },
+  {
+   "file": "data/maps/SilphCo_10F/scripts.inc",
+   "sha256": "5782ab4256b7ae6121bc3c3503e0d78941e67831985ebd55ec5e492eeccb7d60"
+  },
+  {
+   "file": "data/maps/SilphCo_11F/map.json",
+   "sha256": "04b6985ab83eb0d0cd98a4c325a75e27bb1b1b67ded28e99b607aced72ccac69"
+  },
+  {
+   "file": "data/maps/SilphCo_11F/scripts.inc",
+   "sha256": "34d6a1075bc50768cd182488907e77e4f46110ba55fae4dec83ff7d96c729339"
+  },
+  {
+   "file": "data/maps/SilphCo_Elevator/map.json",
+   "sha256": "8bf11690d0dd0338b7eda753f85b31a6720e7a5fb543aece47fdea3205b7fe70"
+  },
+  {
+   "file": "data/maps/SilphCo_Elevator/scripts.inc",
+   "sha256": "cf1da1c2b7a3528e800310fd6b043a32a6308959227a235e4c4549c060d252c7"
+  },
+  {
+   "file": "data/maps/SaffronCity_Dojo/map.json",
+   "sha256": "3be8badff9d9389721fb5c488c57210e0037e69c257941f790192035cf98751d"
+  },
+  {
+   "file": "data/maps/SaffronCity_Dojo/scripts.inc",
+   "sha256": "a7e406b6355b31c2853206ba66a0fb00cfd1575b5a3a92d69e9237bffdac9098"
+  },
+  {
    "file": "data/maps/CeladonCity/map.json",
    "sha256": "5d1891d99fdb71875373dbfaec5f3fce8840acb7e8c93beab93bd6baed0fe71c"
   },
   {
    "file": "data/maps/CeladonCity/scripts.inc",
    "sha256": "73c4199f8fbe1dfc540694e4c01e351389c0c35a935db5119205956385e9976a"
+  },
+  {
+   "file": "data/maps/RocketHideout_B1F/map.json",
+   "sha256": "29ba997e9bc1a96276c8988c14a3d51f7746ca1ed7b202f360b7d61ac9cd4f59"
+  },
+  {
+   "file": "data/maps/RocketHideout_B1F/scripts.inc",
+   "sha256": "41538cfb6491283391b4cd1cd0725a7182cbe944f4b7099a192b392cd2720f8b"
+  },
+  {
+   "file": "data/maps/RocketHideout_B2F/map.json",
+   "sha256": "752bd46e5ba811b3051936c7459341f68f1b1e28334da9a68bf82e884b82994f"
+  },
+  {
+   "file": "data/maps/RocketHideout_B2F/scripts.inc",
+   "sha256": "093eb59853ad564b097ee43fbec476836ba9c8ae73ed23c6126861b7943a3406"
+  },
+  {
+   "file": "data/maps/RocketHideout_B3F/map.json",
+   "sha256": "bab8e306f05ad3a7ef46050e05f20dc593581b9d99d1652e77a3e060b7c4bef4"
+  },
+  {
+   "file": "data/maps/RocketHideout_B3F/scripts.inc",
+   "sha256": "d20953664b3da9fb2b316dbb26f894a10e2a6435fc06117673fb49dde4be1a6c"
+  },
+  {
+   "file": "data/maps/RocketHideout_B4F/map.json",
+   "sha256": "2a40922d464585b7fdf3d6bfaaf54458586488ade634303953a8339168148235"
+  },
+  {
+   "file": "data/maps/RocketHideout_B4F/scripts.inc",
+   "sha256": "b9cf991e65b8699b113904604fae31d20e9b9b3459c606b2968b981ee9d282a2"
+  },
+  {
+   "file": "data/maps/RocketHideout_Elevator/map.json",
+   "sha256": "360e74d08dee0f7689b01f2ec9c2a51262134dd46e89c507e5588146b588497d"
+  },
+  {
+   "file": "data/maps/RocketHideout_Elevator/scripts.inc",
+   "sha256": "6d7c06b9ebc8a003eddfe680f52536ce71975c97c30ba44b4fa33effbf46ec8e"
+  },
+  {
+   "file": "data/maps/CeladonCity_GameCorner/map.json",
+   "sha256": "e0924467ae57d2fce051f3959bf1526bcb0befce6a6c39a51162aa2089f555ee"
+  },
+  {
+   "file": "data/maps/CeladonCity_GameCorner/scripts.inc",
+   "sha256": "1e05d3520f34fa7a6bad3542e0f99b205d0308cdb9d9e812c33a8f0b71498da5"
   },
   {
    "file": "data/maps/PokemonTower_3F/map.json",
@@ -612,206 +964,6 @@
   {
    "file": "data/maps/ViridianCity_Gym/scripts.inc",
    "sha256": "a69345d0612e7999c466478b5b2569ae5c4c7750262de503060795ef68962046"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Corridor/map.json",
-   "sha256": "5e38eb169c99c7cf0bc571702fc761a93e9e9475c5a1d2774ca98e3bed443940"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Corridor/scripts.inc",
-   "sha256": "617c700483eab06eaef21bf22db6e12fdf233fc54ae41abaf2903c24c0e9b02f"
-  },
-  {
-   "file": "data/maps/SSAnne_2F_Corridor/map.json",
-   "sha256": "f01af2f316a184b89145a21e0fbb4d31b9222279c95f55a84cfc05a296313bb7"
-  },
-  {
-   "file": "data/maps/SSAnne_2F_Corridor/scripts.inc",
-   "sha256": "91d88d8000a96abfc7b8a41fd925c11663a0a00a706e56e2bf0784a03e073a6d"
-  },
-  {
-   "file": "data/maps/SSAnne_3F_Corridor/map.json",
-   "sha256": "5abe650c1c590ced0e5a8336a70f82e2327ace45a62c246319d616e3a6c6ca6a"
-  },
-  {
-   "file": "data/maps/SSAnne_3F_Corridor/scripts.inc",
-   "sha256": "3504a321dfcbbe1dcb28c43bed156ef0a86bce2fa03d5ae1528659c9ab42c636"
-  },
-  {
-   "file": "data/maps/SSAnne_B1F_Corridor/map.json",
-   "sha256": "d461b347e81b72229e2869fcc6122c4fe2cb9880d79a2dc548450a4e77201797"
-  },
-  {
-   "file": "data/maps/SSAnne_B1F_Corridor/scripts.inc",
-   "sha256": "1445e8dd86982567dcda3cf8f8305b8c73bdb5601c5f05ec651c6db2b48a613e"
-  },
-  {
-   "file": "data/maps/SSAnne_Deck/map.json",
-   "sha256": "f73efcf1ae6de12e4c0a5c9c704c8274b485bf0232b45e06cbe69b6468d04be1"
-  },
-  {
-   "file": "data/maps/SSAnne_Deck/scripts.inc",
-   "sha256": "d0c43eaca14a4b9b334cfcda1ecbfb241e39dbef9fdbbf0c2c732e5a45156b2e"
-  },
-  {
-   "file": "data/maps/SSAnne_Kitchen/map.json",
-   "sha256": "30e2de2146a0009c7dfb6d1f0140ee67f9aead914c0988bd6887e50528a41726"
-  },
-  {
-   "file": "data/maps/SSAnne_Kitchen/scripts.inc",
-   "sha256": "699cc7e5a81af4144467dbaa7c0aa2f380e2cd0ad214293220e90ba962f1d5b8"
-  },
-  {
-   "file": "data/maps/SSAnne_CaptainsOffice/map.json",
-   "sha256": "aaf2356e01c1f2f5cdf79d6309513cbcd07a627cb442eb7aac2a5a782fdc9970"
-  },
-  {
-   "file": "data/maps/SSAnne_CaptainsOffice/scripts.inc",
-   "sha256": "6effe02479f7263830c238b90c906b7809cd5830613b885118176a770edb88aa"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Room1/map.json",
-   "sha256": "73b8d0c04f3015ff4e01d2ad59484913a17ae63af9977bdb8c190bc112eb5ea7"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Room1/scripts.inc",
-   "sha256": "267af63ca18edff4ed07cfdd9a80bf9e911b66adc261a5bcdfa9261f65d49996"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Room2/map.json",
-   "sha256": "c2711d8c2de8213e5fd8d6fcb89ccb9875a878529f4a29b0b5f31d941a7576c3"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Room2/scripts.inc",
-   "sha256": "1c0b1f88866fffeca852aadf2f47b54cd4b1a1eea6b0d9e538422f947b7cb9fc"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Room3/map.json",
-   "sha256": "c61e4204a41797fb2a75dfe22601ae1dd253b0b25572a91c268d4f1c79c8d308"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Room3/scripts.inc",
-   "sha256": "f29fa9f74d6d779e60489776b7afecc47d2bde4680e29922c045cc0d40e24262"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Room4/map.json",
-   "sha256": "875debfa9a9f3b689829a5985f3cb90c86220bb9bb5657dd4340173d1841262b"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Room4/scripts.inc",
-   "sha256": "f0a6b057d917d946edec1540694fefda7647515d05fab92addcf804afe6b6a20"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Room5/map.json",
-   "sha256": "60fd6f0adc2f7907611713b511f0607d7e69afb39523343110b7e34bccfc8471"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Room5/scripts.inc",
-   "sha256": "ba9b8618fc9c72dac6acc97cf23208c669fca5b26c5b3b0a71c1565bd847ba0f"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Room7/map.json",
-   "sha256": "d52c89114d37af0877b74b6a09f5c48d8632d0cc14601ef467af9be33273b0b2"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Room7/scripts.inc",
-   "sha256": "45f24708777b2c0099c649ab5f344854e94aebaa7709cd81a5eaafbf68c1ab69"
-  },
-  {
-   "file": "data/maps/SSAnne_2F_Room1/map.json",
-   "sha256": "dc549fa707c381bed030d207fc0be18c9fe461cfed0fb7346d0ddffd0f24c7f0"
-  },
-  {
-   "file": "data/maps/SSAnne_2F_Room1/scripts.inc",
-   "sha256": "d535b319067b4cd33cec04921cef50f979c603ebbfef70cce65a050503ab334f"
-  },
-  {
-   "file": "data/maps/SSAnne_2F_Room2/map.json",
-   "sha256": "0006381f503e0ad2e3f62a40b6a4cf5c15ebc4625c80e25d0c1676a9362cabd2"
-  },
-  {
-   "file": "data/maps/SSAnne_2F_Room2/scripts.inc",
-   "sha256": "ef0212a41d9f1d6a9fef2a5cf0bf648d380bbe675259cf8b46879e3d47b63997"
-  },
-  {
-   "file": "data/maps/SSAnne_2F_Room3/map.json",
-   "sha256": "54402e0926fc1ef63c8955944a4c7643f7ec9e33d7e2c8ce73a478aca3330dd1"
-  },
-  {
-   "file": "data/maps/SSAnne_2F_Room3/scripts.inc",
-   "sha256": "d2b1badcc36db847c9277a49f7a3ec24296c12b71976ea76983faf725322b3de"
-  },
-  {
-   "file": "data/maps/SSAnne_2F_Room4/map.json",
-   "sha256": "d2ff41a019082575957a94df125fdeea787872d3cf2bacbcbb5a9e71d4e3f49a"
-  },
-  {
-   "file": "data/maps/SSAnne_2F_Room4/scripts.inc",
-   "sha256": "70b8449b3978651c822c13f1348a98f8e592dc317007b754fed88ecc5e29728e"
-  },
-  {
-   "file": "data/maps/SSAnne_2F_Room5/map.json",
-   "sha256": "d19834601be2c5c81632af5f0adf8e88743d1e1ef2d2f03f4fd450a845f77569"
-  },
-  {
-   "file": "data/maps/SSAnne_2F_Room5/scripts.inc",
-   "sha256": "25ae26e6fc2f05f6bd275ed520219bb82d38df34fc4df65c99284f2498477977"
-  },
-  {
-   "file": "data/maps/SSAnne_2F_Room6/map.json",
-   "sha256": "74e8f753087458b9a8307d5f115c79b7e460500e218f472bbf80401129093a02"
-  },
-  {
-   "file": "data/maps/SSAnne_2F_Room6/scripts.inc",
-   "sha256": "f0d430e954824f305e897d7a4a51e8f6dd8ff75fe64bec977560a28ddc839dba"
-  },
-  {
-   "file": "data/maps/SSAnne_B1F_Room1/map.json",
-   "sha256": "7b2e8e622aafe5fe6f2ff78df98cf6bf01e0c96f4d8ae3a0131be9699c94344b"
-  },
-  {
-   "file": "data/maps/SSAnne_B1F_Room1/scripts.inc",
-   "sha256": "b0d06b2fd885fe10474d9184e68e376c25efcb128bfcadcc7461e46c08fca8a5"
-  },
-  {
-   "file": "data/maps/SSAnne_B1F_Room2/map.json",
-   "sha256": "63224893d6625b292254bf5de4d61772ecb48f43e95738abf51aed11fe54a823"
-  },
-  {
-   "file": "data/maps/SSAnne_B1F_Room2/scripts.inc",
-   "sha256": "400ec4e21f5c00af7bb85eda4ccb0123beabc8401368d03049d0aba268652cf5"
-  },
-  {
-   "file": "data/maps/SSAnne_B1F_Room3/map.json",
-   "sha256": "dac6bc49a289fd673f555d540f7498ee87d962a660cdac8ccb66302cdf89ddfc"
-  },
-  {
-   "file": "data/maps/SSAnne_B1F_Room3/scripts.inc",
-   "sha256": "4e88c5f66d0fbf3ee0f038154c6aeaf24daa3353c83f3daeb11ad8ef1165b1a6"
-  },
-  {
-   "file": "data/maps/SSAnne_B1F_Room4/map.json",
-   "sha256": "628c81e6abe7f7ffc270fbdc42b6cc3d65b8af95a18475cb413a57404c613e29"
-  },
-  {
-   "file": "data/maps/SSAnne_B1F_Room4/scripts.inc",
-   "sha256": "433a64c1faff18e2bc0cea86bcf46c39b84429422826a6244c1d041c05b4ff6c"
-  },
-  {
-   "file": "data/maps/SSAnne_B1F_Room5/map.json",
-   "sha256": "5dedef6a108304fc0c9bb510d8357b0aea55e8f5c96b270abec1e8ae22a8ad86"
-  },
-  {
-   "file": "data/maps/SSAnne_B1F_Room5/scripts.inc",
-   "sha256": "4c32196a0dc4b85b672a906631464d676834c24d5b62d51e35369427a69e2b29"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Room6/map.json",
-   "sha256": "0315f7aa57c6e7b20dc0cbd4c7f588f502554b3c8b674629540223de142a9d62"
-  },
-  {
-   "file": "data/maps/SSAnne_1F_Room6/scripts.inc",
-   "sha256": "0548e56b2b4cb37a68908aa9b5203297a6160e30b3e0ba83c73530a1a2e62daa"
   }
  ],
  "areas": {
@@ -841,6 +993,42 @@
      {
       "species": "Caterpie",
       "level": 6
+     }
+    ]
+   },
+   {
+    "id": "bug-catcher-anthony",
+    "name": "Anthony",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "party": [
+     {
+      "species": "Caterpie",
+      "level": 7
+     },
+     {
+      "species": "Caterpie",
+      "level": 8
+     }
+    ]
+   },
+   {
+    "id": "bug-catcher-charlie",
+    "name": "Charlie",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "party": [
+     {
+      "species": "Metapod",
+      "level": 7
+     },
+     {
+      "species": "Caterpie",
+      "level": 7
+     },
+     {
+      "species": "Metapod",
+      "level": 7
      }
     ]
    },
@@ -879,6 +1067,34 @@
     ]
    },
    {
+    "id": "youngster-calvin",
+    "name": "Calvin",
+    "class": "Youngster",
+    "pic": "youngster",
+    "party": [
+     {
+      "species": "Spearow",
+      "level": 14
+     }
+    ]
+   },
+   {
+    "id": "lass-janice",
+    "name": "Janice",
+    "class": "Lass",
+    "pic": "lass",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 9
+     },
+     {
+      "species": "Pidgey",
+      "level": 9
+     }
+    ]
+   },
+   {
     "id": "lass-sally",
     "name": "Sally",
     "class": "Lass",
@@ -890,6 +1106,58 @@
      },
      {
       "species": "Nidoran-F",
+      "level": 10
+     }
+    ]
+   },
+   {
+    "id": "bug-catcher-james",
+    "name": "James",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "party": [
+     {
+      "species": "Caterpie",
+      "level": 11
+     },
+     {
+      "species": "Metapod",
+      "level": 11
+     }
+    ]
+   },
+   {
+    "id": "youngster-ben",
+    "name": "Ben",
+    "class": "Youngster",
+    "pic": "youngster",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 11
+     },
+     {
+      "species": "Ekans",
+      "level": 11
+     }
+    ]
+   },
+   {
+    "id": "bug-catcher-colton",
+    "name": "Colton",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "party": [
+     {
+      "species": "Caterpie",
+      "level": 10
+     },
+     {
+      "species": "Weedle",
+      "level": 10
+     },
+     {
+      "species": "Caterpie",
       "level": 10
      }
     ]
@@ -933,6 +1201,70 @@
     ]
    },
    {
+    "id": "bug-catcher-kent",
+    "name": "Kent",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "party": [
+     {
+      "species": "Weedle",
+      "level": 11
+     },
+     {
+      "species": "Kakuna",
+      "level": 11
+     }
+    ]
+   },
+   {
+    "id": "lass-miriam",
+    "name": "Miriam",
+    "class": "Lass",
+    "pic": "lass",
+    "party": [
+     {
+      "species": "Oddish",
+      "level": 11
+     },
+     {
+      "species": "Bellsprout",
+      "level": 11
+     }
+    ]
+   },
+   {
+    "id": "super-nerd-jovan",
+    "name": "Jovan",
+    "class": "Super Nerd",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Magnemite",
+      "level": 11
+     },
+     {
+      "species": "Voltorb",
+      "level": 11
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-3",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Zubat",
+      "level": 11
+     },
+     {
+      "species": "Ekans",
+      "level": 11
+     }
+    ]
+   },
+   {
     "id": "team-rocket-grunt",
     "name": "Grunt",
     "class": "Team Rocket",
@@ -945,6 +1277,82 @@
      {
       "species": "Zubat",
       "level": 13
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-4",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 13
+     },
+     {
+      "species": "Sandshrew",
+      "level": 13
+     }
+    ]
+   },
+   {
+    "id": "bug-catcher-robby",
+    "name": "Robby",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "party": [
+     {
+      "species": "Caterpie",
+      "level": 10
+     },
+     {
+      "species": "Metapod",
+      "level": 10
+     },
+     {
+      "species": "Caterpie",
+      "level": 10
+     }
+    ]
+   },
+   {
+    "id": "hiker-marcos",
+    "name": "Marcos",
+    "class": "Hiker",
+    "pic": "hiker",
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 10
+     },
+     {
+      "species": "Geodude",
+      "level": 10
+     },
+     {
+      "species": "Onix",
+      "level": 10
+     }
+    ]
+   },
+   {
+    "id": "youngster-josh",
+    "name": "Josh",
+    "class": "Youngster",
+    "pic": "youngster",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 10
+     },
+     {
+      "species": "Rattata",
+      "level": 10
+     },
+     {
+      "species": "Zubat",
+      "level": 10
      }
     ]
    },
@@ -965,6 +1373,26 @@
      {
       "species": "Zubat",
       "level": 11
+     }
+    ]
+   },
+   {
+    "id": "super-nerd-miguel",
+    "name": "Miguel",
+    "class": "Super Nerd",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Grimer",
+      "level": 12
+     },
+     {
+      "species": "Voltorb",
+      "level": 12
+     },
+     {
+      "species": "Koffing",
+      "level": 12
      }
     ]
    }
@@ -1005,6 +1433,22 @@
     ]
    },
    {
+    "id": "camper-shane",
+    "name": "Shane",
+    "class": "Camper",
+    "pic": "camper",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 14
+     },
+     {
+      "species": "Ekans",
+      "level": 14
+     }
+    ]
+   },
+   {
     "id": "youngster-timmy",
     "name": "Timmy",
     "class": "Youngster",
@@ -1017,6 +1461,58 @@
      {
       "species": "Ekans",
       "level": 14
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-6",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Ekans",
+      "level": 15
+     },
+     {
+      "species": "Zubat",
+      "level": 15
+     }
+    ]
+   },
+   {
+    "id": "lass-reli",
+    "name": "Reli",
+    "class": "Lass",
+    "pic": "lass",
+    "party": [
+     {
+      "species": "Nidoran-M",
+      "level": 16
+     },
+     {
+      "species": "Nidoran-F",
+      "level": 16
+     }
+    ]
+   },
+   {
+    "id": "lass-ali",
+    "name": "Ali",
+    "class": "Lass",
+    "pic": "lass",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 12
+     },
+     {
+      "species": "Oddish",
+      "level": 12
+     },
+     {
+      "species": "Bellsprout",
+      "level": 12
      }
     ]
    },
@@ -1059,6 +1555,50 @@
     ]
    },
    {
+    "id": "youngster-dan",
+    "name": "Dan",
+    "class": "Youngster",
+    "pic": "youngster",
+    "party": [
+     {
+      "species": "Slowpoke",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "camper-flint",
+    "name": "Flint",
+    "class": "Camper",
+    "pic": "camper",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 14
+     },
+     {
+      "species": "Ekans",
+      "level": 14
+     }
+    ]
+   },
+   {
+    "id": "youngster-chad",
+    "name": "Chad",
+    "class": "Youngster",
+    "pic": "youngster",
+    "party": [
+     {
+      "species": "Ekans",
+      "level": 14
+     },
+     {
+      "species": "Sandshrew",
+      "level": 14
+     }
+    ]
+   },
+   {
     "id": "hiker-franklin",
     "name": "Franklin",
     "class": "Hiker",
@@ -1071,6 +1611,58 @@
      {
       "species": "Geodude",
       "level": 15
+     }
+    ]
+   },
+   {
+    "id": "picnicker-kelsey",
+    "name": "Kelsey",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Nidoran-M",
+      "level": 15
+     },
+     {
+      "species": "Nidoran-F",
+      "level": 15
+     }
+    ]
+   },
+   {
+    "id": "youngster-joey",
+    "name": "Joey",
+    "class": "Youngster",
+    "pic": "youngster",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 15
+     },
+     {
+      "species": "Spearow",
+      "level": 15
+     }
+    ]
+   },
+   {
+    "id": "lass-haley",
+    "name": "Haley",
+    "class": "Lass",
+    "pic": "lass",
+    "party": [
+     {
+      "species": "Oddish",
+      "level": 13
+     },
+     {
+      "species": "Pidgey",
+      "level": 13
+     },
+     {
+      "species": "Oddish",
+      "level": 13
      }
     ]
    },
@@ -1113,6 +1705,18 @@
     ]
    },
    {
+    "id": "camper-ricky",
+    "name": "Ricky",
+    "class": "Camper",
+    "pic": "camper",
+    "party": [
+     {
+      "species": "Squirtle",
+      "level": 20
+     }
+    ]
+   },
+   {
     "id": "camper-jeff",
     "name": "Jeff",
     "class": "Camper",
@@ -1124,6 +1728,42 @@
      },
      {
       "species": "Raticate",
+      "level": 16
+     }
+    ]
+   },
+   {
+    "id": "picnicker-nancy",
+    "name": "Nancy",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 16
+     },
+     {
+      "species": "Pikachu",
+      "level": 16
+     }
+    ]
+   },
+   {
+    "id": "bug-catcher-keigo",
+    "name": "Keigo",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "party": [
+     {
+      "species": "Weedle",
+      "level": 16
+     },
+     {
+      "species": "Caterpie",
+      "level": 16
+     },
+     {
+      "species": "Weedle",
       "level": 16
      }
     ]
@@ -1145,1030 +1785,6 @@
      {
       "species": "Pidgey",
       "level": 16
-     }
-    ]
-   }
-  ],
-  "route-11": [
-   {
-    "id": "engineer-braxton",
-    "name": "Braxton",
-    "class": "Engineer",
-    "pic": "engineer",
-    "party": [
-     {
-      "species": "Magnemite",
-      "level": 21
-     }
-    ]
-   },
-   {
-    "id": "gamer-hugo",
-    "name": "Hugo",
-    "class": "Gamer",
-    "pic": "gamer",
-    "party": [
-     {
-      "species": "Poliwag",
-      "level": 18
-     },
-     {
-      "species": "Horsea",
-      "level": 18
-     }
-    ]
-   },
-   {
-    "id": "engineer-bernie",
-    "name": "Bernie",
-    "class": "Engineer",
-    "pic": "engineer",
-    "party": [
-     {
-      "species": "Magnemite",
-      "level": 18
-     },
-     {
-      "species": "Magnemite",
-      "level": 18
-     },
-     {
-      "species": "Magneton",
-      "level": 18
-     }
-    ]
-   }
-  ],
-  "route-9": [
-   {
-    "id": "picnicker-caitlin",
-    "name": "Caitlin",
-    "class": "Picnicker",
-    "pic": "picnicker",
-    "party": [
-     {
-      "species": "Meowth",
-      "level": 23
-     }
-    ]
-   },
-   {
-    "id": "hiker-alan",
-    "name": "Alan",
-    "class": "Hiker",
-    "pic": "hiker",
-    "party": [
-     {
-      "species": "Geodude",
-      "level": 21
-     },
-     {
-      "species": "Onix",
-      "level": 21
-     }
-    ]
-   },
-   {
-    "id": "camper-drew",
-    "name": "Drew",
-    "class": "Camper",
-    "pic": "camper",
-    "party": [
-     {
-      "species": "Rattata",
-      "level": 19
-     },
-     {
-      "species": "Sandshrew",
-      "level": 19
-     },
-     {
-      "species": "Ekans",
-      "level": 19
-     },
-     {
-      "species": "Sandshrew",
-      "level": 19
-     }
-    ]
-   }
-  ],
-  "route-10": [
-   {
-    "id": "hiker-trent",
-    "name": "Trent",
-    "class": "Hiker",
-    "pic": "hiker",
-    "party": [
-     {
-      "species": "Onix",
-      "level": 19
-     },
-     {
-      "species": "Graveler",
-      "level": 19
-     }
-    ]
-   },
-   {
-    "id": "pokemaniac-herman",
-    "name": "Herman",
-    "class": "Pokémaniac",
-    "pic": "pokemaniac",
-    "party": [
-     {
-      "species": "Cubone",
-      "level": 20
-     },
-     {
-      "species": "Slowpoke",
-      "level": 20
-     }
-    ]
-   },
-   {
-    "id": "pokemaniac-mark",
-    "name": "Mark",
-    "class": "Pokémaniac",
-    "pic": "pokemaniac",
-    "party": [
-     {
-      "species": "Rhyhorn",
-      "level": 29
-     },
-     {
-      "species": "Lickitung",
-      "level": 29
-     }
-    ]
-   }
-  ],
-  "rock-tunnel": [
-   {
-    "id": "hiker-allen",
-    "name": "Allen",
-    "class": "Hiker",
-    "pic": "hiker",
-    "party": [
-     {
-      "species": "Geodude",
-      "level": 25
-     }
-    ]
-   },
-   {
-    "id": "pokemaniac-ashton",
-    "name": "Ashton",
-    "class": "Pokémaniac",
-    "pic": "pokemaniac",
-    "party": [
-     {
-      "species": "Cubone",
-      "level": 23
-     },
-     {
-      "species": "Slowpoke",
-      "level": 23
-     }
-    ]
-   },
-   {
-    "id": "picnicker-ariana",
-    "name": "Ariana",
-    "class": "Picnicker",
-    "pic": "picnicker",
-    "party": [
-     {
-      "species": "Pidgey",
-      "level": 19
-     },
-     {
-      "species": "Rattata",
-      "level": 19
-     },
-     {
-      "species": "Rattata",
-      "level": 19
-     },
-     {
-      "species": "Bellsprout",
-      "level": 19
-     }
-    ]
-   }
-  ],
-  "route-8": [
-   {
-    "id": "super-nerd-leslie",
-    "name": "Leslie",
-    "class": "Super Nerd",
-    "pic": "super_nerd",
-    "party": [
-     {
-      "species": "Koffing",
-      "level": 26
-     }
-    ]
-   },
-   {
-    "id": "gamer-stan",
-    "name": "Stan",
-    "class": "Gamer",
-    "pic": "gamer",
-    "party": [
-     {
-      "species": "Poliwag",
-      "level": 22
-     },
-     {
-      "species": "Poliwag",
-      "level": 22
-     },
-     {
-      "species": "Poliwhirl",
-      "level": 22
-     }
-    ]
-   },
-   {
-    "id": "lass-megan",
-    "name": "Megan",
-    "class": "Lass",
-    "pic": "lass",
-    "party": [
-     {
-      "species": "Pidgey",
-      "level": 19
-     },
-     {
-      "species": "Rattata",
-      "level": 19
-     },
-     {
-      "species": "Nidoran-M",
-      "level": 19
-     },
-     {
-      "species": "Meowth",
-      "level": 19
-     },
-     {
-      "species": "Pikachu",
-      "level": 19
-     }
-    ]
-   }
-  ],
-  "pokemon-tower": [
-   {
-    "id": "channeler-janae",
-    "name": "Janae",
-    "class": "Channeler",
-    "pic": "channeler",
-    "party": [
-     {
-      "species": "Gastly",
-      "level": 22
-     }
-    ]
-   },
-   {
-    "id": "channeler-emilia",
-    "name": "Emilia",
-    "class": "Channeler",
-    "pic": "channeler",
-    "party": [
-     {
-      "species": "Gastly",
-      "level": 24
-     }
-    ]
-   },
-   {
-    "id": "team-rocket-grunt-21",
-    "name": "Grunt",
-    "class": "Team Rocket",
-    "pic": "rocket_grunt_m",
-    "party": [
-     {
-      "species": "Zubat",
-      "level": 23
-     },
-     {
-      "species": "Rattata",
-      "level": 23
-     },
-     {
-      "species": "Raticate",
-      "level": 23
-     },
-     {
-      "species": "Zubat",
-      "level": 23
-     }
-    ]
-   }
-  ],
-  "route-12": [
-   {
-    "id": "fisherman-hank",
-    "name": "Hank",
-    "class": "Fisherman",
-    "pic": "fisherman",
-    "party": [
-     {
-      "species": "Goldeen",
-      "level": 27
-     }
-    ]
-   },
-   {
-    "id": "camper-justin",
-    "name": "Justin",
-    "class": "Camper",
-    "pic": "camper",
-    "party": [
-     {
-      "species": "Nidoran-M",
-      "level": 29
-     },
-     {
-      "species": "Nidorino",
-      "level": 29
-     }
-    ]
-   },
-   {
-    "id": "fisherman-elliot",
-    "name": "Elliot",
-    "class": "Fisherman",
-    "pic": "fisherman",
-    "party": [
-     {
-      "species": "Poliwag",
-      "level": 21
-     },
-     {
-      "species": "Shellder",
-      "level": 21
-     },
-     {
-      "species": "Goldeen",
-      "level": 21
-     },
-     {
-      "species": "Horsea",
-      "level": 21
-     }
-    ]
-   }
-  ],
-  "route-13": [
-   {
-    "id": "beauty-sheila",
-    "name": "Sheila",
-    "class": "Beauty",
-    "pic": "beauty",
-    "party": [
-     {
-      "species": "Clefairy",
-      "level": 29
-     },
-     {
-      "species": "Meowth",
-      "level": 29
-     }
-    ]
-   },
-   {
-    "id": "biker-jared",
-    "name": "Jared",
-    "class": "Biker",
-    "pic": "biker",
-    "party": [
-     {
-      "species": "Koffing",
-      "level": 28
-     },
-     {
-      "species": "Koffing",
-      "level": 28
-     },
-     {
-      "species": "Koffing",
-      "level": 28
-     }
-    ]
-   },
-   {
-    "id": "bird-keeper-perry",
-    "name": "Perry",
-    "class": "Bird Keeper",
-    "pic": "bird_keeper",
-    "party": [
-     {
-      "species": "Spearow",
-      "level": 25
-     },
-     {
-      "species": "Pidgey",
-      "level": 25
-     },
-     {
-      "species": "Pidgey",
-      "level": 25
-     },
-     {
-      "species": "Spearow",
-      "level": 25
-     },
-     {
-      "species": "Spearow",
-      "level": 25
-     }
-    ]
-   }
-  ],
-  "route-14": [
-   {
-    "id": "bird-keeper-donald",
-    "name": "Donald",
-    "class": "Bird Keeper",
-    "pic": "bird_keeper",
-    "party": [
-     {
-      "species": "Farfetch’d",
-      "level": 33
-     }
-    ]
-   },
-   {
-    "id": "bird-keeper-benny",
-    "name": "Benny",
-    "class": "Bird Keeper",
-    "pic": "bird_keeper",
-    "party": [
-     {
-      "species": "Spearow",
-      "level": 29
-     },
-     {
-      "species": "Fearow",
-      "level": 29
-     }
-    ]
-   },
-   {
-    "id": "bird-keeper-mitch",
-    "name": "Mitch",
-    "class": "Bird Keeper",
-    "pic": "bird_keeper",
-    "party": [
-     {
-      "species": "Pidgey",
-      "level": 26
-     },
-     {
-      "species": "Spearow",
-      "level": 26
-     },
-     {
-      "species": "Pidgey",
-      "level": 26
-     },
-     {
-      "species": "Fearow",
-      "level": 26
-     }
-    ]
-   }
-  ],
-  "route-15": [
-   {
-    "id": "picnicker-celia",
-    "name": "Celia",
-    "class": "Picnicker",
-    "pic": "picnicker",
-    "party": [
-     {
-      "species": "Clefairy",
-      "level": 33
-     }
-    ]
-   },
-   {
-    "id": "biker-alex",
-    "name": "Alex",
-    "class": "Biker",
-    "pic": "biker",
-    "party": [
-     {
-      "species": "Koffing",
-      "level": 28
-     },
-     {
-      "species": "Grimer",
-      "level": 28
-     },
-     {
-      "species": "Weezing",
-      "level": 28
-     }
-    ]
-   },
-   {
-    "id": "biker-ernest",
-    "name": "Ernest",
-    "class": "Biker",
-    "pic": "biker",
-    "party": [
-     {
-      "species": "Koffing",
-      "level": 25
-     },
-     {
-      "species": "Koffing",
-      "level": 25
-     },
-     {
-      "species": "Weezing",
-      "level": 25
-     },
-     {
-      "species": "Koffing",
-      "level": 25
-     },
-     {
-      "species": "Grimer",
-      "level": 25
-     }
-    ]
-   }
-  ],
-  "route-16": [
-   {
-    "id": "biker-lao",
-    "name": "Lao",
-    "class": "Biker",
-    "pic": "biker",
-    "party": [
-     {
-      "species": "Grimer",
-      "level": 29
-     },
-     {
-      "species": "Koffing",
-      "level": 29
-     }
-    ]
-   },
-   {
-    "id": "cue-ball-luke",
-    "name": "Luke",
-    "class": "Cue Ball",
-    "pic": "cue_ball",
-    "party": [
-     {
-      "species": "Mankey",
-      "level": 29
-     },
-     {
-      "species": "Machop",
-      "level": 29
-     }
-    ]
-   },
-   {
-    "id": "cue-ball-koji",
-    "name": "Koji",
-    "class": "Cue Ball",
-    "pic": "cue_ball",
-    "party": [
-     {
-      "species": "Machop",
-      "level": 28
-     },
-     {
-      "species": "Mankey",
-      "level": 28
-     },
-     {
-      "species": "Machop",
-      "level": 28
-     }
-    ]
-   }
-  ],
-  "route-17": [
-   {
-    "id": "biker-billy",
-    "name": "Billy",
-    "class": "Biker",
-    "pic": "biker",
-    "party": [
-     {
-      "species": "Muk",
-      "level": 33
-     }
-    ]
-   },
-   {
-    "id": "cue-ball-corey",
-    "name": "Corey",
-    "class": "Cue Ball",
-    "pic": "cue_ball",
-    "party": [
-     {
-      "species": "Primeape",
-      "level": 29
-     },
-     {
-      "species": "Machoke",
-      "level": 29
-     }
-    ]
-   },
-   {
-    "id": "biker-william",
-    "name": "William",
-    "class": "Biker",
-    "pic": "biker",
-    "party": [
-     {
-      "species": "Koffing",
-      "level": 25
-     },
-     {
-      "species": "Weezing",
-      "level": 25
-     },
-     {
-      "species": "Koffing",
-      "level": 25
-     },
-     {
-      "species": "Koffing",
-      "level": 25
-     },
-     {
-      "species": "Weezing",
-      "level": 25
-     }
-    ]
-   }
-  ],
-  "route-18": [
-   {
-    "id": "bird-keeper-ramiro",
-    "name": "Ramiro",
-    "class": "Bird Keeper",
-    "pic": "bird_keeper",
-    "party": [
-     {
-      "species": "Dodrio",
-      "level": 34
-     }
-    ]
-   },
-   {
-    "id": "bird-keeper-wilton",
-    "name": "Wilton",
-    "class": "Bird Keeper",
-    "pic": "bird_keeper",
-    "party": [
-     {
-      "species": "Spearow",
-      "level": 29
-     },
-     {
-      "species": "Fearow",
-      "level": 29
-     }
-    ]
-   },
-   {
-    "id": "bird-keeper-jacob",
-    "name": "Jacob",
-    "class": "Bird Keeper",
-    "pic": "bird_keeper",
-    "party": [
-     {
-      "species": "Spearow",
-      "level": 26
-     },
-     {
-      "species": "Spearow",
-      "level": 26
-     },
-     {
-      "species": "Fearow",
-      "level": 26
-     },
-     {
-      "species": "Spearow",
-      "level": 26
-     }
-    ]
-   }
-  ],
-  "route-19": [
-   {
-    "id": "swimmer-female-alice",
-    "name": "Alice",
-    "class": "Swimmer♀",
-    "pic": "swimmer_f",
-    "party": [
-     {
-      "species": "Goldeen",
-      "level": 30
-     },
-     {
-      "species": "Seaking",
-      "level": 30
-     }
-    ]
-   },
-   {
-    "id": "swimmer-female-connie",
-    "name": "Connie",
-    "class": "Swimmer♀",
-    "pic": "swimmer_f",
-    "party": [
-     {
-      "species": "Staryu",
-      "level": 29
-     },
-     {
-      "species": "Staryu",
-      "level": 29
-     },
-     {
-      "species": "Staryu",
-      "level": 29
-     }
-    ]
-   },
-   {
-    "id": "swimmer-male-axle",
-    "name": "Axle",
-    "class": "Swimmer♂",
-    "pic": "swimmer_m",
-    "party": [
-     {
-      "species": "Tentacool",
-      "level": 27
-     },
-     {
-      "species": "Tentacool",
-      "level": 27
-     },
-     {
-      "species": "Staryu",
-      "level": 27
-     },
-     {
-      "species": "Horsea",
-      "level": 27
-     },
-     {
-      "species": "Tentacruel",
-      "level": 27
-     }
-    ]
-   }
-  ],
-  "route-20": [
-   {
-    "id": "swimmer-female-tiffany",
-    "name": "Tiffany",
-    "class": "Swimmer♀",
-    "pic": "swimmer_f",
-    "party": [
-     {
-      "species": "Seaking",
-      "level": 35
-     }
-    ]
-   },
-   {
-    "id": "swimmer-male-barry",
-    "name": "Barry",
-    "class": "Swimmer♂",
-    "pic": "swimmer_m",
-    "party": [
-     {
-      "species": "Shellder",
-      "level": 31
-     },
-     {
-      "species": "Cloyster",
-      "level": 31
-     }
-    ]
-   },
-   {
-    "id": "swimmer-male-darrin",
-    "name": "Darrin",
-    "class": "Swimmer♂",
-    "pic": "swimmer_m",
-    "party": [
-     {
-      "species": "Horsea",
-      "level": 28
-     },
-     {
-      "species": "Horsea",
-      "level": 28
-     },
-     {
-      "species": "Seadra",
-      "level": 28
-     },
-     {
-      "species": "Horsea",
-      "level": 28
-     }
-    ]
-   }
-  ],
-  "pokemon-mansion": [
-   {
-    "id": "burglar-simon",
-    "name": "Simon",
-    "class": "Burglar",
-    "pic": "burglar",
-    "party": [
-     {
-      "species": "Ninetales",
-      "level": 38
-     }
-    ]
-   },
-   {
-    "id": "burglar-lewis",
-    "name": "Lewis",
-    "class": "Burglar",
-    "pic": "burglar",
-    "party": [
-     {
-      "species": "Growlithe",
-      "level": 34
-     },
-     {
-      "species": "Ponyta",
-      "level": 34
-     }
-    ]
-   },
-   {
-    "id": "youngster-johnson",
-    "name": "Johnson",
-    "class": "Youngster",
-    "pic": "youngster",
-    "party": [
-     {
-      "species": "Ekans",
-      "level": 33
-     },
-     {
-      "species": "Ekans",
-      "level": 33
-     },
-     {
-      "species": "Raticate",
-      "level": 34
-     }
-    ]
-   }
-  ],
-  "route-21": [
-   {
-    "id": "swimmer-male-jack",
-    "name": "Jack",
-    "class": "Swimmer♂",
-    "pic": "swimmer_m",
-    "party": [
-     {
-      "species": "Starmie",
-      "level": 37
-     }
-    ]
-   },
-   {
-    "id": "swimmer-male-jerome",
-    "name": "Jerome",
-    "class": "Swimmer♂",
-    "pic": "swimmer_m",
-    "party": [
-     {
-      "species": "Staryu",
-      "level": 33
-     },
-     {
-      "species": "Wartortle",
-      "level": 33
-     }
-    ]
-   },
-   {
-    "id": "fisherman-wade",
-    "name": "Wade",
-    "class": "Fisherman",
-    "pic": "fisherman",
-    "party": [
-     {
-      "species": "Magikarp",
-      "level": 27
-     },
-     {
-      "species": "Magikarp",
-      "level": 27
-     },
-     {
-      "species": "Magikarp",
-      "level": 27
-     },
-     {
-      "species": "Magikarp",
-      "level": 27
-     },
-     {
-      "species": "Magikarp",
-      "level": 27
-     },
-     {
-      "species": "Magikarp",
-      "level": 27
-     }
-    ]
-   }
-  ],
-  "victory-road": [
-   {
-    "id": "juggler-gregory",
-    "name": "Gregory",
-    "class": "Juggler",
-    "pic": "juggler",
-    "party": [
-     {
-      "species": "Mr. Mime",
-      "level": 48
-     }
-    ]
-   },
-   {
-    "id": "cooltrainer-alexa",
-    "name": "Alexa",
-    "class": "Cooltrainer",
-    "pic": "cooltrainer_f",
-    "party": [
-     {
-      "species": "Clefairy",
-      "level": 42
-     },
-     {
-      "species": "Jigglypuff",
-      "level": 42
-     },
-     {
-      "species": "Persian",
-      "level": 42
-     },
-     {
-      "species": "Dewgong",
-      "level": 42
-     },
-     {
-      "species": "Chansey",
-      "level": 42
-     }
-    ]
-   },
-   {
-    "id": "cooltrainer-rolando",
-    "name": "Rolando",
-    "class": "Cooltrainer",
-    "pic": "cooltrainer_m",
-    "party": [
-     {
-      "species": "Raticate",
-      "level": 42
-     },
-     {
-      "species": "Ivysaur",
-      "level": 42
-     },
-     {
-      "species": "Wartortle",
-      "level": 42
-     },
-     {
-      "species": "Charmeleon",
-      "level": 42
-     },
-     {
-      "species": "Charizard",
-      "level": 42
      }
     ]
    }
@@ -2426,6 +2042,4192 @@
      },
      {
       "species": "Horsea",
+      "level": 17
+     }
+    ]
+   }
+  ],
+  "route-11": [
+   {
+    "id": "engineer-braxton",
+    "name": "Braxton",
+    "class": "Engineer",
+    "pic": "engineer",
+    "party": [
+     {
+      "species": "Magnemite",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "youngster-eddie",
+    "name": "Eddie",
+    "class": "Youngster",
+    "pic": "youngster",
+    "party": [
+     {
+      "species": "Ekans",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "gamer-darian",
+    "name": "Darian",
+    "class": "Gamer",
+    "pic": "gamer",
+    "party": [
+     {
+      "species": "Growlithe",
+      "level": 18
+     },
+     {
+      "species": "Vulpix",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "gamer-dirk",
+    "name": "Dirk",
+    "class": "Gamer",
+    "pic": "gamer",
+    "party": [
+     {
+      "species": "Voltorb",
+      "level": 18
+     },
+     {
+      "species": "Magnemite",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "gamer-hugo",
+    "name": "Hugo",
+    "class": "Gamer",
+    "pic": "gamer",
+    "party": [
+     {
+      "species": "Poliwag",
+      "level": 18
+     },
+     {
+      "species": "Horsea",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "gamer-jasper",
+    "name": "Jasper",
+    "class": "Gamer",
+    "pic": "gamer",
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 18
+     },
+     {
+      "species": "Oddish",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "youngster-dave",
+    "name": "Dave",
+    "class": "Youngster",
+    "pic": "youngster",
+    "party": [
+     {
+      "species": "Nidoran-M",
+      "level": 18
+     },
+     {
+      "species": "Nidorino",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "youngster-dillon",
+    "name": "Dillon",
+    "class": "Youngster",
+    "pic": "youngster",
+    "party": [
+     {
+      "species": "Sandshrew",
+      "level": 19
+     },
+     {
+      "species": "Zubat",
+      "level": 19
+     }
+    ]
+   },
+   {
+    "id": "youngster-yasu",
+    "name": "Yasu",
+    "class": "Youngster",
+    "pic": "youngster",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 17
+     },
+     {
+      "species": "Rattata",
+      "level": 17
+     },
+     {
+      "species": "Raticate",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "engineer-bernie",
+    "name": "Bernie",
+    "class": "Engineer",
+    "pic": "engineer",
+    "party": [
+     {
+      "species": "Magnemite",
+      "level": 18
+     },
+     {
+      "species": "Magnemite",
+      "level": 18
+     },
+     {
+      "species": "Magneton",
+      "level": 18
+     }
+    ]
+   }
+  ],
+  "route-9": [
+   {
+    "id": "picnicker-caitlin",
+    "name": "Caitlin",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Meowth",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "bug-catcher-brent",
+    "name": "Brent",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "party": [
+     {
+      "species": "Beedrill",
+      "level": 19
+     },
+     {
+      "species": "Beedrill",
+      "level": 19
+     }
+    ]
+   },
+   {
+    "id": "hiker-jeremy",
+    "name": "Jeremy",
+    "class": "Hiker",
+    "pic": "hiker",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 20
+     },
+     {
+      "species": "Onix",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "camper-chris",
+    "name": "Chris",
+    "class": "Camper",
+    "pic": "camper",
+    "party": [
+     {
+      "species": "Growlithe",
+      "level": 21
+     },
+     {
+      "species": "Charmander",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "hiker-alan",
+    "name": "Alan",
+    "class": "Hiker",
+    "pic": "hiker",
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 21
+     },
+     {
+      "species": "Onix",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "bug-catcher-conner",
+    "name": "Conner",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "party": [
+     {
+      "species": "Caterpie",
+      "level": 20
+     },
+     {
+      "species": "Weedle",
+      "level": 20
+     },
+     {
+      "species": "Venonat",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "hiker-brice",
+    "name": "Brice",
+    "class": "Hiker",
+    "pic": "hiker",
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 20
+     },
+     {
+      "species": "Machop",
+      "level": 20
+     },
+     {
+      "species": "Geodude",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "picnicker-alicia",
+    "name": "Alicia",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Oddish",
+      "level": 18
+     },
+     {
+      "species": "Bellsprout",
+      "level": 18
+     },
+     {
+      "species": "Oddish",
+      "level": 18
+     },
+     {
+      "species": "Bellsprout",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "camper-drew",
+    "name": "Drew",
+    "class": "Camper",
+    "pic": "camper",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 19
+     },
+     {
+      "species": "Sandshrew",
+      "level": 19
+     },
+     {
+      "species": "Ekans",
+      "level": 19
+     },
+     {
+      "species": "Sandshrew",
+      "level": 19
+     }
+    ]
+   }
+  ],
+  "route-10": [
+   {
+    "id": "hiker-trent",
+    "name": "Trent",
+    "class": "Hiker",
+    "pic": "hiker",
+    "party": [
+     {
+      "species": "Onix",
+      "level": 19
+     },
+     {
+      "species": "Graveler",
+      "level": 19
+     }
+    ]
+   },
+   {
+    "id": "picnicker-heidi",
+    "name": "Heidi",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Pikachu",
+      "level": 20
+     },
+     {
+      "species": "Clefairy",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "pokemaniac-herman",
+    "name": "Herman",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "party": [
+     {
+      "species": "Cubone",
+      "level": 20
+     },
+     {
+      "species": "Slowpoke",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "hiker-clark",
+    "name": "Clark",
+    "class": "Hiker",
+    "pic": "hiker",
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 21
+     },
+     {
+      "species": "Onix",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "picnicker-carol",
+    "name": "Carol",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 21
+     },
+     {
+      "species": "Pidgeotto",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "pokemaniac-mark",
+    "name": "Mark",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "party": [
+     {
+      "species": "Rhyhorn",
+      "level": 29
+     },
+     {
+      "species": "Lickitung",
+      "level": 29
+     }
+    ]
+   }
+  ],
+  "rock-tunnel": [
+   {
+    "id": "hiker-allen",
+    "name": "Allen",
+    "class": "Hiker",
+    "pic": "hiker",
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "pokemaniac-winston",
+    "name": "Winston",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "party": [
+     {
+      "species": "Slowpoke",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "hiker-eric",
+    "name": "Eric",
+    "class": "Hiker",
+    "pic": "hiker",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 20
+     },
+     {
+      "species": "Onix",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "hiker-lucas",
+    "name": "Lucas",
+    "class": "Hiker",
+    "pic": "hiker",
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 21
+     },
+     {
+      "species": "Graveler",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "picnicker-leah",
+    "name": "Leah",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 22
+     },
+     {
+      "species": "Clefairy",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "picnicker-martha",
+    "name": "Martha",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Oddish",
+      "level": 22
+     },
+     {
+      "species": "Bulbasaur",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "pokemaniac-steve",
+    "name": "Steve",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "party": [
+     {
+      "species": "Charmander",
+      "level": 22
+     },
+     {
+      "species": "Cubone",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "pokemaniac-ashton",
+    "name": "Ashton",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "party": [
+     {
+      "species": "Cubone",
+      "level": 23
+     },
+     {
+      "species": "Slowpoke",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "hiker-oliver",
+    "name": "Oliver",
+    "class": "Hiker",
+    "pic": "hiker",
+    "party": [
+     {
+      "species": "Onix",
+      "level": 20
+     },
+     {
+      "species": "Onix",
+      "level": 20
+     },
+     {
+      "species": "Geodude",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "picnicker-dana",
+    "name": "Dana",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Meowth",
+      "level": 20
+     },
+     {
+      "species": "Oddish",
+      "level": 20
+     },
+     {
+      "species": "Pidgey",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "pokemaniac-cooper",
+    "name": "Cooper",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "party": [
+     {
+      "species": "Slowpoke",
+      "level": 20
+     },
+     {
+      "species": "Slowpoke",
+      "level": 20
+     },
+     {
+      "species": "Slowpoke",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "hiker-dudley",
+    "name": "Dudley",
+    "class": "Hiker",
+    "pic": "hiker",
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 21
+     },
+     {
+      "species": "Geodude",
+      "level": 21
+     },
+     {
+      "species": "Graveler",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "picnicker-sofia",
+    "name": "Sofia",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Jigglypuff",
+      "level": 21
+     },
+     {
+      "species": "Pidgey",
+      "level": 21
+     },
+     {
+      "species": "Meowth",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "hiker-lenny",
+    "name": "Lenny",
+    "class": "Hiker",
+    "pic": "hiker",
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 19
+     },
+     {
+      "species": "Machop",
+      "level": 19
+     },
+     {
+      "species": "Geodude",
+      "level": 19
+     },
+     {
+      "species": "Geodude",
+      "level": 19
+     }
+    ]
+   },
+   {
+    "id": "picnicker-ariana",
+    "name": "Ariana",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 19
+     },
+     {
+      "species": "Rattata",
+      "level": 19
+     },
+     {
+      "species": "Rattata",
+      "level": 19
+     },
+     {
+      "species": "Bellsprout",
+      "level": 19
+     }
+    ]
+   }
+  ],
+  "route-8": [
+   {
+    "id": "super-nerd-leslie",
+    "name": "Leslie",
+    "class": "Super Nerd",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "lass-julia",
+    "name": "Julia",
+    "class": "Lass",
+    "pic": "lass",
+    "party": [
+     {
+      "species": "Clefairy",
+      "level": 22
+     },
+     {
+      "species": "Clefairy",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "twins-eli-anne",
+    "name": "Eli & Anne",
+    "class": "Twins",
+    "pic": "twins",
+    "double": true,
+    "party": [
+     {
+      "species": "Clefairy",
+      "level": 22
+     },
+     {
+      "species": "Jigglypuff",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "lass-paige",
+    "name": "Paige",
+    "class": "Lass",
+    "pic": "lass",
+    "party": [
+     {
+      "species": "Nidoran-F",
+      "level": 23
+     },
+     {
+      "species": "Nidorina",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "biker-jaren",
+    "name": "Jaren",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Grimer",
+      "level": 24
+     },
+     {
+      "species": "Grimer",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "gamer-rich",
+    "name": "Rich",
+    "class": "Gamer",
+    "pic": "gamer",
+    "party": [
+     {
+      "species": "Growlithe",
+      "level": 24
+     },
+     {
+      "species": "Vulpix",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "gamer-stan",
+    "name": "Stan",
+    "class": "Gamer",
+    "pic": "gamer",
+    "party": [
+     {
+      "species": "Poliwag",
+      "level": 22
+     },
+     {
+      "species": "Poliwag",
+      "level": 22
+     },
+     {
+      "species": "Poliwhirl",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "super-nerd-glenn",
+    "name": "Glenn",
+    "class": "Super Nerd",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Grimer",
+      "level": 22
+     },
+     {
+      "species": "Muk",
+      "level": 22
+     },
+     {
+      "species": "Grimer",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "biker-ricardo",
+    "name": "Ricardo",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 22
+     },
+     {
+      "species": "Koffing",
+      "level": 22
+     },
+     {
+      "species": "Grimer",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "lass-andrea",
+    "name": "Andrea",
+    "class": "Lass",
+    "pic": "lass",
+    "party": [
+     {
+      "species": "Meowth",
+      "level": 24
+     },
+     {
+      "species": "Meowth",
+      "level": 24
+     },
+     {
+      "species": "Meowth",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "super-nerd-aidan",
+    "name": "Aidan",
+    "class": "Super Nerd",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Voltorb",
+      "level": 20
+     },
+     {
+      "species": "Koffing",
+      "level": 20
+     },
+     {
+      "species": "Voltorb",
+      "level": 20
+     },
+     {
+      "species": "Magnemite",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "lass-megan",
+    "name": "Megan",
+    "class": "Lass",
+    "pic": "lass",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 19
+     },
+     {
+      "species": "Rattata",
+      "level": 19
+     },
+     {
+      "species": "Nidoran-M",
+      "level": 19
+     },
+     {
+      "species": "Meowth",
+      "level": 19
+     },
+     {
+      "species": "Pikachu",
+      "level": 19
+     }
+    ]
+   }
+  ],
+  "route-7": [
+   {
+    "id": "scientist-rodney",
+    "name": "Rodney",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Electrode",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-28",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Arbok",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-29",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Hypno",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-39",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Machoke",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "black-belt-aaron",
+    "name": "Aaron",
+    "class": "Black Belt",
+    "pic": "black_belt",
+    "party": [
+     {
+      "species": "Primeape",
+      "level": 36
+     }
+    ]
+   },
+   {
+    "id": "juggler-dalton",
+    "name": "Dalton",
+    "class": "Juggler",
+    "pic": "juggler",
+    "party": [
+     {
+      "species": "Kadabra",
+      "level": 29
+     },
+     {
+      "species": "Mr. Mime",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "scientist-jose",
+    "name": "Jose",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Electrode",
+      "level": 29
+     },
+     {
+      "species": "Weezing",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "scientist-joshua",
+    "name": "Joshua",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Electrode",
+      "level": 29
+     },
+     {
+      "species": "Muk",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "scientist-parker",
+    "name": "Parker",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Grimer",
+      "level": 29
+     },
+     {
+      "species": "Electrode",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "scientist-travis",
+    "name": "Travis",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Magnemite",
+      "level": 29
+     },
+     {
+      "species": "Koffing",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-23",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Cubone",
+      "level": 29
+     },
+     {
+      "species": "Zubat",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-26",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 29
+     },
+     {
+      "species": "Drowzee",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-30",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 29
+     },
+     {
+      "species": "Machoke",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-33",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Cubone",
+      "level": 29
+     },
+     {
+      "species": "Cubone",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-34",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Sandshrew",
+      "level": 29
+     },
+     {
+      "species": "Sandslash",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "black-belt-hideki",
+    "name": "Hideki",
+    "class": "Black Belt",
+    "pic": "black_belt",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 32
+     },
+     {
+      "species": "Machoke",
+      "level": 32
+     }
+    ]
+   },
+   {
+    "id": "black-belt-koichi",
+    "name": "Koichi",
+    "class": "Black Belt",
+    "pic": "black_belt",
+    "party": [
+     {
+      "species": "Hitmonlee",
+      "level": 37
+     },
+     {
+      "species": "Hitmonchan",
+      "level": 37
+     }
+    ]
+   },
+   {
+    "id": "scientist-ed",
+    "name": "Ed",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Voltorb",
+      "level": 28
+     },
+     {
+      "species": "Koffing",
+      "level": 28
+     },
+     {
+      "species": "Magneton",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "scientist-jerry",
+    "name": "Jerry",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Magnemite",
+      "level": 28
+     },
+     {
+      "species": "Voltorb",
+      "level": 28
+     },
+     {
+      "species": "Magneton",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-25",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Raticate",
+      "level": 28
+     },
+     {
+      "species": "Hypno",
+      "level": 28
+     },
+     {
+      "species": "Raticate",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-27",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Ekans",
+      "level": 28
+     },
+     {
+      "species": "Zubat",
+      "level": 28
+     },
+     {
+      "species": "Cubone",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-31",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Zubat",
+      "level": 28
+     },
+     {
+      "species": "Zubat",
+      "level": 28
+     },
+     {
+      "species": "Golbat",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-36",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Weezing",
+      "level": 28
+     },
+     {
+      "species": "Golbat",
+      "level": 28
+     },
+     {
+      "species": "Koffing",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-37",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Drowzee",
+      "level": 28
+     },
+     {
+      "species": "Grimer",
+      "level": 28
+     },
+     {
+      "species": "Machop",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-38",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Golbat",
+      "level": 28
+     },
+     {
+      "species": "Drowzee",
+      "level": 28
+     },
+     {
+      "species": "Hypno",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "black-belt-hitoshi",
+    "name": "Hitoshi",
+    "class": "Black Belt",
+    "pic": "black_belt",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 31
+     },
+     {
+      "species": "Mankey",
+      "level": 31
+     },
+     {
+      "species": "Primeape",
+      "level": 31
+     }
+    ]
+   },
+   {
+    "id": "black-belt-mike",
+    "name": "Mike",
+    "class": "Black Belt",
+    "pic": "black_belt",
+    "party": [
+     {
+      "species": "Mankey",
+      "level": 31
+     },
+     {
+      "species": "Mankey",
+      "level": 31
+     },
+     {
+      "species": "Primeape",
+      "level": 31
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-41",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Cubone",
+      "level": 32
+     },
+     {
+      "species": "Drowzee",
+      "level": 32
+     },
+     {
+      "species": "Marowak",
+      "level": 32
+     }
+    ]
+   },
+   {
+    "id": "scientist-beau",
+    "name": "Beau",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Magneton",
+      "level": 26
+     },
+     {
+      "species": "Koffing",
+      "level": 26
+     },
+     {
+      "species": "Weezing",
+      "level": 26
+     },
+     {
+      "species": "Magnemite",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "scientist-connor",
+    "name": "Connor",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Grimer",
+      "level": 26
+     },
+     {
+      "species": "Weezing",
+      "level": 26
+     },
+     {
+      "species": "Koffing",
+      "level": 26
+     },
+     {
+      "species": "Weezing",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-32",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Raticate",
+      "level": 26
+     },
+     {
+      "species": "Arbok",
+      "level": 26
+     },
+     {
+      "species": "Koffing",
+      "level": 26
+     },
+     {
+      "species": "Golbat",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-35",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Raticate",
+      "level": 26
+     },
+     {
+      "species": "Zubat",
+      "level": 26
+     },
+     {
+      "species": "Golbat",
+      "level": 26
+     },
+     {
+      "species": "Rattata",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "scientist-taylor",
+    "name": "Taylor",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Voltorb",
+      "level": 25
+     },
+     {
+      "species": "Koffing",
+      "level": 25
+     },
+     {
+      "species": "Magneton",
+      "level": 25
+     },
+     {
+      "species": "Magnemite",
+      "level": 25
+     },
+     {
+      "species": "Koffing",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-24",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Golbat",
+      "level": 25
+     },
+     {
+      "species": "Zubat",
+      "level": 25
+     },
+     {
+      "species": "Zubat",
+      "level": 25
+     },
+     {
+      "species": "Raticate",
+      "level": 25
+     },
+     {
+      "species": "Zubat",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-40",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 25
+     },
+     {
+      "species": "Rattata",
+      "level": 25
+     },
+     {
+      "species": "Zubat",
+      "level": 25
+     },
+     {
+      "species": "Rattata",
+      "level": 25
+     },
+     {
+      "species": "Ekans",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "boss-giovanni-2",
+    "name": "Giovanni",
+    "class": "Boss",
+    "pic": "leader_giovanni",
+    "party": [
+     {
+      "species": "Nidorino",
+      "level": 37
+     },
+     {
+      "species": "Kangaskhan",
+      "level": 35
+     },
+     {
+      "species": "Rhyhorn",
+      "level": 37
+     },
+     {
+      "species": "Nidoqueen",
+      "level": 41
+     }
+    ]
+   }
+  ],
+  "celadon-city": [
+   {
+    "id": "team-rocket-grunt-7",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Raticate",
+      "level": 20
+     },
+     {
+      "species": "Zubat",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-15",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 21
+     },
+     {
+      "species": "Machop",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-18",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 21
+     },
+     {
+      "species": "Zubat",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-8",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Drowzee",
+      "level": 21
+     },
+     {
+      "species": "Machop",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-9",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Raticate",
+      "level": 21
+     },
+     {
+      "species": "Raticate",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-12",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Grimer",
+      "level": 22
+     },
+     {
+      "species": "Koffing",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-10",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Grimer",
+      "level": 20
+     },
+     {
+      "species": "Koffing",
+      "level": 20
+     },
+     {
+      "species": "Koffing",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-14",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 20
+     },
+     {
+      "species": "Raticate",
+      "level": 20
+     },
+     {
+      "species": "Drowzee",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-16",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Sandshrew",
+      "level": 23
+     },
+     {
+      "species": "Ekans",
+      "level": 23
+     },
+     {
+      "species": "Sandslash",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-17",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Ekans",
+      "level": 23
+     },
+     {
+      "species": "Sandshrew",
+      "level": 23
+     },
+     {
+      "species": "Arbok",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-11",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 19
+     },
+     {
+      "species": "Raticate",
+      "level": 19
+     },
+     {
+      "species": "Raticate",
+      "level": 19
+     },
+     {
+      "species": "Rattata",
+      "level": 19
+     }
+    ]
+   },
+   {
+    "id": "boss-giovanni",
+    "name": "Giovanni",
+    "class": "Boss",
+    "pic": "leader_giovanni",
+    "party": [
+     {
+      "species": "Onix",
+      "level": 25
+     },
+     {
+      "species": "Rhyhorn",
+      "level": 24
+     },
+     {
+      "species": "Kangaskhan",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-13",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Zubat",
+      "level": 17
+     },
+     {
+      "species": "Koffing",
+      "level": 17
+     },
+     {
+      "species": "Grimer",
+      "level": 17
+     },
+     {
+      "species": "Zubat",
+      "level": 17
+     },
+     {
+      "species": "Raticate",
+      "level": 17
+     }
+    ]
+   }
+  ],
+  "pokemon-tower": [
+   {
+    "id": "channeler-janae",
+    "name": "Janae",
+    "class": "Channeler",
+    "pic": "channeler",
+    "party": [
+     {
+      "species": "Gastly",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "channeler-jody",
+    "name": "Jody",
+    "class": "Channeler",
+    "pic": "channeler",
+    "party": [
+     {
+      "species": "Gastly",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "channeler-patricia",
+    "name": "Patricia",
+    "class": "Channeler",
+    "pic": "channeler",
+    "party": [
+     {
+      "species": "Gastly",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "channeler-ruth",
+    "name": "Ruth",
+    "class": "Channeler",
+    "pic": "channeler",
+    "party": [
+     {
+      "species": "Gastly",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "channeler-hope",
+    "name": "Hope",
+    "class": "Channeler",
+    "pic": "channeler",
+    "party": [
+     {
+      "species": "Gastly",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "channeler-tammy",
+    "name": "Tammy",
+    "class": "Channeler",
+    "pic": "channeler",
+    "party": [
+     {
+      "species": "Haunter",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "channeler-carly",
+    "name": "Carly",
+    "class": "Channeler",
+    "pic": "channeler",
+    "party": [
+     {
+      "species": "Gastly",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "channeler-emilia",
+    "name": "Emilia",
+    "class": "Channeler",
+    "pic": "channeler",
+    "party": [
+     {
+      "species": "Gastly",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "channeler-jennifer",
+    "name": "Jennifer",
+    "class": "Channeler",
+    "pic": "channeler",
+    "party": [
+     {
+      "species": "Gastly",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "channeler-karina",
+    "name": "Karina",
+    "class": "Channeler",
+    "pic": "channeler",
+    "party": [
+     {
+      "species": "Gastly",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "channeler-paula",
+    "name": "Paula",
+    "class": "Channeler",
+    "pic": "channeler",
+    "party": [
+     {
+      "species": "Gastly",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "channeler-laurel",
+    "name": "Laurel",
+    "class": "Channeler",
+    "pic": "channeler",
+    "party": [
+     {
+      "species": "Gastly",
+      "level": 23
+     },
+     {
+      "species": "Gastly",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-20",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 26
+     },
+     {
+      "species": "Drowzee",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "channeler-angelica",
+    "name": "Angelica",
+    "class": "Channeler",
+    "pic": "channeler",
+    "party": [
+     {
+      "species": "Gastly",
+      "level": 22
+     },
+     {
+      "species": "Gastly",
+      "level": 22
+     },
+     {
+      "species": "Gastly",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-19",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Zubat",
+      "level": 25
+     },
+     {
+      "species": "Zubat",
+      "level": 25
+     },
+     {
+      "species": "Golbat",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "team-rocket-grunt-21",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Zubat",
+      "level": 23
+     },
+     {
+      "species": "Rattata",
+      "level": 23
+     },
+     {
+      "species": "Raticate",
+      "level": 23
+     },
+     {
+      "species": "Zubat",
+      "level": 23
+     }
+    ]
+   }
+  ],
+  "route-12": [
+   {
+    "id": "fisherman-hank",
+    "name": "Hank",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "party": [
+     {
+      "species": "Goldeen",
+      "level": 27
+     }
+    ]
+   },
+   {
+    "id": "fisherman-andrew",
+    "name": "Andrew",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "party": [
+     {
+      "species": "Magikarp",
+      "level": 24
+     },
+     {
+      "species": "Magikarp",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "fisherman-chip",
+    "name": "Chip",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "party": [
+     {
+      "species": "Tentacool",
+      "level": 24
+     },
+     {
+      "species": "Goldeen",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "young-couple-gia-jes",
+    "name": "Gia & Jes",
+    "class": "Young Couple",
+    "pic": "hoenn_young_couple",
+    "double": true,
+    "party": [
+     {
+      "species": "Nidoran-M",
+      "level": 24
+     },
+     {
+      "species": "Nidoran-F",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "camper-justin",
+    "name": "Justin",
+    "class": "Camper",
+    "pic": "camper",
+    "party": [
+     {
+      "species": "Nidoran-M",
+      "level": 29
+     },
+     {
+      "species": "Nidorino",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "rocker-luca",
+    "name": "Luca",
+    "class": "Rocker",
+    "pic": "hoenn_guitarist",
+    "party": [
+     {
+      "species": "Voltorb",
+      "level": 29
+     },
+     {
+      "species": "Electrode",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "fisherman-ned",
+    "name": "Ned",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "party": [
+     {
+      "species": "Goldeen",
+      "level": 22
+     },
+     {
+      "species": "Poliwag",
+      "level": 22
+     },
+     {
+      "species": "Goldeen",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "fisherman-elliot",
+    "name": "Elliot",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "party": [
+     {
+      "species": "Poliwag",
+      "level": 21
+     },
+     {
+      "species": "Shellder",
+      "level": 21
+     },
+     {
+      "species": "Goldeen",
+      "level": 21
+     },
+     {
+      "species": "Horsea",
+      "level": 21
+     }
+    ]
+   }
+  ],
+  "route-13": [
+   {
+    "id": "beauty-sheila",
+    "name": "Sheila",
+    "class": "Beauty",
+    "pic": "beauty",
+    "party": [
+     {
+      "species": "Clefairy",
+      "level": 29
+     },
+     {
+      "species": "Meowth",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "bird-keeper-sebastian",
+    "name": "Sebastian",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 29
+     },
+     {
+      "species": "Pidgeotto",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "picnicker-valerie",
+    "name": "Valerie",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Poliwag",
+      "level": 30
+     },
+     {
+      "species": "Poliwag",
+      "level": 30
+     }
+    ]
+   },
+   {
+    "id": "beauty-lola",
+    "name": "Lola",
+    "class": "Beauty",
+    "pic": "beauty",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 27
+     },
+     {
+      "species": "Pikachu",
+      "level": 27
+     },
+     {
+      "species": "Rattata",
+      "level": 27
+     }
+    ]
+   },
+   {
+    "id": "biker-jared",
+    "name": "Jared",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 28
+     },
+     {
+      "species": "Koffing",
+      "level": 28
+     },
+     {
+      "species": "Koffing",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "picnicker-alma",
+    "name": "Alma",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Goldeen",
+      "level": 28
+     },
+     {
+      "species": "Poliwag",
+      "level": 28
+     },
+     {
+      "species": "Horsea",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "bird-keeper-robert",
+    "name": "Robert",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 26
+     },
+     {
+      "species": "Pidgeotto",
+      "level": 26
+     },
+     {
+      "species": "Spearow",
+      "level": 26
+     },
+     {
+      "species": "Fearow",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "picnicker-gwen",
+    "name": "Gwen",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 27
+     },
+     {
+      "species": "Meowth",
+      "level": 27
+     },
+     {
+      "species": "Pidgey",
+      "level": 27
+     },
+     {
+      "species": "Pidgeotto",
+      "level": 27
+     }
+    ]
+   },
+   {
+    "id": "picnicker-susie",
+    "name": "Susie",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 24
+     },
+     {
+      "species": "Meowth",
+      "level": 24
+     },
+     {
+      "species": "Rattata",
+      "level": 24
+     },
+     {
+      "species": "Pikachu",
+      "level": 24
+     },
+     {
+      "species": "Meowth",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "bird-keeper-perry",
+    "name": "Perry",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Spearow",
+      "level": 25
+     },
+     {
+      "species": "Pidgey",
+      "level": 25
+     },
+     {
+      "species": "Pidgey",
+      "level": 25
+     },
+     {
+      "species": "Spearow",
+      "level": 25
+     },
+     {
+      "species": "Spearow",
+      "level": 25
+     }
+    ]
+   }
+  ],
+  "route-14": [
+   {
+    "id": "bird-keeper-donald",
+    "name": "Donald",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Farfetch’d",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "biker-gerald",
+    "name": "Gerald",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 29
+     },
+     {
+      "species": "Muk",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "biker-malik",
+    "name": "Malik",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 29
+     },
+     {
+      "species": "Grimer",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "bird-keeper-beck",
+    "name": "Beck",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Pidgeotto",
+      "level": 29
+     },
+     {
+      "species": "Fearow",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "bird-keeper-benny",
+    "name": "Benny",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Spearow",
+      "level": 29
+     },
+     {
+      "species": "Fearow",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "twins-kiri-jan",
+    "name": "Kiri & Jan",
+    "class": "Twins",
+    "pic": "twins",
+    "double": true,
+    "party": [
+     {
+      "species": "Charmander",
+      "level": 29
+     },
+     {
+      "species": "Squirtle",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "biker-isaac",
+    "name": "Isaac",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Grimer",
+      "level": 28
+     },
+     {
+      "species": "Grimer",
+      "level": 28
+     },
+     {
+      "species": "Koffing",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "bird-keeper-carter",
+    "name": "Carter",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 28
+     },
+     {
+      "species": "Doduo",
+      "level": 28
+     },
+     {
+      "species": "Pidgeotto",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "bird-keeper-marlon",
+    "name": "Marlon",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Spearow",
+      "level": 28
+     },
+     {
+      "species": "Doduo",
+      "level": 28
+     },
+     {
+      "species": "Fearow",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "biker-lukas",
+    "name": "Lukas",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 26
+     },
+     {
+      "species": "Koffing",
+      "level": 26
+     },
+     {
+      "species": "Grimer",
+      "level": 26
+     },
+     {
+      "species": "Koffing",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "bird-keeper-mitch",
+    "name": "Mitch",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 26
+     },
+     {
+      "species": "Spearow",
+      "level": 26
+     },
+     {
+      "species": "Pidgey",
+      "level": 26
+     },
+     {
+      "species": "Fearow",
+      "level": 26
+     }
+    ]
+   }
+  ],
+  "route-15": [
+   {
+    "id": "picnicker-celia",
+    "name": "Celia",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Clefairy",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "beauty-grace",
+    "name": "Grace",
+    "class": "Beauty",
+    "pic": "beauty",
+    "party": [
+     {
+      "species": "Pidgeotto",
+      "level": 29
+     },
+     {
+      "species": "Wigglytuff",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "beauty-olivia",
+    "name": "Olivia",
+    "class": "Beauty",
+    "pic": "beauty",
+    "party": [
+     {
+      "species": "Bulbasaur",
+      "level": 29
+     },
+     {
+      "species": "Ivysaur",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "crush-kin-ron-mya",
+    "name": "Ron & Mya",
+    "class": "Crush Kin",
+    "pic": "black_belt",
+    "double": true,
+    "party": [
+     {
+      "species": "Hitmonchan",
+      "level": 29
+     },
+     {
+      "species": "Hitmonlee",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "picnicker-becky",
+    "name": "Becky",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Pikachu",
+      "level": 29
+     },
+     {
+      "species": "Raichu",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "biker-alex",
+    "name": "Alex",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 28
+     },
+     {
+      "species": "Grimer",
+      "level": 28
+     },
+     {
+      "species": "Weezing",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "bird-keeper-chester",
+    "name": "Chester",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Dodrio",
+      "level": 28
+     },
+     {
+      "species": "Doduo",
+      "level": 28
+     },
+     {
+      "species": "Doduo",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "picnicker-kindra",
+    "name": "Kindra",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Gloom",
+      "level": 28
+     },
+     {
+      "species": "Oddish",
+      "level": 28
+     },
+     {
+      "species": "Oddish",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "picnicker-yazmin",
+    "name": "Yazmin",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 29
+     },
+     {
+      "species": "Oddish",
+      "level": 29
+     },
+     {
+      "species": "Tangela",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "bird-keeper-edwin",
+    "name": "Edwin",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Pidgeotto",
+      "level": 26
+     },
+     {
+      "species": "Farfetch’d",
+      "level": 26
+     },
+     {
+      "species": "Doduo",
+      "level": 26
+     },
+     {
+      "species": "Pidgey",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "biker-ernest",
+    "name": "Ernest",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 25
+     },
+     {
+      "species": "Koffing",
+      "level": 25
+     },
+     {
+      "species": "Weezing",
+      "level": 25
+     },
+     {
+      "species": "Koffing",
+      "level": 25
+     },
+     {
+      "species": "Grimer",
+      "level": 25
+     }
+    ]
+   }
+  ],
+  "route-16": [
+   {
+    "id": "biker-hideo",
+    "name": "Hideo",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Weezing",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "biker-lao",
+    "name": "Lao",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Grimer",
+      "level": 29
+     },
+     {
+      "species": "Koffing",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "cue-ball-camron",
+    "name": "Camron",
+    "class": "Cue Ball",
+    "pic": "cue_ball",
+    "party": [
+     {
+      "species": "Mankey",
+      "level": 29
+     },
+     {
+      "species": "Machop",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "cue-ball-luke",
+    "name": "Luke",
+    "class": "Cue Ball",
+    "pic": "cue_ball",
+    "party": [
+     {
+      "species": "Mankey",
+      "level": 29
+     },
+     {
+      "species": "Machop",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "young-couple-lea-jed",
+    "name": "Lea & Jed",
+    "class": "Young Couple",
+    "pic": "hoenn_young_couple",
+    "double": true,
+    "party": [
+     {
+      "species": "Rapidash",
+      "level": 29
+     },
+     {
+      "species": "Ninetales",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "biker-ruben",
+    "name": "Ruben",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Weezing",
+      "level": 28
+     },
+     {
+      "species": "Koffing",
+      "level": 28
+     },
+     {
+      "species": "Weezing",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "cue-ball-koji",
+    "name": "Koji",
+    "class": "Cue Ball",
+    "pic": "cue_ball",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 28
+     },
+     {
+      "species": "Mankey",
+      "level": 28
+     },
+     {
+      "species": "Machop",
+      "level": 28
+     }
+    ]
+   }
+  ],
+  "route-17": [
+   {
+    "id": "biker-billy",
+    "name": "Billy",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Muk",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "cue-ball-zeek",
+    "name": "Zeek",
+    "class": "Cue Ball",
+    "pic": "cue_ball",
+    "party": [
+     {
+      "species": "Machoke",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "biker-jaxon",
+    "name": "Jaxon",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Weezing",
+      "level": 29
+     },
+     {
+      "species": "Muk",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "biker-nikolas",
+    "name": "Nikolas",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Voltorb",
+      "level": 29
+     },
+     {
+      "species": "Voltorb",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "cue-ball-corey",
+    "name": "Corey",
+    "class": "Cue Ball",
+    "pic": "cue_ball",
+    "party": [
+     {
+      "species": "Primeape",
+      "level": 29
+     },
+     {
+      "species": "Machoke",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "cue-ball-isaiah",
+    "name": "Isaiah",
+    "class": "Cue Ball",
+    "pic": "cue_ball",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 29
+     },
+     {
+      "species": "Machamp",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "cue-ball-raul",
+    "name": "Raul",
+    "class": "Cue Ball",
+    "pic": "cue_ball",
+    "party": [
+     {
+      "species": "Mankey",
+      "level": 29
+     },
+     {
+      "species": "Primeape",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "biker-virgil",
+    "name": "Virgil",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Weezing",
+      "level": 28
+     },
+     {
+      "species": "Koffing",
+      "level": 28
+     },
+     {
+      "species": "Weezing",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "cue-ball-jamal",
+    "name": "Jamal",
+    "class": "Cue Ball",
+    "pic": "cue_ball",
+    "party": [
+     {
+      "species": "Mankey",
+      "level": 26
+     },
+     {
+      "species": "Mankey",
+      "level": 26
+     },
+     {
+      "species": "Machamp",
+      "level": 26
+     },
+     {
+      "species": "Machop",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "biker-william",
+    "name": "William",
+    "class": "Biker",
+    "pic": "biker",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 25
+     },
+     {
+      "species": "Weezing",
+      "level": 25
+     },
+     {
+      "species": "Koffing",
+      "level": 25
+     },
+     {
+      "species": "Koffing",
+      "level": 25
+     },
+     {
+      "species": "Weezing",
+      "level": 25
+     }
+    ]
+   }
+  ],
+  "route-18": [
+   {
+    "id": "bird-keeper-ramiro",
+    "name": "Ramiro",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Dodrio",
+      "level": 34
+     }
+    ]
+   },
+   {
+    "id": "bird-keeper-wilton",
+    "name": "Wilton",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Spearow",
+      "level": 29
+     },
+     {
+      "species": "Fearow",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "bird-keeper-jacob",
+    "name": "Jacob",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Spearow",
+      "level": 26
+     },
+     {
+      "species": "Spearow",
+      "level": 26
+     },
+     {
+      "species": "Fearow",
+      "level": 26
+     },
+     {
+      "species": "Spearow",
+      "level": 26
+     }
+    ]
+   }
+  ],
+  "route-19": [
+   {
+    "id": "sis-and-bro-lia-luc",
+    "name": "Lia & Luc",
+    "class": "Sis And Bro",
+    "pic": "swimmer_m",
+    "double": true,
+    "party": [
+     {
+      "species": "Goldeen",
+      "level": 30
+     },
+     {
+      "species": "Seaking",
+      "level": 30
+     }
+    ]
+   },
+   {
+    "id": "swimmer-female-alice",
+    "name": "Alice",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "party": [
+     {
+      "species": "Goldeen",
+      "level": 30
+     },
+     {
+      "species": "Seaking",
+      "level": 30
+     }
+    ]
+   },
+   {
+    "id": "swimmer-male-matthew",
+    "name": "Matthew",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "party": [
+     {
+      "species": "Poliwag",
+      "level": 30
+     },
+     {
+      "species": "Poliwhirl",
+      "level": 30
+     }
+    ]
+   },
+   {
+    "id": "swimmer-male-richard",
+    "name": "Richard",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "party": [
+     {
+      "species": "Tentacool",
+      "level": 30
+     },
+     {
+      "species": "Shellder",
+      "level": 30
+     }
+    ]
+   },
+   {
+    "id": "swimmer-male-tony",
+    "name": "Tony",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "party": [
+     {
+      "species": "Horsea",
+      "level": 30
+     },
+     {
+      "species": "Horsea",
+      "level": 30
+     }
+    ]
+   },
+   {
+    "id": "swimmer-female-connie",
+    "name": "Connie",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "party": [
+     {
+      "species": "Staryu",
+      "level": 29
+     },
+     {
+      "species": "Staryu",
+      "level": 29
+     },
+     {
+      "species": "Staryu",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "swimmer-male-david",
+    "name": "David",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "party": [
+     {
+      "species": "Goldeen",
+      "level": 29
+     },
+     {
+      "species": "Shellder",
+      "level": 29
+     },
+     {
+      "species": "Seaking",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "swimmer-male-reece",
+    "name": "Reece",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "party": [
+     {
+      "species": "Goldeen",
+      "level": 29
+     },
+     {
+      "species": "Horsea",
+      "level": 29
+     },
+     {
+      "species": "Staryu",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "swimmer-male-douglas",
+    "name": "Douglas",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "party": [
+     {
+      "species": "Horsea",
+      "level": 27
+     },
+     {
+      "species": "Tentacool",
+      "level": 27
+     },
+     {
+      "species": "Tentacool",
+      "level": 27
+     },
+     {
+      "species": "Goldeen",
+      "level": 27
+     }
+    ]
+   },
+   {
+    "id": "swimmer-female-anya",
+    "name": "Anya",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "party": [
+     {
+      "species": "Poliwag",
+      "level": 27
+     },
+     {
+      "species": "Goldeen",
+      "level": 27
+     },
+     {
+      "species": "Seaking",
+      "level": 27
+     },
+     {
+      "species": "Goldeen",
+      "level": 27
+     },
+     {
+      "species": "Poliwag",
+      "level": 27
+     }
+    ]
+   },
+   {
+    "id": "swimmer-male-axle",
+    "name": "Axle",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "party": [
+     {
+      "species": "Tentacool",
+      "level": 27
+     },
+     {
+      "species": "Tentacool",
+      "level": 27
+     },
+     {
+      "species": "Staryu",
+      "level": 27
+     },
+     {
+      "species": "Horsea",
+      "level": 27
+     },
+     {
+      "species": "Tentacruel",
+      "level": 27
+     }
+    ]
+   }
+  ],
+  "route-20": [
+   {
+    "id": "swimmer-female-tiffany",
+    "name": "Tiffany",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "party": [
+     {
+      "species": "Seaking",
+      "level": 35
+     }
+    ]
+   },
+   {
+    "id": "swimmer-male-dean",
+    "name": "Dean",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "party": [
+     {
+      "species": "Staryu",
+      "level": 35
+     }
+    ]
+   },
+   {
+    "id": "picnicker-missy",
+    "name": "Missy",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Goldeen",
+      "level": 31
+     },
+     {
+      "species": "Seaking",
+      "level": 31
+     }
+    ]
+   },
+   {
+    "id": "swimmer-female-melissa",
+    "name": "Melissa",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "party": [
+     {
+      "species": "Poliwag",
+      "level": 31
+     },
+     {
+      "species": "Seaking",
+      "level": 31
+     }
+    ]
+   },
+   {
+    "id": "swimmer-male-barry",
+    "name": "Barry",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "party": [
+     {
+      "species": "Shellder",
+      "level": 31
+     },
+     {
+      "species": "Cloyster",
+      "level": 31
+     }
+    ]
+   },
+   {
+    "id": "bird-keeper-roger",
+    "name": "Roger",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "party": [
+     {
+      "species": "Fearow",
+      "level": 30
+     },
+     {
+      "species": "Fearow",
+      "level": 30
+     },
+     {
+      "species": "Pidgeotto",
+      "level": 30
+     }
+    ]
+   },
+   {
+    "id": "picnicker-irene",
+    "name": "Irene",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "party": [
+     {
+      "species": "Tentacool",
+      "level": 30
+     },
+     {
+      "species": "Horsea",
+      "level": 30
+     },
+     {
+      "species": "Seel",
+      "level": 30
+     }
+    ]
+   },
+   {
+    "id": "swimmer-female-nora",
+    "name": "Nora",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "party": [
+     {
+      "species": "Shellder",
+      "level": 30
+     },
+     {
+      "species": "Shellder",
+      "level": 30
+     },
+     {
+      "species": "Cloyster",
+      "level": 30
+     }
+    ]
+   },
+   {
+    "id": "swimmer-female-shirley",
+    "name": "Shirley",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "party": [
+     {
+      "species": "Seadra",
+      "level": 30
+     },
+     {
+      "species": "Horsea",
+      "level": 30
+     },
+     {
+      "species": "Seadra",
+      "level": 30
+     }
+    ]
+   },
+   {
+    "id": "swimmer-male-darrin",
+    "name": "Darrin",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "party": [
+     {
+      "species": "Horsea",
+      "level": 28
+     },
+     {
+      "species": "Horsea",
+      "level": 28
+     },
+     {
+      "species": "Seadra",
+      "level": 28
+     },
+     {
+      "species": "Horsea",
+      "level": 28
+     }
+    ]
+   }
+  ],
+  "pokemon-mansion": [
+   {
+    "id": "burglar-simon",
+    "name": "Simon",
+    "class": "Burglar",
+    "pic": "burglar",
+    "party": [
+     {
+      "species": "Ninetales",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "scientist-ted",
+    "name": "Ted",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Electrode",
+      "level": 29
+     },
+     {
+      "species": "Weezing",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "burglar-arnie",
+    "name": "Arnie",
+    "class": "Burglar",
+    "pic": "burglar",
+    "party": [
+     {
+      "species": "Charmander",
+      "level": 34
+     },
+     {
+      "species": "Charmeleon",
+      "level": 34
+     }
+    ]
+   },
+   {
+    "id": "burglar-lewis",
+    "name": "Lewis",
+    "class": "Burglar",
+    "pic": "burglar",
+    "party": [
+     {
+      "species": "Growlithe",
+      "level": 34
+     },
+     {
+      "species": "Ponyta",
+      "level": 34
+     }
+    ]
+   },
+   {
+    "id": "scientist-ivan",
+    "name": "Ivan",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Magnemite",
+      "level": 34
+     },
+     {
+      "species": "Electrode",
+      "level": 34
+     }
+    ]
+   },
+   {
+    "id": "scientist-braydon",
+    "name": "Braydon",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Magnemite",
+      "level": 33
+     },
+     {
+      "species": "Magneton",
+      "level": 33
+     },
+     {
+      "species": "Voltorb",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "youngster-johnson",
+    "name": "Johnson",
+    "class": "Youngster",
+    "pic": "youngster",
+    "party": [
+     {
+      "species": "Ekans",
+      "level": 33
+     },
+     {
+      "species": "Ekans",
+      "level": 33
+     },
+     {
+      "species": "Raticate",
+      "level": 34
+     }
+    ]
+   }
+  ],
+  "route-21": [
+   {
+    "id": "swimmer-male-jack",
+    "name": "Jack",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "party": [
+     {
+      "species": "Starmie",
+      "level": 37
+     }
+    ]
+   },
+   {
+    "id": "fisherman-claude",
+    "name": "Claude",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "party": [
+     {
+      "species": "Shellder",
+      "level": 31
+     },
+     {
+      "species": "Cloyster",
+      "level": 31
+     }
+    ]
+   },
+   {
+    "id": "fisherman-nolan",
+    "name": "Nolan",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "party": [
+     {
+      "species": "Seaking",
+      "level": 33
+     },
+     {
+      "species": "Goldeen",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "sis-and-bro-lil-ian",
+    "name": "Lil & Ian",
+    "class": "Sis And Bro",
+    "pic": "swimmer_m",
+    "double": true,
+    "party": [
+     {
+      "species": "Seadra",
+      "level": 33
+     },
+     {
+      "species": "Starmie",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "swimmer-male-jerome",
+    "name": "Jerome",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "party": [
+     {
+      "species": "Staryu",
+      "level": 33
+     },
+     {
+      "species": "Wartortle",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "swimmer-male-spencer",
+    "name": "Spencer",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "party": [
+     {
+      "species": "Seadra",
+      "level": 33
+     },
+     {
+      "species": "Tentacruel",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "swimmer-male-roland",
+    "name": "Roland",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "party": [
+     {
+      "species": "Poliwhirl",
+      "level": 32
+     },
+     {
+      "species": "Tentacool",
+      "level": 32
+     },
+     {
+      "species": "Seadra",
+      "level": 32
+     }
+    ]
+   },
+   {
+    "id": "fisherman-ronald",
+    "name": "Ronald",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "party": [
+     {
+      "species": "Seaking",
+      "level": 28
+     },
+     {
+      "species": "Goldeen",
+      "level": 28
+     },
+     {
+      "species": "Seaking",
+      "level": 28
+     },
+     {
+      "species": "Seaking",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "fisherman-wade",
+    "name": "Wade",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "party": [
+     {
+      "species": "Magikarp",
+      "level": 27
+     },
+     {
+      "species": "Magikarp",
+      "level": 27
+     },
+     {
+      "species": "Magikarp",
+      "level": 27
+     },
+     {
+      "species": "Magikarp",
+      "level": 27
+     },
+     {
+      "species": "Magikarp",
+      "level": 27
+     },
+     {
+      "species": "Magikarp",
+      "level": 27
+     }
+    ]
+   }
+  ],
+  "victory-road": [
+   {
+    "id": "juggler-gregory",
+    "name": "Gregory",
+    "class": "Juggler",
+    "pic": "juggler",
+    "party": [
+     {
+      "species": "Mr. Mime",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "tamer-vincent",
+    "name": "Vincent",
+    "class": "Tamer",
+    "pic": "tamer",
+    "party": [
+     {
+      "species": "Persian",
+      "level": 44
+     },
+     {
+      "species": "Golduck",
+      "level": 44
+     }
+    ]
+   },
+   {
+    "id": "cool-couple-ray-tyra",
+    "name": "Ray & Tyra",
+    "class": "Cool Couple",
+    "pic": "cooltrainer_m",
+    "double": true,
+    "party": [
+     {
+      "species": "Nidoqueen",
+      "level": 45
+     },
+     {
+      "species": "Nidoking",
+      "level": 45
+     }
+    ]
+   },
+   {
+    "id": "pokemaniac-dawson",
+    "name": "Dawson",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "party": [
+     {
+      "species": "Charmeleon",
+      "level": 40
+     },
+     {
+      "species": "Lapras",
+      "level": 40
+     },
+     {
+      "species": "Lickitung",
+      "level": 40
+     }
+    ]
+   },
+   {
+    "id": "black-belt-daisuke",
+    "name": "Daisuke",
+    "class": "Black Belt",
+    "pic": "black_belt",
+    "party": [
+     {
+      "species": "Machoke",
+      "level": 43
+     },
+     {
+      "species": "Machop",
+      "level": 43
+     },
+     {
+      "species": "Machoke",
+      "level": 43
+     }
+    ]
+   },
+   {
+    "id": "juggler-nelson",
+    "name": "Nelson",
+    "class": "Juggler",
+    "pic": "juggler",
+    "party": [
+     {
+      "species": "Drowzee",
+      "level": 41
+     },
+     {
+      "species": "Hypno",
+      "level": 41
+     },
+     {
+      "species": "Kadabra",
+      "level": 41
+     },
+     {
+      "species": "Kadabra",
+      "level": 41
+     }
+    ]
+   },
+   {
+    "id": "cooltrainer-alexa",
+    "name": "Alexa",
+    "class": "Cooltrainer",
+    "pic": "cooltrainer_f",
+    "party": [
+     {
+      "species": "Clefairy",
+      "level": 42
+     },
+     {
+      "species": "Jigglypuff",
+      "level": 42
+     },
+     {
+      "species": "Persian",
+      "level": 42
+     },
+     {
+      "species": "Dewgong",
+      "level": 42
+     },
+     {
+      "species": "Chansey",
+      "level": 42
+     }
+    ]
+   },
+   {
+    "id": "cooltrainer-caroline",
+    "name": "Caroline",
+    "class": "Cooltrainer",
+    "pic": "cooltrainer_f",
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 42
+     },
+     {
+      "species": "Weepinbell",
+      "level": 42
+     },
+     {
+      "species": "Victreebel",
+      "level": 42
+     },
+     {
+      "species": "Paras",
+      "level": 42
+     },
+     {
+      "species": "Parasect",
+      "level": 42
+     }
+    ]
+   },
+   {
+    "id": "cooltrainer-colby",
+    "name": "Colby",
+    "class": "Cooltrainer",
+    "pic": "cooltrainer_m",
+    "party": [
+     {
+      "species": "Kingler",
+      "level": 41
+     },
+     {
+      "species": "Poliwhirl",
+      "level": 42
+     },
+     {
+      "species": "Tentacruel",
+      "level": 42
+     },
+     {
+      "species": "Seadra",
+      "level": 42
+     },
+     {
+      "species": "Blastoise",
+      "level": 43
+     }
+    ]
+   },
+   {
+    "id": "cooltrainer-george",
+    "name": "George",
+    "class": "Cooltrainer",
+    "pic": "cooltrainer_m",
+    "party": [
+     {
+      "species": "Exeggutor",
+      "level": 42
+     },
+     {
+      "species": "Sandslash",
+      "level": 42
+     },
+     {
+      "species": "Cloyster",
+      "level": 42
+     },
+     {
+      "species": "Electrode",
+      "level": 42
+     },
+     {
+      "species": "Arcanine",
+      "level": 42
+     }
+    ]
+   },
+   {
+    "id": "cooltrainer-naomi",
+    "name": "Naomi",
+    "class": "Cooltrainer",
+    "pic": "cooltrainer_f",
+    "party": [
+     {
+      "species": "Persian",
+      "level": 42
+     },
+     {
+      "species": "Ponyta",
+      "level": 42
+     },
+     {
+      "species": "Rapidash",
+      "level": 42
+     },
+     {
+      "species": "Vulpix",
+      "level": 42
+     },
+     {
+      "species": "Ninetales",
+      "level": 42
+     }
+    ]
+   },
+   {
+    "id": "cooltrainer-rolando",
+    "name": "Rolando",
+    "class": "Cooltrainer",
+    "pic": "cooltrainer_m",
+    "party": [
+     {
+      "species": "Raticate",
+      "level": 42
+     },
+     {
+      "species": "Ivysaur",
+      "level": 42
+     },
+     {
+      "species": "Wartortle",
+      "level": 42
+     },
+     {
+      "species": "Charmeleon",
+      "level": 42
+     },
+     {
+      "species": "Charizard",
+      "level": 42
+     }
+    ]
+   }
+  ],
+  "cerulean-city": [
+   {
+    "id": "team-rocket-grunt-5",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 17
+     },
+     {
+      "species": "Drowzee",
       "level": 17
      }
     ]
@@ -2763,6 +6565,22 @@
     ]
    },
    {
+    "id": "lass-kay",
+    "name": "Kay",
+    "class": "Lass",
+    "pic": "lass",
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 23
+     },
+     {
+      "species": "Weepinbell",
+      "level": 23
+     }
+    ]
+   },
+   {
     "id": "lass-lisa",
     "name": "Lisa",
     "class": "Lass",
@@ -2779,6 +6597,22 @@
     ]
    },
    {
+    "id": "beauty-tamia",
+    "name": "Tamia",
+    "class": "Beauty",
+    "pic": "beauty",
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 24
+     },
+     {
+      "species": "Bellsprout",
+      "level": 24
+     }
+    ]
+   },
+   {
     "id": "picnicker-tina",
     "name": "Tina",
     "class": "Picnicker",
@@ -2791,6 +6625,30 @@
      {
       "species": "Ivysaur",
       "level": 24
+     }
+    ]
+   },
+   {
+    "id": "beauty-bridget",
+    "name": "Bridget",
+    "class": "Beauty",
+    "pic": "beauty",
+    "party": [
+     {
+      "species": "Oddish",
+      "level": 21
+     },
+     {
+      "species": "Bellsprout",
+      "level": 21
+     },
+     {
+      "species": "Oddish",
+      "level": 21
+     },
+     {
+      "species": "Bellsprout",
+      "level": 21
      }
     ]
    },
@@ -2848,6 +6706,22 @@
      },
      {
       "species": "Kadabra",
+      "level": 34
+     }
+    ]
+   },
+   {
+    "id": "juggler-shawn",
+    "name": "Shawn",
+    "class": "Juggler",
+    "pic": "juggler",
+    "party": [
+     {
+      "species": "Drowzee",
+      "level": 34
+     },
+     {
+      "species": "Hypno",
       "level": 34
      }
     ]
@@ -2927,6 +6801,18 @@
     ]
    },
    {
+    "id": "psychic-preston",
+    "name": "Preston",
+    "class": "Psychic",
+    "pic": "psychic_m",
+    "party": [
+     {
+      "species": "Slowbro",
+      "level": 38
+     }
+    ]
+   },
+   {
     "id": "channeler-amanda",
     "name": "Amanda",
     "class": "Channeler",
@@ -2955,6 +6841,26 @@
      {
       "species": "Kadabra",
       "level": 34
+     }
+    ]
+   },
+   {
+    "id": "channeler-tasha",
+    "name": "Tasha",
+    "class": "Channeler",
+    "pic": "channeler",
+    "party": [
+     {
+      "species": "Gastly",
+      "level": 33
+     },
+     {
+      "species": "Gastly",
+      "level": 33
+     },
+     {
+      "species": "Haunter",
+      "level": 33
      }
     ]
    },
@@ -3040,6 +6946,22 @@
      },
      {
       "species": "Growlithe",
+      "level": 37
+     }
+    ]
+   },
+   {
+    "id": "super-nerd-zac",
+    "name": "Zac",
+    "class": "Super Nerd",
+    "pic": "super_nerd",
+    "party": [
+     {
+      "species": "Growlithe",
+      "level": 37
+     },
+     {
+      "species": "Vulpix",
       "level": 37
      }
     ]
@@ -3135,6 +7057,22 @@
     ]
    },
    {
+    "id": "tamer-cole",
+    "name": "Cole",
+    "class": "Tamer",
+    "pic": "tamer",
+    "party": [
+     {
+      "species": "Arbok",
+      "level": 39
+     },
+     {
+      "species": "Tauros",
+      "level": 39
+     }
+    ]
+   },
+   {
     "id": "black-belt-atsushi",
     "name": "Atsushi",
     "class": "Black Belt",
@@ -3167,6 +7105,34 @@
      {
       "species": "Machoke",
       "level": 38
+     }
+    ]
+   },
+   {
+    "id": "cooltrainer-samuel",
+    "name": "Samuel",
+    "class": "Cooltrainer",
+    "pic": "cooltrainer_m",
+    "party": [
+     {
+      "species": "Sandslash",
+      "level": 37
+     },
+     {
+      "species": "Sandslash",
+      "level": 37
+     },
+     {
+      "species": "Rhyhorn",
+      "level": 38
+     },
+     {
+      "species": "Nidorino",
+      "level": 39
+     },
+     {
+      "species": "Nidoking",
+      "level": 39
      }
     ]
    },

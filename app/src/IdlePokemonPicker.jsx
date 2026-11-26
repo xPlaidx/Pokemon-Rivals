@@ -3,6 +3,8 @@ import CollectionFilters, {
   useCollectionFilters,
   CollectionEmpty,
   sortBySpecies,
+  passesSortFilter,
+  isListSort,
 } from "./CollectionFilters";
 import React, { useState } from "react";
 import { Sprite, Icon, ShinyMark } from "./art";
@@ -27,11 +29,11 @@ export default function IdlePokemonPicker({
   const [box, setBox] = useCollectionBox(p);
   const filters = useCollectionFilters();
   const mon0 = (id) => p.party.find((c) => c.id === id);
-  const bySpecies = filters.sort === "species" || filters.sort === "shiny";
+  const bySpecies = isListSort(filters.sort);
   const baseSlots = storageSlots(p);
   // Species view: boxed Pokémon A to Z, padded to whole boxes (the saved layout is not changed).
   const boxedAll = baseSlots.map(mon0).filter(Boolean);
-  const sortedIds = (filters.sort === "shiny" ? boxedAll.filter((c) => c.shiny) : bySpecies ? sortBySpecies(boxedAll) : []).map((c) => c.id);
+  const sortedIds = (filters.sort === "species" ? sortBySpecies(boxedAll) : bySpecies ? boxedAll.filter((c) => passesSortFilter(c, filters.sort)) : []).map((c) => c.id);
   const slots = bySpecies
     ? [...sortedIds, ...Array(Math.max(1, Math.ceil(sortedIds.length / BOX_SIZE)) * BOX_SIZE - sortedIds.length).fill(null)]
     : baseSlots;

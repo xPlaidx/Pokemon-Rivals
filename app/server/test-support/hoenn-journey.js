@@ -20,8 +20,8 @@ export function setup() {
   const client = createGuestClient(store);
   client.start();
   const data = JSON.parse(store.getItem(GUEST_KEY));
-  // An intentionally strong, funded QA fixture avoids grinding. Trainer battles
-  // retain Rivals' existing uncapped teams; wild and idle caps are tested separately.
+  // An intentionally strong, funded QA fixture avoids grinding. In battle the team is scaled down to Hoenn's level cap,
+  // so it is given every IV and EV (more than a real save allows) and Leftovers to keep winning the whole journey.
   Object.assign(data.player, {
     name: "JourneyQA",
     areaQuests: { version: 2, legacyGoodRod: true, legacyRods: ["old-rod", "good-rod", "super-rod"], baitCatches: [], catches: [], superCatches: [], eeveeExpedition: null, claimed: {} },
@@ -51,6 +51,9 @@ export function setup() {
         xp: 0,
         growthVersion: 1,
         region: "kanto",
+        ivs: Object.fromEntries(["hp", "atk", "def", "spa", "spd", "spe"].map((k) => [k, 31])),
+        evs: Object.fromEntries(["hp", "atk", "def", "spa", "spd", "spe"].map((k) => [k, 252])),
+        heldItem: "leftovers",
         moveIds: ["Mewtwo", "Lugia"].includes(species)
           ? ["psychic", "thunderbolt", "icebeam", "flamethrower"]
           : species === "Zapdos"
@@ -82,7 +85,16 @@ function doublesChoice(b) {
       }
       if (/fnt/.test(own.condition) || !request.active?.[i]) return "pass";
       const moves = request.active[i].moves;
-      const pick = moves.findIndex((m) => !m.disabled && m.pp);
+      // The strongest move against the target (Earthquake aside, which would hit the partner).
+      const types = (b.opponentActive || [])[foe - 1]?.types || [];
+      const mine = (b.selfActive || [])[i]?.types || [];
+      const score = (m) => {
+        const move = dex.moves.get(m.id);
+        if (m.disabled || !m.pp) return -2;
+        if (m.id === "earthquake" || !dex.getImmunity(move.type, types)) return -1;
+        return move.basePower * 2 ** dex.getEffectiveness(move.type, types) * (mine.includes(move.type) ? 1.5 : 1);
+      };
+      const pick = moves.map((m, k) => [score(m), k]).sort((a, b) => b[0] - a[0] || a[1] - b[1])[0]?.[1] ?? -1;
       const aimed = ["normal", "any", "adjacentFoe"].includes(moves[pick < 0 ? 0 : pick].target);
       return `move ${(pick < 0 ? 0 : pick) + 1}${aimed ? ` ${foe}` : ""}`;
     })

@@ -1,3 +1,7 @@
+import { regionBadgeCount } from "./region-progress.js";
+import { grantRewards } from "./rewards.js";
+import { areaFor } from "./expeditions.js";
+import { scaleSet, isOverCap, toBattleHp, realHp } from "./level-scale.js";
 import { recordItemUse } from "./item-usage.js";
 import { recordAreaCatch, recordAreaIdle } from "./area-quests.js";
 import { recordAreaEncounter } from "./area-encounters.js";
@@ -22,7 +26,6 @@ import { oakIdleResolved } from "./oak-requests.js";
 import { idleEggRoll } from "./eggs.js";
 import { idleBonus, NO_BONUS, rarityShare, IDLE_PARTY_MAX, CATCH_XP_MULTIPLIER } from "./idle-bonus.js";
 import { conditionNow, STATUS_MS, freezeCondition, releaseConditionHold, healWholeParty } from "./condition.js";
-import { explorationBlock } from "./region-progress.js";
 import { assertArea, encounterFor, tablesFor } from "./expeditions.js";
 import { rollFossil, snorlaxEncounter, SNORLAX_LEVEL } from "./fossils.js";
 import { wildMoves } from "./battle.js";
@@ -59,7 +62,14 @@ export const IDLE_INTERVAL = 7.5 * 60 * 1000;
 // One ball can be used per encounter. Keep setup, validation and simulation
 // in sync whenever the expedition duration or encounter interval changes.
 export const IDLE_ENCOUNTERS = Math.floor(IDLE_DURATION / IDLE_INTERVAL);
-export const IDLE_XP_MULTIPLIER = 1.5;
+export const IDLE_XP_MULTIPLIER = 3;
+// What makes a ticket worth spending on an expedition (raised Nov 25, 2026): double Pokédollars from its battles, a
+// wage for every encounter that grows with the region's badges, and a Rare Candy for every 8 encounters.
+export const IDLE_MONEY_MULTIPLIER = 2;
+export const IDLE_WAGE = 100;
+export const IDLE_WAGE_PER_BADGE = 50;
+export const IDLE_ENCOUNTERS_PER_CANDY = 8;
+export const idleWage = (p, region) => IDLE_WAGE + IDLE_WAGE_PER_BADGE * Math.min(8, regionBadgeCount(p, areaFor(region)?.region || "kanto"));
 const intervalFor = s => s.rules?.intervalMs || 10 * 60 * 1000;
 const copy = (x) => JSON.parse(JSON.stringify(x));
 function elapsedEncounters(session, now) {
@@ -154,7 +164,7 @@ export function startIdle(
   if (p.idleSummary && !p.idleSummary.acknowledged)
     throw Error("Review your completed expedition first.");
   if (p.encounter) throw Error("Finish your current encounter first.");
-  if (!p.tickets) throw Error("No tickets left. Two more arrive each UTC day.");
+  if (!p.tickets) throw Error("No tickets left. Two more arrive day at midnight Central.");
   const balls = body.balls ?? Math.min(10, p.balls, IDLE_ENCOUNTERS),
     great = body.great ?? 0,
     ultra = body.ultra ?? 0;
@@ -181,11 +191,6 @@ export function startIdle(
     chosen = ids.map((id) => p.party.find((c) => c.id === id));
   } else chosen = inParty; // an older app sends no team: everyone goes and nobody is locked away
   if (!chosen.length) throw Error("Choose at least one Pokémon to send.");
-  // Only the chosen Pokémon at or below this region's level cap can go.
-  for (const c of chosen) {
-    const why = explorationBlock(p, c, area.region);
-    if (why) throw Error(`${c.nickname || c.species} can't go: ${why}.`);
-  }
   if (chosen.length > IDLE_PARTY_MAX) throw Error(`An Expedition Party has at most ${IDLE_PARTY_MAX} Pokémon.`);
   if (picked && inParty.length > 1 && inParty.every((c) => chosen.some((x) => x.id === c.id))) throw Error("Keep at least one Pokémon home to play with.");
   const team = chosen.map(copy);
@@ -218,7 +223,7 @@ export function startIdle(
   p.idleExpedition = {
     id,
     seed,
-    rules: { intervalMs: IDLE_INTERVAL, encounters: IDLE_ENCOUNTERS, xpMultiplier: IDLE_XP_MULTIPLIER, itemFindDenominator: 3 },
+    rules: { intervalMs: IDLE_INTERVAL, encounters: IDLE_ENCOUNTERS, xpMultiplier: IDLE_XP_MULTIPLIER, itemFindDenominator: 2, moneyMultiplier: IDLE_MONEY_MULTIPLIER, wages: true },
     region: body.region,
     method: body.method || area.defaultMethod,
     startedAt: now,
@@ -329,6 +334,10 @@ export function settleIdle(
   const bonus = s.bonus || NO_BONUS;
   const rand = randomSource(s.seed),
     team = s.team;
+  // Pokémon above the region's level cap fight at the cap and earn no EXP (see level-scale.js).
+  const capRegion = areaFor(s.region)?.region;
+  const overCap = (c) => isOverCap(draft, c, capRegion);
+  const battleSet = (c) => scaleSet(draft, c, asSet(c, dex), capRegion, dex);
   const conditions = Object.fromEntries(
     team.map((c) => {
       const from = s.start?.[c.id];
@@ -426,7 +435,7 @@ export function settleIdle(
       b.setPlayer("p1", {
         name: "Idle trainer",
         team: healthy.map((c, i) => ({
-          ...asSet(c, dex),
+          ...battleSet(c),
           name: `Slot${i + 1}`,
         })),
       });
@@ -434,7 +443,7 @@ export function settleIdle(
       useBasePP(b);
       for (const mon of b.p1.pokemon) {
         const state = conditions[memberIds[mon.name]];
-        mon.hp = state.hp;
+        mon.hp = toBattleHp(mon, state.hp, state.maxhp);
         if (state.status) mon.setStatus(state.status);
         for (const slot of mon.moveSlots)
           if (state.pp[slot.id] !== undefined)
@@ -482,8 +491,7 @@ export function settleIdle(
       }
       for (const mon of b.p1.pokemon)
         conditions[memberIds[mon.name]] = {
-          hp: mon.hp,
-          maxhp: mon.maxhp,
+          ...realHp(mon),
           status: mon.status,
           pp: Object.fromEntries(mon.moveSlots.map((m) => [m.id, m.pp])),
         };
@@ -503,7 +511,7 @@ export function settleIdle(
         (draft.party.some((c) => c.species === wild.species) ||
           !!draft.pokedex?.caught?.includes(wild.species));
       if (caught) {
-        summary.money += addMoney(draft, catchPrize(wild.level, draft));
+        summary.money += addMoney(draft, catchPrize(wild.level, draft) * (s.rules?.moneyMultiplier || 1));
         recordAreaCatch(draft, { id: `${s.id}:${index}`, species: wild.species, area: s.region, method: s.method });
         // Idle borrows the active chain at each encounter without mutating it.
         summary.research += awardWildResearch(
@@ -522,7 +530,7 @@ export function settleIdle(
       } else {
         if (defeated) {
           summary.research += awardWildResearch(draft, "defeat");
-          summary.money += addMoney(draft, wildPrize(wild.level, draft));
+          summary.money += addMoney(draft, wildPrize(wild.level, draft) * (s.rules?.moneyMultiplier || 1));
         }
       }
       if (caught || defeated) {
@@ -575,7 +583,7 @@ export function settleIdle(
       // discount multiply it.
       let xp = 0;
       if (defeated || caught) {
-        const standing = team.filter((c) => conditions[c.id].hp > 0).map((c) => c.id),
+        const standing = team.filter((c) => conditions[c.id].hp > 0 && !overCap(c)).map((c) => c.id),
           fighters = standing.filter((id) => participants.has(id)),
           amounts = splitExperience({
             base: speciesData(wild.species)?.baseExperience ?? 65,
@@ -601,6 +609,17 @@ export function settleIdle(
       }
     } finally {
       b.destroy();
+    }
+  }
+  // The expedition's own pay, for every encounter it got through (an early return or a fainted party earns less).
+  if (s.rules?.wages) {
+    const done = summary.encounters.length;
+    summary.wages = addMoney(draft, done * idleWage(draft, s.region));
+    summary.money += summary.wages;
+    const candies = Math.floor(done / IDLE_ENCOUNTERS_PER_CANDY);
+    if (candies > 0) {
+      grantRewards(draft, { items: { rarecandy: candies } });
+      summary.items.rarecandy = (summary.items.rarecandy || 0) + candies;
     }
   }
   // A completed expedition can end with a trainer challenging the team. It
@@ -634,7 +653,7 @@ export function settleIdle(
       try {
         b.setPlayer("p1", {
           name: "Idle trainer",
-          team: fighters.map((c, i) => ({ ...asSet(c, dex), name: `Slot${i + 1}` })),
+          team: fighters.map((c, i) => ({ ...battleSet(c), name: `Slot${i + 1}` })),
         });
         b.setPlayer("p2", {
           name: displayName(trainer),
@@ -643,7 +662,7 @@ export function settleIdle(
         useBasePP(b);
         for (const mon of b.p1.pokemon) {
           const state = conditions[ids[mon.name]];
-          mon.hp = state.hp;
+          mon.hp = toBattleHp(mon, state.hp, state.maxhp);
           if (state.status) mon.setStatus(state.status);
           for (const slot of mon.moveSlots)
             if (state.pp[slot.id] !== undefined)
@@ -664,8 +683,7 @@ export function settleIdle(
         }
         for (const mon of b.p1.pokemon)
           conditions[ids[mon.name]] = {
-            hp: mon.hp,
-            maxhp: mon.maxhp,
+            ...realHp(mon),
             status: mon.status,
             pp: Object.fromEntries(mon.moveSlots.map((m) => [m.id, m.pp])),
           };
@@ -709,7 +727,7 @@ export function settleIdle(
         summary.money += report.money;
         summary.xp += report.xp;
         // Only the Pokémon that fought earn it (fainted ones get nothing).
-        for (const c of fighters)
+        for (const c of fighters.filter((x) => !overCap(x)))
           earned[c.id].push({
             xp: report.xp,
             encounter: count + 1,

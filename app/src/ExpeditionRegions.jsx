@@ -25,7 +25,7 @@ import {
 import { giftsAt } from "../shared/gifts.js";
 import { trainerList, gymAt, leagueInfo } from "../shared/trainers.js";
 import { awayIds } from "../shared/condition.js";
-import { regionBadges, championBeaten, regionReady, overCapMembers, swapSuggestions, levelCapIn } from "../shared/region-progress.js";
+import { regionBadges, championBeaten, regionReady, overCapMembers, levelCapIn } from "../shared/region-progress.js";
 import { speciesData, speciesLabel } from "../shared/game-data.js";
 import {
   BADGES,
@@ -159,101 +159,15 @@ function CapBanner({ player, region }) {
     </div>
   );
 }
-// Shown when Explore or Idle is tapped while team members are above this region's level cap.
-function CapPopup({ player, region, onTeam, onGo, onClose, busy }) {
-  const [swapFor, setSwapFor] = useState(null);
-  const over = overCapMembers(player, region),
-    cap = levelCapIn(player, region),
-    team = player.teamIds || [],
-    canGo = team.length > over.length,
-    away = awayIds(player);
-  // Everything owned that is not on the team: what a Swap can bring in.
-  const spare = (player.party || [])
-    .filter((c) => !team.includes(c.id))
-    .sort((a, b) => b.level - a.level || String(a.species).localeCompare(String(b.species)));
-  const swapTarget = swapFor && player.party.find((c) => c.id === swapFor);
+// Team members above this region's cap are scaled down in battle; say so where the player is about to go.
+function ScaledNote({ player, region }) {
+  const over = region ? overCapMembers(player, region) : [];
+  if (!over.length) return null;
+  const cap = levelCapIn(player, region);
   return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <SwipePage back={swapFor ? () => setSwapFor(null) : onClose} className="panel modal cap-popup" role="dialog" aria-modal="true" aria-labelledby="cap-popup-title">
-        {swapTarget ? (
-          <>
-            <h2 id="cap-popup-title">Swap out {swapTarget.nickname || speciesLabel(swapTarget.species)}</h2>
-            <p className="cap-level">
-              Level cap <strong>Lv. {cap}</strong>
-            </p>
-            <div className="cap-collection" role="list">
-              {spare.length === 0 && <p className="muted">You have no other Pokémon.</p>}
-              {spare.map((c) => {
-                const tooHigh = c.level > cap,
-                  gone = away.has(c.id),
-                  disabled = busy || tooHigh || gone;
-                return (
-                  <button
-                    key={c.id}
-                    role="listitem"
-                    type="button"
-                    className={`cap-mon${disabled ? " is-disabled" : ""}`}
-                    disabled={disabled}
-                    onClick={() => {
-                      onTeam(team.map((id) => (id === swapTarget.id ? c.id : id)));
-                      setSwapFor(null);
-                    }}
-                  >
-                    <Sprite species={c.species} shiny={c.shiny} size={56} />
-                    <strong>{c.nickname || speciesLabel(c.species)}</strong>
-                    <small className={tooHigh ? "cap-over" : undefined}>
-                      Lv. {c.level}
-                      {tooHigh ? " · over the cap" : gone ? " · on an expedition" : ""}
-                    </small>
-                  </button>
-                );
-              })}
-            </div>
-            <button className="btn secondary" onClick={() => setSwapFor(null)}>
-              Back
-            </button>
-          </>
-        ) : (
-          <>
-            <h2 id="cap-popup-title">Pokémon Above Level Cap</h2>
-            <p className="cap-level">
-              Level cap <strong>Lv. {cap}</strong>
-            </p>
-            {over.length === 0 ? (
-              <p className="muted">Everyone on your team is at or under the cap.</p>
-            ) : (
-              <div className="cap-list">
-                {over.map((c) => (
-                  <div className="cap-row" key={c.id}>
-                    <Sprite species={c.species} shiny={c.shiny} size={56} />
-                    <span>
-                      <strong>{c.nickname || speciesLabel(c.species)}</strong>
-                      <small className="cap-over">Lv. {c.level}</small>
-                    </span>
-                    <button className="btn secondary" disabled={busy} onClick={() => setSwapFor(c.id)}>
-                      Swap
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-            {over.length === 0 ? (
-              <button className="btn cap-continue" disabled={busy} onClick={onGo}>
-                Continue
-              </button>
-            ) : (
-              <button className="btn danger" disabled={busy || !canGo} onClick={onGo}>
-                Go without them
-              </button>
-            )}
-            {over.length > 0 && !canGo && <small className="muted">None of your team can go. Swap at least one Pokémon first.</small>}
-            <button className="btn secondary" onClick={onClose}>
-              Cancel
-            </button>
-          </>
-        )}
-      </SwipePage>
-    </div>
+    <p className="repel-note" role="status">
+      {over.map((c) => c.nickname || speciesLabel(c.species)).join(", ")} {over.length === 1 ? "is" : "are"} above the level cap here: in battle {over.length === 1 ? "it fights" : "they fight"} at Lv. {cap} and {over.length === 1 ? "earns" : "earn"} no EXP.
+    </p>
   );
 }
 // Trainers (and the rival) found at a location; battles are manual.
@@ -521,13 +435,7 @@ export default function ExpeditionRegions({
       (a) => !(a.kind === "City / town" && !Object.values(a.tables || {}).flat().length),
     ),
     regionName = expeditionRegions.find((r) => r.id === (region || "kanto"))?.name || "Kanto";
-  // Going out with team members above the region's level cap asks first.
-  const [capGo, setCapGo] = useState(null);
   const [leaveGym, setLeaveGym] = useState(false);
-  const tryGo = (go) => {
-    if (!player.gymRun?.active && region && onTeam && overCapMembers(player, region).length) setCapGo(() => go);
-    else go();
-  };
   const area = placesHere.find((a) => a.id === selected),
     level = trainerLevel(player || {});
   const back = () => {
@@ -754,21 +662,8 @@ export default function ExpeditionRegions({
     return shell(
       <section className="expedition-area-page">
         {heading(area.name, `Back to ${regionName}`, regionName)}
-        {capGo && (
-          <CapPopup
-            player={player}
-            region={region}
-            busy={busy}
-            onTeam={onTeam}
-            onClose={() => setCapGo(null)}
-            onGo={() => {
-              const go = capGo;
-              setCapGo(null);
-              go();
-            }}
-          />
-        )}
         {resumeBanner}
+        <ScaledNote player={player} region={area.region || region || "kanto"} />
         {/* During a Safari run the controls come first, so the scenery steps aside. */}
         {!(area.id === "safari-zone" && player?.safari) && (
         <div
@@ -891,7 +786,7 @@ export default function ExpeditionRegions({
                 onClick={() =>
                   encounter
                     ? onBlocked?.()
-                    : tryGo(() => onIdle({ region: area.id, method: chosenMethod }))
+                    : onIdle({ region: area.id, method: chosenMethod })
                 }
                 aria-label={`Idle ${area.name}`}
               >
@@ -901,7 +796,7 @@ export default function ExpeditionRegions({
                 className={`btn secondary${huntMode && player?.huntTarget ? " area-hunt-go" : ""}`}
                 disabled={busy || locked}
                 onClick={() =>
-                  encounter ? onBlocked?.() : tryGo(() => onExplore(area.id, chosenMethod))
+                  encounter ? onBlocked?.() : onExplore(area.id, chosenMethod)
                 }
                 aria-label={huntMode && player?.huntTarget ? `Hunt ${player.huntTarget} at ${area.name}` : `Explore ${area.name}`}
               >

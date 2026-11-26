@@ -1,3 +1,4 @@
+import { scaleSet } from "../shared/level-scale.js";
 import { battleChoiceError } from "../shared/battle-choice.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
 import { FRIEND_BATTLE_LEVEL, friendBattleSet } from "../shared/friend-battle.js";
@@ -72,7 +73,7 @@ import {
 } from "../shared/research-quests.js";
 import { assertArea, encounterFor, areaFor } from "../shared/expeditions.js";
 import { rollFossil, startFossilRevival, collectFossilEgg } from "../shared/fossils.js";
-import { assertTeamCanExplore, openRegion } from "../shared/region-progress.js";
+import { openRegion } from "../shared/region-progress.js";
 import { setCurrentRegion } from "../shared/caught-region.js";
 import { trainerAiFlags, trainerItems, SIMULATED_FRIEND_AI } from "../shared/trainer-ai.js";
 import { timeOfDayFor } from "../shared/time-of-day.js";
@@ -314,12 +315,13 @@ export function createGuestClient(
       // Wild battles start from what the team has left; practice stays at full.
       const now = Date.now();
       if (kind === "wild") banWildMoves(opponent); // no Perish Song on a wild Pokémon, nor on one caught from it
-      const lineup = kind === "wild" ? battleTeam(p, now, dex, areaFor(p.encounter?.area)?.region) : team(p);
+      const lineup = kind === "wild" ? battleTeam(p, now, dex) : team(p);
       entry?.battle.destroy();
       const b = new Battle({ formatid: "gen3customgame" });
+      const capRegion = kind === "wild" ? areaFor(opponent?.area)?.region : null;
       b.setPlayer("p1", {
         name: p.name,
-        team: lineup.map((c) => ({ ...toSet(c), item: battleHeld(p, c) })),
+        team: lineup.map((c) => scaleSet(p, c, { ...toSet(c), item: battleHeld(p, c) }, capRegion, dex)),
       });
       b.setPlayer("p2", {
         name: kind === "wild" ? "Wild encounter" : "Practice rival",
@@ -541,7 +543,7 @@ export function createGuestClient(
         else if (path === "league/abandon") endLeagueRun(p, "abandoned");
         else if (path === "gym/abandon") endGymRun(p, "left");
         else if (path === "pokemon/moves") manageMoves(p, body);
-        else if (path === "pokemon/release") releaseWithCandies(p, body.ids);
+        else if (path === "pokemon/release") releaseWithCandies(p, body.ids, body.closeGaps === true);
         else if (path === "oak/release") releaseForResearch(p, body.ids); // older clients still call this route
         else if (path === "pokemon/candy") usePokemonCandy(p, body);
         else if (path === "thanks/seen") markThanksSeen(p, body.id);
@@ -592,7 +594,6 @@ export function createGuestClient(
         if (p.encounter) throw Error("Finish your current encounter first.");
         assertArea(body.region, body.method, p);
         assertApproach(p, body.region, body.method);
-        assertTeamCanExplore(p, areaFor(body.region)?.region);
         const found = encounterFor(body.region, randomInt, {
           player: p,
           method: body.method,
@@ -657,7 +658,7 @@ export function createGuestClient(
         const b = new Battle({ formatid: def.double ? "gen3doublescustomgame" : "gen3customgame" });
         b.setPlayer("p1", {
           name: p.name,
-          team: lineup.map((c) => ({ ...toSet(c), item: battleHeld(p, c) })),
+          team: lineup.map((c) => scaleSet(p, c, { ...toSet(c), item: battleHeld(p, c) }, areaFor(def.area)?.region || def.region || "kanto", dex)),
         });
         b.setPlayer("p2", {
           name: displayName(def, p),

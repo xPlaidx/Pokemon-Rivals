@@ -1,3 +1,4 @@
+import { gameDay } from "../shared/reset-clock.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Dex} from '@pkmn/sim';
@@ -6,7 +7,7 @@ import {createGuestClient,GUEST_KEY} from '../src/guest.js';
 const dex=Dex.mod('gen3'),now=Date.now();
 const mon=(id)=>({id,species:'Pikachu',level:12,moveIds:['thundershock'],ivs:{},evs:{},cond:{hp:0,maxhp:35,pp:{thundershock:0},status:'par',statusUntil:now+900000,at:now}});
 // Today's free visit is already used in these fixtures, so a heal costs tickets as before.
-const player=()=>({tickets:5,party:[mon('a'),mon('b'),mon('box')],teamIds:['a','b'],centerFree:{day:new Date().toISOString().slice(0,10)}});
+const player=()=>({tickets:5,party:[mon('a'),mon('b'),mon('box')],teamIds:['a','b'],centerFree:{day:gameDay()}});
 test('Center spends exactly one ticket, revives and fully restores active party only',()=>{
  const p=player(),box=structuredClone(p.party[2]);healAtCenter(p,dex,now);assert.equal(p.tickets,4);
  for(const c of p.party.slice(0,2)){const st=conditionNow(c,now,dex);assert.equal(st.hp,st.maxhp);assert.equal(st.status,null);assert.deepEqual(st.pp,st.ppMax);}

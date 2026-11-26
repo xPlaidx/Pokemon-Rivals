@@ -2,12 +2,13 @@
 // time, and every egg that was in an incubator during that stretch gains incubation time: 1,000 steps = 1 hour, with up
 // to 20,000 steps counting each day. Steps only ever add time an egg would have needed anyway, and a window of time is
 // never counted twice. (A phone's step count cannot be checked by the server, so the daily cap keeps it modest.)
+import { gameDay } from "./reset-clock.js";
 import { ensureEggState, eggSpeedFor, HOUR } from "./eggs.js";
 export const STEPS_PER_HOUR = 1000;
 export const DAILY_STEP_CAP = 20000;
 export const MAX_STEP_WINDOW_MS = 3 * 24 * HOUR;
 const MAX_STEPS_PER_REQUEST = 100000;
-const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+const dayOf = gameDay;
 
 export function ensureStepState(p, now = Date.now()) {
   const state = ensureEggState(p);

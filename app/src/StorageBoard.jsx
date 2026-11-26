@@ -5,6 +5,8 @@ import CollectionFilters, {
   useCollectionFilters,
   CollectionEmpty,
   sortBySpecies,
+  passesSortFilter,
+  isListSort,
 } from "./CollectionFilters";
 import FavoriteMark from "./FavoriteMark";
 import { ITEMS } from "../shared/items.js";
@@ -46,12 +48,12 @@ export default function StorageBoard({
   const slots = storageSlots(p);
   const pokemon = (id) => p.party.find((c) => c.id === id);
   // Species sorting is a view only: boxed Pokémon A to Z in pages of BOX_SIZE. The saved layout (slots) is untouched, so Default
-  // brings back your own arrangement, and anything released meanwhile just leaves a gap there.
-  const listMode = filters.sort === "species" || filters.sort === "shiny";
+  // brings back your own arrangement. Releasing from a sorted view closes the gaps there (see releasePokemon).
+  const listMode = isListSort(filters.sort);
   const bySpecies = listMode;
   const boxed = slots.map(pokemon).filter(Boolean);
-  const sortedBoxed = filters.sort === "species" ? sortBySpecies(boxed) : filters.sort === "shiny" ? boxed.filter((c) => c.shiny) : [];
-  const listLabel = filters.sort === "shiny" ? "Shiny" : "A-Z";
+  const sortedBoxed = filters.sort === "species" ? sortBySpecies(boxed) : listMode ? boxed.filter((c) => passesSortFilter(c, filters.sort)) : [];
+  const listLabel = filters.sort === "shiny" ? "Shiny" : filters.sort === "eggs" ? "From eggs" : "A-Z";
   const boxCount = bySpecies
       ? Math.max(1, Math.ceil(sortedBoxed.length / BOX_SIZE))
       : Math.ceil(slots.length / BOX_SIZE),

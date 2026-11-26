@@ -39,10 +39,13 @@ export const sortBySpecies = (list) =>
       (b.level || 0) - (a.level || 0) ||
       String(a.id).localeCompare(String(b.id)),
   );
-export const sharedCollectionMatches = (c) => matchesCollection(c, shared.query, shared.favorites) && (shared.sort !== "shiny" || !!c.shiny);
+// "Shiny" and "Eggs" in the dropdown are filters: only those Pokémon are shown (the boxes list them, page by page).
+export const passesSortFilter = (c, sort) => (sort === "shiny" ? !!c.shiny : sort === "eggs" ? !!c.hatched : true);
+export const isListSort = (sort) => sort === "species" || sort === "shiny" || sort === "eggs";
+export const sharedCollectionMatches = (c) => matchesCollection(c, shared.query, shared.favorites) && passesSortFilter(c, shared.sort);
 // Paging through details follows the Collection sort too: with Species chosen, the boxed Pokémon page A to Z.
 export const sharedCollectionOrder = (boxed) => (shared.sort === "species" ? sortBySpecies(boxed) : boxed);
-export const sharedCollectionActive = () => !!shared.query.trim() || shared.favorites || shared.sort === "shiny";
+export const sharedCollectionActive = () => !!shared.query.trim() || shared.favorites || shared.sort === "shiny" || shared.sort === "eggs";
 export function useCollectionFilters(keep = false) {
   const [query, setQuery] = useState("");
   const [favorites, setFavorites] = useState(false);
@@ -57,9 +60,8 @@ export function useCollectionFilters(keep = false) {
     setFavorites: keep ? (favorites) => setShared({ favorites }) : setFavorites,
     sort: keep ? kept.sort : sort,
     setSort: keep ? (sort) => setShared({ sort }) : setSort,
-    // "Shiny" in the dropdown is a filter: only shiny Pokémon are shown (the boxes list them, page by page).
     active: !!q.trim() || f,
-    matches: (c) => matchesCollection(c, q, f) && (sortMode !== "shiny" || !!c.shiny),
+    matches: (c) => matchesCollection(c, q, f) && passesSortFilter(c, sortMode),
   };
 }
 export default function CollectionFilters({ filters, onChange, sortable = false }) {
@@ -107,6 +109,7 @@ export default function CollectionFilters({ filters, onChange, sortable = false 
           <option value="default">Default</option>
           <option value="species">Species</option>
           <option value="shiny">Shiny</option>
+          <option value="eggs">Eggs</option>
         </AppSelect>
       )}
       <button

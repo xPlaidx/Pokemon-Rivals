@@ -6,6 +6,8 @@ import { recordItemUse } from "./item-usage.js";
 import data from "./data/trainers.json" with { type: "json" };
 import hoennData from "./data/hoenn-trainers.json" with { type: "json" };
 import johtoData from "./data/johto-trainers.json" with { type: "json" };
+import johtoRoutes from "./data/johto-route-trainers.json" with { type: "json" };
+import hoennRoutes from "./data/hoenn-route-trainers.json" with { type: "json" };
 // Hoenn's route and landmark double-battle trainers (the Twins, Young Couples and so on), by place.
 import hoennDouble from "./data/hoenn-double-trainers.json" with { type: "json" };
 import { areaFor } from "./expeditions.js";
@@ -14,7 +16,7 @@ import { awayIds } from "./condition.js";
 // Active-team Pokémon that are home (not out on an idle expedition).
 const homeTeamSize = (p) => (p.teamIds || []).filter((id) => !awayIds(p).has(id)).length;
 import { unregisterDex } from "./trainer-progress.js";
-import { awardBattleXp, faintedIds, battleFriendship } from "./wild-result.js";
+import { awardBattleXp, noExpIds, battleFriendship } from "./wild-result.js";
 import { adjustFriendship } from "./friendship.js";
 import { logMoment } from "./timeline.js";
 import { awardEVs } from "./individuals.js";
@@ -112,6 +114,8 @@ const byId = new Map([
   ...[...hoennData.rival,...hoennData.league,...hoennData.post].map(t => [t.id,t]),
   ...Object.entries(hoennDouble.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
   ...johtoSteps.map((r) => [r.id, { ...r }]),
+  ...Object.entries(johtoRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
+  ...Object.entries(hoennRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
 ]);
 const isStory = (def) => ["rival", "elite", "champion"].includes(def.kind);
 const isLeague = (def) => def.kind === "elite" || def.kind === "champion";
@@ -150,17 +154,17 @@ export const leagueDone = (p, region = "kanto") =>
   readTrainerBattles(p).rival.done.includes(CHAMPION_ID[region]) || (region !== "kanto" && !!p?.regionChampions?.includes(region));
 // The region a League run is for: the one under way, else the one the player is playing in.
 const leagueRegion = (p) => p.leagueRun?.region || (p.leagueRun?.active ? "kanto" : currentRegion(p));
+export const ROAD_IDS = ["juggler-gregory", "cooltrainer-alexa", "cooltrainer-rolando"];
 // Story battles before the League (a region's rival stages that must be won first), and those after the Champion.
 const preLeague = (steps) => steps.slice(0, steps.findIndex(isLeague) < 0 ? steps.length : steps.findIndex(isLeague)).filter((r) => !isLeague(r));
 const postLeague = (steps) => (steps.findIndex(isLeague) < 0 ? [] : steps.slice(steps.findLastIndex(isLeague) + 1));
 // Why a League run cannot start yet (null when it can).
 // As on the cartridge, Kanto's Victory Road must be crossed (its trainers beaten) before the League; Johto's and
 // Hoenn's Victory Road is the rival's battle, which is already one of the story fights before their League.
-const ROAD_TO_LEAGUE = { kanto: "victory-road" };
-export const roadTrainersLeft = (p, region) => {
-  const road = ROAD_TO_LEAGUE[region];
-  return road ? trainersAt(road).filter((t) => !(readTrainerBattles(p).trainers?.[t.id]?.wins > 0)) : [];
-};
+// Only these three stand in the way, as before every cartridge trainer was added; the others on the road are optional.
+const ROAD_TO_LEAGUE = { kanto: ROAD_IDS };
+export const roadTrainersLeft = (p, region) =>
+  (ROAD_TO_LEAGUE[region] || []).map((id) => byId.get(id)).filter((t) => !(readTrainerBattles(p).trainers?.[t.id]?.wins > 0));
 export function leagueBlocked(p, region = leagueRegion(p)) {
   const tb = readTrainerBattles(p);
   if (leagueDone(p, region)) return "You are already the Champion.";
@@ -221,7 +225,7 @@ export function leagueInfo(p, region = leagueRegion(p)) {
 }
 export const trainersAt = (areaId) => {
   const key = areaFor(areaId)?.id || areaId;
-  return [...(data.areas[key] || []), ...(hoennDouble.areas[key] || [])].map((t) => byId.get(t.id));
+  return [...(data.areas[key] || []), ...(johtoRoutes.areas[key] || []), ...(hoennRoutes.areas[key] || []), ...(hoennDouble.areas[key] || [])].map((t) => byId.get(t.id));
 };
 export const gymTrainersAt = (gymId) =>
   (allGymTrainers[gymId] || []).map((t) => byId.get(t.id));
@@ -367,6 +371,8 @@ export function trainerStatus(p, id, now = Date.now()) {
     wins = row.wins || 0;
   if (def.kind === "gymtrainer" || def.kind === "gym") return gymStatus(p, def, now);
   const rematch = wins > 0;
+  if (def.requiresChampion && !sim && !leagueDone(p, region))
+    return { state: "locked", reason: `Become ${region === "johto" ? "Johto's" : "the region's"} Champion first.` };
   // Losing costs nothing: only a win starts the rematch cooldown.
   const readyAt = row.lastWin ? row.lastWin + REMATCH_COOLDOWN_MS : 0;
   if (!sim && readyAt > now) return { state: "cooldown", readyAt, rematch };
@@ -501,7 +507,7 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
     boss = isBoss(def);
   let xp = 0;
   for (const mon of party) {
-    xp += awardBattleXp(p, mon, participants, TRAINER_XP_MULTIPLIER, faintedIds(entry.battle));
+    xp += awardBattleXp(p, mon, participants, TRAINER_XP_MULTIPLIER, noExpIds(entry.battle));
     awardEVs(p, mon.species, participants);
   }
   const avg = Math.round(party.reduce((n, m) => n + m.level, 0) / (party.length || 1));

@@ -2,7 +2,6 @@
 // Usage: node scripts/import-trainers.mjs   (fetches raw files, cached in /tmp/rivals-trainers)
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
 const localSource = process.argv[2];
 import { catalog } from "../shared/game-data.js";
 import kanto from "../shared/data/kanto.json" with { type: "json" };
@@ -15,7 +14,8 @@ mkdirSync(cache, { recursive: true });
 const sources = [];
 async function get(file) {
   const path = `${cache}/${file.replaceAll("/", "__")}`;
-  if (localSource) writeFileSync(path, execFileSync("git", ["show", revision + ":" + file], { cwd: localSource }));
+  // A local checkout of that revision: read its files (nothing is fetched).
+  if (localSource) writeFileSync(path, readFileSync(`${localSource}/${file}`));
   if (!existsSync(path)) {
     const res = await fetch(raw(file));
     if (!res.ok) throw Error(`${file}: ${res.status}`);
@@ -68,7 +68,7 @@ for (const m of trainersC.matchAll(
   };
 }
 const partyBlocks = Object.fromEntries(
-  [...partiesC.matchAll(/static const struct \w+ (sParty_\w+)\[\] = \{([\s\S]*?)\n\};/g)].map(
+  [...partiesC.matchAll(/static const struct \w+ (sParty_\w+)\[\] = \{((?:(?!static const)[\s\S])*?)\n\};/g)].map(
     (m) => [m[1], m[2]],
   ),
 );
@@ -102,10 +102,15 @@ const dirByNorm = new Map(dirs.map((d) => [norm(d), d]));
 const maxOf = (party) => Math.max(...party.map((m) => m.level));
 const sumOf = (party) => party.reduce((n, m) => n + m.level, 0);
 const areaTrainers = {};
+// Buildings with trainers but no location of their own: the Rocket Hideout is under Celadon, and Silph Co. and the
+// Fighting Dojo (Saffron has no town location in the game) are listed on Route 7, beside it.
+const BUILDINGS = { "celadon-city": /^(CeladonCity_GameCorner$|RocketHideout_)/, "route-7": /^(SaffronCity_Dojo$|SilphCo_)/ };
+// Classes with no portrait of their own in the app use the closest one.
+const PIC_FALLBACK = { cool_couple: "cooltrainer_m", crush_kin: "black_belt", rocker: "hoenn_guitarist", scientist: "super_nerd", sis_and_bro: "swimmer_m", young_couple: "hoenn_young_couple" };
 for (const area of kanto.areas) {
   const maps = area.id === "ss-anne"
     ? dirs.filter(d => /^SSAnne_/.test(d))
-    : [...new Set(area.tables.map((t) => t.map))];
+    : [...new Set(area.tables.map((t) => t.map)), ...dirs.filter((d) => BUILDINGS[area.id]?.test(d))];
   const found = new Map();
   for (const map of maps) {
     const dir = dirByNorm.get(norm(map.replace(/^MAP_/, "")));
@@ -130,14 +135,15 @@ for (const area of kanto.areas) {
       if (!constant || event.trainer_type === "TRAINER_TYPE_NONE") continue;
       const m = [null, constant];
       const def = trainerDefs[m[1]];
-      if (!def || def.double || /RIVAL|CHAMPION/.test(m[1])) continue;
+      if (!def || /RIVAL|CHAMPION/.test(m[1])) continue;
       const party = partyOf(def.party);
       if (!party) continue;
       found.set(m[1], {
         id: m[1].replace(/^TRAINER_/, "").toLowerCase().replaceAll("_", "-"),
         name: def.name,
         class: def.cls,
-        pic: def.pic,
+        pic: PIC_FALLBACK[def.pic] || def.pic,
+        ...(def.double ? { double: true } : {}),
         party,
       });
     }
@@ -146,13 +152,22 @@ for (const area of kanto.areas) {
     (a, b) => sumOf(a.party) - sumOf(b.party) || a.id.localeCompare(b.id),
   );
   if (!all.length) continue;
-  // 1-3 trainers per location: the weakest, a middle one and the strongest.
-  const pickIdx =
-    area.id === "ss-anne" || all.length <= 3
-      ? all.map((_, i) => i)
-      : [0, Math.floor((all.length - 1) / 2), all.length - 1];
-  areaTrainers[area.id] = pickIdx.map((i) => all[i]);
+  // Every trainer the cartridge places there, weakest first.
+  areaTrainers[area.id] = all;
 }
+
+// Story battles the cartridge starts from a script rather than a trainer standing in the way.
+const STORY = { cave: ["SUPER_NERD_MIGUEL"], "cerulean-city": ["TEAM_ROCKET_GRUNT_5"], "route-24": ["TEAM_ROCKET_GRUNT_6"], "celadon-city": ["BOSS_GIOVANNI"], "route-7": ["BOSS_GIOVANNI_2"] };
+for (const [area, constants] of Object.entries(STORY))
+  for (const constant of constants) {
+    const def = trainerDefs[`TRAINER_${constant}`],
+      party = def && partyOf(def.party);
+    if (!party) throw Error(`Missing story trainer ${constant}`);
+    const id = constant.toLowerCase().replaceAll("_", "-");
+    const list = (areaTrainers[area] ??= []);
+    if (!list.some((t) => t.id === id)) list.push({ id, name: def.name, class: def.cls, pic: PIC_FALLBACK[def.pic] || def.pic, party });
+    list.sort((a, b) => sumOf(a.party) - sumOf(b.party) || a.id.localeCompare(b.id));
+  }
 
 // Gym leaders: [gym area, trainer constant, badge id, badge name, Trainer level, Pokédex catches].
 const gymConfig = [
@@ -185,7 +200,7 @@ const gyms = gymConfig.map(([area, key, badge, badgeName, minTrainerLevel, minDe
 });
 
 // Gym trainers: the cartridge trainers inside each Gym, beaten once before the
-// leader. The count per Gym is capped for a phone (strongest included).
+// leader. Every Gym trainer on the cartridge, weakest first.
 const gymTrainerConfig = [
   ["pewter-gym", "PewterCity_Gym", 1],
   ["cerulean-gym", "CeruleanCity_Gym", 2],
@@ -197,7 +212,7 @@ const gymTrainerConfig = [
   ["viridian-gym", "ViridianCity_Gym", 6],
 ];
 const gymTrainers = {};
-for (const [area, dir, count] of gymTrainerConfig) {
+for (const [area, dir] of gymTrainerConfig) {
   const events = JSON.parse(await get(`data/maps/${dir}/map.json`)).object_events;
   const local = new Map(trainerScripts);
   for (const t of (await get(`data/maps/${dir}/scripts.inc`)).matchAll(
@@ -223,11 +238,8 @@ for (const [area, dir, count] of gymTrainerConfig) {
   const all = [...found.values()].sort(
     (a, b) => sumOf(a.party) - sumOf(b.party) || a.id.localeCompare(b.id),
   );
-  // Evenly spread from the weakest to the strongest.
-  const n = Math.min(count, all.length);
-  const idx = n === 1 ? [all.length - 1] : Array.from({ length: n }, (_, i) => Math.round((i * (all.length - 1)) / (n - 1)));
-  gymTrainers[area] = [...new Set(idx)].map((i) => all[i]);
-  console.log(area, `${all.length} on the cartridge, using ${gymTrainers[area].length}`);
+  gymTrainers[area] = all;
+  console.log(area, `${all.length} on the cartridge`);
 }
 
 // The story ladder: the rival (his starter counters the player's), then the
@@ -294,7 +306,7 @@ const rival = [
 
 const out = {
   notice:
-    "Kanto route trainers (weakest, middle and strongest per location; complete standard S.S. Anne roster) and the rival, generated from pret/pokefirered with default level-up moves.",
+    "Every Kanto route trainer the cartridge places in each location, and the rival, generated from pret/pokefirered with default level-up moves.",
   sources,
   areas: areaTrainers,
   gyms,

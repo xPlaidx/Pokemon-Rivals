@@ -25,20 +25,20 @@ test("an idle expedition notifies when it ends, and not once it is over", () => 
   assert.deepEqual(planNotifications(base({ idleExpedition: { endsAt: now - H } }), { appQuests: false }, now, CST), []);
 });
 
-test("daily goals notify at each UTC reset, with a different message on Mondays", () => {
+test("daily goals notify at each reset (midnight Central), with a different message on Mondays", () => {
   const list = planNotifications(base(), { appIdle: false, quietHours: false }, now, CST);
   assert.equal(list.length, 7);
-  assert.equal(list[0].at, Date.parse("2026-11-03T00:00:00Z"));
+  assert.equal(list[0].at, Date.parse("2026-11-03T06:00:00Z"));
   assert.ok(list.every((n) => n.type === "quests" && n.screen === "research"));
-  const monday = list.find((n) => n.at === Date.parse("2026-11-09T00:00:00Z"));
+  const monday = list.find((n) => n.at === Date.parse("2026-11-09T06:00:00Z"));
   assert.match(monday.title, /week/i);
   assert.match(list[0].title, /daily/i);
 });
 
 test("quiet hours move a notification to when they end", () => {
-  // The UTC reset (00:00 UTC) is 18:00 local in CST: outside quiet hours, unchanged.
+  // The reset is midnight in CST, inside quiet hours: the news waits until 08:00 local (14:00 UTC).
   const early = planNotifications(base(), { appIdle: false }, now, CST);
-  assert.equal(early[0].at, Date.parse("2026-11-03T00:00:00Z"));
+  assert.equal(early[0].at, Date.parse("2026-11-03T14:00:00Z"));
   // An idle expedition that ends at 03:00 local (09:00 UTC) waits until 08:00 local (14:00 UTC).
   const p = base({ idleExpedition: { endsAt: Date.parse("2026-11-03T09:00:00Z") } });
   const idle = planNotifications(p, { appQuests: false }, now, CST).find((n) => n.type === "idle");
@@ -54,7 +54,7 @@ test("quiet hours move a notification to when they end", () => {
 
 test("there is no daily limit: everything that is due is scheduled", () => {
   const prefs = { quietHours: false, appTickets: true, appRematch: true, appComeback: false };
-  const at = Date.parse("2026-11-03T00:00:00Z");
+  const at = Date.parse("2026-11-03T06:00:00Z");
   const p = base({
     tickets: 8,
     idleExpedition: { endsAt: at + H },
@@ -91,10 +91,10 @@ test("tickets full, rematch and come-back are separate switches and off by defau
   assert.equal(NOTIFY_DEFAULTS.appRematch, false);
   assert.equal(NOTIFY_DEFAULTS.appComeback, false);
   const only = (k, p) => planNotifications(p, { appIdle: false, appQuests: false, quietHours: false, [k]: true }, now, CST);
-  // 4 tickets, +2 each UTC midnight: full after 3 midnights.
+  // 4 tickets, +2 each Central midnight: full after 3 midnights.
   const t = only("appTickets", base({ tickets: 4 }));
   assert.equal(t.length, 1);
-  assert.equal(t[0].at, Date.parse("2026-11-05T00:00:00Z"));
+  assert.equal(t[0].at, Date.parse("2026-11-05T06:00:00Z"));
   assert.deepEqual(only("appTickets", base({ tickets: 10 })), []); // already full: nothing to announce
   assert.deepEqual(only("appTickets", base({ tickets: 4, simulated: true })), []);
   const ready = only("appRematch", base({ trainerBattles: { trainers: { x: { wins: 2, lastWin: now - 2 * H } } } }));

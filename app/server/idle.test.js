@@ -57,22 +57,23 @@ function player(level = 15) {
 const clone = (x) => JSON.parse(JSON.stringify(x));
 test("idle caps at 32, uses fixed seeds, and settles rewards once across both engines", () => {
   const p = player();
+  const T = 7 * 3600000; // 01:00 Central, so both settle times below are on the same quest day
   startIdle(
     p,
     { region: "forest", balls: 10, great: 0 },
-    100,
+    T,
     "qa-session",
     1234,
   );
   const before = clone(p);
-  assert.equal(settleIdle(p, engine, 100 + IDLE_INTERVAL - 1), false);
+  assert.equal(settleIdle(p, engine, T + IDLE_INTERVAL - 1), false);
   assert.deepEqual(p, before);
   const other = clone(p);
-  settleIdle(p, engine, 100 + IDLE_DURATION);
+  settleIdle(p, engine, T + IDLE_DURATION);
   settleIdle(
     other,
     { Battle: online.Battle, dex: online.Dex.mod("gen3") },
-    100 + IDLE_DURATION * 4,
+    T + IDLE_DURATION * 4,
   );
   assert.deepEqual(other, p);
   assert.ok(
@@ -529,7 +530,7 @@ test("idle wild EXP follows the cartridge: base experience x wild level / 7 for 
   // A lone fighter that is also the whole standing team: half of E as the fighter plus half of E as an Exp. Share holder.
   const expected = wins.reduce((sum, e) => {
     const E = Math.floor(((speciesData(e.species)?.baseExperience ?? 65) * e.level) / 7);
-    return sum + Math.floor((Math.floor(E / 2) * 2) * 1.5 * bonus * (e.result === "Caught" ? 0.5 : 1));
+    return sum + Math.floor((Math.floor(E / 2) * 2) * 3 * bonus * (e.result === "Caught" ? 0.5 : 1));
   }, 0);
   const trainerXp = s.trainer?.won ? s.trainer.xp : 0;
   assert.ok(Math.abs(s.xp - trainerXp - expected) <= wins.length, `wild EXP ${s.xp - trainerXp} vs cartridge ${expected}`);

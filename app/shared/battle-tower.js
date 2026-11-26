@@ -2,6 +2,8 @@
 // Everything here is shared by the server and the Local engine. The engines only create the battle (they own the
 // simulator), so the rules live here: who can enter, the opposing teams (made from a seed, so they never need to be
 // stored), a full heal between battles, Battle Points and the BP shop.
+import { addMoney } from "./money.js";
+import { gameDay, gameWeek } from "./reset-clock.js";
 import { catalog, speciesData } from "./game-data.js";
 import { randomTraits, STAT_KEYS } from "./individuals.js";
 import { regionChampion } from "./region-content.js";
@@ -18,9 +20,13 @@ export const BP_PER_WIN = 1;
 export const BP_PER_ROUND = 4; // bonus for finishing a round of 7
 export const BP_PER_BRAIN = 10; // bonus for beating the Frontier Brain
 export const BP_DAILY_CAP = 60;
+// Once the daily limit stops Battle Points, wins pay Pokédollars instead: from the first win the limit cuts short,
+// even mid-streak, with a bonus on every 7th win.
+export const CAPPED_MONEY_PER_WIN = 500;
+export const CAPPED_MONEY_PER_ROUND = 1000;
 export const BRAIN_BATTLES = { 35: "silver", 70: "gold" }; // Emerald: Anabel is the 35th and 70th opponent
 
-// What Battle Points buy. `week` limits how many can be bought each week (Monday to Sunday, UTC).
+// What Battle Points buy. `week` limits how many can be bought each week (Monday to Sunday, Central time).
 export const TOWER_SHOP = {
   // Hyper training and Natures.
   bottlecap: { bp: 40, week: 3, group: "Hyper training" },
@@ -34,12 +40,8 @@ export const TOWER_SHOP = {
 // locked the Mart keeps selling them, so nobody is left unable to train EVs.
 export const TOWER_ONLY_ITEMS = Object.keys(TOWER_SHOP).filter((id) => TOWER_SHOP[id].group === "EV training");
 
-const day = (now) => new Date(now).toISOString().slice(0, 10);
-const weekKey = (now) => {
-  const d = new Date(now);
-  const dow = (d.getUTCDay() + 6) % 7; // Monday = 0
-  return day(now - dow * 86400000);
-};
+const day = gameDay;
+const weekKey = gameWeek;
 
 export function towerOf(p) {
   p.tower ??= { bp: 0, best: 0, symbols: {}, run: null };
@@ -297,6 +299,7 @@ export function settleTowerResult(p, e, now = Date.now()) {
     result.roundDone = true;
   }
   result.bp = grant(p, bp, now);
+  if (result.bp < bp) result.money = addMoney(p, CAPPED_MONEY_PER_WIN + (result.roundDone ? CAPPED_MONEY_PER_ROUND : 0));
   t.best = Math.max(t.best || 0, run.wins);
   result.best = t.best;
   run.phase = "ready";

@@ -1,3 +1,4 @@
+import { gameDay } from "./reset-clock.js";
 import { ticketCapacity, ticketDaily } from "./ticket-capacity.js";
 import { badgeCount } from "./trainer-progress.js";
 import { projectReady } from "./items.js";
@@ -10,7 +11,7 @@ export function dailyBallGift(p) {
   const badges = badgeCount(p);
   return { balls: badges >= 8 ? 25 : badges >= 6 ? 20 : badges >= 3 ? 15 : 10, great: badges >= 6 ? 5 : badges >= 3 ? 3 : 0, ultra: badges >= 6 && projectReady(p, "ultra") ? 3 : 0 };
 }
-export const day = () => new Date().toISOString().slice(0, 10);
+export const day = () => gameDay();
 export function refresh(p) {
   const elapsed = Math.floor(
     (Date.parse(day()) - Date.parse(p.day)) / 86400000,

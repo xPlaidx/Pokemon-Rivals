@@ -1,0 +1,4436 @@
+{
+ "provenance": {
+  "source": "pret/pokeheartgold",
+  "revision": "8946577385ef0e3b1a29f2f56c03db20fd675cb0",
+  "note": "Every map-event trainer in each Johto location, built by scripts/build-johto-route-trainers.mjs"
+ },
+ "areas": {
+  "johto-route-30": [
+   {
+    "id": "johto-youngster-joey",
+    "trainerIndex": 8,
+    "name": "Joey",
+    "class": "Youngster",
+    "pic": "youngster",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 4
+     }
+    ]
+   },
+   {
+    "id": "johto-bug-catcher-don",
+    "trainerIndex": 249,
+    "name": "Don",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Caterpie",
+      "level": 3
+     },
+     {
+      "species": "Caterpie",
+      "level": 3
+     }
+    ]
+   },
+   {
+    "id": "johto-youngster-mikey",
+    "trainerIndex": 47,
+    "name": "Mikey",
+    "class": "Youngster",
+    "pic": "youngster",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 2
+     },
+     {
+      "species": "Rattata",
+      "level": 4
+     }
+    ]
+   }
+  ],
+  "johto-route-31": [
+   {
+    "id": "johto-bug-catcher-wade",
+    "trainerIndex": 4,
+    "name": "Wade",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Caterpie",
+      "level": 2
+     },
+     {
+      "species": "Caterpie",
+      "level": 2
+     },
+     {
+      "species": "Weedle",
+      "level": 3
+     },
+     {
+      "species": "Caterpie",
+      "level": 2
+     }
+    ]
+   }
+  ],
+  "johto-sprout-tower": [
+   {
+    "id": "johto-sage-jin",
+    "trainerIndex": 53,
+    "name": "Jin",
+    "class": "Sage",
+    "pic": "sage",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 6
+     }
+    ]
+   },
+   {
+    "id": "johto-sage-neal",
+    "trainerIndex": 55,
+    "name": "Neal",
+    "class": "Sage",
+    "pic": "sage",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 6
+     }
+    ]
+   },
+   {
+    "id": "johto-sage-chow",
+    "trainerIndex": 43,
+    "name": "Chow",
+    "class": "Sage",
+    "pic": "sage",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 3
+     },
+     {
+      "species": "Bellsprout",
+      "level": 3
+     },
+     {
+      "species": "Bellsprout",
+      "level": 3
+     }
+    ]
+   },
+   {
+    "id": "johto-sage-edmond",
+    "trainerIndex": 52,
+    "name": "Edmond",
+    "class": "Sage",
+    "pic": "sage",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 3
+     },
+     {
+      "species": "Bellsprout",
+      "level": 3
+     },
+     {
+      "species": "Bellsprout",
+      "level": 3
+     }
+    ]
+   },
+   {
+    "id": "johto-sage-nico",
+    "trainerIndex": 51,
+    "name": "Nico",
+    "class": "Sage",
+    "pic": "sage",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 3
+     },
+     {
+      "species": "Bellsprout",
+      "level": 3
+     },
+     {
+      "species": "Bellsprout",
+      "level": 3
+     }
+    ]
+   },
+   {
+    "id": "johto-sage-troy",
+    "trainerIndex": 54,
+    "name": "Troy",
+    "class": "Sage",
+    "pic": "sage",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 7
+     },
+     {
+      "species": "Hoothoot",
+      "level": 7
+     }
+    ]
+   },
+   {
+    "id": "johto-elder-li",
+    "trainerIndex": 290,
+    "name": "Li",
+    "class": "Elder",
+    "pic": "sage",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 7
+     },
+     {
+      "species": "Bellsprout",
+      "level": 7
+     },
+     {
+      "species": "Hoothoot",
+      "level": 10
+     }
+    ]
+   }
+  ],
+  "johto-route-32": [
+   {
+    "id": "johto-picnicker-liz",
+    "trainerIndex": 27,
+    "name": "Liz",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Nidoran-F",
+      "level": 8
+     }
+    ]
+   },
+   {
+    "id": "johto-camper-roland",
+    "trainerIndex": 26,
+    "name": "Roland",
+    "class": "Camper",
+    "pic": "camper",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Nidoran-M",
+      "level": 9
+     }
+    ]
+   },
+   {
+    "id": "johto-fisherman-ralph",
+    "trainerIndex": 57,
+    "name": "Ralph",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Goldeen",
+      "level": 10
+     }
+    ]
+   },
+   {
+    "id": "johto-youngster-gordon",
+    "trainerIndex": 56,
+    "name": "Gordon",
+    "class": "Youngster",
+    "pic": "youngster",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Wooper",
+      "level": 10
+     }
+    ]
+   },
+   {
+    "id": "johto-youngster-albert",
+    "trainerIndex": 49,
+    "name": "Albert",
+    "class": "Youngster",
+    "pic": "youngster",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 6
+     },
+     {
+      "species": "Zubat",
+      "level": 8
+     }
+    ]
+   },
+   {
+    "id": "johto-fisherman-henry",
+    "trainerIndex": 60,
+    "name": "Henry",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Poliwag",
+      "level": 8
+     },
+     {
+      "species": "Poliwag",
+      "level": 8
+     }
+    ]
+   },
+   {
+    "id": "johto-bird-keeper-gs-peter",
+    "trainerIndex": 383,
+    "name": "Peter",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 6
+     },
+     {
+      "species": "Pidgey",
+      "level": 6
+     },
+     {
+      "species": "Spearow",
+      "level": 8
+     }
+    ]
+   },
+   {
+    "id": "johto-fisherman-justin",
+    "trainerIndex": 18,
+    "name": "Justin",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Magikarp",
+      "level": 5
+     },
+     {
+      "species": "Magikarp",
+      "level": 5
+     },
+     {
+      "species": "Magikarp",
+      "level": 15
+     },
+     {
+      "species": "Magikarp",
+      "level": 5
+     }
+    ]
+   }
+  ],
+  "johto-ruins-of-alph": [
+   {
+    "id": "johto-psychic-m-nathan",
+    "trainerIndex": 42,
+    "name": "Nathan",
+    "class": "Psychic",
+    "pic": "psychic_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Girafarig",
+      "level": 26
+     }
+    ]
+   }
+  ],
+  "johto-union-cave": [
+   {
+    "id": "johto-firebreather-ray",
+    "trainerIndex": 390,
+    "name": "Ray",
+    "class": "Firebreather",
+    "pic": "hoenn_kindler",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Vulpix",
+      "level": 9
+     }
+    ]
+   },
+   {
+    "id": "johto-hiker-daniel",
+    "trainerIndex": 384,
+    "name": "Daniel",
+    "class": "Hiker",
+    "pic": "hiker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Onix",
+      "level": 11
+     }
+    ]
+   },
+   {
+    "id": "johto-poke-maniac-larry",
+    "trainerIndex": 23,
+    "name": "Larry",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Slowpoke",
+      "level": 11
+     }
+    ]
+   },
+   {
+    "id": "johto-firebreather-bill",
+    "trainerIndex": 319,
+    "name": "Bill",
+    "class": "Firebreather",
+    "pic": "hoenn_kindler",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 6
+     },
+     {
+      "species": "Koffing",
+      "level": 6
+     }
+    ]
+   },
+   {
+    "id": "johto-hiker-russel",
+    "trainerIndex": 25,
+    "name": "Russel",
+    "class": "Hiker",
+    "pic": "hiker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 4
+     },
+     {
+      "species": "Geodude",
+      "level": 6
+     },
+     {
+      "species": "Geodude",
+      "level": 8
+     }
+    ]
+   },
+   {
+    "id": "johto-poke-maniac-calvin",
+    "trainerIndex": 202,
+    "name": "Calvin",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Kangaskhan",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-emma",
+    "trainerIndex": 363,
+    "name": "Emma",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Poliwhirl",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "johto-hiker-leonard",
+    "trainerIndex": 204,
+    "name": "Leonard",
+    "class": "Hiker",
+    "pic": "hiker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 23
+     },
+     {
+      "species": "Machop",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "johto-hiker-phillip",
+    "trainerIndex": 203,
+    "name": "Phillip",
+    "class": "Hiker",
+    "pic": "hiker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 23
+     },
+     {
+      "species": "Graveler",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "johto-poke-maniac-andrew",
+    "trainerIndex": 201,
+    "name": "Andrew",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Marowak",
+      "level": 24
+     },
+     {
+      "species": "Marowak",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-m-nick",
+    "trainerIndex": 205,
+    "name": "Nick",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Charmander",
+      "level": 26
+     },
+     {
+      "species": "Squirtle",
+      "level": 26
+     },
+     {
+      "species": "Bulbasaur",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-gwen",
+    "trainerIndex": 206,
+    "name": "Gwen",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Eevee",
+      "level": 26
+     },
+     {
+      "species": "Flareon",
+      "level": 22
+     },
+     {
+      "species": "Vaporeon",
+      "level": 22
+     },
+     {
+      "species": "Jolteon",
+      "level": 22
+     }
+    ]
+   }
+  ],
+  "johto-route-33": [
+   {
+    "id": "johto-hiker-anthony",
+    "trainerIndex": 61,
+    "name": "Anthony",
+    "class": "Hiker",
+    "pic": "hiker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 11
+     },
+     {
+      "species": "Machop",
+      "level": 11
+     }
+    ]
+   }
+  ],
+  "johto-slowpoke-well": [
+   {
+    "id": "johto-team-rocket-grunt-2",
+    "trainerIndex": 101,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 9
+     },
+     {
+      "species": "Rattata",
+      "level": 9
+     }
+    ]
+   },
+   {
+    "id": "johto-executive-proton-proton",
+    "trainerIndex": 486,
+    "name": "Proton",
+    "class": "Executive",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Zubat",
+      "level": 8
+     },
+     {
+      "species": "Koffing",
+      "level": 12
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-f-grunt",
+    "trainerIndex": 13,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Zubat",
+      "level": 9
+     },
+     {
+      "species": "Ekans",
+      "level": 11
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt",
+    "trainerIndex": 12,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 7
+     },
+     {
+      "species": "Zubat",
+      "level": 9
+     },
+     {
+      "species": "Zubat",
+      "level": 9
+     }
+    ]
+   }
+  ],
+  "johto-route-34": [
+   {
+    "id": "johto-camper-todd",
+    "trainerIndex": 66,
+    "name": "Todd",
+    "class": "Camper",
+    "pic": "camper",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Psyduck",
+      "level": 14
+     }
+    ]
+   },
+   {
+    "id": "johto-policeman-keith",
+    "trainerIndex": 6,
+    "name": "Keith",
+    "class": "Policeman",
+    "pic": "gentleman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Growlithe",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "johto-youngster-ian",
+    "trainerIndex": 64,
+    "name": "Ian",
+    "class": "Youngster",
+    "pic": "youngster",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Mankey",
+      "level": 10
+     },
+     {
+      "species": "Diglett",
+      "level": 12
+     }
+    ]
+   },
+   {
+    "id": "johto-pokefan-m-brandon",
+    "trainerIndex": 409,
+    "name": "Brandon",
+    "class": "Pokéfan",
+    "pic": "gentleman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Snubbull",
+      "level": 13
+     },
+     {
+      "species": "Mareep",
+      "level": 13
+     }
+    ]
+   },
+   {
+    "id": "johto-picnicker-gina",
+    "trainerIndex": 65,
+    "name": "Gina",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Hoppip",
+      "level": 9
+     },
+     {
+      "species": "Hoppip",
+      "level": 9
+     },
+     {
+      "species": "Bulbasaur",
+      "level": 12
+     }
+    ]
+   },
+   {
+    "id": "johto-youngster-samuel",
+    "trainerIndex": 62,
+    "name": "Samuel",
+    "class": "Youngster",
+    "pic": "youngster",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 7
+     },
+     {
+      "species": "Sandshrew",
+      "level": 10
+     },
+     {
+      "species": "Spearow",
+      "level": 8
+     },
+     {
+      "species": "Spearow",
+      "level": 8
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-irene",
+    "trainerIndex": 120,
+    "name": "Irene",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Goldeen",
+      "level": 22
+     },
+     {
+      "species": "Seaking",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-jenn",
+    "trainerIndex": 417,
+    "name": "Jenn",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Staryu",
+      "level": 24
+     },
+     {
+      "species": "Starmie",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-kate",
+    "trainerIndex": 118,
+    "name": "Kate",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Shellder",
+      "level": 26
+     },
+     {
+      "species": "Cloyster",
+      "level": 28
+     }
+    ]
+   }
+  ],
+  "johto-goldenrod-city": [
+   {
+    "id": "johto-poke-maniac-issac",
+    "trainerIndex": 391,
+    "name": "Issac",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Lickitung",
+      "level": 12
+     }
+    ]
+   },
+   {
+    "id": "johto-poke-maniac-donald",
+    "trainerIndex": 392,
+    "name": "Donald",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Slowpoke",
+      "level": 11
+     },
+     {
+      "species": "Slowpoke",
+      "level": 11
+     }
+    ]
+   },
+   {
+    "id": "johto-super-nerd-eric",
+    "trainerIndex": 233,
+    "name": "Eric",
+    "class": "Super Nerd",
+    "pic": "super_nerd",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Grimer",
+      "level": 11
+     },
+     {
+      "species": "Grimer",
+      "level": 11
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-f-grunt-2",
+    "trainerIndex": 198,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Arbok",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-8",
+    "trainerIndex": 190,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Weezing",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-12",
+    "trainerIndex": 195,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 27
+     }
+    ]
+   },
+   {
+    "id": "johto-scientist-gs-trenton",
+    "trainerIndex": 472,
+    "name": "Trenton",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Porygon",
+      "level": 30
+     }
+    ]
+   },
+   {
+    "id": "johto-super-nerd-teru",
+    "trainerIndex": 393,
+    "name": "Teru",
+    "class": "Super Nerd",
+    "pic": "super_nerd",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Magnemite",
+      "level": 7
+     },
+     {
+      "species": "Voltorb",
+      "level": 11
+     },
+     {
+      "species": "Magnemite",
+      "level": 7
+     },
+     {
+      "species": "Magnemite",
+      "level": 9
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-13",
+    "trainerIndex": 196,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Raticate",
+      "level": 24
+     },
+     {
+      "species": "Golbat",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-23",
+    "trainerIndex": 228,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 24
+     },
+     {
+      "species": "Muk",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-3",
+    "trainerIndex": 185,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Raticate",
+      "level": 24
+     },
+     {
+      "species": "Raticate",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-14",
+    "trainerIndex": 197,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Grimer",
+      "level": 26
+     },
+     {
+      "species": "Weezing",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "johto-burglar-orson",
+    "trainerIndex": 283,
+    "name": "Orson",
+    "class": "Burglar",
+    "pic": "burglar",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Growlithe",
+      "level": 26
+     },
+     {
+      "species": "Koffing",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-f-grunt-3",
+    "trainerIndex": 199,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Gloom",
+      "level": 25
+     },
+     {
+      "species": "Gloom",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-22",
+    "trainerIndex": 227,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 25
+     },
+     {
+      "species": "Koffing",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-9",
+    "trainerIndex": 191,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Raticate",
+      "level": 24
+     },
+     {
+      "species": "Koffing",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-6",
+    "trainerIndex": 188,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Zubat",
+      "level": 26
+     },
+     {
+      "species": "Zubat",
+      "level": 26
+     }
+    ]
+   },
+   {
+    "id": "johto-executive-proton-proton-2",
+    "trainerIndex": 706,
+    "name": "Proton",
+    "class": "Executive",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Golbat",
+      "level": 28
+     },
+     {
+      "species": "Weezing",
+      "level": 33
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-10",
+    "trainerIndex": 192,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Zubat",
+      "level": 22
+     },
+     {
+      "species": "Golbat",
+      "level": 24
+     },
+     {
+      "species": "Grimer",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "johto-burglar-duncan",
+    "trainerIndex": 14,
+    "name": "Duncan",
+    "class": "Burglar",
+    "pic": "burglar",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 23
+     },
+     {
+      "species": "Magmar",
+      "level": 25
+     },
+     {
+      "species": "Koffing",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-11",
+    "trainerIndex": 193,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Muk",
+      "level": 23
+     },
+     {
+      "species": "Koffing",
+      "level": 23
+     },
+     {
+      "species": "Rattata",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-4",
+    "trainerIndex": 186,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Grimer",
+      "level": 23
+     },
+     {
+      "species": "Grimer",
+      "level": 23
+     },
+     {
+      "species": "Muk",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "johto-scientist-gs-garett",
+    "trainerIndex": 471,
+    "name": "Garett",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Magnemite",
+      "level": 27
+     },
+     {
+      "species": "Magnemite",
+      "level": 27
+     },
+     {
+      "species": "Magnemite",
+      "level": 27
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-f-grunt-4",
+    "trainerIndex": 200,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Ekans",
+      "level": 21
+     },
+     {
+      "species": "Oddish",
+      "level": 23
+     },
+     {
+      "species": "Ekans",
+      "level": 21
+     },
+     {
+      "species": "Gloom",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-7",
+    "trainerIndex": 189,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 23
+     },
+     {
+      "species": "Grimer",
+      "level": 23
+     },
+     {
+      "species": "Zubat",
+      "level": 23
+     },
+     {
+      "species": "Rattata",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "johto-executive-ariana-ariana",
+    "trainerIndex": 478,
+    "name": "Ariana",
+    "class": "Executive",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Arbok",
+      "level": 32
+     },
+     {
+      "species": "Vileplume",
+      "level": 32
+     },
+     {
+      "species": "Murkrow",
+      "level": 32
+     }
+    ]
+   },
+   {
+    "id": "johto-executive-archer-archer",
+    "trainerIndex": 485,
+    "name": "Archer",
+    "class": "Executive",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Houndour",
+      "level": 35
+     },
+     {
+      "species": "Koffing",
+      "level": 35
+     },
+     {
+      "species": "Houndoom",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-5",
+    "trainerIndex": 187,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 21
+     },
+     {
+      "species": "Rattata",
+      "level": 21
+     },
+     {
+      "species": "Rattata",
+      "level": 23
+     },
+     {
+      "species": "Rattata",
+      "level": 23
+     },
+     {
+      "species": "Rattata",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "johto-executive-petrel-petrel",
+    "trainerIndex": 487,
+    "name": "Petrel",
+    "class": "Executive",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 30
+     },
+     {
+      "species": "Koffing",
+      "level": 30
+     },
+     {
+      "species": "Koffing",
+      "level": 30
+     },
+     {
+      "species": "Weezing",
+      "level": 32
+     },
+     {
+      "species": "Koffing",
+      "level": 30
+     },
+     {
+      "species": "Koffing",
+      "level": 30
+     }
+    ]
+   }
+  ],
+  "johto-route-35": [
+   {
+    "id": "johto-bug-catcher-arnie",
+    "trainerIndex": 78,
+    "name": "Arnie",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Venonat",
+      "level": 15
+     }
+    ]
+   },
+   {
+    "id": "johto-picnicker-kim",
+    "trainerIndex": 77,
+    "name": "Kim",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Vulpix",
+      "level": 15
+     }
+    ]
+   },
+   {
+    "id": "johto-picnicker-brooke",
+    "trainerIndex": 76,
+    "name": "Brooke",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Pikachu",
+      "level": 16
+     }
+    ]
+   },
+   {
+    "id": "johto-bird-keeper-gs-bryan",
+    "trainerIndex": 72,
+    "name": "Bryan",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 12
+     },
+     {
+      "species": "Pidgeotto",
+      "level": 14
+     }
+    ]
+   },
+   {
+    "id": "johto-firebreather-walt",
+    "trainerIndex": 388,
+    "name": "Walt",
+    "class": "Firebreather",
+    "pic": "hoenn_kindler",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Magmar",
+      "level": 11
+     },
+     {
+      "species": "Magmar",
+      "level": 16
+     }
+    ]
+   },
+   {
+    "id": "johto-camper-elliot",
+    "trainerIndex": 75,
+    "name": "Elliot",
+    "class": "Camper",
+    "pic": "camper",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Sandshrew",
+      "level": 13
+     },
+     {
+      "species": "Marill",
+      "level": 15
+     }
+    ]
+   },
+   {
+    "id": "johto-policeman-dirk",
+    "trainerIndex": 80,
+    "name": "Dirk",
+    "class": "Policeman",
+    "pic": "gentleman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Growlithe",
+      "level": 14
+     },
+     {
+      "species": "Growlithe",
+      "level": 14
+     }
+    ]
+   },
+   {
+    "id": "johto-juggler-irwin",
+    "trainerIndex": 7,
+    "name": "Irwin",
+    "class": "Juggler",
+    "pic": "juggler",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Voltorb",
+      "level": 2
+     },
+     {
+      "species": "Voltorb",
+      "level": 6
+     },
+     {
+      "species": "Voltorb",
+      "level": 10
+     },
+     {
+      "species": "Voltorb",
+      "level": 14
+     }
+    ]
+   },
+   {
+    "id": "johto-camper-ivan",
+    "trainerIndex": 74,
+    "name": "Ivan",
+    "class": "Camper",
+    "pic": "camper",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Diglett",
+      "level": 10
+     },
+     {
+      "species": "Zubat",
+      "level": 10
+     },
+     {
+      "species": "Diglett",
+      "level": 14
+     }
+    ]
+   }
+  ],
+  "johto-national-park": [
+   {
+    "id": "johto-pokefan-beverly",
+    "trainerIndex": 182,
+    "name": "Beverly",
+    "class": "Pokéfan",
+    "pic": "hoenn_pokefan_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Snubbull",
+      "level": 16
+     }
+    ]
+   },
+   {
+    "id": "johto-pokefan-m-william",
+    "trainerIndex": 181,
+    "name": "William",
+    "class": "Pokéfan",
+    "pic": "gentleman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Raichu",
+      "level": 16
+     }
+    ]
+   },
+   {
+    "id": "johto-school-kid-m-jack",
+    "trainerIndex": 178,
+    "name": "Jack",
+    "class": "School Kid",
+    "pic": "youngster",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Oddish",
+      "level": 12
+     },
+     {
+      "species": "Voltorb",
+      "level": 15
+     }
+    ]
+   },
+   {
+    "id": "johto-lass-krise",
+    "trainerIndex": 184,
+    "name": "Krise",
+    "class": "Lass",
+    "pic": "lass",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Oddish",
+      "level": 14
+     },
+     {
+      "species": "Cubone",
+      "level": 17
+     }
+    ]
+   }
+  ],
+  "johto-route-36": [
+   {
+    "id": "johto-school-kid-m-alan",
+    "trainerIndex": 24,
+    "name": "Alan",
+    "class": "School Kid",
+    "pic": "youngster",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Tangela",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "johto-psychic-m-mark",
+    "trainerIndex": 395,
+    "name": "Mark",
+    "class": "Psychic",
+    "pic": "psychic_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Abra",
+      "level": 14
+     },
+     {
+      "species": "Abra",
+      "level": 14
+     },
+     {
+      "species": "Kadabra",
+      "level": 16
+     }
+    ]
+   }
+  ],
+  "johto-route-37": [
+   {
+    "id": "johto-psychic-m-greg",
+    "trainerIndex": 386,
+    "name": "Greg",
+    "class": "Psychic",
+    "pic": "psychic_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Drowzee",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "johto-beauty-callie",
+    "trainerIndex": 679,
+    "name": "Callie",
+    "class": "Beauty",
+    "pic": "beauty",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Clefable",
+      "level": 16
+     },
+     {
+      "species": "Wigglytuff",
+      "level": 16
+     }
+    ]
+   },
+   {
+    "id": "johto-beauty-kassandra",
+    "trainerIndex": 680,
+    "name": "Kassandra",
+    "class": "Beauty",
+    "pic": "beauty",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Wigglytuff",
+      "level": 16
+     },
+     {
+      "species": "Clefable",
+      "level": 16
+     }
+    ]
+   },
+   {
+    "id": "johto-twins-tori-and-til",
+    "trainerIndex": 81,
+    "name": "Tori & Til",
+    "class": "Twins",
+    "pic": "twins",
+    "region": "johto",
+    "double": true,
+    "party": [
+     {
+      "species": "Marill",
+      "level": 16
+     },
+     {
+      "species": "Mareep",
+      "level": 16
+     }
+    ]
+   }
+  ],
+  "johto-ecruteak-city": [
+   {
+    "id": "johto-team-rocket-grunt-26",
+    "trainerIndex": 601,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 12
+     }
+    ]
+   },
+   {
+    "id": "johto-kimono-girl-kuni",
+    "trainerIndex": 163,
+    "name": "Kuni",
+    "class": "Kimono Girl",
+    "pic": "kimono_girl",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Vaporeon",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "johto-kimono-girl-miki",
+    "trainerIndex": 164,
+    "name": "Miki",
+    "class": "Kimono Girl",
+    "pic": "kimono_girl",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Flareon",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "johto-kimono-girl-naoko",
+    "trainerIndex": 160,
+    "name": "Naoko",
+    "class": "Kimono Girl",
+    "pic": "kimono_girl",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Espeon",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "johto-kimono-girl-sayo",
+    "trainerIndex": 161,
+    "name": "Sayo",
+    "class": "Kimono Girl",
+    "pic": "kimono_girl",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Jolteon",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "johto-kimono-girl-zuki",
+    "trainerIndex": 162,
+    "name": "Zuki",
+    "class": "Kimono Girl",
+    "pic": "kimono_girl",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Umbreon",
+      "level": 38
+     }
+    ]
+   }
+  ],
+  "johto-burned-tower": [
+   {
+    "id": "johto-firebreather-richard",
+    "trainerIndex": 281,
+    "name": "Richard",
+    "class": "Firebreather",
+    "pic": "hoenn_kindler",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Charmeleon",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "johto-firebreather-ned",
+    "trainerIndex": 282,
+    "name": "Ned",
+    "class": "Firebreather",
+    "pic": "hoenn_kindler",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 16
+     },
+     {
+      "species": "Growlithe",
+      "level": 17
+     },
+     {
+      "species": "Koffing",
+      "level": 16
+     }
+    ]
+   }
+  ],
+  "johto-route-38": [
+   {
+    "id": "johto-sailor-harry",
+    "trainerIndex": 410,
+    "name": "Harry",
+    "class": "Sailor",
+    "pic": "sailor",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Wooper",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "johto-school-kid-m-chad",
+    "trainerIndex": 397,
+    "name": "Chad",
+    "class": "School Kid",
+    "pic": "youngster",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Mr. Mime",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "johto-beauty-valerie",
+    "trainerIndex": 398,
+    "name": "Valerie",
+    "class": "Beauty",
+    "pic": "beauty",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Hoppip",
+      "level": 18
+     },
+     {
+      "species": "Skiploom",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "johto-lass-dana",
+    "trainerIndex": 400,
+    "name": "Dana",
+    "class": "Lass",
+    "pic": "lass",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Flaaffy",
+      "level": 19
+     },
+     {
+      "species": "Psyduck",
+      "level": 19
+     }
+    ]
+   },
+   {
+    "id": "johto-bird-keeper-gs-toby",
+    "trainerIndex": 82,
+    "name": "Toby",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Doduo",
+      "level": 16
+     },
+     {
+      "species": "Doduo",
+      "level": 17
+     },
+     {
+      "species": "Doduo",
+      "level": 18
+     }
+    ]
+   }
+  ],
+  "johto-route-39": [
+   {
+    "id": "johto-pokefan-ruth",
+    "trainerIndex": 45,
+    "name": "Ruth",
+    "class": "Pokéfan",
+    "pic": "hoenn_pokefan_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Pikachu",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "johto-pokefan-m-derek",
+    "trainerIndex": 44,
+    "name": "Derek",
+    "class": "Pokéfan",
+    "pic": "gentleman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Pikachu",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "johto-psychic-m-nelson",
+    "trainerIndex": 389,
+    "name": "Nelson",
+    "class": "Psychic",
+    "pic": "psychic_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Slowpoke",
+      "level": 17
+     },
+     {
+      "species": "Slowpoke",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "johto-sailor-eugene",
+    "trainerIndex": 39,
+    "name": "Eugene",
+    "class": "Sailor",
+    "pic": "sailor",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Poliwhirl",
+      "level": 17
+     },
+     {
+      "species": "Raticate",
+      "level": 17
+     },
+     {
+      "species": "Krabby",
+      "level": 19
+     }
+    ]
+   }
+  ],
+  "johto-olivine-city": [
+   {
+    "id": "johto-beauty-charlotte",
+    "trainerIndex": 728,
+    "name": "Charlotte",
+    "class": "Beauty",
+    "pic": "beauty",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Bellossom",
+      "level": 16
+     }
+    ]
+   },
+   {
+    "id": "johto-sailor-terrell",
+    "trainerIndex": 212,
+    "name": "Terrell",
+    "class": "Sailor",
+    "pic": "sailor",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Poliwhirl",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "johto-lass-connie",
+    "trainerIndex": 215,
+    "name": "Connie",
+    "class": "Lass",
+    "pic": "lass",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Marill",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "johto-gentleman-alfred",
+    "trainerIndex": 401,
+    "name": "Alfred",
+    "class": "Gentleman",
+    "pic": "gentleman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Noctowl",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "johto-gentleman-preston",
+    "trainerIndex": 37,
+    "name": "Preston",
+    "class": "Gentleman",
+    "pic": "gentleman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Growlithe",
+      "level": 18
+     },
+     {
+      "species": "Growlithe",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "johto-sailor-huey",
+    "trainerIndex": 211,
+    "name": "Huey",
+    "class": "Sailor",
+    "pic": "sailor",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Poliwag",
+      "level": 18
+     },
+     {
+      "species": "Poliwhirl",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "johto-sailor-kent",
+    "trainerIndex": 213,
+    "name": "Kent",
+    "class": "Sailor",
+    "pic": "sailor",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Krabby",
+      "level": 18
+     },
+     {
+      "species": "Krabby",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "johto-pokefan-m-colin",
+    "trainerIndex": 424,
+    "name": "Colin",
+    "class": "Pokéfan",
+    "pic": "gentleman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Delibird",
+      "level": 40
+     }
+    ]
+   },
+   {
+    "id": "johto-gentleman-edward",
+    "trainerIndex": 231,
+    "name": "Edward",
+    "class": "Gentleman",
+    "pic": "gentleman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Persian",
+      "level": 41
+     }
+    ]
+   },
+   {
+    "id": "johto-picnicker-debra",
+    "trainerIndex": 139,
+    "name": "Debra",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Seaking",
+      "level": 41
+     }
+    ]
+   },
+   {
+    "id": "johto-guitarist-clyde",
+    "trainerIndex": 41,
+    "name": "Clyde",
+    "class": "Guitarist",
+    "pic": "hoenn_guitarist",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Electabuzz",
+      "level": 42
+     }
+    ]
+   },
+   {
+    "id": "johto-sailor-garrett",
+    "trainerIndex": 240,
+    "name": "Garrett",
+    "class": "Sailor",
+    "pic": "sailor",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Kingler",
+      "level": 42
+     }
+    ]
+   },
+   {
+    "id": "johto-sailor-roberto",
+    "trainerIndex": 214,
+    "name": "Roberto",
+    "class": "Sailor",
+    "pic": "sailor",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 18
+     },
+     {
+      "species": "Machop",
+      "level": 18
+     },
+     {
+      "species": "Poliwhirl",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "johto-bird-keeper-gs-denis",
+    "trainerIndex": 217,
+    "name": "Denis",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Spearow",
+      "level": 18
+     },
+     {
+      "species": "Fearow",
+      "level": 20
+     },
+     {
+      "species": "Spearow",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "johto-beauty-cassie",
+    "trainerIndex": 209,
+    "name": "Cassie",
+    "class": "Beauty",
+    "pic": "beauty",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Vileplume",
+      "level": 36
+     },
+     {
+      "species": "Butterfree",
+      "level": 42
+     }
+    ]
+   },
+   {
+    "id": "johto-poke-maniac-morgan",
+    "trainerIndex": 133,
+    "name": "Morgan",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Rhyhorn",
+      "level": 39
+     },
+     {
+      "species": "Rhydon",
+      "level": 39
+     }
+    ]
+   },
+   {
+    "id": "johto-psychic-m-rodney",
+    "trainerIndex": 422,
+    "name": "Rodney",
+    "class": "Psychic",
+    "pic": "psychic_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Chimecho",
+      "level": 37
+     },
+     {
+      "species": "Hypno",
+      "level": 41
+     }
+    ]
+   },
+   {
+    "id": "johto-twins-meg-and-peg",
+    "trainerIndex": 425,
+    "name": "Meg & Peg",
+    "class": "Twins",
+    "pic": "twins",
+    "region": "johto",
+    "double": true,
+    "party": [
+     {
+      "species": "Teddiursa",
+      "level": 39
+     },
+     {
+      "species": "Phanpy",
+      "level": 39
+     }
+    ]
+   },
+   {
+    "id": "johto-bug-catcher-ken",
+    "trainerIndex": 79,
+    "name": "Ken",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Ariados",
+      "level": 39
+     },
+     {
+      "species": "Pinsir",
+      "level": 40
+     }
+    ]
+   },
+   {
+    "id": "johto-sailor-jeff",
+    "trainerIndex": 239,
+    "name": "Jeff",
+    "class": "Sailor",
+    "pic": "sailor",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Makuhita",
+      "level": 40
+     },
+     {
+      "species": "Raticate",
+      "level": 40
+     }
+    ]
+   },
+   {
+    "id": "johto-school-kid-m-nate",
+    "trainerIndex": 428,
+    "name": "Nate",
+    "class": "School Kid",
+    "pic": "youngster",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Ledian",
+      "level": 40
+     },
+     {
+      "species": "Exeggutor",
+      "level": 40
+     }
+    ]
+   },
+   {
+    "id": "johto-school-kid-m-ricky",
+    "trainerIndex": 429,
+    "name": "Ricky",
+    "class": "School Kid",
+    "pic": "youngster",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Aipom",
+      "level": 40
+     },
+     {
+      "species": "Ditto",
+      "level": 40
+     }
+    ]
+   },
+   {
+    "id": "johto-bird-keeper-gs-theo",
+    "trainerIndex": 73,
+    "name": "Theo",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 17
+     },
+     {
+      "species": "Pidgey",
+      "level": 15
+     },
+     {
+      "species": "Pidgey",
+      "level": 19
+     },
+     {
+      "species": "Pidgey",
+      "level": 15
+     },
+     {
+      "species": "Pidgey",
+      "level": 15
+     }
+    ]
+   },
+   {
+    "id": "johto-hiker-noland",
+    "trainerIndex": 235,
+    "name": "Noland",
+    "class": "Hiker",
+    "pic": "hiker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Baltoy",
+      "level": 39
+     },
+     {
+      "species": "Golem",
+      "level": 42
+     }
+    ]
+   },
+   {
+    "id": "johto-teacher-shirley",
+    "trainerIndex": 427,
+    "name": "Shirley",
+    "class": "Teacher",
+    "pic": "beauty",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Swellow",
+      "level": 43
+     },
+     {
+      "species": "Jigglypuff",
+      "level": 43
+     }
+    ]
+   },
+   {
+    "id": "johto-pokefan-m-jeremy",
+    "trainerIndex": 423,
+    "name": "Jeremy",
+    "class": "Pokéfan",
+    "pic": "gentleman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Meowth",
+      "level": 36
+     },
+     {
+      "species": "Meowth",
+      "level": 36
+     },
+     {
+      "species": "Meowth",
+      "level": 36
+     }
+    ]
+   },
+   {
+    "id": "johto-firebreather-lyle",
+    "trainerIndex": 399,
+    "name": "Lyle",
+    "class": "Firebreather",
+    "pic": "hoenn_kindler",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 36
+     },
+     {
+      "species": "Flareon",
+      "level": 39
+     },
+     {
+      "species": "Koffing",
+      "level": 36
+     }
+    ]
+   },
+   {
+    "id": "johto-juggler-fritz",
+    "trainerIndex": 242,
+    "name": "Fritz",
+    "class": "Juggler",
+    "pic": "juggler",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Mr. Mime",
+      "level": 37
+     },
+     {
+      "species": "Magmar",
+      "level": 37
+     },
+     {
+      "species": "Machoke",
+      "level": 37
+     }
+    ]
+   },
+   {
+    "id": "johto-sailor-stanly",
+    "trainerIndex": 238,
+    "name": "Stanly",
+    "class": "Sailor",
+    "pic": "sailor",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 39
+     },
+     {
+      "species": "Machoke",
+      "level": 41
+     },
+     {
+      "species": "Psyduck",
+      "level": 34
+     }
+    ]
+   },
+   {
+    "id": "johto-super-nerd-shawn",
+    "trainerIndex": 367,
+    "name": "Shawn",
+    "class": "Super Nerd",
+    "pic": "super_nerd",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Magnemite",
+      "level": 39
+     },
+     {
+      "species": "Muk",
+      "level": 41
+     },
+     {
+      "species": "Magnemite",
+      "level": 39
+     }
+    ]
+   },
+   {
+    "id": "johto-black-belt-wai",
+    "trainerIndex": 339,
+    "name": "Wai",
+    "class": "Black Belt",
+    "pic": "black_belt",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Machoke",
+      "level": 38
+     },
+     {
+      "species": "Machoke",
+      "level": 40
+     },
+     {
+      "species": "Meditite",
+      "level": 42
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-carol",
+    "trainerIndex": 237,
+    "name": "Carol",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Electrode",
+      "level": 43
+     },
+     {
+      "species": "Starmie",
+      "level": 43
+     },
+     {
+      "species": "Ninetales",
+      "level": 43
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-m-shaye",
+    "trainerIndex": 236,
+    "name": "Shaye",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Jolteon",
+      "level": 43
+     },
+     {
+      "species": "Tangela",
+      "level": 43
+     },
+     {
+      "species": "Tauros",
+      "level": 43
+     }
+    ]
+   },
+   {
+    "id": "johto-burglar-corey",
+    "trainerIndex": 284,
+    "name": "Corey",
+    "class": "Burglar",
+    "pic": "burglar",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 33
+     },
+     {
+      "species": "Magmar",
+      "level": 36
+     },
+     {
+      "species": "Koffing",
+      "level": 33
+     },
+     {
+      "species": "Koffing",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "johto-fisherman-jonah",
+    "trainerIndex": 128,
+    "name": "Jonah",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Shellder",
+      "level": 33
+     },
+     {
+      "species": "Octillery",
+      "level": 37
+     },
+     {
+      "species": "Remoraid",
+      "level": 33
+     },
+     {
+      "species": "Cloyster",
+      "level": 37
+     }
+    ]
+   },
+   {
+    "id": "johto-sailor-kenneth",
+    "trainerIndex": 241,
+    "name": "Kenneth",
+    "class": "Sailor",
+    "pic": "sailor",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 36
+     },
+     {
+      "species": "Machop",
+      "level": 36
+     },
+     {
+      "species": "Poliwrath",
+      "level": 36
+     },
+     {
+      "species": "Machop",
+      "level": 36
+     }
+    ]
+   },
+   {
+    "id": "johto-pokefan-georgia",
+    "trainerIndex": 352,
+    "name": "Georgia",
+    "class": "Pokéfan",
+    "pic": "hoenn_pokefan_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Sentret",
+      "level": 31
+     },
+     {
+      "species": "Sentret",
+      "level": 31
+     },
+     {
+      "species": "Sentret",
+      "level": 31
+     },
+     {
+      "species": "Furret",
+      "level": 36
+     },
+     {
+      "species": "Sentret",
+      "level": 31
+     }
+    ]
+   }
+  ],
+  "johto-route-40": [
+   {
+    "id": "johto-swimmer-f-elaine",
+    "trainerIndex": 9,
+    "name": "Elaine",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Staryu",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "johto-swimmer-f-paula",
+    "trainerIndex": 85,
+    "name": "Paula",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Staryu",
+      "level": 19
+     },
+     {
+      "species": "Shellder",
+      "level": 19
+     }
+    ]
+   },
+   {
+    "id": "johto-swimmer-m-simon",
+    "trainerIndex": 16,
+    "name": "Simon",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Tentacool",
+      "level": 20
+     },
+     {
+      "species": "Tentacool",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "johto-swimmer-m-randall",
+    "trainerIndex": 86,
+    "name": "Randall",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Shellder",
+      "level": 18
+     },
+     {
+      "species": "Wartortle",
+      "level": 20
+     },
+     {
+      "species": "Shellder",
+      "level": 18
+     }
+    ]
+   }
+  ],
+  "johto-route-41": [
+   {
+    "id": "johto-swimmer-f-denise",
+    "trainerIndex": 92,
+    "name": "Denise",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Seel",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "johto-swimmer-m-berke",
+    "trainerIndex": 97,
+    "name": "Berke",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Qwilfish",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "johto-swimmer-m-matthew",
+    "trainerIndex": 99,
+    "name": "Matthew",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Krabby",
+      "level": 23
+     }
+    ]
+   },
+   {
+    "id": "johto-swimmer-f-kara",
+    "trainerIndex": 93,
+    "name": "Kara",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Staryu",
+      "level": 20
+     },
+     {
+      "species": "Starmie",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "johto-swimmer-m-ronald",
+    "trainerIndex": 98,
+    "name": "Ronald",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Gyarados",
+      "level": 20
+     },
+     {
+      "species": "Gyarados",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "johto-swimmer-f-susie",
+    "trainerIndex": 91,
+    "name": "Susie",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Psyduck",
+      "level": 20
+     },
+     {
+      "species": "Goldeen",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "johto-swimmer-f-wendy",
+    "trainerIndex": 94,
+    "name": "Wendy",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Horsea",
+      "level": 21
+     },
+     {
+      "species": "Horsea",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "johto-swimmer-f-kaylee",
+    "trainerIndex": 90,
+    "name": "Kaylee",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Goldeen",
+      "level": 18
+     },
+     {
+      "species": "Goldeen",
+      "level": 20
+     },
+     {
+      "species": "Seaking",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "johto-swimmer-m-charlie",
+    "trainerIndex": 95,
+    "name": "Charlie",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Shellder",
+      "level": 21
+     },
+     {
+      "species": "Tentacool",
+      "level": 19
+     },
+     {
+      "species": "Tentacruel",
+      "level": 19
+     }
+    ]
+   },
+   {
+    "id": "johto-swimmer-m-george",
+    "trainerIndex": 96,
+    "name": "George",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Tentacool",
+      "level": 16
+     },
+     {
+      "species": "Tentacool",
+      "level": 17
+     },
+     {
+      "species": "Tentacool",
+      "level": 16
+     },
+     {
+      "species": "Staryu",
+      "level": 19
+     },
+     {
+      "species": "Tentacool",
+      "level": 17
+     },
+     {
+      "species": "Remoraid",
+      "level": 19
+     }
+    ]
+   }
+  ],
+  "johto-cianwood-city": [
+   {
+    "id": "johto-mystery-man-eusine",
+    "trainerIndex": 498,
+    "name": "Eusine",
+    "class": "Mystery Man",
+    "pic": "eusine",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Drowzee",
+      "level": 25
+     },
+     {
+      "species": "Haunter",
+      "level": 25
+     },
+     {
+      "species": "Electrode",
+      "level": 27
+     }
+    ]
+   }
+  ],
+  "johto-route-42": [
+   {
+    "id": "johto-fisherman-tully",
+    "trainerIndex": 123,
+    "name": "Tully",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Qwilfish",
+      "level": 19
+     }
+    ]
+   },
+   {
+    "id": "johto-poke-maniac-shane",
+    "trainerIndex": 129,
+    "name": "Shane",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Nidorina",
+      "level": 17
+     },
+     {
+      "species": "Nidorino",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "johto-hiker-benjamin",
+    "trainerIndex": 134,
+    "name": "Benjamin",
+    "class": "Hiker",
+    "pic": "hiker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Diglett",
+      "level": 15
+     },
+     {
+      "species": "Geodude",
+      "level": 15
+     },
+     {
+      "species": "Dugtrio",
+      "level": 17
+     }
+    ]
+   }
+  ],
+  "johto-mt-mortar": [
+   {
+    "id": "johto-super-nerd-markus",
+    "trainerIndex": 539,
+    "name": "Markus",
+    "class": "Super Nerd",
+    "pic": "super_nerd",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Slowpoke",
+      "level": 19
+     }
+    ]
+   },
+   {
+    "id": "johto-poke-maniac-harrison",
+    "trainerIndex": 537,
+    "name": "Harrison",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Nidoking",
+      "level": 17
+     },
+     {
+      "species": "Nidoqueen",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "johto-super-nerd-hugh",
+    "trainerIndex": 538,
+    "name": "Hugh",
+    "class": "Super Nerd",
+    "pic": "super_nerd",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Seadra",
+      "level": 39
+     }
+    ]
+   },
+   {
+    "id": "johto-black-belt-kiyo",
+    "trainerIndex": 158,
+    "name": "Kiyo",
+    "class": "Black Belt",
+    "pic": "black_belt",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Hitmonlee",
+      "level": 34
+     },
+     {
+      "species": "Hitmonchan",
+      "level": 34
+     }
+    ]
+   }
+  ],
+  "johto-mahogany-town": [
+   {
+    "id": "johto-team-rocket-grunt-16",
+    "trainerIndex": 218,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Golbat",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-19",
+    "trainerIndex": 222,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Raticate",
+      "level": 19
+     }
+    ]
+   },
+   {
+    "id": "johto-scientist-gs-mitch",
+    "trainerIndex": 469,
+    "name": "Mitch",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Ditto",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-f-grunt-5",
+    "trainerIndex": 404,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Ekans",
+      "level": 18
+     },
+     {
+      "species": "Gloom",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-18",
+    "trainerIndex": 220,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Venonat",
+      "level": 18
+     },
+     {
+      "species": "Venonat",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-20",
+    "trainerIndex": 223,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Drowzee",
+      "level": 17
+     },
+     {
+      "species": "Zubat",
+      "level": 19
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-25",
+    "trainerIndex": 499,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Drowzee",
+      "level": 18
+     },
+     {
+      "species": "Grimer",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "johto-scientist-gs-ross",
+    "trainerIndex": 468,
+    "name": "Ross",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 22
+     },
+     {
+      "species": "Koffing",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-17",
+    "trainerIndex": 219,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 17
+     },
+     {
+      "species": "Zubat",
+      "level": 17
+     },
+     {
+      "species": "Rattata",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-21",
+    "trainerIndex": 224,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Zubat",
+      "level": 16
+     },
+     {
+      "species": "Grimer",
+      "level": 17
+     },
+     {
+      "species": "Rattata",
+      "level": 18
+     }
+    ]
+   },
+   {
+    "id": "johto-scientist-gs-gregg",
+    "trainerIndex": 470,
+    "name": "Gregg",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Magnemite",
+      "level": 20
+     },
+     {
+      "species": "Magnemite",
+      "level": 20
+     },
+     {
+      "species": "Magnemite",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "johto-team-rocket-grunt-15",
+    "trainerIndex": 216,
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 16
+     },
+     {
+      "species": "Rattata",
+      "level": 16
+     },
+     {
+      "species": "Rattata",
+      "level": 16
+     },
+     {
+      "species": "Rattata",
+      "level": 16
+     }
+    ]
+   },
+   {
+    "id": "johto-executive-petrel-petrel-2",
+    "trainerIndex": 488,
+    "name": "Petrel",
+    "class": "Executive",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Zubat",
+      "level": 22
+     },
+     {
+      "species": "Raticate",
+      "level": 24
+     },
+     {
+      "species": "Koffing",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "johto-executive-ariana-ariana-2",
+    "trainerIndex": 479,
+    "name": "Ariana",
+    "class": "Executive",
+    "pic": "rocket_grunt_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Arbok",
+      "level": 25
+     },
+     {
+      "species": "Gloom",
+      "level": 25
+     },
+     {
+      "species": "Murkrow",
+      "level": 27
+     }
+    ]
+   }
+  ],
+  "johto-lake-of-rage": [
+   {
+    "id": "johto-fisherman-andre",
+    "trainerIndex": 126,
+    "name": "Andre",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Gyarados",
+      "level": 27
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-lois",
+    "trainerIndex": 116,
+    "name": "Lois",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Mareep",
+      "level": 25
+     },
+     {
+      "species": "Ninetales",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-m-alton",
+    "trainerIndex": 109,
+    "name": "Alton",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Ivysaur",
+      "level": 24
+     },
+     {
+      "species": "Charmeleon",
+      "level": 24
+     },
+     {
+      "species": "Wartortle",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "johto-fisherman-raymond",
+    "trainerIndex": 127,
+    "name": "Raymond",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Magikarp",
+      "level": 22
+     },
+     {
+      "species": "Magikarp",
+      "level": 22
+     },
+     {
+      "species": "Magikarp",
+      "level": 22
+     },
+     {
+      "species": "Magikarp",
+      "level": 22
+     }
+    ]
+   }
+  ],
+  "johto-route-43": [
+   {
+    "id": "johto-poke-maniac-beckett",
+    "trainerIndex": 130,
+    "name": "Beckett",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Slowbro",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "johto-poke-maniac-ron",
+    "trainerIndex": 132,
+    "name": "Ron",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Nidoking",
+      "level": 20
+     }
+    ]
+   },
+   {
+    "id": "johto-picnicker-tiffany",
+    "trainerIndex": 402,
+    "name": "Tiffany",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Clefairy",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "johto-poke-maniac-brent",
+    "trainerIndex": 131,
+    "name": "Brent",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Nidorina",
+      "level": 20
+     },
+     {
+      "species": "Nidorino",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "johto-fisherman-marvin",
+    "trainerIndex": 122,
+    "name": "Marvin",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Magikarp",
+      "level": 10
+     },
+     {
+      "species": "Gyarados",
+      "level": 20
+     },
+     {
+      "species": "Magikarp",
+      "level": 15
+     }
+    ]
+   },
+   {
+    "id": "johto-camper-spencer",
+    "trainerIndex": 403,
+    "name": "Spencer",
+    "class": "Camper",
+    "pic": "camper",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Sandshrew",
+      "level": 18
+     },
+     {
+      "species": "Sandslash",
+      "level": 18
+     },
+     {
+      "species": "Zubat",
+      "level": 20
+     }
+    ]
+   }
+  ],
+  "johto-route-44": [
+   {
+    "id": "johto-poke-maniac-zach",
+    "trainerIndex": 406,
+    "name": "Zach",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Rhyhorn",
+      "level": 30
+     }
+    ]
+   },
+   {
+    "id": "johto-bird-keeper-gs-vance",
+    "trainerIndex": 137,
+    "name": "Vance",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Hoothoot",
+      "level": 28
+     },
+     {
+      "species": "Pidgeotto",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "johto-fisherman-edgar",
+    "trainerIndex": 125,
+    "name": "Edgar",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Remoraid",
+      "level": 28
+     },
+     {
+      "species": "Remoraid",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "johto-psychic-m-phil",
+    "trainerIndex": 405,
+    "name": "Phil",
+    "class": "Psychic",
+    "pic": "psychic_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Natu",
+      "level": 27
+     },
+     {
+      "species": "Kadabra",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-cybil",
+    "trainerIndex": 408,
+    "name": "Cybil",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Mareep",
+      "level": 29
+     },
+     {
+      "species": "Bellossom",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-m-allen",
+    "trainerIndex": 407,
+    "name": "Allen",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Charmeleon",
+      "level": 29
+     },
+     {
+      "species": "Magnemite",
+      "level": 29
+     }
+    ]
+   },
+   {
+    "id": "johto-fisherman-wilton",
+    "trainerIndex": 124,
+    "name": "Wilton",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Goldeen",
+      "level": 26
+     },
+     {
+      "species": "Goldeen",
+      "level": 26
+     },
+     {
+      "species": "Seaking",
+      "level": 28
+     }
+    ]
+   }
+  ],
+  "johto-dragons-den": [
+   {
+    "id": "johto-ace-trainer-m-kobe",
+    "trainerIndex": 500,
+    "name": "Kobe",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Dragonair",
+      "level": 37
+     }
+    ]
+   },
+   {
+    "id": "johto-twins-clea-and-gil",
+    "trainerIndex": 502,
+    "name": "Clea & Gil",
+    "class": "Twins",
+    "pic": "twins",
+    "region": "johto",
+    "double": true,
+    "party": [
+     {
+      "species": "Dratini",
+      "level": 35
+     },
+     {
+      "species": "Dratini",
+      "level": 35
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-piper",
+    "trainerIndex": 501,
+    "name": "Piper",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Horsea",
+      "level": 33
+     },
+     {
+      "species": "Horsea",
+      "level": 33
+     },
+     {
+      "species": "Seadra",
+      "level": 35
+     }
+    ]
+   },
+   {
+    "id": "johto-lance-and-clair",
+    "name": "Lance & Clair",
+    "class": "Dragon Masters",
+    "pic": "champion_lance",
+    "region": "johto",
+    "double": true,
+    "requiresChampion": true,
+    "ai": 7,
+    "items": [
+     "fullrestore",
+     "fullrestore",
+     "fullrestore",
+     "fullrestore"
+    ],
+    "party": [
+     {
+      "species": "Gyarados",
+      "level": 68
+     },
+     {
+      "species": "Dragonair",
+      "level": 52
+     },
+     {
+      "species": "Charizard",
+      "level": 68
+     },
+     {
+      "species": "Kingdra",
+      "level": 56
+     },
+     {
+      "species": "Dragonite",
+      "level": 75
+     },
+     {
+      "species": "Dragonite",
+      "level": 60
+     }
+    ]
+   }
+  ],
+  "johto-route-45": [
+   {
+    "id": "johto-black-belt-kenji",
+    "trainerIndex": 17,
+    "name": "Kenji",
+    "class": "Black Belt",
+    "pic": "black_belt",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Machoke",
+      "level": 28
+     }
+    ]
+   },
+   {
+    "id": "johto-hiker-parry",
+    "trainerIndex": 145,
+    "name": "Parry",
+    "class": "Hiker",
+    "pic": "hiker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Onix",
+      "level": 30
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-m-ryan",
+    "trainerIndex": 108,
+    "name": "Ryan",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Pidgeot",
+      "level": 25
+     },
+     {
+      "species": "Electabuzz",
+      "level": 27
+     }
+    ]
+   },
+   {
+    "id": "johto-hiker-timothy",
+    "trainerIndex": 146,
+    "name": "Timothy",
+    "class": "Hiker",
+    "pic": "hiker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Diglett",
+      "level": 27
+     },
+     {
+      "species": "Dugtrio",
+      "level": 27
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-kelly",
+    "trainerIndex": 121,
+    "name": "Kelly",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Marill",
+      "level": 27
+     },
+     {
+      "species": "Wartortle",
+      "level": 24
+     },
+     {
+      "species": "Wartortle",
+      "level": 24
+     }
+    ]
+   },
+   {
+    "id": "johto-hiker-michael",
+    "trainerIndex": 144,
+    "name": "Michael",
+    "class": "Hiker",
+    "pic": "hiker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 25
+     },
+     {
+      "species": "Graveler",
+      "level": 25
+     },
+     {
+      "species": "Golem",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "johto-hiker-erik",
+    "trainerIndex": 143,
+    "name": "Erik",
+    "class": "Hiker",
+    "pic": "hiker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 24
+     },
+     {
+      "species": "Graveler",
+      "level": 27
+     },
+     {
+      "species": "Machop",
+      "level": 27
+     }
+    ]
+   }
+  ],
+  "johto-route-46": [
+   {
+    "id": "johto-camper-ted",
+    "trainerIndex": 147,
+    "name": "Ted",
+    "class": "Camper",
+    "pic": "camper",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Mankey",
+      "level": 17
+     }
+    ]
+   },
+   {
+    "id": "johto-picnicker-erin",
+    "trainerIndex": 151,
+    "name": "Erin",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Ponyta",
+      "level": 17
+     },
+     {
+      "species": "Oddish",
+      "level": 14
+     }
+    ]
+   },
+   {
+    "id": "johto-hiker-bailey",
+    "trainerIndex": 154,
+    "name": "Bailey",
+    "class": "Hiker",
+    "pic": "hiker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 13
+     },
+     {
+      "species": "Geodude",
+      "level": 13
+     },
+     {
+      "species": "Geodude",
+      "level": 13
+     },
+     {
+      "species": "Geodude",
+      "level": 13
+     },
+     {
+      "species": "Geodude",
+      "level": 13
+     }
+    ]
+   }
+  ],
+  "johto-route-26": [
+   {
+    "id": "johto-psychic-m-vernon",
+    "trainerIndex": 411,
+    "name": "Vernon",
+    "class": "Psychic",
+    "pic": "psychic_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Espeon",
+      "level": 36
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-jamie",
+    "trainerIndex": 113,
+    "name": "Jamie",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Rapidash",
+      "level": 36
+     },
+     {
+      "species": "Flaaffy",
+      "level": 31
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-joyce",
+    "trainerIndex": 36,
+    "name": "Joyce",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Pikachu",
+      "level": 36
+     },
+     {
+      "species": "Blastoise",
+      "level": 36
+     }
+    ]
+   },
+   {
+    "id": "johto-fisherman-scott",
+    "trainerIndex": 413,
+    "name": "Scott",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Qwilfish",
+      "level": 30
+     },
+     {
+      "species": "Qwilfish",
+      "level": 30
+     },
+     {
+      "species": "Seaking",
+      "level": 34
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-m-gaven",
+    "trainerIndex": 102,
+    "name": "Gaven",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Victreebel",
+      "level": 32
+     },
+     {
+      "species": "Kingler",
+      "level": 32
+     },
+     {
+      "species": "Flareon",
+      "level": 32
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-m-jake",
+    "trainerIndex": 28,
+    "name": "Jake",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Parasect",
+      "level": 33
+     },
+     {
+      "species": "Golduck",
+      "level": 35
+     },
+     {
+      "species": "Vaporeon",
+      "level": 33
+     }
+    ]
+   }
+  ],
+  "johto-route-27": [
+   {
+    "id": "johto-ace-trainer-m-brian",
+    "trainerIndex": 104,
+    "name": "Brian",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Mareep",
+      "level": 35
+     }
+    ]
+   },
+   {
+    "id": "johto-bird-keeper-gs-jose-2",
+    "trainerIndex": 414,
+    "name": "Jose",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Farfetch’d",
+      "level": 40
+     }
+    ]
+   },
+   {
+    "id": "johto-psychic-m-eli",
+    "trainerIndex": 412,
+    "name": "Eli",
+    "class": "Psychic",
+    "pic": "psychic_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Starmie",
+      "level": 30
+     },
+     {
+      "species": "Exeggcute",
+      "level": 30
+     },
+     {
+      "species": "Girafarig",
+      "level": 34
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-m-blake",
+    "trainerIndex": 103,
+    "name": "Blake",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Magneton",
+      "level": 33
+     },
+     {
+      "species": "Quagsire",
+      "level": 31
+     },
+     {
+      "species": "Exeggcute",
+      "level": 31
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-megan",
+    "trainerIndex": 115,
+    "name": "Megan",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Bulbasaur",
+      "level": 32
+     },
+     {
+      "species": "Ivysaur",
+      "level": 32
+     },
+     {
+      "species": "Venusaur",
+      "level": 32
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-reena",
+    "trainerIndex": 114,
+    "name": "Reena",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Growlithe",
+      "level": 36
+     },
+     {
+      "species": "Nidorina",
+      "level": 33
+     },
+     {
+      "species": "Staryu",
+      "level": 36
+     }
+    ]
+   }
+  ],
+  "johto-route-47": [
+   {
+    "id": "johto-camper-grant",
+    "trainerIndex": 732,
+    "name": "Grant",
+    "class": "Camper",
+    "pic": "camper",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Skiploom",
+      "level": 21
+     },
+     {
+      "species": "Marill",
+      "level": 21
+     }
+    ]
+   },
+   {
+    "id": "johto-young-couple-duff-and-eda",
+    "trainerIndex": 729,
+    "name": "Duff & Eda",
+    "class": "Young Couple",
+    "pic": "hoenn_young_couple",
+    "region": "johto",
+    "double": true,
+    "party": [
+     {
+      "species": "Onix",
+      "level": 22
+     },
+     {
+      "species": "Cloyster",
+      "level": 22
+     }
+    ]
+   },
+   {
+    "id": "johto-double-team-thom-and-kae",
+    "trainerIndex": 730,
+    "name": "Thom & Kae",
+    "class": "Double Team",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "double": true,
+    "party": [
+     {
+      "species": "Electabuzz",
+      "level": 25
+     },
+     {
+      "species": "Magmar",
+      "level": 25
+     }
+    ]
+   },
+   {
+    "id": "johto-hiker-devin",
+    "trainerIndex": 731,
+    "name": "Devin",
+    "class": "Hiker",
+    "pic": "hiker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Dunsparce",
+      "level": 19
+     },
+     {
+      "species": "Dunsparce",
+      "level": 19
+     },
+     {
+      "species": "Dunsparce",
+      "level": 19
+     }
+    ]
+   }
+  ],
+  "johto-mt-silver": [
+   {
+    "id": "johto-pkmn-trainer-red-red",
+    "trainerIndex": 260,
+    "name": "Red",
+    "class": "Pokémon Trainer",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Pikachu",
+      "level": 88
+     },
+     {
+      "species": "Lapras",
+      "level": 80
+     },
+     {
+      "species": "Snorlax",
+      "level": 82
+     },
+     {
+      "species": "Venusaur",
+      "level": 84
+     },
+     {
+      "species": "Charizard",
+      "level": 84
+     },
+     {
+      "species": "Blastoise",
+      "level": 84
+     }
+    ]
+   }
+  ]
+ }
+}

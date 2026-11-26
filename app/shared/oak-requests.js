@@ -1,6 +1,7 @@
 // Professor Oak's requests: two small asks at a time, each open for 3 days, that
 // pay research points and sometimes an item. They are made from what the player
-// has not done yet, so they never repeat trivially. One free skip per UTC day.
+// has not done yet, so they never repeat trivially. One free skip per day.
+import { gameDay } from "./reset-clock.js";
 import { areasOf, areaFor, tablesFor } from "./expeditions.js";
 import { currentRegion } from "./caught-region.js";
 import { speciesData } from "./game-data.js";
@@ -15,7 +16,7 @@ const payRequest = (p, reward) => ({ ...payInMoney(p, reward), research: request
 export const REQUEST_SLOTS = 2;
 export const REQUEST_MS = 3 * 86400000;
 const DAY = 86400000;
-const dayKey = (now) => new Date(now).toISOString().slice(0, 10);
+const dayKey = gameDay;
 
 function seeded(text) {
   let h = 1779033703;

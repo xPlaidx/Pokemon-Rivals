@@ -421,7 +421,7 @@ export function addEgg(
     tier,
     source = "reward",
     nature = null,
-    ivs = null,
+    ivs, parent = null,
     now = Date.now(),
     rand = Math.random,
     exactSpecies = false,
@@ -454,6 +454,8 @@ export function addEgg(
     winsDone: 0,
     ...(nature ? { nature } : {}),
     ...(ivs && Object.keys(ivs).length ? { ivs } : {}),
+    // A bred egg remembers which Pokémon it came from, to show beside it.
+    ...(parent ? { parent } : {}),
   };
   state.list.push(egg);
   // Receipt counter catches every acquisition, even if an egg hatches before the next UI refresh.
@@ -794,6 +796,7 @@ export function collectDaycareEgg(p, index, now = Date.now()) {
     source: "breeding",
     nature: e.nature,
     ivs: e.ivs,
+    parent: e.parent || [pairInfo(p, pair).x, pairInfo(p, pair).y].find((c) => c && c.species !== "Ditto")?.species,
     now,
     exactSpecies: true,
   });
@@ -869,6 +872,7 @@ export function daycareTick(p, now = Date.now()) {
         ivs = inheritedIvs(x, y, rand);
       pair.eggs.push({
         species,
+        parent: x.species === "Ditto" ? y.species : x.species,
         tier,
         nature,
         ivs,

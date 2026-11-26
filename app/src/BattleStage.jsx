@@ -244,6 +244,8 @@ export function Health({
   ballsVisible = false,
 }) {
   const hudTheme = useContext(BattleThemeContext);
+  // A Pokémon scaled to the level cap earns nothing: its box shows the capped level and no EXP bar.
+  if (mon?.scaled) experience = updated = undefined;
   const { progress, level } = useExperienceBar({
     before: experience,
     after: updated,

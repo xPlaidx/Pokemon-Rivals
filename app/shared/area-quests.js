@@ -1,3 +1,4 @@
+import regionData from "./data/region-progress.json" with { type: "json" };
 import { ticketQuest, recordTicketExpedition } from "./ticket-capacity.js";
 import { speciesData } from "./game-data.js";
 import { areaFor } from "./expeditions.js";
@@ -7,7 +8,7 @@ export const FISHING_QUEST = "vermilion-fisherman";
 export const SUPER_ROD_QUEST = "fuchsia-fishing-survey";
 export const EEVEE_QUEST = "celadon-eevee-team";
 export const EEVEE_TYPES = ["Normal", "Water", "Electric", "Fire"];
-export const ROD_QUESTS = [
+const KANTO_RODS = [
   { id: OLD_ROD_QUEST, method: "old-rod", name: "Old Rod", level: 3, area: "viridian-city", place: "Viridian City", title: "A fisherman’s first lesson", target: 3,
     text: "Help a fisherman study bait: catch 3 Bug Pokémon in Viridian Forest using Land / interior. No fishing rod needed. Your Pokémon stay with you." },
   { id: FISHING_QUEST, method: "good-rod", name: "Good Rod", level: 10, previous: "old-rod", area: "vermilion-city", place: "Vermilion City", title: "The fisherman’s challenge", target: 10,
@@ -15,8 +16,28 @@ export const ROD_QUESTS = [
   { id: SUPER_ROD_QUEST, method: "super-rod", name: "Super Rod", level: 20, previous: "good-rod", area: "fuchsia-city", place: "Fuchsia City", title: "The angler’s field survey", target: 12,
     text: "Catch 12 Pokémon in Fuchsia City using the Good Rod, including 3 different species. Your Pokémon stay with you." },
 ];
-export const ROD_LEVELS = Object.fromEntries(ROD_QUESTS.map(q => [q.method, q.level]));
-export const rodQuestFor = method => ROD_QUESTS.find(q => q.method === method);
+// Each later region has rods of its own: a small fishing lesson there and a number of that region's badges. A Kanto rod
+// does not work in Johto or Hoenn. `count` says which catches in the quest's area add up.
+const later = (region, method, badges, area, place, title, target, count, text) => ({
+  id: `${region}-${method}`, region, method, badges, area: `${region}-${area}`, place, title, target, count,
+  name: `${region === "johto" ? "Johto" : "Hoenn"} ${{ "old-rod": "Old Rod", "good-rod": "Good Rod", "super-rod": "Super Rod" }[method]}`,
+  ...(method === "old-rod" ? {} : { previous: method === "good-rod" ? "old-rod" : "good-rod" }),
+  text: `${text} Needs ${badges} ${region === "johto" ? "Johto" : "Hoenn"} badge${badges === 1 ? "" : "s"}. Your Pokémon stay with you.`,
+});
+const LATER_RODS = [
+  later("johto", "old-rod", 1, "route-32", "Route 32", "The Route 32 angler", 3, { method: "land" }, "Catch 3 Pokémon on Route 32 using Land / interior. No fishing rod needed."),
+  later("johto", "good-rod", 4, "olivine-city", "Olivine City", "Olivine’s Magikarp count", 8, { method: "old-rod", species: "Magikarp" }, "Catch 8 Magikarp in Olivine City using the Johto Old Rod."),
+  later("johto", "super-rod", 6, "cianwood-city", "Cianwood City", "The Cianwood shore survey", 12, { method: "good-rod", variety: 3 }, "Catch 12 Pokémon in Cianwood City using the Johto Good Rod, including 3 different species."),
+  later("hoenn", "old-rod", 1, "granite-cave", "Granite Cave", "A Dewford fisherman’s bait", 3, { method: "land" }, "Catch 3 Pokémon in Granite Cave using Land / interior. No fishing rod needed."),
+  later("hoenn", "good-rod", 4, "slateport-city", "Slateport City", "Slateport’s Magikarp count", 8, { method: "old-rod", species: "Magikarp" }, "Catch 8 Magikarp in Slateport City using the Hoenn Old Rod."),
+  later("hoenn", "super-rod", 6, "mossdeep-city", "Mossdeep City", "The Mossdeep sea survey", 12, { method: "good-rod", variety: 3 }, "Catch 12 Pokémon in Mossdeep City using the Hoenn Good Rod, including 3 different species."),
+];
+export const ROD_QUESTS = [...KANTO_RODS, ...LATER_RODS];
+export const rodRegion = (quest) => quest.region || "kanto";
+export const rodChain = (region) => ROD_QUESTS.filter(q => rodRegion(q) === region);
+export const ROD_LEVELS = Object.fromEntries(KANTO_RODS.map(q => [q.method, q.level]));
+export const rodQuestFor = (method, region = "kanto") => rodChain(region).find(q => q.method === method);
+export const rodBadges = (p, region) => (regionData[region]?.badges || []).filter(b => (p?.badges || []).includes(b.id)).length;
 // Version 1 already gated the Good Rod; preserve that decision and its existing catch progress.
 // Other rods migrate using the original 5/15/30 thresholds, never the newly lowered levels.
 export function ensureAreaQuests(p, legacyGoodRod = false, legacyRods = []) {
@@ -24,18 +45,25 @@ export function ensureAreaQuests(p, legacyGoodRod = false, legacyRods = []) {
   const q = p.areaQuests;
   q.version ??= 1; q.claimed ??= {}; q.catches ??= [];
   if (q.version < 2) {
-    q.legacyRods = ROD_QUESTS.filter(r => r.method === "good-rod" ? q.legacyGoodRod : legacyRods.includes(r.method)).map(r => r.method);
+    q.legacyRods = KANTO_RODS.filter(r => r.method === "good-rod" ? q.legacyGoodRod : legacyRods.includes(r.method)).map(r => r.method);
     q.baitCatches = [];
     q.superCatches = [];
     q.version = 2;
   }
   return q;
 }
-export const rodEarned = (p, method) => !!(p?.simulated || p?.areaQuests?.legacyRods?.includes(method) ||
-  (method === "good-rod" && p?.areaQuests?.legacyGoodRod) || p?.areaQuests?.claimed?.[rodQuestFor(method)?.id]);
+export const rodEarned = (p, method, region = "kanto") => region === "kanto"
+  ? !!(p?.simulated || p?.areaQuests?.legacyRods?.includes(method) ||
+    (method === "good-rod" && p?.areaQuests?.legacyGoodRod) || p?.areaQuests?.claimed?.[rodQuestFor(method)?.id])
+  : !!(p?.simulated || p?.areaQuests?.claimed?.[rodQuestFor(method, region)?.id]);
 export const goodRodEarned = p => rodEarned(p, "good-rod");
 export function fishingProgress(p, quest) {
   const q = p.areaQuests;
+  if (quest.region) {
+    const list = q?.regional?.[quest.id] || [];
+    const species = new Set(list.map(c => c.species)).size;
+    return { value: Math.min(quest.target, list.length), target: quest.target, ...(quest.count.variety ? { species, speciesTarget: quest.count.variety } : {}) };
+  }
   if (quest.id === OLD_ROD_QUEST) return { value: q?.baitCatches?.length || 0, target: 3 };
   if (quest.id === FISHING_QUEST) return { value: q?.catches?.length || 0, target: 10 };
   const species = new Set((q?.superCatches || []).map(c => c.species)).size;
@@ -44,11 +72,18 @@ export function fishingProgress(p, quest) {
 export const fishingReady = (p, quest) => {
   const progress = fishingProgress(p, quest);
   return progress.value >= progress.target && (!progress.speciesTarget || progress.species >= progress.speciesTarget) &&
-    (!quest.previous || rodEarned(p, quest.previous));
+    (!quest.previous || rodEarned(p, quest.previous, rodRegion(quest))) && (!quest.region || rodBadges(p, quest.region) >= quest.badges);
 };
 export function recordAreaCatch(p, { id, species, area, method }) {
   if (!id) return;
   area = areaFor(area)?.id || area;
+  for (const quest of LATER_RODS) {
+    const c = quest.count;
+    if (quest.area !== area || c.method !== method || (c.species && c.species !== species)) continue;
+    const list = ((ensureAreaQuests(p).regional ??= {})[quest.id] ??= []);
+    const represented = new Set(list.map(x => x.species));
+    if (!list.some(x => x.id === id) && (list.length < quest.target || (c.variety && represented.size < c.variety && !represented.has(species)))) list.push({ id, species });
+  }
   const bait = area === "forest" && method === "land" && speciesData(species)?.types.includes("Bug");
   const good = species === "Magikarp" && area === "vermilion-city" && method === "old-rod";
   const advanced = area === "fuchsia-city" && method === "good-rod";
@@ -73,6 +108,13 @@ export function areaQuestsAt(p, area) {
   const q = p.areaQuests;
   if (area === "pallet-town") { const quest = ticketQuest(p); return quest ? [quest] : []; }
   const rod = ROD_QUESTS.find(r => r.area === area);
+  if (rod?.region) {
+    if (!p.simulated && !p.regionsOpen?.includes(rod.region)) return [];
+    const owned = rodEarned(p, rod.method, rod.region), have = rodBadges(p, rod.region);
+    const previous = rod.previous && !rodEarned(p, rod.previous, rod.region) ? `Claim the ${rodQuestFor(rod.previous, rod.region).name} first. ` : "";
+    return [{ ...rod, reward: rod.name, ...fishingProgress(p, rod), ready: fishingReady(p, rod), claimed: owned,
+      note: owned ? `${rod.name} received.` : `${previous}Badges ${Math.min(have, rod.badges)}/${rod.badges}. Active and settled idle catches count.` }];
+  }
   if (rod) {
     const owned = rodEarned(p, rod.method);
     const previous = rod.previous && !rodEarned(p, rod.previous) ? `Claim the ${rodQuestFor(rod.previous).name} first. ` : "";

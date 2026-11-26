@@ -70,9 +70,9 @@ export function releaseForResearch(p, ids) {
 }
 // Releasing Pokémon from the boxes pays CANDIES_PER_RELEASE evolution-family candies each (no Oak trade any more).
 // releasePokemon validates the whole batch first, so a refused release pays nothing.
-export function releaseWithCandies(p, ids) {
+export function releaseWithCandies(p, ids, closeGaps = false) {
   const species = new Map((p.party || []).map((c) => [c.id, c.species]));
-  const count = releasePokemon(p, ids);
+  const count = releasePokemon(p, ids, closeGaps);
   p.pokemonCandies ??= {};
   const rewards = {};
   for (const id of ids) {

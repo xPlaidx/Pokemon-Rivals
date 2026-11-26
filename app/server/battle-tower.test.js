@@ -1,3 +1,4 @@
+import { gameDay } from "../shared/reset-clock.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Battle, Dex } from "@pkmn/sim";
@@ -157,7 +158,7 @@ test("beating the Frontier Brain gives a symbol and Battle Points, capped each d
   assert.equal(towerOf(p).symbols.silver, true);
   assert.equal(e.result.tower.symbol, "silver");
   assert.ok(towerOf(p).bp >= 11);
-  towerOf(p).daily = { day: new Date().toISOString().slice(0, 10), bp: 59 };
+  towerOf(p).daily = { day: gameDay(), bp: 59 };
   assert.equal(bpLeftToday(p), 1);
 });
 

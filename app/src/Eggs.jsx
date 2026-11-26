@@ -1,3 +1,4 @@
+import { gameDay } from "../shared/reset-clock.js";
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Sprite, Icon } from "./art";
 import { InfoButton, TipPopup, useTip } from "./Tips";
@@ -192,6 +193,17 @@ const left = (ms) => {
   return ms > 0 ? `${Math.max(1, Math.ceil(ms / 60000))} min` : "done";
 };
 const hatchedText = (egg, now, speed = 1) => `${Math.round(eggStatus(egg, now, speed).progress * 100)}% hatched`;
+// A bred egg shows the Pokémon it came from, so you know what family will hatch. Other eggs stay a surprise.
+// (Eggs collected before this was recorded show the species inside.)
+export function EggParent({ egg, size = 26 }) {
+  if (egg?.source !== "breeding") return null;
+  const species = egg.parent || egg.species;
+  return (
+    <span className="egg-parent" role="img" aria-label={`From ${species}`} title={`From ${species}`}>
+      <Sprite species={species} size={size} />
+    </span>
+  );
+}
 // A waiting egg: a square card. Tapping it opens a popup with Incubate and Sell.
 function WaitingCard({ egg, busy, onOpen, drag, dragging, over }) {
   const now = useNow();
@@ -210,7 +222,10 @@ function WaitingCard({ egg, busy, onOpen, drag, dragging, over }) {
       onPointerDown={drag}
       aria-label={`${eggLabel(egg)} egg, ${pct}% hatched`}
     >
-      <EggArt tier={visualTier(egg)} size={40} />
+      <span className="egg-with-parent">
+        <EggArt tier={visualTier(egg)} size={40} />
+        <EggParent egg={egg} />
+      </span>
       <span className="egg-square-info">
         <strong>{eggLabel(egg)}</strong>
         <small>{pct}% hatched</small>
@@ -247,7 +262,7 @@ export function EggRules() {
 export function StepsChip({ player: p }) {
   if (!stepsAvailable() || !stepsEnabled()) return null;
   const steps = p.eggs?.steps || {};
-  const today = steps.day === new Date().toISOString().slice(0, 10) ? steps.today || 0 : 0;
+  const today = steps.day === gameDay() ? steps.today || 0 : 0;
   return (
     <span className="steps-chip" role="status" aria-label={`${today.toLocaleString()} steps today count toward hatching, up to ${DAILY_STEP_CAP.toLocaleString()}`} title={`Up to ${DAILY_STEP_CAP.toLocaleString()} steps a day count toward hatching`}>
       <Icon name="steps" size={14} />
@@ -716,7 +731,10 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
 <Icon name="close" />
 </button>
               <div className="incubator-detail-head">
-                <EggArt tier={visualTier(egg)} size={44} />
+                <span className="egg-with-parent">
+                  <EggArt tier={visualTier(egg)} size={44} />
+                  <EggParent egg={egg} />
+                </span>
                 <div className="egg-info">
                   <strong>{eggLabel(egg)}</strong>
                   <small>{hatchedText(egg, now)}</small>

@@ -1,7 +1,7 @@
 import { addMoney, catchPrize } from "./money.js";
 import { LEGENDARIES } from "./research-quests.js";
 import { awardWildResearch } from "./trainer-actions.js";
-import { awardBattleXp, faintedIds } from "./wild-result.js";
+import { awardBattleXp, noExpIds } from "./wild-result.js";
 import { CATCH_XP_MULTIPLIER } from "./idle-bonus.js";
 import { spendBudget } from "./active-budget.js";
 import { ensureItems } from "./items.js";
@@ -32,7 +32,7 @@ export function applyCatchRewards(p, wild, participants = [], battle = null) {
   ensureItems(p);
   p.items.rarecandy = (p.items.rarecandy || 0) + candy;
   // A catch pays half the EXP of a win (so the Exp. Share on others is a quarter).
-  const xp = awardBattleXp(p, wild, participants, CATCH_XP_MULTIPLIER, faintedIds(battle));
+  const xp = awardBattleXp(p, wild, participants, CATCH_XP_MULTIPLIER, noExpIds(battle));
   const money = addMoney(p, catchPrize(wild.level, p));
   return { first, keep, research, candy, xp, money };
 }

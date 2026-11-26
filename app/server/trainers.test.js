@@ -1,7 +1,8 @@
+import { gameDay } from "../shared/reset-clock.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createGuestClient } from "../src/guest.js";
-import { pickIdleTrainer, idleTrainerChance, gymLeaders, gymTrainers, trainersAt } from "../shared/trainers.js";
+import { pickIdleTrainer, idleTrainerChance, gymLeaders, gymTrainers, trainersAt, trainerDef } from "../shared/trainers.js";
 import {
   BADGES,
   areasUnlockedBetween,
@@ -61,9 +62,11 @@ function guest({ simulated = false, level = 100, xp = 0, starter = "Bulbasaur", 
 test("trainer locations have their intended real FireRed rosters, including all 16 ship trainers", () => {
   const areas = Object.entries(routeTrainers);
   assert.ok(areas.length >= 20);
+  assert.equal(areas.reduce((n, [, list]) => n + list.length, 0), 291, "every trainer the cartridge places, no cap per location");
+  assert.equal(routeTrainers["ss-anne"].length, 16);
   for (const [id, list] of areas) {
     assert.ok(areaFor(id), id);
-    assert.ok(id === "ss-anne" ? list.length === 16 : list.length >= 1 && list.length <= 3, id);
+    assert.ok(list.length >= 1, id);
     for (const t of list) {
       assert.ok(t.class && t.party.length >= 1 && t.party.length <= 6, t.id);
       for (const m of t.party) assert.ok(m.species && m.level >= 2 && m.level <= 100);
@@ -266,7 +269,7 @@ function brockBase() {
 }
 
 test("the rival's name is the player's choice", async () => {
-  const { renameRival, displayName, rivalNameOf, trainerDef } = await import("../shared/trainers.js");
+  const { renameRival, displayName, rivalNameOf } = await import("../shared/trainers.js");
   const p = {};
   assert.equal(displayName(trainerDef("rival-1"), p), "Rival Blue");
   renameRival(p, "  Gary ");
@@ -296,27 +299,22 @@ test("level caps follow the next Gym leader's strongest Pokémon and lift after 
   assert.equal(c.level, 21);
 });
 
-test("hidden active-play budgets run dry quietly and refill every 12 hours; Journal progress is not limited", async () => {
-  const { spendBudget, ACTIVE_BUDGET, BUDGET_WINDOW_MS } = await import("../shared/active-budget.js");
-  const p = {},
-    t0 = BUDGET_WINDOW_MS * 100 + 5;
-  for (let i = 0; i < ACTIVE_BUDGET.items; i++) assert.equal(spendBudget(p, "items", t0), true);
-  assert.equal(spendBudget(p, "items", t0), false);
-  assert.equal(spendBudget(p, "research", t0), true); // each budget is separate
-  assert.equal(spendBudget(p, "items", t0 + BUDGET_WINDOW_MS), true); // refilled
-  assert.equal(spendBudget({ simulated: true }, "items", t0), true);
+test("active play has no 12-hour limits: every reward keeps paying", async () => {
+  const { spendBudget, ACTIVE_BUDGET } = await import("../shared/active-budget.js");
+  assert.deepEqual(Object.keys(ACTIVE_BUDGET), []);
+  const p = {};
+  for (let i = 0; i < 200; i++) for (const key of ["items", "research", "trainerXp", "balls"]) assert.equal(spendBudget(p, key, 1000), true);
   const { awardWildResearch } = await import("../shared/trainer-actions.js");
   const q = { research: 0, trainer: { xp: 0 } };
   let paid = 0;
-  for (let i = 0; i < ACTIVE_BUDGET.research + 5; i++) paid += awardWildResearch(q, "defeat", { active: true });
-  assert.equal(paid, ACTIVE_BUDGET.research * 5);
-  assert.equal(awardWildResearch(q, "defeat"), 5); // idle is paid in full
+  for (let i = 0; i < 40; i++) paid += awardWildResearch(q, "defeat", { active: true });
+  assert.equal(paid, 200);
 });
 
 test("active play is free, the daily gift is 10 Poké Balls, and the Mart sells balls", async () => {
   const { refresh, DAILY_BALLS } = await import("../shared/economy.js");
   assert.equal(DAILY_BALLS, 10);
-  const old = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
+  const old = gameDay(Date.now() - 3 * 86400000);
   const p = { tickets: 1, balls: 5, day: old };
   refresh(p);
   assert.equal(p.tickets, 7);
@@ -356,7 +354,8 @@ test("Kanto's League waits for Victory Road's trainers; Johto and Hoenn only nee
   const { leagueBlocked, roadTrainersLeft } = await import("../shared/trainers.js");
   const done = ["rival-1", "rival-2", "rival-3", "rival-4", "rival-5"];
   const p = { simulated: false, tickets: 2, badges: ALL, teamIds: ["a", "b", "c"], pokedex: { seen: [], caught: [] }, trainerBattles: { version: 1, trainers: {}, rival: { done, last: 0 } }, trainer: { xp: trainerThreshold(40), sources: {}, monLevels: {}, areas: [] } };
-  assert.equal(roadTrainersLeft(p, "kanto").length, trainersAt("victory-road").length);
+  assert.equal(roadTrainersLeft(p, "kanto").length, 3, "only the three that always stood in the way");
+  assert.ok(trainersAt("victory-road").length > 3);
   assert.match(leagueBlocked(p, "kanto"), /Cross Victory Road first: beat its \d+ trainers/);
   p.trainerBattles.trainers = roadWins();
   assert.equal(roadTrainersLeft(p, "kanto").length, 0);
@@ -451,4 +450,15 @@ test("during a League run nothing recovers on its own, but items still heal", as
   assert.equal(c.cond.hold, undefined);
   assert.equal(c.cond.at, 5000);
   assert.ok(conditionNow(c, 5000 + 15 * 60 * 1000, dex).hp > 30); // recovery resumes
+});
+
+test("every added route trainer can actually be started, singles and doubles", () => {
+  const added = ["johto-youngster-joey", "johto-twins-tori-and-til", "johto-double-team-thom-and-kae", "twins-eli-anne", "young-couple-gia-jes"];
+  for (const id of added) {
+    const g = guest({ level: 100, xp: trainerThreshold(40), simulated: true });
+    withTeam(g, 3);
+    const started = g.c.api("trainer/battle", { id });
+    assert.equal(started.battle.kind, "trainer", id);
+    if (trainerDef(id).double) assert.equal(started.battle.format, "doubles", id);
+  }
 });

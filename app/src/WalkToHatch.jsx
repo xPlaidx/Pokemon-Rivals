@@ -1,3 +1,4 @@
+import { gameDay } from "../shared/reset-clock.js";
 import React, { useState } from "react";
 import { DAILY_STEP_CAP, STEPS_PER_HOUR } from "../shared/egg-steps.js";
 import { disableSteps, enableSteps, markStepsAsked, stepsAvailable, stepsEnabled } from "./steps";
@@ -9,7 +10,7 @@ export default function WalkToHatch({ player: p }) {
   const [message, setMessage] = useState("");
   if (!stepsAvailable()) return null;
   const steps = p.eggs?.steps || {};
-  const today = steps.day === new Date().toISOString().slice(0, 10) ? steps.today || 0 : 0;
+  const today = steps.day === gameDay() ? steps.today || 0 : 0;
   const hours = Math.round(((steps.savedMs || 0) / 3600000) * 10) / 10;
   async function toggle() {
     setMessage("");

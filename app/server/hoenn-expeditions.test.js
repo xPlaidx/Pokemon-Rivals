@@ -82,7 +82,7 @@ test("postgame caves and Safari expansion tables require Hoenn Champion", () => 
   assert.ok(availableTables(safari, p).some((t) => /SOUTHEAST/.test(t.map)));
 });
 
-test("guest active Hoenn encounters persist and over-cap party members sit out", () => {
+test("guest active Hoenn encounters persist and over-cap party members are scaled to the cap", () => {
   const storage = memory(), client = createGuestClient(storage);
   client.start();
   const data = JSON.parse(storage.getItem(GUEST_KEY));
@@ -91,8 +91,10 @@ test("guest active Hoenn encounters persist and over-cap party members sit out",
   data.player.teamIds.unshift("high");
   storage.setItem(GUEST_KEY, JSON.stringify(data));
   const result = client.api("expedition", { region: "hoenn-route-101", method: "land" });
-  assert.equal(result.battle.party.length, 1);
-  assert.equal(result.battle.party[0].id, "a");
+  assert.equal(result.battle.party.length, 2, "nobody is left behind");
+  assert.equal(result.battle.party[0].id, "high");
+  assert.equal(result.battle.self.scaled, true);
+  assert.ok(result.battle.self.level < 50, `scaled to the cap, not Lv. 50: ${result.battle.self.level}`);
   assert.equal(result.player.encounter.area, "hoenn-route-101");
   assert.ok(["Wurmple", "Poochyena", "Zigzagoon"].includes(result.player.encounter.species));
   assert.equal(JSON.parse(storage.getItem(GUEST_KEY)).player.encounter.area, "hoenn-route-101");

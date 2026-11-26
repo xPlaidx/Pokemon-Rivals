@@ -1,3 +1,4 @@
+import { gameDay, gameWeek } from "./reset-clock.js";
 import { TOWER_ONLY_ITEMS, towerLive } from "./battle-tower.js";
 import { isBallId } from "./balls.js";
 import { ticketCapacity } from "./ticket-capacity.js";
@@ -31,12 +32,8 @@ import { itemAvailable, regionChampion } from "./region-content.js";
 import { WHIRLPOOL_ID, canLearnWhirlpool } from "./johto-hms.js";
 
 export { MART, MART_SECTIONS };
-const day = (now) => new Date(now).toISOString().slice(0, 10);
-const week = (now) => {
-  const d = new Date(day(now));
-  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-  return day(d);
-};
+const day = gameDay;
+const week = gameWeek;
 const periodKey = (id, e, now) =>
   `${id}:${e.period === "week" ? week(now) : day(now)}`;
 // Where each kind of stock is kept on the player.

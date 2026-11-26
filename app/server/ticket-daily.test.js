@@ -1,3 +1,4 @@
+import { gameDay } from "../shared/reset-clock.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ticketCapacity, ticketDaily, ticketQuest, TICKET_UPGRADES } from "../shared/ticket-capacity.js";
@@ -47,11 +48,11 @@ test("the daily refill uses the earned rate and still stops at capacity", () => 
   const p = player(75);
   for (const s of TICKET_UPGRADES.slice(0, 2)) p.areaQuests.claimed[s.id] = { at: 1 }; // capacity 15, daily 3
   p.tickets = 0;
-  p.day = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+  p.day = gameDay(Date.now() - 2 * 86400000);
   refresh(p);
   assert.equal(p.tickets, 6);
   p.tickets = 14;
-  p.day = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  p.day = gameDay(Date.now() - 86400000);
   refresh(p);
   assert.equal(p.tickets, 15);
 });

@@ -1,3 +1,4 @@
+import { gameDay, nextReset, weekdayOf } from "./reset-clock.js";
 import { ticketCapacity, ticketDaily } from "./ticket-capacity.js";
 import { partyRecovery } from "./party-healing.js";
 // iPhone notifications. Nothing runs in the background: the app works out what
@@ -25,7 +26,12 @@ const DAY = 86400000;
 const COMEBACK_MS = 3 * DAY;
 const HORIZON_DAYS = 7;
 
-const nextUtcMidnight = (now) => Math.floor(now / DAY) * DAY + DAY;
+// The next `count` daily resets after `now`.
+const resets = (now, count) => {
+  const list = [];
+  for (let at = now; list.length < count; ) list.push((at = nextReset(at)));
+  return list;
+};
 const localParts = (at, offsetMin) => {
   const d = new Date(at + offsetMin * 60000);
   return { hour: d.getUTCHours(), key: d.toISOString().slice(0, 10) };
@@ -90,11 +96,10 @@ export function planNotifications(p, prefsIn, now = Date.now(), offsetMin = -new
     }
   }
   if (prefs.appQuests) {
-    for (let i = 0; i < HORIZON_DAYS; i++) {
-      const at = nextUtcMidnight(now) + i * DAY,
-        monday = new Date(at).getUTCDay() === 1;
+    for (const at of resets(now, HORIZON_DAYS)) {
+      const monday = weekdayOf(gameDay(at)) === 1;
       add(
-        "quests", `quests:${new Date(at).toISOString().slice(0, 10)}`, 2, at,
+        "quests", `quests:${gameDay(at)}`, 2, at,
         monday ? "A new week of goals" : "New daily goals",
         monday
           ? "Fresh daily and weekly goals are ready, plus your free Poké Balls."
@@ -106,7 +111,7 @@ export function planNotifications(p, prefsIn, now = Date.now(), offsetMin = -new
   if (prefs.appTickets && !p.simulated && (p.tickets ?? ticketCapacity(p)) < ticketCapacity(p)) {
     const days = Math.ceil((ticketCapacity(p) - p.tickets) / ticketDaily(p));
     add(
-      "tickets", "tickets", 3, nextUtcMidnight(now) + (days - 1) * DAY,
+      "tickets", "tickets", 3, resets(now, days).at(-1),
       "Tickets are full",
       `You have ${ticketCapacity(p)} Expedition tickets, send a team out so none go to waste.`,
       "explore",

@@ -137,7 +137,9 @@ export function renameBox(p, index, name) {
 
 // Release Pokémon back to the wild (one from its details page, or many from the Collection).
 // Held items go back to the Bag; Pokédex entries are kept. Returns how many were released.
-export function releasePokemon(p, ids) {
+// `closeGaps` (releasing from a sorted view such as Species): the Pokémon after each released one slide up, so the
+// Default layout keeps its order with no new empty spaces. Otherwise the space stays where it was.
+export function releasePokemon(p, ids, closeGaps = false) {
   if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length)
     throw Error("Choose Pokémon to release.");
   const mons = ids.map((id) => p.party.find((c) => c.id === id));
@@ -164,9 +166,11 @@ export function releasePokemon(p, ids) {
   for (const c of mons)
     if (c.heldItem) p.items[c.heldItem] = Math.min(STACK_MAX, (p.items[c.heldItem] || 0) + 1);
   const gone = new Set(ids);
+  const layout = closeGaps ? storageSlots(p) : null;
   p.party = p.party.filter((c) => !gone.has(c.id));
   p.teamIds = team;
-  if (Array.isArray(p.boxSlots)) p.boxSlots = p.boxSlots.map((id) => (gone.has(id) ? null : id));
+  if (layout) p.boxSlots = layout.filter((id) => !gone.has(id));
+  else if (Array.isArray(p.boxSlots)) p.boxSlots = p.boxSlots.map((id) => (gone.has(id) ? null : id));
   p.boxSlots = storageSlots(p);
   return ids.length;
 }

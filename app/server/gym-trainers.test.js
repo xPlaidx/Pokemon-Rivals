@@ -24,8 +24,8 @@ const player = (extra = {}) => ({
 test("each Gym has the agreed number of trainers", () => {
   const counts = Object.fromEntries(Object.entries(gymTrainers).map(([k, v]) => [k, v.length]));
   assert.deepEqual(counts, {
-    "pewter-gym": 1, "cerulean-gym": 2, "vermilion-gym": 3, "celadon-gym": 4,
-    "fuchsia-gym": 5, "saffron-gym": 5, "cinnabar-gym": 6, "viridian-gym": 6,
+    "pewter-gym": 1, "cerulean-gym": 2, "vermilion-gym": 3, "celadon-gym": 7,
+    "fuchsia-gym": 6, "saffron-gym": 7, "cinnabar-gym": 7, "viridian-gym": 8,
   });
 });
 

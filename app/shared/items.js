@@ -1,3 +1,4 @@
+import { gameDay, gameWeek } from "./reset-clock.js";
 import { NATURE_NAMES } from "./natures.js";
 import { EV_BERRIES, useEVBerry } from "./ev-berries.js";
 import { recordItemUse } from "./item-usage.js";
@@ -1150,12 +1151,8 @@ export function donateResearch(p, body) {
   p.oak.projects[g.id] = (p.oak.projects[g.id] || 0) + amount;
   return amount;
 }
-const day = (now) => new Date(now).toISOString().slice(0, 10);
-const week = (now) => {
-  const d = new Date(day(now));
-  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-  return day(d);
-};
+const day = gameDay;
+const week = gameWeek;
 // A held item the player cannot use yet (a Johto or Hoenn item that arrived on a traded Pokémon before that region opened)
 // goes to the Bag instead, so it never takes effect early. Items a wild Pokémon can hold are always usable.
 function reclaimLockedHeld(p) {

@@ -29,7 +29,9 @@ function finishedGuestBattle() {
   store.setItem(GUEST_KEY, JSON.stringify(data));
   client.api("trainer/battle", { id: "rival-hoenn-1" });
   const turn=client.api("move", { choice: "move 1" }); // Let the opponent attack before winning.
-  assert.equal(turn.player.party.find(c=>c.id==="qa-0").condition.hp,turn.battle.self.hp,"returned HP must match the current battle turn");
+  const saved=turn.player.party.find(c=>c.id==="qa-0").condition;
+  // The battle Pokémon is scaled to the cap, so compare the share of HP left.
+  assert.ok(Math.abs(saved.hp/saved.maxhp-turn.battle.self.hp/turn.battle.self.maxhp)<0.03,"returned HP must match the current battle turn");
   const result = client.api("move", { choice: "move 2" });
   assert.equal(result.battle.winner, "JourneyQA");
   return { store, client };

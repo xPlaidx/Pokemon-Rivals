@@ -1,3 +1,4 @@
+import { nextReset, nextWeekReset } from "../shared/reset-clock.js";
 import TabDot from "./TabDot";
 import { QUEST_SPECIES } from "./quest-ready";
 import { BackButton, SwipePage } from "./ui";
@@ -14,21 +15,16 @@ import {
   chainViews,
   CHAINS,
 } from "../shared/research-quests.js";
-// Resets happen at 00:00 UTC (Mondays for weekly); show that moment in the
+// Resets happen at midnight Central (Mondays for weekly); show that moment in the
 // player's own timezone.
 function resetLabel(period) {
-  const now = new Date();
-  const next = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
-  );
-  if (period === "weekly")
-    next.setUTCDate(next.getUTCDate() + ((8 - next.getUTCDay()) % 7));
+  const next = new Date(period === "weekly" ? nextWeekReset() : nextReset());
   const time = next.toLocaleTimeString([], {
     hour: "numeric",
     minute: "2-digit",
     timeZoneName: "short",
   });
-  if (period === "daily") return time === "" ? "at midnight UTC" : `at ${time}`;
+  if (period === "daily") return `at ${time}`;
   return `${next.toLocaleDateString([], { weekday: "long" })} at ${time}`;
 }
 // One quest: picture, title, task and count on top, a progress bar, then the reward as chips.

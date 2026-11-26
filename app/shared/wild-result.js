@@ -1,3 +1,4 @@
+import { isScaled } from "./level-scale.js";
 import { STACK_MAX } from "./stack.js";
 import { gainExperience } from "./pokemon-growth.js";
 import { capForMon } from "./region-progress.js";
@@ -24,6 +25,12 @@ export function awardExpeditionBonus(p, rand) {
 // participants), shared among the Pokémon that fought. EXP Share (always on)
 // gives the rest of the active team half of that amount.
 // The ids of your Pokémon that have fainted in a battle. On the cartridge they earn no EXP and do not count in the split.
+// Who earns nothing from a battle: the fainted, and those scaled down to a level cap.
+export const noExpIds = (battle) => {
+  const ids = faintedIds(battle);
+  for (const m of battle?.p1?.pokemon || []) if (isScaled(m)) ids.add(m.set.rivalsId);
+  return ids;
+};
 export const faintedIds = (battle) =>
   new Set(
     (battle?.p1?.pokemon || [])
@@ -88,7 +95,7 @@ export function settleWildResult(p, e, rand) {
   const c = p.encounter;
   battleFriendship(p, e, c.level, rand);
   if (e.battle.p2.pokemon.every((c) => c.fainted)) {
-    awardBattleXp(p, c, e.participants || [], 1, faintedIds(e.battle));
+    awardBattleXp(p, c, e.participants || [], 1, noExpIds(e.battle));
     awardExpeditionBonus(p, rand);
     awardWildResearch(p, "defeat", { active: true });
     addMoney(p, wildPrize(c.level, p));

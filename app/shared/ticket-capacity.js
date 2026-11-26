@@ -21,7 +21,7 @@ function track(p, kind, key, base) {
   return value;
 }
 export const ticketCapacity = (p) => track(p, "capacity", "capacity", BASE_TICKET_CAPACITY);
-// Tickets earned per UTC day.
+// Tickets earned per day (resets at midnight Central).
 export const ticketDaily = (p) => track(p, "daily", "daily", BASE_DAILY_TICKETS);
 export function ticketQuest(p) {
   const step = TICKET_UPGRADES.find((s) => !claimed(p, s));

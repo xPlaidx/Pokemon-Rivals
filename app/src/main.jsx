@@ -1,3 +1,4 @@
+import { gameDay, nextReset } from "../shared/reset-clock.js";
 import BattleItemTargets from "./BattleItemTargets";
 import { nextBattleSerial, FIRST_SERIAL } from "./battle-serial";
 import RetrainPanel from "./RetrainPanel";
@@ -12,7 +13,7 @@ import CosmeticsShop from "./CosmeticsShop";
 import DoublesStage from "./DoublesStage";
 import DoublesControls from "./DoublesControls";
 import { centerFreeToday } from "../shared/condition.js";
-import { sharedCollectionActive, sharedCollectionMatches, sharedCollectionOrder } from "./CollectionFilters";
+import { sharedCollectionActive, sharedCollectionFilter, sharedCollectionMatches, sharedCollectionOrder } from "./CollectionFilters";
 import FamilyCandy from "./FamilyCandy";
 import { PokemonCandy } from "./OakResearch";
 import { pendingThanks } from "../shared/thanks-gift.js";
@@ -248,7 +249,7 @@ function TicketRefresh({ savedDay, onRefresh }) {
       const time = Date.now();
       setNow(time);
       if (
-        savedDay !== new Date(time).toISOString().slice(0, 10) &&
+        savedDay !== gameDay(time) &&
         time >= retryAt
       ) {
         retryAt = time + 60000;
@@ -261,10 +262,7 @@ function TicketRefresh({ savedDay, onRefresh }) {
   }, [savedDay]);
   const seconds = Math.max(
     0,
-    Math.ceil(
-      (Date.parse(new Date(now).toISOString().slice(0, 10)) + 86400000 - now) /
-        1000,
-    ),
+    Math.ceil((nextReset(now) - now) / 1000),
   );
   const label = [
     Math.floor(seconds / 3600),
@@ -5746,7 +5744,7 @@ function App() {
                   disabled={busy}
                   onClick={() =>
                     run(async () => {
-                      const next = await api("pokemon/release", { ids: releaseAsk.ids });
+                      const next = await api("pokemon/release", { ids: releaseAsk.ids, closeGaps: sharedCollectionFilter().sort !== "default" });
                       const done = releaseAsk.done;
                       setReleaseAsk(null);
                       if (page === "pokemon-detail" && releaseAsk.ids.includes(selected)) {

@@ -391,6 +391,7 @@ export default function IdleExpeditions({
                       title="Idle expeditions"
                       points={[
                         "Your Expedition Party explores on its own for 4 hours, battling wild Pokémon and catching some with the balls you bring.",
+                        "It earns triple battle EXP, double Pokédollars from battles, pay for every encounter (more with more badges), extra item finds and a Rare Candy for every 8 encounters.",
                         "They stay away for four hours, even if they faint. Use an Escape Rope to bring them home early.",
                         "Types that suit the place earn bonus EXP and other perks.",
                         "Come back to see what they found.",

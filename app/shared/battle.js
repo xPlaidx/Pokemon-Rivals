@@ -174,6 +174,7 @@ const activeView = (mon, own) =>
         status: mon.status,
         shiny: !!mon.set.shiny,
         fainted: !!mon.fainted || mon.hp <= 0,
+        ...(own && mon.set.rivalsRealHp ? { scaled: true } : {}),
       }
     : null;
 export function snapshot(b, side = "p1") {
@@ -319,6 +320,8 @@ export function snapshot(b, side = "p1") {
           level: a.level,
           status: a.status,
           shiny: !!a.set.shiny,
+          // Fighting at a level cap: the screen shows this level, with no EXP bar.
+          ...(a.set.rivalsRealHp ? { scaled: true } : {}),
         }
       : null,
     // The other trainer's team as little balls: one per Pokémon, fainted or still able to fight (nothing else is shown).

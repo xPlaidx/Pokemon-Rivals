@@ -18,8 +18,14 @@ export function approachBlock(p, method, area) {
   if (p?.simulated) return null;
   const required = APPROACH_LEVELS[method];
   if (required && trainerLevel(p || {}) < required) return `${METHOD_NAMES[method]} unlocks at Trainer Lv. ${required}.`;
-  const rod = rodQuestFor(method);
-  if (rod && p?.areaQuests && !rodEarned(p, method)) return `Complete ${rod.title.toLowerCase()} in ${rod.place} to receive the ${rod.name}.`;
+  const region = area?.region || "kanto",
+    rod = rodQuestFor(method, region);
+  if (rod && region === "kanto") {
+    if (p?.areaQuests && !rodEarned(p, method)) return `Complete ${rod.title.toLowerCase()} in ${rod.place} to receive the ${rod.name}.`;
+  } else if (rod && !rodEarned(p, method, region))
+    return `You need the ${rod.name}: complete “${rod.title}” in ${rod.place} (${rod.badges} badge${rod.badges === 1 ? "" : "s"}).`;
+  // Johto's Rock Smash comes with the Plain Badge, as the story hands over its HM after Whitney.
+  if (region === "johto" && method === "rock-smash" && !(p?.badges || []).includes("plain")) return `${METHOD_NAMES[method]} needs the Plain Badge.`;
   if (area?.region === "hoenn") {
     const badge = regionData.hoenn.badges.find((b) => b.id === HOENN_APPROACH_BADGES[method]);
     if (badge && !(p?.badges || []).includes(badge.id)) return `${METHOD_NAMES[method]} needs the ${badge.name}.`;

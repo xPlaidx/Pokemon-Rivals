@@ -2,6 +2,18 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.30", items: [
+    "Route trainers in all three regions: every trainer the cartridges place in a location, including story battles against Team Rocket, Team Aqua, Team Magma, the Kimono Girls, Eusine, Red and others. Kanto Gyms now have all of their Gym trainers.",
+    "Lance and Clair wait in the Dragon’s Den for a double battle after you beat the Johto League.",
+    "Pokémon over a region’s level cap are no longer left behind. They fight at the cap in wild, trainer, Gym and League battles and on idle expeditions, and earn no EXP while capped.",
+    "Johto and Hoenn have their own Old, Good and Super Rod lessons, needing 1, 4 and 6 of that region’s badges. Kanto rods now work only in Kanto. Rock Smash in Johto needs the Plain Badge.",
+    "The 12-hour limits on battle rewards (items, research, Trainer EXP and Poké Balls) are gone.",
+    "Daily and weekly resets now happen at midnight US Central time.",
+    "Idle expeditions pay much more: more EXP, double battle Pokédollars, a wage for every encounter that grows with your badges, more item finds and extra Rare Candies.",
+    "Battle Tower: once you reach the daily Battle Point limit, wins pay ₽500 each, with ₽1,000 more on every 7th win.",
+    "Your Collection has a new Eggs filter that shows hatched Pokémon. Releasing Pokémon from a sorted view no longer leaves gaps in the Default view.",
+    "Eggs from the Day Care show a small picture of their parent."
+  ]},
   { version: "1.4.29", items: [
     "Fixed Battle Tower battles losing their move descriptions and animations as a run went on. Later battles could jump straight to the new HP with no text, so you could not tell which move was used or who moved first."
   ]},

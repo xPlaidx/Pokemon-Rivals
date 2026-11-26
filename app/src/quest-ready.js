@@ -154,12 +154,13 @@ export function readyLongTermGoals(p) {
   if (!p) return [];
   const copy = structuredClone(p);
   const field = [
-    ...ROD_QUESTS.map((r) => areaQuestsAt(copy, r.area)[0]),
+    ...ROD_QUESTS.flatMap((r) => areaQuestsAt(copy, r.area)),
     ...areaQuestsAt(copy, "celadon-city"),
     ...areaQuestsAt(copy, "pallet-town"),
   ];
-  const nextRod = field.find(
-    (q) => ROD_QUESTS.some((r) => r.id === q.id) && !q.claimed,
+  // The next unclaimed lesson of each region's chain.
+  const nextRods = ["kanto", "johto", "hoenn"].map(
+    (region) => field.find((q) => ROD_QUESTS.some((r) => r.id === q.id) && (q.region || "kanto") === region && !q.claimed)?.id,
   );
   return [
     ...field
@@ -167,7 +168,7 @@ export function readyLongTermGoals(p) {
         (q) =>
           q.ready &&
           !q.claimed &&
-          (!ROD_QUESTS.some((r) => r.id === q.id) || q.id === nextRod?.id),
+          (!ROD_QUESTS.some((r) => r.id === q.id) || nextRods.includes(q.id)),
       )
       .map((goal) => ({ goal, key: `field:${goal.id}`, page: "goals" })),
     ...chainViews(copy)

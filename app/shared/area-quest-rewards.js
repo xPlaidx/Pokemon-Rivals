@@ -27,7 +27,7 @@ export function claimAreaQuest(p, id, createPokemon, now = Date.now()) {
   assertAreaUnlocked(draft, area);
   let pokemon = null;
   if (rod) {
-    if (rodEarned(draft, rod.method)) throw Error("You already received this quest reward.");
+    if (rodEarned(draft, rod.method, rod.region || "kanto")) throw Error("You already received this quest reward.");
     if (!fishingReady(draft, rod)) throw Error(`${rod.text}${rod.previous ? " Claim the previous rod first." : ""}`);
   } else {
     if (draft.gifts?.["celadon-eevee"]) throw Error("You already received this Eevee.");
@@ -36,5 +36,5 @@ export function claimAreaQuest(p, id, createPokemon, now = Date.now()) {
   }
   q.claimed[id] = { at: now };
   Object.assign(p, draft);
-  return { pokemon, title: pokemon ? "Eevee received" : `${rod.name} received`, lines: pokemon ? ["Eevee is waiting in your Collection."] : [trainerLevel(p) >= rod.level ? `${rod.name} encounters are now available.` : `Your ${rod.name} will be usable at Trainer Lv. ${rod.level}.`] };
+  return { pokemon, title: pokemon ? "Eevee received" : `${rod.name} received`, lines: pokemon ? ["Eevee is waiting in your Collection."] : [!rod.level || trainerLevel(p) >= rod.level ? `${rod.name} encounters are now available.` : `Your ${rod.name} will be usable at Trainer Lv. ${rod.level}.`] };
 }

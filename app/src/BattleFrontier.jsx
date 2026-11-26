@@ -6,7 +6,7 @@ import { ITEMS } from "../shared/items.js";
 import IdlePokemonPicker from "./IdlePokemonPicker";
 import { speciesLabel } from "../shared/game-data.js";
 import {
-  towerOf, towerOpen, towerFreeToday, towerEntryProblem, towerNext, towerRound, shopLeft, bpLeftToday, TOWER_SHOP, TOWER_TICKETS,
+  towerOf, towerOpen, towerFreeToday, towerEntryProblem, towerNext, towerRound, shopLeft, bpLeftToday, TOWER_SHOP, TOWER_TICKETS, CAPPED_MONEY_PER_WIN, CAPPED_MONEY_PER_ROUND,
   TOWER_TEAM_SIZE, BATTLES_PER_ROUND, BRAIN_BATTLES,
 } from "../shared/battle-tower.js";
 
@@ -185,7 +185,7 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
           <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
         <h2>{t.bp || 0} Battle Points</h2>
-        <p className="muted small">Win Battle Tower battles to earn Battle Points: 1 for each win, 4 for finishing a round and 10 for beating the Frontier Brain. You can earn {left} more today.</p>
+        <p className="muted small">Win Battle Tower battles to earn Battle Points: 1 for each win, 4 for finishing a round and 10 for beating the Frontier Brain. You can earn {left} more today. After that, each win pays ₽{CAPPED_MONEY_PER_WIN} instead, plus ₽{CAPPED_MONEY_PER_ROUND.toLocaleString()} every 7th win.</p>
         {[...new Set(Object.values(TOWER_SHOP).map((e) => e.group))].map((group) => (
           <section key={group} className="frontier-shop-group" aria-label={group}>
             <h3>{group}</h3>
@@ -236,7 +236,8 @@ export function TowerResult({ result, trainer, busy, onNext, onDone }) {
       </header>
       {!result.lost && (
         <ul className="rewards-chips">
-          <li><span className="reward-chip-text">+{result.bp} Battle Point{result.bp === 1 ? "" : "s"}</span></li>
+          {(result.bp > 0 || !result.money) && <li><span className="reward-chip-text">+{result.bp} Battle Point{result.bp === 1 ? "" : "s"}</span></li>}
+          {result.money > 0 && <li><span className="reward-chip-text">+₽{result.money.toLocaleString()} (daily BP limit reached)</span></li>}
           <li><span className="reward-chip-text">Team fully restored</span></li>
         </ul>
       )}

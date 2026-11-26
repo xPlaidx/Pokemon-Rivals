@@ -1,7 +1,7 @@
 // Emerald's double-battle trainers (the Twins, Young Couples and the like) with the places they wait, from the pinned
 // pokeemerald decomp, in the shape of Kanto's route trainers. Writes shared/data/hoenn-double-trainers.json.
 // Each pair carries its Match Call rematch tiers (_2 and up) as `tiers`: the party it brings on the 2nd, 3rd... fight.
-// Left out on purpose: Lea and Jed (SS Tidal, which the game has no place for).
+// Lea and Jed, on the S.S. Tidal, wait at Slateport's harbor.
 // Usage: node scripts/build-hoenn-double-trainers.mjs   (run from the app folder)
 import { writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
@@ -25,7 +25,7 @@ const PLACES = {
   AMY_AND_LIV_1: "hoenn-route-103", GINA_AND_MIA_1: "hoenn-route-104", LISA_AND_RAY: "hoenn-route-107", MEL_AND_PAUL: "hoenn-route-109",
   TORI_AND_TIA: "hoenn-route-113", TYRA_AND_IVY: "hoenn-route-114", ANNA_AND_MEG_1: "hoenn-route-117", KATE_AND_JOY: "hoenn-route-121",
   MIU_AND_YUKI: "hoenn-route-123", GABBY_AND_TY_1: "hoenn-route-111", LILA_AND_ROY_1: "hoenn-route-124", KIM_AND_IRIS: "hoenn-route-125", RELI_AND_IAN: "hoenn-route-131",
-  DEZ_AND_LUKE: "hoenn-mt-pyre", JOHN_AND_JAY_1: "hoenn-meteor-falls", KIRA_AND_DAN_1: "hoenn-abandoned-ship",
+  DEZ_AND_LUKE: "hoenn-mt-pyre", LEA_AND_JED: "hoenn-slateport-city", JOHN_AND_JAY_1: "hoenn-meteor-falls", KIRA_AND_DAN_1: "hoenn-abandoned-ship",
 };
 function build(constant) {
   const body = blocks.get(constant);
@@ -69,7 +69,7 @@ function build(constant) {
         ability: data.abilities[abilitySlot] || data.abilities[0],
         ivs: Object.fromEntries(STAT_KEYS.map((k) => [k, iv])),
         evs: Object.fromEntries(STAT_KEYS.map((k) => [k, 0])),
-        ...(r.moves.length ? { moveIds: r.moves.map((m) => (id(m) === "faintattack" ? "feintattack" : id(m))) } : {}),
+        ...(r.moves.length ? { moveIds: r.moves.map((m) => ({ faintattack: "feintattack", hijumpkick: "highjumpkick" })[id(m)] || id(m)) } : {}),
         ...(r.item && r.item !== "NONE" ? { heldItem: id(r.item) } : {}),
       };
     }),

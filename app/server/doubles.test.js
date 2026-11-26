@@ -84,7 +84,7 @@ test("the AI aims each move at a living foe and never passes while it has Pokém
   assert.ok(b.choose("p2", choice), "the engine accepts it");
 });
 test("Hoenn's double-battle trainers wait on their routes and need two Pokémon", () => {
-  const twins = trainersAt("hoenn-route-103");
+  const twins = trainersAt("hoenn-route-103").filter((t) => t.double);
   assert.equal(twins.length, 1);
   assert.equal(twins[0].name, "Amy & Liv");
   assert.equal(twins[0].double, true);
@@ -198,5 +198,5 @@ test("a double-battle pair brings a stronger Match Call party each time you beat
   assert.deepEqual(levels(5), [36, 36]);
   assert.deepEqual(levels(9), [36, 36], "the strongest party is the last");
   assert.ok(trainersAt("hoenn-route-111").some((t) => t.name === "Gabby & Ty" && t.double));
-  assert.equal(trainersAt("hoenn-route-107")[0].tiers, undefined, "pairs with no later tiers keep their one party (and the usual level bonus)");
+  assert.equal(trainersAt("hoenn-route-107").find((t) => t.double).tiers, undefined, "pairs with no later tiers keep their one party (and the usual level bonus)");
 });

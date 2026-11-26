@@ -2007,6 +2007,71 @@
         ]
       }
     ],
+    "hoenn-slateport-city": [
+      {
+        "id": "hoenn-lea_and_jed",
+        "class": "Young Couple",
+        "name": "Lea & Jed",
+        "double": true,
+        "region": "hoenn",
+        "kind": "route",
+        "pic": "hoenn_young_couple",
+        "sourcePic": "young_couple",
+        "items": [],
+        "party": [
+          {
+            "species": "Luvdisc",
+            "level": 45,
+            "personality": 663168,
+            "nature": "Bashful",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Luvdisc",
+            "level": 45,
+            "personality": 1326208,
+            "nature": "Impish",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    ],
     "hoenn-meteor-falls": [
       {
         "id": "hoenn-john_and_jay_1",

@@ -1,3 +1,4 @@
+import { gameDay, gameWeek } from "./reset-clock.js";
 import { recordItemUse } from "./item-usage.js";
 import {
   addTrainerXP,
@@ -75,11 +76,7 @@ export const LEGENDARIES = [
 ];
 export const legendaryQuestsFor = (p) => [...LEGENDARIES, ...hoennLegends.quests, ...regionalLegends.quests].filter(l => regionOpen(p, l.region));
 export function periodKeys(now = Date.now()) {
-  const date = new Date(now),
-    day = date.toISOString().slice(0, 10),
-    monday = new Date(day + "T00:00:00Z");
-  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
-  return { day, week: monday.toISOString().slice(0, 10) };
+  return { day: gameDay(now), week: gameWeek(now) };
 }
 function stats() {
   return {
@@ -1021,7 +1018,7 @@ export function permitStatus(p, id, now = Date.now()) {
     s.caughtCount > 0 &&
     s.repeatWeek === periodKeys(now).week
   )
-    return "Your next repeat permit becomes available next UTC week.";
+    return "Your next repeat permit becomes available next week.";
   if (s.firstClaimed && !s.caughtCount && now < s.lastAttemptAt + 86400000)
     return "Retry research opens 24 hours after your last attempt.";
   const def = legendaryQuestsFor(p).find(l=>l.id===id);

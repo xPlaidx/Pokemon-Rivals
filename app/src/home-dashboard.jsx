@@ -1,3 +1,4 @@
+import { nextReset, nextWeekReset } from "../shared/reset-clock.js";
 import { ticketQuest } from "../shared/ticket-capacity.js";
 import EggMark, { EggGlyph } from "./EggMark";
 import { FriendAvatar } from "./Friends";
@@ -28,14 +29,8 @@ function JournalCountdown({ daily, weekly, onOpen }) {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-  const date = new Date(now),
-    tomorrow = Date.UTC(
-      date.getUTCFullYear(),
-      date.getUTCMonth(),
-      date.getUTCDate() + 1,
-    ),
-    week = new Date(tomorrow);
-  week.setUTCDate(week.getUTCDate() + ((8 - week.getUTCDay()) % 7));
+  const tomorrow = nextReset(now),
+    week = nextWeekReset(now);
   const format = (end) => {
     const secs = Math.max(0, Math.ceil((end - now) / 1000)),
       days = Math.floor(secs / 86400),
@@ -54,7 +49,7 @@ function JournalCountdown({ daily, weekly, onOpen }) {
     >
       {[
         ["daily", "Daily", daily, format(tomorrow)],
-        ["weekly", "Weekly", weekly, format(+week)],
+        ["weekly", "Weekly", weekly, format(week)],
       ].map(([id, label, q, left]) => (
         <button
           key={id}
