@@ -1,3 +1,8 @@
+## Version 1.4.31 (280) · Beta · November 25, 2026
+
+- A status condition (PSN, PAR, SLP, BRN, FRZ) no longer pushes the HP bar off its box: the status pill is smaller and the bar stays in its usual place.
+- The parent picture on a bred egg is larger and sits in the upper right corner of the egg.
+
 ## Version 1.4.30 (279) · Beta · November 25, 2026
 
 - Route trainers in all three regions: every trainer the cartridges place in a location, including story battles against Team Rocket, Team Aqua, Team Magma, the Kimono Girls, Eusine, Red and others. Kanto Gyms now have all of their Gym trainers.

@@ -195,7 +195,7 @@ const left = (ms) => {
 const hatchedText = (egg, now, speed = 1) => `${Math.round(eggStatus(egg, now, speed).progress * 100)}% hatched`;
 // A bred egg shows the Pokémon it came from, so you know what family will hatch. Other eggs stay a surprise.
 // (Eggs collected before this was recorded show the species inside.)
-export function EggParent({ egg, size = 26 }) {
+export function EggParent({ egg, size = 34 }) {
   if (egg?.source !== "breeding") return null;
   const species = egg.parent || egg.species;
   return (
@@ -222,10 +222,8 @@ function WaitingCard({ egg, busy, onOpen, drag, dragging, over }) {
       onPointerDown={drag}
       aria-label={`${eggLabel(egg)} egg, ${pct}% hatched`}
     >
-      <span className="egg-with-parent">
-        <EggArt tier={visualTier(egg)} size={40} />
-        <EggParent egg={egg} />
-      </span>
+      <EggArt tier={visualTier(egg)} size={40} />
+      <EggParent egg={egg} />
       <span className="egg-square-info">
         <strong>{eggLabel(egg)}</strong>
         <small>{pct}% hatched</small>

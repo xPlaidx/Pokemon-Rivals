@@ -13956,4 +13956,7 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 
 /* A bred egg carries a little picture of the Pokémon it came from. */
 .egg-with-parent { position: relative; display: inline-flex; flex: none; }
-.egg-parent { position: absolute; right: -8px; bottom: -4px; display: inline-flex; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6)); }
+.egg-parent { position: absolute; right: -18px; top: -10px; display: inline-flex; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6)); }
+/* On a waiting egg card the parent sits in the card's upper right corner. */
+.egg-square { position: relative; }
+.egg-square > .egg-parent { top: 4px; right: 4px; }

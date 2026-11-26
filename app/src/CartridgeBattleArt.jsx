@@ -183,11 +183,8 @@ export function drawHealth(
       [...row].forEach((c, x) => c !== "." && px(x, y, colors[c])),
     );
   }
-  // The HP label and bar sit at healthX. With a status (PSN, PAR, SLP...) the chip goes in the free space to the left of the
-  // label and the label and bar move right by the width that leaves, so everything is visible and fits the box exactly.
-  const healthBase = opponent ? 24 : 32;
-  const statusShift = status === -1 ? 0 : 3;
-  const healthX = healthBase + statusShift;
+  // The HP label and bar are always in the same place, so a status never pushes the bar past the box.
+  const healthX = opponent ? 24 : 32;
   const filled = hp > 0 ? Math.max(1, Math.floor((48 * hp) / mon.maxhp)) : 0;
   tile(ctx, assets.hp, 8, 0, healthX, 16, 16);
   for (let i = 0; i < 6; i++) {
@@ -199,9 +196,9 @@ export function drawHealth(
   }
   const drawStatus = () => {
     if (status === -1) return;
-    // The pill is 20 pixels of its 24-pixel tile. There are 24 between the box's inside edge (x 3 for a foe, 11 for yours)
-    // and the HP label, so it sits 2 in: the same gap on both sides.
-    tile(ctx, assets.status, 0, status * 8, opponent ? 5 : 13, 16, 24);
+    // There are 21 pixels between the box's inside edge (x 3 for a foe, 11 for yours) and the HP label. The pill is drawn
+    // without the rounded tip column at each end of its 20, which leaves 18 and a gap of 2 on each side.
+    ctx.drawImage(assets.status, 1, status * 8, 18, 8, opponent ? 5 : 13, 16, 18, 8);
   };
   if (opponent) { drawStatus(); return; }
   // Your HP numbers are not shown in a double battle.

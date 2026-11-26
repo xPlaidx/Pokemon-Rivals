@@ -2,6 +2,10 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.31", items: [
+    "A status condition (PSN, PAR, SLP, BRN, FRZ) no longer pushes the HP bar off its box: the status pill is smaller and the bar stays in its usual place.",
+    "The parent picture on a bred egg is larger and sits in the upper right corner of the egg."
+  ]},
   { version: "1.4.30", items: [
     "Route trainers in all three regions: every trainer the cartridges place in a location, including story battles against Team Rocket, Team Aqua, Team Magma, the Kimono Girls, Eusine, Red and others. Kanto Gyms now have all of their Gym trainers.",
     "Lance and Clair wait in the Dragon’s Den for a double battle after you beat the Johto League.",
