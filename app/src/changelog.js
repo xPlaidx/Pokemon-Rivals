@@ -2,6 +2,14 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.39", items: [
+    "Legendary clues: an idle expedition that gets through 12 encounters brings home a clue, and each legendary needs a few before its investigation opens. A new region brings its own legendaries and clues.",
+    "Species research on Pokédex entries: catch, hatch and defeat a family to climb five ranks and earn Pokédollars, Family Candy and research points.",
+    "Area mastery on every location: catch its Pokémon and keep encountering there to earn rewards at 25, 50, 75 and 100%.",
+    "You can swap one unfinished daily objective for another, once a day.",
+    "New Long haul section in Goals with big goals for veteran trainers, with more arriving in Johto and Hoenn.",
+    "A Pokémon with maxed friendship no longer loses any when it faints, so Return keeps its full power."
+  ]},
   { version: "1.4.38", items: [
     "A Pokémon’s details page now has PokémonDB and Serebii buttons under Builds that open its reference pages inside the app."
   ]},

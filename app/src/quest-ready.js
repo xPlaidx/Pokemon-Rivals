@@ -46,6 +46,17 @@ export const QUEST_SPECIES = {
   sparkle: "Gyarados",
   eggstudy: "Chansey",
   incubatortrials: "Dratini",
+  lcatch: "Snorlax",
+  lbattle: "Machamp",
+  lresearch: "Alakazam",
+  lmaster: "Pidgeot",
+  ljdex: "Togetic",
+  ljbadges: "Ampharos",
+  ljmaster: "Noctowl",
+  lhdex: "Flygon",
+  lhbadges: "Aggron",
+  lhmaster: "Swellow",
+  lhlegend: "Salamence",
 };
 // Pictures that suit a quest better than a Pokémon: a trainer, a ball, Professor Oak or the
 // player's own trainer picture. Anything not listed uses its Pokémon above.

@@ -12,6 +12,7 @@ import { splitItemChoice, prepareDoublesItems, chooseWithItems } from "../shared
 import { validBattleChoice } from "../shared/battle-choice.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
+import { claimSpeciesResearch, claimAreaMastery } from "../shared/field-research.js";
 import { claimGift } from "../shared/gifts.js";
 import { assertGymAction } from "../shared/gym-actions.js";
 import { TEST_TRAINER, recordFriendActivity, recordTradeActivity } from "../shared/friend-activity.js";
@@ -67,6 +68,7 @@ import {
   ensureResearch,
   recordResearch,
   claimResearch,
+  rerollDaily,
   validateLegendary,
   consumePermit,
   simulateResearch,
@@ -424,6 +426,13 @@ export function createGuestClient(
           throw Error("Finish your battle before claiming research.");
         claimResearch(p, body);
         result = details(p);
+      } else if (["quests/reroll", "species-research/claim", "area-mastery/claim"].includes(path)) {
+        if (p.encounter || (entry && !entry.battle.ended))
+          throw Error("Finish your battle before claiming research.");
+        const given = path === "quests/reroll" ? rerollDaily(p, body)
+          : path === "species-research/claim" ? claimSpeciesResearch(p, body?.species || null)
+          : claimAreaMastery(p, body?.id || null);
+        result = { player: details(p), given };
       } else if (path === "quests/encounter") {
         if (entry && !entry.battle.ended)
           throw Error(

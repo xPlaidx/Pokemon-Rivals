@@ -251,6 +251,7 @@ test("Hoenn legendary investigations use source levels and regional badges, reje
   assert.throws(() => validateLegendary(p, "regirock", now), /already caught/);
   const q = player();
   ensureResearch(q, now);
+  q.quests.legends.regirock.clues = 3; // found on idle expeditions
   recordResearch(
     q,
     {

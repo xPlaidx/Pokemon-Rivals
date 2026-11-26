@@ -22,6 +22,8 @@ import regionalLegends from "./data/regional-legendaries.json" with { type: "jso
 import hoennLegends from "./data/hoenn-legendaries.json" with {type:"json"};
 import { HOENN_CHAINS, HOENN_RANK_STEPS, HOENN_MONEY_CHAINS } from "./hoenn-journal.js";
 import { SHINY_CHAINS } from "./shiny-journal.js";
+import { LONG_CHAINS } from "./long-haul.js";
+import { noteSpecies } from "./species-log.js";
 export const LEGENDARIES = [
   {
     id: "articuno",
@@ -75,6 +77,51 @@ export const LEGENDARIES = [
   },
 ];
 export const legendaryQuestsFor = (p) => [...LEGENDARIES, ...hoennLegends.quests, ...regionalLegends.quests].filter(l => regionOpen(p, l.region));
+// Legendary clues: an investigation stays closed until enough clues have turned up on idle expeditions in its region.
+export const CLUE_ENCOUNTERS = 12; // how far an expedition must get to bring a clue home
+export const cluesNeeded = (l) => (l.eventOnly || l.level >= 70 || l.id === "mew" ? 5 : 3);
+// Investigations already under way before clues existed stay open.
+export const cluesFound = (p, l, s) =>
+  !!(p.simulated || s?.discovered || s?.firstClaimed || s?.caughtCount > 0 || p.quests?.caughtLegends?.includes(l.id) || (s?.clues || 0) >= cluesNeeded(l));
+// One clue per long enough expedition, for the region's first legendary still missing clues.
+export function awardLegendaryClue(p, region, encounters, now = Date.now()) {
+  if (encounters < CLUE_ENCOUNTERS) return null;
+  const q = ensureResearch(p, now);
+  const l = legendaryQuestsFor(p).find((l) => (l.region || "kanto") === region && !cluesFound(p, l, q.legends[l.id]));
+  if (!l) return null;
+  const s = q.legends[l.id];
+  s.clues = (s.clues || 0) + 1;
+  if (l.id === "mew" && s.clues >= cluesNeeded(l) && q.totals.areas.length >= 5) s.discovered = true;
+  return { id: l.id, title: l.title, location: l.location, have: s.clues, need: cluesNeeded(l) };
+}
+// One free swap of a daily objective per day, for one that is not finished yet.
+export function rerollDaily(p, body, now = Date.now(), pick = Math.random) {
+  const q = ensureResearch(p, now),
+    period = q.daily;
+  if (body.key !== period.key) throw Error("This research period has refreshed.");
+  if (period.rerolled) throw Error("You have already swapped an objective today.");
+  const goals = questGoals(p, "daily", now),
+    goal = goals.find((g) => g.id === body.id);
+  if (!goal) throw Error("Research assignment not found.");
+  if (period.claimed.includes(goal.id) || goal.value >= goal.target) throw Error("A finished objective cannot be swapped.");
+  const level = levelOf(p),
+    groups = new Set(period.picks.filter((id) => id !== goal.id).map((id) => POOL.daily.find((g) => g.id === id)?.group));
+  const open = POOL.daily.filter((g) => level >= g.level && !period.picks.includes(g.id));
+  const choices = open.filter((g) => !groups.has(g.group));
+  const from = choices.length ? choices : open;
+  // Prefer one that is not already finished, so a swap is never free money.
+  const unfinished = from.filter((g) => {
+    const trial = { ...p, quests: { ...q, daily: { ...period, picks: [g.id] } } };
+    const view = questGoals(trial, "daily", now)[0];
+    return view && view.value < view.target;
+  });
+  const options = unfinished.length ? unfinished : from;
+  if (!options.length) throw Error("There is nothing else to swap in today.");
+  const next = options[Math.floor(pick() * options.length)];
+  period.picks = period.picks.map((id) => (id === goal.id ? next.id : id));
+  period.rerolled = true;
+  return next.id;
+}
 export function periodKeys(now = Date.now()) {
   return { day: gameDay(now), week: gameWeek(now) };
 }
@@ -146,11 +193,15 @@ export function ensureResearch(p, now = Date.now()) {
     if (!q[period].picks) q[period].picks = drawGoals(p, period, q[period]);
   }
   withCounters(q.totals);
-  if (q.totals.areas.length >= 5) q.legends.mew.discovered = true;
+  discoverMew(p, q);
   advanceInvestigations(p, q);
   return q;
 }
 export const GOALS_PER_PERIOD = 4;
+function discoverMew(p, q) {
+  const mew = LEGENDARIES.find((l) => l.id === "mew");
+  if (q.totals.areas.length >= 5 && cluesFound(p, mew, q.legends.mew)) q.legends.mew.discovered = true;
+}
 const levelOf = (p) => (p.simulated ? 100 : trainerLevel(p));
 function seeded(text) {
   let h = 1779033703;
@@ -738,6 +789,7 @@ export const CHAINS = [
   ...JOHTO_CHAINS,
   ...HOENN_CHAINS,
   ...SHINY_CHAINS,
+  ...LONG_CHAINS,
 ];
 // Battle-themed goals pay Pokédollars; catching, Pokédex, exploring and idle ones pay Research Points.
 export const MONEY_GOALS = new Set(["defeat", "veteran", "campaign", "survey", "normalfoe", "level20", "level40"]);
@@ -765,6 +817,7 @@ export function chainViews(p, now = Date.now()) {
       blurb: c.blurb,
       species: c.species,
       shiny: !!c.shiny,
+      long: !!c.long,
       image: c.image || null,
       claimed,
       total: c.steps.length,
@@ -850,6 +903,7 @@ export function recordResearch(p, event, now = Date.now()) {
     )
       s.advancedWins++;
   }
+  if (!event.legendary) noteSpecies(p, speciesData(event.species)?.name, event.kind === "catch" ? "caught" : "defeated");
   if (event.legendary) {
     const state = q.legends[event.legendary];
     if (state && event.kind === "catch") {
@@ -860,6 +914,7 @@ export function recordResearch(p, event, now = Date.now()) {
     for (const l of legendaryQuestsFor(p)) {
       const state = q.legends[l.id];
       if (l.region && areaFor(event.area)?.region !== l.region) continue;
+      if (!cluesFound(p, l, state)) continue;
       if (event.area === l.area && l.id !== "mew") state.discovered = true;
       if (!state.discovered) continue;
       if (event.area === l.area) {
@@ -875,7 +930,7 @@ export function recordResearch(p, event, now = Date.now()) {
       )
         state.progress.typedDefeats++;
     }
-  if (q.totals.areas.length >= 5) q.legends.mew.discovered = true;
+  discoverMew(p, q);
   advanceInvestigations(p, q);
 }
 // Phase 1: the investigation itself. Completing it unlocks permit research.
@@ -1008,6 +1063,8 @@ export function permitStatus(p, id, now = Date.now()) {
   const q = ensureResearch(p, now),
     s = q.legends[id];
   if (!s) throw Error("Legendary investigation not found.");
+  const quest = legendaryQuestsFor(p).find((l) => l.id === id);
+  if (quest && !cluesFound(p, quest, s)) return `Find ${cluesNeeded(quest)} clues on idle expeditions first.`;
   if (!s.discovered) return "Discover this investigation first.";
   // Like the cartridge, there is exactly one of each legendary to catch.
   if (s.caughtCount > 0 || q.caughtLegends.includes(id))

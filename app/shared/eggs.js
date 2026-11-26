@@ -17,6 +17,7 @@ import { GIFTS } from "./gifts.js";
 import { speciesAvailable, isHoennNative } from "./species-availability.js";
 import { noteHoennHatch } from "./hoenn-journal.js";
 import { noteBabyHatched } from "./johto-journal.js";
+import { noteSpecies } from "./species-log.js";
 import { tablesFor, areasOf } from "./expeditions.js";
 import { randomTraits, STAT_KEYS } from "./individuals.js";
 import { registerDex } from "./trainer-progress.js";
@@ -595,6 +596,7 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
   // Better eggs: a floor under every stat, perfect stats for Rare and Legendary, and whatever the Day Care parents passed down.
   traits.ivs = hatchIvs(traits.ivs, egg.tier, egg.ivs, () => randomInt(1000) / 1000);
   noteHoennHatch(p, species);
+  noteSpecies(p, speciesData(species)?.name || species, "hatched");
   noteBabyHatched(p, species); // Johto's Baby Pokémon Study counts it
   const chance = Math.min(1, shinyChanceFor(p, species) * t.shiny * (projectReady(p, "shinyresearch") ? 1.25 : 1));
   const mon = {

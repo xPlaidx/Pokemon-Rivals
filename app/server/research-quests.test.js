@@ -14,7 +14,7 @@ import { createGuestClient, GUEST_KEY } from "../src/guest.js";
 import { catalog } from "../shared/game-data.js";
 const monday = Date.parse("2026-11-02T12:00:00Z");
 function player() {
-  return {
+  const p = {
     name: "QA",
     badges: ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth"],
     party: [{ id: "a", species: "Bulbasaur", level: 5, xp: 0 }],
@@ -25,6 +25,10 @@ function player() {
     research: 20,
     candies: 0,
   };
+  // These tests cover the investigations themselves, so every clue is already found.
+  ensureResearch(p, monday);
+  for (const s of Object.values(p.quests.legends)) s.clues = 5;
+  return p;
 }
 function event(p, area = "power-plant", id = "a", active = true, now = monday) {
   recordResearch(

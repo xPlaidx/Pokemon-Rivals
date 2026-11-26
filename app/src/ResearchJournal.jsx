@@ -13,6 +13,8 @@ import {
   questGoals,
   legendaryGoals,
   permitStatus,
+  cluesFound,
+  cluesNeeded,
   chainViews,
   CHAINS,
 } from "../shared/research-quests.js";
@@ -86,6 +88,7 @@ export default function ResearchJournal({
   onClaim,
   onClaimAll,
   onEncounter,
+  onReroll,
   onSimulate,
   freshQuests = [],
   onQuestsSeen,
@@ -228,7 +231,15 @@ export default function ResearchJournal({
                   reward={goal.rewards}
                   ready={ready}
                   action={
-                    ready && (
+                    !ready && tab === "daily" && !q.daily.rerolled ? (
+                      <button
+                        className="btn secondary quest-swap"
+                        disabled={busy}
+                        onClick={() => (blocked ? onBlocked?.() : onReroll?.({ key: q.daily.key, id: goal.id }))}
+                      >
+                        Swap objective · 1 free a day
+                      </button>
+                    ) : ready && (
                       <button
                         className="btn primary claim-ready"
                         disabled={busy}
@@ -267,7 +278,12 @@ export default function ResearchJournal({
                     </small>
                   </div>
                 </div>
-                {!s.discovered ? (
+                {!cluesFound(p, l, s) ? (
+                  <>
+                    <Progress text={`Clues found on idle expeditions in ${l.region ? l.region[0].toUpperCase() + l.region.slice(1) : "Kanto"}`} value={s.clues || 0} target={cluesNeeded(l)} />
+                    <p className="small muted">An expedition that gets through 12 encounters brings back one clue, for one legendary at a time.</p>
+                  </>
+                ) : !s.discovered ? (
                   <p className="small muted">
                     {l.id === "mew"
                       ? "Explore 5 different Kanto locations to discover this."

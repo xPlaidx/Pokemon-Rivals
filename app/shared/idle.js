@@ -21,7 +21,7 @@ import {
   assertApproach,
   addTrainerXP,
 } from "./trainer-progress.js";
-import { recordResearch, ensureResearch } from "./research-quests.js";
+import { recordResearch, ensureResearch, awardLegendaryClue } from "./research-quests.js";
 import { oakIdleResolved } from "./oak-requests.js";
 import { idleEggRoll } from "./eggs.js";
 import { idleBonus, NO_BONUS, rarityShare, IDLE_PARTY_MAX, CATCH_XP_MULTIPLIER } from "./idle-bonus.js";
@@ -614,6 +614,9 @@ export function settleIdle(
       b.destroy();
     }
   }
+  // A long enough expedition can bring home a legendary clue from its region.
+  const clue = awardLegendaryClue(draft, areaFor(s.region)?.region || "kanto", summary.encounters.length, Number.isFinite(now) ? now : Date.now());
+  if (clue) summary.clue = clue;
   // The expedition's own pay, for every encounter it got through (an early return or a fainted party earns less).
   if (s.rules?.wages) {
     const done = summary.encounters.length;

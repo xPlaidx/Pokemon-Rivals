@@ -58,7 +58,24 @@ test("account friend battles scale both complete teams to level 50 without chang
       assert.deepEqual(c.moves, ["tackle"]);
     }
   }
-  await call(`rooms/${room.data.id}/leave`, {}, tokens[0]);
+  // Play it out to the end: Pokémon faint, and nobody's friendship (or anything else) changes.
+  let ended = false, faints = false;
+  for (let turn = 0; turn < 300 && !ended; turn++) {
+    for (const token of tokens) {
+      const r = (await call("rooms", undefined, token)).data.find(r => r.id === room.data.id);
+      if (r.battle.ended) { ended = true; break; }
+      const request = r.battle.request;
+      if (!request || request.wait) continue;
+      let choice = "move 1";
+      if (request.forceSwitch) {
+        faints = true;
+        choice = `switch ${request.side.pokemon.findIndex(c => !c.active && !c.condition.endsWith(" fnt")) + 1}`;
+      }
+      const moved = await call(`rooms/${room.data.id}/move`, { choice }, token);
+      if (moved.status === 200 && moved.data.battle?.ended) { ended = true; break; }
+    }
+  }
+  assert.ok(ended && faints, "the battle finished with Pokémon fainting");
   for (const [i, token] of tokens.entries()) {
     const after = (await call("me", undefined, token)).data.party;
     for (const [j, c] of before[i].entries()) for (const key of ["level", "xp", "ivs", "evs", "moveIds", "friendship"])

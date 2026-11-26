@@ -29,6 +29,17 @@ test("Emerald's ball multipliers", () => {
   assert.throws(() => spendBall(p, "netball"), /no balls/);
 });
 
+test("maxed friendship survives fainting; below the maximum it still drops", () => {
+  for (const event of ["faintSmall", "faintLarge"]) {
+    const maxed = { species: "Pidgey", friendship: 255 };
+    assert.equal(adjustFriendship(maxed, event), 0);
+    assert.equal(maxed.friendship, 255);
+  }
+  const close = { species: "Pidgey", friendship: 254 };
+  adjustFriendship(close, "faintSmall");
+  assert.equal(close.friendship, 253);
+});
+
 test("a Luxury Ball adds a point of friendship whenever it grows", () => {
   const a = { species: "Pidgey", friendship: 70 },
     b = { species: "Pidgey", friendship: 70, ball: "luxuryball" };

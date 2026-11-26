@@ -7,9 +7,10 @@ import { chainViews, CHAINS } from "../shared/research-quests.js";
 import { MILESTONES, milestoneReached } from "../shared/milestones.js";
 import { QuestCard } from "./ResearchJournal";
 import QuestArt from "./QuestArt";
+import { FieldResearchSummary } from "./FieldResearch";
 
 // Long-term goals that never reset: Oak's chains and the one-time milestones.
-export default function Goals({ focusId, player, back, busy, blocked, onBlocked, onClaim, onClaimAll, onAreaQuest, onSimulate, freshQuests = [], onQuestsSeen }) {
+export default function Goals({ focusId, player, back, busy, blocked, onBlocked, onClaim, onClaimAll, onAreaQuest, onSimulate, onField, freshQuests = [], onQuestsSeen }) {
   const freshNow = useRef(freshQuests);
   useEffect(() => {
     onQuestsSeen?.();
@@ -45,6 +46,10 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
     return n + def.steps.filter((st, i) => i >= c.claimed && c.value >= st.target).length;
   }, 0);
   const art = (c) => <QuestArt id={c.id} />;
+  const claimField = (path) => (blocked ? onBlocked?.() : onField?.(path, {}));
+  // Ordinary chains first, then the long-haul goals under their own heading.
+  const ordered = [...chains.filter((c) => !c.long), ...chains.filter((c) => c.long)];
+  const firstLong = ordered.find((c) => c.long)?.id;
   const done = MILESTONES.filter((m) => milestoneReached(p, m.id)).length;
   return (
     <SwipePage back={back} className="goals-page">
@@ -62,14 +67,22 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
       </header>
       <p className="research-reset">Long-term goals. They never reset.</p>
       <AreaQuests player={p} busy={busy} blocked={blocked || !!p.gymRun?.active || !!p.leagueRun?.active} onClaim={onAreaQuest} />
+      <FieldResearchSummary player={p} busy={busy} onSpecies={() => claimField("species-research/claim")} onAreas={() => claimField("area-mastery/claim")} />
       <h2 className="goals-section">Chains</h2>
       {p.simulated && (
         <button className="btn secondary" disabled={busy} onClick={() => (blocked ? onBlocked?.() : onSimulate({ period: "chain" }))}>
           Complete chain steps (test)
         </button>
       )}
-      {chains.map((c) =>
-        c.done ? (
+      {ordered.map((c) => (
+        <React.Fragment key={c.id}>
+        {c.id === firstLong && (
+          <>
+            <h2 className="goals-section">Long haul</h2>
+            <p className="research-reset">For the long run: these take one or two regions. More appear with Johto and Hoenn.</p>
+          </>
+        )}
+        {c.done ? (
           <article className="panel quest-card quest-done" id={`goal-${c.id}`} key={c.id} aria-label={`${c.title} chain`}>
             <header className="quest-head">
               <span className="quest-art">{art(c)}</span>
@@ -110,8 +123,9 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
               )
             }
           />
-        ),
-      )}
+        )}
+        </React.Fragment>
+      ))}
       {(
         <>
           <h2 className="goals-section">

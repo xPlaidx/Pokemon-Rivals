@@ -19,8 +19,8 @@ const player = (extra = {}) => ({
 });
 const view = (p, id) => chainViews(p, monday).find((c) => c.id === id);
 
-test("there are ten chains, including idle, trainer, shiny, Oak's egg ones and the Shiny Dex Master", () => {
-  assert.deepEqual(CHAINS.filter((c) => !c.region).map((c) => c.id), ["notes", "trail", "road", "rank", "away", "circuit", "sparkle", "eggstudy", "incubatortrials", "smaster"]);
+test("there are fourteen chains, long-haul ones, including idle, trainer, shiny, Oak's egg ones and the Shiny Dex Master", () => {
+  assert.deepEqual(CHAINS.filter((c) => !c.region).map((c) => c.id), ["notes", "trail", "road", "rank", "away", "circuit", "sparkle", "eggstudy", "incubatortrials", "smaster", "lcatch", "lbattle", "lresearch", "lmaster"]);
   for (const c of CHAINS) {
     const targets = c.steps.map((s) => s.target);
     assert.deepEqual([...targets].sort((a, b) => a - b), targets, c.id); // steps climb

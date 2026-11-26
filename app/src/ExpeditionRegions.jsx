@@ -2,6 +2,7 @@ import { journeyChapters } from "../shared/location-journey.js";
 import Pokedex from "./Pokedex";
 import { readEncounterMethods, writeEncounterMethods, selectedEncounterMethod } from "./encounter-method.js";
 import AreaSightings from "./AreaSightings";
+import { AreaMasteryPanel } from "./FieldResearch";
 import SafariZone from "./SafariZone";
 import { regionOpen } from "../shared/region-content.js";
 import { currentRegion } from "../shared/caught-region.js";
@@ -342,6 +343,7 @@ export default function ExpeditionRegions({
   onHuntIntro,
   onTrainer,
   onGift,
+  onField,
   onLeague,
   onBag,
   onSeen,
@@ -488,6 +490,8 @@ export default function ExpeditionRegions({
     return (
       <Pokedex
         player={player}
+        busy={busy}
+        onClaimResearch={(species) => onField?.("species-research/claim", { species })}
         initialSelected={dexEntry}
         onBack={() => setDexEntry(null)}
       />
@@ -830,6 +834,9 @@ export default function ExpeditionRegions({
           onLeague={onLeague}
           onBag={onBag}
         />
+        )}
+        {areaUnlocked(player, area) && (
+          <AreaMasteryPanel player={player} areaId={area.id} busy={busy || !!encounter || !!battleActive} onClaim={(id) => onField?.("area-mastery/claim", { id })} />
         )}
         {!(area.id === "safari-zone" && player?.safari) && (
           <AreaSightings player={player} area={area} onSelect={setDexEntry} onHunt={area.id === "safari-zone" ? undefined : (species, huntMethod) => { if (species !== player.huntTarget) setMethod(huntMethod); onHunt?.(species); }} method={chosenMethod} methods={availableMethods} huntBusy={busy || !!encounter || !!battleActive} />

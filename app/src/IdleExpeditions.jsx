@@ -262,6 +262,11 @@ export default function IdleExpeditions({
             ))}
         </ul>
       )}
+      {!session && summary.clue && (
+        <p className="idle-clue">
+          <strong>Legendary clue:</strong> {summary.clue.title} ({summary.clue.have} of {summary.clue.need}). See it in the Journal.
+        </p>
+      )}
       {!session && summary.fossils?.length > 0 && (
         <p className="idle-fossil-find" role="status">
           Found {summary.fossils.map((id) => fossilById(id)?.name || id).join(", ")}. Take it to Professor Oak’s Lab.

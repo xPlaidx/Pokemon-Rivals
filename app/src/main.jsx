@@ -852,6 +852,14 @@ function App() {
       hapticPattern("error");
     }
   }
+  // Species research and area mastery claims.
+  const claimField = (path, body) =>
+    run(async () => {
+      const result = await api(path, body);
+      setP(result.player);
+      const species = path === "species-research/claim";
+      showRewards(p, result.player, species ? "Species research" : "Area mastery", result.given?.candy ? [`Family Candy ×${result.given.candy}`] : []);
+    });
   function showRewards(before, after, title, extra = [], item = null, sprites = null) {
     // Everything except supply exchanges uses the battle-style rewards layout:
     // chips for points, item tiles, and a sprite row per Pokémon that got EXP.
@@ -3108,6 +3116,7 @@ function App() {
                     })
                   }
                   onClaimAll={claimReadyQuests}
+                  onReroll={(body) => run(async () => setP((await api("quests/reroll", body)).player))}
                   onSimulate={(body) =>
                     run(async () => setP(await api("quests/simulate", body)))
                   }
@@ -3127,6 +3136,7 @@ function App() {
               )}
               {page === "goals" && (
                 <Goals
+                  onField={claimField}
                   onAreaQuest={id => run(async () => {
                     const result = await api("area-quests/claim", { id });
                     setP(result.player);
@@ -3564,6 +3574,7 @@ function App() {
                     setP(result.player);
                     showRewards(p, result.player, `${result.pokemon.species} received`, ["The gift Pokémon is waiting in your Collection."], null, [{ species: result.pokemon.species, shiny: result.pokemon.shiny }]);
                   })}
+                  onField={claimField}
                   onLeague={leagueAction}
                   onBag={() => {
                     setBagReturn("explore"); setBagPokemon(null); setBagCategory("Battle"); setPage("items");
@@ -3605,6 +3616,8 @@ function App() {
                   player={p}
                   heading={pokemonHeading}
                   switcher={pokemonSwitch("dex")}
+                  busy={busy}
+                  onClaimResearch={(species) => claimField("species-research/claim", { species })}
                   initialSelected={tabMemory.current.pokedex || null}
                   onPosition={(id) => {
                     if (id) tabMemory.current.pokedex = id;

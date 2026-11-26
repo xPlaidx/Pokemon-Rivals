@@ -15,12 +15,13 @@ import { playCry } from "./battle-audio";
 import { regionalDex, visibleDexRegions, dexProgress } from "../shared/region-progress.js";
 import { hasShinyCharm } from "../shared/trainer-actions.js";
 import { shinyDexIds } from "../shared/shiny-dex.js";
+import { SpeciesResearchPanel } from "./FieldResearch";
 const entries = Object.values(catalog.pokemon).sort(
   (a, b) => a.number - b.number,
 );
 const searchKey = (value) =>
   value.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
-export default function Pokedex({ player, initialSelected = null, onBack, onPosition, switcher = null, heading = null }) {
+export default function Pokedex({ player, initialSelected = null, onBack, onPosition, switcher = null, heading = null, onClaimResearch, busy }) {
   const [selected, setSelected] = useState(initialSelected),
     [tab, setTab] = useState("Info"),
     [region, setRegion] = useState("all"),
@@ -204,6 +205,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
                     comparison.
                   </p>
                 )}
+                {!viewShiny && <SpeciesResearchPanel player={player} species={s.name} onClaim={onClaimResearch} busy={busy} />}
               </>
             )}
             {tab === "Area" && (

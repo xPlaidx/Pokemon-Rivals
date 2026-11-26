@@ -1,0 +1,15 @@
+.field-research { display: grid; gap: 8px; margin-top: 12px; text-align: left; }
+.field-research h3, .field-summary h3 { margin: 0; font-size: 1rem; }
+.field-research p, .field-summary p { margin: 0; }
+.field-research progress { width: 100%; }
+.field-research .btn, .field-summary .btn { min-height: 44px; }
+.field-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.field-head > div { flex: 1; min-width: 0; }
+.field-ring { width: 52px; height: 52px; flex: none; }
+.field-ring circle { fill: none; stroke-width: 6; }
+.field-ring-track { stroke: currentColor; opacity: 0.18; }
+.field-ring-fill { stroke: #2e9e5b; }
+.field-ring text { fill: currentColor; font: 800 16px system-ui, sans-serif; }
+.field-summary { display: flex; align-items: center; gap: 12px; }
+.field-summary > div { flex: 1; min-width: 0; }
+.quest-swap { width: 100%; min-height: 44px; margin-top: 8px; }

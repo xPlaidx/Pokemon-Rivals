@@ -20,6 +20,7 @@ import { splitItemChoice, prepareDoublesItems, chooseWithItems } from "../shared
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { createMessageStore } from "./messages.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
+import { claimSpeciesResearch, claimAreaMastery } from "../shared/field-research.js";
 import { claimGift } from "../shared/gifts.js";
 import { assertGymAction } from "../shared/gym-actions.js";
 import { ALL_AVATARS, avatarAvailable, avatarRegion } from "../shared/trainer-portraits.js";
@@ -80,6 +81,7 @@ import {
   ensureResearch,
   recordResearch,
   claimResearch,
+  rerollDaily,
   validateLegendary,
   consumePermit,
 } from "../shared/research-quests.js";
@@ -1397,6 +1399,24 @@ for (const action of ["claim"])
       claimResearch(p, req.body);
       save(p);
       res.json(player(p));
+    } catch (error) {
+      fail(res, 400, error.message);
+    }
+  });
+// Daily swap, species research and area mastery: same battle guard as other research claims.
+for (const [path, act] of [
+  ["quests/reroll", (p, body) => rerollDaily(p, body)],
+  ["species-research/claim", (p, body) => claimSpeciesResearch(p, body?.species || null)],
+  ["area-mastery/claim", (p, body) => claimAreaMastery(p, body?.id || null)],
+])
+  app.post(`/api/${path}`, (req, res) => {
+    const p = req.p;
+    if (activeBattle(p.name) && !activeBattle(p.name).ended)
+      return fail(res, 409, "Finish your battle before claiming research.");
+    try {
+      const given = act(p, req.body);
+      save(p);
+      res.json({ player: player(p), given });
     } catch (error) {
       fail(res, 400, error.message);
     }

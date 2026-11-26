@@ -25,6 +25,8 @@ export function adjustFriendship(c, event, rand = null) {
   if (event === "walking" && rand && rand(2) === 0) return 0;
   const before = friendshipOf(c),
     tier = before >= 200 ? 2 : before >= 100 ? 1 : 0;
+  // Rivals rule: maxed friendship stays maxed through fainting, so Return keeps its full power.
+  if (deltas[tier] < 0 && before >= MAX_FRIENDSHIP) return 0;
   // A Pokémon caught in a Luxury Ball gains one extra point whenever it gains friendship (FireRed).
   const delta = soothedFriendship(c, deltas[tier]) + (deltas[tier] > 0 && c.ball === "luxuryball" ? 1 : 0);
   c.friendship = Math.max(0, Math.min(MAX_FRIENDSHIP, before + delta));
