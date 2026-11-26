@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.33", items: [
+    "Pokémon Center Vouchers are only used by Nurse Joy. They no longer appear in the Bag, and they cannot be used while the Center is closed, such as during a Gym run."
+  ]},
   { version: "1.4.32", items: [
     "Nurse Joy now holds your Pokémon Center Vouchers. A visit uses your free daily heal first, then a voucher, and a ticket only when you have neither. Vouchers no longer sit in the Bag, except during a Gym run when the Center is closed.",
     "Oak’s Punching Bag research is gone, since Punching Bags are Battle Tower prizes. Research points left in an unfinished project are returned to you.",

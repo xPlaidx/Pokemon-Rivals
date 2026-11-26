@@ -41,15 +41,15 @@ test("Guest healing and passive recovery survive reads and reloads after a finis
   const { store, client } = finishedGuestBattle();
   const before = JSON.parse(store.getItem(GUEST_KEY)).player;
   assert.ok(before.party[0].cond.pp.psychic < 10);
-  client.api("items/heal", { item: "centervoucher" });
+  client.api("center/heal", {}); // the first visit of the day is free
   for (const path of ["me", "battle", "me"]) createGuestClient(store).api(path);
   let saved = JSON.parse(store.getItem(GUEST_KEY)).player;
   assert.equal(
     saved.party[0].cond,
     undefined,
-    "the old battle must not undo a purchased full heal",
+    "the old battle must not undo a Center heal",
   );
-  assert.equal(saved.items.centervoucher, before.items.centervoucher - 1);
+  assert.equal(saved.items.centervoucher, before.items.centervoucher);
   const data = JSON.parse(store.getItem(GUEST_KEY));
   data.player.party[0].cond = {
     hp: 1,

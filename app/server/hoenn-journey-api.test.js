@@ -129,8 +129,11 @@ test("authoritative account completes Hoenn, rejects skips and recovers a League
         400,
       );
       assert.equal((await ok("me")).tickets, p.tickets);
-    } else if (!p.leagueRun?.active)
-      p = await ok("items/heal", { item: "centervoucher" });
+    } else if (!p.leagueRun?.active && !p.gymRun?.active) {
+      const healed = await call("center/heal", {});
+      if (healed.status === 200) p = await ok("me");
+      else assert.match(JSON.stringify(healed), /full strength/);
+    }
     const opponent = trainerList(p, goal.area).find(
       (t) => t.state === "ready" && !t.rematch,
     );

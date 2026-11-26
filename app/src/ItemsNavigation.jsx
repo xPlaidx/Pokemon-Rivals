@@ -11,7 +11,7 @@ import TabDot from "./TabDot";
 export default function ItemsNavigation({ current, onBag, onMart, player }) {
   const { isNewItem } = useItemNewness(player);
   const fresh = {
-    bag: !!player && Object.keys(ITEMS).some((id) => (player.items?.[id] || 0) > 0 && !heldByNurse(player, id) && isNewItem(id)),
+    bag: !!player && Object.keys(ITEMS).some((id) => (player.items?.[id] || 0) > 0 && !heldByNurse(id) && isNewItem(id)),
     mart:
       !!player &&
       martView(player).some((section) =>

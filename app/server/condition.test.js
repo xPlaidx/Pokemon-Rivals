@@ -105,9 +105,9 @@ test("healing items work between battles and use up the item", () => {
   healOutsideBattle(p, { item: "revive", id: "a" }, dex, now);
   assert.equal(conditionNow(c, now, dex).hp, Math.ceil(m / 2));
   assert.throws(() => healOutsideBattle(p, { item: "revive", id: "a" }, dex, now), /has not fainted/);
-  healOutsideBattle(p, { item: "centervoucher", id: "a" }, dex, now);
-  assert.equal(conditionNow(c, now, dex).hp, m);
-  assert.equal(p.items.centervoucher, 0);
+  assert.throws(() => healOutsideBattle(p, { item: "centervoucher", id: "a" }, dex, now), /Nurse Joy/);
+  assert.equal(p.items.centervoucher, 1);
+  delete c.cond;
   assert.throws(() => healOutsideBattle(p, { item: "potion", id: "a" }, dex, now), /already at full/);
   assert.throws(() => healOutsideBattle({ ...p, simulated: true }, { item: "potion", id: "a" }, dex, now), /Simulated/);
 });

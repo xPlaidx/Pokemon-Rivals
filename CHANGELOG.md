@@ -1,3 +1,7 @@
+## Version 1.4.33 (284) · Beta · November 25, 2026
+
+- Pokémon Center Vouchers are only used by Nurse Joy. They no longer appear in the Bag, and they cannot be used while the Center is closed, such as during a Gym run.
+
 ## Version 1.4.32 (282) · Beta · November 25, 2026
 
 - Nurse Joy now holds your Pokémon Center Vouchers. A visit uses your free daily heal first, then a voucher, and a ticket only when you have neither. Vouchers no longer sit in the Bag, except during a Gym run when the Center is closed.

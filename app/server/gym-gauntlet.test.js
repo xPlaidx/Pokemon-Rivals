@@ -85,7 +85,7 @@ test("loss resets every trainer and a complete retry awards the badge once", () 
   f.client.api("flee", {});
   assert.equal(f.read().gymRun.outcome, "lost");
   assert.equal(trainerStatus(f.read(), first.id).state, "ready");
-  f.client.api("items/heal", { item: "centervoucher" });
+  f.client.api("center/heal", {});
   win(f.client, first.id); win(f.client, second.id); win(f.client, "cerulean-gym");
   const p = f.read();
   assert.equal(p.gymRun.outcome, "won");

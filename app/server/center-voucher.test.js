@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Dex } from "@pkmn/sim";
-import { centerPayment, healAtCenter, heldByNurse } from "../shared/condition.js";
+import { centerPayment, healAtCenter, healOutsideBattle, heldByNurse } from "../shared/condition.js";
 import { gameDay } from "../shared/reset-clock.js";
 
 const dex = Dex.mod("gen3"), now = Date.now();
@@ -43,8 +43,15 @@ test("a voucher pays for a visit with no tickets left, and a refused visit spend
   assert.equal(full.items.centervoucher, 1);
 });
 
-test("Nurse Joy holds vouchers, except during a Gym run when the Center is closed", () => {
-  assert.equal(heldByNurse({}, "centervoucher"), true);
-  assert.equal(heldByNurse({ gymRun: { active: true } }, "centervoucher"), false);
-  assert.equal(heldByNurse({}, "potion"), false);
+test("Nurse Joy holds vouchers: none can be used from the Bag, or while the Center is closed", () => {
+  assert.equal(heldByNurse("centervoucher"), true);
+  assert.equal(heldByNurse("potion"), false);
+  for (const gymRun of [undefined, { active: true }]) {
+    const p = { ...player(2), gymRun };
+    assert.throws(() => healOutsideBattle(p, { item: "centervoucher" }, dex, now), /Nurse Joy/);
+    assert.equal(p.items.centervoucher, 2);
+  }
+  const closed = { ...player(2), gymRun: { active: true } };
+  assert.throws(() => healAtCenter(closed, dex, now), /Gym run/);
+  assert.equal(closed.items.centervoucher, 2);
 });

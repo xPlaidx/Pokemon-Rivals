@@ -259,6 +259,7 @@ export const MAX_PP_UPS = 3;
 export const ppWithUps = (base, ups = 0) => base + Math.floor((base * Math.min(MAX_PP_UPS, ups)) / 5);
 export function healOutsideBattle(p, body, dex, now = Date.now()) {
   ensureItems(p);
+  if (heldByNurse(body.item)) throw Error("Nurse Joy uses your vouchers when you visit the Pokémon Center.");
   const rule = HEAL_ITEMS[body.item];
   if (!rule) throw Error("Choose a healing item.");
   if (!(p.items?.[body.item] > 0)) throw Error("You do not have that item.");
@@ -381,8 +382,8 @@ export const CENTER_VOUCHER = "centervoucher";
 // What the next visit costs: "free", "voucher" or "ticket".
 export const centerPayment = (p, now = Date.now()) =>
   centerFreeToday(p, now) ? "free" : p?.items?.[CENTER_VOUCHER] > 0 ? "voucher" : "ticket";
-// Nurse Joy holds your vouchers, so they are not in the Bag. A Gym run closes the Center, so then the Bag has them.
-export const heldByNurse = (p, id) => id === CENTER_VOUCHER && !p?.gymRun?.active;
+// Nurse Joy holds your vouchers: they are never in the Bag, and only a Center visit spends one (so none while it is closed).
+export const heldByNurse = (id) => id === CENTER_VOUCHER;
 const centerDay = gameDay;
 export const centerFreeToday = (p, now = Date.now()) => !p?.simulated && p?.centerFree?.day !== centerDay(now);
 // Pokémon Center service heals only the active party that is currently home.

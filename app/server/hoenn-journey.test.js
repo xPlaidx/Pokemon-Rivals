@@ -100,8 +100,12 @@ test("Guest Hoenn journey wins all 78 source trainer battles through real turns 
       assert.equal(p.tickets, tickets - 1);
       leagueTicketCount = p.tickets;
       leagueStarted = true;
-    } else if (!p.leagueRun?.active) {
-      client.api("items/heal", { item: "centervoucher" });
+    } else if (!p.leagueRun?.active && !p.gymRun?.active) {
+      try {
+        client.api("center/heal", {});
+      } catch (e) {
+        if (!/full strength/.test(e.message)) throw e;
+      }
     }
     const candidates = trainerList(p, goal.area);
     const opponent = candidates.find((t) => t.state === "ready" && !t.rematch);

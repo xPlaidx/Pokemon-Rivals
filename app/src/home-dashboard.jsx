@@ -1,3 +1,4 @@
+import { heldByNurse } from "../shared/condition.js";
 import { nextReset, nextWeekReset } from "../shared/reset-clock.js";
 import { ticketQuest } from "../shared/ticket-capacity.js";
 import EggMark, { EggGlyph } from "./EggMark";
@@ -181,7 +182,7 @@ export function BagFavorites({ p, onItems, onItem, edit = false, limit = 3 }) {
   const options = [
     ...Object.entries(CORE).map(([id, c]) => [id, c.name]),
     ...Object.entries(ITEMS)
-      .filter(([id]) => p.simulated || p.items?.[id] > 0 || slots.includes(id))
+      .filter(([id]) => !heldByNurse(id) && (p.simulated || p.items?.[id] > 0 || slots.includes(id)))
       .map(([id, c]) => [id, c.name]),
   ];
   const icon = (id) =>
@@ -208,8 +209,8 @@ export function BagFavorites({ p, onItems, onItem, edit = false, limit = 3 }) {
             Bag
             <Icon className="home-disclosure" name="chevron" size={16} />
           </button>
-          <span className="bag-grid" data-count={Math.min(limit, slots.length)}>
-            {slots.slice(0, limit).map((id) => (
+          <span className="bag-grid" data-count={Math.min(limit, slots.filter((id) => !heldByNurse(id)).length)}>
+            {slots.filter((id) => !heldByNurse(id)).slice(0, limit).map((id) => (
               <button
                 className="bag-item"
                 key={id}
