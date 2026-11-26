@@ -7,6 +7,7 @@ import UserNotifications
 import MessageUI
 import CoreMotion
 import HealthKit
+import WidgetKit
 
 // Bundle-only native playback avoids WKWebView AudioContext suspension on device.
 final class RivalsAudio: NSObject, AVAudioPlayerDelegate {
@@ -334,6 +335,10 @@ final class RivalsNotifier: NSObject, UNUserNotificationCenterDelegate {
         DispatchQueue.main.async { [weak self] in self?.deliverPending() }
         completionHandler()
     }
+    func open(screen: String) {
+        pendingScreen = screen
+        DispatchQueue.main.async { [weak self] in self?.deliverPending() }
+    }
     // Sets a global the web app reads on start-up (a tap can launch the app cold)
     // and fires an event for when it is already open.
     func deliverPending() {
@@ -606,12 +611,38 @@ final class RivalsSteps {
     }
 }
 
+// Saves the summary the Home and Lock Screen widgets read, with the pictures it names, then tells them to redraw.
+final class RivalsWidgetStore {
+    private static let group = "group.dev.rivals.prototype"
+    private static let pictures = "^(sprites/gen3(-shiny)?/[a-z0-9]+|emerald/eggs/tall-egg(-[a-z]+)?|art/special-eggs/tall-egg)\\.png$"
+    func save(_ body: Any) {
+        guard let snapshot = body as? [String: Any], JSONSerialization.isValidJSONObject(snapshot),
+              let data = try? JSONSerialization.data(withJSONObject: snapshot),
+              let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.group) else { return }
+        let images = folder.appendingPathComponent("images", isDirectory: true)
+        try? FileManager.default.createDirectory(at: images, withIntermediateDirectories: true)
+        for path in snapshot["images"] as? [String] ?? [] where path.range(of: Self.pictures, options: .regularExpression) != nil {
+            let copy = images.appendingPathComponent(path.replacingOccurrences(of: "/", with: "_"))
+            guard let source = Bundle.main.url(forResource: path, withExtension: nil, subdirectory: "public"),
+                  let bytes = try? Data(contentsOf: source) else { continue }
+            try? bytes.write(to: copy, options: .atomic)
+        }
+        do {
+            try data.write(to: folder.appendingPathComponent("widgets.json"), options: .atomic)
+            WidgetCenter.shared.reloadAllTimelines()
+        } catch {
+            NSLog("Rivals widgets: %@", error.localizedDescription)
+        }
+    }
+}
+
 class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler, WKScriptMessageHandlerWithReply {
     private weak var rivalsBridge: RivalsBridgeViewController?
     private let audio = RivalsAudio()
     private let backup = RivalsBackup()
     private let mail = RivalsMail()
     private let steps = RivalsSteps()
+    private let widgets = RivalsWidgetStore()
     private let feedback = UIImpactFeedbackGenerator(style: .light)
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -621,6 +652,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
             DispatchQueue.main.async { [weak self] in
                 self?.rivalsBridge?.updatePet(id: payload?["id"] as? String, shiny: payload?["shiny"] as? Bool ?? false, name: payload?["name"] as? String)
             }
+            return
+        }
+        if message.name == "rivalsWidgets" {
+            widgets.save(message.body)
             return
         }
         guard message.name == "rivalsHaptic" else { return }
@@ -729,6 +764,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         bridge.webView?.configuration.userContentController.add(self, name: "rivalsHaptic")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsAppIcon")
         bridge.webView?.configuration.userContentController.add(self, name: "rivalsPet")
+        bridge.webView?.configuration.userContentController.add(self, name: "rivalsWidgets")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsAudio")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsBackup")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsMail")
@@ -740,6 +776,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+        openFromWidget(connectionOptions.urlContexts)
+    }
+
+    // A tapped widget opens rivals://open/<screen>, which goes the same way as a tapped notification.
+    private func openFromWidget(_ contexts: Set<UIOpenURLContext>) {
+        guard let url = contexts.first?.url, url.scheme == "rivals", url.host == "open" else { return }
+        RivalsNotifier.shared.open(screen: url.lastPathComponent)
     }
 
     func sceneWillResignActive(_ scene: UIScene) { audio.stopAll() }
@@ -752,6 +795,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        openFromWidget(URLContexts)
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }
 

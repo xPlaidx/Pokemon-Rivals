@@ -1,3 +1,4 @@
+import { draftOf } from "./view-cache.js";
 import { nextReset, nextWeekReset } from "../shared/reset-clock.js";
 import TabDot from "./TabDot";
 import { QUEST_SPECIES } from "./quest-ready";
@@ -116,7 +117,7 @@ export default function ResearchJournal({
   const [visited, setVisited] = useState(() => new Set([initialTab]));
   useEffect(() => setVisited((v) => (v.has(tab) ? v : new Set(v).add(tab))), [tab]);
   const hasFresh = (id) => !visited.has(id) && freshNow.current.some((k) => k.startsWith(`${id}:`));
-  const p = JSON.parse(JSON.stringify(player)); // Rendering never mutates the saved player while calculating period views.
+  const p = draftOf(player); // Rendering never mutates the saved player while calculating period views.
   const q = p.quests;
   if (!q) return null;
   const claimable = {

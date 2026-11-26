@@ -1,0 +1,139 @@
+/* Thanksgiving gift popup: a warm autumn card that looks the same in light and dark mode. */
+:root .modal.reward-popup.thanksgiving-popup {
+  position: relative;
+  overflow-x: hidden;
+  color: #fdf1dc;
+  background: linear-gradient(170deg, #7a2e12 0%, #4a1c10 55%, #2b130c 100%) !important;
+  border: 2px solid #e8a33d;
+}
+.thanksgiving-popup .tg-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.thanksgiving-popup .tg-banner h2 {
+  margin: 0;
+  color: #ffd27a;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  text-shadow: 0 2px 0 #2b130c;
+}
+.thanksgiving-popup .tg-banner p {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  color: #fdf1dc;
+}
+.tg-pumpkin { width: 48px; height: 40px; }
+.tg-pumpkin .tg-skin { fill: #f08a24; }
+.tg-pumpkin .tg-skin-dark { fill: #cf6a15; }
+.tg-pumpkin .tg-stem { fill: #6d8b2f; }
+.thanksgiving-popup .tg-tiles {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.thanksgiving-popup .tg-tiles li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  width: calc((100% - 16px) / 3);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 4px;
+  text-align: center;
+  color: #4a1c10;
+  background: #fbead0;
+  border: 2px solid #e8a33d;
+  border-radius: 14px;
+}
+.thanksgiving-popup .tg-shiny {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  color: #d18700;
+}
+.thanksgiving-popup .tg-shiny .shiny-mark { color: inherit; }
+.thanksgiving-popup .tg-art {
+  display: grid;
+  place-items: center;
+  height: 56px;
+}
+.thanksgiving-popup .tg-art img {
+  width: 48px;
+  height: 56px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.thanksgiving-popup .tg-coin { width: 46px; height: 46px; }
+.tg-coin .tg-coin-rim { fill: #b97b14; }
+.tg-coin .tg-coin-face { fill: #ffcf4d; }
+.tg-coin text { fill: #8a560a; font: 800 22px system-ui, sans-serif; }
+.thanksgiving-popup .tg-name { font-size: 0.75rem; line-height: 1.2; }
+.thanksgiving-popup .tg-tiles strong { color: #a1440f; font-size: 0.95rem; }
+.thanksgiving-popup .tg-note {
+  position: relative;
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #f3d9ae;
+}
+.thanksgiving-popup .tg-done {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  font: inherit;
+  font-weight: 700;
+  color: #2b130c;
+  background: #ffb94a;
+  border: 0;
+  border-radius: 14px;
+}
+.tg-leaves {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tg-leaf {
+  position: absolute;
+  top: -24px;
+  width: 20px;
+  height: 20px;
+  fill: #e8782a;
+  opacity: 0;
+  animation: tg-fall 6s linear infinite;
+}
+.tg-leaf:nth-child(3n) { fill: #c9421b; }
+.tg-leaf:nth-child(3n + 1) { fill: #e8b33d; }
+.tg-leaf-1 { left: 4%; }
+.tg-leaf-2 { left: 18%; animation-delay: 2.2s; animation-duration: 7s; }
+.tg-leaf-3 { left: 31%; animation-delay: 4.1s; }
+.tg-leaf-4 { left: 45%; animation-delay: 1s; animation-duration: 8s; }
+.tg-leaf-5 { left: 58%; animation-delay: 3.3s; }
+.tg-leaf-6 { left: 70%; animation-delay: 0.5s; animation-duration: 7.5s; }
+.tg-leaf-7 { left: 83%; animation-delay: 5s; }
+.tg-leaf-8 { left: 92%; animation-delay: 1.7s; animation-duration: 6.5s; }
+@keyframes tg-fall {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  10% { opacity: 0.75; }
+  85% { opacity: 0.55; }
+  100% { transform: translate(18px, 460px) rotate(320deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Still leaves, scattered down the card. */
+  .tg-leaf { animation: none; opacity: 0.4; }
+  .tg-leaf-2, .tg-leaf-5, .tg-leaf-7 { top: 90px; }
+  .tg-leaf-3, .tg-leaf-6 { top: 260px; }
+}

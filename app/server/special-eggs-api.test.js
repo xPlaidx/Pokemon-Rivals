@@ -32,7 +32,7 @@ test("account Special Egg awards and discovery acknowledgements persist with aut
   const db = new DatabaseSync(join(dir, "game.sqlite"));
   const p = JSON.parse(db.prepare("SELECT data FROM users WHERE name=?").get("SpecialEggQA").data);
   const at = Date.now(); const egg = addEgg(p, { species: "Pidgey", tier: "common", now: at - 2 * DAY_MS });
-  egg.since = at - 2 * DAY_MS; p.eggs.specialHatchProgress = 9;
+  egg.since = at - 2 * DAY_MS; p.eggs.specialHatchProgress = 19; // one short of the longest wait
   db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(p), "SpecialEggQA"); db.close();
   const first = await call("me"); assert.equal(first.status, 200);
   const special = first.data.eggs.list.find(e => e.special); assert.ok(special);

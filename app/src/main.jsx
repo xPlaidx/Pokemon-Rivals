@@ -1,4 +1,5 @@
 import { gameDay, nextReset } from "../shared/reset-clock.js";
+import { syncWidgets } from "./widgets";
 import BattleItemTargets from "./BattleItemTargets";
 import { nextBattleSerial, FIRST_SERIAL } from "./battle-serial";
 import RetrainPanel from "./RetrainPanel";
@@ -43,6 +44,7 @@ import RewardPopup, {
   battleRewardGroups,
   rewardDetails,
 } from "./RewardPopup";
+import GiftOrRewardPopup from "./ThanksgivingGift";
 import ShinyChain from "./ShinyChain";
 import {
   BattleSpeedSettings,
@@ -55,7 +57,7 @@ import {
   gamePreferences,
 } from "./game-preferences";
 import MainTabs from "./MainTabs";
-import { readyGoals, readyLongTermGoals, readyOakRequests, QUEST_SPECIES, questSprite } from "./quest-ready";
+import { shownReadyGoals as readyGoals, shownReadyLongTermGoals as readyLongTermGoals, shownReadyOakRequests as readyOakRequests, QUEST_SPECIES, questSprite } from "./quest-ready";
 import { getAvatar, useAvatar, setOpenAvatarRegions } from "./avatar";
 import { openRegionsOf } from "../shared/region-content.js";
 import { LEGENDARIES, questGoals, chainViews } from "../shared/research-quests.js";
@@ -880,6 +882,7 @@ function App() {
       ...q,
       {
         thanksId: gift.id,
+        gift,
         title: gift.title,
         details: [gift.text, gift.tickets > 0 && `+${gift.tickets} Tickets`, gift.research > 0 && `+${gift.research.toLocaleString("en-US")} Research points`].filter(Boolean),
         groups: { xp: [], capped: [], items: Object.entries(gift.items).map(([id, amount]) => ({ id, name: ITEMS[id]?.name || id, amount })) },
@@ -1296,6 +1299,10 @@ function App() {
       } else if (screen === "friends") setPage("friends");
       else if (screen === "explore") setPage("explore");
       else if (screen === "eggs") setPage("eggs");
+      else if (screen === "idle") {
+        setPage("home");
+        setIdleViewRequest((n) => n + 1);
+      }
       else if (screen === "update") window.dispatchEvent(new CustomEvent("rivals:check-update"));
       else setPage("home");
     };
@@ -1431,6 +1438,10 @@ function App() {
     markExchangesSeen();
     setPage("mart");
   }
+  // The iPhone widgets get a fresh summary whenever the game changes.
+  useEffect(() => {
+    syncWidgets(p);
+  }, [p]);
   useEffect(() => {
     try {
       window.webkit?.messageHandlers?.rivalsPet?.postMessage(
@@ -5053,7 +5064,7 @@ function App() {
       <BattleShutter phase={shutter} />
       <SpringOverscroll enabled={!!p && page !== "battle"} />
       {rewards[0] && !evolutionFirst && (
-        <RewardPopup
+        <GiftOrRewardPopup
           key={rewards[0].title}
           reward={rewards[0]}
           onClose={() => {

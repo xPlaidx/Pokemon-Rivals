@@ -4,6 +4,8 @@
 import { EV_BERRIES } from "./ev-berries.js";
 import { ensureItems } from "./items.js";
 import { STACK_MAX } from "./stack.js";
+import { addEgg, ensureEggState, specialEggSpecies, rewardEggSpecies } from "./eggs.js";
+import { addMoney } from "./money.js";
 export const THANKS_GIFTS = [
   {
     id: "thanks-2026-11",
@@ -21,7 +23,39 @@ export const THANKS_GIFTS = [
     tickets: 6,
     research: 0,
   },
+  {
+    id: "thanksgiving-2026",
+    theme: "thanksgiving",
+    title: "Happy Thanksgiving!",
+    text: "Thankful for you Bros",
+    items: {},
+    tickets: 3,
+    research: 0,
+    money: 20000,
+    master: 1,
+    // Both hatch after a minute in an incubator. The Legendary Egg is always shiny (like the Grand Champion's eggs, it
+    // does not say so until it hatches).
+    eggs: [
+      { kind: "special", needMs: 60_000 },
+      { kind: "legendary", needMs: 60_000, shiny: true },
+    ],
+  },
 ];
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+function giveEgg(p, { kind, needMs, shiny }, now) {
+  let egg;
+  if (kind === "special") {
+    // A family only a Special Egg offers; once the player has them all, any Rare family.
+    const missing = specialEggSpecies(p);
+    egg = addEgg(p, { species: pick(missing.length ? missing : rewardEggSpecies(p, "rare")), exactSpecies: true, tier: "rare", source: "special", now });
+    egg.special = true;
+    // Counted as a Special Egg, so the ordinary "You received an egg" notice is only about the other one.
+    const state = ensureEggState(p);
+    state.specialReceivedCount = (state.specialReceivedCount || 0) + 1;
+  } else egg = addEgg(p, { tier: kind, source: "reward", now });
+  egg.needMs = needMs;
+  if (shiny) egg.guaranteedShiny = true;
+}
 // Gives every gift this save has not had yet. Returns true when something was given (the save needs writing).
 export function grantThanksGifts(p, now = Date.now()) {
   if (!p || p.simulated) return false; // test accounts have unlimited everything
@@ -32,6 +66,9 @@ export function grantThanksGifts(p, now = Date.now()) {
     for (const [id, n] of Object.entries(g.items)) p.items[id] = Math.min(STACK_MAX, (p.items[id] || 0) + n);
     p.tickets = (p.tickets || 0) + g.tickets;
     p.research = (p.research || 0) + g.research;
+    if (g.money) addMoney(p, g.money);
+    if (g.master) p.master = (p.master || 0) + g.master;
+    for (const egg of g.eggs || []) giveEgg(p, egg, now);
     p.thanksGifts = { ...(p.thanksGifts || {}), [g.id]: { at: now, seen: false } };
     given = true;
   }

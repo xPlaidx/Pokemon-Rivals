@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addEgg, hatchEgg, ensureEggs, ensureEggState, specialEggSpecies, dismissSpecialEgg, sellEgg, DAY_MS } from "../shared/eggs.js";
+import { SPECIAL_EGG_MIN, SPECIAL_EGG_MAX, specialEggTarget, addEgg, hatchEgg, ensureEggs, ensureEggState, specialEggSpecies, dismissSpecialEgg, sellEgg, DAY_MS } from "../shared/eggs.js";
 import { speciesData } from "../shared/game-data.js";
 import { createGuestClient, GUEST_KEY } from "../src/guest.js";
 import { setup } from "./test-support/hoenn-journey.js";
@@ -13,22 +13,44 @@ const ordinary = p => {
 };
 const hatch = (p, n) => { for (let i = 0; i < n; i++) ordinary(p); };
 const specials = p => p.eggs.list.filter(e => e.special);
+// Hatches until another Special Egg arrives and says how many hatches that took.
+const untilSpecial = p => {
+  const had = p.eggs?.list.filter(e => e.special).length || 0;
+  let n = 0;
+  do { ordinary(p); n++; } while (specials(p).length === had && n <= SPECIAL_EGG_MAX);
+  assert.equal(specials(p).length, had + 1);
+  return n;
+};
+const inRange = n => assert.ok(n >= SPECIAL_EGG_MIN && n <= SPECIAL_EGG_MAX, `${n} hatches`);
 const register = (p, names) => p.pokedex.caught.push(...names.map(n => speciesData(n).id));
 const complete = p => register(p, [...specialEggSpecies(p, { includeReserved: true }), "Hitmonlee", "Hitmonchan", "Hitmontop"]);
 
-test("ten ordinary hatches award one persistent mystery egg, and Special hatches do not advance the milestone", () => {
-  const p = player(); hatch(p, 9); assert.equal(specials(p).length, 0);
-  ordinary(p); assert.equal(specials(p).length, 1);
+test("a hidden number of ordinary hatches awards one persistent mystery egg, and Special hatches do not advance it", () => {
+  const p = player(); inRange(untilSpecial(p));
   assert.equal(p.eggs.specialHatchProgress, 0);
   assert.equal(p.eggs.specialDiscoveries[0].eggId, specials(p)[0].id);
-  assert.equal(p.eggs.hatched.length, 10);
   const restored = JSON.parse(JSON.stringify(p)); ensureEggs(restored, now);
   assert.equal(specials(restored).length, 1);
+  assert.equal(restored.eggs.specialHatchTarget, p.eggs.specialHatchTarget);
   hatchEgg(restored, specials(restored)[0], now);
   assert.equal(restored.eggs.specialHatchProgress, 0);
   assert.equal(restored.eggs.hatched.at(-1).special, true);
-  hatch(restored, 9); assert.equal(specials(restored).length, 0);
-  ordinary(restored); assert.equal(specials(restored).length, 1);
+  inRange(untilSpecial(restored));
+});
+
+test("the number of hatches between Special Eggs varies", () => {
+  const gaps = new Set();
+  for (let i = 0; i < 25; i++) { const n = untilSpecial(player()); inRange(n); gaps.add(n); }
+  assert.ok(gaps.size > 1);
+});
+
+test("waits run from 10 to 20 hatches and lean slightly towards the shorter ones", () => {
+  const counts = {};
+  for (let roll = 0; roll < 110; roll++) {
+    const n = specialEggTarget(() => roll);
+    counts[n] = (counts[n] || 0) + 1;
+  }
+  assert.deepEqual(counts, { 10: 15, 11: 14, 12: 13, 13: 12, 14: 11, 15: 10, 16: 9, 17: 8, 18: 7, 19: 6, 20: 5 });
 });
 
 test("old saves start without retroactive awards; repeated settlement cannot hatch or award twice", () => {
@@ -68,7 +90,7 @@ test("Tyrogue remains eligible until every available Hitmon branch is registered
 });
 
 test("pending Special Eggs reserve different families and cannot be sold", () => {
-  const p = player(); hatch(p, 30);
+  const p = player(); for (let i = 0; i < 3; i++) untilSpecial(p);
   assert.equal(specials(p).length, 3);
   assert.equal(new Set(specials(p).map(e => e.species)).size, 3);
   const before = JSON.stringify(p);
@@ -81,8 +103,7 @@ test("awards stop on completion, do not bank hatches, and resume with only unloc
   hatch(p, 30); assert.equal(specials(p).length, 0); assert.equal(p.eggs.specialHatchProgress, 0);
   p.regionsOpen.push("johto");
   assert.ok(specialEggSpecies(p).includes("Chikorita")); assert.ok(!specialEggSpecies(p).includes("Treecko"));
-  hatch(p, 9); assert.equal(specials(p).length, 0);
-  ordinary(p); assert.equal(specials(p).length, 1);
+  inRange(untilSpecial(p));
   assert.ok(specialEggSpecies(p, { includeReserved: true }).includes(specials(p)[0].species));
   complete(p); p.regionsOpen.push("hoenn");
   assert.ok(specialEggSpecies(p).includes("Treecko"));
@@ -96,7 +117,7 @@ test("Marill/Wobbuffet family aliases do not remain eligible forever", () => {
 });
 
 test("a family obtained while a Special Egg waits is replaced by an available missing family", () => {
-  const p = player(); hatch(p, 10); const egg = specials(p)[0];
+  const p = player(); untilSpecial(p); const egg = specials(p)[0];
   // Complete the chosen family, including all Hitmon branches if it was Tyrogue.
   register(p, [egg.species, "Hitmonlee", "Hitmonchan", "Hitmontop"]);
   const alternatives = specialEggSpecies(p);
@@ -105,7 +126,7 @@ test("a family obtained while a Special Egg waits is replaced by an available mi
 });
 
 test("Special discovery acknowledgements are idempotent and do not remove the egg", () => {
-  const p = player(); hatch(p, 10); const id = specials(p)[0].id;
+  const p = player(); untilSpecial(p); const id = specials(p)[0].id;
   dismissSpecialEgg(p, "unrelated"); assert.equal(p.eggs.specialDiscoveries.length, 1);
   dismissSpecialEgg(p, id); dismissSpecialEgg(p, id);
   assert.equal(p.eggs.specialDiscoveries.length, 0); assert.equal(specials(p).length, 1);
@@ -113,7 +134,7 @@ test("Special discovery acknowledgements are idempotent and do not remove the eg
 
 test("Guest settlement awards once, persists discovery, and ignores a requested species on acknowledgement", () => {
   const { store } = setup(); const raw = JSON.parse(store.getItem(GUEST_KEY)); const p = raw.player;
-  ensureEggState(p); p.eggs.specialHatchProgress = 9;
+  ensureEggState(p); p.eggs.specialHatchProgress = SPECIAL_EGG_MAX - 1;
   const egg = addEgg(p, { species: "Pidgey", tier: "common", now: now - 2 * DAY_MS });
   egg.since = now - 2 * DAY_MS;
   store.setItem(GUEST_KEY, JSON.stringify(raw));
@@ -128,7 +149,8 @@ test("Guest settlement awards once, persists discovery, and ignores a requested 
 
 test("special discovery does not also produce an ordinary egg receipt toast", () => {
   const p = player(); const data = new Map(); const storage = { getItem: k => data.get(k), setItem: (k, v) => data.set(k, v) }; const seen = new Map();
-  hatch(p, 9); eggReceivedNotice(p, "guest", storage, seen);
+  ensureEggState(p); p.eggs.specialHatchTarget = SPECIAL_EGG_MIN;
+  hatch(p, SPECIAL_EGG_MIN - 1); eggReceivedNotice(p, "guest", storage, seen);
   ordinary(p); const notice = eggReceivedNotice(p, "guest", storage, seen);
   assert.match(notice.text, /received an egg/);
   assert.equal(eggReceivedNotice(p, "guest", storage, seen), null);

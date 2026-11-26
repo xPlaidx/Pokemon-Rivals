@@ -192,6 +192,21 @@ for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Devel
   done
 done
 if [ -n "$found" ]; then note "Provisioning profile \"$PROFILE_NAME\" is installed"; else block "The \"$PROFILE_NAME\" Ad Hoc profile is not installed. Double-click the .mobileprovision from the Apple Developer portal."; fi
+# Widgets: included only when the app's profile carries the app group and the widgets have their own profile.
+app_group=""; widget_profile=""
+for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+  for f in "$d"/*.mobileprovision; do
+    [ -f "$f" ] || continue
+    plist="$(security cms -D -i "$f" 2>/dev/null || true)"
+    n="$(printf '%s' "$plist" | plutil -extract Name raw -o - - 2>/dev/null || true)"
+    case "$plist" in *group.dev.rivals.prototype*) ;; *) continue ;; esac
+    [ "$n" = "$PROFILE_NAME" ] && app_group=1
+    [ "$n" = "$PROFILE_NAME Widgets" ] && widget_profile=1
+  done
+done
+WIDGETS=off
+if [ -n "$app_group" ] && [ -n "$widget_profile" ]; then WIDGETS=on; note "Widgets will be included"
+else warn "Widgets are left out of this build: install the updated \"$PROFILE_NAME\" and new \"$PROFILE_NAME Widgets\" profiles (docs/WIDGETS.md)."; fi
 
 # Version agreement
 if grep -q "version: \"$VERSION\"" "$APP_DIR/src/changelog.js"; then note "src/changelog.js has an entry for $VERSION"
@@ -289,6 +304,8 @@ Co-Authored-By: Codex <noreply@openai.com>"
   sleep 2
   if diff -rq "$BUILD_APP/dist" "$BUILD_APP/ios/App/App/public" | grep -v 'DS_Store\|cordova'; then die "The iOS web bundle does not match dist after sync."; fi
   note "dist matches ios/App/App/public"
+  (cd "$BUILD_APP" && node scripts/widgets-release.mjs "$BUILD_APP" "$WIDGETS") || die "Could not prepare the widgets setting."
+  note "Widgets: $WIDGETS"
 
   say "4. Archive and export (Ad Hoc, signed on this Mac)"
   ARCHIVE="$REL/Rivals-$VERSION.xcarchive"

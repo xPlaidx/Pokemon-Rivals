@@ -296,6 +296,17 @@ export function specialEggSpecies(p, { includeReserved = false } = {}) {
   });
 }
 
+// A Special Egg turns up after a hidden number of ordinary hatches, drawn again after each one, so it can't be counted down to.
+export const SPECIAL_EGG_MIN = 10;
+export const SPECIAL_EGG_MAX = 20;
+// Leans a little towards the shorter waits: 10 hatches has weight 15, each step up one less, down to 5 for 20 (14 on average).
+const SPECIAL_WEIGHTS = Array.from({ length: SPECIAL_EGG_MAX - SPECIAL_EGG_MIN + 1 }, (_, i) => 15 - i);
+const SPECIAL_WEIGHT_TOTAL = SPECIAL_WEIGHTS.reduce((a, b) => a + b, 0);
+export function specialEggTarget(rand = randomInt) {
+  let roll = rand(SPECIAL_WEIGHT_TOTAL);
+  return SPECIAL_EGG_MIN + SPECIAL_WEIGHTS.findIndex((weight) => (roll -= weight) < 0);
+}
+
 function specialEggAfterHatch(p, egg, now) {
   const state = p.eggs;
   if (!specialEggSpecies(p, { includeReserved: true }).length) {
@@ -303,8 +314,9 @@ function specialEggAfterHatch(p, egg, now) {
     return;
   }
   if (egg.special) return;
-  state.specialHatchProgress = Math.min(10, state.specialHatchProgress + 1);
-  if (state.specialHatchProgress < 10) return;
+  state.specialHatchTarget ??= specialEggTarget();
+  state.specialHatchProgress = Math.min(SPECIAL_EGG_MAX, state.specialHatchProgress + 1);
+  if (state.specialHatchProgress < state.specialHatchTarget) return;
   const pool = specialEggSpecies(p);
   if (!pool.length) return; // Already-promised families cannot be awarded twice.
   const special = addEgg(p, { species: pool[randomInt(pool.length)], exactSpecies: true, tier: "rare", source: "special", now });
@@ -312,6 +324,7 @@ function specialEggAfterHatch(p, egg, now) {
   state.specialReceivedCount = (state.specialReceivedCount || 0) + 1;
   state.specialDiscoveries.push({ eggId: special.id });
   state.specialHatchProgress = 0;
+  state.specialHatchTarget = specialEggTarget();
 }
 
 export const LEGENDARY_EGG_SPECIES = ["Articuno","Zapdos","Moltres","Mewtwo","Mew","Raikou","Entei","Suicune","Lugia","Ho-Oh","Celebi","Regirock","Regice","Registeel","Latias","Latios","Kyogre","Groudon","Rayquaza","Jirachi","Deoxys"];

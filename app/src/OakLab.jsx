@@ -1,3 +1,4 @@
+import { draftOf } from "./view-cache.js";
 import { TMS, TM_LEVELS, tmId } from "../shared/mart-data.js";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import React, { useEffect, useRef, useState } from "react";
@@ -99,7 +100,7 @@ function requestReward(r) {
 }
 // Professor Oak's small asks: two open at a time, one free skip a day.
 function OakRequests({ player: p, busy, blocked, onBlocked, onRequest }) {
-  const copy = JSON.parse(JSON.stringify(p));
+  const copy = draftOf(p);
   // A claimed request is finished: it leaves the list (its slot refills when it would have expired).
   const list = oakRequestViews(copy).filter((r) => !r.claimed);
   if (!list.length || !onRequest) return null;

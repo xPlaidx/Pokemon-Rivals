@@ -1,3 +1,4 @@
+import { draftOf } from "./view-cache.js";
 import { heldByNurse } from "../shared/condition.js";
 import { nextReset, nextWeekReset } from "../shared/reset-clock.js";
 import { ticketQuest } from "../shared/ticket-capacity.js";
@@ -15,7 +16,7 @@ import { Sprite, FitSprite, Icon, TrainerPic } from "./art";
 import QuestArt from "./QuestArt";
 import { pickGuide } from "../shared/guide.js";
 import { readLearning, noteShown, noteTap, snoozeCard, daysAway } from "./guide-learning";
-import { readyGoals, readyLongTermGoals, readyOakRequests } from "./quest-ready";
+import { shownReadyGoals as readyGoals, shownReadyLongTermGoals as readyLongTermGoals, shownReadyOakRequests as readyOakRequests } from "./quest-ready";
 import { areaFor } from "../shared/expeditions.js";
 import { awayIds, conditionLater } from "../shared/condition.js";
 import { MILESTONES, milestoneReached } from "../shared/milestones.js";
@@ -330,7 +331,6 @@ function loadLayout() {
     return { order: [], hidden: [], added: [], sizes: {} };
   }
 }
-const copyOf = (x) => JSON.parse(JSON.stringify(x));
 function QuestRing({ label, goals, onOpen }) {
   const total = goals.length,
     done = goals.filter((g) => g.value >= g.target).length,
@@ -856,7 +856,7 @@ export function HomeDashboard({
         </div>
     ),
     goals: (() => {
-      const list = chainViews(copyOf(p)),
+      const list = chainViews(draftOf(p)),
         field = readyLongTermGoals(p).filter(r => r.key.startsWith('field:')).map(r => ({...r.goal, text: r.goal.text})),
         ready = readyLongTermGoals(p).length,
         open = list.filter((c) => !c.done),

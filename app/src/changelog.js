@@ -2,6 +2,11 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.36", items: [
+    "Happy Thanksgiving! Every trainer gets a gift: a Special Egg, a Legendary Egg that is guaranteed shiny, ₽20,000, 3 expedition tickets and a Master Ball. Both eggs hatch 1 minute after you put them in an incubator.",
+    "Going back to the previous screen is smoother, especially with a large collection, and a strip of the old screen no longer sticks at the edge after a back swipe.",
+    "Special Eggs now arrive after a random 10 to 20 ordinary hatches instead of exactly every 10."
+  ]},
   { version: "1.4.35", items: [
     "Oak’s Lab now lists the projects you have put points into first, under Working on.",
     "Tap a group in Oak’s Lab to close it, including Fossil Revival, Researched TMs and Completed projects. What you close stays closed.",

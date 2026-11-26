@@ -1,3 +1,9 @@
+## Version 1.4.36 (289) · Beta · November 26, 2026
+
+- Happy Thanksgiving! Every trainer gets a gift: a Special Egg, a Legendary Egg that is guaranteed shiny, ₽20,000, 3 expedition tickets and a Master Ball. Both eggs hatch 1 minute after you put them in an incubator.
+- Going back to the previous screen is smoother, especially with a large collection, and a strip of the old screen no longer sticks at the edge after a back swipe.
+- Special Eggs now arrive after a random 10 to 20 ordinary hatches instead of exactly every 10.
+
 ## Version 1.4.35 (287) · Beta · November 26, 2026
 
 - Oak’s Lab now lists the projects you have put points into first, under Working on.

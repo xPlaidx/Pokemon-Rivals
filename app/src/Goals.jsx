@@ -1,3 +1,4 @@
+import { draftOf } from "./view-cache.js";
 import AreaQuests from "./AreaQuests";
 import React, { useEffect, useRef } from "react";
 import { BackButton, SwipePage } from "./ui";
@@ -36,7 +37,7 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
       clearTimeout(t2);
     };
   }, []);
-  const p = JSON.parse(JSON.stringify(player));
+  const p = draftOf(player);
   const chains = chainViews(p);
   // A chain can have several steps ready at once (they are claimed in order).
   const readySteps = chains.reduce((n, c) => {

@@ -400,6 +400,7 @@ export function SwipePage({
     if (!back || !node) return;
     let drag = null;
     let frame = 0;
+    let exitFrame = 0;
     let offset = 0;
     let settling = false;
     let paintFrame = 0;
@@ -484,6 +485,24 @@ export function SwipePage({
         const gone = exitAt !== undefined && target + distance >= exitAt;
         if (gone || (Math.abs(distance) <= 0.75 && t > 0.032) || t >= 0.55) {
           settling = false;
+          if (done && exitAt !== undefined) {
+            // Put the page (and its shadow) fully off screen and let that frame reach the display before the screens
+            // are swapped. Building the next screen holds up drawing, which otherwise left a sliver of the old page
+            // frozen at the right edge until it was ready.
+            lastCommit = performance.now();
+            node.style.boxShadow = "";
+            paint(window.innerWidth + 40);
+            exitFrame = requestAnimationFrame(() => {
+              exitFrame = requestAnimationFrame(finish);
+            });
+          } else finish();
+          return;
+        }
+        paint(Math.max(0, target + distance));
+        frame = requestAnimationFrame(step);
+      }
+      function finish() {
+          exitFrame = 0;
           if (done) {
             // The revealed screen was already on show: don't replay its entrance.
             const root = document.documentElement;
@@ -539,10 +558,6 @@ export function SwipePage({
             }
           }
           paint(0);
-          return;
-        }
-        paint(Math.max(0, target + distance));
-        frame = requestAnimationFrame(step);
       }
       frame = requestAnimationFrame(step);
     }
@@ -616,6 +631,7 @@ export function SwipePage({
         owner();
       if (
         transition ||
+        exitFrame ||
         (inside !== node && !edgeStart) ||
         event.target.closest(
           "input,select,textarea,[data-storage-zone],[data-gesture-lock]",
@@ -757,6 +773,7 @@ export function SwipePage({
           listener,
         );
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(exitFrame);
       cancelAnimationFrame(paintFrame);
       node.style.transform = "";
       hidePeek();

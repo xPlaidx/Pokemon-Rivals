@@ -1,6 +1,7 @@
 import { ROD_QUESTS, areaQuestsAt } from "../shared/area-quests.js";
 import { oakRequestViews } from "../shared/oak-requests.js";
 import { chainViews, questGoals } from "../shared/research-quests.js";
+import { draftOf, perPlayer } from "./view-cache.js";
 
 export const QUEST_SPECIES = {
   hnotes: "Treecko",
@@ -135,6 +136,9 @@ export function questSprite(id, avatarId, seed = "") {
 export function readyGoals(p) {
   if (!p?.quests) return [];
   const copy = JSON.parse(JSON.stringify(p));
+  return goalsOf(copy);
+}
+function goalsOf(copy) {
   return ["daily", "weekly"].flatMap((period) =>
     questGoals(copy, period)
       .filter(
@@ -152,7 +156,9 @@ export function readyGoals(p) {
 // Read-only views: badge/notification inspection must never mutate saves or grant rewards.
 export function readyLongTermGoals(p) {
   if (!p) return [];
-  const copy = structuredClone(p);
+  return longTermOf(structuredClone(p));
+}
+function longTermOf(copy) {
   const field = [
     ...ROD_QUESTS.flatMap((r) => areaQuestsAt(copy, r.area)),
     ...areaQuestsAt(copy, "celadon-city"),
@@ -182,8 +188,13 @@ export function readyLongTermGoals(p) {
 }
 export function readyOakRequests(p, now = Date.now()) {
   return p
-    ? oakRequestViews(structuredClone(p), now).filter(
-        (r) => r.done && !r.claimed,
-      )
+    ? oakRequestsOf(structuredClone(p), now)
     : [];
 }
+const oakRequestsOf = (copy, now) => oakRequestViews(copy, now).filter((r) => r.done && !r.claimed);
+
+// The same three for screens, which ask on every draw: worked out once per player object (never changed in place by the
+// screens), on one shared copy. See view-cache.js.
+export const shownReadyGoals = (p) => (p?.quests ? perPlayer(p, "readyGoals", () => goalsOf(draftOf(p))) : []);
+export const shownReadyLongTermGoals = (p) => (p ? perPlayer(p, "readyLongTermGoals", () => longTermOf(draftOf(p))) : []);
+export const shownReadyOakRequests = (p) => (p ? perPlayer(p, "readyOakRequests", () => oakRequestsOf(draftOf(p), Date.now())) : []);
