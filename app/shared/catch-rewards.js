@@ -1,6 +1,6 @@
 import { addMoney, catchPrize } from "./money.js";
 import { LEGENDARIES } from "./research-quests.js";
-import { awardWildResearch } from "./trainer-actions.js";
+import { awardWildResearch, huntResearchDone } from "./trainer-actions.js";
 import { awardBattleXp, noExpIds } from "./wild-result.js";
 import { CATCH_XP_MULTIPLIER } from "./idle-bonus.js";
 import { spendBudget } from "./active-budget.js";
@@ -27,7 +27,7 @@ export function applyCatchRewards(p, wild, participants = [], battle = null) {
   // A new species always pays in full; repeat catches use the hidden budgets.
   const research = first
     ? awardWildResearch(p, "firstCatch")
-    : awardWildResearch(p, "catch", { active: true });
+    : awardWildResearch(p, "catch", { active: true, capped: huntResearchDone(p, wild.species) });
   const candy = first || !spendBudget(p, "items") ? 0 : 1;
   ensureItems(p);
   p.items.rarecandy = (p.items.rarecandy || 0) + candy;

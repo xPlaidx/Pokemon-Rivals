@@ -10,6 +10,7 @@ import {
   hasShinyCharm,
   shinyChanceFor,
   charmMultiplier,
+  HUNT_RESEARCH_CATCHES,
 } from "../shared/trainer-actions.js";
 import { ItemIcon } from "./item-art";
 export default function ShinyChain({ player: p, busy, onTrack, onStop, back }) {
@@ -100,7 +101,8 @@ export default function ShinyChain({ player: p, busy, onTrack, onStop, back }) {
       <p className="small muted">
         Only active catches build the chain. Fleeing, an active encounter
         without a catch, catching another species or changing your hunt resets
-        it. Failed throws and practice battles preserve it.
+        it. Failed throws and practice battles preserve it. A chain pays
+        research points for its first {HUNT_RESEARCH_CATCHES} catches only.
       </p>
       {pending && (
         <div

@@ -2,6 +2,7 @@ import React, { useId, useState, useSyncExternalStore } from "react";
 import { Icon } from "./art";
 import { AppSelect } from "./ui";
 import { speciesLabel } from "../shared/game-data.js";
+import { sortByIvs, sortBySpecies } from "../shared/collection-sort.js";
 
 export function matchesCollection(c, query = "", favorites = false) {
   if (!c || (favorites && !c.favorite)) return false;
@@ -31,20 +32,15 @@ const setShared = (patch) => {
 const subscribe = (l) => (listeners.add(l), () => listeners.delete(l));
 export const sharedCollectionFilter = () => shared;
 export const clearSharedCollectionFilter = () => setShared({ query: "", favorites: false });
-// Species sorting only changes how boxes are shown (A to Z by species); the saved box layout is never rearranged.
-export const sortBySpecies = (list) =>
-  [...list].sort(
-    (a, b) =>
-      speciesLabel(a.species).localeCompare(speciesLabel(b.species)) ||
-      (b.level || 0) - (a.level || 0) ||
-      String(a.id).localeCompare(String(b.id)),
-  );
 // "Shiny" and "Eggs" in the dropdown are filters: only those Pokémon are shown (the boxes list them, page by page).
 export const passesSortFilter = (c, sort) => (sort === "shiny" ? !!c.shiny : sort === "eggs" ? !!c.hatched : true);
-export const isListSort = (sort) => sort === "species" || sort === "shiny" || sort === "eggs";
+export const isListSort = (sort) => sort === "species" || sort === "ivs" || sort === "shiny" || sort === "eggs";
+// What a list view shows, in order: Species and IVs sort everything, Shiny and Eggs keep only their own.
+export const sortedList = (list, sort) =>
+  sort === "species" ? sortBySpecies(list) : sort === "ivs" ? sortByIvs(list) : list.filter((c) => passesSortFilter(c, sort));
 export const sharedCollectionMatches = (c) => matchesCollection(c, shared.query, shared.favorites) && passesSortFilter(c, shared.sort);
-// Paging through details follows the Collection sort too: with Species chosen, the boxed Pokémon page A to Z.
-export const sharedCollectionOrder = (boxed) => (shared.sort === "species" ? sortBySpecies(boxed) : boxed);
+// Paging through details follows the Collection sort too: with Species or IVs chosen, the boxed Pokémon page in that order.
+export const sharedCollectionOrder = (boxed) => (shared.sort === "species" || shared.sort === "ivs" ? sortedList(boxed, shared.sort) : boxed);
 export const sharedCollectionActive = () => !!shared.query.trim() || shared.favorites || shared.sort === "shiny" || shared.sort === "eggs";
 export function useCollectionFilters(keep = false) {
   const [query, setQuery] = useState("");
@@ -108,6 +104,7 @@ export default function CollectionFilters({ filters, onChange, sortable = false 
         >
           <option value="default">Default</option>
           <option value="species">Species</option>
+          <option value="ivs">IVs</option>
           <option value="shiny">Shiny</option>
           <option value="eggs">Eggs</option>
         </AppSelect>

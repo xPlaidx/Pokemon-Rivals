@@ -93,14 +93,18 @@ export const RESEARCH_REWARDS = Object.freeze({
   firstCatch: 30,
   defeat: 5,
 });
+// A shiny-hunt chain pays research points for its first 40 catches only: catching the hunted species again after that
+// pays none until the chain is broken and started over. Everything else a catch gives is unchanged.
+export const HUNT_RESEARCH_CATCHES = 40;
+export const huntResearchDone = (p, species) => chainCountFor(p, species) >= HUNT_RESEARCH_CATCHES;
 // Active play spends hidden budgets (see active-budget.js); idle passes no
 // `active` flag and is paid in full. Returns the research points paid.
-export function awardWildResearch(p, reason, { active = false } = {}) {
+export function awardWildResearch(p, reason, { active = false, capped = false } = {}) {
   const amount = RESEARCH_REWARDS[reason];
   if (typeof amount !== "number") throw Error("Unknown research reward.");
   if (active ? spendBudget(p, "trainerXp") : true)
     addTrainerXP(p, amount, "research");
-  if (!(active ? spendBudget(p, "research") : true)) return 0;
+  if (capped || !(active ? spendBudget(p, "research") : true)) return 0;
   p.research = (p.research || 0) + amount;
   return amount;
 }

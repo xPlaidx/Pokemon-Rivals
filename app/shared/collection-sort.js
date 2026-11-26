@@ -1,0 +1,16 @@
+// How the sorted Collection views order Pokémon. They only change what is shown: the saved box layout is never rearranged.
+import { speciesLabel } from "./game-data.js";
+import { STAT_KEYS } from "./individuals.js";
+
+// A stat with no saved IV counts as 31, as it does in battle.
+const ivsOf = (c) => STAT_KEYS.map((k) => c.ivs?.[k] ?? 31);
+export const ivTotal = (c) => ivsOf(c).reduce((sum, v) => sum + v, 0);
+const perfectIvs = (c) => ivsOf(c).filter((v) => v === 31).length;
+// Higher total first; then more perfect IVs, then the higher level.
+const byIvs = (a, b) =>
+  ivTotal(b) - ivTotal(a) || perfectIvs(b) - perfectIvs(a) || (b.level || 0) - (a.level || 0) || String(a.id).localeCompare(String(b.id));
+
+export const sortByIvs = (list) => [...list].sort(byIvs);
+// A to Z by species, the better IVs first within each species.
+export const sortBySpecies = (list) =>
+  [...list].sort((a, b) => speciesLabel(a.species).localeCompare(speciesLabel(b.species)) || byIvs(a, b));

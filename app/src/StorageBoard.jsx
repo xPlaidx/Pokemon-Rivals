@@ -4,8 +4,7 @@ import { useCollectionBox } from "./collection-position";
 import CollectionFilters, {
   useCollectionFilters,
   CollectionEmpty,
-  sortBySpecies,
-  passesSortFilter,
+  sortedList,
   isListSort,
 } from "./CollectionFilters";
 import FavoriteMark from "./FavoriteMark";
@@ -52,8 +51,8 @@ export default function StorageBoard({
   const listMode = isListSort(filters.sort);
   const bySpecies = listMode;
   const boxed = slots.map(pokemon).filter(Boolean);
-  const sortedBoxed = filters.sort === "species" ? sortBySpecies(boxed) : listMode ? boxed.filter((c) => passesSortFilter(c, filters.sort)) : [];
-  const listLabel = filters.sort === "shiny" ? "Shiny" : filters.sort === "eggs" ? "From eggs" : "A-Z";
+  const sortedBoxed = listMode ? sortedList(boxed, filters.sort) : [];
+  const listLabel = { shiny: "Shiny", eggs: "From eggs", ivs: "Best IVs" }[filters.sort] || "A-Z";
   const boxCount = bySpecies
       ? Math.max(1, Math.ceil(sortedBoxed.length / BOX_SIZE))
       : Math.ceil(slots.length / BOX_SIZE),

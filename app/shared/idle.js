@@ -35,6 +35,7 @@ import {
   shinyChanceFor,
   rollShiny,
   awardWildResearch,
+  huntResearchDone,
   chainCountFor,
 } from "./trainer-actions.js";
 import { gainExperience, ownedMoves } from "./pokemon-growth.js";
@@ -514,9 +515,11 @@ export function settleIdle(
         summary.money += addMoney(draft, catchPrize(wild.level, draft) * (s.rules?.moneyMultiplier || 1));
         recordAreaCatch(draft, { id: `${s.id}:${index}`, species: wild.species, area: s.region, method: s.method });
         // Idle borrows the active chain at each encounter without mutating it.
+        // The expedition shares the active chain, so it stops paying research for the hunted species at the same point.
         summary.research += awardWildResearch(
           draft,
           duplicate ? "catch" : "firstCatch",
+          { capped: duplicate && huntResearchDone(chain, species) },
         );
         registerDex(draft, wild.species, true);
         if (duplicate) {

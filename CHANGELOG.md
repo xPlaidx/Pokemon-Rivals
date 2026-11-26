@@ -1,3 +1,9 @@
+## Version 1.4.34 (286) · Beta · November 25, 2026
+
+- Your Collection has a new IVs sort that lists the Pokémon with the highest total IVs first.
+- The Species sort now shows the better IVs first within each species.
+- A shiny hunt chain now pays research points for its first 40 catches only. Catches keep building the chain and still give their other rewards.
+
 ## Version 1.4.33 (284) · Beta · November 25, 2026
 
 - Pokémon Center Vouchers are only used by Nurse Joy. They no longer appear in the Bag, and they cannot be used while the Center is closed, such as during a Gym run.

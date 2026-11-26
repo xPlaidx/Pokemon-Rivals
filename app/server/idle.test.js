@@ -350,11 +350,16 @@ test("tracked shiny encounters retain caught duplicates and are listed in the su
   assert.equal(p.idleSummary.catches[0].species, "Pikachu");
   assert.equal(p.idleSummary.catches[0].shiny, true);
   assert.equal(p.party.filter((c) => c.species === "Pikachu").length, 2);
+  // The fixture's chain is at 40, so catches of the hunted Pikachu pay no research; everything else pays as usual.
+  assert.ok(p.idleSummary.encounters.some((e) => e.result === "Caught" && e.species === "Pikachu"));
   assert.equal(
     p.idleSummary.research,
     p.idleSummary.encounters.reduce(
       (n, e) =>
-        n + (e.result === "Caught" ? RESEARCH_REWARDS.catch : e.result === "Defeated" ? RESEARCH_REWARDS.defeat : 0),
+        n +
+        (e.result === "Caught" && e.species !== "Pikachu"
+          ? RESEARCH_REWARDS.catch
+          : e.result === "Defeated" ? RESEARCH_REWARDS.defeat : 0),
       0,
     ),
   );

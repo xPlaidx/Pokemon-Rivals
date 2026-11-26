@@ -2,6 +2,11 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.34", items: [
+    "Your Collection has a new IVs sort that lists the Pokémon with the highest total IVs first.",
+    "The Species sort now shows the better IVs first within each species.",
+    "A shiny hunt chain now pays research points for its first 40 catches only. Catches keep building the chain and still give their other rewards."
+  ]},
   { version: "1.4.33", items: [
     "Pokémon Center Vouchers are only used by Nurse Joy. They no longer appear in the Bag, and they cannot be used while the Center is closed, such as during a Gym run."
   ]},
