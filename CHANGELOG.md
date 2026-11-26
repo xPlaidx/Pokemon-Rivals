@@ -1,3 +1,9 @@
+## Version 1.4.37 (290) · Beta · November 26, 2026
+
+- Builds on a Pokémon’s details page now show Smogon’s competitive sets for almost every Pokémon, labelled by tier.
+- Builds now follow the physical and special move categories: where a move ended up on the weaker stat it is swapped out, and the card says which.
+- Pokémon without a competitive set get better suggested builds, with moves chosen for the right stat and type coverage.
+
 ## Version 1.4.36 (289) · Beta · November 26, 2026
 
 - Happy Thanksgiving! Every trainer gets a gift: a Special Egg, a Legendary Egg that is guaranteed shiny, ₽20,000, 3 expedition tickets and a Master Ball. Both eggs hatch 1 minute after you put them in an incubator.

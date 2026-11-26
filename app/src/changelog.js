@@ -2,6 +2,11 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.37", items: [
+    "Builds on a Pokémon’s details page now show Smogon’s competitive sets for almost every Pokémon, labelled by tier.",
+    "Builds now follow the physical and special move categories: where a move ended up on the weaker stat it is swapped out, and the card says which.",
+    "Pokémon without a competitive set get better suggested builds, with moves chosen for the right stat and type coverage."
+  ]},
   { version: "1.4.36", items: [
     "Happy Thanksgiving! Every trainer gets a gift: a Special Egg, a Legendary Egg that is guaranteed shiny, ₽20,000, 3 expedition tickets and a Master Ball. Both eggs hatch 1 minute after you put them in an incubator.",
     "Going back to the previous screen is smoother, especially with a large collection, and a strip of the old screen no longer sticks at the edge after a back swipe.",

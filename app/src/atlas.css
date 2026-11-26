@@ -13776,6 +13776,7 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 .build-card { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: var(--well); text-align: left; }
 .build-card header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .build-card header > div { display: grid; gap: 1px; }
+.build-alternatives { margin: 0; font-size: .75rem; color: var(--muted); }
 .build-card header small { color: var(--muted); }
 .build-card .build-grade { margin-left: 0; }
 .build-blurb { margin: 0; font-size: .82rem; color: var(--muted); }

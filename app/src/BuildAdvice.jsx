@@ -1,7 +1,7 @@
 import React from "react";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { ITEMS } from "../shared/items.js";
-import { buildAdvice, STAT_LABEL } from "../shared/build-advice.js";
+import { buildAdvice, moveName, STAT_LABEL, SETS_CREDIT } from "../shared/build-advice.js";
 import { Icon } from "./art";
 import { ItemIcon } from "./item-art";
 
@@ -37,13 +37,16 @@ export default function BuildAdvice({ pokemon }) {
               <header>
                 <div>
                   <strong>{b.name}</strong>
-                  {b.form !== speciesLabel(pokemon.species) && advice.builds.some((x) => x.form !== b.form) && <small>{b.form}</small>}
+                  <small>
+                    {b.source}
+                    {b.form !== speciesLabel(pokemon.species) && advice.builds.some((x) => x.form !== b.form) && ` · ${b.form}`}
+                  </small>
                 </div>
                 <span className={`build-grade grade-${b.fit.grade.split(" ")[0].toLowerCase()}`} title={`${b.fit.score} / 100`}>{b.fit.grade}</span>
               </header>
               {b.note && <p className="build-blurb">{b.note}</p>}
               <dl className="build-facts">
-                <div><dt>Nature</dt><dd>{b.natures.join(" or ")}</dd></div>
+                <div><dt>Nature</dt><dd>{b.natures.join(" or ") || "Any"}</dd></div>
                 <div><dt>EVs</dt><dd>{evText(b.evs)}</dd></div>
                 <div><dt>Ability</dt><dd>{b.ability || "Any"}</dd></div>
                 <div><dt>Held item</dt><dd className="build-item">{b.item && <ItemIcon id={b.item} size={18} />} {ITEMS[b.item]?.name || "None"}</dd></div>
@@ -54,11 +57,12 @@ export default function BuildAdvice({ pokemon }) {
                   const known = (pokemon.moves || []).some((x) => (typeof x === "string" ? x : x.id) === id);
                   return (
                     <li key={id} className={`type ${m.type.toLowerCase()}${known ? " known" : ""}`} title={known ? "Already known" : m.category}>
-                      {known && <Icon name="check" size={12} />} {m.name}
+                      {known && <Icon name="check" size={12} />} {b.labels?.[id] || m.name}
                     </li>
                   );
                 })}
               </ul>
+              {!!b.alternatives?.length && <p className="build-alternatives">Also good: {b.alternatives.map((id) => b.labels?.[id] || moveName(id)).join(", ")}</p>}
               <ul className="build-reasons" aria-label="How your Pokémon fits">
                 {b.fit.reasons.map((r, i) => (
                   <li key={i} className={r.ok ? "ok" : "no"}>
@@ -71,6 +75,7 @@ export default function BuildAdvice({ pokemon }) {
               </ul>
             </section>
           ))}
+          {advice.builds.some((b) => b.source !== "Suggested") && <p className="muted small build-note">{SETS_CREDIT}, written for Gen 3 and adjusted for this game's moves and items.</p>}
         </div>
       )}
     </details>

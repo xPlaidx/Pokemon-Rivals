@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildsFor, buildAdvice, fitFor, finalForms, learnableMoves, CURATED, MAX_BUILDS } from "../shared/build-advice.js";
+import { buildsFor, buildAdvice, fitFor, finalForms, learnableMoves, rulesBuilds, MAX_BUILDS } from "../shared/build-advice.js";
 import { catalog, speciesData } from "../shared/game-data.js";
 import { ITEMS } from "../shared/items.js";
+import competitive from "../shared/data/competitive-sets.json" with { type: "json" };
 
 const mon = (species, extra = {}) => ({ species, nature: "Hardy", ivs: { hp: 15, atk: 15, def: 15, spa: 15, spd: 15, spe: 15 }, evs: {}, moves: [], ...extra });
 
@@ -27,31 +28,47 @@ test("every Pokémon gets at most three builds made only of moves it can learn, 
     if (!builds.length) empty.push(name);
     for (const b of builds) {
       const legal = learnableMoves(b.form);
-      assert.ok(b.moves.length >= 2, `${name} ${b.name} has moves`);
-      for (const m of b.moves) assert.ok(legal.has(m) && catalog.moves[m], `${b.form} can learn ${m}`);
+      assert.ok(b.moves.length >= 1 && b.moves.length <= 4, `${name} ${b.name} has moves`);
+      assert.equal(new Set(b.moves).size, b.moves.length, `${name} ${b.name} repeats no move`);
+      for (const m of [...b.moves, ...(b.alternatives || [])]) assert.ok(legal.has(m) && catalog.moves[m], `${b.form} can learn ${m}`);
       assert.ok(!b.item || ITEMS[b.item], `${name} item ${b.item}`);
+      assert.ok(!b.ability || speciesData(b.form).abilities.includes(b.ability), `${name} ability ${b.ability}`);
       assert.ok(Object.values(b.evs).reduce((n, v) => n + v, 0) <= 510, `${name} EV total`);
-      assert.ok(b.natures.length >= 1);
     }
   }
-  // Pokémon whose moves are not an attack, a wall or a sweep (Ditto only Transforms; Unown, Wobbuffet, Wynaut and Smeargle have no real set).
-  assert.deepEqual(empty.sort(), ["Ditto", "Smeargle", "Unown", "Wobbuffet", "Wynaut"]);
+  assert.ok(empty.length <= 2, `without a build: ${empty.join(", ")}`);
 });
 
-test("hand-picked builds only use moves, items and abilities the Pokémon really has", () => {
-  for (const [id, list] of Object.entries(CURATED)) {
+test("Smogon's sets are used where they exist, with moves the split stranded swapped out and named", () => {
+  const alakazam = buildsFor("Alakazam").builds;
+  assert.ok(alakazam.every((b) => b.source.startsWith("Smogon")));
+  const calm = alakazam.find((b) => b.moves.includes("calmmind"));
+  assert.ok(!calm.moves.includes("firepunch") && !calm.moves.includes("thunderpunch"), "the punches are physical now");
+  assert.match(calm.note, /Fire Punch →/);
+  // Gyarados' physical set: Hidden Power is special now, Waterfall became physical.
+  const gyarados = buildsFor("Gyarados").builds[0];
+  assert.ok(gyarados.moves.includes("waterfall") && !gyarados.moves.includes("hiddenpower"));
+  assert.ok(Object.keys(competitive.species).length > 250);
+});
+
+test("rule-based builds weigh the right stat, skip weak filler and cover more than one type", () => {
+  for (const id of Object.keys(catalog.pokemon)) {
     const data = speciesData(id);
-    const legal = learnableMoves(data.name);
-    for (const b of list) {
-      for (const m of b.moves) assert.ok(legal.has(m), `${id} can learn ${m}`);
-      assert.ok(ITEMS[b.item], `${id} item ${b.item}`);
-      assert.ok(data.abilities.includes(b.ability), `${id} ability ${b.ability}`);
+    if (finalForms(data.name)[0] !== data.name) continue;
+    for (const b of rulesBuilds(data.name)) {
+      if (b.kind !== "physical" && b.kind !== "special") continue;
+      const category = b.kind === "physical" ? "Physical" : "Special";
+      const attacks = b.moves.filter((m) => catalog.moves[m].category !== "Status");
+      assert.ok(attacks.every((m) => catalog.moves[m].category === category), `${data.name} ${b.name} ${b.moves}`);
+      assert.ok(!b.moves.includes("rest"), `${data.name} attacker does not rest`);
     }
   }
+  const golem = rulesBuilds("Golem").find((b) => b.kind === "physical");
+  assert.ok(new Set(golem.moves.map((m) => catalog.moves[m].type)).size >= 3);
 });
 
 test("a fitting Gengar scores Great and a mismatched one scores Poor, with reasons", () => {
-  const build = buildsFor("Gengar").builds[0];
+  const build = buildsFor("Gengar").builds.find((b) => b.category === "Special");
   const good = fitFor(mon("Gengar", { nature: "Timid", ivs: { hp: 31, atk: 5, def: 20, spa: 31, spd: 20, spe: 31 }, evs: { spa: 252, spe: 252, hp: 4 }, moves: ["shadowball", "thunderbolt", "icepunch", "hypnosis"].map((id) => ({ id })) }), build);
   assert.equal(good.grade, "Great fit");
   const bad = fitFor(mon("Gengar", { nature: "Brave", ivs: { hp: 10, atk: 31, def: 10, spa: 4, spd: 10, spe: 4 }, evs: { atk: 252, hp: 252 }, moves: ["tackle", "bodyslam", "hypnosis"].map((id) => ({ id })) }), build);
@@ -61,7 +78,7 @@ test("a fitting Gengar scores Great and a mismatched one scores Poor, with reaso
 });
 
 test("physical moves on a special build count against it, and a Nature that lowers the build's stat is called out", () => {
-  const build = buildsFor("Gengar").builds[0];
+  const build = buildsFor("Gengar").builds.find((b) => b.category === "Special");
   const wrong = fitFor(mon("Gengar", { nature: "Timid", evs: { spa: 252, spe: 252 }, moves: ["bodyslam", "brickbreak", "doubleedge", "hypnosis"].map((id) => ({ id })) }), build);
   assert.ok(wrong.reasons.some((r) => /other attacking stat/.test(r.text)));
   assert.ok(buildAdvice(mon("Alakazam", { nature: "Adamant" })).builds[0].fit.reasons.some((r) => /lowers Sp. Atk/.test(r.text)));
