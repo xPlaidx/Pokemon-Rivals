@@ -1,3 +1,7 @@
+## Version 1.4.38 (292) · Beta · November 26, 2026
+
+- A Pokémon’s details page now has PokémonDB and Serebii buttons under Builds that open its reference pages inside the app.
+
 ## Version 1.4.37 (290) · Beta · November 26, 2026
 
 - Builds on a Pokémon’s details page now show Smogon’s competitive sets for almost every Pokémon, labelled by tier.

@@ -1,5 +1,6 @@
 import FamilyCandy from "./FamilyCandy";
 import BuildAdvice from "./BuildAdvice";
+import DexLinks from "./DexLinks";
 import { MoveCategoryNote } from "./MoveCategory";
 import EggMark from "./EggMark";
 import MoveCardContent from "./MoveCardContent";
@@ -363,6 +364,7 @@ export function PokemonValues({
             </div>
           </details>
           <BuildAdvice pokemon={c} />
+          <DexLinks species={c.species} />
         </>
       )}
       {move &&

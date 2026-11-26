@@ -8,6 +8,7 @@ import MessageUI
 import CoreMotion
 import HealthKit
 import WidgetKit
+import SafariServices
 
 // Bundle-only native playback avoids WKWebView AudioContext suspension on device.
 final class RivalsAudio: NSObject, AVAudioPlayerDelegate {
@@ -654,6 +655,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
             }
             return
         }
+        if message.name == "rivalsBrowser" {
+            openReference(message.body as? String)
+            return
+        }
         if message.name == "rivalsWidgets" {
             widgets.save(message.body)
             return
@@ -664,6 +669,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         let intensity: CGFloat = level == "strong" ? 1.0 : level == "medium" ? 0.65 : 0.3
         feedback.impactOccurred(intensity: intensity)
         feedback.prepare()
+    }
+    // The Pokémon reference pages open in Safari's in-app browser. Only these two sites are accepted.
+    private func openReference(_ text: String?) {
+        guard let text, let url = URL(string: text), url.scheme == "https",
+              let host = url.host, ["pokemondb.net", "www.serebii.net"].contains(host) else { return }
+        DispatchQueue.main.async { [weak self] in
+            var top: UIViewController? = self?.window?.rootViewController
+            while let next = top?.presentedViewController { top = next }
+            if top is SFSafariViewController { return }
+            top?.present(SFSafariViewController(url: url), animated: true)
+        }
     }
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
         if message.name == "rivalsNotifications" {
@@ -765,6 +781,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsAppIcon")
         bridge.webView?.configuration.userContentController.add(self, name: "rivalsPet")
         bridge.webView?.configuration.userContentController.add(self, name: "rivalsWidgets")
+        bridge.webView?.configuration.userContentController.add(self, name: "rivalsBrowser")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsAudio")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsBackup")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsMail")

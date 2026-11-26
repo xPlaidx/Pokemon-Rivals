@@ -2,6 +2,9 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.38", items: [
+    "A Pokémon’s details page now has PokémonDB and Serebii buttons under Builds that open its reference pages inside the app."
+  ]},
   { version: "1.4.37", items: [
     "Builds on a Pokémon’s details page now show Smogon’s competitive sets for almost every Pokémon, labelled by tier.",
     "Builds now follow the physical and special move categories: where a move ended up on the weaker stat it is swapped out, and the card says which.",
