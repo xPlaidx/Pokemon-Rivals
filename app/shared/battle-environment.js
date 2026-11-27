@@ -43,8 +43,12 @@ export function battleEnvironment(encounter, p) {
             ? "rock"
             : "tall-grass";
   const johto = area?.region === "johto" ? johtoBiome(area, method) : null;
+  // Sinnoh: Platinum's own background for the place (water when surfing or fishing), lit by the player's clock.
+  const sinnoh = area?.region === "sinnoh" ? (water ? "water" : area.battleBg || "plain") : null;
+  const phase = () => battlePhase(localHour(Date.now(), p?.tzOffset));
   return {
     background: johto || biome,
+    ...(sinnoh ? { theme: "sinnoh", backdrop: `sinnoh/${sinnoh}-${phase()}` } : {}),
     ...(johto ? { theme: "johto", backdrop: `johto/${johto}-${battlePhase(localHour(Date.now(), p?.tzOffset))}` } : {}),
     location: area?.name || "Wild encounter",
     method,

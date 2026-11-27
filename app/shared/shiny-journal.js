@@ -1,10 +1,10 @@
 // Journal chains for the Shiny Dex. They appear once the first Shiny Charm is held (the Shiny Dex is unlocked),
 // pay research points (never converted to money) and balls, and finishing a regional Shiny Dex pays a Shiny Legendary Egg.
-import { SHINY_REGIONS, shinyCount, shinyDexIds, shinyDexUnlocked, shinyDexesDone } from "./shiny-dex.js";
+import { SHINY_REGIONS, MASTER_REGIONS, shinyCount, shinyDexIds, shinyDexUnlocked, shinyDexesDone } from "./shiny-dex.js";
 
-const NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn" };
-const ICON = { kanto: "Eevee", johto: "Togepi", hoenn: "Skitty" };
-const ids = { kanto: "snotes", johto: "jsnotes", hoenn: "hsnotes" };
+const NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn", sinnoh: "Sinnoh" };
+const ICON = { kanto: "Eevee", johto: "Togepi", hoenn: "Skitty", sinnoh: "Pachirisu" };
+const ids = { kanto: "snotes", johto: "jsnotes", hoenn: "hsnotes", sinnoh: "psnotes" };
 const reward = (i, last) =>
   last
     ? { ultra: 15, master: 1, tickets: 3, research: 800, shinyEggs: { tier: "legendary", n: 1 } }
@@ -44,6 +44,6 @@ export const SHINY_CHAINS = [
     blurb: "Complete every regional Shiny Dex.",
     species: "Mew",
     value: shinyDexesDone,
-    steps: [{ target: SHINY_REGIONS.length, text: "Complete all three Shiny Dexes.", rewards: { research: 3000, master: 2, tickets: 5 } }],
+    steps: [{ target: MASTER_REGIONS.length, text: "Complete the Kanto, Johto and Hoenn Shiny Dexes.", rewards: { research: 3000, master: 2, tickets: 5 } }],
   },
 ];

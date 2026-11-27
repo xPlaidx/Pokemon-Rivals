@@ -20,6 +20,8 @@ import { regionOpen } from "./region-content.js";
 import { JOHTO_CHAINS, JOHTO_RANK_STEPS, JOHTO_MONEY_CHAINS, noteJohtoCatch } from "./johto-journal.js";
 import regionalLegends from "./data/regional-legendaries.json" with { type: "json" };
 import hoennLegends from "./data/hoenn-legendaries.json" with {type:"json"};
+import sinnohLegends from "./data/sinnoh-legendaries.json" with { type: "json" };
+import { SINNOH_CHAINS, SINNOH_RANK_STEPS, SINNOH_MONEY_CHAINS } from "./sinnoh-journal.js";
 import { HOENN_CHAINS, HOENN_RANK_STEPS, HOENN_MONEY_CHAINS } from "./hoenn-journal.js";
 import { SHINY_CHAINS } from "./shiny-journal.js";
 import { LONG_CHAINS } from "./long-haul.js";
@@ -76,7 +78,7 @@ export const LEGENDARIES = [
     types: [],
   },
 ];
-export const legendaryQuestsFor = (p) => [...LEGENDARIES, ...hoennLegends.quests, ...regionalLegends.quests].filter(l => regionOpen(p, l.region));
+export const legendaryQuestsFor = (p) => [...LEGENDARIES, ...hoennLegends.quests, ...regionalLegends.quests, ...sinnohLegends.quests].filter(l => regionOpen(p, l.region));
 // Legendary clues: an investigation stays closed until enough clues have turned up on idle expeditions in its region.
 export const CLUE_ENCOUNTERS = 12; // how far an expedition must get to bring a clue home
 export const cluesNeeded = (l) => (l.eventOnly || l.level >= 70 || l.id === "mew" ? 5 : 3);
@@ -716,6 +718,7 @@ export const CHAINS = [
       { target: 50, text: "Reach Trainer Lv. 50.", rewards: { great: 15, research: 600, tickets: 3, ultra: 12, master: 1 } },
       ...JOHTO_RANK_STEPS,
       ...HOENN_RANK_STEPS,
+      ...SINNOH_RANK_STEPS,
     ],
   },
   {
@@ -788,12 +791,13 @@ export const CHAINS = [
   },
   ...JOHTO_CHAINS,
   ...HOENN_CHAINS,
+  ...SINNOH_CHAINS,
   ...SHINY_CHAINS,
   ...LONG_CHAINS,
 ];
 // Battle-themed goals pay Pokédollars; catching, Pokédex, exploring and idle ones pay Research Points.
 export const MONEY_GOALS = new Set(["defeat", "veteran", "campaign", "survey", "normalfoe", "level20", "level40"]);
-export const MONEY_CHAINS = new Set(["road", "circuit", ...JOHTO_MONEY_CHAINS, ...HOENN_MONEY_CHAINS]);
+export const MONEY_CHAINS = new Set(["road", "circuit", ...JOHTO_MONEY_CHAINS, ...HOENN_MONEY_CHAINS, ...SINNOH_MONEY_CHAINS]);
 // Chains: Gym Road and Trainer Circuit pay money; the big steps (250+ points) of every chain pay both.
 function chainPay(p, chain, rewards) {
   if (chain.keepResearch) return rewards; // the Shiny Dex chains always pay research points
@@ -1081,7 +1085,7 @@ export function permitStatus(p, id, now = Date.now()) {
   const def = legendaryQuestsFor(p).find(l=>l.id===id);
   if (!def) return "Open this investigation’s region first.";
   const need = def.minBadges || 0;
-  if (!p.simulated && def.requiresChampion && !(p.regionChampions?.includes(def.region) || p.trainerBattles?.rival?.done?.includes(`champion-${def.region}`))) return `Become ${def.region === "hoenn" ? "Hoenn" : def.region} Champion first.`;
+  if (!p.simulated && def.requiresChampion && !(p.regionChampions?.includes(def.region) || p.trainerBattles?.rival?.done?.includes(`champion-${def.region}`))) return `Become ${def.region[0].toUpperCase() + def.region.slice(1)} Champion first.`;
   if (!p.simulated && (def.requiredBadges || []).some(id => !(p.badges || []).includes(id))) return "Earn the Soul Badge to use Surf first.";
   if (!p.simulated && badgeCountIn(p, def.region || "kanto") < need)
     return `Earn ${need} ${def.region ? def.region[0].toUpperCase()+def.region.slice(1)+" " : ""}Gym badges before research can be completed.`;

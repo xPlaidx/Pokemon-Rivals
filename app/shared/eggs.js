@@ -348,7 +348,7 @@ function specialEggAfterHatch(p, egg, now) {
   state.specialHatchTarget = specialEggTarget();
 }
 
-export const LEGENDARY_EGG_SPECIES = ["Articuno","Zapdos","Moltres","Mewtwo","Mew","Raikou","Entei","Suicune","Lugia","Ho-Oh","Celebi","Regirock","Regice","Registeel","Latias","Latios","Kyogre","Groudon","Rayquaza","Jirachi","Deoxys"];
+export const LEGENDARY_EGG_SPECIES = ["Articuno","Zapdos","Moltres","Mewtwo","Mew","Raikou","Entei","Suicune","Lugia","Ho-Oh","Celebi","Regirock","Regice","Registeel","Latias","Latios","Kyogre","Groudon","Rayquaza","Jirachi","Deoxys","Uxie","Mesprit","Azelf","Dialga","Palkia","Heatran","Regigigas","Giratina","Cresselia","Phione","Manaphy","Darkrai","Shaymin","Arceus"];
 export const caughtLegendaryEggSpecies = p => LEGENDARY_EGG_SPECIES.filter(n => speciesAvailable(p,n) && (p.pokedex?.caught || []).includes(speciesData(n)?.id));
 const poolFor = (p,tier) => tier === "legendary" ? [...rewardEggSpecies(p,tier), ...caughtLegendaryEggSpecies(p)] : rewardEggSpecies(p,tier);
 

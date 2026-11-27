@@ -173,7 +173,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "city"
   },
   {
    "id": "sinnoh-route-201",
@@ -435,7 +436,8 @@
    "minLevel": 2,
    "maxLevel": 3,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-lake-verity",
@@ -690,7 +692,8 @@
    "minLevel": 2,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "forest"
   },
   {
    "id": "sinnoh-sandgem-town",
@@ -706,7 +709,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "city"
   },
   {
    "id": "sinnoh-route-202",
@@ -968,7 +972,8 @@
    "minLevel": 2,
    "maxLevel": 4,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-jubilife-city",
@@ -984,7 +989,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "city"
   },
   {
    "id": "sinnoh-route-203",
@@ -1402,7 +1408,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-oreburgh-gate",
@@ -1737,7 +1744,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "cave"
   },
   {
    "id": "sinnoh-oreburgh-city",
@@ -1753,7 +1761,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "city"
   },
   {
    "id": "sinnoh-oreburgh-mine",
@@ -1932,7 +1941,8 @@
    "minLevel": 4,
    "maxLevel": 9,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "cave"
   },
   {
    "id": "oreburgh-gym",
@@ -1948,7 +1958,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "indoors"
   },
   {
    "id": "sinnoh-route-204",
@@ -2761,7 +2772,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-ravaged-path",
@@ -3016,7 +3028,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "cave"
   },
   {
    "id": "sinnoh-floaroma-town",
@@ -3032,7 +3045,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "city"
   },
   {
    "id": "sinnoh-valley-windworks",
@@ -3287,7 +3301,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "indoors-2"
   },
   {
    "id": "sinnoh-route-205",
@@ -3937,7 +3952,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "indoors"
   },
   {
    "id": "sinnoh-eterna-forest",
@@ -4199,7 +4215,8 @@
    "minLevel": 10,
    "maxLevel": 14,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "forest"
   },
   {
    "id": "sinnoh-fuego-ironworks",
@@ -4536,7 +4553,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "indoors-2"
   },
   {
    "id": "sinnoh-eterna-city",
@@ -4710,7 +4728,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "city"
   },
   {
    "id": "eterna-gym",
@@ -4726,7 +4745,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "indoors"
   },
   {
    "id": "sinnoh-old-chateau",
@@ -5465,7 +5485,8 @@
    "minLevel": 14,
    "maxLevel": 17,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "indoors-3"
   },
   {
    "id": "sinnoh-route-206",
@@ -5727,7 +5748,8 @@
    "minLevel": 16,
    "maxLevel": 19,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-wayward-cave",
@@ -5906,7 +5928,8 @@
    "minLevel": 17,
    "maxLevel": 20,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "cave-3"
   },
   {
    "id": "sinnoh-route-207",
@@ -6168,7 +6191,8 @@
    "minLevel": 5,
    "maxLevel": 8,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "mountain"
   },
   {
    "id": "sinnoh-mt-coronet",
@@ -9644,7 +9668,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "cave-2"
   },
   {
    "id": "sinnoh-route-208",
@@ -9981,7 +10006,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "mountain"
   },
   {
    "id": "sinnoh-hearthome-city",
@@ -9997,7 +10023,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "city"
   },
   {
    "id": "hearthome-gym",
@@ -10013,7 +10040,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "indoors"
   },
   {
    "id": "sinnoh-route-209",
@@ -11160,7 +11188,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-solaceon-town",
@@ -11176,7 +11205,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "city"
   },
   {
    "id": "sinnoh-solaceon-ruins",
@@ -12635,7 +12665,8 @@
    "minLevel": 20,
    "maxLevel": 30,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "cave-2"
   },
   {
    "id": "sinnoh-route-210",
@@ -13296,7 +13327,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "indoors"
   },
   {
    "id": "sinnoh-route-215",
@@ -13558,7 +13590,8 @@
    "minLevel": 19,
    "maxLevel": 22,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "forest"
   },
   {
    "id": "sinnoh-veilstone-city",
@@ -13574,7 +13607,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "city"
   },
   {
    "id": "veilstone-gym",
@@ -13590,7 +13624,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "indoors"
   },
   {
    "id": "sinnoh-route-214",
@@ -13927,7 +13962,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "mountain"
   },
   {
    "id": "sinnoh-maniac-tunnel",
@@ -14026,7 +14062,8 @@
    "minLevel": 23,
    "maxLevel": 26,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "cave-2"
   },
   {
    "id": "sinnoh-ruin-maniac-cave",
@@ -14205,7 +14242,8 @@
    "minLevel": 21,
    "maxLevel": 25,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "cave-2"
   },
   {
    "id": "sinnoh-valor-lakefront",
@@ -14467,7 +14505,8 @@
    "minLevel": 25,
    "maxLevel": 28,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-route-213",
@@ -14804,7 +14843,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "water"
   },
   {
    "id": "sinnoh-pastoria-city",
@@ -14978,7 +15018,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "city"
   },
   {
    "id": "sinnoh-great-marsh",
@@ -16885,7 +16926,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "forest"
   },
   {
    "id": "pastoria-gym",
@@ -16901,7 +16943,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "indoors"
   },
   {
    "id": "sinnoh-route-212",
@@ -17551,7 +17594,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "indoors"
   },
   {
    "id": "sinnoh-trophy-garden",
@@ -17813,7 +17857,8 @@
    "minLevel": 21,
    "maxLevel": 24,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "forest"
   },
   {
    "id": "sinnoh-celestic-town",
@@ -17987,7 +18032,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "city"
   },
   {
    "id": "sinnoh-route-211",
@@ -18330,7 +18376,8 @@
    "minLevel": 13,
    "maxLevel": 30,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "mountain"
   },
   {
    "id": "sinnoh-route-218",
@@ -18667,7 +18714,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-canalave-city",
@@ -18841,7 +18889,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "city"
   },
   {
    "id": "sinnoh-iron-island",
@@ -19496,7 +19545,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "plain"
   },
   {
    "id": "canalave-gym",
@@ -19512,7 +19562,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "indoors"
   },
   {
    "id": "sinnoh-route-219",
@@ -19686,7 +19737,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-route-220",
@@ -19860,7 +19912,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "water"
   },
   {
    "id": "sinnoh-route-221",
@@ -20197,7 +20250,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-lake-valor",
@@ -20452,7 +20506,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "forest"
   },
   {
    "id": "sinnoh-route-216",
@@ -20633,7 +20688,8 @@
    "minLevel": 32,
    "maxLevel": 35,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "snow"
   },
   {
    "id": "sinnoh-route-217",
@@ -20814,7 +20870,8 @@
    "minLevel": 32,
    "maxLevel": 35,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "snow"
   },
   {
    "id": "sinnoh-acuity-lakefront",
@@ -20995,7 +21052,8 @@
    "minLevel": 32,
    "maxLevel": 35,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "snow"
   },
   {
    "id": "sinnoh-lake-acuity",
@@ -21332,7 +21390,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "snow"
   },
   {
    "id": "sinnoh-snowpoint-city",
@@ -21348,7 +21407,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "snow"
   },
   {
    "id": "snowpoint-gym",
@@ -21364,7 +21424,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "indoors"
   },
   {
    "id": "sinnoh-spear-pillar",
@@ -21380,7 +21441,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "mountain"
   },
   {
    "id": "sinnoh-route-222",
@@ -21717,7 +21779,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-sunyshore-city",
@@ -21891,7 +21954,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "city"
   },
   {
    "id": "sunyshore-gym",
@@ -21907,7 +21971,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "indoors"
   },
   {
    "id": "sinnoh-route-223",
@@ -22081,7 +22146,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "water"
   },
   {
    "id": "sinnoh-victory-road",
@@ -23380,7 +23446,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "cave-2"
   },
   {
    "id": "sinnoh-pokemon-league",
@@ -23554,7 +23621,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": false
+   "requiresChampion": false,
+   "battleBg": "city"
   },
   {
    "id": "sinnoh-fight-area",
@@ -23570,7 +23638,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": true
+   "requiresChampion": true,
+   "battleBg": "city"
   },
   {
    "id": "sinnoh-route-225",
@@ -23907,7 +23976,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": true
+   "requiresChampion": true,
+   "battleBg": "mountain"
   },
   {
    "id": "sinnoh-survival-area",
@@ -23923,7 +23993,8 @@
    "minLevel": null,
    "maxLevel": null,
    "requiredBadges": [],
-   "requiresChampion": true
+   "requiresChampion": true,
+   "battleBg": "mountain"
   },
   {
    "id": "sinnoh-route-226",
@@ -24260,7 +24331,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": true
+   "requiresChampion": true,
+   "battleBg": "mountain"
   },
   {
    "id": "sinnoh-route-227",
@@ -24597,7 +24669,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": true
+   "requiresChampion": true,
+   "battleBg": "mountain"
   },
   {
    "id": "sinnoh-stark-mountain",
@@ -24938,7 +25011,8 @@
    "minLevel": 51,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": true
+   "requiresChampion": true,
+   "battleBg": "mountain"
   },
   {
    "id": "sinnoh-route-228",
@@ -25275,7 +25349,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": true
+   "requiresChampion": true,
+   "battleBg": "mountain"
   },
   {
    "id": "sinnoh-route-229",
@@ -25693,7 +25768,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": true
+   "requiresChampion": true,
+   "battleBg": "forest"
   },
   {
    "id": "sinnoh-resort-area",
@@ -25867,7 +25943,8 @@
    "minLevel": 1,
    "maxLevel": 100,
    "requiredBadges": [],
-   "requiresChampion": true
+   "requiresChampion": true,
+   "battleBg": "city"
   },
   {
    "id": "sinnoh-route-230",
@@ -26204,7 +26281,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": true
+   "requiresChampion": true,
+   "battleBg": "water"
   },
   {
    "id": "sinnoh-sendoff-spring",
@@ -26541,7 +26619,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": true
+   "requiresChampion": true,
+   "battleBg": "forest"
   },
   {
    "id": "sinnoh-turnback-cave",
@@ -29962,7 +30041,8 @@
    "minLevel": 15,
    "maxLevel": 38,
    "requiredBadges": [],
-   "requiresChampion": true
+   "requiresChampion": true,
+   "battleBg": "cave-3"
   },
   {
    "id": "sinnoh-snowpoint-temple",
@@ -30461,7 +30541,8 @@
    "minLevel": 47,
    "maxLevel": 51,
    "requiredBadges": [],
-   "requiresChampion": true
+   "requiresChampion": true,
+   "battleBg": "cave-2"
   },
   {
    "id": "sinnoh-route-224",
@@ -30798,7 +30879,8 @@
    "minLevel": 3,
    "maxLevel": 55,
    "requiredBadges": [],
-   "requiresChampion": true
+   "requiresChampion": true,
+   "battleBg": "plain"
   }
  ]
 }
