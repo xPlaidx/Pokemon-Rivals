@@ -13,6 +13,8 @@ export const FOSSILS = [
   { id: "oldamber", name: "Old Amber", species: "Aerodactyl" },
   { id: "rootfossil", name: "Root Fossil", species: "Lileep" },
   { id: "clawfossil", name: "Claw Fossil", species: "Anorith" },
+  { id: "skullfossil", name: "Skull Fossil", species: "Cranidos" },
+  { id: "armorfossil", name: "Armor Fossil", species: "Shieldon" },
 ];
 export const FOSSIL_CHANCE_PERCENT = 1;
 export const FOSSIL_REVIVE_MS = 6 * 3600000;
@@ -26,6 +28,9 @@ const FOSSIL_AREAS = new Set([
   "hoenn-rusturf-tunnel", "hoenn-granite-cave", "hoenn-fiery-path", "hoenn-jagged-pass", "hoenn-meteor-falls", "hoenn-mt-pyre",
   "hoenn-shoal-cave", "hoenn-cave-of-origin", "hoenn-seafloor-cavern", "hoenn-sky-pillar", "hoenn-victory-road", "hoenn-artisan-cave",
   "hoenn-altering-cave",
+  "sinnoh-oreburgh-gate", "sinnoh-oreburgh-mine", "sinnoh-ravaged-path", "sinnoh-wayward-cave", "sinnoh-mt-coronet",
+  "sinnoh-solaceon-ruins", "sinnoh-maniac-tunnel", "sinnoh-ruin-maniac-cave", "sinnoh-iron-island", "sinnoh-victory-road",
+  "sinnoh-stark-mountain",
 ]);
 export const fossilArea = (areaId) => FOSSIL_AREAS.has(areaId);
 

@@ -168,6 +168,55 @@ def tables_for(folder):
     return out
 
 
+# ---- species Platinum hands out some other way ----------------------------------------------------------------------
+# Rivals adaptations: Platinum gets these from honey trees, the Great Marsh's dailies, a Friday visitor, an event, a
+# gift or a trade with Diamond and Pearl. Here each is a land encounter where Platinum (or D/P) puts it, with its weight
+# in percent; a third value limits it to one time of day.
+SPECIALS = {
+    "sinnoh-route-205": [("Combee", 8), ("Cherubi", 6), ("Burmy", 6)],  # honey trees
+    "sinnoh-eterna-forest": [("Burmy", 8), ("Combee", 4), ("Cherubi", 4), ("Munchlax", 1)],  # honey trees
+    "sinnoh-valley-windworks": [("Drifloon", 8), ("Combee", 5)],  # Drifloon: Fridays in Platinum
+    "sinnoh-route-209": [("Spiritomb", 1)],  # the Hallowed Tower
+    "sinnoh-iron-island": [("Riolu", 2)],  # Riley's egg
+    "sinnoh-great-marsh": [("Skorupi", 12), ("Carnivine", 6)],  # the daily lookout
+    "sinnoh-old-chateau": [("Rotom", 3, "night")],  # the television
+    "sinnoh-route-214": [("Stunky", 8)],  # Diamond
+    "sinnoh-route-222": [("Glameow", 8)],  # Pearl
+}
+TIMES = ["morning", "day", "night"]
+
+
+def add_specials(area, tables):
+    extra = SPECIALS.get(area)
+    if not extra:
+        return tables
+    if not any(t["method"] == "land" for t in tables):
+        raise SystemExit(f"{area} has no land table for its special species")
+    out = []
+    for t in tables:
+        if t["method"] != "land":
+            out.append(t)
+            continue
+        own = t["time"].split("+") if "time" in t else TIMES
+        groups = {}
+        for time in own:
+            groups.setdefault(tuple(e for e in extra if len(e) < 3 or e[2] == time), []).append(time)
+        for added, times in groups.items():
+            slots = [dict(s) for s in t["slots"]]
+            level = slots[0]["minLevel"]
+            owed = sum(e[1] for e in added)
+            for s in slots:  # the commonest slots make room
+                take = min(owed, s["weight"] - 1)
+                s["weight"] -= take
+                owed -= take
+            slots += [{"species": e[0], "minLevel": level, "maxLevel": level, "weight": e[1]} for e in added]
+            table = {k: v for k, v in t.items() if k not in ("slots", "time")}
+            if len(times) < 3:
+                table["time"] = "+".join(times)
+            out.append({**table, "slots": slots})
+    return out
+
+
 # ---- the picture ----------------------------------------------------------------------------------------------------
 W, H = 320, 192
 
@@ -202,7 +251,7 @@ def main():
     areas, gates, problems = [], {}, []
     out = os.path.join(root, "public", "emerald", "scenes")
     for order, p in enumerate(PLACES, 1):
-        tables = [t for folder in p["folders"] for t in tables_for(folder)]
+        tables = add_specials(p["id"], [t for folder in p["folders"] for t in tables_for(folder)])
         methods = sorted({t["method"] for t in tables}, key=["land", "surf", "old-rod", "good-rod", "super-rod"].index)
         levels = [v for t in tables for s in t["slots"] for v in (s["minLevel"], s["maxLevel"])]
         areas.append({"id": p["id"], "name": p["name"], "kind": p["kind"], "region": "sinnoh", "order": order, "badges": p["badges"], "art": p["art"],
