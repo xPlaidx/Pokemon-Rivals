@@ -1,3 +1,9 @@
+## Version 1.4.40 (295) · Beta · November 27, 2026
+
+- New iPhone widgets for your Home Screen and Lock Screen: Egg Incubators, Idle Expedition and your Partner Pokémon. They need iOS 17 or later.
+- To add one, touch and hold your Home Screen or Lock Screen, add a widget and search for Rivals.
+- Widgets show the game as it was when you last had the app open. Their countdowns keep running on their own.
+
 ## Version 1.4.39 (293) · Beta · November 26, 2026
 
 - Legendary clues: an idle expedition that gets through 12 encounters brings home a clue, and each legendary needs a few before its investigation opens. A new region brings its own legendaries and clues.

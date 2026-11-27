@@ -2,6 +2,11 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.4.40", items: [
+    "New iPhone widgets for your Home Screen and Lock Screen: Egg Incubators, Idle Expedition and your Partner Pokémon. They need iOS 17 or later.",
+    "To add one, touch and hold your Home Screen or Lock Screen, add a widget and search for Rivals.",
+    "Widgets show the game as it was when you last had the app open. Their countdowns keep running on their own."
+  ]},
   { version: "1.4.39", items: [
     "Legendary clues: an idle expedition that gets through 12 encounters brings home a clue, and each legendary needs a few before its investigation opens. A new region brings its own legendaries and clues.",
     "Species research on Pokédex entries: catch, hatch and defeat a family to climb five ranks and earn Pokédollars, Family Candy and research points.",
