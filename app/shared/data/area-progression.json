@@ -1167,6 +1167,350 @@
         "note": "Existing cartridge journey milestone retained; grouped-location story events remain a Rivals abstraction.",
         "requiresChampion": true
       }
+    },
+    "sinnoh": {
+      "sinnoh-twinleaf-town": {
+        "badges": 0,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-201": {
+        "badges": 0,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-lake-verity": {
+        "badges": 0,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-sandgem-town": {
+        "badges": 0,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-202": {
+        "badges": 0,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-jubilife-city": {
+        "badges": 0,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-203": {
+        "badges": 0,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-oreburgh-gate": {
+        "badges": 0,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-oreburgh-city": {
+        "badges": 0,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-oreburgh-mine": {
+        "badges": 0,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "oreburgh-gym": {
+        "badges": 0,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-204": {
+        "badges": 1,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-ravaged-path": {
+        "badges": 1,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-floaroma-town": {
+        "badges": 1,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-valley-windworks": {
+        "badges": 1,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-205": {
+        "badges": 1,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-eterna-forest": {
+        "badges": 1,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-fuego-ironworks": {
+        "badges": 1,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-eterna-city": {
+        "badges": 1,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "eterna-gym": {
+        "badges": 1,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-old-chateau": {
+        "badges": 2,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-206": {
+        "badges": 2,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-wayward-cave": {
+        "badges": 2,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-207": {
+        "badges": 2,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-mt-coronet": {
+        "badges": 2,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-208": {
+        "badges": 2,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-hearthome-city": {
+        "badges": 2,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "hearthome-gym": {
+        "badges": 2,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-209": {
+        "badges": 3,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-solaceon-town": {
+        "badges": 3,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-solaceon-ruins": {
+        "badges": 3,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-210": {
+        "badges": 3,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-215": {
+        "badges": 3,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-veilstone-city": {
+        "badges": 3,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "veilstone-gym": {
+        "badges": 3,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-214": {
+        "badges": 4,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-maniac-tunnel": {
+        "badges": 4,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-ruin-maniac-cave": {
+        "badges": 4,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-valor-lakefront": {
+        "badges": 4,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-213": {
+        "badges": 4,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-pastoria-city": {
+        "badges": 4,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-great-marsh": {
+        "badges": 4,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "pastoria-gym": {
+        "badges": 4,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-212": {
+        "badges": 5,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-trophy-garden": {
+        "badges": 5,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-celestic-town": {
+        "badges": 5,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-211": {
+        "badges": 5,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-218": {
+        "badges": 5,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-canalave-city": {
+        "badges": 5,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-iron-island": {
+        "badges": 5,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "canalave-gym": {
+        "badges": 5,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-219": {
+        "badges": 5,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-220": {
+        "badges": 5,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-221": {
+        "badges": 5,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-lake-valor": {
+        "badges": 6,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-216": {
+        "badges": 6,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-217": {
+        "badges": 6,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-acuity-lakefront": {
+        "badges": 6,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-lake-acuity": {
+        "badges": 6,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-snowpoint-city": {
+        "badges": 6,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "snowpoint-gym": {
+        "badges": 6,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-spear-pillar": {
+        "badges": 7,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-222": {
+        "badges": 7,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-sunyshore-city": {
+        "badges": 7,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sunyshore-gym": {
+        "badges": 7,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-223": {
+        "badges": 8,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-victory-road": {
+        "badges": 8,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-pokemon-league": {
+        "badges": 8,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-fight-area": {
+        "badges": 8,
+        "requiresChampion": true,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-225": {
+        "badges": 8,
+        "requiresChampion": true,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-survival-area": {
+        "badges": 8,
+        "requiresChampion": true,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-226": {
+        "badges": 8,
+        "requiresChampion": true,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-227": {
+        "badges": 8,
+        "requiresChampion": true,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-stark-mountain": {
+        "badges": 8,
+        "requiresChampion": true,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-228": {
+        "badges": 8,
+        "requiresChampion": true,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-229": {
+        "badges": 8,
+        "requiresChampion": true,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-resort-area": {
+        "badges": 8,
+        "requiresChampion": true,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-230": {
+        "badges": 8,
+        "requiresChampion": true,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-sendoff-spring": {
+        "badges": 8,
+        "requiresChampion": true,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-turnback-cave": {
+        "badges": 8,
+        "requiresChampion": true,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-snowpoint-temple": {
+        "badges": 8,
+        "requiresChampion": true,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-route-224": {
+        "badges": 8,
+        "requiresChampion": true,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      }
     }
   }
 }

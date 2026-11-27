@@ -29,7 +29,7 @@ def cells_of(name):
     return header, found
 
 
-def render(name, out):
+def draw(name):
     header, cells = cells_of(name)
     if not cells:
         raise SystemExit(f"{name}: not found in the map matrices")
@@ -43,6 +43,7 @@ def render(name, out):
     centre_x, centre_z = (width - CELL) / 2, (height - CELL) / 2
     canvas = Canvas(width, int(height * 0.766) + 160, centre_x, centre_z)
     models = {}
+    buildings = []
     for x, y, mapname in cells:
         data = read("mapmodels", "data", f"map_data_{int(mapname.split('_')[1]):03d}.bin")
         terrain, props, model, _ = struct.unpack_from("<4I", data, 0)
@@ -63,12 +64,22 @@ def render(name, out):
             textures = Textures(raw) if raw.find(b"TEX0") >= 0 else prop_textures
             at = ((sx or 1, 0, 0, place[0][3] + px), (0, sy or 1, 0, py), (0, 0, sz or 1, place[2][3] + pz))
             tris, _t = triangles(raw, textures, at)
+            if tris:
+                pts = [canvas.project(v[0]) for verts, _m in tris for v in verts]
+                xs_, ys_ = [q[0] for q in pts], [q[1] for q in pts]
+                buildings.append((min(xs_), min(ys_), max(xs_), max(ys_)))
             for verts, material in tris:
                 canvas.draw(verts, material, textures)
     image = canvas.image()
     box = image.getbbox()
-    image.crop(box).save(os.path.join(out, f"{name}.png"))
-    return image.crop(box).size, len(cells)
+    moved = [(x0 - box[0], y0 - box[1], x1 - box[0], y1 - box[1]) for x0, y0, x1, y1 in buildings]
+    return image.crop(box), moved, len(cells)
+
+
+def render(name, out):
+    image, _buildings, count = draw(name)
+    image.save(os.path.join(out, f"{name}.png"))
+    return image.size, count
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ import data from "./data/kanto.json" with { type: "json" };
 import registry from "./data/regions.json" with { type: "json" };
 import johtoAreas from "./data/johto-areas.json" with { type: "json" };
 import hoennAreas from "./data/hoenn-areas.json" with { type: "json" };
+import sinnohAreas from "./data/sinnoh-areas.json" with { type: "json" };
 import { regionOpen } from "./region-content.js";
 // Region cards remain locked until the player unlocks them; simulation can preview loaded regions.
 export const expeditionRegions = registry.regions;
@@ -31,7 +32,7 @@ export function foldLeafGreen(area) {
 // Authored in Kanto game order (see scripts/import-kanto.mjs); `order` is that order.
 export const kantoAreas = data.areas.map(foldLeafGreen).map(withAreaProgression).sort((a, b) => a.order - b.order);
 // Locations are loaded for shared lookups; player access is enforced by assertArea and assertApproach.
-const REGIONS = { kanto: kantoAreas, johto: johtoAreas.areas.map(withAreaProgression).sort((a, b) => a.order - b.order), hoenn: hoennAreas.areas.map(withAreaProgression).sort((a, b) => a.order - b.order) };
+const REGIONS = { kanto: kantoAreas, johto: johtoAreas.areas.map(withAreaProgression).sort((a, b) => a.order - b.order), hoenn: hoennAreas.areas.map(withAreaProgression).sort((a, b) => a.order - b.order), sinnoh: sinnohAreas.areas.map(withAreaProgression).sort((a, b) => a.order - b.order) };
 export const registerRegionAreas = (region, areas) => {
   REGIONS[region] = areas.map(withAreaProgression).sort((a, b) => a.order - b.order);
 };
@@ -103,6 +104,8 @@ export function assertArea(id, method, p) {
   if (p?.gymRun?.active) throw Error("Finish or leave your Gym run before exploring another location.");
   const area = areaFor(id);
   if (!area) throw Error("Unknown region or location.");
+  // Sinnoh is not in the region list yet (its card and unlock come with its story): closed unless opened.
+  if (area.region === "sinnoh" && !(p && regionOpen(p, "sinnoh"))) throw Error("Sinnoh is coming soon.");
   const region = expeditionRegions.find((r) => r.id === area.region);
   if (region && !region.available && !(p && regionOpen(p, area.region) && REGIONS[area.region]?.length))
     throw Error(`${region.name} is coming soon.`);

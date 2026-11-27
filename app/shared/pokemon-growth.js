@@ -151,7 +151,7 @@ export function gainExperience(
     if (p) adjustFriendship(c, "levelUp");
     learnAtLevel(c);
     const evolution =
-      allowEvolution && levelUpEvolution(c, localHour(Date.now(), p?.tzOffset), p);
+      allowEvolution && levelUpEvolution(c, localHour(Date.now(), p?.tzOffset), p, p?.encounter?.area || p?.expeditionLocation);
     if (evolution) evolvePokemon(p, c, evolution.target, evolutions, encounter);
   }
   if (c.level >= 100) c.xp = 0;
@@ -207,11 +207,14 @@ function battleStat(c, key) {
  */
 // An evolution that belongs to a region happens only for a player who has opened it.
 const evolutionOpen = (e, p) => !e.region || regionOpen(p, e.region);
-export function levelUpEvolution(c, hour = new Date().getHours(), p = null) {
+// Gen 4's three evolutions that need a place: level up while exploring there.
+export const EVOLUTION_PLACES = { moss_rock: "sinnoh-eterna-forest", ice_rock: "sinnoh-route-217", magnetic_field: "sinnoh-mt-coronet" };
+export function levelUpEvolution(c, hour = new Date().getHours(), p = null, place = null) {
   if (c.heldItem === "everstone") return undefined;
   const friendly = friendshipOf(c) >= FRIENDSHIP_EVOLUTION;
   return speciesData(c.species)?.evolutions.find((e) => {
     if (!evolutionLive(e) || !evolutionOpen(e, p)) return false;
+    if (EVOLUTION_PLACES[e.method]) return place === EVOLUTION_PLACES[e.method];
     const level = c.level >= Number(e.parameter);
     switch (e.method) {
       case "level":
@@ -239,7 +242,7 @@ export function levelUpEvolution(c, hour = new Date().getHours(), p = null) {
         return level && battleStat(c, "atk") < battleStat(c, "def");
       case "level_atk_eq_def":
         return level && battleStat(c, "atk") === battleStat(c, "def");
-      // Gen 4. Moss Rock, Ice Rock and magnetic field evolutions wait for Sinnoh's places.
+      // Gen 4 (the place-based ones are handled above).
       case "know_move":
         return (c.moveIds || []).includes(e.parameter);
       case "held_item_day":
