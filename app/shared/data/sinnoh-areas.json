@@ -3314,7 +3314,7 @@
    "maxLevel": 55,
    "requiredBadges": [],
    "requiresChampion": false,
-   "battleBg": "indoors-2"
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-route-205",
@@ -4037,7 +4037,7 @@
    "maxLevel": 55,
    "requiredBadges": [],
    "requiresChampion": false,
-   "battleBg": "indoors"
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-eterna-forest",
@@ -10796,7 +10796,7 @@
    "maxLevel": 21,
    "requiredBadges": [],
    "requiresChampion": false,
-   "battleBg": "indoors"
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-route-215",
@@ -15219,7 +15219,7 @@
    "maxLevel": 55,
    "requiredBadges": [],
    "requiresChampion": false,
-   "battleBg": "indoors"
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-trophy-garden",
@@ -16758,7 +16758,7 @@
    "maxLevel": 55,
    "requiredBadges": [],
    "requiresChampion": false,
-   "battleBg": "indoors-2"
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-route-218",
@@ -17963,7 +17963,7 @@
    "maxLevel": 55,
    "requiredBadges": [],
    "requiresChampion": false,
-   "battleBg": "plain"
+   "battleBg": "cave-3"
   },
   {
    "id": "canalave-gym",
@@ -22681,7 +22681,7 @@
    "maxLevel": 55,
    "requiredBadges": [],
    "requiresChampion": false,
-   "battleBg": "plain"
+   "battleBg": "cave-2"
   },
   {
    "id": "sinnoh-spear-pillar",

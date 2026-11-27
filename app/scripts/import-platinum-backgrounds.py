@@ -58,7 +58,11 @@ for area in data["areas"]:
     own = area["id"].replace("sinnoh-", "").replace("-", "_")
     if area["id"].endswith("-gym"):
         own = area["id"][:-4] + "_city_gym"
-    candidates = [own] + sorted(d for d in os.listdir(maps) if d.startswith(own + "_"))
+    # The maps the wild Pokémon come from say it best; houses and gates on the same route are indoors.
+    wild = [t["map"].replace("MAP_SINNOH_", "").lower() for t in area["tables"] if t["method"] == "land"]
+    skip = () if area["id"].endswith("-gym") else ("house", "gate", "pokecenter", "mart", "cabin", "room")
+    others = sorted(d for d in os.listdir(maps) if d.startswith(own + "_") and not any(w in d for w in skip))
+    candidates = wild + [own] + others
     chosen = "PLAIN"
     for folder in candidates:
         header = os.path.join(maps, folder, "header.json")
