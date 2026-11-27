@@ -160,3 +160,72 @@ test("every Gen 4 evolution can really happen", async () => {
     }
   assert.deepEqual(stuck, []);
 });
+
+test("every Sinnoh item can be bought or found, held into a battle, and every new TM and HM taught", async () => {
+  const { REGION_ITEMS } = await import("../shared/region-content.js");
+  const { ITEMS } = await import("../shared/items.js");
+  const { MART, canLearnTM } = await import("../shared/mart.js");
+  const { store, client } = opened();
+  const save = () => JSON.parse(store.getItem("rivals.simulated.v1"));
+  const problems = [];
+  let bought = 0, taught = 0;
+  for (const id of REGION_ITEMS.sinnoh) {
+    if (!ITEMS[id]) { problems.push(`${id}: no item`); continue; }
+    try {
+      if (MART[id]) { client.api("mart/buy", { item: id, quantity: 1 }); bought++; }
+      if (ITEMS[id].kind === "tm" || ITEMS[id].kind === "hm") {
+        const species = all.find((s) => canLearnTM(s.name, id));
+        assert.ok(species, "nothing can learn it");
+        const data = save();
+        data.player.items[id] = 1;
+        data.player.party.push({ id: `t-${id}`, species: species.name, level: 50, growthVersion: 1, xp: 0, moveIds: ["tackle"], ivs: {}, evs: {}, nature: "Hardy" });
+        store.setItem("rivals.simulated.v1", JSON.stringify(data));
+        client.api("items/teach", { id: `t-${id}`, item: id });
+        taught++;
+      }
+      if (ITEMS[id].kind === "held" || ITEMS[id].kind === "berry") {
+        const b = new Battle({ formatid: "gen4customgame", seed: [5, 6, 7, 8] });
+        const set = (name, item) => ({ name, species: name, level: 50, moves: ["tackle"], item, ability: "No Ability", ivs: {}, evs: {} });
+        b.setPlayer("p1", { name: "A", team: [set("Pikachu", id)] });
+        b.setPlayer("p2", { name: "B", team: [set("Eevee", "")] });
+        if (b.requestState === "teampreview") b.makeChoices("default", "default");
+        b.makeChoices("move 1", "move 1");
+        b.destroy();
+      }
+    } catch (e) {
+      problems.push(`${id}: ${e.message}`);
+    }
+  }
+  assert.deepEqual(problems.slice(0, 12), []);
+  assert.ok(taught >= 44 && bought > 60, `${bought} bought, ${taught} taught`);
+});
+
+test("Sinnoh research can be funded, fossils revived, incense babies bred and the Tower entered", async () => {
+  const { PROJECTS, donateResearch, projectReady } = await import("../shared/items.js");
+  const { startFossilRevival, collectFossilEgg, ensureFossils, FOSSIL_REVIVE_MS } = await import("../shared/fossils.js");
+  const { offspringSpecies } = await import("../shared/eggs.js");
+  const { GEN4_BABIES } = await import("../shared/gen4-species.js");
+  const p = {
+    regionsOpen: ["johto", "hoenn", "sinnoh"], research: 100000, simulated: true, party: [], items: {}, badges: [],
+    pokedex: { seen: [], caught: [] }, oak: { projects: {} },
+  };
+  for (const g of PROJECTS.filter((x) => x.region === "sinnoh")) {
+    for (let i = 0; i < 200 && !projectReady(p, g.id); i++) donateResearch(p, { id: g.id, amount: [250, 100, 50].find((n) => n <= g.cost - (p.oak.projects[g.id] || 0)) || 50 });
+    assert.ok(projectReady(p, g.id), g.id);
+  }
+  for (const [id, species] of [["skullfossil", "Cranidos"], ["armorfossil", "Shieldon"]]) {
+    ensureFossils(p).held.push(id);
+    startFossilRevival(p, id, 1000);
+    assert.equal(collectFossilEgg(p, 1000 + FOSSIL_REVIVE_MS).species, species);
+  }
+  for (const [adult, [incense, baby]] of Object.entries(GEN4_BABIES)) {
+    const x = { id: "a", species: adult, gender: "F", heldItem: incense }, y = { id: "b", species: "Ditto", gender: "N" };
+    assert.equal(offspringSpecies(x, y), baby, adult);
+  }
+  const { store, client } = opened();
+  const data = JSON.parse(store.getItem("rivals.simulated.v1"));
+  data.player.party.push(...["Garchomp", "Lucario", "Weavile"].map((species, i) => ({ id: `tw-${i}`, species, level: 50, growthVersion: 1, xp: 0, moveIds: ["tackle"], ivs: {}, evs: {}, nature: "Hardy" })));
+  store.setItem("rivals.simulated.v1", JSON.stringify(data));
+  const r = client.api("tower/start", { ids: ["tw-0", "tw-1", "tw-2"] });
+  assert.ok(r.battle && !r.battle.ended);
+});
