@@ -21,6 +21,7 @@ import { TMS, tmId, HMS, hmId, VITAMINS } from "./mart-data.js";
 import { WHIRLPOOL_ID, WHIRLPOOL_BADGE } from "./johto-hms.js";
 import { HOENN_PROJECTS, HOENN_PROJECT_BONUS } from "./hoenn-research.js";
 import { HOENN_HMS } from "./hoenn-hms.js";
+import { SINNOH_HMS } from "./sinnoh-hms.js";
 import { regionOpen, itemAvailable, itemUsable } from "./region-content.js";
 import { STAT_KEYS } from "./individuals.js";
 import { SPECIAL_BALLS } from "./balls.js";
@@ -475,6 +476,24 @@ export const ITEMS = {
     weight: 0,
     text: "Teaches Whirlpool (Water, Special, 15 power). Never used up. Earned with the Glacier Badge.",
   },
+  // Sinnoh's HMs (hidden until Sinnoh opens; sinnoh-hms.js).
+  ...Object.fromEntries(
+    SINNOH_HMS.map(({ id, number, move, badge, badgeName }) => {
+      const m = catalog.moves[move];
+      return [
+        id,
+        {
+          name: `HM${String(number).padStart(2, "0")} ${m.name}`,
+          kind: "hm",
+          move,
+          moveType: m.type,
+          badge,
+          weight: 0,
+          text: `Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Never used up. Earned with the ${badgeName}.`,
+        },
+      ];
+    }),
+  ),
   // Johto held items (hidden and unobtainable until Johto opens; see region-content.js).
   kingsrock: {
     name: "King's Rock",
@@ -731,7 +750,7 @@ export const ITEMS = {
       ];
     }),
   ),
-  // TMs 01-50 (Gen 3, as in FireRed). Each teaches its move once and is used up.
+  // TMs 01-50 (Gen 3, as in FireRed) and Platinum's 51-92. Each teaches its move once and is used up.
   ...Object.fromEntries(
     TMS.map(([n, move]) => {
       const m = catalog.moves[move];
@@ -1098,6 +1117,10 @@ export const PROJECTS = [
     text: "Fluffier pillows and softer blankets for the third Day Care pair. They get cozy faster: eggs are 50% likelier each hour (12.5% becomes 18.75%).",
   },
   ...HOENN_PROJECTS,
+  // Platinum's TMs, in three batches like the first fifty.
+  { id: "stm1", region: "sinnoh", name: "Sinnoh TM research I", cost: 2400, level: 40, dex: 200, icon: "tm51", text: "Platinum's utility TMs in the Poké Mart: Roost, False Swipe, Will-O-Wisp, Rock Polish, Thunder Wave and more." },
+  { id: "stm2", region: "sinnoh", name: "Sinnoh TM research II", cost: 3200, level: 46, dex: 230, requires: "stm1", icon: "tm53", text: "Platinum's attacking TMs: Energy Ball, Dragon Pulse, Dark Pulse, U-turn, X-Scissor and more." },
+  { id: "stm3", region: "sinnoh", name: "Sinnoh TM research III", cost: 4800, level: 52, dex: 260, requires: "stm2", icon: "tm92", text: "Platinum's strongest TMs: Focus Blast, Explosion, Giga Impact and Trick Room." },
 ];
 // The projects a player can see: Johto's only once Johto is open.
 export const projectsFor = (p) =>
@@ -1105,7 +1128,7 @@ export const projectsFor = (p) =>
 // Projects are shown in tracks, in the order they open.
 export const PROJECT_TRACKS = [
   {id:"hoenn",name:"Hoenn research",ids:HOENN_PROJECTS.map(g=>g.id)},
-  {id:"sinnoh",name:"Sinnoh research",ids:["sstones","sgear"]},
+  {id:"sinnoh",name:"Sinnoh research",ids:["sstones","sgear","stm1","stm2","stm3"]},
   {
     id: "supplies",
     name: "Supplies and balls",
@@ -1255,6 +1278,9 @@ export const PROJECT_BONUS = {
   tm1: { ultra: 3 },
   tm2: { ultra: 5, items: { rarecandy: 2 } },
   tm3: { ultra: 8, items: { rarecandy: 3 } },
+  stm1: { ultra: 5, items: { rarecandy: 1 } },
+  stm2: { ultra: 8, items: { rarecandy: 2 } },
+  stm3: { ultra: 10, items: { rarecandy: 3 } },
   vitamins: { ultra: 3, items: { protein: 1 } },
   jstones: { ultra: 3 },
   jitems: { ultra: 5, items: { rarecandy: 2 } },
@@ -1542,6 +1568,9 @@ export function grantRegionHMs(p) {
     give(WHIRLPOOL_ID);
   if (regionOpen(p, "hoenn"))
     for (const [id, badge] of HOENN_HMS)
+      if (p.simulated || (p.badges || []).includes(badge)) give(id);
+  if (regionOpen(p, "sinnoh"))
+    for (const { id, badge } of SINNOH_HMS)
       if (p.simulated || (p.badges || []).includes(badge)) give(id);
   return given;
 }

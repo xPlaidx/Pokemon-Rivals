@@ -30,6 +30,7 @@ import { ownedMoves } from "./pokemon-growth.js";
 import { adjustFriendship } from "./friendship.js";
 import { itemAvailable, regionChampion } from "./region-content.js";
 import { WHIRLPOOL_ID, canLearnWhirlpool } from "./johto-hms.js";
+import { SINNOH_HMS } from "./sinnoh-hms.js";
 
 export { MART, MART_SECTIONS };
 const day = gameDay;
@@ -185,6 +186,7 @@ export const TM_MOVES = Object.fromEntries([
   ...HMS.map(([n, move]) => [hmId(n), move]),
   [WHIRLPOOL_ID, "whirlpool"],
   ["hm08", "dive"],
+  ...SINNOH_HMS.map(({ id, move }) => [id, move]),
 ]);
 // Whether a species can learn a TM's move (Emerald's TM/HM compatibility, "machine" in the learnset data).
 export function canLearnTM(species, tm) {

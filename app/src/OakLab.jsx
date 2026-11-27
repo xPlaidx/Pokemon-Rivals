@@ -72,7 +72,7 @@ function timeLeft(ms) {
   return h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h left` : `${h}h left`;
 }
 function TMStock({project: g, player: p, named = false}) {
-  if (!/^tm[123]$/.test(g.id)) return null;
+  if (!/^s?tm[123]$/.test(g.id)) return null;
   return <details className="tm-research-stock"><summary>{named ? `${g.name}: stock and Trainer levels` : "TM stock and Trainer levels"}</summary><ul>{TMS.filter(t => t[3] === g.id).sort((a,b) => TM_LEVELS[tmId(a[0])] - TM_LEVELS[tmId(b[0])]).map(([n]) => <li key={n}><span>{ITEMS[tmId(n)].name}</span><strong>{projectReady(p,g.id) && (p.simulated || trainerLevel(p) >= TM_LEVELS[tmId(n)]) ? "Available · " : ""}Lv. {TM_LEVELS[tmId(n)]}</strong></li>)}</ul></details>;
 }
 // A project's picture: the incubator or the Day Care Lady where that is what it unlocks.
@@ -228,7 +228,7 @@ export default function OakLab({
   // A fossil to revive or collect keeps that section near the top; otherwise it waits below the projects.
   const fossilFirst = !!(p.fossils?.project || p.fossils?.held?.length);
   const fossils = <FossilRevival player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />;
-  const researchedTMs = visible.filter((g) => /^tm[123]$/.test(g.id) && projectReady(p, g.id));
+  const researchedTMs = visible.filter((g) => /^s?tm[123]$/.test(g.id) && projectReady(p, g.id));
   return (
     <SwipePage back={null} className="oak-lab">
         <>

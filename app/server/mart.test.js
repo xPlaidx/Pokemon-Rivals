@@ -105,8 +105,8 @@ test("selling pays half price; tickets, Master Balls and charms can't be sold", 
   assert.throws(() => sellItem(p, "potion", 1), /don't have that many/);
 });
 
-test("Emerald's 50 TMs, each sold and teachable to compatible Pokémon", () => {
-  assert.equal(TMS.length, 50);
+test("Emerald's 50 TMs and Platinum's 42, each sold and teachable to compatible Pokémon", () => {
+  assert.equal(TMS.length, 92);
   for (const [n, move] of TMS) {
     assert.ok(ITEMS[tmId(n)], `TM${n} is an item`);
     assert.equal(ITEMS[tmId(n)].move, move);
@@ -164,7 +164,7 @@ test("battle goals and Gym Road / Trainer Circuit pay ₽; big milestones pay bo
 });
 
 test("TMs open with Oak's research and then Trainer level, cheapest first in each batch", () => {
-  assert.equal(Object.keys(TM_LEVELS).length, 50);
+  assert.equal(Object.keys(TM_LEVELS).length, 92);
   assert.equal(TM_LEVELS.tm05, 12, "Roar (₽1,000) is the first of research I");
   assert.equal(TM_LEVELS.tm15, 39, "Hyper Beam (₽7,500) is the last of research III");
   const p = player({ money: 99999, pokedex: { caught: Array(30).fill("x"), seen: [] }, badges: ["a"] });

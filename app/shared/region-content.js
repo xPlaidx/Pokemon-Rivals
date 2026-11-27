@@ -17,7 +17,12 @@ export const openRegionsOf = (p) =>
 
 // Items that only exist for a region's players. Everything here also needs an entry in ITEMS (items.js).
 export const REGION_ITEMS = {
-  sinnoh: gen4Items.items.map((e) => e.id),
+  sinnoh: [
+    ...gen4Items.items.map((e) => e.id),
+    ...Array.from({ length: 42 }, (_, i) => `tm${i + 51}`), // Platinum's new machines
+    "hm_defog",
+    "hm_rockclimb",
+  ],
   hoenn: [
     "hm08",
     "beautytreat",

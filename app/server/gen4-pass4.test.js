@@ -1,3 +1,5 @@
+import { grantRegionHMs } from "../shared/items.js";
+import { canLearnTM } from "../shared/mart.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Dex } from "@pkmn/sim";
@@ -88,4 +90,15 @@ test("the Mart, Oak's Lab and builds show nothing of Gen 4 before Sinnoh", async
   for (const e of gen4Items.items) assert.ok(!shown.includes(`"${e.id}"`), e.id);
   assert.ok(!projectsFor(p).some((g) => g.region === "sinnoh"));
   assert.deepEqual(buildsFor("Magnemite").finals, ["Magneton"]);
+});
+
+test("Platinum's TMs and two HMs belong to Sinnoh and teach their moves", () => {
+  const closed = { regionsOpen: ["johto", "hoenn"], badges: ["relic", "icicle"], items: {} };
+  const open = { regionsOpen: ["johto", "hoenn", "sinnoh"], badges: ["relic", "icicle"], items: {} };
+  assert.ok(!itemAvailable(closed, "tm51") && itemAvailable(open, "tm92"));
+  assert.ok(!grantRegionHMs(closed).includes("hm_defog"));
+  assert.deepEqual(grantRegionHMs(open).filter((id) => id.startsWith("hm_")).sort(), ["hm_defog", "hm_rockclimb"].concat(open.items.hm_whirlpool ? ["hm_whirlpool"] : []).sort());
+  for (const [id, species] of [["tm51", "Staraptor"], ["tm89", "Staraptor"], ["hm_defog", "Staraptor"], ["hm_rockclimb", "Bibarel"], ["tm92", "Bronzong"]])
+    assert.ok(canLearnTM(species, id), `${species} ${id}`);
+  for (let n = 51; n <= 92; n++) assert.ok(ITEMS[`tm${n}`].move && MART[`tm${n}`].project.startsWith("stm"), `tm${n}`);
 });
