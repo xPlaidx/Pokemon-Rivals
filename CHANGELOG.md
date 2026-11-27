@@ -1,3 +1,11 @@
+## Version 1.5.2 (299) · Beta · November 27, 2026
+
+- Required rival battles now block the appropriate Gyms and League, with a button to visit the next rival.
+- Battle Tower battles show the floor and Battle Points in the header.
+- New eggs are marked until viewed, and beaten trainers move to the bottom of location lists.
+- Search the Bag, see owned quantities in the Poké Mart, and confirm item use in a popup.
+- Favorites use paginated Collection boxes, the tab bar stays full size, and fainted Pokémon cannot join idle expeditions.
+
 ## Version 1.5.1 (297 Beta, 298 Main) · November 27, 2026
 
 - Builds on Pokémon details now use Smogon’s Gen 4 sets. Before Sinnoh opens they only name items and evolutions you can already get.

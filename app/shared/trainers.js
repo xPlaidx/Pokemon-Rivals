@@ -247,6 +247,39 @@ export function endGymRun(p, outcome, now = Date.now()) {
   p.gymRun = { ...p.gymRun, active: false, outcome, endedAt: now };
   releaseConditionHold(p, now);
 }
+// Story battles that block the next Gym on the region's route. The existing
+// ordered rival ladder identifies any earlier fight that must be cleared first.
+const GYM_RIVAL_MILESTONES = {
+  "vermilion-gym": "rival-3",
+  "violet-gym": "rival-johto-1",
+  "ecruteak-gym": "rival-johto-3",
+  "rustboro-gym": "rival-hoenn-1",
+  "mauville-gym": "rival-hoenn-3",
+  "fortree-gym": "rival-hoenn-4",
+  "oreburgh-gym": "rival-sinnoh-2",
+  "veilstone-gym": "rival-sinnoh-3",
+  "pastoria-gym": "rival-sinnoh-4",
+  "canalave-gym": "rival-sinnoh-5",
+};
+export function requiredRivalForGym(p, gymId) {
+  const gym = trainerDef(gymId), targetId = GYM_RIVAL_MILESTONES[gymId];
+  if (!gym || !targetId || p?.simulated) return null;
+  const gyms = gymLeadersOf(regionOf(gym)), index = gyms.findIndex(g => g.id === gymId);
+  // An already-earned badge, or a later badge, proves the player passed this
+  // milestone before the rule existed. Never revoke progress on old saves.
+  if (gyms.slice(index).some(g => (p.badges || []).includes(g.badge))) return null;
+  const steps = rivalStepsOf(regionOf(gym)), target = steps.findIndex(r => r.id === targetId);
+  if (target < 0) return null;
+  const done = readTrainerBattles(p).rival.done;
+  const rival = steps.slice(0, target + 1).find(r => r.kind === "rival" && !done.includes(r.id));
+  return rival ? { id: rival.id, area: rival.area, name: displayName(rival, p), location: areaFor(rival.area)?.name || rival.area } : null;
+}
+export function requiredRivalForLeague(p, region) {
+  if (leagueDone(p, region)) return null;
+  const done = readTrainerBattles(p).rival.done;
+  const rival = preLeague(rivalStepsOf(region)).find(r => !done.includes(r.id));
+  return rival ? { id: rival.id, area: rival.area, name: displayName(rival, p), location: areaFor(rival.area)?.name || rival.area } : null;
+}
 function gymGate(p, leader, now) {
   if (p.leagueRun?.active) return "Finish or end your League run first.";
   if (p.simulated) return homeTeamSize(p) < MIN_BOSS_TEAM ? `Bring at least ${MIN_BOSS_TEAM} Pokémon in your active team.` : null;
@@ -257,6 +290,8 @@ function gymGate(p, leader, now) {
   const row = readTrainerBattles(p).trainers?.[leader.id];
   if (row?.lastWin && row.lastWin + REMATCH_COOLDOWN_MS > now) return "This Gym needs more time before another run.";
   if (homeTeamSize(p) < MIN_BOSS_TEAM) return `Bring at least ${MIN_BOSS_TEAM} Pokémon in your active team.`;
+  const rival = requiredRivalForGym(p, leader.id);
+  if (rival) return `Defeat ${rival.name} at ${rival.location} first.`;
   if (earned && !(p.tickets > 0)) return "Rematches cost 1 Expedition ticket.";
   return null;
 }

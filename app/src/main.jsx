@@ -3645,7 +3645,9 @@ function App() {
                 <RegionSprites style={battleArt}>
                   <SectionHeading
                     title={
-                      friendBattle || battle?.kind === "simulated-friend"
+                      battle?.tower || activeBattle?.tower
+                        ? "Battle Tower"
+                        : friendBattle || battle?.kind === "simulated-friend"
                         ? "Friend battle"
                         : battle?.kind === "trainer"
                           ? "Trainer battle"
@@ -3664,6 +3666,7 @@ function App() {
                     }
                   >
                     <div className="battle-heading-actions">
+                      {(battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`Battle Tower floor ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}, ${p.tower?.bp || 0} Battle Points`}>Floor {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)} · {p.tower?.bp || 0} BP</span>}
                       {battle?.kind === "wild" && !friendBattle && p.huntTarget && chainCountFor(p) > 0 && <span className="battle-chain-pill" aria-label={`Shiny chain ${chainCountFor(p)}`} title={`${speciesLabel(p.huntTarget)} chain`}><ChainMark /><span>{chainCountFor(p).toLocaleString()}</span></span>}
                       {activeBattle && !activeBattle.ended && !activeBattle.waiting && !battleResult && !growth?.capture && renderBattleShortcuts(true)}
                     {battle?.kind === "wild" && !friendBattle && (

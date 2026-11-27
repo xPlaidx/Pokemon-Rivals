@@ -437,6 +437,15 @@ test("an idle team that is all out of energy cannot head out, and a League run b
   assert.throws(() => startIdle(p, { region: "forest", balls: 5 }, 200, "x", 1, engine.dex), /League run/);
 });
 
+test("a mixed expedition party cannot include a fainted Pokémon", () => {
+  const p = player(30);
+  const fainted = { ...p.party[0], id: "fainted-boxed", cond: { hp: 0, maxhp: 50, pp: {}, at: 100 } };
+  p.party.push(fainted);
+  assert.throws(() => startIdle(p, { region: "forest", balls: 1, team: [p.party[0].id, fainted.id] }, 200, "mixed", 1, engine.dex), /Fainted Pokémon cannot go/);
+  assert.equal(p.tickets, 7);
+  assert.equal(p.balls, 20);
+});
+
 test("simulated idle teams still start at full strength", () => {
   const p = player(30);
   p.simulated = true;

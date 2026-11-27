@@ -14016,3 +14016,18 @@ html body .oak-lab .lab-project .lab-hide { justify-self: end; align-self: flex-
 .mechanics-list li { display: grid; gap: 1px; }
 .mechanics-list span { font-size: 0.86rem; color: var(--muted); }
 .mechanics-fold .gen4-list li { background: none; padding-inline: 0; }
+
+/* Bag item search and Tower battle progress. */
+.bag-filters .bag-search-toggle { flex:none; width:44px; height:44px; padding:0; display:grid; place-items:center; margin-inline-start:auto; }
+.bag-filters .bag-search-input { flex:1; min-width:0; height:44px; box-sizing:border-box; }
+.battle-tower-progress { white-space:nowrap; font-size:.75rem; padding:6px 9px; border:1px solid var(--line); border-radius:999px; background:var(--well); }
+
+.egg-square { position:relative; }
+.egg-square .egg-new-tag { position:absolute; top:4px; right:4px; border-radius:999px; padding:2px 6px; background:#439b60; color:white; font-size:.65rem; font-weight:700; }
+
+.incubator-slot { position:relative; }
+.incubator-slot .egg-new-tag { position:absolute; top:4px; right:4px; border-radius:999px; padding:2px 6px; background:#439b60; color:white; font-size:.65rem; font-weight:700; }
+
+.item-confirm-popup { width:min(100%, 520px); max-height:85dvh; overflow-y:auto; }
+.item-confirm-popup .subpage-heading { display:flex; justify-content:space-between; align-items:center; }
+.item-confirm-popup .subpage-heading h2 { display:flex; align-items:center; gap:8px; margin:0; }

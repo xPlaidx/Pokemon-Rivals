@@ -2,7 +2,6 @@ import { haptic } from "./haptics";
 import { sound } from "./polish";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "./art";
-import { tabScrollStep } from "./tab-scroll";
 
 export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, live = {}, onLongPress = {} }) {
   const longPressed = useRef(false);
@@ -11,36 +10,6 @@ export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, 
   const gesture = useRef(null);
   const spring = useRef({ x: null, velocity: 0, frame: 0 });
   const [preview, setPreview] = useState(null);
-  // Like Instagram: the bar shrinks while you scroll down and grows back as soon as you scroll up
-  // (or reach the top, or change tab).
-  const [compact, setCompact] = useState(false);
-  const scroll = useRef({ last: 0, travel: 0, compact: false, quietUntil: 0 });
-  useEffect(() => {
-    scroll.current.last = Math.max(0, window.scrollY);
-    const onScroll = () => {
-      const st = scroll.current;
-      // Right after a tab change the page restores its old scroll position: that jump isn't the player
-      // scrolling, so the bar stays full size and the new position becomes the starting point.
-      if (performance.now() < st.quietUntil) {
-        st.last = Math.max(0, window.scrollY);
-        st.travel = 0;
-        return;
-      }
-      scroll.current = { ...tabScrollStep(st, window.scrollY, document.documentElement.scrollHeight - window.innerHeight), quietUntil: st.quietUntil };
-      setCompact(scroll.current.compact);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("rivals:swipe-back", restoreSize);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("rivals:swipe-back", restoreSize);
-    };
-  }, []);
-  function restoreSize() {
-    scroll.current = { last: Math.max(0, window.scrollY), travel: 0, compact: false, quietUntil: performance.now() + 700 };
-    setCompact(false);
-  }
-  useLayoutEffect(restoreSize, [active, screen]);
   useLayoutEffect(() => {
     const state = spring.current;
     // `snap`: the bar itself is resizing (scroll shrink), so the highlight follows it exactly.
@@ -99,7 +68,6 @@ export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, 
     <nav
       ref={nav}
       className="bottom-nav"
-      data-compact={compact || undefined}
       aria-label="Main navigation"
       onPointerDown={(e) => {
         if (!e.isPrimary || e.button !== 0) return;

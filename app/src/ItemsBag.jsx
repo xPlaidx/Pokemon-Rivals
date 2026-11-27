@@ -73,6 +73,8 @@ export default function ItemsBag({
   // Opened from the battle/explore screen, only the active team can be picked; otherwise any Pokémon you own.
   const recipients = p.party.filter((c) => (!teamOnly || (p.teamIds || []).includes(c.id)));
   const { isNewItem, itemsRef } = useItemNewness(p);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [search, setSearch] = useState("");
   const [choosing, setChoosing] = useState(false);
   const [evStat, setEVStat] = useState("");
   const [healMove, setHealMove] = useState("");
@@ -131,6 +133,7 @@ export default function ItemsBag({
       )
       .map(([id, i]) => ({ id, name: i.name, kind: i.kind, item: i })),
   ]
+    .filter((r) => r.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
     .map((r) => ({
       ...r,
       top: Number.isFinite(favoriteRank(favorites, r.id)),
@@ -414,10 +417,12 @@ export default function ItemsBag({
     back={() => setAction(null)}
     onGive={id => { setTarget(id); setQuantity(1); setCapAlert(false); setChoosing(false); window.scrollTo(0, 0); }}
   />;
-  if (action) return <SwipePage back={() => recipient ? setAction(null) : setChoosing(true)} className="items-bag item-use-page">
-    <header className="subpage-heading"><BackButton label={recipient ? "Back to Bag" : "Back to Collection"} onClick={() => recipient ? setAction(null) : setChoosing(true)} /><h1 className="page-title"><ItemIcon id={action} size={28} />{ITEMS[action].name}</h1></header>
-    {fullPanel}
-  </SwipePage>;
+  if (action) return <div className="modal-backdrop item-confirm-backdrop" onClick={(e) => { if (e.target === e.currentTarget) recipient ? setAction(null) : setChoosing(true); }}>
+    <section className="panel modal item-confirm-popup" role="dialog" aria-modal="true" aria-label={`Use ${ITEMS[action].name}`}>
+      <header className="subpage-heading"><h2><ItemIcon id={action} size={28} /> {ITEMS[action].name}</h2><button type="button" className="icon-button" aria-label="Close item confirmation" onClick={() => recipient ? setAction(null) : setChoosing(true)}><Icon name="close" /></button></header>
+      {fullPanel}
+    </section>
+  </div>;
   return (
     <SwipePage
       back={action ? () => setAction(null) : back}
@@ -479,7 +484,7 @@ export default function ItemsBag({
         </section>
       )}
       <div className="bag-filters">
-        <AppSelect
+        {!searchOpen && <><AppSelect
           label="Sort by"
           hideLabel
           value={sort}
@@ -514,10 +519,12 @@ export default function ItemsBag({
               {category === "All" ? "All items" : category}
             </option>
           ))}
-        </AppSelect>
+        </AppSelect></>}
+        {searchOpen && <input className="bag-search-input" aria-label="Search Bag items" placeholder="Search items" value={search} onChange={(e) => setSearch(e.target.value)} autoFocus />}
+        <button type="button" className="btn secondary bag-search-toggle" aria-label={searchOpen ? "Close item search" : "Search items"} aria-expanded={searchOpen} onClick={() => { setSearchOpen(!searchOpen); if (searchOpen) setSearch(""); }}><Icon name={searchOpen ? "back" : "search"} size={20} /></button>
       </div>
       <div className="inventory-list" ref={itemsRef}>
-        {rows.length === 0 && <p className="muted">Nothing here yet.</p>}
+        {rows.length === 0 && <p className="muted">{search.trim() ? "No items match your search." : "Nothing here yet."}</p>}
         {rows.map((row, rowIndex) => {
           if (row.ball)
             return (

@@ -302,6 +302,7 @@ export default function PokeMart({
                     {it.name} {isNewItem(it.id) && <NewItemBadge />}
                     {it.limit && <span className="mart-limit"> {it.limit}</span>}
                   </strong>
+                  <small className="mart-owned">Owned: {it.id === "ticket" ? (p.tickets || 0) : ownedCount(p, it.id)}</small>
                   <span className={`mart-price${poor ? " is-short" : ""}`}>
                     {formatMoney(it.price)}
                   </span>

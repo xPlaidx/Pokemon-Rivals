@@ -24,7 +24,7 @@ import {
   areaFor,
 } from "../shared/expeditions.js";
 import { giftsAt } from "../shared/gifts.js";
-import { trainerList, gymAt, leagueInfo } from "../shared/trainers.js";
+import { trainerList, gymAt, leagueInfo, requiredRivalForGym, requiredRivalForLeague } from "../shared/trainers.js";
 import { awayIds } from "../shared/condition.js";
 import { regionBadges, championBeaten, regionReady, overCapMembers, levelCapIn } from "../shared/region-progress.js";
 import { speciesData, speciesLabel } from "../shared/game-data.js";
@@ -173,7 +173,7 @@ function ScaledNote({ player, region }) {
   );
 }
 // Trainers (and the rival) found at a location; battles are manual.
-function LeagueRun({ player, blocked, onLeague, region }) {
+function LeagueRun({ player, blocked, onLeague, region, onRivalLocation }) {
   const info = leagueInfo(player, region);
   if (info.done) return null;
   return (
@@ -208,6 +208,7 @@ function LeagueRun({ player, blocked, onLeague, region }) {
             </p>
           )}
           {info.blocked && <p className="muted">{info.blocked}</p>}
+          {requiredRivalForLeague(player, region) && <button type="button" className="btn secondary" disabled={blocked} onClick={() => onRivalLocation(requiredRivalForLeague(player, region).area)}>Visit {requiredRivalForLeague(player, region).location}</button>}
           <button
             className="btn primary"
             disabled={blocked || !!info.blocked}
@@ -220,9 +221,12 @@ function LeagueRun({ player, blocked, onLeague, region }) {
     </section>
   );
 }
-function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, onBag }) {
+function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, onBag, onRivalLocation }) {
   const now = Date.now(),
-    list = trainerList(player, area.id, now).filter((t) => t.state !== "done" || t.kind === "gymtrainer");
+    list = trainerList(player, area.id, now).map((t, index) => ({ t, index })).sort((a, b) => {
+      const rank = (t) => t.kind === "gymtrainer" || t.kind === "gym" ? 0 : (t.wins > 0 || t.state === "done" || t.state === "cooldown") ? 1 : 0;
+      return rank(a.t) - rank(b.t) || a.index - b.index;
+    }).map(({ t }) => t);
   const isGym = list.some((t) => t.kind === "gym" || t.kind === "gymtrainer"),
     gymTip = useTip("gym", { ready: isGym, covers: ["trainers"] }),
     trainerTip = useTip("trainers", { ready: !isGym && list.length > 0, covers: [] });
@@ -256,8 +260,12 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, o
         ]}
       />
       {(/(^|-)pokemon-league$/.test(area.id)) && onLeague && (
-        <LeagueRun player={player} blocked={blocked} onLeague={onLeague} region={area.region} />
+        <LeagueRun player={player} blocked={blocked} onLeague={onLeague} region={area.region} onRivalLocation={onRivalLocation} />
       )}
+      {isGym && requiredRivalForGym(player, gymAt(area.id)?.id) && (() => {
+        const rival = requiredRivalForGym(player, gymAt(area.id)?.id);
+        return <p className="gym-rival-required">Defeat {rival.name} first. <button type="button" className="btn secondary" disabled={blocked} onClick={() => onRivalLocation(rival.area)}>Visit {rival.location}</button></p>;
+      })()}
       {isGym && (
         <section className="panel gym-run-status" aria-label="Gym run">
           <strong>{player.gymRun?.active && player.gymRun.area === area.id
@@ -834,6 +842,7 @@ export default function ExpeditionRegions({
           onTrainer={onTrainer}
           onLeague={onLeague}
           onBag={onBag}
+          onRivalLocation={(id) => { setRegion(areaFor(id)?.region || area.region); setSelected(id); }}
         />
         )}
         {areaUnlocked(player, area) && (

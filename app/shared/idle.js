@@ -201,14 +201,16 @@ export function startIdle(
     throw Error("Finish or end your League run before starting an idle expedition.");
   // The team heads out with the HP, PP and status it has right now.
   let start = null;
-  if (dex && !p.simulated) {
-    start = {};
-    for (const c of team) {
-      const st = conditionNow(c, now, dex);
-      start[c.id] = { hp: st.hp, maxhp: st.maxhp, status: st.status || "", pp: { ...st.pp } };
-    }
-    if (!team.some((c) => start[c.id].hp > 0))
+  if (dex) {
+    const states = Object.fromEntries(team.map((c) => [c.id, conditionNow(c, now, dex)]));
+    if (team.every((c) => states[c.id].hp <= 0))
       throw Error("Your party is fainted! Heal up before exploring");
+    if (team.some((c) => states[c.id].hp <= 0))
+      throw Error("Fainted Pokémon cannot go on an idle expedition. Heal them first.");
+    if (!p.simulated) start = Object.fromEntries(team.map((c) => {
+      const st = states[c.id];
+      return [c.id, { hp: st.hp, maxhp: st.maxhp, status: st.status || "", pp: { ...st.pp } }];
+    }));
   }
   ensureItems(p);
   delete p.idleHealPending;

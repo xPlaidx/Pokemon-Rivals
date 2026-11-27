@@ -2,6 +2,7 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.5.2", items: ["Required rival battles now block the appropriate Gyms and League, with a button to visit the next rival.", "Battle Tower battles show the floor and Battle Points in the header.", "New eggs are marked until viewed, and beaten trainers move to the bottom of location lists.", "Search the Bag, see owned quantities in the Poké Mart, and confirm item use in a popup.", "Favorites use paginated Collection boxes, the tab bar stays full size, and fainted Pokémon cannot join idle expeditions."] },
   { version: "1.5.1", items: [
     "Builds on Pokémon details now use Smogon’s Gen 4 sets. Before Sinnoh opens they only name items and evolutions you can already get.",
     "New Mechanics section under Settings, Appearance: abilities that act differently in Gen 4, species with different abilities and moves with new numbers.",

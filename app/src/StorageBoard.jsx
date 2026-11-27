@@ -49,10 +49,11 @@ export default function StorageBoard({
   // Species sorting is a view only: boxed Pokémon A to Z in pages of BOX_SIZE. The saved layout (slots) is untouched, so Default
   // brings back your own arrangement. Releasing from a sorted view closes the gaps there (see releasePokemon).
   const listMode = isListSort(filters.sort);
-  const bySpecies = listMode;
+  const pagedFavorites = filters.favorites;
+  const bySpecies = listMode || pagedFavorites;
   const boxed = slots.map(pokemon).filter(Boolean);
-  const sortedBoxed = listMode ? sortedList(boxed, filters.sort) : [];
-  const listLabel = { shiny: "Shiny", eggs: "From eggs", ivs: "Best IVs" }[filters.sort] || "A-Z";
+  const sortedBoxed = pagedFavorites ? (listMode ? sortedList(boxed, filters.sort) : boxed).filter(filters.matches) : listMode ? sortedList(boxed, filters.sort) : [];
+  const listLabel = pagedFavorites ? "Favorites" : { shiny: "Shiny", eggs: "From eggs", ivs: "Best IVs" }[filters.sort] || "A-Z";
   const boxCount = bySpecies
       ? Math.max(1, Math.ceil(sortedBoxed.length / BOX_SIZE))
       : Math.ceil(slots.length / BOX_SIZE),
@@ -60,7 +61,7 @@ export default function StorageBoard({
   const chosen = pokemon(selected);
   const away = awayIds(p);
   const visibleSlots = bySpecies
-    ? filters.active
+    ? filters.active && !pagedFavorites
       ? sortedBoxed.filter((c) => filters.matches(c)).map((c) => ({ id: c.id, index: slots.indexOf(c.id) }))
       : Array.from({ length: BOX_SIZE }, (_, i) => {
           const c = sortedBoxed[currentBox * BOX_SIZE + i];
@@ -277,7 +278,7 @@ export default function StorageBoard({
         data-storage-zone={filters.active ? undefined : "box"}
         aria-label="Box drop area"
       >
-        {filters.active ? (
+        {filters.active && !pagedFavorites ? (
           <p className="collection-result-count" role="status">
             {visibleSlots.length} boxed Pokémon
           </p>

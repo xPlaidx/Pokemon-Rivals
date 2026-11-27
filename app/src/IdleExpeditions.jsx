@@ -1,3 +1,4 @@
+import { conditionLater } from "../shared/condition.js";
 import { PokemonValues } from "./pokemon-values";
 import { IDLE_ENCOUNTERS } from "../shared/idle.js";
 import { SwipePage } from "./ui";
@@ -433,6 +434,7 @@ export default function IdleExpeditions({
                     source={source}
                     selected={sent}
                     favored={bonus.favored}
+                    canPick={(c) => sent.includes(c.id) || (conditionLater(c.condition, Date.now())?.hp ?? 1) > 0}
                     busy={busy}
                     onToggle={(id) => setSent(now => now.includes(id) ? now.filter(x => x !== id) : now.length >= IDLE_PARTY_MAX ? now : [...now, id])}
                   />

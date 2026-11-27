@@ -205,7 +205,7 @@ export function EggParent({ egg, size = 34 }) {
   );
 }
 // A waiting egg: a square card. Tapping it opens a popup with Incubate and Sell.
-function WaitingCard({ egg, busy, onOpen, drag, dragging, over }) {
+function WaitingCard({ egg, busy, onOpen, drag, dragging, over, isNew }) {
   const now = useNow();
   const pct = Math.round(eggStatus(egg, now).progress * 100);
   return (
@@ -220,8 +220,9 @@ function WaitingCard({ egg, busy, onOpen, drag, dragging, over }) {
       disabled={busy}
       onClick={() => onOpen(egg)}
       onPointerDown={drag}
-      aria-label={`${eggLabel(egg)} egg, ${pct}% hatched`}
+      aria-label={`${eggLabel(egg)} egg, ${pct}% hatched${isNew ? ", new" : ""}`}
     >
+      {isNew && <span className="egg-new-tag">New</span>}
       <EggArt tier={visualTier(egg)} size={40} />
       <EggParent egg={egg} />
       <span className="egg-square-info">
@@ -431,6 +432,11 @@ function SwipeSheet({ onClose, className, children, ...props }) {
 }
 export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReorder, onSwap }) {
   const now = useNow(15000);
+  const seenKey = `rivals.eggsSeen.v1:${p?.guest ? "guest" : "account"}:${p?.trainerId || p?.name || "trainer"}`;
+  const readSeenEggs = () => { try { const ids = JSON.parse(localStorage.getItem(seenKey) || "[]"); return Array.isArray(ids) ? ids : []; } catch { return []; } };
+  const [seenEggs, setSeenEggs] = useState(readSeenEggs);
+  useEffect(() => { setSeenEggs(readSeenEggs()); }, [seenKey]);
+  const markEggSeen = (egg) => { const next = [...new Set([...seenEggs, egg.id])]; setSeenEggs(next); try { localStorage.setItem(seenKey, JSON.stringify(next)); } catch {} };
   const [confirming, setConfirming] = useState(null);
   const [sel, setSel] = useState(null);
   const [swapping, setSwapping] = useState(false);
@@ -579,7 +585,7 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
               key={egg?.id || `free-${i}`}
               data-filled={!!egg}
               aria-pressed={sel === i}
-              aria-label={`Incubator ${i + 1}: ${egg ? `${eggLabel(egg)} egg` : "empty"}`}
+              aria-label={`Incubator ${i + 1}: ${egg ? `${eggLabel(egg)} egg${!seenEggs.includes(egg.id) ? ", new" : ""}` : "empty"}`}
               data-gesture-lock={egg ? "true" : undefined}
               data-drop={`slot:${i}`}
               data-over={drag?.over === `slot:${i}`}
@@ -587,10 +593,12 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
               onPointerDown={egg ? (e) => startDrag(e, "i", egg) : undefined}
               onClick={() => {
                 if (suppress.current) return;
+                if (egg) markEggSeen(egg);
                 setSel(sel === i ? null : i);
                 setSwapping(false);
               }}
             >
+              {egg && !seenEggs.includes(egg.id) && <span className="egg-new-tag">New</span>}
               <IncubatorArt key={egg?.id || 'none'} egg={egg} shiny={i === shinySlotIndex(p)} size={92} level={egg ? eggLevel(eggStatus(egg, now, eggSpeedFor(p, egg))) : 0} progress={egg ? eggStatus(egg, now, eggSpeedFor(p, egg)).progress : 0} grade={grade} />
               <small>{egg ? eggLabel(egg) : i === shinySlotIndex(p) ? "Shiny" : "Empty"}</small>
             </button>
@@ -705,7 +713,8 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
             key={e.id}
             egg={e}
             busy={busy}
-            onOpen={(egg) => !suppress.current && setPicked(egg)}
+            isNew={!seenEggs.includes(e.id)}
+            onOpen={(egg) => { if (!suppress.current) { markEggSeen(egg); setPicked(egg); } }}
             drag={(ev) => startDrag(ev, "w", e)}
             dragging={drag?.kind === "w" && drag.egg.id === e.id}
             over={drag?.over === `card:${e.id}` && !(drag.kind === "w" && drag.egg.id === e.id)}
