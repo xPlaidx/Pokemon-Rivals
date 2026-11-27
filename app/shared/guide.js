@@ -106,7 +106,7 @@ export function guideCandidates(p, ctx = {}) {
       const closeness = (3 - unmet) / 3;
       const bonus = capped ? 10 : 0;
       if (needsTrainers && !needsLevel && !needsDex)
-        out.push({ ...base, id: `gym:${gym.number}:trainers`, kind: "gym", score: 74 + bonus, eyebrow: "Up Next", title: `Beat the ${gym.city} Gym trainers`, subtitle: `${plural(gym.left, "trainer")} to go before you can face ${g.title}.`, pic: g.pic });
+        out.push({ ...base, id: `gym:${gym.number}:trainers`, kind: "gym", score: 74 + bonus, eyebrow: "Up Next", title: `Beat the ${String(gym.city).replace(/ Gym$/, "")} Gym trainers`, subtitle: `${plural(gym.left, "trainer")} to go before you can face ${g.title}.`, pic: g.pic });
       else if (needsLevel) {
         const lo = trainerThreshold(level),
           hi = trainerThreshold(level + 1),
