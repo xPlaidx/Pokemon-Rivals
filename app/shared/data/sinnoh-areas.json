@@ -10546,401 +10546,6 @@
    "tables": [
     {
      "version": "platinum",
-     "map": "MAP_SINNOH_ROUTE_210_NORTH",
-     "method": "land",
-     "encounterRate": 30,
-     "time": "morning",
-     "slots": [
-      {
-       "species": "Swablu",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 20
-      },
-      {
-       "species": "Bibarel",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 20
-      },
-      {
-       "species": "Scyther",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 10
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 10
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 10
-      },
-      {
-       "species": "Machop",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 10
-      },
-      {
-       "species": "Scyther",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 5
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 5
-      },
-      {
-       "species": "Machop",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 4
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 30,
-       "maxLevel": 30,
-       "weight": 4
-      },
-      {
-       "species": "Machop",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 1
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 30,
-       "maxLevel": 30,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_ROUTE_210_NORTH",
-     "method": "land",
-     "encounterRate": 30,
-     "time": "day",
-     "slots": [
-      {
-       "species": "Swablu",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 20
-      },
-      {
-       "species": "Bibarel",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 20
-      },
-      {
-       "species": "Swablu",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 10
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 10
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 10
-      },
-      {
-       "species": "Machop",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 10
-      },
-      {
-       "species": "Scyther",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 5
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 5
-      },
-      {
-       "species": "Machop",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 4
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 30,
-       "maxLevel": 30,
-       "weight": 4
-      },
-      {
-       "species": "Machop",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 1
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 30,
-       "maxLevel": 30,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_ROUTE_210_NORTH",
-     "method": "land",
-     "encounterRate": 30,
-     "time": "night",
-     "slots": [
-      {
-       "species": "Swablu",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 20
-      },
-      {
-       "species": "Bibarel",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 20
-      },
-      {
-       "species": "Noctowl",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 10
-      },
-      {
-       "species": "Hoothoot",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 10
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 10
-      },
-      {
-       "species": "Machop",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 10
-      },
-      {
-       "species": "Scyther",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 5
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 5
-      },
-      {
-       "species": "Machop",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 4
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 30,
-       "maxLevel": 30,
-       "weight": 4
-      },
-      {
-       "species": "Machop",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 1
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 30,
-       "maxLevel": 30,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_ROUTE_210_NORTH",
-     "method": "surf",
-     "encounterRate": 10,
-     "slots": [
-      {
-       "species": "Psyduck",
-       "minLevel": 20,
-       "maxLevel": 30,
-       "weight": 60
-      },
-      {
-       "species": "Psyduck",
-       "minLevel": 20,
-       "maxLevel": 30,
-       "weight": 30
-      },
-      {
-       "species": "Golduck",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 5
-      },
-      {
-       "species": "Golduck",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 4
-      },
-      {
-       "species": "Golduck",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_ROUTE_210_NORTH",
-     "method": "old-rod",
-     "encounterRate": 25,
-     "slots": [
-      {
-       "species": "Magikarp",
-       "minLevel": 4,
-       "maxLevel": 6,
-       "weight": 60
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 3,
-       "maxLevel": 7,
-       "weight": 30
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 10,
-       "weight": 5
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 10,
-       "weight": 4
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 15,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_ROUTE_210_NORTH",
-     "method": "good-rod",
-     "encounterRate": 50,
-     "slots": [
-      {
-       "species": "Magikarp",
-       "minLevel": 15,
-       "maxLevel": 20,
-       "weight": 40
-      },
-      {
-       "species": "Barboach",
-       "minLevel": 15,
-       "maxLevel": 20,
-       "weight": 40
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 10,
-       "maxLevel": 25,
-       "weight": 15
-      },
-      {
-       "species": "Whiscash",
-       "minLevel": 25,
-       "maxLevel": 35,
-       "weight": 4
-      },
-      {
-       "species": "Whiscash",
-       "minLevel": 25,
-       "maxLevel": 35,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_ROUTE_210_NORTH",
-     "method": "super-rod",
-     "encounterRate": 75,
-     "slots": [
-      {
-       "species": "Gyarados",
-       "minLevel": 30,
-       "maxLevel": 40,
-       "weight": 40
-      },
-      {
-       "species": "Whiscash",
-       "minLevel": 30,
-       "maxLevel": 40,
-       "weight": 40
-      },
-      {
-       "species": "Gyarados",
-       "minLevel": 40,
-       "maxLevel": 55,
-       "weight": 15
-      },
-      {
-       "species": "Whiscash",
-       "minLevel": 40,
-       "maxLevel": 55,
-       "weight": 4
-      },
-      {
-       "species": "Whiscash",
-       "minLevel": 40,
-       "maxLevel": 55,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
      "map": "MAP_SINNOH_ROUTE_210_SOUTH",
      "method": "land",
      "encounterRate": 30,
@@ -11184,15 +10789,11 @@
     }
    ],
    "methods": [
-    "land",
-    "surf",
-    "old-rod",
-    "good-rod",
-    "super-rod"
+    "land"
    ],
    "defaultMethod": "land",
-   "minLevel": 3,
-   "maxLevel": 55,
+   "minLevel": 18,
+   "maxLevel": 21,
    "requiredBadges": [],
    "requiresChampion": false,
    "battleBg": "indoors"
@@ -15884,11 +15485,430 @@
    "battleBg": "forest"
   },
   {
+   "id": "sinnoh-route-210-north",
+   "name": "Route 210 North",
+   "kind": "Route",
+   "region": "sinnoh",
+   "order": 45,
+   "badges": 5,
+   "art": "forest",
+   "tables": [
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_ROUTE_210_NORTH",
+     "method": "land",
+     "encounterRate": 30,
+     "time": "morning",
+     "slots": [
+      {
+       "species": "Swablu",
+       "minLevel": 27,
+       "maxLevel": 27,
+       "weight": 20
+      },
+      {
+       "species": "Bibarel",
+       "minLevel": 28,
+       "maxLevel": 28,
+       "weight": 20
+      },
+      {
+       "species": "Scyther",
+       "minLevel": 27,
+       "maxLevel": 27,
+       "weight": 10
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 27,
+       "maxLevel": 27,
+       "weight": 10
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 10
+      },
+      {
+       "species": "Machop",
+       "minLevel": 28,
+       "maxLevel": 28,
+       "weight": 10
+      },
+      {
+       "species": "Scyther",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 5
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 5
+      },
+      {
+       "species": "Machop",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 4
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 30,
+       "maxLevel": 30,
+       "weight": 4
+      },
+      {
+       "species": "Machop",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 1
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 30,
+       "maxLevel": 30,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_ROUTE_210_NORTH",
+     "method": "land",
+     "encounterRate": 30,
+     "time": "day",
+     "slots": [
+      {
+       "species": "Swablu",
+       "minLevel": 27,
+       "maxLevel": 27,
+       "weight": 20
+      },
+      {
+       "species": "Bibarel",
+       "minLevel": 28,
+       "maxLevel": 28,
+       "weight": 20
+      },
+      {
+       "species": "Swablu",
+       "minLevel": 27,
+       "maxLevel": 27,
+       "weight": 10
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 27,
+       "maxLevel": 27,
+       "weight": 10
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 10
+      },
+      {
+       "species": "Machop",
+       "minLevel": 28,
+       "maxLevel": 28,
+       "weight": 10
+      },
+      {
+       "species": "Scyther",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 5
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 5
+      },
+      {
+       "species": "Machop",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 4
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 30,
+       "maxLevel": 30,
+       "weight": 4
+      },
+      {
+       "species": "Machop",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 1
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 30,
+       "maxLevel": 30,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_ROUTE_210_NORTH",
+     "method": "land",
+     "encounterRate": 30,
+     "time": "night",
+     "slots": [
+      {
+       "species": "Swablu",
+       "minLevel": 27,
+       "maxLevel": 27,
+       "weight": 20
+      },
+      {
+       "species": "Bibarel",
+       "minLevel": 28,
+       "maxLevel": 28,
+       "weight": 20
+      },
+      {
+       "species": "Noctowl",
+       "minLevel": 27,
+       "maxLevel": 27,
+       "weight": 10
+      },
+      {
+       "species": "Hoothoot",
+       "minLevel": 27,
+       "maxLevel": 27,
+       "weight": 10
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 10
+      },
+      {
+       "species": "Machop",
+       "minLevel": 28,
+       "maxLevel": 28,
+       "weight": 10
+      },
+      {
+       "species": "Scyther",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 5
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 5
+      },
+      {
+       "species": "Machop",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 4
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 30,
+       "maxLevel": 30,
+       "weight": 4
+      },
+      {
+       "species": "Machop",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 1
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 30,
+       "maxLevel": 30,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_ROUTE_210_NORTH",
+     "method": "surf",
+     "encounterRate": 10,
+     "slots": [
+      {
+       "species": "Psyduck",
+       "minLevel": 20,
+       "maxLevel": 30,
+       "weight": 60
+      },
+      {
+       "species": "Psyduck",
+       "minLevel": 20,
+       "maxLevel": 30,
+       "weight": 30
+      },
+      {
+       "species": "Golduck",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 5
+      },
+      {
+       "species": "Golduck",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 4
+      },
+      {
+       "species": "Golduck",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_ROUTE_210_NORTH",
+     "method": "old-rod",
+     "encounterRate": 25,
+     "slots": [
+      {
+       "species": "Magikarp",
+       "minLevel": 4,
+       "maxLevel": 6,
+       "weight": 60
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 3,
+       "maxLevel": 7,
+       "weight": 30
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 10,
+       "weight": 5
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 10,
+       "weight": 4
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 15,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_ROUTE_210_NORTH",
+     "method": "good-rod",
+     "encounterRate": 50,
+     "slots": [
+      {
+       "species": "Magikarp",
+       "minLevel": 15,
+       "maxLevel": 20,
+       "weight": 40
+      },
+      {
+       "species": "Barboach",
+       "minLevel": 15,
+       "maxLevel": 20,
+       "weight": 40
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 10,
+       "maxLevel": 25,
+       "weight": 15
+      },
+      {
+       "species": "Whiscash",
+       "minLevel": 25,
+       "maxLevel": 35,
+       "weight": 4
+      },
+      {
+       "species": "Whiscash",
+       "minLevel": 25,
+       "maxLevel": 35,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_ROUTE_210_NORTH",
+     "method": "super-rod",
+     "encounterRate": 75,
+     "slots": [
+      {
+       "species": "Gyarados",
+       "minLevel": 30,
+       "maxLevel": 40,
+       "weight": 40
+      },
+      {
+       "species": "Whiscash",
+       "minLevel": 30,
+       "maxLevel": 40,
+       "weight": 40
+      },
+      {
+       "species": "Gyarados",
+       "minLevel": 40,
+       "maxLevel": 55,
+       "weight": 15
+      },
+      {
+       "species": "Whiscash",
+       "minLevel": 40,
+       "maxLevel": 55,
+       "weight": 4
+      },
+      {
+       "species": "Whiscash",
+       "minLevel": 40,
+       "maxLevel": 55,
+       "weight": 1
+      }
+     ]
+    }
+   ],
+   "methods": [
+    "land",
+    "surf",
+    "old-rod",
+    "good-rod",
+    "super-rod"
+   ],
+   "defaultMethod": "land",
+   "minLevel": 3,
+   "maxLevel": 55,
+   "requiredBadges": [],
+   "requiresChampion": false,
+   "battleBg": "mountain"
+  },
+  {
    "id": "sinnoh-celestic-town",
    "name": "Celestic Town",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 45,
+   "order": 46,
    "badges": 5,
    "art": "city",
    "tables": [
@@ -16063,7 +16083,7 @@
    "name": "Route 211",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 46,
+   "order": 47,
    "badges": 5,
    "art": "forest",
    "tables": [
@@ -16407,7 +16427,7 @@
    "name": "Fuego Ironworks",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 47,
+   "order": 48,
    "badges": 5,
    "art": "forest",
    "tables": [
@@ -16745,7 +16765,7 @@
    "name": "Route 218",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 48,
+   "order": 49,
    "badges": 5,
    "art": "water",
    "tables": [
@@ -17083,7 +17103,7 @@
    "name": "Canalave City",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 49,
+   "order": 50,
    "badges": 5,
    "art": "city",
    "tables": [
@@ -17258,7 +17278,7 @@
    "name": "Iron Island",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 50,
+   "order": 51,
    "badges": 5,
    "art": "cave",
    "tables": [
@@ -17950,7 +17970,7 @@
    "name": "Canalave Gym",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 51,
+   "order": 52,
    "badges": 5,
    "art": "city",
    "tables": [],
@@ -17967,7 +17987,7 @@
    "name": "Route 219",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 52,
+   "order": 53,
    "badges": 5,
    "art": "water",
    "tables": [
@@ -18142,7 +18162,7 @@
    "name": "Route 220",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 53,
+   "order": 54,
    "badges": 5,
    "art": "water",
    "tables": [
@@ -18317,7 +18337,7 @@
    "name": "Route 221",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 54,
+   "order": 55,
    "badges": 5,
    "art": "water",
    "tables": [
@@ -18655,7 +18675,7 @@
    "name": "Lake Valor",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 55,
+   "order": 56,
    "badges": 6,
    "art": "water",
    "tables": [
@@ -18911,7 +18931,7 @@
    "name": "Route 216",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 56,
+   "order": 57,
    "badges": 6,
    "art": "forest",
    "tables": [
@@ -19093,7 +19113,7 @@
    "name": "Route 217",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 57,
+   "order": 58,
    "badges": 6,
    "art": "forest",
    "tables": [
@@ -19275,7 +19295,7 @@
    "name": "Acuity Lakefront",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 58,
+   "order": 59,
    "badges": 6,
    "art": "forest",
    "tables": [
@@ -19457,7 +19477,7 @@
    "name": "Snowpoint City",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 59,
+   "order": 60,
    "badges": 6,
    "art": "city",
    "tables": [],
@@ -19474,7 +19494,7 @@
    "name": "Snowpoint Gym",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 60,
+   "order": 61,
    "badges": 6,
    "art": "city",
    "tables": [],
@@ -19491,7 +19511,7 @@
    "name": "Lake Acuity",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 61,
+   "order": 62,
    "badges": 7,
    "art": "water",
    "tables": [
@@ -19829,7 +19849,7 @@
    "name": "Mt. Coronet Summit",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 62,
+   "order": 63,
    "badges": 7,
    "art": "cave",
    "tables": [
@@ -22668,7 +22688,7 @@
    "name": "Spear Pillar",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 63,
+   "order": 64,
    "badges": 7,
    "art": "cave",
    "tables": [],
@@ -22685,7 +22705,7 @@
    "name": "Route 222",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 64,
+   "order": 65,
    "badges": 7,
    "art": "forest",
    "tables": [
@@ -23035,7 +23055,7 @@
    "name": "Sunyshore City",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 65,
+   "order": 66,
    "badges": 7,
    "art": "city",
    "tables": [
@@ -23210,7 +23230,7 @@
    "name": "Sunyshore Gym",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 66,
+   "order": 67,
    "badges": 7,
    "art": "city",
    "tables": [],
@@ -23227,7 +23247,7 @@
    "name": "Route 223",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 67,
+   "order": 68,
    "badges": 8,
    "art": "water",
    "tables": [
@@ -23402,7 +23422,7 @@
    "name": "Victory Road",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 68,
+   "order": 69,
    "badges": 8,
    "art": "cave",
    "tables": [
@@ -24702,7 +24722,7 @@
    "name": "Pokémon League",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 69,
+   "order": 70,
    "badges": 8,
    "art": "forest",
    "tables": [
@@ -24877,7 +24897,7 @@
    "name": "Fight Area",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 70,
+   "order": 71,
    "badges": 8,
    "art": "city",
    "tables": [],
@@ -24894,7 +24914,7 @@
    "name": "Route 225",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 71,
+   "order": 72,
    "badges": 8,
    "art": "forest",
    "tables": [
@@ -25232,7 +25252,7 @@
    "name": "Survival Area",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 72,
+   "order": 73,
    "badges": 8,
    "art": "city",
    "tables": [],
@@ -25249,7 +25269,7 @@
    "name": "Route 226",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 73,
+   "order": 74,
    "badges": 8,
    "art": "forest",
    "tables": [
@@ -25587,7 +25607,7 @@
    "name": "Route 227",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 74,
+   "order": 75,
    "badges": 8,
    "art": "forest",
    "tables": [
@@ -25925,7 +25945,7 @@
    "name": "Stark Mountain",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 75,
+   "order": 76,
    "badges": 8,
    "art": "cave",
    "tables": [
@@ -26267,7 +26287,7 @@
    "name": "Route 228",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 76,
+   "order": 77,
    "badges": 8,
    "art": "forest",
    "tables": [
@@ -26605,7 +26625,7 @@
    "name": "Route 229",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 77,
+   "order": 78,
    "badges": 8,
    "art": "forest",
    "tables": [
@@ -27024,7 +27044,7 @@
    "name": "Resort Area",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 78,
+   "order": 79,
    "badges": 8,
    "art": "city",
    "tables": [
@@ -27199,7 +27219,7 @@
    "name": "Route 230",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 79,
+   "order": 80,
    "badges": 8,
    "art": "water",
    "tables": [
@@ -27537,7 +27557,7 @@
    "name": "Sendoff Spring",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 80,
+   "order": 81,
    "badges": 8,
    "art": "water",
    "tables": [
@@ -27875,7 +27895,7 @@
    "name": "Turnback Cave",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 81,
+   "order": 82,
    "badges": 8,
    "art": "cave",
    "tables": [
@@ -31297,7 +31317,7 @@
    "name": "Snowpoint Temple",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 82,
+   "order": 83,
    "badges": 8,
    "art": "cave",
    "tables": [
@@ -31797,7 +31817,7 @@
    "name": "Route 224",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 83,
+   "order": 84,
    "badges": 8,
    "art": "forest",
    "tables": [

@@ -380,6 +380,9 @@ export function trainerStatus(p, id, now = Date.now()) {
     wins = row.wins || 0;
   if (def.kind === "gymtrainer" || def.kind === "gym") return gymStatus(p, def, now);
   const rematch = wins > 0;
+  // A route trainer met on a later visit waits for the badges that match their team.
+  if (!sim && def.minBadges && badgeCountIn(p, region) < def.minBadges)
+    return { state: "locked", reason: `Earn ${def.minBadges} Gym badges first.` };
   if (def.requiresChampion && !sim && !leagueDone(p, region))
     return { state: "locked", reason: `Become ${region === "johto" ? "Johto's" : "the region's"} Champion first.` };
   // Losing costs nothing: only a win starts the rematch cooldown.

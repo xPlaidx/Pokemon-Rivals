@@ -77,7 +77,8 @@ PLACES = [
     place("route-209", "Route 209", R, 3, floors("route_209"), "route_209"),
     place("solaceon-town", "Solaceon Town", C, 3),
     place("solaceon-ruins", "Solaceon Ruins", L, 3, floors("solaceon_ruins"), "solaceon_ruins_room_2", "cave"),
-    place("route-210", "Route 210", R, 3, floors("route_210"), "route_210_south"),
+    # The north half is past the Psyducks that wait for Cynthia's medicine (after the Fen Badge).
+    place("route-210", "Route 210", R, 3, ["route_210_south"], "route_210_south"),
     place("route-215", "Route 215", R, 3),
     place("veilstone-city", "Veilstone City", C, 3),
     gym("veilstone", "Veilstone Gym", 3, "veilstone_city_gym"),
@@ -91,6 +92,7 @@ PLACES = [
     gym("pastoria", "Pastoria Gym", 4, "pastoria_city_gym"),
     place("route-212", "Route 212", R, 5, floors("route_212"), "route_212_south"),
     place("trophy-garden", "Trophy Garden", L, 5),
+    place("route-210-north", "Route 210 North", R, 5, ["route_210_north"], "route_210_north"),
     place("celestic-town", "Celestic Town", C, 5),
     place("route-211", "Route 211", R, 5, floors("route_211"), "route_211_east"),
     place("fuego-ironworks", "Fuego Ironworks", L, 5, ["fuego_ironworks_outside"]),

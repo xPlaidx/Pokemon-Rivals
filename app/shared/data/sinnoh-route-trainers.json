@@ -53,7 +53,8 @@
     "pic": "sinnoh_galactic_grunt_male",
     "sourcePic": "galactic_grunt_male",
     "items": [],
-    "kind": "route"
+    "kind": "route",
+    "minBadges": 6
    },
    {
     "id": "sinnoh-galactic_grunt_lake_verity_3",
@@ -139,7 +140,8 @@
     "pic": "sinnoh_galactic_grunt_male",
     "sourcePic": "galactic_grunt_male",
     "items": [],
-    "kind": "route"
+    "kind": "route",
+    "minBadges": 6
    },
    {
     "id": "sinnoh-galactic_grunt_lake_verity_2",
@@ -262,7 +264,8 @@
     "pic": "sinnoh_galactic_grunt_female",
     "sourcePic": "galactic_grunt_female",
     "items": [],
-    "kind": "route"
+    "kind": "route",
+    "minBadges": 6
    },
    {
     "id": "sinnoh-galactic_grunt_lake_verity_4",
@@ -348,7 +351,8 @@
     "pic": "sinnoh_galactic_grunt_female",
     "sourcePic": "galactic_grunt_female",
     "items": [],
-    "kind": "route"
+    "kind": "route",
+    "minBadges": 6
    }
   ],
   "sinnoh-route-202": [
@@ -1096,7 +1100,8 @@
     "pic": "sinnoh_veteran",
     "sourcePic": "veteran",
     "items": [],
-    "kind": "route"
+    "kind": "route",
+    "minBadges": 4
    }
   ],
   "sinnoh-oreburgh-mine": [
@@ -3151,266 +3156,6 @@
     "kind": "route"
    }
   ],
-  "sinnoh-fuego-ironworks": [
-   {
-    "id": "sinnoh-worker_dillan",
-    "class": "Worker",
-    "name": "Dillan",
-    "party": [
-     {
-      "species": "Machop",
-      "level": 33,
-      "moves": [
-       "seismictoss",
-       "revenge",
-       "vitalthrow",
-       "submission"
-      ],
-      "moveIds": [
-       "seismictoss",
-       "revenge",
-       "vitalthrow",
-       "submission"
-      ],
-      "personality": 3534657470,
-      "nature": "Calm",
-      "gender": "M",
-      "abilitySlot": 0,
-      "ability": "Guts",
-      "ivs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Machoke",
-      "level": 33,
-      "moves": [
-       "seismictoss",
-       "revenge",
-       "vitalthrow",
-       "submission"
-      ],
-      "moveIds": [
-       "seismictoss",
-       "revenge",
-       "vitalthrow",
-       "submission"
-      ],
-      "personality": 3829838540,
-      "nature": "Modest",
-      "gender": "M",
-      "abilitySlot": 0,
-      "ability": "Guts",
-      "ivs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_worker",
-    "sourcePic": "worker",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-worker_holden",
-    "class": "Worker",
-    "name": "Holden",
-    "party": [
-     {
-      "species": "Magnemite",
-      "level": 32,
-      "moves": [
-       "thunderwave",
-       "spark",
-       "lockon",
-       "magnetbomb"
-      ],
-      "moveIds": [
-       "thunderwave",
-       "spark",
-       "lockon",
-       "magnetbomb"
-      ],
-      "personality": 795013584,
-      "nature": "Lax",
-      "gender": "N",
-      "abilitySlot": 0,
-      "ability": "Magnet Pull",
-      "ivs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Magnemite",
-      "level": 32,
-      "moves": [
-       "thunderwave",
-       "spark",
-       "lockon",
-       "magnetbomb"
-      ],
-      "moveIds": [
-       "thunderwave",
-       "spark",
-       "lockon",
-       "magnetbomb"
-      ],
-      "personality": 3743562120,
-      "nature": "Calm",
-      "gender": "N",
-      "abilitySlot": 0,
-      "ability": "Magnet Pull",
-      "ivs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Magnemite",
-      "level": 32,
-      "moves": [
-       "thunderwave",
-       "spark",
-       "lockon",
-       "magnetbomb"
-      ],
-      "moveIds": [
-       "thunderwave",
-       "spark",
-       "lockon",
-       "magnetbomb"
-      ],
-      "personality": 665011286,
-      "nature": "Hasty",
-      "gender": "N",
-      "abilitySlot": 0,
-      "ability": "Magnet Pull",
-      "ivs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_worker",
-    "sourcePic": "worker",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-worker_conrad",
-    "class": "Worker",
-    "name": "Conrad",
-    "party": [
-     {
-      "species": "Magmar",
-      "level": 35,
-      "moves": [
-       "feintattack",
-       "firespin",
-       "confuseray",
-       "firepunch"
-      ],
-      "moveIds": [
-       "feintattack",
-       "firespin",
-       "confuseray",
-       "firepunch"
-      ],
-      "personality": 3815058717,
-      "nature": "Quiet",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Flame Body",
-      "ivs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_worker",
-    "sourcePic": "worker",
-    "items": [],
-    "kind": "route"
-   }
-  ],
   "sinnoh-route-206": [
    {
     "id": "sinnoh-cyclist_axel",
@@ -5271,905 +5016,6 @@
     "kind": "route"
    }
   ],
-  "sinnoh-mt-coronet": [
-   {
-    "id": "sinnoh-galactic_grunt_mt_coronet_tunnel_room_1",
-    "class": "Galactic Grunt",
-    "name": "Grunt",
-    "party": [
-     {
-      "species": "Croagunk",
-      "level": 38,
-      "moves": [
-       "mudbomb",
-       "suckerpunch",
-       "nastyplot",
-       "poisonjab"
-      ],
-      "moveIds": [
-       "mudbomb",
-       "suckerpunch",
-       "nastyplot",
-       "poisonjab"
-      ],
-      "personality": 2821695670,
-      "nature": "Calm",
-      "gender": "M",
-      "abilitySlot": 0,
-      "ability": "Anticipation",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Stunky",
-      "level": 40,
-      "moves": [
-       "slash",
-       "toxic",
-       "nightslash",
-       "memento"
-      ],
-      "moveIds": [
-       "slash",
-       "toxic",
-       "nightslash",
-       "memento"
-      ],
-      "personality": 3734047095,
-      "nature": "Calm",
-      "gender": "F",
-      "abilitySlot": 1,
-      "ability": "Aftermath",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Croagunk",
-      "level": 42,
-      "moves": [
-       "mudbomb",
-       "suckerpunch",
-       "nastyplot",
-       "poisonjab"
-      ],
-      "moveIds": [
-       "mudbomb",
-       "suckerpunch",
-       "nastyplot",
-       "poisonjab"
-      ],
-      "personality": 19154661,
-      "nature": "Hasty",
-      "gender": "F",
-      "abilitySlot": 1,
-      "ability": "Dry Skin",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_galactic_grunt_male",
-    "sourcePic": "galactic_grunt_male",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-galactic_grunt_mt_coronet_tunnel_room_2",
-    "class": "Galactic Grunt",
-    "name": "Grunt",
-    "party": [
-     {
-      "species": "Golbat",
-      "level": 43,
-      "moves": [
-       "confuseray",
-       "aircutter",
-       "meanlook",
-       "poisonfang"
-      ],
-      "moveIds": [
-       "confuseray",
-       "aircutter",
-       "meanlook",
-       "poisonfang"
-      ],
-      "personality": 616059340,
-      "nature": "Modest",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Inner Focus",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_galactic_grunt_male",
-    "sourcePic": "galactic_grunt_male",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-galactic_grunt_mt_coronet_tunnel_room_3",
-    "class": "Galactic Grunt",
-    "name": "Grunt",
-    "party": [
-     {
-      "species": "Murkrow",
-      "level": 39,
-      "moves": [
-       "nightshade",
-       "assurance",
-       "taunt",
-       "feintattack"
-      ],
-      "moveIds": [
-       "nightshade",
-       "assurance",
-       "taunt",
-       "feintattack"
-      ],
-      "personality": 3109960646,
-      "nature": "Gentle",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Insomnia",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Glameow",
-      "level": 42,
-      "moves": [
-       "assist",
-       "captivate",
-       "slash",
-       "suckerpunch"
-      ],
-      "moveIds": [
-       "assist",
-       "captivate",
-       "slash",
-       "suckerpunch"
-      ],
-      "personality": 3944488420,
-      "nature": "Calm",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Limber",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Murkrow",
-      "level": 39,
-      "moves": [
-       "nightshade",
-       "assurance",
-       "taunt",
-       "feintattack"
-      ],
-      "moveIds": [
-       "nightshade",
-       "assurance",
-       "taunt",
-       "feintattack"
-      ],
-      "personality": 2324112877,
-      "nature": "Brave",
-      "gender": "F",
-      "abilitySlot": 1,
-      "ability": "Super Luck",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_galactic_grunt_female",
-    "sourcePic": "galactic_grunt_female",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-galactic_grunt_mt_coronet_3f_2",
-    "class": "Galactic Grunt",
-    "name": "Grunt",
-    "party": [
-     {
-      "species": "Stunky",
-      "level": 43,
-      "moves": [
-       "slash",
-       "toxic",
-       "nightslash",
-       "memento"
-      ],
-      "moveIds": [
-       "slash",
-       "toxic",
-       "nightslash",
-       "memento"
-      ],
-      "personality": 1417120847,
-      "nature": "Sassy",
-      "gender": "M",
-      "abilitySlot": 1,
-      "ability": "Aftermath",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_galactic_grunt_female",
-    "sourcePic": "galactic_grunt_female",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-galactic_grunt_mt_coronet_3f_1",
-    "class": "Galactic Grunt",
-    "name": "Grunt",
-    "party": [
-     {
-      "species": "Murkrow",
-      "level": 43,
-      "moves": [
-       "assurance",
-       "taunt",
-       "feintattack",
-       "meanlook"
-      ],
-      "moveIds": [
-       "assurance",
-       "taunt",
-       "feintattack",
-       "meanlook"
-      ],
-      "personality": 2985191778,
-      "nature": "Adamant",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Insomnia",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_galactic_grunt_male",
-    "sourcePic": "galactic_grunt_male",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-galactic_grunt_mt_coronet_4f_2",
-    "class": "Galactic Grunt",
-    "name": "Grunt",
-    "party": [
-     {
-      "species": "Stunky",
-      "level": 42,
-      "moves": [
-       "slash",
-       "toxic",
-       "nightslash",
-       "memento"
-      ],
-      "moveIds": [
-       "slash",
-       "toxic",
-       "nightslash",
-       "memento"
-      ],
-      "personality": 2150825033,
-      "nature": "Impish",
-      "gender": "M",
-      "abilitySlot": 1,
-      "ability": "Aftermath",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Golbat",
-      "level": 40,
-      "moves": [
-       "confuseray",
-       "aircutter",
-       "meanlook",
-       "poisonfang"
-      ],
-      "moveIds": [
-       "confuseray",
-       "aircutter",
-       "meanlook",
-       "poisonfang"
-      ],
-      "personality": 1226384152,
-      "nature": "Brave",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Inner Focus",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_galactic_grunt_male",
-    "sourcePic": "galactic_grunt_male",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-galactic_grunt_mt_coronet_4f_1",
-    "class": "Galactic Grunt",
-    "name": "Grunt",
-    "party": [
-     {
-      "species": "Houndour",
-      "level": 40,
-      "moves": [
-       "beatup",
-       "firefang",
-       "feintattack",
-       "embargo"
-      ],
-      "moveIds": [
-       "beatup",
-       "firefang",
-       "feintattack",
-       "embargo"
-      ],
-      "personality": 1323158638,
-      "nature": "Jolly",
-      "gender": "M",
-      "abilitySlot": 0,
-      "ability": "Early Bird",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Golbat",
-      "level": 40,
-      "moves": [
-       "confuseray",
-       "aircutter",
-       "meanlook",
-       "poisonfang"
-      ],
-      "moveIds": [
-       "confuseray",
-       "aircutter",
-       "meanlook",
-       "poisonfang"
-      ],
-      "personality": 1457374054,
-      "nature": "Naughty",
-      "gender": "M",
-      "abilitySlot": 0,
-      "ability": "Inner Focus",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Houndour",
-      "level": 40,
-      "moves": [
-       "beatup",
-       "firefang",
-       "feintattack",
-       "embargo"
-      ],
-      "moveIds": [
-       "beatup",
-       "firefang",
-       "feintattack",
-       "embargo"
-      ],
-      "personality": 2366064905,
-      "nature": "Bold",
-      "gender": "F",
-      "abilitySlot": 1,
-      "ability": "Flash Fire",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_galactic_grunt_male",
-    "sourcePic": "galactic_grunt_male",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-galactic_grunt_mt_coronet_5f_2",
-    "class": "Galactic Grunt",
-    "name": "Grunt",
-    "party": [
-     {
-      "species": "Houndour",
-      "level": 40,
-      "moves": [
-       "beatup",
-       "firefang",
-       "feintattack",
-       "embargo"
-      ],
-      "moveIds": [
-       "beatup",
-       "firefang",
-       "feintattack",
-       "embargo"
-      ],
-      "personality": 3499015812,
-      "nature": "Serious",
-      "gender": "M",
-      "abilitySlot": 0,
-      "ability": "Early Bird",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Glameow",
-      "level": 42,
-      "moves": [
-       "assist",
-       "captivate",
-       "slash",
-       "suckerpunch"
-      ],
-      "moveIds": [
-       "assist",
-       "captivate",
-       "slash",
-       "suckerpunch"
-      ],
-      "personality": 292066243,
-      "nature": "Bashful",
-      "gender": "F",
-      "abilitySlot": 1,
-      "ability": "Own Tempo",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_galactic_grunt_female",
-    "sourcePic": "galactic_grunt_female",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-galactic_grunt_mt_coronet_5f_1",
-    "class": "Galactic Grunt",
-    "name": "Grunt",
-    "party": [
-     {
-      "species": "Glameow",
-      "level": 41,
-      "moves": [
-       "assist",
-       "captivate",
-       "slash",
-       "suckerpunch"
-      ],
-      "moveIds": [
-       "assist",
-       "captivate",
-       "slash",
-       "suckerpunch"
-      ],
-      "personality": 3121257726,
-      "nature": "Lonely",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Limber",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Golbat",
-      "level": 41,
-      "moves": [
-       "confuseray",
-       "aircutter",
-       "meanlook",
-       "poisonfang"
-      ],
-      "moveIds": [
-       "confuseray",
-       "aircutter",
-       "meanlook",
-       "poisonfang"
-      ],
-      "personality": 3942582148,
-      "nature": "Careful",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Inner Focus",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_galactic_grunt_male",
-    "sourcePic": "galactic_grunt_male",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-galactic_grunt_mt_coronet_6f",
-    "class": "Galactic Grunt",
-    "name": "Grunt",
-    "party": [
-     {
-      "species": "Golbat",
-      "level": 39,
-      "moves": [
-       "confuseray",
-       "aircutter",
-       "meanlook",
-       "poisonfang"
-      ],
-      "moveIds": [
-       "confuseray",
-       "aircutter",
-       "meanlook",
-       "poisonfang"
-      ],
-      "personality": 1271071618,
-      "nature": "Bashful",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Inner Focus",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Croagunk",
-      "level": 40,
-      "moves": [
-       "mudbomb",
-       "suckerpunch",
-       "nastyplot",
-       "poisonjab"
-      ],
-      "moveIds": [
-       "mudbomb",
-       "suckerpunch",
-       "nastyplot",
-       "poisonjab"
-      ],
-      "personality": 1868936894,
-      "nature": "Rash",
-      "gender": "M",
-      "abilitySlot": 0,
-      "ability": "Anticipation",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Murkrow",
-      "level": 41,
-      "moves": [
-       "assurance",
-       "taunt",
-       "feintattack",
-       "meanlook"
-      ],
-      "moveIds": [
-       "assurance",
-       "taunt",
-       "feintattack",
-       "meanlook"
-      ],
-      "personality": 2148346211,
-      "nature": "Hasty",
-      "gender": "F",
-      "abilitySlot": 1,
-      "ability": "Super Luck",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_galactic_grunt_female",
-    "sourcePic": "galactic_grunt_female",
-    "items": [],
-    "kind": "route"
-   }
-  ],
   "sinnoh-route-208": [
    {
     "id": "sinnoh-hiker_robert",
@@ -6304,7 +5150,8 @@
     "pic": "sinnoh_hiker",
     "sourcePic": "hiker",
     "items": [],
-    "kind": "route"
+    "kind": "route",
+    "minBadges": 5
    },
    {
     "id": "sinnoh-hiker_jonathan",
@@ -6488,7 +5335,8 @@
     "pic": "sinnoh_fisherman",
     "sourcePic": "fisherman",
     "items": [],
-    "kind": "route"
+    "kind": "route",
+    "minBadges": 4
    },
    {
     "id": "sinnoh-aroma_lady_hannah",
@@ -8008,941 +6856,6 @@
   ],
   "sinnoh-route-210": [
    {
-    "id": "sinnoh-ace_trainer_ernest",
-    "class": "Ace Trainer",
-    "name": "Ernest",
-    "party": [
-     {
-      "species": "Scyther",
-      "level": 32,
-      "moves": [
-       "agility",
-       "wingattack",
-       "furycutter",
-       "slash"
-      ],
-      "moveIds": [
-       "agility",
-       "wingattack",
-       "furycutter",
-       "slash"
-      ],
-      "personality": 2451120016,
-      "nature": "Mild",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Swarm",
-      "ivs": {
-       "hp": 6,
-       "atk": 6,
-       "def": 6,
-       "spa": 6,
-       "spd": 6,
-       "spe": 6
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Probopass",
-      "level": 31,
-      "moves": [
-       "magnetbomb",
-       "block",
-       "thunderwave",
-       "rockslide"
-      ],
-      "moveIds": [
-       "magnetbomb",
-       "block",
-       "thunderwave",
-       "rockslide"
-      ],
-      "personality": 3098953685,
-      "nature": "Timid",
-      "gender": "F",
-      "abilitySlot": 1,
-      "ability": "Magnet Pull",
-      "ivs": {
-       "hp": 6,
-       "atk": 6,
-       "def": 6,
-       "spa": 6,
-       "spd": 6,
-       "spe": 6
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Luxio",
-      "level": 34,
-      "moves": [
-       "bite",
-       "roar",
-       "swagger",
-       "thunderfang"
-      ],
-      "moveIds": [
-       "bite",
-       "roar",
-       "swagger",
-       "thunderfang"
-      ],
-      "personality": 3892935813,
-      "nature": "Jolly",
-      "gender": "F",
-      "abilitySlot": 1,
-      "ability": "Intimidate",
-      "ivs": {
-       "hp": 6,
-       "atk": 6,
-       "def": 6,
-       "spa": 6,
-       "spd": 6,
-       "spe": 6
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_ace_trainer_male",
-    "sourcePic": "ace_trainer_male",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-ace_trainer_alyssa",
-    "class": "Ace Trainer",
-    "name": "Alyssa",
-    "party": [
-     {
-      "species": "Aipom",
-      "level": 32,
-      "moves": [
-       "swift",
-       "screech",
-       "agility",
-       "doublehit"
-      ],
-      "moveIds": [
-       "swift",
-       "screech",
-       "agility",
-       "doublehit"
-      ],
-      "personality": 838471935,
-      "nature": "Timid",
-      "gender": "F",
-      "abilitySlot": 1,
-      "ability": "Pickup",
-      "ivs": {
-       "hp": 6,
-       "atk": 6,
-       "def": 6,
-       "spa": 6,
-       "spd": 6,
-       "spe": 6
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Girafarig",
-      "level": 32,
-      "moves": [
-       "psybeam",
-       "batonpass",
-       "assurance",
-       "doublehit"
-      ],
-      "moveIds": [
-       "psybeam",
-       "batonpass",
-       "assurance",
-       "doublehit"
-      ],
-      "personality": 653050617,
-      "nature": "Quiet",
-      "gender": "M",
-      "abilitySlot": 1,
-      "ability": "Early Bird",
-      "ivs": {
-       "hp": 6,
-       "atk": 6,
-       "def": 6,
-       "spa": 6,
-       "spd": 6,
-       "spe": 6
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Grotle",
-      "level": 33,
-      "moves": [
-       "curse",
-       "bite",
-       "megadrain",
-       "leechseed"
-      ],
-      "moveIds": [
-       "curse",
-       "bite",
-       "megadrain",
-       "leechseed"
-      ],
-      "personality": 2083757894,
-      "nature": "Rash",
-      "gender": "M",
-      "abilitySlot": 0,
-      "ability": "Overgrow",
-      "ivs": {
-       "hp": 6,
-       "atk": 6,
-       "def": 6,
-       "spa": 6,
-       "spd": 6,
-       "spe": 6
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_ace_trainer_female",
-    "sourcePic": "ace_trainer_female",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-ninja_boy_joel",
-    "class": "Ninja Boy",
-    "name": "Joel",
-    "party": [
-     {
-      "species": "Zubat",
-      "level": 29,
-      "moves": [
-       "wingattack",
-       "confuseray",
-       "aircutter",
-       "meanlook"
-      ],
-      "moveIds": [
-       "wingattack",
-       "confuseray",
-       "aircutter",
-       "meanlook"
-      ],
-      "personality": 3728044388,
-      "nature": "Jolly",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Inner Focus",
-      "ivs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Skorupi",
-      "level": 29,
-      "moves": [
-       "pinmissile",
-       "acupressure",
-       "scaryface",
-       "toxicspikes"
-      ],
-      "moveIds": [
-       "pinmissile",
-       "acupressure",
-       "scaryface",
-       "toxicspikes"
-      ],
-      "personality": 2664927844,
-      "nature": "Rash",
-      "gender": "M",
-      "abilitySlot": 0,
-      "ability": "Battle Armor",
-      "ivs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Stunky",
-      "level": 29,
-      "moves": [
-       "smokescreen",
-       "feint",
-       "slash",
-       "toxic"
-      ],
-      "moveIds": [
-       "smokescreen",
-       "feint",
-       "slash",
-       "toxic"
-      ],
-      "personality": 862425871,
-      "nature": "Gentle",
-      "gender": "M",
-      "abilitySlot": 1,
-      "ability": "Aftermath",
-      "ivs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Golbat",
-      "level": 29,
-      "moves": [
-       "bite",
-       "wingattack",
-       "confuseray",
-       "aircutter"
-      ],
-      "moveIds": [
-       "bite",
-       "wingattack",
-       "confuseray",
-       "aircutter"
-      ],
-      "personality": 1122011348,
-      "nature": "Careful",
-      "gender": "M",
-      "abilitySlot": 0,
-      "ability": "Inner Focus",
-      "ivs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_ninja_boy",
-    "sourcePic": "ninja_boy",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-ninja_boy_nathan",
-    "class": "Ninja Boy",
-    "name": "Nathan",
-    "party": [
-     {
-      "species": "Stunky",
-      "level": 31,
-      "moves": [
-       "smokescreen",
-       "feint",
-       "slash",
-       "toxic"
-      ],
-      "moveIds": [
-       "smokescreen",
-       "feint",
-       "slash",
-       "toxic"
-      ],
-      "personality": 2463404368,
-      "nature": "Bashful",
-      "gender": "M",
-      "abilitySlot": 0,
-      "ability": "Stench",
-      "ivs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Golbat",
-      "level": 31,
-      "moves": [
-       "bite",
-       "wingattack",
-       "confuseray",
-       "aircutter"
-      ],
-      "moveIds": [
-       "bite",
-       "wingattack",
-       "confuseray",
-       "aircutter"
-      ],
-      "personality": 3512272253,
-      "nature": "Adamant",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Inner Focus",
-      "ivs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_ninja_boy",
-    "sourcePic": "ninja_boy",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-ninja_boy_davido",
-    "class": "Ninja Boy",
-    "name": "Davido",
-    "party": [
-     {
-      "species": "Mothim",
-      "level": 33,
-      "moves": [
-       "confusion",
-       "gust",
-       "poisonpowder",
-       "psybeam"
-      ],
-      "moveIds": [
-       "confusion",
-       "gust",
-       "poisonpowder",
-       "psybeam"
-      ],
-      "personality": 1455191427,
-      "nature": "Brave",
-      "gender": "M",
-      "abilitySlot": 0,
-      "ability": "Swarm",
-      "ivs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_ninja_boy",
-    "sourcePic": "ninja_boy",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-dragon_tamer_patrick",
-    "class": "Dragon Tamer",
-    "name": "Patrick",
-    "party": [
-     {
-      "species": "Gible",
-      "level": 34,
-      "moves": [
-       "sandtomb",
-       "slash",
-       "dragonclaw",
-       "dig"
-      ],
-      "moveIds": [
-       "sandtomb",
-       "slash",
-       "dragonclaw",
-       "dig"
-      ],
-      "personality": 213668377,
-      "nature": "Brave",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Sand Veil",
-      "ivs": {
-       "hp": 6,
-       "atk": 6,
-       "def": 6,
-       "spa": 6,
-       "spd": 6,
-       "spe": 6
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_dragon_tamer",
-    "sourcePic": "dragon_tamer",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-bird_keeper_brianna",
-    "class": "Bird Keeper",
-    "name": "Brianna",
-    "party": [
-     {
-      "species": "Hoothoot",
-      "level": 31,
-      "moves": [
-       "reflect",
-       "confusion",
-       "takedown",
-       "airslash"
-      ],
-      "moveIds": [
-       "reflect",
-       "confusion",
-       "takedown",
-       "airslash"
-      ],
-      "personality": 2500520273,
-      "nature": "Careful",
-      "gender": "M",
-      "abilitySlot": 1,
-      "ability": "Keen Eye",
-      "ivs": {
-       "hp": 6,
-       "atk": 6,
-       "def": 6,
-       "spa": 6,
-       "spd": 6,
-       "spe": 6
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Noctowl",
-      "level": 33,
-      "moves": [
-       "reflect",
-       "confusion",
-       "takedown",
-       "airslash"
-      ],
-      "moveIds": [
-       "reflect",
-       "confusion",
-       "takedown",
-       "airslash"
-      ],
-      "personality": 923053903,
-      "nature": "Adamant",
-      "gender": "M",
-      "abilitySlot": 1,
-      "ability": "Keen Eye",
-      "ivs": {
-       "hp": 6,
-       "atk": 6,
-       "def": 6,
-       "spa": 6,
-       "spd": 6,
-       "spe": 6
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_bird_keeper",
-    "sourcePic": "bird_keeper",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-double_team_zac_and_jen",
-    "class": "Double Team",
-    "name": "Zac & Jen",
-    "party": [
-     {
-      "species": "Gyarados",
-      "level": 36,
-      "moves": [
-       "leer",
-       "twister",
-       "icefang",
-       "aquatail"
-      ],
-      "moveIds": [
-       "leer",
-       "twister",
-       "icefang",
-       "aquatail"
-      ],
-      "personality": 3671069529,
-      "nature": "Naughty",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Intimidate",
-      "ivs": {
-       "hp": 6,
-       "atk": 6,
-       "def": 6,
-       "spa": 6,
-       "spd": 6,
-       "spe": 6
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Raichu",
-      "level": 36,
-      "moves": [
-       "thundershock",
-       "tailwhip",
-       "quickattack",
-       "thunderbolt"
-      ],
-      "moveIds": [
-       "thundershock",
-       "tailwhip",
-       "quickattack",
-       "thunderbolt"
-      ],
-      "personality": 1986814417,
-      "nature": "Quiet",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Static",
-      "ivs": {
-       "hp": 6,
-       "atk": 6,
-       "def": 6,
-       "spa": 6,
-       "spd": 6,
-       "spe": 6
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_double_team",
-    "sourcePic": "double_team",
-    "items": [],
-    "double": true,
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-veteran_brian",
-    "class": "Veteran",
-    "name": "Brian",
-    "party": [
-     {
-      "species": "Tangela",
-      "level": 32,
-      "moves": [
-       "vinewhip",
-       "bind",
-       "megadrain",
-       "stunspore"
-      ],
-      "moveIds": [
-       "vinewhip",
-       "bind",
-       "megadrain",
-       "stunspore"
-      ],
-      "personality": 2535467220,
-      "nature": "Calm",
-      "gender": "F",
-      "abilitySlot": 0,
-      "ability": "Chlorophyll",
-      "ivs": {
-       "hp": 12,
-       "atk": 12,
-       "def": 12,
-       "spa": 12,
-       "spd": 12,
-       "spe": 12
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Ponyta",
-      "level": 32,
-      "moves": [
-       "flamewheel",
-       "stomp",
-       "firespin",
-       "takedown"
-      ],
-      "moveIds": [
-       "flamewheel",
-       "stomp",
-       "firespin",
-       "takedown"
-      ],
-      "personality": 424571767,
-      "nature": "Quiet",
-      "gender": "F",
-      "abilitySlot": 1,
-      "ability": "Flash Fire",
-      "ivs": {
-       "hp": 12,
-       "atk": 12,
-       "def": 12,
-       "spa": 12,
-       "spd": 12,
-       "spe": 12
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     },
-     {
-      "species": "Buizel",
-      "level": 32,
-      "moves": [
-       "pursuit",
-       "swift",
-       "aquajet",
-       "agility"
-      ],
-      "moveIds": [
-       "pursuit",
-       "swift",
-       "aquajet",
-       "agility"
-      ],
-      "personality": 1171055643,
-      "nature": "Bashful",
-      "gender": "M",
-      "abilitySlot": 0,
-      "ability": "Swift Swim",
-      "ivs": {
-       "hp": 12,
-       "atk": 12,
-       "def": 12,
-       "spa": 12,
-       "spd": 12,
-       "spe": 12
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_veteran",
-    "sourcePic": "veteran",
-    "items": [],
-    "kind": "route"
-   },
-   {
-    "id": "sinnoh-black_belt_adam",
-    "class": "Black Belt",
-    "name": "Adam",
-    "party": [
-     {
-      "species": "Machoke",
-      "level": 34,
-      "moves": [
-       "seismictoss",
-       "revenge",
-       "vitalthrow",
-       "submission"
-      ],
-      "moveIds": [
-       "seismictoss",
-       "revenge",
-       "vitalthrow",
-       "submission"
-      ],
-      "personality": 34210157,
-      "nature": "Relaxed",
-      "gender": "F",
-      "abilitySlot": 1,
-      "ability": "No Guard",
-      "ivs": {
-       "hp": 3,
-       "atk": 3,
-       "def": 3,
-       "spa": 3,
-       "spd": 3,
-       "spe": 3
-      },
-      "evs": {
-       "hp": 0,
-       "atk": 0,
-       "def": 0,
-       "spa": 0,
-       "spd": 0,
-       "spe": 0
-      }
-     }
-    ],
-    "region": "sinnoh",
-    "pic": "sinnoh_black_belt",
-    "sourcePic": "black_belt",
-    "items": [],
-    "kind": "route"
-   },
-   {
     "id": "sinnoh-ninja_boy_fabian",
     "class": "Ninja Boy",
     "name": "Fabian",
@@ -9248,7 +7161,8 @@
     "pic": "sinnoh_ninja_boy",
     "sourcePic": "ninja_boy",
     "items": [],
-    "kind": "route"
+    "kind": "route",
+    "minBadges": 4
    },
    {
     "id": "sinnoh-jogger_wyatt",
@@ -13695,6 +11609,943 @@
     "kind": "route"
    }
   ],
+  "sinnoh-route-210-north": [
+   {
+    "id": "sinnoh-ace_trainer_ernest",
+    "class": "Ace Trainer",
+    "name": "Ernest",
+    "party": [
+     {
+      "species": "Scyther",
+      "level": 32,
+      "moves": [
+       "agility",
+       "wingattack",
+       "furycutter",
+       "slash"
+      ],
+      "moveIds": [
+       "agility",
+       "wingattack",
+       "furycutter",
+       "slash"
+      ],
+      "personality": 2451120016,
+      "nature": "Mild",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Swarm",
+      "ivs": {
+       "hp": 6,
+       "atk": 6,
+       "def": 6,
+       "spa": 6,
+       "spd": 6,
+       "spe": 6
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Probopass",
+      "level": 31,
+      "moves": [
+       "magnetbomb",
+       "block",
+       "thunderwave",
+       "rockslide"
+      ],
+      "moveIds": [
+       "magnetbomb",
+       "block",
+       "thunderwave",
+       "rockslide"
+      ],
+      "personality": 3098953685,
+      "nature": "Timid",
+      "gender": "F",
+      "abilitySlot": 1,
+      "ability": "Magnet Pull",
+      "ivs": {
+       "hp": 6,
+       "atk": 6,
+       "def": 6,
+       "spa": 6,
+       "spd": 6,
+       "spe": 6
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Luxio",
+      "level": 34,
+      "moves": [
+       "bite",
+       "roar",
+       "swagger",
+       "thunderfang"
+      ],
+      "moveIds": [
+       "bite",
+       "roar",
+       "swagger",
+       "thunderfang"
+      ],
+      "personality": 3892935813,
+      "nature": "Jolly",
+      "gender": "F",
+      "abilitySlot": 1,
+      "ability": "Intimidate",
+      "ivs": {
+       "hp": 6,
+       "atk": 6,
+       "def": 6,
+       "spa": 6,
+       "spd": 6,
+       "spe": 6
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_ace_trainer_male",
+    "sourcePic": "ace_trainer_male",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-ace_trainer_alyssa",
+    "class": "Ace Trainer",
+    "name": "Alyssa",
+    "party": [
+     {
+      "species": "Aipom",
+      "level": 32,
+      "moves": [
+       "swift",
+       "screech",
+       "agility",
+       "doublehit"
+      ],
+      "moveIds": [
+       "swift",
+       "screech",
+       "agility",
+       "doublehit"
+      ],
+      "personality": 838471935,
+      "nature": "Timid",
+      "gender": "F",
+      "abilitySlot": 1,
+      "ability": "Pickup",
+      "ivs": {
+       "hp": 6,
+       "atk": 6,
+       "def": 6,
+       "spa": 6,
+       "spd": 6,
+       "spe": 6
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Girafarig",
+      "level": 32,
+      "moves": [
+       "psybeam",
+       "batonpass",
+       "assurance",
+       "doublehit"
+      ],
+      "moveIds": [
+       "psybeam",
+       "batonpass",
+       "assurance",
+       "doublehit"
+      ],
+      "personality": 653050617,
+      "nature": "Quiet",
+      "gender": "M",
+      "abilitySlot": 1,
+      "ability": "Early Bird",
+      "ivs": {
+       "hp": 6,
+       "atk": 6,
+       "def": 6,
+       "spa": 6,
+       "spd": 6,
+       "spe": 6
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Grotle",
+      "level": 33,
+      "moves": [
+       "curse",
+       "bite",
+       "megadrain",
+       "leechseed"
+      ],
+      "moveIds": [
+       "curse",
+       "bite",
+       "megadrain",
+       "leechseed"
+      ],
+      "personality": 2083757894,
+      "nature": "Rash",
+      "gender": "M",
+      "abilitySlot": 0,
+      "ability": "Overgrow",
+      "ivs": {
+       "hp": 6,
+       "atk": 6,
+       "def": 6,
+       "spa": 6,
+       "spd": 6,
+       "spe": 6
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_ace_trainer_female",
+    "sourcePic": "ace_trainer_female",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-ninja_boy_joel",
+    "class": "Ninja Boy",
+    "name": "Joel",
+    "party": [
+     {
+      "species": "Zubat",
+      "level": 29,
+      "moves": [
+       "wingattack",
+       "confuseray",
+       "aircutter",
+       "meanlook"
+      ],
+      "moveIds": [
+       "wingattack",
+       "confuseray",
+       "aircutter",
+       "meanlook"
+      ],
+      "personality": 3728044388,
+      "nature": "Jolly",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Inner Focus",
+      "ivs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Skorupi",
+      "level": 29,
+      "moves": [
+       "pinmissile",
+       "acupressure",
+       "scaryface",
+       "toxicspikes"
+      ],
+      "moveIds": [
+       "pinmissile",
+       "acupressure",
+       "scaryface",
+       "toxicspikes"
+      ],
+      "personality": 2664927844,
+      "nature": "Rash",
+      "gender": "M",
+      "abilitySlot": 0,
+      "ability": "Battle Armor",
+      "ivs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Stunky",
+      "level": 29,
+      "moves": [
+       "smokescreen",
+       "feint",
+       "slash",
+       "toxic"
+      ],
+      "moveIds": [
+       "smokescreen",
+       "feint",
+       "slash",
+       "toxic"
+      ],
+      "personality": 862425871,
+      "nature": "Gentle",
+      "gender": "M",
+      "abilitySlot": 1,
+      "ability": "Aftermath",
+      "ivs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Golbat",
+      "level": 29,
+      "moves": [
+       "bite",
+       "wingattack",
+       "confuseray",
+       "aircutter"
+      ],
+      "moveIds": [
+       "bite",
+       "wingattack",
+       "confuseray",
+       "aircutter"
+      ],
+      "personality": 1122011348,
+      "nature": "Careful",
+      "gender": "M",
+      "abilitySlot": 0,
+      "ability": "Inner Focus",
+      "ivs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_ninja_boy",
+    "sourcePic": "ninja_boy",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-ninja_boy_nathan",
+    "class": "Ninja Boy",
+    "name": "Nathan",
+    "party": [
+     {
+      "species": "Stunky",
+      "level": 31,
+      "moves": [
+       "smokescreen",
+       "feint",
+       "slash",
+       "toxic"
+      ],
+      "moveIds": [
+       "smokescreen",
+       "feint",
+       "slash",
+       "toxic"
+      ],
+      "personality": 2463404368,
+      "nature": "Bashful",
+      "gender": "M",
+      "abilitySlot": 0,
+      "ability": "Stench",
+      "ivs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Golbat",
+      "level": 31,
+      "moves": [
+       "bite",
+       "wingattack",
+       "confuseray",
+       "aircutter"
+      ],
+      "moveIds": [
+       "bite",
+       "wingattack",
+       "confuseray",
+       "aircutter"
+      ],
+      "personality": 3512272253,
+      "nature": "Adamant",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Inner Focus",
+      "ivs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_ninja_boy",
+    "sourcePic": "ninja_boy",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-ninja_boy_davido",
+    "class": "Ninja Boy",
+    "name": "Davido",
+    "party": [
+     {
+      "species": "Mothim",
+      "level": 33,
+      "moves": [
+       "confusion",
+       "gust",
+       "poisonpowder",
+       "psybeam"
+      ],
+      "moveIds": [
+       "confusion",
+       "gust",
+       "poisonpowder",
+       "psybeam"
+      ],
+      "personality": 1455191427,
+      "nature": "Brave",
+      "gender": "M",
+      "abilitySlot": 0,
+      "ability": "Swarm",
+      "ivs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_ninja_boy",
+    "sourcePic": "ninja_boy",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-dragon_tamer_patrick",
+    "class": "Dragon Tamer",
+    "name": "Patrick",
+    "party": [
+     {
+      "species": "Gible",
+      "level": 34,
+      "moves": [
+       "sandtomb",
+       "slash",
+       "dragonclaw",
+       "dig"
+      ],
+      "moveIds": [
+       "sandtomb",
+       "slash",
+       "dragonclaw",
+       "dig"
+      ],
+      "personality": 213668377,
+      "nature": "Brave",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Sand Veil",
+      "ivs": {
+       "hp": 6,
+       "atk": 6,
+       "def": 6,
+       "spa": 6,
+       "spd": 6,
+       "spe": 6
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_dragon_tamer",
+    "sourcePic": "dragon_tamer",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-bird_keeper_brianna",
+    "class": "Bird Keeper",
+    "name": "Brianna",
+    "party": [
+     {
+      "species": "Hoothoot",
+      "level": 31,
+      "moves": [
+       "reflect",
+       "confusion",
+       "takedown",
+       "airslash"
+      ],
+      "moveIds": [
+       "reflect",
+       "confusion",
+       "takedown",
+       "airslash"
+      ],
+      "personality": 2500520273,
+      "nature": "Careful",
+      "gender": "M",
+      "abilitySlot": 1,
+      "ability": "Keen Eye",
+      "ivs": {
+       "hp": 6,
+       "atk": 6,
+       "def": 6,
+       "spa": 6,
+       "spd": 6,
+       "spe": 6
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Noctowl",
+      "level": 33,
+      "moves": [
+       "reflect",
+       "confusion",
+       "takedown",
+       "airslash"
+      ],
+      "moveIds": [
+       "reflect",
+       "confusion",
+       "takedown",
+       "airslash"
+      ],
+      "personality": 923053903,
+      "nature": "Adamant",
+      "gender": "M",
+      "abilitySlot": 1,
+      "ability": "Keen Eye",
+      "ivs": {
+       "hp": 6,
+       "atk": 6,
+       "def": 6,
+       "spa": 6,
+       "spd": 6,
+       "spe": 6
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_bird_keeper",
+    "sourcePic": "bird_keeper",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-double_team_zac_and_jen",
+    "class": "Double Team",
+    "name": "Zac & Jen",
+    "party": [
+     {
+      "species": "Gyarados",
+      "level": 36,
+      "moves": [
+       "leer",
+       "twister",
+       "icefang",
+       "aquatail"
+      ],
+      "moveIds": [
+       "leer",
+       "twister",
+       "icefang",
+       "aquatail"
+      ],
+      "personality": 3671069529,
+      "nature": "Naughty",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Intimidate",
+      "ivs": {
+       "hp": 6,
+       "atk": 6,
+       "def": 6,
+       "spa": 6,
+       "spd": 6,
+       "spe": 6
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Raichu",
+      "level": 36,
+      "moves": [
+       "thundershock",
+       "tailwhip",
+       "quickattack",
+       "thunderbolt"
+      ],
+      "moveIds": [
+       "thundershock",
+       "tailwhip",
+       "quickattack",
+       "thunderbolt"
+      ],
+      "personality": 1986814417,
+      "nature": "Quiet",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Static",
+      "ivs": {
+       "hp": 6,
+       "atk": 6,
+       "def": 6,
+       "spa": 6,
+       "spd": 6,
+       "spe": 6
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_double_team",
+    "sourcePic": "double_team",
+    "items": [],
+    "double": true,
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-veteran_brian",
+    "class": "Veteran",
+    "name": "Brian",
+    "party": [
+     {
+      "species": "Tangela",
+      "level": 32,
+      "moves": [
+       "vinewhip",
+       "bind",
+       "megadrain",
+       "stunspore"
+      ],
+      "moveIds": [
+       "vinewhip",
+       "bind",
+       "megadrain",
+       "stunspore"
+      ],
+      "personality": 2535467220,
+      "nature": "Calm",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Chlorophyll",
+      "ivs": {
+       "hp": 12,
+       "atk": 12,
+       "def": 12,
+       "spa": 12,
+       "spd": 12,
+       "spe": 12
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Ponyta",
+      "level": 32,
+      "moves": [
+       "flamewheel",
+       "stomp",
+       "firespin",
+       "takedown"
+      ],
+      "moveIds": [
+       "flamewheel",
+       "stomp",
+       "firespin",
+       "takedown"
+      ],
+      "personality": 424571767,
+      "nature": "Quiet",
+      "gender": "F",
+      "abilitySlot": 1,
+      "ability": "Flash Fire",
+      "ivs": {
+       "hp": 12,
+       "atk": 12,
+       "def": 12,
+       "spa": 12,
+       "spd": 12,
+       "spe": 12
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Buizel",
+      "level": 32,
+      "moves": [
+       "pursuit",
+       "swift",
+       "aquajet",
+       "agility"
+      ],
+      "moveIds": [
+       "pursuit",
+       "swift",
+       "aquajet",
+       "agility"
+      ],
+      "personality": 1171055643,
+      "nature": "Bashful",
+      "gender": "M",
+      "abilitySlot": 0,
+      "ability": "Swift Swim",
+      "ivs": {
+       "hp": 12,
+       "atk": 12,
+       "def": 12,
+       "spa": 12,
+       "spd": 12,
+       "spe": 12
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_veteran",
+    "sourcePic": "veteran",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-black_belt_adam",
+    "class": "Black Belt",
+    "name": "Adam",
+    "party": [
+     {
+      "species": "Machoke",
+      "level": 34,
+      "moves": [
+       "seismictoss",
+       "revenge",
+       "vitalthrow",
+       "submission"
+      ],
+      "moveIds": [
+       "seismictoss",
+       "revenge",
+       "vitalthrow",
+       "submission"
+      ],
+      "personality": 34210157,
+      "nature": "Relaxed",
+      "gender": "F",
+      "abilitySlot": 1,
+      "ability": "No Guard",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_black_belt",
+    "sourcePic": "black_belt",
+    "items": [],
+    "kind": "route"
+   }
+  ],
   "sinnoh-route-211": [
    {
     "id": "sinnoh-bird_keeper_katherine",
@@ -14369,6 +13220,266 @@
     "region": "sinnoh",
     "pic": "sinnoh_ninja_boy",
     "sourcePic": "ninja_boy",
+    "items": [],
+    "kind": "route"
+   }
+  ],
+  "sinnoh-fuego-ironworks": [
+   {
+    "id": "sinnoh-worker_dillan",
+    "class": "Worker",
+    "name": "Dillan",
+    "party": [
+     {
+      "species": "Machop",
+      "level": 33,
+      "moves": [
+       "seismictoss",
+       "revenge",
+       "vitalthrow",
+       "submission"
+      ],
+      "moveIds": [
+       "seismictoss",
+       "revenge",
+       "vitalthrow",
+       "submission"
+      ],
+      "personality": 3534657470,
+      "nature": "Calm",
+      "gender": "M",
+      "abilitySlot": 0,
+      "ability": "Guts",
+      "ivs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Machoke",
+      "level": 33,
+      "moves": [
+       "seismictoss",
+       "revenge",
+       "vitalthrow",
+       "submission"
+      ],
+      "moveIds": [
+       "seismictoss",
+       "revenge",
+       "vitalthrow",
+       "submission"
+      ],
+      "personality": 3829838540,
+      "nature": "Modest",
+      "gender": "M",
+      "abilitySlot": 0,
+      "ability": "Guts",
+      "ivs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_worker",
+    "sourcePic": "worker",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-worker_holden",
+    "class": "Worker",
+    "name": "Holden",
+    "party": [
+     {
+      "species": "Magnemite",
+      "level": 32,
+      "moves": [
+       "thunderwave",
+       "spark",
+       "lockon",
+       "magnetbomb"
+      ],
+      "moveIds": [
+       "thunderwave",
+       "spark",
+       "lockon",
+       "magnetbomb"
+      ],
+      "personality": 795013584,
+      "nature": "Lax",
+      "gender": "N",
+      "abilitySlot": 0,
+      "ability": "Magnet Pull",
+      "ivs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Magnemite",
+      "level": 32,
+      "moves": [
+       "thunderwave",
+       "spark",
+       "lockon",
+       "magnetbomb"
+      ],
+      "moveIds": [
+       "thunderwave",
+       "spark",
+       "lockon",
+       "magnetbomb"
+      ],
+      "personality": 3743562120,
+      "nature": "Calm",
+      "gender": "N",
+      "abilitySlot": 0,
+      "ability": "Magnet Pull",
+      "ivs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Magnemite",
+      "level": 32,
+      "moves": [
+       "thunderwave",
+       "spark",
+       "lockon",
+       "magnetbomb"
+      ],
+      "moveIds": [
+       "thunderwave",
+       "spark",
+       "lockon",
+       "magnetbomb"
+      ],
+      "personality": 665011286,
+      "nature": "Hasty",
+      "gender": "N",
+      "abilitySlot": 0,
+      "ability": "Magnet Pull",
+      "ivs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_worker",
+    "sourcePic": "worker",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-worker_conrad",
+    "class": "Worker",
+    "name": "Conrad",
+    "party": [
+     {
+      "species": "Magmar",
+      "level": 35,
+      "moves": [
+       "feintattack",
+       "firespin",
+       "confuseray",
+       "firepunch"
+      ],
+      "moveIds": [
+       "feintattack",
+       "firespin",
+       "confuseray",
+       "firepunch"
+      ],
+      "personality": 3815058717,
+      "nature": "Quiet",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Flame Body",
+      "ivs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_worker",
+    "sourcePic": "worker",
     "items": [],
     "kind": "route"
    }
@@ -19079,6 +18190,905 @@
     "region": "sinnoh",
     "pic": "sinnoh_ace_trainer_snow_female",
     "sourcePic": "ace_trainer_snow_female",
+    "items": [],
+    "kind": "route"
+   }
+  ],
+  "sinnoh-coronet-summit": [
+   {
+    "id": "sinnoh-galactic_grunt_mt_coronet_tunnel_room_1",
+    "class": "Galactic Grunt",
+    "name": "Grunt",
+    "party": [
+     {
+      "species": "Croagunk",
+      "level": 38,
+      "moves": [
+       "mudbomb",
+       "suckerpunch",
+       "nastyplot",
+       "poisonjab"
+      ],
+      "moveIds": [
+       "mudbomb",
+       "suckerpunch",
+       "nastyplot",
+       "poisonjab"
+      ],
+      "personality": 2821695670,
+      "nature": "Calm",
+      "gender": "M",
+      "abilitySlot": 0,
+      "ability": "Anticipation",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Stunky",
+      "level": 40,
+      "moves": [
+       "slash",
+       "toxic",
+       "nightslash",
+       "memento"
+      ],
+      "moveIds": [
+       "slash",
+       "toxic",
+       "nightslash",
+       "memento"
+      ],
+      "personality": 3734047095,
+      "nature": "Calm",
+      "gender": "F",
+      "abilitySlot": 1,
+      "ability": "Aftermath",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Croagunk",
+      "level": 42,
+      "moves": [
+       "mudbomb",
+       "suckerpunch",
+       "nastyplot",
+       "poisonjab"
+      ],
+      "moveIds": [
+       "mudbomb",
+       "suckerpunch",
+       "nastyplot",
+       "poisonjab"
+      ],
+      "personality": 19154661,
+      "nature": "Hasty",
+      "gender": "F",
+      "abilitySlot": 1,
+      "ability": "Dry Skin",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_galactic_grunt_male",
+    "sourcePic": "galactic_grunt_male",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-galactic_grunt_mt_coronet_tunnel_room_2",
+    "class": "Galactic Grunt",
+    "name": "Grunt",
+    "party": [
+     {
+      "species": "Golbat",
+      "level": 43,
+      "moves": [
+       "confuseray",
+       "aircutter",
+       "meanlook",
+       "poisonfang"
+      ],
+      "moveIds": [
+       "confuseray",
+       "aircutter",
+       "meanlook",
+       "poisonfang"
+      ],
+      "personality": 616059340,
+      "nature": "Modest",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Inner Focus",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_galactic_grunt_male",
+    "sourcePic": "galactic_grunt_male",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-galactic_grunt_mt_coronet_tunnel_room_3",
+    "class": "Galactic Grunt",
+    "name": "Grunt",
+    "party": [
+     {
+      "species": "Murkrow",
+      "level": 39,
+      "moves": [
+       "nightshade",
+       "assurance",
+       "taunt",
+       "feintattack"
+      ],
+      "moveIds": [
+       "nightshade",
+       "assurance",
+       "taunt",
+       "feintattack"
+      ],
+      "personality": 3109960646,
+      "nature": "Gentle",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Insomnia",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Glameow",
+      "level": 42,
+      "moves": [
+       "assist",
+       "captivate",
+       "slash",
+       "suckerpunch"
+      ],
+      "moveIds": [
+       "assist",
+       "captivate",
+       "slash",
+       "suckerpunch"
+      ],
+      "personality": 3944488420,
+      "nature": "Calm",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Limber",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Murkrow",
+      "level": 39,
+      "moves": [
+       "nightshade",
+       "assurance",
+       "taunt",
+       "feintattack"
+      ],
+      "moveIds": [
+       "nightshade",
+       "assurance",
+       "taunt",
+       "feintattack"
+      ],
+      "personality": 2324112877,
+      "nature": "Brave",
+      "gender": "F",
+      "abilitySlot": 1,
+      "ability": "Super Luck",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_galactic_grunt_female",
+    "sourcePic": "galactic_grunt_female",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-galactic_grunt_mt_coronet_3f_2",
+    "class": "Galactic Grunt",
+    "name": "Grunt",
+    "party": [
+     {
+      "species": "Stunky",
+      "level": 43,
+      "moves": [
+       "slash",
+       "toxic",
+       "nightslash",
+       "memento"
+      ],
+      "moveIds": [
+       "slash",
+       "toxic",
+       "nightslash",
+       "memento"
+      ],
+      "personality": 1417120847,
+      "nature": "Sassy",
+      "gender": "M",
+      "abilitySlot": 1,
+      "ability": "Aftermath",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_galactic_grunt_female",
+    "sourcePic": "galactic_grunt_female",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-galactic_grunt_mt_coronet_3f_1",
+    "class": "Galactic Grunt",
+    "name": "Grunt",
+    "party": [
+     {
+      "species": "Murkrow",
+      "level": 43,
+      "moves": [
+       "assurance",
+       "taunt",
+       "feintattack",
+       "meanlook"
+      ],
+      "moveIds": [
+       "assurance",
+       "taunt",
+       "feintattack",
+       "meanlook"
+      ],
+      "personality": 2985191778,
+      "nature": "Adamant",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Insomnia",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_galactic_grunt_male",
+    "sourcePic": "galactic_grunt_male",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-galactic_grunt_mt_coronet_4f_2",
+    "class": "Galactic Grunt",
+    "name": "Grunt",
+    "party": [
+     {
+      "species": "Stunky",
+      "level": 42,
+      "moves": [
+       "slash",
+       "toxic",
+       "nightslash",
+       "memento"
+      ],
+      "moveIds": [
+       "slash",
+       "toxic",
+       "nightslash",
+       "memento"
+      ],
+      "personality": 2150825033,
+      "nature": "Impish",
+      "gender": "M",
+      "abilitySlot": 1,
+      "ability": "Aftermath",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Golbat",
+      "level": 40,
+      "moves": [
+       "confuseray",
+       "aircutter",
+       "meanlook",
+       "poisonfang"
+      ],
+      "moveIds": [
+       "confuseray",
+       "aircutter",
+       "meanlook",
+       "poisonfang"
+      ],
+      "personality": 1226384152,
+      "nature": "Brave",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Inner Focus",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_galactic_grunt_male",
+    "sourcePic": "galactic_grunt_male",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-galactic_grunt_mt_coronet_4f_1",
+    "class": "Galactic Grunt",
+    "name": "Grunt",
+    "party": [
+     {
+      "species": "Houndour",
+      "level": 40,
+      "moves": [
+       "beatup",
+       "firefang",
+       "feintattack",
+       "embargo"
+      ],
+      "moveIds": [
+       "beatup",
+       "firefang",
+       "feintattack",
+       "embargo"
+      ],
+      "personality": 1323158638,
+      "nature": "Jolly",
+      "gender": "M",
+      "abilitySlot": 0,
+      "ability": "Early Bird",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Golbat",
+      "level": 40,
+      "moves": [
+       "confuseray",
+       "aircutter",
+       "meanlook",
+       "poisonfang"
+      ],
+      "moveIds": [
+       "confuseray",
+       "aircutter",
+       "meanlook",
+       "poisonfang"
+      ],
+      "personality": 1457374054,
+      "nature": "Naughty",
+      "gender": "M",
+      "abilitySlot": 0,
+      "ability": "Inner Focus",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Houndour",
+      "level": 40,
+      "moves": [
+       "beatup",
+       "firefang",
+       "feintattack",
+       "embargo"
+      ],
+      "moveIds": [
+       "beatup",
+       "firefang",
+       "feintattack",
+       "embargo"
+      ],
+      "personality": 2366064905,
+      "nature": "Bold",
+      "gender": "F",
+      "abilitySlot": 1,
+      "ability": "Flash Fire",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_galactic_grunt_male",
+    "sourcePic": "galactic_grunt_male",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-galactic_grunt_mt_coronet_5f_2",
+    "class": "Galactic Grunt",
+    "name": "Grunt",
+    "party": [
+     {
+      "species": "Houndour",
+      "level": 40,
+      "moves": [
+       "beatup",
+       "firefang",
+       "feintattack",
+       "embargo"
+      ],
+      "moveIds": [
+       "beatup",
+       "firefang",
+       "feintattack",
+       "embargo"
+      ],
+      "personality": 3499015812,
+      "nature": "Serious",
+      "gender": "M",
+      "abilitySlot": 0,
+      "ability": "Early Bird",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Glameow",
+      "level": 42,
+      "moves": [
+       "assist",
+       "captivate",
+       "slash",
+       "suckerpunch"
+      ],
+      "moveIds": [
+       "assist",
+       "captivate",
+       "slash",
+       "suckerpunch"
+      ],
+      "personality": 292066243,
+      "nature": "Bashful",
+      "gender": "F",
+      "abilitySlot": 1,
+      "ability": "Own Tempo",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_galactic_grunt_female",
+    "sourcePic": "galactic_grunt_female",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-galactic_grunt_mt_coronet_5f_1",
+    "class": "Galactic Grunt",
+    "name": "Grunt",
+    "party": [
+     {
+      "species": "Glameow",
+      "level": 41,
+      "moves": [
+       "assist",
+       "captivate",
+       "slash",
+       "suckerpunch"
+      ],
+      "moveIds": [
+       "assist",
+       "captivate",
+       "slash",
+       "suckerpunch"
+      ],
+      "personality": 3121257726,
+      "nature": "Lonely",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Limber",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Golbat",
+      "level": 41,
+      "moves": [
+       "confuseray",
+       "aircutter",
+       "meanlook",
+       "poisonfang"
+      ],
+      "moveIds": [
+       "confuseray",
+       "aircutter",
+       "meanlook",
+       "poisonfang"
+      ],
+      "personality": 3942582148,
+      "nature": "Careful",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Inner Focus",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_galactic_grunt_male",
+    "sourcePic": "galactic_grunt_male",
+    "items": [],
+    "kind": "route"
+   },
+   {
+    "id": "sinnoh-galactic_grunt_mt_coronet_6f",
+    "class": "Galactic Grunt",
+    "name": "Grunt",
+    "party": [
+     {
+      "species": "Golbat",
+      "level": 39,
+      "moves": [
+       "confuseray",
+       "aircutter",
+       "meanlook",
+       "poisonfang"
+      ],
+      "moveIds": [
+       "confuseray",
+       "aircutter",
+       "meanlook",
+       "poisonfang"
+      ],
+      "personality": 1271071618,
+      "nature": "Bashful",
+      "gender": "F",
+      "abilitySlot": 0,
+      "ability": "Inner Focus",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Croagunk",
+      "level": 40,
+      "moves": [
+       "mudbomb",
+       "suckerpunch",
+       "nastyplot",
+       "poisonjab"
+      ],
+      "moveIds": [
+       "mudbomb",
+       "suckerpunch",
+       "nastyplot",
+       "poisonjab"
+      ],
+      "personality": 1868936894,
+      "nature": "Rash",
+      "gender": "M",
+      "abilitySlot": 0,
+      "ability": "Anticipation",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     },
+     {
+      "species": "Murkrow",
+      "level": 41,
+      "moves": [
+       "assurance",
+       "taunt",
+       "feintattack",
+       "meanlook"
+      ],
+      "moveIds": [
+       "assurance",
+       "taunt",
+       "feintattack",
+       "meanlook"
+      ],
+      "personality": 2148346211,
+      "nature": "Hasty",
+      "gender": "F",
+      "abilitySlot": 1,
+      "ability": "Super Luck",
+      "ivs": {
+       "hp": 3,
+       "atk": 3,
+       "def": 3,
+       "spa": 3,
+       "spd": 3,
+       "spe": 3
+      },
+      "evs": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "spa": 0,
+       "spd": 0,
+       "spe": 0
+      }
+     }
+    ],
+    "region": "sinnoh",
+    "pic": "sinnoh_galactic_grunt_female",
+    "sourcePic": "galactic_grunt_female",
     "items": [],
     "kind": "route"
    }

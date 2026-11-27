@@ -134,15 +134,37 @@ for (const [file, id, kind] of [["elite_four_aaron", "sinnoh-aaron", "elite"], [
   league.push(await trainer(file, { id, kind, area: "sinnoh-pokemon-league", minBadges: 8 }));
 
 // Route and landmark trainers, by place.
+// The highest level the next Gym Leader (or Cynthia) brings after 0 to 8 badges.
+const CAPS = [...gyms.map((g) => Math.max(...g.party.map((m) => m.level))), Math.max(...league.at(-1).party.map((m) => m.level))];
 const areas = {};
 for (const area of areasData.areas) {
   if (area.id.endsWith("-gym") || area.id === "sinnoh-pokemon-league") continue;
   const own = area.id.slice("sinnoh-".length).replace(/-/g, "_");
-  const matching = folders.filter((f) => (f === own || f.startsWith(`${own}_`)) && !/gym|pokecenter|house|mart|gate_to/.test(f)).sort();
+  // Places that are split in two (build-sinnoh-areas.py): each half keeps its own trainers.
+  const lower = ["mt_coronet_1f_south", "mt_coronet_1f_north_room_1"];
+  const split = {
+    "sinnoh-route-210": (f) => f === "route_210_south",
+    "sinnoh-route-210-north": (f) => f === "route_210_north",
+    "sinnoh-mt-coronet": (f) => lower.includes(f),
+    "sinnoh-coronet-summit": (f) => f.startsWith("mt_coronet") && !lower.includes(f),
+  }[area.id];
+  const matching = folders.filter((f) => (split ? split(f) : f === own || f.startsWith(`${own}_`)) && !/gym|pokecenter|house|mart|gate_to/.test(f)).sort();
   const files = [];
   for (const folder of matching) files.push(...(await onMap(folder)));
   const list = [];
-  for (const file of take(files)) list.push(await trainer(file, { kind: "route" }));
+  for (const file of take(files)) {
+    const found = await trainer(file, { kind: "route" });
+    // Some stand where you pass early but only fight on a later visit (their levels say when).
+    const level = Math.max(...found.party.map((m) => m.level));
+    // Lake Verity's grunts arrive with the attack on the lakes, after the Mine Badge.
+    if (area.id === "sinnoh-lake-verity") found.minBadges = 6;
+    else if (!area.requiresChampion && level > CAPS[area.badges]) {
+      const badges = CAPS.findIndex((cap) => cap >= level);
+      if (badges < 0) found.requiresChampion = true;
+      else found.minBadges = badges;
+    }
+    list.push(found);
+  }
   if (list.length) areas[area.id] = list;
 }
 
