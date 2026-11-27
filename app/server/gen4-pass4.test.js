@@ -109,3 +109,10 @@ test("older species carry Platinum's items in Sinnoh and Emerald's elsewhere", a
   assert.deepEqual(wildHeldTable("Chansey", "sinnoh").map((s) => s.item), ["ovalstone", "luckyegg"]);
   assert.deepEqual(wildHeldTable("Chansey", "hoenn"), wildHeldTable("Chansey"));
 });
+
+test("no two items share a name, so two HMs never carry the same number", () => {
+  const names = Object.values(ITEMS).map((i) => i.name);
+  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
+  const numbers = Object.values(ITEMS).filter((i) => i.kind === "hm").map((i) => i.name.match(/^HM(\d+)/)?.[1]).filter(Boolean);
+  assert.equal(new Set(numbers).size, numbers.length);
+});

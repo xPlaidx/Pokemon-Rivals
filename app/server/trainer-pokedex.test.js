@@ -66,3 +66,8 @@ test("legacy cards count unique owned species without inventing history or count
   assert.deepEqual(trainerPokedex(p), { caught: 0, total: 151 });
   assert.deepEqual(trainerPokedex(null), { caught: 0, total: 151 });
 });
+
+test("a trainer who has opened Sinnoh is counted out of 493", () => {
+  const p = { regionsOpen: ["johto", "hoenn", "sinnoh"], pokedex: { caught: ["bulbasaur", "turtwig", "arceus"] } };
+  assert.deepEqual(trainerPokedex(p), { caught: 3, total: 493 });
+});

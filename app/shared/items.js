@@ -478,12 +478,12 @@ export const ITEMS = {
   },
   // Sinnoh's HMs (hidden until Sinnoh opens; sinnoh-hms.js).
   ...Object.fromEntries(
-    SINNOH_HMS.map(({ id, number, move, badge, badgeName }) => {
+    SINNOH_HMS.map(({ id, move, badge, badgeName }) => {
       const m = catalog.moves[move];
       return [
         id,
         {
-          name: `HM${String(number).padStart(2, "0")} ${m.name}`,
+          name: `HM ${m.name}`,
           kind: "hm",
           move,
           moveType: m.type,

@@ -1,6 +1,6 @@
-// Platinum's two new field moves, HM05 Defog and HM08 Rock Climb (field_move_tasks.c: the Relic and Icicle Badges).
-// The older HM ids keep their Gen 3 moves, so these get ids of their own, as Johto's Whirlpool does.
+// Platinum's two new field moves, Defog and Rock Climb (field_move_tasks.c: the Relic and Icicle Badges). Platinum
+// numbers them 05 and 08, but those are Flash and Dive here, so they go without numbers, as Johto's Whirlpool does.
 export const SINNOH_HMS = [
-  { id: "hm_defog", number: 5, move: "defog", badge: "relic", badgeName: "Relic Badge" },
-  { id: "hm_rockclimb", number: 8, move: "rockclimb", badge: "icicle", badgeName: "Icicle Badge" },
+  { id: "hm_defog", move: "defog", badge: "relic", badgeName: "Relic Badge" },
+  { id: "hm_rockclimb", move: "rockclimb", badge: "icicle", badgeName: "Icicle Badge" },
 ];

@@ -4,7 +4,7 @@ import { regionOpen } from "./region-content.js";
 // Trainer cards show cumulative National Dex progress for the regions opened by
 // that trainer, not duplicate Pokémon in storage or the currently visited region.
 const idsThrough = Object.fromEntries(
-  [151, 251, 386].map((total) => [
+  [151, 251, 386, 493].map((total) => [
     total,
     new Set(
       Object.values(catalog.pokemon)
@@ -14,7 +14,9 @@ const idsThrough = Object.fromEntries(
   ]),
 );
 export function trainerPokedex(p) {
-  const total = regionOpen(p, "hoenn")
+  const total = regionOpen(p, "sinnoh")
+    ? 493
+    : regionOpen(p, "hoenn")
     ? 386
     : regionOpen(p, "johto")
       ? 251

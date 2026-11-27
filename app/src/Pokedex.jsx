@@ -8,6 +8,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { pokedexData as dexData } from "../shared/pokedex-data.js";
 import { speciesAvailable, isHoennNative } from "../shared/species-availability.js";
+import { GEN4_IDS } from "../shared/gen4-species.js";
 import { regionOpen, openRegionsOf } from "../shared/region-content.js";
 import { kantoCaught, KANTO_DEX_IDS } from "../shared/kanto-dex.js";
 import { Sprite, Icon } from "./art";
@@ -293,7 +294,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
   const johtoOpen = regionOpen(player, "johto");
   const pool = regional
     ? regional.map((id) => entries.find((e) => e.id === id)).filter(Boolean)
-    : entries.filter((e) => (speciesAvailable(player, e.name) || seen.has(e.id)) && (KANTO_DEX_IDS.has(e.id) || seen.has(e.id) || (johtoOpen && regionalDex("johto").includes(e.id)) || isHoennNative(e.name) || (regionOpen(player, "sinnoh") && regionalDex("sinnoh").includes(e.id))));
+    : entries.filter((e) => (speciesAvailable(player, e.name) || seen.has(e.id)) && (KANTO_DEX_IDS.has(e.id) || seen.has(e.id) || (johtoOpen && regionalDex("johto").includes(e.id)) || isHoennNative(e.name) || (regionOpen(player, "sinnoh") && (GEN4_IDS.has(e.id) || regionalDex("sinnoh").includes(e.id)))));
   const list = pool;
   const regionName = shownRegion === "all" ? (openRegions.length > 1 ? "National" : "") : shownRegion[0].toUpperCase() + shownRegion.slice(1),
     dexTitle = `${regionName ? regionName + " " : ""}${showShiny ? "Shiny Dex" : "Pokédex"}`;
