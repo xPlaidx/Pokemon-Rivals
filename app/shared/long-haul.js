@@ -1,4 +1,4 @@
-// Goals for long-term players: far bigger than the ordinary chains, and several appear only once Johto or Hoenn opens,
+// Goals for long-term players: far bigger than the ordinary chains, and several appear only once Johto, Hoenn or Sinnoh opens,
 // so they take one to two regions to finish. They use the chain system (claiming, Claim All, Home) with `long: true`.
 import { completedSpeciesResearch, masteredAreas } from "./field-research.js";
 
@@ -27,4 +27,8 @@ export const LONG_CHAINS = [
   chain("lhbadges", "Twenty-Four Badges", "Gym badges from every region count.", "Aggron", badges, [18, 21, 24], (n) => `Hold ${n} Gym badges.`, { region: "hoenn" }),
   chain("lhmaster", "Hoenn Cartographer", "Master Hoenn's places.", "Swellow", (p) => masteredAreas(p, "hoenn"), [3, 10, 25], (n) => `Master ${n} areas in Hoenn.`, { region: "hoenn" }),
   chain("lhlegend", "Legend Keeper", "Legendary Pokémon from every region.", "Salamence", legends, [10, 15, 19], (n) => `Catch ${n} legendary Pokémon.`, { region: "hoenn" }),
+  chain("lsdex", "Four-Region Dex", "The National Pokédex reaches 493.", "Lucario", caughtCount, [420, 450, 470], (n) => `Register ${n} Pokémon.`, { region: "sinnoh" }),
+  chain("lsbadges", "Thirty-Two Badges", "Gym badges from every region count.", "Garchomp", badges, [26, 29, 32], (n) => `Hold ${n} Gym badges.`, { region: "sinnoh" }),
+  chain("lsmaster", "Sinnoh Cartographer", "Master Sinnoh's places.", "Staraptor", (p) => masteredAreas(p, "sinnoh"), [3, 10, 25], (n) => `Master ${n} areas in Sinnoh.`, { region: "sinnoh" }),
+  chain("lslegend", "Myth Keeper", "Legends from four regions.", "Dialga", legends, [22, 26, 30], (n) => `Catch ${n} legendary Pokémon.`, { region: "sinnoh" }),
 ];
