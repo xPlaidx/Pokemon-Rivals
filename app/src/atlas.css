@@ -13996,3 +13996,7 @@ html body .oak-lab .panel.lab-fold { padding-block: 8px; }
 html body .oak-lab .lab-project .lab-hide { justify-self: end; align-self: flex-end; min-height: 32px; margin: 0; padding: 4px 8px; border: 0; background: none; box-shadow: none; color: var(--muted); font: inherit; font-size: 0.8rem; text-decoration: underline; }
 .oak-lab .lab-hidden .lab-project-locked .btn { margin-left: auto; flex: none; }
 .oak-lab .lab-hidden .lab-project-locked small { display: block; }
+.grand-champion .grand-crowns[data-count="4"] { gap: 6px; }
+.grand-champion .grand-crowns[data-count="4"] .grand-crown { padding-inline: 2px; min-width: 0; }
+.grand-champion .grand-crowns[data-count="4"] .grand-crown small { font-size: 0.55rem; letter-spacing: 0.02em; }
+.grand-champion .grand-crowns[data-count="4"] .grand-crown strong { font-size: 0.85rem; }

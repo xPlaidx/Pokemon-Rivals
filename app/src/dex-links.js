@@ -1,5 +1,6 @@
 // The reference pages for a species, and how they open: in Safari's in-app browser on iPhone (shared/native bridge
-// "rivalsBrowser"), in a new tab in a web browser. Serebii's pages are its Ruby/Sapphire (Gen 3) Pokédex.
+// "rivalsBrowser"), in a new tab in a web browser. Serebii's pages are its Ruby/Sapphire (Gen 3)
+// Pokédex, and its Diamond/Pearl one for the species Gen 4 added.
 import { speciesData } from "../shared/game-data.js";
 
 export function dexLinks(species) {
@@ -8,7 +9,7 @@ export function dexLinks(species) {
   const slug = data.name.toLowerCase().replace(/♀/g, "-f").replace(/♂/g, "-m").replace(/[’'.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return [
     { id: "pokemondb", label: "PokémonDB", url: `https://pokemondb.net/pokedex/${slug}` },
-    { id: "serebii", label: "Serebii", url: `https://www.serebii.net/pokedex-rs/${String(data.number).padStart(3, "0")}.shtml` },
+    { id: "serebii", label: "Serebii", url: `https://www.serebii.net/pokedex-${data.number > 386 ? "dp" : "rs"}/${String(data.number).padStart(3, "0")}.shtml` },
   ];
 }
 export function openDexLink(url, host = globalThis.window) {
