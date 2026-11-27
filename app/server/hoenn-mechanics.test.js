@@ -116,7 +116,7 @@ test("Nincada produces a unique healthy Shedinja only when there is party room, 
       assert.equal(shed.gender, "N");
       assert.equal(shed.shiny, true);
       assert.deepEqual(shed.ivs, c.ivs);
-      assert.equal(valuesFor(shed, Dex.mod("gen3")).stats.hp, 1);
+      assert.equal(valuesFor(shed, Dex.mod("gen4")).stats.hp, 1);
       assert.ok(p.pokedex.caught.includes("shedinja"));
       assert.equal(p.evolutionEvents.at(-1).appeared, true);
     }
@@ -254,11 +254,11 @@ test("Hoenn item rewards, shop and HM08 teaching require its region, while HM gr
 });
 
 for (const [label, Engine, dex] of [
-  ["guest", Battle, Dex.mod("gen3")],
-  ["account", online.Battle, online.Dex.mod("gen3")],
+  ["guest", Battle, Dex.mod("gen4")],
+  ["account", online.Battle, online.Dex.mod("gen4")],
 ]) {
   test(`${label}: Forecast and Weather Ball use Gen III weather forms/types and return to normal`, () => {
-    const b = new Engine({ formatid: "gen3customgame", seed: [1, 2, 3, 4] });
+    const b = new Engine({ formatid: "gen4customgame", seed: [1, 2, 3, 4] });
     const set = {
       species: "Castform",
       ability: "Forecast",
@@ -321,8 +321,8 @@ test("Hoenn form/item artwork retains pinned provenance and matching output dige
 
 test("idle Nincada settlement creates Shedinja once in both engines, and Guest candy survives reload", () => {
   for (const engine of [
-    { Battle, dex: Dex.mod("gen3") },
-    { Battle: online.Battle, dex: online.Dex.mod("gen3") },
+    { Battle, dex: Dex.mod("gen4") },
+    { Battle: online.Battle, dex: online.Dex.mod("gen4") },
   ]) {
     const c = mon("Nincada", 19),
       p = player(c);

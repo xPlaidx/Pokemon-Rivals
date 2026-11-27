@@ -20,6 +20,7 @@ import { splitItemChoice, prepareDoublesItems, chooseWithItems } from "../shared
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { createMessageStore } from "./messages.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
+import { keepGen3Moves } from "../shared/gen4-migration.js";
 import { claimSpeciesResearch, claimAreaMastery } from "../shared/field-research.js";
 import { claimGift } from "../shared/gifts.js";
 import { assertGymAction } from "../shared/gym-actions.js";
@@ -163,7 +164,7 @@ import { createSessionStore } from "./sessions.js";
 
 const { Battle, Dex } = createRequire(import.meta.url)("pokemon-showdown");
 applyMoveSplitTo(Dex);
-const dex = Dex.mod("gen3");
+const dex = Dex.mod("gen4");
 const dataDir =
   process.env.RIVALS_DATA_DIR ||
   fileURLToPath(new URL("./data/", import.meta.url));
@@ -298,6 +299,7 @@ function load(name) {
   if (!row) return null;
   const p = refresh(JSON.parse(row.data));
   ensureItems(p);
+  keepGen3Moves(p);
   for (const c of p.party) {
     ensureTraits(c, randomInt);
     normalizeGrowth(c);
@@ -474,6 +476,7 @@ app.post("/api/auth", (req, res) => {
       trainerId: randomBytes(12).toString("hex"),
       tickets: 7,
       day: day(),
+      gen4Rules: true,
       party: [first],
       teamIds: [first.id],
       research: 0,
@@ -1263,7 +1266,7 @@ function set(c, rental = false) {
   };
 }
 function createBattle(names, teams, doubles = false) {
-  const b = new Battle({ formatid: doubles ? "gen3doublescustomgame" : "gen3customgame" });
+  const b = new Battle({ formatid: doubles ? "gen4doublescustomgame" : "gen4customgame" });
   b.setPlayer("p1", { name: names[0], team: teams[0] });
   b.setPlayer("p2", { name: names[1], team: teams[1] });
   return b;

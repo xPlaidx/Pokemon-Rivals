@@ -11,7 +11,7 @@ import { speciesData, catalog } from "../shared/game-data.js";
 import { valuesFor } from "../shared/pokemon-details.js";
 import { createGuestClient, GUEST_KEY, SIMULATED_KEY } from "../src/guest.js";
 import { ITEMS } from "../shared/items.js";
-const dex = Dex.mod("gen3");
+const dex = Dex.mod("gen4");
 function memory() {
   const map = new Map();
   return {
@@ -34,7 +34,7 @@ test("random individuals use only legal Emerald IVs, abilities and natures with 
     assert.ok(data.abilities.includes(c.ability));
     assert.ok(dex.natures.get(c.nature).exists);
     seen.add(JSON.stringify(c.ivs));
-    const b = new Battle({ formatid: "gen3customgame" });
+    const b = new Battle({ formatid: "gen4customgame" });
     b.setPlayer("p1", {
       name: "a",
       team: [{ ...c, ability: abilityFor(c, dex), moves: ["tackle"] }],

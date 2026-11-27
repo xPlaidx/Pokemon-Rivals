@@ -12,6 +12,7 @@ import { splitItemChoice, prepareDoublesItems, chooseWithItems } from "../shared
 import { validBattleChoice } from "../shared/battle-choice.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
+import { keepGen3Moves } from "../shared/gen4-migration.js";
 import { claimSpeciesResearch, claimAreaMastery } from "../shared/field-research.js";
 import { claimGift } from "../shared/gifts.js";
 import { assertGymAction } from "../shared/gym-actions.js";
@@ -133,7 +134,7 @@ import { snapshot, advanceAI, banWildMoves, useBasePP } from "../shared/battle.j
 import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, settleTowerResult, leaveTower, buyTowerItem, TOWER_ENVIRONMENT, towerBattleView } from "../shared/battle-tower.js";
 export const GUEST_KEY = "rivals.guest.v1";
 export const SIMULATED_KEY = "rivals.simulated.v1";
-const dex = Dex.mod("gen3");
+const dex = Dex.mod("gen4");
 
 function randomInt(max) {
   const a = new Uint32Array(1),
@@ -249,6 +250,7 @@ export function createGuestClient(
       data.player.trainerId ??= crypto.randomUUID();
       // The mode used to be called Guest: its default trainer name follows the new name.
       if (data.player.guest && !data.player.simulated && data.player.name === "Guest") data.player.name = "Local";
+      keepGen3Moves(data.player);
       for (const c of data.player.party) {
         ensureTraits(c, randomInt);
         normalizeGrowth(c);
@@ -288,6 +290,7 @@ export function createGuestClient(
       guest: true,
       tickets: 7,
       day: day(),
+      gen4Rules: true,
       party: [first],
       teamIds: [first.id],
       research: 0,
@@ -319,7 +322,7 @@ export function createGuestClient(
       if (kind === "wild") banWildMoves(opponent); // no Perish Song on a wild Pokémon, nor on one caught from it
       const lineup = kind === "wild" ? battleTeam(p, now, dex) : team(p);
       entry?.battle.destroy();
-      const b = new Battle({ formatid: "gen3customgame" });
+      const b = new Battle({ formatid: "gen4customgame" });
       const capRegion = kind === "wild" ? areaFor(opponent?.area)?.region : null;
       b.setPlayer("p1", {
         name: p.name,
@@ -664,7 +667,7 @@ export function createGuestClient(
         if (trainerDef(body.id)?.double && lineup.length < 2) throw Error("A double battle needs at least 2 Pokémon that can fight.");
         const { def, party, rematch } = beginTrainerBattle(p, body.id, now, dex);
         entry?.battle.destroy();
-        const b = new Battle({ formatid: def.double ? "gen3doublescustomgame" : "gen3customgame" });
+        const b = new Battle({ formatid: def.double ? "gen4doublescustomgame" : "gen4customgame" });
         b.setPlayer("p1", {
           name: p.name,
           team: lineup.map((c) => scaleSet(p, c, { ...toSet(c), item: battleHeld(p, c) }, areaFor(def.area)?.region || def.region || "kanto", dex)),
@@ -704,7 +707,7 @@ export function createGuestClient(
         try {
           const run = beginTowerBattle(p, !!(entry && entry.kind === "tower" && !entry.battle.ended));
           const setup = towerBattleSetup(p, run, toSet);
-          const b = new Battle({ formatid: "gen3customgame" });
+          const b = new Battle({ formatid: "gen4customgame" });
           b.setPlayer("p1", { name: p.name, team: setup.playerTeam });
           b.setPlayer("p2", { name: setup.opponentName, team: setup.next.team });
           useBasePP(b);
@@ -747,7 +750,7 @@ export function createGuestClient(
           throw Error("Choose a simulated rival.");
         // Singles (3 Pokémon each) or, like a real friend, Doubles (4 each, two on the field at a time).
         const doubles = body.style === "doubles";
-        const b = new Battle({ formatid: doubles ? "gen3doublescustomgame" : "gen3customgame" }),
+        const b = new Battle({ formatid: doubles ? "gen4doublescustomgame" : "gen4customgame" }),
           level = FRIEND_BATTLE_LEVEL;
         const species =
           body.rival === "maya"

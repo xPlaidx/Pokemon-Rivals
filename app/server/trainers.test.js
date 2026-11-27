@@ -436,7 +436,7 @@ test("losing or leaving a League battle ends the run and a new attempt costs ano
 test("during a League run nothing recovers on its own, but items still heal", async () => {
   const { conditionNow, healOutsideBattle, releaseConditionHold } = await import("../shared/condition.js");
   const { Dex } = await import("@pkmn/sim");
-  const dex = Dex.mod("gen3");
+  const dex = Dex.mod("gen4");
   const g = guest({ level: 50 });
   const c = g.read().party[0];
   const max = conditionNow(c, 0, dex).maxhp;

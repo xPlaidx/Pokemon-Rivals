@@ -12,10 +12,9 @@ import {setup} from './test-support/hoenn-journey.js';
 import {GUEST_KEY} from '../src/guest.js';
 import {ensureOakRequests,simulateOakRequests} from '../shared/oak-requests.js';
 const require=createRequire(import.meta.url);
-test('all 354 move types and categories agree with both Gen III battle engines',()=>{
- applyMoveSplitTo(require('pokemon-showdown').Dex);
- assert.equal(Object.keys(catalog.moves).length,354);
- for(const dex of [Dex.mod('gen3'),require('pokemon-showdown').Dex.mod('gen3')])for(const m of Object.values(catalog.moves)) {
+test('all 467 move types and categories agree with both Gen IV battle engines',()=>{
+ assert.equal(Object.keys(catalog.moves).length,467);
+ for(const dex of [Dex.mod('gen4'),require('pokemon-showdown').Dex.mod('gen4')])for(const m of Object.values(catalog.moves)) {
   const engine=dex.moves.get(m.id);assert.equal(m.type,engine.type,m.id);assert.equal(m.category,engine.category,m.id);
  }
  assert.equal(catalog.moves.bite.category,'Physical');

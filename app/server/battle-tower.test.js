@@ -10,7 +10,7 @@ import {
 import { speciesData } from "../shared/game-data.js";
 import { randomTraits } from "../shared/individuals.js";
 
-const dex = Dex.mod("gen3");
+const dex = Dex.mod("gen4");
 const mon = (id, species, extra = {}) => ({ id, species, level: 30, xp: 0, ...randomTraits(species, (n) => Math.floor(Math.random() * n)), ...extra });
 const toSet = (c) => ({ rivalsId: c.id, name: c.species, species: c.species, level: c.level, ability: c.ability, moves: ["tackle"], nature: c.nature, ivs: c.ivs, evs: c.evs, happiness: 100, gender: c.gender });
 const champion = (extra = {}) => ({
@@ -19,7 +19,7 @@ const champion = (extra = {}) => ({
   party: [mon("a", "Pikachu"), mon("b", "Bulbasaur"), mon("c", "Squirtle"), mon("d", "Pikachu")], ...extra,
 });
 const entry = (p, won, run = towerOf(p).run) => {
-  const b = new Battle({ formatid: "gen3customgame" });
+  const b = new Battle({ formatid: "gen4customgame" });
   b.setPlayer("p1", { name: "T", team: towerPlayerTeam(p, run, toSet) });
   const opp = towerOpponent(run, run.wins + 1);
   b.setPlayer("p2", { name: "O", team: opp.team });
@@ -106,7 +106,7 @@ test("a Tower battle runs in the simulator with a real opponent team", () => {
   const p = champion();
   p.party[0].level = 80; // scaled down to Lv. 50
   const run = startTowerRun(p, ["a", "b", "c"], 99);
-  const b = new Battle({ formatid: "gen3customgame" });
+  const b = new Battle({ formatid: "gen4customgame" });
   b.setPlayer("p1", { name: "T", team: towerPlayerTeam(p, run, toSet) });
   b.setPlayer("p2", { name: "O", team: towerNext(run).team });
   assert.equal(b.p1.pokemon[0].level, 50);

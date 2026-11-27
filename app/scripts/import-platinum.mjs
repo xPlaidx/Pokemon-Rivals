@@ -59,7 +59,7 @@ for (const constant of moveIds.slice(1, 468)) {
     id,
     number: moveIds.indexOf(constant),
     name: dex.moves.get(id).name,
-    type: title(m.type, "TYPE_"),
+    type: m.type === "TYPE_MYSTERY" ? "???" : title(m.type, "TYPE_"),
     category: title(m.class, "CLASS_"),
     power: m.power,
     accuracy: m.accuracy,
@@ -183,4 +183,19 @@ await write("gen4-species.json", { ...provenance, ids: Object.keys(species), pok
 await write("gen4-updates.json", { ...provenance, pokemon: updates });
 await write("gen4-moves.json", { ...provenance, machines: tmMove, moves });
 await write("pokedex-gen4.json", { ...provenance, entries });
+// Descriptions the app shows: Platinum's own text for every move and ability.
+const appText = async (file, entries) => {
+  const url = new URL(`../src/${file}`, import.meta.url);
+  const current = JSON.parse(await readFile(url));
+  await writeFile(url, JSON.stringify({ ...current, ...entries }, null, 1) + "\n");
+};
+await appText("move-descriptions.json", Object.fromEntries(Object.entries(moves).map(([id, m]) => [id, m.description])));
+const abilityNames = (await json("res/text/ability_names.json")).messages, abilityText = (await json("res/text/ability_descriptions.json")).messages;
+const flat = (v) => (Array.isArray(v) ? v.join("") : v).replace(/\n/g, " ").replace(/\s+/g, " ").trim();
+const described = {};
+for (let i = 1; i < abilityNames.length; i++) {
+  const record = dex.abilities.get(flat(abilityNames[i].en_US));
+  if (record.exists && abilityText[i]) described[record.name] = flat(abilityText[i].en_US);
+}
+await appText("ability-descriptions.json", described);
 console.log(`${Object.keys(species).length} new species, ${Object.keys(updates).length} updated, ${Object.keys(moves).length} moves, ${Object.keys(abilities).length} abilities, ${Object.keys(tmMove).length} machines`);

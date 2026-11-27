@@ -1,3 +1,4 @@
+import { keepGen3Moves } from "../shared/gen4-migration.js";
 import { applyMoveSplitTo } from "../shared/move-split.js";
 import { RESEARCH_REWARDS } from "../shared/trainer-actions.js";
 import { experienceNeeded } from "../shared/pokemon-growth.js";
@@ -25,9 +26,9 @@ import { idleBonus, favoredTypes } from "../shared/idle-bonus.js";
 import { createGuestClient, GUEST_KEY } from "../src/guest.js";
 const online = createRequire(import.meta.url)("pokemon-showdown");
 applyMoveSplitTo(online.Dex);
-const engine = { Battle, dex: Dex.mod("gen3") };
+const engine = { Battle, dex: Dex.mod("gen4") };
 function player(level = 15) {
-  return {
+  const p = {
     badges: ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth"],
     name: "IdleQA",
     trainer: {
@@ -53,6 +54,7 @@ function player(level = 15) {
     huntTarget: "Pikachu",
     huntChain: { species: "Pikachu", count: 40 },
   };
+  return p;
 }
 const clone = (x) => JSON.parse(JSON.stringify(x));
 test("idle caps at 32, uses fixed seeds, and settles rewards once across both engines", () => {
@@ -72,7 +74,7 @@ test("idle caps at 32, uses fixed seeds, and settles rewards once across both en
   settleIdle(p, engine, T + IDLE_DURATION);
   settleIdle(
     other,
-    { Battle: online.Battle, dex: online.Dex.mod("gen3") },
+    { Battle: online.Battle, dex: online.Dex.mod("gen4") },
     T + IDLE_DURATION * 4,
   );
   assert.deepEqual(other, p);
@@ -109,7 +111,7 @@ test("idle caps at 32, uses fixed seeds, and settles rewards once across both en
   assert.equal(p.idleSummary.acknowledged, true);
 });
 test("a fainted idle party stays away until the four-hour deadline in both engines", () => {
-  for (const [label, runtime] of [["guest", engine], ["account", { Battle: online.Battle, dex: online.Dex.mod("gen3") }]]) {
+  for (const [label, runtime] of [["guest", engine], ["account", { Battle: online.Battle, dex: online.Dex.mod("gen4") }]]) {
     const p = player(5);
     Object.assign(p.party[0], { species: "Magikarp", moves: ["splash"] });
     startIdle(p, { region: "forest", balls: 0, great: 0 }, 100, `wipe-${label}`, 1234, runtime.dex);
@@ -169,6 +171,7 @@ test("Guest refresh and reload keep a fainted expedition away until its deadline
 });
 test("elapsed idle results remain stable after a tracking change and do not grant rewards until settlement", () => {
   const p = player();
+  keepGen3Moves(p); // a save from before the Gen 4 update, as most players have
   const now = 100;
   startIdle(
     p,
@@ -525,7 +528,9 @@ test("an Expedition Party has at most 6 Pokémon", () => {
   assert.equal(p.idleExpedition.team.length, 6);
 });
 test("idle wild EXP follows the cartridge: base experience x wild level / 7 for a lone fighter, plus idle and type bonuses", () => {
-  const p = player();
+  const p = player(40); // strong enough to finish the run standing
+  // Four attacks, so it never runs out and faints (a fainted fighter earns nothing for its last win).
+  p.party[0].moveIds = ["tackle", "vinewhip", "razorleaf", "bodyslam"];
   startIdle(p, { region: "forest", balls: 3 }, 100, "exp-test", 99);
   const bonus = p.idleExpedition.bonus.xp;
   settleIdle(p, engine, 100 + IDLE_DURATION);

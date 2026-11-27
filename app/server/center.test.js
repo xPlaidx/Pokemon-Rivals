@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {Dex} from '@pkmn/sim';
 import {healAtCenter,conditionNow,centerFreeToday} from '../shared/condition.js';
 import {createGuestClient,GUEST_KEY} from '../src/guest.js';
-const dex=Dex.mod('gen3'),now=Date.now();
+const dex=Dex.mod('gen4'),now=Date.now();
 const mon=(id)=>({id,species:'Pikachu',level:12,moveIds:['thundershock'],ivs:{},evs:{},cond:{hp:0,maxhp:35,pp:{thundershock:0},status:'par',statusUntil:now+900000,at:now}});
 // Today's free visit is already used in these fixtures, so a heal costs tickets as before.
 const player=()=>({tickets:5,party:[mon('a'),mon('b'),mon('box')],teamIds:['a','b'],centerFree:{day:gameDay()}});

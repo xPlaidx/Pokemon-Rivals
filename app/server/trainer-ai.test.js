@@ -7,7 +7,7 @@ import { advanceAI } from "../shared/battle.js";
 const mon = (species, level, moves, extra = {}) => ({ name: species, species, level, moves, ability: extra.ability, nature: "Serious", ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: {}, gender: "M", ...extra });
 // The AI trainer is p2; the player (p1) leads with `foe`.
 function fight(ai, foe, ...team) {
-  const b = new Battle({ formatid: "gen3customgame", seed: [1, 2, 3, 4] });
+  const b = new Battle({ formatid: "gen4customgame", seed: [1, 2, 3, 4] });
   b.setPlayer("p1", { name: "Player", team: [foe] });
   b.setPlayer("p2", { name: "Trainer", team });
   b.rivalsAI = ai;

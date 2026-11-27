@@ -8,7 +8,7 @@ import { regionBadges } from "../shared/region-progress.js";
 import { conditionNow, conditionLater, healOutsideBattle } from "../shared/condition.js";
 import { applyParty, releasePokemon } from "../shared/storage.js";
 import { tradeBlock } from "../shared/trades.js";
-const dex = Dex.mod("gen3");
+const dex = Dex.mod("gen4");
 function fixture(region = "kanto", badges = []) {
   const { store, client } = setup();
   const data = JSON.parse(store.getItem(GUEST_KEY));

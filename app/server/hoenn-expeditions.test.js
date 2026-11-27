@@ -117,12 +117,12 @@ test("Hoenn idle accepts an eligible boxed team and settles identically in both 
   startIdle(p, { region: "hoenn-route-101", method: "land", team: ["a"], balls: 0, great: 0 }, 100, "hoenn-idle", 1234);
   const q = structuredClone(p);
   assert.equal(p.idleExpedition.team[0].id, "a");
-  settleIdle(p, { Battle, dex: Dex.mod("gen3") }, 100 + IDLE_DURATION);
-  settleIdle(q, { Battle: online.Battle, dex: online.Dex.mod("gen3") }, 100 + IDLE_DURATION);
+  settleIdle(p, { Battle, dex: Dex.mod("gen4") }, 100 + IDLE_DURATION);
+  settleIdle(q, { Battle: online.Battle, dex: online.Dex.mod("gen4") }, 100 + IDLE_DURATION);
   assert.deepEqual(p, q);
   assert.ok(p.idleSummary.encounters.length > 0);
   assert.ok(p.idleSummary.encounters.every((e) => ["Wurmple", "Poochyena", "Zigzagoon"].includes(e.species)));
-  const saved = JSON.stringify(p); settleIdle(p, { Battle, dex: Dex.mod("gen3") }, 100 + IDLE_DURATION * 2);
+  const saved = JSON.stringify(p); settleIdle(p, { Battle, dex: Dex.mod("gen4") }, 100 + IDLE_DURATION * 2);
   assert.equal(JSON.stringify(p), saved);
 });
 

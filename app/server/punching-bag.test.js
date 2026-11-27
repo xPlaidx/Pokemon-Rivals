@@ -19,7 +19,7 @@ import { conditionNow } from "../shared/condition.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
 import { KANTO_DEX_IDS } from "../shared/kanto-dex.js";
 import { createGuestClient, GUEST_KEY } from "../src/guest.js";
-const dex = Dex.mod("gen3");
+const dex = Dex.mod("gen4");
 function player() {
   return {
     name: "TrainingQA",

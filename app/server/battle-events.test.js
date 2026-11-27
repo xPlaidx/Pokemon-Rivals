@@ -6,7 +6,7 @@ import { snapshot } from "../shared/battle.js";
 const mon = (species, id, moves) => ({ name: species, species, level: 50, moves, ability: "No Ability", nature: "Hardy", evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: "M", rivalsId: id });
 
 test("each hit is one damage event carrying that hit's own HP, and a foe's HP is a percentage", () => {
-  const b = new Battle({ formatid: "gen3customgame", seed: [1, 2, 3, 4] });
+  const b = new Battle({ formatid: "gen4customgame", seed: [1, 2, 3, 4] });
   b.setPlayer("p1", { name: "Ann", team: [mon("Persian", "a", ["furyswipes", "tackle"])] });
   b.setPlayer("p2", { name: "Bob", team: [mon("Snorlax", "b", ["tackle", "rest"])] });
   for (let turn = 0; turn < 4 && !b.ended; turn++) {
@@ -31,7 +31,7 @@ test("each hit is one damage event carrying that hit's own HP, and a foe's HP is
 });
 
 test("a Pokémon that switches in and is hit the same turn comes in with the HP it had, then loses it", () => {
-  const b = new Battle({ formatid: "gen3customgame", seed: [1, 2, 3, 4] });
+  const b = new Battle({ formatid: "gen4customgame", seed: [1, 2, 3, 4] });
   b.setPlayer("p1", { name: "Ann", team: [mon("Persian", "a", ["tackle"]), mon("Raichu", "r", ["tackle"])] });
   b.setPlayer("p2", { name: "Bob", team: [mon("Snorlax", "b", ["tackle", "rest"])] });
   b.p1.choose("switch 2");
@@ -66,7 +66,7 @@ test("each hit of a multi-hit move lowers the shown HP step by step, ending on t
 });
 
 test("a multi-hit move says how many times it hit, after the hits", () => {
-  const b = new Battle({ formatid: "gen3customgame", seed: [1, 2, 3, 5] });
+  const b = new Battle({ formatid: "gen4customgame", seed: [1, 2, 3, 2] });
   b.setPlayer("p1", { name: "Ann", team: [mon("Persian", "a", ["furyswipes"])] });
   b.setPlayer("p2", { name: "Bob", team: [mon("Snorlax", "b", ["rest"])] });
   b.p1.choose("move 1");
@@ -88,7 +88,7 @@ test("damage that is not from a move says what caused it, and carries its own HP
   assert.equal(residualNarration("|-damage|p1a: Pikachu|40/60".split("|"), "p1"), null);
 });
 test("a Pokémon poisoned during the turn gets its own damage event with the reason and the HP it left", () => {
-  const b = new Battle({ formatid: "gen3customgame", seed: [3, 4, 5, 6] });
+  const b = new Battle({ formatid: "gen4customgame", seed: [3, 4, 5, 6] });
   b.setPlayer("p1", { name: "Ann", team: [mon("Gengar", "a", ["toxic", "tackle"])] });
   b.setPlayer("p2", { name: "Bob", team: [mon("Snorlax", "b", ["tackle"])] });
   for (let i = 0; i < 3 && !b.ended; i++) {

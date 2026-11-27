@@ -4,7 +4,7 @@ import { Dex, Battle } from "@pkmn/sim";
 import { friendBattleSet } from "../shared/friend-battle.js";
 import { valuesFor } from "../shared/pokemon-details.js";
 import { createGuestClient, SIMULATED_KEY } from "../src/guest.js";
-const dex = Dex.mod("gen3");
+const dex = Dex.mod("gen4");
 export const fixture = (level, i) => ({ id: `friend-${i}`, species: ["Pikachu", "Abra", "Bulbasaur"][i],
   level, xp: 7, growthVersion: 1, nature: "Adamant", friendship: 120, moveIds: ["tackle"],
   ivs: { hp: 17, atk: 23, def: 31, spa: 12, spd: 15, spe: 20 }, evs: { hp: 100, atk: 120, def: 40, spa: 0, spd: 20, spe: 80 } });
@@ -24,7 +24,7 @@ test("friend battle copies scale levels up and down with exact trained stats and
     const mon = fixture(level, 0), original = structuredClone(mon);
     const set = { ...mon, ability: "Static", moves: mon.moveIds, item: "Leftovers", happiness: 120 };
     const normalized = friendBattleSet(set);
-    const b = new Battle({ formatid: "gen3customgame" });
+    const b = new Battle({ formatid: "gen4customgame" });
     b.setPlayer("p1", { name: "A", team: [normalized] });
     b.setPlayer("p2", { name: "B", team: [friendBattleSet({ ...set, species: "Bulbasaur", ability: "Overgrow" })] });
     const actual = b.p1.pokemon[0], expected = valuesFor({ ...mon, level: 50 }, dex).stats;

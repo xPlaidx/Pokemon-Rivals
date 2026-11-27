@@ -42,9 +42,9 @@ test('use history counts successful medicine, candy quantities, balls, held item
  equipItem(p,'qa-0','charcoal');equipItem(p,'qa-0','charcoal');assert.equal(p.itemUsage.charcoal,1);
  spendBall(p,'basic');assert.equal(p.itemUsage.basic,1);
  const now=Date.now();p.party[0].cond={hp:1,maxhp:200,pp:{},at:now};
- healOutsideBattle(p,{id:'qa-0',item:'potion'},Dex.mod('gen3'),now);assert.equal(p.itemUsage.potion,1);
+ healOutsideBattle(p,{id:'qa-0',item:'potion'},Dex.mod('gen4'),now);assert.equal(p.itemUsage.potion,1);
  const usage=structuredClone(p.itemUsage);
- assert.throws(()=>healOutsideBattle(p,{id:'missing',item:'potion'},Dex.mod('gen3'),now));assert.deepEqual(p.itemUsage,usage);
+ assert.throws(()=>healOutsideBattle(p,{id:'missing',item:'potion'},Dex.mod('gen4'),now));assert.deepEqual(p.itemUsage,usage);
  buyItem(p,'potion',1);sellItem(p,'potion',1);assert.deepEqual(p.itemUsage,usage);
  p.party[0].moveIds=['tackle'];teachTM(p,'qa-0','tm01');assert.equal(p.itemUsage.tm01,1);
 });

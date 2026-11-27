@@ -5,7 +5,7 @@ import {startIdle,settleIdle,IDLE_DURATION,IDLE_INTERVAL} from '../shared/idle.j
 import {discoverItem} from '../shared/items.js';
 import {buyItem} from '../shared/mart.js';
 import {createGuestClient,GUEST_KEY} from '../src/guest.js';
-const engine={Battle,dex:Dex.mod('gen3')};
+const engine={Battle,dex:Dex.mod('gen4')};
 function player(){return {name:'RopeQA',tickets:7,balls:20,great:0,money:2000,party:[{id:'a',species:'Bulbasaur',level:10,xp:0,moveIds:['tackle']},{id:'b',species:'Pikachu',level:10,xp:0,moveIds:['thundershock']}],teamIds:['a','b'],items:{},badges:[],pokedex:{caught:[],seen:[]}};}
 test('Escape Rope costs 500, is findable, and is consumed exactly once on early return',()=>{
  const p=player();buyItem(p,'escaperope',2);assert.equal(p.money,1000);assert.equal(p.items.escaperope,2);

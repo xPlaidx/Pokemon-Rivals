@@ -35,11 +35,11 @@ test("level notifications report crossed approaches, legal learnsets and actual 
   assert.deepEqual(levelNotices(null, after), []);
 });
 test("a level-up move notice says learned when there is room, and asks when the Pokémon already knows four", () => {
-  const before = { level: 5, projects: [], pokemon: [{ id: "a", species: "Charmander", level: 12 }] };
+  const before = { level: 5, projects: [], pokemon: [{ id: "a", species: "Charmander", level: 9 }] };
   const learned = {
     level: 5,
     projects: [],
-    pokemon: [{ id: "a", species: "Charmander", level: 13, moves: ["scratch", "growl", "ember", "smokescreen"], pending: [] }],
+    pokemon: [{ id: "a", species: "Charmander", level: 10, moves: ["scratch", "growl", "ember", "smokescreen"], pending: [] }],
   };
   const learnedText = levelNotices(before, learned)[0].unlocks;
   assert.ok(learnedText.some((x) => x === "Charmander learned Smokescreen!"), learnedText.join("|"));

@@ -52,7 +52,7 @@ test("account friend battles scale both complete teams to level 50 without chang
     assert.equal(r.battle.self.level, 50); assert.equal(r.battle.opponent.level, 50);
     for (const [j, c] of r.battle.request.side.pokemon.entries()) {
       assert.match(c.details, /L50(?:,|$)/);
-      const expected = valuesFor({ ...before[i][j], level: 50 }, Dex.mod("gen3")).stats;
+      const expected = valuesFor({ ...before[i][j], level: 50 }, Dex.mod("gen4")).stats;
       assert.equal(c.condition, `${expected.hp}/${expected.hp}`);
       for (const [key, value] of Object.entries(c.stats)) assert.equal(value, expected[key]);
       assert.deepEqual(c.moves, ["tackle"]);

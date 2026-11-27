@@ -14,7 +14,7 @@ const team = (prefix) => [
   set(`${prefix}3`, "Pikachu", ["thunderbolt", "quickattack"]),
 ];
 function battle(doubles = false) {
-  const b = new Battle({ formatid: toID(doubles ? "gen3doublescustomgame" : "gen3customgame") });
+  const b = new Battle({ formatid: toID(doubles ? "gen4doublescustomgame" : "gen4customgame") });
   b.setPlayer("p1", { name: "Egg", team: Teams.pack(team("a")) });
   b.setPlayer("p2", { name: "Foe", team: Teams.pack(team("b")) });
   // Packing drops our own field, so put the ids back on the sets.

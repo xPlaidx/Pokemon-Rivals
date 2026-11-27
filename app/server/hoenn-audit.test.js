@@ -67,7 +67,7 @@ test("Guest healing and passive recovery survive reads and reloads after a finis
     stamp,
     "viewing an ended battle must not reset recovery time",
   );
-  assert.ok(conditionNow(saved.party[0], Date.now(), Dex.mod("gen3")).hp > 1);
+  assert.ok(conditionNow(saved.party[0], Date.now(), Dex.mod("gen4")).hp > 1);
 });
 
 test("Guest League entry heals once and preserves that heal instead of restoring the preceding battle", () => {
@@ -160,7 +160,7 @@ for (const [name, Cls] of [
 ]) {
   test(`${name}: Hoenn species-specific held boosts use Gen III effects`, () => {
     const stats = (species,item) => {
-      const b=new Cls({formatid:"gen3customgame",seed:[1,2,3,4]});
+      const b=new Cls({formatid:"gen4customgame",seed:[1,2,3,4]});
       b.setPlayer("p1",{name:"QA",team:[{species,level:50,moves:["splash"],item,nature:"Serious",ivs:{hp:31,atk:31,def:31,spa:31,spd:31,spe:31}}]});
       b.setPlayer("p2",{name:"Foe",team:[{species:"Magikarp",level:5,moves:["splash"]}]});
       try {return [b.p1.active[0].getStat("spa"),b.p1.active[0].getStat("spd")];}finally{b.destroy();}
@@ -176,7 +176,7 @@ for (const [name, Cls] of [
   });
   test(`${name}: a trainer-consumed White Herb stays spent after a turn or forfeit, while practice restores ownership`, () => {
     function battle() {
-      const b = new Cls({ formatid: "gen3customgame", seed: [1, 2, 3, 4] });
+      const b = new Cls({ formatid: "gen4customgame", seed: [1, 2, 3, 4] });
       b.setPlayer("p1", {
         name: "QA",
         team: [

@@ -8,7 +8,7 @@ import { GUEST_KEY, createGuestClient } from '../src/guest.js';
 import { startIdle, settleIdle, idleView, IDLE_DURATION, IDLE_INTERVAL, IDLE_ENCOUNTERS } from '../shared/idle.js';
 import { discoverItem } from '../shared/items.js';
 import { Battle, Dex } from '@pkmn/sim';
-const engine={Battle,dex:Dex.mod('gen3')};
+const engine={Battle,dex:Dex.mod('gen4')};
 const player=()=>{const p=JSON.parse(setup().store.getItem(GUEST_KEY)).player;p.currentRegion='kanto';p.areaQuests.legacyGoodRod=false;p.areaQuests.legacyRods=['old-rod'];return p};
 const caught=(p,i,extra={})=>recordAreaCatch(p,{id:`catch-${i}`,species:'Magikarp',area:'vermilion-city',method:'old-rod',...extra});
 

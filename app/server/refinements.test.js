@@ -6,7 +6,7 @@ import { ensureTraits, randomTraits } from "../shared/individuals.js";
 import { renamePokemon, genderInfo } from "../shared/pokemon-identity.js";
 import { createGuestClient, GUEST_KEY } from "../src/guest.js";
 test("base Gen III PP is authoritative, spends on a turn, and survives serialization", () => {
-  const b = new Battle({ formatid: "gen3customgame" });
+  const b = new Battle({ formatid: "gen4customgame" });
   b.setPlayer("p1", {
     name: "A",
     team: [{ species: "Bulbasaur", moves: ["tackle", "growl"], level: 5 }],

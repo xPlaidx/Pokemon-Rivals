@@ -4,7 +4,7 @@ import { Dex } from "@pkmn/sim";
 import { centerPayment, healAtCenter, healOutsideBattle, heldByNurse } from "../shared/condition.js";
 import { gameDay } from "../shared/reset-clock.js";
 
-const dex = Dex.mod("gen3"), now = Date.now();
+const dex = Dex.mod("gen4"), now = Date.now();
 const hurt = () => ({ hp: 0, maxhp: 35, pp: { thundershock: 0 }, status: "par", statusUntil: now + 900000, at: now });
 const player = (vouchers) => ({
   tickets: 5,

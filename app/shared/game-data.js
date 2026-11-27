@@ -2,7 +2,8 @@ import catalog from "./data/gen3.json" with { type: "json" };
 import enhancements from "./data/gen3-enhancements.json" with { type: "json" };
 import johtoSpecies from "./data/gen3-johto.json" with { type: "json" };
 import hoennSpecies from "./data/gen3-hoenn.json" with { type: "json" };
-import moveSplit from "./data/move-split.json" with { type: "json" };
+import gen4Moves from "./data/gen4-moves.json" with { type: "json" };
+import gen4Updates from "./data/gen4-updates.json" with { type: "json" };
 // Kanto's own Gen II evolutions and babies are part of the game for everyone (the Johto plan: enhancements to Kanto are fine before Johto).
 Object.assign(catalog.pokemon, enhancements.pokemon);
 Object.assign(catalog.abilities, enhancements.abilities);
@@ -12,8 +13,39 @@ Object.assign(catalog.abilities, johtoSpecies.abilities);
 // Hoenn follows Johto: loaded for lookups, offered only once the player's region opens.
 Object.assign(catalog.pokemon, hoennSpecies.pokemon);
 Object.assign(catalog.abilities, hoennSpecies.abilities);
-// Gen 4 move split: each move has its own physical or special category (Gen 3 decided it by type). Only the category changes.
-for (const [id, category] of Object.entries(moveSplit.moves)) if (catalog.moves[id]) catalog.moves[id].category = category;
+// Gen 4 (Platinum) rules apply to everyone: move numbers and categories, the new moves, learnsets and abilities.
+// New evolutions are not applied here: they unlock with Sinnoh.
+for (const [id, m] of Object.entries(gen4Moves.moves)) {
+  const old = catalog.moves[id];
+  catalog.moves[id] = {
+    ...(old || { id, effect: m.effect, target: m.target, flags: m.flags }),
+    name: old?.name || m.name,
+    type: m.type,
+    category: m.category,
+    power: m.power,
+    cartridgePower: m.power,
+    accuracy: m.accuracy,
+    pp: m.pp,
+    priority: m.priority,
+    secondaryEffectChance: m.secondaryEffectChance,
+  };
+}
+const abilityKey = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+for (const record of Object.values(catalog.pokemon)) {
+  const platinum = gen4Updates.pokemon[record.id];
+  if (!platinum || record.gen3LevelUp) continue;
+  // Kept so Pokémon owned before the change keep the moves they had (shared/gen4-migration.js).
+  record.gen3LevelUp = record.levelUp;
+  const learnable = new Map(platinum.gen3Learnable.map((e) => [e.move, e]));
+  // Machines the game already offers (Flash, Dive and others Platinum has no machine for) stay usable.
+  for (const e of record.gen3Learnable || [])
+    if (e.methods.includes("machine") && !learnable.get(e.move)?.methods.includes("machine"))
+      learnable.set(e.move, { move: e.move, methods: [...(learnable.get(e.move)?.methods || []), "machine"] });
+  record.levelUp = platinum.levelUp;
+  record.gen3Learnable = [...learnable.values()];
+  record.abilities = platinum.abilities;
+  for (const name of platinum.abilities) catalog.abilities[abilityKey(name)] ??= { id: abilityKey(name), name };
+}
 export { catalog };
 // How a species name reads on screen: "Nidoran-M" becomes "Nidoran♂" (or plain "Nidoran" next to a gender icon).
 export const speciesLabel = (name, plain = false) =>

@@ -39,7 +39,7 @@ test("a double friend battle never has both trainers waiting, even when a Pokém
   let halfChosen = 0;
   for (let g = 0; g < 120; g++) {
     const r = lcg(g * 7919 + 13);
-    const b = new Battle({ formatid: "gen3doublescustomgame", seed: [g, g + 1, g + 2, g + 3] });
+    const b = new Battle({ formatid: "gen4doublescustomgame", seed: [g, g + 1, g + 2, g + 3] });
     const team = (tag) => Array.from({ length: 2 + pick(3, r) }, (_, i) => mon(SPECIES[pick(SPECIES.length, r)], tag + i, 20 + pick(40, r)));
     b.setPlayer("p1", { name: "A", team: team("a") });
     b.setPlayer("p2", { name: "B", team: team("b") });
@@ -75,7 +75,7 @@ import { SIMULATED_FRIEND_AI } from "../shared/trainer-ai.js";
 test("the trainer AI always plays its turn in a double battle, even in the middle of a two-turn move like Solar Beam", () => {
   const set = (species, id, moves) => mon(species, id, 50, moves);
   for (let g = 0; g < 60; g++) {
-    const b = new SimBattle({ formatid: "gen3doublescustomgame", seed: [g, g + 1, g + 2, g + 3] });
+    const b = new SimBattle({ formatid: "gen4doublescustomgame", seed: [g, g + 1, g + 2, g + 3] });
     b.setPlayer("p1", { name: "Me", team: [set("Snorlax", "a", ["tackle"]), set("Pikachu", "b", ["tackle"]), set("Machop", "c", ["tackle"])] });
     b.setPlayer("p2", { name: "Rival", team: [set("Bulbasaur", "r1", ["solarbeam", "tackle"]), set("Squirtle", "r2", ["skullbash", "watergun"]), set("Pidgey", "r3", ["tackle"])] });
     b.rivalsAI = SIMULATED_FRIEND_AI;

@@ -11,7 +11,7 @@ test("displayed Gen III stats match the simulator and events identify attacker/t
     ivs: { hp: 17, atk: 20, def: 31, spa: 30, spd: 25, spe: 9 },
     evs: { hp: 40, atk: 0, def: 20, spa: 100, spd: 4, spe: 8 },
   };
-  const b = new Battle({ formatid: "gen3customgame" });
+  const b = new Battle({ formatid: "gen4customgame" });
   b.setPlayer("p1", {
     name: "A",
     team: [{ ...c, ability: "Overgrow", moves: ["tackle"] }],
@@ -20,7 +20,7 @@ test("displayed Gen III stats match the simulator and events identify attacker/t
     name: "B",
     team: [{ species: "Rattata", level: 16, moves: ["tackle"] }],
   });
-  const displayed = valuesFor(c, Dex.mod("gen3")),
+  const displayed = valuesFor(c, Dex.mod("gen4")),
     actual = b.p1.active[0];
   assert.equal(displayed.stats.hp, actual.maxhp);
   for (const key of ["atk", "def", "spa", "spd", "spe"])

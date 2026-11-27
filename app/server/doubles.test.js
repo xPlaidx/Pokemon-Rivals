@@ -7,7 +7,7 @@ import { FRIEND_TEAM_SIZE } from "../shared/friend-battle.js";
 
 const mon = (species, id) => ({ name: species, species, level: 50, moves: ["tackle", "growl"], ability: "No Ability", nature: "Hardy", evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: "M", rivalsId: id });
 function doublesBattle() {
-  const b = new Battle({ formatid: "gen3doublescustomgame" });
+  const b = new Battle({ formatid: "gen4doublescustomgame" });
   b.setPlayer("p1", { name: "Ann", team: [mon("Pikachu", "a1"), mon("Rattata", "a2"), mon("Pidgey", "a3")] });
   b.setPlayer("p2", { name: "Bob", team: [mon("Geodude", "b1"), mon("Zubat", "b2"), mon("Machop", "b3")] });
   return b;
@@ -35,7 +35,7 @@ test("each trainer chooses an action for both Pokémon and the turn resolves wit
   assert.ok(events.every((e) => /^[ab]$/.test(e.targetSlot)), "and the targeted slot");
 });
 test("single battles are unchanged", () => {
-  const b = new Battle({ formatid: "gen3customgame" });
+  const b = new Battle({ formatid: "gen4customgame" });
   b.setPlayer("p1", { name: "Ann", team: [mon("Pikachu", "a1")] });
   b.setPlayer("p2", { name: "Bob", team: [mon("Geodude", "b1")] });
   const snap = snapshot(b, "p1");
@@ -60,7 +60,7 @@ import { trainersAt, trainerDef, trainerStatus, trainerList } from "../shared/tr
 
 test("the trainer AI plays a whole double battle: both Pokémon act every turn, replacements are sent in, and it ends", () => {
   for (const flags of [0, AI.CHECK_BAD_MOVE, AI.CHECK_BAD_MOVE | AI.TRY_TO_FAINT | AI.CHECK_VIABILITY]) {
-    const b = new Battle({ formatid: "gen3doublescustomgame" });
+    const b = new Battle({ formatid: "gen4doublescustomgame" });
     b.setPlayer("p1", { name: "Ann", team: [mon("Pikachu", "a1"), mon("Rattata", "a2"), mon("Pidgey", "a3"), mon("Machop", "a4")] });
     b.setPlayer("p2", { name: "Twins", team: [mon("Plusle", "b1"), mon("Minun", "b2")] });
     b.rivalsAI = flags;
@@ -74,7 +74,7 @@ test("the trainer AI plays a whole double battle: both Pokémon act every turn, 
   }
 });
 test("the AI aims each move at a living foe and never passes while it has Pokémon to act", () => {
-  const b = new Battle({ formatid: "gen3doublescustomgame" });
+  const b = new Battle({ formatid: "gen4doublescustomgame" });
   b.setPlayer("p1", { name: "Ann", team: [mon("Pikachu", "a1"), mon("Rattata", "a2")] });
   b.setPlayer("p2", { name: "Twins", team: [mon("Plusle", "b1"), mon("Minun", "b2")] });
   const choice = chooseDoublesActions(b, AI.CHECK_BAD_MOVE);
@@ -121,7 +121,8 @@ test("a Guest can fight a Hoenn double-battle trainer end to end", () => {
       const bench = req.side.pokemon.map((c, i) => ({ c, i: i + 1 })).filter(({ c }) => !c.active && !/fnt/.test(c.condition));
       choice = req.forceSwitch.map((need) => (need && bench.length ? `switch ${bench.shift().i}` : "pass")).join(", ");
     } else {
-      choice = req.active.map((a, i) => (/fnt/.test(req.side.pokemon[i].condition) ? "pass" : `move 1 ${view.opponentActive.findIndex((f) => f && !f.fainted) + 1 || 1}`)).join(", ");
+      // Only single-target moves take a target.
+      choice = req.active.map((a, i) => (/fnt/.test(req.side.pokemon[i].condition) ? "pass" : ["normal", "any", "adjacentFoe"].includes(a.moves[0].target) ? `move 1 ${view.opponentActive.findIndex((f) => f && !f.fainted) + 1 || 1}` : "move 1")).join(", ");
     }
     view = client.api("move", { choice });
     view = view.battle || view;
@@ -173,7 +174,7 @@ test("a Bag item spends one Pokémon's turn in a double battle while the other s
 });
 
 test("a double-battle trainer with a healing item uses it on a hurt Pokémon while the other one acts", () => {
-  const b = new Battle({ formatid: "gen3doublescustomgame" });
+  const b = new Battle({ formatid: "gen4doublescustomgame" });
   b.setPlayer("p1", { name: "Ann", team: [mon("Pikachu", "a1"), mon("Rattata", "a2")] });
   b.setPlayer("p2", { name: "Twins", team: [mon("Plusle", "b1"), mon("Minun", "b2"), mon("Spinda", "b3")] });
   b.rivalsAI = AI.CHECK_BAD_MOVE | AI.TRY_TO_FAINT | AI.CHECK_VIABILITY;

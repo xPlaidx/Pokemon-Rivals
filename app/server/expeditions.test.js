@@ -158,7 +158,7 @@ for (const [label, Engine] of [
 ])
   test(`${label}: Gen III speed, priority and paralysis determine attack order independently of submission order`, () => {
     const run = (fastSide, priority = false, paralyzed = false) => {
-      const b = new Engine({ formatid: "gen3customgame", seed: [1, 2, 3, 4] });
+      const b = new Engine({ formatid: "gen4customgame", seed: [1, 2, 3, 4] });
       for (const side of ["p1", "p2"]) {
         const fast = side === fastSide;
         b.setPlayer(side, {
@@ -187,7 +187,7 @@ for (const [label, Engine] of [
     assert.equal(run("p2"), "p2");
     assert.equal(run("p2", true), "p1");
     // Electrode remains faster than Snorlax even at quarter speed; use a closer pair for paralysis coverage below.
-    const b = new Engine({ formatid: "gen3customgame", seed: [1, 2, 3, 4] });
+    const b = new Engine({ formatid: "gen4customgame", seed: [1, 2, 3, 4] });
     b.setPlayer("p1", {
       name: "a",
       team: [{ species: "Pikachu", level: 50, moves: ["tackle"] }],

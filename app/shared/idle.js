@@ -426,7 +426,7 @@ export function settleIdle(
       healthy.map((c, i) => [`Slot${i + 1}`, c.id]),
     );
     const b = new Battle({
-      formatid: "gen3customgame",
+      formatid: "gen4customgame",
       seed: [rand(65536), rand(65536), rand(65536), rand(65536)],
     });
     const participants = new Set([healthy[0].id]);
@@ -647,7 +647,7 @@ export function settleIdle(
         fighters.map((c, i) => [`Slot${i + 1}`, c.id]),
       );
       const b = new Battle({
-        formatid: "gen3customgame",
+        formatid: "gen4customgame",
         seed: [
           trainerRand(65536),
           trainerRand(65536),

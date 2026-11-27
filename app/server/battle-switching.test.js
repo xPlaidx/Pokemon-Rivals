@@ -13,7 +13,7 @@ for (const [name, Battle] of [
   ["account", OnlineBattle],
 ]) {
   function battle() {
-    const b = new Battle({ formatid: "gen3customgame", seed: [1, 2, 3, 4] });
+    const b = new Battle({ formatid: "gen4customgame", seed: [1, 2, 3, 4] });
     b.setPlayer("p1", {
       name: "Trainer",
       team: [

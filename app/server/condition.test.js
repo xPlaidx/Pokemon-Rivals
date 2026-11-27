@@ -10,7 +10,7 @@ import {
 } from "../shared/condition.js";
 import { valuesFor } from "../shared/pokemon-details.js";
 import { createGuestClient, GUEST_KEY } from "../src/guest.js";
-const dex = Dex.mod("gen3");
+const dex = Dex.mod("gen4");
 const T = 1_000_000_000;
 const mon = (over = {}) => ({
   id: "a",

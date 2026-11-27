@@ -40,7 +40,7 @@ const player = () => ({
   },
 });
 function engine(BattleClass = Battle, item = "") {
-  const b = new BattleClass({ formatid: "gen3customgame", seed: [1, 2, 3, 4] });
+  const b = new BattleClass({ formatid: "gen4customgame", seed: [1, 2, 3, 4] });
   b.setPlayer("p1", {
     name: "ItemQA",
     team: [
@@ -256,11 +256,11 @@ test("item opportunities use independent rates and idle loot settles once withou
   p.party[0].level = 100;
   p.party[0].xp = 0;
   startIdle(p, { region: "forest", balls: 0 }, 0, "loot", 1234);
-  settleIdle(p, { Battle, dex: Dex.mod("gen3") }, IDLE_DURATION);
+  settleIdle(p, { Battle, dex: Dex.mod("gen4") }, IDLE_DURATION);
   assert.ok(Object.values(p.idleSummary.items).reduce((a, b) => a + b, 0) > 0);
   const before = structuredClone(p);
   assert.equal(
-    settleIdle(p, { Battle, dex: Dex.mod("gen3") }, Infinity),
+    settleIdle(p, { Battle, dex: Dex.mod("gen4") }, Infinity),
     false,
   );
   assert.deepEqual(p, before);
@@ -314,7 +314,7 @@ test("reserved Ultra Balls count toward capacity and infinite Simulated stacks a
     null,
   );
   p.items.escaperope = 1;
-  settleIdle(p, { Battle, dex: Dex.mod("gen3") }, 1, "Recalled");
+  settleIdle(p, { Battle, dex: Dex.mod("gen4") }, 1, "Recalled");
   assert.equal(p.ultra, 999);
   const sim = player();
   ensureItems(sim);
