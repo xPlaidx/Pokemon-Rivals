@@ -426,9 +426,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_GRASS"
-   ]
+    "MONSTER",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 64,
+   "heldItems": []
   },
   "ivysaur": {
    "abilities": [
@@ -789,9 +799,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_GRASS"
-   ]
+    "MONSTER",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 141,
+   "heldItems": []
   },
   "venusaur": {
    "abilities": [
@@ -1195,9 +1215,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_GRASS"
-   ]
+    "MONSTER",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 208,
+   "heldItems": []
   },
   "charmander": {
    "abilities": [
@@ -1625,9 +1655,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_DRAGON"
-   ]
+    "MONSTER",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 65,
+   "heldItems": []
   },
   "charmeleon": {
    "abilities": [
@@ -1997,9 +2037,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_DRAGON"
-   ]
+    "MONSTER",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 142,
+   "heldItems": []
   },
   "charizard": {
    "abilities": [
@@ -2501,9 +2551,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_DRAGON"
-   ]
+    "MONSTER",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 209,
+   "heldItems": []
   },
   "squirtle": {
    "abilities": [
@@ -2961,9 +3021,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_WATER_1"
-   ]
+    "MONSTER",
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 66,
+   "heldItems": []
   },
   "wartortle": {
    "abilities": [
@@ -3357,9 +3427,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_WATER_1"
-   ]
+    "MONSTER",
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 143,
+   "heldItems": []
   },
   "blastoise": {
    "abilities": [
@@ -3821,9 +3901,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_WATER_1"
-   ]
+    "MONSTER",
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 3,
+    "spe": 0
+   },
+   "baseExperience": 210,
+   "heldItems": []
   },
   "caterpie": {
    "abilities": [
@@ -3878,8 +3968,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 53,
+   "heldItems": []
   },
   "metapod": {
    "abilities": [
@@ -3918,8 +4018,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 72,
+   "heldItems": []
   },
   "butterfree": {
    "abilities": [
@@ -4302,7 +4412,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 160,
+   "heldItems": [
+    [
+     "silverpowder",
+     5
+    ]
    ]
   },
   "weedle": {
@@ -4352,8 +4477,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 52,
+   "heldItems": []
   },
   "kakuna": {
    "abilities": [
@@ -4392,8 +4527,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 71,
+   "heldItems": []
   },
   "beedrill": {
    "abilities": [
@@ -4773,7 +4918,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 159,
+   "heldItems": [
+    [
+     "poisonbarb",
+     5
+    ]
    ]
   },
   "pidgey": {
@@ -5146,8 +5306,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
-   ]
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 55,
+   "heldItems": []
   },
   "pidgeotto": {
    "abilities": [
@@ -5499,8 +5669,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
-   ]
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 113,
+   "heldItems": []
   },
   "pidgeot": {
    "abilities": [
@@ -5861,8 +6041,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
-   ]
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 3
+   },
+   "baseExperience": 172,
+   "heldItems": []
   },
   "rattata": {
    "abilities": [
@@ -6305,7 +6495,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 57,
+   "heldItems": [
+    [
+     "chilanberry",
+     5
+    ]
    ]
   },
   "raticate": {
@@ -6750,7 +6955,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 116,
+   "heldItems": [
+    [
+     "chilanberry",
+     5
+    ]
    ]
   },
   "spearow": {
@@ -7122,8 +7342,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
-   ]
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 58,
+   "heldItems": []
   },
   "fearow": {
    "abilities": [
@@ -7458,7 +7688,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 162,
+   "heldItems": [
+    [
+     "sharpbeak",
+     5
+    ]
    ]
   },
   "ekans": {
@@ -7880,9 +8125,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_DRAGON"
-   ]
+    "FIELD",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 62,
+   "heldItems": []
   },
   "arbok": {
    "abilities": [
@@ -8313,9 +8568,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_DRAGON"
-   ]
+    "FIELD",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 147,
+   "heldItems": []
   },
   "pikachu": {
    "abilities": [
@@ -8685,8 +8950,27 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_FAIRY"
+    "FIELD",
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 82,
+   "heldItems": [
+    [
+     "oranberry",
+     50
+    ],
+    [
+     "lightball",
+     5
+    ]
    ]
   },
   "raichu": {
@@ -9004,8 +9288,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_FAIRY"
+    "FIELD",
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 3
+   },
+   "baseExperience": 122,
+   "heldItems": [
+    [
+     "oranberry",
+     5
+    ]
    ]
   },
   "sandshrew": {
@@ -9439,7 +9738,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 93,
+   "heldItems": [
+    [
+     "quickclaw",
+     5
+    ]
    ]
   },
   "sandslash": {
@@ -9869,7 +10183,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 163,
+   "heldItems": [
+    [
+     "quickclaw",
+     5
+    ]
    ]
   },
   "nidoranf": {
@@ -10280,9 +10609,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_FIELD"
-   ]
+    "MONSTER",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 59,
+   "heldItems": []
   },
   "nidorina": {
    "abilities": [
@@ -10644,8 +10983,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 117,
+   "heldItems": []
   },
   "nidoqueen": {
    "abilities": [
@@ -11132,8 +11481,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 194,
+   "heldItems": []
   },
   "nidoranm": {
    "abilities": [
@@ -11533,9 +11892,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_FIELD"
-   ]
+    "MONSTER",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 60,
+   "heldItems": []
   },
   "nidorino": {
    "abilities": [
@@ -11892,9 +12261,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_FIELD"
-   ]
+    "MONSTER",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 118,
+   "heldItems": []
   },
   "nidoking": {
    "abilities": [
@@ -12386,9 +12765,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_FIELD"
-   ]
+    "MONSTER",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 195,
+   "heldItems": []
   },
   "clefairy": {
    "abilities": [
@@ -12963,7 +13352,26 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FAIRY"
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 68,
+   "heldItems": [
+    [
+     "leppaberry",
+     50
+    ],
+    [
+     "moonstone",
+     5
+    ]
    ]
   },
   "clefable": {
@@ -13425,7 +13833,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FAIRY"
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 129,
+   "heldItems": [
+    [
+     "leppaberry",
+     50
+    ],
+    [
+     "moonstone",
+     5
+    ]
    ]
   },
   "vulpix": {
@@ -13810,7 +14237,26 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 63,
+   "heldItems": [
+    [
+     "rawstberry",
+     100
+    ],
+    [
+     "rawstberry",
+     100
+    ]
    ]
   },
   "ninetales": {
@@ -14102,7 +14548,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 1
+   },
+   "baseExperience": 178,
+   "heldItems": [
+    [
+     "rawstberry",
+     100
+    ],
+    [
+     "rawstberry",
+     100
+    ]
    ]
   },
   "jigglypuff": {
@@ -14597,8 +15062,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FAIRY"
-   ]
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 76,
+   "heldItems": []
   },
   "wigglytuff": {
    "abilities": [
@@ -15028,8 +15503,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FAIRY"
-   ]
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 109,
+   "heldItems": []
   },
   "zubat": {
    "abilities": [
@@ -15454,8 +15939,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
-   ]
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 54,
+   "heldItems": []
   },
   "golbat": {
    "abilities": [
@@ -15855,8 +16350,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
-   ]
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 171,
+   "heldItems": []
   },
   "oddish": {
    "abilities": [
@@ -16197,8 +16702,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_GRASS"
-   ]
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 78,
+   "heldItems": []
   },
   "gloom": {
    "abilities": [
@@ -16533,8 +17048,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_GRASS"
-   ]
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 132,
+   "heldItems": []
   },
   "vileplume": {
    "abilities": [
@@ -16805,8 +17330,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_GRASS"
-   ]
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 184,
+   "heldItems": []
   },
   "paras": {
    "abilities": [
@@ -17205,8 +17740,27 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG",
-    "EGG_GROUP_GRASS"
+    "BUG",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 70,
+   "heldItems": [
+    [
+     "tinymushroom",
+     50
+    ],
+    [
+     "bigmushroom",
+     5
+    ]
    ]
   },
   "parasect": {
@@ -17572,8 +18126,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG",
-    "EGG_GROUP_GRASS"
+    "BUG",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 128,
+   "heldItems": [
+    [
+     "tinymushroom",
+     50
+    ],
+    [
+     "bigmushroom",
+     5
+    ]
    ]
   },
   "venonat": {
@@ -17925,8 +18498,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 75,
+   "heldItems": []
   },
   "venomoth": {
    "abilities": [
@@ -18327,7 +18910,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 138,
+   "heldItems": [
+    [
+     "shedshell",
+     5
+    ]
    ]
   },
   "diglett": {
@@ -18690,7 +19288,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 81,
+   "heldItems": [
+    [
+     "softsand",
+     5
+    ]
    ]
   },
   "dugtrio": {
@@ -19059,7 +19672,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 153,
+   "heldItems": [
+    [
+     "softsand",
+     5
+    ]
    ]
   },
   "meowth": {
@@ -19553,7 +20181,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 69,
+   "heldItems": [
+    [
+     "quickclaw",
+     5
+    ]
    ]
   },
   "persian": {
@@ -20037,7 +20680,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 148,
+   "heldItems": [
+    [
+     "quickclaw",
+     5
+    ]
    ]
   },
   "psyduck": {
@@ -20510,9 +21168,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
-   ]
+    "WATER_1",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 80,
+   "heldItems": []
   },
   "golduck": {
    "abilities": [
@@ -20964,9 +21632,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
-   ]
+    "WATER_1",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 174,
+   "heldItems": []
   },
   "mankey": {
    "abilities": [
@@ -21493,7 +22171,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 74,
+   "heldItems": [
+    [
+     "payapaberry",
+     5
+    ]
    ]
   },
   "primeape": {
@@ -21993,7 +22686,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 149,
+   "heldItems": [
+    [
+     "payapaberry",
+     5
+    ]
    ]
   },
   "growlithe": {
@@ -22381,7 +23089,26 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 91,
+   "heldItems": [
+    [
+     "rawstberry",
+     100
+    ],
+    [
+     "rawstberry",
+     100
+    ]
    ]
   },
   "arcanine": {
@@ -22684,7 +23411,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 213,
+   "heldItems": [
+    [
+     "rawstberry",
+     100
+    ],
+    [
+     "rawstberry",
+     100
+    ]
    ]
   },
   "poliwag": {
@@ -23055,8 +23801,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1"
-   ]
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 77,
+   "heldItems": []
   },
   "poliwhirl": {
    "abilities": [
@@ -23443,7 +24199,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1"
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 131,
+   "heldItems": [
+    [
+     "kingsrock",
+     5
+    ]
    ]
   },
   "poliwrath": {
@@ -23805,7 +24576,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1"
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 3,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 185,
+   "heldItems": [
+    [
+     "kingsrock",
+     5
+    ]
    ]
   },
   "abra": {
@@ -24176,7 +24962,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 75,
+   "heldItems": [
+    [
+     "twistedspoon",
+     5
+    ]
    ]
   },
   "kadabra": {
@@ -24628,7 +25429,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 145,
+   "heldItems": [
+    [
+     "twistedspoon",
+     5
+    ]
    ]
   },
   "alakazam": {
@@ -25086,7 +25902,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 186,
+   "heldItems": [
+    [
+     "twistedspoon",
+     5
+    ]
    ]
   },
   "machop": {
@@ -25547,8 +26378,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
-   ]
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 75,
+   "heldItems": []
   },
   "machoke": {
    "abilities": [
@@ -25960,8 +26801,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
-   ]
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 146,
+   "heldItems": []
   },
   "machamp": {
    "abilities": [
@@ -26384,8 +27235,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
-   ]
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 193,
+   "heldItems": []
   },
   "bellsprout": {
    "abilities": [
@@ -26766,8 +27627,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_GRASS"
-   ]
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 84,
+   "heldItems": []
   },
   "weepinbell": {
    "abilities": [
@@ -27112,8 +27983,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_GRASS"
-   ]
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 151,
+   "heldItems": []
   },
   "victreebel": {
    "abilities": [
@@ -27425,8 +28306,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_GRASS"
-   ]
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 191,
+   "heldItems": []
   },
   "tentacool": {
    "abilities": [
@@ -27819,7 +28710,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_3"
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 105,
+   "heldItems": [
+    [
+     "poisonbarb",
+     5
+    ]
    ]
   },
   "tentacruel": {
@@ -28183,7 +29089,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_3"
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 205,
+   "heldItems": [
+    [
+     "poisonbarb",
+     5
+    ]
    ]
   },
   "geodude": {
@@ -28598,7 +29519,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 73,
+   "heldItems": [
+    [
+     "everstone",
+     5
+    ]
    ]
   },
   "graveler": {
@@ -28996,7 +29932,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 134,
+   "heldItems": [
+    [
+     "everstone",
+     5
+    ]
    ]
   },
   "golem": {
@@ -29423,7 +30374,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 3,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 177,
+   "heldItems": [
+    [
+     "everstone",
+     5
+    ]
    ]
   },
   "ponyta": {
@@ -29759,7 +30725,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 152,
+   "heldItems": [
+    [
+     "shucaberry",
+     5
+    ]
    ]
   },
   "rapidash": {
@@ -30102,7 +31083,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 192,
+   "heldItems": [
+    [
+     "shucaberry",
+     5
+    ]
    ]
   },
   "slowpoke": {
@@ -30606,8 +31602,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_WATER_1"
+    "MONSTER",
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 99,
+   "heldItems": [
+    [
+     "laggingtail",
+     5
+    ]
    ]
   },
   "slowbro": {
@@ -31144,8 +32155,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_WATER_1"
+    "MONSTER",
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 164,
+   "heldItems": [
+    [
+     "kingsrock",
+     5
+    ]
    ]
   },
   "magnemite": {
@@ -31511,7 +32537,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 89,
+   "heldItems": [
+    [
+     "metalcoat",
+     5
+    ]
    ]
   },
   "magneton": {
@@ -31907,7 +32948,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 161,
+   "heldItems": [
+    [
+     "metalcoat",
+     5
+    ]
    ]
   },
   "farfetchd": {
@@ -32349,8 +33405,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING",
-    "EGG_GROUP_FIELD"
+    "FLYING",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 94,
+   "heldItems": [
+    [
+     "stick",
+     5
+    ]
    ]
   },
   "doduo": {
@@ -32699,7 +33770,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 96,
+   "heldItems": [
+    [
+     "sharpbeak",
+     5
+    ]
    ]
   },
   "dodrio": {
@@ -33046,7 +34132,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 158,
+   "heldItems": [
+    [
+     "sharpbeak",
+     5
+    ]
    ]
   },
   "seel": {
@@ -33428,9 +34529,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
-   ]
+    "WATER_1",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 100,
+   "heldItems": []
   },
   "dewgong": {
    "abilities": [
@@ -33795,9 +34906,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
-   ]
+    "WATER_1",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 176,
+   "heldItems": []
   },
   "grimer": {
    "abilities": [
@@ -34256,7 +35377,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 90,
+   "heldItems": [
+    [
+     "nugget",
+     5
+    ]
    ]
   },
   "muk": {
@@ -34698,7 +35834,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 157,
+   "heldItems": [
+    [
+     "nugget",
+     5
+    ]
    ]
   },
   "shellder": {
@@ -35046,7 +36197,26 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_3"
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 97,
+   "heldItems": [
+    [
+     "pearl",
+     50
+    ],
+    [
+     "bigpearl",
+     5
+    ]
    ]
   },
   "cloyster": {
@@ -35341,7 +36511,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_3"
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 203,
+   "heldItems": [
+    [
+     "pearl",
+     50
+    ],
+    [
+     "bigpearl",
+     5
+    ]
    ]
   },
   "gastly": {
@@ -35794,8 +36983,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
-   ]
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 95,
+   "heldItems": []
   },
   "haunter": {
    "abilities": [
@@ -36244,8 +37443,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
-   ]
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 126,
+   "heldItems": []
   },
   "gengar": {
    "abilities": [
@@ -36741,8 +37950,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
-   ]
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 190,
+   "heldItems": []
   },
   "onix": {
    "abilities": [
@@ -37204,8 +38423,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
-   ]
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 108,
+   "heldItems": []
   },
   "drowzee": {
    "abilities": [
@@ -37659,8 +38888,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
-   ]
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 102,
+   "heldItems": []
   },
   "hypno": {
    "abilities": [
@@ -38119,8 +39358,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
-   ]
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 165,
+   "heldItems": []
   },
   "krabby": {
    "abilities": [
@@ -38568,8 +39817,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_3"
-   ]
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 115,
+   "heldItems": []
   },
   "kingler": {
    "abilities": [
@@ -39002,8 +40261,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_3"
-   ]
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 206,
+   "heldItems": []
   },
   "voltorb": {
    "abilities": [
@@ -39326,8 +40595,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
-   ]
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 103,
+   "heldItems": []
   },
   "electrode": {
    "abilities": [
@@ -39667,8 +40946,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
-   ]
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 150,
+   "heldItems": []
   },
   "exeggcute": {
    "abilities": [
@@ -40083,8 +41372,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_GRASS"
-   ]
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 98,
+   "heldItems": []
   },
   "exeggutor": {
    "abilities": [
@@ -40433,8 +41732,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_GRASS"
-   ]
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 212,
+   "heldItems": []
   },
   "cubone": {
    "abilities": [
@@ -40917,7 +42226,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
+    "MONSTER"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 87,
+   "heldItems": [
+    [
+     "thickclub",
+     5
+    ]
    ]
   },
   "marowak": {
@@ -41392,7 +42716,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
+    "MONSTER"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 124,
+   "heldItems": [
+    [
+     "thickclub",
+     5
+    ]
    ]
   },
   "hitmonlee": {
@@ -41802,8 +43141,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
-   ]
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 139,
+   "heldItems": []
   },
   "hitmonchan": {
    "abilities": [
@@ -42196,8 +43545,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
-   ]
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 140,
+   "heldItems": []
   },
   "lickitung": {
    "abilities": [
@@ -42740,7 +44099,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
+    "MONSTER"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 127,
+   "heldItems": [
+    [
+     "laggingtail",
+     5
+    ]
    ]
   },
   "koffing": {
@@ -43142,7 +44516,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 114,
+   "heldItems": [
+    [
+     "smokeball",
+     5
+    ]
    ]
   },
   "weezing": {
@@ -43523,7 +44912,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 173,
+   "heldItems": [
+    [
+     "smokeball",
+     5
+    ]
    ]
   },
   "rhyhorn": {
@@ -44030,9 +45434,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_FIELD"
-   ]
+    "MONSTER",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 135,
+   "heldItems": []
   },
   "rhydon": {
    "abilities": [
@@ -44584,9 +45998,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_FIELD"
-   ]
+    "MONSTER",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 204,
+   "heldItems": []
   },
   "chansey": {
    "abilities": [
@@ -45182,7 +46606,26 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FAIRY"
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 255,
+   "heldItems": [
+    [
+     "ovalstone",
+     50
+    ],
+    [
+     "luckyegg",
+     5
+    ]
    ]
   },
   "tangela": {
@@ -45630,8 +47073,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_GRASS"
-   ]
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 166,
+   "heldItems": []
   },
   "kangaskhan": {
    "abilities": [
@@ -46221,8 +47674,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
-   ]
+    "MONSTER"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 175,
+   "heldItems": []
   },
   "horsea": {
    "abilities": [
@@ -46594,8 +48057,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_DRAGON"
+    "WATER_1",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 83,
+   "heldItems": [
+    [
+     "dragonscale",
+     5
+    ]
    ]
   },
   "seadra": {
@@ -46949,8 +48427,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_DRAGON"
+    "WATER_1",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 155,
+   "heldItems": [
+    [
+     "dragonscale",
+     5
+    ]
    ]
   },
   "goldeen": {
@@ -47316,8 +48809,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_2"
-   ]
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 111,
+   "heldItems": []
   },
   "seaking": {
    "abilities": [
@@ -47669,8 +49172,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_2"
-   ]
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 170,
+   "heldItems": []
   },
   "staryu": {
    "abilities": [
@@ -48055,7 +49568,26 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_3"
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 106,
+   "heldItems": [
+    [
+     "stardust",
+     50
+    ],
+    [
+     "starpiece",
+     5
+    ]
    ]
   },
   "starmie": {
@@ -48402,7 +49934,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_3"
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 207,
+   "heldItems": [
+    [
+     "stardust",
+     50
+    ],
+    [
+     "starpiece",
+     5
+    ]
    ]
   },
   "mrmime": {
@@ -48986,7 +50537,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 136,
+   "heldItems": [
+    [
+     "leppaberry",
+     5
+    ]
    ]
   },
   "scyther": {
@@ -49430,8 +50996,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 187,
+   "heldItems": []
   },
   "jynx": {
    "abilities": [
@@ -49905,7 +51481,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 137,
+   "heldItems": [
+    [
+     "aspearberry",
+     100
+    ],
+    [
+     "aspearberry",
+     100
+    ]
    ]
   },
   "electabuzz": {
@@ -50289,7 +51884,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 156,
+   "heldItems": [
+    [
+     "electirizer",
+     5
+    ]
    ]
   },
   "magmar": {
@@ -50647,7 +52257,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 167,
+   "heldItems": [
+    [
+     "magmarizer",
+     5
+    ]
    ]
   },
   "pinsir": {
@@ -51082,8 +52707,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 200,
+   "heldItems": []
   },
   "tauros": {
    "abilities": [
@@ -51495,8 +53130,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 211,
+   "heldItems": []
   },
   "magikarp": {
    "abilities": [
@@ -51551,9 +53196,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_2",
-    "EGG_GROUP_DRAGON"
-   ]
+    "WATER_2",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 20,
+   "heldItems": []
   },
   "gyarados": {
    "abilities": [
@@ -51973,9 +53628,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_2",
-    "EGG_GROUP_DRAGON"
-   ]
+    "WATER_2",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 214,
+   "heldItems": []
   },
   "lapras": {
    "abilities": [
@@ -52446,9 +54111,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_WATER_1"
-   ]
+    "MONSTER",
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 219,
+   "heldItems": []
   },
   "ditto": {
    "abilities": [
@@ -52470,7 +54145,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_DITTO"
+    "DITTO"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 61,
+   "heldItems": [
+    [
+     "quickpowder",
+     50
+    ],
+    [
+     "metalpowder",
+     5
+    ]
    ]
   },
   "eevee": {
@@ -52832,8 +54526,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 92,
+   "heldItems": []
   },
   "vaporeon": {
    "abilities": [
@@ -53227,8 +54931,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 196,
+   "heldItems": []
   },
   "jolteon": {
    "abilities": [
@@ -53600,8 +55314,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 197,
+   "heldItems": []
   },
   "flareon": {
    "abilities": [
@@ -53960,8 +55684,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 198,
+   "heldItems": []
   },
   "porygon": {
    "abilities": [
@@ -54379,8 +56113,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
-   ]
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 130,
+   "heldItems": []
   },
   "omanyte": {
    "abilities": [
@@ -54800,9 +56544,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_WATER_3"
-   ]
+    "WATER_1",
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 99,
+   "heldItems": []
   },
   "omastar": {
    "abilities": [
@@ -55203,9 +56957,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_WATER_3"
-   ]
+    "WATER_1",
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 199,
+   "heldItems": []
   },
   "kabuto": {
    "abilities": [
@@ -55621,9 +57385,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_WATER_3"
-   ]
+    "WATER_1",
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 99,
+   "heldItems": []
   },
   "kabutops": {
    "abilities": [
@@ -56108,9 +57882,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_WATER_3"
-   ]
+    "WATER_1",
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 199,
+   "heldItems": []
   },
   "aerodactyl": {
    "abilities": [
@@ -56614,8 +58398,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
-   ]
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 202,
+   "heldItems": []
   },
   "snorlax": {
    "abilities": [
@@ -57129,7 +58923,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
+    "MONSTER"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 154,
+   "heldItems": [
+    [
+     "leftovers",
+     100
+    ],
+    [
+     "leftovers",
+     100
+    ]
    ]
   },
   "articuno": {
@@ -57510,8 +59323,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 3,
+    "spe": 0
+   },
+   "baseExperience": 215,
+   "heldItems": []
   },
   "zapdos": {
    "abilities": [
@@ -57892,8 +59715,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 216,
+   "heldItems": []
   },
   "moltres": {
    "abilities": [
@@ -58257,8 +60090,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 217,
+   "heldItems": []
   },
   "dratini": {
    "abilities": [
@@ -58649,8 +60492,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_DRAGON"
+    "WATER_1",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 67,
+   "heldItems": [
+    [
+     "dragonscale",
+     5
+    ]
    ]
   },
   "dragonair": {
@@ -59018,8 +60876,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_DRAGON"
+    "WATER_1",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 144,
+   "heldItems": [
+    [
+     "dragonscale",
+     5
+    ]
    ]
   },
   "dragonite": {
@@ -59591,8 +61464,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_DRAGON"
+    "WATER_1",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 218,
+   "heldItems": [
+    [
+     "dragonscale",
+     5
+    ]
    ]
   },
   "mewtwo": {
@@ -60223,8 +62111,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 220,
+   "heldItems": []
   },
   "mew": {
    "abilities": [
@@ -61174,7 +63072,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 64,
+   "heldItems": [
+    [
+     "lumberry",
+     100
+    ],
+    [
+     "lumberry",
+     100
+    ]
    ]
   },
   "chikorita": {
@@ -61570,9 +63487,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_GRASS"
-   ]
+    "MONSTER",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 64,
+   "heldItems": []
   },
   "bayleef": {
    "abilities": [
@@ -61931,9 +63858,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_GRASS"
-   ]
+    "MONSTER",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 141,
+   "heldItems": []
   },
   "meganium": {
    "abilities": [
@@ -62325,9 +64262,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_GRASS"
-   ]
+    "MONSTER",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 208,
+   "heldItems": []
   },
   "cyndaquil": {
    "abilities": [
@@ -62691,8 +64638,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 65,
+   "heldItems": []
   },
   "quilava": {
    "abilities": [
@@ -63040,8 +64997,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 142,
+   "heldItems": []
   },
   "typhlosion": {
    "abilities": [
@@ -63469,8 +65436,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 209,
+   "heldItems": []
   },
   "totodile": {
    "abilities": [
@@ -63929,9 +65906,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_WATER_1"
-   ]
+    "MONSTER",
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 66,
+   "heldItems": []
   },
   "croconaw": {
    "abilities": [
@@ -64381,9 +66368,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_WATER_1"
-   ]
+    "MONSTER",
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 143,
+   "heldItems": []
   },
   "feraligatr": {
    "abilities": [
@@ -64895,9 +66892,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_WATER_1"
-   ]
+    "MONSTER",
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 210,
+   "heldItems": []
   },
   "sentret": {
    "abilities": [
@@ -65404,7 +67411,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 57,
+   "heldItems": [
+    [
+     "oranberry",
+     5
+    ]
    ]
   },
   "furret": {
@@ -65899,7 +67921,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 116,
+   "heldItems": [
+    [
+     "oranberry",
+     50
+    ],
+    [
+     "sitrusberry",
+     5
+    ]
    ]
   },
   "hoothoot": {
@@ -66339,8 +68380,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
-   ]
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 58,
+   "heldItems": []
   },
   "noctowl": {
    "abilities": [
@@ -66744,8 +68795,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
-   ]
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 162,
+   "heldItems": []
   },
   "ledyba": {
    "abilities": [
@@ -67161,8 +69222,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 54,
+   "heldItems": []
   },
   "ledian": {
    "abilities": [
@@ -67576,8 +69647,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 134,
+   "heldItems": []
   },
   "spinarak": {
    "abilities": [
@@ -67928,8 +70009,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 54,
+   "heldItems": []
   },
   "ariados": {
    "abilities": [
@@ -68265,8 +70356,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 134,
+   "heldItems": []
   },
   "crobat": {
    "abilities": [
@@ -68681,8 +70782,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
-   ]
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 3
+   },
+   "baseExperience": 204,
+   "heldItems": []
   },
   "chinchou": {
    "abilities": [
@@ -69085,7 +71196,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_2"
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 90,
+   "heldItems": [
+    [
+     "deepseascale",
+     5
+    ]
    ]
   },
   "lanturn": {
@@ -69497,7 +71623,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_2"
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 156,
+   "heldItems": [
+    [
+     "deepseascale",
+     5
+    ]
    ]
   },
   "pichu": {
@@ -69842,7 +71983,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 42,
+   "heldItems": [
+    [
+     "oranberry",
+     5
+    ]
    ]
   },
   "cleffa": {
@@ -70276,7 +72432,26 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 37,
+   "heldItems": [
+    [
+     "leppaberry",
+     50
+    ],
+    [
+     "moonstone",
+     5
+    ]
    ]
   },
   "igglybuff": {
@@ -70669,8 +72844,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 39,
+   "heldItems": []
   },
   "togepi": {
    "abilities": [
@@ -71131,8 +73316,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 74,
+   "heldItems": []
   },
   "togetic": {
    "abilities": [
@@ -71645,9 +73840,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FLYING",
-    "EGG_GROUP_FAIRY"
-   ]
+    "FLYING",
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 114,
+   "heldItems": []
   },
   "natu": {
    "abilities": [
@@ -72141,8 +74346,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
-   ]
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 73,
+   "heldItems": []
   },
   "xatu": {
    "abilities": [
@@ -72623,8 +74838,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
-   ]
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 171,
+   "heldItems": []
   },
   "mareep": {
    "abilities": [
@@ -72956,9 +75181,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_FIELD"
-   ]
+    "MONSTER",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 59,
+   "heldItems": []
   },
   "flaaffy": {
    "abilities": [
@@ -73291,9 +75526,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_FIELD"
-   ]
+    "MONSTER",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 117,
+   "heldItems": []
   },
   "ampharos": {
    "abilities": [
@@ -73663,9 +75908,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_FIELD"
-   ]
+    "MONSTER",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 194,
+   "heldItems": []
   },
   "bellossom": {
    "abilities": [
@@ -73958,8 +76213,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_GRASS"
-   ]
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 3,
+    "spe": 0
+   },
+   "baseExperience": 184,
+   "heldItems": []
   },
   "marill": {
    "abilities": [
@@ -74382,9 +76647,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FAIRY"
-   ]
+    "WATER_1",
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 58,
+   "heldItems": []
   },
   "azumarill": {
    "abilities": [
@@ -74774,9 +77049,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FAIRY"
-   ]
+    "WATER_1",
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 153,
+   "heldItems": []
   },
   "sudowoodo": {
    "abilities": [
@@ -75227,8 +77512,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
-   ]
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 135,
+   "heldItems": []
   },
   "politoed": {
    "abilities": [
@@ -75553,7 +77848,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1"
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 3,
+    "spe": 0
+   },
+   "baseExperience": 185,
+   "heldItems": [
+    [
+     "kingsrock",
+     5
+    ]
    ]
   },
   "hoppip": {
@@ -75945,9 +78255,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FAIRY",
-    "EGG_GROUP_GRASS"
-   ]
+    "FAIRY",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 74,
+   "heldItems": []
   },
   "skiploom": {
    "abilities": [
@@ -76306,9 +78626,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FAIRY",
-    "EGG_GROUP_GRASS"
-   ]
+    "FAIRY",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 136,
+   "heldItems": []
   },
   "jumpluff": {
    "abilities": [
@@ -76672,9 +79002,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FAIRY",
-    "EGG_GROUP_GRASS"
-   ]
+    "FAIRY",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 3
+   },
+   "baseExperience": 176,
+   "heldItems": []
   },
   "aipom": {
    "abilities": [
@@ -77201,8 +79541,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 94,
+   "heldItems": []
   },
   "sunkern": {
    "abilities": [
@@ -77559,7 +79909,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_GRASS"
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 52,
+   "heldItems": [
+    [
+     "cobaberry",
+     5
+    ]
    ]
   },
   "sunflora": {
@@ -77914,8 +80279,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_GRASS"
-   ]
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 146,
+   "heldItems": []
   },
   "yanma": {
    "abilities": [
@@ -78330,7 +80705,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 147,
+   "heldItems": [
+    [
+     "widelens",
+     5
+    ]
    ]
   },
   "wooper": {
@@ -78761,9 +81151,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
-   ]
+    "WATER_1",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 52,
+   "heldItems": []
   },
   "quagsire": {
    "abilities": [
@@ -79194,9 +81594,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
-   ]
+    "WATER_1",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 137,
+   "heldItems": []
   },
   "espeon": {
    "abilities": [
@@ -79575,8 +81985,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 197,
+   "heldItems": []
   },
   "umbreon": {
    "abilities": [
@@ -79958,8 +82378,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 197,
+   "heldItems": []
   },
   "murkrow": {
    "abilities": [
@@ -80417,8 +82847,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
-   ]
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 107,
+   "heldItems": []
   },
   "slowking": {
    "abilities": [
@@ -80955,8 +83395,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_WATER_1"
+    "MONSTER",
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 3,
+    "spe": 0
+   },
+   "baseExperience": 164,
+   "heldItems": [
+    [
+     "kingsrock",
+     5
+    ]
    ]
   },
   "misdreavus": {
@@ -81419,8 +83874,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
-   ]
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 147,
+   "heldItems": []
   },
   "unown": {
    "abilities": [
@@ -81442,8 +83907,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 61,
+   "heldItems": []
   },
   "wobbuffet": {
    "abilities": [
@@ -81495,8 +83970,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
-   ]
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 177,
+   "heldItems": []
   },
   "girafarig": {
    "abilities": [
@@ -82008,7 +84493,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 149,
+   "heldItems": [
+    [
+     "persimberry",
+     5
+    ]
    ]
   },
   "pineco": {
@@ -82392,8 +84892,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 60,
+   "heldItems": []
   },
   "forretress": {
    "abilities": [
@@ -82804,8 +85314,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 118,
+   "heldItems": []
   },
   "dunsparce": {
    "abilities": [
@@ -83297,8 +85817,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 125,
+   "heldItems": []
   },
   "gligar": {
    "abilities": [
@@ -83807,8 +86337,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 108,
+   "heldItems": []
   },
   "steelix": {
    "abilities": [
@@ -84302,7 +86842,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 196,
+   "heldItems": [
+    [
+     "metalcoat",
+     5
+    ]
    ]
   },
   "snubbull": {
@@ -84804,9 +87359,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_FAIRY"
-   ]
+    "FIELD",
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 63,
+   "heldItems": []
   },
   "granbull": {
    "abilities": [
@@ -85301,9 +87866,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_FAIRY"
-   ]
+    "FIELD",
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 178,
+   "heldItems": []
   },
   "qwilfish": {
    "abilities": [
@@ -85754,7 +88329,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_2"
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 100,
+   "heldItems": [
+    [
+     "poisonbarb",
+     5
+    ]
    ]
   },
   "scizor": {
@@ -86188,8 +88778,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 200,
+   "heldItems": []
   },
   "shuckle": {
    "abilities": [
@@ -86541,7 +89141,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 80,
+   "heldItems": [
+    [
+     "oranberry",
+     100
+    ],
+    [
+     "oranberry",
+     100
+    ]
    ]
   },
   "heracross": {
@@ -86980,8 +89599,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 200,
+   "heldItems": []
   },
   "sneasel": {
    "abilities": [
@@ -87514,7 +90143,26 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 132,
+   "heldItems": [
+    [
+     "gripclaw",
+     50
+    ],
+    [
+     "quickclaw",
+     5
+    ]
    ]
   },
   "teddiursa": {
@@ -88016,8 +90664,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 124,
+   "heldItems": []
   },
   "ursaring": {
    "abilities": [
@@ -88496,8 +91154,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 189,
+   "heldItems": []
   },
   "slugma": {
    "abilities": [
@@ -88868,8 +91536,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
-   ]
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 78,
+   "heldItems": []
   },
   "magcargo": {
    "abilities": [
@@ -89264,8 +91942,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
-   ]
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 154,
+   "heldItems": []
   },
   "swinub": {
    "abilities": [
@@ -89673,8 +92361,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 78,
+   "heldItems": []
   },
   "piloswine": {
    "abilities": [
@@ -90084,8 +92782,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 160,
+   "heldItems": []
   },
   "corsola": {
    "abilities": [
@@ -90572,8 +93280,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_WATER_3"
+    "WATER_1",
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 113,
+   "heldItems": [
+    [
+     "hardstone",
+     5
+    ]
    ]
   },
   "remoraid": {
@@ -90964,9 +93687,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_WATER_2"
-   ]
+    "WATER_1",
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 78,
+   "heldItems": []
   },
   "octillery": {
    "abilities": [
@@ -91382,9 +94115,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_WATER_2"
-   ]
+    "WATER_1",
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 164,
+   "heldItems": []
   },
   "delibird": {
    "abilities": [
@@ -91689,9 +94432,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
-   ]
+    "WATER_1",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 183,
+   "heldItems": []
   },
   "mantine": {
    "abilities": [
@@ -92166,8 +94919,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1"
-   ]
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 168,
+   "heldItems": []
   },
   "skarmory": {
    "abilities": [
@@ -92635,8 +95398,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
-   ]
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 168,
+   "heldItems": []
   },
   "houndour": {
    "abilities": [
@@ -93080,8 +95853,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 114,
+   "heldItems": []
   },
   "houndoom": {
    "abilities": [
@@ -93507,8 +96290,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 204,
+   "heldItems": []
   },
   "kingdra": {
    "abilities": [
@@ -93870,8 +96663,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_DRAGON"
+    "WATER_1",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 1,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 207,
+   "heldItems": [
+    [
+     "dragonscale",
+     5
+    ]
    ]
   },
   "phanpy": {
@@ -94255,7 +97063,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 124,
+   "heldItems": [
+    [
+     "passhoberry",
+     5
+    ]
    ]
   },
   "donphan": {
@@ -94672,7 +97495,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 189,
+   "heldItems": [
+    [
+     "passhoberry",
+     5
+    ]
    ]
   },
   "porygon2": {
@@ -95096,8 +97934,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
-   ]
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 180,
+   "heldItems": []
   },
   "stantler": {
    "abilities": [
@@ -95569,8 +98417,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 165,
+   "heldItems": []
   },
   "smeargle": {
    "abilities": [
@@ -95629,8 +98487,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 106,
+   "heldItems": []
   },
   "tyrogue": {
    "abilities": [
@@ -95921,8 +98789,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 91,
+   "heldItems": []
   },
   "hitmontop": {
    "abilities": [
@@ -96299,8 +99177,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
-   ]
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 138,
+   "heldItems": []
   },
   "smoochum": {
    "abilities": [
@@ -96747,7 +99635,26 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 87,
+   "heldItems": [
+    [
+     "aspearberry",
+     100
+    ],
+    [
+     "aspearberry",
+     100
+    ]
    ]
   },
   "elekid": {
@@ -97135,7 +100042,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 106,
+   "heldItems": [
+    [
+     "electirizer",
+     5
+    ]
    ]
   },
   "magby": {
@@ -97514,7 +100436,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 117,
+   "heldItems": [
+    [
+     "magmarizer",
+     5
+    ]
    ]
   },
   "miltank": {
@@ -98014,7 +100951,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 200,
+   "heldItems": [
+    [
+     "moomoomilk",
+     100
+    ],
+    [
+     "moomoomilk",
+     100
+    ]
    ]
   },
   "blissey": {
@@ -98578,7 +101534,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FAIRY"
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 255,
+   "heldItems": [
+    [
+     "ovalstone",
+     50
+    ],
+    [
+     "luckyegg",
+     5
+    ]
    ]
   },
   "raikou": {
@@ -98964,8 +101939,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 216,
+   "heldItems": []
   },
   "entei": {
    "abilities": [
@@ -99344,8 +102329,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 217,
+   "heldItems": []
   },
   "suicune": {
    "abilities": [
@@ -99752,8 +102747,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 215,
+   "heldItems": []
   },
   "larvitar": {
    "abilities": [
@@ -100163,8 +103168,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
-   ]
+    "MONSTER"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 67,
+   "heldItems": []
   },
   "pupitar": {
    "abilities": [
@@ -100538,8 +103553,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
-   ]
+    "MONSTER"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 144,
+   "heldItems": []
   },
   "tyranitar": {
    "abilities": [
@@ -101110,8 +104135,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
-   ]
+    "MONSTER"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 218,
+   "heldItems": []
   },
   "lugia": {
    "abilities": [
@@ -101657,8 +104692,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 3,
+    "spe": 0
+   },
+   "baseExperience": 220,
+   "heldItems": []
   },
   "hooh": {
    "abilities": [
@@ -102151,7 +105196,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 3,
+    "spe": 0
+   },
+   "baseExperience": 220,
+   "heldItems": [
+    [
+     "sacredash",
+     100
+    ],
+    [
+     "sacredash",
+     100
+    ]
    ]
   },
   "celebi": {
@@ -102643,7 +105707,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 64,
+   "heldItems": [
+    [
+     "lumberry",
+     100
+    ],
+    [
+     "lumberry",
+     100
+    ]
    ]
   },
   "treecko": {
@@ -103105,9 +106188,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_DRAGON"
-   ]
+    "MONSTER",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 65,
+   "heldItems": []
   },
   "grovyle": {
    "abilities": [
@@ -103536,9 +106629,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_DRAGON"
-   ]
+    "MONSTER",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 141,
+   "heldItems": []
   },
   "sceptile": {
    "abilities": [
@@ -104024,9 +107127,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_DRAGON"
-   ]
+    "MONSTER",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 3
+   },
+   "baseExperience": 208,
+   "heldItems": []
   },
   "torchic": {
    "abilities": [
@@ -104424,8 +107537,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 65,
+   "heldItems": []
   },
   "combusken": {
    "abilities": [
@@ -104859,8 +107982,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 142,
+   "heldItems": []
   },
   "blaziken": {
    "abilities": [
@@ -105356,8 +108489,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 209,
+   "heldItems": []
   },
   "mudkip": {
    "abilities": [
@@ -105777,9 +108920,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_WATER_1"
-   ]
+    "MONSTER",
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 65,
+   "heldItems": []
   },
   "marshtomp": {
    "abilities": [
@@ -106180,9 +109333,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_WATER_1"
-   ]
+    "MONSTER",
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 143,
+   "heldItems": []
   },
   "swampert": {
    "abilities": [
@@ -106640,9 +109803,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_WATER_1"
-   ]
+    "MONSTER",
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 210,
+   "heldItems": []
   },
   "poochyena": {
    "abilities": [
@@ -107042,7 +110215,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 55,
+   "heldItems": [
+    [
+     "pechaberry",
+     5
+    ]
    ]
   },
   "mightyena": {
@@ -107406,7 +110594,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 128,
+   "heldItems": [
+    [
+     "pechaberry",
+     5
+    ]
    ]
   },
   "zigzagoon": {
@@ -107845,7 +111048,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 60,
+   "heldItems": [
+    [
+     "oranberry",
+     5
+    ]
    ]
   },
   "linoone": {
@@ -108303,7 +111521,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 128,
+   "heldItems": [
+    [
+     "oranberry",
+     50
+    ],
+    [
+     "sitrusberry",
+     5
+    ]
    ]
   },
   "wurmple": {
@@ -108375,8 +111612,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 54,
+   "heldItems": []
   },
   "silcoon": {
    "abilities": [
@@ -108415,8 +111662,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 72,
+   "heldItems": []
   },
   "beautifly": {
    "abilities": [
@@ -108745,7 +112002,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 161,
+   "heldItems": [
+    [
+     "shedshell",
+     5
+    ]
    ]
   },
   "cascoon": {
@@ -108785,8 +112057,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 72,
+   "heldItems": []
   },
   "dustox": {
    "abilities": [
@@ -109116,7 +112398,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 3,
+    "spe": 0
+   },
+   "baseExperience": 161,
+   "heldItems": [
+    [
+     "shedshell",
+     5
+    ]
    ]
   },
   "lotad": {
@@ -109486,9 +112783,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_GRASS"
-   ]
+    "WATER_1",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 74,
+   "heldItems": []
   },
   "lombre": {
    "abilities": [
@@ -109896,9 +113203,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_GRASS"
-   ]
+    "WATER_1",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 141,
+   "heldItems": []
   },
   "ludicolo": {
    "abilities": [
@@ -110269,9 +113586,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_GRASS"
-   ]
+    "WATER_1",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 3,
+    "spe": 0
+   },
+   "baseExperience": 181,
+   "heldItems": []
   },
   "seedot": {
    "abilities": [
@@ -110592,9 +113919,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_GRASS"
-   ]
+    "FIELD",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 74,
+   "heldItems": []
   },
   "nuzleaf": {
    "abilities": [
@@ -111008,9 +114345,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_GRASS"
-   ]
+    "FIELD",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 141,
+   "heldItems": []
   },
   "shiftry": {
    "abilities": [
@@ -111445,9 +114792,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_GRASS"
-   ]
+    "FIELD",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 181,
+   "heldItems": []
   },
   "taillow": {
    "abilities": [
@@ -111803,7 +115160,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 59,
+   "heldItems": [
+    [
+     "chartiberry",
+     5
+    ]
    ]
   },
   "swellow": {
@@ -112130,7 +115502,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 162,
+   "heldItems": [
+    [
+     "chartiberry",
+     5
+    ]
    ]
   },
   "wingull": {
@@ -112517,9 +115904,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FLYING"
-   ]
+    "WATER_1",
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 64,
+   "heldItems": []
   },
   "pelipper": {
    "abilities": [
@@ -112952,9 +116349,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FLYING"
-   ]
+    "WATER_1",
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 164,
+   "heldItems": []
   },
   "ralts": {
    "abilities": [
@@ -113438,8 +116845,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
-   ]
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 70,
+   "heldItems": []
   },
   "kirlia": {
    "abilities": [
@@ -113893,8 +117310,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
-   ]
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 140,
+   "heldItems": []
   },
   "gardevoir": {
    "abilities": [
@@ -114364,8 +117791,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
-   ]
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 208,
+   "heldItems": []
   },
   "surskit": {
    "abilities": [
@@ -114703,9 +118140,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_BUG"
-   ]
+    "WATER_1",
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 63,
+   "heldItems": []
   },
   "masquerain": {
    "abilities": [
@@ -115097,8 +118544,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_BUG"
+    "WATER_1",
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 128,
+   "heldItems": [
+    [
+     "silverpowder",
+     5
+    ]
    ]
   },
   "shroomish": {
@@ -115443,8 +118905,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FAIRY",
-    "EGG_GROUP_GRASS"
+    "FAIRY",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 65,
+   "heldItems": [
+    [
+     "kebiaberry",
+     5
+    ]
    ]
   },
   "breloom": {
@@ -115901,8 +119378,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FAIRY",
-    "EGG_GROUP_GRASS"
+    "FAIRY",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 165,
+   "heldItems": [
+    [
+     "kebiaberry",
+     5
+    ]
    ]
   },
   "slakoth": {
@@ -116344,8 +119836,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 83,
+   "heldItems": []
   },
   "vigoroth": {
    "abilities": [
@@ -116775,8 +120277,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 126,
+   "heldItems": []
   },
   "slaking": {
    "abilities": [
@@ -117246,8 +120758,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 210,
+   "heldItems": []
   },
   "nincada": {
    "abilities": [
@@ -117568,8 +121090,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 65,
+   "heldItems": []
   },
   "ninjask": {
    "abilities": [
@@ -117977,8 +121509,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 155,
+   "heldItems": []
   },
   "shedinja": {
    "abilities": [
@@ -118322,8 +121864,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
-   ]
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 95,
+   "heldItems": []
   },
   "whismur": {
    "abilities": [
@@ -118686,8 +122238,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_FIELD"
+    "MONSTER",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 68,
+   "heldItems": [
+    [
+     "chestoberry",
+     5
+    ]
    ]
   },
   "loudred": {
@@ -119095,8 +122662,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_FIELD"
+    "MONSTER",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 126,
+   "heldItems": [
+    [
+     "chestoberry",
+     5
+    ]
    ]
   },
   "exploud": {
@@ -119584,8 +123166,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_FIELD"
+    "MONSTER",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 184,
+   "heldItems": [
+    [
+     "chestoberry",
+     5
+    ]
    ]
   },
   "makuhita": {
@@ -120052,8 +123649,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
-   ]
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 87,
+   "heldItems": []
   },
   "hariyama": {
    "abilities": [
@@ -120511,7 +124118,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 184,
+   "heldItems": [
+    [
+     "kingsrock",
+     5
+    ]
    ]
   },
   "azurill": {
@@ -120815,8 +124437,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 33,
+   "heldItems": []
   },
   "nosepass": {
    "abilities": [
@@ -121219,7 +124851,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 108,
+   "heldItems": [
+    [
+     "hardstone",
+     5
+    ]
    ]
   },
   "skitty": {
@@ -121713,8 +125360,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_FAIRY"
+    "FIELD",
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 65,
+   "heldItems": [
+    [
+     "leppaberry",
+     5
+    ]
    ]
   },
   "delcatty": {
@@ -122063,8 +125725,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_FAIRY"
+    "FIELD",
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 138,
+   "heldItems": [
+    [
+     "leppaberry",
+     5
+    ]
    ]
   },
   "sableye": {
@@ -122611,8 +126288,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
-   ]
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 98,
+   "heldItems": []
   },
   "mawile": {
    "abilities": [
@@ -123131,8 +126818,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_FAIRY"
+    "FIELD",
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 98,
+   "heldItems": [
+    [
+     "occaberry",
+     5
+    ]
    ]
   },
   "aron": {
@@ -123583,7 +127285,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
+    "MONSTER"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 96,
+   "heldItems": [
+    [
+     "hardstone",
+     5
+    ]
    ]
   },
   "lairon": {
@@ -124014,7 +127731,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
+    "MONSTER"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 152,
+   "heldItems": [
+    [
+     "hardstone",
+     5
+    ]
    ]
   },
   "aggron": {
@@ -124612,7 +128344,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
+    "MONSTER"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 3,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 205,
+   "heldItems": [
+    [
+     "hardstone",
+     5
+    ]
    ]
   },
   "meditite": {
@@ -125108,8 +128855,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
-   ]
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 91,
+   "heldItems": []
   },
   "medicham": {
    "abilities": [
@@ -125591,8 +129348,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
-   ]
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 153,
+   "heldItems": []
   },
   "electrike": {
    "abilities": [
@@ -125970,8 +129737,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 104,
+   "heldItems": []
   },
   "manectric": {
    "abilities": [
@@ -126343,8 +130120,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 168,
+   "heldItems": []
   },
   "plusle": {
    "abilities": [
@@ -126726,8 +130513,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FAIRY"
-   ]
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 120,
+   "heldItems": []
   },
   "minun": {
    "abilities": [
@@ -127120,8 +130917,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FAIRY"
-   ]
+    "FAIRY"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 120,
+   "heldItems": []
   },
   "volbeat": {
    "abilities": [
@@ -127542,9 +131349,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG",
-    "EGG_GROUP_HUMAN_LIKE"
-   ]
+    "BUG",
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 146,
+   "heldItems": []
   },
   "illumise": {
    "abilities": [
@@ -127964,9 +131781,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG",
-    "EGG_GROUP_HUMAN_LIKE"
-   ]
+    "BUG",
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 146,
+   "heldItems": []
   },
   "roselia": {
    "abilities": [
@@ -128390,8 +132217,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FAIRY",
-    "EGG_GROUP_GRASS"
+    "FAIRY",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 152,
+   "heldItems": [
+    [
+     "poisonbarb",
+     5
+    ]
    ]
   },
   "gulpin": {
@@ -128803,7 +132645,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 75,
+   "heldItems": [
+    [
+     "bigpearl",
+     5
+    ]
    ]
   },
   "swalot": {
@@ -129217,7 +133074,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 168,
+   "heldItems": [
+    [
+     "bigpearl",
+     5
+    ]
    ]
   },
   "carvanha": {
@@ -129621,7 +133493,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_2"
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 88,
+   "heldItems": [
+    [
+     "deepseatooth",
+     5
+    ]
    ]
   },
   "sharpedo": {
@@ -130096,7 +133983,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_2"
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 175,
+   "heldItems": [
+    [
+     "deepseatooth",
+     5
+    ]
    ]
   },
   "wailmer": {
@@ -130492,9 +134394,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_WATER_2"
-   ]
+    "FIELD",
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 137,
+   "heldItems": []
   },
   "wailord": {
    "abilities": [
@@ -130867,9 +134779,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_WATER_2"
-   ]
+    "FIELD",
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 206,
+   "heldItems": []
   },
   "numel": {
    "abilities": [
@@ -131248,7 +135170,26 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 88,
+   "heldItems": [
+    [
+     "rawstberry",
+     100
+    ],
+    [
+     "rawstberry",
+     100
+    ]
    ]
   },
   "camerupt": {
@@ -131643,7 +135584,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 175,
+   "heldItems": [
+    [
+     "rawstberry",
+     100
+    ],
+    [
+     "rawstberry",
+     100
+    ]
    ]
   },
   "torkoal": {
@@ -132053,8 +136013,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 161,
+   "heldItems": []
   },
   "spoink": {
    "abilities": [
@@ -132482,7 +136452,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 89,
+   "heldItems": [
+    [
+     "tangaberry",
+     5
+    ]
    ]
   },
   "grumpig": {
@@ -132961,7 +136946,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 164,
+   "heldItems": [
+    [
+     "tangaberry",
+     5
+    ]
    ]
   },
   "spinda": {
@@ -133475,8 +137475,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_HUMAN_LIKE"
+    "FIELD",
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 85,
+   "heldItems": [
+    [
+     "chestoberry",
+     5
+    ]
    ]
   },
   "trapinch": {
@@ -133803,7 +137818,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 73,
+   "heldItems": [
+    [
+     "softsand",
+     5
+    ]
    ]
   },
   "vibrava": {
@@ -134179,8 +138209,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 126,
+   "heldItems": []
   },
   "flygon": {
    "abilities": [
@@ -134607,8 +138647,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
-   ]
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 197,
+   "heldItems": []
   },
   "cacnea": {
    "abilities": [
@@ -135067,8 +139117,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_GRASS",
-    "EGG_GROUP_HUMAN_LIKE"
+    "GRASS",
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 97,
+   "heldItems": [
+    [
+     "stickybarb",
+     5
+    ]
    ]
   },
   "cacturne": {
@@ -135526,8 +139591,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_GRASS",
-    "EGG_GROUP_HUMAN_LIKE"
+    "GRASS",
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 177,
+   "heldItems": [
+    [
+     "stickybarb",
+     5
+    ]
    ]
   },
   "swablu": {
@@ -135932,9 +140012,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FLYING",
-    "EGG_GROUP_DRAGON"
-   ]
+    "FLYING",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 74,
+   "heldItems": []
   },
   "altaria": {
    "abilities": [
@@ -136382,9 +140472,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING",
-    "EGG_GROUP_DRAGON"
-   ]
+    "FLYING",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 188,
+   "heldItems": []
   },
   "zangoose": {
    "abilities": [
@@ -136939,7 +141039,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 165,
+   "heldItems": [
+    [
+     "quickclaw",
+     5
+    ]
    ]
   },
   "seviper": {
@@ -137349,9 +141464,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_DRAGON"
-   ]
+    "FIELD",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 165,
+   "heldItems": []
   },
   "lunatone": {
    "abilities": [
@@ -137785,7 +141910,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 150,
+   "heldItems": [
+    [
+     "moonstone",
+     5
+    ]
    ]
   },
   "solrock": {
@@ -138239,7 +142379,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 150,
+   "heldItems": [
+    [
+     "sunstone",
+     5
+    ]
    ]
   },
   "barboach": {
@@ -138604,8 +142759,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_2"
-   ]
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 92,
+   "heldItems": []
   },
   "whiscash": {
    "abilities": [
@@ -138991,8 +143156,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_2"
-   ]
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 158,
+   "heldItems": []
   },
   "corphish": {
    "abilities": [
@@ -139432,9 +143607,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_WATER_3"
-   ]
+    "WATER_1",
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 111,
+   "heldItems": []
   },
   "crawdaunt": {
    "abilities": [
@@ -139898,9 +144083,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_WATER_3"
-   ]
+    "WATER_1",
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 161,
+   "heldItems": []
   },
   "baltoy": {
    "abilities": [
@@ -140317,8 +144512,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
-   ]
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 58,
+   "heldItems": []
   },
   "claydol": {
    "abilities": [
@@ -140781,8 +144986,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
-   ]
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 189,
+   "heldItems": []
   },
   "lileep": {
    "abilities": [
@@ -141164,7 +145379,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_3"
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 99,
+   "heldItems": [
+    [
+     "bigroot",
+     5
+    ]
    ]
   },
   "cradily": {
@@ -141558,7 +145788,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_3"
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 199,
+   "heldItems": [
+    [
+     "bigroot",
+     5
+    ]
    ]
   },
   "anorith": {
@@ -141933,8 +146178,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_3"
-   ]
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 99,
+   "heldItems": []
   },
   "armaldo": {
    "abilities": [
@@ -142336,8 +146591,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_3"
-   ]
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 199,
+   "heldItems": []
   },
   "feebas": {
    "abilities": [
@@ -142602,9 +146867,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_DRAGON"
-   ]
+    "WATER_1",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 61,
+   "heldItems": []
   },
   "milotic": {
    "abilities": [
@@ -142949,9 +147224,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_DRAGON"
-   ]
+    "WATER_1",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 213,
+   "heldItems": []
   },
   "castform": {
    "abilities": [
@@ -143300,8 +147585,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FAIRY",
-    "EGG_GROUP_AMORPHOUS"
+    "FAIRY",
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 145,
+   "heldItems": [
+    [
+     "mysticwater",
+     100
+    ],
+    [
+     "mysticwater",
+     100
+    ]
    ]
   },
   "kecleon": {
@@ -143892,7 +148196,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 132,
+   "heldItems": [
+    [
+     "persimberry",
+     5
+    ]
    ]
   },
   "shuppet": {
@@ -144327,7 +148646,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 97,
+   "heldItems": [
+    [
+     "spelltag",
+     5
+    ]
    ]
   },
   "banette": {
@@ -144753,7 +149087,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 179,
+   "heldItems": [
+    [
+     "spelltag",
+     5
+    ]
    ]
   },
   "duskull": {
@@ -145194,7 +149543,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 97,
+   "heldItems": [
+    [
+     "kasibberry",
+     5
+    ]
    ]
   },
   "dusclops": {
@@ -145725,7 +150089,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 179,
+   "heldItems": [
+    [
+     "kasibberry",
+     5
+    ]
    ]
   },
   "tropius": {
@@ -146184,9 +150563,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_GRASS"
-   ]
+    "MONSTER",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 169,
+   "heldItems": []
   },
   "chimecho": {
    "abilities": [
@@ -146637,7 +151026,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 147,
+   "heldItems": [
+    [
+     "colburberry",
+     5
+    ]
    ]
   },
   "absol": {
@@ -147265,8 +151669,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
-   ]
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 174,
+   "heldItems": []
   },
   "wynaut": {
    "abilities": [
@@ -147355,8 +151769,18 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 44,
+   "heldItems": []
   },
   "snorunt": {
    "abilities": [
@@ -147682,8 +152106,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FAIRY",
-    "EGG_GROUP_MINERAL"
+    "FAIRY",
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 74,
+   "heldItems": [
+    [
+     "babiriberry",
+     5
+    ]
    ]
   },
   "glalie": {
@@ -148051,8 +152490,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FAIRY",
-    "EGG_GROUP_MINERAL"
+    "FAIRY",
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 187,
+   "heldItems": [
+    [
+     "babiriberry",
+     5
+    ]
    ]
   },
   "spheal": {
@@ -148449,9 +152903,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
-   ]
+    "WATER_1",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 75,
+   "heldItems": []
   },
   "sealeo": {
    "abilities": [
@@ -148808,9 +153272,19 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
-   ]
+    "WATER_1",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 128,
+   "heldItems": []
   },
   "walrein": {
    "abilities": [
@@ -149210,9 +153684,19 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
-   ]
+    "WATER_1",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 192,
+   "heldItems": []
   },
   "clamperl": {
    "abilities": [
@@ -149482,7 +153966,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1"
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 142,
+   "heldItems": [
+    [
+     "bigpearl",
+     5
+    ]
    ]
   },
   "huntail": {
@@ -149811,7 +154310,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1"
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 178,
+   "heldItems": [
+    [
+     "deepseatooth",
+     5
+    ]
    ]
   },
   "gorebyss": {
@@ -150147,7 +154661,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1"
+    "WATER_1"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 178,
+   "heldItems": [
+    [
+     "deepseascale",
+     5
+    ]
    ]
   },
   "relicanth": {
@@ -150570,8 +155099,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_WATER_2"
+    "WATER_1",
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 198,
+   "heldItems": [
+    [
+     "deepseascale",
+     5
+    ]
    ]
   },
   "luvdisc": {
@@ -150906,7 +155450,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_2"
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 110,
+   "heldItems": [
+    [
+     "heartscale",
+     50
+    ]
    ]
   },
   "bagon": {
@@ -151296,7 +155855,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_DRAGON"
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 89,
+   "heldItems": [
+    [
+     "dragonfang",
+     5
+    ]
    ]
   },
   "shelgon": {
@@ -151677,7 +156251,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_DRAGON"
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 144,
+   "heldItems": [
+    [
+     "dragonfang",
+     5
+    ]
    ]
   },
   "salamence": {
@@ -152154,7 +156743,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_DRAGON"
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 218,
+   "heldItems": [
+    [
+     "dragonfang",
+     5
+    ]
    ]
   },
   "beldum": {
@@ -152202,7 +156806,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 103,
+   "heldItems": [
+    [
+     "metalcoat",
+     5
+    ]
    ]
   },
   "metang": {
@@ -152653,7 +157272,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 153,
+   "heldItems": [
+    [
+     "metalcoat",
+     5
+    ]
    ]
   },
   "metagross": {
@@ -153113,7 +157747,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 3,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 210,
+   "heldItems": [
+    [
+     "metalcoat",
+     5
+    ]
    ]
   },
   "regirock": {
@@ -153532,8 +158181,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 3,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 217,
+   "heldItems": []
   },
   "regice": {
    "abilities": [
@@ -153946,8 +158605,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 3,
+    "spe": 0
+   },
+   "baseExperience": 216,
+   "heldItems": []
   },
   "registeel": {
    "abilities": [
@@ -154381,8 +159050,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 215,
+   "heldItems": []
   },
   "latias": {
    "abilities": [
@@ -154915,8 +159594,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 3,
+    "spe": 0
+   },
+   "baseExperience": 211,
+   "heldItems": []
   },
   "latios": {
    "abilities": [
@@ -155438,8 +160127,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 211,
+   "heldItems": []
   },
   "kyogre": {
    "abilities": [
@@ -155835,8 +160534,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 218,
+   "heldItems": []
   },
   "groudon": {
    "abilities": [
@@ -156299,8 +161008,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 218,
+   "heldItems": []
   },
   "rayquaza": {
    "abilities": [
@@ -156794,8 +161513,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 220,
+   "heldItems": []
   },
   "jirachi": {
    "abilities": [
@@ -157297,7 +162026,26 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 215,
+   "heldItems": [
+    [
+     "starpiece",
+     100
+    ],
+    [
+     "starpiece",
+     100
+    ]
    ]
   },
   "deoxys": {
@@ -157839,8 +162587,18 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
-   ]
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 215,
+   "heldItems": []
   }
  }
 }

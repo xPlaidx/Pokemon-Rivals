@@ -2599,7 +2599,7 @@ function App() {
         </button>
         <div className="sidebar-bottom">
           <div className="edition">
-            <span className="live-dot" /> Kanto · Gen III rules
+            <span className="live-dot" /> Kanto · Gen IV rules
           </div>
           <p>{__APP_VERSION__}</p>
           {p && (
@@ -4750,7 +4750,7 @@ function App() {
             <span>
               <span className="live-dot" /> PRIVATE ALPHA
             </span>
-            <span>Kanto / Gen III · Pokémon sprites © their owners</span>
+            <span>Gen IV rules · Pokémon sprites © their owners</span>
           </footer>
         </SwipePage>
         {p && (

@@ -127,14 +127,6 @@
     "spd": 55,
     "spe": 31
    },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
-   },
    "abilities": [
     "Overgrow"
    ],
@@ -545,14 +537,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_GRASS"
+    "MONSTER",
+    "GRASS"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 64,
+   "heldItems": [],
    "height": 0.4,
    "weight": 10.2,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 64,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -573,14 +574,6 @@
     "spa": 55,
     "spd": 65,
     "spe": 36
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 1,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Overgrow"
@@ -946,14 +939,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_GRASS"
+    "MONSTER",
+    "GRASS"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 141,
+   "heldItems": [],
    "height": 1.1,
    "weight": 97,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 141,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -975,14 +977,6 @@
     "spa": 75,
     "spd": 85,
     "spe": 56
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 2,
-    "def": 1,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Overgrow"
@@ -1430,14 +1424,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_GRASS"
+    "MONSTER",
+    "GRASS"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 208,
+   "heldItems": [],
    "height": 2.2,
    "weight": 310,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 208,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -1458,14 +1461,6 @@
     "spa": 58,
     "spd": 44,
     "spe": 61
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 1
    },
    "abilities": [
     "Blaze"
@@ -1929,14 +1924,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_HUMAN_LIKE"
+    "FIELD",
+    "HUMAN_LIKE"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 65,
+   "heldItems": [],
    "height": 0.5,
    "weight": 6.2,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 65,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -1958,14 +1962,6 @@
     "spa": 78,
     "spd": 52,
     "spe": 81
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 1,
-    "spd": 0,
-    "spe": 1
    },
    "abilities": [
     "Blaze"
@@ -2431,14 +2427,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_HUMAN_LIKE"
+    "FIELD",
+    "HUMAN_LIKE"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 142,
+   "heldItems": [],
    "height": 0.9,
    "weight": 22,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 142,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -2460,14 +2465,6 @@
     "spa": 104,
     "spd": 71,
     "spe": 108
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 0,
-    "spa": 1,
-    "spd": 0,
-    "spe": 1
    },
    "abilities": [
     "Blaze"
@@ -2972,14 +2969,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_HUMAN_LIKE"
+    "FIELD",
+    "HUMAN_LIKE"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 209,
+   "heldItems": [],
    "height": 1.2,
    "weight": 55,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 209,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -3000,14 +3006,6 @@
     "spa": 61,
     "spd": 56,
     "spe": 40
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 1,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Torrent"
@@ -3429,14 +3427,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
+    "WATER_1",
+    "FIELD"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 66,
+   "heldItems": [],
    "height": 0.4,
    "weight": 5.2,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 66,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -3457,14 +3464,6 @@
     "spa": 81,
     "spd": 76,
     "spe": 50
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 2,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Torrent"
@@ -3873,14 +3872,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
+    "WATER_1",
+    "FIELD"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 143,
+   "heldItems": [],
    "height": 0.8,
    "weight": 23,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 143,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -3902,14 +3910,6 @@
     "spa": 111,
     "spd": 101,
     "spe": 60
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 3,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Torrent"
@@ -4393,14 +4393,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
+    "WATER_1",
+    "FIELD"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 210,
+   "heldItems": [],
    "height": 1.7,
    "weight": 84.5,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 210,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -4422,14 +4431,6 @@
     "spa": 30,
     "spd": 30,
     "spe": 60
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 1
    },
    "abilities": [
     "Keen Eye"
@@ -4788,13 +4789,27 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 56,
+   "heldItems": [
+    [
+     "yacheberry",
+     5
+    ]
    ],
    "height": 0.3,
    "weight": 2,
    "catchRate": 255,
    "genderThreshold": 127,
-   "baseExperience": 56,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 15,
@@ -4816,14 +4831,6 @@
     "spa": 40,
     "spd": 40,
     "spe": 80
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 2
    },
    "abilities": [
     "Intimidate"
@@ -5144,13 +5151,27 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 113,
+   "heldItems": [
+    [
+     "yacheberry",
+     5
+    ]
    ],
    "height": 0.6,
    "weight": 15.5,
    "catchRate": 120,
    "genderThreshold": 127,
-   "baseExperience": 113,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 15,
@@ -5172,14 +5193,6 @@
     "spa": 50,
     "spd": 50,
     "spe": 100
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 3,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Intimidate"
@@ -5519,13 +5532,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 172,
+   "heldItems": [
+    [
+     "yacheberry",
+     5
+    ]
    ],
    "height": 1.2,
    "weight": 24.9,
    "catchRate": 45,
    "genderThreshold": 127,
-   "baseExperience": 172,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 15,
@@ -5546,14 +5573,6 @@
     "spa": 35,
     "spd": 40,
     "spe": 31
-   },
-   "evYield": {
-    "hp": 1,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Simple",
@@ -5979,14 +5998,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
+    "WATER_1",
+    "FIELD"
    ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 58,
+   "heldItems": [],
    "height": 0.5,
    "weight": 20,
    "catchRate": 255,
    "genderThreshold": 127,
-   "baseExperience": 58,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 15,
@@ -6008,14 +6036,6 @@
     "spa": 55,
     "spd": 60,
     "spe": 71
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 2,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Simple",
@@ -6475,14 +6495,32 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
+    "WATER_1",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 116,
+   "heldItems": [
+    [
+     "oranberry",
+     50
+    ],
+    [
+     "sitrusberry",
+     5
+    ]
    ],
    "height": 1,
    "weight": 31.5,
    "catchRate": 127,
    "genderThreshold": 127,
-   "baseExperience": 116,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 15,
@@ -6503,14 +6541,6 @@
     "spa": 25,
     "spd": 41,
     "spe": 25
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 1,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Shed Skin"
@@ -6582,13 +6612,27 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 54,
+   "heldItems": [
+    [
+     "metronome",
+     5
+    ]
    ],
    "height": 0.3,
    "weight": 2.2,
    "catchRate": 255,
    "genderThreshold": 127,
-   "baseExperience": 54,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 15,
@@ -6609,14 +6653,6 @@
     "spa": 55,
     "spd": 51,
     "spe": 65
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 2,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Swarm"
@@ -6963,13 +6999,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 159,
+   "heldItems": [
+    [
+     "metronome",
+     5
+    ]
    ],
    "height": 1,
    "weight": 25.5,
    "catchRate": 45,
    "genderThreshold": 127,
-   "baseExperience": 159,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 15,
@@ -6990,14 +7040,6 @@
     "spa": 40,
     "spd": 34,
     "spe": 45
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Rivalry",
@@ -7351,13 +7393,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 60,
+   "heldItems": [],
    "height": 0.5,
    "weight": 9.5,
    "catchRate": 235,
    "genderThreshold": 127,
-   "baseExperience": 60,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -7378,14 +7429,6 @@
     "spa": 60,
     "spd": 49,
     "spe": 60
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 2,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Rivalry",
@@ -7712,13 +7755,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 117,
+   "heldItems": [],
    "height": 0.9,
    "weight": 30.5,
    "catchRate": 120,
    "genderThreshold": 127,
-   "baseExperience": 117,
    "baseFriendship": 100,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -7739,14 +7791,6 @@
     "spa": 95,
     "spd": 79,
     "spe": 70
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 3,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Rivalry",
@@ -8088,13 +8132,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 194,
+   "heldItems": [],
    "height": 1.4,
    "weight": 42,
    "catchRate": 45,
    "genderThreshold": 127,
-   "baseExperience": 194,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -8116,14 +8169,6 @@
     "spa": 50,
     "spd": 70,
     "spe": 55
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 1,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Natural Cure",
@@ -8461,13 +8506,27 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 68,
+   "heldItems": [
+    [
+     "poisonbarb",
+     5
+    ]
    ],
    "height": 0.2,
    "weight": 1.2,
    "catchRate": 255,
    "genderThreshold": 127,
-   "baseExperience": 68,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -8489,14 +8548,6 @@
     "spa": 125,
     "spd": 105,
     "spe": 90
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 3,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Natural Cure",
@@ -8786,14 +8837,28 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FAIRY",
-    "EGG_GROUP_GRASS"
+    "FAIRY",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 204,
+   "heldItems": [
+    [
+     "poisonbarb",
+     5
+    ]
    ],
    "height": 0.9,
    "weight": 14.5,
    "catchRate": 75,
    "genderThreshold": 127,
-   "baseExperience": 204,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -8814,14 +8879,6 @@
     "spa": 30,
     "spd": 30,
     "spe": 58
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Mold Breaker"
@@ -9312,13 +9369,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
+    "MONSTER"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 99,
+   "heldItems": [],
    "height": 0.9,
    "weight": 31.5,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 99,
    "baseFriendship": 70,
    "growthRate": "erratic",
    "hatchCycles": 30,
@@ -9339,14 +9405,6 @@
     "spa": 65,
     "spd": 50,
     "spe": 58
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 2,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Mold Breaker"
@@ -9846,13 +9904,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
+    "MONSTER"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 199,
+   "heldItems": [],
    "height": 1.6,
    "weight": 102.5,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 199,
    "baseFriendship": 70,
    "growthRate": "erratic",
    "hatchCycles": 30,
@@ -9874,14 +9941,6 @@
     "spa": 42,
     "spd": 88,
     "spe": 30
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 1,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Sturdy"
@@ -10310,13 +10369,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
+    "MONSTER"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 99,
+   "heldItems": [],
    "height": 0.5,
    "weight": 57,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 99,
    "baseFriendship": 70,
    "growthRate": "erratic",
    "hatchCycles": 30,
@@ -10338,14 +10406,6 @@
     "spa": 47,
     "spd": 138,
     "spe": 30
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 2,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Sturdy"
@@ -10755,13 +10815,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
+    "MONSTER"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 199,
+   "heldItems": [],
    "height": 1.3,
    "weight": 149.5,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 199,
    "baseFriendship": 70,
    "growthRate": "erratic",
    "hatchCycles": 30,
@@ -10782,14 +10851,6 @@
     "spa": 29,
     "spd": 45,
     "spe": 36
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 1,
-    "spe": 0
    },
    "abilities": [
     "Shed Skin"
@@ -10859,13 +10920,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 61,
+   "heldItems": [],
    "height": 0.2,
    "weight": 3.4,
    "catchRate": 120,
    "genderThreshold": 127,
-   "baseExperience": 61,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 15,
@@ -10887,14 +10957,6 @@
     "spa": 79,
     "spd": 105,
     "spe": 36
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 2,
-    "spe": 0
    },
    "abilities": [
     "Anticipation"
@@ -11250,13 +11312,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 159,
+   "heldItems": [
+    [
+     "silverpowder",
+     5
+    ]
    ],
    "height": 0.5,
    "weight": 6.5,
    "catchRate": 45,
    "genderThreshold": 254,
-   "baseExperience": 159,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 15,
@@ -11278,14 +11354,6 @@
     "spa": 94,
     "spd": 50,
     "spe": 66
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 0,
-    "spa": 1,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Swarm"
@@ -11664,13 +11732,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 159,
+   "heldItems": [
+    [
+     "silverpowder",
+     5
+    ]
    ],
    "height": 0.9,
    "weight": 23.3,
    "catchRate": 45,
    "genderThreshold": 0,
-   "baseExperience": 159,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 15,
@@ -11692,14 +11774,6 @@
     "spa": 30,
     "spd": 42,
     "spe": 70
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 1
    },
    "abilities": [
     "Honey Gather"
@@ -11783,13 +11857,31 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 63,
+   "heldItems": [
+    [
+     "honey",
+     100
+    ],
+    [
+     "honey",
+     100
+    ]
    ],
    "height": 0.3,
    "weight": 5.5,
    "catchRate": 120,
    "genderThreshold": 31,
-   "baseExperience": 63,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 15,
@@ -11811,14 +11903,6 @@
     "spa": 80,
     "spd": 102,
     "spe": 40
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 1,
-    "spa": 0,
-    "spd": 1,
-    "spe": 0
    },
    "abilities": [
     "Pressure"
@@ -12203,13 +12287,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 188,
+   "heldItems": [
+    [
+     "poisonbarb",
+     5
+    ]
    ],
    "height": 1.2,
    "weight": 38.5,
    "catchRate": 45,
    "genderThreshold": 254,
-   "baseExperience": 188,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 15,
@@ -12230,14 +12328,6 @@
     "spa": 45,
     "spd": 90,
     "spe": 95
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 1
    },
    "abilities": [
     "Run Away",
@@ -12627,14 +12717,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_FAIRY"
+    "FIELD",
+    "FAIRY"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 120,
+   "heldItems": [],
    "height": 0.4,
    "weight": 3.9,
    "catchRate": 200,
    "genderThreshold": 127,
-   "baseExperience": 120,
    "baseFriendship": 100,
    "growthRate": "medium_fast",
    "hatchCycles": 10,
@@ -12655,14 +12754,6 @@
     "spa": 60,
     "spd": 30,
     "spe": 85
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 1
    },
    "abilities": [
     "Swift Swim"
@@ -13056,14 +13147,28 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
+    "WATER_1",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 75,
+   "heldItems": [
+    [
+     "wacanberry",
+     5
+    ]
    ],
    "height": 0.7,
    "weight": 29.5,
    "catchRate": 190,
    "genderThreshold": 127,
-   "baseExperience": 75,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -13084,14 +13189,6 @@
     "spa": 85,
     "spd": 50,
     "spe": 115
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 2
    },
    "abilities": [
     "Swift Swim"
@@ -13507,14 +13604,28 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FIELD"
+    "WATER_1",
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 178,
+   "heldItems": [
+    [
+     "wacanberry",
+     5
+    ]
    ],
    "height": 1.1,
    "weight": 33.5,
    "catchRate": 75,
    "genderThreshold": 127,
-   "baseExperience": 178,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -13535,14 +13646,6 @@
     "spa": 62,
     "spd": 53,
     "spe": 35
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 1,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Chlorophyll"
@@ -13861,14 +13964,28 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FAIRY",
-    "EGG_GROUP_GRASS"
+    "FAIRY",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 68,
+   "heldItems": [
+    [
+     "miracleseed",
+     5
+    ]
    ],
    "height": 0.4,
    "weight": 3.3,
    "catchRate": 190,
    "genderThreshold": 127,
-   "baseExperience": 68,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -13889,14 +14006,6 @@
     "spa": 87,
     "spd": 78,
     "spe": 85
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 2,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Flower Gift"
@@ -14198,14 +14307,28 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FAIRY",
-    "EGG_GROUP_GRASS"
+    "FAIRY",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 133,
+   "heldItems": [
+    [
+     "miracleseed",
+     5
+    ]
    ],
    "height": 0.5,
    "weight": 9.3,
    "catchRate": 75,
    "genderThreshold": 127,
-   "baseExperience": 133,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -14226,14 +14349,6 @@
     "spa": 57,
     "spd": 62,
     "spe": 34
-   },
-   "evYield": {
-    "hp": 1,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Sticky Hold",
@@ -14566,14 +14681,23 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_AMORPHOUS"
+    "WATER_1",
+    "AMORPHOUS"
    ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 73,
+   "heldItems": [],
    "height": 0.3,
    "weight": 6.3,
    "catchRate": 190,
    "genderThreshold": 127,
-   "baseExperience": 73,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -14595,14 +14719,6 @@
     "spa": 92,
     "spd": 82,
     "spe": 39
-   },
-   "evYield": {
-    "hp": 2,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Sticky Hold",
@@ -14958,14 +15074,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_AMORPHOUS"
+    "WATER_1",
+    "AMORPHOUS"
    ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 176,
+   "heldItems": [],
    "height": 0.9,
    "weight": 29.9,
    "catchRate": 75,
    "genderThreshold": 127,
-   "baseExperience": 176,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -14986,14 +15111,6 @@
     "spa": 60,
     "spd": 66,
     "spe": 115
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 2
    },
    "abilities": [
     "Technician",
@@ -15486,13 +15603,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 186,
+   "heldItems": [],
    "height": 1.2,
    "weight": 20.3,
    "catchRate": 45,
    "genderThreshold": 127,
-   "baseExperience": 186,
    "baseFriendship": 100,
    "growthRate": "fast",
    "hatchCycles": 20,
@@ -15514,14 +15640,6 @@
     "spa": 60,
     "spd": 44,
     "spe": 70
-   },
-   "evYield": {
-    "hp": 1,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Aftermath",
@@ -15992,13 +16110,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
    ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 127,
+   "heldItems": [],
    "height": 0.4,
    "weight": 1.2,
    "catchRate": 125,
    "genderThreshold": 127,
-   "baseExperience": 127,
    "baseFriendship": 70,
    "growthRate": "fluctuating",
    "hatchCycles": 30,
@@ -16020,14 +16147,6 @@
     "spa": 90,
     "spd": 54,
     "spe": 80
-   },
-   "evYield": {
-    "hp": 2,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Aftermath",
@@ -16481,13 +16600,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
    ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 204,
+   "heldItems": [],
    "height": 1.2,
    "weight": 15,
    "catchRate": 60,
    "genderThreshold": 127,
-   "baseExperience": 204,
    "baseFriendship": 70,
    "growthRate": "fluctuating",
    "hatchCycles": 30,
@@ -16508,14 +16636,6 @@
     "spa": 44,
     "spd": 56,
     "spe": 85
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 1
    },
    "abilities": [
     "Run Away",
@@ -16978,14 +17098,28 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_HUMAN_LIKE"
+    "FIELD",
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 84,
+   "heldItems": [
+    [
+     "chopleberry",
+     5
+    ]
    ],
    "height": 0.4,
    "weight": 5.5,
    "catchRate": 190,
    "genderThreshold": 127,
-   "baseExperience": 84,
    "baseFriendship": 0,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -17006,14 +17140,6 @@
     "spa": 54,
     "spd": 96,
     "spe": 105
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 2
    },
    "abilities": [
     "Cute Charm",
@@ -17482,14 +17608,28 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_HUMAN_LIKE"
+    "FIELD",
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 178,
+   "heldItems": [
+    [
+     "chopleberry",
+     5
+    ]
    ],
    "height": 1.2,
    "weight": 33.3,
    "catchRate": 60,
    "genderThreshold": 127,
-   "baseExperience": 178,
    "baseFriendship": 140,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -17510,14 +17650,6 @@
     "spa": 105,
     "spd": 105,
     "spe": 105
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 1,
-    "spd": 1,
-    "spe": 0
    },
    "abilities": [
     "Levitate"
@@ -17889,13 +18021,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 187,
+   "heldItems": [],
    "height": 0.9,
    "weight": 4.4,
    "catchRate": 45,
    "genderThreshold": 127,
-   "baseExperience": 187,
    "baseFriendship": 35,
    "growthRate": "fast",
    "hatchCycles": 25,
@@ -17917,14 +18058,6 @@
     "spa": 105,
     "spd": 52,
     "spe": 71
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 2,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Insomnia",
@@ -18300,13 +18433,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
+    "FLYING"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 187,
+   "heldItems": [],
    "height": 0.9,
    "weight": 27.3,
    "catchRate": 30,
    "genderThreshold": 127,
-   "baseExperience": 187,
    "baseFriendship": 35,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -18327,14 +18469,6 @@
     "spa": 42,
     "spd": 37,
     "spe": 85
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 1
    },
    "abilities": [
     "Limber",
@@ -18758,13 +18892,27 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 71,
+   "heldItems": [
+    [
+     "cheriberry",
+     5
+    ]
    ],
    "height": 0.5,
    "weight": 3.9,
    "catchRate": 190,
    "genderThreshold": 191,
-   "baseExperience": 71,
    "baseFriendship": 70,
    "growthRate": "fast",
    "hatchCycles": 20,
@@ -18785,14 +18933,6 @@
     "spa": 64,
     "spd": 59,
     "spe": 112
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 2
    },
    "abilities": [
     "Thick Fat",
@@ -19215,13 +19355,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 183,
+   "heldItems": [
+    [
+     "cheriberry",
+     5
+    ]
    ],
    "height": 1,
    "weight": 43.8,
    "catchRate": 75,
    "genderThreshold": 191,
-   "baseExperience": 183,
    "baseFriendship": 70,
    "growthRate": "fast",
    "hatchCycles": 20,
@@ -19242,14 +19396,6 @@
     "spa": 65,
     "spd": 50,
     "spe": 45
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 1,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Levitate"
@@ -19642,13 +19788,27 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 74,
+   "heldItems": [
+    [
+     "colburberry",
+     5
+    ]
    ],
    "height": 0.2,
    "weight": 0.6,
    "catchRate": 120,
    "genderThreshold": 127,
-   "baseExperience": 74,
    "baseFriendship": 70,
    "growthRate": "fast",
    "hatchCycles": 25,
@@ -19670,14 +19830,6 @@
     "spa": 41,
     "spd": 41,
     "spe": 74
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 1
    },
    "abilities": [
     "Stench",
@@ -20100,13 +20252,27 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 79,
+   "heldItems": [
+    [
+     "pechaberry",
+     5
+    ]
    ],
    "height": 0.4,
    "weight": 19.2,
    "catchRate": 225,
    "genderThreshold": 127,
-   "baseExperience": 79,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -20128,14 +20294,6 @@
     "spa": 71,
     "spd": 61,
     "spe": 84
-   },
-   "evYield": {
-    "hp": 2,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Stench",
@@ -20536,13 +20694,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 2,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 209,
+   "heldItems": [
+    [
+     "pechaberry",
+     5
+    ]
    ],
    "height": 1,
    "weight": 38,
    "catchRate": 60,
    "genderThreshold": 127,
-   "baseExperience": 209,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -20564,14 +20736,6 @@
     "spa": 24,
     "spd": 86,
     "spe": 23
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 1,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Levitate",
@@ -20975,13 +21139,27 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 72,
+   "heldItems": [
+    [
+     "metalcoat",
+     5
+    ]
    ],
    "height": 0.5,
    "weight": 60.5,
    "catchRate": 255,
    "genderThreshold": 255,
-   "baseExperience": 72,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -21003,14 +21181,6 @@
     "spa": 79,
     "spd": 116,
     "spe": 33
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 1,
-    "spa": 0,
-    "spd": 1,
-    "spe": 0
    },
    "abilities": [
     "Levitate",
@@ -21477,13 +21647,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 188,
+   "heldItems": [
+    [
+     "metalcoat",
+     5
+    ]
    ],
    "height": 1.3,
    "weight": 187,
    "catchRate": 90,
    "genderThreshold": 255,
-   "baseExperience": 188,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -21504,14 +21688,6 @@
     "spa": 10,
     "spd": 45,
     "spe": 10
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 1,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Sturdy",
@@ -21880,13 +22056,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 68,
+   "heldItems": [],
    "height": 0.5,
    "weight": 15,
    "catchRate": 255,
    "genderThreshold": 127,
-   "baseExperience": 68,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -21907,14 +22092,6 @@
     "spa": 70,
     "spd": 90,
     "spe": 60
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 1,
-    "spe": 0
    },
    "abilities": [
     "Soundproof",
@@ -22435,13 +22612,27 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 78,
+   "heldItems": [
+    [
+     "leppaberry",
+     5
+    ]
    ],
    "height": 0.6,
    "weight": 13,
    "catchRate": 145,
    "genderThreshold": 127,
-   "baseExperience": 78,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 25,
@@ -22462,14 +22653,6 @@
     "spa": 15,
     "spd": 65,
     "spe": 30
-   },
-   "evYield": {
-    "hp": 1,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Natural Cure",
@@ -22847,13 +23030,31 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 255,
+   "heldItems": [
+    [
+     "ovalstone",
+     50
+    ],
+    [
+     "luckypunch",
+     5
+    ]
    ],
    "height": 0.6,
    "weight": 24.4,
    "catchRate": 130,
    "genderThreshold": 254,
-   "baseExperience": 255,
    "baseFriendship": 140,
    "growthRate": "fast",
    "hatchCycles": 40,
@@ -22875,14 +23076,6 @@
     "spa": 92,
     "spd": 42,
     "spe": 91
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Keen Eye",
@@ -23245,13 +23438,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING"
+    "FLYING"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 107,
+   "heldItems": [
+    [
+     "metronome",
+     5
+    ]
    ],
    "height": 0.5,
    "weight": 1.9,
    "catchRate": 30,
    "genderThreshold": 127,
-   "baseExperience": 107,
    "baseFriendship": 35,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -23273,14 +23480,6 @@
     "spa": 92,
     "spd": 108,
     "spe": 35
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 1,
-    "spa": 0,
-    "spd": 1,
-    "spe": 0
    },
    "abilities": [
     "Pressure"
@@ -23691,13 +23890,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 168,
+   "heldItems": [],
    "height": 1,
    "weight": 108,
    "catchRate": 100,
    "genderThreshold": 127,
-   "baseExperience": 168,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 30,
@@ -23719,14 +23927,6 @@
     "spa": 40,
     "spd": 45,
     "spe": 42
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Sand Veil"
@@ -24133,14 +24333,28 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_DRAGON"
+    "MONSTER",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 67,
+   "heldItems": [
+    [
+     "habanberry",
+     5
+    ]
    ],
    "height": 0.7,
    "weight": 20.5,
    "catchRate": 45,
    "genderThreshold": 127,
-   "baseExperience": 67,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 40,
@@ -24162,14 +24376,6 @@
     "spa": 50,
     "spd": 55,
     "spe": 82
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 2,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Sand Veil"
@@ -24546,14 +24752,28 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_DRAGON"
+    "MONSTER",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 144,
+   "heldItems": [
+    [
+     "habanberry",
+     5
+    ]
    ],
    "height": 1.4,
    "weight": 56,
    "catchRate": 45,
    "genderThreshold": 127,
-   "baseExperience": 144,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 40,
@@ -24575,14 +24795,6 @@
     "spa": 80,
     "spd": 85,
     "spe": 102
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 3,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Sand Veil"
@@ -25034,14 +25246,28 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_DRAGON"
+    "MONSTER",
+    "DRAGON"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 218,
+   "heldItems": [
+    [
+     "habanberry",
+     5
+    ]
    ],
    "height": 1.9,
    "weight": 95,
    "catchRate": 45,
    "genderThreshold": 127,
-   "baseExperience": 218,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 40,
@@ -25062,14 +25288,6 @@
     "spa": 40,
     "spd": 85,
     "spe": 5
-   },
-   "evYield": {
-    "hp": 1,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Pickup",
@@ -25570,13 +25788,31 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 94,
+   "heldItems": [
+    [
+     "leftovers",
+     100
+    ],
+    [
+     "leftovers",
+     100
+    ]
    ],
    "height": 0.6,
    "weight": 105,
    "catchRate": 50,
    "genderThreshold": 31,
-   "baseExperience": 94,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 40,
@@ -25597,14 +25833,6 @@
     "spa": 35,
     "spd": 40,
     "spe": 60
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Steadfast",
@@ -26058,13 +26286,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 72,
+   "heldItems": [],
    "height": 0.7,
    "weight": 20.2,
    "catchRate": 75,
    "genderThreshold": 31,
-   "baseExperience": 72,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 25,
@@ -26086,14 +26323,6 @@
     "spa": 115,
     "spd": 70,
     "spe": 90
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 0,
-    "spa": 1,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Steadfast",
@@ -26598,14 +26827,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD",
-    "EGG_GROUP_HUMAN_LIKE"
+    "FIELD",
+    "HUMAN_LIKE"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 204,
+   "heldItems": [],
    "height": 1.2,
    "weight": 54,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 204,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 25,
@@ -26626,14 +26864,6 @@
     "spa": 38,
     "spd": 42,
     "spe": 32
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 1,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Sand Stream"
@@ -26969,13 +27199,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 95,
+   "heldItems": [],
    "height": 0.8,
    "weight": 49.5,
    "catchRate": 140,
    "genderThreshold": 127,
-   "baseExperience": 95,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 30,
@@ -26996,14 +27235,6 @@
     "spa": 68,
     "spd": 72,
     "spe": 47
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 2,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Sand Stream"
@@ -27357,13 +27588,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 198,
+   "heldItems": [],
    "height": 2,
    "weight": 300,
    "catchRate": 60,
    "genderThreshold": 127,
-   "baseExperience": 198,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 30,
@@ -27385,14 +27625,6 @@
     "spa": 30,
     "spd": 55,
     "spe": 65
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 1,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Battle Armor",
@@ -27844,14 +28076,28 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_BUG",
-    "EGG_GROUP_WATER_3"
+    "BUG",
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 114,
+   "heldItems": [
+    [
+     "poisonbarb",
+     5
+    ]
    ],
    "height": 0.8,
    "weight": 12,
    "catchRate": 120,
    "genderThreshold": 127,
-   "baseExperience": 114,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 20,
@@ -27873,14 +28119,6 @@
     "spa": 60,
     "spd": 75,
     "spe": 95
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 2,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Battle Armor",
@@ -28341,14 +28579,28 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG",
-    "EGG_GROUP_WATER_3"
+    "BUG",
+    "WATER_3"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 204,
+   "heldItems": [
+    [
+     "poisonbarb",
+     5
+    ]
    ],
    "height": 1.3,
    "weight": 61.5,
    "catchRate": 45,
    "genderThreshold": 127,
-   "baseExperience": 204,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 20,
@@ -28370,14 +28622,6 @@
     "spa": 61,
     "spd": 40,
     "spe": 50
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Anticipation",
@@ -28891,13 +29135,27 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 83,
+   "heldItems": [
+    [
+     "blacksludge",
+     5
+    ]
    ],
    "height": 0.7,
    "weight": 23,
    "catchRate": 140,
    "genderThreshold": 127,
-   "baseExperience": 83,
    "baseFriendship": 100,
    "growthRate": "medium_fast",
    "hatchCycles": 10,
@@ -28919,14 +29177,6 @@
     "spa": 86,
     "spd": 65,
     "spe": 85
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 2,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Anticipation",
@@ -29410,13 +29660,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 181,
+   "heldItems": [
+    [
+     "blacksludge",
+     5
+    ]
    ],
    "height": 1.3,
    "weight": 44.4,
    "catchRate": 75,
    "genderThreshold": 127,
-   "baseExperience": 181,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -29437,14 +29701,6 @@
     "spa": 90,
     "spd": 72,
     "spe": 46
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 2,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Levitate"
@@ -29856,13 +30112,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_GRASS"
+    "GRASS"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 164,
+   "heldItems": [],
    "height": 1.4,
    "weight": 27,
    "catchRate": 200,
    "genderThreshold": 127,
-   "baseExperience": 164,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 25,
@@ -29883,14 +30148,6 @@
     "spa": 49,
     "spd": 61,
     "spe": 66
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 1
    },
    "abilities": [
     "Swift Swim",
@@ -30282,13 +30539,27 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_WATER_2"
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 90,
+   "heldItems": [
+    [
+     "rindoberry",
+     5
+    ]
    ],
    "height": 0.4,
    "weight": 7,
    "catchRate": 190,
    "genderThreshold": 127,
-   "baseExperience": 90,
    "baseFriendship": 70,
    "growthRate": "erratic",
    "hatchCycles": 20,
@@ -30309,14 +30580,6 @@
     "spa": 69,
     "spd": 86,
     "spe": 91
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 2
    },
    "abilities": [
     "Swift Swim",
@@ -30678,13 +30941,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_2"
+    "WATER_2"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 156,
+   "heldItems": [
+    [
+     "rindoberry",
+     5
+    ]
    ],
    "height": 1.2,
    "weight": 24,
    "catchRate": 75,
    "genderThreshold": 127,
-   "baseExperience": 156,
    "baseFriendship": 70,
    "growthRate": "erratic",
    "hatchCycles": 20,
@@ -30706,14 +30983,6 @@
     "spa": 60,
     "spd": 120,
     "spe": 50
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 1,
-    "spe": 0
    },
    "abilities": [
     "Swift Swim",
@@ -31105,13 +31374,22 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 108,
+   "heldItems": [],
    "height": 1,
    "weight": 65,
    "catchRate": 25,
    "genderThreshold": 127,
-   "baseExperience": 108,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 25,
@@ -31133,14 +31411,6 @@
     "spa": 62,
     "spd": 60,
     "spe": 40
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Snow Warning"
@@ -31529,14 +31799,28 @@
     }
    ],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_GRASS"
+    "MONSTER",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 131,
+   "heldItems": [
+    [
+     "nevermeltice",
+     5
+    ]
    ],
    "height": 1,
    "weight": 50.5,
    "catchRate": 120,
    "genderThreshold": 127,
-   "baseExperience": 131,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 20,
@@ -31558,14 +31842,6 @@
     "spa": 92,
     "spd": 85,
     "spe": 60
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 0,
-    "spa": 1,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Snow Warning"
@@ -32006,14 +32282,28 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_GRASS"
+    "MONSTER",
+    "GRASS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 214,
+   "heldItems": [
+    [
+     "nevermeltice",
+     5
+    ]
    ],
    "height": 2.2,
    "weight": 135.5,
    "catchRate": 60,
    "genderThreshold": 127,
-   "baseExperience": 214,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 20,
@@ -32035,14 +32325,6 @@
     "spa": 45,
     "spd": 85,
     "spe": 125
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 1
    },
    "abilities": [
     "Pressure"
@@ -32546,13 +32828,31 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 199,
+   "heldItems": [
+    [
+     "gripclaw",
+     50
+    ],
+    [
+     "quickclaw",
+     5
+    ]
    ],
    "height": 1.1,
    "weight": 34,
    "catchRate": 45,
    "genderThreshold": 127,
-   "baseExperience": 199,
    "baseFriendship": 35,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -32574,14 +32874,6 @@
     "spa": 130,
     "spd": 90,
     "spe": 60
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 3,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Magnet Pull",
@@ -32984,13 +33276,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 211,
+   "heldItems": [
+    [
+     "metalcoat",
+     5
+    ]
    ],
    "height": 1.2,
    "weight": 180,
    "catchRate": 30,
    "genderThreshold": 255,
-   "baseExperience": 211,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -33011,14 +33317,6 @@
     "spa": 80,
     "spd": 95,
     "spe": 50
-   },
-   "evYield": {
-    "hp": 3,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Own Tempo",
@@ -33531,13 +33829,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER"
+    "MONSTER"
+   ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 193,
+   "heldItems": [
+    [
+     "laggingtail",
+     5
+    ]
    ],
    "height": 1.7,
    "weight": 140,
    "catchRate": 30,
    "genderThreshold": 127,
-   "baseExperience": 193,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -33559,14 +33871,6 @@
     "spa": 55,
     "spd": 55,
     "spe": 40
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 3,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Lightning Rod",
@@ -34137,14 +34441,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MONSTER",
-    "EGG_GROUP_FIELD"
+    "MONSTER",
+    "FIELD"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 217,
+   "heldItems": [],
    "height": 2.4,
    "weight": 282.8,
    "catchRate": 30,
    "genderThreshold": 127,
-   "baseExperience": 217,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 20,
@@ -34165,14 +34478,6 @@
     "spa": 110,
     "spd": 50,
     "spe": 50
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 2,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Chlorophyll",
@@ -34643,13 +34948,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_GRASS"
+    "GRASS"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 211,
+   "heldItems": [],
    "height": 2,
    "weight": 128.6,
    "catchRate": 30,
    "genderThreshold": 127,
-   "baseExperience": 211,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -34670,14 +34984,6 @@
     "spa": 95,
     "spd": 85,
     "spe": 95
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 3,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Motor Drive"
@@ -35108,13 +35414,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 199,
+   "heldItems": [
+    [
+     "electirizer",
+     5
+    ]
    ],
    "height": 1.8,
    "weight": 138.6,
    "catchRate": 30,
    "genderThreshold": 63,
-   "baseExperience": 199,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 25,
@@ -35135,14 +35455,6 @@
     "spa": 125,
     "spd": 95,
     "spe": 83
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 3,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Flame Body"
@@ -35547,13 +35859,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_HUMAN_LIKE"
+    "HUMAN_LIKE"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 199,
+   "heldItems": [
+    [
+     "magmarizer",
+     5
+    ]
    ],
    "height": 1.6,
    "weight": 68,
    "catchRate": 30,
    "genderThreshold": 63,
-   "baseExperience": 199,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 25,
@@ -35575,14 +35901,6 @@
     "spa": 120,
     "spd": 115,
     "spe": 80
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 2,
-    "spd": 1,
-    "spe": 0
    },
    "abilities": [
     "Hustle",
@@ -36000,14 +36318,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FLYING",
-    "EGG_GROUP_FAIRY"
+    "FLYING",
+    "FAIRY"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 220,
+   "heldItems": [],
    "height": 1.5,
    "weight": 38,
    "catchRate": 30,
    "genderThreshold": 31,
-   "baseExperience": 220,
    "baseFriendship": 70,
    "growthRate": "fast",
    "hatchCycles": 10,
@@ -36029,14 +36356,6 @@
     "spa": 116,
     "spd": 56,
     "spe": 95
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 2,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Speed Boost",
@@ -36462,13 +36781,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 198,
+   "heldItems": [
+    [
+     "widelens",
+     5
+    ]
    ],
    "height": 1.9,
    "weight": 51.5,
    "catchRate": 30,
    "genderThreshold": 127,
-   "baseExperience": 198,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -36489,14 +36822,6 @@
     "spa": 60,
     "spd": 65,
     "spe": 95
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 2,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Leaf Guard"
@@ -36881,13 +37206,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 196,
+   "heldItems": [],
    "height": 1,
    "weight": 25.5,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 196,
    "baseFriendship": 35,
    "growthRate": "medium_fast",
    "hatchCycles": 35,
@@ -36908,14 +37242,6 @@
     "spa": 130,
     "spd": 95,
     "spe": 65
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 2,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Snow Cloak"
@@ -37275,13 +37601,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 196,
+   "heldItems": [],
    "height": 0.8,
    "weight": 25.9,
    "catchRate": 45,
    "genderThreshold": 31,
-   "baseExperience": 196,
    "baseFriendship": 35,
    "growthRate": "medium_fast",
    "hatchCycles": 35,
@@ -37303,14 +37638,6 @@
     "spa": 45,
     "spd": 75,
     "spe": 95
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 2,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Hyper Cutter",
@@ -37800,13 +38127,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_BUG"
+    "BUG"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 192,
+   "heldItems": [],
    "height": 2,
    "weight": 42.5,
    "catchRate": 30,
    "genderThreshold": 127,
-   "baseExperience": 192,
    "baseFriendship": 70,
    "growthRate": "medium_slow",
    "hatchCycles": 20,
@@ -37828,14 +38164,6 @@
     "spa": 70,
     "spd": 60,
     "spe": 80
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 3,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Oblivious",
@@ -38261,13 +38589,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FIELD"
+    "FIELD"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 207,
+   "heldItems": [],
    "height": 2.5,
    "weight": 291,
    "catchRate": 50,
    "genderThreshold": 127,
-   "baseExperience": 207,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 20,
@@ -38288,14 +38625,6 @@
     "spa": 135,
     "spd": 75,
     "spe": 90
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 3,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Adaptability",
@@ -38733,13 +39062,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 185,
+   "heldItems": [],
    "height": 0.9,
    "weight": 34,
    "catchRate": 30,
    "genderThreshold": 255,
-   "baseExperience": 185,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -38761,14 +39099,6 @@
     "spa": 65,
     "spd": 115,
     "spe": 80
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 3,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Steadfast"
@@ -39343,13 +39673,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 208,
+   "heldItems": [],
    "height": 1.6,
    "weight": 52,
    "catchRate": 45,
    "genderThreshold": 0,
-   "baseExperience": 208,
    "baseFriendship": 35,
    "growthRate": "slow",
    "hatchCycles": 20,
@@ -39371,14 +39710,6 @@
     "spa": 75,
     "spd": 150,
     "spe": 40
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 1,
-    "spa": 0,
-    "spd": 2,
-    "spe": 0
    },
    "abilities": [
     "Sturdy",
@@ -39804,13 +40135,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_MINERAL"
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 198,
+   "heldItems": [
+    [
+     "hardstone",
+     5
+    ]
    ],
    "height": 1.4,
    "weight": 340,
    "catchRate": 60,
    "genderThreshold": 127,
-   "baseExperience": 198,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -39831,14 +40176,6 @@
     "spa": 65,
     "spd": 135,
     "spe": 45
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 1,
-    "spa": 0,
-    "spd": 2,
-    "spe": 0
    },
    "abilities": [
     "Pressure"
@@ -40366,13 +40703,27 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 1,
+    "spa": 0,
+    "spd": 2,
+    "spe": 0
+   },
+   "baseExperience": 210,
+   "heldItems": [
+    [
+     "kasibberry",
+     5
+    ]
    ],
    "height": 2.2,
    "weight": 106.6,
    "catchRate": 45,
    "genderThreshold": 127,
-   "baseExperience": 210,
    "baseFriendship": 35,
    "growthRate": "fast",
    "hatchCycles": 25,
@@ -40394,14 +40745,6 @@
     "spa": 80,
     "spd": 70,
     "spe": 110
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 2
    },
    "abilities": [
     "Snow Cloak"
@@ -40826,14 +41169,28 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_FAIRY",
-    "EGG_GROUP_MINERAL"
+    "FAIRY",
+    "MINERAL"
+   ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+   },
+   "baseExperience": 187,
+   "heldItems": [
+    [
+     "babiriberry",
+     5
+    ]
    ],
    "height": 1.3,
    "weight": 26.6,
    "catchRate": 75,
    "genderThreshold": 254,
-   "baseExperience": 187,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -40855,14 +41212,6 @@
     "spa": 95,
     "spd": 77,
     "spe": 91
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 1,
-    "spd": 0,
-    "spe": 1
    },
    "abilities": [
     "Levitate"
@@ -41198,13 +41547,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_AMORPHOUS"
+    "AMORPHOUS"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 132,
+   "heldItems": [],
    "height": 0.3,
    "weight": 0.3,
    "catchRate": 45,
    "genderThreshold": 255,
-   "baseExperience": 132,
    "baseFriendship": 70,
    "growthRate": "medium_fast",
    "hatchCycles": 20,
@@ -41225,14 +41583,6 @@
     "spa": 75,
     "spd": 130,
     "spe": 95
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 2,
-    "spa": 0,
-    "spd": 1,
-    "spe": 0
    },
    "abilities": [
     "Levitate"
@@ -41679,13 +42029,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 2,
+    "spa": 0,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 210,
+   "heldItems": [],
    "height": 0.3,
    "weight": 0.3,
    "catchRate": 3,
    "genderThreshold": 255,
-   "baseExperience": 210,
    "baseFriendship": 140,
    "growthRate": "slow",
    "hatchCycles": 80,
@@ -41706,14 +42065,6 @@
     "spa": 105,
     "spd": 105,
     "spe": 80
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 1,
-    "def": 0,
-    "spa": 1,
-    "spd": 1,
-    "spe": 0
    },
    "abilities": [
     "Levitate"
@@ -42160,13 +42511,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 1,
+    "def": 0,
+    "spa": 1,
+    "spd": 1,
+    "spe": 0
+   },
+   "baseExperience": 210,
+   "heldItems": [],
    "height": 0.3,
    "weight": 0.3,
    "catchRate": 3,
    "genderThreshold": 255,
-   "baseExperience": 210,
    "baseFriendship": 140,
    "growthRate": "slow",
    "hatchCycles": 80,
@@ -42187,14 +42547,6 @@
     "spa": 125,
     "spd": 70,
     "spe": 115
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 2,
-    "def": 0,
-    "spa": 1,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Levitate"
@@ -42667,13 +43019,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 2,
+    "def": 0,
+    "spa": 1,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 210,
+   "heldItems": [],
    "height": 0.3,
    "weight": 0.3,
    "catchRate": 3,
    "genderThreshold": 255,
-   "baseExperience": 210,
    "baseFriendship": 140,
    "growthRate": "slow",
    "hatchCycles": 80,
@@ -42695,14 +43056,6 @@
     "spa": 150,
     "spd": 100,
     "spe": 90
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 3,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Pressure"
@@ -43163,13 +43516,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 220,
+   "heldItems": [],
    "height": 5.4,
    "weight": 683,
    "catchRate": 30,
    "genderThreshold": 255,
-   "baseExperience": 220,
    "baseFriendship": 0,
    "growthRate": "slow",
    "hatchCycles": 120,
@@ -43191,14 +43553,6 @@
     "spa": 150,
     "spd": 120,
     "spe": 100
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 3,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Pressure"
@@ -43666,13 +44020,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 220,
+   "heldItems": [],
    "height": 4.2,
    "weight": 336,
    "catchRate": 30,
    "genderThreshold": 255,
-   "baseExperience": 220,
    "baseFriendship": 0,
    "growthRate": "slow",
    "hatchCycles": 120,
@@ -43694,14 +44057,6 @@
     "spa": 130,
     "spd": 106,
     "spe": 77
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 3,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Flash Fire"
@@ -44111,13 +44466,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 3,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 215,
+   "heldItems": [],
    "height": 1.7,
    "weight": 430,
    "catchRate": 3,
    "genderThreshold": 127,
-   "baseExperience": 215,
    "baseFriendship": 100,
    "growthRate": "slow",
    "hatchCycles": 10,
@@ -44138,14 +44502,6 @@
     "spa": 80,
     "spd": 110,
     "spe": 100
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 3,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Slow Start"
@@ -44529,13 +44885,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 3,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 220,
+   "heldItems": [],
    "height": 3.7,
    "weight": 420,
    "catchRate": 3,
    "genderThreshold": 255,
-   "baseExperience": 220,
    "baseFriendship": 0,
    "growthRate": "slow",
    "hatchCycles": 120,
@@ -44557,14 +44922,6 @@
     "spa": 100,
     "spd": 120,
     "spe": 90
-   },
-   "evYield": {
-    "hp": 3,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Pressure"
@@ -45038,13 +45395,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
    ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 220,
+   "heldItems": [],
    "height": 4.5,
    "weight": 750,
    "catchRate": 3,
    "genderThreshold": 255,
-   "baseExperience": 220,
    "baseFriendship": 0,
    "growthRate": "slow",
    "hatchCycles": 120,
@@ -45065,14 +45431,6 @@
     "spa": 75,
     "spd": 130,
     "spe": 85
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 3,
-    "spe": 0
    },
    "abilities": [
     "Levitate"
@@ -45470,13 +45828,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 3,
+    "spe": 0
+   },
+   "baseExperience": 210,
+   "heldItems": [],
    "height": 1.5,
    "weight": 85.6,
    "catchRate": 3,
    "genderThreshold": 254,
-   "baseExperience": 210,
    "baseFriendship": 100,
    "growthRate": "slow",
    "hatchCycles": 120,
@@ -45497,14 +45864,6 @@
     "spa": 80,
     "spd": 80,
     "spe": 80
-   },
-   "evYield": {
-    "hp": 1,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Hydration"
@@ -45844,14 +46203,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FAIRY"
+    "WATER_1",
+    "FAIRY"
    ],
+   "evYield": {
+    "hp": 1,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 165,
+   "heldItems": [],
    "height": 0.4,
    "weight": 3.1,
    "catchRate": 30,
    "genderThreshold": 255,
-   "baseExperience": 165,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 40,
@@ -45872,14 +46240,6 @@
     "spa": 100,
     "spd": 100,
     "spe": 100
-   },
-   "evYield": {
-    "hp": 3,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Hydration"
@@ -46299,14 +46659,23 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_WATER_1",
-    "EGG_GROUP_FAIRY"
+    "WATER_1",
+    "FAIRY"
    ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 215,
+   "heldItems": [],
    "height": 0.3,
    "weight": 1.4,
    "catchRate": 3,
    "genderThreshold": 255,
-   "baseExperience": 215,
    "baseFriendship": 70,
    "growthRate": "slow",
    "hatchCycles": 10,
@@ -46327,14 +46696,6 @@
     "spa": 135,
     "spd": 90,
     "spe": 125
-   },
-   "evYield": {
-    "hp": 0,
-    "atk": 0,
-    "def": 0,
-    "spa": 2,
-    "spd": 0,
-    "spe": 1
    },
    "abilities": [
     "Bad Dreams"
@@ -46841,13 +47202,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
    ],
+   "evYield": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 2,
+    "spd": 0,
+    "spe": 1
+   },
+   "baseExperience": 210,
+   "heldItems": [],
    "height": 1.5,
    "weight": 50.5,
    "catchRate": 3,
    "genderThreshold": 255,
-   "baseExperience": 210,
    "baseFriendship": 0,
    "growthRate": "slow",
    "hatchCycles": 120,
@@ -46868,14 +47238,6 @@
     "spa": 100,
     "spd": 100,
     "spe": 100
-   },
-   "evYield": {
-    "hp": 3,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Natural Cure"
@@ -47207,13 +47569,31 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
+   ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 64,
+   "heldItems": [
+    [
+     "lumberry",
+     100
+    ],
+    [
+     "lumberry",
+     100
+    ]
    ],
    "height": 0.2,
    "weight": 2.1,
    "catchRate": 45,
    "genderThreshold": 255,
-   "baseExperience": 64,
    "baseFriendship": 100,
    "growthRate": "medium_slow",
    "hatchCycles": 120,
@@ -47234,14 +47614,6 @@
     "spa": 120,
     "spd": 120,
     "spe": 120
-   },
-   "evYield": {
-    "hp": 3,
-    "atk": 0,
-    "def": 0,
-    "spa": 0,
-    "spd": 0,
-    "spe": 0
    },
    "abilities": [
     "Multitype"
@@ -47965,13 +48337,22 @@
    ],
    "evolutions": [],
    "eggGroups": [
-    "EGG_GROUP_UNDISCOVERED"
+    "NO_EGGS_DISCOVERED"
    ],
+   "evYield": {
+    "hp": 3,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+   },
+   "baseExperience": 255,
+   "heldItems": [],
    "height": 3.2,
    "weight": 320,
    "catchRate": 3,
    "genderThreshold": 255,
-   "baseExperience": 255,
    "baseFriendship": 0,
    "growthRate": "slow",
    "hatchCycles": 120,

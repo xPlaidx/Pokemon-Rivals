@@ -35,8 +35,8 @@ test("all 135 Hoenn species resolve unchanged from the staged Emerald import, wi
     Array.from({ length: 135 }, (_, i) => i + 252),
   );
   for (const id of hoenn.ids) {
-    // Platinum replaces learnsets and abilities (Gen 4 rules); everything else is still the Emerald import.
-    const kept = ({ levelUp, gen3Learnable, abilities, gen3LevelUp, ...rest }) => rest;
+    // Platinum replaces learnsets, abilities, EV yields and base experience; everything else is still the Emerald import.
+    const kept = ({ levelUp, gen3Learnable, abilities, gen3LevelUp, evYield, baseExperience, ...rest }) => rest;
     assert.deepEqual(kept(speciesData(id)), kept(later.pokemon[id]), id);
     const s = speciesData(id);
     for (const name of s.abilities)

@@ -104,7 +104,7 @@ const SKIP_MOVES = new Set(["explosion", "selfdestruct", "perishsong", "memento"
 function bestMoves(species, rand) {
   const data = speciesData(species);
   // What it learns by Lv. 50 plus the TMs, HMs and tutor moves it can use.
-  const taught = (data.gen3Learnable || []).filter((m) => (m.methods || []).some((x) => /tm|hm|tutor/i.test(x))).map((m) => m.move);
+  const taught = (data.gen3Learnable || []).filter((m) => (m.methods || []).some((x) => x === "machine" || x === "tutor")).map((m) => m.move);
   const ids = [...new Set([...(data.levelUp || []).filter((m) => m.level <= FRIEND_BATTLE_LEVEL).map((m) => m.move), ...taught])].filter((id) => catalog.moves[id] && !SKIP_MOVES.has(id));
   const score = (id) => {
     const m = catalog.moves[id];

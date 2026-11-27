@@ -36,7 +36,9 @@ const typesOf = (mon) => mon.getTypes();
 const effect = (b, type, mon) => (b.dex.getImmunity(type, typesOf(mon)) ? b.dex.getEffectiveness(type, typesOf(mon)) : -Infinity); // log2 multiplier
 const multiplier = (e) => (e === -Infinity ? 0 : 2 ** e);
 const stage = (mon, stat) => mon.boosts?.[stat] ?? 0;
-const isDamaging = (move) => move.category !== "Status" && (move.basePower > 0 || !!move.damage || !!move.ohko);
+// Moves whose power depends on the battle (Grass Knot, Gyro Ball, Return) have no fixed number: judge them as middling.
+const VARIABLE_POWER = 60;
+const isDamaging = (move) => move.category !== "Status" && (move.basePower > 0 || !!move.basePowerCallback || !!move.damage || !!move.ohko);
 
 // Damage the move would do at its highest roll (no random numbers used), Gen 3 formula.
 export function estimateDamage(b, me, foe, move) {
@@ -46,11 +48,12 @@ export function estimateDamage(b, me, foe, move) {
   if (move.ohko) return me.level >= foe.level ? foe.hp : 0;
   if (move.damage === "level") return me.level;
   if (Number.isInteger(move.damage)) return move.damage;
-  if (!move.basePower) return 0;
+  const power = move.basePower || (move.basePowerCallback ? VARIABLE_POWER : 0);
+  if (!power) return 0;
   const physical = move.category === "Physical",
     attack = me.getStat(physical ? "atk" : "spa"),
     defense = Math.max(1, foe.getStat(physical ? "def" : "spd"));
-  let damage = Math.floor(Math.floor((Math.floor((2 * me.level) / 5) + 2) * move.basePower * attack / defense) / 50);
+  let damage = Math.floor(Math.floor((Math.floor((2 * me.level) / 5) + 2) * power * attack / defense) / 50);
   if (physical && me.status === "brn") damage = Math.floor(damage / 2);
   damage += 2;
   if (typesOf(me).includes(move.type)) damage = Math.floor(damage * 1.5);
@@ -67,7 +70,8 @@ function badMovePenalty(b, me, foe, move) {
     const e = effect(b, move.type, foe);
     if (e === -Infinity) return 10;
     if (ability === "voltabsorb" && move.type === "Electric") return 12;
-    if (ability === "waterabsorb" && move.type === "Water") return 12;
+    if ((ability === "waterabsorb" || ability === "dryskin") && move.type === "Water") return 12;
+    if (ability === "motordrive" && move.type === "Electric") return 12;
     if (ability === "flashfire" && move.type === "Fire") return 12;
     if (ability === "wonderguard" && e <= 0) return 10;
     if (ability === "levitate" && move.type === "Ground") return 10;
@@ -102,8 +106,10 @@ function badMovePenalty(b, me, foe, move) {
     return any(me) || any(foe) ? 0 : 10;
   }
   if (move.sideCondition) {
-    const cond = ownSide.sideConditions?.[move.sideCondition];
-    if (move.sideCondition === "spikes") return (cond?.layers || 0) >= 3 ? 10 : 0;
+    // Entry hazards go on the foe's side; everything else (Reflect, Safeguard) on the user's.
+    const layers = { spikes: 3, toxicspikes: 2, stealthrock: 1 }[move.sideCondition];
+    const cond = (layers ? foeSide : ownSide).sideConditions?.[move.sideCondition];
+    if (layers) return cond && (cond.layers || 1) >= layers ? 10 : 0;
     return cond ? 10 : 0;
   }
   if (move.id === "dreameater") return foe.status === "slp" ? 0 : 8;

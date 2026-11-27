@@ -44,6 +44,9 @@ for (const record of Object.values(catalog.pokemon)) {
   record.levelUp = platinum.levelUp;
   record.gen3Learnable = [...learnable.values()];
   record.abilities = platinum.abilities;
+  // Platinum changed a few species' EV yields and base experience.
+  record.evYield = platinum.evYield;
+  record.baseExperience = platinum.baseExperience;
   for (const name of platinum.abilities) catalog.abilities[abilityKey(name)] ??= { id: abilityKey(name), name };
 }
 export { catalog };

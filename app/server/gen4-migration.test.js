@@ -25,3 +25,8 @@ test("Platinum learnsets and abilities apply, new evolutions wait, and the game'
   }
   assert.ok(canLearnTM("Pikachu", "hm05"), "Flash");
 });
+
+test("older species take Platinum's EV yields and base experience", () => {
+  assert.equal(speciesData("Blissey").evYield.hp, 3);
+  assert.equal(speciesData("Machop").baseExperience, 75);
+});

@@ -341,7 +341,7 @@ export function PokemonValues({
                 </div>
               ))
             ) : (
-              <p>No further evolution in Gen III.</p>
+              <p>No further evolution yet.</p>
             )}
           </div>
           <details className="species-learnset">

@@ -138,7 +138,11 @@ for (let number = 1; number <= 493; number++) {
     levelUp: d.learnset.by_level.map(([level, move]) => ({ level, move: moveId(move) })),
     gen3Learnable: learnable(d.learnset),
     evolutions: (d.evolutions || []).map(evolution),
-    eggGroups: [...new Set(d.egg_groups)],
+    // Emerald's names, as shared/data/egg-groups.json uses them.
+    eggGroups: [...new Set(d.egg_groups.map((g) => g.replace("EGG_GROUP_", "").replace("UNDISCOVERED", "NO_EGGS_DISCOVERED")))],
+    evYield: stats(d.ev_yields),
+    baseExperience: d.base_exp_reward,
+    heldItems: [d.held_items.common, d.held_items.rare].map((item, i) => item !== "ITEM_NONE" && [item.slice(5).toLowerCase().replace(/_/g, ""), d.held_items.common === d.held_items.rare ? 100 : i ? 5 : 50]).filter(Boolean),
   };
   if (number <= 386) {
     updates[id] = shared;
@@ -151,13 +155,11 @@ for (let number = 1; number <= 493; number++) {
     number,
     types: [...new Set(d.types.map((t) => title(t, "TYPE_")))],
     baseStats: stats(d.base_stats),
-    evYield: stats(d.ev_yields),
     ...shared,
     height: Math.round(dexData.height_inches * 0.254) / 10,
     weight: Math.round(dexData.weight_pounds * 4.5359237) / 10,
     catchRate: d.catch_rate,
     genderThreshold: GENDER[d.gender_ratio],
-    baseExperience: d.base_exp_reward,
     baseFriendship: d.base_friendship,
     growthRate: GROWTH[d.exp_rate],
     hatchCycles: d.hatch_cycles,
