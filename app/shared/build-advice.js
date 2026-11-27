@@ -27,7 +27,7 @@ export function finalForms(species, seen = new Set()) {
   const data = speciesData(species);
   if (!data || seen.has(data.id)) return [];
   seen.add(data.id);
-  const next = (data.evolutions || []).filter((e) => speciesData(e.target));
+  const next = (data.evolutions || []).filter((e) => speciesData(e.target) && !e.region); // Sinnoh's come with Sinnoh
   if (!next.length) return [data.name];
   return [...new Set(next.flatMap((e) => finalForms(e.target, seen)))];
 }

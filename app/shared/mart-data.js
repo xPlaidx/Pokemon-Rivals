@@ -1,3 +1,4 @@
+import gen4Items from "./data/gen4-items.json" with { type: "json" };
 import { EV_BERRIES } from "./ev-berries.js";
 // What the Poké Mart sells, at what price, and what opens each item. Plain data with no imports, so the
 // reward code can read prices without a circular import. The rules live in mart.js.
@@ -117,7 +118,19 @@ const stones = [
   "moon_stone",
   "linking_cord",
 ];
+// Gen 4's stock (listed only once Sinnoh is open): Rivals prices, in line with the Gen 2 and 3 items.
+const GEN4_STOCK = {
+  stone: { section: "evolution", price: 2100, project: "sstones" },
+  trade: { section: "evolution", price: 3000, project: "sstones" },
+  incense: { section: "held", price: 2000, project: "sstones" },
+  battle: { section: "held", price: 6000, project: "sgear" },
+  plate: { section: "held", price: 3000, project: "sgear" },
+  power: { section: "held", price: 3000, project: "sgear" },
+  berry: { section: "held", price: 500, project: "sgear" },
+  ball: { section: "balls", price: 1000 },
+};
 export const MART = {
+  ...Object.fromEntries(gen4Items.items.map((e) => [e.id, { ...GEN4_STOCK[e.group] }])),
   ...Object.fromEntries(Object.keys(EV_BERRIES).map(id => [id, { section: "vitamins", price: 500, project: "vitamins" }])),
   abilitypill: { section: "vitamins", price: 20000, project: "abilitypill", limit: 1, period: "week" },
   escaperope: { section: "travel", price: 500 },

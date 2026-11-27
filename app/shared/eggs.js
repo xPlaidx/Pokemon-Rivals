@@ -18,8 +18,9 @@ import { speciesAvailable, isHoennNative } from "./species-availability.js";
 import { noteHoennHatch } from "./hoenn-journal.js";
 import { noteBabyHatched } from "./johto-journal.js";
 import { noteSpecies } from "./species-log.js";
+import { GEN4_IDS, GEN4_BABIES, GEN4_BABY_OF } from "./gen4-species.js";
 import { tablesFor, areasOf } from "./expeditions.js";
-import { randomTraits, STAT_KEYS } from "./individuals.js";
+import { randomTraits, STAT_KEYS, POWER_ITEM_STATS } from "./individuals.js";
 import { registerDex } from "./trainer-progress.js";
 import { projectReady } from "./items.js";
 import { daycareIds } from "./daycare.js";
@@ -125,7 +126,15 @@ export function inheritedIvs(x, y, rand) {
   const count = knot ? INHERITED_IVS_KNOT : INHERITED_IVS;
   const open = [...STAT_KEYS],
     out = {};
-  for (let i = 0; i < count; i++) {
+  // A power item (Gen 4) makes sure its holder passes down that stat.
+  for (const parent of [x, y]) {
+    const stat = POWER_ITEM_STATS[parent?.heldItem];
+    if (stat && open.includes(stat) && Number.isFinite(parent.ivs?.[stat])) {
+      out[stat] = parent.ivs[stat];
+      open.splice(open.indexOf(stat), 1);
+    }
+  }
+  for (let i = Object.keys(out).length; i < count; i++) {
     const stat = open.splice(Math.floor(rand() * open.length), 1)[0];
     const parent = rand() < 0.5 ? x : y;
     const value = parent?.ivs?.[stat];
@@ -166,9 +175,16 @@ const BABIES = new Set([
   "Magby",
   "Azurill",
   "Wynaut",
+  "Budew",
+  "Chingling",
+  "Bonsly",
+  "Mime Jr.",
+  "Happiny",
+  "Munchlax",
+  "Mantyke",
 ]);
 const groupsOf = (name) =>
-  eggGroups.groups[speciesData(name)?.id] || ["NO_EGGS_DISCOVERED"];
+  eggGroups.groups[speciesData(name)?.id] || speciesData(name)?.eggGroups || ["NO_EGGS_DISCOVERED"];
 const NEVER = new Set(
   Object.values(catalog.pokemon)
     .filter(
@@ -199,7 +215,8 @@ function seeded(text) {
 }
 
 // ---- species and tiers ------------------------------------------------------
-const all = Object.values(catalog.pokemon);
+// Gen 4's species join the egg pools with Sinnoh.
+const all = Object.values(catalog.pokemon).filter((s) => !GEN4_IDS.has(s.id));
 const evolvedInto = new Set(
   all.flatMap((s) =>
     (s.evolutions || []).filter(evolutionLive).map((e) => e.target),
@@ -228,8 +245,11 @@ const baseOfName = (name) => {
   }
   return cur;
 };
-export const baseSpeciesOf = (name) =>
-  baseOfName(speciesData(name)?.name || name);
+export const baseSpeciesOf = (name) => {
+  const own = speciesData(name)?.name || name;
+  // A Gen 4 baby belongs to the family it was added to.
+  return baseOfName(GEN4_BABY_OF[own] || own);
+};
 // Preserve Johto-only reward families until Hoenn opens.
 const rewardBase = (p, name) => {
   const base = baseSpeciesOf(name);
@@ -689,6 +709,9 @@ export function offspringSpecies(x, y) {
   const held = [x.heldItem, y.heldItem];
   if (base === "Azurill" && !held.includes("seaincense")) return "Marill";
   if (base === "Wynaut" && !held.includes("laxincense")) return "Wobbuffet";
+  // The incense can only be held once Sinnoh is open.
+  const baby = GEN4_BABIES[base];
+  if (baby && held.includes(baby[0])) return baby[1];
   return base;
 }
 // Preserve the first waiting egg for older installed clients; the queue owns state.

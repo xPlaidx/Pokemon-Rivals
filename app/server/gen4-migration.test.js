@@ -18,7 +18,7 @@ test("a Pokémon owned before Gen 4 keeps the moves it had; new ones learn Plati
 
 test("Platinum learnsets and abilities apply, new evolutions wait, and the game's machines still work", () => {
   assert.ok(speciesData("Magnemite").types.includes("Steel"));
-  assert.ok(!speciesData("Magneton").evolutions.some((e) => e.target === "Magnezone"));
+  assert.equal(speciesData("Magneton").evolutions.find((e) => e.target === "Magnezone").region, "sinnoh");
   for (const record of Object.values(catalog.pokemon)) {
     for (const m of record.levelUp) assert.ok(catalog.moves[m.move], `${record.id} ${m.move}`);
     for (const name of record.abilities) assert.ok(Object.values(catalog.abilities).some((a) => a.name === name), `${record.id} ${name}`);

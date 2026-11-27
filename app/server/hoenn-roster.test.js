@@ -27,7 +27,7 @@ import experience from "../shared/data/experience.json" with { type: "json" };
 
 test("all 135 Hoenn species resolve unchanged from the staged Emerald import, with complete Dex text", () => {
   assert.equal(hoenn.ids.length, 135);
-  assert.equal(Object.keys(catalog.pokemon).length, 386);
+  assert.equal(Object.keys(catalog.pokemon).length, 493);
   assert.deepEqual(
     Object.values(hoenn.pokemon)
       .map((s) => s.number)
@@ -36,7 +36,7 @@ test("all 135 Hoenn species resolve unchanged from the staged Emerald import, wi
   );
   for (const id of hoenn.ids) {
     // Platinum replaces learnsets, abilities, EV yields and base experience; everything else is still the Emerald import.
-    const kept = ({ levelUp, gen3Learnable, abilities, gen3LevelUp, evYield, baseExperience, ...rest }) => rest;
+    const kept = ({ levelUp, gen3Learnable, abilities, gen3LevelUp, evYield, baseExperience, ...rest }) => ({ ...rest, evolutions: rest.evolutions.filter((e) => !e.region) });
     assert.deepEqual(kept(speciesData(id)), kept(later.pokemon[id]), id);
     const s = speciesData(id);
     for (const name of s.abilities)

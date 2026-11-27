@@ -8,11 +8,11 @@ const serverDex = createRequire(import.meta.url)("pokemon-showdown").Dex.mod(
   "gen4",
 );
 test("the catalog resolves in both Gen IV engines and moves remain valid at every level", () => {
-  // All 386 Emerald species resolve; later-region species are offered only after their region opens.
-  assert.equal(Object.keys(catalog.pokemon).length, 386);
+  // All 493 species resolve; later-region species are offered only after their region opens.
+  assert.equal(Object.keys(catalog.pokemon).length, 493);
   assert.equal(
     new Set(Object.values(catalog.pokemon).map((s) => s.number)).size,
-    386,
+    493,
   );
   for (const m of Object.values(catalog.moves)) {
     for (const dex of [Dex.mod("gen4"), serverDex]) {
@@ -80,7 +80,7 @@ test("reference checks use Platinum learnsets and move numbers", () => {
   assert.equal(catalog.moves.vinewhip.power, 35);
   assert.deepEqual(speciesData("Clefairy").types, ["Normal"]);
   assert.ok(!b.abilities.includes("Chlorophyll"));
-  assert.equal(speciesData("Eevee").evolutions.length, 5);
+  assert.equal(speciesData("Eevee").evolutions.length, 7); // Leafeon and Glaceon wait for Sinnoh
   assert.equal(speciesData("Nidoran♀").number, 29);
   assert.equal(catalog.items.ultraball.price, 1200);
   assert.deepEqual(movesFor("Bulbasaur", 100), movesFor("Bulbasaur", 50));

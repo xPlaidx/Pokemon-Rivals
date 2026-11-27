@@ -1,7 +1,9 @@
 import { EV_BERRIES } from "../shared/ev-berries.js";
 import React from "react";
 import { ITEMS } from "../shared/items.js";
+import gen4Items from "../shared/data/gen4-items.json" with { type: "json" };
 export const itemFiles = {
+  ...Object.fromEntries(gen4Items.items.map((e) => [e.id, e.file])),
   ...Object.fromEntries(Object.entries(EV_BERRIES).map(([id, berry]) => [id, berry.file])),
   abilitypill: "zinc", // Existing Emerald bottle art for this Rivals item.
   escaperope: "escape_rope",

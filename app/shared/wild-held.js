@@ -4,11 +4,13 @@
 // Data: shared/data/wild-held-items.json (species id -> [[item id, listed chance]]). Anything the table lists that the game lacks is skipped.
 import table from "./data/wild-held-items.json" with { type: "json" };
 import { ITEMS } from "./items.js";
+import { speciesData } from "./game-data.js";
 // The data uses plain names; the two evolution stones are keyed with an underscore in the bag.
 const KEY = { moonstone: "moon_stone", sunstone: "sun_stone" };
 const idOf = (species) =>
   String(species || "").toLowerCase().replace("♀", "f").replace("♂", "m").replace(/[^a-z0-9]/g, "");
-export const wildHeldTable = (species) => (table[idOf(species)] || []).map(([item, chance]) => ({ item, chance }));
+// Gen 4's own species carry what Platinum gives them; older ones keep Emerald's table.
+export const wildHeldTable = (species) => (table[idOf(species)] || speciesData(species)?.heldItems || []).map(([item, chance]) => ({ item, chance }));
 // `randomInt(n)` returns 0..n-1. Returns an item id or null.
 export function rollWildHeld(species, randomInt) {
   const slots = wildHeldTable(species);

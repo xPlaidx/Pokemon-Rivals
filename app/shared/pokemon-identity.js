@@ -1,13 +1,15 @@
 import genders from "./data/genders.json" with { type: "json" };
 import { speciesData } from "./game-data.js";
 export function genderInfo(species) {
-  return (
-    genders.species[speciesData(species)?.id] || {
-      gender: "N",
-      female: 0,
-      male: 0,
-    }
-  );
+  const known = genders.species[speciesData(species)?.id];
+  if (known) return known;
+  // Species without an entry (Gen 4): from the cartridge's gender threshold.
+  const threshold = speciesData(species)?.genderThreshold ?? 255;
+  if (threshold === 255) return { gender: "N", female: 0, male: 0 };
+  if (threshold === 254) return { gender: "F", female: 1, male: 0 };
+  if (threshold === 0) return { gender: "M", female: 0, male: 1 };
+  const female = (threshold + 1) / 256;
+  return { gender: null, female, male: 1 - female };
 }
 export function randomGender(species, randomInt) {
   const threshold = speciesData(species)?.genderThreshold ?? 255;

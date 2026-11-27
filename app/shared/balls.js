@@ -13,6 +13,10 @@ export const SPECIAL_BALLS = {
   timerball: { name: "Timer Ball", text: "Works better the longer the battle goes on (up to x4 after 30 turns)." },
   luxuryball: { name: "Luxury Ball", text: "A comfortable ball: a Pokémon caught in it grows friendly faster." },
   premierball: { name: "Premier Ball", text: "A rare ball made in honor of an event. Works like a Poké Ball." },
+  // Gen 4 (Sinnoh's stock).
+  duskball: { name: "Dusk Ball", text: "Works especially well at night and in caves (x3.5)." },
+  quickball: { name: "Quick Ball", text: "Works especially well on the first turn (x4)." },
+  healball: { name: "Heal Ball", text: "Fully restores the Pokémon it catches." },
 };
 export const isBallId = (id) => !!BALL_FIELDS[id] || !!SPECIAL_BALLS[id];
 export const ballCount = (p, id) => (BALL_FIELDS[id] ? p[BALL_FIELDS[id]] || 0 : p.items?.[id] || 0);
@@ -23,7 +27,7 @@ export function spendBall(p, id) {
   recordItemUse(p, id);
 }
 const WATERY = new Set(["dive", "surf", "old-rod", "good-rod", "super-rod"]);
-// The ball's multiplier in tenths. ctx: { species, level, method, turns, caughtBefore }.
+// The ball's multiplier in tenths. ctx: { species, level, method, turns, caughtBefore, dark }.
 export function ballMultiplier(id, ctx = {}) {
   switch (id) {
     case "great":
@@ -41,6 +45,10 @@ export function ballMultiplier(id, ctx = {}) {
       return ctx.caughtBefore ? 30 : 10;
     case "timerball":
       return Math.min(40, (ctx.turns || 0) + 10);
+    case "duskball":
+      return ctx.dark ? 35 : 10;
+    case "quickball":
+      return ctx.turns ? 10 : 40;
     default:
       return 10; // Poké, Luxury, Premier
   }

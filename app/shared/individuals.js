@@ -51,6 +51,8 @@ export function abilityFor(c, dex) {
     ? c.ability
     : legal[c.abilitySlot ?? 0] || legal[0];
 }
+// Gen 4's power items: 4 extra EVs in their stat from every defeat (the engine halves the holder's Speed).
+export const POWER_ITEM_STATS = { powerweight: "hp", powerbracer: "atk", powerbelt: "def", powerlens: "spa", powerband: "spd", poweranklet: "spe" };
 export function awardEVs(p, species, ids) {
   const yieldEV = speciesData(species)?.evYield;
   if (!yieldEV) return;
@@ -63,9 +65,10 @@ export function awardEVs(p, species, ids) {
     // Pokérus (now or ever) doubles the EVs gained, as in Emerald.
     const mult = c.pokerus ? 2 : 1;
     for (const k of STAT_KEYS) {
+      const bonus = POWER_ITEM_STATS[c.heldItem] === k ? 4 : 0;
       const amount = Math.max(
         0,
-        Math.min((yieldEV[k] ?? 0) * mult, 252 - c.evs[k], remaining),
+        Math.min(((yieldEV[k] ?? 0) + bonus) * mult, 252 - c.evs[k], remaining),
       );
       c.evs[k] += amount;
       remaining -= amount;

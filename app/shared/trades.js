@@ -6,6 +6,7 @@
 // held item, takes the place of the one you sent (in your party or box), and evolves if trading evolves it
 // (Kadabra, Machoke, Graveler and Haunter in Kanto; held-item trades like Onix with a Metal Coat later).
 import { speciesData, evolutionLive } from "./game-data.js";
+import { regionOpen } from "./region-content.js";
 import { evolvePokemon } from "./pokemon-growth.js";
 import { registerDex } from "./trainer-progress.js";
 import { daycareIds } from "./daycare.js";
@@ -42,11 +43,11 @@ export function tradeCard(c) {
 }
 const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 // The evolution a trade causes for this Pokémon, if any (the held item has to match for item trades).
-export function tradeEvolution(c) {
+export function tradeEvolution(c, p = null) {
   if (c.heldItem === "everstone") return null;
   return (
     speciesData(c.species)?.evolutions?.find(
-      (e) => evolutionLive(e) && (e.method === "trade" || (e.method === "trade_item" && norm(e.parameter) === norm(c.heldItem))),
+      (e) => evolutionLive(e) && (!e.region || regionOpen(p, e.region)) && (e.method === "trade" || (e.method === "trade_item" && norm(e.parameter) === norm(c.heldItem))),
     ) || null
   );
 }
@@ -67,7 +68,7 @@ function give(p, c, from, { slot, box }) {
   else if (box >= 0 && Array.isArray(p.boxSlots)) p.boxSlots[box] = c.id;
   p.boxSlots = storageSlots(p);
   registerDex(p, c.species, true, false);
-  const evo = tradeEvolution(c);
+  const evo = tradeEvolution(c, p);
   if (!evo) return null;
   if (evo.method === "trade_item") c.heldItem = null; // the item is used up, as in the games
   const from2 = c.species;

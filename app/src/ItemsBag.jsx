@@ -184,7 +184,7 @@ export default function ItemsBag({
                 : teaches(item)
                   ? canLearnTM(c.species, item) &&
                     !(c.moves || []).some((m) => m.id === ITEMS[item].move)
-                  : !!evolutionFor(c, item));
+                  : !!evolutionFor(c, item, p));
   const targetMon = p.party.find((c) => c.id === target);
   const needsForget = teaches(action) && (targetMon?.moves?.length || 0) >= 4;
   // Rare Candies stop at the level cap of the region the Pokémon was acquired in.

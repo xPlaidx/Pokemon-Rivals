@@ -13,6 +13,7 @@ import { validBattleChoice } from "../shared/battle-choice.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
 import { keepGen3Moves } from "../shared/gen4-migration.js";
+import { isDarkFor } from "../shared/dark-place.js";
 import { claimSpeciesResearch, claimAreaMastery } from "../shared/field-research.js";
 import { claimGift } from "../shared/gifts.js";
 import { assertGymAction } from "../shared/gym-actions.js";
@@ -826,6 +827,7 @@ export function createGuestClient(
             method: p.encounter.method,
             turns: Math.max(0, entry.battle.turn - 1),
             caughtBefore: caughtSpeciesBefore(p, p.encounter.species),
+    dark: isDarkFor(p, p.encounter),
           }),
         );
         const caught = randomInt(100000) / 100000 < chance;
@@ -836,6 +838,7 @@ export function createGuestClient(
           syncConditionFromBattle(p, entry);
           const c = p.encounter;
           c.ball = ballId;
+    if (ballId === "healball") delete c.cond; // a Heal Ball catch is fully restored
           caughtPokemon = {
             ...c,
             ...valuesFor(c, dex),

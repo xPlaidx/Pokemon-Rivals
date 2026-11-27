@@ -1,4 +1,5 @@
 import wildHeld from "./data/wild-held-items.json" with { type: "json" };
+import gen4Items from "./data/gen4-items.json" with { type: "json" };
 // Content that belongs to a region other than Kanto stays hidden and unobtainable until the player opens that
 // region (the Johto plan, decision 10): not sold, not given as a reward, not listed. Kanto is always open; a
 // region opens when `p.regionsOpen` names it (set by the region unlock event). Simulated accounts follow the same
@@ -16,6 +17,7 @@ export const openRegionsOf = (p) =>
 
 // Items that only exist for a region's players. Everything here also needs an entry in ITEMS (items.js).
 export const REGION_ITEMS = {
+  sinnoh: gen4Items.items.map((e) => e.id),
   hoenn: [
     "hm08",
     "beautytreat",

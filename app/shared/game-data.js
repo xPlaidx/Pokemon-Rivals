@@ -4,6 +4,7 @@ import johtoSpecies from "./data/gen3-johto.json" with { type: "json" };
 import hoennSpecies from "./data/gen3-hoenn.json" with { type: "json" };
 import gen4Moves from "./data/gen4-moves.json" with { type: "json" };
 import gen4Updates from "./data/gen4-updates.json" with { type: "json" };
+import gen4Species from "./data/gen4-species.json" with { type: "json" };
 // Kanto's own Gen II evolutions and babies are part of the game for everyone (the Johto plan: enhancements to Kanto are fine before Johto).
 Object.assign(catalog.pokemon, enhancements.pokemon);
 Object.assign(catalog.abilities, enhancements.abilities);
@@ -49,6 +50,18 @@ for (const record of Object.values(catalog.pokemon)) {
   record.baseExperience = platinum.baseExperience;
   for (const name of platinum.abilities) catalog.abilities[abilityKey(name)] ??= { id: abilityKey(name), name };
 }
+// Gen 4's own species, and the new evolutions it gives older ones. Both are marked as Sinnoh's: loaded for
+// lookups, offered and evolved into only once a player has opened Sinnoh.
+const gen4Names = new Set(Object.values(gen4Species.pokemon).map((s) => s.name));
+const sinnoh = (e) => ({ ...e, region: "sinnoh" });
+for (const record of Object.values(catalog.pokemon)) {
+  const added = (gen4Updates.pokemon[record.id]?.evolutions || []).filter((e) => gen4Names.has(e.target)).map(sinnoh);
+  if (added.length) record.evolutions = [...added, ...(record.evolutions || [])];
+}
+for (const [id, record] of Object.entries(gen4Species.pokemon))
+  catalog.pokemon[id] = { ...record, evolutions: record.evolutions.map(sinnoh) };
+for (const record of Object.values(gen4Species.pokemon))
+  for (const name of record.abilities) catalog.abilities[abilityKey(name)] ??= { id: abilityKey(name), name };
 export { catalog };
 // How a species name reads on screen: "Nidoran-M" becomes "Nidoran♂" (or plain "Nidoran" next to a gender icon).
 export const speciesLabel = (name, plain = false) =>

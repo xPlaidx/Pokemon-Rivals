@@ -21,6 +21,7 @@ import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RE
 import { createMessageStore } from "./messages.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
 import { keepGen3Moves } from "../shared/gen4-migration.js";
+import { isDarkFor } from "../shared/dark-place.js";
 import { claimSpeciesResearch, claimAreaMastery } from "../shared/field-research.js";
 import { claimGift } from "../shared/gifts.js";
 import { assertGymAction } from "../shared/gym-actions.js";
@@ -1736,6 +1737,7 @@ app.post("/api/catch", (req, res) => {
     method: p.encounter.method,
     turns: Math.max(0, e.battle.turn - 1),
     caughtBefore: caughtSpeciesBefore(p, p.encounter.species),
+    dark: isDarkFor(p, p.encounter),
   });
   const chance = catchChance(p.encounter.species, wild, ballId, p.encounter.shiny, mult);
   const caught = randomInt(100000) / 100000 < chance;
@@ -1745,6 +1747,7 @@ app.post("/api/catch", (req, res) => {
     syncConditionFromBattle(p, e);
     const c = p.encounter;
     c.ball = ballId;
+    if (ballId === "healball") delete c.cond; // a Heal Ball catch is fully restored
     caughtPokemon = { ...details(c), hp: wild.hp, maxhp: wild.maxhp };
     awardExpeditionBonus(p, randomInt);
     rememberParticipant(e);

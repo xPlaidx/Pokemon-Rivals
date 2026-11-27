@@ -1,3 +1,4 @@
+import { regionOpen } from "./region-content.js";
 import { speciesData, evolutionLive } from "./game-data.js";
 import experience from "./data/experience.json" with { type: "json" };
 import { isDaytime, localHour } from "./time-of-day.js";
@@ -150,7 +151,7 @@ export function gainExperience(
     if (p) adjustFriendship(c, "levelUp");
     learnAtLevel(c);
     const evolution =
-      allowEvolution && levelUpEvolution(c, localHour(Date.now(), p?.tzOffset));
+      allowEvolution && levelUpEvolution(c, localHour(Date.now(), p?.tzOffset), p);
     if (evolution) evolvePokemon(p, c, evolution.target, evolutions, encounter);
   }
   if (c.level >= 100) c.xp = 0;
@@ -204,11 +205,13 @@ function battleStat(c, key) {
  * The evolution a level-up causes, if any: a level, a friendship of 220+ (any time, by day or by night) or Tyrogue's
  * Attack-versus-Defense rule. `hour` is the phone's clock hour (only day/night evolutions read it).
  */
-export function levelUpEvolution(c, hour = new Date().getHours()) {
+// An evolution that belongs to a region happens only for a player who has opened it.
+const evolutionOpen = (e, p) => !e.region || regionOpen(p, e.region);
+export function levelUpEvolution(c, hour = new Date().getHours(), p = null) {
   if (c.heldItem === "everstone") return undefined;
   const friendly = friendshipOf(c) >= FRIENDSHIP_EVOLUTION;
   return speciesData(c.species)?.evolutions.find((e) => {
-    if (!evolutionLive(e)) return false;
+    if (!evolutionLive(e) || !evolutionOpen(e, p)) return false;
     const level = c.level >= Number(e.parameter);
     switch (e.method) {
       case "level":
@@ -236,18 +239,33 @@ export function levelUpEvolution(c, hour = new Date().getHours()) {
         return level && battleStat(c, "atk") < battleStat(c, "def");
       case "level_atk_eq_def":
         return level && battleStat(c, "atk") === battleStat(c, "def");
+      // Gen 4. Moss Rock, Ice Rock and magnetic field evolutions wait for Sinnoh's places.
+      case "know_move":
+        return (c.moveIds || []).includes(e.parameter);
+      case "held_item_day":
+        return c.heldItem === e.parameter.replaceAll("_", "") && isDaytime(hour);
+      case "held_item_night":
+        return c.heldItem === e.parameter.replaceAll("_", "") && !isDaytime(hour);
+      case "level_male":
+        return level && c.gender === "M";
+      case "level_female":
+        return level && c.gender === "F";
+      case "party_species":
+        return (p?.teamIds || []).some((id) => id !== c.id && p.party.find((x) => x.id === id)?.species === e.parameter);
       default:
         return false;
     }
   });
 }
 
-export function evolutionFor(c, item) {
+export function evolutionFor(c, item, p = null) {
   if (c.heldItem === "everstone") return undefined;
   return speciesData(c.species)?.evolutions.find(
     (e) =>
-      evolutionLive(e) &&
+      evolutionLive(e) && evolutionOpen(e, p) &&
       ((e.method === "item" && e.parameter === item) ||
+        (e.method === "item_male" && e.parameter === item && c.gender === "M") ||
+        (e.method === "item_female" && e.parameter === item && c.gender === "F") ||
         (e.method === "trade" && item === "linking_cord") ||
         (e.method === "trade_item" &&
           item === "linking_cord" &&

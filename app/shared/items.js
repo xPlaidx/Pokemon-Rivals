@@ -25,6 +25,7 @@ import { regionOpen, itemAvailable, itemUsable } from "./region-content.js";
 import { STAT_KEYS } from "./individuals.js";
 import { SPECIAL_BALLS } from "./balls.js";
 import { adjustFriendship } from "./friendship.js";
+import gen4Items from "./data/gen4-items.json" with { type: "json" };
 import { ensureTimeline } from "./timeline.js";
 const STAT_NAMES = {
   hp: "HP",
@@ -34,6 +35,18 @@ const STAT_NAMES = {
   spd: "Sp. Def",
   spe: "Speed",
 };
+// Gen 4 items (hidden and unobtainable until Sinnoh opens; see region-content.js).
+const gen4ItemEntry = (e) => [
+  e.id,
+  {
+    name: e.name,
+    kind: e.group === "stone" ? "growth" : e.group === "ball" ? "ball" : "held",
+    weight: 0,
+    text: e.text,
+    ...(e.consumable ? { consumable: true } : {}),
+    ...(e.valuable ? { valuable: true } : {}),
+  },
+];
 const evolutionItems = {
   fire_stone: "Fire Stone",
   water_stone: "Water Stone",
@@ -44,6 +57,7 @@ const evolutionItems = {
   linking_cord: "Linking Cord",
 };
 export const ITEMS = {
+  ...Object.fromEntries(gen4Items.items.map(gen4ItemEntry)),
   ...Object.fromEntries(Object.entries(EV_BERRIES).map(([id, berry]) => [id, { name: berry.name, kind: "growth", weight: 0, text: `Reduces ${berry.label} by up to 10 EVs and raises friendship. Single use.` }])),
   evresetband: { name: "EV Reset Band", kind: "growth", weight: 0, text: "Resets one chosen stat’s EVs to zero. Other EVs, IVs, nature and level stay unchanged. Single use." },
   naturemint: { name: "Nature Mint", kind: "growth", weight: 0, text: "Changes a Pokémon’s Nature to the one you choose, which sets which stat grows faster and which slower. IVs, EVs and level stay unchanged. Single use." },
@@ -977,6 +991,28 @@ export const PROJECTS = [
     text: "HP Up, Protein, Iron, Calcium, Zinc and Carbos in the Poké Mart.",
   },
   // Johto's research (only listed once Johto is open; each needs that many Johto badges). 17,200 RP in all.
+  // Sinnoh research: hidden until Sinnoh opens.
+  {
+    id: "sstones",
+    region: "sinnoh",
+    name: "Sinnoh evolution research",
+    cost: 3200,
+    level: 40,
+    dex: 200,
+    icon: "shiny_stone",
+    text: "Sinnoh's evolution stones and items, and its incenses, in the Poké Mart.",
+  },
+  {
+    id: "sgear",
+    region: "sinnoh",
+    name: "Sinnoh battle gear",
+    cost: 4000,
+    level: 40,
+    dex: 220,
+    requires: "sstones",
+    icon: "lifeorb",
+    text: "Sinnoh's battle items, plates, power items and berries in the Poké Mart.",
+  },
   {
     id: "jstones",
     region: "johto",
@@ -1069,6 +1105,7 @@ export const projectsFor = (p) =>
 // Projects are shown in tracks, in the order they open.
 export const PROJECT_TRACKS = [
   {id:"hoenn",name:"Hoenn research",ids:HOENN_PROJECTS.map(g=>g.id)},
+  {id:"sinnoh",name:"Sinnoh research",ids:["sstones","sgear"]},
   {
     id: "supplies",
     name: "Supplies and balls",
@@ -1222,6 +1259,8 @@ export const PROJECT_BONUS = {
   jstones: { ultra: 3 },
   jitems: { ultra: 5, items: { rarecandy: 2 } },
   jgear: { ultra: 5, items: { rarecandy: 3 } },
+  sstones: { ultra: 5, items: { rarecandy: 2 } },
+  sgear: { ultra: 8, items: { rarecandy: 3 } },
   jlucky: { ultra: 8, master: 1, tickets: 2, items: { rarecandy: 5 } },
   daycare3: { egg: "uncommon", items: { rarecandy: 2 } },
 };
@@ -1460,7 +1499,7 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
     for (let i = 0; i < quantity; i++)
       gainExperience(p, c, experienceNeeded(c) - c.xp);
   } else {
-    const evolution = evolutionFor(c, item);
+    const evolution = evolutionFor(c, item, p);
     if (!evolution) throw Error("This Pokémon cannot evolve with that item.");
     normalizeGrowth(c);
     if (evolution.method === "trade_item") c.heldItem = null;

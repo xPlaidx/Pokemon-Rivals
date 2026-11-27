@@ -8,6 +8,7 @@ import { catalog, speciesData } from "./game-data.js";
 import { randomTraits, STAT_KEYS } from "./individuals.js";
 import { regionChampion } from "./region-content.js";
 import { friendBattleSet, FRIEND_BATTLE_LEVEL } from "./friend-battle.js";
+import { GEN4_IDS } from "./gen4-species.js";
 import { trainerAiFlags } from "./trainer-ai.js";
 import { recordItemUse } from "./item-usage.js";
 import { STACK_MAX } from "./stack.js";
@@ -89,6 +90,7 @@ const bst = (s) => Object.values(s.baseStats).reduce((a, b) => a + b, 0);
 let pool;
 function speciesPool() {
   pool ??= Object.values(catalog.pokemon)
+    .filter((s) => !GEN4_IDS.has(s.id))
     .filter((s) => s.baseStats && (s.levelUp || []).length >= 4 && !NO_TOWER.has(s.id) && !(s.evolutions || []).length)
     .map((s) => ({ name: s.name, id: s.id, total: bst(s) }));
   return pool;
