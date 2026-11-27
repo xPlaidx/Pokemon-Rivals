@@ -1,4 +1,5 @@
 // Assets are bundled locally, including when copied into the Capacitor shell.
+import gen4 from "./gen4-sprites.json" with { type: "json" };
 export function spriteId(species) {
   return species
     .toLowerCase()
@@ -6,11 +7,27 @@ export function spriteId(species) {
     .replace(/♂/g, "m")
     .replace(/[^a-z0-9]/g, "");
 }
-export function spriteVariant({ back = false, shiny = false } = {}) {
-  return `gen3${back ? "-back" : ""}${shiny ? "-shiny" : ""}`;
+// Two art sets. Battles follow the region (Gen 1-3 style so far); elsewhere the player chooses in Settings.
+// Whatever is asked for, a Pokémon without art in that set is shown with the set that has it.
+const GEN4 = new Set(gen4.ids),
+  ONLY_GEN4 = new Set(gen4.only);
+export function preferredSpriteStyle() {
+  try {
+    return JSON.parse(localStorage.getItem("rivals.game-preferences.v1"))?.spriteStyle === "gen4" ? "gen4" : "gen3";
+  } catch {
+    return "gen3";
+  }
+}
+export function spriteStyleFor(species, style = "gen3") {
+  const id = spriteId(species);
+  if (ONLY_GEN4.has(id)) return "gen4";
+  return style === "gen4" && GEN4.has(id) ? "gen4" : "gen3";
+}
+export function spriteVariant({ back = false, shiny = false, style = "gen3" } = {}) {
+  return `${style}${back ? "-back" : ""}${shiny ? "-shiny" : ""}`;
 }
 export function spriteKey(species, options = {}) {
-  return `${spriteVariant(options)}/${spriteId(species)}`;
+  return `${spriteVariant({ ...options, style: spriteStyleFor(species, options.style) })}/${spriteId(species)}`;
 }
 export function spriteUrl(species, options = {}) {
   return `${import.meta.env.BASE_URL}sprites/${spriteKey(species, options)}.png`;

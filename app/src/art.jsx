@@ -1,12 +1,27 @@
 import { useAvatar, avatarPortrait } from "./avatar";
-import React from "react";
-import { spriteUrl, spriteId } from "./sprites";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { spriteUrl, spriteId, preferredSpriteStyle, spriteStyleFor } from "./sprites";
 import bounds from "./sprite-bounds.json";
+
+// Battle screens sit inside <RegionSprites>: their Pokémon follow the region's art (Gen 1-3 style until Sinnoh).
+const ForcedStyle = createContext(null);
+export const RegionSprites = ({ style = "gen3", children }) => <ForcedStyle.Provider value={style}>{children}</ForcedStyle.Provider>;
+export function useSpriteStyle() {
+  const forced = useContext(ForcedStyle);
+  const [preferred, setPreferred] = useState(preferredSpriteStyle);
+  useEffect(() => {
+    const update = () => setPreferred(preferredSpriteStyle());
+    window.addEventListener("rivals:preferences", update);
+    return () => window.removeEventListener("rivals:preferences", update);
+  }, []);
+  return forced || preferred;
+}
 
 // A Pokémon fitted into a small tile: its visible art is centred and sized to fit with an even margin
 // (pad, in tile pixels), so big and small Pokémon both stay clear of the edges.
 export function FitSprite({ species = "Bulbasaur", size = 64, pad = 8, shiny = false }) {
-  const bb = bounds[`${shiny ? "s" : "n"}:${spriteId(species)}`] || [16, 16, 80, 80];
+  const style = spriteStyleFor(species, useSpriteStyle());
+  const bb = bounds[`${style === "gen4" ? "4" : ""}${shiny ? "s" : "n"}:${spriteId(species)}`] || [16, 16, 80, 80];
   const w = bb[2] - bb[0],
     h = bb[3] - bb[1],
     cx = (bb[0] + bb[2]) / 2,
@@ -22,7 +37,7 @@ export function FitSprite({ species = "Bulbasaur", size = 64, pad = 8, shiny = f
       role="img"
       aria-label={`${shiny ? "Shiny " : ""}${species}`}
     >
-      <image href={spriteUrl(species, { shiny })} width="96" height="96" />
+      <image href={spriteUrl(species, { shiny, style })} width="96" height="96" />
     </svg>
   );
 }
@@ -32,17 +47,19 @@ export function Sprite({
   back = false,
   shiny = false,
 }) {
+  const style = spriteStyleFor(species, useSpriteStyle());
   return (
     <svg
       className="sprite"
       width={size}
       height={size}
-      viewBox="16 16 64 64"
+      // Gen 4 pictures use an 80 px frame, Gen 3 a 64 px one.
+      viewBox={style === "gen4" ? "8 8 80 80" : "16 16 64 64"}
       role="img"
       aria-label={`${shiny ? "Shiny " : ""}${species}${back ? " back view" : ""}`}
     >
       <image
-        href={spriteUrl(species, { back, shiny })}
+        href={spriteUrl(species, { back, shiny, style })}
         width="96"
         height="96"
       />

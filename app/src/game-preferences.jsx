@@ -24,6 +24,8 @@ const DEFAULTS = {
   maxVolume: 100,
   battleBorder: "cartridge",
   battleBorderColor: "#3a7a5a",
+  // Pokémon art outside battle: "gen3" (Gen 1-3) or "gen4". Battles follow the region.
+  spriteStyle: "gen3",
 };
 // 0 to 1: the loudest the game plays (battle sounds, music, cries and interface sounds).
 export const masterVolume = () => {
@@ -329,6 +331,19 @@ export function BattleBorderOptions() {
           />,
         ])}
       />
+    </section>
+  );
+}
+
+export function SpriteStyleCard() {
+  const [prefs, set] = useGamePreferences();
+  return (
+    <section className="panel sprite-style-card">
+      <AppSelect label="Pokémon sprites" value={prefs.spriteStyle} onChange={(e) => set({ spriteStyle: e.target.value })}>
+        <option value="gen3">Gen 1–3</option>
+        <option value="gen4">Gen 4</option>
+      </AppSelect>
+      <p className="small muted">Used everywhere outside battle. Battles follow the region they are in.</p>
     </section>
   );
 }

@@ -48,6 +48,7 @@ import GiftOrRewardPopup from "./ThanksgivingGift";
 import ShinyChain from "./ShinyChain";
 import {
   BattleSpeedSettings,
+  SpriteStyleCard,
   BattleTextSettings,
   BattleBorderOptions,
   applyBattleBorder,
@@ -139,7 +140,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import MoveCardContent from "./MoveCardContent";
 import FavoriteMark from "./FavoriteMark";
-import { Landscape, Sprite, FitSprite, Icon, TrainerPortrait, TrainerPic, BadgeIcon, ShinyMark, ChainMark } from "./art";
+import { Landscape, Sprite, FitSprite, Icon, TrainerPortrait, TrainerPic, BadgeIcon, ShinyMark, ChainMark, RegionSprites } from "./art";
 import "./style.css";
 import "./modern.css";
 import "./atlas.css";
@@ -3626,7 +3627,7 @@ function App() {
                 />
               )}
               {page === "battle" && (
-                <>
+                <RegionSprites>
                   <SectionHeading
                     title={
                       friendBattle || battle?.kind === "simulated-friend"
@@ -4109,7 +4110,7 @@ function App() {
                   <p className="asset-note">
                     Gen III sprites · Gen III mechanics
                   </p>
-                </>
+                </RegionSprites>
               )}
               {page === "friends" && (
                 <>
@@ -4737,6 +4738,7 @@ function App() {
                       />
                     </div>
                   </section>
+                  <SpriteStyleCard />
                   <AppIconOptions
                     value={appIcon}
                     onChange={(id) => run(() => setAppIcon(id))}
@@ -5130,6 +5132,7 @@ function App() {
         />
       )}
       {catchSummary && !evolutionFirst && (
+        <RegionSprites>
         <CatchSummary
           pokemon={catchSummary.pokemon}
           message={catchSummary.message}
@@ -5155,6 +5158,7 @@ function App() {
             }
           }}
         />
+        </RegionSprites>
       )}
       {centerOpen && (
         <div className="modal-backdrop" onClick={() => !busy && setCenterOpen(false)}>

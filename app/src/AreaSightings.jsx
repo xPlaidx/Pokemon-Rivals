@@ -4,11 +4,13 @@ import React from "react";
 import { areaEncounterCounts } from "../shared/area-encounters.js";
 import { catalog, speciesData, speciesLabel } from "../shared/game-data.js";
 import { spriteUrl } from "./sprites";
+import { useSpriteStyle } from "./art";
 import { Icon, ShinyMark } from "./art";
 import { chainCountFor } from "../shared/trainer-actions.js";
 // A Hunt button beside each Pokémon you can find here: it makes that Pokémon your shiny target, turns on Hunt
 // mode. You can hunt species you own.
 export default function AreaSightings({ player: p, area, onSelect, onHunt, method, methods = [], huntBusy }) {
+  const style = useSpriteStyle();
   const tables = availableTables(area, p);
   const counts = areaEncounterCounts(p, area.id),
     seen = new Set(p.pokedex?.seen),
@@ -62,7 +64,7 @@ export default function AreaSightings({ player: p, area, onSelect, onHunt, metho
             >
               <img
                 className={known ? "" : "pokemon-silhouette"}
-                src={spriteUrl(s.name)}
+                src={spriteUrl(s.name, { style })}
                 alt=""
                 width="56"
                 height="56"

@@ -5,9 +5,9 @@ import { eggStatus, eggSpeedFor, incubatorSlots, shinySlotIndex } from "../share
 import { areaFor } from "../shared/expeditions.js";
 import { speciesLabel } from "../shared/game-data.js";
 import { experienceProgress } from "../shared/pokemon-growth.js";
-import { spriteKey } from "./sprites.js";
+import { spriteKey, preferredSpriteStyle } from "./sprites.js";
 
-const sprite = (c) => `sprites/${spriteKey(c.species, { shiny: !!c.shiny })}.png`;
+const sprite = (c) => `sprites/${spriteKey(c.species, { shiny: !!c.shiny, style: preferredSpriteStyle() })}.png`;
 export const eggImage = (egg) =>
   egg.special
     ? "art/special-eggs/tall-egg.png"

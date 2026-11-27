@@ -1,0 +1,24 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { spriteKey, spriteStyleFor } from "../src/sprites.js";
+import gen4 from "../src/gen4-sprites.json" with { type: "json" };
+import { catalog } from "../shared/game-data.js";
+
+const file = (key) => new URL(`../public/sprites/${key}.png`, import.meta.url);
+
+test("the chosen art set is used where it exists, and what we have otherwise", () => {
+  assert.equal(spriteStyleFor("Pikachu"), "gen3");
+  assert.equal(spriteStyleFor("Pikachu", "gen4"), "gen4");
+  assert.equal(spriteStyleFor("Turtwig", "gen3"), "gen4"); // no Gen 3 art exists
+  assert.equal(spriteStyleFor("Castform-Sunny", "gen4"), "gen3"); // no Gen 4 file for this form
+  assert.equal(spriteKey("Pikachu", { back: true, shiny: true }), "gen3-back-shiny/pikachu"); // battles default to the region's art
+  assert.equal(spriteKey("Mime Jr.", { shiny: true }), "gen4-shiny/mimejr");
+});
+
+test("every Gen 4 picture and new cry is there", () => {
+  assert.equal(gen4.ids.length, 493);
+  for (const id of gen4.ids) for (const set of ["gen4", "gen4-back", "gen4-shiny", "gen4-back-shiny"]) assert.ok(existsSync(file(`${set}/${id}`)), `${set}/${id}`);
+  for (const id of gen4.only) assert.ok(existsSync(new URL(`../public/emerald/audio/cries/${id}.wav`, import.meta.url)), id);
+  for (const record of Object.values(catalog.pokemon)) assert.ok(existsSync(file(spriteKey(record.name, { style: "gen4" }))), record.name);
+});
