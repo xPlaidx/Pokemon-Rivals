@@ -1237,10 +1237,6 @@
         "badges": 1,
         "note": "Platinum's journey order; story events are a Rivals abstraction."
       },
-      "sinnoh-fuego-ironworks": {
-        "badges": 1,
-        "note": "Platinum's journey order; story events are a Rivals abstraction."
-      },
       "sinnoh-eterna-city": {
         "badges": 1,
         "note": "Platinum's journey order; story events are a Rivals abstraction."
@@ -1357,6 +1353,10 @@
         "badges": 5,
         "note": "Platinum's journey order; story events are a Rivals abstraction."
       },
+      "sinnoh-fuego-ironworks": {
+        "badges": 5,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
       "sinnoh-route-218": {
         "badges": 5,
         "note": "Platinum's journey order; story events are a Rivals abstraction."
@@ -1401,16 +1401,20 @@
         "badges": 6,
         "note": "Platinum's journey order; story events are a Rivals abstraction."
       },
-      "sinnoh-lake-acuity": {
-        "badges": 6,
-        "note": "Platinum's journey order; story events are a Rivals abstraction."
-      },
       "sinnoh-snowpoint-city": {
         "badges": 6,
         "note": "Platinum's journey order; story events are a Rivals abstraction."
       },
       "snowpoint-gym": {
         "badges": 6,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-lake-acuity": {
+        "badges": 7,
+        "note": "Platinum's journey order; story events are a Rivals abstraction."
+      },
+      "sinnoh-coronet-summit": {
+        "badges": 7,
         "note": "Platinum's journey order; story events are a Rivals abstraction."
       },
       "sinnoh-spear-pillar": {

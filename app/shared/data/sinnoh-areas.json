@@ -4375,349 +4375,11 @@
    "battleBg": "forest"
   },
   {
-   "id": "sinnoh-fuego-ironworks",
-   "name": "Fuego Ironworks",
-   "kind": "Landmark",
-   "region": "sinnoh",
-   "order": 18,
-   "badges": 1,
-   "art": "forest",
-   "tables": [
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_FUEGO_IRONWORKS_OUTSIDE",
-     "method": "land",
-     "encounterRate": 30,
-     "time": "morning+day",
-     "slots": [
-      {
-       "species": "Magmar",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 20
-      },
-      {
-       "species": "Magnemite",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 20
-      },
-      {
-       "species": "Magmar",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 10
-      },
-      {
-       "species": "Floatzel",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 10
-      },
-      {
-       "species": "Floatzel",
-       "minLevel": 30,
-       "maxLevel": 30,
-       "weight": 10
-      },
-      {
-       "species": "Gastrodon",
-       "minLevel": 30,
-       "maxLevel": 30,
-       "weight": 10
-      },
-      {
-       "species": "Magnemite",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 5
-      },
-      {
-       "species": "Magnemite",
-       "minLevel": 30,
-       "maxLevel": 30,
-       "weight": 5
-      },
-      {
-       "species": "Floatzel",
-       "minLevel": 31,
-       "maxLevel": 31,
-       "weight": 4
-      },
-      {
-       "species": "Gastrodon",
-       "minLevel": 31,
-       "maxLevel": 31,
-       "weight": 4
-      },
-      {
-       "species": "Floatzel",
-       "minLevel": 31,
-       "maxLevel": 31,
-       "weight": 1
-      },
-      {
-       "species": "Gastrodon",
-       "minLevel": 31,
-       "maxLevel": 31,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_FUEGO_IRONWORKS_OUTSIDE",
-     "method": "land",
-     "encounterRate": 30,
-     "time": "night",
-     "slots": [
-      {
-       "species": "Magmar",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 20
-      },
-      {
-       "species": "Magnemite",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 20
-      },
-      {
-       "species": "Gastrodon",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 10
-      },
-      {
-       "species": "Floatzel",
-       "minLevel": 29,
-       "maxLevel": 29,
-       "weight": 10
-      },
-      {
-       "species": "Floatzel",
-       "minLevel": 30,
-       "maxLevel": 30,
-       "weight": 10
-      },
-      {
-       "species": "Gastrodon",
-       "minLevel": 30,
-       "maxLevel": 30,
-       "weight": 10
-      },
-      {
-       "species": "Magnemite",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 5
-      },
-      {
-       "species": "Magnemite",
-       "minLevel": 30,
-       "maxLevel": 30,
-       "weight": 5
-      },
-      {
-       "species": "Floatzel",
-       "minLevel": 31,
-       "maxLevel": 31,
-       "weight": 4
-      },
-      {
-       "species": "Gastrodon",
-       "minLevel": 31,
-       "maxLevel": 31,
-       "weight": 4
-      },
-      {
-       "species": "Floatzel",
-       "minLevel": 31,
-       "maxLevel": 31,
-       "weight": 1
-      },
-      {
-       "species": "Gastrodon",
-       "minLevel": 31,
-       "maxLevel": 31,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_FUEGO_IRONWORKS_OUTSIDE",
-     "method": "surf",
-     "encounterRate": 10,
-     "slots": [
-      {
-       "species": "Tentacool",
-       "minLevel": 20,
-       "maxLevel": 30,
-       "weight": 60
-      },
-      {
-       "species": "Shellos",
-       "minLevel": 20,
-       "maxLevel": 30,
-       "weight": 30
-      },
-      {
-       "species": "Tentacruel",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 5
-      },
-      {
-       "species": "Tentacruel",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 4
-      },
-      {
-       "species": "Gastrodon",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_FUEGO_IRONWORKS_OUTSIDE",
-     "method": "old-rod",
-     "encounterRate": 25,
-     "slots": [
-      {
-       "species": "Magikarp",
-       "minLevel": 4,
-       "maxLevel": 6,
-       "weight": 60
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 3,
-       "maxLevel": 7,
-       "weight": 30
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 10,
-       "weight": 5
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 10,
-       "weight": 4
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 15,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_FUEGO_IRONWORKS_OUTSIDE",
-     "method": "good-rod",
-     "encounterRate": 50,
-     "slots": [
-      {
-       "species": "Magikarp",
-       "minLevel": 15,
-       "maxLevel": 20,
-       "weight": 40
-      },
-      {
-       "species": "Finneon",
-       "minLevel": 15,
-       "maxLevel": 20,
-       "weight": 40
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 10,
-       "maxLevel": 25,
-       "weight": 15
-      },
-      {
-       "species": "Finneon",
-       "minLevel": 10,
-       "maxLevel": 25,
-       "weight": 4
-      },
-      {
-       "species": "Finneon",
-       "minLevel": 10,
-       "maxLevel": 25,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_FUEGO_IRONWORKS_OUTSIDE",
-     "method": "super-rod",
-     "encounterRate": 75,
-     "slots": [
-      {
-       "species": "Gyarados",
-       "minLevel": 30,
-       "maxLevel": 55,
-       "weight": 40
-      },
-      {
-       "species": "Lumineon",
-       "minLevel": 30,
-       "maxLevel": 40,
-       "weight": 40
-      },
-      {
-       "species": "Shellder",
-       "minLevel": 20,
-       "maxLevel": 50,
-       "weight": 15
-      },
-      {
-       "species": "Lumineon",
-       "minLevel": 40,
-       "maxLevel": 55,
-       "weight": 4
-      },
-      {
-       "species": "Lumineon",
-       "minLevel": 40,
-       "maxLevel": 55,
-       "weight": 1
-      }
-     ]
-    }
-   ],
-   "methods": [
-    "land",
-    "surf",
-    "old-rod",
-    "good-rod",
-    "super-rod"
-   ],
-   "defaultMethod": "land",
-   "minLevel": 3,
-   "maxLevel": 55,
-   "requiredBadges": [],
-   "requiresChampion": false,
-   "battleBg": "indoors-2"
-  },
-  {
    "id": "sinnoh-eterna-city",
    "name": "Eterna City",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 19,
+   "order": 18,
    "badges": 1,
    "art": "city",
    "tables": [
@@ -4892,7 +4554,7 @@
    "name": "Eterna Gym",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 20,
+   "order": 19,
    "badges": 1,
    "art": "city",
    "tables": [],
@@ -4909,7 +4571,7 @@
    "name": "Old Chateau",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 21,
+   "order": 20,
    "badges": 2,
    "art": "cave",
    "tables": [
@@ -6441,7 +6103,7 @@
    "name": "Route 206",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 22,
+   "order": 21,
    "badges": 2,
    "art": "forest",
    "tables": [
@@ -6704,7 +6366,7 @@
    "name": "Wayward Cave",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 23,
+   "order": 22,
    "badges": 2,
    "art": "cave",
    "tables": [
@@ -6884,7 +6546,7 @@
    "name": "Route 207",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 24,
+   "order": 23,
    "badges": 2,
    "art": "forest",
    "tables": [
@@ -7147,12 +6809,407 @@
    "name": "Mt. Coronet",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 25,
+   "order": 24,
    "badges": 2,
    "art": "cave",
    "tables": [
     {
      "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_1F_SOUTH",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "morning",
+     "slots": [
+      {
+       "species": "Bronzor",
+       "minLevel": 18,
+       "maxLevel": 18,
+       "weight": 20
+      },
+      {
+       "species": "Geodude",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 20
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 18,
+       "maxLevel": 18,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 17,
+       "maxLevel": 17,
+       "weight": 10
+      },
+      {
+       "species": "Machop",
+       "minLevel": 20,
+       "maxLevel": 20,
+       "weight": 10
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 20,
+       "maxLevel": 20,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 17,
+       "maxLevel": 17,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 18,
+       "maxLevel": 18,
+       "weight": 5
+      },
+      {
+       "species": "Zubat",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 4
+      },
+      {
+       "species": "Zubat",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_1F_SOUTH",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "day",
+     "slots": [
+      {
+       "species": "Bronzor",
+       "minLevel": 18,
+       "maxLevel": 18,
+       "weight": 20
+      },
+      {
+       "species": "Geodude",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 20
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 18,
+       "maxLevel": 18,
+       "weight": 10
+      },
+      {
+       "species": "Geodude",
+       "minLevel": 17,
+       "maxLevel": 17,
+       "weight": 10
+      },
+      {
+       "species": "Machop",
+       "minLevel": 20,
+       "maxLevel": 20,
+       "weight": 10
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 20,
+       "maxLevel": 20,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 17,
+       "maxLevel": 17,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 18,
+       "maxLevel": 18,
+       "weight": 5
+      },
+      {
+       "species": "Zubat",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 4
+      },
+      {
+       "species": "Zubat",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_1F_SOUTH",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "night",
+     "slots": [
+      {
+       "species": "Bronzor",
+       "minLevel": 18,
+       "maxLevel": 18,
+       "weight": 20
+      },
+      {
+       "species": "Geodude",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 20
+      },
+      {
+       "species": "Zubat",
+       "minLevel": 18,
+       "maxLevel": 18,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 17,
+       "maxLevel": 17,
+       "weight": 10
+      },
+      {
+       "species": "Machop",
+       "minLevel": 20,
+       "maxLevel": 20,
+       "weight": 10
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 20,
+       "maxLevel": 20,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 17,
+       "maxLevel": 17,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 18,
+       "maxLevel": 18,
+       "weight": 5
+      },
+      {
+       "species": "Zubat",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 4
+      },
+      {
+       "species": "Zubat",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 19,
+       "maxLevel": 19,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_1F_SOUTH",
+     "method": "surf",
+     "encounterRate": 10,
+     "slots": [
+      {
+       "species": "Zubat",
+       "minLevel": 20,
+       "maxLevel": 30,
+       "weight": 60
+      },
+      {
+       "species": "Zubat",
+       "minLevel": 20,
+       "maxLevel": 30,
+       "weight": 30
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_1F_SOUTH",
+     "method": "old-rod",
+     "encounterRate": 25,
+     "slots": [
+      {
+       "species": "Magikarp",
+       "minLevel": 4,
+       "maxLevel": 6,
+       "weight": 60
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 3,
+       "maxLevel": 7,
+       "weight": 30
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 10,
+       "weight": 5
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 10,
+       "weight": 4
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 15,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_1F_SOUTH",
+     "method": "good-rod",
+     "encounterRate": 50,
+     "slots": [
+      {
+       "species": "Magikarp",
+       "minLevel": 15,
+       "maxLevel": 20,
+       "weight": 40
+      },
+      {
+       "species": "Barboach",
+       "minLevel": 15,
+       "maxLevel": 20,
+       "weight": 40
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 10,
+       "maxLevel": 25,
+       "weight": 15
+      },
+      {
+       "species": "Barboach",
+       "minLevel": 10,
+       "maxLevel": 25,
+       "weight": 4
+      },
+      {
+       "species": "Barboach",
+       "minLevel": 10,
+       "maxLevel": 25,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_1F_SOUTH",
+     "method": "super-rod",
+     "encounterRate": 75,
+     "slots": [
+      {
+       "species": "Gyarados",
+       "minLevel": 30,
+       "maxLevel": 55,
+       "weight": 40
+      },
+      {
+       "species": "Whiscash",
+       "minLevel": 30,
+       "maxLevel": 40,
+       "weight": 40
+      },
+      {
+       "species": "Gyarados",
+       "minLevel": 20,
+       "maxLevel": 55,
+       "weight": 15
+      },
+      {
+       "species": "Whiscash",
+       "minLevel": 40,
+       "maxLevel": 55,
+       "weight": 4
+      },
+      {
+       "species": "Whiscash",
+       "minLevel": 40,
+       "maxLevel": 55,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
      "map": "MAP_SINNOH_MT_CORONET_1F_NORTH_ROOM_1",
      "method": "land",
      "encounterRate": 10,
@@ -7390,3216 +7447,6 @@
        "species": "Chingling",
        "minLevel": 15,
        "maxLevel": 15,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_1F_NORTH_ROOM_2",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "morning",
-     "slots": [
-      {
-       "species": "Bronzor",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 20
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 32,
-       "maxLevel": 32,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 35,
-       "maxLevel": 35,
-       "weight": 10
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 35,
-       "maxLevel": 35,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 32,
-       "maxLevel": 32,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_1F_NORTH_ROOM_2",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "day",
-     "slots": [
-      {
-       "species": "Bronzor",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 20
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 10
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 32,
-       "maxLevel": 32,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 35,
-       "maxLevel": 35,
-       "weight": 10
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 35,
-       "maxLevel": 35,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 32,
-       "maxLevel": 32,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_1F_NORTH_ROOM_2",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "night",
-     "slots": [
-      {
-       "species": "Bronzor",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 20
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 32,
-       "maxLevel": 32,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 35,
-       "maxLevel": 35,
-       "weight": 10
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 35,
-       "maxLevel": 35,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 32,
-       "maxLevel": 32,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_1F_SOUTH",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "morning",
-     "slots": [
-      {
-       "species": "Bronzor",
-       "minLevel": 18,
-       "maxLevel": 18,
-       "weight": 20
-      },
-      {
-       "species": "Geodude",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 20
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 18,
-       "maxLevel": 18,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 17,
-       "maxLevel": 17,
-       "weight": 10
-      },
-      {
-       "species": "Machop",
-       "minLevel": 20,
-       "maxLevel": 20,
-       "weight": 10
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 20,
-       "maxLevel": 20,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 17,
-       "maxLevel": 17,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 18,
-       "maxLevel": 18,
-       "weight": 5
-      },
-      {
-       "species": "Zubat",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 4
-      },
-      {
-       "species": "Zubat",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_1F_SOUTH",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "day",
-     "slots": [
-      {
-       "species": "Bronzor",
-       "minLevel": 18,
-       "maxLevel": 18,
-       "weight": 20
-      },
-      {
-       "species": "Geodude",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 20
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 18,
-       "maxLevel": 18,
-       "weight": 10
-      },
-      {
-       "species": "Geodude",
-       "minLevel": 17,
-       "maxLevel": 17,
-       "weight": 10
-      },
-      {
-       "species": "Machop",
-       "minLevel": 20,
-       "maxLevel": 20,
-       "weight": 10
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 20,
-       "maxLevel": 20,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 17,
-       "maxLevel": 17,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 18,
-       "maxLevel": 18,
-       "weight": 5
-      },
-      {
-       "species": "Zubat",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 4
-      },
-      {
-       "species": "Zubat",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_1F_SOUTH",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "night",
-     "slots": [
-      {
-       "species": "Bronzor",
-       "minLevel": 18,
-       "maxLevel": 18,
-       "weight": 20
-      },
-      {
-       "species": "Geodude",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 20
-      },
-      {
-       "species": "Zubat",
-       "minLevel": 18,
-       "maxLevel": 18,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 17,
-       "maxLevel": 17,
-       "weight": 10
-      },
-      {
-       "species": "Machop",
-       "minLevel": 20,
-       "maxLevel": 20,
-       "weight": 10
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 20,
-       "maxLevel": 20,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 17,
-       "maxLevel": 17,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 18,
-       "maxLevel": 18,
-       "weight": 5
-      },
-      {
-       "species": "Zubat",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 4
-      },
-      {
-       "species": "Zubat",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 19,
-       "maxLevel": 19,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_1F_SOUTH",
-     "method": "surf",
-     "encounterRate": 10,
-     "slots": [
-      {
-       "species": "Zubat",
-       "minLevel": 20,
-       "maxLevel": 30,
-       "weight": 60
-      },
-      {
-       "species": "Zubat",
-       "minLevel": 20,
-       "maxLevel": 30,
-       "weight": 30
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_1F_SOUTH",
-     "method": "old-rod",
-     "encounterRate": 25,
-     "slots": [
-      {
-       "species": "Magikarp",
-       "minLevel": 4,
-       "maxLevel": 6,
-       "weight": 60
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 3,
-       "maxLevel": 7,
-       "weight": 30
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 10,
-       "weight": 5
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 10,
-       "weight": 4
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 15,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_1F_SOUTH",
-     "method": "good-rod",
-     "encounterRate": 50,
-     "slots": [
-      {
-       "species": "Magikarp",
-       "minLevel": 15,
-       "maxLevel": 20,
-       "weight": 40
-      },
-      {
-       "species": "Barboach",
-       "minLevel": 15,
-       "maxLevel": 20,
-       "weight": 40
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 10,
-       "maxLevel": 25,
-       "weight": 15
-      },
-      {
-       "species": "Barboach",
-       "minLevel": 10,
-       "maxLevel": 25,
-       "weight": 4
-      },
-      {
-       "species": "Barboach",
-       "minLevel": 10,
-       "maxLevel": 25,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_1F_SOUTH",
-     "method": "super-rod",
-     "encounterRate": 75,
-     "slots": [
-      {
-       "species": "Gyarados",
-       "minLevel": 30,
-       "maxLevel": 55,
-       "weight": 40
-      },
-      {
-       "species": "Whiscash",
-       "minLevel": 30,
-       "maxLevel": 40,
-       "weight": 40
-      },
-      {
-       "species": "Gyarados",
-       "minLevel": 20,
-       "maxLevel": 55,
-       "weight": 15
-      },
-      {
-       "species": "Whiscash",
-       "minLevel": 40,
-       "maxLevel": 55,
-       "weight": 4
-      },
-      {
-       "species": "Whiscash",
-       "minLevel": 40,
-       "maxLevel": 55,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_1F_TUNNEL_ROOM",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "morning",
-     "slots": [
-      {
-       "species": "Graveler",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_1F_TUNNEL_ROOM",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "day",
-     "slots": [
-      {
-       "species": "Graveler",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_1F_TUNNEL_ROOM",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "night",
-     "slots": [
-      {
-       "species": "Graveler",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_2F",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "morning",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_2F",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "day",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_2F",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "night",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_3F",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "morning",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_3F",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "day",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_3F",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "night",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_4F_ROOM_3",
-     "method": "land",
-     "encounterRate": 15,
-     "time": "morning",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_4F_ROOM_3",
-     "method": "land",
-     "encounterRate": 15,
-     "time": "day",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_4F_ROOM_3",
-     "method": "land",
-     "encounterRate": 15,
-     "time": "night",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_4F_ROOMS_1_AND_2",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "morning",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_4F_ROOMS_1_AND_2",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "day",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_4F_ROOMS_1_AND_2",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "night",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_4F_ROOMS_1_AND_2",
-     "method": "surf",
-     "encounterRate": 10,
-     "slots": [
-      {
-       "species": "Zubat",
-       "minLevel": 20,
-       "maxLevel": 30,
-       "weight": 60
-      },
-      {
-       "species": "Zubat",
-       "minLevel": 20,
-       "maxLevel": 30,
-       "weight": 30
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_4F_ROOMS_1_AND_2",
-     "method": "old-rod",
-     "encounterRate": 25,
-     "slots": [
-      {
-       "species": "Magikarp",
-       "minLevel": 4,
-       "maxLevel": 6,
-       "weight": 60
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 3,
-       "maxLevel": 7,
-       "weight": 30
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 10,
-       "weight": 5
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 10,
-       "weight": 4
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 15,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_4F_ROOMS_1_AND_2",
-     "method": "good-rod",
-     "encounterRate": 50,
-     "slots": [
-      {
-       "species": "Magikarp",
-       "minLevel": 15,
-       "maxLevel": 20,
-       "weight": 40
-      },
-      {
-       "species": "Barboach",
-       "minLevel": 15,
-       "maxLevel": 20,
-       "weight": 40
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 10,
-       "maxLevel": 25,
-       "weight": 15
-      },
-      {
-       "species": "Barboach",
-       "minLevel": 10,
-       "maxLevel": 25,
-       "weight": 4
-      },
-      {
-       "species": "Barboach",
-       "minLevel": 10,
-       "maxLevel": 25,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_4F_ROOMS_1_AND_2",
-     "method": "super-rod",
-     "encounterRate": 75,
-     "slots": [
-      {
-       "species": "Gyarados",
-       "minLevel": 30,
-       "maxLevel": 55,
-       "weight": 40
-      },
-      {
-       "species": "Dratini",
-       "minLevel": 15,
-       "maxLevel": 25,
-       "weight": 40
-      },
-      {
-       "species": "Whiscash",
-       "minLevel": 20,
-       "maxLevel": 50,
-       "weight": 15
-      },
-      {
-       "species": "Dragonair",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 4
-      },
-      {
-       "species": "Dragonair",
-       "minLevel": 35,
-       "maxLevel": 55,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_5F",
-     "method": "land",
-     "encounterRate": 15,
-     "time": "morning",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_5F",
-     "method": "land",
-     "encounterRate": 15,
-     "time": "day",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_5F",
-     "method": "land",
-     "encounterRate": 15,
-     "time": "night",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_6F",
-     "method": "land",
-     "encounterRate": 15,
-     "time": "morning",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 41,
-       "maxLevel": 41,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_6F",
-     "method": "land",
-     "encounterRate": 15,
-     "time": "day",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 41,
-       "maxLevel": 41,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_6F",
-     "method": "land",
-     "encounterRate": 15,
-     "time": "night",
-     "slots": [
-      {
-       "species": "Bronzong",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 1
-      },
-      {
-       "species": "Chimecho",
-       "minLevel": 41,
-       "maxLevel": 41,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_B1F",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "morning",
-     "slots": [
-      {
-       "species": "Bronzor",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 20
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 32,
-       "maxLevel": 32,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 35,
-       "maxLevel": 35,
-       "weight": 10
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 35,
-       "maxLevel": 35,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 32,
-       "maxLevel": 32,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_B1F",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "day",
-     "slots": [
-      {
-       "species": "Bronzor",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 20
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 10
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 32,
-       "maxLevel": 32,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 35,
-       "maxLevel": 35,
-       "weight": 10
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 35,
-       "maxLevel": 35,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 32,
-       "maxLevel": 32,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_B1F",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "night",
-     "slots": [
-      {
-       "species": "Bronzor",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 20
-      },
-      {
-       "species": "Graveler",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 20
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 10
-      },
-      {
-       "species": "Clefairy",
-       "minLevel": 32,
-       "maxLevel": 32,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 35,
-       "maxLevel": 35,
-       "weight": 10
-      },
-      {
-       "species": "Meditite",
-       "minLevel": 35,
-       "maxLevel": 35,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 32,
-       "maxLevel": 32,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 33,
-       "maxLevel": 33,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 34,
-       "maxLevel": 34,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_B1F",
-     "method": "surf",
-     "encounterRate": 10,
-     "slots": [
-      {
-       "species": "Zubat",
-       "minLevel": 20,
-       "maxLevel": 30,
-       "weight": 60
-      },
-      {
-       "species": "Zubat",
-       "minLevel": 20,
-       "maxLevel": 30,
-       "weight": 30
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 5
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 4
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 20,
-       "maxLevel": 40,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_B1F",
-     "method": "old-rod",
-     "encounterRate": 25,
-     "slots": [
-      {
-       "species": "Magikarp",
-       "minLevel": 3,
-       "maxLevel": 6,
-       "weight": 60
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 4,
-       "maxLevel": 7,
-       "weight": 30
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 10,
-       "weight": 5
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 10,
-       "weight": 4
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 5,
-       "maxLevel": 15,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_B1F",
-     "method": "good-rod",
-     "encounterRate": 50,
-     "slots": [
-      {
-       "species": "Magikarp",
-       "minLevel": 15,
-       "maxLevel": 20,
-       "weight": 40
-      },
-      {
-       "species": "Barboach",
-       "minLevel": 15,
-       "maxLevel": 20,
-       "weight": 40
-      },
-      {
-       "species": "Magikarp",
-       "minLevel": 10,
-       "maxLevel": 25,
-       "weight": 15
-      },
-      {
-       "species": "Barboach",
-       "minLevel": 10,
-       "maxLevel": 25,
-       "weight": 4
-      },
-      {
-       "species": "Barboach",
-       "minLevel": 10,
-       "maxLevel": 25,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_B1F",
-     "method": "super-rod",
-     "encounterRate": 75,
-     "slots": [
-      {
-       "species": "Gyarados",
-       "minLevel": 30,
-       "maxLevel": 40,
-       "weight": 40
-      },
-      {
-       "species": "Whiscash",
-       "minLevel": 30,
-       "maxLevel": 40,
-       "weight": 40
-      },
-      {
-       "species": "Gyarados",
-       "minLevel": 40,
-       "maxLevel": 55,
-       "weight": 15
-      },
-      {
-       "species": "Whiscash",
-       "minLevel": 40,
-       "maxLevel": 55,
-       "weight": 4
-      },
-      {
-       "species": "Whiscash",
-       "minLevel": 40,
-       "maxLevel": 55,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_OUTSIDE_NORTH",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "morning+day",
-     "slots": [
-      {
-       "species": "Snover",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 20
-      },
-      {
-       "species": "Abomasnow",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 10
-      },
-      {
-       "species": "Abomasnow",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 5
-      },
-      {
-       "species": "Absol",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 4
-      },
-      {
-       "species": "Absol",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_OUTSIDE_NORTH",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "night",
-     "slots": [
-      {
-       "species": "Snover",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 20
-      },
-      {
-       "species": "Abomasnow",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 10
-      },
-      {
-       "species": "Noctowl",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 5
-      },
-      {
-       "species": "Absol",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 4
-      },
-      {
-       "species": "Absol",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_OUTSIDE_SOUTH",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "morning+day",
-     "slots": [
-      {
-       "species": "Snover",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 20
-      },
-      {
-       "species": "Abomasnow",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 10
-      },
-      {
-       "species": "Abomasnow",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 5
-      },
-      {
-       "species": "Absol",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 4
-      },
-      {
-       "species": "Absol",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 1
-      }
-     ]
-    },
-    {
-     "version": "platinum",
-     "map": "MAP_SINNOH_MT_CORONET_OUTSIDE_SOUTH",
-     "method": "land",
-     "encounterRate": 10,
-     "time": "night",
-     "slots": [
-      {
-       "species": "Snover",
-       "minLevel": 36,
-       "maxLevel": 36,
-       "weight": 20
-      },
-      {
-       "species": "Abomasnow",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 20
-      },
-      {
-       "species": "Golbat",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 10
-      },
-      {
-       "species": "Noctowl",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 10
-      },
-      {
-       "species": "Machoke",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 10
-      },
-      {
-       "species": "Medicham",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 10
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 37,
-       "maxLevel": 37,
-       "weight": 5
-      },
-      {
-       "species": "Nosepass",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 5
-      },
-      {
-       "species": "Absol",
-       "minLevel": 38,
-       "maxLevel": 38,
-       "weight": 4
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 39,
-       "maxLevel": 39,
-       "weight": 4
-      },
-      {
-       "species": "Absol",
-       "minLevel": 40,
-       "maxLevel": 40,
-       "weight": 1
-      },
-      {
-       "species": "Chingling",
-       "minLevel": 39,
-       "maxLevel": 39,
        "weight": 1
       }
      ]
@@ -10624,7 +7471,7 @@
    "name": "Route 208",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 26,
+   "order": 25,
    "badges": 2,
    "art": "forest",
    "tables": [
@@ -10962,7 +7809,7 @@
    "name": "Hearthome City",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 27,
+   "order": 26,
    "badges": 2,
    "art": "city",
    "tables": [],
@@ -10979,7 +7826,7 @@
    "name": "Hearthome Gym",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 28,
+   "order": 27,
    "badges": 2,
    "art": "city",
    "tables": [],
@@ -10996,7 +7843,7 @@
    "name": "Route 209",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 29,
+   "order": 28,
    "badges": 3,
    "art": "forest",
    "tables": [
@@ -12216,7 +9063,7 @@
    "name": "Solaceon Town",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 30,
+   "order": 29,
    "badges": 3,
    "art": "city",
    "tables": [],
@@ -12233,7 +9080,7 @@
    "name": "Solaceon Ruins",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 31,
+   "order": 30,
    "badges": 3,
    "art": "cave",
    "tables": [
@@ -13693,7 +10540,7 @@
    "name": "Route 210",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 32,
+   "order": 31,
    "badges": 3,
    "art": "forest",
    "tables": [
@@ -14355,7 +11202,7 @@
    "name": "Route 215",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 33,
+   "order": 32,
    "badges": 3,
    "art": "forest",
    "tables": [
@@ -14618,7 +11465,7 @@
    "name": "Veilstone City",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 34,
+   "order": 33,
    "badges": 3,
    "art": "city",
    "tables": [],
@@ -14635,7 +11482,7 @@
    "name": "Veilstone Gym",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 35,
+   "order": 34,
    "badges": 3,
    "art": "city",
    "tables": [],
@@ -14652,7 +11499,7 @@
    "name": "Route 214",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 36,
+   "order": 35,
    "badges": 4,
    "art": "forest",
    "tables": [
@@ -15002,7 +11849,7 @@
    "name": "Maniac Tunnel",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 37,
+   "order": 36,
    "badges": 4,
    "art": "cave",
    "tables": [
@@ -15102,7 +11949,7 @@
    "name": "Ruin Maniac Cave",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 38,
+   "order": 37,
    "badges": 4,
    "art": "cave",
    "tables": [
@@ -15282,7 +12129,7 @@
    "name": "Valor Lakefront",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 39,
+   "order": 38,
    "badges": 4,
    "art": "water",
    "tables": [
@@ -15545,7 +12392,7 @@
    "name": "Route 213",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 40,
+   "order": 39,
    "badges": 4,
    "art": "forest",
    "tables": [
@@ -15883,7 +12730,7 @@
    "name": "Pastoria City",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 41,
+   "order": 40,
    "badges": 4,
    "art": "city",
    "tables": [
@@ -16058,7 +12905,7 @@
    "name": "Great Marsh",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 42,
+   "order": 41,
    "badges": 4,
    "art": "water",
    "tables": [
@@ -18110,7 +14957,7 @@
    "name": "Pastoria Gym",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 43,
+   "order": 42,
    "badges": 4,
    "art": "city",
    "tables": [],
@@ -18127,7 +14974,7 @@
    "name": "Route 212",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 44,
+   "order": 43,
    "badges": 5,
    "art": "forest",
    "tables": [
@@ -18778,7 +15625,7 @@
    "name": "Trophy Garden",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 45,
+   "order": 44,
    "badges": 5,
    "art": "forest",
    "tables": [
@@ -19041,7 +15888,7 @@
    "name": "Celestic Town",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 46,
+   "order": 45,
    "badges": 5,
    "art": "city",
    "tables": [
@@ -19216,7 +16063,7 @@
    "name": "Route 211",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 47,
+   "order": 46,
    "badges": 5,
    "art": "forest",
    "tables": [
@@ -19554,6 +16401,344 @@
    "requiredBadges": [],
    "requiresChampion": false,
    "battleBg": "mountain"
+  },
+  {
+   "id": "sinnoh-fuego-ironworks",
+   "name": "Fuego Ironworks",
+   "kind": "Landmark",
+   "region": "sinnoh",
+   "order": 47,
+   "badges": 5,
+   "art": "forest",
+   "tables": [
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_FUEGO_IRONWORKS_OUTSIDE",
+     "method": "land",
+     "encounterRate": 30,
+     "time": "morning+day",
+     "slots": [
+      {
+       "species": "Magmar",
+       "minLevel": 28,
+       "maxLevel": 28,
+       "weight": 20
+      },
+      {
+       "species": "Magnemite",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 20
+      },
+      {
+       "species": "Magmar",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 10
+      },
+      {
+       "species": "Floatzel",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 10
+      },
+      {
+       "species": "Floatzel",
+       "minLevel": 30,
+       "maxLevel": 30,
+       "weight": 10
+      },
+      {
+       "species": "Gastrodon",
+       "minLevel": 30,
+       "maxLevel": 30,
+       "weight": 10
+      },
+      {
+       "species": "Magnemite",
+       "minLevel": 28,
+       "maxLevel": 28,
+       "weight": 5
+      },
+      {
+       "species": "Magnemite",
+       "minLevel": 30,
+       "maxLevel": 30,
+       "weight": 5
+      },
+      {
+       "species": "Floatzel",
+       "minLevel": 31,
+       "maxLevel": 31,
+       "weight": 4
+      },
+      {
+       "species": "Gastrodon",
+       "minLevel": 31,
+       "maxLevel": 31,
+       "weight": 4
+      },
+      {
+       "species": "Floatzel",
+       "minLevel": 31,
+       "maxLevel": 31,
+       "weight": 1
+      },
+      {
+       "species": "Gastrodon",
+       "minLevel": 31,
+       "maxLevel": 31,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_FUEGO_IRONWORKS_OUTSIDE",
+     "method": "land",
+     "encounterRate": 30,
+     "time": "night",
+     "slots": [
+      {
+       "species": "Magmar",
+       "minLevel": 28,
+       "maxLevel": 28,
+       "weight": 20
+      },
+      {
+       "species": "Magnemite",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 20
+      },
+      {
+       "species": "Gastrodon",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 10
+      },
+      {
+       "species": "Floatzel",
+       "minLevel": 29,
+       "maxLevel": 29,
+       "weight": 10
+      },
+      {
+       "species": "Floatzel",
+       "minLevel": 30,
+       "maxLevel": 30,
+       "weight": 10
+      },
+      {
+       "species": "Gastrodon",
+       "minLevel": 30,
+       "maxLevel": 30,
+       "weight": 10
+      },
+      {
+       "species": "Magnemite",
+       "minLevel": 28,
+       "maxLevel": 28,
+       "weight": 5
+      },
+      {
+       "species": "Magnemite",
+       "minLevel": 30,
+       "maxLevel": 30,
+       "weight": 5
+      },
+      {
+       "species": "Floatzel",
+       "minLevel": 31,
+       "maxLevel": 31,
+       "weight": 4
+      },
+      {
+       "species": "Gastrodon",
+       "minLevel": 31,
+       "maxLevel": 31,
+       "weight": 4
+      },
+      {
+       "species": "Floatzel",
+       "minLevel": 31,
+       "maxLevel": 31,
+       "weight": 1
+      },
+      {
+       "species": "Gastrodon",
+       "minLevel": 31,
+       "maxLevel": 31,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_FUEGO_IRONWORKS_OUTSIDE",
+     "method": "surf",
+     "encounterRate": 10,
+     "slots": [
+      {
+       "species": "Tentacool",
+       "minLevel": 20,
+       "maxLevel": 30,
+       "weight": 60
+      },
+      {
+       "species": "Shellos",
+       "minLevel": 20,
+       "maxLevel": 30,
+       "weight": 30
+      },
+      {
+       "species": "Tentacruel",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 5
+      },
+      {
+       "species": "Tentacruel",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 4
+      },
+      {
+       "species": "Gastrodon",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_FUEGO_IRONWORKS_OUTSIDE",
+     "method": "old-rod",
+     "encounterRate": 25,
+     "slots": [
+      {
+       "species": "Magikarp",
+       "minLevel": 4,
+       "maxLevel": 6,
+       "weight": 60
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 3,
+       "maxLevel": 7,
+       "weight": 30
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 10,
+       "weight": 5
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 10,
+       "weight": 4
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 15,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_FUEGO_IRONWORKS_OUTSIDE",
+     "method": "good-rod",
+     "encounterRate": 50,
+     "slots": [
+      {
+       "species": "Magikarp",
+       "minLevel": 15,
+       "maxLevel": 20,
+       "weight": 40
+      },
+      {
+       "species": "Finneon",
+       "minLevel": 15,
+       "maxLevel": 20,
+       "weight": 40
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 10,
+       "maxLevel": 25,
+       "weight": 15
+      },
+      {
+       "species": "Finneon",
+       "minLevel": 10,
+       "maxLevel": 25,
+       "weight": 4
+      },
+      {
+       "species": "Finneon",
+       "minLevel": 10,
+       "maxLevel": 25,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_FUEGO_IRONWORKS_OUTSIDE",
+     "method": "super-rod",
+     "encounterRate": 75,
+     "slots": [
+      {
+       "species": "Gyarados",
+       "minLevel": 30,
+       "maxLevel": 55,
+       "weight": 40
+      },
+      {
+       "species": "Lumineon",
+       "minLevel": 30,
+       "maxLevel": 40,
+       "weight": 40
+      },
+      {
+       "species": "Shellder",
+       "minLevel": 20,
+       "maxLevel": 50,
+       "weight": 15
+      },
+      {
+       "species": "Lumineon",
+       "minLevel": 40,
+       "maxLevel": 55,
+       "weight": 4
+      },
+      {
+       "species": "Lumineon",
+       "minLevel": 40,
+       "maxLevel": 55,
+       "weight": 1
+      }
+     ]
+    }
+   ],
+   "methods": [
+    "land",
+    "surf",
+    "old-rod",
+    "good-rod",
+    "super-rod"
+   ],
+   "defaultMethod": "land",
+   "minLevel": 3,
+   "maxLevel": 55,
+   "requiredBadges": [],
+   "requiresChampion": false,
+   "battleBg": "indoors-2"
   },
   {
    "id": "sinnoh-route-218",
@@ -22268,12 +19453,46 @@
    "battleBg": "snow"
   },
   {
+   "id": "sinnoh-snowpoint-city",
+   "name": "Snowpoint City",
+   "kind": "City / town",
+   "region": "sinnoh",
+   "order": 59,
+   "badges": 6,
+   "art": "city",
+   "tables": [],
+   "methods": [],
+   "defaultMethod": null,
+   "minLevel": null,
+   "maxLevel": null,
+   "requiredBadges": [],
+   "requiresChampion": false,
+   "battleBg": "snow"
+  },
+  {
+   "id": "snowpoint-gym",
+   "name": "Snowpoint Gym",
+   "kind": "Landmark",
+   "region": "sinnoh",
+   "order": 60,
+   "badges": 6,
+   "art": "city",
+   "tables": [],
+   "methods": [],
+   "defaultMethod": null,
+   "minLevel": null,
+   "maxLevel": null,
+   "requiredBadges": [],
+   "requiresChampion": false,
+   "battleBg": "indoors"
+  },
+  {
    "id": "sinnoh-lake-acuity",
    "name": "Lake Acuity",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 59,
-   "badges": 6,
+   "order": 61,
+   "badges": 7,
    "art": "water",
    "tables": [
     {
@@ -22606,45 +19825,2850 @@
    "battleBg": "snow"
   },
   {
-   "id": "sinnoh-snowpoint-city",
-   "name": "Snowpoint City",
-   "kind": "City / town",
-   "region": "sinnoh",
-   "order": 60,
-   "badges": 6,
-   "art": "city",
-   "tables": [],
-   "methods": [],
-   "defaultMethod": null,
-   "minLevel": null,
-   "maxLevel": null,
-   "requiredBadges": [],
-   "requiresChampion": false,
-   "battleBg": "snow"
-  },
-  {
-   "id": "snowpoint-gym",
-   "name": "Snowpoint Gym",
+   "id": "sinnoh-coronet-summit",
+   "name": "Mt. Coronet Summit",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 61,
-   "badges": 6,
-   "art": "city",
-   "tables": [],
-   "methods": [],
-   "defaultMethod": null,
-   "minLevel": null,
-   "maxLevel": null,
+   "order": 62,
+   "badges": 7,
+   "art": "cave",
+   "tables": [
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_1F_NORTH_ROOM_2",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "morning",
+     "slots": [
+      {
+       "species": "Bronzor",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 20
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 32,
+       "maxLevel": 32,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 35,
+       "maxLevel": 35,
+       "weight": 10
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 35,
+       "maxLevel": 35,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 32,
+       "maxLevel": 32,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_1F_NORTH_ROOM_2",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "day",
+     "slots": [
+      {
+       "species": "Bronzor",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 20
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 10
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 32,
+       "maxLevel": 32,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 35,
+       "maxLevel": 35,
+       "weight": 10
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 35,
+       "maxLevel": 35,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 32,
+       "maxLevel": 32,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_1F_NORTH_ROOM_2",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "night",
+     "slots": [
+      {
+       "species": "Bronzor",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 20
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 32,
+       "maxLevel": 32,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 35,
+       "maxLevel": 35,
+       "weight": 10
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 35,
+       "maxLevel": 35,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 32,
+       "maxLevel": 32,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_1F_TUNNEL_ROOM",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "morning",
+     "slots": [
+      {
+       "species": "Graveler",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_1F_TUNNEL_ROOM",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "day",
+     "slots": [
+      {
+       "species": "Graveler",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_1F_TUNNEL_ROOM",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "night",
+     "slots": [
+      {
+       "species": "Graveler",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_2F",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "morning",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_2F",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "day",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_2F",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "night",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_3F",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "morning",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_3F",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "day",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_3F",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "night",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_4F_ROOM_3",
+     "method": "land",
+     "encounterRate": 15,
+     "time": "morning",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_4F_ROOM_3",
+     "method": "land",
+     "encounterRate": 15,
+     "time": "day",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_4F_ROOM_3",
+     "method": "land",
+     "encounterRate": 15,
+     "time": "night",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_4F_ROOMS_1_AND_2",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "morning",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_4F_ROOMS_1_AND_2",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "day",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_4F_ROOMS_1_AND_2",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "night",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_4F_ROOMS_1_AND_2",
+     "method": "surf",
+     "encounterRate": 10,
+     "slots": [
+      {
+       "species": "Zubat",
+       "minLevel": 20,
+       "maxLevel": 30,
+       "weight": 60
+      },
+      {
+       "species": "Zubat",
+       "minLevel": 20,
+       "maxLevel": 30,
+       "weight": 30
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_4F_ROOMS_1_AND_2",
+     "method": "old-rod",
+     "encounterRate": 25,
+     "slots": [
+      {
+       "species": "Magikarp",
+       "minLevel": 4,
+       "maxLevel": 6,
+       "weight": 60
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 3,
+       "maxLevel": 7,
+       "weight": 30
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 10,
+       "weight": 5
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 10,
+       "weight": 4
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 15,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_4F_ROOMS_1_AND_2",
+     "method": "good-rod",
+     "encounterRate": 50,
+     "slots": [
+      {
+       "species": "Magikarp",
+       "minLevel": 15,
+       "maxLevel": 20,
+       "weight": 40
+      },
+      {
+       "species": "Barboach",
+       "minLevel": 15,
+       "maxLevel": 20,
+       "weight": 40
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 10,
+       "maxLevel": 25,
+       "weight": 15
+      },
+      {
+       "species": "Barboach",
+       "minLevel": 10,
+       "maxLevel": 25,
+       "weight": 4
+      },
+      {
+       "species": "Barboach",
+       "minLevel": 10,
+       "maxLevel": 25,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_4F_ROOMS_1_AND_2",
+     "method": "super-rod",
+     "encounterRate": 75,
+     "slots": [
+      {
+       "species": "Gyarados",
+       "minLevel": 30,
+       "maxLevel": 55,
+       "weight": 40
+      },
+      {
+       "species": "Dratini",
+       "minLevel": 15,
+       "maxLevel": 25,
+       "weight": 40
+      },
+      {
+       "species": "Whiscash",
+       "minLevel": 20,
+       "maxLevel": 50,
+       "weight": 15
+      },
+      {
+       "species": "Dragonair",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 4
+      },
+      {
+       "species": "Dragonair",
+       "minLevel": 35,
+       "maxLevel": 55,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_5F",
+     "method": "land",
+     "encounterRate": 15,
+     "time": "morning",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_5F",
+     "method": "land",
+     "encounterRate": 15,
+     "time": "day",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_5F",
+     "method": "land",
+     "encounterRate": 15,
+     "time": "night",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_6F",
+     "method": "land",
+     "encounterRate": 15,
+     "time": "morning",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 41,
+       "maxLevel": 41,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_6F",
+     "method": "land",
+     "encounterRate": 15,
+     "time": "day",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 41,
+       "maxLevel": 41,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_6F",
+     "method": "land",
+     "encounterRate": 15,
+     "time": "night",
+     "slots": [
+      {
+       "species": "Bronzong",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 1
+      },
+      {
+       "species": "Chimecho",
+       "minLevel": 41,
+       "maxLevel": 41,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_B1F",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "morning",
+     "slots": [
+      {
+       "species": "Bronzor",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 20
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 32,
+       "maxLevel": 32,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 35,
+       "maxLevel": 35,
+       "weight": 10
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 35,
+       "maxLevel": 35,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 32,
+       "maxLevel": 32,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_B1F",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "day",
+     "slots": [
+      {
+       "species": "Bronzor",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 20
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 10
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 32,
+       "maxLevel": 32,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 35,
+       "maxLevel": 35,
+       "weight": 10
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 35,
+       "maxLevel": 35,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 32,
+       "maxLevel": 32,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_B1F",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "night",
+     "slots": [
+      {
+       "species": "Bronzor",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 20
+      },
+      {
+       "species": "Graveler",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 20
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 10
+      },
+      {
+       "species": "Clefairy",
+       "minLevel": 32,
+       "maxLevel": 32,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 35,
+       "maxLevel": 35,
+       "weight": 10
+      },
+      {
+       "species": "Meditite",
+       "minLevel": 35,
+       "maxLevel": 35,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 32,
+       "maxLevel": 32,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 33,
+       "maxLevel": 33,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 34,
+       "maxLevel": 34,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_B1F",
+     "method": "surf",
+     "encounterRate": 10,
+     "slots": [
+      {
+       "species": "Zubat",
+       "minLevel": 20,
+       "maxLevel": 30,
+       "weight": 60
+      },
+      {
+       "species": "Zubat",
+       "minLevel": 20,
+       "maxLevel": 30,
+       "weight": 30
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 5
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 4
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 20,
+       "maxLevel": 40,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_B1F",
+     "method": "old-rod",
+     "encounterRate": 25,
+     "slots": [
+      {
+       "species": "Magikarp",
+       "minLevel": 3,
+       "maxLevel": 6,
+       "weight": 60
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 4,
+       "maxLevel": 7,
+       "weight": 30
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 10,
+       "weight": 5
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 10,
+       "weight": 4
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 5,
+       "maxLevel": 15,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_B1F",
+     "method": "good-rod",
+     "encounterRate": 50,
+     "slots": [
+      {
+       "species": "Magikarp",
+       "minLevel": 15,
+       "maxLevel": 20,
+       "weight": 40
+      },
+      {
+       "species": "Barboach",
+       "minLevel": 15,
+       "maxLevel": 20,
+       "weight": 40
+      },
+      {
+       "species": "Magikarp",
+       "minLevel": 10,
+       "maxLevel": 25,
+       "weight": 15
+      },
+      {
+       "species": "Barboach",
+       "minLevel": 10,
+       "maxLevel": 25,
+       "weight": 4
+      },
+      {
+       "species": "Barboach",
+       "minLevel": 10,
+       "maxLevel": 25,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_B1F",
+     "method": "super-rod",
+     "encounterRate": 75,
+     "slots": [
+      {
+       "species": "Gyarados",
+       "minLevel": 30,
+       "maxLevel": 40,
+       "weight": 40
+      },
+      {
+       "species": "Whiscash",
+       "minLevel": 30,
+       "maxLevel": 40,
+       "weight": 40
+      },
+      {
+       "species": "Gyarados",
+       "minLevel": 40,
+       "maxLevel": 55,
+       "weight": 15
+      },
+      {
+       "species": "Whiscash",
+       "minLevel": 40,
+       "maxLevel": 55,
+       "weight": 4
+      },
+      {
+       "species": "Whiscash",
+       "minLevel": 40,
+       "maxLevel": 55,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_OUTSIDE_NORTH",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "morning+day",
+     "slots": [
+      {
+       "species": "Snover",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 20
+      },
+      {
+       "species": "Abomasnow",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 10
+      },
+      {
+       "species": "Abomasnow",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 5
+      },
+      {
+       "species": "Absol",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 4
+      },
+      {
+       "species": "Absol",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_OUTSIDE_NORTH",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "night",
+     "slots": [
+      {
+       "species": "Snover",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 20
+      },
+      {
+       "species": "Abomasnow",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 10
+      },
+      {
+       "species": "Noctowl",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 5
+      },
+      {
+       "species": "Absol",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 4
+      },
+      {
+       "species": "Absol",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_OUTSIDE_SOUTH",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "morning+day",
+     "slots": [
+      {
+       "species": "Snover",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 20
+      },
+      {
+       "species": "Abomasnow",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 10
+      },
+      {
+       "species": "Abomasnow",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 5
+      },
+      {
+       "species": "Absol",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 4
+      },
+      {
+       "species": "Absol",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 1
+      }
+     ]
+    },
+    {
+     "version": "platinum",
+     "map": "MAP_SINNOH_MT_CORONET_OUTSIDE_SOUTH",
+     "method": "land",
+     "encounterRate": 10,
+     "time": "night",
+     "slots": [
+      {
+       "species": "Snover",
+       "minLevel": 36,
+       "maxLevel": 36,
+       "weight": 20
+      },
+      {
+       "species": "Abomasnow",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 20
+      },
+      {
+       "species": "Golbat",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 10
+      },
+      {
+       "species": "Noctowl",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 10
+      },
+      {
+       "species": "Machoke",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 10
+      },
+      {
+       "species": "Medicham",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 10
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 37,
+       "maxLevel": 37,
+       "weight": 5
+      },
+      {
+       "species": "Nosepass",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 5
+      },
+      {
+       "species": "Absol",
+       "minLevel": 38,
+       "maxLevel": 38,
+       "weight": 4
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 4
+      },
+      {
+       "species": "Absol",
+       "minLevel": 40,
+       "maxLevel": 40,
+       "weight": 1
+      },
+      {
+       "species": "Chingling",
+       "minLevel": 39,
+       "maxLevel": 39,
+       "weight": 1
+      }
+     ]
+    }
+   ],
+   "methods": [
+    "land",
+    "surf",
+    "old-rod",
+    "good-rod",
+    "super-rod"
+   ],
+   "defaultMethod": "land",
+   "minLevel": 3,
+   "maxLevel": 55,
    "requiredBadges": [],
    "requiresChampion": false,
-   "battleBg": "indoors"
+   "battleBg": "plain"
   },
   {
    "id": "sinnoh-spear-pillar",
    "name": "Spear Pillar",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 62,
+   "order": 63,
    "badges": 7,
    "art": "cave",
    "tables": [],
@@ -22661,7 +22685,7 @@
    "name": "Route 222",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 63,
+   "order": 64,
    "badges": 7,
    "art": "forest",
    "tables": [
@@ -23011,7 +23035,7 @@
    "name": "Sunyshore City",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 64,
+   "order": 65,
    "badges": 7,
    "art": "city",
    "tables": [
@@ -23186,7 +23210,7 @@
    "name": "Sunyshore Gym",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 65,
+   "order": 66,
    "badges": 7,
    "art": "city",
    "tables": [],
@@ -23203,7 +23227,7 @@
    "name": "Route 223",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 66,
+   "order": 67,
    "badges": 8,
    "art": "water",
    "tables": [
@@ -23378,7 +23402,7 @@
    "name": "Victory Road",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 67,
+   "order": 68,
    "badges": 8,
    "art": "cave",
    "tables": [
@@ -24678,7 +24702,7 @@
    "name": "Pokémon League",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 68,
+   "order": 69,
    "badges": 8,
    "art": "forest",
    "tables": [
@@ -24853,7 +24877,7 @@
    "name": "Fight Area",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 69,
+   "order": 70,
    "badges": 8,
    "art": "city",
    "tables": [],
@@ -24870,7 +24894,7 @@
    "name": "Route 225",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 70,
+   "order": 71,
    "badges": 8,
    "art": "forest",
    "tables": [
@@ -25208,7 +25232,7 @@
    "name": "Survival Area",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 71,
+   "order": 72,
    "badges": 8,
    "art": "city",
    "tables": [],
@@ -25225,7 +25249,7 @@
    "name": "Route 226",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 72,
+   "order": 73,
    "badges": 8,
    "art": "forest",
    "tables": [
@@ -25563,7 +25587,7 @@
    "name": "Route 227",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 73,
+   "order": 74,
    "badges": 8,
    "art": "forest",
    "tables": [
@@ -25901,7 +25925,7 @@
    "name": "Stark Mountain",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 74,
+   "order": 75,
    "badges": 8,
    "art": "cave",
    "tables": [
@@ -26243,7 +26267,7 @@
    "name": "Route 228",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 75,
+   "order": 76,
    "badges": 8,
    "art": "forest",
    "tables": [
@@ -26581,7 +26605,7 @@
    "name": "Route 229",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 76,
+   "order": 77,
    "badges": 8,
    "art": "forest",
    "tables": [
@@ -27000,7 +27024,7 @@
    "name": "Resort Area",
    "kind": "City / town",
    "region": "sinnoh",
-   "order": 77,
+   "order": 78,
    "badges": 8,
    "art": "city",
    "tables": [
@@ -27175,7 +27199,7 @@
    "name": "Route 230",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 78,
+   "order": 79,
    "badges": 8,
    "art": "water",
    "tables": [
@@ -27513,7 +27537,7 @@
    "name": "Sendoff Spring",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 79,
+   "order": 80,
    "badges": 8,
    "art": "water",
    "tables": [
@@ -27851,7 +27875,7 @@
    "name": "Turnback Cave",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 80,
+   "order": 81,
    "badges": 8,
    "art": "cave",
    "tables": [
@@ -31273,7 +31297,7 @@
    "name": "Snowpoint Temple",
    "kind": "Landmark",
    "region": "sinnoh",
-   "order": 81,
+   "order": 82,
    "badges": 8,
    "art": "cave",
    "tables": [
@@ -31773,7 +31797,7 @@
    "name": "Route 224",
    "kind": "Route",
    "region": "sinnoh",
-   "order": 82,
+   "order": 83,
    "badges": 8,
    "art": "forest",
    "tables": [

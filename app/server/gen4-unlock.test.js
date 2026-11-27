@@ -35,7 +35,7 @@ test("Sinnoh opens only to a Hoenn Champion, with one of its three partners", ()
   assert.equal(grandChampion(p), true);
 });
 
-test("Sinnoh has its Pokédex, HM badges and journey order", () => {
+test("Sinnoh has its Pokédex, field-move badges and journey order", () => {
   assert.equal(regionalDex("sinnoh").length, 210);
   for (const id of regionalDex("sinnoh")) assert.ok(speciesData(id), id);
   assert.equal(dexProgress({ pokedex: { seen: ["turtwig"], caught: ["turtwig"] } }, "sinnoh").caught, 1);

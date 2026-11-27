@@ -4,13 +4,13 @@
 export const JOURNEY_LEGS = {
   sinnoh: [
     "sinnoh-twinleaf-town sinnoh-route-201 sinnoh-lake-verity sinnoh-sandgem-town sinnoh-route-202 sinnoh-jubilife-city sinnoh-route-203 sinnoh-oreburgh-gate sinnoh-oreburgh-city sinnoh-oreburgh-mine oreburgh-gym",
-    "sinnoh-route-204 sinnoh-ravaged-path sinnoh-floaroma-town sinnoh-valley-windworks sinnoh-route-205 sinnoh-eterna-forest sinnoh-fuego-ironworks sinnoh-eterna-city eterna-gym",
+    "sinnoh-route-204 sinnoh-ravaged-path sinnoh-floaroma-town sinnoh-valley-windworks sinnoh-route-205 sinnoh-eterna-forest sinnoh-eterna-city eterna-gym",
     "sinnoh-old-chateau sinnoh-route-206 sinnoh-wayward-cave sinnoh-route-207 sinnoh-mt-coronet sinnoh-route-208 sinnoh-hearthome-city hearthome-gym",
     "sinnoh-route-209 sinnoh-solaceon-town sinnoh-solaceon-ruins sinnoh-route-210 sinnoh-route-215 sinnoh-veilstone-city veilstone-gym",
     "sinnoh-route-214 sinnoh-maniac-tunnel sinnoh-ruin-maniac-cave sinnoh-valor-lakefront sinnoh-route-213 sinnoh-pastoria-city sinnoh-great-marsh pastoria-gym",
-    "sinnoh-route-212 sinnoh-trophy-garden sinnoh-celestic-town sinnoh-route-211 sinnoh-route-218 sinnoh-canalave-city sinnoh-iron-island canalave-gym sinnoh-route-219 sinnoh-route-220 sinnoh-route-221",
-    "sinnoh-lake-valor sinnoh-route-216 sinnoh-route-217 sinnoh-acuity-lakefront sinnoh-lake-acuity sinnoh-snowpoint-city snowpoint-gym",
-    "sinnoh-spear-pillar sinnoh-route-222 sinnoh-sunyshore-city sunyshore-gym",
+    "sinnoh-route-212 sinnoh-trophy-garden sinnoh-celestic-town sinnoh-route-211 sinnoh-fuego-ironworks sinnoh-route-218 sinnoh-canalave-city sinnoh-iron-island canalave-gym sinnoh-route-219 sinnoh-route-220 sinnoh-route-221",
+    "sinnoh-lake-valor sinnoh-route-216 sinnoh-route-217 sinnoh-acuity-lakefront sinnoh-snowpoint-city snowpoint-gym",
+    "sinnoh-lake-acuity sinnoh-coronet-summit sinnoh-spear-pillar sinnoh-route-222 sinnoh-sunyshore-city sunyshore-gym",
     "sinnoh-route-223 sinnoh-victory-road sinnoh-pokemon-league",
     "sinnoh-fight-area sinnoh-route-225 sinnoh-survival-area sinnoh-route-226 sinnoh-route-227 sinnoh-stark-mountain sinnoh-route-228 sinnoh-route-229 sinnoh-resort-area sinnoh-route-230 sinnoh-sendoff-spring sinnoh-turnback-cave sinnoh-snowpoint-temple sinnoh-route-224",
   ],
