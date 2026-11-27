@@ -2,6 +2,7 @@
 // stage so single battles (BattleStage and Arena) are not touched by it.
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Health, BattleText } from "./BattleStage";
+import { BattleThemeContext } from "./CartridgeBattleArt";
 import { textHoldMs } from "./battle-text-timing";
 import { trace } from "./battle-trace";
 import { gamePreferences } from "./game-preferences";
@@ -166,8 +167,11 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       }
     })();
   }, [lastEvent]);
+  // Sinnoh double battles use Platinum's boxes, as its single battles do. The other regions' doubles stay as they were.
+  const theme = battle.environment?.theme === "sinnoh" ? "sinnoh" : null;
   return (
-    <div className="battle-stage cartridge-stage doubles-stage">
+    <BattleThemeContext.Provider value={theme}>
+    <div className="battle-stage cartridge-stage doubles-stage" data-theme-doubles={theme || undefined}>
       <div className="cartridge-viewport">
         <div
           className="battle-field doubles-field"
@@ -191,5 +195,6 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
         <BattleText text={text} />
       </div>
     </div>
+    </BattleThemeContext.Provider>
   );
 }

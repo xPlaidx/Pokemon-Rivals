@@ -13984,3 +13984,7 @@ html body .oak-lab .panel.lab-fold { padding-block: 8px; }
 /* Platinum's health boxes are the full 128 px and sit against the screen edges, as on the DS. */
 .battle-field .cartridge-health.hp-panel.enemy[data-hud-theme="sinnoh"] { left: 0; }
 .battle-field .cartridge-health.hp-panel.ally[data-hud-theme="sinnoh"] { left: calc(112 / 240 * 100%); }
+/* Platinum's double boxes are the full 128 px, so they sit flush with the sides instead of past them. */
+.doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud.foe.slot1 { left: 0; }
+.doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud.foe.slot0 { left: 0; }
+.doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud.ally { right: 0; }
