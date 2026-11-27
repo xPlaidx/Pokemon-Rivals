@@ -110,7 +110,6 @@ import {
   trainerLevel,
   trainerThreshold,
   newAreas,
-  BADGES,
   areasUnlockedBetween,
 } from "../shared/trainer-progress.js";
 import ResearchJournal from "./ResearchJournal";
@@ -135,6 +134,7 @@ import GrandChampion from "./GrandChampion";
 import RegionUnlock from "./RegionUnlock";
 import { setBattleSpriteStyle } from "./sprites";
 import { nextRegionReady, championBeaten } from "../shared/region-progress.js";
+import { badgeEarned } from "../shared/badge-earned.js";
 import { createNavHistory } from "../shared/nav-history.js";
 import { kantoAreas, areaFor } from "../shared/expeditions.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -3774,10 +3774,9 @@ function App() {
                                       </div>
                                     </header>
                                     {(() => {
-                                      const had = growth?.before?.badges?.length || 0,
-                                        have = growth?.after?.badges?.length || 0;
-                                      if (have <= had) return null;
-                                      const badge = BADGES.find((b) => b.id === growth.after.badges.at(-1)),
+                                      const earned = badgeEarned(growth?.before?.badges, growth?.after?.badges || []);
+                                      if (!earned) return null;
+                                      const { badge, have, total } = earned,
                                         opened = areasUnlockedBetween(growth.before, growth.after).filter((a) => a.tables.length || /gym|league/.test(a.id));
                                       return (
                                         <section className="badge-earned" aria-label="Badge earned">
@@ -3786,7 +3785,7 @@ function App() {
                                           <div>
                                             <strong>{badge.name} earned!</strong>
                                             <small>
-                                              {have} of {BADGES.length} badges · {opened.length} new location{opened.length === 1 ? "" : "s"} unlocked
+                                              {have} of {total} badges · {opened.length} new location{opened.length === 1 ? "" : "s"} unlocked
                                             </small>
                                             <span className="unlocked-chips">
                                               {opened.slice(0, 8).map((a) => (
