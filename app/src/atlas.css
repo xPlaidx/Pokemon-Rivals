@@ -14000,3 +14000,8 @@ html body .oak-lab .lab-project .lab-hide { justify-self: end; align-self: flex-
 .grand-champion .grand-crowns[data-count="4"] .grand-crown { padding-inline: 2px; min-width: 0; }
 .grand-champion .grand-crowns[data-count="4"] .grand-crown small { font-size: 0.55rem; letter-spacing: 0.02em; }
 .grand-champion .grand-crowns[data-count="4"] .grand-crown strong { font-size: 0.85rem; }
+/* The Gen 4 update notice: headed sections and a list of the player's own changes. */
+.gen4-popup h3 { margin: 4px 0 0; text-align: left; font-size: 1rem; }
+.gen4-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 240px; overflow-y: auto; }
+.gen4-list li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; background: var(--well); text-align: left; }
+.gen4-list span { display: grid; min-width: 0; }

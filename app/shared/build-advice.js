@@ -7,7 +7,8 @@
 // stat is swapped out and the card says so. Items and moves the game does not have are dropped. Every other species gets builds
 // worked out from its base stats and learnable moves. Nothing needs the network.
 //
-// The moves and learnsets are Gen 3. When Gen 4 arrives, rebuild the sets from Smogon's Gen 4 file and revisit these rules.
+// Moves, learnsets and abilities are Platinum's now; the competitive sets are still Gen 3's. Rebuild them from Smogon's
+// Gen 4 file (and revisit these rules) when that is taken up.
 // Advice is for the FINAL form: an unevolved Pokémon is judged by what it grows into (and an Eevee shows its best builds across
 // every Eeveelution it can become).
 import { catalog, speciesData } from "./game-data.js";

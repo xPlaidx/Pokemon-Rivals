@@ -21,6 +21,7 @@ import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RE
 import { createMessageStore } from "./messages.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
 import { keepGen3Moves } from "../shared/gen4-migration.js";
+import { markGen4Seen } from "../shared/gen4-notice.js";
 import { isDarkFor } from "../shared/dark-place.js";
 import { claimSpeciesResearch, claimAreaMastery } from "../shared/field-research.js";
 import { claimGift } from "../shared/gifts.js";
@@ -1090,6 +1091,7 @@ for (const path of [
   "pokemon/candy",
   "thanks/seen",
   "split/seen",
+  "gen4/seen",
   "pokemon/retrain",
 ])
   app.post("/api/" + path, (req, res) => {
@@ -1143,6 +1145,7 @@ for (const path of [
       else if (path === "pokemon/candy") usePokemonCandy(p, req.body);
       else if (path === "thanks/seen") markThanksSeen(p, req.body.id);
       else if (path === "split/seen") markSplitSeen(p);
+      else if (path === "gen4/seen") markGen4Seen(p);
       else if (path === "pokemon/retrain") (req.body.kind === "nature" ? retrainNature(p, req.body.id, req.body.nature) : retrainEVs(p, req.body.id, req.body.evs));
       else if (path === "pokemon/evolution-seen")
         p.evolutionEvents = (p.evolutionEvents || []).filter(

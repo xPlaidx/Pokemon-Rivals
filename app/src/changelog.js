@@ -4,7 +4,7 @@
 export const changelog = [
   { version: "1.5.0", items: [
     "Sinnoh is here. Beat Hoenn’s Champion and Professor Oak and Professor Rowan welcome you: pick Turtwig, Chimchar or Piplup, then take on 8 Gyms, Barry, the Elite Four and Cynthia across 84 places from Platinum.",
-    "107 new Pokémon, 14 legendary investigations, new evolutions and baby Pokémon, a Sinnoh Pokédex and Shiny Dex, new Journal and long-haul goals, and Trainer levels up to 200.",
+    "More to find: 107 new Pokémon, 14 legendary investigations, new evolutions and baby Pokémon, a Sinnoh Pokédex and Shiny Dex, new Journal and long-haul goals, and Trainer levels up to 200.",
     "Battles now follow Gen 4 rules for everyone, with Platinum’s move changes, new moves, learnsets and abilities. Pokémon you already own keep their moves.",
     "With Sinnoh open: TM51 to TM92, HM Defog and HM Rock Climb, new held items, evolution items and balls, Skull and Armor Fossils, and new Oak research.",
     "New Pokémon sprites setting under Appearance: choose Gen 3 or Gen 4 art. Sinnoh battles use Platinum’s backgrounds and health boxes.",

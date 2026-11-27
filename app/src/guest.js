@@ -13,6 +13,7 @@ import { validBattleChoice } from "../shared/battle-choice.js";
 import { releaseForResearch, releaseWithCandies, usePokemonCandy, CANDIES_PER_RELEASE } from "../shared/oak-research.js";
 import { claimAreaQuest } from "../shared/area-quest-rewards.js";
 import { keepGen3Moves } from "../shared/gen4-migration.js";
+import { markGen4Seen } from "../shared/gen4-notice.js";
 import { isDarkFor } from "../shared/dark-place.js";
 import { claimSpeciesResearch, claimAreaMastery } from "../shared/field-research.js";
 import { claimGift } from "../shared/gifts.js";
@@ -512,6 +513,7 @@ export function createGuestClient(
   "pokemon/candy",
   "thanks/seen",
   "split/seen",
+  "gen4/seen",
   "pokemon/retrain",
         ].includes(path)
       ) {
@@ -561,6 +563,7 @@ export function createGuestClient(
         else if (path === "pokemon/candy") usePokemonCandy(p, body);
         else if (path === "thanks/seen") markThanksSeen(p, body.id);
         else if (path === "split/seen") markSplitSeen(p);
+        else if (path === "gen4/seen") markGen4Seen(p);
         else if (path === "pokemon/retrain") (body.kind === "nature" ? retrainNature(p, body.id, body.nature) : retrainEVs(p, body.id, body.evs));
         else if (path === "pokemon/evolution-seen")
           p.evolutionEvents = (p.evolutionEvents || []).filter(

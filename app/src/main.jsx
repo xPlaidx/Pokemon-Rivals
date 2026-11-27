@@ -5,6 +5,8 @@ import { nextBattleSerial, FIRST_SERIAL } from "./battle-serial";
 import RetrainPanel from "./RetrainPanel";
 import BattleFrontier, { TowerResult } from "./BattleFrontier";
 import SplitPopup from "./SplitPopup";
+import Gen4Popup from "./Gen4Popup";
+import { gen4NoticeDue } from "../shared/gen4-notice.js";
 import { splitPopupDue } from "../shared/split-update.js";
 import TradeOffers from "./TradeOffers";
 import WalkToHatch from "./WalkToHatch";
@@ -4926,6 +4928,7 @@ function App() {
       {p &&
         (offeredRegion || regionReveal) &&
         (regionReveal || offerLater !== offeredRegion) &&
+        !gen4NoticeDue(p) &&
         !p.evolutionEvents?.length &&
         !p.eggs?.hatched?.length &&
         !changedOpen &&
@@ -4966,6 +4969,7 @@ function App() {
         )}
       {p &&
         showFinale &&
+        !gen4NoticeDue(p) &&
         !regionReveal &&
         !p.evolutionEvents?.length &&
         !p.eggs?.hatched?.length &&
@@ -5300,10 +5304,14 @@ function App() {
         />
       )}
       <UpdatePrompt prompt={appUpdate.prompt} onView={appUpdate.view} onLater={appUpdate.later} />
+      {/* Not held for the Settings "What's New" dot: that stays until opened, and this must be seen on its own. */}
+      {gen4NoticeDue(p) && !changedOpen && !p.encounter && !(activeBattle && !activeBattle.ended) && (
+        <Gen4Popup player={p} onClose={() => run(async () => setP(await api("gen4/seen", {})))} />
+      )}
       {p && !p.simulated && splitPopupDue(p) && !whatsNewUnseen && !changedOpen && !p.encounter && !(activeBattle && !activeBattle.ended) && (
         <SplitPopup player={p} onClose={() => run(async () => setP(await api("split/seen", {})))} />
       )}
-      {p && stepsAskOpen && !(p && !p.simulated && splitPopupDue(p)) && !whatsNewUnseen && !changedOpen && !encounterBlock && !p.encounter && !(activeBattle && !activeBattle.ended) && (
+      {p && stepsAskOpen && !(p && !p.simulated && splitPopupDue(p)) && !gen4NoticeDue(p) && !whatsNewUnseen && !changedOpen && !encounterBlock && !p.encounter && !(activeBattle && !activeBattle.ended) && (
         <StepsPrompt trainerId={p.trainerId} onDone={() => setStepsAskOpen(false)} />
       )}
       {p && (
