@@ -12,11 +12,17 @@ const evText = (evs) =>
     .map(([k, v]) => `${v} ${STAT_LABEL[k]}`)
     .join(" · ");
 
+// Whether the player has opened Sinnoh, which decides the evolutions and items a build may name (set by the app).
+let sinnohOpen = false;
+export const setBuildSinnoh = (open) => {
+  sinnohOpen = !!open;
+};
+
 // "Builds" on the Pokémon details page: up to three ways to build it (for its final form), and how well this Pokémon fits each.
 export default function BuildAdvice({ pokemon }) {
   let advice;
   try {
-    advice = buildAdvice(pokemon);
+    advice = buildAdvice(pokemon, { sinnoh: sinnohOpen });
   } catch {
     return null;
   }
@@ -75,7 +81,7 @@ export default function BuildAdvice({ pokemon }) {
               </ul>
             </section>
           ))}
-          {advice.builds.some((b) => b.source !== "Suggested") && <p className="muted small build-note">{SETS_CREDIT}, written for Gen 3 and adjusted for this game's moves and items.</p>}
+          {advice.builds.some((b) => b.source !== "Suggested") && <p className="muted small build-note">{SETS_CREDIT}'s Gen 4 sets, shown with the moves and items this game has.</p>}
         </div>
       )}
     </details>

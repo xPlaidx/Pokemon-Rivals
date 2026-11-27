@@ -1,6 +1,5 @@
-// Writes shared/data/competitive-sets.json from the pkmn project's copy of Smogon's sets (https://data.pkmn.cc/sets/gen3.json;
-// Gen 4: gen4.json when the game moves to Gen 4). Download the file first, then:
-//   node scripts/build-competitive-sets.mjs /path/to/gen3.json     (run from the app folder)
+// Writes shared/data/competitive-sets.json from the pkmn project's copy of Smogon's sets (https://data.pkmn.cc/sets/gen4.json). Download the file first, then:
+//   node scripts/build-competitive-sets.mjs /path/to/gen4.json     (run from the app folder)
 // Only moves, items, Natures, EVs and abilities are kept. A move slot lists its options, best first; Hidden Power keeps its
 // type as "hiddenpower:Ice". Adjustments for what this game has are made when the sets are shown (shared/build-advice.js).
 import { readFileSync, writeFileSync } from "node:fs";
@@ -37,6 +36,6 @@ for (const [name, formats] of Object.entries(data)) {
     }
   if (sets.length) species[known.id] = sets;
 }
-const out = { provenance: { source: "Smogon sets, as published by the pkmn project (pkmn/smogon)", url: "https://data.pkmn.cc/sets/gen3.json", generation: 3, built: new Date().toISOString().slice(0, 10) }, species };
+const out = { provenance: { source: "Smogon sets, as published by the pkmn project (pkmn/smogon)", url: "https://data.pkmn.cc/sets/gen4.json", generation: 4, built: new Date().toISOString().slice(0, 10) }, species };
 writeFileSync("shared/data/competitive-sets.json", JSON.stringify(out) + "\n");
 console.log(`${Object.keys(species).length} species, ${Object.values(species).reduce((n, s) => n + s.length, 0)} sets`);

@@ -2,35 +2,35 @@
 // item and an ability, plus how well the Pokémon you own fits each one.
 //
 // Where Smogon has written competitive sets for a species (shared/data/competitive-sets.json, built by
-// scripts/build-competitive-sets.mjs) those are shown. They were written for Gen 3, where a move's TYPE decided whether it was
-// physical or special; this game gives each move its own category (the Gen 4 split), so a move that ended up on the set's weaker
-// stat is swapped out and the card says so. Items and moves the game does not have are dropped. Every other species gets builds
-// worked out from its base stats and learnable moves. Nothing needs the network.
+// scripts/build-competitive-sets.mjs from its Gen 4 sets) those are shown. Moves and items the game does not have are
+// dropped, and items that only Sinnoh sells are passed over until the player has opened it. Every other species gets
+// builds worked out from its base stats and learnable moves. Nothing needs the network.
 //
-// Moves, learnsets and abilities are Platinum's now; the competitive sets are still Gen 3's. Rebuild them from Smogon's
-// Gen 4 file (and revisit these rules) when that is taken up.
 // Advice is for the FINAL form: an unevolved Pokémon is judged by what it grows into (and an Eevee shows its best builds across
 // every Eeveelution it can become).
 import { catalog, speciesData } from "./game-data.js";
 import { natureEffect } from "./natures.js";
 import { ITEMS } from "./items.js";
 import competitive from "./data/competitive-sets.json" with { type: "json" };
-import moveSplit from "./data/move-split.json" with { type: "json" };
+import { GEN4_IDS } from "./gen4-species.js";
+import { REGION_ITEMS } from "./region-content.js";
 
 export const MAX_BUILDS = 3;
 const STATS = ["hp", "atk", "def", "spa", "spd", "spe"];
 export const STAT_LABEL = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Atk", spd: "Sp. Def", spe: "Speed" };
 export const SETS_CREDIT = "Competitive sets from Smogon";
+const SINNOH_ITEMS = new Set(REGION_ITEMS.sinnoh);
 
 // --- evolutions ---------------------------------------------------------------------------------------------------------
 // Every final form a Pokémon can end up as (itself when it does not evolve).
-export function finalForms(species, seen = new Set()) {
+export function finalForms(species, { sinnoh = false } = {}, seen = new Set()) {
   const data = speciesData(species);
   if (!data || seen.has(data.id)) return [];
   seen.add(data.id);
-  const next = (data.evolutions || []).filter((e) => speciesData(e.target) && !e.region); // Sinnoh's come with Sinnoh
+  // Sinnoh's new evolutions of older Pokémon count once it is open; Sinnoh's own species always evolve.
+  const next = (data.evolutions || []).filter((e) => speciesData(e.target) && (!e.region || sinnoh || GEN4_IDS.has(data.id)));
   if (!next.length) return [data.name];
-  return [...new Set(next.flatMap((e) => finalForms(e.target, seen)))];
+  return [...new Set(next.flatMap((e) => finalForms(e.target, { sinnoh }, seen)))];
 }
 
 // --- moves a species can learn ------------------------------------------------------------------------------------------
@@ -230,56 +230,20 @@ const parseMove = (token) => {
   return { id, hpType };
 };
 export const moveName = (id, hpType) => (hpType ? `Hidden Power ${hpType}` : catalog.moves[id]?.name || id);
-// Did the split move this attack onto a stat the set does not use?
-function stranded({ id }, species, evs) {
-  const m = catalog.moves[id];
-  if (!m || m.category === "Status" || !(id in moveSplit.moves) || !(m.power > 1 || id === "hiddenpower")) return false;
-  const s = speciesData(species).baseStats;
-  const mine = m.category === "Physical" ? "atk" : "spa", other = mine === "atk" ? "spa" : "atk";
-  const invested = (k) => evs[k] || 0;
-  // Trained for the other side only: stranded unless this stat is nearly as good anyway.
-  if (invested(other) >= 100 && invested(mine) <= 4) return s[mine] < s[other] * 0.95;
-  if (invested(mine) >= 100) return false;
-  // Defensive or even spreads: stranded only if this stat is clearly the weak one.
-  return s[mine] < s[other] * 0.75;
-}
-function replacement(species, move, evs, taken) {
-  const d = speciesData(species), s = d.baseStats;
-  const side = (evs.atk || 0) > (evs.spa || 0) ? "Physical" : (evs.spa || 0) > (evs.atk || 0) ? "Special" : s.atk >= s.spa ? "Physical" : "Special";
-  const type = move.hpType || catalog.moves[move.id].type;
-  const covered = new Set(taken.filter(isAttack).map((id) => catalog.moves[id].type));
-  // The same type if it can, or one of the species' own types, whichever hits hardest.
-  const near = [...learnableMoves(species)]
-    .filter((id) => !taken.includes(id) && catalog.moves[id].category === side && attackScore(id, d.types) >= 55)
-    .filter((id) => catalog.moves[id].type === type || (d.types.includes(catalog.moves[id].type) && !covered.has(catalog.moves[id].type)))
-    .sort((a, b) => attackScore(b, d.types) - attackScore(a, d.types))[0];
-  return near || bestAttacks(species, side, 1, taken)[0] || null;
-}
-function competitiveBuild(F, set, index) {
+function competitiveBuild(F, set, index, { sinnoh = false } = {}) {
   const d = speciesData(F), legal = learnableMoves(F);
-  const moves = [], options = [], labels = {}, swaps = [];
-  let dropped = 0;
+  const moves = [], options = [], labels = {};
   for (const slot of set.moves) {
     const all = slot.map(parseMove).filter((m) => legal.has(m.id));
-    const good = all.filter((m) => !stranded(m, F, set.evs));
-    const taken = [...moves];
-    let pick = good.find((m) => !taken.includes(m.id));
-    if (!pick) {
-      // Every option is something this Pokémon cannot learn here: the set cannot be built as written.
-      if (!all.length) return null;
-      // The slot is already covered by another of the set's moves.
-      if (good.length) continue;
-      const was = all[0];
-      const id = replacement(F, was, set.evs, taken);
-      dropped++;
-      if (!id) return null;
-      swaps.push(`${moveName(was.id, was.hpType)} → ${moveName(id)}`);
-      pick = { id };
-    }
+    // Every option is something this Pokémon cannot learn here: the set cannot be built as written.
+    if (!all.length) return null;
+    const pick = all.find((m) => !moves.includes(m.id));
+    // The slot is already covered by another of the set's moves.
+    if (!pick) continue;
     moves.push(pick.id);
     if (pick.hpType) labels[pick.id] = moveName(pick.id, pick.hpType);
-    options.push([pick.id, ...good.map((m) => m.id).filter((id) => id !== pick.id)]);
-    for (const m of good) if (m.hpType) labels[m.id] ??= moveName(m.id, m.hpType);
+    options.push([pick.id, ...all.map((m) => m.id).filter((id) => id !== pick.id)]);
+    for (const m of all) if (m.hpType) labels[m.id] ??= moveName(m.id, m.hpType);
   }
   // Two slots can come down to the same move; fill the gap.
   while (moves.length && moves.length < Math.min(4, set.moves.length)) {
@@ -290,9 +254,9 @@ function competitiveBuild(F, set, index) {
     options.push([next]);
   }
   // A set that lost most of its moves is no longer that set.
-  if (!moves.length || dropped > 2 || (set.moves.length >= 3 && moves.length < set.moves.length - 1)) return null;
+  if (!moves.length || (set.moves.length >= 3 && moves.length < set.moves.length - 1)) return null;
   const evs = set.evs;
-  const item = set.items.map(idOf).find((id) => ITEMS[id]) || (set.items.length ? "leftovers" : "");
+  const item = set.items.map(idOf).find((id) => ITEMS[id] && (sinnoh || !SINNOH_ITEMS.has(id))) || (set.items.length ? "leftovers" : "");
   const abilities = d.abilities || [];
   const key = STATS.filter((k) => (evs[k] || 0) >= 100);
   const alternatives = [...new Set(options.flatMap((o) => o.slice(1)))].filter((id) => !moves.includes(id));
@@ -303,15 +267,14 @@ function competitiveBuild(F, set, index) {
     natures: set.natures, evs, moves, options, alternatives, labels, item,
     ability: set.abilities.find((a) => abilities.includes(a)) || bestAbility(F), form: d.name,
     source: `Smogon ${TIER_LABEL[set.tier] || set.tier}`,
-    note: swaps.length ? `Adjusted for the physical/special split: ${swaps.join(", ")}.` : "",
-    swaps,
+    note: "",
   };
 }
-function competitiveBuilds(F) {
+function competitiveBuilds(F, options) {
   const sets = competitive.species[speciesData(F).id] || [];
   const seen = new Set(), out = [];
   for (const [i, set] of sets.entries()) {
-    const build = competitiveBuild(F, set, i);
+    const build = competitiveBuild(F, set, i, options);
     if (!build) continue;
     const same = [...build.moves].sort().join() + JSON.stringify(build.evs);
     if (seen.has(same)) continue;
@@ -324,10 +287,10 @@ function competitiveBuilds(F) {
 
 // --- putting it together -------------------------------------------------------------------------------------------------
 // The builds for a species' final form(s): Smogon's sets where it has them, otherwise rule-based; at most MAX_BUILDS.
-export function buildsFor(species) {
-  const finals = finalForms(species);
+export function buildsFor(species, options = {}) {
+  const finals = finalForms(species, options);
   const byForm = finals.map((F) => {
-    const sets = competitiveBuilds(F);
+    const sets = competitiveBuilds(F, options);
     return sets.length ? sets : rulesBuilds(F).map((b) => ({ ...b, source: "Suggested" }));
   });
   // Several final forms (Eevee): the first build of each, then the rest.
@@ -380,8 +343,8 @@ export function fitFor(mon, build) {
 }
 
 // Everything the details page shows: the builds, and how the Pokémon you own fits each one.
-export function buildAdvice(mon) {
-  const { finals, builds } = buildsFor(mon.species);
+export function buildAdvice(mon, options = {}) {
+  const { finals, builds } = buildsFor(mon.species, options);
   const own = speciesData(mon.species)?.name;
   const note = finals.length === 1 && finals[0] === own ? null : finals.length === 1 ? `Builds are for ${finals[0]}, what ${own} grows into.` : `Builds are for what ${own} can grow into: ${finals.join(", ")}.`;
   return { note, builds: builds.map((b) => ({ ...b, fit: fitFor(mon, b) })) };

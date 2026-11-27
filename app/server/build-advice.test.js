@@ -40,16 +40,40 @@ test("every Pokémon gets at most three builds made only of moves it can learn, 
   assert.ok(empty.length <= 2, `without a build: ${empty.join(", ")}`);
 });
 
-test("Smogon's sets are used where they exist, with moves the split stranded swapped out and named", () => {
-  const alakazam = buildsFor("Alakazam").builds;
-  assert.ok(alakazam.every((b) => b.source.startsWith("Smogon")));
-  const calm = alakazam.find((b) => b.moves.includes("calmmind"));
-  assert.ok(!calm.moves.includes("firepunch") && !calm.moves.includes("thunderpunch"), "the punches are physical now");
-  assert.match(calm.note, /Fire Punch →/);
-  // Gyarados' physical set: Hidden Power is special now, Waterfall became physical.
-  const gyarados = buildsFor("Gyarados").builds[0];
-  assert.ok(gyarados.moves.includes("waterfall") && !gyarados.moves.includes("hiddenpower"));
-  assert.ok(Object.keys(competitive.species).length > 250);
+test("Smogon's Gen 4 sets are used where they exist, as written", () => {
+  assert.equal(competitive.provenance.generation, 4);
+  assert.ok(Object.keys(competitive.species).length > 300);
+  const garchomp = buildsFor("Garchomp", { sinnoh: true }).builds;
+  assert.ok(garchomp.length && garchomp.every((b) => b.source.startsWith("Smogon") && b.note === ""));
+  // A set's own mixed moves are no longer swapped away.
+  assert.ok(buildsFor("Alakazam").builds.every((b) => b.source.startsWith("Smogon") && !b.note));
+});
+
+test("before Sinnoh a build names no Sinnoh item or evolution; after it, both can appear", async () => {
+  const { REGION_ITEMS } = await import("../shared/region-content.js");
+  const only = new Set(REGION_ITEMS.sinnoh);
+  const all = Object.values(catalog.pokemon);
+  for (const s of all.filter((x) => x.number <= 386))
+    for (const b of buildsFor(s.name).builds) assert.ok(!only.has(b.item), `${s.name}: ${b.item}`);
+  assert.deepEqual(finalForms("Rhydon"), ["Rhydon"]);
+  assert.deepEqual(finalForms("Rhydon", { sinnoh: true }), ["Rhyperior"]);
+  assert.deepEqual(finalForms("Turtwig"), ["Torterra"]);
+  assert.ok(all.some((s) => buildsFor(s.name, { sinnoh: true }).builds.some((b) => only.has(b.item))));
+});
+
+test("every species, Gen 4 included, gets builds it can really make once Sinnoh is open", () => {
+  const empty = [];
+  for (const s of Object.values(catalog.pokemon)) {
+    const { builds } = buildsFor(s.name, { sinnoh: true });
+    if (!builds.length) empty.push(s.name);
+    for (const b of builds) {
+      const legal = learnableMoves(b.form);
+      for (const m of b.moves) assert.ok(legal.has(m) && catalog.moves[m], `${b.form} can learn ${m}`);
+      assert.ok(!b.item || ITEMS[b.item], `${s.name} item ${b.item}`);
+      assert.ok(!b.ability || speciesData(b.form).abilities.includes(b.ability), `${s.name} ability ${b.ability}`);
+    }
+  }
+  assert.ok(empty.length <= 6, `without a build: ${empty.join(", ")}`);
 });
 
 test("rule-based builds weigh the right stat, skip weak filler and cover more than one type", () => {

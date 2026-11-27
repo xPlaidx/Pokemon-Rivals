@@ -6,6 +6,7 @@ import RetrainPanel from "./RetrainPanel";
 import BattleFrontier, { TowerResult } from "./BattleFrontier";
 import SplitPopup from "./SplitPopup";
 import Gen4Popup from "./Gen4Popup";
+import { setBuildSinnoh } from "./BuildAdvice";
 import { gen4NoticeDue } from "../shared/gen4-notice.js";
 import { splitPopupDue } from "../shared/split-update.js";
 import TradeOffers from "./TradeOffers";
@@ -2340,6 +2341,7 @@ function App() {
   // Battles are drawn in the art of the region they are fought in.
   const battleArt = p?.currentRegion === "sinnoh" ? "gen4" : "gen3";
   setBattleSpriteStyle(battleArt);
+  setBuildSinnoh((p?.regionsOpen || []).includes("sinnoh"));
   useEffect(() => setOfferLater(null), [p?.trainerId]);
   const createRoom = () => setSetup({ kind: "create", title: "Create a battle" });
   async function createRoomWith({ mode, team, style }) {
