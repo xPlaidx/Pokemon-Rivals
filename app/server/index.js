@@ -1482,7 +1482,7 @@ app.post("/api/expedition", (req, res) => {
     shinyChanceFor(p, found.species),
   );
   applyChainIVs(p, p.encounter, randomInt);
-  giveWildHeld(p.encounter, randomInt);
+  giveWildHeld(p.encounter, randomInt, p.currentRegion);
   p.encounter.area = req.body.region;
   p.encounter.method = found.method;
   p.encounter.expeditionBonusPending = true;

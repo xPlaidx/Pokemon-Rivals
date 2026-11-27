@@ -621,7 +621,7 @@ export function createGuestClient(
           shinyChanceFor(p, found.species),
         );
         applyChainIVs(p, p.encounter, randomInt);
-        giveWildHeld(p.encounter, randomInt);
+        giveWildHeld(p.encounter, randomInt, p.currentRegion);
         p.encounter.area = body.region;
         p.encounter.method = found.method;
         p.encounter.expeditionBonusPending = true;
