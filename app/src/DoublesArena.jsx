@@ -9,6 +9,7 @@ import { EFFECT_SIZES as effects, moveAnimation } from "./move-animation";
 import { MOVE_BACKGROUNDS, playMoveAnimation } from "./move-animation-player";
 import { gamePreferences } from "./game-preferences";
 import coords from "./emerald-battle-coordinates.json";
+import { standOffset } from "./sprite-stand";
 import { trace } from "./battle-trace";
 
 // Where each Pokémon stands on the 720 x 336 field (feet), left to right as the player sees them, and how big it is drawn.
@@ -108,7 +109,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
         const back = side === "self",
           [x, y] = SPOTS[side][slot],
           id = spriteId(mon.species),
-          offset = back ? coords.back[id] : coords.front[id] - (coords.elevation[id] ?? 0);
+          offset = standOffset(key, id, back);
         const image = this.add
           .image(x, y + (offset || 0) * SCALE, key, "gen3-frame")
           .setOrigin(0.5, 1)

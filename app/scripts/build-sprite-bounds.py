@@ -4,7 +4,7 @@ import json, glob, os
 from PIL import Image
 root = os.path.join(os.path.dirname(__file__), "..")
 out = {}
-for folder, tag in (("gen3", "n"), ("gen3-shiny", "s"), ("gen4", "4n"), ("gen4-shiny", "4s")):
+for folder, tag in (("gen3", "n"), ("gen3-shiny", "s"), ("gen4", "4n"), ("gen4-shiny", "4s"), ("gen4-back", "4b")):
     for f in sorted(glob.glob(os.path.join(root, "public", "sprites", folder, "*.png"))):
         name = os.path.splitext(os.path.basename(f))[0]
         bb = Image.open(f).convert("RGBA").split()[3].getbbox()

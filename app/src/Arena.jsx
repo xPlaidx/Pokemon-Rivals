@@ -18,6 +18,7 @@ import { hapticPattern } from "./polish";
 import { avatarSendout } from "./avatar";
 import entryFrames from "./emerald-entry-frames.json";
 import coords from "./emerald-battle-coordinates.json";
+import { standOffset } from "./sprite-stand";
 export default function Arena({
   battle,
   playIntro,
@@ -733,7 +734,7 @@ export default function Arena({
           let prevY = a.y;
           {
             const id = spriteId(mon.species),
-              offset = who === "self" ? coords.back[id] : coords.front[id] - (coords.elevation[id] ?? 0),
+              offset = standOffset(spriteKey(mon.species, { back: who === "self", shiny: mon.shiny }), id, who === "self"),
               baseY = who === "self" ? 336 : 216;
             prevY = a.y;
             a.homeY = baseY + (offset || 0) * 3;
@@ -1094,9 +1095,7 @@ export default function Arena({
           if (!texture.has("gen3-frame"))
             texture.add("gen3-frame", 0, ...battleFrame(texture.key));
           const id = spriteId(mon.species);
-          const offset = back
-            ? coords.back[id]
-            : coords.front[id] - (coords.elevation[id] ?? 0);
+          const offset = standOffset(key, id, back);
           const image = this.add
             .image(x, y + (offset || 0) * 3, key, "gen3-frame")
             .setOrigin(0.5, 1)

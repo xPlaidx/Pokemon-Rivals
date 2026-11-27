@@ -13980,3 +13980,7 @@ html body .oak-lab .lab-fold-head > button { display: flex; align-items: center;
 .oak-lab .lab-fold-head .new-quest-badge { position: static; flex: none; }
 .oak-lab .lab-fold-head small { flex: none; color: var(--muted); font-size: 0.8rem; font-weight: 500; }
 html body .oak-lab .panel.lab-fold { padding-block: 8px; }
+
+/* Platinum's health boxes are the full 128 px and sit against the screen edges, as on the DS. */
+.battle-field .cartridge-health.hp-panel.enemy[data-hud-theme="sinnoh"] { left: 0; }
+.battle-field .cartridge-health.hp-panel.ally[data-hud-theme="sinnoh"] { left: calc(112 / 240 * 100%); }

@@ -7,7 +7,7 @@ const art = import.meta.env.BASE_URL + "emerald/battle/hud/";
 export const BattleThemeContext = createContext(null);
 const sets = {};
 export function loadArt(theme = null) {
-  const folder = theme === "johto" ? art + "johto/" : art;
+  const folder = theme ? `${art}${theme}/` : art;
   return (sets[theme || "emerald"] ??= Promise.all(
     [
       "player",
@@ -19,6 +19,8 @@ export function loadArt(theme = null) {
       "dialogue",
       "normal",
       "small",
+      // Platinum has its own box for double battles; the other themes cut theirs from the foe's.
+      ...(theme === "sinnoh" ? ["player-doubles"] : []),
     ].map(async (name) => {
       const image = new Image();
       image.src = folder + name + ".png";
@@ -36,7 +38,7 @@ export function loadArt(theme = null) {
       }
       return [name, image];
     }),
-  ).then(Object.fromEntries));
+  ).then((entries) => ({ ...Object.fromEntries(entries), theme })));
 }
 // The team-balls tray (Emerald's own status summary bar and ball tiles), the same in every theme.
 let trayArt;
@@ -121,11 +123,66 @@ export function drawDialogue(ctx, assets, text) {
 function tile(ctx, source, sx, sy, x, y, width = 8) {
   ctx.drawImage(source, sx, sy, width, 8, x, y, width, 8);
 }
+// Where Platinum's boxes keep each thing (hud/sinnoh/, 128 px wide).
+const SINNOH = {
+  opponent: { name: [10, 4], level: 110, bar: 56 },
+  player: { name: [24, 4], level: 122, bar: 72 },
+  doubles: { name: [17, 4], level: 118, bar: 64 },
+};
+const SINNOH_BAR_Y = 19;
+function drawSinnohHealth(ctx, assets, { mon, opponent, hp, level, progress, owned, compact, doubles }) {
+  const at = opponent ? SINNOH.opponent : doubles ? SINNOH.doubles : SINNOH.player;
+  const box = opponent ? assets.opponent : doubles ? assets["player-doubles"] : assets.player;
+  // A double battle's canvas is 28 px tall: take five plain rows out from under the name so the whole box fits.
+  const lift = doubles ? 5 : 0;
+  if (doubles) {
+    ctx.drawImage(box, 0, 0, 128, 8, 0, 0, 128, 8);
+    ctx.drawImage(box, 0, 13, 128, 20, 0, 8, 128, 20);
+  } else ctx.drawImage(box, 0, 0);
+  const nameY = at.name[1] - (doubles ? 3 : 0);
+  const barY = SINNOH_BAR_Y - lift;
+  const levelText = "㏒" + level;
+  const levelX = at.level - measure(levelText, "small");
+  const name = (mon.name || mon.species).toUpperCase();
+  const gender = /[♀♂]$/.test(name) ? "" : { M: "♂", F: "♀" }[mon.gender] || "";
+  print(ctx, assets, name + gender, at.name[0], nameY, "small", levelX);
+  print(ctx, assets, levelText, levelX, nameY, "small");
+  const filled = hp > 0 ? Math.max(1, Math.floor((48 * hp) / mon.maxhp)) : 0;
+  for (let i = 0; i < 6; i++) {
+    const pixels = Math.max(0, Math.min(8, filled - i * 8));
+    const green = filled > 24 || pixels === 0;
+    const offset = green ? 3 : filled > 9 ? 0 : 9;
+    tile(ctx, green ? assets.hp : assets["hp-colors"], (offset + pixels) * 8, 0, at.bar + i * 8, barY);
+  }
+  const status = ["psn", "par", "slp", "frz", "brn"].indexOf(mon.status === "tox" ? "psn" : mon.status);
+  if (status !== -1) ctx.drawImage(assets.status, 1, status * 8, 18, 8, at.name[0], barY, 18, 8);
+  else if (opponent && owned) {
+    ctx.fillStyle = "#e03838";
+    ctx.fillRect(at.name[0] + 2, barY + 1, 4, 3);
+    ctx.fillStyle = "#f8f8f8";
+    ctx.fillRect(at.name[0] + 2, barY + 4, 4, 3);
+  }
+  if (opponent) return;
+  if (!doubles) {
+    const hpText = `${hp}/${mon.maxhp}`;
+    print(ctx, assets, hpText, 120 - measure(hpText, "small"), 27, "small");
+  }
+  if (!doubles) {
+    // The EXP line fills the trough along the bottom of Platinum's box.
+    const exp = compact || level >= 100 ? 0 : Math.floor((progress * 96) / 100);
+    ctx.fillStyle = "#383838";
+    ctx.fillRect(24, 38, 96, 2);
+    ctx.fillStyle = "#48a8f8";
+    ctx.fillRect(24, 38, exp, 2);
+  }
+}
+
 export function drawHealth(
   ctx,
   assets,
   { mon, opponent, hp, level, progress, owned = false, compact = false, doubles = false },
 ) {
+  if (assets.theme === "sinnoh") return drawSinnohHealth(ctx, assets, { mon, opponent, hp, level, progress, owned, compact, doubles });
   if (doubles) {
     // A double battle's boxes are all the same size and stack with no shadow underneath: just the box and a small wedge at
     // the bottom of the outer side (right for a foe, left for yours). Yours is the foe's box moved in to leave room for it.
