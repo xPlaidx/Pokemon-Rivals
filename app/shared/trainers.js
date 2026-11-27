@@ -10,6 +10,8 @@ import johtoRoutes from "./data/johto-route-trainers.json" with { type: "json" }
 import hoennRoutes from "./data/hoenn-route-trainers.json" with { type: "json" };
 // Hoenn's route and landmark double-battle trainers (the Twins, Young Couples and so on), by place.
 import hoennDouble from "./data/hoenn-double-trainers.json" with { type: "json" };
+import sinnohData from "./data/sinnoh-trainers.json" with { type: "json" };
+import sinnohRoutes from "./data/sinnoh-route-trainers.json" with { type: "json" };
 import { areaFor } from "./expeditions.js";
 import { stampRegion, currentRegion } from "./caught-region.js";
 import { awayIds } from "./condition.js";
@@ -81,20 +83,22 @@ const johtoGymTrainers = Object.fromEntries(Object.entries(johtoData.gymTrainers
 const johtoRivals = johtoData.rival.map((r) => ({ ...johtoTag(r), area: JOHTO_RIVAL_PLACE[r.stage - 1], minBadges: JOHTO_RIVAL_BADGES[r.stage - 1] }));
 const johtoLeague = johtoData.league.map((d) => ({ ...johtoTag(d), area: "johto-pokemon-league", minBadges: 8 }));
 const johtoSteps = [...johtoRivals.slice(0, 6), ...johtoLeague, ...johtoRivals.slice(6)];
-const allGyms = [...data.gyms, ...johtoGyms, ...hoennData.gyms];
+const allGyms = [...data.gyms, ...johtoGyms, ...hoennData.gyms, ...sinnohData.gyms];
+// Barry comes before the League six times and once after it.
+const sinnohSteps = [...sinnohData.rival.slice(0, 6), ...sinnohData.league, ...sinnohData.rival.slice(6)];
 
 export const routeTrainers = data.areas;
 export const gymLeaders = data.gyms;
 export const gymLeadersOf = (region = "kanto") => allGyms.filter((g) => regionOf(g) === region);
 // Trainers inside each Gym, beaten once (weakest first) before the leader can be challenged.
 export const gymTrainers = data.gymTrainers || {};
-const allGymTrainers = { ...gymTrainers, ...johtoGymTrainers, ...hoennData.gymTrainers };
+const allGymTrainers = { ...gymTrainers, ...johtoGymTrainers, ...hoennData.gymTrainers, ...sinnohData.gymTrainers };
 // The story ladder: rival fights, then the Elite Four and the Champion, in order (Kanto's; `rivalStepsOf` has any region's).
 export const rivalSteps = data.rival;
-const STEPS = { kanto: data.rival, johto: johtoSteps, hoenn: [...hoennData.rival, ...hoennData.league, ...hoennData.post] };
+const STEPS = { kanto: data.rival, johto: johtoSteps, hoenn: [...hoennData.rival, ...hoennData.league, ...hoennData.post], sinnoh: sinnohSteps };
 export const rivalStepsOf = (region = "kanto") => STEPS[region] || [];
 // The id recorded on the player when a region's Champion is beaten.
-const CHAMPION_ID = { kanto: "champion", johto: "champion-johto", hoenn: "champion-hoenn" };
+const CHAMPION_ID = { kanto: "champion", johto: "champion-johto", hoenn: "champion-hoenn", sinnoh: "champion-sinnoh" };
 const regionOf = (def) => def?.region || "kanto";
 const byId = new Map([
   ...Object.entries(data.areas).flatMap(([area, list]) =>
@@ -114,6 +118,10 @@ const byId = new Map([
   ...[...hoennData.rival,...hoennData.league,...hoennData.post].map(t => [t.id,t]),
   ...Object.entries(hoennDouble.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
   ...johtoSteps.map((r) => [r.id, { ...r }]),
+  ...sinnohData.gyms.map((g) => [g.id, g]),
+  ...Object.entries(sinnohData.gymTrainers).flatMap(([gym, list]) => list.map((t, order) => [t.id, { ...t, area: gym, gym, order }])),
+  ...sinnohSteps.map((r) => [r.id, { ...r }]),
+  ...Object.entries(sinnohRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
   ...Object.entries(johtoRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
   ...Object.entries(hoennRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
 ]);
@@ -225,7 +233,7 @@ export function leagueInfo(p, region = leagueRegion(p)) {
 }
 export const trainersAt = (areaId) => {
   const key = areaFor(areaId)?.id || areaId;
-  return [...(data.areas[key] || []), ...(johtoRoutes.areas[key] || []), ...(hoennRoutes.areas[key] || []), ...(hoennDouble.areas[key] || [])].map((t) => byId.get(t.id));
+  return [...(data.areas[key] || []), ...(johtoRoutes.areas[key] || []), ...(hoennRoutes.areas[key] || []), ...(hoennDouble.areas[key] || []), ...(sinnohRoutes.areas[key] || [])].map((t) => byId.get(t.id));
 };
 export const gymTrainersAt = (gymId) =>
   (allGymTrainers[gymId] || []).map((t) => byId.get(t.id));
@@ -315,8 +323,9 @@ export function levelBonus(p, def) {
   return def?.kind === "gym" ? base + 5 : base;
 }
 export function partyFor(p, def, rematch) {
-  // Kanto's rival picks the starter that beats yours; Silver's parties are listed by the starter you chose in Johto.
-  const base = def.parties ? def.parties[regionOf(def) === "hoenn" ? String(p.regionStarters?.hoenn || "Treecko").toLowerCase() : regionOf(def) === "johto" ? String(p.regionStarters?.johto || "Chikorita").toLowerCase() : RIVAL_COUNTER[starterOf(p)]] : def.party;
+  // Kanto's rival picks the starter that beats yours; Silver's parties are listed by the starter you chose in Johto,
+  // and Barry's (like May's) by the one you chose in that region.
+  const base = def.parties ? def.parties[regionOf(def) === "sinnoh" ? String(p.regionStarters?.sinnoh || "Turtwig").toLowerCase() : regionOf(def) === "hoenn" ? String(p.regionStarters?.hoenn || "Treecko").toLowerCase() : regionOf(def) === "johto" ? String(p.regionStarters?.johto || "Chikorita").toLowerCase() : RIVAL_COUNTER[starterOf(p)]] : def.party;
   // A pair with Match Call tiers brings a stronger party each time you beat it, as in Emerald, in place of a level bonus.
   if (rematch && def.tiers?.length) {
     const wins = readTrainerBattles(p).trainers?.[def.id]?.wins || 1;
