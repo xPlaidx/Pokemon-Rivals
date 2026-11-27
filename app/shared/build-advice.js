@@ -124,7 +124,7 @@ const SUPPORT = ["spikes", "willowisp", "thunderwave", "toxic", "leechseed", "he
 // --- items and abilities --------------------------------------------------------------------------------------------------
 const TYPE_ITEM = { Fire: "charcoal", Water: "mysticwater", Grass: "miracleseed", Electric: "magnet", Ice: "nevermeltice", Rock: "hardstone", Ground: "softsand", Flying: "sharpbeak", Bug: "silverpowder", Dark: "blackglasses", Fighting: "blackbelt", Poison: "poisonbarb", Ghost: "spelltag", Psychic: "twistedspoon", Dragon: "dragonfang", Steel: "metalcoat" };
 const SIGNATURE_ITEM = { marowak: "thickclub", cubone: "thickclub", pikachu: "lightball", farfetchd: "stick", latias: "souldew", latios: "souldew", clamperl: "deepseatooth" };
-const ABILITY_RANK = ["Huge Power", "Pure Power", "Speed Boost", "Intimidate", "Guts", "Natural Cure", "Thick Fat", "Levitate", "Magnet Pull", "Shed Skin", "Marvel Scale", "Water Absorb", "Volt Absorb", "Flash Fire", "Swift Swim", "Chlorophyll", "Sturdy", "Clear Body", "Synchronize", "Inner Focus", "Early Bird", "Hustle"];
+const ABILITY_RANK = ["Huge Power", "Pure Power", "Speed Boost", "Magic Guard", "Poison Heal", "Technician", "Adaptability", "Intimidate", "Regenerator", "Guts", "Natural Cure", "Thick Fat", "Levitate", "Motor Drive", "Filter", "Solid Rock", "Magnet Pull", "Shed Skin", "Marvel Scale", "Water Absorb", "Volt Absorb", "Flash Fire", "Swift Swim", "Chlorophyll", "Sturdy", "Clear Body", "Synchronize", "Inner Focus", "Early Bird", "Hustle"];
 function bestAbility(species) {
   const list = speciesData(species).abilities || [];
   return ABILITY_RANK.map((a) => list.find((x) => x === a)).find(Boolean) || list[0] || "";

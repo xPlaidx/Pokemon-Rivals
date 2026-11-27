@@ -6,6 +6,7 @@ import RetrainPanel from "./RetrainPanel";
 import BattleFrontier, { TowerResult } from "./BattleFrontier";
 import SplitPopup from "./SplitPopup";
 import Gen4Popup from "./Gen4Popup";
+import Mechanics from "./Mechanics";
 import { setBuildSinnoh } from "./BuildAdvice";
 import { gen4NoticeDue } from "../shared/gen4-notice.js";
 import { splitPopupDue } from "../shared/split-update.js";
@@ -4752,6 +4753,7 @@ function App() {
                     </div>
                   </section>
                   <SpriteStyleCard />
+                  <Mechanics player={p} />
                   <AppIconOptions
                     value={appIcon}
                     onChange={(id) => run(() => setAppIcon(id))}
