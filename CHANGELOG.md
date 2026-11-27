@@ -1,3 +1,12 @@
+## Version 1.5.1 (297) · Beta · November 27, 2026
+
+- Builds on Pokémon details now use Smogon’s Gen 4 sets. Before Sinnoh opens they only name items and evolutions you can already get.
+- New Mechanics section under Settings, Appearance: abilities that act differently in Gen 4, species with different abilities and moves with new numbers.
+- Players with Pokémon from before Gen 4 get a one-time popup showing what changes for their own Pokémon, their moves and their builds.
+- Suggested builds now prefer strong Gen 4 abilities such as Magic Guard and Technician.
+
+Beta only: Main stays at 1.4.39.
+
 ## Version 1.5.0 (296) · Beta · November 27, 2026
 
 - Sinnoh is here. Beat Hoenn’s Champion and Professor Oak and Professor Rowan welcome you: pick Turtwig, Chimchar or Piplup, then take on 8 Gyms, Barry, the Elite Four and Cynthia across 84 places from Platinum.

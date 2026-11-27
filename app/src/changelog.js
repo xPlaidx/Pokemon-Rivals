@@ -2,6 +2,12 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "1.5.1", items: [
+    "Builds on Pokémon details now use Smogon’s Gen 4 sets. Before Sinnoh opens they only name items and evolutions you can already get.",
+    "New Mechanics section under Settings, Appearance: abilities that act differently in Gen 4, species with different abilities and moves with new numbers.",
+    "Players with Pokémon from before Gen 4 get a one-time popup showing what changes for their own Pokémon, their moves and their builds.",
+    "Suggested builds now prefer strong Gen 4 abilities such as Magic Guard and Technician."
+  ]},
   { version: "1.5.0", items: [
     "Sinnoh is here. Beat Hoenn’s Champion and Professor Oak and Professor Rowan welcome you: pick Turtwig, Chimchar or Piplup, then take on 8 Gyms, Barry, the Elite Four and Cynthia across 84 places from Platinum.",
     "More to find: 107 new Pokémon, 14 legendary investigations, new evolutions and baby Pokémon, a Sinnoh Pokédex and Shiny Dex, new Journal and long-haul goals, and Trainer levels up to 200.",
