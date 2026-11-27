@@ -13988,3 +13988,11 @@ html body .oak-lab .panel.lab-fold { padding-block: 8px; }
 .doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud.foe.slot1 { left: 0; }
 .doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud.foe.slot0 { left: 0; }
 .doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud.ally { right: 0; }
+/* The Champion screen with two professors and, after Sinnoh, four crowns. */
+.grand-champion .region-professors { display: flex; justify-content: center; gap: 12px; }
+.grand-champion .grand-crowns[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grand-champion .grand-crowns[data-count="4"] .grand-crown-art { width: 100%; max-width: 64px; height: auto; }
+/* Putting an Oak project card away, and the list it goes to. */
+html body .oak-lab .lab-project .lab-hide { justify-self: end; align-self: flex-end; min-height: 32px; margin: 0; padding: 4px 8px; border: 0; background: none; box-shadow: none; color: var(--muted); font: inherit; font-size: 0.8rem; text-decoration: underline; }
+.oak-lab .lab-hidden .lab-project-locked .btn { margin-left: auto; flex: none; }
+.oak-lab .lab-hidden .lab-project-locked small { display: block; }

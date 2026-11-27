@@ -2327,7 +2327,13 @@ function App() {
   // The last region's Champion: a one-time finale per trainer (remembered on this device).
   const finaleKey = p?.trainerId ? `rivals.finale.v1:${p.trainerId}:${p.grandChampionAt || 0}` : null;
   const [finaleSeen, setFinaleSeen] = useState(0);
-  const showFinale = !!p && !!finaleKey && championBeaten(p, "hoenn") && !(() => { try { return localStorage.getItem(finaleKey); } catch { return "1"; } })();
+  const seen = (key) => { try { return !!localStorage.getItem(key); } catch { return true; } };
+  const grandDue = !!p && !!finaleKey && championBeaten(p, "hoenn") && !seen(finaleKey);
+  // Sinnoh's Champion has a celebration of its own, after the Grand Champion one if both are waiting.
+  const sinnohKey = p?.trainerId ? `rivals.finale.sinnoh.v1:${p.trainerId}` : null;
+  const sinnohDue = !!p && !!sinnohKey && championBeaten(p, "sinnoh") && !seen(sinnohKey);
+  const finaleRegion = grandDue ? "hoenn" : sinnohDue ? "sinnoh" : null;
+  const showFinale = !!finaleRegion;
   const offeredRegion = nextRegionReady(p);
   // Battles are drawn in the art of the region they are fought in.
   const battleArt = p?.currentRegion === "sinnoh" ? "gen4" : "gen3";
@@ -4974,9 +4980,10 @@ function App() {
           <GrandChampion
             key={finaleSeen}
             player={p}
+            region={finaleRegion}
             onClose={() => {
               try {
-                localStorage.setItem(finaleKey, "1");
+                localStorage.setItem(finaleRegion === "sinnoh" ? sinnohKey : finaleKey, "1");
               } catch {}
               setFinaleSeen((n) => n + 1);
             }}

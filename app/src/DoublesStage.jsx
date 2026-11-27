@@ -167,8 +167,8 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       }
     })();
   }, [lastEvent]);
-  // Sinnoh double battles use Platinum's boxes, as its single battles do. The other regions' doubles stay as they were.
-  const theme = battle.environment?.theme === "sinnoh" ? "sinnoh" : null;
+  // Double battles use the region's own boxes and text box, as single battles do (Johto and Sinnoh have their own).
+  const theme = battle.environment?.theme || null;
   return (
     <BattleThemeContext.Provider value={theme}>
     <div className="battle-stage cartridge-stage doubles-stage" data-theme-doubles={theme || undefined}>

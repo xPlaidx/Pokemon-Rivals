@@ -2,7 +2,9 @@ import React, { useEffect, useMemo } from "react";
 import { cue } from "./polish";
 import { SwipePage } from "./ui";
 import { GRAND_CHAMPION_BONUS, CHAMPION_BONUS } from "../shared/trainers.js";
+import { championBeaten } from "../shared/region-progress.js";
 
+// Grand Champion covers the first three regions; Sinnoh's own celebration shows all four crowns.
 const REGIONS = ["kanto", "johto", "hoenn"];
 const cap1 = (s) => s[0].toUpperCase() + s.slice(1);
 const CONFETTI = Array.from({ length: 40 }, (_, i) => ({
@@ -14,9 +16,11 @@ const CONFETTI = Array.from({ length: 40 }, (_, i) => ({
   w: 6 + (i % 3) * 3,
 }));
 
-// Shown once when the last region's Champion is beaten: the player is now a Champion of every region.
+// Shown once when Hoenn's Champion is beaten (the Grand Champion finale) and once when Sinnoh's is.
 export default function GrandChampion({ player, region = "hoenn", onClose }) {
-  const gotBonus = !!player?.grandChampionAt;
+  const grand = region === "hoenn";
+  const gotBonus = grand && !!player?.grandChampionAt;
+  const regions = grand ? REGIONS : [...REGIONS, region].filter((r) => championBeaten(player, r));
   // Fanfare as it opens, then a second flourish as the three crowns finish.
   useEffect(() => {
     cue("badge");
@@ -35,11 +39,14 @@ export default function GrandChampion({ player, region = "hoenn", onClose }) {
       <SwipePage back={onClose} className="panel modal region-unlock grand-champion" role="dialog" aria-modal="true" aria-labelledby="grand-title">
         <div className="confetti" aria-hidden="true">{confetti}</div>
         <div className="region-rays" aria-hidden="true" />
-        <img className="oak-portrait region-oak" src={`${import.meta.env.BASE_URL}emerald/professor-oak.png`} alt="" width="72" height="72" />
+        <div className="region-professors">
+          <img className="oak-portrait region-oak" src={`${import.meta.env.BASE_URL}emerald/professor-oak.png`} alt="" width="72" height="72" />
+          {region === "sinnoh" && <img className="oak-portrait region-oak" src={`${import.meta.env.BASE_URL}emerald/professor-rowan.png`} alt="" width="72" height="72" />}
+        </div>
         <p className="region-kicker">{cap1(region)} complete</p>
         <h2 id="grand-title" className="region-title">Champion of {cap1(region)}!</h2>
-        <div className="grand-crowns" aria-label="Champion of every region">
-          {REGIONS.map((r, i) => (
+        <div className="grand-crowns" data-count={regions.length} aria-label={grand ? "Champion of every region" : "Your Champion crowns"}>
+          {regions.map((r, i) => (
             <span key={r} className="grand-crown" style={{ animationDelay: `${0.4 + i * 0.35}s` }}>
               <img className="grand-crown-art" src={`${import.meta.env.BASE_URL}emerald/regions/${r}-circle.png`} alt="" width="64" height="64" />
               <strong>{cap1(r)}</strong>
@@ -48,8 +55,8 @@ export default function GrandChampion({ player, region = "hoenn", onClose }) {
           ))}
         </div>
         <p className="grand-title-line">
-          <strong>Grand Champion</strong>
-          <span>You have beaten the Leagues of Kanto, Johto and Hoenn. Professor Oak could not be prouder.</span>
+          <strong>{grand ? "Grand Champion" : "Sinnoh Champion"}</strong>
+          <span>{grand ? "You have beaten the Leagues of Kanto, Johto and Hoenn. Professor Oak could not be prouder." : "You have beaten Cynthia. Professor Rowan and Professor Oak raise a cheer, and Barry is already asking for a rematch."}</span>
         </p>
         <ul className="grand-rewards">
           <li>Champion prizes: {CHAMPION_BONUS.master} Master Ball, {CHAMPION_BONUS.ultra} Ultra Balls, {CHAMPION_BONUS.tickets} tickets and a legendary egg</li>
@@ -58,7 +65,7 @@ export default function GrandChampion({ player, region = "hoenn", onClose }) {
               Grand Champion bonus: {GRAND_CHAMPION_BONUS.research.toLocaleString()} research points, a legendary shiny egg, the Shiny Incubator and a Shiny Charm
             </li>
           )}
-          <li>"Grand Champion" title on your Trainer ID</li>
+          {grand ? <li>"Grand Champion" title on your Trainer ID</li> : <li>Sinnoh's post-game places and Barry's last battle are open</li>}
         </ul>
         <button type="button" className="btn primary region-cta" onClick={onClose} autoFocus>
           Continue

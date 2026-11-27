@@ -19,8 +19,8 @@ export function loadArt(theme = null) {
       "dialogue",
       "normal",
       "small",
-      // Platinum has its own box for double battles; the other themes cut theirs from the foe's.
-      ...(theme === "sinnoh" ? ["player-doubles"] : []),
+      // Platinum and Heart & Soul have their own boxes for double battles; Emerald cuts its pair from the foe's.
+      ...(theme === "sinnoh" ? ["player-doubles"] : theme === "johto" ? ["player-doubles", "opponent-doubles"] : []),
     ].map(async (name) => {
       const image = new Image();
       image.src = folder + name + ".png";
@@ -183,7 +183,8 @@ export function drawHealth(
   { mon, opponent, hp, level, progress, owned = false, compact = false, doubles = false },
 ) {
   if (assets.theme === "sinnoh") return drawSinnohHealth(ctx, assets, { mon, opponent, hp, level, progress, owned, compact, doubles });
-  if (doubles) {
+  if (doubles && assets.theme === "johto") ctx.drawImage(assets[opponent ? "opponent-doubles" : "player-doubles"], 0, 0);
+  else if (doubles) {
     // A double battle's boxes are all the same size and stack with no shadow underneath: just the box and a small wedge at
     // the bottom of the outer side (right for a foe, left for yours). Yours is the foe's box moved in to leave room for it.
     // The wedge is the box art's own shadow colour, drawn first so the box covers where they meet.

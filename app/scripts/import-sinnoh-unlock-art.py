@@ -56,3 +56,15 @@ names = json.load(open(os.path.join(source, "res", "pokemon", "sinnoh_pokedex.js
 species = [n.replace("SPECIES_", "").lower().replace("_", "") for n in names if n != "SPECIES_ARCEUS"]
 json.dump({"notice": "Platinum's Sinnoh Pokédex order.", "species": species}, open(os.path.join(root, "shared", "data", "sinnoh-dex.json"), "w"), indent=1)
 print(len(species), "Dex entries")
+
+# The Sinnoh crown on the Champion screen: the three partners, laid out like the other regions' circles.
+crown = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+for name, (cx, cy) in (("turtwig", (48, 27)), ("chimchar", (26, 65)), ("piplup", (70, 65))):
+    sprite = Image.open(out("sprites", "gen4", f"{name}.png")).convert("RGBA")
+    sprite = sprite.crop((0, 0, sprite.width, min(sprite.width, sprite.height)))
+    art = sprite.crop(sprite.getbbox())
+    if max(art.size) > 42:
+        scale = 42 / max(art.size)
+        art = art.resize((round(art.width * scale), round(art.height * scale)), Image.NEAREST)
+    crown.alpha_composite(art, (cx - art.width // 2, cy - art.height // 2))
+crown.save(out("emerald", "regions", "sinnoh-circle.png"), optimize=True)

@@ -11,7 +11,7 @@ Usage: python3 scripts/import-hns-battle-hud.py
 import os
 from PIL import Image
 here = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(here, "../../hns-assets/src/graphics/battle_interface/")
+SRC = os.path.join(os.environ.get("HNS_ASSETS", os.path.join(here, "../../../development/outputs/hns-assets")), "src/graphics/battle_interface/")
 OUT = os.path.join(here, "../public/emerald/battle/hud/johto/")
 EMERALD = os.path.join(here, "../public/emerald/battle/hud/")
 os.makedirs(OUT, exist_ok=True)
@@ -30,6 +30,9 @@ def side_by_side(name):
     return out
 black_clear(side_by_side("healthbox_singles_player")).save(OUT + "player.png")
 black_clear(side_by_side("healthbox_singles_opponent")).save(OUT + "opponent.png")
+# Double battles have their own, shorter boxes.
+black_clear(side_by_side("healthbox_doubles_player")).save(OUT + "player-doubles.png")
+black_clear(side_by_side("healthbox_doubles_opponent")).save(OUT + "opponent-doubles.png")
 for src, name in (("hpbar", "hp"), ("hpbar_anim", "hp-colors"), ("expbar", "exp"), ("status", "status")):
     black_clear(Image.open(SRC + src + ".png")).save(OUT + name + ".png")
 # Dialogue: the text box tiles laid out by the map, rows 14-19 (as for Emerald).
