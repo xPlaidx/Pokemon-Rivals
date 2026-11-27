@@ -193,6 +193,8 @@ const NEVER = new Set(
     )
     .map((s) => s.name),
 );
+// Mythicals that technically breed are still never given out in eggs.
+NEVER.add("Manaphy").add("Phione");
 const randomInt = (n) => {
   const a = new Uint32Array(1);
   crypto.getRandomValues(a);
@@ -215,13 +217,11 @@ function seeded(text) {
 }
 
 // ---- species and tiers ------------------------------------------------------
-// Gen 4's species join the egg pools with Sinnoh.
-const all = Object.values(catalog.pokemon).filter((s) => !GEN4_IDS.has(s.id));
-const evolvedInto = new Set(
-  all.flatMap((s) =>
-    (s.evolutions || []).filter(evolutionLive).map((e) => e.target),
-  ),
-);
+// Gen 4's species are in the pools too; speciesAvailable keeps them out until Sinnoh opens.
+const all = Object.values(catalog.pokemon);
+// A Gen 4 baby sits in front of an older species, which stays a first stage of its own for players without Sinnoh.
+const evolutionsOf = (s) => (GEN4_BABY_OF[s.name] ? [] : s.evolutions || []).filter(evolutionLive);
+const evolvedInto = new Set(all.flatMap((s) => evolutionsOf(s).map((e) => e.target)));
 // The first stage of every family; legendaries and Ditto do not hatch.
 export const BASE_SPECIES = all
   .filter(
@@ -233,8 +233,8 @@ export const BASE_SPECIES = all
   .map((s) => s.name);
 const parentOf = new Map();
 for (const s of all)
-  for (const e of s.evolutions || [])
-    if (evolutionLive(e) && !parentOf.has(e.target))
+  for (const e of evolutionsOf(s))
+    if (!parentOf.has(e.target))
       parentOf.set(e.target, s.name);
 const baseOfName = (name) => {
   let cur = name;

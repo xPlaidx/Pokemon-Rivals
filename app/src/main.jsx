@@ -133,6 +133,7 @@ import { priceOf, sellPrice } from "../shared/mart-data.js";
 import ExpeditionRegions, { preloadRegionArt } from "./ExpeditionRegions";
 import GrandChampion from "./GrandChampion";
 import RegionUnlock from "./RegionUnlock";
+import { setBattleSpriteStyle } from "./sprites";
 import { nextRegionReady, championBeaten } from "../shared/region-progress.js";
 import { createNavHistory } from "../shared/nav-history.js";
 import { kantoAreas, areaFor } from "../shared/expeditions.js";
@@ -2328,6 +2329,9 @@ function App() {
   const [finaleSeen, setFinaleSeen] = useState(0);
   const showFinale = !!p && !!finaleKey && championBeaten(p, "hoenn") && !(() => { try { return localStorage.getItem(finaleKey); } catch { return "1"; } })();
   const offeredRegion = nextRegionReady(p);
+  // Battles are drawn in the art of the region they are fought in.
+  const battleArt = p?.currentRegion === "sinnoh" ? "gen4" : "gen3";
+  setBattleSpriteStyle(battleArt);
   useEffect(() => setOfferLater(null), [p?.trainerId]);
   const createRoom = () => setSetup({ kind: "create", title: "Create a battle" });
   async function createRoomWith({ mode, team, style }) {
@@ -3627,7 +3631,7 @@ function App() {
                 />
               )}
               {page === "battle" && (
-                <RegionSprites>
+                <RegionSprites style={battleArt}>
                   <SectionHeading
                     title={
                       friendBattle || battle?.kind === "simulated-friend"
@@ -5132,7 +5136,7 @@ function App() {
         />
       )}
       {catchSummary && !evolutionFirst && (
-        <RegionSprites>
+        <RegionSprites style={battleArt}>
         <CatchSummary
           pokemon={catchSummary.pokemon}
           message={catchSummary.message}

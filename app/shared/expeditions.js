@@ -104,8 +104,6 @@ export function assertArea(id, method, p) {
   if (p?.gymRun?.active) throw Error("Finish or leave your Gym run before exploring another location.");
   const area = areaFor(id);
   if (!area) throw Error("Unknown region or location.");
-  // Sinnoh is not in the region list yet (its card and unlock come with its story): closed unless opened.
-  if (area.region === "sinnoh" && !(p && regionOpen(p, "sinnoh"))) throw Error("Sinnoh is coming soon.");
   const region = expeditionRegions.find((r) => r.id === area.region);
   if (region && !region.available && !(p && regionOpen(p, area.region) && REGIONS[area.region]?.length))
     throw Error(`${region.name} is coming soon.`);

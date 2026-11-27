@@ -26,8 +26,15 @@ export function spriteStyleFor(species, style = "gen3") {
 export function spriteVariant({ back = false, shiny = false, style = "gen3" } = {}) {
   return `${style}${back ? "-back" : ""}${shiny ? "-shiny" : ""}`;
 }
+// Battles follow the region they are fought in: the app sets this, and battle code asks for no style of its own.
+let battleStyle = "gen3";
+export const setBattleSpriteStyle = (style) => {
+  battleStyle = style === "gen4" ? "gen4" : "gen3";
+};
+// The part of the 96 px picture that holds the art: Gen 4's frame is 80 px, Gen 3's 64 px.
+export const battleFrame = (key) => (key.startsWith("gen4") ? [8, 8, 80, 80] : [16, 16, 64, 64]);
 export function spriteKey(species, options = {}) {
-  return `${spriteVariant({ ...options, style: spriteStyleFor(species, options.style) })}/${spriteId(species)}`;
+  return `${spriteVariant({ ...options, style: spriteStyleFor(species, options.style ?? battleStyle) })}/${spriteId(species)}`;
 }
 export function spriteUrl(species, options = {}) {
   return `${import.meta.env.BASE_URL}sprites/${spriteKey(species, options)}.png`;

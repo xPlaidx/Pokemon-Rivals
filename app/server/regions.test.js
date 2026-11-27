@@ -20,11 +20,12 @@ describe("region registry", () => {
     assert.equal(isRegionAvailable("hoenn"), false);
     assert.deepEqual(
       expeditionRegions.map((r) => [r.id, r.available]),
-      [["kanto", true], ["johto", false], ["hoenn", false]],
+      [["kanto", true], ["johto", false], ["hoenn", false], ["sinnoh", false]],
     );
     assert.throws(() => assertRegionAvailable("johto"), /Johto is coming soon/);
     assert.throws(() => assertRegionAvailable("hoenn"), /Hoenn is coming soon/);
-    assert.throws(() => assertRegionAvailable("sinnoh"), /Unknown region/);
+    assert.throws(() => assertRegionAvailable("sinnoh"), /Sinnoh is coming soon/);
+    assert.throws(() => assertRegionAvailable("unova"), /Unknown region/);
   });
   it("refuses expeditions into locked regions", () => {
     for (const area of regionAreas("hoenn").filter((a) => a.tables.length)) {

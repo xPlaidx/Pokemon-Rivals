@@ -49,7 +49,7 @@ export default function GrandChampion({ player, region = "hoenn", onClose }) {
         </div>
         <p className="grand-title-line">
           <strong>Grand Champion</strong>
-          <span>You have beaten every League there is. Professor Oak could not be prouder.</span>
+          <span>You have beaten the Leagues of Kanto, Johto and Hoenn. Professor Oak could not be prouder.</span>
         </p>
         <ul className="grand-rewards">
           <li>Champion prizes: {CHAMPION_BONUS.master} Master Ball, {CHAMPION_BONUS.ultra} Ultra Balls, {CHAMPION_BONUS.tickets} tickets and a legendary egg</li>

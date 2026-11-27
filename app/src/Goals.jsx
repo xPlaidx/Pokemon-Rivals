@@ -79,7 +79,7 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
         {c.id === firstLong && (
           <>
             <h2 className="goals-section">Long haul</h2>
-            <p className="research-reset">For the long run: these take one or two regions. More appear with Johto and Hoenn.</p>
+            <p className="research-reset">For the long run: these take one or two regions. More appear as new regions open.</p>
           </>
         )}
         {c.done ? (

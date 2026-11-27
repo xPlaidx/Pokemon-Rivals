@@ -5,11 +5,12 @@
 import progress from "./data/region-progress.json" with { type: "json" };
 import hoennDex from "./data/hoenn-dex.json" with { type: "json" };
 import johtoDex from "./data/johto-dex.json" with { type: "json" };
+import sinnohDex from "./data/sinnoh-dex.json" with { type: "json" };
 import { catalog } from "./game-data.js";
 import { BADGES as KANTO_BADGES, levelCap, registerDex } from "./trainer-progress.js";
 import { regionOpen } from "./region-content.js";
 
-export const REGION_IDS = ["kanto", "johto", "hoenn"];
+export const REGION_IDS = ["kanto", "johto", "hoenn", "sinnoh"];
 export const regionBadges = (region) => (region === "kanto" ? KANTO_BADGES : progress[region]?.badges || []);
 const held = (p, region) => regionBadges(region).filter((b) => (p?.badges || []).includes(b.id));
 export const regionBadgeCount = (p, region) => held(p, region).length;
@@ -47,7 +48,7 @@ export const overCapMembers = (p, region) =>
 
 // ── Pokédex: a National Dex plus one per region. A species in two regional Dexes (Pidgey) counts in both. ──
 const KANTO_DEX = Object.values(catalog.pokemon).filter((s) => s.number <= 151).sort((a, b) => a.number - b.number).map((s) => s.id);
-const REGIONAL_DEX = { kanto: KANTO_DEX, johto: johtoDex.species, hoenn: hoennDex.species };
+const REGIONAL_DEX = { kanto: KANTO_DEX, johto: johtoDex.species, hoenn: hoennDex.species, sinnoh: sinnohDex.species };
 export const regionalDex = (region) => REGIONAL_DEX[region] || [];
 export const dexRegionsOf = (speciesId) => REGION_IDS.filter((r) => regionalDex(r).includes(speciesId));
 export function dexProgress(p, region) {
@@ -69,8 +70,8 @@ export function swapSuggestions(p, region, away = new Set()) {
 }
 
 // ── The free starter a new region gives (decision 5): Lv. 5, joins the party and registers in the Pokédex ──
-export const REGION_STARTERS = { johto: ["Chikorita", "Cyndaquil", "Totodile"], hoenn: ["Treecko", "Torchic", "Mudkip"] };
-export const PREVIOUS_REGION = { johto: "kanto", hoenn: "johto" };
+export const REGION_STARTERS = { johto: ["Chikorita", "Cyndaquil", "Totodile"], hoenn: ["Treecko", "Torchic", "Mudkip"], sinnoh: ["Turtwig", "Chimchar", "Piplup"] };
+export const PREVIOUS_REGION = { johto: "kanto", hoenn: "johto", sinnoh: "hoenn" };
 // ── The unlock event: Professor Oak offers Johto once Kanto's Champion is beaten, and the player picks a partner ──
 export const regionReady = (p, region) => !!PREVIOUS_REGION[region] && !regionOpen(p, region) && regionOpen(p, PREVIOUS_REGION[region]) && championBeaten(p, PREVIOUS_REGION[region]);
 export const nextRegionReady = (p) => Object.keys(PREVIOUS_REGION).find((r) => regionReady(p, r)) || null;

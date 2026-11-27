@@ -26,7 +26,11 @@ export function approachBlock(p, method, area) {
     return `You need the ${rod.name}: complete “${rod.title}” in ${rod.place} (${rod.badges} badge${rod.badges === 1 ? "" : "s"}).`;
   // Johto's Rock Smash comes with the Plain Badge, as the story hands over its HM after Whitney.
   if (region === "johto" && method === "rock-smash" && !(p?.badges || []).includes("plain")) return `${METHOD_NAMES[method]} needs the Plain Badge.`;
-  if (area?.region === "hoenn") {
+  // Platinum: Rock Smash with the Coal Badge, Surf with the Fen Badge.
+  if (area?.region === "sinnoh") {
+    const badge = { "rock-smash": { id: "coal", name: "Coal Badge" }, surf: { id: "fen", name: "Fen Badge" } }[method];
+    if (badge && !(p?.badges || []).includes(badge.id)) return `${METHOD_NAMES[method]} needs the ${badge.name}.`;
+  } else if (area?.region === "hoenn") {
     const badge = regionData.hoenn.badges.find((b) => b.id === HOENN_APPROACH_BADGES[method]);
     if (badge && !(p?.badges || []).includes(badge.id)) return `${METHOD_NAMES[method]} needs the ${badge.name}.`;
   } else if (method === "surf") {
@@ -106,7 +110,7 @@ export function assertAreaUnlocked(p, id) {
 // Locations a badge count opens: those needing more than `before` and at most `after`.
 export const areasUnlockedBetween = (before, after) =>
   typeof before === "object" && typeof after === "object"
-    ? ["kanto", "johto", "hoenn"].flatMap(areasOf).filter(a => !areaUnlocked(before, a) && areaUnlocked(after, a))
+    ? ["kanto", "johto", "hoenn", "sinnoh"].flatMap(areasOf).filter(a => !areaUnlocked(before, a) && areaUnlocked(after, a))
     : kantoAreas.filter((a) => (a.badges || 0) > before && (a.badges || 0) <= after);
 // A location is "new" until the trainer opens it after a Gym win unlocked it.
 export const isNewArea = (p, area) =>
@@ -115,7 +119,7 @@ export const isNewArea = (p, area) =>
   areaUnlocked(p, area) &&
   !(p?.areasSeen || []).includes(area.id);
 // New places in every region the player has opened.
-export const newAreas = (p) => ["kanto", "johto", "hoenn"].filter((r) => regionOpen(p, r)).flatMap((r) => areasOf(r)).filter((a) => isNewArea(p, a));
+export const newAreas = (p) => ["kanto", "johto", "hoenn", "sinnoh"].filter((r) => regionOpen(p, r)).flatMap((r) => areasOf(r)).filter((a) => isNewArea(p, a));
 export function markAreaSeen(p, id) {
   const a = areaFor(id);
   if (!a) throw Error("Unknown location.");
@@ -124,7 +128,7 @@ export function markAreaSeen(p, id) {
 }
 // Encounter methods a trainer can use at a location, earliest unlock first.
 export function fieldMethodUnlocks(p) {
-  return Object.fromEntries(["kanto", "johto", "hoenn"].map(region => [region, Object.keys(METHOD_NAMES).filter(method => !approachBlock(p, method, { region }))]));
+  return Object.fromEntries(["kanto", "johto", "hoenn", "sinnoh"].map(region => [region, Object.keys(METHOD_NAMES).filter(method => !approachBlock(p, method, { region }))]));
 }
 export function unlockedMethods(area, p, online = false) {
   return Object.keys(METHOD_NAMES)
@@ -174,11 +178,12 @@ export const trainerThreshold = (level) => {
 // How many regions are open to this trainer: Kanto, then each next one once it exists in the app and the
 // trainer is Champion of the one before. The Trainer level cap is 50 per region.
 export function regionsUnlocked(p) {
-  if (p?.simulated) return 1 + ["johto", "hoenn"].filter((r) => (p?.regionsOpen || []).includes(r)).length;
+  if (p?.simulated) return 1 + ["johto", "hoenn", "sinnoh"].filter((r) => (p?.regionsOpen || []).includes(r)).length;
   let n = 1;
   const champion = !!p?.trainerBattles?.rival?.done?.includes("champion");
   if (champion && (p?.regionsOpen || []).includes("johto")) n = 2;
   if (n === 2 && p?.regionChampions?.includes("johto") && p?.regionsOpen?.includes("hoenn")) n = 3;
+  if (n === 3 && p?.regionChampions?.includes("hoenn") && p?.regionsOpen?.includes("sinnoh")) n = 4;
   return n;
 }
 export const trainerLevelCap = (p) => LEVELS_PER_REGION * regionsUnlocked(p);

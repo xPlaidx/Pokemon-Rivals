@@ -1509,7 +1509,7 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
   recordItemUse(p, item, quantity);
 }
 
-const REGION_LABELS = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn" };
+const REGION_LABELS = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn", sinnoh: "Sinnoh" };
 export const useRareCandy = useGrowthItem;
 // Every HM whose Gym badge the player holds (FireRed: badge 1 Flash, 2 Cut, 3 Fly, 4 Strength, 5 Surf,
 // 6 Rock Smash, 7 Waterfall). Returns the HM ids newly given.

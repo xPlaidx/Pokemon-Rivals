@@ -30,7 +30,7 @@ test("Kanto rods do not work in Johto or Hoenn: each region has its own three, b
       if (q.count.species) assert.ok(species.includes(q.count.species), q.id);
     }
   }
-  assert.equal(ROD_QUESTS.length, 9);
+  assert.equal(ROD_QUESTS.length, 12);
 });
 
 test("a regional rod needs its catches, its badges and the rod before it", () => {

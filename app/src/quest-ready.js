@@ -176,7 +176,7 @@ function longTermOf(copy) {
     ...areaQuestsAt(copy, "pallet-town"),
   ];
   // The next unclaimed lesson of each region's chain.
-  const nextRods = ["kanto", "johto", "hoenn"].map(
+  const nextRods = ["kanto", "johto", "hoenn", "sinnoh"].map(
     (region) => field.find((q) => ROD_QUESTS.some((r) => r.id === q.id) && (q.region || "kanto") === region && !q.claimed)?.id,
   );
   return [

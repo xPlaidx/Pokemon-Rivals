@@ -2,6 +2,7 @@
 // ladder (Kanto today); a player can track a region with `p.trackedRegion` once more exist.
 import trainerData from "./data/trainers.json" with { type: "json" };
 import hoennTrainers from "./data/hoenn-trainers.json" with { type: "json" };
+import sinnohTrainers from "./data/sinnoh-trainers.json" with { type: "json" };
 import { hoennFieldCaught } from "./hoenn-journal.js";
 import { kantoAreas, areaFor } from "./expeditions.js";
 import { badgeCount, capInfo, trainerLevel } from "./trainer-progress.js";
@@ -16,7 +17,7 @@ import {
 } from "./region-progress.js";
 import { regionOpen } from "./region-content.js";
 
-export const REGION_NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn" };
+export const REGION_NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn", sinnoh: "Sinnoh" };
 import { KANTO_DEX_IDS, kantoCaught } from "./kanto-dex.js";
 const DEX_TOTAL = KANTO_DEX_IDS.size;
 
@@ -288,7 +289,35 @@ function hoenn(p) {
     cap: null,
   };
 }
-const REGIONS = { kanto, johto, hoenn };
+// Sinnoh's ladder: Barry when he is waiting, the eight Gyms, the League, then the Pokédex.
+function sinnoh(p) {
+  const done = new Set(p.trainerBattles?.rival?.done || []);
+  const count = regionBadgeCount(p, "sinnoh");
+  const base = { region: "sinnoh", needs: [], reward: [], cap: { cap: levelCapIn(p, "sinnoh") } };
+  const waiting = sinnohTrainers.rival.find((t) => !done.has(t.id));
+  const story = waiting && count >= (waiting.minBadges || 0) && (waiting.id !== "rival-sinnoh-7" || championBeaten(p, "sinnoh")) ? waiting : null;
+  if (story) {
+    const status = trainerStatus(p, story.id);
+    return { ...base, kind: "rival", title: displayName(story, p), subtitle: areaFor(story.area)?.name || story.area, pic: story.pic, needs: status.state === "locked" ? [{ label: status.reason, met: false }] : [], reward: ["Trainer rewards"], go: "explore", area: story.area };
+  }
+  const gym = sinnohTrainers.gyms.find((g) => !(p.badges || []).includes(g.badge));
+  if (gym) {
+    const left = gymTrainersLeft(p, gym.id).length;
+    const city = areaFor(gym.area)?.name || gym.area;
+    return { ...base, kind: "gym", title: gym.name, subtitle: `Gym ${gym.number} · ${city}`, pic: gym.pic, needs: left ? [{ label: `${left} Gym trainers first`, met: false }] : [], reward: [gym.badgeName], go: "explore", area: gym.area, gym: { number: gym.number, minTrainerLevel: 0, minDex: 0, left, city } };
+  }
+  if (!championBeaten(p, "sinnoh")) {
+    const next = p.leagueRun?.active && p.leagueRun.region === "sinnoh" ? sinnohTrainers.league[p.leagueRun.step] : null;
+    return { ...base, kind: "league", title: next ? displayName(next, p) : "Elite Four and Cynthia", subtitle: "Sinnoh Pokémon League", pic: next?.pic, needs: [{ label: "1 ticket a run", met: !!p.leagueRun?.active || p.simulated || p.tickets > 0 }], reward: ["Removes Sinnoh’s level cap", "Champion rewards"], go: "explore", area: "sinnoh-pokemon-league" };
+  }
+  const dex = dexProgress(p, "sinnoh");
+  if (dex.caught < SINNOH_DEX_GOAL)
+    return { ...base, kind: "dex", title: "Complete the Sinnoh Pokédex", subtitle: `${dex.caught} of ${SINNOH_DEX_GOAL} entries registered`, progress: { value: dex.caught, target: SINNOH_DEX_GOAL }, cap: null, go: "pokedex" };
+  return { ...base, kind: "done", title: "Sinnoh journey complete", subtitle: "Keep exploring and working on your Journal.", cap: null };
+}
+// Platinum's 210 less the legendary and mythical entries, which come through their own research.
+const SINNOH_DEX_GOAL = regionalDex("sinnoh").filter((id) => !["uxie", "mesprit", "azelf", "dialga", "palkia", "giratina", "heatran", "regigigas", "cresselia", "manaphy", "phione", "darkrai", "shaymin", "arceus"].includes(id)).length;
+const REGIONS = { kanto, johto, hoenn, sinnoh };
 export function nextGoal(
   p,
   region = p?.trackedRegion || p?.currentRegion || "kanto",

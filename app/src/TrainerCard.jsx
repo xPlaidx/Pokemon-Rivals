@@ -31,7 +31,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
     if (name && name !== rival) await onRename(name);
   };
   // Badges: one page per opened region, swiped sideways.
-  const badgeRegions = ["kanto", "johto", "hoenn"].filter((r) => regionOpen(p, r) && regionBadges(r).length);
+  const badgeRegions = ["kanto", "johto", "hoenn", "sinnoh"].filter((r) => regionOpen(p, r) && regionBadges(r).length);
   const badges = useRef();
   const [badgePage, setBadgePage] = useState(0);
   usePagerSwipe(badges, [badgeRegions.length]);

@@ -24,6 +24,14 @@
       "game": "Emerald",
       "available": false,
       "data": "hoenn.json"
+    },
+    {
+      "id": "sinnoh",
+      "name": "Sinnoh",
+      "generation": "Gen IV",
+      "game": "Platinum",
+      "available": false,
+      "data": "sinnoh-areas.json"
     }
   ]
 }

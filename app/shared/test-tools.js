@@ -9,7 +9,7 @@ import { regionBadges, PREVIOUS_REGION } from "./region-progress.js";
 import { regionOpen } from "./region-content.js";
 
 const championDone = (p, r) => (r === "kanto" ? !!p?.trainerBattles?.rival?.done?.includes("champion") : !!p?.regionChampions?.includes(r));
-const CHAMPION = { kanto: "champion", johto: "champion-johto", hoenn: "champion-hoenn" };
+const CHAMPION = { kanto: "champion", johto: "champion-johto", hoenn: "champion-hoenn", sinnoh: "champion-sinnoh" };
 // Simulated accounts used to have every region open. Once, lock Johto and Hoenn again so the
 // unlock (Champion, Oak's offer, the new partner) can be tested. Test tools can reopen them.
 export function lockSimulatedRegions(p) {
@@ -116,7 +116,7 @@ export function runTestTool(p, action, body = {}, dex, now = Date.now()) {
       // Beating a later region's Champion from a locked account also takes care of everything before it: the earlier
       // Champions are beaten and the regions opened (without Oak's offer and the partner pick, which the step-by-step
       // buttons still show: beat Kanto, pick Johto's partner, beat Johto, and so on).
-      const order = ["kanto", "johto", "hoenn"],
+      const order = ["kanto", "johto", "hoenn", "sinnoh"],
         upTo = order.slice(0, order.indexOf(region) + 1),
         opened = [],
         beaten = [];
@@ -157,7 +157,7 @@ export function runTestTool(p, action, body = {}, dex, now = Date.now()) {
       );
     }
     case "unlock-regions": {
-      p.regionsOpen = [...new Set([...(p.regionsOpen || []), "johto", "hoenn"])];
+      p.regionsOpen = [...new Set([...(p.regionsOpen || []), "johto", "hoenn", "sinnoh"])];
       return "Opened Johto and Hoenn.";
     }
     case "lock-regions": {

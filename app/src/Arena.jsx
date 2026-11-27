@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import Phaser from "phaser";
-import { spriteId, spriteKey, spriteUrl } from "./sprites";
+import { spriteId, spriteKey, spriteUrl, battleFrame } from "./sprites";
 import {
   playCry,
   stopBattleAudio,
@@ -180,10 +180,10 @@ export default function Arena({
           // is deliberately deferred. Give every loaded mon its 64px battle crop
           // before a send-out uses it, or Phaser falls back to the padded 96px image.
           for (const key of Object.keys(this.textures.list)) {
-            if (!/^gen3(?:-back)?(?:-shiny)?\//.test(key)) continue;
+            if (!/^gen[34](?:-back)?(?:-shiny)?\//.test(key)) continue;
             const texture = this.textures.get(key);
             if (!texture.has("gen3-frame"))
-              texture.add("gen3-frame", 0, 16, 16, 64, 64);
+              texture.add("gen3-frame", 0, ...battleFrame(texture.key));
           }
           // A late-loading picture must not redraw the field from the newest state while the events are still playing
           // (it showed the next Pokémon before the last one had fainted).
@@ -1092,7 +1092,7 @@ export default function Arena({
           }
           const texture = this.textures.get(key);
           if (!texture.has("gen3-frame"))
-            texture.add("gen3-frame", 0, 16, 16, 64, 64);
+            texture.add("gen3-frame", 0, ...battleFrame(texture.key));
           const id = spriteId(mon.species);
           const offset = back
             ? coords.back[id]

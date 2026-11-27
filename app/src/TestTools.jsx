@@ -56,13 +56,14 @@ export default function TestTools({ busy, onRun, onCrash }) {
       </section>
       <section className="panel test-group">
         <h2>Regions</h2>
-        <p className="muted">Johto and Hoenn start locked. Beat a region's Champion and Professor Oak offers the next one.</p>
+        <p className="muted">Later regions start locked. Beat a region's Champion and Professor Oak offers the next one.</p>
         <div className="test-buttons">
           <Btn action="beat-champion" body={{ region: "kanto" }}>Beat the Kanto Champion</Btn>
           <Btn action="beat-champion" body={{ region: "johto" }}>Beat the Johto Champion</Btn>
           <Btn action="beat-champion" body={{ region: "hoenn" }}>Beat the Hoenn Champion</Btn>
+          <Btn action="beat-champion" body={{ region: "sinnoh" }}>Beat the Sinnoh Champion</Btn>
           <Btn action="unlock-regions">Unlock all regions</Btn>
-          <Btn action="lock-regions">Lock Johto and Hoenn again</Btn>
+          <Btn action="lock-regions">Lock the later regions again</Btn>
         </div>
       </section>
       <section className="panel test-group">

@@ -20,9 +20,9 @@ const KANTO_RODS = [
 // does not work in Johto or Hoenn. `count` says which catches in the quest's area add up.
 const later = (region, method, badges, area, place, title, target, count, text) => ({
   id: `${region}-${method}`, region, method, badges, area: `${region}-${area}`, place, title, target, count,
-  name: `${region === "johto" ? "Johto" : "Hoenn"} ${{ "old-rod": "Old Rod", "good-rod": "Good Rod", "super-rod": "Super Rod" }[method]}`,
+  name: `${{ johto: "Johto", hoenn: "Hoenn", sinnoh: "Sinnoh" }[region]} ${{ "old-rod": "Old Rod", "good-rod": "Good Rod", "super-rod": "Super Rod" }[method]}`,
   ...(method === "old-rod" ? {} : { previous: method === "good-rod" ? "old-rod" : "good-rod" }),
-  text: `${text} Needs ${badges} ${region === "johto" ? "Johto" : "Hoenn"} badge${badges === 1 ? "" : "s"}. Your Pokémon stay with you.`,
+  text: `${text} Needs ${badges} ${{ johto: "Johto", hoenn: "Hoenn", sinnoh: "Sinnoh" }[region]} badge${badges === 1 ? "" : "s"}. Your Pokémon stay with you.`,
 });
 const LATER_RODS = [
   later("johto", "old-rod", 1, "route-32", "Route 32", "The Route 32 angler", 3, { method: "land" }, "Catch 3 Pokémon on Route 32 using Land / interior. No fishing rod needed."),
@@ -31,6 +31,9 @@ const LATER_RODS = [
   later("hoenn", "old-rod", 1, "granite-cave", "Granite Cave", "A Dewford fisherman’s bait", 3, { method: "land" }, "Catch 3 Pokémon in Granite Cave using Land / interior. No fishing rod needed."),
   later("hoenn", "good-rod", 4, "slateport-city", "Slateport City", "Slateport’s Magikarp count", 8, { method: "old-rod", species: "Magikarp" }, "Catch 8 Magikarp in Slateport City using the Hoenn Old Rod."),
   later("hoenn", "super-rod", 6, "mossdeep-city", "Mossdeep City", "The Mossdeep sea survey", 12, { method: "good-rod", variety: 3 }, "Catch 12 Pokémon in Mossdeep City using the Hoenn Good Rod, including 3 different species."),
+  later("sinnoh", "old-rod", 1, "route-204", "Route 204", "The Route 204 angler", 3, { method: "land" }, "Catch 3 Pokémon on Route 204 using Land / interior. No fishing rod needed."),
+  later("sinnoh", "good-rod", 4, "pastoria-city", "Pastoria City", "Pastoria’s Magikarp count", 8, { method: "old-rod", species: "Magikarp" }, "Catch 8 Magikarp in Pastoria City using the Sinnoh Old Rod."),
+  later("sinnoh", "super-rod", 6, "canalave-city", "Canalave City", "The Canalave harbor survey", 12, { method: "good-rod", variety: 2 }, "Catch 12 Pokémon in Canalave City using the Sinnoh Good Rod, including 2 different species."),
 ];
 export const ROD_QUESTS = [...KANTO_RODS, ...LATER_RODS];
 export const rodRegion = (quest) => quest.region || "kanto";

@@ -20,7 +20,8 @@ test("nothing of Gen 4 is offered before Sinnoh opens", () => {
   assert.equal(speciesData("Magnezone").number, 462);
   assert.equal(Object.keys(catalog.pokemon).length, 493);
   assert.ok(!speciesAvailable(closed, "Turtwig") && speciesAvailable(open, "Turtwig"));
-  assert.ok(!BASE_SPECIES.includes("Turtwig") && !BASE_SPECIES.includes("Munchlax"));
+  assert.ok(BASE_SPECIES.includes("Turtwig") && BASE_SPECIES.includes("Snorlax"), "pools hold both; availability gates them");
+  assert.ok(!rewardEggSpecies(closed, "rare").includes("Turtwig") && !BASE_SPECIES.includes("Phione"));
   assert.ok(!rewardEggSpecies(closed, "common").some((n) => speciesData(n).number > 386));
   for (const e of gen4Items.items) assert.ok(!itemAvailable(closed, e.id) && itemAvailable(open, e.id), e.id);
 });

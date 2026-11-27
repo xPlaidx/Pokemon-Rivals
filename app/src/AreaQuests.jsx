@@ -4,11 +4,11 @@ import { areaQuestsAt, ROD_QUESTS, rodChain } from "../shared/area-quests.js";
 import { Sprite, Icon } from "./art";
 
 const locations = {"pallet-town":"Professor Oak’s Lab","viridian-city":"Viridian Forest", "vermilion-city":"Vermilion City", "fuchsia-city":"Fuchsia City", "celadon-city":"Celadon City", ...Object.fromEntries(ROD_QUESTS.filter(q => q.region).map(q => [q.area, q.place]))};
-const art = {"johto-old-rod":"Pidgey", "johto-good-rod":"Magikarp", "johto-super-rod":"Corsola", "hoenn-old-rod":"Zubat", "hoenn-good-rod":"Magikarp", "hoenn-super-rod":"Wailmer", "viridian-bait-study":"Caterpie", "vermilion-fisherman":"Magikarp", "fuchsia-fishing-survey":"Goldeen", "celadon-eevee-team":"Eevee"};
+const art = {"johto-old-rod":"Pidgey", "johto-good-rod":"Magikarp", "johto-super-rod":"Corsola", "hoenn-old-rod":"Zubat", "hoenn-good-rod":"Magikarp", "hoenn-super-rod":"Wailmer", "sinnoh-old-rod":"Bidoof", "sinnoh-good-rod":"Magikarp", "sinnoh-super-rod":"Lumineon", "viridian-bait-study":"Caterpie", "vermilion-fisherman":"Magikarp", "fuchsia-fishing-survey":"Goldeen", "celadon-eevee-team":"Eevee"};
 export default function AreaQuests({ player, area, busy, blocked, onClaim, hideHeading = false }) {
   const available = area ? areaQuestsAt(player, area.id) : Object.entries(locations).flatMap(([id, location]) => areaQuestsAt(player, id).map(q => ({...q, location})));
   // One chain of fishing lessons per region (a region shows once it is open); only each chain's next step is listed.
-  const chains = ["kanto", "johto", "hoenn"].map(region => rodChain(region).flatMap(r => areaQuestsAt(player, r.area)));
+  const chains = ["kanto", "johto", "hoenn", "sinnoh"].map(region => rodChain(region).flatMap(r => areaQuestsAt(player, r.area)));
   const isRod = q => ROD_QUESTS.some(r => r.id === q.id);
   const next = chains.map(chain => chain.find(q => !q.claimed)?.id);
   const quests = available.filter(q => !q.claimed && (!isRod(q) || next.includes(q.id)));
@@ -30,7 +30,7 @@ export default function AreaQuests({ player, area, busy, blocked, onClaim, hideH
     {quests.map(q => {
       if (!isRod(q)) return card(q);
       const rods = chains.find(chain => chain.some(r => r.id === q.id));
-      const heading = q.region ? `${q.region === "johto" ? "Johto" : "Hoenn"} fishing lessons` : "Fishing lessons";
+      const heading = q.region ? `${{ johto: "Johto", hoenn: "Hoenn", sinnoh: "Sinnoh" }[q.region]} fishing lessons` : "Fishing lessons";
       return <section className="panel fishing-goal-chain" aria-label={heading} key={q.region || "fishing"}>
         <div className="fishing-goal-heading"><h3>{heading}</h3><span>Stage {rods.findIndex(r => r.id === q.id) + 1} of {rods.length}</span></div>
         <div className="fishing-goal-stages" aria-label="Fishing rod stages">

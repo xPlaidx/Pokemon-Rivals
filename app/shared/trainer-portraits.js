@@ -6,6 +6,8 @@ export const ALL_AVATARS = [
   { id: "lyra", name: "Lyra", region: "johto" },
   { id: "brendan", name: "Brendan", region: "hoenn" },
   { id: "may", name: "May", region: "hoenn" },
+  { id: "lucas", name: "Lucas", region: "sinnoh" },
+  { id: "dawn", name: "Dawn", region: "sinnoh" },
 ];
 export const avatarRegion = (id) => ALL_AVATARS.find((a) => a.id === id)?.region;
 export const avatarAvailable = (p, id) => !!avatarRegion(id) && regionOpen(p, avatarRegion(id));

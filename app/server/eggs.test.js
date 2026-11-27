@@ -1,3 +1,4 @@
+import { speciesData } from "../shared/game-data.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -118,7 +119,7 @@ test("four rarities hatch in about 1, 3, 5 and 7 to 10 days, and get better each
 
 test("species: 72 first stages (the Gen II babies replace Pikachu, Clefairy and the like), no legendaries or Ditto, and reward eggs draw from matching pools", () => {
   assert.equal(
-    BASE_SPECIES.filter((n) => !isJohtoNative(n) && !isHoennNative(n)).length,
+    BASE_SPECIES.filter((n) => !isJohtoNative(n) && !isHoennNative(n) && speciesData(n).number <= 386).length,
     72,
   );
   for (const baby of [

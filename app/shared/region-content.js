@@ -13,7 +13,7 @@ export const regionChampion = (p, region = "kanto") => region === "kanto"
   ? !!p?.trainerBattles?.rival?.done?.includes("champion")
   : !!(p?.regionChampions?.includes(region) || p?.trainerBattles?.rival?.done?.includes(`champion-${region}`));
 export const openRegionsOf = (p) =>
-  ["kanto", "johto", "hoenn"].filter((r) => regionOpen(p, r));
+  ["kanto", "johto", "hoenn", "sinnoh"].filter((r) => regionOpen(p, r));
 
 // Items that only exist for a region's players. Everything here also needs an entry in ITEMS (items.js).
 export const REGION_ITEMS = {

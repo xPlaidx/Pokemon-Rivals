@@ -293,7 +293,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
   const johtoOpen = regionOpen(player, "johto");
   const pool = regional
     ? regional.map((id) => entries.find((e) => e.id === id)).filter(Boolean)
-    : entries.filter((e) => (speciesAvailable(player, e.name) || seen.has(e.id)) && (KANTO_DEX_IDS.has(e.id) || seen.has(e.id) || (johtoOpen && regionalDex("johto").includes(e.id)) || isHoennNative(e.name)));
+    : entries.filter((e) => (speciesAvailable(player, e.name) || seen.has(e.id)) && (KANTO_DEX_IDS.has(e.id) || seen.has(e.id) || (johtoOpen && regionalDex("johto").includes(e.id)) || isHoennNative(e.name) || (regionOpen(player, "sinnoh") && regionalDex("sinnoh").includes(e.id))));
   const list = pool;
   const regionName = shownRegion === "all" ? (openRegions.length > 1 ? "National" : "") : shownRegion[0].toUpperCase() + shownRegion.slice(1),
     dexTitle = `${regionName ? regionName + " " : ""}${showShiny ? "Shiny Dex" : "Pokédex"}`;

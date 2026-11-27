@@ -15,6 +15,9 @@ const STARTER_INFO = {
   Treecko: ["Grass", "Cool and quick. It never loses its nerve."],
   Torchic: ["Fire", "Warm and brave. It keeps a small fire burning inside."],
   Mudkip: ["Water", "Sturdy and cheerful. It can lift boulders."],
+  Turtwig: ["Grass", "Steady and loyal. The shell on its back is made of soil."],
+  Chimchar: ["Fire", "Lively and agile. The flame on its tail never goes out in the rain."],
+  Piplup: ["Water", "Proud and plucky. It never wants to be looked after."],
 };
 const TYPE_COLOR = { Grass: "#5fcf6f", Fire: "#ff8a3d", Water: "#4aa8ff" };
 // Confetti pieces with fixed random-looking values so a re-render does not reshuffle them.
@@ -69,7 +72,10 @@ export default function RegionUnlock({ player, region = "johto", busy, revealed,
           <>
             <div className="confetti" aria-hidden="true">{confetti}</div>
             <div className="region-rays" aria-hidden="true" />
-            <img className="oak-portrait region-oak" src={`${import.meta.env.BASE_URL}emerald/professor-oak.png`} alt="" width="72" height="72" />
+            <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-end", gap: 12 }}>
+              <img className="oak-portrait region-oak" src={`${import.meta.env.BASE_URL}emerald/professor-oak.png`} alt="Professor Oak" width="72" height="72" />
+              {region === "sinnoh" && <img className="oak-portrait region-oak" src={`${import.meta.env.BASE_URL}emerald/professor-rowan.png`} alt="Professor Rowan" width="72" height="72" />}
+            </div>
             <p className="region-kicker">Region complete</p>
             <h2 id="region-unlock-title" className="region-title">Champion of {previousTitle}!</h2>
             <div className="region-badge-row" aria-label={`All ${badges.length} ${previousTitle} badges earned`}>
@@ -81,6 +87,7 @@ export default function RegionUnlock({ player, region = "johto", busy, revealed,
             </div>
             <p>
               Congratulations{player?.name ? `, ${player.name}` : ""}! You beat the {previousTitle} League and earned every badge. Your journey does not end here.
+              {region === "sinnoh" && " Professor Oak’s old colleague, Professor Rowan, is waiting for you in Sinnoh."}
             </p>
             <p className="region-next-teaser">
               <strong>{title} awaits</strong>

@@ -3,7 +3,7 @@
 // (send out, move, hit, faint); every call returns a promise that settles when the animation is done.
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import Phaser from "phaser";
-import { spriteId, spriteKey, spriteUrl } from "./sprites";
+import { spriteId, spriteKey, spriteUrl, battleFrame } from "./sprites";
 import { playCry, playMoveEffect, playBattleEffect } from "./battle-audio";
 import { EFFECT_SIZES as effects, moveAnimation } from "./move-animation";
 import { MOVE_BACKGROUNDS, playMoveAnimation } from "./move-animation-player";
@@ -81,7 +81,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
         const done = () => {
           if (!this.textures.exists(key)) return key;
           const texture = this.textures.get(key);
-          if (!texture.has("gen3-frame")) texture.add("gen3-frame", 0, 16, 16, 64, 64);
+          if (!texture.has("gen3-frame")) texture.add("gen3-frame", 0, ...battleFrame(key));
           texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
           return key;
         };

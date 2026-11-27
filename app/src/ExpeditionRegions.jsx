@@ -54,8 +54,8 @@ const warmArt = [];
 export function preloadRegionArt() {
   if (warmArt.length) return;
   const base = import.meta.env.BASE_URL;
-  const urls = ["kanto", "johto", "hoenn"].map((r) => `${base}regions/${r}.png`);
-  for (const name of "bulbasaur charmander squirtle chikorita cyndaquil totodile treecko torchic mudkip".split(" "))
+  const urls = ["kanto", "johto", "hoenn", "sinnoh"].map((r) => `${base}regions/${r}.png`);
+  for (const name of "bulbasaur charmander squirtle chikorita cyndaquil totodile treecko torchic mudkip turtwig chimchar piplup".split(" "))
     urls.push(`${base}emerald/regions/starter-${name}.png`);
   for (const url of urls) {
     const img = new Image();
@@ -101,6 +101,7 @@ function Avatar({ area, region, locked = false }) {
           kanto: ["Bulbasaur", "Charmander", "Squirtle"],
           johto: ["Chikorita", "Cyndaquil", "Totodile"],
           hoenn: ["Treecko", "Torchic", "Mudkip"],
+          sinnoh: ["Turtwig", "Chimchar", "Piplup"],
         }[region].map((species) => (
           <img
             key={species}
@@ -226,7 +227,7 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, o
     gymTip = useTip("gym", { ready: isGym, covers: ["trainers"] }),
     trainerTip = useTip("trainers", { ready: !isGym && list.length > 0, covers: [] });
   const regionTitle = (area.region || "kanto").replace(/^./, (c) => c.toUpperCase()),
-    isLeaguePlace = area.id === "pokemon-league" || area.id === "johto-pokemon-league" || area.id === "hoenn-pokemon-league";
+    isLeaguePlace = /(^|-)pokemon-league$/.test(area.id);
   // The League place always says what is needed, even before any League member can be fought.
   if (!list.length && !(isLeaguePlace && onLeague)) return null;
   return (
@@ -254,7 +255,7 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, o
           `Leaving the Gym or losing resets the run. Your party stays locked until the run ends. The leader awards a badge that opens more of ${regionTitle}.`,
         ]}
       />
-      {(area.id === "pokemon-league" || area.id === "johto-pokemon-league" || area.id === "hoenn-pokemon-league") && onLeague && (
+      {(/(^|-)pokemon-league$/.test(area.id)) && onLeague && (
         <LeagueRun player={player} blocked={blocked} onLeague={onLeague} region={area.region} />
       )}
       {isGym && (
@@ -907,7 +908,7 @@ export default function ExpeditionRegions({
     if (wildDone.has(x.id)) return true;
     const gym = gymAt(x.id);
     if (gym) return (player?.badges || []).includes(gym.badge);
-    if (x.id === "pokemon-league" || x.id === "johto-pokemon-league" || x.id === "hoenn-pokemon-league") return championBeaten(player, x.region || "kanto");
+    if (/(^|-)pokemon-league$/.test(x.id)) return championBeaten(player, x.region || "kanto");
     return false;
   };
   const explored = { has: (id) => isExplored(placesHere.find((a) => a.id === id)) };

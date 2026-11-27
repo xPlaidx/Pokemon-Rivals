@@ -27,6 +27,7 @@ test("Kanto covers all 25 routes and 7 towns/cities with wild Pokémon, in game 
       ["Kanto", true],
       ["Johto", false],
       ["Hoenn", false],
+      ["Sinnoh", false],
     ],
   );
   for (let i = 1; i < kantoAreas.length; i++)

@@ -10,7 +10,7 @@ import { speciesData } from "../shared/game-data.js";
 import { evolutionFor } from "../shared/pokemon-growth.js";
 import { capForMon } from "../shared/region-progress.js";
 
-const REGION_NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn" };
+const REGION_NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn", sinnoh: "Sinnoh" };
 import { useItemActions } from "./ItemInfo";
 import React, { useEffect, useState } from "react";
 import { ITEMS, idleReserved, vitaminRoom, hasEVs } from "../shared/items.js";
