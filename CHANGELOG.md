@@ -1,3 +1,12 @@
+## Version 1.5.5 (303) · Beta · November 28, 2026
+
+- Trade Pokémon using the Party and Collection picker, including box navigation and filters.
+- Day Care has a cleaner layout with its information button in the header.
+- Gym rival shortcuts open the correct location, including Azalea Town.
+- TM and HM details show type, category, power, accuracy, PP and move descriptions.
+- Completed Gyms are marked in location lists.
+- The Battle Frontier card has a simpler heading.
+
 ## Version 1.5.4 (302) · Beta · November 27, 2026
 
 - Battle Frontier has its own overview and facility list, with Battle Tower and the BP shop.

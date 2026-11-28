@@ -1,13 +1,10 @@
-import CollectionFilters, {
-  useCollectionFilters,
-  CollectionEmpty,
-} from "./CollectionFilters";
+import IdlePokemonPicker from "./IdlePokemonPicker";
 // Trading with a friend: pick a Pokémon, see theirs, both confirm, then the Gen III trade animation plays.
 // The animation follows pokefirered's trade_scene.c with its own art (public/emerald/trade, made by
 // scripts/import-trade-art.py): your Pokémon goes into its Poké Ball, the ball leaves, the glowing orb runs
 // up the link cable from your GBA, passes the other one in the cable, comes back down, and the new Pokémon
 // comes out of its ball.
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { BackButton, SwipePage } from "./ui";
 import { Sprite, Icon, ShinyMark } from "./art";
 import { ItemIcon } from "./item-art";
@@ -150,8 +147,7 @@ export default function TradeScreen({
   back,
 }) {
   const [picking, setPicking] = useState(!trade?.mine);
-  const filters = useCollectionFilters();
-  const pickRef = useRef(null);
+  const [source, setSource] = useState("party");
   useEffect(() => {
     if (trade?.mine) setPicking(false);
   }, [trade?.mine?.id]);
@@ -164,13 +160,32 @@ export default function TradeScreen({
         onDone={() => onAnimationDone(trade)}
       />
     );
-  const mons = [...p.party]
-    .filter(filters.matches)
-    .sort(
-      (a, b) =>
-        Number(p.teamIds.includes(b.id)) - Number(p.teamIds.includes(a.id)) ||
-        a.species.localeCompare(b.species),
+  if (picking) {
+    const closePicker = () => trade ? setPicking(false) : back();
+    return (
+      <SwipePage back={closePicker} className="trade-collection-picker">
+        <header className="subpage-heading">
+          <BackButton label={trade ? "Back to trade" : "Back to Battles"} onClick={closePicker} />
+          <h1 className="page-title"><Icon name="collection" size={26} /> Choose Pokémon</h1>
+        </header>
+        <section className="panel trade-picker-heading">
+          <Icon name="friends" size={26} />
+          <div><strong>Trade with {partner}</strong><p className="small muted">Choose a Pokémon to {trade?.theirs || trade?.mine ? "send" : "offer"}.</p></div>
+        </section>
+        <div className="ix-tabs" role="tablist" aria-label="Choose Pokémon from">
+          {[["party", "Party"], ["collection", "Collection"]].map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={source === id} className={source === id ? "on" : ""} onClick={() => setSource(id)}>{label}</button>
+          ))}
+        </div>
+        <IdlePokemonPicker
+          player={p} source={source} selected={[]} max={1} busy={busy}
+          canPick={(c) => !tradeBlock(p, c.id)}
+          note={(c) => tradeBlock(p, c.id)}
+          onToggle={(id) => id === trade?.mine?.id ? setPicking(false) : onChoose(id)}
+        />
+      </SwipePage>
     );
+  }
   const ready = trade?.mine && trade?.theirs;
   return (
     <SwipePage back={back} className="trade-screen">
@@ -214,6 +229,9 @@ export default function TradeScreen({
         </p>
       )}
       <div className="button-row trade-actions">
+        {trade && !trade.mine && (
+          <button type="button" className="btn primary" disabled={busy} onClick={() => setPicking(true)}>Choose Pokémon</button>
+        )}
         {trade && (
           <button
             type="button"
@@ -245,41 +263,6 @@ export default function TradeScreen({
           </button>
         )}
       </div>
-      {picking && (
-        <section className="panel trade-picker" ref={pickRef}>
-          <h2>
-            Choose a Pokémon to{" "}
-            {trade?.theirs || trade?.mine ? "send" : "offer"}
-          </h2>
-          <CollectionFilters filters={filters} />
-          {!mons.length && <CollectionEmpty />}
-          <ul className="trade-pick-list">
-            {mons.map((c) => {
-              const block = tradeBlock(p, c.id);
-              return (
-                <li key={c.id}>
-                  <button
-                    type="button"
-                    className="trade-pick"
-                    disabled={busy || !!block}
-                    title={block || undefined}
-                    onClick={() => onChoose(c.id)}
-                  >
-                    <Sprite species={c.species} shiny={c.shiny} size={40} />
-                    <span>
-                      <strong>{nameOf(c)}</strong>
-                      <small>
-                        {block ||
-                          `Lv. ${c.level}${p.teamIds.includes(c.id) ? " · Party" : ""}`}
-                      </small>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
       <p className="small muted trade-note">
         Trades are with friends only and both of you must confirm. Kadabra,
         Machoke, Graveler and Haunter evolve when traded. A traded Pokémon keeps

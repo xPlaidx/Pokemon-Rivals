@@ -66,7 +66,7 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
     <section className={`panel frontier-card${overview ? " frontier-overview" : ""}`} aria-label={overview ? "Battle Frontier" : "Battle Tower"} onClick={overview ? (event) => { if (event.currentTarget.contains(event.target) && !event.target.closest("button")) onOpen?.(); } : undefined}>
       <TowerArt />
       <header className="frontier-head">
-        <span className="eyebrow">{overview ? "CHALLENGES & REWARDS" : "BATTLE FRONTIER"}</span>
+        {!overview && <span className="eyebrow">BATTLE FRONTIER</span>}
         <h3>{overview ? "Battle Frontier" : "Battle Tower"}</h3>
         <span className="frontier-head-right">
           <span className="frontier-symbols" role="group" aria-label="Frontier Symbols, earned by beating Frontier Brain Anabel">

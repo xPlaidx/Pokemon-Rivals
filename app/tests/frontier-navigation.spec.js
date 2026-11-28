@@ -23,6 +23,7 @@ test('Frontier overview, BP shop and Tower facility navigation', async ({ page }
   await openBattles(page);
   const overview = page.getByRole('region', { name: 'Battle Frontier' });
   await expect(overview.getByRole('heading', { name: 'Battle Frontier' })).toBeVisible();
+  await expect(overview).not.toContainText('CHALLENGES & REWARDS');
   await expect(overview).toContainText('22');
   await expect(overview).toContainText('14');
   await overview.getByRole('button', { name: 'BP shop' }).click();

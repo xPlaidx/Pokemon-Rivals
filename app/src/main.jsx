@@ -2960,11 +2960,8 @@ function App() {
               )}
               {page === "daycare" && (
                 <SwipePage back={pageBack} className="eggs-page daycare-page">
-                  <header className="subpage-heading">
-                    <BackButton label={backLabel("Back to Eggs")} onClick={pageBack} />
-                    <h1 className="page-title">Day Care</h1>
-                  </header>
                   <DayCare
+                    renderHeader={(info) => <header className="subpage-heading daycare-heading"><BackButton label={backLabel("Back to Eggs")} onClick={pageBack} /><h1 className="page-title">Day Care</h1>{info}</header>}
                     player={p}
                     busy={busy}
                     onPick={(pair, side) => {

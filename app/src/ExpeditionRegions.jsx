@@ -443,13 +443,14 @@ export default function ExpeditionRegions({
       </div>
     </section>
   );
-  // Towns with no wild Pokémon (Littleroot, Azalea...) stay out of the list for now.
+  // Towns without encounters still belong in the list when a trainer is there.
   const placesHere = areasOf(region || "kanto").filter(
-      (a) => !(a.kind === "City / town" && !Object.values(a.tables || {}).flat().length),
+      (a) => !(a.kind === "City / town" && !Object.values(a.tables || {}).flat().length) || trainerList(player, a.id).length > 0,
     ),
     regionName = expeditionRegions.find((r) => r.id === (region || "kanto"))?.name || "Kanto";
   const [leaveGym, setLeaveGym] = useState(false);
-  const area = placesHere.find((a) => a.id === selected),
+  const destination = selected ? areaFor(selected) : null;
+  const area = placesHere.find((a) => a.id === selected) || (destination?.region === (region || "kanto") ? destination : null),
     level = trainerLevel(player || {});
   const back = () => {
     if (history) setHistory(false);
@@ -955,7 +956,7 @@ export default function ExpeditionRegions({
         )
       : [];
   const row = (x) => {
-    const g = progress[x.id], gym = gymAt(x.id);
+    const g = progress[x.id], gym = gymAt(x.id), completed = !!gym && (player.badges || []).includes(gym.badge);
     return (
       <div className="kanto-row" key={x.id}>
         <button
@@ -963,12 +964,14 @@ export default function ExpeditionRegions({
           data-locked={!unlockedHere(x)}
           onClick={() => pickArea(x)}
           aria-label={`Open ${x.name}`}
+          aria-describedby={completed ? `gym-completed-${x.id}` : undefined}
         >
           {gym ? <span className="location-avatar gym-badge-avatar" role="img" aria-label={`${gym.badgeName}${(player.badges || []).includes(gym.badge) ? " · Earned" : " · Not yet earned"}`}><BadgeIcon id={gym.badge} size={34} /></span> : <Avatar area={x} />}
           <div>
             <strong className="location-name">
               <span>{x.name}</span>
-              {isNewArea(player, x) && <span className="new-pill location-new">New</span>}
+              {completed && <span id={`gym-completed-${x.id}`} className="location-completed">Completed</span>}
+              {!completed && isNewArea(player, x) && <span className="new-pill location-new">New</span>}
             </strong>
             <small>
               {gymAt(x.id)

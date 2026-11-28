@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { ITEMS } from "../shared/items.js";
 import { TM_MOVES } from "../shared/mart.js";
 import { catalog } from "../shared/game-data.js";
-import descriptions from "./move-descriptions.json";
+import MachineDetails from "./MachineDetails";
 import { SwipePage } from "./ui";
 import { ItemIcon } from "./item-art";
 import { Icon } from "./art";
@@ -66,7 +66,7 @@ export function itemInfo(id, p) {
   if (!i) return null;
   return {
     name: i.name,
-    kind: KINDS[i.kind] || "Item",
+    kind: i.kind === "tm" ? "Technical Machine" : i.kind === "hm" ? "Hidden Machine" : KINDS[i.kind] || "Item",
     text: i.text,
     count: p?.items?.[key] ?? 0,
     consumable: i.consumable,
@@ -133,10 +133,8 @@ export default function ItemInfoHost({ player: p }) {
             </p>
           </div>
         </div>
-        <p>{info.text}</p>
-        {move && <p><strong>{move.name}</strong> · {move.type} type</p>}
-        {move && descriptions[moveId] && <p className="muted">{descriptions[moveId]}</p>}
-        {info.consumable && (
+        {move ? <MachineDetails move={move} reusable={ITEMS[id]?.kind === "hm"} /> : <p>{info.text}</p>}
+        {!move && info.consumable && (
           <p className="muted">Used up when it triggers.</p>
         )}
         <div className="button-row">
