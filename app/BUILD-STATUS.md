@@ -1394,3 +1394,8 @@ Published Beta source 77f462612638b6b2caf77e0b37d14a5de1962ed2 and signed IPA to
 ## Server version correction, November 28, 2026
 
 Read-only Edith /api/health reports app 1.5.2, build 299. Beta 1.5.4 itself adds no new required server behavior relative to 1.5.3, but Edith has not yet been updated to 1.5.3 and therefore lacks that release's Lickitung evolution changes and other server-side updates. Earlier statement that no server update was needed was misleading for this installation. Prepared matching server package continuation/outputs/rivals-server-1.5.4-beta.zip, SHA-256 b8930bfab811632c74ff6da1530c741ea79d71083a2178fba704def3e71f42c2; ZIP integrity passed. No server deployment or restart. Eight local Lickitung evolution tests pass; the user's exact account and level-up path remain unconfirmed.
+
+
+## Beta 1.5.5 (303), November 28, 2026
+
+Published Beta source 7f69c9ed137c7afea871f59db596c1dfb0a54630 and signed IPA to GitHub prerelease and Edith Beta OTA. The clean snapshot passed 951 tests and eight focused browser checks. IPA includes widgets, profile covers 3 devices, and its SHA-256 fa931ce0f5847db1fece5606dd0187616619bdfff2a956608dbd896674e34258 matches full GitHub and OTA downloads. No physical-device test. IPA and release evidence: /Users/jaredarmstrong/Rivals-Releases/1.5.5-b303-20261128-073343. Server health reported app 1.5.4/build 302 before publication; no server update required for this app-only release and none was deployed. Main remains 1.5.3/build 301. GitHub: https://github.com/xPlaidx/Pokemon-Rivals/releases/tag/v1.5.5-beta.303 ; OTA: https://edith.tailfa5a02.ts.net:10000/install/beta.

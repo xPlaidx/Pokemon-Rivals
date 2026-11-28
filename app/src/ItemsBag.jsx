@@ -257,7 +257,7 @@ export default function ItemsBag({
             {capAlertText}
           </p>
         )}
-      {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} shiny={targetMon.shiny} size={56} /><span><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={() => setChoosing(true)}>Change Pokémon</button>}</div>}
+      {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} shiny={targetMon.shiny} size={48} /><span><small>Pokémon</small><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={() => setChoosing(true)}>Change Pokémon</button>}</div>}
       {EV_BERRIES[action] && targetMon && <p className="ev-berry-preview"><strong>{EV_BERRIES[action].label}: {evBerryEffect(targetMon, action).before} → {evBerryEffect(targetMon, action).after} EVs</strong><br />Friendship increases if it is not already full.</p>}
       {action === "naturemint" && <AppSelect label="New Nature" value={evStat} onChange={e => setEVStat(e.target.value)}>
         <option value="" disabled>Choose a Nature</option>
@@ -307,6 +307,8 @@ export default function ItemsBag({
         </AppSelect>
       )}
       {action === "rarecandy" && candyMax > 0 && (
+        <div className="item-quantity-row">
+        <strong>Quantity</strong>
         <div
           className="quantity-stepper"
           role="group"
@@ -333,6 +335,7 @@ export default function ItemsBag({
           >
             +
           </HoldButton>
+        </div>
         </div>
       )}
       <p>
@@ -482,7 +485,7 @@ export default function ItemsBag({
           )}
         </section>
       )}
-      <div className="bag-filters">
+      <div className={`bag-filters${searchOpen ? " is-searching" : ""}`}>
         {!searchOpen && <><AppSelect
           label="Sort by"
           hideLabel

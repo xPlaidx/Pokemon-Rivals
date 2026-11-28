@@ -970,12 +970,11 @@ export default function ExpeditionRegions({
           <div>
             <strong className="location-name">
               <span>{x.name}</span>
-              {completed && <span id={`gym-completed-${x.id}`} className="location-completed">Completed</span>}
               {!completed && isNewArea(player, x) && <span className="new-pill location-new">New</span>}
             </strong>
             <small>
               {gymAt(x.id)
-                ? `${gymAt(x.id).name} · ${gymAt(x.id).badgeName}`
+                ? <>{gym.name} · {gym.badgeName} {completed && <span id={`gym-completed-${x.id}`} className="location-completed" role="img" aria-label="Completed"><Icon name="check" size={12} /></span>}</>
                 : (
                     <>
                       {x.kind === "City / town" ? "City / Town" : x.kind} ·{" "}

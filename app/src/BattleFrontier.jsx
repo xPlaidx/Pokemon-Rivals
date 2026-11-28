@@ -7,7 +7,7 @@ import { ITEMS } from "../shared/items.js";
 import IdlePokemonPicker from "./IdlePokemonPicker";
 import { speciesLabel } from "../shared/game-data.js";
 import {
-  towerOf, towerOpen, towerFreeToday, towerEntryProblem, towerNext, towerRound, bpLeftToday, TOWER_SHOP, TOWER_TICKETS, CAPPED_MONEY_PER_WIN, CAPPED_MONEY_PER_ROUND,
+  towerOf, towerOpen, towerFreeToday, towerFloorProgress, towerEntryProblem, towerNext, towerRound, bpLeftToday, TOWER_SHOP, TOWER_TICKETS, CAPPED_MONEY_PER_WIN, CAPPED_MONEY_PER_ROUND,
   TOWER_TEAM_SIZE, BATTLES_PER_ROUND, BRAIN_BATTLES,
 } from "../shared/battle-tower.js";
 
@@ -80,13 +80,13 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
         </span>
       </header>
       <div className="frontier-body">
-        <div className="frontier-stats">
+        <div className={`frontier-stats${overview && run ? " has-current" : ""}`}>
+          {overview && run && <span><small><Icon name="battle" size={12} /> Current</small><strong>{run.wins}</strong></span>}
           <span><small><Icon name="star" size={12} /> Best streak</small><strong>{t.best || 0}</strong></span>
           <span><small><Icon name="battle" size={12} /> Today</small><strong>{p.simulated || free ? "Free run" : `${TOWER_TICKETS} ticket`}</strong></span>
         </div>
         {overview ? (
           <>
-            <p className="muted small">Take on Frontier challenges and earn Battle Points for the shop.{run ? ` Battle Tower streak: ${run.wins} wins.` : ""}</p>
             <div className="frontier-actions">
               <button type="button" className="btn primary" onClick={onOpen}>Explore the Frontier</button>
               <button type="button" className="btn secondary" onClick={() => setShop(true)}><Icon name="bag" size={16} /> BP shop</button>
@@ -140,6 +140,7 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
 // Frontier destinations use the same wide, scenic cards as region selection.
 export function FrontierFacilities({ player: p, onBack, onTower }) {
   const t = towerOf({ ...p, tower: p.tower });
+  const highest = towerFloorProgress(t);
   return (
     <section className="region-browser frontier-facilities">
       <header className="subpage-heading">
@@ -150,9 +151,14 @@ export function FrontierFacilities({ player: p, onBack, onTower }) {
       <button type="button" className="panel expedition-region frontier-facility" onClick={onTower}>
         <TowerArt />
         <span className="region-card-shade" />
-        <span className="region-card-copy">
-          <strong>Battle Tower</strong>
-          <span>{t.run ? `${t.run.wins} win streak · Continue your challenge` : `Seven battles · Best streak ${t.best || 0}`}</span>
+        <span className="frontier-facility-content">
+          <span className="frontier-facility-title">Battle Tower</span>
+          <span className="frontier-facility-subtitle">{t.run ? "Challenge in progress" : "Three Pokémon · Lv. 50"}</span>
+          <span className="frontier-facility-stats">
+            <span><small>Current streak</small><strong>{t.run?.wins || 0}</strong></span>
+            <span><small>Best streak</small><strong>{t.best || 0}</strong></span>
+            <span><small>Highest floor</small><strong aria-label={highest.floor ? `${highest.minimum ? "At least " : ""}${highest.floor}` : "None yet"}>{highest.floor ? `${highest.minimum ? "≥" : ""}${highest.floor}` : "—"}</strong></span>
+          </span>
         </span>
         <Icon name="chevron" size={24} className="frontier-facility-chevron" />
       </button>

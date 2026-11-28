@@ -14042,6 +14042,20 @@ html body .oak-lab .lab-project .lab-hide { justify-self: end; align-self: flex-
 .item-confirm-popup .inventory-action > p { margin:0; }
 .item-confirm-popup .button-row > .btn { min-width:0; }
 
+/* Keep the Bag controls together and give item confirmations a clear hierarchy. */
+.items-bag > .bag-filters { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) 44px; align-items:center; }
+.items-bag > .bag-filters.is-searching { grid-template-columns:minmax(0, 1fr) 44px; }
+.bag-filters .app-select-field { min-width:0; }
+.item-confirm-popup .bag-selected-recipient { display:grid; grid-template-columns:48px minmax(0, 1fr) auto; gap:10px; padding:10px; border:1px solid var(--line); border-radius:14px; background:var(--well); }
+.item-confirm-popup .bag-selected-recipient > span { min-width:0; line-height:1.25; overflow-wrap:anywhere; }
+.item-confirm-popup .bag-selected-recipient small { color:var(--muted); }
+.item-confirm-popup .bag-selected-recipient > button { margin:0; padding:8px 10px; min-height:44px; font-size:.75rem; }
+.item-confirm-popup .item-quantity-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.item-confirm-popup .item-quantity-row > strong { font-size:.9rem; }
+.item-confirm-popup .quantity-stepper { margin:0; gap:6px; }
+.item-confirm-popup .quantity-stepper output { font-weight:700; font-variant-numeric:tabular-nums; }
+.item-confirm-popup .inventory-action > p:not(.level-cap-alert) { color:var(--muted); line-height:1.45; }
+
 
 .goals-page .field-summary + .field-summary { margin-top:12px; }
 
@@ -14070,4 +14084,21 @@ html body .oak-lab .lab-project .lab-hide { justify-self: end; align-self: flex-
 .item-info .machine-detail-description { margin:0; line-height:1.45; }
 .item-info .machine-detail-use { margin:0; color:var(--muted); font-size:.8rem; }
 
-.kanto-location .location-completed { display:inline-flex; align-items:center; flex:none; padding:2px 7px; border-radius:999px; background:color-mix(in srgb, #4eb769 20%, var(--well)); color:var(--success, #75d88a); font-size:.6rem; font-weight:750; line-height:1.3; white-space:nowrap; }
+.kanto-location .location-completed { display:inline-grid; place-items:center; width:16px; height:16px; margin-left:3px; vertical-align:middle; border-radius:50%; background:#65c47b; color:#102a19; }
+.frontier-facilities .frontier-facility { padding:20px; }
+.frontier-facility-content { display:grid; gap:5px; width:100%; min-width:0; padding-right:30px; }
+.frontier-facility-title { font-size:1.5rem; line-height:1.15; font-weight:800; }
+.frontier-facility-subtitle { font-size:.8rem; color:var(--muted); }
+.frontier-facility-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:12px; }
+.frontier-facility-stats > span { display:grid; gap:3px; padding:9px 7px; border-radius:12px; background:color-mix(in srgb,var(--sheet) 82%,transparent); border:1px solid var(--line); }
+.frontier-facility-stats small { color:var(--muted); font-size:.62rem; line-height:1.2; }
+.frontier-facility-stats strong { color:var(--text); font-size:1.1rem; line-height:1.1; font-variant-numeric:tabular-nums; }
+
+/* Keep the Frontier title prominent while the symbols and balance get their own row. */
+.frontier-overview .frontier-head { grid-template-columns:minmax(0,1fr); gap:8px; }
+.frontier-overview .frontier-head h3 { grid-column:1; grid-row:1; white-space:nowrap; font-size:clamp(1.3rem,6.4vw,1.7rem); }
+.frontier-overview .frontier-head-right { grid-column:1; grid-row:2; justify-content:flex-end; }
+.frontier-overview .frontier-stats.has-current { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.frontier-overview .frontier-stats.has-current > span { padding:8px 7px; }
+.frontier-overview .frontier-stats.has-current small { font-size:.65rem; }
+.frontier-overview .frontier-stats.has-current strong { font-size:1rem; }

@@ -35,6 +35,11 @@ for (const [id, name] of [['rarecandy', 'Rare Candy'], ['potion', 'Potion'], ['n
     const modal = await openItem(page, id, name);
     await expect(modal.getByRole('heading', { name, exact: true })).toHaveCount(1);
     await expect(modal.locator('.inventory-action.panel')).toHaveCount(0);
+    if (id === 'rarecandy') {
+      await expect(modal.getByText('Quantity', { exact: true })).toBeVisible();
+      await modal.getByRole('button', { name: 'Increase Rare Candy quantity' }).click();
+      await expect(modal.getByRole('button', { name: /Use 2 Rare Cand/ })).toBeVisible();
+    }
     for (const [width, height] of [[320, 568], [393, 852], [852, 393]]) {
       await page.setViewportSize({ width, height });
       const layout = await modal.evaluate(el => {
@@ -47,3 +52,22 @@ for (const [id, name] of [['rarecandy', 'Rare Candy'], ['potion', 'Potion'], ['n
     }
   });
 }
+
+test('Bag filters and search stay on one row', async ({ page }) => {
+  await setupBag(page);
+  for (const [width, height] of [[320, 568], [393, 852], [852, 393]]) {
+    await page.setViewportSize({ width, height });
+    const toolbar = page.locator('.bag-filters');
+    const aligned = await toolbar.evaluate(el => {
+      const children = [...el.children].map(child => child.getBoundingClientRect());
+      return children.every(rect => Math.abs(rect.top + rect.height / 2 - (children[0].top + children[0].height / 2)) < 2 && rect.right <= innerWidth) && el.scrollWidth <= el.clientWidth;
+    });
+    expect(aligned).toBe(true);
+  }
+  await page.getByRole('button', { name: 'Search items', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Search Bag items' }).fill('rare candy');
+  await expect(page.locator('.inventory-item[data-item-id="rarecandy"]')).toBeVisible();
+  await expect(page.locator('.inventory-item[data-item-id="potion"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Close item search' }).click();
+  await expect(page.locator('.inventory-item[data-item-id="potion"]')).toBeVisible();
+});

@@ -24,6 +24,16 @@ test('Frontier overview, BP shop and Tower facility navigation', async ({ page }
   const overview = page.getByRole('region', { name: 'Battle Frontier' });
   await expect(overview.getByRole('heading', { name: 'Battle Frontier' })).toBeVisible();
   await expect(overview).not.toContainText('CHALLENGES & REWARDS');
+  await expect(overview).not.toContainText('Take on Frontier challenges');
+  for (const [width, height] of [[320,740],[393,852],[852,393]]) {
+    await page.setViewportSize({width,height});
+    const layout = await overview.evaluate(el => {
+      const title=el.querySelector('.frontier-head h3'), t=title.getBoundingClientRect(), h=el.querySelector('.frontier-head-right').getBoundingClientRect();
+      const range=document.createRange();range.selectNodeContents(title);return { singleLine: range.getClientRects().length === 1 && title.scrollWidth <= title.clientWidth, fits: el.scrollWidth <= el.clientWidth, separate: t.bottom <= h.top };
+    });
+    expect(layout).toEqual({singleLine:true,fits:true,separate:true});
+  }
+
   await expect(overview).toContainText('22');
   await expect(overview).toContainText('14');
   await overview.getByRole('button', { name: 'BP shop' }).click();
@@ -33,6 +43,9 @@ test('Frontier overview, BP shop and Tower facility navigation', async ({ page }
   await expect(page.getByRole('heading', { name: 'Battle Frontier', exact: true })).toBeVisible();
   const tower = page.getByRole('button', { name: /Battle Tower.*Best streak 14/ });
   await expect(tower).toBeVisible();
+  await expect(tower).toContainText('Current streak');
+  await expect(tower).toContainText('Highest floor');
+  await expect(tower).toContainText('≥14');
   for (const width of [320, 393]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await tower.evaluate(el => { const r=el.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && el.scrollWidth <= el.clientWidth; })).toBe(true);
@@ -49,9 +62,14 @@ test('Frontier overview, BP shop and Tower facility navigation', async ({ page }
 
 test('an existing Tower run remains accessible through Frontier', async ({ page }) => {
   await openBattles(page, true);
-  await expect(page.getByRole('region', { name: 'Battle Frontier' })).toContainText('2 wins');
+  const overview = page.getByRole('region', { name: 'Battle Frontier' });
+  await expect(overview).toContainText('Current2');
+  for (const width of [320, 393]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await overview.locator('.frontier-stats > span').evaluateAll(els => els.every(el => el.scrollWidth <= el.clientWidth))).toBe(true);
+  }
   await page.getByRole('button', { name: 'Explore the Frontier' }).click();
-  await page.getByRole('button', { name: /Battle Tower.*2 win streak/ }).click();
+  await page.getByRole('button', { name: /Battle Tower.*Current streak 2/ }).click();
   await expect(page.getByRole('button', { name: 'Next battle', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Retire', exact: true })).toBeVisible();
 });

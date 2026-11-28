@@ -13,7 +13,7 @@ test('earned Gym badges mark completed location entries', async ({ page }) => {
   await page.locator('.expedition-region').filter({hasText:'Johto'}).click();
   const search=page.getByRole('searchbox',{name:'Find a location'});
   await search.fill('Violet Gym');
-  const completed=page.getByRole('button',{name:'Open Violet Gym',exact:true});await expect(completed).toContainText('Completed');await expect(completed).toHaveAccessibleDescription('Completed');
+  const completed=page.getByRole('button',{name:'Open Violet Gym',exact:true});await expect(completed).not.toContainText('Completed');await expect(completed).toHaveAccessibleDescription('Completed');await expect(completed.locator('small').getByRole('img',{name:'Completed'})).toBeVisible();
   for(const width of [320,393]){await page.setViewportSize({width,height:800});expect(await completed.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);}
   await search.fill('Azalea Gym');const unfinished=page.getByRole('button',{name:'Open Azalea Gym',exact:true});await expect(unfinished).toBeVisible();await expect(unfinished).not.toContainText('Completed');
   await search.fill('Violet Gym');await completed.click();await expect(page.getByRole('heading',{name:'Violet Gym',exact:true})).toBeVisible();

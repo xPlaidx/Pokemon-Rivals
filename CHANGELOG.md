@@ -1,3 +1,9 @@
+## Version 1.5.6 (304) · Beta · November 28, 2026
+
+- Battle Frontier has a more compact overview, and Battle Tower shows current and best streaks and the highest floor reached.
+- Item-use popups organize the selected Pokémon and quantity controls, and Bag search stays aligned with the filters.
+- Completed Gyms show a green check beside the earned badge.
+
 ## Version 1.5.5 (303) · Beta · November 28, 2026
 
 - Trade Pokémon using the Party and Collection picker, including box navigation and filters.

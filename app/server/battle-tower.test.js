@@ -267,6 +267,8 @@ test("an account plays the Tower through the server: start, battle, next or leav
   let r = await call("tower/start", { ids: ["s0", "s1", "s2"] });
   assert.equal(r.status, 200);
   assert.equal(r.data.battle.tower.battle, 1);
+  assert.equal(r.data.player.tower.highestFloor, 1);
+  assert.equal(JSON.parse(db.prepare("SELECT data FROM users WHERE name=?").get("TowerQA").data).tower.highestFloor, 1);
   assert.equal((await call("items/use", { item: "potion", id: "s0" })).status, 400);
   assert.equal((await call("tower/start", { ids: ["s0", "s1", "s2"] })).status, 409);
   let d = r.data;
@@ -286,6 +288,7 @@ test("an account plays the Tower through the server: start, battle, next or leav
     r = await call("tower/next", {});
     assert.equal(r.status, 200);
     assert.equal(r.data.battle.tower.battle, 2);
+    assert.equal(r.data.player.tower.highestFloor, 2);
   }
   const left = await call("tower/leave", {});
   assert.equal(left.status, 200);
@@ -340,4 +343,20 @@ test("Tower opponents include Sinnoh species while excluding legendary Pokémon"
   }
   assert.ok(found.has("Mismagius"));
   assert.ok(found.has("Luxray"));
+});
+
+test("highest Tower floor records attempts and preserves uncertainty in old streaks", async () => {
+  const { towerFloorProgress } = await import('../shared/battle-tower.js');
+  const p = champion({ tower: { bp: 0, best: 14, symbols: {}, run: null } });
+  assert.deepEqual(towerFloorProgress(p.tower), { floor: 14, minimum: true });
+  const run = startTowerRun(p, ['a','b','c'], 7);
+  beginTowerBattle(p);
+  assert.equal(p.tower.highestFloor, 1);
+  assert.deepEqual(towerFloorProgress(p.tower), { floor: 14, minimum: true });
+  run.wins = 14; run.phase = 'ready';
+  beginTowerBattle(p);
+  assert.deepEqual(towerFloorProgress(p.tower), { floor: 15, minimum: false });
+  leaveTower(p);
+  assert.deepEqual(towerFloorProgress(p.tower), { floor: 15, minimum: false });
+  assert.deepEqual(towerFloorProgress({ best: 0, run: null }), { floor: 0, minimum: false });
 });

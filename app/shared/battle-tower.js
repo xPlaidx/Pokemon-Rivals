@@ -56,6 +56,13 @@ export const TOWER_LIVE = true;
 const towerEnv = () => (typeof process !== "undefined" ? process.env?.RIVALS_TOWER_LIVE : undefined);
 export const towerLive = () => towerEnv() !== "0" && (TOWER_LIVE || towerEnv() === "1");
 export const towerOpen = (p) => !!p?.simulated || (towerLive() && regionChampion(p, "kanto"));
+// Older saves kept wins but not the floor on which a run ended. Preserve that
+// history as a minimum until a newly recorded attempt exceeds it.
+export function towerFloorProgress(t) {
+  const legacy = Math.max(0, t?.floorLegacyBest ?? (t?.highestFloor == null ? (t?.best || 0) : 0));
+  const recorded = Math.max(0, t?.highestFloor || 0, t?.run?.wins || 0, t?.run?.phase === "battle" ? (t.run.wins || 0) + 1 : 0);
+  return { floor: Math.max(legacy, recorded), minimum: legacy > 0 && legacy >= recorded };
+}
 export const towerRound = (wins) => Math.floor(wins / BATTLES_PER_ROUND) + 1;
 export const towerFreeToday = (p, now = Date.now()) => !p?.simulated && towerOf(p).free?.day !== day(now);
 export const bpLeftToday = (p, now = Date.now()) => {
@@ -247,9 +254,11 @@ export function towerBattleSetup(p, run, toSet) {
 }
 // `live` says whether this engine still has the streak's battle open (a restarted server has none, so the battle restarts).
 export function beginTowerBattle(p, live = false) {
-  const run = towerOf(p).run;
+  const tower = towerOf(p), run = tower.run;
   if (!run) throw Error("Start a streak first.");
   if (run.phase === "battle" && live) throw Error("Finish your current battle first.");
+  tower.floorLegacyBest ??= tower.highestFloor == null ? (tower.best || 0) : 0;
+  tower.highestFloor = Math.max(tower.highestFloor || 0, run.wins + 1);
   run.phase = "battle";
   return run;
 }
