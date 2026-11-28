@@ -1,4 +1,4 @@
-## Version 1.5.3 (300) · Beta · November 27, 2026
+## Version 1.5.3 (300 Beta, 301 Main) · November 27, 2026
 
 - Lickitung evolves after leveling up while knowing Rollout, with clearer evolution and move-learning prompts.
 - Find Porygon through Celadon’s Digital Discovery and find Castform and other rare Pokémon in new locations.
@@ -9,6 +9,8 @@
 - Use the Bag between League battles; Poké Mart TM details show their move and type, and Bag and Mart have a New filter.
 - Victory Road’s trainers must be beaten before the League. New egg badges clear after leaving the Eggs screen.
 - The Battles tab shows tickets, and newly accessible journey sections stay visible. Route 204’s north side requires the Coal Badge.
+
+Main and Beta are both Version 1.5.3; Main also receives everything from Beta 1.5.2. Online accounts need the matching server update.
 
 ## Version 1.5.2 (299) · Beta · November 27, 2026
 
