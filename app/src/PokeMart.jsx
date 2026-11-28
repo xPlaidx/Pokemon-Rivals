@@ -163,13 +163,6 @@ export default function PokeMart({
     setSearchOpen(false);
     setQuery("");
   };
-  const hasFilters = prefs.category !== "all" || !!query.trim();
-  const resetFilters = () => {
-    changePreferences({ category: "all" });
-    setQuery("");
-    setSearchOpen(false);
-    searchToggle.current?.focus({ preventScroll: true });
-  };
   const matches = (item) =>
     item.name.toLowerCase().includes(query.trim().toLowerCase());
   const money = p.money || 0;
@@ -264,7 +257,6 @@ export default function PokeMart({
             />
           </div>
         </div>
-        {hasFilters && <button type="button" className="btn secondary mart-reset-filters" aria-label="Reset item filters" title="Show all items" onClick={resetFilters}><Icon name="close" size={16} /></button>}
         <button
           type="button"
           ref={searchToggle}
@@ -276,9 +268,7 @@ export default function PokeMart({
           <Icon name={searchOpen ? "back" : "search"} size={20} />
         </button>
       </div>
-      <div className="mart-mode-row">
-        <span>{selling ? "Sell from your Bag" : "Shop items"}</span>
-      </div>
+      {selling && <div className="mart-mode-row"><span>Sell from your Bag</span></div>}
       {tab !== "sell" && (
         <ul
           className="mart-list"
@@ -287,7 +277,7 @@ export default function PokeMart({
         >
           {!buyRows.length && (
             <li className="muted mart-empty">
-              {query.trim() ? "No matching items. Tap × to clear filters." : prefs.category !== "all" ? "No available items in this category. Tap × to clear filters." : "No items unlocked yet."}
+              {query.trim() ? "No matching items. Try another search or category." : prefs.category !== "all" ? "No available items in this category. Choose another category." : "No items unlocked yet."}
             </li>
           )}
           {buyRows.map((it) => {

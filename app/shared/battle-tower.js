@@ -22,8 +22,8 @@ export const BP_PER_BRAIN = 10; // bonus for beating the Frontier Brain
 export const BP_DAILY_CAP = 60;
 // Once the daily limit stops Battle Points, wins pay Pokédollars instead: from the first win the limit cuts short,
 // even mid-streak, with a bonus on every 7th win.
-export const CAPPED_MONEY_PER_WIN = 500;
-export const CAPPED_MONEY_PER_ROUND = 1000;
+export const CAPPED_MONEY_PER_WIN = 375;
+export const CAPPED_MONEY_PER_ROUND = 750;
 export const BRAIN_BATTLES = { 35: "silver", 70: "gold" }; // Emerald: Anabel is the 35th and 70th opponent
 
 // Battle Point purchases are limited by available points and Bag capacity.

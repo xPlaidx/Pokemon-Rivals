@@ -1,3 +1,12 @@
+## Version 1.5.9 (307) · Beta · November 28, 2026
+
+- Battle Tower pays ₽375 per win and ₽750 per completed round after the daily Battle Point limit.
+- Defeated trainers and waiting rematches move below undefeated trainers while Gym challenge numbers stay in order.
+- Ability Pills are available in the Battle Tower shop, instead of the Poké Mart.
+- Landscape Collection, region selection and egg instructions use the available screen space better.
+- Battle Frontier has a centered header, and the Tower card opens team selection or the next battle directly.
+- Poké Mart filters and Sell controls are easier to use, with a cleaner header.
+
 ## Version 1.5.8 (306) · Beta · November 28, 2026
 
 - Seven Apricorn Balls are available after Johto opens, with their individual capture effects.

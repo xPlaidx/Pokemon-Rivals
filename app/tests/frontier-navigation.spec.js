@@ -10,7 +10,7 @@ async function openBattles(page, inProgress = false) {
   await page.addInitScript(({ d, key }) => {
     localStorage.setItem('rivals.mode', 'simulated');
     localStorage.setItem(key, JSON.stringify(d));
-    localStorage.setItem('rivals.whats-changed.v1', '1.3.0');
+    localStorage.setItem('rivals.whats-changed.v1', '1.5.9');
   }, { d, key: SIMULATED_KEY });
   await page.goto('/');
   await expect(page.locator('.opening-animation')).toHaveCount(0);
@@ -29,9 +29,10 @@ test('Frontier overview, BP shop and Tower facility navigation', async ({ page }
     await page.setViewportSize({width,height});
     const layout = await overview.evaluate(el => {
       const title=el.querySelector('.frontier-head h3'), t=title.getBoundingClientRect(), h=el.querySelector('.frontier-head-right').getBoundingClientRect();
-      const range=document.createRange();range.selectNodeContents(title);return { singleLine: range.getClientRects().length === 1 && title.scrollWidth <= title.clientWidth, fits: el.scrollWidth <= el.clientWidth, separate: t.bottom <= h.top };
+      const button=el.querySelector('.frontier-actions .btn').getBoundingClientRect();
+      const range=document.createRange();range.selectNodeContents(title);return { singleLine: range.getClientRects().length === 1 && title.scrollWidth <= title.clientWidth, fits: el.scrollWidth <= el.clientWidth, separate: t.bottom <= h.top, centered: Math.abs((h.left + h.right) / 2 - (el.getBoundingClientRect().left + el.getBoundingClientRect().right) / 2) < 2, titleCentered:getComputedStyle(title).textAlign === 'center', balanced:Math.abs((h.top-t.bottom)-(button.top-h.bottom)) < 2 };
     });
-    expect(layout).toEqual({singleLine:true,fits:true,separate:true});
+    expect(layout).toEqual({singleLine:true,fits:true,separate:true,centered:true,titleCentered:true,balanced:true});
   }
 
   await expect(overview).toContainText('22');
@@ -47,17 +48,16 @@ test('Frontier overview, BP shop and Tower facility navigation', async ({ page }
   await expect(tower).toContainText('Current streak');
   await expect(tower).toContainText('Highest floor');
   await expect(tower).toContainText('Free run');
+  await expect(tower).not.toContainText('Three Pokémon');
   await expect(tower).toContainText('≥14');
   for (const width of [320, 393]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await tower.evaluate(el => { const r=el.getBoundingClientRect(), title=el.querySelector('.frontier-facility-title').getBoundingClientRect(), cost=el.querySelector('.frontier-facility-cost').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && el.scrollWidth <= el.clientWidth && title.right <= cost.left && Math.abs(title.top + title.height / 2 - cost.top - cost.height / 2) < 2; })).toBe(true);
   }
   await tower.click();
-  await expect(page.getByRole('heading', { name: 'Battle Tower', exact: true }).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Enter the Tower' }).click();
   await expect(page.getByRole('dialog', { name: 'Enter the Battle Tower' })).toBeVisible();
   await page.getByRole('dialog', { name: 'Enter the Battle Tower' }).getByRole('button', { name: 'Close' }).click();
-  await page.getByRole('button', { name: 'Back to Battle Frontier' }).click();
+  await expect(tower).toBeVisible();
   await page.getByRole('button', { name: 'Back to Battles' }).click();
   await expect(page.getByRole('heading', { name: 'Battles', exact: true })).toBeVisible();
 });
@@ -71,7 +71,7 @@ test('an existing Tower run remains accessible through Frontier', async ({ page 
     expect(await overview.locator('.frontier-head-right').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
   await page.getByRole('button', { name: 'Explore the Frontier' }).click();
+  await expect(page.getByRole('button', { name: 'Retire from Tower' })).toBeVisible();
   await page.getByRole('button', { name: /Battle Tower.*Current streak 2/ }).click();
-  await expect(page.getByRole('button', { name: 'Next battle', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Retire', exact: true })).toBeVisible();
+  await expect(page.locator('.battle-tower-progress')).toBeVisible();
 });

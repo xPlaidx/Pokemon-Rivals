@@ -779,7 +779,7 @@ export const ITEMS = {
 // gates are met and "complete" once it is fully funded and the Pokédex target
 // is reached.
 export const PROJECTS = [
-  { id: "abilitypill", name: "Ability studies", cost: 6000, level: 30, dex: 80, badges: 6, requires: "vitamins", icon: "abilitypill", text: "One Ability Pill, rare expedition finds, and one weekly Ability Pill in the Poké Mart. Switches normal abilities only." },
+  { id: "abilitypill", name: "Ability studies", cost: 6000, level: 30, dex: 80, badges: 6, requires: "vitamins", icon: "abilitypill", text: "One Ability Pill and rare expedition finds. More Ability Pills are available in the Battle Tower shop. Switches normal abilities only." },
   {
     id: "supplies",
     name: "Field supply research",

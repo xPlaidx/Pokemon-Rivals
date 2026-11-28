@@ -137,7 +137,8 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
 }
 
 // Frontier destinations use the same wide, scenic cards as region selection.
-export function FrontierFacilities({ player: p, onBack, onTower }) {
+export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave, busy }) {
+  const [picking, setPicking] = useState(false);
   const t = towerOf({ ...p, tower: p.tower });
   const highest = towerFloorProgress(t);
   return (
@@ -147,7 +148,7 @@ export function FrontierFacilities({ player: p, onBack, onTower }) {
         <h1 className="page-title"><Icon name="battle" size={26} /> Battle Frontier</h1>
         <span className="status-chip frontier-facility-bp" aria-label={`${t.bp || 0} Battle Points`}>{t.bp || 0} BP</span>
       </header>
-      <button type="button" className="panel expedition-region frontier-facility" onClick={onTower}>
+      <button type="button" className="panel expedition-region frontier-facility" disabled={busy} onClick={() => t.run ? onNext() : setPicking(true)}>
         <TowerArt />
         <span className="region-card-shade" />
         <span className="frontier-facility-content">
@@ -156,7 +157,6 @@ export function FrontierFacilities({ player: p, onBack, onTower }) {
             <span className="frontier-facility-cost">{p.simulated || towerFreeToday(p) ? "Free run" : `${TOWER_TICKETS} ticket${TOWER_TICKETS === 1 ? "" : "s"}`}</span>
             <Icon name="chevron" size={20} className="frontier-facility-chevron" />
           </span>
-          <span className="frontier-facility-subtitle">{t.run ? "Challenge in progress" : "Three Pokémon · Lv. 50"}</span>
           <span className="frontier-facility-stats">
             <span><small>Current streak</small><strong>{t.run?.wins || 0}</strong></span>
             <span><small>Best streak</small><strong>{t.best || 0}</strong></span>
@@ -164,6 +164,8 @@ export function FrontierFacilities({ player: p, onBack, onTower }) {
           </span>
         </span>
       </button>
+      {t.run && <button type="button" className="btn secondary frontier-retire" disabled={busy} onClick={onLeave}>Retire from Tower</button>}
+      {picking && <TowerSetup player={p} busy={busy} onClose={() => setPicking(false)} onConfirm={(ids) => { setPicking(false); onStart(ids); }} />}
     </section>
   );
 }

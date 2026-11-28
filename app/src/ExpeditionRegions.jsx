@@ -25,7 +25,7 @@ import {
   areaFor,
 } from "../shared/expeditions.js";
 import { giftsAt } from "../shared/gifts.js";
-import { trainerList, gymAt, leagueInfo, requiredRivalForGym, requiredRivalForLeague } from "../shared/trainers.js";
+import { trainerList, sortTrainerList, gymAt, leagueInfo, requiredRivalForGym, requiredRivalForLeague } from "../shared/trainers.js";
 import { awayIds } from "../shared/condition.js";
 import { regionBadges, championBeaten, regionReady, overCapMembers, levelCapIn } from "../shared/region-progress.js";
 import { speciesData, speciesLabel } from "../shared/game-data.js";
@@ -225,10 +225,8 @@ function LeagueRun({ player, blocked, onLeague, region, onRivalLocation, onBag }
 }
 function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, onBag, onRivalLocation }) {
   const now = Date.now(),
-    list = trainerList(player, area.id, now).map((t, index) => ({ t, index })).sort((a, b) => {
-      const rank = (t) => t.kind === "gymtrainer" || t.kind === "gym" ? 0 : (t.wins > 0 || t.state === "done" || t.state === "cooldown") ? 1 : 0;
-      return rank(a.t) - rank(b.t) || a.index - b.index;
-    }).map(({ t }) => t);
+    originalList = trainerList(player, area.id, now),
+    list = sortTrainerList(originalList);
   const isGym = list.some((t) => t.kind === "gym" || t.kind === "gymtrainer"),
     gymTip = useTip("gym", { ready: isGym, covers: ["trainers"] }),
     trainerTip = useTip("trainers", { ready: !isGym && list.length > 0, covers: [] });
@@ -308,7 +306,7 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, o
               <div className="trainer-info">
                 <strong>
                   {t.kind === "rival" && <Icon name="battle" size={14} />}{" "}
-                  {isGym && ["gymtrainer", "gym"].includes(t.kind) ? `${list.filter(x => ["gymtrainer", "gym"].includes(x.kind)).findIndex(x => x.id === t.id) + 1}. ` : ""}{t.name}
+                  {isGym && ["gymtrainer", "gym"].includes(t.kind) ? `${originalList.filter(x => ["gymtrainer", "gym"].includes(x.kind)).findIndex(x => x.id === t.id) + 1}. ` : ""}{t.name}
                 </strong>
                 {t.badge && (
                   <span className="trainer-badge">

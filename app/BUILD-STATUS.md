@@ -1399,3 +1399,7 @@ Read-only Edith /api/health reports app 1.5.2, build 299. Beta 1.5.4 itself adds
 ## Beta 1.5.5 (303), November 28, 2026
 
 Published Beta source 7f69c9ed137c7afea871f59db596c1dfb0a54630 and signed IPA to GitHub prerelease and Edith Beta OTA. The clean snapshot passed 951 tests and eight focused browser checks. IPA includes widgets, profile covers 3 devices, and its SHA-256 fa931ce0f5847db1fece5606dd0187616619bdfff2a956608dbd896674e34258 matches full GitHub and OTA downloads. No physical-device test. IPA and release evidence: /Users/jaredarmstrong/Rivals-Releases/1.5.5-b303-20261128-073343. Server health reported app 1.5.4/build 302 before publication; no server update required for this app-only release and none was deployed. Main remains 1.5.3/build 301. GitHub: https://github.com/xPlaidx/Pokemon-Rivals/releases/tag/v1.5.5-beta.303 ; OTA: https://edith.tailfa5a02.ts.net:10000/install/beta.
+
+## Landscape layout review (pending)
+
+Removed the obsolete landscape side-rail spacing, laid out Collection party and boxes side by side, showed region cards in two columns, and compacted the first-time egg instructions in landscape. Browser checks cover Collection at 667/852/932 pixels, portrait Collection, region selection, Pokémart, item confirmations, Frontier navigation and a landscape wild battle. No IPA, deployment or physical-device verification.

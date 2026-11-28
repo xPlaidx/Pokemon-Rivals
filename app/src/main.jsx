@@ -4185,7 +4185,7 @@ function App() {
               {page === "friends" && (
                 <BattleFrontier overview onOpen={() => setPage("frontier")} player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
               )}
-              {page === "frontier" && <FrontierFacilities player={p} onBack={() => goBack("friends")} onTower={() => setPage("frontier-tower")} />}
+              {page === "frontier" && <FrontierFacilities player={p} busy={busy} onBack={() => goBack("friends")} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} />}
               {page === "frontier-tower" && (
                 <section className="frontier-tower-page">
                   <header className="subpage-heading"><BackButton label="Back to Battle Frontier" onClick={() => goBack("frontier")} /><h1 className="page-title"><Icon name="battle" size={26} /> Battle Tower</h1></header>
