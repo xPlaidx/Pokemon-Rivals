@@ -3,6 +3,9 @@ import { markItemSeen } from "./item-newness";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ITEMS } from "../shared/items.js";
+import { TM_MOVES } from "../shared/mart.js";
+import { catalog } from "../shared/game-data.js";
+import descriptions from "./move-descriptions.json";
 import { SwipePage } from "./ui";
 import { ItemIcon } from "./item-art";
 import { Icon } from "./art";
@@ -88,6 +91,8 @@ export default function ItemInfoHost({ player: p }) {
   }, [p]);
   const info = id && p ? itemInfo(id, p) : null;
   if (!info) return null;
+  const moveId = TM_MOVES[id];
+  const move = moveId && catalog.moves[moveId];
   const action = actionFor?.(id) || null;
   const starred = isFavorite(p, id);
   return createPortal(
@@ -129,6 +134,8 @@ export default function ItemInfoHost({ player: p }) {
           </div>
         </div>
         <p>{info.text}</p>
+        {move && <p><strong>{move.name}</strong> · {move.type} type</p>}
+        {move && descriptions[moveId] && <p className="muted">{descriptions[moveId]}</p>}
         {info.consumable && (
           <p className="muted">Used up when it triggers.</p>
         )}

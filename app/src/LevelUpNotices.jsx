@@ -4,7 +4,7 @@ import { pushNotice } from "./Notifications";
 import { TrainerPortrait } from "./art";
 import { SwipePage } from "./ui";
 function readPending(key) {
-  try { const q = JSON.parse(localStorage.getItem(key)); return Array.isArray(q) ? q.filter(n => n && Array.isArray(n.unlocks) && typeof n.title === "string") : []; } catch { return []; }
+  try { const q = JSON.parse(localStorage.getItem(key)); return Array.isArray(q) ? q.filter(n => n?.trainer && Array.isArray(n.unlocks) && typeof n.title === "string") : []; } catch { return []; }
 }
 function TrainerUnlock({ notice, onClose }) {
   const box = useRef(null);
@@ -27,14 +27,14 @@ function TrainerUnlock({ notice, onClose }) {
     </SwipePage>
   </div>;
 }
-export default function LevelUpNotices({ player, identity, blocked, suppressPokemonLevels }) {
+export default function LevelUpNotices({ player, identity, blocked }) {
   const previous = useRef(null), key = `rivals.level-notices.v1:${identity}`, pendingKey = `rivals.level-pending.v1:${identity}`;
   const [state, setState] = useState(() => ({ key: pendingKey, notices: readPending(pendingKey) }));
   useEffect(() => {
     let before = previous.current?.key === key ? previous.current.snapshot : null;
     if (!before) try { before = JSON.parse(localStorage.getItem(key)); } catch {}
     const after = progressSnapshot(player);
-    const additions = before?.pokemon && Number.isFinite(before.level) ? levelNotices(before, after).filter(n => !suppressPokemonLevels || !n.species || n.unlocks.length) : [];
+    const additions = before?.pokemon && Number.isFinite(before.level) ? levelNotices(before, after) : [];
     setState(current => ({ key: pendingKey, notices: [...(current.key === pendingKey ? current.notices : readPending(pendingKey)), ...additions] }));
     previous.current = { key, snapshot: after };
     try { localStorage.setItem(key, JSON.stringify(after)); } catch {}

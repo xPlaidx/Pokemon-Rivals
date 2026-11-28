@@ -1,3 +1,4 @@
+import { recommendLocations } from "../shared/location-recommendations.js";
 import { journeyChapters, chapterShouldOpen } from "../shared/location-journey.js";
 import Pokedex from "./Pokedex";
 import { readEncounterMethods, writeEncounterMethods, selectedEncounterMethod } from "./encounter-method.js";
@@ -846,7 +847,7 @@ export default function ExpeditionRegions({
           onRivalLocation={(id) => { setRegion(areaFor(id)?.region || area.region); setSelected(id); }}
         />
         )}
-        {areaUnlocked(player, area) && (
+        {areaUnlocked(player, area) && !(area.id === "safari-zone" && player.safari) && (
           <AreaMasteryPanel player={player} areaId={area.id} busy={busy || !!encounter || !!battleActive} onClaim={(id) => onField?.("area-mastery/claim", { id })} />
         )}
         {!(area.id === "safari-zone" && player?.safari) && (
@@ -938,37 +939,11 @@ export default function ExpeditionRegions({
       localStorage.setItem(LOCKED_KEY, on ? "1" : "0");
     } catch {}
   };
-  // Pinned places first, then places you have not visited, then the places
-  // where a visit would add the most (Pokémon to catch, trainers to beat).
-  const upNext = (() => {
-    if (filtering) return [];
-    const open = placesHere.filter(
-        (x) => unlockedHere(x) && (!x.tables.length || unlockedLevelRange(x, player)),
-      ),
-      byId = (id) => open.find((x) => x.id === id),
-      pinned = favorites.map(byId).filter(Boolean),
-      rest = open.filter((x) => !favorites.includes(x.id)),
-      score = (x) => todo(x),
-      fresh = rest
-        .filter((x) => !explored.has(x.id) || isNewArea(player, x))
-        .sort((p1, p2) => score(p2) - score(p1) || p1.order - p2.order),
-      busy = rest
-        .filter((x) => explored.has(x.id) && !isNewArea(player, x) && score(x) > 0)
-        .sort((p1, p2) => score(p2) - score(p1) || p1.order - p2.order);
-    const label = (x, kind) => {
-      const g = progress[x.id];
-      if (kind === "Pinned") return "Pinned";
-      if (g.missing > 0) return `${g.missing} to catch`;
-      return g.trainersLeft > 0 ? `${g.trainersLeft} trainer${g.trainersLeft === 1 ? "" : "s"}` : "Unvisited";
-    };
-    return [
-      ...pinned.map((x) => [x, "Pinned"]),
-      ...fresh.map((x) => [x, "New"]),
-      ...busy.map((x) => [x, "Todo"]),
-    ]
-      .slice(0, 8)
-      .map(([x, kind]) => [x, label(x, kind), kind]);
-  })();
+  // Favor accessible locations that help with the current stage of the journey.
+  const upNext = filtering ? [] : recommendLocations({
+    player, places: placesHere, journey, currentLeg, favorites,
+    explored: isExplored, online, now,
+  });
   // While shiny hunting, the places the target can be found (that you can open) come first.
   const huntName = player?.huntTarget ? speciesLabel(player.huntTarget) : "";
   const huntPlaces =

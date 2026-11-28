@@ -104,3 +104,31 @@ test("Idle fit badges sit immediately below level in equally compact tiles",asyn
  }
  await badges.first().click();await expect(badges.first().locator('..')).toHaveAttribute('aria-pressed','true');
 });
+
+test('Safari mastery is shown on the location, not during or after a Safari run',async({page})=>{
+ await enter(page,fixture());
+ const close=page.getByRole('button',{name:"Close what's changed"});if(await close.isVisible()) await close.click();
+ await safari(page);
+ await expect(page.getByRole('region',{name:'Area mastery'})).toBeVisible();
+ await page.getByRole('button',{name:/Start a run/i}).click();
+ await expect(page.getByRole('region',{name:'Area mastery'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Leave Safari'}).click();
+ await expect(page.getByRole('region',{name:'Area mastery'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Done',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Area mastery'})).toBeVisible();
+});
+
+test('new research project badges align with their titles at phone widths',async({page})=>{
+ await page.addInitScript(() => localStorage.setItem('rivals.projectsSeen', '[]'));
+ await enter(page,fixture(p=>{p.oak={projects:{vitamins:60000},bonuses:{}};p.pokedex.caught=Array(100).fill('bulbasaur');}));
+ const close=page.getByRole('button',{name:"Close what's changed"});if(await close.isVisible())await close.click();
+ await page.getByRole('button',{name:'Open research',exact:true}).click();
+ const folds=page.locator('.lab-fold-head button[aria-expanded="false"]');
+ while(await folds.count())await folds.first().click();
+ const card=page.locator('.lab-project').filter({has:page.locator('.new-quest-badge')}).first();await expect(card).toBeVisible();
+ for(const width of [320,393]){
+  await page.setViewportSize({width,height:852});
+  const boxes=await card.evaluate(el=>{const h=el.querySelector('h4').getBoundingClientRect(), b=el.querySelector('.new-quest-badge').getBoundingClientRect();return {titleY:(h.top+h.bottom)/2,badgeY:(b.top+b.bottom)/2,right:b.right,cardRight:el.getBoundingClientRect().right};});
+  expect(Math.abs(boxes.titleY-boxes.badgeY)).toBeLessThan(3);expect(boxes.right).toBeLessThanOrEqual(boxes.cardRight);
+ }
+});

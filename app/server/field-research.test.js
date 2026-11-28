@@ -110,3 +110,18 @@ test("long-haul goals open with their region", () => {
   p.regionsOpen = ["johto", "hoenn"];
   assert.equal(ids().length, 11);
 });
+
+test("research candy rewards identify each family when claiming together", async () => {
+  const { candyRewards } = await import("../src/candy-rewards.js");
+  const p = player();
+  for (let i = 0; i < 4; i++) {
+    record(p, "catch", "Pidgey");
+    record(p, "catch", "Pikachu");
+  }
+  const before = structuredClone(p);
+  claimSpeciesResearch(p);
+  assert.deepEqual(candyRewards(before, p), [
+    { species: "Pidgey", amount: 2 }, { species: "Pichu", amount: 2 },
+  ]);
+  assert.deepEqual(candyRewards(p, p), []);
+});

@@ -1,10 +1,11 @@
+import { candyRewards } from "./candy-rewards.js";
 import { allSpeciesResearch, allAreaMastery } from "../shared/field-research.js";
 import { gameDay, nextReset } from "../shared/reset-clock.js";
 import { syncWidgets } from "./widgets";
 import BattleItemTargets from "./BattleItemTargets";
 import { nextBattleSerial, FIRST_SERIAL } from "./battle-serial";
 import RetrainPanel from "./RetrainPanel";
-import BattleFrontier, { TowerResult } from "./BattleFrontier";
+import BattleFrontier, { FrontierFacilities, TowerResult } from "./BattleFrontier";
 import SplitPopup from "./SplitPopup";
 import Gen4Popup from "./Gen4Popup";
 import Mechanics from "./Mechanics";
@@ -752,7 +753,7 @@ function App() {
     setTimeout(() => (restoreScroll.current = false), 600);
     setPage(fallback, { back: true });
   };
-  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
+  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", frontier: "Battle Frontier", "frontier-tower": "Battle Tower", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
   // "Back to <the page you came from>".
   const backLabel = (fallback) => {
     const from = navStack.current.at(-1);
@@ -865,7 +866,7 @@ function App() {
       const result = await api(path, body);
       setP(result.player);
       const species = path === "species-research/claim";
-      showRewards(p, result.player, species ? "Species research" : "Area mastery", result.given?.candy ? [`Family Candy ×${result.given.candy}`] : []);
+      showRewards(p, result.player, species ? "Species research" : "Area mastery");
     });
   function showRewards(before, after, title, extra = [], item = null, sprites = null) {
     // Everything except supply exchanges uses the battle-style rewards layout:
@@ -875,6 +876,7 @@ function App() {
       ...rewardDetails(before, after, { omitBattleGroups: rich }),
       ...extra,
     ];
+    const candy = candyRewards(before, after);
     const groups = rich ? battleRewardGroups(before, after) : null;
     const hasGroups = !!(groups && (groups.items.length || groups.xp.length));
     setRewards((q) => [
@@ -883,9 +885,10 @@ function App() {
         title,
         item,
         details:
-          details.length || item || hasGroups ? details : ["Reward collected."],
+          details.length || item || hasGroups || candy.length ? details : ["Reward collected."],
         groups,
         sprites,
+        candy,
       },
     ]);
   }
@@ -2452,6 +2455,8 @@ function App() {
     } : null,
     "research-points": () => setPage("home"),
     trade: () => setPage("friends"),
+    frontier: () => setPage("friends"),
+    "frontier-tower": () => setPage("frontier"),
     timeline: () => setPage(timelineBack || "home"),
     mart: martReturn ? () => setPage(martReturn) : null,
     research: () => setPage("home"),
@@ -3034,8 +3039,6 @@ function App() {
                     run(async () => {
                       const next = await api("items/teach", { id, item, replace });
                       setP(next);
-                      const mon = next.party.find((c) => c.id === id);
-                      notify(`${mon?.nickname || mon?.species} learned ${ITEMS[item].name.replace(/^[TH]M\d+ /, "")}!`);
                     })
                   }
                   onRecall={() => setIdleRecall(true)}
@@ -3757,7 +3760,7 @@ function App() {
                                 trainer={battle?.trainer}
                                 busy={busy}
                                 onNext={() => { setBattleResult(null); nextTower(); }}
-                                onDone={() => { setBattle(null); setBattleResult(null); setGrowth(null); setPage("friends"); }}
+                                onDone={() => { setBattle(null); setBattleResult(null); setGrowth(null); setPage("frontier-tower"); }}
                               />
                             ) : battleResult.showingRewards ? (
                               <>
@@ -4183,7 +4186,14 @@ function App() {
                 </>
               )}
               {page === "friends" && (
-                <BattleFrontier player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
+                <BattleFrontier overview onOpen={() => setPage("frontier")} player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
+              )}
+              {page === "frontier" && <FrontierFacilities player={p} onBack={() => goBack("friends")} onTower={() => setPage("frontier-tower")} />}
+              {page === "frontier-tower" && (
+                <section className="frontier-tower-page">
+                  <header className="subpage-heading"><BackButton label="Back to Battle Frontier" onClick={() => goBack("frontier")} /><h1 className="page-title"><Icon name="battle" size={26} /> Battle Tower</h1></header>
+                  <BattleFrontier player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
+                </section>
               )}
               {page === "friends" && p.simulated && (
                 <SimulatedFriends
@@ -4795,7 +4805,7 @@ function App() {
                   ? "items"
                   : pg === "pokedex"
                     ? "collection"
-                  : pg === "trade"
+                  : ["trade", "frontier", "frontier-tower"].includes(pg)
                     ? "friends"
                   : pg === "timeline"
                     ? timelineBack && timelineBack !== "timeline" ? tabOf(timelineBack) : "home"
@@ -4898,7 +4908,6 @@ function App() {
       {p && (
         <LevelUpNotices
           player={p}
-          suppressPokemonLevels={!!growth || !!catchSummary}
           identity={`${p.simulated ? "simulated" : guest ? "guest" : "account"}:${p.trainerId || p.name}`}
           blocked={
             busy ||

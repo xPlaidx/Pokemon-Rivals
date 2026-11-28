@@ -9992,7 +9992,9 @@ html body .stat-growth div { grid-template-columns: minmax(0, 1fr) 5ch 4ch; alig
 .egg-square[data-dragging="true"], .incubator-slot[data-dragging="true"] { opacity: 0.35; }
 .egg-square[data-over="true"], .incubator-slot[data-over="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
 .egg-ghost { position: fixed; z-index: 1000; pointer-events: none; transform: translate(-50%, -60%) scale(1.1); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)); }
-.egg-square, .incubator-slot[data-gesture-lock] { touch-action: none; }
+.egg-square, .incubator-slot { position: relative; touch-action: pan-y; }
+.egg-drag-handle { position: absolute; left: 2px; top: 2px; z-index: 2; width: 38px; height: 38px; display: grid; place-items: center; color: var(--muted); font-size: 18px; line-height: 1; touch-action: none; cursor: grab; }
+.egg-drag-handle:active { cursor: grabbing; }
 
 .daycare-locked { margin: 0 0 12px; font-size: 0.82rem; }
 .daycare-pair { display: grid; gap: 8px; padding: 12px; margin-bottom: 10px; }
@@ -10185,6 +10187,8 @@ html body .stat-growth div { grid-template-columns: minmax(0, 1fr) 5ch 4ch; alig
 .lab-project { display: grid; gap: 10px; padding: 14px; border-radius: 18px; }
 .lab-project-head { display: flex; gap: 10px; align-items: center; }
 .lab-project-head > div { flex: 1; min-width: 0; }
+.lab-project-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lab-project-title h4 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .lab-locked { border-radius: 14px; background: var(--well); border: 1px solid var(--line); padding: 2px 12px; }
 .lab-locked summary { padding: 10px 0; font-size: 0.85rem; font-weight: 600; color: var(--muted); cursor: pointer; }
 .lab-project-locked { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
@@ -14029,8 +14033,26 @@ html body .oak-lab .lab-project .lab-hide { justify-self: end; align-self: flex-
 .incubator-slot { position:relative; }
 .incubator-slot .egg-new-tag { position:absolute; top:4px; right:4px; border-radius:999px; padding:2px 6px; background:#439b60; color:white; font-size:.65rem; font-weight:700; }
 
-.item-confirm-popup { width:min(100%, 520px); max-height:85dvh; overflow-y:auto; }
-.item-confirm-popup .subpage-heading { display:flex; justify-content:space-between; align-items:center; }
-.item-confirm-popup .subpage-heading h2 { display:flex; align-items:center; gap:8px; margin:0; }
+.item-confirm-popup { width:min(100%, 520px); max-height:min(85dvh, calc(var(--vv-h, 100dvh) - 32px)); overflow-y:auto; }
+.item-confirm-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.item-confirm-popup .item-confirm-heading h2 { display:flex; align-items:center; gap:8px; min-width:0; margin:0; font-size:1.25rem; line-height:1.2; }
+.item-confirm-heading .icon-button { flex:none; }
+.item-confirm-popup .inventory-action { display:grid; gap:14px; margin:16px 0 0; }
+.item-confirm-popup .bag-selected-recipient { margin:0; }
+.item-confirm-popup .inventory-action > p { margin:0; }
+.item-confirm-popup .button-row > .btn { min-width:0; }
+
 
 .goals-page .field-summary + .field-summary { margin-top:12px; }
+
+/* Frontier facilities share the wide scenic treatment of region cards. */
+.frontier-facilities .frontier-facility { width:100%; min-height:158px; padding:22px 20px; color:var(--text); }
+.frontier-facility .frontier-art { position:absolute; inset:0; width:100%; height:100%; z-index:-3; opacity:.85; }
+.frontier-facility .region-card-copy { display:grid; gap:7px; padding-right:40px; }
+.frontier-facility .region-card-copy strong { font-size:1.5rem; line-height:1.15; }
+.frontier-facility .region-card-copy span { font-size:.85rem; color:var(--muted); }
+.frontier-facility-chevron { position:absolute; right:20px; top:50%; transform:translateY(-50%); }
+.frontier-facility-bp { margin-left:auto; white-space:nowrap; }
+.frontier-facilities .subpage-heading .page-title { min-width:0; }
+
+.frontier-overview { cursor:pointer; }

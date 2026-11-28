@@ -213,16 +213,15 @@ function WaitingCard({ egg, busy, onOpen, drag, dragging, over, isNew }) {
       type="button"
       className="egg-square"
       data-tier={visualTier(egg)}
-      data-gesture-lock="true"
       data-egg-id={egg.id}
       data-drop={`card:${egg.id}`}
       data-over={over}
       data-dragging={dragging}
       disabled={busy}
       onClick={() => onOpen(egg)}
-      onPointerDown={drag}
       aria-label={`${eggLabel(egg)} egg, ${pct}% hatched${isNew ? ", new" : ""}`}
     >
+      <span className="egg-drag-handle" data-gesture-lock="true" aria-hidden="true" onPointerDown={(event) => { event.stopPropagation(); drag(event); }}>⠿</span>
       {isNew && <span className="egg-new-tag">New</span>}
       <EggArt tier={visualTier(egg)} size={40} />
       <EggParent egg={egg} />
@@ -606,17 +605,16 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
               data-egg-id={egg?.id}
               aria-pressed={sel === i}
               aria-label={`Incubator ${i + 1}: ${egg ? `${eggLabel(egg)} egg${!seenEggs.includes(egg.id) ? ", new" : ""}` : "empty"}`}
-              data-gesture-lock={egg ? "true" : undefined}
               data-drop={`slot:${i}`}
               data-over={drag?.over === `slot:${i}`}
               data-dragging={drag?.kind === "i" && drag.egg.id === egg?.id}
-              onPointerDown={egg ? (e) => startDrag(e, "i", egg) : undefined}
               onClick={() => {
                 if (suppress.current) return;
                 setSel(sel === i ? null : i);
                 setSwapping(false);
               }}
             >
+              {egg && <span className="egg-drag-handle" data-gesture-lock="true" aria-hidden="true" onPointerDown={(event) => { event.stopPropagation(); startDrag(event, "i", egg); }}>⠿</span>}
               {egg && !seenEggs.includes(egg.id) && <span className="egg-new-tag">New</span>}
               <IncubatorArt key={egg?.id || 'none'} egg={egg} shiny={i === shinySlotIndex(p)} size={92} level={egg ? eggLevel(eggStatus(egg, now, eggSpeedFor(p, egg))) : 0} progress={egg ? eggStatus(egg, now, eggSpeedFor(p, egg)).progress : 0} grade={grade} />
               <small>{egg ? eggLabel(egg) : i === shinySlotIndex(p) ? "Shiny" : "Empty"}</small>

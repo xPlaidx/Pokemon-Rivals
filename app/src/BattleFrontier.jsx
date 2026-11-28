@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Sprite, TrainerPic } from "./art";
+import { BackButton } from "./ui";
 import { ItemIcon } from "./item-art";
 import { ITEMS } from "../shared/items.js";
 import IdlePokemonPicker from "./IdlePokemonPicker";
@@ -53,7 +54,7 @@ function Medal({ kind }) {
 }
 
 // The Battle Frontier card on the Battle tab: the Tower streak, Battle Points and the BP shop.
-export default function BattleFrontier({ player: p, busy, onStart, onNext, onLeave, onBuy }) {
+export default function BattleFrontier({ player: p, busy, onStart, onNext, onLeave, onBuy, overview = false, onOpen }) {
   const [picking, setPicking] = useState(false);
   const [shop, setShop] = useState(false);
   if (!p || !towerOpen(p)) return null;
@@ -62,11 +63,11 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
   const next = run ? towerNext(run) : null;
   const free = towerFreeToday(p);
   return (
-    <section className="panel frontier-card" aria-label="Battle Frontier">
+    <section className={`panel frontier-card${overview ? " frontier-overview" : ""}`} aria-label={overview ? "Battle Frontier" : "Battle Tower"} onClick={overview ? (event) => { if (event.currentTarget.contains(event.target) && !event.target.closest("button")) onOpen?.(); } : undefined}>
       <TowerArt />
       <header className="frontier-head">
-        <span className="eyebrow">BATTLE FRONTIER</span>
-        <h3>Battle Tower</h3>
+        <span className="eyebrow">{overview ? "CHALLENGES & REWARDS" : "BATTLE FRONTIER"}</span>
+        <h3>{overview ? "Battle Frontier" : "Battle Tower"}</h3>
         <span className="frontier-head-right">
           <span className="frontier-symbols" role="group" aria-label="Frontier Symbols, earned by beating Frontier Brain Anabel">
             {SYMBOLS.map(([id, name, wins]) => (
@@ -83,7 +84,15 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
           <span><small><Icon name="star" size={12} /> Best streak</small><strong>{t.best || 0}</strong></span>
           <span><small><Icon name="battle" size={12} /> Today</small><strong>{p.simulated || free ? "Free run" : `${TOWER_TICKETS} ticket`}</strong></span>
         </div>
-        {run ? (
+        {overview ? (
+          <>
+            <p className="muted small">Take on Frontier challenges and earn Battle Points for the shop.{run ? ` Battle Tower streak: ${run.wins} wins.` : ""}</p>
+            <div className="frontier-actions">
+              <button type="button" className="btn primary" onClick={onOpen}>Explore the Frontier</button>
+              <button type="button" className="btn secondary" onClick={() => setShop(true)}><Icon name="bag" size={16} /> BP shop</button>
+            </div>
+          </>
+        ) : run ? (
           <div className="frontier-run">
             <div className="frontier-streak" aria-hidden="true"><b>{run.wins}</b><span>win streak</span></div>
             <p>
@@ -116,7 +125,7 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
             </div>
           </>
         )}
-        {run && (
+        {run && !overview && (
           <div className="frontier-actions frontier-shop-row">
             <button type="button" className="btn ghost" onClick={() => setShop(true)}><Icon name="bag" size={16} /> BP shop</button>
           </div>
@@ -124,6 +133,29 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
       </div>
       {picking && <TowerSetup player={p} busy={busy} onClose={() => setPicking(false)} onConfirm={(ids) => { setPicking(false); onStart(ids); }} />}
       {shop && <TowerShop player={p} busy={busy} onClose={() => setShop(false)} onBuy={onBuy} />}
+    </section>
+  );
+}
+
+// Frontier destinations use the same wide, scenic cards as region selection.
+export function FrontierFacilities({ player: p, onBack, onTower }) {
+  const t = towerOf({ ...p, tower: p.tower });
+  return (
+    <section className="region-browser frontier-facilities">
+      <header className="subpage-heading">
+        <BackButton label="Back to Battles" onClick={onBack} />
+        <h1 className="page-title"><Icon name="battle" size={26} /> Battle Frontier</h1>
+        <span className="status-chip frontier-facility-bp" aria-label={`${t.bp || 0} Battle Points`}>{t.bp || 0} BP</span>
+      </header>
+      <button type="button" className="panel expedition-region frontier-facility" onClick={onTower}>
+        <TowerArt />
+        <span className="region-card-shade" />
+        <span className="region-card-copy">
+          <strong>Battle Tower</strong>
+          <span>{t.run ? `${t.run.wins} win streak · Continue your challenge` : `Seven battles · Best streak ${t.best || 0}`}</span>
+        </span>
+        <Icon name="chevron" size={24} className="frontier-facility-chevron" />
+      </button>
     </section>
   );
 }

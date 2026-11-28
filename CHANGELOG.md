@@ -1,3 +1,13 @@
+## Version 1.5.4 (302) · Beta · November 27, 2026
+
+- Battle Frontier has its own overview and facility list, with Battle Tower and the BP shop.
+- Region recommendations follow badge progression and available encounters, including in simulated games.
+- Idle expedition cards keep their Home position, and level-cap guidance checks the selected party.
+- TM and HM details show their move descriptions. Item-use popups no longer overlap their headings.
+- Species research rewards show the name and sprite for each family candy.
+- Safari Area Mastery remains on the location screen; Oak Research New tags align with project titles.
+- The Eggs screen scrolls vertically, and redundant Pokémon level-up, move and evolution banners have been removed.
+
 ## Version 1.5.3 (300) · Beta · November 27, 2026
 
 - Lickitung evolves after leveling up while knowing Rollout, with clearer evolution and move-learning prompts.

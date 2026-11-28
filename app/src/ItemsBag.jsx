@@ -248,8 +248,7 @@ export default function ItemsBag({
       : null,
   );
   const fullPanel = action ? (
-    <section className="panel inventory-action">
-      <h2>{ITEMS[action].name}</h2>
+    <div className="inventory-action">
       {action === "rarecandy" &&
         targetMon &&
         (candyMax === 0 || capAlert) &&
@@ -405,7 +404,7 @@ export default function ItemsBag({
                   : `Use 1 ${ITEMS[action].name}`}
         </button>
       </div>
-    </section>
+    </div>
   ) : null;
   // Out of the item: close the picker.
   useEffect(() => {
@@ -419,7 +418,7 @@ export default function ItemsBag({
   />;
   if (action) return <div className="modal-backdrop item-confirm-backdrop" onClick={(e) => { if (e.target === e.currentTarget) recipient ? setAction(null) : setChoosing(true); }}>
     <section className="panel modal item-confirm-popup" role="dialog" aria-modal="true" aria-label={`Use ${ITEMS[action].name}`}>
-      <header className="subpage-heading"><h2><ItemIcon id={action} size={28} /> {ITEMS[action].name}</h2><button type="button" className="icon-button" aria-label="Close item confirmation" onClick={() => recipient ? setAction(null) : setChoosing(true)}><Icon name="close" /></button></header>
+      <header className="item-confirm-heading"><h2><ItemIcon id={action} size={28} /> {ITEMS[action].name}</h2><button type="button" className="icon-button" aria-label="Close item confirmation" onClick={() => recipient ? setAction(null) : setChoosing(true)}><Icon name="close" /></button></header>
       {fullPanel}
     </section>
   </div>;

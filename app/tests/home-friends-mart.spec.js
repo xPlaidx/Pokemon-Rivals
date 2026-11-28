@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {setup} from '../server/test-support/hoenn-journey.js';
+import {startIdle} from '../shared/idle.js';
 import {GUEST_KEY} from '../src/guest.js';
 import {PROJECTS} from '../shared/items.js';
 import {catalog} from '../shared/game-data.js';
@@ -36,4 +37,25 @@ test('X resets a category without search and clears a no-results search',async({
  await enter(page,fixture());await nav(page,'Items').click();await page.getByRole('tab',{name:'Pokémart',exact:true}).click();const category=page.getByRole('combobox',{name:'Item category'});
  await category.selectOption('balls');await page.getByRole('button',{name:'Reset item filters',exact:true}).click();await expect(category).toHaveValue('all');
  await page.getByRole('button',{name:'Search items',exact:true}).click();await page.getByRole('searchbox',{name:'Filter items'}).fill('no such item');await expect(page.locator('.mart-empty')).toContainText('Tap ×');await page.getByRole('button',{name:'Reset item filters',exact:true}).click();await expect(page.locator('.mart-empty')).toHaveCount(0);
+});
+
+test('TM shop details show the move and its description',async({page})=>{
+ await enter(page,fixture());const close=page.getByRole('button',{name:"Close what's changed"});if(await close.isVisible())await close.click();await page.getByRole('button',{name:/open the Poké Mart/}).click();
+ await page.getByRole('combobox',{name:'Item category'}).selectOption('tm');
+ const row=page.locator('.mart-card[data-item-id="tm01"]');await expect(row).toBeVisible();
+ await row.locator('.mart-row-text strong').click();
+ const detail=page.locator('.item-info');await expect(detail).toContainText('Focus Punch');await expect(detail).toContainText('focus');
+ await detail.getByRole('button',{name:'Done',exact:true}).click();
+ await row.getByRole('button',{name:/Buy/}).click();const sheet=page.locator('.mart-sheet');await expect(sheet).toContainText('Focus Punch');await expect(sheet).toContainText('focus');
+});
+
+
+test('idle Home card keeps its saved position between half-width cards after reloading',async({page})=>{
+ const d=fixture();d.player.party[0].level=5;
+ startIdle(d.player,{region:'route-1',team:['qa-0'],balls:0},Date.now(),'test-idle',123);
+ await page.addInitScript(()=>localStorage.setItem('rivals.homeLayout.v1',JSON.stringify({order:['research','idle','journal'],hidden:[],added:[],sizes:{}})));
+ await enter(page,d);const close=page.getByRole('button',{name:"Close what's changed"});if(await close.isVisible())await close.click();
+ const order=async()=>page.evaluate(()=>{const a=document.querySelector('.research-wallet-link'),b=document.querySelector('.home-idle-card'),c=document.querySelector('.home-quests-link');return [a?.getBoundingClientRect().top,b?.getBoundingClientRect().top,c?.getBoundingClientRect().top]});
+ const points=await order();expect(points.every(Number.isFinite)).toBe(true);expect(points[0]).toBeLessThan(points[1]);expect(points[1]).toBeLessThan(points[2]);
+ await page.reload();await expect(page.locator('.opening-animation')).toHaveCount(0);const again=await order();expect(again[0]).toBeLessThan(again[1]);expect(again[1]).toBeLessThan(again[2]);
 });

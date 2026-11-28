@@ -1,4 +1,5 @@
 import { catalog } from "../shared/game-data.js";
+import descriptions from "./move-descriptions.json";
 import { TM_MOVES } from "../shared/mart.js";
 import { ticketCapacity } from "../shared/ticket-capacity.js";
 import { MART_CATEGORIES, MART_SORTS, martCategoryMatches, sortMartRows } from "../shared/mart-browse.js";
@@ -408,6 +409,7 @@ export default function PokeMart({
                   </h2>
                   {sheet.kind === "buy" && TM_MOVES[sheet.id] && catalog.moves[TM_MOVES[sheet.id]] && <p className="mart-tm-move"><strong>{catalog.moves[TM_MOVES[sheet.id]].name}</strong> · {catalog.moves[TM_MOVES[sheet.id]].type} type</p>}
                   {sheet.text && <p className="muted">{sheet.text}</p>}
+                  {TM_MOVES[sheet.id] && descriptions[TM_MOVES[sheet.id]] && <p className="muted">{descriptions[TM_MOVES[sheet.id]]}</p>}
                 </div>
               </div>
               <div className="mart-sheet-qty">
