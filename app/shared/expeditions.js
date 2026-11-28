@@ -31,8 +31,34 @@ export function foldLeafGreen(area) {
 }
 // Authored in Kanto game order (see scripts/import-kanto.mjs); `order` is that order.
 export const kantoAreas = data.areas.map(foldLeafGreen).map(withAreaProgression).sort((a, b) => a.order - b.order);
+// Extra Rivals habitats: each added species has a 2% chance in its selected table.
+// Scale the existing weights together to preserve their relative probabilities.
+const RARE_FINDS = {
+  "johto-route-37": [{ species: "Murkrow", methods: ["land"], time: "night" }],
+  "johto-mt-mortar": [{ species: "Tyrogue", methods: ["land"] }],
+  "hoenn-route-117": [{ species: "Azurill", methods: ["land"] }],
+  "hoenn-route-114": [{ species: "Zangoose", methods: ["land"] }],
+  "hoenn-meteor-falls": [{ species: "Lunatone", methods: ["land"] }, { species: "Beldum", methods: ["land"] }],
+  "hoenn-route-119": [{ species: "Feebas", methods: ["old-rod", "good-rod", "super-rod"] }, { species: "Castform", methods: ["land"] }],
+};
+function withRareFinds(area) {
+  const additions = RARE_FINDS[area.id];
+  if (!additions) return area;
+  return { ...area, tables: area.tables.map((table) => {
+    const matches = additions.filter((entry) => entry.methods.includes(table.method) && (!entry.time || table.time === entry.time) && !table.slots.some((slot) => slot.species === entry.species));
+    if (!matches.length) return table;
+    const total = table.slots.reduce((sum, slot) => sum + slot.weight, 0);
+    return { ...table, slots: [
+      ...table.slots.map((slot) => ({ ...slot, weight: slot.weight * (50 - matches.length) })),
+      ...matches.map(({ species }) => ({ species, minLevel: Math.min(...table.slots.map((s) => s.minLevel)), maxLevel: Math.max(...table.slots.map((s) => s.maxLevel)), weight: total })),
+    ] };
+  }) };
+}
 // Locations are loaded for shared lookups; player access is enforced by assertArea and assertApproach.
-const REGIONS = { kanto: kantoAreas, johto: johtoAreas.areas.map(withAreaProgression).sort((a, b) => a.order - b.order), hoenn: hoennAreas.areas.map(withAreaProgression).sort((a, b) => a.order - b.order), sinnoh: sinnohAreas.areas.map(withAreaProgression).sort((a, b) => a.order - b.order) };
+const withSplitRouteAccess = (area) => area.id !== "sinnoh-route-204" ? area : {
+  ...area, tables: area.tables.map((t) => t.map === "MAP_SINNOH_ROUTE_204_NORTH" ? { ...t, requiredBadges: ["coal"] } : t),
+};
+const REGIONS = { kanto: kantoAreas, johto: johtoAreas.areas.map(withRareFinds).map(withAreaProgression).sort((a, b) => a.order - b.order), hoenn: hoennAreas.areas.map(withRareFinds).map(withAreaProgression).sort((a, b) => a.order - b.order), sinnoh: sinnohAreas.areas.map(withSplitRouteAccess).map(withAreaProgression).sort((a, b) => a.order - b.order) };
 export const registerRegionAreas = (region, areas) => {
   REGIONS[region] = areas.map(withAreaProgression).sort((a, b) => a.order - b.order);
 };
@@ -56,7 +82,10 @@ export function areaFor(id) {
 }
 // Johto's tables say when they apply (morning, day, night, or a mix such as "morning+day"); Kanto's say nothing.
 const matchesTime = (table, time) => !time || !table.time || table.time === "any" || table.time.split("+").includes(time);
-export const availableTables = (area, p) => (area?.tables || []).filter((t) => !t.requiresChampion || p?.simulated || p?.regionChampions?.includes(area.region));
+export const availableTables = (area, p) => (area?.tables || []).filter((t) =>
+  (!t.requiresChampion || p?.simulated || p?.regionChampions?.includes(area.region)) &&
+  (!t.requiredBadges?.length || p?.simulated || t.requiredBadges.every((id) => p?.badges?.includes(id)))
+);
 // Discovery, search and draws share the same postgame table restrictions.
 export const speciesAt = (area, p) => [...new Set(availableTables(area, p).flatMap(t => t.slots.map(s => s.species)))];
 export function tablesFor(id, method, time, player) {

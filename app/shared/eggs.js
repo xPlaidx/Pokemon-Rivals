@@ -274,11 +274,13 @@ const POOLS = Object.fromEntries(
 );
 // Reward eggs: the harder the family to catch, the rarer the egg (legendary eggs draw from the hardest).
 export const SPECIES_BY_TIER = { ...POOLS, legendary: POOLS.rare };
+// These babies come from breeding their catchable adult families, not random eggs.
+const DAYCARE_ONLY_BABIES = new Set(["Elekid", "Magby", "Bonsly", "Mime Jr.", "Igglybuff", "Happiny"]);
 // What this player may be given: Johto's own species only once Johto is open.
 export const rewardEggSpecies = (p, tier) =>
   SPECIES_BY_TIER[tier].filter(
     (n) =>
-      speciesAvailable(p, n) &&
+      speciesAvailable(p, n) && !DAYCARE_ONLY_BABIES.has(n) &&
       !(regionOpen(p, "hoenn") && ["Marill", "Wobbuffet"].includes(n)),
   );
 
@@ -965,12 +967,12 @@ export function idleEggRoll(p, region, encounters, seed, now = Date.now()) {
         t.slots.map((s) => rewardBase(p, s.species)),
       ),
     ),
-  ].filter((n) => BASE_SPECIES.includes(n));
+  ].filter((n) => BASE_SPECIES.includes(n) && !DAYCARE_ONLY_BABIES.has(n));
   const pool = [
     ...new Set(
       (here.length ? here : BASE_SPECIES).map((n) => rewardBase(p, n)),
     ),
-  ].filter((n) => speciesAvailable(p, n));
+  ].filter((n) => speciesAvailable(p, n) && !DAYCARE_ONLY_BABIES.has(n));
   return addEgg(p, {
     species: pool[Math.floor(rand() * pool.length)],
     tier: rollTier(p, rand),

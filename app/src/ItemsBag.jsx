@@ -108,7 +108,7 @@ export default function ItemsBag({
   // One list: catch balls plus every bag item that matches the filter, ordered
   // by kind (balls, battle, held, growth, charm) or alphabetically.
   const rows = [
-    ...(filter === "All" || filter === "Battle"
+    ...(filter === "All" || filter === "New" || filter === "Battle"
       ? [
           ["basic", "Poké Ball", p.balls, "poke_ball"],
           ["great", "Great Ball", p.great, "great_ball"],
@@ -128,12 +128,12 @@ export default function ItemsBag({
     ...Object.entries(ITEMS)
       .filter(
         ([id, i]) =>
-          (filter === "All" || kindMatches(i.kind, filter)) &&
+          (filter === "All" || filter === "New" || kindMatches(i.kind, filter)) &&
           (p.items?.[id] || 0) > 0 && !heldByNurse(id), // owned items always show, even Johto ones picked up early (they stay locked until Johto opens)
       )
       .map(([id, i]) => ({ id, name: i.name, kind: i.kind, item: i })),
   ]
-    .filter((r) => r.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
+    .filter((r) => (filter !== "New" || isNewItem(r.id)) && r.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
     .map((r) => ({
       ...r,
       top: Number.isFinite(favoriteRank(favorites, r.id)),
@@ -505,6 +505,7 @@ export default function ItemsBag({
         >
           {[
             "All",
+            "New",
             "Battle",
             "Held",
             "Growth",
@@ -534,16 +535,7 @@ export default function ItemsBag({
                 key={row.id}
                 data-item-id={row.id}
               >
-                {row.id === "ultra" || row.id === "master" ? (
-                  <ItemIcon id={row.id} size={40} />
-                ) : (
-                  <img
-                    src={`${import.meta.env.BASE_URL}emerald/items/${row.file}.png`}
-                    width="40"
-                    height="40"
-                    alt=""
-                  />
-                )}
+                <ItemIcon id={row.id} size={40} />
                 <div>
                   <strong>{row.name} {isNewItem(row.id) && <NewItemBadge />}</strong>
                   <p>

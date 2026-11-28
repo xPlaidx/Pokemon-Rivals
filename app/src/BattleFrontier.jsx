@@ -6,7 +6,7 @@ import { ITEMS } from "../shared/items.js";
 import IdlePokemonPicker from "./IdlePokemonPicker";
 import { speciesLabel } from "../shared/game-data.js";
 import {
-  towerOf, towerOpen, towerFreeToday, towerEntryProblem, towerNext, towerRound, shopLeft, bpLeftToday, TOWER_SHOP, TOWER_TICKETS, CAPPED_MONEY_PER_WIN, CAPPED_MONEY_PER_ROUND,
+  towerOf, towerOpen, towerFreeToday, towerEntryProblem, towerNext, towerRound, bpLeftToday, TOWER_SHOP, TOWER_TICKETS, CAPPED_MONEY_PER_WIN, CAPPED_MONEY_PER_ROUND,
   TOWER_TEAM_SIZE, BATTLES_PER_ROUND, BRAIN_BATTLES,
 } from "../shared/battle-tower.js";
 
@@ -191,14 +191,13 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
             <h3>{group}</h3>
             <ul className="frontier-shop-list">
               {Object.entries(TOWER_SHOP).filter(([, e]) => e.group === group).map(([id, e]) => {
-                const remaining = shopLeft(p, id);
-                const afford = (n) => (t.bp || 0) >= e.bp * n && remaining >= n;
+                const afford = (n) => (t.bp || 0) >= e.bp * n;
                 return (
                   <li key={id}>
                     <ItemIcon id={id} size={32} />
                     <span>
                       <strong>{ITEMS[id]?.name || id}</strong>
-                      <small>{p.items?.[id] ? `You have ${p.items[id]}` : "None yet"}{Number.isFinite(remaining) ? ` · ${remaining} left this week` : ""}</small>
+                      <small>{p.items?.[id] ? `You have ${p.items[id]}` : "None yet"}</small>
                     </span>
                     <span className="frontier-buy">
                       <button type="button" className="btn secondary" disabled={busy || !afford(1)} onClick={() => onBuy(id, 1)}>{e.bp} BP</button>

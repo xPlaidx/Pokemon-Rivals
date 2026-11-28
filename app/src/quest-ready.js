@@ -1,3 +1,4 @@
+import { allSpeciesResearch, allAreaMastery } from "../shared/field-research.js";
 import { ROD_QUESTS, areaQuestsAt } from "../shared/area-quests.js";
 import { oakRequestViews } from "../shared/oak-requests.js";
 import { chainViews, questGoals } from "../shared/research-quests.js";
@@ -186,6 +187,8 @@ function longTermOf(copy) {
     (region) => field.find((q) => ROD_QUESTS.some((r) => r.id === q.id) && (q.region || "kanto") === region && !q.claimed)?.id,
   );
   return [
+    ...allSpeciesResearch(copy).filter(v => v.ready > 0).map(v => ({ key: `species:${v.family}:${v.claimed}`, page: "goals", goal: { id: "species-research", title: `${v.family} research`, text: `${v.ready} reward${v.ready === 1 ? "" : "s"} ready`, value: v.rank, target: v.ranks, ready: true } })),
+    ...allAreaMastery(copy).filter(v => v.ready > 0).map(v => ({ key: `mastery:${v.id}:${v.claimed}`, page: "goals", goal: { id: "area-mastery", title: `${v.name} mastery`, text: `${v.ready} reward${v.ready === 1 ? "" : "s"} ready`, value: v.percent, target: 100, ready: true } })),
     ...field
       .filter(
         (q) =>

@@ -197,15 +197,13 @@ test("Everstone and Destiny Knot are found 1% of the time each, and nothing else
   }
 });
 
-test("wild Geodude lines carry Everstones and Eevee lines carry Destiny Knots much more often", () => {
+test("wild held items follow Platinum across all regions", () => {
   for (const sp of ["Geodude", "Graveler", "Golem"]) {
     let n = 0;
     for (let r = 0; r < 100; r++) if (rollWildHeld(sp, () => r) === "everstone") n++;
-    assert.equal(n, 20, sp);
+    assert.equal(n, 5, sp);
   }
   for (const sp of ["Eevee", "Vaporeon", "Jolteon", "Flareon", "Espeon", "Umbreon"]) {
-    let n = 0;
-    for (let r = 0; r < 100; r++) if (rollWildHeld(sp, () => r) === "destinyknot") n++;
-    assert.equal(n, 20, sp);
+    for (let r = 0; r < 100; r++) assert.notEqual(rollWildHeld(sp, () => r), "destinyknot", sp);
   }
 });

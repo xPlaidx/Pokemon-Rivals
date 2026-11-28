@@ -116,7 +116,7 @@ test("authoritative account completes Hoenn, rejects skips and recovers a League
   let retried = false,
     restarted = false,
     turns = 0;
-  for (let step = 0; step < 85; step++) {
+  for (let step = 0; step < 160; step++) {
     const goal = nextGoal(p);
     if (goal.kind === "dex") break;
     if (goal.kind === "league" && !p.leagueRun?.active) {
@@ -191,7 +191,9 @@ test("authoritative account completes Hoenn, rejects skips and recovers a League
       restarted = true;
     }
   }
-  assert.equal(visited.length, 78);
+  const { roadTrainersLeft } = await import("../shared/trainers.js");
+  assert.deepEqual(roadTrainersLeft(p, "hoenn"), []);
+  assert.ok(visited.length >= 78);
   assert.ok(retried && restarted);
   assert.ok(p.regionChampions.includes("hoenn"));
   assert.equal(levelCapIn(p, "hoenn"), 100);

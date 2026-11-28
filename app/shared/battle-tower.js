@@ -3,12 +3,11 @@
 // simulator), so the rules live here: who can enter, the opposing teams (made from a seed, so they never need to be
 // stored), a full heal between battles, Battle Points and the BP shop.
 import { addMoney } from "./money.js";
-import { gameDay, gameWeek } from "./reset-clock.js";
+import { gameDay } from "./reset-clock.js";
 import { catalog, speciesData } from "./game-data.js";
 import { randomTraits, STAT_KEYS } from "./individuals.js";
 import { regionChampion } from "./region-content.js";
 import { friendBattleSet, FRIEND_BATTLE_LEVEL } from "./friend-battle.js";
-import { GEN4_IDS } from "./gen4-species.js";
 import { trainerAiFlags } from "./trainer-ai.js";
 import { recordItemUse } from "./item-usage.js";
 import { STACK_MAX } from "./stack.js";
@@ -27,22 +26,22 @@ export const CAPPED_MONEY_PER_WIN = 500;
 export const CAPPED_MONEY_PER_ROUND = 1000;
 export const BRAIN_BATTLES = { 35: "silver", 70: "gold" }; // Emerald: Anabel is the 35th and 70th opponent
 
-// What Battle Points buy. `week` limits how many can be bought each week (Monday to Sunday, Central time).
+// Battle Point purchases are limited by available points and Bag capacity.
 export const TOWER_SHOP = {
   // Hyper training and Natures.
-  bottlecap: { bp: 40, week: 3, group: "Hyper training" },
-  goldbottlecap: { bp: 120, week: 1, group: "Hyper training" },
-  naturemint: { bp: 60, week: 2, group: "Hyper training" },
+  bottlecap: { bp: 40, group: "Hyper training" },
+  goldbottlecap: { bp: 120, group: "Hyper training" },
+  naturemint: { bp: 60, group: "Hyper training" },
+  abilitypill: { bp: 60, group: "Hyper training" },
   // EV training: the resets (vitamins and EV berries stay in the Poké Mart).
   evresetband: { bp: 10, group: "EV training" },
-  punchingbag: { bp: 30, week: 2, group: "EV training" },
+  punchingbag: { bp: 30, group: "EV training" },
 };
 // Items that leave the Poké Mart for good once the Tower is open to everyone (they are Battle Point prizes then). While the Tower is
 // locked the Mart keeps selling them, so nobody is left unable to train EVs.
 export const TOWER_ONLY_ITEMS = Object.keys(TOWER_SHOP).filter((id) => TOWER_SHOP[id].group === "EV training");
 
 const day = gameDay;
-const weekKey = gameWeek;
 
 export function towerOf(p) {
   p.tower ??= { bp: 0, best: 0, symbols: {}, run: null };
@@ -63,12 +62,7 @@ export const bpLeftToday = (p, now = Date.now()) => {
   const t = towerOf(p);
   return Math.max(0, BP_DAILY_CAP - (t.daily?.day === day(now) ? t.daily.bp : 0));
 };
-export const shopLeft = (p, id, now = Date.now()) => {
-  const e = TOWER_SHOP[id];
-  if (!e?.week) return Infinity;
-  const used = towerOf(p).bought?.[id];
-  return Math.max(0, e.week - (used?.week === weekKey(now) ? used.n : 0));
-};
+export const shopLeft = () => Infinity;
 
 // --- the opposing teams -------------------------------------------------------------------------------------------
 function rng(seed) {
@@ -84,13 +78,14 @@ function rng(seed) {
 const NO_TOWER = new Set([
   "articuno", "zapdos", "moltres", "mewtwo", "mew", "raikou", "entei", "suicune", "lugia", "hooh", "celebi",
   "regirock", "regice", "registeel", "latias", "latios", "kyogre", "groudon", "rayquaza", "jirachi", "deoxys",
+  "uxie", "mesprit", "azelf", "dialga", "palkia", "heatran", "regigigas", "giratina", "cresselia",
+  "phione", "manaphy", "darkrai", "shaymin", "arceus",
   "shedinja", "ditto", "unown", "wobbuffet", "smeargle", "castform",
 ]);
 const bst = (s) => Object.values(s.baseStats).reduce((a, b) => a + b, 0);
 let pool;
 function speciesPool() {
   pool ??= Object.values(catalog.pokemon)
-    .filter((s) => !GEN4_IDS.has(s.id))
     .filter((s) => s.baseStats && (s.levelUp || []).length >= 4 && !NO_TOWER.has(s.id) && !(s.evolutions || []).length)
     .map((s) => ({ name: s.name, id: s.id, total: bst(s) }));
   return pool;
@@ -320,15 +315,13 @@ export function leaveTower(p) {
 export function buyTowerItem(p, id, quantity = 1, now = Date.now()) {
   const e = TOWER_SHOP[id];
   if (!e) throw Error("That is not for sale.");
-  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) throw Error("Choose a quantity between 1 and 10.");
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > STACK_MAX) throw Error(`Choose a quantity between 1 and ${STACK_MAX}.`);
   const t = towerOf(p);
   if (!towerOpen(p)) throw Error("The Battle Tower is not open yet.");
   if ((t.bp || 0) < e.bp * quantity) throw Error(`You need ${e.bp * quantity} Battle Points.`);
-  if (shopLeft(p, id, now) < quantity) throw Error("You have bought all you can of that this week.");
   p.items ??= {};
   if ((p.items[id] || 0) + quantity > STACK_MAX) throw Error("Your Bag is full of that item.");
   t.bp -= e.bp * quantity;
   p.items[id] = (p.items[id] || 0) + quantity;
-  if (e.week) t.bought = { ...(t.bought || {}), [id]: { week: weekKey(now), n: (t.bought?.[id]?.week === weekKey(now) ? t.bought[id].n : 0) + quantity } };
   return p;
 }

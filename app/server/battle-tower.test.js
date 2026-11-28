@@ -162,15 +162,21 @@ test("beating the Frontier Brain gives a symbol and Battle Points, capped each d
   assert.equal(bpLeftToday(p), 1);
 });
 
-test("the BP shop sells Bottle Caps, Mints and held items with weekly limits", () => {
+test("the BP shop sells training items without weekly limits", () => {
   const p = champion({ tower: { bp: 500, symbols: {}, run: null } });
+  buyTowerItem(p, "abilitypill");
+  assert.equal(p.items.abilitypill, 1);
+  assert.equal(towerOf(p).bp, 500 - TOWER_SHOP.abilitypill.bp);
+  p.tower.bp = 500;
   buyTowerItem(p, "naturemint");
   assert.equal(p.items.naturemint, 1);
   assert.equal(towerOf(p).bp, 500 - TOWER_SHOP.naturemint.bp);
   buyTowerItem(p, "naturemint");
-  assert.throws(() => buyTowerItem(p, "naturemint"), /this week/);
+  buyTowerItem(p, "naturemint");
+  assert.equal(p.items.naturemint, 3);
   buyTowerItem(p, "goldbottlecap");
-  assert.throws(() => buyTowerItem(p, "goldbottlecap"), /this week/);
+  buyTowerItem(p, "goldbottlecap");
+  assert.equal(p.items.goldbottlecap, 2);
   assert.throws(() => buyTowerItem(champion({ tower: { bp: 1, symbols: {}, run: null } }), "bottlecap"), /Battle Points/);
   assert.throws(() => buyTowerItem(p, "rarecandy"), /not for sale/);
   assert.throws(() => buyTowerItem({ ...champion(), trainerBattles: {} }, "naturemint"), /not open yet/);
@@ -304,7 +310,7 @@ test("the BP shop sells the EV resets (not the vitamins or berries, which stay i
   assert.equal(p.items.evresetband, 3);
   assert.equal(towerOf(p).bp, 70);
   assert.throws(() => buyTowerItem(p, "evresetband", 0), /quantity/);
-  assert.throws(() => buyTowerItem(p, "evresetband", 11), /quantity/);
+  assert.throws(() => buyTowerItem(p, "evresetband", 1000), /quantity/);
   assert.throws(() => buyTowerItem(champion({ tower: { bp: 4, symbols: {}, run: null } }), "evresetband", 1), /10 Battle Points/);
   // The Mart still sells the resets while the Tower is locked, and stops once it is open to everyone; vitamins and berries never leave.
   process.env.RIVALS_TOWER_LIVE = "0";
@@ -317,4 +323,21 @@ test("the BP shop sells the EV resets (not the vitamins or berries, which stay i
   assert.throws(() => buyItem(champion({ simulated: true, money: 1e6, items: {} }), "punchingbag", 1, 0), /doesn't sell/);
   assert.notEqual(martLock(champion({ simulated: true }), "protein"), "Now a Battle Tower prize");
   assert.deepEqual([...TOWER_ONLY_ITEMS].sort(), ["evresetband", "punchingbag"]);
+});
+
+test("Tower opponents include Sinnoh species while excluding legendary Pokémon", () => {
+  const found = new Set();
+  const forbidden = new Set(["Uxie", "Mesprit", "Azelf", "Dialga", "Palkia", "Heatran", "Regigigas", "Giratina", "Cresselia", "Phione", "Manaphy", "Darkrai", "Shaymin", "Arceus"]);
+  for (let seed = 1; seed <= 150; seed++) {
+    for (const battle of [1, 30, 64]) {
+      for (const mon of towerOpponent({ seed }, battle).team) {
+        found.add(mon.species);
+        assert.equal(forbidden.has(mon.species), false, mon.species);
+        assert.ok(dex.species.get(mon.species).exists, mon.species);
+        assert.ok(mon.moves.every(move => dex.moves.get(move).exists), mon.species);
+      }
+    }
+  }
+  assert.ok(found.has("Mismagius"));
+  assert.ok(found.has("Luxray"));
 });

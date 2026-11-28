@@ -11,7 +11,7 @@ import { buyItem, sellItem, teachTM } from '../shared/mart.js';
 import { Dex } from '@pkmn/sim';
 
 test('shop categories separate cures from healing while retaining hybrid medicines in both',()=>{
- assert.deepEqual(MART_CATEGORIES.map(x=>x[1]),['All','Heals','Status','TM','Vitamins','Balls','Evolution','Held']);
+ assert.deepEqual(MART_CATEGORIES.map(x=>x[1]),['All','New','Heals','Status','TM','Vitamins','Balls','Evolution','Held']);
  assert.deepEqual(MART_SORTS.map(x=>x[1]),['Alphabetical','Price high','Price low','Most used']);
  for(const [id,category] of [['potion','heals'],['ether','heals'],['revive','heals'],['antidote','status'],['fullrestore','heals'],['fullrestore','status'],['basic','balls'],['tm01','tm'],['protein','vitamins'],['fire_stone','evolution'],['charcoal','held']]) assert.ok(martCategoryMatches(id,category),`${id}: ${category}`);
  assert.equal(martCategoryMatches('antidote','heals'),false);

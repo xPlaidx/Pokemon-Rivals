@@ -55,3 +55,19 @@ test("Mr. Mime lives on Route 2 and Lapras surfs on Routes 19 to 21", () => {
   assert.ok(has("route-2", "land", "Mr. Mime"));
   for (const r of ["route-19", "route-20", "route-21"]) assert.ok(has(r, "surf", "Lapras"), r);
 });
+
+test("each unlocked region's fossils can be found and revived into the correct egg", () => {
+  for (const [regionsOpen, expected] of [
+    [[], { helixfossil: "Omanyte", domefossil: "Kabuto", oldamber: "Aerodactyl" }],
+    [["johto", "hoenn"], { rootfossil: "Lileep", clawfossil: "Anorith" }],
+    [["johto", "hoenn", "sinnoh"], { skullfossil: "Cranidos", armorfossil: "Shieldon" }],
+  ]) {
+    const p = player({ regionsOpen, research: 10000 });
+    while (rollFossil(p, "rock-tunnel", () => 0)) {}
+    for (const [id, species] of Object.entries(expected)) {
+      assert.ok(p.fossils.held.includes(id), id);
+      startFossilRevival(p, id, 0);
+      assert.equal(collectFossilEgg(p, FOSSIL_REVIVE_MS).species, species, id);
+    }
+  }
+});

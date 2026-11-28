@@ -1,5 +1,7 @@
 import { EV_BERRIES } from "../shared/ev-berries.js";
 import React from "react";
+import { useSpriteStyle } from "./art";
+import { visualItemUrl } from "./visual-assets";
 import { ITEMS } from "../shared/items.js";
 import gen4Items from "../shared/data/gen4-items.json" with { type: "json" };
 export const itemFiles = {
@@ -152,11 +154,14 @@ Object.assign(itemFiles, {
   carbos: "carbos",
 });
 export function ItemIcon({ id, size = 32 }) {
+  const style = useSpriteStyle();
+  const file = itemFiles[id] || "potion";
+  const platinumFile = /^(tm|hm)\d+$/.test(id) ? id : file;
   return (
     <img
       className="item-icon"
       data-item-id={id}
-      src={`${import.meta.env.BASE_URL}emerald/${["basic", "great", "candy", "ticket"].includes(id) ? "items" : "inventory"}/${itemFiles[id] || "potion"}.png`}
+      src={visualItemUrl(platinumFile, ["basic", "great", "candy", "ticket"].includes(id) ? "items" : "inventory", style, file)}
       width={size}
       height={size}
       alt=""

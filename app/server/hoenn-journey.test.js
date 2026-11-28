@@ -10,6 +10,7 @@ import {
 } from "../shared/region-progress.js";
 import { areaUnlocked, unlockedMethods } from "../shared/trainer-progress.js";
 import {
+  trainersAt,
   trainerList,
   trainerStatus,
   gymLeadersOf,
@@ -90,7 +91,7 @@ test("Guest Hoenn journey wins all 78 source trainer battles through real turns 
   let turns = 0,
     leagueTicketCount,
     leagueStarted = false;
-  for (let step = 0; step < 85; step++) {
+  for (let step = 0; step < 110; step++) {
     p = createGuestClient(store).start();
     const goal = nextGoal(p);
     if (goal.kind === "dex") break;
@@ -156,8 +157,8 @@ test("Guest Hoenn journey wins all 78 source trainer battles through real turns 
     ...gyms.flatMap((g) => [...gymTrainersAt(g.id), g]),
     ...rivalStepsOf("hoenn"),
   ].map((t) => t.id);
-  assert.equal(visited.length, 78);
-  assert.deepEqual(new Set(visited), new Set(expected));
+  assert.equal(visited.length, expected.length + trainersAt("hoenn-victory-road").length);
+  assert.deepEqual(new Set(visited), new Set([...expected, ...trainersAt("hoenn-victory-road").map(t => t.id)]));
   assert.deepEqual(caps, [19, 24, 29, 31, 33, 42, 46, 58]);
   assert.ok(p.regionChampions.includes("hoenn"));
   assert.equal(p.leagueRun.outcome, "won");

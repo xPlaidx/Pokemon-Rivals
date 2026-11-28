@@ -1,3 +1,4 @@
+import { allSpeciesResearch, allAreaMastery } from "../shared/field-research.js";
 import { draftOf } from "./view-cache.js";
 import { heldByNurse } from "../shared/condition.js";
 import { nextReset, nextWeekReset } from "../shared/reset-clock.js";
@@ -186,17 +187,7 @@ export function BagFavorites({ p, onItems, onItem, edit = false, limit = 3 }) {
       .filter(([id]) => !heldByNurse(id) && (p.simulated || p.items?.[id] > 0 || slots.includes(id)))
       .map(([id, c]) => [id, c.name]),
   ];
-  const icon = (id) =>
-    CORE[id]?.file ? (
-      <img
-        src={`${import.meta.env.BASE_URL}emerald/items/${CORE[id].file}.png`}
-        width="30"
-        height="30"
-        alt=""
-      />
-    ) : (
-      <ItemIcon id={CORE[id]?.item || id} size={30} />
-    );
+  const icon = (id) => <ItemIcon id={CORE[id]?.item || id} size={30} />;
   return (
     <>
       {!edit && (
@@ -857,10 +848,13 @@ export function HomeDashboard({
     ),
     goals: (() => {
       const list = chainViews(draftOf(p)),
-        field = readyLongTermGoals(p).filter(r => r.key.startsWith('field:')).map(r => ({...r.goal, text: r.goal.text})),
+        field = readyLongTermGoals(p).filter(r => /^(field|species|mastery):/.test(r.key)).map(r => ({...r.goal, rowKey: r.key})),
         ready = readyLongTermGoals(p).length,
         open = list.filter((c) => !c.done),
-        show = [...field, ...open.filter((c) => c.ready), ...open.filter((c) => !c.ready)].slice(0, 2),
+        speciesGoals = allSpeciesResearch(p).filter(v => !v.ready && v.points > 0 && v.rank < v.ranks).map(v => ({ id: "species-research", rowKey: `species:${v.family}`, title: `${speciesLabel(v.family)} research`, text: `Earn ${v.next} research points`, value: v.points, target: v.next })),
+        masteryGoals = allAreaMastery(p).filter(v => !v.ready && v.percent > 0 && v.tier < 4).map(v => ({ id: "area-mastery", rowKey: `mastery:${v.id}`, title: `${v.name} mastery`, text: "Explore and catch Pokémon", value: v.percent, target: 100 })),
+        candidates = [...open.filter(c => !c.ready), ...speciesGoals, ...masteryGoals].sort((a,b) => (b.value / Math.max(1,b.target)) - (a.value / Math.max(1,a.target))),
+        show = [...field, ...open.filter((c) => c.ready), ...candidates].slice(0, 2),
         chainsDone = list.filter((c) => c.done).length,
         mDone = MILESTONES.filter((m) => milestoneReached(p, m.id)).length;
       return (
@@ -879,7 +873,7 @@ export function HomeDashboard({
           </button>
           <span className="home-goals-list">
             {show.map((c) => (
-              <button type="button" className="home-goal-row" key={c.id} data-ready={c.ready} onClick={() => onGoals(c.id)} aria-label={`${c.title}: ${c.text}`}>
+              <button type="button" className="home-goal-row" key={c.rowKey || c.id} data-ready={c.ready} onClick={() => onGoals(c.id)} aria-label={`${c.title}: ${c.text}`}>
                 <span className="home-goal-art">
                   <QuestArt id={c.id} size={48} pad={7} />
                 </span>

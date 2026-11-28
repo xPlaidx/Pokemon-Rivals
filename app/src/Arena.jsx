@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import Phaser from "phaser";
-import { spriteId, spriteKey, spriteUrl, battleFrame } from "./sprites";
+import { spriteId, spriteKey, spriteUrl, battleFrame, preferredSpriteStyle } from "./sprites";
+import { visualItemUrl } from "./visual-assets";
 import {
   playCry,
   stopBattleAudio,
@@ -51,19 +52,19 @@ export default function Arena({
         );
         this.load.image(
           "poke-ball",
-          `${import.meta.env.BASE_URL}emerald/items/poke_ball.png`,
+          visualItemUrl("poke_ball", "items", preferredSpriteStyle()),
         );
         this.load.image(
           "great-ball",
-          `${import.meta.env.BASE_URL}emerald/items/great_ball.png`,
+          visualItemUrl("great_ball", "items", preferredSpriteStyle()),
         );
         this.load.image(
           "ultra-ball",
-          `${import.meta.env.BASE_URL}emerald/inventory/ultra_ball.png`,
+          visualItemUrl("ultra_ball", "inventory", preferredSpriteStyle()),
         );
         this.load.image(
           "master-ball",
-          `${import.meta.env.BASE_URL}emerald/inventory/master_ball.png`,
+          visualItemUrl("master_ball", "inventory", preferredSpriteStyle()),
         );
         for (const [name, size] of Object.entries(effects))
           if (name === "gold_stars")

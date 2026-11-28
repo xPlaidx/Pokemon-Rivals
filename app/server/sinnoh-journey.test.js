@@ -13,7 +13,7 @@ test("Guest Sinnoh journey wins every Gym, rival and League battle through real 
   assert.equal(levelCapIn(p, "sinnoh"), 14);
   const visited = [], caps = [];
   let turns = 0;
-  for (let step = 0; step < 90; step++) {
+  for (let step = 0; step < 130; step++) {
     p = createGuestClient(store).start();
     const goal = nextGoal(p);
     if (goal.kind === "dex") break;

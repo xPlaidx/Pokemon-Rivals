@@ -2304,6 +2304,7 @@ button:focus-visible {
 .battles-heading h1 {
   margin: 0;
 }
+.battles-heading-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 .battles-heading .icon-button {
   min-width: 44px;
   width: 44px;
@@ -14031,3 +14032,5 @@ html body .oak-lab .lab-project .lab-hide { justify-self: end; align-self: flex-
 .item-confirm-popup { width:min(100%, 520px); max-height:85dvh; overflow-y:auto; }
 .item-confirm-popup .subpage-heading { display:flex; justify-content:space-between; align-items:center; }
 .item-confirm-popup .subpage-heading h2 { display:flex; align-items:center; gap:8px; margin:0; }
+
+.goals-page .field-summary + .field-summary { margin-top:12px; }

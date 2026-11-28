@@ -121,7 +121,10 @@ const byId = new Map([
   ...sinnohData.gyms.map((g) => [g.id, g]),
   ...Object.entries(sinnohData.gymTrainers).flatMap(([gym, list]) => list.map((t, order) => [t.id, { ...t, area: gym, gym, order }])),
   ...sinnohSteps.map((r) => [r.id, { ...r }]),
-  ...Object.entries(sinnohRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
+  ...Object.entries(sinnohRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, {
+    ...t, area, kind: "route",
+    ...(["sinnoh-bug_catcher_brandon", "sinnoh-aroma_lady_taylor", "sinnoh-twins_liv_and_liz"].includes(t.id) ? { minBadges: 1 } : {}),
+  }])),
   ...Object.entries(johtoRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
   ...Object.entries(hoennRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
 ]);
@@ -167,12 +170,10 @@ export const ROAD_IDS = ["juggler-gregory", "cooltrainer-alexa", "cooltrainer-ro
 const preLeague = (steps) => steps.slice(0, steps.findIndex(isLeague) < 0 ? steps.length : steps.findIndex(isLeague)).filter((r) => !isLeague(r));
 const postLeague = (steps) => (steps.findIndex(isLeague) < 0 ? [] : steps.slice(steps.findLastIndex(isLeague) + 1));
 // Why a League run cannot start yet (null when it can).
-// As on the cartridge, Kanto's Victory Road must be crossed (its trainers beaten) before the League; Johto's and
-// Hoenn's Victory Road is the rival's battle, which is already one of the story fights before their League.
-// Only these three stand in the way, as before every cartridge trainer was added; the others on the road are optional.
-const ROAD_TO_LEAGUE = { kanto: ROAD_IDS };
+// Every trainer in the region's Victory Road must be beaten before its League.
+const ROAD_TO_LEAGUE = { kanto: "victory-road", johto: "johto-victory-road-jk", hoenn: "hoenn-victory-road", sinnoh: "sinnoh-victory-road" };
 export const roadTrainersLeft = (p, region) =>
-  (ROAD_TO_LEAGUE[region] || []).map((id) => byId.get(id)).filter((t) => !(readTrainerBattles(p).trainers?.[t.id]?.wins > 0));
+  trainersAt(ROAD_TO_LEAGUE[region]).filter((t) => !(readTrainerBattles(p).trainers?.[t.id]?.wins > 0));
 export function leagueBlocked(p, region = leagueRegion(p)) {
   const tb = readTrainerBattles(p);
   if (leagueDone(p, region)) return "You are already the Champion.";

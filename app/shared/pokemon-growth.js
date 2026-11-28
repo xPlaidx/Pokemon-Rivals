@@ -244,7 +244,7 @@ export function levelUpEvolution(c, hour = new Date().getHours(), p = null, plac
         return level && battleStat(c, "atk") === battleStat(c, "def");
       // Gen 4 (the place-based ones are handled above).
       case "know_move":
-        return (c.moveIds || []).includes(e.parameter);
+        return ownedMoves(c).includes(e.parameter);
       case "held_item_day":
         return c.heldItem === e.parameter.replaceAll("_", "") && isDaytime(hour);
       case "held_item_night":
@@ -297,4 +297,11 @@ export function manageMoves(p, { id, move, replace, dismiss }) {
     }
   }
   c.pendingMoves = (c.pendingMoves || []).filter((id) => id !== move);
+  // A level-up move can need a replacement choice after the level-up has finished.
+  // Complete the deferred move-based evolution only for that pending choice.
+  if (pending && !dismiss) {
+    const evolution = levelUpEvolution(c, localHour(Date.now(), p?.tzOffset), p, p?.encounter?.area || p?.expeditionLocation);
+    if (evolution?.method === "know_move" && evolution.parameter === move)
+      evolvePokemon(p, c, evolution.target);
+  }
 }

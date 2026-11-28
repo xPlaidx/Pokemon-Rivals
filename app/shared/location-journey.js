@@ -51,6 +51,10 @@ export const JOURNEY_LEGS = {
     "hoenn-desert-underpass hoenn-artisan-cave hoenn-altering-cave",
   ],
 };
+// A chapter can contain accessible side paths before its featured Gym becomes current.
+export const chapterShouldOpen = (chapter, currentLeg, isUnlocked, isExplored) =>
+  chapter.badges === currentLeg || chapter.areas.some((area) => isUnlocked(area) && !isExplored(area));
+
 export function journeyChapters(areas, region = "kanto") {
   const byId = new Map(areas.map((a) => [a.id, a]));
   const used = new Set();

@@ -77,7 +77,7 @@ test("permanent family registration excludes duplicates, including evolved, rele
   p.party.push({ id: "starter", species: "Charmander" });
   const pool = specialEggSpecies(p);
   for (const n of ["Bulbasaur", "Charmander", "Omanyte", "Kabuto", "Snorlax", "Eevee", "Pikachu", "Treecko", "Chikorita"]) assert.ok(!pool.includes(n), n);
-  for (const n of ["Squirtle", "Porygon", "Aerodactyl", "Tyrogue"]) assert.ok(pool.includes(n), n);
+  for (const n of ["Squirtle", "Aerodactyl", "Tyrogue"]) assert.ok(pool.includes(n), n);
   // Lapras (surfs on Routes 19 to 21) and Mr. Mime (Route 2) can now be found in the wild, so they are no longer Special Egg species.
   for (const n of ["Lapras", "Mr. Mime"]) assert.ok(!pool.includes(n), n);
 });

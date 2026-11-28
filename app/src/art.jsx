@@ -2,6 +2,7 @@ import { useAvatar, avatarPortrait } from "./avatar";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { spriteUrl, spriteId, preferredSpriteStyle, spriteStyleFor } from "./sprites";
 import bounds from "./sprite-bounds.json";
+import { visualItemUrl } from "./visual-assets";
 
 // Battle screens sit inside <RegionSprites>: their Pokémon follow the region's art (Gen 1-3 style until Sinnoh).
 const ForcedStyle = createContext(null);
@@ -12,7 +13,8 @@ export function useSpriteStyle() {
   useEffect(() => {
     const update = () => setPreferred(preferredSpriteStyle());
     window.addEventListener("rivals:preferences", update);
-    return () => window.removeEventListener("rivals:preferences", update);
+    window.addEventListener("rivals:visual-region", update);
+    return () => { window.removeEventListener("rivals:preferences", update); window.removeEventListener("rivals:visual-region", update); };
   }, []);
   return forced || preferred;
 }
@@ -189,22 +191,15 @@ export function ShinyMark({ size = "0.95em", title = "Shiny" }) {
     </svg>
   );
 }
+function ItemGlyph({ item, size, ...props }) {
+  const style = useSpriteStyle();
+  return <img className="emerald-item-icon" src={visualItemUrl(item, "items", style)} width={size} height={size} alt="" aria-hidden="true" {...props} />;
+}
 export function Icon({ name, size = 20, ...props }) {
   const item = { ticket: "eon_ticket", ball: "poke_ball", spark: "rare_candy" }[
     name
   ];
-  if (item)
-    return (
-      <img
-        className="emerald-item-icon"
-        src={`${import.meta.env.BASE_URL}emerald/items/${item}.png`}
-        width={size}
-        height={size}
-        alt=""
-        aria-hidden="true"
-        {...props}
-      />
-    );
+  if (item) return <ItemGlyph item={item} size={size} {...props} />;
   return (
     <svg
       width={size}

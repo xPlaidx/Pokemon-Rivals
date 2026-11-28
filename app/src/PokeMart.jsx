@@ -1,3 +1,5 @@
+import { catalog } from "../shared/game-data.js";
+import { TM_MOVES } from "../shared/mart.js";
 import { ticketCapacity } from "../shared/ticket-capacity.js";
 import { MART_CATEGORIES, MART_SORTS, martCategoryMatches, sortMartRows } from "../shared/mart-browse.js";
 import { readMartPreferences, writeMartPreferences } from "./mart-preferences";
@@ -177,7 +179,7 @@ export default function PokeMart({
     sections.flatMap(section => section.items).filter(item =>
       !item.lock && p.itemUnlocks?.[item.id] !== false &&
       !(online && !p.itemUnlocks && item.id === "evresetband") &&
-      martCategoryMatches(item.id, prefs.category) && matches(item)),
+      (prefs.category === "new" ? isNewItem(item.id) : martCategoryMatches(item.id, prefs.category)) && matches(item)),
     prefs.sort, p.itemUsage, prefs.category === "all",
   );
   const sellRows = sortMartRows(
@@ -404,6 +406,7 @@ export default function PokeMart({
                     {sheet.kind === "buy" &&
                       ` x${unlimited && sheet.id === "ticket" ? "∞" : sheet.owned}`}
                   </h2>
+                  {sheet.kind === "buy" && TM_MOVES[sheet.id] && catalog.moves[TM_MOVES[sheet.id]] && <p className="mart-tm-move"><strong>{catalog.moves[TM_MOVES[sheet.id]].name}</strong> · {catalog.moves[TM_MOVES[sheet.id]].type} type</p>}
                   {sheet.text && <p className="muted">{sheet.text}</p>}
                 </div>
               </div>

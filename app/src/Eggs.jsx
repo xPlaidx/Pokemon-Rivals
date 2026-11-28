@@ -214,6 +214,7 @@ function WaitingCard({ egg, busy, onOpen, drag, dragging, over, isNew }) {
       className="egg-square"
       data-tier={visualTier(egg)}
       data-gesture-lock="true"
+      data-egg-id={egg.id}
       data-drop={`card:${egg.id}`}
       data-over={over}
       data-dragging={dragging}
@@ -436,7 +437,25 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
   const readSeenEggs = () => { try { const ids = JSON.parse(localStorage.getItem(seenKey) || "[]"); return Array.isArray(ids) ? ids : []; } catch { return []; } };
   const [seenEggs, setSeenEggs] = useState(readSeenEggs);
   useEffect(() => { setSeenEggs(readSeenEggs()); }, [seenKey]);
-  const markEggSeen = (egg) => { const next = [...new Set([...seenEggs, egg.id])]; setSeenEggs(next); try { localStorage.setItem(seenKey, JSON.stringify(next)); } catch {} };
+  // Keep New visible throughout the visit; acknowledge only eggs actually seen
+  // when the player leaves this page, including eggs that arrive during the visit.
+  useEffect(() => {
+    const viewed = new Set();
+    const observe = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting && entry.intersectionRatio >= 0.5 && document.visibilityState !== "hidden") viewed.add(entry.target.dataset.eggId);
+    }, { threshold: [0, 0.5] });
+    const sync = () => document.querySelectorAll("[data-egg-id]").forEach(node => observe.observe(node));
+    sync();
+    const mutations = new MutationObserver(sync);
+    mutations.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      mutations.disconnect(); observe.disconnect();
+      try {
+        const old = JSON.parse(localStorage.getItem(seenKey) || "[]");
+        localStorage.setItem(seenKey, JSON.stringify([...new Set([...(Array.isArray(old) ? old : []), ...viewed].filter(Boolean))]));
+      } catch {}
+    };
+  }, [seenKey]);
   const [confirming, setConfirming] = useState(null);
   const [sel, setSel] = useState(null);
   const [swapping, setSwapping] = useState(false);
@@ -584,6 +603,7 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
               className="incubator-slot"
               key={egg?.id || `free-${i}`}
               data-filled={!!egg}
+              data-egg-id={egg?.id}
               aria-pressed={sel === i}
               aria-label={`Incubator ${i + 1}: ${egg ? `${eggLabel(egg)} egg${!seenEggs.includes(egg.id) ? ", new" : ""}` : "empty"}`}
               data-gesture-lock={egg ? "true" : undefined}
@@ -593,7 +613,6 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
               onPointerDown={egg ? (e) => startDrag(e, "i", egg) : undefined}
               onClick={() => {
                 if (suppress.current) return;
-                if (egg) markEggSeen(egg);
                 setSel(sel === i ? null : i);
                 setSwapping(false);
               }}
@@ -714,7 +733,7 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
             egg={e}
             busy={busy}
             isNew={!seenEggs.includes(e.id)}
-            onOpen={(egg) => { if (!suppress.current) { markEggSeen(egg); setPicked(egg); } }}
+            onOpen={(egg) => { if (!suppress.current) setPicked(egg); }}
             drag={(ev) => startDrag(ev, "w", e)}
             dragging={drag?.kind === "w" && drag.egg.id === e.id}
             over={drag?.over === `card:${e.id}` && !(drag.kind === "w" && drag.egg.id === e.id)}

@@ -26,6 +26,7 @@ const DEFAULTS = {
   battleBorderColor: "#3a7a5a",
   // Pokémon art outside battle: "gen3" (Gen 1-3) or "gen4". Battles follow the region.
   spriteStyle: "gen3",
+  visualStyle: "region",
 };
 // 0 to 1: the loudest the game plays (battle sounds, music, cries and interface sounds).
 export const masterVolume = () => {
@@ -43,6 +44,7 @@ export function gamePreferences() {
     return {
       ...DEFAULTS,
       ...p,
+      visualStyle: p.visualStyle ?? (p.battleSpriteStyle === "gen3" || p.battleSpriteStyle === "gen4" ? p.battleSpriteStyle : p.spriteStyle === "gen4" ? "gen4" : "region"),
       maxVolume: Number.isFinite(Number(p.maxVolume)) ? Math.max(0, Math.min(100, Number(p.maxVolume))) : 100,
       textSpeed: ["slow", "normal", "fast", "instant"].includes(p.textSpeed)
         ? p.textSpeed
@@ -339,11 +341,12 @@ export function SpriteStyleCard() {
   const [prefs, set] = useGamePreferences();
   return (
     <section className="panel sprite-style-card">
-      <AppSelect label="Pokémon sprites" value={prefs.spriteStyle} onChange={(e) => set({ spriteStyle: e.target.value })}>
+      <AppSelect label="Visual style" value={prefs.visualStyle} onChange={(e) => set({ visualStyle: e.target.value })}>
+        <option value="region">Match region</option>
         <option value="gen3">Gen 1–3</option>
         <option value="gen4">Gen 4</option>
       </AppSelect>
-      <p className="small muted">Used everywhere outside battle. Battles follow the region they are in.</p>
+      <p className="small muted">Changes available artwork across the app. Match region uses Gen 4 in Sinnoh and Gen 1–3 in earlier regions. Missing artwork uses the available style.</p>
     </section>
   );
 }

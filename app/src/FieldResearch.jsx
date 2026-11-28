@@ -86,7 +86,7 @@ export function FieldResearchSummary({ player, onSpecies, onAreas, busy }) {
     areas = allAreaMastery(player);
   const ready = (list) => list.reduce((n, v) => n + v.ready, 0);
   const row = (title, text, count, claim) => (
-    <article className="panel field-summary">
+    <article className="panel field-summary" id={title === "Species research" ? "goal-species-research" : "goal-area-mastery"}>
       <div>
         <h3>{title}</h3>
         <p className="small muted">{text}</p>

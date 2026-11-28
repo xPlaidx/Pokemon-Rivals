@@ -6,6 +6,7 @@ import data from "../shared/data/hoenn-dex.json" with { type: "json" };
 import legends from "../shared/data/hoenn-legendaries.json" with { type: "json" };
 import trainers from "../shared/data/hoenn-trainers.json" with { type: "json" };
 import { catalog } from "../shared/game-data.js";
+import { trainersAt } from "../shared/trainers.js";
 import {
   regionalDex,
   visibleDexRegions,
@@ -205,6 +206,9 @@ test("Home Hoenn guidance follows rivals, Gym trainers, League, Steven and stand
   assert.ok(nextGoal(p).gym.left > 0);
   p.badges = regionBadges("hoenn").map((b) => b.id);
   p.trainerBattles.rival.done = trainers.rival.map((t) => t.id);
+  assert.equal(nextGoal(p).area, "hoenn-victory-road");
+  const road = trainersAt("hoenn-victory-road");
+  p.trainerBattles.trainers = Object.fromEntries(road.filter(t => t.kind === "route").map(t => [t.id, { wins: 1 }]));
   assert.equal(nextGoal(p).area, "hoenn-pokemon-league");
   p.regionChampions = ["hoenn"];
   assert.match(nextGoal(p).title, /Steven/);

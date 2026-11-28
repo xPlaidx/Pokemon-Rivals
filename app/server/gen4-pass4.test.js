@@ -103,9 +103,9 @@ test("Platinum's TMs and two HMs belong to Sinnoh and teach their moves", () => 
   for (let n = 51; n <= 92; n++) assert.ok(ITEMS[`tm${n}`].move && MART[`tm${n}`].project.startsWith("stm"), `tm${n}`);
 });
 
-test("older species carry Platinum's items in Sinnoh and Emerald's elsewhere", async () => {
+test("older species carry Platinum's items in every region", async () => {
   const { wildHeldTable } = await import("../shared/wild-held.js");
-  assert.deepEqual(wildHeldTable("Chansey").map((s) => s.item), ["luckyegg"]);
+  assert.deepEqual(wildHeldTable("Chansey").map((s) => s.item), ["ovalstone", "luckyegg"]);
   assert.deepEqual(wildHeldTable("Chansey", "sinnoh").map((s) => s.item), ["ovalstone", "luckyegg"]);
   assert.deepEqual(wildHeldTable("Chansey", "hoenn"), wildHeldTable("Chansey"));
 });

@@ -1,3 +1,4 @@
+import { allSpeciesResearch, allAreaMastery } from "../shared/field-research.js";
 import { draftOf } from "./view-cache.js";
 import AreaQuests from "./AreaQuests";
 import React, { useEffect, useRef } from "react";
@@ -45,6 +46,7 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
     const def = CHAINS.find((x) => x.id === c.id);
     return n + def.steps.filter((st, i) => i >= c.claimed && c.value >= st.target).length;
   }, 0);
+  const fieldReady = [...allSpeciesResearch(p), ...allAreaMastery(p)].reduce((n, v) => n + v.ready, 0);
   const art = (c) => <QuestArt id={c.id} />;
   const claimField = (path) => (blocked ? onBlocked?.() : onField?.(path, {}));
   // Ordinary chains first, then the long-haul goals under their own heading.
@@ -59,9 +61,9 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
           <Icon name="check" size={26} />
           Goals
         </h1>
-        {readySteps > 0 && (
+        {readySteps + fieldReady > 0 && (
           <button className="btn primary journal-claim-all" disabled={busy} onClick={() => (blocked ? onBlocked?.() : onClaimAll?.())}>
-            Claim All ({readySteps})
+            Claim All ({readySteps + fieldReady})
           </button>
         )}
       </header>

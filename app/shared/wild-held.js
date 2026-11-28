@@ -10,11 +10,10 @@ import { speciesData } from "./game-data.js";
 const KEY = { moonstone: "moon_stone", sunstone: "sun_stone" };
 const idOf = (species) =>
   String(species || "").toLowerCase().replace("♀", "f").replace("♂", "m").replace(/[^a-z0-9]/g, "");
-// Gen 4's own species carry what Platinum gives them. Older ones keep Emerald's table, except in Sinnoh, where they
-// carry what they do in Platinum (new items belong to Sinnoh).
+// Use Platinum held items in every region; retain the old data only for species missing from Platinum.
 export const wildHeldTable = (species, region) => {
   const id = idOf(species);
-  const own = region === "sinnoh" ? platinum.pokemon[id]?.heldItems : null;
+  const own = platinum.pokemon[id]?.heldItems;
   return (own || table[id] || speciesData(species)?.heldItems || []).map(([item, chance]) => ({ item, chance }));
 };
 // `randomInt(n)` returns 0..n-1. Returns an item id or null.

@@ -350,18 +350,19 @@ test("a Gym trainer can be fought through the game, is beaten once and then open
 // Kanto's Victory Road trainers, already beaten.
 const roadWins = () => Object.fromEntries(trainersAt("victory-road").map((t) => [t.id, { wins: 1 }]));
 
-test("Kanto's League waits for Victory Road's trainers; Johto and Hoenn only need the rival fight", async () => {
+test("Leagues wait for all Victory Road trainers in each region", async () => {
   const { leagueBlocked, roadTrainersLeft } = await import("../shared/trainers.js");
   const done = ["rival-1", "rival-2", "rival-3", "rival-4", "rival-5"];
   const p = { simulated: false, tickets: 2, badges: ALL, teamIds: ["a", "b", "c"], pokedex: { seen: [], caught: [] }, trainerBattles: { version: 1, trainers: {}, rival: { done, last: 0 } }, trainer: { xp: trainerThreshold(40), sources: {}, monLevels: {}, areas: [] } };
-  assert.equal(roadTrainersLeft(p, "kanto").length, 3, "only the three that always stood in the way");
+  assert.equal(roadTrainersLeft(p, "kanto").length, trainersAt("victory-road").length);
   assert.ok(trainersAt("victory-road").length > 3);
   assert.match(leagueBlocked(p, "kanto"), /Cross Victory Road first: beat its \d+ trainers/);
   p.trainerBattles.trainers = roadWins();
   assert.equal(roadTrainersLeft(p, "kanto").length, 0);
   assert.equal(leagueBlocked(p, "kanto"), null);
   assert.equal(roadTrainersLeft(p, "johto").length, 0);
-  assert.equal(roadTrainersLeft(p, "hoenn").length, 0);
+  assert.equal(roadTrainersLeft(p, "hoenn").length, trainersAt("hoenn-victory-road").length);
+  assert.equal(roadTrainersLeft(p, "sinnoh").length, trainersAt("sinnoh-victory-road").length);
 });
 
 test("a League run costs a ticket, heals once, carries HP, runs the five fights in order and crowns the Champion", async () => {

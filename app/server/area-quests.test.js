@@ -142,3 +142,20 @@ test('previous rods are mandatory for quest claims even if forged-in fixture pro
  p.areaQuests.superCatches=Array.from({length:12},(_,i)=>({id:`survey-${i}`,species:['Magikarp','Goldeen','Poliwag'][i%3]}));
  assert.throws(()=>claimAreaQuest(p,SUPER_ROD_QUEST),/previous rod/);
 });
+
+test('Digital Discovery requires a full Celadon expedition with an Electric type and grants Porygon once',()=>{
+ const p=player(), id='celadon-digital-discovery';
+ const session={id:'digital',region:'celadon-city',team:[{species:'Pikachu'}]};
+ assert.throws(()=>claimAreaQuest(p,id,()=>({id:'fake'})),/Digital Discovery/);
+ recordAreaIdle(p,session,{fullTime:false,encounters:32});
+ recordAreaIdle(p,session,{fullTime:true,encounters:0});
+ recordAreaIdle(p,{...session,region:'route-1'},{fullTime:true,encounters:32});
+ recordAreaIdle(p,{...session,team:[{species:'Pidgey'}]},{fullTime:true,encounters:32});
+ assert.ok(!areaQuestsAt(p,'celadon-city').find(q=>q.id===id).ready);
+ recordAreaIdle(p,session,{fullTime:true,encounters:32});
+ assert.ok(areaQuestsAt(p,'celadon-city').find(q=>q.id===id).ready);
+ const reward=claimAreaQuest(p,id,(species,level)=>({id:'porygon-test',species,level}));
+ assert.equal(reward.pokemon.species,'Porygon');assert.equal(reward.pokemon.level,25);
+ assert.ok(p.pokedex.caught.includes('porygon'));
+ assert.throws(()=>claimAreaQuest(p,id,()=>({id:'fake'})),/already/);
+});

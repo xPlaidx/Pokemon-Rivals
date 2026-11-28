@@ -4,7 +4,7 @@ import { areaQuestsAt, ROD_QUESTS, rodChain } from "../shared/area-quests.js";
 import { Sprite, Icon } from "./art";
 
 const locations = {"pallet-town":"Professor Oak’s Lab","viridian-city":"Viridian Forest", "vermilion-city":"Vermilion City", "fuchsia-city":"Fuchsia City", "celadon-city":"Celadon City", ...Object.fromEntries(ROD_QUESTS.filter(q => q.region).map(q => [q.area, q.place]))};
-const art = {"johto-old-rod":"Pidgey", "johto-good-rod":"Magikarp", "johto-super-rod":"Corsola", "hoenn-old-rod":"Zubat", "hoenn-good-rod":"Magikarp", "hoenn-super-rod":"Wailmer", "sinnoh-old-rod":"Bidoof", "sinnoh-good-rod":"Magikarp", "sinnoh-super-rod":"Lumineon", "viridian-bait-study":"Caterpie", "vermilion-fisherman":"Magikarp", "fuchsia-fishing-survey":"Goldeen", "celadon-eevee-team":"Eevee"};
+const art = {"johto-old-rod":"Pidgey", "johto-good-rod":"Magikarp", "johto-super-rod":"Corsola", "hoenn-old-rod":"Zubat", "hoenn-good-rod":"Magikarp", "hoenn-super-rod":"Wailmer", "sinnoh-old-rod":"Bidoof", "sinnoh-good-rod":"Magikarp", "sinnoh-super-rod":"Lumineon", "viridian-bait-study":"Caterpie", "vermilion-fisherman":"Magikarp", "fuchsia-fishing-survey":"Goldeen", "celadon-eevee-team":"Eevee", "celadon-digital-discovery":"Porygon"};
 export default function AreaQuests({ player, area, busy, blocked, onClaim, hideHeading = false }) {
   const available = area ? areaQuestsAt(player, area.id) : Object.entries(locations).flatMap(([id, location]) => areaQuestsAt(player, id).map(q => ({...q, location})));
   // One chain of fishing lessons per region (a region shows once it is open); only each chain's next step is listed.

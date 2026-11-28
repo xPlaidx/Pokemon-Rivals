@@ -1,7 +1,7 @@
 import { MART } from './mart-data.js';
 import { HEAL_ITEMS } from './condition.js';
 export const MART_CATEGORIES = [
-  ['all','All'], ['heals','Heals'], ['status','Status'], ['tm','TM'],
+  ['all','All'], ['new','New'], ['heals','Heals'], ['status','Status'], ['tm','TM'],
   ['vitamins','Vitamins'], ['balls','Balls'], ['evolution','Evolution'], ['held','Held'],
 ];
 export const MART_SORTS = [['alphabetical','Alphabetical'],['price-high','Price high'],['price-low','Price low'],['most-used','Most used']];

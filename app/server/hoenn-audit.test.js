@@ -6,6 +6,7 @@ import { createGuestClient, GUEST_KEY } from "../src/guest.js";
 import { setup } from "./test-support/hoenn-journey.js";
 import {
   trainerList,
+  trainersAt,
   trainerStatus,
   leagueInfo,
   rivalStepsOf,
@@ -79,6 +80,8 @@ test("Guest League entry heals once and preserves that heal instead of restoring
       .filter((t) => t.kind === "rival" && t.id !== "hoenn-steven")
       .map((t) => t.id),
   );
+  data.player.trainerBattles.trainers ??= {};
+  for (const t of trainersAt("hoenn-victory-road")) data.player.trainerBattles.trainers[t.id] = { wins: 1 };
   store.setItem(GUEST_KEY, JSON.stringify(data));
   const tickets = data.player.tickets;
   client.api("league/start", {});

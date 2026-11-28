@@ -1,3 +1,5 @@
+import { useGamePreferences } from "./game-preferences";
+import { visualEnvironment } from "./visual-assets";
 // The battlefield for a double battle: two Pokémon on each side, played back from the battle's events. This is its own
 // stage so single battles (BattleStage and Arena) are not touched by it.
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -31,6 +33,8 @@ const drainMs = (from, to, max) => {
 };
 
 export default function DoublesStage({ battle, playIntro, onIntroStarted, onPresentationChange }) {
+  const [prefs] = useGamePreferences();
+  battle = { ...battle, environment: visualEnvironment(battle.environment, prefs.visualStyle) };
   const latest = useRef(battle);
   latest.current = battle;
   const [shown, setShown] = useState(() => (playIntro ? { self: [null, null], opponent: [null, null] } : { self: pad(battle.selfActive), opponent: pad(battle.opponentActive) }));

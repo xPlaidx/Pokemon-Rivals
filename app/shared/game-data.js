@@ -55,7 +55,8 @@ for (const record of Object.values(catalog.pokemon)) {
 const gen4Names = new Set(Object.values(gen4Species.pokemon).map((s) => s.name));
 const sinnoh = (e) => ({ ...e, region: "sinnoh" });
 for (const record of Object.values(catalog.pokemon)) {
-  const added = (gen4Updates.pokemon[record.id]?.evolutions || []).filter((e) => gen4Names.has(e.target)).map(sinnoh);
+  const added = (gen4Updates.pokemon[record.id]?.evolutions || []).filter((e) => gen4Names.has(e.target))
+    .map((e) => e.target === "Lickilicky" ? { ...e } : sinnoh(e));
   if (added.length) record.evolutions = [...added, ...(record.evolutions || [])];
 }
 for (const [id, record] of Object.entries(gen4Species.pokemon))
@@ -102,6 +103,7 @@ export function evolutionCondition(e) {
   if (e.method === "level_shedinja")
     return `Nincada evolves at Level ${e.parameter}, with a free party slot`;
   if (e.method === "beauty") return `Beauty ${e.parameter}, then level up`;
+  if (e.method === "know_move") return `Level up while knowing ${catalog.moves[e.parameter]?.name || e.parameter}`;
   if (e.method === "friendship_day") return "High friendship during daytime";
   if (e.method === "friendship_night") return "High friendship at night";
   return e.method.replaceAll("_", " ");

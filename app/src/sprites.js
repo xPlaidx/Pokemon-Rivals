@@ -11,11 +11,25 @@ export function spriteId(species) {
 // Whatever is asked for, a Pokémon without art in that set is shown with the set that has it.
 const GEN4 = new Set(gen4.ids),
   ONLY_GEN4 = new Set(gen4.only);
+let visualRegion = "kanto";
+export function setVisualRegion(region) {
+  const next = region || "kanto";
+  if (next !== visualRegion) {
+    visualRegion = next;
+    if (typeof window !== "undefined") window.dispatchEvent(new Event("rivals:visual-region"));
+  }
+}
+export function visualStyle(preference, region = visualRegion) {
+  if (preference === "gen3" || preference === "gen4") return preference;
+  return region === "sinnoh" ? "gen4" : "gen3";
+}
 export function preferredSpriteStyle() {
   try {
-    return JSON.parse(localStorage.getItem("rivals.game-preferences.v1"))?.spriteStyle === "gen4" ? "gen4" : "gen3";
+    const prefs = JSON.parse(localStorage.getItem("rivals.game-preferences.v1")) || {};
+    const saved = prefs.visualStyle ?? (prefs.battleSpriteStyle === "gen3" || prefs.battleSpriteStyle === "gen4" ? prefs.battleSpriteStyle : prefs.spriteStyle === "gen4" ? "gen4" : "region");
+    return visualStyle(saved);
   } catch {
-    return "gen3";
+    return visualStyle("region");
   }
 }
 export function spriteStyleFor(species, style = "gen3") {

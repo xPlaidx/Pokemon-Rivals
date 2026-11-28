@@ -6,7 +6,7 @@ import sinnohTrainers from "./data/sinnoh-trainers.json" with { type: "json" };
 import { hoennFieldCaught } from "./hoenn-journal.js";
 import { kantoAreas, areaFor } from "./expeditions.js";
 import { badgeCount, capInfo, trainerLevel } from "./trainer-progress.js";
-import { gymTrainersLeft, displayName, trainerStatus } from "./trainers.js";
+import { gymTrainersLeft, displayName, trainerStatus, roadTrainersLeft } from "./trainers.js";
 import {
   regionBadges,
   regionBadgeCount,
@@ -324,5 +324,10 @@ export function nextGoal(
 ) {
   // A region the player has not opened is never tracked.
   const open = regionOpen(p, region) && REGIONS[region] ? region : "kanto";
-  return REGIONS[open](p);
+  const goal = REGIONS[open](p);
+  if (goal.kind === "league" && !p.leagueRun?.active) {
+    const left = roadTrainersLeft(p, open);
+    if (left.length) return { ...goal, kind: "road", title: "Clear Victory Road", subtitle: `${left.length} trainer${left.length === 1 ? "" : "s"} remaining`, area: left[0].area, needs: [], go: "explore" };
+  }
+  return goal;
 }

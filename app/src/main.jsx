@@ -1,3 +1,4 @@
+import { allSpeciesResearch, allAreaMastery } from "../shared/field-research.js";
 import { gameDay, nextReset } from "../shared/reset-clock.js";
 import { syncWidgets } from "./widgets";
 import BattleItemTargets from "./BattleItemTargets";
@@ -136,7 +137,7 @@ import { priceOf, sellPrice } from "../shared/mart-data.js";
 import ExpeditionRegions, { preloadRegionArt } from "./ExpeditionRegions";
 import GrandChampion from "./GrandChampion";
 import RegionUnlock from "./RegionUnlock";
-import { setBattleSpriteStyle } from "./sprites";
+import { setBattleSpriteStyle, setVisualRegion, visualStyle } from "./sprites";
 import { nextRegionReady, championBeaten } from "../shared/region-progress.js";
 import { badgeEarned } from "../shared/badge-earned.js";
 import { createNavHistory } from "../shared/nav-history.js";
@@ -2340,7 +2341,8 @@ function App() {
   const showFinale = !!finaleRegion;
   const offeredRegion = nextRegionReady(p);
   // Battles are drawn in the art of the region they are fought in.
-  const battleArt = p?.currentRegion === "sinnoh" ? "gen4" : "gen3";
+  const battleArt = visualStyle(prefs.visualStyle, p?.currentRegion);
+  useEffect(() => setVisualRegion(p?.currentRegion), [p?.currentRegion]);
   setBattleSpriteStyle(battleArt);
   setBuildSinnoh((p?.regionsOpen || []).includes("sinnoh"));
   useEffect(() => setOfferLater(null), [p?.trainerId]);
@@ -3184,8 +3186,11 @@ function App() {
                         const next = chainViews(fresh(cur)).find((c) => c.ready);
                         if (!next) break;
                         cur = await api("quests/claim", { period: "chain", id: next.id });
+                        setP(cur);
                         sprites.push(questSprite(next.id, getAvatar()));
                       }
+                      if (allSpeciesResearch(cur).some(v => v.ready > 0)) { cur = (await api("species-research/claim", {})).player; setP(cur); }
+                      if (allAreaMastery(cur).some(v => v.ready > 0)) { cur = (await api("area-mastery/claim", {})).player; setP(cur); }
                       if (cur === p) return;
                       setP(cur);
                       showRewards(p, cur, "Goal rewards", [], null, sprites.slice(0, 6));
@@ -4136,6 +4141,8 @@ function App() {
                       <Icon name="battle" size={26} />
                       Battles
                     </h1>
+                    <div className="battles-heading-actions">
+                    <WalletPills player={p} showMoney={false} onTickets={() => openMart("all")} />
                     <button
                       className="btn icon-button"
                       aria-label="Settings"
@@ -4143,6 +4150,7 @@ function App() {
                     >
                       <Icon name="settings" />
                     </button>
+                    </div>
                   </div>
                   {p.encounter && (
                     <section className="panel resume-banner">
@@ -4914,6 +4922,7 @@ function App() {
         !presenting &&
         !confirm &&
         !detailPanel &&
+        !moveLearned &&
         !idleRegion &&
         !idleRecall &&
         (!activeBattle || activeBattle.ended || growth?.capture) &&

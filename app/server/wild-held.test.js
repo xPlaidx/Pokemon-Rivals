@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { rollWildHeld, wildHeldTable } from "../shared/wild-held.js";
 
 const fixed = (n) => () => n;
-test("Pikachu carries an Oran Berry about half the time and a Light Ball 5% of the time (Emerald)", () => {
+test("Pikachu carries an Oran Berry about half the time and a Light Ball 5% of the time (Platinum)", () => {
   assert.deepEqual(wildHeldTable("Pikachu"), [{ item: "oranberry", chance: 50 }, { item: "lightball", chance: 5 }]);
   assert.equal(rollWildHeld("Pikachu", fixed(44)), null);
   assert.equal(rollWildHeld("Pikachu", fixed(45)), "oranberry");
@@ -18,7 +18,7 @@ test("species with nothing listed hold nothing", () => {
   assert.equal(rollWildHeld("MissingNo", fixed(99)), null);
 });
 
-test("every item a wild Pokémon can carry exists in the game, so nothing from the Emerald table is skipped", async () => {
+test("every legacy fallback held item exists in the game", async () => {
   const { ITEMS } = await import("../shared/items.js");
   const table = (await import("../shared/data/wild-held-items.json", { with: { type: "json" } })).default;
   const stones = { moonstone: "moon_stone", sunstone: "sun_stone" };

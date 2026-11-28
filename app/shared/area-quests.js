@@ -7,6 +7,7 @@ export const OLD_ROD_QUEST = "viridian-bait-study";
 export const FISHING_QUEST = "vermilion-fisherman";
 export const SUPER_ROD_QUEST = "fuchsia-fishing-survey";
 export const EEVEE_QUEST = "celadon-eevee-team";
+export const PORYGON_QUEST = "celadon-digital-discovery";
 export const EEVEE_TYPES = ["Normal", "Water", "Electric", "Fire"];
 const KANTO_RODS = [
   { id: OLD_ROD_QUEST, method: "old-rod", name: "Old Rod", level: 3, area: "viridian-city", place: "Viridian City", title: "A fisherman’s first lesson", target: 3,
@@ -104,8 +105,9 @@ export function recordAreaIdle(p, session, { fullTime, encounters, types }) {
   recordTicketExpedition(p, session, { fullTime, encounters });
   if (!fullTime || !encounters || session.region !== "celadon-city") return;
   const represented = new Set(types || session.team.flatMap(c => speciesData(c.species).types));
-  if (!EEVEE_TYPES.every(t => represented.has(t))) return;
-  ensureAreaQuests(p).eeveeExpedition ||= session.id;
+  const q = ensureAreaQuests(p);
+  if (represented.has("Electric")) q.porygonExpedition ||= session.id;
+  if (EEVEE_TYPES.every(t => represented.has(t))) q.eeveeExpedition ||= session.id;
 }
 export function areaQuestsAt(p, area) {
   const q = p.areaQuests;
@@ -129,6 +131,12 @@ export function areaQuestsAt(p, area) {
     text: "Complete a full four-hour idle expedition in Celadon City with Normal, Water, Electric and Fire types on the starting team. Dual types can cover two requirements. Escape Rope returns do not count.",
     value: q?.eeveeExpedition ? 1 : 0, target: 1,
     ready: !!q?.eeveeExpedition, claimed: !!p.gifts?.["celadon-eevee"],
+    note: "The team must encounter at least one Pokémon. Pokémon that faint still complete their four-hour commitment.",
+  }, {
+    id: PORYGON_QUEST, title: "Digital Discovery", reward: "Porygon · Lv. 25",
+    text: "Complete a full four-hour idle expedition in Celadon City with an Electric-type Pokémon on the starting team. Escape Rope returns do not count.",
+    value: q?.porygonExpedition ? 1 : 0, target: 1,
+    ready: !!q?.porygonExpedition, claimed: !!p.gifts?.["celadon-porygon"],
     note: "The team must encounter at least one Pokémon. Pokémon that faint still complete their four-hour commitment.",
   }];
   return [];

@@ -10,6 +10,7 @@ import React, {
   useLayoutEffect,
 } from "react";
 import { useGamePreferences } from "./game-preferences";
+import { visualEnvironment } from "./visual-assets";
 import { trace } from "./battle-trace";
 import { expFillSound } from "./polish";
 import { speciesData } from "../shared/game-data.js";
@@ -356,6 +357,8 @@ export default function BattleStage({
   wildEV = false,
   caughtSpecies = [],
 }) {
+  const [framePrefs] = useGamePreferences();
+  battle = { ...battle, environment: visualEnvironment(battle.environment, framePrefs.visualStyle) };
   useLayoutEffect(() => {
     onPresentationChange(true);
     return () => onPresentationChange(false);
@@ -457,8 +460,7 @@ export default function BattleStage({
     // Johto battles in Johto places use Heart & Soul's backdrops for the time of day; everything else the Emerald ones.
     backdrop = battle.environment?.backdrop || environment;
   // Johto battles get Heart & Soul's grey frame, unless the player has picked their own battle border.
-  const [framePrefs] = useGamePreferences(),
-    johtoFrame = battle.environment?.theme === "johto" && framePrefs.battleBorder === "cartridge" && framePrefs.battleBorderColor === "#3a7a5a";
+  const johtoFrame = battle.environment?.theme === "johto" && framePrefs.battleBorder === "cartridge" && framePrefs.battleBorderColor === "#3a7a5a";
   return (
     <BattleThemeContext.Provider value={battle.environment?.theme || null}>
     <div className="battle-stage cartridge-stage">

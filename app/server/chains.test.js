@@ -113,6 +113,9 @@ test("the Next card follows the player's main progress: gyms, then the League, t
   p.badges = ["boulder"];
   assert.equal(nextGoal(p).title, "Misty");
   p.badges = ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth"];
+  assert.equal(nextGoal(p).kind, "road");
+  const { trainersAt } = await import("../shared/trainers.js");
+  p.trainerBattles = { rival: { done: [] }, trainers: Object.fromEntries(trainersAt("victory-road").map(t => [t.id, { wins: 1 }])) };
   assert.equal(nextGoal(p).kind, "league");
   assert.equal(nextGoal(p).area, "pokemon-league");
   p.trainerBattles = { rival: { done: ["champion"] }, trainers: {} };

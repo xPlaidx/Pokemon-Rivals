@@ -1,3 +1,4 @@
+import { readyLongTermGoals } from "../src/quest-ready.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ensureResearch, recordResearch, awardLegendaryClue, permitStatus, legendaryQuestsFor, rerollDaily, questGoals, chainViews, cluesNeeded } from "../shared/research-quests.js";
@@ -8,6 +9,14 @@ import { speciesData } from "../shared/game-data.js";
 const now = Date.parse("2026-11-26T18:00:00Z");
 const player = (extra = {}) => ({ name: "QA", badges: [], party: [], teamIds: [], tickets: 5, balls: 10, great: 0, research: 0, money: 0, items: {}, ...extra });
 const record = (p, kind, species, area = "route-1", id = "x") => recordResearch(p, { kind, species, level: 5, area, expeditionId: id, active: false }, now);
+
+test("ready species research appears in Home goals and clears after claiming", () => {
+  const p = player();
+  for (let i = 0; i < 4; i++) record(p, "catch", "Pidgey");
+  assert.ok(readyLongTermGoals(p).some(x => x.key.startsWith("species:Pidgey:")));
+  claimSpeciesResearch(p, "Pidgey");
+  assert.ok(!readyLongTermGoals(p).some(x => x.key.startsWith("species:Pidgey:")));
+});
 
 test("a legendary stays closed until enough idle clues are found, one per long expedition", () => {
   const p = player();

@@ -1,3 +1,15 @@
+## Version 1.5.3 (300) · Beta · November 27, 2026
+
+- Lickitung evolves after leveling up while knowing Rollout, with clearer evolution and move-learning prompts.
+- Find Porygon through Celadon’s Digital Discovery and find Castform and other rare Pokémon in new locations.
+- Breed Elekid, Magby, Igglybuff, Bonsly, Mime Jr. and Happiny from catchable parents.
+- Battle Tower opponents include Sinnoh Pokémon; Battle Point purchases have no weekly limits, and Ability Pills are available.
+- Wild held items use Platinum’s tables across all regions. Visual style now changes available Pokémon, item and battle artwork.
+- Claim species and area research together from Goals, with clearer progress and Home notifications.
+- Use the Bag between League battles; Poké Mart TM details show their move and type, and Bag and Mart have a New filter.
+- Victory Road’s trainers must be beaten before the League. New egg badges clear after leaving the Eggs screen.
+- The Battles tab shows tickets, and newly accessible journey sections stay visible. Route 204’s north side requires the Coal Badge.
+
 ## Version 1.5.2 (299) · Beta · November 27, 2026
 
 - Required rival battles now block the appropriate Gyms and League, with a button to visit the next rival.

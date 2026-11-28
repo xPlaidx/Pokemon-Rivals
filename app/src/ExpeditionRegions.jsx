@@ -1,4 +1,4 @@
-import { journeyChapters } from "../shared/location-journey.js";
+import { journeyChapters, chapterShouldOpen } from "../shared/location-journey.js";
 import Pokedex from "./Pokedex";
 import { readEncounterMethods, writeEncounterMethods, selectedEncounterMethod } from "./encounter-method.js";
 import AreaSightings from "./AreaSightings";
@@ -173,7 +173,7 @@ function ScaledNote({ player, region }) {
   );
 }
 // Trainers (and the rival) found at a location; battles are manual.
-function LeagueRun({ player, blocked, onLeague, region, onRivalLocation }) {
+function LeagueRun({ player, blocked, onLeague, region, onRivalLocation, onBag }) {
   const info = leagueInfo(player, region);
   if (info.done) return null;
   return (
@@ -190,6 +190,7 @@ function LeagueRun({ player, blocked, onLeague, region, onRivalLocation }) {
             until the run ends. Items work between fights. Losing or leaving a
             battle ends the run.
           </p>
+          <button className="btn secondary" disabled={blocked} onClick={onBag}>Bag</button>
           <button className="btn secondary" disabled={blocked} onClick={() => onLeague("league/abandon")}>
             End the run
           </button>
@@ -260,7 +261,7 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, o
         ]}
       />
       {(/(^|-)pokemon-league$/.test(area.id)) && onLeague && (
-        <LeagueRun player={player} blocked={blocked} onLeague={onLeague} region={area.region} onRivalLocation={onRivalLocation} />
+        <LeagueRun player={player} blocked={blocked} onLeague={onLeague} region={area.region} onRivalLocation={onRivalLocation} onBag={onBag} />
       )}
       {isGym && requiredRivalForGym(player, gymAt(area.id)?.id) && (() => {
         const rival = requiredRivalForGym(player, gymAt(area.id)?.id);
@@ -922,7 +923,7 @@ export default function ExpeditionRegions({
   };
   const explored = { has: (id) => isExplored(placesHere.find((a) => a.id === id)) };
   const isOpen = (c) =>
-    chapterOpen[c.badges] ?? (c.badges === currentLeg || c.areas.some((x) => isNewArea(player, x)));
+    chapterOpen[c.badges] ?? (chapterShouldOpen(c, currentLeg, unlockedHere, isExplored) || c.areas.some((x) => isNewArea(player, x)));
   const pickArea = (x) => {
     setQuery("");
     setSelected(x.id);

@@ -1,13 +1,13 @@
 import { TICKET_UPGRADES, ticketQuest, ticketCapacity, ticketDaily } from "./ticket-capacity.js";
 import { ensureTrainer, trainerLevel, assertAreaUnlocked } from "./trainer-progress.js";
-import { ensureAreaQuests, ROD_QUESTS, fishingReady, rodEarned, EEVEE_QUEST } from "./area-quests.js";
+import { ensureAreaQuests, ROD_QUESTS, fishingReady, rodEarned, EEVEE_QUEST, PORYGON_QUEST } from "./area-quests.js";
 import { claimGift } from "./gifts.js";
 
 // Shared by local Guest and the authoritative account route. Request bodies never supply progress or rewards.
 export function claimAreaQuest(p, id, createPokemon, now = Date.now()) {
   const rod = ROD_QUESTS.find(q => q.id === id);
   const ticket = TICKET_UPGRADES.find(q => q.id === id);
-  if (!rod && !ticket && id !== EEVEE_QUEST) throw Error("Unknown area quest.");
+  if (!rod && !ticket && id !== EEVEE_QUEST && id !== PORYGON_QUEST) throw Error("Unknown area quest.");
   if (p.encounter || p.gymRun?.active || p.leagueRun?.active) throw Error("Finish your battle or run before claiming an area quest.");
   const draft = structuredClone(p);
   ensureTrainer(draft);
@@ -29,6 +29,10 @@ export function claimAreaQuest(p, id, createPokemon, now = Date.now()) {
   if (rod) {
     if (rodEarned(draft, rod.method, rod.region || "kanto")) throw Error("You already received this quest reward.");
     if (!fishingReady(draft, rod)) throw Error(`${rod.text}${rod.previous ? " Claim the previous rod first." : ""}`);
+  } else if (id === PORYGON_QUEST) {
+    if (draft.gifts?.["celadon-porygon"]) throw Error("You already received this Porygon.");
+    if (!q.porygonExpedition) throw Error("Complete Digital Discovery first.");
+    pokemon = claimGift(draft, "celadon-porygon", createPokemon, now);
   } else {
     if (draft.gifts?.["celadon-eevee"]) throw Error("You already received this Eevee.");
     if (!q.eeveeExpedition) throw Error("Complete Eevee’s expedition first.");
@@ -36,5 +40,5 @@ export function claimAreaQuest(p, id, createPokemon, now = Date.now()) {
   }
   q.claimed[id] = { at: now };
   Object.assign(p, draft);
-  return { pokemon, title: pokemon ? "Eevee received" : `${rod.name} received`, lines: pokemon ? ["Eevee is waiting in your Collection."] : [!rod.level || trainerLevel(p) >= rod.level ? `${rod.name} encounters are now available.` : `Your ${rod.name} will be usable at Trainer Lv. ${rod.level}.`] };
+  return { pokemon, title: pokemon ? `${pokemon.species} received` : `${rod.name} received`, lines: pokemon ? [`${pokemon.species} is waiting in your Collection.`] : [!rod.level || trainerLevel(p) >= rod.level ? `${rod.name} encounters are now available.` : `Your ${rod.name} will be usable at Trainer Lv. ${rod.level}.`] };
 }
