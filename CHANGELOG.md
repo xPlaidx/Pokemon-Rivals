@@ -1,3 +1,15 @@
+## Version 1.5.8 (306) · Beta · November 28, 2026
+
+- Seven Apricorn Balls are available after Johto opens, with their individual capture effects.
+- Macho Brace and competitive berries are available in the Battle Frontier shop; Silk Scarf, X Accuracy and X Sp. Def are in the Poké Mart.
+- Battle Frontier and Tower cards show symbols, Battle Points, entry cost, streaks and highest floor with a cleaner layout.
+- Item-use popups organize the selected Pokémon and quantity controls, and Bag search stays aligned with the filters.
+- Completed Gyms show a green check beside the earned badge.
+- Trade Pokémon using the Party and Collection picker, including box navigation and filters.
+- Day Care has a cleaner layout with its information button in the header.
+- Gym rival shortcuts open the correct location, including Azalea Town.
+- TM and HM details show type, category, power, accuracy, PP and move descriptions.
+
 ## Version 1.5.6 (304) · Beta · November 28, 2026
 
 - Battle Frontier has a more compact overview, and Battle Tower shows current and best streaks and the highest floor reached.

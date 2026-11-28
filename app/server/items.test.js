@@ -135,6 +135,21 @@ for (const [name, Cls] of [
   ["offline", Battle],
   ["server", online.Battle],
 ])
+  test(`${name}: X Accuracy and X Sp. Def raise their own stats`, () => {
+    const p = player(); ensureItems(p); p.items = { xaccuracy: 1, xspdef: 1 };
+    const b = engine(Cls), e = { battle: b, kind: "wild" };
+    try {
+      useBattleItem(p, e, { item: "xaccuracy", id: "owned" });
+      assert.equal(b.p1.active[0].boosts.accuracy, 1);
+      useBattleItem(p, e, { item: "xspdef", id: "owned" });
+      assert.equal(b.p1.active[0].boosts.spd, 1);
+      assert.equal(p.items.xaccuracy, 0); assert.equal(p.items.xspdef, 0);
+    } finally { b.destroy(); }
+  });
+for (const [name, Cls] of [
+  ["offline", Battle],
+  ["server", online.Battle],
+])
   test(`${name}: bag healing uses a turn, keeps PP, cures status and supports usable berries in trainer battles`, () => {
     const p = player();
     ensureItems(p);

@@ -80,11 +80,10 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
         </span>
       </header>
       <div className="frontier-body">
-        <div className={`frontier-stats${overview && run ? " has-current" : ""}`}>
-          {overview && run && <span><small><Icon name="battle" size={12} /> Current</small><strong>{run.wins}</strong></span>}
+        {!overview && <div className="frontier-stats">
           <span><small><Icon name="star" size={12} /> Best streak</small><strong>{t.best || 0}</strong></span>
           <span><small><Icon name="battle" size={12} /> Today</small><strong>{p.simulated || free ? "Free run" : `${TOWER_TICKETS} ticket`}</strong></span>
-        </div>
+        </div>}
         {overview ? (
           <>
             <div className="frontier-actions">
@@ -152,7 +151,11 @@ export function FrontierFacilities({ player: p, onBack, onTower }) {
         <TowerArt />
         <span className="region-card-shade" />
         <span className="frontier-facility-content">
-          <span className="frontier-facility-title">Battle Tower</span>
+          <span className="frontier-facility-heading">
+            <span className="frontier-facility-title">Battle Tower</span>
+            <span className="frontier-facility-cost">{p.simulated || towerFreeToday(p) ? "Free run" : `${TOWER_TICKETS} ticket${TOWER_TICKETS === 1 ? "" : "s"}`}</span>
+            <Icon name="chevron" size={20} className="frontier-facility-chevron" />
+          </span>
           <span className="frontier-facility-subtitle">{t.run ? "Challenge in progress" : "Three Pokémon · Lv. 50"}</span>
           <span className="frontier-facility-stats">
             <span><small>Current streak</small><strong>{t.run?.wins || 0}</strong></span>
@@ -160,7 +163,6 @@ export function FrontierFacilities({ player: p, onBack, onTower }) {
             <span><small>Highest floor</small><strong aria-label={highest.floor ? `${highest.minimum ? "At least " : ""}${highest.floor}` : "None yet"}>{highest.floor ? `${highest.minimum ? "≥" : ""}${highest.floor}` : "—"}</strong></span>
           </span>
         </span>
-        <Icon name="chevron" size={24} className="frontier-facility-chevron" />
       </button>
     </section>
   );

@@ -33,6 +33,8 @@ export const TOWER_SHOP = {
   goldbottlecap: { bp: 120, group: "Hyper training" },
   naturemint: { bp: 60, group: "Hyper training" },
   abilitypill: { bp: 60, group: "Hyper training" },
+  machobrace: { bp: 16, group: "Held items" },
+  ...Object.fromEntries(["cheri", "liechi", "ganlon", "salac", "petaya", "apicot", "lansat", "starf", "enigma"].map(id => [`${id}berry`, { bp: id === "cheri" ? 4 : 12, group: "Berries" }])),
   // EV training: the resets (vitamins and EV berries stay in the Poké Mart).
   evresetband: { bp: 10, group: "EV training" },
   punchingbag: { bp: 30, group: "EV training" },

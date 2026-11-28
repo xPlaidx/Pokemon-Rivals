@@ -35,7 +35,8 @@ test('Frontier overview, BP shop and Tower facility navigation', async ({ page }
   }
 
   await expect(overview).toContainText('22');
-  await expect(overview).toContainText('14');
+  await expect(overview.locator('.frontier-stats')).toHaveCount(0);
+  await expect(overview.getByRole('group', { name: /Frontier Symbols/ })).toBeVisible();
   await overview.getByRole('button', { name: 'BP shop' }).click();
   await expect(page.getByRole('dialog', { name: 'Battle Points shop' })).toBeVisible();
   await page.getByRole('dialog', { name: 'Battle Points shop' }).getByRole('button', { name: 'Close', exact: true }).click();
@@ -45,10 +46,11 @@ test('Frontier overview, BP shop and Tower facility navigation', async ({ page }
   await expect(tower).toBeVisible();
   await expect(tower).toContainText('Current streak');
   await expect(tower).toContainText('Highest floor');
+  await expect(tower).toContainText('Free run');
   await expect(tower).toContainText('≥14');
   for (const width of [320, 393]) {
     await page.setViewportSize({ width, height: 800 });
-    expect(await tower.evaluate(el => { const r=el.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && el.scrollWidth <= el.clientWidth; })).toBe(true);
+    expect(await tower.evaluate(el => { const r=el.getBoundingClientRect(), title=el.querySelector('.frontier-facility-title').getBoundingClientRect(), cost=el.querySelector('.frontier-facility-cost').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && el.scrollWidth <= el.clientWidth && title.right <= cost.left && Math.abs(title.top + title.height / 2 - cost.top - cost.height / 2) < 2; })).toBe(true);
   }
   await tower.click();
   await expect(page.getByRole('heading', { name: 'Battle Tower', exact: true }).first()).toBeVisible();
@@ -63,10 +65,10 @@ test('Frontier overview, BP shop and Tower facility navigation', async ({ page }
 test('an existing Tower run remains accessible through Frontier', async ({ page }) => {
   await openBattles(page, true);
   const overview = page.getByRole('region', { name: 'Battle Frontier' });
-  await expect(overview).toContainText('Current2');
+  await expect(overview.locator('.frontier-stats')).toHaveCount(0);
   for (const width of [320, 393]) {
     await page.setViewportSize({ width, height: 800 });
-    expect(await overview.locator('.frontier-stats > span').evaluateAll(els => els.every(el => el.scrollWidth <= el.clientWidth))).toBe(true);
+    expect(await overview.locator('.frontier-head-right').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
   await page.getByRole('button', { name: 'Explore the Frontier' }).click();
   await page.getByRole('button', { name: /Battle Tower.*Current streak 2/ }).click();

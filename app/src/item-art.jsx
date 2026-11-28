@@ -5,6 +5,9 @@ import { visualItemUrl } from "./visual-assets";
 import { ITEMS } from "../shared/items.js";
 import gen4Items from "../shared/data/gen4-items.json" with { type: "json" };
 export const itemFiles = {
+  machobrace: "macho_brace", silkscarf: "silk_scarf", xaccuracy: "x_accuracy", xspdef: "x_sp_def",
+  ...Object.fromEntries(["cheri", "liechi", "ganlon", "salac", "petaya", "apicot", "lansat", "starf", "enigma"].map(id => [`${id}berry`, `${id}_berry`])),
+  ...Object.fromEntries(["fast", "friend", "heavy", "level", "love", "lure", "moon"].map(id => [`${id}ball`, `${id}_ball`])),
   ...Object.fromEntries(gen4Items.items.map((e) => [e.id, e.file])),
   ...Object.fromEntries(Object.entries(EV_BERRIES).map(([id, berry]) => [id, berry.file])),
   abilitypill: "zinc", // Existing Emerald bottle art for this Rivals item.

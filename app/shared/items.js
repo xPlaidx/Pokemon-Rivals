@@ -58,6 +58,11 @@ const evolutionItems = {
   linking_cord: "Linking Cord",
 };
 export const ITEMS = {
+  machobrace: { name: "Macho Brace", kind: "held", weight: 0, text: "Doubles EVs gained from battles but halves Speed while held." },
+  silkscarf: { name: "Silk Scarf", kind: "held", weight: 0, text: "Boosts the power of Normal-type moves." },
+  xaccuracy: { name: "X Accuracy", kind: "battle", boost: "accuracy", weight: 0, text: "Raises Accuracy by one stage for this battle." },
+  xspdef: { name: "X Sp. Def", kind: "battle", boost: "spd", weight: 0, text: "Raises Special Defense by one stage for this battle." },
+  ...Object.fromEntries([["cheri", "Cures paralysis"], ["liechi", "Raises Attack in a pinch"], ["ganlon", "Raises Defense in a pinch"], ["salac", "Raises Speed in a pinch"], ["petaya", "Raises Special Attack in a pinch"], ["apicot", "Raises Special Defense in a pinch"], ["lansat", "Raises critical-hit rate in a pinch"], ["starf", "Sharply raises a random stat in a pinch"], ["enigma", "Restores HP after a super-effective hit"]].map(([id, text]) => [`${id}berry`, { name: `${id[0].toUpperCase()}${id.slice(1)} Berry`, kind: "held", consumable: true, weight: 0, text: `${text}. Single use when held.` }])),
   ...Object.fromEntries(gen4Items.items.map(gen4ItemEntry)),
   ...Object.fromEntries(Object.entries(EV_BERRIES).map(([id, berry]) => [id, { name: berry.name, kind: "growth", weight: 0, text: `Reduces ${berry.label} by up to 10 EVs and raises friendship. Single use.` }])),
   evresetband: { name: "EV Reset Band", kind: "growth", weight: 0, text: "Resets one chosen stat’s EVs to zero. Other EVs, IVs, nature and level stay unchanged. Single use." },

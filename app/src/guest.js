@@ -827,6 +827,10 @@ export function createGuestClient(
           ballMultiplier(ballId, {
             species: p.encounter.species,
             level: p.encounter.level,
+            leadLevel: entry.battle.p1.active[0]?.level,
+            leadSpecies: entry.battle.p1.active[0]?.species?.name,
+            leadGender: entry.battle.p1.active[0]?.gender,
+            wildGender: wild?.gender,
             method: p.encounter.method,
             turns: Math.max(0, entry.battle.turn - 1),
             caughtBefore: caughtSpeciesBefore(p, p.encounter.species),
@@ -841,6 +845,7 @@ export function createGuestClient(
           syncConditionFromBattle(p, entry);
           const c = p.encounter;
           c.ball = ballId;
+          if (ballId === "friendball") c.friendship = 200;
     if (ballId === "healball") delete c.cond; // a Heal Ball catch is fully restored
           caughtPokemon = {
             ...c,

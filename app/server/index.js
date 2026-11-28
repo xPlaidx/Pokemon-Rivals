@@ -1737,6 +1737,10 @@ app.post("/api/catch", (req, res) => {
   const mult = ballMultiplier(ballId, {
     species: p.encounter.species,
     level: p.encounter.level,
+    leadLevel: e.battle.p1.active[0]?.level,
+    leadSpecies: e.battle.p1.active[0]?.species?.name,
+    leadGender: e.battle.p1.active[0]?.gender,
+    wildGender: wild?.gender,
     method: p.encounter.method,
     turns: Math.max(0, e.battle.turn - 1),
     caughtBefore: caughtSpeciesBefore(p, p.encounter.species),
@@ -1750,6 +1754,7 @@ app.post("/api/catch", (req, res) => {
     syncConditionFromBattle(p, e);
     const c = p.encounter;
     c.ball = ballId;
+    if (ballId === "friendball") c.friendship = 200;
     if (ballId === "healball") delete c.cond; // a Heal Ball catch is fully restored
     caughtPokemon = { ...details(c), hp: wild.hp, maxhp: wild.maxhp };
     awardExpeditionBonus(p, randomInt);

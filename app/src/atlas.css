@@ -14093,12 +14093,21 @@ html body .oak-lab .lab-project .lab-hide { justify-self: end; align-self: flex-
 .frontier-facility-stats > span { display:grid; gap:3px; padding:9px 7px; border-radius:12px; background:color-mix(in srgb,var(--sheet) 82%,transparent); border:1px solid var(--line); }
 .frontier-facility-stats small { color:var(--muted); font-size:.62rem; line-height:1.2; }
 .frontier-facility-stats strong { color:var(--text); font-size:1.1rem; line-height:1.1; font-variant-numeric:tabular-nums; }
+.frontier-facilities .frontier-facility { isolation:isolate; color:#fff; border-color:color-mix(in srgb,#ffd86b 55%,transparent); background:#0a1030; }
+.frontier-facility .region-card-shade { opacity:.55; }
+.frontier-facility-content { padding-right:0; }
+.frontier-facility-heading { display:flex; align-items:center; gap:8px; min-width:0; }
+.frontier-facility-title { flex:1 1 auto; min-width:0; font-size:clamp(1.1rem,5vw,1.5rem); font-weight:900; text-transform:uppercase; color:#ffe9a8; }
+.frontier-facility-cost { flex:none; padding:6px 9px; border-radius:9px; background:linear-gradient(180deg,#ffe48a,#f2b53c); color:#3a2600; font-size:.75rem; font-weight:800; white-space:nowrap; }
+.frontier-facility .frontier-facility-chevron { position:static; flex:none; transform:none; color:#ffe9a8; }
+.frontier-facility-subtitle, .frontier-facility-stats small { color:#d8e1f4; }
+.frontier-facility-stats > span { background:#0a1030c9; border-color:#ffd86b38; }
+.frontier-facility-stats strong { color:#fff; }
 
 /* Keep the Frontier title prominent while the symbols and balance get their own row. */
 .frontier-overview .frontier-head { grid-template-columns:minmax(0,1fr); gap:8px; }
 .frontier-overview .frontier-head h3 { grid-column:1; grid-row:1; white-space:nowrap; font-size:clamp(1.3rem,6.4vw,1.7rem); }
-.frontier-overview .frontier-head-right { grid-column:1; grid-row:2; justify-content:flex-end; }
-.frontier-overview .frontier-stats.has-current { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.frontier-overview .frontier-stats.has-current > span { padding:8px 7px; }
-.frontier-overview .frontier-stats.has-current small { font-size:.65rem; }
-.frontier-overview .frontier-stats.has-current strong { font-size:1rem; }
+.frontier-overview { margin-bottom:16px; }
+.frontier-overview .frontier-head-right { grid-column:1; grid-row:2; justify-content:space-between; width:100%; gap:16px; }
+.frontier-overview .frontier-symbols { flex:1; justify-content:space-evenly; }
+.frontier-overview .frontier-bp { min-width:104px; justify-content:center; text-align:center; }
