@@ -6,7 +6,7 @@ import { SwipePage } from "./ui";
 import { Celebrate } from "./premium";
 import { cue, playEggKnock, playEggCrack, playHatchBurst } from "./polish";
 import { hapticPattern } from "./polish";
-import { breedChance, DAYCARE_EGG_CAPACITY, daycareEggs, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, breedSpecies, baseSpeciesOf, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
+import { DAYCARE_EGG_CAPACITY, daycareEggs, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { EggMoveMark } from "./MoveManager";
@@ -213,16 +213,15 @@ function WaitingCard({ egg, busy, onOpen, drag, dragging, over, isNew }) {
       type="button"
       className="egg-square"
       data-tier={visualTier(egg)}
-      data-gesture-lock="true"
       data-egg-id={egg.id}
       data-drop={`card:${egg.id}`}
       data-over={over}
       data-dragging={dragging}
       disabled={busy}
       onClick={() => onOpen(egg)}
-      onPointerDown={drag}
       aria-label={`${eggLabel(egg)} egg, ${pct}% hatched${isNew ? ", new" : ""}`}
     >
+      <span className="egg-drag-handle" data-gesture-lock="true" aria-hidden="true" onPointerDown={(event) => { event.stopPropagation(); drag(event); }}>⠿</span>
       {isNew && <span className="egg-new-tag">New</span>}
       <EggArt tier={visualTier(egg)} size={40} />
       <EggParent egg={egg} />
@@ -287,18 +286,10 @@ export function DayCareButton({ player: p, onOpen }) {
   );
 }
 // ---- Day Care ---------------------------------------------------------------
-export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
+export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, renderHeader }) {
   const pairs = p.daycare?.pairs || [],
     there = daycareIds(p);
   const dayTip = useTip("daycare", { ready: pairs.length > 0 });
-  if (!pairs.length)
-    return (
-      <>
-        <p className="muted daycare-locked">
-          Fund Professor Oak's Day Care research to leave Pokémon here to train, and to make eggs with a male and a female of one species, or a Ditto.
-        </p>
-      </>
-    );
   const mon = (id) => p.party.find((c) => c.id === id);
   const dayPopup = (
     <TipPopup
@@ -336,33 +327,17 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
   };
   return (
     <>
+      {renderHeader?.(<InfoButton onClick={dayTip.show} label="How the Day Care works" />)}
       {dayPopup}
-      <div className="section-title-row daycare-title-row">
-        <small className="muted">Pairs</small>
-        <InfoButton onClick={dayTip.show} label="How the Day Care works" />
-      </div>
+      {!pairs.length && <p className="muted daycare-locked">Fund Professor Oak's Day Care research to leave Pokémon here to train and make eggs.</p>}
       {pairs.map((pair, i) => {
-        const x = mon(pair.a),
-          y = mon(pair.b),
-          species = x && y ? breedSpecies(x, y) : null,
-          waiting = daycareEggs(pair);
+        const waiting = daycareEggs(pair);
         return (
           <article className="panel daycare-pair" key={i}>
             <div className="daycare-slots">
               {slot(i, pair.a, "a")}
               {slot(i, pair.b, "b")}
             </div>
-            <p className="muted daycare-note">
-              {waiting.length
-                ? `${waiting.length} / ${DAYCARE_EGG_CAPACITY} eggs waiting.${waiting.length === DAYCARE_EGG_CAPACITY ? " Collect to make room for more." : species ? " They can keep making eggs." : " Ready to collect."}`
-                : !x && !y
-                  ? "Leave Pokémon here and they train while you are away (up to 10 levels per stay)."
-                  : species
-                      ? `They can make a ${baseOf(species)} egg. About a ${Math.round(breedChance(p, i) * 10000) / 100}% chance every real hour. The egg inherits 3 IVs from them (5 if one holds a Destiny Knot), and may inherit a Nature if one holds an Everstone.`
-                      : x && y
-                        ? "These two train together, but cannot make an egg."
-                        : "Add the other parent: a male and a female of one species, or a Ditto with anything else, can make an egg."}
-            </p>
             {waiting.length > 0 && (
               <button type="button" className="btn primary daycare-egg" disabled={busy} onClick={() => onCollect(i)}>
                 <EggArt tier={waiting[0].tier} size={26} />
@@ -375,7 +350,6 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect }) {
     </>
   );
 }
-const baseOf = (species) => baseSpeciesOf(species);
 // A popup that can be swiped down to dismiss, as well as closed with its X.
 function SwipeSheet({ onClose, className, children, ...props }) {
   const ref = useRef(null);
@@ -606,17 +580,16 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
               data-egg-id={egg?.id}
               aria-pressed={sel === i}
               aria-label={`Incubator ${i + 1}: ${egg ? `${eggLabel(egg)} egg${!seenEggs.includes(egg.id) ? ", new" : ""}` : "empty"}`}
-              data-gesture-lock={egg ? "true" : undefined}
               data-drop={`slot:${i}`}
               data-over={drag?.over === `slot:${i}`}
               data-dragging={drag?.kind === "i" && drag.egg.id === egg?.id}
-              onPointerDown={egg ? (e) => startDrag(e, "i", egg) : undefined}
               onClick={() => {
                 if (suppress.current) return;
                 setSel(sel === i ? null : i);
                 setSwapping(false);
               }}
             >
+              {egg && <span className="egg-drag-handle" data-gesture-lock="true" aria-hidden="true" onPointerDown={(event) => { event.stopPropagation(); startDrag(event, "i", egg); }}>⠿</span>}
               {egg && !seenEggs.includes(egg.id) && <span className="egg-new-tag">New</span>}
               <IncubatorArt key={egg?.id || 'none'} egg={egg} shiny={i === shinySlotIndex(p)} size={92} level={egg ? eggLevel(eggStatus(egg, now, eggSpeedFor(p, egg))) : 0} progress={egg ? eggStatus(egg, now, eggSpeedFor(p, egg)).progress : 0} grade={grade} />
               <small>{egg ? eggLabel(egg) : i === shinySlotIndex(p) ? "Shiny" : "Empty"}</small>

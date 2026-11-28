@@ -42,7 +42,11 @@ export function gain(p, n) {
 export function catchChance(species, wild, ball, shiny = false, mult = null) {
   if (ball === "master") return 1; // a Master Ball never fails
   const multiplier = mult ?? (ball === "ultra" ? 20 : ball === "great" ? 15 : 10);
-  const rate = Math.floor((speciesData(species).catchRate * multiplier) / 10);
+  const data = speciesData(species);
+  const weight = data.weight;
+  const heavyAdjustment = ball !== "heavyball" || !Number.isFinite(weight) ? 0 : weight < 102.4 ? -20 : weight < 204.8 ? 0 : weight < 307.2 ? 20 : 30;
+  const baseRate = Math.floor((data.catchRate * multiplier) / 10);
+  const rate = ball === "heavyball" ? Math.max(1, Math.min(255, baseRate + heavyAdjustment)) : baseRate;
   let odds = Math.floor(
     (rate * (3 * wild.maxhp - 2 * wild.hp)) / (3 * wild.maxhp),
   );

@@ -1,4 +1,50 @@
-## Version 1.5.3 (300 Beta, 301 Main) · November 27, 2026
+## Version 1.5.9 (307) · Beta · November 28, 2026
+
+- Battle Tower pays ₽375 per win and ₽750 per completed round after the daily Battle Point limit.
+- Defeated trainers and waiting rematches move below undefeated trainers while Gym challenge numbers stay in order.
+- Ability Pills are available in the Battle Tower shop, instead of the Poké Mart.
+- Landscape Collection, region selection and egg instructions use the available screen space better.
+- Battle Frontier has a centered header, and the Tower card opens team selection or the next battle directly.
+- Poké Mart filters and Sell controls are easier to use, with a cleaner header.
+
+## Version 1.5.8 (306) · Beta · November 28, 2026
+
+- Seven Apricorn Balls are available after Johto opens, with their individual capture effects.
+- Macho Brace and competitive berries are available in the Battle Frontier shop; Silk Scarf, X Accuracy and X Sp. Def are in the Poké Mart.
+- Battle Frontier and Tower cards show symbols, Battle Points, entry cost, streaks and highest floor with a cleaner layout.
+- Item-use popups organize the selected Pokémon and quantity controls, and Bag search stays aligned with the filters.
+- Completed Gyms show a green check beside the earned badge.
+- Trade Pokémon using the Party and Collection picker, including box navigation and filters.
+- Day Care has a cleaner layout with its information button in the header.
+- Gym rival shortcuts open the correct location, including Azalea Town.
+- TM and HM details show type, category, power, accuracy, PP and move descriptions.
+
+## Version 1.5.6 (304) · Beta · November 28, 2026
+
+- Battle Frontier has a more compact overview, and Battle Tower shows current and best streaks and the highest floor reached.
+- Item-use popups organize the selected Pokémon and quantity controls, and Bag search stays aligned with the filters.
+- Completed Gyms show a green check beside the earned badge.
+
+## Version 1.5.5 (303) · Beta · November 28, 2026
+
+- Trade Pokémon using the Party and Collection picker, including box navigation and filters.
+- Day Care has a cleaner layout with its information button in the header.
+- Gym rival shortcuts open the correct location, including Azalea Town.
+- TM and HM details show type, category, power, accuracy, PP and move descriptions.
+- Completed Gyms are marked in location lists.
+- The Battle Frontier card has a simpler heading.
+
+## Version 1.5.4 (302) · Beta · November 27, 2026
+
+- Battle Frontier has its own overview and facility list, with Battle Tower and the BP shop.
+- Region recommendations follow badge progression and available encounters, including in simulated games.
+- Idle expedition cards keep their Home position, and level-cap guidance checks the selected party.
+- TM and HM details show their move descriptions. Item-use popups no longer overlap their headings.
+- Species research rewards show the name and sprite for each family candy.
+- Safari Area Mastery remains on the location screen; Oak Research New tags align with project titles.
+- The Eggs screen scrolls vertically, and redundant Pokémon level-up, move and evolution banners have been removed.
+
+## Version 1.5.3 (300) · Beta · November 27, 2026
 
 - Lickitung evolves after leveling up while knowing Rollout, with clearer evolution and move-learning prompts.
 - Find Porygon through Celadon’s Digital Discovery and find Castform and other rare Pokémon in new locations.
@@ -9,8 +55,6 @@
 - Use the Bag between League battles; Poké Mart TM details show their move and type, and Bag and Mart have a New filter.
 - Victory Road’s trainers must be beaten before the League. New egg badges clear after leaving the Eggs screen.
 - The Battles tab shows tickets, and newly accessible journey sections stay visible. Route 204’s north side requires the Coal Badge.
-
-Main and Beta are both Version 1.5.3; Main also receives everything from Beta 1.5.2. Online accounts need the matching server update.
 
 ## Version 1.5.2 (299) · Beta · November 27, 2026
 

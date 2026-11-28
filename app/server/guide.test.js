@@ -101,3 +101,17 @@ test("coming back after days away greets the player", () => {
 test("simulated accounts skip the welcome card", () => {
   assert.notEqual(pickGuide({ ...newPlayer(), simulated: true }).kind, "welcome");
 });
+
+test("level-cap guidance checks every selected party member, not boxed Pokémon", async () => {
+  const { partyAtCap } = await import("../shared/guide.js");
+  const p = { teamIds: ["a", "b"], party: [
+    { id: "a", level: 10 }, { id: "b", level: 11 }, { id: "boxed", level: 50 },
+  ] };
+  assert.equal(partyAtCap(p, 14), false);
+  p.party[0].level = 14;
+  assert.equal(partyAtCap(p, 14), false);
+  p.party[1].level = 14;
+  assert.equal(partyAtCap(p, 14), true);
+  p.teamIds = [];
+  assert.equal(partyAtCap(p, 14), false);
+});

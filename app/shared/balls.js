@@ -17,6 +17,13 @@ export const SPECIAL_BALLS = {
   duskball: { name: "Dusk Ball", text: "Works especially well at night and in caves (x3.5)." },
   quickball: { name: "Quick Ball", text: "Works especially well on the first turn (x4)." },
   healball: { name: "Heal Ball", text: "Fully restores the Pokémon it catches." },
+  fastball: { name: "Fast Ball", text: "Works better on Pokémon with base Speed of at least 100 (x4)." },
+  friendball: { name: "Friend Ball", text: "Caught Pokémon start with 200 friendship." },
+  heavyball: { name: "Heavy Ball", text: "Changes the catch rate based on the Pokémon's weight." },
+  levelball: { name: "Level Ball", text: "Works better when your active Pokémon has a higher level (up to x8)." },
+  loveball: { name: "Love Ball", text: "Works on the same species of the opposite gender (x8)." },
+  lureball: { name: "Lure Ball", text: "Works better on Pokémon caught by fishing (x3)." },
+  moonball: { name: "Moon Ball", text: "Works better on Moon Stone evolution families (x4)." },
 };
 export const isBallId = (id) => !!BALL_FIELDS[id] || !!SPECIAL_BALLS[id];
 export const ballCount = (p, id) => (BALL_FIELDS[id] ? p[BALL_FIELDS[id]] || 0 : p.items?.[id] || 0);
@@ -49,6 +56,11 @@ export function ballMultiplier(id, ctx = {}) {
       return ctx.dark ? 35 : 10;
     case "quickball":
       return ctx.turns ? 10 : 40;
+    case "fastball": return ctx.species && (speciesData(ctx.species)?.baseStats?.spe || 0) >= 100 ? 40 : 10;
+    case "levelball": return !ctx.leadLevel || !ctx.level || ctx.leadLevel <= ctx.level ? 10 : ctx.leadLevel >= ctx.level * 4 ? 80 : ctx.leadLevel >= ctx.level * 2 ? 40 : 20;
+    case "lureball": return ["old-rod", "good-rod", "super-rod"].includes(ctx.method) ? 30 : 10;
+    case "loveball": return ctx.leadSpecies && ctx.species && speciesData(ctx.leadSpecies)?.id === speciesData(ctx.species)?.id && ["M", "F"].includes(ctx.leadGender) && ["M", "F"].includes(ctx.wildGender) && ctx.leadGender !== ctx.wildGender ? 80 : 10;
+    case "moonball": return ctx.species && new Set(["nidoranf", "nidorina", "nidoqueen", "nidoranm", "nidorino", "nidoking", "cleffa", "clefairy", "clefable", "igglybuff", "jigglypuff", "wigglytuff", "skitty", "delcatty"]).has(speciesData(ctx.species)?.id) ? 40 : 10;
     default:
       return 10; // Poké, Luxury, Premier
   }

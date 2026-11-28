@@ -4,7 +4,7 @@ import { levelNotices, progressSnapshot } from "../shared/level-notices.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
 import { ensureItems } from "../shared/items.js";
 import { buyItem } from "../shared/mart.js";
-test("level notifications report crossed approaches, legal learnsets and actual evolution once without reporting new catches", () => {
+test("trainer level notifications report unlocks without Pokémon progress notifications", () => {
   const before = {
     level: 2,
     projects: [],
@@ -23,33 +23,20 @@ test("level notifications report crossed approaches, legal learnsets and actual 
     ],
   };
   const events = levelNotices(before, after);
-  assert.equal(events.length, 3);
+  assert.equal(events.length, 1);
   assert.ok(events[0].unlocks.some((x) => x.startsWith("Old Rod")));
   assert.ok(events[0].unlocks.some((x) => x.startsWith("Good Rod")));
   assert.ok(!events[0].unlocks.some((x) => x.startsWith("Surf")), "Surf comes with the Soul Badge, not a level");
   assert.ok(events[0].unlocks.some((x) => x.startsWith("Super Rod")));
-  assert.ok(events[1].unlocks.some((x) => x.includes("Evolved")));
-  assert.ok(events[1].unlocks.some((x) => x.includes("Leech Seed")));
-  assert.deepEqual(events[2].unlocks, []);
   assert.deepEqual(levelNotices(after, after), []);
   assert.deepEqual(levelNotices(null, after), []);
 });
-test("a level-up move notice says learned when there is room, and asks when the Pokémon already knows four", () => {
+test("Pokémon level-ups, learned moves and evolutions do not create drop-down notices", () => {
   const before = { level: 5, projects: [], pokemon: [{ id: "a", species: "Charmander", level: 9 }] };
-  const learned = {
-    level: 5,
-    projects: [],
-    pokemon: [{ id: "a", species: "Charmander", level: 10, moves: ["scratch", "growl", "ember", "smokescreen"], pending: [] }],
-  };
-  const learnedText = levelNotices(before, learned)[0].unlocks;
-  assert.ok(learnedText.some((x) => x === "Charmander learned Smokescreen!"), learnedText.join("|"));
-  assert.ok(!learnedText.some((x) => /available in the level-up learnset/.test(x)));
-  const full = {
-    ...learned,
-    pokemon: [{ ...learned.pokemon[0], moves: ["scratch", "growl", "ember", "leer"], pending: ["smokescreen"] }],
-  };
-  const asks = levelNotices(before, full)[0].unlocks;
-  assert.ok(asks.some((x) => /wants to learn/.test(x)), asks.join("|"));
+  const learned = { ...before, pokemon: [{ id: "a", species: "Charmander", level: 10, moves: ["smokescreen"] }] };
+  const evolved = { ...before, pokemon: [{ id: "a", species: "Charmeleon", level: 16 }] };
+  assert.deepEqual(levelNotices(before, learned), []);
+  assert.deepEqual(levelNotices(before, evolved), []);
 });
 test("Mart purchases apply bounded quantities and limits atomically at authoritative unit prices", () => {
   const p = {

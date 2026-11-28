@@ -35,6 +35,7 @@ export const REGION_ITEMS = {
     "mentalherb",
   ],
   johto: [
+    "fastball", "friendball", "heavyball", "levelball", "loveball", "lureball", "moonball",
     "hm_whirlpool", // Johto's HM, earned with the Glacier Badge
     "sun_stone", // Gen II evolution stone (Sunkern, Gloom)
     "kingsrock",

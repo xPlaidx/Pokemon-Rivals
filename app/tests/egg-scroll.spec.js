@@ -1,0 +1,31 @@
+import { test, expect } from '@playwright/test';
+import { setup } from '../server/test-support/hoenn-journey.js';
+import { GUEST_KEY } from '../src/guest.js';
+import { addEgg } from '../shared/eggs.js';
+
+test('egg cards scroll by touch and their grips still reorder eggs', async ({ page }) => {
+ const {store}=setup(), data=JSON.parse(store.getItem(GUEST_KEY));
+ const p=data.player; Object.assign(p,{currentRegion:'kanto',regionsOpen:[],regionChampions:[],badges:[]});p.trainerBattles.rival.done=[]; p.eggs={list:[],counter:0,breed:{},hatched:[]};
+ for(let i=0;i<18;i++) addEgg(p,{species:'Pidgey',tier:'common'});
+ await page.addInitScript(saved=>{localStorage.setItem('rivals.mode','guest');localStorage.setItem('rivals.guest.v1',saved);localStorage.setItem('rivals.eggsIntroSeen','1');localStorage.setItem('rivals.whats-changed.v1','1.5.2');localStorage.setItem('rivals.tipsSeen.v1',JSON.stringify(['gym','trainers','research','quests','journal','pokemon','idle','oak-lab']));const p=JSON.parse(saved).player;localStorage.setItem(`rivals.egg-notice.v1:guest:${p.trainerId||p.name}`,String(p.eggs.receivedCount||0));},JSON.stringify(data));
+ await page.goto('/');await expect(page.locator('.opening-animation')).toHaveCount(0,{timeout:30000});
+ const got=page.getByRole('button',{name:'Got it',exact:true});if(await got.isVisible())await got.click();
+ await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:/^Pokémon/}).click();
+ await page.getByRole('button',{name:/^Eggs waiting:/}).click();
+ const cards=page.locator('.egg-square');await expect(cards).toHaveCount(18);
+ const a=await cards.nth(0).getAttribute('data-egg-id'), b=await cards.nth(1).getAttribute('data-egg-id');
+ const handle=await cards.nth(0).locator('.egg-drag-handle').boundingBox(),target=await cards.nth(1).boundingBox();
+ await page.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2);await page.mouse.down();await page.mouse.move(target.x+target.width/2,target.y+target.height/2,{steps:6});await page.mouse.up();
+ await expect(cards.nth(0)).toHaveAttribute('data-egg-id',b);await expect(cards.nth(1)).toHaveAttribute('data-egg-id',a);
+ const cdp=await page.context().newCDPSession(page);
+ const grip=await cards.nth(0).locator('.egg-drag-handle').boundingBox(), destination=await cards.nth(1).boundingBox();
+ const from={x:grip.x+grip.width/2,y:grip.y+grip.height/2},to={x:destination.x+destination.width/2,y:destination.y+destination.height/2};
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[from]});
+ for(let i=1;i<=8;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:from.x+(to.x-from.x)*i/8,y:from.y+(to.y-from.y)*i/8}]});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await expect(cards.nth(0)).toHaveAttribute('data-egg-id',a);await expect(cards.nth(1)).toHaveAttribute('data-egg-id',b);
+ const box=await cards.nth(3).boundingBox();const pos=()=>page.evaluate(()=>({y:window.scrollY, top:document.querySelector('.egg-grid').getBoundingClientRect().top}));const before=await pos();
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});
+ for(let i=1;i<=8;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2-i*20}]});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(250);const after=await pos();expect(after.top).toBeLessThan(before.top-20);
+});

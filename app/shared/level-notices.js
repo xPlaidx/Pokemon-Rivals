@@ -3,7 +3,6 @@ import { openRegionsOf } from "./region-content.js";
 import { MART, martLock } from "./mart.js";
 import { ITEMS } from "./items.js";
 import { trainerLevel, APPROACH_LEVELS, approachBlock } from "./trainer-progress.js";
-import { speciesData, catalog } from "./game-data.js";
 import { METHOD_NAMES } from "./expeditions.js";
 import { PROJECTS, projectReady, projectAvailable } from "./items.js";
 import { ownedMoves } from "./pokemon-growth.js";
@@ -66,51 +65,6 @@ export function levelNotices(before, after) {
     for (const challenge of after.challenges || [])
       if (challenge.level > before.level && challenge.level <= after.level) unlocks.push(challenge.name);
     notices.push({ trainer: true, level: after.level, title: `Trainer reached Lv. ${after.level}`, unlocks: [...new Set(unlocks)] });
-  }
-  for (const c of after.pokemon) {
-    const old = before.pokemon.find((x) => x.id === c.id);
-    if (!old || c.level <= old.level) continue;
-    const data = speciesData(c.species),
-      previousMoves = new Set(
-        (speciesData(old.species)?.levelUp || [])
-          .filter((m) => m.level <= old.level)
-          .map((m) => m.move),
-      );
-    const moves = [
-      ...new Set(
-        (data?.levelUp || [])
-          .filter(
-            (m) =>
-              (c.species !== old.species || m.level > old.level) &&
-              m.level <= c.level &&
-              !previousMoves.has(m.move),
-          )
-          .map((m) => m.move),
-      ),
-    ]
-      .map((id) => {
-        const name = catalog.moves[id]?.name;
-        if (!name) return null;
-        // Older snapshots carry no move lists: keep the plain wording.
-        if (!c.moves) return `${name} is available in the level-up learnset`;
-        if (c.moves.includes(id)) return `${c.species} learned ${name}!`;
-        if (c.pending?.includes(id))
-          return `${c.species} wants to learn ${name}`;
-        return null;
-      })
-      .filter(Boolean);
-    const unlocks = [
-      ...(old.species !== c.species
-        ? [`Evolved from ${old.species} into ${c.species}`]
-        : []),
-      ...moves,
-    ];
-    notices.push({
-      title: `${c.species} reached Lv. ${c.level}`,
-      unlocks,
-      species: c.species,
-      shiny: c.shiny,
-    });
   }
   return notices;
 }

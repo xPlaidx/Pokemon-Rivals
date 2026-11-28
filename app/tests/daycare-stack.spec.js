@@ -36,7 +36,6 @@ test("Day Care shows a three-egg stack and collects it once at phone sizes", asy
   for (const [width, height] of [[320, 852], [393, 852], [852, 393]]) {
     await page.setViewportSize({ width, height });
     await expect.poll(() => page.getByRole("navigation", { name: "Main navigation" }).evaluate(el => { const r = el.getBoundingClientRect(); return Math.abs(r.x + r.width / 2 - innerWidth / 2); })).toBeLessThan(2);
-    await expect(page.getByText("3 / 3 eggs waiting. Collect to make room for more.", { exact: true })).toBeVisible();
     const button = page.getByRole("button", { name: "Collect 3 eggs", exact: true });
     await expect(button).toBeVisible();
     await button.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
@@ -47,7 +46,7 @@ test("Day Care shows a three-egg stack and collects it once at phone sizes", asy
   }
   await page.getByRole("button", { name: "Collect 3 eggs", exact: true }).click();
   await expect(page.getByRole("button", { name: /Collect.*egg/ })).toHaveCount(0);
-  await expect(page.getByText("They can make a Pidgey egg. About a 12.5% chance every real hour.", { exact: true })).toBeVisible();
+  await expect(page.locator(".daycare-note")).toHaveCount(0);
   await page.setViewportSize({ width: 393, height: 852 });
   await page.screenshot({ path: "work/daycare-stack/empty-393.png", fullPage: true });
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("rivals.guest.v1")).player);

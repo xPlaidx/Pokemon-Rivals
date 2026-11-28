@@ -15,7 +15,7 @@ import { ItemIcon } from "./item-art";
 import { questGoals, chainViews } from "../shared/research-quests.js";
 import { Sprite, FitSprite, Icon, TrainerPic } from "./art";
 import QuestArt from "./QuestArt";
-import { pickGuide } from "../shared/guide.js";
+import { pickGuide, partyAtCap } from "../shared/guide.js";
 import { readLearning, noteShown, noteTap, snoozeCard, daysAway } from "./guide-learning";
 import { shownReadyGoals as readyGoals, shownReadyLongTermGoals as readyLongTermGoals, shownReadyOakRequests as readyOakRequests } from "./quest-ready";
 import { areaFor } from "../shared/expeditions.js";
@@ -384,8 +384,7 @@ function NextCard({ p, onGo }) {
     if (card) noteShown(p, card);
   }, [card?.id]);
   if (!card) return null;
-  const top = Math.max(0, ...p.party.map((c) => c.level)),
-    capped = card.cap && top >= card.cap.cap,
+  const capped = card.cap && partyAtCap(p, card.cap.cap),
     steps = card.kind === "welcome";
   return (
     <section className={`panel home-next${steps ? " is-welcome" : ""}`} aria-label={`${card.eyebrow}: ${card.title}`}>
@@ -1032,39 +1031,20 @@ export function HomeDashboard({
   const sizeOf = (id) => FULL_ONLY.includes(id) ? "full" : layout.sizes[id] || (DEFAULT_HALF.includes(id) ? "half" : "full");
   const ordered = sequence.filter((id) => hasContent(id) && !isOff(id)).map((id) => [id, labels[id], cardNodes[id]]);
   const hiddenCards = sequence.filter((id) => isOff(id) && (layout.hidden.includes(id) || hasContent(id))).map((id) => [id, labels[id]]);
-  // Two half-width cards share a row. A half card with no half neighbour pairs with the next half card further
-  // down, so saving a tile as Half always shows it half width whenever another Half card exists.
+  // Pair adjacent half-width cards without moving other cards out of their saved order.
   const rows = [];
-  const paired = new Set();
   for (let i = 0; i < ordered.length; i++) {
-    if (paired.has(i)) continue;
-    if (sizeOf(ordered[i][0]) === "half") {
-      let j = i + 1;
-      while (j < ordered.length && (paired.has(j) || sizeOf(ordered[j][0]) !== "half")) j++;
-      if (j < ordered.length) {
-        paired.add(j);
-        rows.push([ordered[i], ordered[j]]);
-        continue;
-      }
-    }
-    rows.push([ordered[i]]);
+    if (sizeOf(ordered[i][0]) === "half" && ordered[i + 1] && sizeOf(ordered[i + 1][0]) === "half") {
+      rows.push([ordered[i], ordered[++i]]);
+    } else rows.push([ordered[i]]);
   }
-  const reorder = (from, to) => {
-    const ids = ordered.map((x) => x[0]);
-    if (to < 0 || to >= ids.length || from === to) return;
-    const [moved] = ids.splice(from, 1);
-    ids.splice(to, 0, moved);
-    const rest = sequence.filter((x) => !ids.includes(x));
-    saveLayout({ ...layout, order: [...ids, ...rest] });
-  };
-  // Drop a card before or after another one.
   const moveTo = (id, targetId, after) => {
     if (id === targetId) return;
-    const ids = ordered.map((x) => x[0]).filter((x) => x !== id);
+    const ids = sequence.filter((x) => x !== id);
     const at = ids.indexOf(targetId);
     if (at < 0) return;
     ids.splice(after ? at + 1 : at, 0, id);
-    saveLayout({ ...layout, order: [...ids, ...sequence.filter((x) => !ids.includes(x))] });
+    saveLayout({ ...layout, order: ids });
   };
   const hide = (id) =>
     saveLayout({ ...layout, order: sequence, hidden: [...new Set([...layout.hidden, id])], added: layout.added.filter((x) => x !== id) });

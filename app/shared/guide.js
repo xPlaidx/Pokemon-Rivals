@@ -54,6 +54,13 @@ export function firstSteps(p) {
 // A new trainer stays in the Welcome card until the first three steps are done.
 export const isNewcomer = (p) => !p.simulated && !(p.regionsOpen || []).some(r => r !== "kanto") && firstSteps(p).slice(0, 3).some((s) => !s.done);
 
+// Only the selected party, never boxed Pokémon, determines whether the team is capped.
+export function partyAtCap(p, cap) {
+  const selected = new Set(p.teamIds || []);
+  const team = (p.party || []).filter((c) => selected.has(c.id));
+  return Number.isFinite(cap) && team.length > 0 && team.every((c) => c.level >= cap);
+}
+
 // Every suggestion that currently makes sense, each with a base relevance score (0-100).
 export function guideCandidates(p, ctx = {}) {
   const out = [];
@@ -79,7 +86,6 @@ export function guideCandidates(p, ctx = {}) {
 
   const level = p.simulated ? 999 : trainerLevel(p);
   const caught = p.pokedex?.caught?.length || 0;
-  const top = Math.max(0, ...(p.party || []).map((c) => c.level));
   const g = nextGoal(p);
 
   if (g.kind === "gym" && g.gym) {
@@ -88,7 +94,7 @@ export function guideCandidates(p, ctx = {}) {
     const needsDex = !p.simulated && caught < gym.minDex;
     const needsTrainers = gym.left > 0;
     const unmet = [needsLevel, needsDex, needsTrainers].filter(Boolean).length;
-    const capped = !!g.cap && top >= g.cap.cap;
+    const capped = !!g.cap && partyAtCap(p, g.cap.cap);
     const base = { region: g.region, chips: g.needs, cap: g.cap, go: { page: "explore", area: g.area, region: g.region } };
     if (!unmet) {
       out.push({

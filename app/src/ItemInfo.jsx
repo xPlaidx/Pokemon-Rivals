@@ -3,6 +3,9 @@ import { markItemSeen } from "./item-newness";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ITEMS } from "../shared/items.js";
+import { TM_MOVES } from "../shared/mart.js";
+import { catalog } from "../shared/game-data.js";
+import MachineDetails from "./MachineDetails";
 import { SwipePage } from "./ui";
 import { ItemIcon } from "./item-art";
 import { Icon } from "./art";
@@ -63,7 +66,7 @@ export function itemInfo(id, p) {
   if (!i) return null;
   return {
     name: i.name,
-    kind: KINDS[i.kind] || "Item",
+    kind: i.kind === "tm" ? "Technical Machine" : i.kind === "hm" ? "Hidden Machine" : KINDS[i.kind] || "Item",
     text: i.text,
     count: p?.items?.[key] ?? 0,
     consumable: i.consumable,
@@ -88,6 +91,8 @@ export default function ItemInfoHost({ player: p }) {
   }, [p]);
   const info = id && p ? itemInfo(id, p) : null;
   if (!info) return null;
+  const moveId = TM_MOVES[id];
+  const move = moveId && catalog.moves[moveId];
   const action = actionFor?.(id) || null;
   const starred = isFavorite(p, id);
   return createPortal(
@@ -128,8 +133,8 @@ export default function ItemInfoHost({ player: p }) {
             </p>
           </div>
         </div>
-        <p>{info.text}</p>
-        {info.consumable && (
+        {move ? <MachineDetails move={move} reusable={ITEMS[id]?.kind === "hm"} /> : <p>{info.text}</p>}
+        {!move && info.consumable && (
           <p className="muted">Used up when it triggers.</p>
         )}
         <div className="button-row">

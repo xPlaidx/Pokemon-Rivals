@@ -374,9 +374,15 @@ export default function RewardPopup({ reward, onClose }) {
         </header>
         {!reward.item && (
           <section className="battle-rewards-card reward-popup-card">
-            {!!reward.details.length && (
+            {(!!reward.details.length || !!reward.candy?.length) && (
               <ul className="battle-inline-reward-list rewards-chips">
                 <RewardChipItems lines={reward.details} />
+                {reward.candy?.map(({ species, amount }) => (
+                  <li key={`candy:${species}`}>
+                    <Sprite species={species} size={28} />
+                    <span className="reward-chip-text">{speciesLabel(species)} Candy ×{amount}</span>
+                  </li>
+                ))}
               </ul>
             )}
             {reward.groups && (

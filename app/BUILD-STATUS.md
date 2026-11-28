@@ -1384,3 +1384,22 @@ Production web build, diff check and three browser scenarios passed across320/39
 ## Beta1.3.2/build231 release preparation, November23,2026
 
 User authorized signed IPA/GitHub Beta/protected Beta OTA for all pending changes through a318adf. Eight cumulative notes cover every update since Beta1.3.1: Oak15/30/60 ticket upgrades capped25, legitimate egg/legacy Hunt, persistent trainer unlocks, six EV berries/shop/exploration, weeklyV3, latest-two Friends and Mart X/native dropdown refinements. Main branch/feed/Latest stays1.3.0/229. Clean-source tests, signed archive, exact-bundle browser checks and publication follow. Matching server ZIP is manual only; no backend deployment/restart or server ZIP GitHub upload. No Simulator.
+
+
+## Beta 1.5.4 (302), November 27, 2026
+
+Published Beta source 77f462612638b6b2caf77e0b37d14a5de1962ed2 and signed IPA to GitHub prerelease and Edith Beta OTA. The clean release snapshot passed 951 tests; 12 focused browser checks passed, while an older inventory scenario was blocked by the release-notes popup in its fixture. No physical-device runtime validation. The IPA includes widgets, is provisioned for 3 devices, and its SHA-256 is 33131e4fd03615eae8b099aedc2ae7a5cb03dba09a30f290bb9895de81313928; full GitHub and OTA downloads match. IPA and evidence: /Users/jaredarmstrong/Rivals-Releases/1.5.4-b302-20261127-215934. Server was not updated; these pending changes need no server update. GitHub: https://github.com/xPlaidx/Pokemon-Rivals/releases/tag/v1.5.4-beta.302 ; OTA: https://edith.tailfa5a02.ts.net:10000/install/beta. Main remains 1.5.3 (301).
+
+
+## Server version correction, November 28, 2026
+
+Read-only Edith /api/health reports app 1.5.2, build 299. Beta 1.5.4 itself adds no new required server behavior relative to 1.5.3, but Edith has not yet been updated to 1.5.3 and therefore lacks that release's Lickitung evolution changes and other server-side updates. Earlier statement that no server update was needed was misleading for this installation. Prepared matching server package continuation/outputs/rivals-server-1.5.4-beta.zip, SHA-256 b8930bfab811632c74ff6da1530c741ea79d71083a2178fba704def3e71f42c2; ZIP integrity passed. No server deployment or restart. Eight local Lickitung evolution tests pass; the user's exact account and level-up path remain unconfirmed.
+
+
+## Beta 1.5.5 (303), November 28, 2026
+
+Published Beta source 7f69c9ed137c7afea871f59db596c1dfb0a54630 and signed IPA to GitHub prerelease and Edith Beta OTA. The clean snapshot passed 951 tests and eight focused browser checks. IPA includes widgets, profile covers 3 devices, and its SHA-256 fa931ce0f5847db1fece5606dd0187616619bdfff2a956608dbd896674e34258 matches full GitHub and OTA downloads. No physical-device test. IPA and release evidence: /Users/jaredarmstrong/Rivals-Releases/1.5.5-b303-20261128-073343. Server health reported app 1.5.4/build 302 before publication; no server update required for this app-only release and none was deployed. Main remains 1.5.3/build 301. GitHub: https://github.com/xPlaidx/Pokemon-Rivals/releases/tag/v1.5.5-beta.303 ; OTA: https://edith.tailfa5a02.ts.net:10000/install/beta.
+
+## Landscape layout review (pending)
+
+Removed the obsolete landscape side-rail spacing, laid out Collection party and boxes side by side, showed region cards in two columns, and compacted the first-time egg instructions in landscape. Browser checks cover Collection at 667/852/932 pixels, portrait Collection, region selection, Pokémart, item confirmations, Frontier navigation and a landscape wild battle. No IPA, deployment or physical-device verification.

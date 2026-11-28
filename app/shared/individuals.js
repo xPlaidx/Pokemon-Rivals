@@ -63,7 +63,7 @@ export function awardEVs(p, species, ids) {
       510 - Object.values(c.evs).reduce((a, b) => a + b, 0),
     );
     // Pokérus (now or ever) doubles the EVs gained, as in Emerald.
-    const mult = c.pokerus ? 2 : 1;
+    const mult = (c.pokerus ? 2 : 1) * (c.heldItem === "machobrace" ? 2 : 1);
     for (const k of STAT_KEYS) {
       const bonus = POWER_ITEM_STATS[c.heldItem] === k ? 4 : 0;
       const amount = Math.max(

@@ -443,6 +443,12 @@ const entryFor = (p, def, now) => {
     ...trainerStatus(p, def.id, now),
   };
 };
+// Keep the original challenge order within each group, but move completed fights
+// and route rematches after trainers the player has not yet defeated.
+export function sortTrainerList(list) {
+  const rank = (t) => ["done", "earned", "cooldown"].includes(t.state) || (!['gymtrainer', 'gym'].includes(t.kind) && (t.wins > 0 || t.rematch)) ? 1 : 0;
+  return list.map((trainer, index) => ({ trainer, index })).sort((a, b) => rank(a.trainer) - rank(b.trainer) || a.index - b.index).map(({ trainer }) => trainer);
+}
 // Everything the location screen shows for one place.
 export function trainerList(p, areaId, now = Date.now()) {
   const id = areaFor(areaId)?.id || areaId,

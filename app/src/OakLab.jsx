@@ -204,19 +204,17 @@ export default function OakLab({
   const projectCard = (g) => {
     const funded = p.oak?.projects[g.id] || 0;
     return (
-      <section className={`panel lab-project${freshNow.current.includes(g.id) ? " has-new-chip" : ""}`} key={g.id}>
+      <section className="panel lab-project" key={g.id}>
         <div className="lab-project-head">
           <ProjectIcon g={g} size={34} />
           <div>
-            <h4>{g.name}</h4>
+            <div className="lab-project-title">
+              <h4>{g.name}</h4>
+              {freshNow.current.includes(g.id) && <span className="new-quest-badge" role="status">New</span>}
+            </div>
             <p className="muted">{g.text}</p>
             <TMStock project={g} player={p} />
           </div>
-          {freshNow.current.includes(g.id) && (
-            <span className="new-quest-badge card-new-chip" role="status">
-              New
-            </span>
-          )}
         </div>
         <div className="quest-bar" role="progressbar" aria-valuemin={0} aria-valuemax={g.cost} aria-valuenow={funded}>
           <i style={{ width: `${Math.min(100, Math.round((100 * funded) / g.cost))}%` }} />

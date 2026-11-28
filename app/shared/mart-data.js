@@ -173,9 +173,12 @@ const GEN4_STOCK = {
   ball: { section: "balls", price: 1000 },
 };
 export const MART = {
+  silkscarf: { section: "held", price: 3000, project: "fieldkit" },
+  ...Object.fromEntries(["fastball", "friendball", "heavyball", "levelball", "loveball", "lureball", "moonball"].map(id => [id, { section: "balls", price: 1000 }])),
+  xaccuracy: { section: "battle", price: 950, project: "fieldkit" },
+  xspdef: { section: "battle", price: 350, project: "fieldkit" },
   ...Object.fromEntries(gen4Items.items.map((e) => [e.id, { ...GEN4_STOCK[e.group] }])),
   ...Object.fromEntries(Object.keys(EV_BERRIES).map(id => [id, { section: "vitamins", price: 500, project: "vitamins" }])),
-  abilitypill: { section: "vitamins", price: 20000, project: "abilitypill", limit: 1, period: "week" },
   escaperope: { section: "travel", price: 500 },
   punchingbag: { section: "vitamins", price: 20000, project: "vitamins" },
   evresetband: { section: "vitamins", price: 3000, project: "vitamins" },

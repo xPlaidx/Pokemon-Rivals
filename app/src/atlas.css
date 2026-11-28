@@ -1128,6 +1128,8 @@ button:focus-visible {
     gap: 5px;
   }
 }
+
+
 @media (prefers-contrast: more) {
   :root[data-palette] {
     --line: var(--muted);
@@ -9992,7 +9994,9 @@ html body .stat-growth div { grid-template-columns: minmax(0, 1fr) 5ch 4ch; alig
 .egg-square[data-dragging="true"], .incubator-slot[data-dragging="true"] { opacity: 0.35; }
 .egg-square[data-over="true"], .incubator-slot[data-over="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
 .egg-ghost { position: fixed; z-index: 1000; pointer-events: none; transform: translate(-50%, -60%) scale(1.1); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)); }
-.egg-square, .incubator-slot[data-gesture-lock] { touch-action: none; }
+.egg-square, .incubator-slot { position: relative; touch-action: pan-y; }
+.egg-drag-handle { position: absolute; left: 2px; top: 2px; z-index: 2; width: 38px; height: 38px; display: grid; place-items: center; color: var(--muted); font-size: 18px; line-height: 1; touch-action: none; cursor: grab; }
+.egg-drag-handle:active { cursor: grabbing; }
 
 .daycare-locked { margin: 0 0 12px; font-size: 0.82rem; }
 .daycare-pair { display: grid; gap: 8px; padding: 12px; margin-bottom: 10px; }
@@ -10185,6 +10189,8 @@ html body .stat-growth div { grid-template-columns: minmax(0, 1fr) 5ch 4ch; alig
 .lab-project { display: grid; gap: 10px; padding: 14px; border-radius: 18px; }
 .lab-project-head { display: flex; gap: 10px; align-items: center; }
 .lab-project-head > div { flex: 1; min-width: 0; }
+.lab-project-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lab-project-title h4 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .lab-locked { border-radius: 14px; background: var(--well); border: 1px solid var(--line); padding: 2px 12px; }
 .lab-locked summary { padding: 10px 0; font-size: 0.85rem; font-weight: 600; color: var(--muted); cursor: pointer; }
 .lab-project-locked { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
@@ -14029,8 +14035,121 @@ html body .oak-lab .lab-project .lab-hide { justify-self: end; align-self: flex-
 .incubator-slot { position:relative; }
 .incubator-slot .egg-new-tag { position:absolute; top:4px; right:4px; border-radius:999px; padding:2px 6px; background:#439b60; color:white; font-size:.65rem; font-weight:700; }
 
-.item-confirm-popup { width:min(100%, 520px); max-height:85dvh; overflow-y:auto; }
-.item-confirm-popup .subpage-heading { display:flex; justify-content:space-between; align-items:center; }
-.item-confirm-popup .subpage-heading h2 { display:flex; align-items:center; gap:8px; margin:0; }
+.item-confirm-popup { width:min(100%, 520px); max-height:min(85dvh, calc(var(--vv-h, 100dvh) - 32px)); overflow-y:auto; }
+.item-confirm-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.item-confirm-popup .item-confirm-heading h2 { display:flex; align-items:center; gap:8px; min-width:0; margin:0; font-size:1.25rem; line-height:1.2; }
+.item-confirm-heading .icon-button { flex:none; }
+.item-confirm-popup .inventory-action { display:grid; gap:14px; margin:16px 0 0; }
+.item-confirm-popup .bag-selected-recipient { margin:0; }
+.item-confirm-popup .inventory-action > p { margin:0; }
+.item-confirm-popup .button-row > .btn { min-width:0; }
+
+/* Keep the Bag controls together and give item confirmations a clear hierarchy. */
+.items-bag > .bag-filters { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) 44px; align-items:center; }
+.items-bag > .bag-filters.is-searching { grid-template-columns:minmax(0, 1fr) 44px; }
+.bag-filters .app-select-field { min-width:0; }
+.item-confirm-popup .bag-selected-recipient { display:grid; grid-template-columns:48px minmax(0, 1fr) auto; gap:10px; padding:10px; border:1px solid var(--line); border-radius:14px; background:var(--well); }
+.item-confirm-popup .bag-selected-recipient > span { min-width:0; line-height:1.25; overflow-wrap:anywhere; }
+.item-confirm-popup .bag-selected-recipient small { color:var(--muted); }
+.item-confirm-popup .bag-selected-recipient > button { margin:0; padding:8px 10px; min-height:44px; font-size:.75rem; }
+.item-confirm-popup .item-quantity-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.item-confirm-popup .item-quantity-row > strong { font-size:.9rem; }
+.item-confirm-popup .quantity-stepper { margin:0; gap:6px; }
+.item-confirm-popup .quantity-stepper output { font-weight:700; font-variant-numeric:tabular-nums; }
+.item-confirm-popup .inventory-action > p:not(.level-cap-alert) { color:var(--muted); line-height:1.45; }
+
 
 .goals-page .field-summary + .field-summary { margin-top:12px; }
+
+/* Frontier facilities share the wide scenic treatment of region cards. */
+.frontier-facilities .frontier-facility { width:100%; min-height:0; padding:22px 20px; color:var(--text); }
+.frontier-facility .frontier-art { position:absolute; inset:0; width:100%; height:100%; z-index:-3; opacity:.85; }
+.frontier-facility .region-card-copy { display:grid; gap:7px; padding-right:40px; }
+.frontier-facility .region-card-copy strong { font-size:1.5rem; line-height:1.15; }
+.frontier-facility .region-card-copy span { font-size:.85rem; color:var(--muted); }
+.frontier-facility-chevron { position:absolute; right:20px; top:50%; transform:translateY(-50%); }
+.frontier-facility-bp { margin-left:auto; white-space:nowrap; }
+.frontier-retire { margin-top:12px; }
+.frontier-facilities .subpage-heading .page-title { min-width:0; }
+
+.frontier-overview { cursor:pointer; }
+
+.trade-picker-heading { display:flex; align-items:center; gap:12px; margin:12px 0; }
+.trade-picker-heading p { margin:4px 0 0; }
+.trade-collection-picker .ix-tabs { margin:12px 0; }
+.daycare-heading .info-button { flex:none; }
+
+/* Move details on TM and HM item popups. */
+.item-info .machine-details { display:grid; gap:12px; margin:16px 0; }
+.machine-detail-tags { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.machine-detail-tags .type { display:inline-flex; align-items:center; min-height:27px; padding:3px 11px; border-radius:999px; font-weight:700; }
+.item-info .machine-detail-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.item-info .machine-detail-description { margin:0; line-height:1.45; }
+.item-info .machine-detail-use { margin:0; color:var(--muted); font-size:.8rem; }
+
+.kanto-location .location-completed { display:inline-grid; place-items:center; width:16px; height:16px; margin-left:3px; vertical-align:middle; border-radius:50%; background:#65c47b; color:#102a19; }
+.frontier-facilities .frontier-facility { padding:20px; }
+.frontier-facility-content { display:grid; gap:5px; width:100%; min-width:0; padding-right:30px; }
+.frontier-facility-title { font-size:1.5rem; line-height:1.15; font-weight:800; }
+.frontier-facility-subtitle { font-size:.8rem; color:var(--muted); }
+.frontier-facility-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:12px; }
+.frontier-facility-stats > span { display:grid; gap:3px; padding:9px 7px; border-radius:12px; background:color-mix(in srgb,var(--sheet) 82%,transparent); border:1px solid var(--line); }
+.frontier-facility-stats small { color:var(--muted); font-size:.62rem; line-height:1.2; }
+.frontier-facility-stats strong { color:var(--text); font-size:1.1rem; line-height:1.1; font-variant-numeric:tabular-nums; }
+.frontier-facilities .frontier-facility { isolation:isolate; color:#fff; border-color:color-mix(in srgb,#ffd86b 55%,transparent); background:#0a1030; }
+.frontier-facility .region-card-shade { opacity:.55; }
+.frontier-facility-content { padding-right:0; }
+.frontier-facility-heading { display:flex; align-items:center; gap:8px; min-width:0; }
+.frontier-facility-title { flex:1 1 auto; min-width:0; font-size:clamp(1.1rem,5vw,1.5rem); font-weight:900; text-transform:uppercase; color:#ffe9a8; }
+.frontier-facility-cost { flex:none; padding:6px 9px; border-radius:9px; background:linear-gradient(180deg,#ffe48a,#f2b53c); color:#3a2600; font-size:.75rem; font-weight:800; white-space:nowrap; }
+.frontier-facility .frontier-facility-chevron { position:static; flex:none; transform:none; color:#ffe9a8; }
+.frontier-facility-subtitle, .frontier-facility-stats small { color:#d8e1f4; }
+.frontier-facility-stats > span { background:#0a1030c9; border-color:#ffd86b38; }
+.frontier-facility-stats strong { color:#fff; }
+
+/* Keep the Frontier title prominent while the symbols and balance get their own row. */
+.frontier-overview .frontier-head { grid-template-columns:minmax(0,1fr); gap:14px; margin-bottom:0; }
+.frontier-overview .frontier-head h3 { grid-column:1; grid-row:1; white-space:nowrap; text-align:center; font-size:clamp(1.35rem,7vw,2rem); }
+.frontier-overview { margin-bottom:16px; }
+.frontier-overview .frontier-head-right { grid-column:1; grid-row:2; justify-self:center; width:auto; gap:10px; padding:4px 4px 4px 12px; border:1px solid #ffd86b38; border-radius:14px; background:#0a1030b3; }
+.frontier-overview .frontier-symbols { flex:none; justify-content:center; gap:8px; }
+.frontier-overview .frontier-bp { min-width:82px; justify-content:center; text-align:center; }
+
+/* Give both selectors and the Sell button a balanced share of the toolbar. */
+.mart-browse-controls { grid-template-columns:minmax(72px,.8fr) minmax(0,1fr) 68px; gap:6px; }
+html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; border-radius:12px; font-size:.8rem; }
+@media (max-width:600px) {
+  .mart-browse-controls { grid-template-columns:minmax(66px,.8fr) minmax(0,1fr) 64px; gap:4px; }
+  html body .mart-browse-controls .mart-sell-toggle { min-width:64px; }
+}
+
+/* Short landscape screens: use the space that was reserved for the old side rail. */
+@media (orientation:landscape) and (min-width:650px) and (max-height:600px) {
+  html body .app:not(.page-battle) main {
+    padding-left:max(20px, env(safe-area-inset-left));
+    padding-right:max(20px, env(safe-area-inset-right));
+    padding-bottom:calc(82px + env(safe-area-inset-bottom));
+  }
+  .storage-mode .collection-list-section { width:100%; }
+  .storage-mode .storage-board {
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr);
+    gap:10px 16px;
+    align-items:start;
+  }
+  .storage-mode .storage-board > .collection-filters { grid-column:1; grid-row:1; }
+  .storage-mode .storage-board > .box-party { grid-column:1; grid-row:2; margin:0; }
+  .storage-mode .storage-board > .storage-box { grid-column:2; grid-row:1 / span 4; min-width:0; }
+  .storage-mode .storage-board > .storage-selection { grid-column:1 / -1; grid-row:5; margin:0; }
+  .storage-mode .storage-board > .collection-empty { grid-column:1; }
+  .storage-mode .storage-board > .storage-release-bar,
+  .storage-mode .storage-board > .release-hint:not(.sr-only) { grid-column:1 / -1; }
+  .egg-rules-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 24px; }
+  .region-browser:not(.frontier-facilities):has(> .expedition-region) {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+  }
+  .region-browser:not(.frontier-facilities):has(> .expedition-region) > :not(.expedition-region) { grid-column:1 / -1; }
+  .region-browser:not(.frontier-facilities) > .expedition-region.panel { min-width:0; min-height:130px; }
+}
