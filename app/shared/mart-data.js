@@ -250,7 +250,7 @@ export const MART = {
     section: "medicine",
     price: 3000,
     project: "center",
-    limit: 2,
+    limit: 1,
     period: "day",
   },
   // Battle items.

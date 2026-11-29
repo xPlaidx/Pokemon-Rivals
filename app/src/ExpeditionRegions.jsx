@@ -5,6 +5,7 @@ import { readEncounterMethods, writeEncounterMethods, selectedEncounterMethod } 
 import AreaSightings from "./AreaSightings";
 import { AreaMasteryPanel } from "./FieldResearch";
 import SafariZone from "./SafariZone";
+import { isSafariLocation, SAFARI_AREA_ID } from "../shared/safari.js";
 import { regionOpen } from "../shared/region-content.js";
 import { currentRegion } from "../shared/caught-region.js";
 import { BackButton, AppSelect, SwipePage } from "./ui";
@@ -659,7 +660,7 @@ export default function ExpeditionRegions({
     const idleHere = idle && areaFor(idle.region)?.id === area.id;
     // Show Hunt Mode in the facts row where wild battles can start.
     const canHunt =
-      !locked && areaUnlocked(player, area) && !gymAt(area.id) && area.tables.length > 0 && area.id !== "safari-zone";
+      !locked && areaUnlocked(player, area) && !gymAt(area.id) && area.tables.length > 0 && !isSafariLocation(area.id);
     const huntToggle = canHunt && (
       <button
         type="button"
@@ -679,7 +680,7 @@ export default function ExpeditionRegions({
         {resumeBanner}
         <ScaledNote player={player} region={area.region || region || "kanto"} />
         {/* During a Safari run the controls come first, so the scenery steps aside. */}
-        {!(area.id === "safari-zone" && player?.safari) && (
+        {!(isSafariLocation(area.id) && player?.safari && (player.safari.location || SAFARI_AREA_ID) === area.id) && (
         <div
           className="location-identity-hero"
           aria-label={`${area.name} scenery`}
@@ -727,8 +728,8 @@ export default function ExpeditionRegions({
           <section className="panel">
             <p>No Pokémon can be found here.</p>
           </section>
-        ) : area.id === "safari-zone" ? (
-          <SafariZone player={player} busy={busy} onStep={onSafari} />
+        ) : isSafariLocation(area.id) ? (
+          <SafariZone player={player} busy={busy} onStep={onSafari} location={area.id} onResume={(id) => { setRegion(areaFor(id)?.region || "kanto"); setSelected(id); }} />
         ) : (
           <>
             {(player?.repel?.left || 0) > 0 && (
@@ -846,11 +847,11 @@ export default function ExpeditionRegions({
           onRivalLocation={(id) => { setRegion(areaFor(id)?.region || area.region); setSelected(id); }}
         />
         )}
-        {areaUnlocked(player, area) && !(area.id === "safari-zone" && player.safari) && (
+        {areaUnlocked(player, area) && !(isSafariLocation(area.id) && player.safari && (player.safari.location || SAFARI_AREA_ID) === area.id) && (
           <AreaMasteryPanel player={player} areaId={area.id} busy={busy || !!encounter || !!battleActive} onClaim={(id) => onField?.("area-mastery/claim", { id })} />
         )}
-        {!(area.id === "safari-zone" && player?.safari) && (
-          <AreaSightings player={player} area={area} onSelect={setDexEntry} onHunt={area.id === "safari-zone" ? undefined : (species, huntMethod) => { if (species !== player.huntTarget) setMethod(huntMethod); onHunt?.(species); }} method={chosenMethod} methods={availableMethods} huntBusy={busy || !!encounter || !!battleActive} />
+        {!(isSafariLocation(area.id) && player?.safari && (player.safari.location || SAFARI_AREA_ID) === area.id) && (
+          <AreaSightings player={player} area={area} onSelect={setDexEntry} onHunt={isSafariLocation(area.id) ? undefined : (species, huntMethod) => { if (species !== player.huntTarget) setMethod(huntMethod); onHunt?.(species); }} method={chosenMethod} methods={availableMethods} huntBusy={busy || !!encounter || !!battleActive} />
         )}
       </section>,
     );

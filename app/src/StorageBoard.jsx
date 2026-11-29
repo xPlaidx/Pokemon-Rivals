@@ -26,6 +26,7 @@ export default function StorageBoard({
   onError,
   onRelease,
   onGather,
+  onFavorite,
   busy,
   lockNote,
 }) {
@@ -444,6 +445,12 @@ export default function StorageBoard({
                 <strong>
                   {chosen.nickname || chosen.species} · Lv. {chosen.level}
                 </strong>
+                <button type="button" className="icon-button pokemon-favorite-button"
+                  aria-label={chosen.favorite ? "Remove from favorites" : "Add to favorites"}
+                  aria-pressed={!!chosen.favorite} disabled={busy}
+                  onClick={(e) => { e.stopPropagation(); onFavorite(chosen.id, !chosen.favorite); }}>
+                  <Icon name="star" size={20} />
+                </button>
                 <button
                   type="button"
                   className="btn secondary storage-party-button"

@@ -711,6 +711,25 @@ app.get("/api/friends", (req, res) => {
     friends: [...new Set(req.p.friends)].map((n) => friendView(n, req.p)),
     incoming: [...new Set(fr.incoming)],
     outgoing: [...new Set(fr.outgoing)],
+    liveBattles: [...rooms.values()].filter((r) => canSpectate(req.p, r) && !r.battle.ended)
+      .map((r) => ({ id: r.id, trainers: r.names, style: r.styles?.[r.names[0]] || "singles" })),
+  });
+});
+// Spectators must be mutual friends of both participants; never send either
+// player's private party, move requests, held items, or pending choices.
+function canSpectate(p, r) {
+  return !!r?.battle && r.names.length === 2 && !r.names.includes(p.name) &&
+    r.names.every((name) => p.friends?.includes(name) && load(name)?.friends?.includes(p.name));
+}
+app.get("/api/spectate/:id", (req, res) => {
+  const r = rooms.get(req.params.id);
+  if (!canSpectate(req.p, r)) return fail(res, 404, "Battle not found.");
+  const one = snapshot(r.battle, "p2"), two = snapshot(r.battle, "p1");
+  const visible = (m) => m ? { species: m.species, name: m.name, hp: m.hp, maxhp: m.maxhp, level: m.level, status: m.status, shiny: m.shiny } : null;
+  return res.json({
+    trainers: r.names, turn: one.turn, ended: one.ended, winner: one.winner,
+    sides: [one, two].map((view) => (view.opponentActive || [view.opponent]).map(visible)),
+    log: one.log,
   });
 });
 // A small check the app makes while it is open: new friend requests and challenges waiting for this trainer.
@@ -1511,9 +1530,9 @@ const safari = (work) => (req, res) => {
     fail(res, 400, error.message);
   }
 };
-app.post("/api/safari/start", safari((p) => {
+app.post("/api/safari/start", safari((p, body) => {
   if (occupied(p.name)) throw Error("Finish your friend battle first.");
-  startSafari(p);
+  startSafari(p, { location: body.location });
 }));
 app.post("/api/safari/search", safari((p, b) => safariSearch(p, { area: b.area, mode: b.mode }, { creature, randomInt })));
 app.post("/api/safari/act", safari((p, b) => safariAct(p, b.action, { randomInt })));

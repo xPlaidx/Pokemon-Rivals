@@ -23,10 +23,16 @@ test('berry finds preserve Ultra, Ability Pill and other original loot roll rang
  // No Ultra/project gating for this baseline: the original rare items remain at the same rolls.
  p.oak={projects:{},bonuses:{}};
  for(const [roll,id]of [[0,'potion'],[10,'potion'],[25,'escaperope'],[30,'superpotion'],[54,'oranberry'],[98,'leftovers'],[99,'rarecandy']]){
-  const draws=[0,roll];assert.equal(discoverItem(p,()=>draws.shift()),id);
+  const draws=[0,roll,0];assert.equal(discoverItem(p,()=>draws.shift()),id);
  }
  p.pokedex.caught=Array.from({length:386},(_,i)=>`dex-${i}`);p.oak.projects=Object.fromEntries(PROJECTS.map(g=>[g.id,g.cost]));p.oak.bonuses=Object.fromEntries(PROJECTS.map(g=>[g.id,true]));
  for(const [roll,id]of [[0,'ultra'],[13,'pomegberry'],[24,'tamatoberry'],[99,'abilitypill']]){
   const draws=[0,roll];assert.equal(discoverItem(p,()=>draws.shift()),id);
+ }
+});
+test('Rare Candy finds have a separate fifty percent roll',()=>{
+ for(const [coin,expected] of [[0,'rarecandy'],[1,'potion']]){
+  const p=player(),draws=[0,99,coin];
+  assert.equal(discoverItem(p,()=>draws.shift()),expected);
  }
 });

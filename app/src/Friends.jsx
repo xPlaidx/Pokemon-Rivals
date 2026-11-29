@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Icon, TrainerPortrait, BadgeIcon } from "./art";
+import { Icon, Sprite, TrainerPortrait, BadgeIcon } from "./art";
 import { TipPopup, useTip } from "./Tips";
 import { BADGES } from "../shared/trainer-progress.js";
 import PinBadge from "./PinBadge";
@@ -146,10 +146,59 @@ function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose, 
 }
 
 // Friends list first, then requests, battle rules and adding a friend. Tap a friend to see their trainer card.
-export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade, onMessage, onMessages, groupUnread = 0, unread = [] }) {
+function SpectatorView({ id, api, onClose }) {
+  const [battle, setBattle] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    const poll = async () => {
+      if (document.hidden) return;
+      try { const value = await api(`spectate/${encodeURIComponent(id)}`); if (active) { setBattle(value); setError(""); } }
+      catch { if (active) setError("This battle is no longer available."); }
+    };
+    poll();
+    const timer = setInterval(poll, 2000);
+    return () => { active = false; clearInterval(timer); };
+  }, [id, api]);
+  const line = (entry) => {
+    const [, kind, actor, value] = entry.split("|");
+    const name = actor?.split(": ")[1] || actor;
+    if (kind === "move") return `${name} used ${value}!`;
+    if (kind === "switch") return `${name} entered the battle.`;
+    if (kind === "faint") return `${name} fainted.`;
+    if (kind === "turn") return `Turn ${actor}`;
+    if (kind === "win") return `${actor} won!`;
+    if (kind === "message") return actor;
+    return null;
+  };
+  return createPortal(
+    <div className="catch-summary-backdrop" onClick={onClose}>
+      <div className="panel catch-summary spectator-view" role="dialog" aria-modal="true" aria-label="Watch friend battle" onClick={(e) => e.stopPropagation()}>
+        <div className="catch-summary-heading"><h2>Watching battle</h2><button type="button" className="icon-button" aria-label="Close spectator view" onClick={onClose}><Icon name="close" /></button></div>
+        {error && <p role="status">{error}</p>}
+        {!battle && !error && <p>Loading battle…</p>}
+        {battle && <>
+          <p className="muted">{battle.ended ? (battle.winner ? `${battle.winner} won!` : "Battle ended") : `Live · Turn ${battle.turn}`}</p>
+          <div className="spectator-sides">{battle.sides.map((side, i) => <section key={i} className="spectator-side">
+            <strong>{battle.trainers[i]}</strong>
+            {side.map((mon, slot) => mon ? <div className="spectator-mon" key={slot}>
+              <Sprite species={mon.species} shiny={mon.shiny} size={58} />
+              <div><strong>{mon.name || mon.species}</strong><small>Lv. {mon.level}{mon.status ? ` · ${mon.status.toUpperCase()}` : ""}</small>
+                <progress max={100} value={mon.hp} aria-label={`${mon.name || mon.species} HP: ${mon.hp}%`} />
+                <small>{mon.hp}% HP</small></div>
+            </div> : null)}
+          </section>)}</div>
+          <div className="spectator-log" aria-label="Battle updates">{battle.log.map(line).filter(Boolean).slice(-8).map((message, i) => <div key={i}>{message}</div>)}</div>
+        </>}
+      </div>
+    </div>, document.body);
+}
+
+export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade, onMessage, onMessages, spectatorApi, groupUnread = 0, unread = [] }) {
   const [name, setName] = useState("");
   const [open, setOpen] = useState("");
   const [adding, setAdding] = useState(false);
+  const [watching, setWatching] = useState(null);
   const { friends, incoming, outgoing, loaded = true } = data;
   const selected = friends.find((f) => f.name === open);
   const unreadFor = name => unread.find(r => r.friend === name)?.count || 0;
@@ -186,6 +235,14 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
           </button>
         )}
       </div>
+
+      {!!data.liveBattles?.length && <div className="friend-live-battles" aria-label="Friends battling">
+        {data.liveBattles.map((battle) => <div key={battle.id}>
+          <span><strong>{battle.trainers.join(" vs. ")}</strong><small>Live friend battle</small></span>
+          <button type="button" className="btn secondary" onClick={() => setWatching(battle.id)}>Watch</button>
+        </div>)}
+      </div>}
+      {watching && spectatorApi && <SpectatorView id={watching} api={spectatorApi} onClose={() => setWatching(null)} />}
 
       {friends.length ? (
         <div className="friend-list">

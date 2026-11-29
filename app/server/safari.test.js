@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   startSafari, safariSearch, safariAct, endSafari, closeSafari, hasRun, safariPool, safariFinds, safariCatchChance,
-  fleeChance, safariCues, describeRewards, baseCatchFactor, escapeFactor, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_AREAS,
+  fleeChance, safariCues, describeRewards, baseCatchFactor, escapeFactor, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_AREAS, SAFARI_MODES, safariAreas,
 } from "../shared/safari.js";
+import { areaFor } from "../shared/expeditions.js";
 
 const BADGES = ["boulder", "cascade", "thunder", "rainbow"];
 const player = (over = {}) => ({
@@ -23,6 +24,45 @@ const creature = (species, level) => ({ id: `m${++n}`, species, level, shiny: fa
 const rolls = (...vals) => (max) => (vals.length ? vals.shift() % max : 0);
 const NEVER = 99999, ALWAYS = 0;
 const deps = (r = rolls()) => ({ creature, randomInt: r });
+
+test("every regional Safari uses its own tables, records its location, and keeps Safari rules", () => {
+  for (const location of ["safari-zone", "johto-safari-zone", "hoenn-safari-zone", "sinnoh-great-marsh"]) {
+    const p = player({ simulated: true });
+    const run = startSafari(p, { location, now: 123 });
+    const area = safariAreas(location)[0];
+    assert.equal(run.location, location);
+    assert.deepEqual([run.searches, run.balls], [23, 24]);
+    assert.equal(run.area, area.id);
+    const pool = safariPool(area.id, "grass", location);
+    assert.ok(pool.length);
+    safariSearch(p, { area: area.id, mode: "grass" }, deps(rolls(0, 0, 0)));
+    assert.equal(run.encounter.mon.area, location);
+    assert.ok(pool.some(s => s.species === run.encounter.mon.species));
+    const species = run.encounter.mon.species;
+    safariAct(p, "ball", deps(rolls(0, 0, 0, 0, 0)));
+    const caught = p.party.find(c => c.species === species);
+    assert.ok(caught);
+    assert.equal(caught.region, areaFor(location).region);
+    assert.equal(caught.ball, "safariball");
+    assert.equal(run.report.catches.length, 1);
+  }
+});
+test("regional Safari locations enforce their own unlocks and reject unavailable fishing", () => {
+  assert.throws(() => startSafari(player(), { location: "johto-safari-zone" }), /unlock|badge|champion/i);
+  assert.throws(() => startSafari(player(), { location: "invalid" }), /Safari location/);
+  const p = player({ simulated: true });
+  startSafari(p, { location: "hoenn-safari-zone" });
+  assert.throws(() => safariSearch(p, { area: "south", mode: "fishing" }, deps()), /available way/);
+  assert.equal(p.safari.searches, 23);
+  assert.ok(safariPool("southwest", "fishing", "hoenn-safari-zone").length);
+});
+test("regional Safari methods retain every species from their original encounter tables", () => {
+  for (const location of ["johto-safari-zone", "hoenn-safari-zone", "sinnoh-great-marsh"]) {
+    const expected = new Set(areaFor(location).tables.flatMap(table => table.slots.map(slot => slot.species)));
+    const actual = new Set(safariAreas(location).flatMap(area => Object.keys(SAFARI_MODES).flatMap(mode => safariPool(area.id, mode, location).map(slot => slot.species))));
+    assert.deepEqual([...expected].filter(species => !actual.has(species)), [], location);
+  }
+});
 // Search a given area/mode and force the species by picking the matching slot weight position.
 function searchFor(p, species, area = "north", mode = "grass") {
   const pool = safariPool(area, mode);

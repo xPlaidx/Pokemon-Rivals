@@ -29,16 +29,21 @@ test("account friend battles scale both complete teams to level 50 without chang
   };
   const tokens = [];
   for (const name of ["LevelAlice", "LevelBob"]) tokens.push((await call("auth", { name, email: `${name}@example.test`, password: "testing-password-123", register: true })).data.token);
+  const watcher = (await call("auth", { name: "Watcher", email: "watcher@example.test", password: "testing-password-123", register: true })).data.token;
+  const outsider = (await call("auth", { name: "Outsider", email: "outsider@example.test", password: "testing-password-123", register: true })).data.token;
   const db = new DatabaseSync(join(dir, "game.sqlite"));
   for (const [index, name] of ["LevelAlice", "LevelBob"].entries()) {
     const p = JSON.parse(db.prepare("SELECT data FROM users WHERE name=?").get(name).data);
-    p.friends = [index ? "LevelAlice" : "LevelBob"];
+    p.friends = [index ? "LevelAlice" : "LevelBob", "Watcher"];
     p.party = [5, 50, 100].map((level, i) => ({ ...p.party[0], id: `${name}-${i}`, species: ["Bulbasaur", "Charmander", "Squirtle"][i],
       level, xp: 7, growthVersion: 1, moveIds: ["tackle"], nature: "Adamant", friendship: 120,
       ivs: { hp: 17, atk: 23, def: 31, spa: 12, spd: 15, spe: 20 }, evs: { hp: 100, atk: 120, def: 40, spa: 0, spd: 20, spe: 80 } }));
     p.teamIds = p.party.map(c => c.id);
     db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(p), name);
   }
+  const spectator = JSON.parse(db.prepare("SELECT data FROM users WHERE name=?").get("Watcher").data);
+  spectator.friends = ["LevelAlice", "LevelBob"];
+  db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(spectator), "Watcher");
   db.close();
   const before = [];
   for (const token of tokens) before.push((await call("me", undefined, token)).data.party);
@@ -47,6 +52,18 @@ test("account friend battles scale both complete teams to level 50 without chang
   await call("rooms/join", { code: room.data.id }, tokens[1]);
   const accepted = await call(`rooms/${room.data.id}/accept`, { team: before[1].map(c => c.id), level: 5 }, tokens[1]);
   assert.equal(accepted.status, 200); assert.ok(accepted.data.started);
+  const live = await call("friends", undefined, watcher);
+  assert.equal(live.data.liveBattles[0].id, room.data.id);
+  assert.deepEqual((await call("friends", undefined, outsider)).data.liveBattles, []);
+  const view = await call(`spectate/${room.data.id}`, undefined, watcher);
+  assert.equal(view.status, 200);
+  assert.deepEqual(view.data.trainers, ["LevelAlice", "LevelBob"]);
+  assert.equal(view.data.sides.length, 2);
+  assert.ok(view.data.sides.every(side => side[0].maxhp === 100));
+  assert.doesNotMatch(JSON.stringify(view.data), /request|party|moves|ivs|evs|heldItem/);
+  assert.equal((await call(`spectate/${room.data.id}`, undefined, outsider)).status, 404);
+  assert.equal((await call(`spectate/${room.data.id}`, undefined, tokens[0])).status, 404);
+  assert.notEqual((await call(`rooms/${room.data.id}/move`, { choice: "move 1" }, watcher)).status, 200);
   for (const [i, token] of tokens.entries()) {
     const r = (await call("rooms", undefined, token)).data.find(r => r.id === room.data.id);
     assert.equal(r.battle.self.level, 50); assert.equal(r.battle.opponent.level, 50);

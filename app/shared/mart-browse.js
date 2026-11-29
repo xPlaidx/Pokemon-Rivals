@@ -15,7 +15,11 @@ export function martCategoryMatches(id, category) {
 export function sortMartRows(rows, sort, usage = {}, pinTicket = false) {
   const used = id => Number.isSafeInteger(usage?.[id]) && usage[id] > 0 ? usage[id] : 0;
   return [...rows].sort((a,b) => {
-    if (pinTicket && (a.id === 'ticket' || b.id === 'ticket')) return Number(b.id === 'ticket') - Number(a.id === 'ticket');
+    if (pinTicket) {
+      const pinned = id => id === 'ticket' ? 0 : id === 'centervoucher' ? 1 : 2;
+      const order = pinned(a.id) - pinned(b.id);
+      if (order) return order;
+    }
     const rank = sort === 'price-high' ? b.price-a.price : sort === 'price-low' ? a.price-b.price : sort === 'most-used' ? used(b.id)-used(a.id) : 0;
     return rank || a.name.localeCompare(b.name, 'en', {sensitivity:'base',numeric:true});
   });

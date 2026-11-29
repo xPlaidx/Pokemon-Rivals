@@ -6,7 +6,7 @@ import { safariReportRewards } from "./safari-report";
 import { spriteUrl } from "./sprites";
 import { speciesData } from "../shared/game-data.js";
 import {
-  SAFARI_AREAS, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_TRAVEL, WARDEN_RESEARCH_PER_CATCH, hasRun, safariFinds, safariBoosted, safariCues,
+  SAFARI_AREA_ID, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_TRAVEL, WARDEN_RESEARCH_PER_CATCH, hasRun, safariAreas, safariPool, safariFinds, safariBoosted, safariCues,
 } from "../shared/safari.js";
 
 const seenSet = (p) => new Set(p.pokedex?.seen || []);
@@ -44,7 +44,7 @@ function Hud({ run, onLeave, busy }) {
   );
 }
 
-function Entry({ p, busy, onStep }) {
+function Entry({ p, busy, onStep, location }) {
   const noTicket = !p.simulated && (p.tickets || 0) < 1;
   const tip = useTip("safari");
   return (
@@ -67,7 +67,7 @@ function Entry({ p, busy, onStep }) {
         <InfoButton onClick={tip.show} label="How the Safari Zone works" />
       </header>
       <p className="muted safari-entry-copy">
-        One ticket buys a limited run. Search the grass or cast a line, then choose how to approach each Pokémon: no battles, only Safari Balls, bait and rocks.
+        One ticket buys a limited run. Explore the area, then choose how to approach each Pokémon: no battles, only Safari Balls, bait and rocks.
       </p>
       <dl className="safari-entry-stats">
         <div>
@@ -84,11 +84,11 @@ function Entry({ p, busy, onStep }) {
         </div>
       </dl>
       <ul className="safari-entry-points">
-        <li><Icon name="explore" size={18} /> <span><strong>Four areas</strong> to walk: Center, East, North and West, each with its own mix of Pokémon. Moving between areas costs {SAFARI_TRAVEL} extra step.</span></li>
+        <li><Icon name="explore" size={18} /> <span><strong>{safariAreas(location).length} {safariAreas(location).length === 1 ? "area" : "areas"}</strong> to explore, with Pokémon native to this location.{safariAreas(location).length > 1 ? ` Moving between areas costs ${SAFARI_TRAVEL} extra step.` : ""}</span></li>
         <li><Icon name="research" size={18} /> <span><strong>The Warden</strong> pays {WARDEN_RESEARCH_PER_CATCH} research points for every Pokémon you catch.</span></li>
         <li><Icon name="gift" size={18} /> <span><strong>Hidden finds</strong> turn up along the way: balls, stones, research, rare candies, and now and then a rare egg.</span></li>
       </ul>
-      <button type="button" className="btn primary safari-start" disabled={busy || noTicket} onClick={() => onStep("start")}>
+      <button type="button" className="btn primary safari-start" disabled={busy || noTicket} onClick={() => onStep("start", { location })}>
         Start a run · 1 ticket
       </button>
       {noTicket && <p className="small muted">You need an Expedition ticket.</p>}
@@ -97,13 +97,15 @@ function Entry({ p, busy, onStep }) {
 }
 
 function RunHome({ p, run, busy, onStep }) {
-  const [area, setArea] = useState(run.area || "center"),
+  const location = run.location || SAFARI_AREA_ID;
+  const areas = safariAreas(location);
+  const [area, setArea] = useState(run.area || areas[0].id),
     [mode, setMode] = useState(run.mode || "grass");
-  const info = SAFARI_AREAS.find((a) => a.id === area);
-  const finds = safariFinds(area, mode);
+  const info = areas.find((a) => a.id === area);
+  const finds = safariFinds(area, mode, location);
   const seen = seenSet(p),
     caught = new Set(p.pokedex?.caught || []);
-  const boosted = safariBoosted(area, mode);
+  const boosted = safariBoosted(area, mode, location);
   const rareHere = finds.filter((f) => f.rarity === "rare");
   const travel = run.report.searches > 0 && run.area !== area ? SAFARI_TRAVEL : 0,
     cost = 1 + travel;
@@ -111,15 +113,15 @@ function RunHome({ p, run, busy, onStep }) {
     <>
       <Hud run={run} busy={busy} onLeave={() => onStep("leave")} />
       <section className="panel safari-plan">
-        <div className="segmented safari-areas" role="group" aria-label="Safari area">
-          {SAFARI_AREAS.map((a) => (
-            <button key={a.id} type="button" className={area === a.id ? "active" : ""} aria-pressed={area === a.id} onClick={() => setArea(a.id)}>
+        <div className={`segmented safari-areas${areas.length > 4 ? " safari-areas-many" : ""}`} role="group" aria-label="Safari area">
+          {areas.map((a) => (
+            <button key={a.id} type="button" className={area === a.id ? "active" : ""} aria-pressed={area === a.id} onClick={() => { setArea(a.id); if (!safariPool(a.id, mode, location).length) setMode("grass"); }}>
               {a.name}
             </button>
           ))}
         </div>
-        <div className="segmented safari-modes" role="group" aria-label="How to look">
-          {Object.entries(SAFARI_MODES).map(([id, m]) => (
+        <div className={`segmented safari-modes${location !== SAFARI_AREA_ID ? " safari-modes-many" : ""}`} role="group" aria-label="How to look">
+          {Object.entries(SAFARI_MODES).filter(([id]) => (location !== SAFARI_AREA_ID || ["grass", "fishing"].includes(id)) && safariPool(area, id, location).length).map(([id, m]) => (
             <button key={id} type="button" className={mode === id ? "active" : ""} aria-pressed={mode === id} onClick={() => setMode(id)}>
               {m.label}
             </button>
@@ -302,12 +304,18 @@ function Report({ run, busy, onStep }) {
 }
 
 // The Safari Zone page: entry, the run (pick an area, search), an encounter, and the field report.
-export default function SafariZone({ player: p, busy, onStep }) {
+export default function SafariZone({ player: p, busy, onStep, location = SAFARI_AREA_ID, onResume }) {
   const run = p.safari;
+  if (run && (run.location || SAFARI_AREA_ID) !== location) return (
+    <section className="panel safari-entry">
+      <p>Finish your current Safari run before starting another.</p>
+      <button type="button" className="btn primary" onClick={() => onResume(run.location || SAFARI_AREA_ID)}>Return to your Safari run</button>
+    </section>
+  );
   return (
     <div className="safari-zone">
       {!run ? (
-        <Entry p={p} busy={busy} onStep={onStep} />
+        <Entry p={p} busy={busy} onStep={onStep} location={location} />
       ) : run.ended ? (
         <Report run={run} busy={busy} onStep={onStep} />
       ) : run.encounter ? (

@@ -2887,7 +2887,8 @@ function App() {
                     setPage("goals");
                   }}
                   onSafari={() => {
-                    setLastExpeditionArea({ region: "kanto", areaId: "safari-zone" });
+                    const areaId = p.safari?.location || "safari-zone";
+                    setLastExpeditionArea({ region: areaFor(areaId)?.region || "kanto", areaId });
                     setPage("explore");
                   }}
                   onNext={(go) => {
@@ -2981,6 +2982,7 @@ function App() {
                   side={daycareSide}
                   busy={busy}
                   back={pageBack}
+                  onEquip={(id, item) => run(async () => setP(await api("items/equip", { id, item })))}
                   onChoose={(id) =>
                     run(async () => {
                       setP(await api("daycare/deposit", { id, pair: daycarePair, slot: daycareSide }));
@@ -3245,6 +3247,7 @@ function App() {
                           selected={selected}
                           onSelect={setSelected}
                           onOpen={openPokemon}
+                          onFavorite={(id, favorite) => run(async () => setP(await api("pokemon/favorite", { id, favorite })))}
                           onTransfer={transferStorage}
                           onRename={(index, name) =>
                             run(async () =>
@@ -4284,6 +4287,7 @@ function App() {
                       })
                     }
                     data={friendsData}
+                    spectatorApi={api}
                     busy={busy}
                     canChallenge={
                       !rooms.some((r) => (r.host === p.name || r.guest === p.name) && !r.started) &&

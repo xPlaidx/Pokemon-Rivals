@@ -3,6 +3,36 @@ import { setup } from "../server/test-support/hoenn-journey.js";
 import { PROJECTS } from "../shared/items.js";
 import { GUEST_KEY } from "../src/guest.js";
 const nav = (p) => p.getByRole("navigation", { name: "Main navigation" });
+
+test("quick details can favorite a Pokémon without opening its full details", async ({ page }) => {
+  await seed(page);
+  await nav(page).getByRole("button", { name: /^Pokémon/ }).click();
+  await page.getByRole("tab", { name: "Collection", exact: true }).click();
+  await page.locator(".box-grid button").first().click();
+  const card = page.locator(".storage-selection");
+  const favorite = card.getByRole("button", { name: "Add to favorites" });
+  await favorite.click();
+  await expect(card.getByRole("button", { name: "Remove from favorites" })).toHaveAttribute("aria-pressed", "true");
+  await expect(card).toBeVisible();
+  await card.getByRole("button", { name: "Remove from favorites" }).click();
+  await expect(card.getByRole("button", { name: "Add to favorites" })).toBeVisible();
+});
+
+test("Day Care selector can give and remove held items", async ({ page }) => {
+  await seed(page);
+  await nav(page).getByRole("button", { name: /^Pokémon/ }).click();
+  await page.locator(".egg-badge").last().click();
+  await page.getByRole("button", { name: /Day Care/ }).click();
+  await page.getByRole("button", { name: /Add a male/ }).first().click();
+  await page.locator(".daycare-pick-page .box-grid button:not([disabled])").first().click();
+  const selection = page.locator(".daycare-pick-bar");
+  await selection.getByRole("button", { name: "Change item" }).click();
+  await selection.getByLabel("Held item").selectOption("oranberry");
+  await selection.getByRole("button", { name: "Give", exact: true }).click();
+  await expect(selection).toContainText("Oran Berry");
+  await selection.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(selection).toContainText("No held item");
+});
 const settle = (page) =>
   page.evaluate(async () => {
     await document.fonts.ready;
@@ -78,6 +108,8 @@ async function seed(page) {
   await page.goto("/");
   await expect(nav(page)).toBeVisible();
   await expect(page.locator(".opening-animation")).toHaveCount(0);
+  const changed = page.getByRole("button", { name: "Close what's changed" });
+  if (await changed.isVisible()) await changed.click();
   return { errors, calls };
 }
 test("Items tab defaults to Bag, switches to Mart, resets and uses matching glyphs", async ({

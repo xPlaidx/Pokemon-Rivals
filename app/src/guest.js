@@ -641,7 +641,7 @@ export function createGuestClient(
       } else if (path.startsWith("safari/")) {
         // The Safari Zone: a short run with no battles (the same rules as the server).
         const step = path.slice(7);
-        if (step === "start") startSafari(p);
+        if (step === "start") startSafari(p, { location: body.location });
         else if (step === "search") safariSearch(p, { area: body.area, mode: body.mode }, { creature, randomInt });
         else if (step === "act") safariAct(p, body.action, { randomInt });
         else if (step === "leave") {

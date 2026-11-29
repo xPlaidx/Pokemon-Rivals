@@ -35,6 +35,10 @@ test('category and sort persist per trainer and recover safely from malformed se
  for(const key of values.keys())values.set(key,'bad-json');
  assert.deepEqual(readMartPreferences(a,'all',storage),{category:'all',sort:'alphabetical'});
 });
+test('All places the Center Voucher immediately after Expedition Tickets for every sort',()=>{
+ const rows=[{id:'potion',name:'Potion',price:300},{id:'centervoucher',name:'Pokémon Center Voucher',price:100},{id:'ticket',name:'Expedition Ticket',price:500}];
+ for(const [sort] of MART_SORTS) assert.deepEqual(sortMartRows(rows,sort,{},true).slice(0,2).map(x=>x.id),['ticket','centervoucher']);
+});
 test('use history counts successful medicine, candy quantities, balls, held items and TMs, but not purchases, sales or failed uses',()=>{
  const {store}=setup(),p=JSON.parse(store.getItem(GUEST_KEY)).player;
  p.party.forEach(c=>{c.level=50;c.xp=0;});p.items={potion:3,rarecandy:5,charcoal:1,tm01:1};p.balls=2;

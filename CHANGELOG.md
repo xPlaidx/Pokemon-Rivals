@@ -1,3 +1,11 @@
+## Version 1.5.10 (308) · Beta · November 28, 2026
+
+- Johto and Hoenn Safari Zones and Sinnoh’s Great Marsh use the Safari run, with their own regional Pokémon and encounter methods.
+- Watch live battles between two friends in a read-only view, and tap items in the BP shop to read their descriptions.
+- Pokémon Center Vouchers are limited to one a day and appear beside Expedition Tickets in the Poké Mart.
+- Rare Candy is less common in random item finds; catch and expedition rewards are unchanged.
+- Check and change held items in the Day Care picker, and favorite Pokémon from Collection quick details.
+
 ## Version 1.5.9 (307) · Beta · November 28, 2026
 
 - Battle Tower pays ₽375 per win and ₽750 per completed round after the daily Battle Point limit.

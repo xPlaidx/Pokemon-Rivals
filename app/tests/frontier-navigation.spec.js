@@ -40,6 +40,13 @@ test('Frontier overview, BP shop and Tower facility navigation', async ({ page }
   await expect(overview.getByRole('group', { name: /Frontier Symbols/ })).toBeVisible();
   await overview.getByRole('button', { name: 'BP shop' }).click();
   await expect(page.getByRole('dialog', { name: 'Battle Points shop' })).toBeVisible();
+  const shop = page.getByRole('dialog', { name: 'Battle Points shop' });
+  const silver = shop.getByRole('button', { name: /Silver Bottle Cap/ });
+  await silver.click();
+  await expect(silver).toHaveAttribute('aria-expanded', 'true');
+  await expect(shop).toContainText('Hyper trains one chosen stat');
+  await silver.click();
+  await expect(shop.getByText(/Hyper trains one chosen stat/)).toHaveCount(0);
   await page.getByRole('dialog', { name: 'Battle Points shop' }).getByRole('button', { name: 'Close', exact: true }).click();
   await overview.getByRole('button', { name: 'Explore the Frontier' }).click();
   await expect(page.getByRole('heading', { name: 'Battle Frontier', exact: true })).toBeVisible();
