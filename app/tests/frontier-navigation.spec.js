@@ -82,3 +82,70 @@ test('an existing Tower run remains accessible through Frontier', async ({ page 
   await page.getByRole('button', { name: /Battle Tower.*Current streak 2/ }).click();
   await expect(page.locator('.battle-tower-progress')).toBeVisible();
 });
+
+async function swipeBack(page, checkPreview = false) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{x: 8, y: 400}] });
+  for (let i = 1; i <= 7; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{x: 8 + i * 34, y: 400}] });
+    await page.waitForTimeout(20);
+  }
+  if (checkPreview) {
+    const preview = page.locator('.swipe-peek');
+    if (await preview.count()) {
+      await expect(preview).not.toContainText('Ready to make your move?');
+      await expect(preview).not.toContainText('ENTER THE TOWER');
+    }
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+}
+
+for (const exit of ['button', 'swipe']) test(`Tower result ${exit} returns to Frontier without old screens`, async ({ page }) => {
+  await openBattles(page, true);
+  await page.getByRole('button', { name: 'Explore the Frontier' }).click();
+  await page.getByRole('button', { name: /Battle Tower.*Current streak 2/ }).click();
+  await expect(page.locator('.battle-tower-progress')).toBeVisible();
+  // Leave real battle progression intact but make the opposing team quick to defeat.
+  await page.evaluate(() => {
+    const key = 'rivals.simulated.v1', data = JSON.parse(localStorage.getItem(key));
+    for (const mon of data.battle.state.sides[1].pokemon) mon.hp = 1;
+    localStorage.setItem(key, JSON.stringify(data));
+  });
+  const result = page.getByRole('region', {name: 'Battle Tower result'});
+  for (let i = 0; i < 8 && !await result.isVisible(); i++) {
+    const move = page.getByRole('button', {name: /Thunder.*bolt/});
+    await expect.poll(async () => await result.isVisible() || (await move.isVisible() && await move.isEnabled()), { timeout: 15000 }).toBe(true);
+    if (await result.isVisible()) break;
+    await move.click();
+    await page.waitForTimeout(800);
+  }
+  await expect(result).toBeVisible({ timeout: 15000 });
+  if (exit === 'button') await result.getByRole('button', {name:'Rest for now'}).click();
+  else await swipeBack(page);
+  await expect(page.getByRole('heading', {name: 'Battle Frontier', exact:true})).toBeVisible();
+  await expect(page.locator('.frontier-tower-page, .battle-empty')).toHaveCount(0);
+  await swipeBack(page, true);
+  await expect(page.getByRole('heading', {name:'Battles', exact:true})).toBeVisible();
+  await expect(page.locator('.frontier-tower-page, .battle-empty')).toHaveCount(0);
+});
+
+test('BP shop explains five-item purchases and sells competitive berries affordably', async ({ page }) => {
+  await openBattles(page);
+  await page.getByRole('button', { name: 'BP shop' }).click();
+  const shop = page.getByRole('dialog', { name: 'Battle Points shop' });
+  const berries = shop.getByRole('region', {name: 'Berries'});
+  await expect(berries).toContainText('×5 buys five at the listed price each.');
+  const cheri = berries.locator('li').filter({hasText:'Cheri Berry'});
+  const liechi = berries.locator('li').filter({hasText:'Liechi Berry'});
+  await expect(cheri.getByRole('button', {name:'3 BP', exact:true})).toBeVisible();
+  await expect(berries.getByRole('button', {name:'Buy 5 Cheri Berry for 15 BP'})).toBeVisible();
+  await expect(liechi.getByRole('button', {name:'3 BP', exact:true})).toBeVisible();
+  for (const width of [320,393]) {
+    await page.setViewportSize({width,height:800});
+    expect(await berries.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  await berries.getByRole('button', {name:'Buy 5 Liechi Berry for 15 BP'}).click();
+  await expect(liechi).toContainText('You have 5');
+  await expect(shop.getByRole('heading', {name:'7 Battle Points'})).toBeVisible();
+});

@@ -753,7 +753,7 @@ function App() {
     setTimeout(() => (restoreScroll.current = false), 600);
     setPage(fallback, { back: true });
   };
-  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", frontier: "Battle Frontier", "frontier-tower": "Battle Tower", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
+  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", frontier: "Battle Frontier", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
   // "Back to <the page you came from>".
   const backLabel = (fallback) => {
     const from = navStack.current.at(-1);
@@ -1939,6 +1939,13 @@ function App() {
   }
   // `next`: hunt mode's "Next encounter" button, which starts another battle in the same place.
   function finishBattleResult(opts) {
+    if (battleResult?.tower || battle?.tower) {
+      setBattle(null);
+      setBattleResult(null);
+      setGrowth(null);
+      setPage("frontier", { tab: true });
+      return;
+    }
     // A Hunt mode catch: its rewards were shown; go to the next battle without the catch screen.
     if (growth?.hunt) {
       if (opts?.next === true && huntMode) huntAdvanceCatch();
@@ -2456,7 +2463,6 @@ function App() {
     "research-points": () => setPage("home"),
     trade: () => setPage("friends"),
     frontier: () => setPage("friends"),
-    "frontier-tower": () => setPage("frontier"),
     timeline: () => setPage(timelineBack || "home"),
     mart: martReturn ? () => setPage(martReturn) : null,
     research: () => setPage("home"),
@@ -2482,6 +2488,7 @@ function App() {
       }
       if (battleResult) {
         finishBattleResult();
+        if (battleResult.tower || battle?.tower) return;
         if (growth?.capture) return;
       }
       if (growth?.capture) return;
@@ -2712,7 +2719,7 @@ function App() {
         <SwipePage
           as="main"
           gestureKey={page}
-          backKey={navStack.current.at(-1) || settingsBackKey}
+          backKey={page === "frontier" ? "friends" : navStack.current.at(-1) || settingsBackKey}
           confirmBack={page === "battle"}
           back={p ? pageBack : null}
           id="main"
@@ -3760,7 +3767,7 @@ function App() {
                                 trainer={battle?.trainer}
                                 busy={busy}
                                 onNext={() => { setBattleResult(null); nextTower(); }}
-                                onDone={() => { setBattle(null); setBattleResult(null); setGrowth(null); setPage("frontier-tower"); }}
+                                onDone={finishBattleResult}
                               />
                             ) : battleResult.showingRewards ? (
                               <>
@@ -4189,12 +4196,6 @@ function App() {
                 <BattleFrontier overview onOpen={() => setPage("frontier")} player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
               )}
               {page === "frontier" && <FrontierFacilities player={p} busy={busy} onBack={() => goBack("friends")} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} />}
-              {page === "frontier-tower" && (
-                <section className="frontier-tower-page">
-                  <header className="subpage-heading"><BackButton label="Back to Battle Frontier" onClick={() => goBack("frontier")} /><h1 className="page-title"><Icon name="battle" size={26} /> Battle Tower</h1></header>
-                  <BattleFrontier player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
-                </section>
-              )}
               {page === "friends" && p.simulated && (
                 <SimulatedFriends
                   onTrade={() => openTrade(TEST_TRAINER)}
@@ -4806,7 +4807,7 @@ function App() {
                   ? "items"
                   : pg === "pokedex"
                     ? "collection"
-                  : ["trade", "frontier", "frontier-tower"].includes(pg)
+                  : ["trade", "frontier"].includes(pg)
                     ? "friends"
                   : pg === "timeline"
                     ? timelineBack && timelineBack !== "timeline" ? tabOf(timelineBack) : "home"

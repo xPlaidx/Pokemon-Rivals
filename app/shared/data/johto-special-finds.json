@@ -1,0 +1,2060 @@
+{
+  "source": [
+    {
+      "url": "https://github.com/ctrl-cheeb-del/pokeheartgold/blob/6d2947303134256e90144b6aaedc5c3cf6a593d2/src/data/map_headers.h",
+      "sha256": "737c837b717749df464dde7e6989f2c1da98d94ce31072fa2ef7918476ec7b05"
+    },
+    {
+      "url": "https://github.com/ctrl-cheeb-del/pokeheartgold/blob/6d2947303134256e90144b6aaedc5c3cf6a593d2/files/fielddata/encountdata/gs_enc_data.json",
+      "sha256": "ae0895407231448bbf12be33480e534e5ca812d9f172ffd0b0918c29070f4ab1"
+    },
+    {
+      "url": "https://github.com/ctrl-cheeb-del/pokeheartgold/blob/6d2947303134256e90144b6aaedc5c3cf6a593d2/files/arc/headbutt.json",
+      "sha256": "b1eb4b3263e89f89f9e1ebe5fdbf2bc4aa3e27bb7a3145c20903f455cfbbf08d"
+    },
+    {
+      "url": "https://github.com/ctrl-cheeb-del/pokeheartgold/blob/6d2947303134256e90144b6aaedc5c3cf6a593d2/src/swarm.c",
+      "sha256": "f7b7546b1bc41ceb50e61993ae6a31edcc39ed4e2528eb53b4145a28a28764db"
+    }
+  ],
+  "areas": {
+    "johto-route-29": [
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 2,
+        "maxLevel": 3,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 2,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Spinarak",
+        "method": "land",
+        "minLevel": 4,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Ledyba",
+        "method": "land",
+        "minLevel": 4,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Plusle",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Minun",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Shinx",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-30": [
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 2,
+        "maxLevel": 3,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 2,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Whismur",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Linoone",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Buizel",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bidoof",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-31": [
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 3,
+        "maxLevel": 4,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 3,
+        "maxLevel": 6,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Whismur",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Linoone",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Buizel",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bidoof",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-32": [
+      {
+        "species": "Hoothoot",
+        "method": "land",
+        "minLevel": 4,
+        "maxLevel": 7,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 4,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 4,
+        "maxLevel": 7,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Whismur",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Linoone",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Buizel",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bidoof",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-33": [
+      {
+        "species": "Heracross",
+        "method": "land",
+        "minLevel": 3,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Aipom",
+        "method": "land",
+        "minLevel": 3,
+        "maxLevel": 8,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Plusle",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Minun",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Shinx",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-34": [
+      {
+        "species": "Hoothoot",
+        "method": "land",
+        "minLevel": 9,
+        "maxLevel": 12,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 9,
+        "maxLevel": 10,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 9,
+        "maxLevel": 12,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Spinarak",
+        "method": "land",
+        "minLevel": 11,
+        "maxLevel": 12,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Ledyba",
+        "method": "land",
+        "minLevel": 11,
+        "maxLevel": 12,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Whismur",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Linoone",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Buizel",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bidoof",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Staryu",
+        "method": "good-rod",
+        "sources": [
+          "night fishing"
+        ]
+      },
+      {
+        "species": "Staryu",
+        "method": "super-rod",
+        "sources": [
+          "night fishing"
+        ]
+      },
+      {
+        "species": "Ralts",
+        "method": "land",
+        "sources": [
+          "swarm"
+        ]
+      }
+    ],
+    "johto-route-35": [
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 10,
+        "maxLevel": 11,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 10,
+        "maxLevel": 14,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Spinarak",
+        "method": "land",
+        "minLevel": 13,
+        "maxLevel": 14,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Ledyba",
+        "method": "land",
+        "minLevel": 13,
+        "maxLevel": 14,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Whismur",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Linoone",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Buizel",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bidoof",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-36": [
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 4,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 4,
+        "maxLevel": 7,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Spinarak",
+        "method": "land",
+        "minLevel": 6,
+        "maxLevel": 7,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Ledyba",
+        "method": "land",
+        "minLevel": 6,
+        "maxLevel": 7,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Plusle",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Minun",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Shinx",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-37": [
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 12,
+        "maxLevel": 14,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 12,
+        "maxLevel": 17,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Plusle",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Minun",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Shinx",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-38": [
+      {
+        "species": "Hoothoot",
+        "method": "land",
+        "minLevel": 13,
+        "maxLevel": 16,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 13,
+        "maxLevel": 14,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 13,
+        "maxLevel": 25,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Spinarak",
+        "method": "land",
+        "minLevel": 15,
+        "maxLevel": 16,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Ledyba",
+        "method": "land",
+        "minLevel": 15,
+        "maxLevel": 16,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Burmy",
+        "method": "land",
+        "minLevel": 18,
+        "maxLevel": 25,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Plusle",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Minun",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Shinx",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-39": [
+      {
+        "species": "Hoothoot",
+        "method": "land",
+        "minLevel": 14,
+        "maxLevel": 17,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 14,
+        "maxLevel": 15,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 14,
+        "maxLevel": 17,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Spinarak",
+        "method": "land",
+        "minLevel": 16,
+        "maxLevel": 17,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Ledyba",
+        "method": "land",
+        "minLevel": 16,
+        "maxLevel": 17,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Plusle",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Minun",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Shinx",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-42": [
+      {
+        "species": "Heracross",
+        "method": "land",
+        "minLevel": 13,
+        "maxLevel": 14,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Aipom",
+        "method": "land",
+        "minLevel": 13,
+        "maxLevel": 16,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Whismur",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Linoone",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Buizel",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bidoof",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-43": [
+      {
+        "species": "Hoothoot",
+        "method": "land",
+        "minLevel": 15,
+        "maxLevel": 18,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 15,
+        "maxLevel": 16,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 15,
+        "maxLevel": 18,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Whismur",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Linoone",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Buizel",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bidoof",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-44": [
+      {
+        "species": "Spearow",
+        "method": "land",
+        "minLevel": 21,
+        "maxLevel": 24,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Heracross",
+        "method": "land",
+        "minLevel": 21,
+        "maxLevel": 22,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Aipom",
+        "method": "land",
+        "minLevel": 21,
+        "maxLevel": 24,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Whismur",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Linoone",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Buizel",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bidoof",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-45": [
+      {
+        "species": "Spearow",
+        "method": "land",
+        "minLevel": 23,
+        "maxLevel": 27,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Heracross",
+        "method": "land",
+        "minLevel": 23,
+        "maxLevel": 25,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Aipom",
+        "method": "land",
+        "minLevel": 23,
+        "maxLevel": 27,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Whismur",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Linoone",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Buizel",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bidoof",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Swablu",
+        "method": "land",
+        "sources": [
+          "swarm"
+        ]
+      }
+    ],
+    "johto-route-46": [
+      {
+        "species": "Heracross",
+        "method": "land",
+        "minLevel": 2,
+        "maxLevel": 3,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Aipom",
+        "method": "land",
+        "minLevel": 2,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Plusle",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Minun",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Shinx",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-new-bark-town": [
+      {
+        "species": "Hoothoot",
+        "method": "land",
+        "minLevel": 2,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 2,
+        "maxLevel": 3,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 2,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Spinarak",
+        "method": "land",
+        "minLevel": 4,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Ledyba",
+        "method": "land",
+        "minLevel": 4,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      }
+    ],
+    "johto-cherrygrove-city": [
+      {
+        "species": "Hoothoot",
+        "method": "land",
+        "minLevel": 2,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 2,
+        "maxLevel": 3,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 2,
+        "maxLevel": 20,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Spinarak",
+        "method": "land",
+        "minLevel": 4,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Ledyba",
+        "method": "land",
+        "minLevel": 4,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Taillow",
+        "method": "land",
+        "minLevel": 18,
+        "maxLevel": 25,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Staryu",
+        "method": "good-rod",
+        "sources": [
+          "night fishing"
+        ]
+      },
+      {
+        "species": "Staryu",
+        "method": "super-rod",
+        "sources": [
+          "night fishing"
+        ]
+      }
+    ],
+    "johto-violet-city": [
+      {
+        "species": "Hoothoot",
+        "method": "land",
+        "minLevel": 2,
+        "maxLevel": 10,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Whiscash",
+        "method": "good-rod",
+        "sources": [
+          "swarm"
+        ]
+      },
+      {
+        "species": "Whiscash",
+        "method": "super-rod",
+        "sources": [
+          "swarm"
+        ]
+      }
+    ],
+    "johto-azalea-town": [
+      {
+        "species": "Spearow",
+        "method": "land",
+        "minLevel": 3,
+        "maxLevel": 8,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Heracross",
+        "method": "land",
+        "minLevel": 3,
+        "maxLevel": 5,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Aipom",
+        "method": "land",
+        "minLevel": 3,
+        "maxLevel": 8,
+        "sources": [
+          "headbutt"
+        ]
+      }
+    ],
+    "johto-ecruteak-city": [
+      {
+        "species": "Hoothoot",
+        "method": "land",
+        "minLevel": 12,
+        "maxLevel": 17,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 12,
+        "maxLevel": 14,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 12,
+        "maxLevel": 17,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Spinarak",
+        "method": "land",
+        "minLevel": 15,
+        "maxLevel": 17,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Ledyba",
+        "method": "land",
+        "minLevel": 15,
+        "maxLevel": 17,
+        "sources": [
+          "headbutt"
+        ]
+      }
+    ],
+    "johto-lake-of-rage": [
+      {
+        "species": "Hoothoot",
+        "method": "land",
+        "minLevel": 14,
+        "maxLevel": 19,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 14,
+        "maxLevel": 16,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 14,
+        "maxLevel": 19,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Venonat",
+        "method": "land",
+        "minLevel": 17,
+        "maxLevel": 19,
+        "sources": [
+          "headbutt"
+        ]
+      }
+    ],
+    "johto-mt-silver": [
+      {
+        "species": "Heracross",
+        "method": "land",
+        "minLevel": 39,
+        "maxLevel": 43,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Aipom",
+        "method": "land",
+        "minLevel": 39,
+        "maxLevel": 43,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Natu",
+        "method": "land",
+        "minLevel": 39,
+        "maxLevel": 43,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Whismur",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Linoone",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Buizel",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bidoof",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-national-park": [
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 10,
+        "maxLevel": 12,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 10,
+        "maxLevel": 20,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Spinarak",
+        "method": "land",
+        "minLevel": 13,
+        "maxLevel": 15,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Ledyba",
+        "method": "land",
+        "minLevel": 13,
+        "maxLevel": 15,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Cherubi",
+        "method": "land",
+        "minLevel": 18,
+        "maxLevel": 25,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Plusle",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Minun",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Shinx",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-ilex-forest": [
+      {
+        "species": "Hoothoot",
+        "method": "land",
+        "minLevel": 3,
+        "maxLevel": 8,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 6,
+        "maxLevel": 8,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Noctowl",
+        "method": "land",
+        "minLevel": 6,
+        "maxLevel": 8,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Butterfree",
+        "method": "land",
+        "minLevel": 6,
+        "maxLevel": 8,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Beedrill",
+        "method": "land",
+        "minLevel": 6,
+        "maxLevel": 8,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Spoink",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Numel",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Budew",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Carnivine",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-47": [
+      {
+        "species": "Hoothoot",
+        "method": "land",
+        "minLevel": 15,
+        "maxLevel": 18,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 15,
+        "maxLevel": 16,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 15,
+        "maxLevel": 18,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Spinarak",
+        "method": "land",
+        "minLevel": 17,
+        "maxLevel": 18,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Ledyba",
+        "method": "land",
+        "minLevel": 17,
+        "maxLevel": 18,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Metapod",
+        "method": "land",
+        "minLevel": 25,
+        "maxLevel": 28,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Kakuna",
+        "method": "land",
+        "minLevel": 25,
+        "maxLevel": 28,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Butterfree",
+        "method": "land",
+        "minLevel": 25,
+        "maxLevel": 28,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Beedrill",
+        "method": "land",
+        "minLevel": 25,
+        "maxLevel": 28,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Heracross",
+        "method": "land",
+        "minLevel": 25,
+        "maxLevel": 30,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Whismur",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Linoone",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Buizel",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bidoof",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-route-48": [
+      {
+        "species": "Hoothoot",
+        "method": "land",
+        "minLevel": 15,
+        "maxLevel": 18,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Pineco",
+        "method": "land",
+        "minLevel": 15,
+        "maxLevel": 16,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Exeggcute",
+        "method": "land",
+        "minLevel": 15,
+        "maxLevel": 18,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Spinarak",
+        "method": "land",
+        "minLevel": 17,
+        "maxLevel": 18,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Ledyba",
+        "method": "land",
+        "minLevel": 17,
+        "maxLevel": 18,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Plusle",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Minun",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Shinx",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-mt-silver-cave": [
+      {
+        "species": "Heracross",
+        "method": "land",
+        "minLevel": 42,
+        "maxLevel": 48,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Aipom",
+        "method": "land",
+        "minLevel": 42,
+        "maxLevel": 48,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Natu",
+        "method": "land",
+        "minLevel": 42,
+        "maxLevel": 48,
+        "sources": [
+          "headbutt"
+        ]
+      },
+      {
+        "species": "Absol",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Makuhita",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bronzor",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Chingling",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-sprout-tower": [
+      {
+        "species": "Zigzagoon",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Spinda",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Chatot",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Meditite",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-ruins-of-alph": [
+      {
+        "species": "Whismur",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Linoone",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Buizel",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bidoof",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-union-cave": [
+      {
+        "species": "Absol",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Makuhita",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bronzor",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Chingling",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Staryu",
+        "method": "good-rod",
+        "sources": [
+          "night fishing"
+        ]
+      },
+      {
+        "species": "Staryu",
+        "method": "super-rod",
+        "sources": [
+          "night fishing"
+        ]
+      }
+    ],
+    "johto-slowpoke-well": [
+      {
+        "species": "Absol",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Makuhita",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bronzor",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Chingling",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-burned-tower": [
+      {
+        "species": "Zigzagoon",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Spinda",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Chatot",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Meditite",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-bell-tower": [
+      {
+        "species": "Zigzagoon",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Spinda",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Chatot",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Meditite",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-olivine-city": [
+      {
+        "species": "Staryu",
+        "method": "good-rod",
+        "sources": [
+          "night fishing"
+        ]
+      },
+      {
+        "species": "Staryu",
+        "method": "super-rod",
+        "sources": [
+          "night fishing"
+        ]
+      }
+    ],
+    "johto-route-40": [
+      {
+        "species": "Staryu",
+        "method": "good-rod",
+        "sources": [
+          "night fishing"
+        ]
+      },
+      {
+        "species": "Staryu",
+        "method": "super-rod",
+        "sources": [
+          "night fishing"
+        ]
+      }
+    ],
+    "johto-whirl-islands": [
+      {
+        "species": "Absol",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Makuhita",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bronzor",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Chingling",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-cianwood-city": [
+      {
+        "species": "Staryu",
+        "method": "good-rod",
+        "sources": [
+          "night fishing"
+        ]
+      },
+      {
+        "species": "Staryu",
+        "method": "super-rod",
+        "sources": [
+          "night fishing"
+        ]
+      }
+    ],
+    "johto-mt-mortar": [
+      {
+        "species": "Absol",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Makuhita",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bronzor",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Chingling",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-ice-path": [
+      {
+        "species": "Absol",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Makuhita",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bronzor",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Chingling",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-dark-cave": [
+      {
+        "species": "Absol",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Makuhita",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bronzor",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Chingling",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ],
+    "johto-cliff-cave": [
+      {
+        "species": "Absol",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Makuhita",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Bronzor",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      },
+      {
+        "species": "Chingling",
+        "method": "land",
+        "sources": [
+          "radio"
+        ]
+      }
+    ]
+  }
+}

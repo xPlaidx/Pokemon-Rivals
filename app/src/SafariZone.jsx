@@ -1,12 +1,13 @@
 import { InfoButton, TipPopup, useTip } from "./Tips";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Icon, ShinyMark } from "./art";
 import { ItemIcon } from "./item-art";
 import { safariReportRewards } from "./safari-report";
 import { spriteUrl } from "./sprites";
 import { speciesData } from "../shared/game-data.js";
+import { timeOfDayFor } from "../shared/time-of-day.js";
 import {
-  SAFARI_AREA_ID, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_TRAVEL, WARDEN_RESEARCH_PER_CATCH, hasRun, safariAreas, safariPool, safariFinds, safariBoosted, safariCues,
+  SAFARI_AREA_ID, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_TRAVEL, WARDEN_RESEARCH_PER_CATCH, hasRun, safariAreas, safariPool, safariFinds, safariBoosted, safariCues, safariModeBlock,
 } from "../shared/safari.js";
 
 const seenSet = (p) => new Set(p.pokedex?.seen || []);
@@ -55,7 +56,9 @@ function Entry({ p, busy, onStep, location }) {
         points={[
           `One ticket buys a run of ${SAFARI_SEARCHES} steps. Every walk or cast spends one, and some turn up items or nothing.`,
           `Going to a different area costs ${SAFARI_TRAVEL} extra step. Sometimes the grass rustles hard, and a rarer Pokémon is more likely.`,
+          "To fish, first unlock the appropriate rod in this region. Available rods appear in areas where you can use them.",
           `You get ${SAFARI_BALLS} Safari Balls, and no battles. Bait makes a Pokémon less likely to run, but harder to catch unless it is very rare (it can even help with Chansey). Rocks make it easier to catch but much more likely to run on the next turn.`,
+          ...(location === "johto-safari-zone" ? ["Johto's four habitats combine the original Safari areas. Pokémon change with the time of day, and former block encounters are rare finds."] : []),
           "The Warden rewards what you catch.",
         ]}
       />
@@ -84,7 +87,7 @@ function Entry({ p, busy, onStep, location }) {
         </div>
       </dl>
       <ul className="safari-entry-points">
-        <li><Icon name="explore" size={18} /> <span><strong>{safariAreas(location).length} {safariAreas(location).length === 1 ? "area" : "areas"}</strong> to explore, with Pokémon native to this location.{safariAreas(location).length > 1 ? ` Moving between areas costs ${SAFARI_TRAVEL} extra step.` : ""}</span></li>
+        <li><Icon name="explore" size={18} /> <span><strong>{safariAreas(location, p).length} {safariAreas(location, p).length === 1 ? "area" : "areas"}</strong> to explore, with Pokémon native to this location.{safariAreas(location, p).length > 1 ? ` Moving between areas costs ${SAFARI_TRAVEL} extra step.` : ""}</span></li>
         <li><Icon name="research" size={18} /> <span><strong>The Warden</strong> pays {WARDEN_RESEARCH_PER_CATCH} research points for every Pokémon you catch.</span></li>
         <li><Icon name="gift" size={18} /> <span><strong>Hidden finds</strong> turn up along the way: balls, stones, research, rare candies, and now and then a rare egg.</span></li>
       </ul>
@@ -98,16 +101,25 @@ function Entry({ p, busy, onStep, location }) {
 
 function RunHome({ p, run, busy, onStep }) {
   const location = run.location || SAFARI_AREA_ID;
-  const areas = safariAreas(location);
-  const [area, setArea] = useState(run.area || areas[0].id),
-    [mode, setMode] = useState(run.mode || "grass");
+  const areas = safariAreas(location, p);
+  const initialArea = areas.some(a => a.id === run.area) ? run.area : areas[0].id;
+  const [area, setArea] = useState(initialArea),
+    [mode, setMode] = useState(safariPool(initialArea, run.mode || "grass", location).length && !safariModeBlock(p, location, run.mode || "grass") ? run.mode || "grass" : "grass"),
+    [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (location !== "johto-safari-zone") return;
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, [location]);
+  const time = location === "johto-safari-zone" ? timeOfDayFor(p, now) : null;
   const info = areas.find((a) => a.id === area);
-  const finds = safariFinds(area, mode, location);
+  const finds = safariFinds(area, mode, location, time);
   const seen = seenSet(p),
     caught = new Set(p.pokedex?.caught || []);
-  const boosted = safariBoosted(area, mode, location);
+  const boosted = safariBoosted(area, mode, location, time);
   const rareHere = finds.filter((f) => f.rarity === "rare");
-  const travel = run.report.searches > 0 && run.area !== area ? SAFARI_TRAVEL : 0,
+  const runArea = areas.some(a => a.id === run.area) ? run.area : areas[0].id;
+  const travel = run.report.searches > 0 && runArea !== area ? SAFARI_TRAVEL : 0,
     cost = 1 + travel;
   return (
     <>
@@ -121,12 +133,13 @@ function RunHome({ p, run, busy, onStep }) {
           ))}
         </div>
         <div className={`segmented safari-modes${location !== SAFARI_AREA_ID ? " safari-modes-many" : ""}`} role="group" aria-label="How to look">
-          {Object.entries(SAFARI_MODES).filter(([id]) => (location !== SAFARI_AREA_ID || ["grass", "fishing"].includes(id)) && safariPool(area, id, location).length).map(([id, m]) => (
+          {Object.entries(SAFARI_MODES).filter(([id]) => (location !== SAFARI_AREA_ID || ["grass", "oldrod", "goodrod", "fishing"].includes(id)) && !safariModeBlock(p, location, id) && safariPool(area, id, location).length).map(([id, m]) => (
             <button key={id} type="button" className={mode === id ? "active" : ""} aria-pressed={mode === id} onClick={() => setMode(id)}>
               {m.label}
             </button>
           ))}
         </div>
+        {time && <p className="small muted safari-note">Johto encounters change by time of day. It is {time}.</p>}
         <div className="safari-run-controls">
           <p className="safari-log" role="status">{run.log}</p>
           <button type="button" className="btn primary safari-search" disabled={busy || run.searches < cost} onClick={() => onStep("search", { area, mode })}>

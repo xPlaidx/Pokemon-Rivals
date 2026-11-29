@@ -328,9 +328,12 @@ export function PokemonValues({
           <div className="learned-moves">
             {c.referenceData.evolutions.length ? (
               c.referenceData.evolutions.map((e) => (
-                <div key={e.target}>
-                  <strong>{e.target}</strong>
-                  <span>
+                <div className="evolution-requirement" key={e.target}>
+                  <div className="evolution-target">
+                    {evolutionLive(e) && <Sprite species={e.target} shiny={!!c.shiny} size={40} />}
+                    <strong>{e.target}</strong>
+                  </div>
+                  <span className="evolution-condition">
                     {evolutionCondition(e)}
                     {!evolutionLive(e)
                       ? " · Beyond the current roster"

@@ -360,3 +360,19 @@ test("highest Tower floor records attempts and preserves uncertainty in old stre
   assert.deepEqual(towerFloorProgress(p.tower), { floor: 15, minimum: false });
   assert.deepEqual(towerFloorProgress({ best: 0, run: null }), { floor: 0, minimum: false });
 });
+
+test("BP berry purchases charge the reduced unit price for one or five", () => {
+  const berries = ["liechi", "ganlon", "salac", "petaya", "apicot", "lansat", "starf", "enigma"];
+  assert.equal(TOWER_SHOP.cheriberry.bp, 3);
+  for (const berry of berries) assert.equal(TOWER_SHOP[`${berry}berry`].bp, 3);
+  const p = champion({ tower: { bp: 31, symbols: {}, run: null } });
+  buyTowerItem(p, "cheriberry", 5);
+  assert.equal(p.items.cheriberry, 5);
+  assert.equal(p.tower.bp, 16);
+  buyTowerItem(p, "liechiberry", 5);
+  assert.equal(p.items.liechiberry, 5);
+  assert.equal(p.tower.bp, 1);
+  const before = structuredClone(p);
+  assert.throws(() => buyTowerItem(p, "ganlonberry", 1), /Battle Points/);
+  assert.deepEqual(p, before);
+});

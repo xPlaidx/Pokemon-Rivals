@@ -6,7 +6,8 @@ import { WalletPills } from "./PokeMart";
 
 import { itemUsable } from "../shared/region-content.js";
 import { readFavorites, onFavoritesChange, favoriteRank } from "./bag-favorites";
-import { speciesData } from "../shared/game-data.js";
+import { catalog, speciesData } from "../shared/game-data.js";
+import MoveCardContent from "./MoveCardContent";
 import { evolutionFor } from "../shared/pokemon-growth.js";
 import { capForMon } from "../shared/region-progress.js";
 
@@ -190,6 +191,7 @@ export default function ItemsBag({
                   : !!evolutionFor(c, item, p));
   const targetMon = p.party.find((c) => c.id === target);
   const needsForget = teaches(action) && (targetMon?.moves?.length || 0) >= 4;
+  const validForget = needsForget && targetMon.moves.some((move) => move.id === forget);
   // Rare Candies stop at the level cap of the region the Pokémon was acquired in.
   const candyCap = targetMon ? Math.min(100, capForMon(p, targetMon)) : 100,
     candyRoom = targetMon
@@ -290,21 +292,23 @@ export default function ItemsBag({
           })}
         </AppSelect>
       )}
+      {teaches(action) && catalog.moves[ITEMS[action].move] && (
+        <section className="tm-teach-move" aria-label="Move to learn">
+          <strong className="tm-move-heading">Move to learn</strong>
+          <div className="move-card-surface tm-teach-preview"><MoveCardContent move={catalog.moves[ITEMS[action].move]} /></div>
+        </section>
+      )}
       {needsForget && (
-        <AppSelect
-          label="Forget a move"
-          value={forget}
-          onChange={(e) => setForget(e.target.value)}
-        >
-          <option value="" disabled>
-            Choose a move to forget
-          </option>
-          {targetMon.moves.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </AppSelect>
+        <section className="tm-forget-section">
+          <strong className="tm-move-heading" id="tm-forget-label">Choose a move to forget</strong>
+          <div className="learned-moves move-pick tm-forget-list" role="radiogroup" aria-labelledby="tm-forget-label">
+            {targetMon.moves.map((m) => (
+              <button type="button" key={m.id} className="move-option move-card-surface" role="radio" aria-checked={forget === m.id} data-chosen={forget === m.id} data-tone="forget" onClick={() => setForget(forget === m.id ? "" : m.id)}>
+                <MoveCardContent move={m} />
+              </button>
+            ))}
+          </div>
+        </section>
       )}
       {action === "rarecandy" && candyMax > 0 && (
         <div className="item-quantity-row">
@@ -373,7 +377,7 @@ export default function ItemsBag({
             (action === "bottlecap" && (!evStat || (targetMon?.ivs?.[evStat] ?? 31) >= 31)) ||
             (action === "evresetband" && (!evStat || !(targetMon?.evs?.[evStat] > 0))) ||
             (HEAL_ITEMS[action]?.one && !healMove) ||
-            (needsForget && !forget)
+            (needsForget && !validForget)
           }
           onClick={async () => {
             if (blocked) {
@@ -417,7 +421,7 @@ export default function ItemsBag({
     player={p} item={action} busy={busy} blocked={blocked} onBlocked={onBlocked}
     use teamOnly={teamOnly} eligible={c => eligible(c, action)}
     back={() => setAction(null)}
-    onGive={id => { setTarget(id); setQuantity(1); setCapAlert(false); setChoosing(false); window.scrollTo(0, 0); }}
+    onGive={id => { setTarget(id); setForget(""); setQuantity(1); setCapAlert(false); setChoosing(false); window.scrollTo(0, 0); }}
   />;
   if (action) return <div className="modal-backdrop item-confirm-backdrop" onClick={(e) => { if (e.target === e.currentTarget) recipient ? setAction(null) : setChoosing(true); }}>
     <section className="panel modal item-confirm-popup" role="dialog" aria-modal="true" aria-label={`Use ${ITEMS[action].name}`}>

@@ -1,3 +1,13 @@
+## Version 1.5.11 (309) · Beta · November 29, 2026
+
+- Johto’s Safari Zone has four habitats with Pokémon that change by time of day, including rare finds from the original areas.
+- Find missing Johto Headbutt, radio and swarm Pokémon as rare encounters. Hoenn’s Safari expansion opens after its Champion, and Route 119 Feebas use the correct levels.
+- Safari fishing requires the matching rod unlocked in that region.
+- Battle Tower results return to the Frontier without showing old screens on a back swipe.
+- All berries in the BP shop cost 3 Battle Points each, with a clarified five-item purchase option.
+- Pokémon details show normal or shiny evolution sprites, and the Day Care button counts eggs ready to collect.
+- TM and HM teaching shows the move to learn and lets you choose a move to forget from visible move cards.
+
 ## Version 1.5.10 (308) · Beta · November 28, 2026
 
 - Johto and Hoenn Safari Zones and Sinnoh’s Great Marsh use the Safari run, with their own regional Pokémon and encounter methods.

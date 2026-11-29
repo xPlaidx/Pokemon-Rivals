@@ -232,6 +232,7 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
         {[...new Set(Object.values(TOWER_SHOP).map((e) => e.group))].map((group) => (
           <section key={group} className="frontier-shop-group" aria-label={group}>
             <h3>{group}</h3>
+              {group === "Berries" && <p className="muted small frontier-berry-note">×5 buys five at the listed price each.</p>}
             <ul className="frontier-shop-list">
               {Object.entries(TOWER_SHOP).filter(([, e]) => e.group === group).map(([id, e]) => {
                 const afford = (n) => (t.bp || 0) >= e.bp * n;

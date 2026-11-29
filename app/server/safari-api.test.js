@@ -59,6 +59,7 @@ test("the Safari endpoints run a whole run on the server", async (t) => {
   // bad input is refused
   assert.equal((await call("safari/search", { area: "nowhere", mode: "grass" }, token)).status, 400);
   assert.equal((await call("safari/search", { area: "north", mode: "swim" }, token)).status, 400);
+  assert.equal((await call("safari/search", { area: "north", mode: "fishing" }, token)).status, 400, "a locked rod cannot be used through the API");
   assert.equal((await call("safari/act", { action: "ball" }, token)).status, 400, "no Pokémon yet");
 
   let found = await call("safari/search", { area: "north", mode: "grass" }, token);
@@ -91,7 +92,7 @@ test("the Safari endpoints run a whole run on the server", async (t) => {
     db.prepare("UPDATE users SET data=? WHERE name='Ranger'").run(JSON.stringify(data));
     db.close();
   }
-  for (const [location, area] of [["johto-safari-zone", "center"], ["hoenn-safari-zone", "south"], ["sinnoh-great-marsh", "area-1"]]) {
+  for (const [location, area] of [["johto-safari-zone", "grassland"], ["hoenn-safari-zone", "south"], ["sinnoh-great-marsh", "area-1"]]) {
     const regional = await call("safari/start", { location }, token);
     assert.equal(regional.status, 200, location);
     assert.equal(regional.data.player.safari.location, location);

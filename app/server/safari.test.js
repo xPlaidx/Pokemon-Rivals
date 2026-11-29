@@ -5,6 +5,8 @@ import {
   fleeChance, safariCues, describeRewards, baseCatchFactor, escapeFactor, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_AREAS, SAFARI_MODES, safariAreas,
 } from "../shared/safari.js";
 import { areaFor } from "../shared/expeditions.js";
+import { rodQuestFor } from "../shared/area-quests.js";
+import { trainerThreshold } from "../shared/trainer-progress.js";
 
 const BADGES = ["boulder", "cascade", "thunder", "rainbow"];
 const player = (over = {}) => ({
@@ -430,4 +432,37 @@ test("a hidden find can be an egg: the rarest find, 2% of finds", async () => {
   }
   assert.equal(eggs, 20);
   assert.equal(other, 980);
+});
+
+test('Hoenn Safari expansion opens only after the Hoenn Champion, without spending steps on rejection', () => {
+  const p = player({ regionsOpen: ['johto', 'hoenn'], badges: ['stone','knuckle','dynamo','heat','balance','feather','mind','rain'] });
+  startSafari(p, { location: 'hoenn-safari-zone' });
+  assert.deepEqual(safariAreas('hoenn-safari-zone', p).map(a => a.id), ['south','southwest','north','northwest']);
+  const before = structuredClone(p.safari);
+  assert.throws(() => safariSearch(p, { area: 'southeast', mode: 'grass' }, deps()), /not unlocked/i);
+  assert.deepEqual(p.safari, before);
+  p.regionChampions = ['hoenn'];
+  assert.equal(safariAreas('hoenn-safari-zone', p).length, 6);
+  safariSearch(p, { area: 'southeast', mode: 'grass' }, deps());
+  assert.equal(p.safari.area, 'southeast');
+  assert.equal(safariAreas('hoenn-safari-zone', { simulated: true }).length, 6);
+});
+
+test("each Safari fishing method requires its own region's unlocked rod without consuming steps", () => {
+  for (const [location, region] of [["safari-zone", "kanto"], ["johto-safari-zone", "johto"], ["hoenn-safari-zone", "hoenn"], ["sinnoh-great-marsh", "sinnoh"]]) {
+    for (const [mode, method] of [["oldrod", "old-rod"], ["goodrod", "good-rod"], ["fishing", "super-rod"]]) {
+      const area = safariAreas(location).find(a => safariPool(a.id, mode, location).length);
+      if (!area) continue;
+      const p = player({ simulated: true, trainer: { xp: trainerThreshold(100), sources: {}, monLevels: {}, areas: [] }, areaQuests: { claimed: {} } });
+      startSafari(p, { location });
+      p.simulated = false;
+      p.regionChampions = ["hoenn"];
+      const before = structuredClone(p.safari);
+      assert.throws(() => safariSearch(p, { area: area.id, mode }, deps()), /rod/i, `${location} ${mode}`);
+      assert.deepEqual(p.safari, before);
+      p.areaQuests.claimed[rodQuestFor(method, region).id] = true;
+      safariSearch(p, { area: area.id, mode }, deps());
+      assert.equal(p.safari.mode, mode);
+    }
+  }
 });

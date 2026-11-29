@@ -10023,7 +10023,7 @@ html body .stat-growth div { grid-template-columns: minmax(0, 1fr) 5ch 4ch; alig
 
 .daycare-chip { position: relative; margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--well); color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 600; }
 .daycare-chip img { width: 24px; height: 27px; image-rendering: pixelated; object-fit: contain; }
-.daycare-chip-dot { position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg, #121a2b); }
+.daycare-chip-count { top: -4px; right: -4px; bottom: auto; }
 
 .daycare-pick-hint { margin: 0 0 10px; font-size: 0.8rem; }
 .daycare-pick-bar { position: sticky; bottom: 96px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--panel, #1b2740); border: 1px solid var(--line); margin-top: 10px; }
@@ -11617,6 +11617,9 @@ html body .header-tickets .wallet-pills {
 }
 .pokemon-detail-values .detail-move-row { text-align: start; display: grid; gap: 2px; cursor: pointer; }
 .pokemon-detail-values .detail-move-row:focus-visible { outline: 2px solid var(--accent); }
+.pokemon-detail-values .evolution-target { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pokemon-detail-values .evolution-target .sprite { flex: none; }
+.pokemon-detail-values .evolution-condition { flex: 0 1 auto; text-align: right; }
 .pokedex > .dex-pills { margin: 10px 0; }
 .simulated-friend-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 6px; }
 .home-friend-activity { display: grid; gap: 6px; margin-top: 8px; width: 100%; }
@@ -13838,6 +13841,7 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 /* BP shop: items grouped by what they are for, with a x5 button for the cheap ones. */
 .frontier-shop-group { display: grid; gap: 6px; }
 .frontier-shop-group h3 { margin: 6px 0 0; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: left; }
+.frontier-berry-note { margin: 0; text-align: left; }
 .frontier-shop .frontier-buy { display: inline-flex; gap: 6px; }
 .frontier-shop .frontier-buy .btn { min-height: 36px; padding: 0 12px; }
 .frontier-shop { overflow-y: auto; }
@@ -14082,6 +14086,13 @@ html body .oak-lab .lab-project .lab-hide { justify-self: end; align-self: flex-
 .item-confirm-popup .quantity-stepper { margin:0; gap:6px; }
 .item-confirm-popup .quantity-stepper output { font-weight:700; font-variant-numeric:tabular-nums; }
 .item-confirm-popup .inventory-action > p:not(.level-cap-alert) { color:var(--muted); line-height:1.45; }
+.tm-teach-move, .tm-forget-section { display:grid; gap:8px; min-width:0; }
+.tm-move-heading { font-size:.9rem; }
+.tm-teach-preview { display:grid; grid-template-columns:minmax(0, 1fr) auto; grid-template-areas:"name type" "stats stats"; gap:6px 8px; padding:10px 12px; border:1px solid color-mix(in srgb, var(--accent) 60%, transparent); border-radius:14px; background:color-mix(in srgb, var(--accent) 12%, var(--well)); }
+.item-confirm-popup .tm-forget-list { margin:0; }
+html body .item-confirm-popup .tm-forget-list .move-card-copy { display:contents; }
+html body .item-confirm-popup .tm-forget-list > .move-option[data-chosen="true"] { border-color:#ff6b6b; background:color-mix(in srgb, #ff6b6b 20%, var(--well)); }
+.item-confirm-popup .tm-forget-list > .move-option:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
 
 
 .goals-page .field-summary + .field-summary { margin-top:12px; }

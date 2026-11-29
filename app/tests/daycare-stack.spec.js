@@ -31,6 +31,7 @@ test("Day Care shows a three-egg stack and collects it once at phone sizes", asy
   const got = page.getByRole("button", { name: "Got it", exact: true });
   if (await got.isVisible()) await got.click();
   await page.getByRole("button", { name: "Eggs", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Day Care, 3 eggs ready", exact: true }).locator('.daycare-chip-count')).toHaveText('3');
   await page.getByRole("button", { name: "Day Care, 3 eggs ready", exact: true }).click();
   mkdirSync("work/daycare-stack", { recursive: true });
   for (const [width, height] of [[320, 852], [393, 852], [852, 393]]) {
@@ -52,6 +53,8 @@ test("Day Care shows a three-egg stack and collects it once at phone sizes", asy
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("rivals.guest.v1")).player);
   expect((await saved()).eggs.list).toHaveLength(3);
   expect((await saved()).daycare.pairs[0].eggs).toHaveLength(0);
+  await page.getByRole('button', {name:'Back to Eggs'}).click();
+  await expect(page.getByRole('button', {name:'Day Care', exact:true}).locator('.daycare-chip-count')).toHaveCount(0);
   await page.reload();
   expect((await saved()).eggs.list).toHaveLength(3);
   expect((await saved()).daycare.pairs[0].egg).toBeNull();
