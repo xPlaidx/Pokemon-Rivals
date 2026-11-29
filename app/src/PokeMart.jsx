@@ -286,7 +286,7 @@ export default function PokeMart({
             return (
               <li
                 key={it.id}
-                className={`panel inventory-item mart-card${it.id === "ticket" && tab === "all" && buyRows.length > 1 ? " mart-travel" : ""}`}
+                className={`panel inventory-item mart-card${it.id === (buyRows.some((row) => row.id === "centervoucher") ? "centervoucher" : "ticket") && tab === "all" && buyRows.length > 1 ? " mart-travel" : ""}`}
                 data-item-id={it.id}
               >
                 <ItemIcon id={it.id} size={40} />

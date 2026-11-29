@@ -256,7 +256,7 @@ export function EggRules() {
     </ul>
   );
 }
-// The Day Care button for the Eggs page header: the Day Care Lady and, when an egg is waiting, a dot.
+// The Day Care button for the Eggs page header counts eggs waiting to be collected.
 // A small counter in the Eggs header: the steps walked today that count toward hatching (shown when Walk to hatch is on).
 export function StepsChip({ player: p }) {
   if (!stepsAvailable() || !stepsEnabled()) return null;
@@ -281,7 +281,7 @@ export function DayCareButton({ player: p, onOpen }) {
     >
       <img src={`${import.meta.env.BASE_URL}emerald/daycare-lady.png`} alt="" draggable="false" />
       <span>Day Care</span>
-      {ready > 0 && <i className="daycare-chip-dot" aria-hidden="true" />}
+      {ready > 0 && <span className="egg-badge-count daycare-chip-count" aria-hidden="true">{ready}</span>}
     </button>
   );
 }

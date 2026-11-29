@@ -4,17 +4,19 @@ import { recordItemUse } from "./item-usage.js";
 // the party stays out of it, and the Pokémon's mood is read from cues (Eating, Looks ready to bolt).
 // This is kept apart from the regular Shiny Chain on purpose: nothing here breaks or builds a chain, because
 // leaving or losing an encounter is part of managing a Safari budget.
-import { areaFor } from "./expeditions.js";
+import { areaFor, availableTables } from "./expeditions.js";
 import { banWildMoves } from "./battle.js";
 import { stampRegion } from "./caught-region.js";
 import { speciesData } from "./game-data.js";
-import { registerDex, assertAreaUnlocked } from "./trainer-progress.js";
+import { registerDex, assertAreaUnlocked, approachBlock } from "./trainer-progress.js";
+import { rodEarned, rodQuestFor } from "./area-quests.js";
 import { recordResearch } from "./research-quests.js";
 import { awardWildResearch, shinyChance, rollShiny, charmMultiplier, SHINY_CEILING } from "./trainer-actions.js";
 import { spendBudget } from "./active-budget.js";
 import { ensureItems, ITEMS } from "./items.js";
 import { grantRewards } from "./rewards.js";
 import { recordAreaEncounter } from "./area-encounters.js";
+import { timeOfDayFor } from "./time-of-day.js";
 
 // A run is a budget of steps (each walk or cast spends one) and Safari Balls. Not every walk turns up a Pokémon:
 // some find something lying in the grass, some find nothing. Changing area costs one extra step to get there.
@@ -25,7 +27,11 @@ export const SAFARI_BALLS = 24;
 export const SAFARI_BALL_ID = "safariball";
 export const SAFARI_TRAVEL = 1;
 // What a walk can turn up (out of 100): a Pokémon, then a hidden find, then nothing. Water is less generous with finds.
-export const SAFARI_ODDS = { grass: { pokemon: 60, find: 25 }, fishing: { pokemon: 72, find: 8 } };
+export const SAFARI_ODDS = {
+  grass: { pokemon: 60, find: 25 }, fishing: { pokemon: 72, find: 8 },
+  surf: { pokemon: 72, find: 8 }, oldrod: { pokemon: 72, find: 8 }, goodrod: { pokemon: 72, find: 8 },
+  rocksmash: { pokemon: 60, find: 25 },
+};
 // Rustling grass: this share of Pokémon encounters comes from a pool that favours the rare ones.
 export const SAFARI_RUSTLE_PERCENT = 12;
 export const SAFARI_RUSTLE_BOOST = 4;
@@ -37,10 +43,49 @@ export const SAFARI_AREAS = [
   { id: "north", name: "North", map: "MAP_SAFARI_ZONE_NORTH", note: "Where Tauros and Chansey roam." },
   { id: "west", name: "West", map: "MAP_SAFARI_ZONE_WEST", note: "Tauros, Kangaskhan and the Nidos." },
 ];
+export const SAFARI_LOCATIONS = {
+  "safari-zone": SAFARI_AREAS,
+  "johto-safari-zone": [
+    { id: "grassland", name: "Grassland", map: "MAP_JOHTO_SAFARI_GRASSLAND" },
+    { id: "woodland", name: "Woodland", map: "MAP_JOHTO_SAFARI_WOODLAND" },
+    { id: "highlands", name: "Highlands", map: "MAP_JOHTO_SAFARI_HIGHLANDS" },
+    { id: "wetlands", name: "Wetlands", map: "MAP_JOHTO_SAFARI_WETLANDS" },
+  ],
+  "hoenn-safari-zone": ["south", "southwest", "north", "northwest", "southeast", "northeast"].map((id) => ({
+    id, name: id[0].toUpperCase() + id.slice(1), map: `MAP_SAFARI_ZONE_${id.toUpperCase()}`,
+  })),
+  "sinnoh-great-marsh": Array.from({ length: 6 }, (_, i) => ({
+    id: `area-${i + 1}`, name: `Area ${i + 1}`, map: `MAP_SINNOH_GREAT_MARSH_${i + 1}`,
+  })),
+};
+export const isSafariLocation = (id) => Object.hasOwn(SAFARI_LOCATIONS, id);
+export const safariAreas = (location = SAFARI_AREA_ID, player) => {
+  const areas = SAFARI_LOCATIONS[location] || [];
+  if (!player) return areas;
+  const tables = availableTables(areaFor(location), player);
+  return areas.filter(area => tables.some(table => table.map === area.map));
+};
 export const SAFARI_MODES = {
   grass: { label: "Grass", method: "land", verb: "Search the grass" },
-  fishing: { label: "Fishing", method: "super-rod", verb: "Cast a line" },
+  fishing: { label: "Super Rod", method: "super-rod", verb: "Cast the Super Rod" },
+  surf: { label: "Water", method: "surf", verb: "Search the water" },
+  oldrod: { label: "Old Rod", method: "old-rod", verb: "Cast the Old Rod" },
+  goodrod: { label: "Good Rod", method: "good-rod", verb: "Cast the Good Rod" },
+  rocksmash: { label: "Rock Smash", method: "rock-smash", verb: "Search the rocks" },
 };
+// A Safari run uses the same region-specific rod unlocks as expeditions.
+export function safariModeBlock(p, location, mode) {
+  const method = SAFARI_MODES[mode]?.method;
+  if (!method || !["old-rod", "good-rod", "super-rod"].includes(method)) return null;
+  const area = areaFor(location);
+  const block = approachBlock(p, method, area);
+  if (block) return block;
+  if (!rodEarned(p, method, area?.region || "kanto")) {
+    const rod = rodQuestFor(method, area?.region || "kanto");
+    return `You need the ${rod?.name || "fishing rod"} to fish here.`;
+  }
+  return null;
+}
 
 // Things lying in the Safari Zone. The area adds its own stone to the usual finds.
 const AREA_STONE = { center: "leaf_stone", east: "thunder_stone", north: "fire_stone", west: "water_stone" };
@@ -49,7 +94,8 @@ const FIND_TABLE = [
   { weight: 245, reward: { great: 2 } },
   { weight: 245, reward: { balls: 3 } },
   { weight: 196, reward: "research" }, // 50 to 100 points, in steps of 5
-  { weight: 98, reward: { items: { rarecandy: 1 } } },
+  { weight: 49, reward: { items: { rarecandy: 1 } } },
+  { weight: 49, reward: "research" },
   { weight: 98, reward: "stone" },
   { weight: 49, reward: { ultra: 1 } },
   { weight: 49, reward: { items: { maxrevive: 1 } } },
@@ -109,15 +155,15 @@ const nameOf = (species) => speciesData(species)?.name || species;
 const idOf = (species) => speciesData(species)?.id;
 
 // ── What can be found ────────────────────────────────────────────────────────────────────────────────────────
-export function safariPool(areaId, mode) {
-  const area = SAFARI_AREAS.find((a) => a.id === areaId),
+export function safariPool(areaId, mode, location = SAFARI_AREA_ID, time = null) {
+  const area = safariAreas(location).find((a) => a.id === areaId),
     method = SAFARI_MODES[mode]?.method;
   if (!area || !method) throw Error("Choose a Safari area and how to look.");
-  return areaFor(SAFARI_AREA_ID).tables.filter((t) => t.map === area.map && t.method === method).flatMap((t) => t.slots);
+  return areaFor(location).tables.filter((t) => t.map === area.map && t.method === method && (!time || !t.time || t.time === "any" || t.time.split("+").includes(time))).flatMap((t) => t.slots);
 }
 // Each species the area can show, with its share of the encounters, rarest last.
-export function safariFinds(areaId, mode) {
-  const pool = safariPool(areaId, mode),
+export function safariFinds(areaId, mode, location = SAFARI_AREA_ID, time = null) {
+  const pool = safariPool(areaId, mode, location, time),
     total = pool.reduce((n, s) => n + s.weight, 0),
     by = new Map();
   for (const s of pool) by.set(s.species, (by.get(s.species) || 0) + s.weight);
@@ -129,14 +175,16 @@ export function safariFinds(areaId, mode) {
     .sort((a, b) => b.share - a.share);
 }
 // Species that turn up clearly more often in this area than they do across the Safari Zone as a whole.
-export function safariBoosted(areaId, mode) {
-  const shares = SAFARI_AREAS.map((a) => new Map(safariFinds(a.id, mode).map((f) => [f.species, f.share])));
-  const here = shares[SAFARI_AREAS.findIndex((a) => a.id === areaId)] || new Map();
+export function safariBoosted(areaId, mode, location = SAFARI_AREA_ID, time = null) {
+  const areas = safariAreas(location).filter((a) => safariPool(a.id, mode, location, time).length);
+  const shares = areas.map((a) => new Map(safariFinds(a.id, mode, location, time).map((f) => [f.species, f.share])));
+  const here = shares[areas.findIndex((a) => a.id === areaId)] || new Map();
   return new Set([...here].filter(([species, share]) => share >= 1.4 * (shares.reduce((n, m) => n + (m.get(species) || 0), 0) / shares.length)).map(([species]) => species));
 }
-const draw = (areaId, mode, randomInt, rustle = false) => {
-  const pool = safariPool(areaId, mode).map((s) => ({ ...s })),
+const draw = (areaId, mode, randomInt, rustle = false, location = SAFARI_AREA_ID, time = null) => {
+  const pool = safariPool(areaId, mode, location, time).map((s) => ({ ...s })),
     total = pool.reduce((n, s) => n + s.weight, 0);
+  if (!total) throw Error("Choose an available way to look in this area.");
   // Rustling grass favours the rare species: the ones with under 15% of the encounters count extra.
   if (rustle) {
     const by = new Map();
@@ -222,10 +270,11 @@ export function safariCues(species, state) {
 export const safariShinyChance = (p) => Math.min(SHINY_CEILING, shinyChance(0) * charmMultiplier(p));
 
 // ── The run ──────────────────────────────────────────────────────────────────────────────────────────────────
-export function startSafari(p, { now = Date.now() } = {}) {
+export function startSafari(p, { now = Date.now(), location = SAFARI_AREA_ID } = {}) {
   if (p.gymRun?.active) throw Error("Finish or leave your Gym run first.");
   if (hasRun(p)) throw Error("You already have a Safari run in progress.");
-  assertAreaUnlocked(p, SAFARI_AREA_ID);
+  if (!isSafariLocation(location)) throw Error("Choose a Safari location.");
+  assertAreaUnlocked(p, location);
   if (!p.simulated) {
     if ((p.tickets || 0) < 1) throw Error("A Safari run needs one Expedition ticket.");
     p.tickets--;
@@ -234,9 +283,10 @@ export function startSafari(p, { now = Date.now() } = {}) {
   p.safari = {
     id: `${now.toString(36)}`,
     startedAt: now,
+    location,
     searches: SAFARI_SEARCHES,
     balls: SAFARI_BALLS,
-    area: "center",
+    area: safariAreas(location)[0].id,
     mode: "grass",
     encounter: null,
     log: "You entered the Safari Zone.",
@@ -245,11 +295,18 @@ export function startSafari(p, { now = Date.now() } = {}) {
   };
   return p.safari;
 }
-export function safariSearch(p, { area, mode }, { creature, randomInt }) {
+export function safariSearch(p, { area, mode }, { creature, randomInt, now = Date.now() }) {
   const run = must(p);
   if (run.encounter) throw Error("Deal with the Pokémon in front of you first.");
   if (run.searches < 1) throw Error("You are out of steps.");
-  const found = draw(area, mode, randomInt); // also checks the area and mode
+  const location = run.location || SAFARI_AREA_ID;
+  if (!safariAreas(location, p).some(candidate => candidate.id === area))
+    throw Error("This Safari area is not unlocked yet.");
+  const block = safariModeBlock(p, location, mode);
+  if (block) throw Error(block);
+  if (location === "johto-safari-zone" && run.area === "center") run.area = "grassland";
+  const time = location === "johto-safari-zone" ? timeOfDayFor(p, now) : null;
+  const found = draw(area, mode, randomInt, false, location, time); // also checks the area and mode
   // Walking to another area costs extra steps (the very first walk of the run is free to place).
   const travel = run.report.searches > 0 && run.area !== area ? SAFARI_TRAVEL : 0;
   if (travel && run.searches < 1 + travel) throw Error("Not enough steps left to reach that area. Stay where you are for the last one.");
@@ -259,16 +316,16 @@ export function safariSearch(p, { area, mode }, { creature, randomInt }) {
   run.mode = mode;
   const odds = SAFARI_ODDS[mode],
     outcome = randomInt(100);
-  const wayThere = travel ? `You made your way to the ${SAFARI_AREAS.find((a) => a.id === area).name} area. ` : "";
+  const wayThere = travel ? `You made your way to the ${safariAreas(location).find((a) => a.id === area).name} area. ` : "";
   if (outcome >= odds.pokemon) {
     if (outcome < odds.pokemon + odds.find) {
       const reward = pickFind(area, randomInt),
         given = grantRewards(p, reward),
         text = describeRewards(given) || "something, but your bag was full";
       run.report.finds.push(text);
-      run.log = `${wayThere}You spotted something in the ${mode === "fishing" ? "water" : "grass"}: ${text}!`;
+      run.log = `${wayThere}You spotted something in the ${["fishing", "surf", "oldrod", "goodrod"].includes(mode) ? "water" : mode === "rocksmash" ? "rocks" : "grass"}: ${text}!`;
     } else {
-      const lines = NOTHING[mode];
+      const lines = NOTHING[mode === "rocksmash" ? "grass" : mode === "grass" ? "grass" : "fishing"];
       run.log = wayThere + lines[randomInt(lines.length)];
     }
     if (run.searches < 1) endSafari(p, "searches");
@@ -276,25 +333,25 @@ export function safariSearch(p, { area, mode }, { creature, randomInt }) {
   }
   // A Pokémon. In the grass, sometimes it is the rustling kind that favours rare species.
   const rustle = mode === "grass" && randomInt(100) >= 100 - SAFARI_RUSTLE_PERCENT;
-  const pick = rustle ? draw(area, mode, randomInt, true) : found;
+  const pick = rustle ? draw(area, mode, randomInt, true, location, time) : found;
   const mon = banWildMoves(creature(pick.species, pick.level, safariShinyChance(p)));
-  mon.area = SAFARI_AREA_ID;
+  mon.area = location;
   mon.method = SAFARI_MODES[mode].method;
   mon.safari = true;
   // Unfamiliar species are silhouettes until the encounter is over (the same rule as the area sightings).
   const known = !!p.pokedex?.seen?.includes(idOf(pick.species));
   run.encounter = { mon, known, mood: "calm", catchFactor: baseCatchFactor(pick.species), rock: 0, bait: 0, turns: 0, area, mode, rustle };
-  recordAreaEncounter(p, SAFARI_AREA_ID, pick.species, "active");
+  recordAreaEncounter(p, location, pick.species, "active");
   run.log =
     wayThere +
     (rustle ? "The grass is rustling hard! " : "") +
     (known
-      ? mode === "fishing"
+      ? ["fishing", "oldrod", "goodrod"].includes(mode)
         ? `You got a bite! A wild ${nameOf(pick.species)} appeared!`
         : `A wild ${nameOf(pick.species)} appeared!`
-      : mode === "fishing"
+      : ["fishing", "oldrod", "goodrod"].includes(mode)
         ? "You got a bite! Something is on the line."
-        : "Something is moving in the grass!");
+        : mode === "surf" ? "Something is moving in the water." : mode === "rocksmash" ? "Something is moving among the rocks." : "Something is moving in the grass!");
   return run;
 }
 const them = (enc) => (enc.known ? nameOf(enc.mon.species) : "It");
@@ -320,7 +377,7 @@ function resolve(p, how, caught = false) {
 // The Warden pays for what you caught: a little per Pokémon, more for a big haul or a rare one.
 function wardenReward(p, run) {
   const caught = run.report.catches,
-    rare = caught.some((c) => safariFindsAnywhere(c.species) || c.shiny);
+    rare = caught.some((c) => safariFindsAnywhere(c.species, run.location || SAFARI_AREA_ID) || c.shiny);
   const reward = {};
   if (caught.length) reward.research = WARDEN_RESEARCH_PER_CATCH * caught.length;
   if (caught.length >= 2) reward.great = 3;
@@ -333,8 +390,8 @@ function wardenReward(p, run) {
   return { given, text: describeRewards(given) };
 }
 // A species counts as a rare catch if it is rare in any Safari area.
-const safariFindsAnywhere = (species) =>
-  SAFARI_AREAS.some((a) => ["grass", "fishing"].some((m) => safariFinds(a.id, m).some((f) => f.species === species && f.rarity === "rare")));
+const safariFindsAnywhere = (species, location) =>
+  safariAreas(location).some((a) => (location === SAFARI_AREA_ID ? ["grass", "fishing"] : Object.keys(SAFARI_MODES)).some((m) => safariFinds(a.id, m, location).some((f) => f.species === species && f.rarity === "rare")));
 export function endSafari(p, reason = "left") {
   const run = p.safari;
   if (!run || run.ended) return run;
@@ -356,6 +413,7 @@ export function endSafari(p, reason = "left") {
 }
 // Caught: the Pokémon joins the collection. Repeat catches pay like regular ones, and the party gets no EXP.
 function award(p, mon) {
+  const location = p.safari?.location || SAFARI_AREA_ID;
   const id = idOf(mon.species);
   const first = !p.pokedex?.caught?.includes(id) && !p.party.some((c) => c.species === mon.species);
   const research = first ? awardWildResearch(p, "firstCatch") : awardWildResearch(p, "catch", { active: true });
@@ -363,8 +421,8 @@ function award(p, mon) {
   const candy = first || !spendBudget(p, "items") ? 0 : 1;
   p.items.rarecandy = (p.items.rarecandy || 0) + candy;
   registerDex(p, mon.species, true);
-  recordResearch(p, { kind: "catch", species: mon.species, level: mon.level, area: SAFARI_AREA_ID, active: true });
-  stampRegion(p, mon, SAFARI_AREA_ID);
+  recordResearch(p, { kind: "catch", species: mon.species, level: mon.level, area: location, active: true });
+  stampRegion(p, mon, location);
   mon.ball = SAFARI_BALL_ID;
   p.party.push(mon);
   if (p.teamIds && p.teamIds.length < 6) p.teamIds.push(mon.id);

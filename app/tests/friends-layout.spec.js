@@ -1,4 +1,15 @@
 import {test,expect} from '@playwright/test';
+test('friends can watch a live battle without battle controls',async({page})=>{
+ await page.goto('/tests/fixtures/friends-layout.html');
+ await page.getByRole('button',{name:'Watch',exact:true}).click();
+ const view=page.getByRole('dialog',{name:'Watch friend battle'});
+ await expect(view).toContainText('Live · Turn 4');
+ await expect(view).toContainText('Pikachu used Thunderbolt!');
+ await expect(view.getByLabel('Pikachu HP: 75%')).toBeVisible();
+ await expect(view.getByRole('button',{name:/Fight|Switch|Forfeit/})).toHaveCount(0);
+ await view.getByRole('button',{name:'Close spectator view'}).click();
+ await expect(view).toHaveCount(0);
+});
 test('Friends use aligned touch targets at phone sizes and all local actions keep working',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/tests/fixtures/friends-layout.html');await expect(page.locator('.friend-list .friend-row')).toHaveCount(3);

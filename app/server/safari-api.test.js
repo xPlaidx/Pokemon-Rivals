@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { regionBadges } from "../shared/region-progress.js";
 
 test("the Safari endpoints run a whole run on the server", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "rivals-safari-"));
@@ -58,6 +59,7 @@ test("the Safari endpoints run a whole run on the server", async (t) => {
   // bad input is refused
   assert.equal((await call("safari/search", { area: "nowhere", mode: "grass" }, token)).status, 400);
   assert.equal((await call("safari/search", { area: "north", mode: "swim" }, token)).status, 400);
+  assert.equal((await call("safari/search", { area: "north", mode: "fishing" }, token)).status, 400, "a locked rod cannot be used through the API");
   assert.equal((await call("safari/act", { action: "ball" }, token)).status, 400, "no Pokémon yet");
 
   let found = await call("safari/search", { area: "north", mode: "grass" }, token);
@@ -81,4 +83,23 @@ test("the Safari endpoints run a whole run on the server", async (t) => {
   const closed = await call("safari/close", {}, token);
   assert.equal(closed.data.player.safari, null);
   assert.equal((await call("safari/leave", {}, token)).status, 400, "nothing to leave any more");
+  {
+    const db = new DatabaseSync(join(dir, "game.sqlite"));
+    const data = JSON.parse(db.prepare("SELECT data FROM users WHERE name='Ranger'").get().data);
+    data.regionsOpen = ["johto", "hoenn", "sinnoh"];
+    data.badges = ["boulder", "cascade", "thunder", "rainbow", ...["johto", "hoenn", "sinnoh"].flatMap(region => regionBadges(region).map(b => b.id))];
+    data.tickets = 5;
+    db.prepare("UPDATE users SET data=? WHERE name='Ranger'").run(JSON.stringify(data));
+    db.close();
+  }
+  for (const [location, area] of [["johto-safari-zone", "grassland"], ["hoenn-safari-zone", "south"], ["sinnoh-great-marsh", "area-1"]]) {
+    const regional = await call("safari/start", { location }, token);
+    assert.equal(regional.status, 200, location);
+    assert.equal(regional.data.player.safari.location, location);
+    const search = await call("safari/search", { area, mode: "grass" }, token);
+    assert.equal(search.status, 200, location);
+    if (search.data.player.safari.encounter) assert.equal(search.data.player.safari.encounter.mon.area, location);
+    await call("safari/leave", {}, token);
+    await call("safari/close", {}, token);
+  }
 });

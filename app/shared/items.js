@@ -827,7 +827,7 @@ export const PROJECTS = [
     badges: 3,
     requires: "supplies",
     icon: "centervoucher",
-    text: "Pokémon Center Vouchers in the Poké Mart: a Center visit without spending a ticket. Up to 2 a day.",
+    text: "Pokémon Center Vouchers in the Poké Mart: a Center visit without spending a ticket. Up to 1 a day.",
   },
   {
     id: "daycare",
@@ -1322,6 +1322,8 @@ export function discoverItem(p, rand, idle = false, gate = null, idleDenominator
     }
   }
   id ??= "potion";
+  // Half of Rare Candy finds become Potions; the overall find rate is unchanged.
+  if (id === "rarecandy" && rand(2) !== 0) id = "potion";
   // Not region-locked, but anything else from a region that is not open yet is not found: it turns into a Potion.
   if (!itemAvailable(p, id) && id !== "everstone") id = "potion";
   const count = id === "ultra" ? p.ultra : p.items[id] || 0;

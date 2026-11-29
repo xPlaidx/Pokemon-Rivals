@@ -217,6 +217,7 @@ function TowerSetup({ player: p, busy, onClose, onConfirm }) {
 }
 
 function TowerShop({ player: p, busy, onClose, onBuy }) {
+  const [expanded, setExpanded] = useState(null);
   const t = towerOf({ ...p, tower: p.tower });
   const left = bpLeftToday(p);
   return createPortal(
@@ -231,20 +232,24 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
         {[...new Set(Object.values(TOWER_SHOP).map((e) => e.group))].map((group) => (
           <section key={group} className="frontier-shop-group" aria-label={group}>
             <h3>{group}</h3>
+              {group === "Berries" && <p className="muted small frontier-berry-note">×5 buys five at the listed price each.</p>}
             <ul className="frontier-shop-list">
               {Object.entries(TOWER_SHOP).filter(([, e]) => e.group === group).map(([id, e]) => {
                 const afford = (n) => (t.bp || 0) >= e.bp * n;
                 return (
                   <li key={id}>
-                    <ItemIcon id={id} size={32} />
+                    <button type="button" className="frontier-shop-item" aria-expanded={expanded === id} onClick={() => setExpanded(expanded === id ? null : id)}>
+                      <ItemIcon id={id} size={32} />
                     <span>
                       <strong>{ITEMS[id]?.name || id}</strong>
                       <small>{p.items?.[id] ? `You have ${p.items[id]}` : "None yet"}</small>
                     </span>
+                    </button>
                     <span className="frontier-buy">
                       <button type="button" className="btn secondary" disabled={busy || !afford(1)} onClick={() => onBuy(id, 1)}>{e.bp} BP</button>
                       {e.bp <= 5 && <button type="button" className="btn ghost" disabled={busy || !afford(5)} onClick={() => onBuy(id, 5)} aria-label={`Buy 5 ${ITEMS[id]?.name || id} for ${e.bp * 5} BP`}>×5</button>}
                     </span>
+                    {expanded === id && <p className="frontier-shop-description">{ITEMS[id]?.text || "No description available."}</p>}
                   </li>
                 );
               })}

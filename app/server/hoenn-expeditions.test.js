@@ -82,6 +82,14 @@ test("postgame caves and Safari expansion tables require Hoenn Champion", () => 
   assert.ok(availableTables(safari, p).some((t) => /SOUTHEAST/.test(t.map)));
 });
 
+test("Feebas uses Emerald's level 20–25 range with every fishing rod", () => {
+  for (const method of ["old-rod", "good-rod", "super-rod"]) {
+    const feebas = tablesFor("hoenn-route-119", method).flatMap(t => t.slots.filter(s => s.species === "Feebas"));
+    assert.ok(feebas.length);
+    assert.ok(feebas.every(s => s.minLevel === 20 && s.maxLevel === 25));
+  }
+});
+
 test("guest active Hoenn encounters persist and over-cap party members are scaled to the cap", () => {
   const storage = memory(), client = createGuestClient(storage);
   client.start();

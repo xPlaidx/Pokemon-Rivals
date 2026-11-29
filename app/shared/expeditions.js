@@ -2,6 +2,8 @@ import { withAreaProgression } from "./area-progression.js";
 import data from "./data/kanto.json" with { type: "json" };
 import registry from "./data/regions.json" with { type: "json" };
 import johtoAreas from "./data/johto-areas.json" with { type: "json" };
+import johtoSafari from "./data/johto-safari.json" with { type: "json" };
+import johtoSpecialFinds from "./data/johto-special-finds.json" with { type: "json" };
 import hoennAreas from "./data/hoenn-areas.json" with { type: "json" };
 import sinnohAreas from "./data/sinnoh-areas.json" with { type: "json" };
 import { regionOpen } from "./region-content.js";
@@ -39,7 +41,7 @@ const RARE_FINDS = {
   "hoenn-route-117": [{ species: "Azurill", methods: ["land"] }],
   "hoenn-route-114": [{ species: "Zangoose", methods: ["land"] }],
   "hoenn-meteor-falls": [{ species: "Lunatone", methods: ["land"] }, { species: "Beldum", methods: ["land"] }],
-  "hoenn-route-119": [{ species: "Feebas", methods: ["old-rod", "good-rod", "super-rod"] }, { species: "Castform", methods: ["land"] }],
+  "hoenn-route-119": [{ species: "Feebas", methods: ["old-rod", "good-rod", "super-rod"], minLevel: 20, maxLevel: 25 }, { species: "Castform", methods: ["land"] }],
 };
 function withRareFinds(area) {
   const additions = RARE_FINDS[area.id];
@@ -50,7 +52,7 @@ function withRareFinds(area) {
     const total = table.slots.reduce((sum, slot) => sum + slot.weight, 0);
     return { ...table, slots: [
       ...table.slots.map((slot) => ({ ...slot, weight: slot.weight * (50 - matches.length) })),
-      ...matches.map(({ species }) => ({ species, minLevel: Math.min(...table.slots.map((s) => s.minLevel)), maxLevel: Math.max(...table.slots.map((s) => s.maxLevel)), weight: total })),
+      ...matches.map(({ species, minLevel, maxLevel }) => ({ species, minLevel: minLevel ?? Math.min(...table.slots.map((s) => s.minLevel)), maxLevel: maxLevel ?? Math.max(...table.slots.map((s) => s.maxLevel)), weight: total })),
     ] };
   }) };
 }
@@ -58,7 +60,49 @@ function withRareFinds(area) {
 const withSplitRouteAccess = (area) => area.id !== "sinnoh-route-204" ? area : {
   ...area, tables: area.tables.map((t) => t.map === "MAP_SINNOH_ROUTE_204_NORTH" ? { ...t, requiredBadges: ["coal"] } : t),
 };
-const REGIONS = { kanto: kantoAreas, johto: johtoAreas.areas.map(withRareFinds).map(withAreaProgression).sort((a, b) => a.order - b.order), hoenn: hoennAreas.areas.map(withRareFinds).map(withAreaProgression).sort((a, b) => a.order - b.order), sinnoh: sinnohAreas.areas.map(withSplitRouteAccess).map(withAreaProgression).sort((a, b) => a.order - b.order) };
+const withJohtoSafari = (area) => area.id !== "johto-safari-zone" ? area : {
+  ...area,
+  tables: johtoSafari.tables,
+  methods: [...new Set(johtoSafari.tables.map(t => t.method))],
+  defaultMethod: "land",
+  minLevel: Math.min(...johtoSafari.tables.flatMap(t => t.slots.map(s => s.minLevel))),
+  maxLevel: Math.max(...johtoSafari.tables.flatMap(t => t.slots.map(s => s.maxLevel))),
+};
+// Former Headbutt, radio and swarm encounters are rare finds. Towns without
+// land encounters use the nearest route's ordinary grass as their base pool.
+function withJohtoSpecialFinds(area) {
+  const additions = johtoSpecialFinds.areas[area.id];
+  if (!additions?.length) return area;
+  let tables = area.tables;
+  if (additions.some(e => e.method === "land") && !tables.some(t => t.method === "land")) {
+    const route = johtoAreas.areas.filter(a => a.id.startsWith("johto-route-") && a.tables.some(t => t.method === "land"))
+      .sort((a, b) => Math.abs(a.order - area.order) - Math.abs(b.order - area.order))[0];
+    const special = new Set(additions.filter(e => e.method === "land").map(e => e.species));
+    tables = [...tables, ...route.tables.filter(t => t.method === "land").map(t => ({ ...t, map: `MAP_${area.id.toUpperCase().replaceAll("-", "_")}`, slots: t.slots.filter(s => !special.has(s.species)) }))];
+  }
+  tables = tables.map(table => {
+    const matches = additions.filter(e => e.method === table.method && !table.slots.some(s => s.species === e.species));
+    if (!matches.length) return table;
+    const oldTotal = table.slots.reduce((sum, slot) => sum + slot.weight, 0);
+    // Keep previously authored 2% finds at 2% when adding more rare slots.
+    const preserved = (RARE_FINDS[area.id] || []).filter(e => e.methods.includes(table.method) && (!e.time || e.time === table.time))
+      .flatMap(e => {
+        const slots = table.slots.filter(s => s.species === e.species);
+        return slots.length && slots.reduce((sum, s) => sum + s.weight, 0) / oldTotal === 0.02 ? [slots[0]] : [];
+      });
+    const preservedNames = new Set(preserved.map(s => s.species));
+    const base = table.slots.filter(s => !preservedNames.has(s.species));
+    const total = base.reduce((sum, slot) => sum + slot.weight, 0);
+    return { ...table, slots: [
+      ...base.map(slot => ({ ...slot, weight: slot.weight * (50 - matches.length - preserved.length) })),
+      ...preserved.map(slot => ({ ...slot, weight: total })),
+      ...matches.map(e => ({ species: e.species, minLevel: e.minLevel ?? Math.min(...table.slots.map(s => s.minLevel)), maxLevel: e.maxLevel ?? Math.max(...table.slots.map(s => s.maxLevel)), weight: total })),
+    ] };
+  });
+  const slots = tables.flatMap(t => t.slots);
+  return { ...area, tables, methods: [...new Set(tables.map(t => t.method))], defaultMethod: area.defaultMethod || "land", minLevel: Math.min(...slots.map(s => s.minLevel)), maxLevel: Math.max(...slots.map(s => s.maxLevel)) };
+}
+const REGIONS = { kanto: kantoAreas, johto: johtoAreas.areas.map(withJohtoSafari).map(withRareFinds).map(withJohtoSpecialFinds).map(withAreaProgression).sort((a, b) => a.order - b.order), hoenn: hoennAreas.areas.map(withRareFinds).map(withAreaProgression).sort((a, b) => a.order - b.order), sinnoh: sinnohAreas.areas.map(withSplitRouteAccess).map(withAreaProgression).sort((a, b) => a.order - b.order) };
 export const registerRegionAreas = (region, areas) => {
   REGIONS[region] = areas.map(withAreaProgression).sort((a, b) => a.order - b.order);
 };

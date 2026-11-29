@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { trainerPrize, wildPrize, addMoney, loseMoney, MONEY_CAP, payInMoney, pointsToMoney, classValue } from "../shared/money.js";
-import { MART, buyItem, sellItem, martLock, martView, teachTM, canLearnTM, TM_MOVES } from "../shared/mart.js";
+import { MART, buyItem, sellItem, martLock, martView, martRemaining, teachTM, canLearnTM, TM_MOVES } from "../shared/mart.js";
 import { TMS, tmId, TM_LEVELS, HMS, hmId } from "../shared/mart-data.js";
 import { grantBadgeHMs } from "../shared/items.js";
 import { BADGES } from "../shared/trainer-progress.js";
@@ -31,6 +31,16 @@ const player = (over = {}) => {
   ensureItems(p);
   return p;
 };
+
+test("Center Vouchers are limited to one per day, including existing purchase counts", () => {
+  const p = player({ simulated: true, money: 20000, oak: { projects: { center: 2400 }, bonuses: { center: true } } });
+  const today = Date.UTC(2026, 10, 28, 12);
+  assert.equal(martRemaining(p, "centervoucher", today), 1);
+  buyItem(p, "centervoucher", 1, today);
+  assert.equal(martRemaining(p, "centervoucher", today), 0);
+  assert.throws(() => buyItem(p, "centervoucher", 1, today), /limit/);
+  assert.equal(martRemaining(p, "centervoucher", today + 86400000), 1);
+});
 
 test("Emerald's prize formula: 4 x last Pokémon's level x class value", () => {
   assert.equal(classValue("Gym Leader"), 25);
