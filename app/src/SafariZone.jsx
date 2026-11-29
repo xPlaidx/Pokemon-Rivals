@@ -127,13 +127,13 @@ function RunHome({ p, run, busy, onStep }) {
       <section className="panel safari-plan">
         <div className={`segmented safari-areas${areas.length > 4 ? " safari-areas-many" : ""}`} role="group" aria-label="Safari area">
           {areas.map((a) => (
-            <button key={a.id} type="button" className={area === a.id ? "active" : ""} aria-pressed={area === a.id} onClick={() => { setArea(a.id); if (!safariPool(a.id, mode, location).length) setMode("grass"); }}>
+            <button key={a.id} type="button" className={area === a.id ? "active" : ""} aria-pressed={area === a.id} onClick={() => { setArea(a.id); if (!safariPool(a.id, mode, location, time).length) setMode("grass"); }}>
               {a.name}
             </button>
           ))}
         </div>
         <div className={`segmented safari-modes${location !== SAFARI_AREA_ID ? " safari-modes-many" : ""}`} role="group" aria-label="How to look">
-          {Object.entries(SAFARI_MODES).filter(([id]) => (location !== SAFARI_AREA_ID || ["grass", "oldrod", "goodrod", "fishing"].includes(id)) && !safariModeBlock(p, location, id) && safariPool(area, id, location).length).map(([id, m]) => (
+          {Object.entries(SAFARI_MODES).filter(([id]) => (location !== SAFARI_AREA_ID || ["grass", "oldrod", "goodrod", "fishing"].includes(id)) && !safariModeBlock(p, location, id) && safariPool(area, id, location, time).length).map(([id, m]) => (
             <button key={id} type="button" className={mode === id ? "active" : ""} aria-pressed={mode === id} onClick={() => setMode(id)}>
               {m.label}
             </button>
@@ -148,6 +148,7 @@ function RunHome({ p, run, busy, onStep }) {
           </button>
           {travel > 0 && <p className="small muted safari-travel">Going to {info.name} costs {SAFARI_TRAVEL} extra step.{run.searches < cost ? " Not enough steps left: stay in the current area for the last one." : ""}</p>}
         </div>
+        <h3 className="safari-finds-heading">Pokémon here <span>{finds.length}</span></h3>
         <ul className="safari-finds" aria-label="What might be here">
           {finds.map((f) => {
             const id = speciesData(f.species)?.id,

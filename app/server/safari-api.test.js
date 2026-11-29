@@ -88,16 +88,19 @@ test("the Safari endpoints run a whole run on the server", async (t) => {
     const data = JSON.parse(db.prepare("SELECT data FROM users WHERE name='Ranger'").get().data);
     data.regionsOpen = ["johto", "hoenn", "sinnoh"];
     data.badges = ["boulder", "cascade", "thunder", "rainbow", ...["johto", "hoenn", "sinnoh"].flatMap(region => regionBadges(region).map(b => b.id))];
-    data.tickets = 5;
+    data.tickets = 10;
     db.prepare("UPDATE users SET data=? WHERE name='Ranger'").run(JSON.stringify(data));
     db.close();
   }
-  for (const [location, area] of [["johto-safari-zone", "grassland"], ["hoenn-safari-zone", "south"], ["sinnoh-great-marsh", "area-1"]]) {
+  for (const [location, area] of [
+    ...["grassland", "woodland", "highlands", "wetlands"].map(area => ["johto-safari-zone", area]),
+    ["hoenn-safari-zone", "south"], ["sinnoh-great-marsh", "area-1"],
+  ]) {
     const regional = await call("safari/start", { location }, token);
     assert.equal(regional.status, 200, location);
     assert.equal(regional.data.player.safari.location, location);
     const search = await call("safari/search", { area, mode: "grass" }, token);
-    assert.equal(search.status, 200, location);
+    assert.equal(search.status, 200, `${location}: ${area}`);
     if (search.data.player.safari.encounter) assert.equal(search.data.player.safari.encounter.mon.area, location);
     await call("safari/leave", {}, token);
     await call("safari/close", {}, token);

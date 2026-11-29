@@ -10648,7 +10648,7 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 @media (prefers-reduced-motion: reduce) { .game-toast, .game-toast.leaving { animation-duration: 0.01s; } }
 
 /* ───────── Safari Zone ───────── */
-.safari-zone { display: grid; gap: 12px; }
+.safari-zone { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 12px; }
 .safari-hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .safari-stat { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: var(--well); border: 1px solid var(--line); font-size: 0.9rem; }
 .safari-stat b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
@@ -10658,14 +10658,19 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .safari-rules { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
 .safari-rules li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.35; }
 .safari-rules svg { flex: none; margin-top: 1px; color: var(--accent); }
-.safari-plan { display: grid; gap: 10px; }
+.safari-plan { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 10px; }
 .safari-plan .segmented { margin: 0; }
+.safari-areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
+.safari-areas button { min-width: 0; padding-inline: 4px; }
 .safari-areas-many { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .safari-areas-many button { min-width: 0; padding-inline: 4px; }
-.safari-modes-many { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.safari-modes-many button { min-width: 0; padding-inline: 4px; }
+.safari-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
+.safari-modes-many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.safari-modes button { min-width: 0; padding-inline: 4px; }
 .safari-note { margin: 0; font-size: 0.85rem; }
-.safari-finds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+.safari-finds-heading { display:flex; align-items:center; gap:8px; margin:0; font-size:.9rem; }
+.safari-finds-heading span { color:var(--muted); font-variant-numeric:tabular-nums; }
+.safari-finds { list-style: none; min-width:0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(86px, 100%), 1fr)); gap: 8px; }
 .safari-finds li { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; background: var(--well); text-align: center; }
 .safari-finds strong { font-size: 0.78rem; }
 .safari-finds small { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
@@ -10707,7 +10712,7 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 
 .safari-stage { padding: 4px 0 0; }
 .safari-actions .safari-action:last-child { grid-column: 1 / -1; min-height: 48px; }
-.safari-hud { flex-wrap: nowrap; }
+.safari-hud { min-width:0; flex-wrap:wrap; }
 
 .safari-exit { flex: none; white-space: nowrap; font-size: 0.85rem; padding: 0 14px; min-height: 40px; }
 .safari-stat { padding: 6px 10px; }
@@ -13838,10 +13843,9 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 :root .build-reasons li.no svg[aria-hidden="true"], :root[data-tint] .build-reasons li.no svg[aria-hidden="true"] { color: #f2554a !important; stroke-width: 2.4; }
 :root .build-reasons li.tip svg[aria-hidden="true"], :root[data-tint] .build-reasons li.tip svg[aria-hidden="true"] { color: var(--muted) !important; }
 
-/* BP shop: items grouped by what they are for, with a x5 button for the cheap ones. */
+/* BP shop: items grouped by what they are for. */
 .frontier-shop-group { display: grid; gap: 6px; }
 .frontier-shop-group h3 { margin: 6px 0 0; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: left; }
-.frontier-berry-note { margin: 0; text-align: left; }
 .frontier-shop .frontier-buy { display: inline-flex; gap: 6px; }
 .frontier-shop .frontier-buy .btn { min-height: 36px; padding: 0 12px; }
 .frontier-shop { overflow-y: auto; }

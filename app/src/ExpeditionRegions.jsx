@@ -678,7 +678,7 @@ export default function ExpeditionRegions({
       <section className="expedition-area-page">
         {heading(area.name, `Back to ${regionName}`, regionName)}
         {resumeBanner}
-        <ScaledNote player={player} region={area.region || region || "kanto"} />
+        {!isSafariLocation(area.id) && <ScaledNote player={player} region={area.region || region || "kanto"} />}
         {/* During a Safari run the controls come first, so the scenery steps aside. */}
         {!(isSafariLocation(area.id) && player?.safari && (player.safari.location || SAFARI_AREA_ID) === area.id) && (
         <div

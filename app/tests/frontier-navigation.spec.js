@@ -130,22 +130,22 @@ for (const exit of ['button', 'swipe']) test(`Tower result ${exit} returns to Fr
   await expect(page.locator('.frontier-tower-page, .battle-empty')).toHaveCount(0);
 });
 
-test('BP shop explains five-item purchases and sells competitive berries affordably', async ({ page }) => {
+test('BP shop sells berries individually for three points', async ({ page }) => {
   await openBattles(page);
   await page.getByRole('button', { name: 'BP shop' }).click();
   const shop = page.getByRole('dialog', { name: 'Battle Points shop' });
   const berries = shop.getByRole('region', {name: 'Berries'});
-  await expect(berries).toContainText('×5 buys five at the listed price each.');
+  await expect(berries).not.toContainText('×5');
   const cheri = berries.locator('li').filter({hasText:'Cheri Berry'});
   const liechi = berries.locator('li').filter({hasText:'Liechi Berry'});
   await expect(cheri.getByRole('button', {name:'3 BP', exact:true})).toBeVisible();
-  await expect(berries.getByRole('button', {name:'Buy 5 Cheri Berry for 15 BP'})).toBeVisible();
   await expect(liechi.getByRole('button', {name:'3 BP', exact:true})).toBeVisible();
   for (const width of [320,393]) {
     await page.setViewportSize({width,height:800});
     expect(await berries.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
-  await berries.getByRole('button', {name:'Buy 5 Liechi Berry for 15 BP'}).click();
-  await expect(liechi).toContainText('You have 5');
-  await expect(shop.getByRole('heading', {name:'7 Battle Points'})).toBeVisible();
+  const before = Number((await liechi.locator('small').innerText()).match(/\d+/)?.[0] || 0);
+  await liechi.getByRole('button', {name:'3 BP', exact:true}).click();
+  await expect(liechi).toContainText(`You have ${before + 1}`);
+  await expect(shop.getByRole('heading', {name:'19 Battle Points'})).toBeVisible();
 });

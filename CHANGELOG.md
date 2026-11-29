@@ -1,3 +1,8 @@
+## Version 1.6.0 (310) · November 29, 2026
+
+- Safari areas and encounter methods fit on screen, with a count of the Pokémon available in the selected area and time of day.
+- The Battle Frontier shop sells berries one at a time for 3 BP.
+
 ## Version 1.5.11 (309) · Beta · November 29, 2026
 
 - Johto’s Safari Zone has four habitats with Pokémon that change by time of day, including rare finds from the original areas.
