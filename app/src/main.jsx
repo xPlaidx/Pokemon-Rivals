@@ -6,6 +6,7 @@ import BattleItemTargets from "./BattleItemTargets";
 import { nextBattleSerial, FIRST_SERIAL } from "./battle-serial";
 import RetrainPanel from "./RetrainPanel";
 import BattleFrontier, { FrontierFacilities, TowerResult } from "./BattleFrontier";
+import { FrontierResult, facilityOf, facilityName } from "./FactoryHall";
 import SplitPopup from "./SplitPopup";
 import Gen4Popup from "./Gen4Popup";
 import Mechanics from "./Mechanics";
@@ -2158,6 +2159,39 @@ function App() {
       }, api("tower/next", {}));
     });
   }
+  // The Battle Factory and Battle Hall: `start` sets a run up (no battle yet), the others open a battle on the same screen.
+  async function frontierSetup(path, body) {
+    await run(async () => {
+      const d = await api(path, body);
+      setP(d.player);
+    });
+  }
+  async function frontierBattle(path, body) {
+    await run(async () => {
+      await enterBattle((d) => {
+        // A new screen for each battle: the old one would skip this battle's first events as already played.
+        setWildBattleSequence((sequence) => sequence + 1);
+        setBattleIntro(true);
+        setGrowth(null);
+        setBattleResult(null);
+        setP(d.player);
+        setBattle(d.battle);
+        setRoomId(null);
+        setBattleMenu("fight");
+        setPage("battle");
+      }, api(path, body));
+    });
+  }
+  const frontierLeave = (facility) => run(async () => setP(await api(`${facility}/leave`, {})));
+  const frontierActions = {
+    onFactoryStart: () => frontierSetup("factory/start", {}),
+    onFactoryPick: (indexes) => frontierBattle("factory/pick", { indexes }),
+    onFactoryNext: (swap) => frontierBattle("factory/next", { swap }),
+    onFactoryLeave: () => frontierLeave("factory"),
+    onHallStart: (ids) => frontierSetup("hall/start", { ids }),
+    onHallNext: (type) => frontierBattle("hall/next", { type }),
+    onHallLeave: () => frontierLeave("hall"),
+  };
   async function runFromBanner() {
     await run(async () => {
       setP(await api("flee", {}));
@@ -2517,7 +2551,7 @@ function App() {
           friendBattle || battle?.kind === "simulated-friend"
             ? "Forfeit this battle? Your friend will win."
             : battle?.tower
-              ? "Retire from the Battle Tower? Your streak ends here; what you won so far still counts."
+              ? `Retire from the ${facilityName(battle)}? Your streak ends here; what you won so far still counts.`
             : battle?.kind === "trainer"
               ? "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle."
               : "Leave this battle? Your current encounter will end.",
@@ -3681,7 +3715,7 @@ function App() {
                   <SectionHeading
                     title={
                       battle?.tower || activeBattle?.tower
-                        ? "Battle Tower"
+                        ? facilityName(battle || activeBattle)
                         : friendBattle || battle?.kind === "simulated-friend"
                         ? "Friend battle"
                         : battle?.kind === "trainer"
@@ -3701,7 +3735,7 @@ function App() {
                     }
                   >
                     <div className="battle-heading-actions">
-                      {(battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`Battle Tower floor ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}, ${p.tower?.bp || 0} Battle Points`}>Floor {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)} · {p.tower?.bp || 0} BP</span>}
+                      {(battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`${facilityName(battle || activeBattle)} ${facilityOf(battle || activeBattle) === "tower" ? "floor" : "battle"} ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}, ${p.tower?.bp || 0} Battle Points`}>{facilityOf(battle || activeBattle) === "tower" ? "Floor" : "Battle"} {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)} · {p.tower?.bp || 0} BP</span>}
                       {battle?.kind === "wild" && !friendBattle && p.huntTarget && chainCountFor(p) > 0 && <span className="battle-chain-pill" aria-label={`Shiny chain ${chainCountFor(p)}`} title={`${speciesLabel(p.huntTarget)} chain`}><ChainMark /><span>{chainCountFor(p).toLocaleString()}</span></span>}
                       {activeBattle && !activeBattle.ended && !activeBattle.waiting && !battleResult && !growth?.capture && renderBattleShortcuts(true)}
                     {battle?.kind === "wild" && !friendBattle && (
@@ -3781,7 +3815,21 @@ function App() {
                             className="battle-post-turn"
                             aria-label="Battle progression"
                           >
-                            {battleResult.tower ? (
+                            {battleResult.tower && facilityOf(activeBattle) !== "tower" ? (
+                              <FrontierResult
+                                result={activeBattle.tower?.result}
+                                trainer={battle?.trainer}
+                                player={p}
+                                totalBp={p.tower?.bp}
+                                busy={busy}
+                                onNext={(choice) => {
+                                  setBattleResult(null);
+                                  if (facilityOf(activeBattle) === "factory") frontierActions.onFactoryNext(choice);
+                                  else frontierActions.onHallNext(choice);
+                                }}
+                                onDone={finishBattleResult}
+                              />
+                            ) : battleResult.tower ? (
                               <TowerResult
                                 result={activeBattle.tower?.result}
                                 trainer={battle?.trainer}
@@ -4011,7 +4059,7 @@ function App() {
                                                 friendBattle || battle?.kind === "simulated-friend"
                                                   ? "Forfeit this battle? Your friend will win."
                                                   : battle?.tower
-                                                    ? "Retire from the Battle Tower? Your streak ends here; what you won so far still counts."
+                                                    ? `Retire from the ${facilityName(battle)}? Your streak ends here; what you won so far still counts.`
                                                   : battle?.kind === "trainer"
                                                     ? "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle."
                                                   : battle?.kind === "wild"
@@ -4216,7 +4264,7 @@ function App() {
               {page === "friends" && (
                 <BattleFrontier overview onOpen={() => setPage("frontier")} player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
               )}
-              {page === "frontier" && <FrontierFacilities player={p} busy={busy} onBack={() => goBack("friends")} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} />}
+              {page === "frontier" && <FrontierFacilities player={p} busy={busy} onBack={() => goBack("friends")} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} {...frontierActions} />}
               {page === "friends" && p.simulated && (
                 <SimulatedFriends
                   onTrade={() => openTrade(TEST_TRAINER)}

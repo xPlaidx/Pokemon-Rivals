@@ -134,7 +134,8 @@ import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests
 import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs } from "../shared/eggs.js";
 import { day, refresh, gain, catchChance } from "../shared/economy.js";
 import { snapshot, advanceAI, banWildMoves, useBasePP } from "../shared/battle.js";
-import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, settleTowerResult, leaveTower, buyTowerItem, TOWER_ENVIRONMENT, towerBattleView } from "../shared/battle-tower.js";
+import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, leaveTower, buyTowerItem, TOWER_ENVIRONMENT } from "../shared/battle-tower.js";
+import { startFactoryRun, pickFactoryTeam, startHallRun, openFrontierBattle, settleFrontierResult, leaveFrontier, frontierBattleView, factoryOf, hallOf } from "../shared/frontier-facilities.js";
 import { formSpecies } from "../shared/forms.js";
 export const GUEST_KEY = "rivals.guest.v1";
 export const SIMULATED_KEY = "rivals.simulated.v1";
@@ -221,7 +222,7 @@ function view(e) {
         ...snapshot(e.battle),
         kind: e.kind,
         environment: e.environment,
-        ...(e.kind === "tower" ? towerBattleView(e) : {}),
+        ...(e.kind === "tower" ? frontierBattleView(e) : {}),
         ...(e.kind === "trainer" ? { trainer: trainerCard(e.trainerId, e.trainerName) } : {}),
         ...(e.kind === "trainer" && e.result?.moneyLost ? { moneyLost: e.result.moneyLost } : {}),
       }
@@ -358,6 +359,9 @@ export function createGuestClient(
           participants: data.battle.participants || [],
           settled: data.battle.settled,
           battle: Battle.fromJSON(data.battle.state),
+          ...(data.battle.kind === "tower"
+            ? { facility: data.battle.facility, trainer: data.battle.trainer, towerBattle: data.battle.towerBattle, result: data.battle.result }
+            : {}),
           ...(data.battle.kind === "trainer"
             ? {
                 trainerId: data.battle.trainerId,
@@ -735,6 +739,39 @@ export function createGuestClient(
         }
         leaveTower(p);
         result = details(p);
+      } else if (/^(factory|hall)\/(start|pick|next)$/.test(path)) {
+        // The Battle Factory and Battle Hall: same battle screen as the Tower; their runs and rules are in shared/frontier-facilities.js.
+        const [facility, action] = path.split("/");
+        if (p.encounter) throw Error("Finish your current encounter first.");
+        if (entry && !entry.battle.ended && (entry.kind !== "tower" || action === "start")) throw Error("Finish your current battle first.");
+        let arg = {}, opens = true;
+        if (facility === "factory" && action === "start") { startFactoryRun(p, randomInt(0x100000000)); opens = false; }
+        else if (facility === "hall" && action === "start") { startHallRun(p, body?.ids, randomInt(0x100000000)); opens = false; }
+        else if (facility === "factory" && action === "pick") pickFactoryTeam(p, body?.indexes);
+        else if (!(facility === "factory" ? factoryOf(p) : hallOf(p)).run) throw Error("Start a run first.");
+        else if (facility === "factory") arg = { swap: body?.swap && Number.isInteger(body.swap.give) ? { give: body.swap.give, take: body.swap.take } : null };
+        else arg = { type: String(body?.type || "") };
+        if (opens) {
+          const setup = openFrontierBattle(p, facility, { live: !!(entry && entry.kind === "tower" && !entry.battle.ended), arg, toSet });
+          const b = new Battle({ formatid: "gen4customgame" });
+          b.setPlayer("p1", { name: p.name, team: setup.playerTeam });
+          b.setPlayer("p2", { name: setup.opponentName, team: setup.next.team });
+          useBasePP(b);
+          b.rivalsAI = setup.ai;
+          b.rivalsItems = [];
+          b.rivalsItemCount = 0;
+          entry?.battle.destroy();
+          entry = { kind: "tower", facility, battle: b, participants: [], environment: setup.environment, trainer: setup.next.trainer, towerBattle: setup.next.battle, settled: false };
+        }
+        result = { player: details(p), battle: opens ? view(entry) : null };
+      } else if (/^(factory|hall)\/leave$/.test(path)) {
+        const facility = path.split("/")[0];
+        if (entry?.kind === "tower" && entry.facility === facility) {
+          entry.battle.destroy();
+          entry = null;
+        }
+        leaveFrontier(p, facility);
+        result = details(p);
       } else if (path === "tower/buy") {
         buyTowerItem(p, body?.id, Number(body?.quantity) || 1);
         result = details(p);
@@ -804,7 +841,7 @@ export function createGuestClient(
         syncConditionFromBattle(p, entry);
         settleWildResult(p, entry, randomInt);
         settleTrainerResult(p, entry, randomInt);
-        settleTowerResult(p, entry);
+        settleFrontierResult(p, entry);
         result = { player: details(p), battle: view(entry) };
       } else if (path === "catch") {
         if (
@@ -897,7 +934,7 @@ export function createGuestClient(
         };
       } else if (path === "flee") {
         forfeitTrainer(p, entry);
-        if (entry?.kind === "tower") leaveTower(p); // leaving a Tower battle ends the streak
+        if (entry?.kind === "tower") leaveFrontier(p, entry.facility); // leaving a Frontier battle ends the streak
         if (entry?.kind === "simulated-friend" && !entry.battle.ended)
           recordFriendActivity(p, { kind: "battle", friend: entry.battle.p2.name, won: false });
         if (p.encounter) breakChain(p);
@@ -930,6 +967,9 @@ export function createGuestClient(
               environment: entry.environment,
               participants: entry.participants,
               settled: entry.settled,
+              ...(entry.kind === "tower"
+                ? { facility: entry.facility, trainer: entry.trainer, towerBattle: entry.towerBattle, result: entry.result }
+                : {}),
               ...(entry.kind === "trainer"
                 ? {
                     trainerId: entry.trainerId,

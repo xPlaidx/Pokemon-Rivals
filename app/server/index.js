@@ -1,7 +1,8 @@
 import { bump as bumpResearch } from "../shared/research-extra.js";
 import { scaleSet } from "../shared/level-scale.js";
 import { applyMoveSplitTo } from "../shared/move-split.js";
-import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, settleTowerResult, leaveTower, buyTowerItem, TOWER_ENVIRONMENT, towerBattleView } from "../shared/battle-tower.js";
+import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, leaveTower, buyTowerItem, TOWER_ENVIRONMENT } from "../shared/battle-tower.js";
+import { startFactoryRun, pickFactoryTeam, startHallRun, openFrontierBattle, settleFrontierResult, leaveFrontier, frontierBattleView, factoryOf, hallOf } from "../shared/frontier-facilities.js";
 import { battleChoiceError } from "../shared/battle-choice.js";
 import compression from "compression";
 import { constants as zlibConstants } from "node:zlib";
@@ -1302,7 +1303,7 @@ function localView(entry) {
     ...snapshot(entry.battle),
     kind: entry.kind,
     environment: entry.environment,
-    ...(entry.kind === "tower" ? towerBattleView(entry) : {}),
+    ...(entry.kind === "tower" ? frontierBattleView(entry) : {}),
     ...(entry.kind === "trainer" ? { trainer: trainerCard(entry.trainerId, entry.trainerName) } : {}),
     ...(entry.kind === "trainer" && entry.result?.moneyLost ? { moneyLost: entry.result.moneyLost } : {}),
   };
@@ -1703,6 +1704,65 @@ app.post("/api/tower/leave", (req, res) => {
   save(p);
   res.json(player(p));
 });
+// The Battle Factory and Battle Hall: same battle screen as the Tower; their runs and rules are in shared/frontier-facilities.js.
+function openFrontier(p, facility, current, arg) {
+  const setup = openFrontierBattle(p, facility, { live: !!(current && !current.battle.ended), arg, toSet: set });
+  const b = createBattle([p.name, setup.opponentName], [setup.playerTeam, setup.next.team]);
+  useBasePP(b);
+  b.rivalsAI = setup.ai;
+  b.rivalsItems = [];
+  b.rivalsItemCount = 0;
+  current?.battle.destroy();
+  const e = { battle: b, kind: "tower", facility, participants: [], environment: setup.environment, trainer: setup.next.trainer, towerBattle: setup.next.battle, settled: false };
+  battles.set(p.name, e);
+  return e;
+}
+// One route for a Factory or Hall step. `handler` changes the run and returns what the next battle needs; routes that only set a run up open no battle.
+function frontierRoute(facility, action, handler, opensBattle = true) {
+  app.post(`/api/${facility}/${action}`, (req, res) => {
+    const p = req.p;
+    if (towerGuard(p, res)) return;
+    const current = battles.get(p.name);
+    if (current && !current.battle.ended && current.kind !== "tower") return fail(res, 409, "Finish your current battle first.");
+    if (action === "start" && current && !current.battle.ended) return fail(res, 409, "Finish your current battle first.");
+    try {
+      const arg = handler(p, req.body || {}, current);
+      if (!opensBattle) {
+        save(p);
+        return res.json({ player: player(p), battle: null });
+      }
+      const e = openFrontier(p, facility, current?.kind === "tower" ? current : null, arg);
+      save(p);
+      res.json({ player: player(p), battle: localView(e) });
+    } catch (error) {
+      fail(res, 400, error.message);
+    }
+  });
+}
+frontierRoute("factory", "start", (p) => { startFactoryRun(p, randomInt(0x100000000)); }, false);
+frontierRoute("factory", "pick", (p, body) => { pickFactoryTeam(p, body.indexes); return {}; });
+frontierRoute("factory", "next", (p, body) => {
+  if (!factoryOf(p).run) throw Error("Start a run first.");
+  return { swap: body.swap && Number.isInteger(body.swap.give) ? { give: body.swap.give, take: body.swap.take } : null };
+});
+frontierRoute("hall", "start", (p, body) => { startHallRun(p, body.ids, randomInt(0x100000000)); }, false);
+frontierRoute("hall", "next", (p, body) => {
+  if (!hallOf(p).run) throw Error("Start a run first.");
+  return { type: String(body.type || "") };
+});
+for (const facility of ["factory", "hall"]) {
+  app.post(`/api/${facility}/leave`, (req, res) => {
+    const p = req.p;
+    const current = battles.get(p.name);
+    if (current?.kind === "tower" && current.facility === facility) {
+      current.battle.destroy();
+      battles.delete(p.name);
+    }
+    leaveFrontier(p, facility);
+    save(p);
+    res.json(player(p));
+  });
+}
 app.post("/api/tower/buy", (req, res) => {
   const p = req.p;
   try {
@@ -1739,7 +1799,7 @@ app.post("/api/move", (req, res) => {
   syncConditionFromBattle(p, e);
   settleWildResult(p, e, randomInt);
   settleTrainerResult(p, e, randomInt);
-  settleTowerResult(p, e);
+  settleFrontierResult(p, e);
   save(p);
   res.json({ battle: localView(e), player: player(p) });
 });
@@ -1824,7 +1884,7 @@ app.post("/api/catch", (req, res) => {
 app.post("/api/flee", (req, res) => {
   const p = req.p;
   forfeitTrainer(p, battles.get(p.name));
-  if (battles.get(p.name)?.kind === "tower") leaveTower(p); // leaving a Tower battle ends the streak
+  if (battles.get(p.name)?.kind === "tower") leaveFrontier(p, battles.get(p.name).facility); // leaving a Frontier battle ends the streak
   if (p.encounter) breakChain(p);
   p.encounter = null;
   battles.get(p.name)?.battle.destroy();

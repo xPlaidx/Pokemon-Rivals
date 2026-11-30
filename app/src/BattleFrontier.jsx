@@ -5,6 +5,7 @@ import { BackButton } from "./ui";
 import { ItemIcon } from "./item-art";
 import { ITEMS } from "../shared/items.js";
 import IdlePokemonPicker from "./IdlePokemonPicker";
+import { FactoryFacility, HallFacility } from "./FactoryHall";
 import { speciesLabel } from "../shared/game-data.js";
 import {
   towerOf, towerOpen, towerFreeToday, towerFloorProgress, towerEntryProblem, towerNext, towerRound, bpLeftToday, TOWER_SHOP, TOWER_TICKETS, CAPPED_MONEY_PER_WIN, CAPPED_MONEY_PER_ROUND,
@@ -137,7 +138,7 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
 }
 
 // Frontier destinations use the same wide, scenic cards as region selection.
-export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave, busy }) {
+export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave, busy, onFactoryStart, onFactoryPick, onFactoryNext, onFactoryLeave, onHallStart, onHallNext, onHallLeave }) {
   const [picking, setPicking] = useState(false);
   const t = towerOf({ ...p, tower: p.tower });
   const highest = towerFloorProgress(t);
@@ -165,6 +166,8 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
         </span>
       </button>
       {t.run && <button type="button" className="btn secondary frontier-retire" disabled={busy} onClick={onLeave}>Retire from Tower</button>}
+      {onFactoryStart && <FactoryFacility player={p} busy={busy} onStart={onFactoryStart} onPick={onFactoryPick} onNext={onFactoryNext} onLeave={onFactoryLeave} />}
+      {onHallStart && <HallFacility player={p} busy={busy} onStart={onHallStart} onNext={onHallNext} onLeave={onHallLeave} />}
       {picking && <TowerSetup player={p} busy={busy} onClose={() => setPicking(false)} onConfirm={(ids) => { setPicking(false); onStart(ids); }} />}
     </section>
   );
@@ -237,7 +240,7 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
           <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
         <h2>{t.bp || 0} Battle Points</h2>
-        <p className="muted small">Win Battle Tower battles to earn Battle Points: 1 for each win, 4 for finishing a round and 10 for beating the Frontier Brain. You can earn {left} more today. After that, each win pays ₽{CAPPED_MONEY_PER_WIN} instead, plus ₽{CAPPED_MONEY_PER_ROUND.toLocaleString()} every 7th win.</p>
+        <p className="muted small">Earn Battle Points in the Battle Frontier. The Tower pays 1 for each win, 4 for finishing a round and 10 for beating the Frontier Brain; the Factory and the Hall pay when you finish a round (20 for their Brains). You can earn {left} more today. After that, Tower wins pay ₽{CAPPED_MONEY_PER_WIN} each, plus ₽{CAPPED_MONEY_PER_ROUND.toLocaleString()} every 7th win, and Factory and Hall rounds pay Pokédollars too.</p>
         {[...new Set(Object.values(TOWER_SHOP).map((e) => e.group))].map((group) => {
           const open = !collapsed.includes(group);
           return (
