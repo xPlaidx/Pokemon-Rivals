@@ -35,12 +35,12 @@ function seeded(text) {
 }
 const pick = (rand, list) => list[Math.floor(rand() * list.length)];
 const idOf = (name) => speciesData(name)?.id;
-const speciesIn = (area) => [
-  ...new Set(tablesFor(area.id).flatMap((t) => t.slots.map((s) => s.species))),
+const speciesIn = (area, p) => [
+  ...new Set(tablesFor(area.id, undefined, undefined, p).flatMap((t) => t.slots.map((s) => s.species))),
 ];
 // Species that are uncommon at a location (10% or less of a table's encounters).
-export function uncommonAt(areaId, species) {
-  return tablesFor(areaId).some((t) => {
+export function uncommonAt(areaId, species, p) {
+  return tablesFor(areaId, undefined, undefined, p).some((t) => {
     const total = t.slots.reduce((n, s) => n + s.weight, 0) || 1;
     const share = t.slots.filter((s) => s.species === species).reduce((n, s) => n + s.weight, 0) / total;
     return share > 0 && share <= 0.1;
@@ -58,7 +58,7 @@ const MAKERS = {
   sighting(p, rand) {
     const s = seen(p);
     const options = unlocked(p)
-      .map((a) => ({ a, unseen: speciesIn(a).filter((n) => !s.has(idOf(n))) }))
+      .map((a) => ({ a, unseen: speciesIn(a, p).filter((n) => !s.has(idOf(n))) }))
       .filter((o) => o.unseen.length);
     if (!options.length) return null;
     const { a, unseen } = pick(rand, options);
@@ -87,7 +87,7 @@ const MAKERS = {
   },
   typeloc(p, rand) {
     const options = unlocked(p).flatMap((a) => {
-      const types = new Set(speciesIn(a).flatMap((n) => speciesData(n)?.types || []));
+      const types = new Set(speciesIn(a, p).flatMap((n) => speciesData(n)?.types || []));
       return [...types].map((type) => ({ a, type }));
     });
     if (!options.length) return null;
@@ -108,7 +108,7 @@ const MAKERS = {
     const cap = levelCap(p);
     const options = unlocked(p).flatMap((a) =>
       unlockedMethods(a, p).flatMap((m) =>
-        tablesFor(a.id, m).flatMap((t) =>
+        tablesFor(a.id, m, undefined, p).flatMap((t) =>
           t.slots.flatMap((s) =>
             (speciesData(s.species)?.types || []).map((type) => ({ type, max: s.maxLevel })),
           ),
@@ -129,7 +129,7 @@ const MAKERS = {
     };
   },
   rarity(p, rand) {
-    const options = unlocked(p).filter((a) => speciesIn(a).some((n) => uncommonAt(a.id, n)));
+    const options = unlocked(p).filter((a) => speciesIn(a, p).some((n) => uncommonAt(a.id, n, p)));
     if (!options.length) return null;
     const a = pick(rand, options);
     return {
@@ -300,7 +300,7 @@ export function oakEvent(p, event, now = Date.now()) {
     types = speciesData(event.species)?.types || [];
   if (event.kind === "catch") {
     bump(p, (r) => r.type === "typeloc" && r.area === areaId && types.includes(r.ptype), now);
-    bump(p, (r) => r.type === "rarity" && r.area === areaId && uncommonAt(areaId, event.species), now);
+    bump(p, (r) => r.type === "rarity" && r.area === areaId && uncommonAt(areaId, event.species, p), now);
   } else if (event.kind === "defeat")
     bump(p, (r) => r.type === "level" && event.level >= r.minLevel && types.includes(r.ptype), now);
 }

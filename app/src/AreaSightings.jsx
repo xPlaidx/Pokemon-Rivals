@@ -1,5 +1,5 @@
 import { legendaryQuestsFor } from "../shared/research-quests.js";
-import { availableTables } from "../shared/expeditions.js";
+import { availableTables, lockedSpeciesAt } from "../shared/expeditions.js";
 import React from "react";
 import { areaEncounterCounts } from "../shared/area-encounters.js";
 import { catalog, speciesData, speciesLabel } from "../shared/game-data.js";
@@ -24,6 +24,9 @@ export default function AreaSightings({ player: p, area, onSelect, onHunt, metho
     ),
     ...Object.keys(counts),
   ]);
+  // Post-game Pokémon of this place stay listed with a lock until the region's Champion is beaten.
+  const lockedIds = new Set(lockedSpeciesAt(area, p).map((n) => speciesData(n)?.id).filter((id) => id && !ids.has(id)));
+  lockedIds.forEach((id) => ids.add(id));
   const entries = [...ids]
     .map((id) => catalog.pokemon[id])
     .filter(Boolean)
@@ -49,6 +52,18 @@ export default function AreaSightings({ player: p, area, onSelect, onHunt, metho
             // Caught is enough: the one you caught may have evolved, been traded or released since.
             mine = hm ? owned(s.id) || (caught.has(s.id) ? { species: s.name } : null) : null,
             hunting = !!mine && speciesData(p.huntTarget || "")?.id === s.id;
+          if (lockedIds.has(s.id))
+            return (
+              <div className="area-sighting-row" key={s.id}>
+                <div className="panel area-sighting undiscovered post-game-locked" role="group" aria-label={`${s.name}, locked until you become Champion`}>
+                  <img className="pokemon-silhouette" src={spriteUrl(s.name, { style })} alt="" width="56" height="56" />
+                  <span>
+                    <strong>{speciesLabel(s.name)} <Icon name="lock" size={16} /></strong>
+                    <small>Post-game · Become Champion</small>
+                  </span>
+                </div>
+              </div>
+            );
           return (
             <div className="area-sighting-row" key={s.id}>
             <button

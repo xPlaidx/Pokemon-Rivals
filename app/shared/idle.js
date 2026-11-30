@@ -195,7 +195,7 @@ export function startIdle(
   if (chosen.length > IDLE_PARTY_MAX) throw Error(`An Expedition Party has at most ${IDLE_PARTY_MAX} Pokémon.`);
   if (picked && inParty.length > 1 && inParty.every((c) => chosen.some((x) => x.id === c.id))) throw Error("Keep at least one Pokémon home to play with.");
   const team = chosen.map(copy);
-  const bonus = idleBonus(team, body.region, body.method || area.defaultMethod);
+  const bonus = idleBonus(team, body.region, body.method || area.defaultMethod, p);
   if (p.gymRun?.active) throw Error("Finish or leave your Gym run before starting an idle expedition.");
   if (p.leagueRun?.active)
     throw Error("Finish or end your League run before starting an idle expedition.");
@@ -383,7 +383,7 @@ export function settleIdle(
   let balls = s.balls,
     great = s.great,
     ultra = s.ultra || 0;
-  const hasEncounterTable = tablesFor(s.region, s.method).length > 0;
+  const hasEncounterTable = tablesFor(s.region, s.method, undefined, p).length > 0;
   if (!hasEncounterTable) summary.reason = "Location changed";
   const snorlaxAt = snorlaxEncounter(draft, s, count);
   for (let index = 0; hasEncounterTable && index < count; index++) {
@@ -398,7 +398,7 @@ export function settleIdle(
     // Scouts (Psychic and Flying) sometimes spot something rarer: take the rarer of two sightings.
     if (bonus.rare > 0 && rand(100) < Math.round(bonus.rare * 100)) {
       const other = encounterFor(s.region, rand, { method: s.method, time, player: p });
-      if (rarityShare(s.region, s.method, other.species) < rarityShare(s.region, s.method, found.species)) found = other;
+      if (rarityShare(s.region, s.method, other.species, p) < rarityShare(s.region, s.method, found.species, p)) found = other;
     }
     // A wandering Snorlax, until the trainer has one registered.
     if (index === snorlaxAt && !draft.pokedex?.caught?.includes(speciesData("Snorlax")?.id)) found = { ...found, species: "Snorlax", level: SNORLAX_LEVEL };

@@ -6,7 +6,7 @@ import johtoSafari from "./data/johto-safari.json" with { type: "json" };
 import johtoSpecialFinds from "./data/johto-special-finds.json" with { type: "json" };
 import hoennAreas from "./data/hoenn-areas.json" with { type: "json" };
 import sinnohAreas from "./data/sinnoh-areas.json" with { type: "json" };
-import { regionOpen } from "./region-content.js";
+import { regionOpen, regionChampion } from "./region-content.js";
 // Region cards remain locked until the player unlocks them; simulation can preview loaded regions.
 export const expeditionRegions = registry.regions;
 // Kanto's tables come from FireRed and LeafGreen. FireRed is the base: its slots keep their exact weights and levels.
@@ -126,10 +126,18 @@ export function areaFor(id) {
 }
 // Johto's tables say when they apply (morning, day, night, or a mix such as "morning+day"); Kanto's say nothing.
 const matchesTime = (table, time) => !time || !table.time || table.time === "any" || table.time.split("+").includes(time);
+// A table marked `requiresChampion` is post-game for its own region: it opens once that region's Champion is beaten
+// (regionChampion reads both the regionChampions list and the older per-region Champion battle record, so saves
+// made before the list existed keep working). Pokémon already caught are never taken back.
 export const availableTables = (area, p) => (area?.tables || []).filter((t) =>
-  (!t.requiresChampion || p?.simulated || p?.regionChampions?.includes(area.region)) &&
+  (!t.requiresChampion || p?.simulated || regionChampion(p, area.region || "kanto")) &&
   (!t.requiredBadges?.length || p?.simulated || t.requiredBadges.every((id) => p?.badges?.includes(id)))
 );
+// Species this area offers only through post-game tables the player has not opened yet (never ones also found now).
+export function lockedSpeciesAt(area, p) {
+  const open = new Set(speciesAt(area, p));
+  return [...new Set((area?.tables || []).flatMap((t) => t.slots.map((s) => s.species)))].filter((s) => !open.has(s));
+}
 // Discovery, search and draws share the same postgame table restrictions.
 export const speciesAt = (area, p) => [...new Set(availableTables(area, p).flatMap(t => t.slots.map(s => s.species)))];
 export function tablesFor(id, method, time, player) {

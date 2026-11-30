@@ -105,7 +105,7 @@ export default function IdleExpeditions({
     typeof startRegion === "object" ? startRegion?.region : startRegion;
   const location = (id) => `Kanto: ${areaFor(id)?.name || id}`;
   const goers = sent.map((id) => p.party.find((c) => c.id === id)).filter(Boolean);
-  const bonus = idleBonus(goers, plannedId, startRegion?.method);
+  const bonus = idleBonus(goers, plannedId, startRegion?.method, p);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
