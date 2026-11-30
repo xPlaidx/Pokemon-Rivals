@@ -15,7 +15,7 @@ QUESTS = [("Uxie", "lake-acuity", 50, 7, False, False, "The Being of Knowledge")
           ("Heatran", "stark-mountain", 50, 8, True, False, "Heart of the Volcano"),
           ("Regigigas", "snowpoint-temple", 50, 8, True, False, "The Sleeping Colossus"),
           ("Cresselia", "canalave-city", 50, 8, True, False, "A Lunar Feather"),
-          ("Darkrai", "canalave-city", 40, 8, True, True, "The Sailor’s Nightmare"),
+          ("Darkrai", "canalave-city", 50, 8, True, True, "The Sailor’s Nightmare"),
           ("Manaphy", "route-230", 30, 8, True, True, "The Prince of the Sea"),
           ("Phione", "route-230", 30, 8, True, True, "Drifting Home"),
           ("Shaymin", "route-224", 30, 8, True, True, "The Seabreak Path"),
