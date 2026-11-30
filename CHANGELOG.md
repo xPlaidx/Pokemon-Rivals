@@ -1,3 +1,17 @@
+## Version 1.6.5 (315) · Beta · November 30, 2026
+
+- The Battle Frontier adds Platinum’s Battle Factory (rent three Pokémon and swap after each win) and Battle Hall (one Pokémon, pick the challenger’s type), with their own streaks, bosses and Battle Point rounds.
+- Gen 4 forms arrive: Rotom’s appliances, Giratina’s Origin Forme, Sky Shaymin, Arceus by Plate, Burmy and Wormadam cloaks, Cherrim in sunshine and East Sea Shellos and Gastrodon. Gen 4 art also shows female differences.
+- Daily swarms: each region has one species crowding a route you have opened, shown at the top of the Expedition list.
+- Trophy Garden and Eterna Forest get a different visitor each weekday, and Pokémon Day, Valentine’s Week, Halloween nights and the Winter Festival bring special wild Pokémon.
+- The Pokémon leading your party now uses field abilities such as Synchronize, Static, Magnet Pull, Cute Charm, Compound Eyes, Keen Eye, Pressure, Pickup and Honey Gather.
+- Many moves that only had a plain hit or hop, including the Gen 4 moves, now have their own battle animations.
+- Sinnoh battles use Platinum’s text box and message font.
+- Sinnoh trainers pay Platinum’s prize money.
+- Sinnoh and Johto trainers, and Kanto’s Gym Leaders, Elite Four, Champion and rival, now use their cartridge movesets.
+- Trainers understand Gen 4 move effects better and no longer waste turns on moves that would fail.
+- Johto’s level cap no longer drops after Jasmine, and trainers whose teams are above your cap now need the badges that cover them.
+
 ## Version 1.6.4 (314) · Beta · November 30, 2026
 
 - Unown now comes in all 28 forms (A to Z, ! and ?). Unown you already own are the A form.
