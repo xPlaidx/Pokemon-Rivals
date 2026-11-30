@@ -3784,6 +3784,7 @@ function App() {
                               <TowerResult
                                 result={activeBattle.tower?.result}
                                 trainer={battle?.trainer}
+                                totalBp={p.tower?.bp}
                                 busy={busy}
                                 onNext={() => { setBattleResult(null); nextTower(); }}
                                 onDone={finishBattleResult}

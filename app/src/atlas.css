@@ -14156,7 +14156,7 @@ html body .item-confirm-popup .tm-forget-list > .move-option[data-chosen="true"]
 
 /* Give both selectors and the Sell button a balanced share of the toolbar. */
 .mart-browse-controls { grid-template-columns:minmax(72px,.8fr) minmax(0,1fr) 68px; gap:6px; }
-html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; border-radius:12px; font-size:.8rem; }
+html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; border-radius:999px; font-size:.8rem; }
 @media (max-width:600px) {
   .mart-browse-controls { grid-template-columns:minmax(66px,.8fr) minmax(0,1fr) 64px; gap:4px; }
   html body .mart-browse-controls .mart-sell-toggle { min-width:64px; }
