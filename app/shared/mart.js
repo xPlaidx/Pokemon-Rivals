@@ -3,6 +3,7 @@ import { TOWER_ONLY_ITEMS, towerLive } from "./battle-tower.js";
 import { isBallId } from "./balls.js";
 import { ticketCapacity } from "./ticket-capacity.js";
 import { recordItemUse } from "./item-usage.js";
+import { bump } from "./research-extra.js";
 // The Poké Mart: buy with Pokédollars, sell for half price. Stock opens with Gym badges, Trainer level and
 // Oak's Lab projects (see mart-data.js). Also teaching TMs. Shared by the server and the guest client.
 import { STACK_MAX } from "./stack.js";
@@ -223,6 +224,7 @@ export function teachTM(p, monId, tm, replace = null) {
   if (!c.learnedMoveIds.includes(move)) c.learnedMoveIds.push(move);
   if (!tm.startsWith("hm")) p.items[tm]--;
   recordItemUse(p, tm);
+  bump(p, "tmsTaught");
   adjustFriendship(c, "learnTMHM");
   return move;
 }

@@ -1,3 +1,4 @@
+import { bump } from "./research-extra.js";
 import { gameDay, gameWeek } from "./reset-clock.js";
 import { NATURE_NAMES } from "./natures.js";
 import { EV_BERRIES, useEVBerry } from "./ev-berries.js";
@@ -1121,6 +1122,10 @@ export const PROJECTS = [
     icon: "destinyknot",
     text: "Fluffier pillows and softer blankets for the third Day Care pair. They get cozy faster: eggs are 50% likelier each hour (12.5% becomes 18.75%).",
   },
+  // Three more Oak projects (Dec 2026): places to put research points once the earlier ones are done.
+  { id: "orchard", name: "Oak's orchard", cost: 1500, level: 20, dex: 30, requires: "supplies", icon: "sitrusberry", text: "Oran, Sitrus, Lum, Leppa and the status-curing berries in the Poké Mart." },
+  { id: "revival", name: "Revival ward", cost: 4000, level: 40, dex: 100, badges: 6, requires: "fieldkit", icon: "maxrevive", text: "Max Revives, Revival Herbs, Max Elixirs and Sacred Ash in the Poké Mart. Max Elixirs and Sacred Ash have weekly limits." },
+  { id: "knot", name: "Red string research", cost: 6000, level: 40, dex: 120, requires: "daycare2", art: "daycare", icon: "destinyknot", text: "A Destiny Knot in the Poké Mart each week: a Day Care parent holding it passes on more of its IVs." },
   ...HOENN_PROJECTS,
   // Platinum's TMs, in three batches like the first fifty.
   { id: "stm1", region: "sinnoh", name: "Sinnoh TM research I", cost: 2400, level: 40, dex: 200, icon: "tm51", text: "Platinum's utility TMs in the Poké Mart: Roost, False Swipe, Will-O-Wisp, Rock Polish, Thunder Wave and more." },
@@ -1137,12 +1142,12 @@ export const PROJECT_TRACKS = [
   {
     id: "supplies",
     name: "Supplies and balls",
-    ids: ["supplies", "ultra", "fieldkit", "center", "logistics"],
+    ids: ["supplies", "ultra", "fieldkit", "center", "logistics", "orchard", "revival"],
   },
   {
     id: "eggs",
     name: "Eggs and Day Care",
-    ids: ["daycare", "beds1", "incubator1", "incubator2", "daycare2", "beds2", "beds3", "shinyresearch"],
+    ids: ["daycare", "beds1", "incubator1", "incubator2", "daycare2", "beds2", "beds3", "knot", "shinyresearch"],
   },
   {
     id: "gear",
@@ -1255,6 +1260,9 @@ export function ensureItems(p) {
 // until the Ultra Ball research is done.
 export const PROJECT_BONUS = {
   shinyresearch: { great: 10, tickets: 2 },
+  orchard: { items: { sitrusberry: 3, lumberry: 3 } },
+  revival: { ultra: 5, items: { maxrevive: 2, revivalherb: 2 } },
+  knot: { egg: "rare" },
   ...HOENN_PROJECT_BONUS,
   supplies: { great: 5, tickets: 1 },
   ultra: { ultra: 10 },
@@ -1457,6 +1465,7 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
     }
     p.items[item]--;
     recordItemUse(p, item);
+    bump(p, "hyper");
     return;
   }
   if (item === "evresetband") {

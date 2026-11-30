@@ -1,3 +1,4 @@
+import { bump } from "./research-extra.js";
 // The Battle Tower: a streak of back-to-back battles, 7 to a round, Lv. 50 with three of your own Pokémon.
 // Everything here is shared by the server and the Local engine. The engines only create the battle (they own the
 // simulator), so the rules live here: who can enter, the opposing teams (made from a seed, so they never need to be
@@ -307,6 +308,8 @@ export function settleTowerResult(p, e, now = Date.now()) {
     result.roundDone = true;
   }
   result.bp = grant(p, bp, now);
+  bump(p, "towerWins", 1, now);
+  if (result.bp > 0) bump(p, "bpEarned", result.bp, now);
   if (result.bp < bp) result.money = addMoney(p, CAPPED_MONEY_PER_WIN + (result.roundDone ? CAPPED_MONEY_PER_ROUND : 0));
   t.best = Math.max(t.best || 0, run.wins);
   result.best = t.best;

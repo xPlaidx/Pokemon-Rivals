@@ -1,3 +1,4 @@
+import { bump } from "./research-extra.js";
 import { withMoveFixes } from "./trainer-move-fixes.js";
 import { recordItemUse } from "./item-usage.js";
 // Route trainers, Gym leaders, rematches, the rival and the Pokémon League (Kanto,
@@ -580,6 +581,8 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
       expeditionId,
       active: true,
     }, now);
+  bump(p, "trainerWins", 1, now);
+  if (def.kind === "gym" || def.kind === "gymtrainer") bump(p, "gymWins", 1, now);
   let badge = null;
   if (isLeague(def)) {
     // Progress inside a run; only the Champion is recorded for good.
@@ -611,6 +614,7 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
     const row = (tb.trainers[def.id] ||= { wins: 0 });
     row.wins = (row.wins || 0) + 1;
     row.lastWin = now;
+    if (row.wins > 1) bump(p, "rematches", 1, now);
     if (def.kind === "gym") {
       p.badges ??= [];
       if (!p.badges.includes(def.badge)) {

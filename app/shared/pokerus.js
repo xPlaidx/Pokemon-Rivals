@@ -1,3 +1,4 @@
+import { bump } from "./research-extra.js";
 // Pokérus, Emerald's rules (pokeemerald src/pokemon.c; FireRed has it switched off). After a battle a
 // random party Pokémon can catch it; it lasts 1-4 days, and after each battle there is a 1 in 3 chance it
 // spreads to the party Pokémon next to the infected one. A Pokémon that has had it gains double EVs for
@@ -35,6 +36,7 @@ export function afterBattlePokerus(p, rand, now = Date.now(), ids = p.teamIds ||
         }
       }
     }
+  if (caught.length) bump(p, "pokerus", caught.length, now);
   for (const id of caught) logMoment(p, "pokerus", { species: p.party.find((c) => c.id === id)?.species }, now);
   return caught;
 }

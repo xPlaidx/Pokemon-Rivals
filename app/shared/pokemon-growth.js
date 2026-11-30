@@ -1,3 +1,4 @@
+import { bump } from "./research-extra.js";
 import { regionOpen } from "./region-content.js";
 import { speciesData, evolutionLive } from "./game-data.js";
 import experience from "./data/experience.json" with { type: "json" };
@@ -66,6 +67,7 @@ export function evolvePokemon(p, c, target, evolutions, encounter) {
     oakEvolved(p);
     registerDex(p, target, true);
     noteHoennEvolution(p, target);
+    bump(p, "evolved");
     noteEvolved(p, target); // Johto's Evolution Research counts it
     (p.evolutionEvents ??= []).push({
       ...event,

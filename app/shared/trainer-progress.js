@@ -1,3 +1,4 @@
+import { bump } from "./research-extra.js";
 import { ensureAreaQuests, rodEarned, rodQuestFor, ROD_LEVELS } from "./area-quests.js";
 import { speciesData } from "./game-data.js";
 import { areaFor, kantoAreas, areasOf, tablesFor, METHOD_NAMES } from "./expeditions.js";
@@ -230,9 +231,13 @@ export function registerDex(p, species, caught = false, reward = true) {
   ensureTrainer(p);
   const s = speciesData(species);
   if (!s) return;
-  if (!p.pokedex.seen.includes(s.id)) p.pokedex.seen.push(s.id);
+  if (!p.pokedex.seen.includes(s.id)) {
+    p.pokedex.seen.push(s.id);
+    bump(p, "sightings");
+  }
   if (caught && !p.pokedex.caught.includes(s.id)) {
     p.pokedex.caught.push(s.id);
+    bump(p, "newdex");
     if (reward) logMoment(p, "dex", { species: s.name, number: p.pokedex.caught.length });
     if (reward) addTrainerXP(p, 100, "pokedex");
   }

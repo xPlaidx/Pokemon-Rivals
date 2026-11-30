@@ -16,7 +16,11 @@ import { eggWin } from "./eggs.js";
 import { speciesData } from "./game-data.js";
 import { kantoCaught } from "./kanto-dex.js";
 import { withResearchGain, toFive } from "./research-gain.js";
-import { regionOpen } from "./region-content.js";
+import { regionOpen, regionChampion } from "./region-content.js";
+import { extraGoals } from "./extra-goals.js";
+import { EXTRA_CHAINS } from "./extra-journal.js";
+import { bump, counters, noteBall } from "./research-extra.js";
+import { timeOfDayFor } from "./time-of-day.js";
 import { JOHTO_CHAINS, JOHTO_RANK_STEPS, JOHTO_MONEY_CHAINS, noteJohtoCatch } from "./johto-journal.js";
 import regionalLegends from "./data/regional-legendaries.json" with { type: "json" };
 import hoennLegends from "./data/hoenn-legendaries.json" with {type:"json"};
@@ -108,7 +112,7 @@ export function rerollDaily(p, body, now = Date.now(), pick = Math.random) {
   if (period.claimed.includes(goal.id) || goal.value >= goal.target) throw Error("A finished objective cannot be swapped.");
   const level = levelOf(p),
     groups = new Set(period.picks.filter((id) => id !== goal.id).map((id) => POOL.daily.find((g) => g.id === id)?.group));
-  const open = POOL.daily.filter((g) => level >= g.level && !period.picks.includes(g.id));
+  const open = POOL.daily.filter((g) => level >= g.level && (!g.open || g.open(p)) && !period.picks.includes(g.id));
   const choices = open.filter((g) => !groups.has(g.group));
   const from = choices.length ? choices : open;
   // Prefer one that is not already finished, so a swap is never free money.
@@ -226,7 +230,7 @@ function seeded(text) {
 export function drawGoals(p, period, state) {
   const level = levelOf(p),
     rand = seeded(`${period}:${state.key}:${p.trainerId || p.name || ""}`),
-    eligible = POOL[period].filter((g) => level >= g.level);
+    eligible = POOL[period].filter((g) => level >= g.level && (!g.open || g.open(p)));
   // Anything already claimed this period stays in the list.
   const picks = (state.claimed || []).filter((id) => eligible.some((g) => g.id === id) || POOL[period].some((g) => g.id === id));
   const order = [...eligible];
@@ -253,7 +257,7 @@ export function drawGoals(p, period, state) {
 }
 export function questGoals(p, period, now = Date.now()) {
   const q = ensureResearch(p, now),
-    s = q[period].stats,
+    s = { ...q[period].stats, x: counters(p, period, now), dayIndex: Math.floor(Date.parse(q.daily.key) / 86400000) },
     level = period === "weekly" ? q.weekly.goalLevel : levelOf(p),
     dailyVariant = Math.floor(Date.parse(q.daily.key) / 86400000) % 2;
   return q[period].picks
@@ -270,11 +274,14 @@ export function questGoals(p, period, now = Date.now()) {
       if (MONEY_GOALS.has(g.id) && period === "daily" && g.tier === "L") rewards = { ...rewards, research: withResearchGain(tuned, period, g.tier).research };
       if (weeklyV2) rewards = richerWeeklyRewards(rewards, q.weekly.balanceVersion >= 3 ? 8 : 4);
       if (rewards.research) rewards = { ...rewards, research: toFive(rewards.research) }; // always a multiple of 5
-      return { tier: g.tier, ...goal, rewards: shownRewards(p, rewards) };
+      const { textFor, ...shown } = goal; // the text writer stays on the server
+      return { tier: g.tier, ...shown, rewards: shownRewards(p, rewards) };
     });
 }
 export function longerWeeklyGoal(goal, stats) {
+  if (goal.fixed) return goal;
   const target = goal.target * 3;
+  if (goal.textFor) return { ...goal, target, text: goal.textFor(target) };
   const texts = {
     explore: `Successfully explore ${target} different locations.`,
     daily: `Claim ${target} daily assignments.`,
@@ -295,6 +302,8 @@ export function longerWeeklyGoal(goal, stats) {
 }
 const CAPPED_AT_TRIPLE = new Set(["typefocus", "survey", "idlehaul"]);
 export function demandingWeeklyGoal(goal, stats, level) {
+  if (goal.fixed) return goal;
+  if (goal.textFor) return { ...goal, target: goal.target * 3, text: goal.textFor(goal.target * 3) };
   const targets = { explore: Math.min(32, 8 + Math.floor(level / 3)), daily: 20,
     types: Math.min(15, 8 + Math.floor(level / 5)), collector: Math.min(40, 12 + Math.floor(level / 2)),
     typefocus: Math.min(150, 60 + level * 2), idlehaul: Math.min(80, 30 + level),
@@ -658,6 +667,11 @@ export const POOL = {
     { id: "survey", level: 30, tier: "L", group: "levelfoe", make: extra("weekly", "survey") },
   ],
 };
+{
+  const added = extraGoals({ TIER, regionOpen, kantoChampion: (p) => !!p.simulated || regionChampion(p, "kanto") });
+  POOL.daily.push(...added.dailyGoals);
+  POOL.weekly.push(...added.weeklyGoals);
+}
 // Quest chains: a ladder of steps that open one after another, each paying a
 // little more. Progress is the player's lifetime total, so a veteran simply
 // claims the steps they have already earned, in order.
@@ -794,9 +808,10 @@ export const CHAINS = [
   ...SINNOH_CHAINS,
   ...SHINY_CHAINS,
   ...LONG_CHAINS,
+  ...EXTRA_CHAINS,
 ];
 // Battle-themed goals pay Pokédollars; catching, Pokédex, exploring and idle ones pay Research Points.
-export const MONEY_GOALS = new Set(["defeat", "veteran", "campaign", "survey", "normalfoe", "level20", "level40"]);
+export const MONEY_GOALS = new Set(["defeat", "veteran", "campaign", "survey", "normalfoe", "level20", "level40", "typesweep-w", "typesweep-f", "typesweep-g", "elemfoe", "rarefoe", "trainwin", "towerrun", "typetour", "gymgrind", "towerweek"]);
 export const MONEY_CHAINS = new Set(["road", "circuit", ...JOHTO_MONEY_CHAINS, ...HOENN_MONEY_CHAINS, ...SINNOH_MONEY_CHAINS]);
 // Chains: Gym Road and Trainer Circuit pay money; the big steps (250+ points) of every chain pay both.
 function chainPay(p, chain, rewards) {
@@ -877,6 +892,23 @@ export function recordResearch(p, event, now = Date.now()) {
   eggWin(p); // every catch or defeat counts toward the eggs in incubators
   if (!event.legendary) awardExploration(p, event.area);
   if (event.kind === "catch") noteJohtoCatch(p, event.area, now);
+  // Counters for the newer goals. A species is fresh when no catch or hatch of it is on record (read before it is noted below).
+  const sp = speciesData(event.species);
+  if (!event.legendary) {
+    const region = areaFor(event.area)?.region;
+    if (region) bump(p, `region_${region}`, 1, now);
+    if (event.kind === "catch") {
+      const log = p.speciesLog?.[sp?.name] || {};
+      if (!(log.caught > 0) && !(log.hatched > 0)) bump(p, "fresh", 1, now);
+      if ((sp?.types || []).length >= 2) bump(p, "dual", 1, now);
+      if (event.level >= 30) bump(p, "catch30", 1, now);
+      bump(p, `tod_${timeOfDayFor(p, now)}`, 1, now);
+      if (event.safari) bump(p, "safari", 1, now);
+      if (event.shiny) bump(p, "shinies", 1, now);
+      if (event.held) bump(p, "heldCatches", 1, now);
+      noteBall(p, event.ball);
+    }
+  }
   const q = ensureResearch(p, now),
     types = speciesData(event.species)?.types || [];
   const kind = areaFor(event.area)?.kind;

@@ -373,6 +373,15 @@ export const MART = {
     limit: 1,
     period: "week",
   },
+  // Oak's three later projects: berries, revival supplies and the Destiny Knot. Rare Candy stays a reward only.
+  oranberry: { section: "held", price: 100, project: "orchard" },
+  ...Object.fromEntries(["chestoberry", "pechaberry", "rawstberry", "aspearberry", "persimberry"].map((id) => [id, { section: "held", price: 250, project: "orchard" }])),
+  ...Object.fromEntries(["sitrusberry", "lumberry", "leppaberry"].map((id) => [id, { section: "held", price: 1000, project: "orchard" }])),
+  maxrevive: { section: "medicine", price: 8000, project: "revival" },
+  revivalherb: { section: "medicine", price: 5600, project: "revival" },
+  maxelixir: { section: "medicine", price: 9000, project: "revival", limit: 3, period: "week" },
+  sacredash: { section: "medicine", price: 12000, project: "revival", limit: 1, period: "week" },
+  destinyknot: { section: "held", price: 15000, project: "knot", limit: 1, period: "week" },
   // Expedition tickets: never above the player’s earned capacity.
   ticket: {
     section: "travel",
@@ -419,4 +428,5 @@ export const UNSOLD_PRICES = {
 };
 export const priceOf = (id) => MART[id]?.price ?? UNSOLD_PRICES[id] ?? 0;
 // Selling pays half, as in the cartridges. Items worth nothing (the Master Ball, the Shiny Charm) can't be sold.
-export const sellPrice = (id) => Math.floor(priceOf(id) / 2);
+// Items the Mart now stocks at a higher price (Max Revive, berries) still sell for their old worth.
+export const sellPrice = (id) => Math.floor((UNSOLD_PRICES[id] ?? priceOf(id)) / 2);
