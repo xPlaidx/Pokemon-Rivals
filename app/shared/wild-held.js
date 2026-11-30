@@ -17,7 +17,9 @@ export const wildHeldTable = (species, region) => {
   return (own || table[id] || speciesData(species)?.heldItems || []).map(([item, chance]) => ({ item, chance }));
 };
 // `randomInt(n)` returns 0..n-1. Returns an item id or null.
-export function rollWildHeld(species, randomInt, region) {
+// `boost` (a lead with Compound Eyes): as in Gen 4, the common item shows up 60% of the time and the rare one 20%.
+export const COMPOUND_EYES = { common: 10, rare: 4 };
+export function rollWildHeld(species, randomInt, region, boost = false) {
   const slots = wildHeldTable(species, region);
   if (!slots.length) return null;
   const always = slots.find((s) => s.chance >= 100);
@@ -26,15 +28,17 @@ export function rollWildHeld(species, randomInt, region) {
     const roll = randomInt(100),
       sorted = [...slots].sort((a, b) => b.chance - a.chance),
       rare = sorted.length > 1 ? sorted[sorted.length - 1] : null,
-      common = sorted[0];
-    if (rare && roll >= 100 - rare.chance) pick = rare;
-    else if (roll >= 100 - (rare?.chance || 0) - common.chance) pick = common;
+      common = sorted[0],
+      rareChance = rare ? Math.min(100, rare.chance * (boost ? COMPOUND_EYES.rare : 1)) : 0,
+      commonChance = Math.min(100 - rareChance, common.chance + (boost ? COMPOUND_EYES.common : 0));
+    if (rare && roll >= 100 - rareChance) pick = rare;
+    else if (roll >= 100 - rareChance - commonChance) pick = common;
   }
   const key = pick && (KEY[pick.item] || pick.item);
   return key && ITEMS[key] ? key : null;
 }
-export function giveWildHeld(mon, randomInt, region) {
-  const item = mon && !mon.heldItem ? rollWildHeld(mon.species, randomInt, region) : null;
+export function giveWildHeld(mon, randomInt, region, boost = false) {
+  const item = mon && !mon.heldItem ? rollWildHeld(mon.species, randomInt, region, boost) : null;
   if (item) mon.heldItem = item;
   return mon;
 }

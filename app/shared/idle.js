@@ -28,6 +28,7 @@ import { idleEggRoll } from "./eggs.js";
 import { idleBonus, NO_BONUS, rarityShare, IDLE_PARTY_MAX, CATCH_XP_MULTIPLIER } from "./idle-bonus.js";
 import { conditionNow, STATUS_MS, freezeCondition, releaseConditionHold, healWholeParty } from "./condition.js";
 import { assertArea, encounterFor, tablesFor } from "./expeditions.js";
+import { fieldContext, applyFieldTraits } from "./field-abilities.js";
 import { rollFossil, snorlaxEncounter, SNORLAX_LEVEL } from "./fossils.js";
 import { wildMoves } from "./battle.js";
 import { randomTraits, abilityFor, awardEVs } from "./individuals.js";
@@ -397,10 +398,12 @@ export function settleIdle(
     }
     // Morning, day or night by the player's own clock at the moment of this encounter (Johto's tables only).
     const time = timeOfDayFor(draft, s.startedAt + (index + 1) * intervalFor(s));
-    let found = encounterFor(s.region, rand, { method: s.method, time, player: p });
+    // The expedition's lead (first Pokémon) can use its field ability: Static, Synchronize, Keen Eye, Pressure...
+    const field = fieldContext(p, team[0]);
+    let found = encounterFor(s.region, rand, { method: s.method, time, player: p, field });
     // Scouts (Psychic and Flying) sometimes spot something rarer: take the rarer of two sightings.
     if (bonus.rare > 0 && rand(100) < Math.round(bonus.rare * 100)) {
-      const other = encounterFor(s.region, rand, { method: s.method, time, player: p });
+      const other = encounterFor(s.region, rand, { method: s.method, time, player: p, field });
       if (rarityShare(s.region, s.method, other.species, p) < rarityShare(s.region, s.method, found.species, p)) found = other;
     }
     // A wandering Snorlax, until the trainer has one registered.
@@ -427,6 +430,7 @@ export function settleIdle(
       ...randomTraits(species, rand),
       moveIds: wildMoves(species, found.level),
     };
+    applyFieldTraits(wild, field, rand);
     const memberIds = Object.fromEntries(
       healthy.map((c, i) => [`Slot${i + 1}`, c.id]),
     );

@@ -12,6 +12,7 @@ import { rollFossil } from "./fossils.js";
 import { spendBudget } from "./active-budget.js";
 import { addMoney, wildPrize } from "./money.js";
 import { findTM } from "./mart.js";
+import { findFieldItem } from "./field-finds.js";
 import { adjustFriendship, faintEvent } from "./friendship.js";
 import { luckyEggXp } from "./held-effects.js";
 import { afterBattlePokerus } from "./pokerus.js";
@@ -111,6 +112,7 @@ export function settleWildResult(p, e, rand) {
     });
     discoverItem(p, rand, false, () => spendBudget(p, "items"));
     rollFossil(p, c.area || p.expeditionLocation, rand);
+    findFieldItem(p, rand); // Pickup and Honey Gather on the lead
     findTM(p, rand); // a small chance of a TM the player can already buy
     // A small trickle of Poké Balls from active wins.
     if (rand(3) === 0 && spendBudget(p, "balls"))
