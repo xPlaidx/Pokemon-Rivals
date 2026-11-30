@@ -457,14 +457,12 @@ export default function BattleStage({
     setShown((s) => applyImpact(s, latest.current, side, kind, awaiting.current, hpFraction));
   }
   const environment = battle.environment?.background || "tall-grass",
-    // Johto battles in Johto places use Heart & Soul's backdrops for the time of day; everything else the Emerald ones.
+    // Sinnoh places use Platinum's backdrops for the time of day; everything else the Emerald ones.
     backdrop = battle.environment?.backdrop || environment;
-  // Johto battles get Heart & Soul's grey frame, unless the player has picked their own battle border.
-  const johtoFrame = battle.environment?.theme === "johto" && framePrefs.battleBorder === "cartridge" && framePrefs.battleBorderColor === "#3a7a5a";
   return (
     <BattleThemeContext.Provider value={battle.environment?.theme || null}>
     <div className="battle-stage cartridge-stage">
-      <div className="cartridge-viewport" data-frame={johtoFrame ? "johto" : undefined}>
+      <div className="cartridge-viewport">
         <div
           className="battle-field"
           data-environment={environment}

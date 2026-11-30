@@ -11927,13 +11927,6 @@ html body .items-bag .subpage-heading .bag-shop { margin-left: auto; }
 .pokemon-detail-values h2 .name-edit { all: unset; cursor: pointer; border-bottom: 1px dashed color-mix(in srgb, currentColor 45%, transparent); }
 .pokemon-detail-values h2 .name-edit:focus-visible { outline: 2px solid var(--accent, #5aa9ff); outline-offset: 2px; }
 
-/* Johto battles: Heart & Soul's grey interface frame (only while the player keeps the default battle border). */
-html[data-battle-border="cartridge"] .cartridge-viewport[data-frame="johto"] {
-  border-color: #a9b1c0;
-  box-shadow: 0 0 0 2px #e6e9ef inset, 0 2px 8px rgba(0,0,0,0.5);
-  outline-color: #4a5160;
-}
-
 /* Current level cap banner under the badges. */
 .level-cap-banner { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 14px; margin: -4px 0 10px; border-radius: 12px; background: color-mix(in srgb, var(--accent, #5aa9ff) 14%, var(--surface, #1d2738)); border: 1px solid color-mix(in srgb, var(--accent, #5aa9ff) 35%, transparent); font-size: .9rem; }
 .level-cap-banner span { color: var(--muted); }
@@ -12951,7 +12944,6 @@ html body .idle-storage-picker .box-slot .idle-picker-box-fit { position: absolu
 html body .oak-lab > .lab-next.has-new-chip { padding-top: 38px; }
 
 /* Center on the visible Johto card, excluding its transparent canvas and shadow. */
-.battle-field .cartridge-health.enemy[data-hud-theme="johto"] .wild-ev-indicator { left: calc(44.5 / 128 * 100%); }
 
 /* Oak fieldwork follows projects; Collection research keeps saved box positions. */
 .oak-field-quests { margin-top: 6px; }

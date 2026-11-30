@@ -51,7 +51,7 @@ test("all 192 locations and their actual encounter methods resolve to intact bac
       if (method === "dive") assert.equal(env.background, "underwater");
     }
   }
-  assert.equal(paths.size, 25);
+  assert.equal(paths.size, 7); // Johto now uses Emerald's seven backdrops, like Kanto and Hoenn
   for (const path of paths) {
     const png = PNG.sync.read(readFileSync(new URL(`../public/emerald/battle/${path}`, import.meta.url)));
     assert.equal(png.width, 256, path); assert.equal(png.height, 512, path);
