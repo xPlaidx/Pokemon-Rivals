@@ -27,6 +27,7 @@ import {
 } from "../shared/expeditions.js";
 import { giftsAt } from "../shared/gifts.js";
 import { activeEvents } from "../shared/area-events.js";
+import { swarmFor, SWARM_CHANCE } from "../shared/swarms.js";
 import { trainerList, sortTrainerList, gymAt, leagueInfo, requiredRivalForGym, requiredRivalForLeague } from "../shared/trainers.js";
 import { awayIds } from "../shared/condition.js";
 import { regionBadges, championBeaten, regionReady, overCapMembers, levelCapIn } from "../shared/region-progress.js";
@@ -966,6 +967,17 @@ export default function ExpeditionRegions({
             speciesAt(x, player).some((n) => n.toLowerCase() === String(player.huntTarget).toLowerCase()),
         )
       : [];
+  const swarm = filtering ? null : swarmFor(player, region || "kanto", now);
+  const swarmBanner = swarm && (
+    <button className="panel swarm-banner" onClick={() => pickArea(areaFor(swarm.area))} aria-label={`Open ${swarm.areaName}, where ${speciesLabel(swarm.species)} are swarming`}>
+      <Sprite species={swarm.species} size={40} />
+      <span>
+        <strong>{speciesLabel(swarm.species)} are swarming on {swarm.areaName}!</strong>
+        <small>Today only · {Math.round(SWARM_CHANCE * 100)}% of {swarm.methods.map((m) => METHOD_NAMES[m] || m).join(" / ")} encounters there</small>
+      </span>
+      <Icon name="chevron" />
+    </button>
+  );
   const row = (x) => {
     const g = progress[x.id], gym = gymAt(x.id), completed = !!gym && (player.badges || []).includes(gym.badge);
     return (
@@ -994,6 +1006,7 @@ export default function ExpeditionRegions({
                   )}
             </small>
             {reasonFor(x) && <small className="match-reason">{reasonFor(x)}</small>}
+            {swarm?.area === x.id && <small className="swarm-tag">Swarm: {speciesLabel(swarm.species)}</small>}
             {unlockedHere(x) && (!isExplored(x) || g.total > 0 || g.trainersLeft > 0) && (
               <small className="area-progress">
                 {!isExplored(x) && <span className="unexplored">Not explored yet</span>}
@@ -1019,6 +1032,7 @@ export default function ExpeditionRegions({
     <section className="kanto-browser">
       {heading(regionName, "Back to Regions")}
       {resumeBanner}
+      {swarmBanner}
       <BadgeCase player={player} region={region || "kanto"} />
       <div className="location-filters">
         <label className="area-search">

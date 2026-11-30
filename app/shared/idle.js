@@ -27,7 +27,8 @@ import { oakIdleResolved } from "./oak-requests.js";
 import { idleEggRoll } from "./eggs.js";
 import { idleBonus, NO_BONUS, rarityShare, IDLE_PARTY_MAX, CATCH_XP_MULTIPLIER } from "./idle-bonus.js";
 import { conditionNow, STATUS_MS, freezeCondition, releaseConditionHold, healWholeParty } from "./condition.js";
-import { assertArea, encounterFor, tablesFor } from "./expeditions.js";
+import { assertArea, tablesFor } from "./expeditions.js";
+import { wildEncounter } from "./swarms.js";
 import { fieldContext, applyFieldTraits } from "./field-abilities.js";
 import { rollFossil, snorlaxEncounter, SNORLAX_LEVEL } from "./fossils.js";
 import { wildMoves } from "./battle.js";
@@ -401,10 +402,10 @@ export function settleIdle(
       time = timeOfDayFor(draft, at);
     // The expedition's lead (first Pokémon) can use its field ability: Static, Synchronize, Keen Eye, Pressure...
     const field = fieldContext(p, team[0]);
-    let found = encounterFor(s.region, rand, { method: s.method, time, player: p, field, at });
+    let found = wildEncounter(s.region, rand, { method: s.method, time, player: p, field, at, now: at });
     // Scouts (Psychic and Flying) sometimes spot something rarer: take the rarer of two sightings.
     if (bonus.rare > 0 && rand(100) < Math.round(bonus.rare * 100)) {
-      const other = encounterFor(s.region, rand, { method: s.method, time, player: p, field, at });
+      const other = wildEncounter(s.region, rand, { method: s.method, time, player: p, field, at, now: at });
       if (rarityShare(s.region, s.method, other.species, p) < rarityShare(s.region, s.method, found.species, p)) found = other;
     }
     // A wandering Snorlax, until the trainer has one registered.

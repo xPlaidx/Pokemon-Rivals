@@ -77,7 +77,8 @@ import {
   legendEncounterChance,
   simulateResearch,
 } from "../shared/research-quests.js";
-import { assertArea, encounterFor, areaFor } from "../shared/expeditions.js";
+import { assertArea, areaFor } from "../shared/expeditions.js";
+import { wildEncounter } from "../shared/swarms.js";
 import { rollFossil, startFossilRevival, collectFossilEgg } from "../shared/fossils.js";
 import { openRegion } from "../shared/region-progress.js";
 import { setCurrentRegion } from "../shared/caught-region.js";
@@ -621,7 +622,7 @@ export function createGuestClient(
         assertArea(body.region, body.method, p);
         assertApproach(p, body.region, body.method);
         const field = fieldContext(p);
-        const found = encounterFor(body.region, randomInt, {
+        const found = wildEncounter(body.region, randomInt, {
           field,
           player: p,
           method: body.method,

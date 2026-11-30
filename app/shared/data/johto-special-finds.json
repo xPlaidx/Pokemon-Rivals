@@ -11,10 +11,6 @@
     {
       "url": "https://github.com/ctrl-cheeb-del/pokeheartgold/blob/6d2947303134256e90144b6aaedc5c3cf6a593d2/files/arc/headbutt.json",
       "sha256": "b1eb4b3263e89f89f9e1ebe5fdbf2bc4aa3e27bb7a3145c20903f455cfbbf08d"
-    },
-    {
-      "url": "https://github.com/ctrl-cheeb-del/pokeheartgold/blob/6d2947303134256e90144b6aaedc5c3cf6a593d2/src/swarm.c",
-      "sha256": "f7b7546b1bc41ceb50e61993ae6a31edcc39ed4e2528eb53b4145a28a28764db"
     }
   ],
   "areas": {
@@ -357,13 +353,6 @@
         "method": "super-rod",
         "sources": [
           "night fishing"
-        ]
-      },
-      {
-        "species": "Ralts",
-        "method": "land",
-        "sources": [
-          "swarm"
         ]
       }
     ],
@@ -895,13 +884,6 @@
         "sources": [
           "radio"
         ]
-      },
-      {
-        "species": "Swablu",
-        "method": "land",
-        "sources": [
-          "swarm"
-        ]
       }
     ],
     "johto-route-46": [
@@ -1088,20 +1070,6 @@
         "maxLevel": 10,
         "sources": [
           "headbutt"
-        ]
-      },
-      {
-        "species": "Whiscash",
-        "method": "good-rod",
-        "sources": [
-          "swarm"
-        ]
-      },
-      {
-        "species": "Whiscash",
-        "method": "super-rod",
-        "sources": [
-          "swarm"
         ]
       }
     ],
