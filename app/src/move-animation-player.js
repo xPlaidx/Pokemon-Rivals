@@ -4,6 +4,7 @@
 // Times in the data are GBA frames and positions are GBA pixels; the arena is
 // the 240px battlefield drawn three times larger, so both convert directly.
 import data from "./move-animation-data.json";
+import gen4 from "./move-animation-gen4.json";
 
 export const FRAME = 1000 / 59.7275;
 export const MOVE_BACKGROUNDS = data.backgrounds;
@@ -91,7 +92,9 @@ export function entryFor(move, damage) {
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
   if (data.moves[id]) return data.moves[id];
-  // Not a Gen 3 Kanto move: a plain hit, or a short hop for a status move.
+  // Gen 4 moves (and Gen 1-3 moves no Kanto Pokémon learn): composed from Platinum timing.
+  if (gen4.moves[id]) return gen4.moves[id];
+  // Not covered at all: a plain hit, or a short hop for a status move.
   return damage
     ? {
         script: null,

@@ -19,7 +19,8 @@
     "assets:regions": "node scripts/import-region-avatars.mjs",
     "data:pokedex": "python3 scripts/import-pokedex.py",
     "assets:navigation": "node scripts/import-navigation-art.mjs",
-    "assets:scenes": "node scripts/import-expedition-scenes.mjs"
+    "assets:scenes": "node scripts/import-expedition-scenes.mjs",
+    "data:move-animations-gen4": "node scripts/build-gen4-move-animations.mjs"
   },
   "dependencies": {
     "@capacitor/core": "8.6.0",
