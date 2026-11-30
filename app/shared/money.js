@@ -5,6 +5,8 @@
 //   prize = 4 x the level of the trainer's last Pokémon x the trainer class's value
 // with the values of gTrainerMoneyTable (src/battle_main.c). Kanto-only classes that Emerald does not have
 // use FireRed's value for that class (pokefirered gTrainerMoneyTable), so every region shares one formula.
+// Sinnoh's trainers (def.region === "sinnoh") use Platinum's own per-class values instead (pokeplatinum
+// sTrainerClassPrizeMul, include/data/trainer_class_prize_mul.h), because Platinum changed many classes.
 import { badgeCount } from "./trainer-progress.js";
 
 export const MONEY_CAP = 999999; // the cartridge wallet limit
@@ -34,11 +36,28 @@ export const CLASS_VALUES = {
 };
 export const DEFAULT_CLASS_VALUE = 5; // Emerald's value for any class missing from the table
 
-export const classValue = (name) => CLASS_VALUES[name] ?? DEFAULT_CLASS_VALUE;
-// Emerald's prize for beating a trainer whose party is `party` (the last Pokémon's level counts).
+// Platinum's sTrainerClassPrizeMul, keyed by the class names Sinnoh's trainer data uses. Platinum splits some
+// classes by sex or names each Gym Leader and Elite Four member's class; those share one value here (they
+// share it in the decomp too), so "Gym Leader" and "Elite Four" are 30 and the Champion is Cynthia's 50.
+export const PLATINUM_CLASS_VALUES = {
+  Youngster: 4, Lass: 4, Camper: 4, Picnicker: 4, "Bug Catcher": 4, "Aroma Lady": 8, Twins: 4, Hiker: 8,
+  "Battle Girl": 4, Fisherman: 8, Cyclist: 8, "Black Belt": 6, Artist: 12, Breeder: 12, Cowgirl: 4, Jogger: 8,
+  Pokefan: 16, "Poké Kid": 2, "Young Couple": 16, "Ace Trainer": 15, Waitress: 8, Veteran: 20, "Ninja Boy": 2,
+  "Dragon Tamer": 8, "Bird Keeper": 8, "Double Team": 30, "Rich Boy": 40, Lady: 40, Gentleman: 50, Socialite: 50,
+  Beauty: 14, Collector: 16, Policeman: 10, Ranger: 15, Scientist: 12, Swimmer: 4, Tuber: 1, Sailor: 8,
+  "Sis And Bro": 5, "Ruin Maniac": 12, Psychic: 8, Pi: 30, Guitarist: 6, "Ace Trainer Snow": 15, Skier: 8,
+  Roughneck: 6, Clown: 6, Worker: 10, "School Kid": 5, Rival: 25, "Gym Leader": 30, "Elite Four": 30,
+  Champion: 50, "Belle And Pa": 14, Rancher: 10, "Galactic Grunt": 10, "Galactic Commander": 20,
+  "Galactic Boss": 45, "Parasol Lady": 8, Waiter: 8, Interviewer: 18, Cameraman: 8, Reporter: 10, Idol: 18, Maid: 10,
+};
+
+// `region` picks the table: Sinnoh uses Platinum's values (falling back to Emerald's for a class Platinum lacks).
+export const classValue = (name, region = null) =>
+  (region === "sinnoh" ? PLATINUM_CLASS_VALUES[name] : undefined) ?? CLASS_VALUES[name] ?? DEFAULT_CLASS_VALUE;
+// The cartridge prize for beating a trainer whose party is `party` (the last Pokémon's level counts).
 export function trainerPrize(def, party = def?.party || []) {
   const last = party[party.length - 1];
-  return 4 * (last?.level || 1) * classValue(def?.class);
+  return 4 * (last?.level || 1) * classValue(def?.class, def?.region);
 }
 // Wild wins pay a little (the cartridges paid nothing): the wild Pokémon's level x 2.
 export const wildPrize = (level, p = null) => Math.max(1, Math.floor(level || 1)) * (badgeCount(p || {}) >= 8 ? 8 : badgeCount(p || {}) >= 6 ? 6 : badgeCount(p || {}) >= 3 ? 4 : 2);
