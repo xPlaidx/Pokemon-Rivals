@@ -16,6 +16,8 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Recently shipped
 
+- **Journal goals, Oak projects and legendary rematches** (1.6.3): 17 daily and 12 weekly goals, 21 long-term Journal chains, three Oak projects that add Poké Mart stock (berries, revival items, Destiny Knot), 1-ticket rematches for caught legendaries, and a separate shiny chain for each legendary.
+- **Post-game locks, Johto accuracy and Emerald polish** (1.6.2): post-game Pokémon stay locked until that region's Champion falls, Johto fishing and Rock Smash rates match HeartGold and SoulSilver, Johto battles use Emerald's battle boxes, iPhone widgets have a new Emerald look, and the Battle Tower win card, Poké Mart Berries filter and Battle Frontier shop got small upgrades.
 - **Sinnoh and Gen 4** (1.5.0 to 1.5.1): 84 Platinum destinations, 8 Gyms, Barry, the Elite Four and Cynthia, 107 new Pokémon, 14 legendary investigations, a Sinnoh Pokédex and Shiny Dex, Gen 4 battle rules and a Gen 3 or Gen 4 sprite setting.
 - **Hoenn rollout** (0.1.66 to 0.1.76): sequential unlock, 76 destinations, Emerald encounter tables and trainer teams, regional Dex, special evolutions, research, Journal chains and legendary investigations. The final pass verifies all 78 trainer wins in Guest and account tests. Online play requires the matching server package.
 - **Three regional journeys.** Kanto, Johto, Hoenn and Sinnoh are playable with source region art and independent badges and caps.
