@@ -70,15 +70,15 @@ struct ExpeditionWidgetView: View {
 
     private func title(_ trip: Snapshot.Expedition) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text("Expedition").font(.caption.bold()).foregroundStyle(sky)
-            Text(trip.state == "none" ? tickets : trip.area).font(.caption2).foregroundStyle(soft).lineLimit(1)
+            Tag(symbol: "map.fill", text: "Expedition")
+            Text(trip.state == "none" ? tickets : trip.area).font(.caption.weight(.semibold)).foregroundStyle(soft).lineLimit(1).padding(.top, 2)
         }
     }
 
     private func sprites(_ team: [Snapshot.Member], limit: Int) -> some View {
         HStack(spacing: 4) {
             ForEach(Array(team.prefix(limit).enumerated()), id: \.offset) { _, member in
-                Picture(path: member.image).frame(maxWidth: 48, maxHeight: 48)
+                Platform { Picture(path: member.image).padding(.bottom, 4) }.frame(maxWidth: 48, maxHeight: 48)
             }
         }
     }
@@ -124,7 +124,7 @@ struct ExpeditionWidgetView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
-                        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+                        .rivalsPanel(radius: 12)
                     }
                 }
             } else {

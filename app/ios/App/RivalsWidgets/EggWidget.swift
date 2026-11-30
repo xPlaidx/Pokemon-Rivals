@@ -26,7 +26,7 @@ private struct EggPicture: View {
         if slot.egg.empty {
             Ellipse().stroke(soft.opacity(0.5), style: StrokeStyle(lineWidth: 2, dash: [4, 3])).aspectRatio(0.78, contentMode: .fit)
         } else {
-            Picture(path: slot.egg.image)
+            Platform(glow: slot.ready ? gold : (slot.egg.shiny ? gold : sky)) { Picture(path: slot.egg.image).padding(.bottom, 5) }
         }
     }
 }
@@ -94,7 +94,7 @@ struct EggWidgetView: View {
 
     private var small: some View {
         VStack(spacing: 6) {
-            Text("Eggs").font(.caption.bold()).foregroundStyle(sky).frame(maxWidth: .infinity, alignment: .leading)
+            HStack { Tag(symbol: "oval.portrait.fill", text: "Eggs"); Spacer(minLength: 0) }
             if let next {
                 EggPicture(slot: next).frame(maxHeight: .infinity)
                 TimeLeft(slot: next).font(.footnote).multilineTextAlignment(.center).frame(maxWidth: .infinity)
@@ -119,6 +119,8 @@ struct EggWidgetView: View {
                         TimeLeft(slot: slot).font(.caption2).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
                     }
                     .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 4).padding(.vertical, 6)
+                    .rivalsPanel(radius: 12, highlight: slot.ready)
                 }
             }
         }
@@ -140,7 +142,7 @@ struct EggWidgetView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(10)
-                .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
+                .rivalsPanel(highlight: slot.ready)
             }
             Spacer(minLength: 0)
         }
@@ -148,7 +150,7 @@ struct EggWidgetView: View {
 
     private var header: some View {
         HStack {
-            Text("Egg incubators").font(.caption.bold()).foregroundStyle(sky)
+            Tag(symbol: "oval.portrait.fill", text: "Incubators")
             Spacer()
             if waiting > 0 { Text("\(waiting) waiting").font(.caption2).foregroundStyle(soft) }
         }

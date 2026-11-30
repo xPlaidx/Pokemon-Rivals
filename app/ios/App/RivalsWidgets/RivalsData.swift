@@ -92,18 +92,78 @@ struct Picture: View {
     }
 }
 
-let ink = Color(red: 0.95, green: 0.97, blue: 1.0)
-let soft = Color(red: 0.66, green: 0.73, blue: 0.83)
-let sky = Color(red: 0.65, green: 0.83, blue: 1.0)
+// Emerald palette, matching the app's dark theme (--bg #101b17, --accent #daf397).
+let ink = Color(red: 0.96, green: 0.98, blue: 0.93)
+let soft = Color(red: 0.62, green: 0.74, blue: 0.67)
+let sky = Color(red: 0.855, green: 0.953, blue: 0.592)   // the app's lime accent
 let gold = Color(red: 1.0, green: 0.82, blue: 0.36)
+let forest = Color(red: 0.09, green: 0.19, blue: 0.16)
+let night = Color(red: 0.05, green: 0.09, blue: 0.075)
 
 extension View {
-    // The game's navy behind Home Screen widgets; the Lock Screen draws its own.
+    // The game's emerald night behind Home Screen widgets; the Lock Screen draws its own.
     func rivalsBackground(_ screen: String) -> some View {
         containerBackground(for: .widget) {
-            LinearGradient(colors: [Color(red: 0.14, green: 0.20, blue: 0.30), Color(red: 0.07, green: 0.10, blue: 0.17)], startPoint: .top, endPoint: .bottom)
+            ZStack {
+                LinearGradient(colors: [forest, night], startPoint: .topLeading, endPoint: .bottomTrailing)
+                RadialGradient(colors: [sky.opacity(0.16), .clear], center: .topTrailing, startRadius: 0, endRadius: 190)
+                // Gen III menu frame: a thin light border inside the widget edge.
+                RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(sky.opacity(0.18), lineWidth: 1.5).padding(5)
+            }
         }
         .widgetURL(URL(string: "rivals://open/" + screen))
+    }
+
+    // A raised dialog-box panel, like the Gen III menus.
+    func rivalsPanel(radius: CGFloat = 14, highlight: Bool = false) -> some View {
+        background(
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(LinearGradient(colors: [Color.white.opacity(0.11), Color.white.opacity(0.05)], startPoint: .top, endPoint: .bottom))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .strokeBorder(highlight ? gold.opacity(0.8) : sky.opacity(0.22), lineWidth: highlight ? 1.5 : 1)
+        )
+    }
+}
+
+// Widget heading: a small lime tab with an SF Symbol, in place of plain caption text.
+struct Tag: View {
+    let symbol: String
+    let text: String
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: symbol).font(.system(size: 9, weight: .bold))
+            Text(text.uppercased()).font(.system(size: 10, weight: .heavy, design: .rounded)).tracking(0.6)
+        }
+        .foregroundStyle(night)
+        .padding(.horizontal, 7).padding(.vertical, 3)
+        .background(sky, in: Capsule())
+    }
+}
+
+// Pokémon level badge in the style of the battle name plate.
+struct LevelBadge: View {
+    let level: Int
+    var body: some View {
+        Text("Lv\(level)").font(.system(.caption2, design: .rounded).weight(.heavy)).monospacedDigit()
+            .foregroundStyle(ink)
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .background(Color.black.opacity(0.35), in: Capsule())
+            .overlay(Capsule().strokeBorder(sky.opacity(0.35), lineWidth: 1))
+    }
+}
+
+// A soft ground shadow so sprites look like they stand on the battle field.
+struct Platform<Content: View>: View {
+    var glow: Color = sky
+    @ViewBuilder var content: Content
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Ellipse().fill(RadialGradient(colors: [glow.opacity(0.35), .clear], center: .center, startRadius: 0, endRadius: 60))
+                .frame(height: 22).offset(y: 4)
+            content
+        }
     }
 }
 
@@ -113,7 +173,10 @@ struct OpenAppNote: View {
         switch family {
         case .accessoryInline: Text("Open Rivals")
         case .accessoryCircular: Image(systemName: "arrow.up.forward.app")
-        default: Text("Open Rivals to fill this widget.").font(.caption).multilineTextAlignment(.center).foregroundStyle(soft)
+        default: VStack(spacing: 6) {
+                Image(systemName: "arrow.up.forward.app.fill").font(.title2).foregroundStyle(sky)
+                Text("Open Rivals to fill this widget.").font(.caption).multilineTextAlignment(.center).foregroundStyle(soft)
+            }
         }
     }
 }
