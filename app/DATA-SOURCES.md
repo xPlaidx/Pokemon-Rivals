@@ -96,3 +96,5 @@ Audited all 354 catalog moves against both pinned Gen III engines, with no eleme
 ## Custom family EV candy, November 22, 2026
 
 At the user's explicit direction, `src/FamilyCandy.jsx` supplies original code-native SVG artwork: a round cream candy with horizontal bands colored for the selected Pokémon's current one or two types. This is an authorized custom-art exception, not extracted cartridge artwork. Existing type-chip colors supply the bands. Family EV candy uses this artwork in the Pokémon detail button and EV training popup; the original Emerald Rare Candy sprite remains distinct and unchanged.
+
+Sinnoh battle dialogue: `scripts/import-platinum-dialogue.py` builds Platinum's battle text box (message window frame 0, laid out as pokeplatinum's battle_main.c does) and message font (`res/fonts/font_message.png` + widths + charmap) into `public/emerald/battle/hud/sinnoh/` and `src/platinum-battle-font.json`. Only the dialogue uses it; health-box text is unchanged.

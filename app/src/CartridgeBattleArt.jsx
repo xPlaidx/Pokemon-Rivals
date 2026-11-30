@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import font from "./emerald-battle-font.json";
+import platinumFont from "./platinum-battle-font.json";
 import { clearStatusPadding } from "./status-art.js";
 
 const art = import.meta.env.BASE_URL + "emerald/battle/hud/";
@@ -20,7 +21,8 @@ export function loadArt(theme = null) {
       "normal",
       "small",
       // Platinum and Heart & Soul have their own boxes for double battles; Emerald cuts its pair from the foe's.
-      ...(theme === "sinnoh" ? ["player-doubles"] : theme === "johto" ? ["player-doubles", "opponent-doubles"] : []),
+      // Platinum's message font is a separate sheet, used only for the dialogue.
+      ...(theme === "sinnoh" ? ["player-doubles", "dialogue-font"] : theme === "johto" ? ["player-doubles", "opponent-doubles"] : []),
     ].map(async (name) => {
       const image = new Image();
       image.src = folder + name + ".png";
@@ -75,17 +77,20 @@ export function CartridgeCanvas({ width, height, draw }) {
   return <canvas ref={ref} width={width} height={height} aria-hidden="true" />;
 }
 
-const glyphFor = (char) => font.charmap[char] ?? font.charmap["?"];
-const advance = (char, face) => font.widths[face][glyphFor(char)];
+// `face` "platinum" is Platinum's message font (Sinnoh dialogue); the others are Emerald's.
+const fontOf = (face) => (face === "platinum" ? platinumFont : font);
+const sheetOf = (assets, face) => (face === "platinum" ? assets["dialogue-font"] : assets[face]);
+const glyphFor = (char, face) => fontOf(face).charmap[char] ?? fontOf(face).charmap["?"];
+const advance = (char, face) => fontOf(face).widths[face === "platinum" ? "normal" : face][glyphFor(char, face)];
 const measure = (text, face) =>
   [...text].reduce((width, char) => width + advance(char, face), 0);
 function print(ctx, assets, text, x, y, face, limit = Infinity) {
   for (const char of text) {
-    const id = glyphFor(char);
+    const id = glyphFor(char, face);
     const w = advance(char, face);
     if (x + w > limit) break;
     ctx.drawImage(
-      assets[face],
+      sheetOf(assets, face),
       (id % 16) * 16,
       Math.floor(id / 16) * 16,
       w,
@@ -101,12 +106,16 @@ function print(ctx, assets, text, x, y, face, limit = Infinity) {
 
 export function drawDialogue(ctx, assets, text) {
   ctx.drawImage(assets.dialogue, 0, 0);
+  // Platinum's text window is 25 tiles (200 px) wide inside its frame, starting 2 tiles in and 1 down.
+  const platinum = assets.theme === "sinnoh";
+  const face = platinum ? "platinum" : "normal";
+  const [left, top, wrap] = platinum ? [16, 8, 200] : [16, 9, 208];
   const lines = [];
   for (const paragraph of text.split("\n")) {
     let line = "";
     for (const word of paragraph.split(" ")) {
       const next = line ? line + " " + word : word;
-      if (line && measure(next, "normal") > 208) {
+      if (line && measure(next, face) > wrap) {
         lines.push(line);
         line = word;
       } else line = next;
@@ -116,7 +125,7 @@ export function drawDialogue(ctx, assets, text) {
   lines
     .slice(0, 2)
     .forEach((line, index) =>
-      print(ctx, assets, line, 16, 9 + index * 16, "normal", 224),
+      print(ctx, assets, line, left, top + index * 16, face, left + wrap),
     );
 }
 
