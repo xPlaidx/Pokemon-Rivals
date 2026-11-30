@@ -59,3 +59,13 @@ test("the battle engine accepts every Sinnoh team", async () => {
     b.destroy();
   }
 });
+
+test("Gym leaders, the League and Cynthia use Platinum's own movesets, not level-up moves", () => {
+  const moves = (id, species) => trainerDef(id).party.find((m) => m.species === species).moveIds;
+  assert.deepEqual(moves("champion-sinnoh", "Garchomp"), ["dragonrush", "earthquake", "flamethrower", "gigaimpact"]);
+  assert.deepEqual(moves("champion-sinnoh", "Spiritomb"), ["darkpulse", "psychic", "silverwind", "shadowball"]);
+  assert.deepEqual(moves("hearthome-gym", "Mismagius"), ["shadowball", "psybeam", "magicalleaf", "confuseray"]);
+  assert.deepEqual(moves("oreburgh-gym", "Geodude"), ["stealthrock", "rockthrow"]);
+  // Platinum's Faint Attack is this game's Feint Attack.
+  assert.ok(moves("snowpoint-gym", "Sneasel").includes("feintattack"));
+});

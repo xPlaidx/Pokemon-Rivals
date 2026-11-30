@@ -153,15 +153,15 @@
       "level": 33,
       "moves": [
        "furyswipes",
-       "charm",
-       "assist",
-       "captivate"
+       "feintattack",
+       "growl",
+       "fakeout"
       ],
       "moveIds": [
        "furyswipes",
-       "charm",
-       "assist",
-       "captivate"
+       "feintattack",
+       "growl",
+       "fakeout"
       ],
       "personality": 1976005970,
       "nature": "Calm",
@@ -189,16 +189,16 @@
       "species": "Golbat",
       "level": 33,
       "moves": [
-       "wingattack",
-       "confuseray",
        "aircutter",
-       "meanlook"
+       "wingattack",
+       "bite",
+       "supersonic"
       ],
       "moveIds": [
-       "wingattack",
-       "confuseray",
        "aircutter",
-       "meanlook"
+       "wingattack",
+       "bite",
+       "supersonic"
       ],
       "personality": 505830988,
       "nature": "Jolly",
@@ -226,16 +226,14 @@
       "species": "Murkrow",
       "level": 36,
       "moves": [
+       "feintattack",
        "nightshade",
-       "assurance",
-       "taunt",
-       "feintattack"
+       "wingattack"
       ],
       "moveIds": [
+       "feintattack",
        "nightshade",
-       "assurance",
-       "taunt",
-       "feintattack"
+       "wingattack"
       ],
       "personality": 1617831482,
       "nature": "Relaxed",
@@ -457,10 +455,10 @@
       "species": "Burmy",
       "level": 5,
       "moves": [
-       "protect"
+       "tackle"
       ],
       "moveIds": [
-       "protect"
+       "tackle"
       ],
       "personality": 1560784423,
       "nature": "Careful",
@@ -503,13 +501,11 @@
       "level": 8,
       "moves": [
        "lowkick",
-       "leer",
-       "focusenergy"
+       "leer"
       ],
       "moveIds": [
        "lowkick",
-       "leer",
-       "focusenergy"
+       "leer"
       ],
       "personality": 2956240739,
       "nature": "Naive",
@@ -988,16 +984,16 @@
       "species": "Riolu",
       "level": 34,
       "moves": [
-       "feint",
-       "reversal",
-       "screech",
-       "copycat"
+       "forcepalm",
+       "quickattack",
+       "counter",
+       "screech"
       ],
       "moveIds": [
-       "feint",
-       "reversal",
-       "screech",
-       "copycat"
+       "forcepalm",
+       "quickattack",
+       "counter",
+       "screech"
       ],
       "personality": 4183830928,
       "nature": "Adamant",
@@ -1025,16 +1021,16 @@
       "species": "Staraptor",
       "level": 34,
       "moves": [
-       "whirlwind",
        "aerialace",
        "takedown",
-       "closecombat"
+       "quickattack",
+       "growl"
       ],
       "moveIds": [
-       "whirlwind",
        "aerialace",
        "takedown",
-       "closecombat"
+       "quickattack",
+       "growl"
       ],
       "personality": 1069074014,
       "nature": "Naive",
@@ -1062,16 +1058,16 @@
       "species": "Graveler",
       "level": 34,
       "moves": [
-       "selfdestruct",
-       "rollout",
-       "rockblast",
-       "earthquake"
+       "earthquake",
+       "rockslide",
+       "rockpolish",
+       "defensecurl"
       ],
       "moveIds": [
-       "selfdestruct",
-       "rollout",
-       "rockblast",
-       "earthquake"
+       "earthquake",
+       "rockslide",
+       "rockpolish",
+       "defensecurl"
       ],
       "personality": 335565222,
       "nature": "Sassy",
@@ -1282,11 +1278,9 @@
       "species": "Kricketot",
       "level": 11,
       "moves": [
-       "growl",
        "bide"
       ],
       "moveIds": [
-       "growl",
        "bide"
       ],
       "personality": 3180455097,
@@ -2252,14 +2246,10 @@
       "level": 14,
       "moves": [
        "growth",
-       "poisonsting",
-       "stunspore",
        "megadrain"
       ],
       "moveIds": [
        "growth",
-       "poisonsting",
-       "stunspore",
        "megadrain"
       ],
       "personality": 899075532,
@@ -2300,16 +2290,12 @@
       "species": "Ponyta",
       "level": 14,
       "moves": [
-       "growl",
-       "tackle",
-       "tailwhip",
-       "ember"
+       "ember",
+       "tackle"
       ],
       "moveIds": [
-       "growl",
-       "tackle",
-       "tailwhip",
-       "ember"
+       "ember",
+       "tackle"
       ],
       "personality": 2518783205,
       "nature": "Bold",
@@ -2531,16 +2517,12 @@
       "species": "Piplup",
       "level": 14,
       "moves": [
-       "pound",
-       "growl",
        "bubble",
-       "watersport"
+       "peck"
       ],
       "moveIds": [
-       "pound",
-       "growl",
        "bubble",
-       "watersport"
+       "peck"
       ],
       "personality": 1692617785,
       "nature": "Timid",
@@ -2666,9 +2648,15 @@
       "species": "Silcoon",
       "level": 13,
       "moves": [
+       "tackle",
+       "stringshot",
+       "poisonsting",
        "harden"
       ],
       "moveIds": [
+       "tackle",
+       "stringshot",
+       "poisonsting",
        "harden"
       ],
       "personality": 412216627,
@@ -2697,10 +2685,14 @@
       "species": "Beautifly",
       "level": 15,
       "moves": [
+       "tackle",
+       "poisonsting",
        "absorb",
        "gust"
       ],
       "moveIds": [
+       "tackle",
+       "poisonsting",
        "absorb",
        "gust"
       ],
@@ -2777,9 +2769,15 @@
       "species": "Cascoon",
       "level": 13,
       "moves": [
+       "tackle",
+       "stringshot",
+       "poisonsting",
        "harden"
       ],
       "moveIds": [
+       "tackle",
+       "stringshot",
+       "poisonsting",
        "harden"
       ],
       "personality": 1854603702,
@@ -2808,10 +2806,14 @@
       "species": "Dustox",
       "level": 15,
       "moves": [
+       "tackle",
+       "poisonsting",
        "confusion",
        "gust"
       ],
       "moveIds": [
+       "tackle",
+       "poisonsting",
        "confusion",
        "gust"
       ],
@@ -2853,16 +2855,14 @@
       "species": "Meditite",
       "level": 17,
       "moves": [
-       "meditate",
        "confusion",
-       "detect",
-       "hiddenpower"
+       "bide",
+       "meditate"
       ],
       "moveIds": [
-       "meditate",
        "confusion",
-       "detect",
-       "hiddenpower"
+       "bide",
+       "meditate"
       ],
       "personality": 232148872,
       "nature": "Sassy",
@@ -2902,10 +2902,10 @@
       "species": "Abra",
       "level": 17,
       "moves": [
-       "teleport"
+       "hiddenpower"
       ],
       "moveIds": [
-       "teleport"
+       "hiddenpower"
       ],
       "personality": 3999559493,
       "nature": "Bashful",
@@ -3072,10 +3072,10 @@
       "species": "Abra",
       "level": 17,
       "moves": [
-       "teleport"
+       "hiddenpower"
       ],
       "moveIds": [
-       "teleport"
+       "hiddenpower"
       ],
       "personality": 1278167136,
       "nature": "Hasty",
@@ -3115,16 +3115,14 @@
       "species": "Psyduck",
       "level": 17,
       "moves": [
-       "scratch",
-       "tailwhip",
+       "confusion",
        "watergun",
-       "disable"
+       "scratch"
       ],
       "moveIds": [
-       "scratch",
-       "tailwhip",
+       "confusion",
        "watergun",
-       "disable"
+       "scratch"
       ],
       "personality": 1507450913,
       "nature": "Jolly",
@@ -4248,16 +4246,14 @@
       "species": "Buizel",
       "level": 20,
       "moves": [
-       "quickattack",
        "watergun",
-       "pursuit",
-       "swift"
+       "swift",
+       "quickattack"
       ],
       "moveIds": [
-       "quickattack",
        "watergun",
-       "pursuit",
-       "swift"
+       "swift",
+       "quickattack"
       ],
       "personality": 2993517579,
       "nature": "Naughty",
@@ -4285,14 +4281,10 @@
       "species": "Shinx",
       "level": 20,
       "moves": [
-       "leer",
-       "charge",
        "spark",
        "bite"
       ],
       "moveIds": [
-       "leer",
-       "charge",
        "spark",
        "bite"
       ],
@@ -4520,16 +4512,14 @@
       "species": "Pachirisu",
       "level": 22,
       "moves": [
-       "charm",
        "spark",
-       "endure",
-       "swift"
+       "quickattack",
+       "charm"
       ],
       "moveIds": [
-       "charm",
        "spark",
-       "endure",
-       "swift"
+       "quickattack",
+       "charm"
       ],
       "personality": 4261188132,
       "nature": "Relaxed",
@@ -6122,16 +6112,16 @@
       "species": "Buneary",
       "level": 23,
       "moves": [
-       "endure",
-       "frustration",
+       "foresight",
+       "jumpkick",
        "quickattack",
-       "jumpkick"
+       "defensecurl"
       ],
       "moveIds": [
-       "endure",
-       "frustration",
+       "foresight",
+       "jumpkick",
        "quickattack",
-       "jumpkick"
+       "defensecurl"
       ],
       "personality": 2485135890,
       "nature": "Modest",
@@ -6159,16 +6149,16 @@
       "species": "Buizel",
       "level": 23,
       "moves": [
-       "watergun",
-       "pursuit",
+       "aquajet",
        "swift",
-       "aquajet"
+       "pursuit",
+       "sonicboom"
       ],
       "moveIds": [
-       "watergun",
-       "pursuit",
+       "aquajet",
        "swift",
-       "aquajet"
+       "pursuit",
+       "sonicboom"
       ],
       "personality": 427205798,
       "nature": "Careful",
@@ -7962,16 +7952,16 @@
       "species": "Gligar",
       "level": 24,
       "moves": [
-       "knockoff",
+       "screech",
+       "feintattack",
        "quickattack",
-       "furycutter",
-       "feintattack"
+       "poisonsting"
       ],
       "moveIds": [
-       "knockoff",
+       "screech",
+       "feintattack",
        "quickattack",
-       "furycutter",
-       "feintattack"
+       "poisonsting"
       ],
       "personality": 4293214964,
       "nature": "Naive",
@@ -7999,16 +7989,16 @@
       "species": "Buizel",
       "level": 24,
       "moves": [
-       "watergun",
-       "pursuit",
+       "aquajet",
        "swift",
-       "aquajet"
+       "pursuit",
+       "quickattack"
       ],
       "moveIds": [
-       "watergun",
-       "pursuit",
+       "aquajet",
        "swift",
-       "aquajet"
+       "pursuit",
+       "quickattack"
       ],
       "personality": 476618864,
       "nature": "Naive",
@@ -8036,16 +8026,16 @@
       "species": "Drifblim",
       "level": 25,
       "moves": [
+       "swallow",
        "gust",
-       "focusenergy",
-       "payback",
-       "stockpile"
+       "stockpile",
+       "ominouswind"
       ],
       "moveIds": [
+       "swallow",
        "gust",
-       "focusenergy",
-       "payback",
-       "stockpile"
+       "stockpile",
+       "ominouswind"
       ],
       "personality": 565539467,
       "nature": "Quiet",
@@ -8085,16 +8075,14 @@
       "species": "Roselia",
       "level": 24,
       "moves": [
-       "megadrain",
-       "leechseed",
-       "magicalleaf",
-       "grasswhistle"
+       "toxicspikes",
+       "gigadrain",
+       "leechseed"
       ],
       "moveIds": [
-       "megadrain",
-       "leechseed",
-       "magicalleaf",
-       "grasswhistle"
+       "toxicspikes",
+       "gigadrain",
+       "leechseed"
       ],
       "personality": 338018798,
       "nature": "Careful",
@@ -8122,16 +8110,16 @@
       "species": "Ralts",
       "level": 24,
       "moves": [
-       "teleport",
-       "luckychant",
+       "psychic",
        "magicalleaf",
-       "calmmind"
+       "calmmind",
+       "doubleteam"
       ],
       "moveIds": [
-       "teleport",
-       "luckychant",
+       "psychic",
        "magicalleaf",
-       "calmmind"
+       "calmmind",
+       "doubleteam"
       ],
       "personality": 1477412644,
       "nature": "Rash",
@@ -8159,16 +8147,16 @@
       "species": "Lickitung",
       "level": 25,
       "moves": [
-       "knockoff",
-       "wrap",
+       "supersonic",
        "stomp",
-       "disable"
+       "rollout",
+       "defensecurl"
       ],
       "moveIds": [
-       "knockoff",
-       "wrap",
+       "supersonic",
        "stomp",
-       "disable"
+       "rollout",
+       "defensecurl"
       ],
       "personality": 313551645,
       "nature": "Calm",
@@ -8296,16 +8284,12 @@
       "species": "Goldeen",
       "level": 30,
       "moves": [
-       "hornattack",
-       "waterpulse",
-       "flail",
-       "aquaring"
+       "horndrill",
+       "flail"
       ],
       "moveIds": [
-       "hornattack",
-       "waterpulse",
-       "flail",
-       "aquaring"
+       "horndrill",
+       "flail"
       ],
       "personality": 4118094101,
       "nature": "Lonely",
@@ -11220,16 +11204,16 @@
       "species": "Kadabra",
       "level": 30,
       "moves": [
-       "miracleeye",
        "psybeam",
-       "reflect",
-       "recover"
+       "disable",
+       "kinesis",
+       "icepunch"
       ],
       "moveIds": [
-       "miracleeye",
        "psybeam",
-       "reflect",
-       "recover"
+       "disable",
+       "kinesis",
+       "icepunch"
       ],
       "personality": 2232164827,
       "nature": "Brave",
@@ -11357,15 +11341,11 @@
       "species": "Magnemite",
       "level": 30,
       "moves": [
-       "thunderwave",
        "spark",
-       "lockon",
        "magnetbomb"
       ],
       "moveIds": [
-       "thunderwave",
        "spark",
-       "lockon",
        "magnetbomb"
       ],
       "personality": 3581554290,
@@ -11394,16 +11374,16 @@
       "species": "Kadabra",
       "level": 26,
       "moves": [
-       "confusion",
+       "psybeam",
        "disable",
-       "miracleeye",
-       "psybeam"
+       "kinesis",
+       "thunderpunch"
       ],
       "moveIds": [
-       "confusion",
+       "psybeam",
        "disable",
-       "miracleeye",
-       "psybeam"
+       "kinesis",
+       "thunderpunch"
       ],
       "personality": 86598188,
       "nature": "Jolly",
@@ -11619,16 +11599,16 @@
       "species": "Scyther",
       "level": 32,
       "moves": [
-       "agility",
+       "slash",
        "wingattack",
-       "furycutter",
-       "slash"
+       "pursuit",
+       "quickattack"
       ],
       "moveIds": [
-       "agility",
+       "slash",
        "wingattack",
-       "furycutter",
-       "slash"
+       "pursuit",
+       "quickattack"
       ],
       "personality": 2451120016,
       "nature": "Mild",
@@ -11656,16 +11636,16 @@
       "species": "Probopass",
       "level": 31,
       "moves": [
-       "magnetbomb",
-       "block",
        "thunderwave",
-       "rockslide"
+       "rockslide",
+       "magnetbomb",
+       "irondefense"
       ],
       "moveIds": [
-       "magnetbomb",
-       "block",
        "thunderwave",
-       "rockslide"
+       "rockslide",
+       "magnetbomb",
+       "irondefense"
       ],
       "personality": 3098953685,
       "nature": "Timid",
@@ -11693,16 +11673,16 @@
       "species": "Luxio",
       "level": 34,
       "moves": [
-       "bite",
-       "roar",
+       "thunderbolt",
+       "crunch",
        "swagger",
-       "thunderfang"
+       "doubleteam"
       ],
       "moveIds": [
-       "bite",
-       "roar",
+       "thunderbolt",
+       "crunch",
        "swagger",
-       "thunderfang"
+       "doubleteam"
       ],
       "personality": 3892935813,
       "nature": "Jolly",
@@ -11743,15 +11723,15 @@
       "level": 32,
       "moves": [
        "swift",
-       "screech",
-       "agility",
-       "doublehit"
+       "waterpulse",
+       "shockwave",
+       "aerialace"
       ],
       "moveIds": [
        "swift",
-       "screech",
-       "agility",
-       "doublehit"
+       "waterpulse",
+       "shockwave",
+       "aerialace"
       ],
       "personality": 838471935,
       "nature": "Timid",
@@ -11779,16 +11759,16 @@
       "species": "Girafarig",
       "level": 32,
       "moves": [
+       "doublehit",
        "psybeam",
-       "batonpass",
        "assurance",
-       "doublehit"
+       "lightscreen"
       ],
       "moveIds": [
+       "doublehit",
        "psybeam",
-       "batonpass",
        "assurance",
-       "doublehit"
+       "lightscreen"
       ],
       "personality": 653050617,
       "nature": "Quiet",
@@ -11816,16 +11796,14 @@
       "species": "Grotle",
       "level": 33,
       "moves": [
-       "curse",
-       "bite",
        "megadrain",
-       "leechseed"
+       "bite",
+       "curse"
       ],
       "moveIds": [
-       "curse",
-       "bite",
        "megadrain",
-       "leechseed"
+       "bite",
+       "curse"
       ],
       "personality": 2083757894,
       "nature": "Rash",
@@ -12382,16 +12360,16 @@
       "species": "Tangela",
       "level": 32,
       "moves": [
-       "vinewhip",
-       "bind",
-       "megadrain",
-       "stunspore"
+       "ingrain",
+       "gigadrain",
+       "ancientpower",
+       "toxic"
       ],
       "moveIds": [
-       "vinewhip",
-       "bind",
-       "megadrain",
-       "stunspore"
+       "ingrain",
+       "gigadrain",
+       "ancientpower",
+       "toxic"
       ],
       "personality": 2535467220,
       "nature": "Calm",
@@ -12419,15 +12397,13 @@
       "species": "Ponyta",
       "level": 32,
       "moves": [
-       "flamewheel",
-       "stomp",
        "firespin",
+       "stomp",
        "takedown"
       ],
       "moveIds": [
-       "flamewheel",
-       "stomp",
        "firespin",
+       "stomp",
        "takedown"
       ],
       "personality": 424571767,
@@ -12456,16 +12432,16 @@
       "species": "Buizel",
       "level": 32,
       "moves": [
-       "pursuit",
-       "swift",
        "aquajet",
-       "agility"
+       "whirlpool",
+       "pursuit",
+       "quickattack"
       ],
       "moveIds": [
-       "pursuit",
-       "swift",
        "aquajet",
-       "agility"
+       "whirlpool",
+       "pursuit",
+       "quickattack"
       ],
       "personality": 1171055643,
       "nature": "Bashful",
@@ -15663,16 +15639,16 @@
       "species": "Buizel",
       "level": 32,
       "moves": [
-       "pursuit",
-       "swift",
        "aquajet",
-       "agility"
+       "sonicboom",
+       "quickattack",
+       "attract"
       ],
       "moveIds": [
-       "pursuit",
-       "swift",
        "aquajet",
-       "agility"
+       "sonicboom",
+       "quickattack",
+       "attract"
       ],
       "personality": 1728832079,
       "nature": "Naughty",
@@ -15700,16 +15676,16 @@
       "species": "Medicham",
       "level": 32,
       "moves": [
-       "feint",
-       "calmmind",
-       "forcepalm",
-       "highjumpkick"
+       "confusion",
+       "brickbreak",
+       "meditate",
+       "lightscreen"
       ],
       "moveIds": [
-       "feint",
-       "calmmind",
-       "forcepalm",
-       "highjumpkick"
+       "confusion",
+       "brickbreak",
+       "meditate",
+       "lightscreen"
       ],
       "personality": 4203023995,
       "nature": "Calm",
@@ -15738,15 +15714,15 @@
       "level": 32,
       "moves": [
        "waterpulse",
-       "flail",
+       "hornattack",
        "aquaring",
-       "furyattack"
+       "captivate"
       ],
       "moveIds": [
        "waterpulse",
-       "flail",
+       "hornattack",
        "aquaring",
-       "furyattack"
+       "captivate"
       ],
       "personality": 4122553951,
       "nature": "Lonely",
@@ -16144,16 +16120,16 @@
       "species": "Staraptor",
       "level": 35,
       "moves": [
-       "whirlwind",
-       "aerialace",
        "takedown",
-       "closecombat"
+       "aerialace",
+       "endeavor",
+       "quickattack"
       ],
       "moveIds": [
-       "whirlwind",
-       "aerialace",
        "takedown",
-       "closecombat"
+       "aerialace",
+       "endeavor",
+       "quickattack"
       ],
       "personality": 1605178698,
       "nature": "Careful",
@@ -16181,16 +16157,12 @@
       "species": "Girafarig",
       "level": 36,
       "moves": [
-       "psybeam",
-       "batonpass",
-       "assurance",
-       "doublehit"
+       "doublehit",
+       "psychic"
       ],
       "moveIds": [
-       "psybeam",
-       "batonpass",
-       "assurance",
-       "doublehit"
+       "doublehit",
+       "psychic"
       ],
       "personality": 366067208,
       "nature": "Impish",
@@ -16230,16 +16202,14 @@
       "species": "Cherrim",
       "level": 34,
       "moves": [
-       "magicalleaf",
-       "sunnyday",
        "petaldance",
-       "worryseed"
+       "magicalleaf",
+       "leechseed"
       ],
       "moveIds": [
-       "magicalleaf",
-       "sunnyday",
        "petaldance",
-       "worryseed"
+       "magicalleaf",
+       "leechseed"
       ],
       "personality": 455663789,
       "nature": "Naive",
@@ -16267,16 +16237,14 @@
       "species": "Azumarill",
       "level": 34,
       "moves": [
-       "rollout",
+       "doubleedge",
        "bubblebeam",
-       "aquaring",
-       "doubleedge"
+       "aquaring"
       ],
       "moveIds": [
-       "rollout",
+       "doubleedge",
        "bubblebeam",
-       "aquaring",
-       "doubleedge"
+       "aquaring"
       ],
       "personality": 209124341,
       "nature": "Mild",
@@ -16304,16 +16272,14 @@
       "species": "Lopunny",
       "level": 35,
       "moves": [
-       "quickattack",
        "jumpkick",
-       "batonpass",
-       "agility"
+       "quickattack",
+       "charm"
       ],
       "moveIds": [
-       "quickattack",
        "jumpkick",
-       "batonpass",
-       "agility"
+       "quickattack",
+       "charm"
       ],
       "personality": 256263442,
       "nature": "Quiet",
@@ -16652,16 +16618,16 @@
       "species": "Ambipom",
       "level": 39,
       "moves": [
-       "agility",
        "doublehit",
-       "fling",
-       "nastyplot"
+       "uturn",
+       "sandattack",
+       "screech"
       ],
       "moveIds": [
-       "agility",
        "doublehit",
-       "fling",
-       "nastyplot"
+       "uturn",
+       "sandattack",
+       "screech"
       ],
       "personality": 1606245625,
       "nature": "Hardy",
@@ -16689,16 +16655,16 @@
       "species": "Porygon2",
       "level": 40,
       "moves": [
-       "magnetrise",
+       "psybeam",
        "signalbeam",
-       "recycle",
-       "discharge"
+       "conversion2",
+       "recover"
       ],
       "moveIds": [
-       "magnetrise",
+       "psybeam",
        "signalbeam",
-       "recycle",
-       "discharge"
+       "conversion2",
+       "recover"
       ],
       "personality": 1590740603,
       "nature": "Adamant",
@@ -16738,16 +16704,16 @@
       "species": "Tropius",
       "level": 42,
       "moves": [
-       "whirlwind",
-       "magicalleaf",
+       "airslash",
        "bodyslam",
-       "synthesis"
+       "magicalleaf",
+       "sweetscent"
       ],
       "moveIds": [
-       "whirlwind",
-       "magicalleaf",
+       "airslash",
        "bodyslam",
-       "synthesis"
+       "magicalleaf",
+       "sweetscent"
       ],
       "personality": 59540753,
       "nature": "Adamant",
@@ -16960,15 +16926,15 @@
       "level": 37,
       "moves": [
        "psybeam",
-       "substitute",
-       "recycle",
-       "trick"
+       "mimic",
+       "reflect",
+       "lightscreen"
       ],
       "moveIds": [
        "psybeam",
-       "substitute",
-       "recycle",
-       "trick"
+       "mimic",
+       "reflect",
+       "lightscreen"
       ],
       "personality": 1725161480,
       "nature": "Bold",
@@ -16996,16 +16962,16 @@
       "species": "Dusclops",
       "level": 39,
       "moves": [
-       "pursuit",
-       "curse",
        "willowisp",
-       "shadowpunch"
+       "shadowpunch",
+       "pursuit",
+       "confuseray"
       ],
       "moveIds": [
-       "pursuit",
-       "curse",
        "willowisp",
-       "shadowpunch"
+       "shadowpunch",
+       "pursuit",
+       "confuseray"
       ],
       "personality": 1642018355,
       "nature": "Bold",
@@ -17033,16 +16999,16 @@
       "species": "Scyther",
       "level": 39,
       "moves": [
-       "furycutter",
        "slash",
-       "razorwind",
-       "doubleteam"
+       "xscissor",
+       "quickattack",
+       "furycutter"
       ],
       "moveIds": [
-       "furycutter",
        "slash",
-       "razorwind",
-       "doubleteam"
+       "xscissor",
+       "quickattack",
+       "furycutter"
       ],
       "personality": 4188406583,
       "nature": "Impish",
@@ -17083,15 +17049,15 @@
       "level": 38,
       "moves": [
        "waterpulse",
-       "furyswipes",
-       "screech",
-       "psychup"
+       "confusion",
+       "disable",
+       "screech"
       ],
       "moveIds": [
        "waterpulse",
-       "furyswipes",
-       "screech",
-       "psychup"
+       "confusion",
+       "disable",
+       "screech"
       ],
       "personality": 73226508,
       "nature": "Impish",
@@ -17119,16 +17085,16 @@
       "species": "Rapidash",
       "level": 39,
       "moves": [
-       "firespin",
+       "fireblast",
        "takedown",
-       "agility",
-       "fireblast"
+       "furyattack",
+       "willowisp"
       ],
       "moveIds": [
-       "firespin",
+       "fireblast",
        "takedown",
-       "agility",
-       "fireblast"
+       "furyattack",
+       "willowisp"
       ],
       "personality": 3311028268,
       "nature": "Bashful",
@@ -17156,16 +17122,16 @@
       "species": "Sudowoodo",
       "level": 38,
       "moves": [
-       "feintattack",
-       "rocktomb",
        "rockslide",
-       "slam"
+       "lowkick",
+       "flail",
+       "endure"
       ],
       "moveIds": [
-       "feintattack",
-       "rocktomb",
        "rockslide",
-       "slam"
+       "lowkick",
+       "flail",
+       "endure"
       ],
       "personality": 3969475311,
       "nature": "Hasty",
@@ -17993,16 +17959,16 @@
       "species": "Electabuzz",
       "level": 40,
       "moves": [
-       "shockwave",
-       "lightscreen",
-       "thunderpunch",
-       "discharge"
+       "thunderbolt",
+       "swift",
+       "quickattack",
+       "thunderwave"
       ],
       "moveIds": [
-       "shockwave",
-       "lightscreen",
-       "thunderpunch",
-       "discharge"
+       "thunderbolt",
+       "swift",
+       "quickattack",
+       "thunderwave"
       ],
       "personality": 3915394003,
       "nature": "Adamant",
@@ -18030,16 +17996,16 @@
       "species": "Magmar",
       "level": 40,
       "moves": [
-       "firespin",
-       "confuseray",
-       "firepunch",
-       "lavaplume"
+       "flamethrower",
+       "feintattack",
+       "smog",
+       "willowisp"
       ],
       "moveIds": [
-       "firespin",
-       "confuseray",
-       "firepunch",
-       "lavaplume"
+       "flamethrower",
+       "feintattack",
+       "smog",
+       "willowisp"
       ],
       "personality": 2283656038,
       "nature": "Jolly",
@@ -18079,16 +18045,16 @@
       "species": "Kirlia",
       "level": 38,
       "moves": [
-       "magicalleaf",
-       "calmmind",
+       "futuresight",
        "psychic",
-       "imprison"
+       "magicalleaf",
+       "luckychant"
       ],
       "moveIds": [
-       "magicalleaf",
-       "calmmind",
+       "futuresight",
        "psychic",
-       "imprison"
+       "magicalleaf",
+       "luckychant"
       ],
       "personality": 859597778,
       "nature": "Adamant",
@@ -18116,16 +18082,16 @@
       "species": "Seaking",
       "level": 39,
       "moves": [
-       "waterpulse",
-       "flail",
-       "aquaring",
-       "furyattack"
+       "waterfall",
+       "poisonjab",
+       "supersonic",
+       "aquaring"
       ],
       "moveIds": [
-       "waterpulse",
-       "flail",
-       "aquaring",
-       "furyattack"
+       "waterfall",
+       "poisonjab",
+       "supersonic",
+       "aquaring"
       ],
       "personality": 2361073570,
       "nature": "Calm",
@@ -18153,16 +18119,16 @@
       "species": "Buneary",
       "level": 38,
       "moves": [
+       "dizzypunch",
+       "quickattack",
        "jumpkick",
-       "batonpass",
-       "agility",
-       "dizzypunch"
+       "shadowball"
       ],
       "moveIds": [
+       "dizzypunch",
+       "quickattack",
        "jumpkick",
-       "batonpass",
-       "agility",
-       "dizzypunch"
+       "shadowball"
       ],
       "personality": 4284570766,
       "nature": "Mild",
@@ -21423,16 +21389,16 @@
       "species": "Blissey",
       "level": 45,
       "moves": [
-       "defensecurl",
-       "lightscreen",
-       "eggbomb",
-       "healingwish"
+       "doubleedge",
+       "sing",
+       "softboiled",
+       "lightscreen"
       ],
       "moveIds": [
-       "defensecurl",
-       "lightscreen",
-       "eggbomb",
-       "healingwish"
+       "doubleedge",
+       "sing",
+       "softboiled",
+       "lightscreen"
       ],
       "personality": 131782744,
       "nature": "Rash",
@@ -21460,16 +21426,16 @@
       "species": "Glalie",
       "level": 46,
       "moves": [
-       "icefang",
-       "crunch",
        "icebeam",
-       "hail"
+       "crunch",
+       "headbutt",
+       "shadowball"
       ],
       "moveIds": [
-       "icefang",
-       "crunch",
        "icebeam",
-       "hail"
+       "crunch",
+       "headbutt",
+       "shadowball"
       ],
       "personality": 2198291961,
       "nature": "Hasty",
@@ -21497,16 +21463,16 @@
       "species": "Magnezone",
       "level": 48,
       "moves": [
-       "magnetbomb",
-       "screech",
        "discharge",
-       "mirrorshot"
+       "flashcannon",
+       "thunderwave",
+       "barrier"
       ],
       "moveIds": [
-       "magnetbomb",
-       "screech",
        "discharge",
-       "mirrorshot"
+       "flashcannon",
+       "thunderwave",
+       "barrier"
       ],
       "personality": 2119803073,
       "nature": "Careful",
@@ -21546,16 +21512,16 @@
       "species": "Porygon-Z",
       "level": 46,
       "moves": [
+       "hyperbeam",
        "signalbeam",
-       "embargo",
-       "discharge",
-       "lockon"
+       "psychic",
+       "thunderbolt"
       ],
       "moveIds": [
+       "hyperbeam",
        "signalbeam",
-       "embargo",
-       "discharge",
-       "lockon"
+       "psychic",
+       "thunderbolt"
       ],
       "personality": 3474525080,
       "nature": "Bold",
@@ -21583,15 +21549,15 @@
       "species": "Tangrowth",
       "level": 46,
       "moves": [
-       "ancientpower",
-       "knockoff",
-       "naturalgift",
+       "powerwhip",
+       "megadrain",
+       "toxic",
        "slam"
       ],
       "moveIds": [
-       "ancientpower",
-       "knockoff",
-       "naturalgift",
+       "powerwhip",
+       "megadrain",
+       "toxic",
        "slam"
       ],
       "personality": 3223270170,
@@ -21621,15 +21587,15 @@
       "level": 46,
       "moves": [
        "brine",
-       "aquajet",
-       "whirlpool",
-       "mist"
+       "drillpeck",
+       "metalclaw",
+       "growl"
       ],
       "moveIds": [
        "brine",
-       "aquajet",
-       "whirlpool",
-       "mist"
+       "drillpeck",
+       "metalclaw",
+       "growl"
       ],
       "personality": 2856022152,
       "nature": "Brave",
@@ -21792,16 +21758,16 @@
       "species": "Metang",
       "level": 55,
       "moves": [
-       "irondefense",
-       "agility",
-       "meteormash",
-       "zenheadbutt"
+       "bulletpunch",
+       "zenheadbutt",
+       "pursuit",
+       "meteormash"
       ],
       "moveIds": [
-       "irondefense",
-       "agility",
-       "meteormash",
-       "zenheadbutt"
+       "bulletpunch",
+       "zenheadbutt",
+       "pursuit",
+       "meteormash"
       ],
       "personality": 1273250683,
       "nature": "Impish",
@@ -21829,16 +21795,16 @@
       "species": "Ludicolo",
       "level": 56,
       "moves": [
-       "astonish",
-       "growl",
-       "megadrain",
-       "naturepower"
+       "waterpulse",
+       "zenheadbutt",
+       "energyball",
+       "fakeout"
       ],
       "moveIds": [
-       "astonish",
-       "growl",
-       "megadrain",
-       "naturepower"
+       "waterpulse",
+       "zenheadbutt",
+       "energyball",
+       "fakeout"
       ],
       "personality": 2945445531,
       "nature": "Docile",
@@ -21878,16 +21844,16 @@
       "species": "Marowak",
       "level": 54,
       "moves": [
-       "fling",
        "bonerush",
-       "endeavor",
-       "doubleedge"
+       "stoneedge",
+       "swordsdance",
+       "endeavor"
       ],
       "moveIds": [
-       "fling",
        "bonerush",
-       "endeavor",
-       "doubleedge"
+       "stoneedge",
+       "swordsdance",
+       "endeavor"
       ],
       "personality": 2031226744,
       "nature": "Rash",
@@ -21915,16 +21881,16 @@
       "species": "Kangaskhan",
       "level": 57,
       "moves": [
+       "dizzypunch",
+       "crunch",
        "outrage",
-       "doublehit",
-       "suckerpunch",
-       "reversal"
+       "earthquake"
       ],
       "moveIds": [
+       "dizzypunch",
+       "crunch",
        "outrage",
-       "doublehit",
-       "suckerpunch",
-       "reversal"
+       "earthquake"
       ],
       "personality": 2979530680,
       "nature": "Bold",
@@ -21965,15 +21931,15 @@
       "level": 54,
       "moves": [
        "psychic",
-       "roleplay",
-       "batonpass",
-       "safeguard"
+       "reflect",
+       "lightscreen",
+       "drainpunch"
       ],
       "moveIds": [
        "psychic",
-       "roleplay",
-       "batonpass",
-       "safeguard"
+       "reflect",
+       "lightscreen",
+       "drainpunch"
       ],
       "personality": 4241547563,
       "nature": "Jolly",
@@ -22001,16 +21967,16 @@
       "species": "Mismagius",
       "level": 54,
       "moves": [
-       "growl",
-       "psywave",
-       "spite",
-       "astonish"
+       "shadowball",
+       "magicalleaf",
+       "aerialace",
+       "shockwave"
       ],
       "moveIds": [
-       "growl",
-       "psywave",
-       "spite",
-       "astonish"
+       "shadowball",
+       "magicalleaf",
+       "aerialace",
+       "shockwave"
       ],
       "personality": 2191614254,
       "nature": "Naughty",
@@ -22050,16 +22016,16 @@
       "species": "Shuppet",
       "level": 53,
       "moves": [
-       "embargo",
-       "snatch",
-       "grudge",
-       "trick"
+       "shadowball",
+       "willowisp",
+       "suckerpunch",
+       "confuseray"
       ],
       "moveIds": [
-       "embargo",
-       "snatch",
-       "grudge",
-       "trick"
+       "shadowball",
+       "willowisp",
+       "suckerpunch",
+       "confuseray"
       ],
       "personality": 6787668,
       "nature": "Bashful",
@@ -22087,16 +22053,16 @@
       "species": "Alakazam",
       "level": 55,
       "moves": [
-       "calmmind",
        "psychic",
        "futuresight",
-       "trick"
+       "recover",
+       "focusblast"
       ],
       "moveIds": [
-       "calmmind",
        "psychic",
        "futuresight",
-       "trick"
+       "recover",
+       "focusblast"
       ],
       "personality": 2914918116,
       "nature": "Mild",
@@ -22259,16 +22225,16 @@
       "species": "Parasect",
       "level": 53,
       "moves": [
-       "slash",
-       "growth",
+       "xscissor",
        "gigadrain",
-       "aromatherapy"
+       "spore",
+       "slash"
       ],
       "moveIds": [
-       "slash",
-       "growth",
+       "xscissor",
        "gigadrain",
-       "aromatherapy"
+       "spore",
+       "slash"
       ],
       "personality": 3072097611,
       "nature": "Hasty",
@@ -22296,16 +22262,16 @@
       "species": "Rhydon",
       "level": 54,
       "moves": [
-       "horndrill",
        "hammerarm",
        "stoneedge",
-       "earthquake"
+       "earthquake",
+       "megahorn"
       ],
       "moveIds": [
-       "horndrill",
        "hammerarm",
        "stoneedge",
-       "earthquake"
+       "earthquake",
+       "megahorn"
       ],
       "personality": 1133795243,
       "nature": "Bashful",
@@ -22333,16 +22299,16 @@
       "species": "Magmar",
       "level": 55,
       "moves": [
-       "lavaplume",
-       "flamethrower",
-       "sunnyday",
-       "fireblast"
+       "fireblast",
+       "confuseray",
+       "irontail",
+       "focusblast"
       ],
       "moveIds": [
-       "lavaplume",
-       "flamethrower",
-       "sunnyday",
-       "fireblast"
+       "fireblast",
+       "confuseray",
+       "irontail",
+       "focusblast"
       ],
       "personality": 1903059254,
       "nature": "Naughty",
@@ -22382,16 +22348,16 @@
       "species": "Gastrodon",
       "level": 54,
       "moves": [
-       "raindance",
-       "bodyslam",
        "muddywater",
-       "recover"
+       "recover",
+       "toxic",
+       "waterpulse"
       ],
       "moveIds": [
-       "raindance",
-       "bodyslam",
        "muddywater",
-       "recover"
+       "recover",
+       "toxic",
+       "waterpulse"
       ],
       "personality": 1135852764,
       "nature": "Naive",
@@ -22419,16 +22385,16 @@
       "species": "Beedrill",
       "level": 54,
       "moves": [
-       "agility",
-       "assurance",
        "poisonjab",
-       "endeavor"
+       "uturn",
+       "aerialace",
+       "swordsdance"
       ],
       "moveIds": [
-       "agility",
-       "assurance",
        "poisonjab",
-       "endeavor"
+       "uturn",
+       "aerialace",
+       "swordsdance"
       ],
       "personality": 348370359,
       "nature": "Lax",
@@ -22456,15 +22422,15 @@
       "species": "Electrode",
       "level": 55,
       "moves": [
-       "swift",
-       "magnetrise",
-       "gyroball",
+       "thunderbolt",
+       "hyperbeam",
+       "endure",
        "explosion"
       ],
       "moveIds": [
-       "swift",
-       "magnetrise",
-       "gyroball",
+       "thunderbolt",
+       "hyperbeam",
+       "endure",
        "explosion"
       ],
       "personality": 1588280754,
@@ -22505,16 +22471,16 @@
       "species": "Swalot",
       "level": 53,
       "moves": [
-       "spitup",
-       "swallow",
-       "sludgebomb",
-       "gastroacid"
+       "gunkshot",
+       "yawn",
+       "bodyslam",
+       "protect"
       ],
       "moveIds": [
-       "spitup",
-       "swallow",
-       "sludgebomb",
-       "gastroacid"
+       "gunkshot",
+       "yawn",
+       "bodyslam",
+       "protect"
       ],
       "personality": 2779748163,
       "nature": "Jolly",
@@ -22542,16 +22508,16 @@
       "species": "Ninetales",
       "level": 54,
       "moves": [
-       "ember",
-       "quickattack",
-       "confuseray",
-       "safeguard"
+       "willowisp",
+       "flamethrower",
+       "darkpulse",
+       "extrasensory"
       ],
       "moveIds": [
-       "ember",
-       "quickattack",
-       "confuseray",
-       "safeguard"
+       "willowisp",
+       "flamethrower",
+       "darkpulse",
+       "extrasensory"
       ],
       "personality": 3408346825,
       "nature": "Hardy",
@@ -22579,16 +22545,16 @@
       "species": "Magnezone",
       "level": 56,
       "moves": [
+       "flashcannon",
+       "mirrorcoat",
        "discharge",
-       "mirrorshot",
-       "magnetrise",
-       "gyroball"
+       "hyperbeam"
       ],
       "moveIds": [
+       "flashcannon",
+       "mirrorcoat",
        "discharge",
-       "mirrorshot",
-       "magnetrise",
-       "gyroball"
+       "hyperbeam"
       ],
       "personality": 3664738686,
       "nature": "Hasty",
@@ -22628,16 +22594,16 @@
       "species": "Dusknoir",
       "level": 56,
       "moves": [
-       "willowisp",
        "shadowpunch",
-       "meanlook",
-       "payback"
+       "firepunch",
+       "icepunch",
+       "thunderpunch"
       ],
       "moveIds": [
-       "willowisp",
        "shadowpunch",
-       "meanlook",
-       "payback"
+       "firepunch",
+       "icepunch",
+       "thunderpunch"
       ],
       "personality": 824233749,
       "nature": "Quirky",
@@ -22677,16 +22643,16 @@
       "species": "Chimecho",
       "level": 52,
       "moves": [
-       "healbell",
-       "safeguard",
        "extrasensory",
-       "healingwish"
+       "shadowball",
+       "energyball",
+       "chargebeam"
       ],
       "moveIds": [
-       "healbell",
-       "safeguard",
        "extrasensory",
-       "healingwish"
+       "shadowball",
+       "energyball",
+       "chargebeam"
       ],
       "personality": 1321537864,
       "nature": "Naive",
@@ -22714,16 +22680,16 @@
       "species": "Haunter",
       "level": 52,
       "moves": [
-       "shadowball",
-       "dreameater",
+       "shadowpunch",
        "darkpulse",
-       "destinybond"
+       "confuseray",
+       "toxic"
       ],
       "moveIds": [
-       "shadowball",
-       "dreameater",
+       "shadowpunch",
        "darkpulse",
-       "destinybond"
+       "confuseray",
+       "toxic"
       ],
       "personality": 3398585233,
       "nature": "Impish",
@@ -22751,16 +22717,16 @@
       "species": "Gengar",
       "level": 55,
       "moves": [
-       "dreameater",
+       "shadowball",
        "darkpulse",
-       "destinybond",
-       "nightmare"
+       "frustration",
+       "sludgebomb"
       ],
       "moveIds": [
-       "dreameater",
+       "shadowball",
        "darkpulse",
-       "destinybond",
-       "nightmare"
+       "frustration",
+       "sludgebomb"
       ],
       "personality": 3222290493,
       "nature": "Bashful",
@@ -23058,16 +23024,16 @@
       "species": "Forretress",
       "level": 54,
       "moves": [
-       "payback",
-       "explosion",
-       "irondefense",
-       "gyroball"
+       "flashcannon",
+       "rockslide",
+       "stealthrock",
+       "toxicspikes"
       ],
       "moveIds": [
-       "payback",
-       "explosion",
-       "irondefense",
-       "gyroball"
+       "flashcannon",
+       "rockslide",
+       "stealthrock",
+       "toxicspikes"
       ],
       "personality": 2042901335,
       "nature": "Timid",
@@ -23095,16 +23061,16 @@
       "species": "Gyarados",
       "level": 54,
       "moves": [
-       "raindance",
-       "hydropump",
-       "dragondance",
-       "hyperbeam"
+       "earthquake",
+       "aquatail",
+       "icefang",
+       "dragonpulse"
       ],
       "moveIds": [
-       "raindance",
-       "hydropump",
-       "dragondance",
-       "hyperbeam"
+       "earthquake",
+       "aquatail",
+       "icefang",
+       "dragonpulse"
       ],
       "personality": 2069615007,
       "nature": "Relaxed",
@@ -23132,16 +23098,16 @@
       "species": "Hippowdon",
       "level": 54,
       "moves": [
-       "sandtomb",
+       "dig",
        "crunch",
-       "earthquake",
-       "doubleedge"
+       "protect",
+       "rest"
       ],
       "moveIds": [
-       "sandtomb",
+       "dig",
        "crunch",
-       "earthquake",
-       "doubleedge"
+       "protect",
+       "rest"
       ],
       "personality": 3805058280,
       "nature": "Bold",
@@ -23181,16 +23147,16 @@
       "species": "Mamoswine",
       "level": 45,
       "moves": [
+       "blizzard",
        "icefang",
-       "takedown",
-       "doublehit",
-       "earthquake"
+       "rockslide",
+       "gigaimpact"
       ],
       "moveIds": [
+       "blizzard",
        "icefang",
-       "takedown",
-       "doublehit",
-       "earthquake"
+       "rockslide",
+       "gigaimpact"
       ],
       "personality": 3385189091,
       "nature": "Mild",
@@ -23218,16 +23184,16 @@
       "species": "Mothim",
       "level": 46,
       "moves": [
-       "camouflage",
        "silverwind",
        "airslash",
-       "psychic"
+       "psychic",
+       "toxic"
       ],
       "moveIds": [
-       "camouflage",
        "silverwind",
        "airslash",
-       "psychic"
+       "psychic",
+       "toxic"
       ],
       "personality": 3651800167,
       "nature": "Quiet",
@@ -23255,15 +23221,15 @@
       "species": "Rampardos",
       "level": 48,
       "moves": [
-       "ancientpower",
-       "endeavor",
+       "headsmash",
        "zenheadbutt",
+       "ancientpower",
        "screech"
       ],
       "moveIds": [
-       "ancientpower",
-       "endeavor",
+       "headsmash",
        "zenheadbutt",
+       "ancientpower",
        "screech"
       ],
       "personality": 1174024342,
@@ -23304,16 +23270,16 @@
       "species": "Clefable",
       "level": 47,
       "moves": [
-       "sing",
-       "doubleslap",
-       "minimize",
-       "metronome"
+       "meteormash",
+       "reflect",
+       "lightscreen",
+       "gravity"
       ],
       "moveIds": [
-       "sing",
-       "doubleslap",
-       "minimize",
-       "metronome"
+       "meteormash",
+       "reflect",
+       "lightscreen",
+       "gravity"
       ],
       "personality": 1989208083,
       "nature": "Impish",
@@ -23342,15 +23308,15 @@
       "level": 48,
       "moves": [
        "earthquake",
+       "crunch",
        "leechseed",
-       "synthesis",
-       "crunch"
+       "synthesis"
       ],
       "moveIds": [
        "earthquake",
+       "crunch",
        "leechseed",
-       "synthesis",
-       "crunch"
+       "synthesis"
       ],
       "personality": 1557852097,
       "nature": "Sassy",
@@ -23390,16 +23356,16 @@
       "species": "Staraptor",
       "level": 47,
       "moves": [
-       "aerialace",
-       "takedown",
-       "closecombat",
-       "agility"
+       "bravebird",
+       "quickattack",
+       "doubleteam",
+       "growl"
       ],
       "moveIds": [
-       "aerialace",
-       "takedown",
-       "closecombat",
-       "agility"
+       "bravebird",
+       "quickattack",
+       "doubleteam",
+       "growl"
       ],
       "personality": 3263809448,
       "nature": "Careful",
@@ -23427,16 +23393,16 @@
       "species": "Lickilicky",
       "level": 47,
       "moves": [
-       "rollout",
-       "mefirst",
-       "refresh",
-       "screech"
+       "slam",
+       "powerwhip",
+       "earthquake",
+       "brickbreak"
       ],
       "moveIds": [
-       "rollout",
-       "mefirst",
-       "refresh",
-       "screech"
+       "slam",
+       "powerwhip",
+       "earthquake",
+       "brickbreak"
       ],
       "personality": 1869975100,
       "nature": "Hardy",
@@ -23476,16 +23442,16 @@
       "species": "Staraptor",
       "level": 50,
       "moves": [
-       "takedown",
        "closecombat",
-       "agility",
-       "bravebird"
+       "bravebird",
+       "growl",
+       "quickattack"
       ],
       "moveIds": [
-       "takedown",
        "closecombat",
-       "agility",
-       "bravebird"
+       "bravebird",
+       "growl",
+       "quickattack"
       ],
       "personality": 2240474998,
       "nature": "Careful",
@@ -23514,15 +23480,15 @@
       "level": 50,
       "moves": [
        "doublehit",
-       "fling",
-       "nastyplot",
-       "lastresort"
+       "aerialace",
+       "shockwave",
+       "waterpulse"
       ],
       "moveIds": [
        "doublehit",
-       "fling",
-       "nastyplot",
-       "lastresort"
+       "aerialace",
+       "shockwave",
+       "waterpulse"
       ],
       "personality": 3538155166,
       "nature": "Mild",
@@ -23563,16 +23529,16 @@
       "species": "Lumineon",
       "level": 50,
       "moves": [
-       "safeguard",
+       "waterpulse",
        "aquaring",
-       "whirlpool",
-       "uturn"
+       "captivate",
+       "silverwind"
       ],
       "moveIds": [
-       "safeguard",
+       "waterpulse",
        "aquaring",
-       "whirlpool",
-       "uturn"
+       "captivate",
+       "silverwind"
       ],
       "personality": 3113399152,
       "nature": "Brave",
@@ -23600,16 +23566,16 @@
       "species": "Rapidash",
       "level": 50,
       "moves": [
-       "agility",
        "fireblast",
-       "furyattack",
-       "bounce"
+       "stomp",
+       "quickattack",
+       "irontail"
       ],
       "moveIds": [
-       "agility",
        "fireblast",
-       "furyattack",
-       "bounce"
+       "stomp",
+       "quickattack",
+       "irontail"
       ],
       "personality": 2933540611,
       "nature": "Hasty",
@@ -23859,16 +23825,16 @@
       "species": "Rhydon",
       "level": 47,
       "moves": [
-       "takedown",
-       "horndrill",
+       "stoneedge",
+       "earthquake",
        "hammerarm",
-       "stoneedge"
+       "takedown"
       ],
       "moveIds": [
-       "takedown",
-       "horndrill",
+       "stoneedge",
+       "earthquake",
        "hammerarm",
-       "stoneedge"
+       "takedown"
       ],
       "personality": 2688894505,
       "nature": "Bold",
@@ -23896,16 +23862,16 @@
       "species": "Carnivine",
       "level": 48,
       "moves": [
-       "swallow",
-       "crunch",
        "wringout",
-       "powerwhip"
+       "crunch",
+       "feintattack",
+       "ingrain"
       ],
       "moveIds": [
-       "swallow",
-       "crunch",
        "wringout",
-       "powerwhip"
+       "crunch",
+       "feintattack",
+       "ingrain"
       ],
       "personality": 601555361,
       "nature": "Hasty",
@@ -23947,16 +23913,16 @@
       "species": "Starmie",
       "level": 55,
       "moves": [
-       "rapidspin",
+       "waterpulse",
        "recover",
-       "swift",
-       "confuseray"
+       "psychic",
+       "swift"
       ],
       "moveIds": [
-       "rapidspin",
+       "waterpulse",
        "recover",
-       "swift",
-       "confuseray"
+       "psychic",
+       "swift"
       ],
       "personality": 3207092882,
       "nature": "Relaxed",
@@ -23984,16 +23950,16 @@
       "species": "Vibrava",
       "level": 56,
       "moves": [
-       "supersonic",
        "dragonbreath",
-       "screech",
-       "sandstorm"
+       "earthquake",
+       "feintattack",
+       "screech"
       ],
       "moveIds": [
-       "supersonic",
        "dragonbreath",
-       "screech",
-       "sandstorm"
+       "earthquake",
+       "feintattack",
+       "screech"
       ],
       "personality": 1179762925,
       "nature": "Hardy",
@@ -24414,16 +24380,16 @@
       "species": "Flaaffy",
       "level": 55,
       "moves": [
-       "signalbeam",
-       "lightscreen",
+       "discharge",
        "powergem",
-       "thunder"
+       "signalbeam",
+       "lightscreen"
       ],
       "moveIds": [
-       "signalbeam",
-       "lightscreen",
+       "discharge",
        "powergem",
-       "thunder"
+       "signalbeam",
+       "lightscreen"
       ],
       "personality": 3411111037,
       "nature": "Serious",
@@ -24451,16 +24417,16 @@
       "species": "Tropius",
       "level": 56,
       "moves": [
-       "bodyslam",
-       "synthesis",
+       "solarbeam",
        "airslash",
-       "solarbeam"
+       "synthesis",
+       "sunnyday"
       ],
       "moveIds": [
-       "bodyslam",
-       "synthesis",
+       "solarbeam",
        "airslash",
-       "solarbeam"
+       "synthesis",
+       "sunnyday"
       ],
       "personality": 2254588015,
       "nature": "Modest",
@@ -24623,16 +24589,16 @@
       "species": "Pinsir",
       "level": 55,
       "moves": [
+       "superpower",
+       "xscissor",
        "swordsdance",
-       "submission",
-       "guillotine",
-       "superpower"
+       "rocktomb"
       ],
       "moveIds": [
+       "superpower",
+       "xscissor",
        "swordsdance",
-       "submission",
-       "guillotine",
-       "superpower"
+       "rocktomb"
       ],
       "personality": 2349579735,
       "nature": "Timid",
@@ -24660,16 +24626,16 @@
       "species": "Lanturn",
       "level": 56,
       "moves": [
-       "signalbeam",
        "discharge",
-       "aquaring",
-       "hydropump"
+       "signalbeam",
+       "surf",
+       "confuseray"
       ],
       "moveIds": [
-       "signalbeam",
        "discharge",
-       "aquaring",
-       "hydropump"
+       "signalbeam",
+       "surf",
+       "confuseray"
       ],
       "personality": 1457629555,
       "nature": "Bold",
@@ -25217,16 +25183,16 @@
       "species": "Tauros",
       "level": 61,
       "moves": [
-       "takedown",
-       "swagger",
        "thrash",
-       "gigaimpact"
+       "zenheadbutt",
+       "swagger",
+       "payback"
       ],
       "moveIds": [
-       "takedown",
-       "swagger",
        "thrash",
-       "gigaimpact"
+       "zenheadbutt",
+       "swagger",
+       "payback"
       ],
       "personality": 2450099950,
       "nature": "Hardy",
@@ -25352,16 +25318,16 @@
       "species": "Breloom",
       "level": 58,
       "moves": [
-       "skyuppercut",
-       "mindreader",
+       "spore",
+       "machpunch",
        "seedbomb",
-       "dynamicpunch"
+       "skyuppercut"
       ],
       "moveIds": [
-       "skyuppercut",
-       "mindreader",
+       "spore",
+       "machpunch",
        "seedbomb",
-       "dynamicpunch"
+       "skyuppercut"
       ],
       "personality": 2089644384,
       "nature": "Lax",
@@ -25389,16 +25355,16 @@
       "species": "Medicham",
       "level": 58,
       "moves": [
-       "psychup",
-       "powertrick",
-       "reversal",
-       "recover"
+       "detect",
+       "psychic",
+       "highjumpkick",
+       "icepunch"
       ],
       "moveIds": [
-       "psychup",
-       "powertrick",
-       "reversal",
-       "recover"
+       "detect",
+       "psychic",
+       "highjumpkick",
+       "icepunch"
       ],
       "personality": 1407714921,
       "nature": "Gentle",
@@ -25438,16 +25404,16 @@
       "species": "Seviper",
       "level": 56,
       "moves": [
-       "haze",
        "nightslash",
-       "poisonjab",
-       "wringout"
+       "poisonfang",
+       "wringout",
+       "glare"
       ],
       "moveIds": [
-       "haze",
        "nightslash",
-       "poisonjab",
-       "wringout"
+       "poisonfang",
+       "wringout",
+       "glare"
       ],
       "personality": 3636042254,
       "nature": "Naughty",
@@ -25475,16 +25441,16 @@
       "species": "Persian",
       "level": 56,
       "moves": [
-       "slash",
-       "nastyplot",
-       "assurance",
-       "captivate"
+       "nightslash",
+       "powergem",
+       "feintattack",
+       "fakeout"
       ],
       "moveIds": [
-       "slash",
-       "nastyplot",
-       "assurance",
-       "captivate"
+       "nightslash",
+       "powergem",
+       "feintattack",
+       "fakeout"
       ],
       "personality": 2921538024,
       "nature": "Quirky",
@@ -25512,16 +25478,16 @@
       "species": "Absol",
       "level": 56,
       "moves": [
-       "futuresight",
-       "suckerpunch",
-       "detect",
-       "nightslash"
+       "nightslash",
+       "psychocut",
+       "slash",
+       "quickattack"
       ],
       "moveIds": [
-       "futuresight",
-       "suckerpunch",
-       "detect",
-       "nightslash"
+       "nightslash",
+       "psychocut",
+       "slash",
+       "quickattack"
       ],
       "personality": 3868902074,
       "nature": "Quirky",
@@ -25735,16 +25701,16 @@
       "species": "Jumpluff",
       "level": 58,
       "moves": [
-       "worryseed",
+       "memento",
        "gigadrain",
-       "bounce",
-       "memento"
+       "toxic",
+       "bounce"
       ],
       "moveIds": [
-       "worryseed",
+       "memento",
        "gigadrain",
-       "bounce",
-       "memento"
+       "toxic",
+       "bounce"
       ],
       "personality": 234142276,
       "nature": "Lonely",
@@ -25772,16 +25738,16 @@
       "species": "Onix",
       "level": 58,
       "moves": [
+       "stoneedge",
+       "earthquake",
        "irontail",
-       "sandtomb",
-       "doubleedge",
-       "stoneedge"
+       "dragonbreath"
       ],
       "moveIds": [
+       "stoneedge",
+       "earthquake",
        "irontail",
-       "sandtomb",
-       "doubleedge",
-       "stoneedge"
+       "dragonbreath"
       ],
       "personality": 1862250496,
       "nature": "Gentle",
@@ -25809,16 +25775,16 @@
       "species": "Ampharos",
       "level": 59,
       "moves": [
-       "discharge",
+       "thunderpunch",
+       "powergem",
        "signalbeam",
-       "lightscreen",
-       "powergem"
+       "firepunch"
       ],
       "moveIds": [
-       "discharge",
+       "thunderpunch",
+       "powergem",
        "signalbeam",
-       "lightscreen",
-       "powergem"
+       "firepunch"
       ],
       "personality": 3298025985,
       "nature": "Timid",
@@ -25858,16 +25824,16 @@
       "species": "Loudred",
       "level": 58,
       "moves": [
-       "roar",
-       "rest",
-       "sleeptalk",
-       "hypervoice"
+       "hypervoice",
+       "bite",
+       "supersonic",
+       "screech"
       ],
       "moveIds": [
-       "roar",
-       "rest",
-       "sleeptalk",
-       "hypervoice"
+       "hypervoice",
+       "bite",
+       "supersonic",
+       "screech"
       ],
       "personality": 2582388583,
       "nature": "Impish",
@@ -25895,16 +25861,16 @@
       "species": "Rampardos",
       "level": 59,
       "moves": [
-       "endeavor",
+       "headsmash",
        "zenheadbutt",
-       "screech",
-       "headsmash"
+       "ancientpower",
+       "screech"
       ],
       "moveIds": [
-       "endeavor",
+       "headsmash",
        "zenheadbutt",
-       "screech",
-       "headsmash"
+       "ancientpower",
+       "screech"
       ],
       "personality": 2478791422,
       "nature": "Sassy",
@@ -25932,16 +25898,16 @@
       "species": "Pelipper",
       "level": 58,
       "moves": [
-       "spitup",
-       "fling",
-       "tailwind",
-       "hydropump"
+       "airslash",
+       "waterpulse",
+       "roost",
+       "quickattack"
       ],
       "moveIds": [
-       "spitup",
-       "fling",
-       "tailwind",
-       "hydropump"
+       "airslash",
+       "waterpulse",
+       "roost",
+       "quickattack"
       ],
       "personality": 2746634962,
       "nature": "Serious",
@@ -25981,16 +25947,16 @@
       "species": "Wigglytuff",
       "level": 58,
       "moves": [
-       "sing",
-       "disable",
-       "defensecurl",
-       "doubleslap"
+       "hypervoice",
+       "reflect",
+       "lightscreen",
+       "shadowball"
       ],
       "moveIds": [
-       "sing",
-       "disable",
-       "defensecurl",
-       "doubleslap"
+       "hypervoice",
+       "reflect",
+       "lightscreen",
+       "shadowball"
       ],
       "personality": 1114781944,
       "nature": "Rash",
@@ -26019,15 +25985,15 @@
       "level": 59,
       "moves": [
        "psychic",
-       "imprison",
-       "futuresight",
-       "captivate"
+       "magicalleaf",
+       "calmmind",
+       "focusblast"
       ],
       "moveIds": [
        "psychic",
-       "imprison",
-       "futuresight",
-       "captivate"
+       "magicalleaf",
+       "calmmind",
+       "focusblast"
       ],
       "personality": 4247220758,
       "nature": "Impish",
@@ -26055,16 +26021,16 @@
       "species": "Medicham",
       "level": 58,
       "moves": [
-       "psychup",
-       "powertrick",
-       "reversal",
-       "recover"
+       "recover",
+       "forcepalm",
+       "psychic",
+       "rockslide"
       ],
       "moveIds": [
-       "psychup",
-       "powertrick",
-       "reversal",
-       "recover"
+       "recover",
+       "forcepalm",
+       "psychic",
+       "rockslide"
       ],
       "personality": 2896308580,
       "nature": "Bold",
@@ -26399,16 +26365,16 @@
       "species": "Breloom",
       "level": 58,
       "moves": [
-       "skyuppercut",
-       "mindreader",
        "seedbomb",
-       "dynamicpunch"
+       "machpunch",
+       "skyuppercut",
+       "spore"
       ],
       "moveIds": [
-       "skyuppercut",
-       "mindreader",
        "seedbomb",
-       "dynamicpunch"
+       "machpunch",
+       "skyuppercut",
+       "spore"
       ],
       "personality": 591679370,
       "nature": "Calm",
@@ -26436,16 +26402,16 @@
       "species": "Toxicroak",
       "level": 58,
       "moves": [
-       "nastyplot",
-       "poisonjab",
        "sludgebomb",
-       "flatter"
+       "nastyplot",
+       "focusblast",
+       "darkpulse"
       ],
       "moveIds": [
-       "nastyplot",
-       "poisonjab",
        "sludgebomb",
-       "flatter"
+       "nastyplot",
+       "focusblast",
+       "darkpulse"
       ],
       "personality": 3083723359,
       "nature": "Lax",
@@ -26571,16 +26537,16 @@
       "species": "Drapion",
       "level": 61,
       "moves": [
-       "bugbite",
-       "poisonfang",
+       "crosspoison",
        "crunch",
-       "crosspoison"
+       "xscissor",
+       "aerialace"
       ],
       "moveIds": [
-       "bugbite",
-       "poisonfang",
+       "crosspoison",
        "crunch",
-       "crosspoison"
+       "xscissor",
+       "aerialace"
       ],
       "personality": 4070089405,
       "nature": "Bold",
@@ -26743,16 +26709,16 @@
       "species": "Machamp",
       "level": 60,
       "moves": [
-       "wakeupslap",
        "crosschop",
-       "scaryface",
-       "dynamicpunch"
+       "firepunch",
+       "icepunch",
+       "thunderpunch"
       ],
       "moveIds": [
-       "wakeupslap",
        "crosschop",
-       "scaryface",
-       "dynamicpunch"
+       "firepunch",
+       "icepunch",
+       "thunderpunch"
       ],
       "personality": 1142269015,
       "nature": "Modest",
@@ -26792,16 +26758,16 @@
       "species": "Glalie",
       "level": 59,
       "moves": [
-       "icebeam",
        "hail",
-       "blizzard",
-       "sheercold"
+       "icebeam",
+       "sheercold",
+       "crunch"
       ],
       "moveIds": [
-       "icebeam",
        "hail",
-       "blizzard",
-       "sheercold"
+       "icebeam",
+       "sheercold",
+       "crunch"
       ],
       "personality": 4081118057,
       "nature": "Relaxed",
@@ -26829,16 +26795,16 @@
       "species": "Crobat",
       "level": 60,
       "moves": [
-       "meanlook",
+       "airslash",
        "poisonfang",
-       "haze",
-       "airslash"
+       "confuseray",
+       "shadowball"
       ],
       "moveIds": [
-       "meanlook",
+       "airslash",
        "poisonfang",
-       "haze",
-       "airslash"
+       "confuseray",
+       "shadowball"
       ],
       "personality": 1504958400,
       "nature": "Hardy",
@@ -26878,16 +26844,16 @@
       "species": "Luxray",
       "level": 58,
       "moves": [
-       "thunderfang",
+       "discharge",
        "crunch",
-       "scaryface",
-       "discharge"
+       "thunderwave",
+       "facade"
       ],
       "moveIds": [
-       "thunderfang",
+       "discharge",
        "crunch",
-       "scaryface",
-       "discharge"
+       "thunderwave",
+       "facade"
       ],
       "personality": 1197655251,
       "nature": "Lonely",
@@ -26915,16 +26881,16 @@
       "species": "Ursaring",
       "level": 59,
       "moves": [
-       "scaryface",
-       "rest",
-       "snore",
-       "thrash"
+       "hammerarm",
+       "stoneedge",
+       "swordsdance",
+       "gigaimpact"
       ],
       "moveIds": [
-       "scaryface",
-       "rest",
-       "snore",
-       "thrash"
+       "hammerarm",
+       "stoneedge",
+       "swordsdance",
+       "gigaimpact"
       ],
       "personality": 2184030748,
       "nature": "Careful",
@@ -26952,16 +26918,16 @@
       "species": "Gliscor",
       "level": 58,
       "moves": [
-       "swordsdance",
-       "uturn",
+       "aerialace",
        "xscissor",
-       "guillotine"
+       "earthquake",
+       "quickattack"
       ],
       "moveIds": [
-       "swordsdance",
-       "uturn",
+       "aerialace",
        "xscissor",
-       "guillotine"
+       "earthquake",
+       "quickattack"
       ],
       "personality": 3377547808,
       "nature": "Impish",
@@ -27001,16 +26967,16 @@
       "species": "Raticate",
       "level": 57,
       "moves": [
-       "assurance",
+       "endeavor",
        "superfang",
-       "doubleedge",
-       "endeavor"
+       "crunch",
+       "quickattack"
       ],
       "moveIds": [
-       "assurance",
+       "endeavor",
        "superfang",
-       "doubleedge",
-       "endeavor"
+       "crunch",
+       "quickattack"
       ],
       "personality": 3152591335,
       "nature": "Timid",
@@ -27038,16 +27004,16 @@
       "species": "Drifblim",
       "level": 58,
       "moves": [
-       "ominouswind",
-       "batonpass",
+       "explosion",
        "shadowball",
-       "explosion"
+       "toxic",
+       "fly"
       ],
       "moveIds": [
-       "ominouswind",
-       "batonpass",
+       "explosion",
        "shadowball",
-       "explosion"
+       "toxic",
+       "fly"
       ],
       "personality": 2867150359,
       "nature": "Lax",
@@ -27075,16 +27041,16 @@
       "species": "Shiftry",
       "level": 59,
       "moves": [
-       "whirlwind",
-       "nastyplot",
-       "razorleaf",
-       "leafstorm"
+       "leafstorm",
+       "feintattack",
+       "extrasensory",
+       "quickattack"
       ],
       "moveIds": [
-       "whirlwind",
-       "nastyplot",
-       "razorleaf",
-       "leafstorm"
+       "leafstorm",
+       "feintattack",
+       "extrasensory",
+       "quickattack"
       ],
       "personality": 3543649384,
       "nature": "Lax",
@@ -27249,16 +27215,16 @@
       "species": "Golduck",
       "level": 56,
       "moves": [
-       "psychup",
+       "hydropump",
+       "brickbreak",
        "zenheadbutt",
-       "amnesia",
-       "hydropump"
+       "screech"
       ],
       "moveIds": [
-       "psychup",
+       "hydropump",
+       "brickbreak",
        "zenheadbutt",
-       "amnesia",
-       "hydropump"
+       "screech"
       ],
       "personality": 2126662612,
       "nature": "Serious",
@@ -27286,16 +27252,16 @@
       "species": "Sandslash",
       "level": 56,
       "moves": [
-       "sandtomb",
-       "slash",
-       "gyroball",
-       "sandstorm"
+       "earthquake",
+       "crushclaw",
+       "poisonjab",
+       "sandtomb"
       ],
       "moveIds": [
-       "sandtomb",
-       "slash",
-       "gyroball",
-       "sandstorm"
+       "earthquake",
+       "crushclaw",
+       "poisonjab",
+       "sandtomb"
       ],
       "personality": 546022533,
       "nature": "Impish",
@@ -27324,15 +27290,15 @@
       "level": 57,
       "moves": [
        "thunderfang",
-       "roar",
-       "discharge",
-       "charge"
+       "firefang",
+       "quickattack",
+       "gigaimpact"
       ],
       "moveIds": [
        "thunderfang",
-       "roar",
-       "discharge",
-       "charge"
+       "firefang",
+       "quickattack",
+       "gigaimpact"
       ],
       "personality": 1637396353,
       "nature": "Adamant",
@@ -27372,16 +27338,16 @@
       "species": "Sandslash",
       "level": 56,
       "moves": [
-       "sandtomb",
        "slash",
        "gyroball",
-       "sandstorm"
+       "dig",
+       "xscissor"
       ],
       "moveIds": [
-       "sandtomb",
        "slash",
        "gyroball",
-       "sandstorm"
+       "dig",
+       "xscissor"
       ],
       "personality": 932214972,
       "nature": "Sassy",
@@ -27409,16 +27375,16 @@
       "species": "Gastrodon",
       "level": 56,
       "moves": [
-       "raindance",
-       "bodyslam",
        "muddywater",
-       "recover"
+       "recover",
+       "bodyslam",
+       "protect"
       ],
       "moveIds": [
-       "raindance",
-       "bodyslam",
        "muddywater",
-       "recover"
+       "recover",
+       "bodyslam",
+       "protect"
       ],
       "personality": 2653437112,
       "nature": "Serious",
@@ -27446,15 +27412,15 @@
       "species": "Claydol",
       "level": 57,
       "moves": [
-       "powertrick",
-       "hyperbeam",
-       "sandstorm",
+       "earthquake",
+       "psychic",
+       "ancientpower",
        "cosmicpower"
       ],
       "moveIds": [
-       "powertrick",
-       "hyperbeam",
-       "sandstorm",
+       "earthquake",
+       "psychic",
+       "ancientpower",
        "cosmicpower"
       ],
       "personality": 2145609547,
@@ -27877,15 +27843,15 @@
       "level": 57,
       "moves": [
        "fakeout",
-       "attract",
-       "sing",
-       "doubleslap"
+       "captivate",
+       "feintattack",
+       "doubleedge"
       ],
       "moveIds": [
        "fakeout",
-       "attract",
-       "sing",
-       "doubleslap"
+       "captivate",
+       "feintattack",
+       "doubleedge"
       ],
       "personality": 1923832753,
       "nature": "Adamant",
@@ -27913,16 +27879,16 @@
       "species": "Abomasnow",
       "level": 58,
       "moves": [
-       "ingrain",
-       "woodhammer",
-       "blizzard",
-       "sheercold"
+       "iceshard",
+       "avalanche",
+       "razorleaf",
+       "waterpulse"
       ],
       "moveIds": [
-       "ingrain",
-       "woodhammer",
-       "blizzard",
-       "sheercold"
+       "iceshard",
+       "avalanche",
+       "razorleaf",
+       "waterpulse"
       ],
       "personality": 4220264206,
       "nature": "Docile",
@@ -28210,16 +28176,16 @@
       "species": "Dusclops",
       "level": 55,
       "moves": [
-       "willowisp",
-       "shadowpunch",
-       "meanlook",
-       "payback"
+       "shadowsneak",
+       "payback",
+       "curse",
+       "willowisp"
       ],
       "moveIds": [
-       "willowisp",
-       "shadowpunch",
-       "meanlook",
-       "payback"
+       "shadowsneak",
+       "payback",
+       "curse",
+       "willowisp"
       ],
       "personality": 2278773658,
       "nature": "Impish",
@@ -28247,15 +28213,15 @@
       "species": "Salamence",
       "level": 56,
       "moves": [
+       "dragonclaw",
+       "aerialace",
        "zenheadbutt",
-       "scaryface",
-       "fly",
        "crunch"
       ],
       "moveIds": [
+       "dragonclaw",
+       "aerialace",
        "zenheadbutt",
-       "scaryface",
-       "fly",
        "crunch"
       ],
       "personality": 1499958958,
@@ -28296,16 +28262,16 @@
       "species": "Mightyena",
       "level": 55,
       "moves": [
-       "scaryface",
-       "taunt",
-       "embargo",
-       "takedown"
+       "crunch",
+       "suckerpunch",
+       "irontail",
+       "scaryface"
       ],
       "moveIds": [
-       "scaryface",
-       "taunt",
-       "embargo",
-       "takedown"
+       "crunch",
+       "suckerpunch",
+       "irontail",
+       "scaryface"
       ],
       "personality": 3067269935,
       "nature": "Timid",
@@ -28333,16 +28299,16 @@
       "species": "Kirlia",
       "level": 56,
       "moves": [
-       "futuresight",
-       "charm",
-       "hypnosis",
-       "dreameater"
+       "psychic",
+       "magicalleaf",
+       "shockwave",
+       "shadowball"
       ],
       "moveIds": [
-       "futuresight",
-       "charm",
-       "hypnosis",
-       "dreameater"
+       "psychic",
+       "magicalleaf",
+       "shockwave",
+       "shadowball"
       ],
       "personality": 102329265,
       "nature": "Modest",
@@ -29056,16 +29022,16 @@
       "species": "Nuzleaf",
       "level": 56,
       "moves": [
+       "extrasensory",
+       "fakeout",
        "feintattack",
-       "razorwind",
-       "swagger",
-       "extrasensory"
+       "razorleaf"
       ],
       "moveIds": [
+       "extrasensory",
+       "fakeout",
        "feintattack",
-       "razorwind",
-       "swagger",
-       "extrasensory"
+       "razorleaf"
       ],
       "personality": 1879354130,
       "nature": "Bold",
@@ -29093,16 +29059,16 @@
       "species": "Gyarados",
       "level": 57,
       "moves": [
-       "raindance",
+       "aquatail",
        "hydropump",
        "dragondance",
-       "hyperbeam"
+       "icefang"
       ],
       "moveIds": [
-       "raindance",
+       "aquatail",
        "hydropump",
        "dragondance",
-       "hyperbeam"
+       "icefang"
       ],
       "personality": 3269848392,
       "nature": "Quiet",
@@ -29314,16 +29280,16 @@
       "species": "Muk",
       "level": 53,
       "moves": [
-       "fling",
-       "screech",
+       "acidarmor",
+       "toxic",
        "sludgebomb",
-       "acidarmor"
+       "darkpulse"
       ],
       "moveIds": [
-       "fling",
-       "screech",
+       "acidarmor",
+       "toxic",
        "sludgebomb",
-       "acidarmor"
+       "darkpulse"
       ],
       "personality": 2661792901,
       "nature": "Lonely",
@@ -29351,15 +29317,15 @@
       "species": "Mightyena",
       "level": 53,
       "moves": [
-       "scaryface",
+       "suckerpunch",
        "taunt",
-       "embargo",
+       "assurance",
        "takedown"
       ],
       "moveIds": [
-       "scaryface",
+       "suckerpunch",
        "taunt",
-       "embargo",
+       "assurance",
        "takedown"
       ],
       "personality": 1896238901,
@@ -29388,16 +29354,16 @@
       "species": "Lickitung",
       "level": 56,
       "moves": [
-       "refresh",
-       "screech",
        "powerwhip",
-       "wringout"
+       "gigaimpact",
+       "surf",
+       "fireblast"
       ],
       "moveIds": [
-       "refresh",
-       "screech",
        "powerwhip",
-       "wringout"
+       "gigaimpact",
+       "surf",
+       "fireblast"
       ],
       "personality": 4232705453,
       "nature": "Adamant",
@@ -29523,16 +29489,16 @@
       "species": "Metagross",
       "level": 60,
       "moves": [
-       "irondefense",
-       "agility",
+       "meteormash",
        "hammerarm",
-       "meteormash"
+       "psychic",
+       "magnetrise"
       ],
       "moveIds": [
-       "irondefense",
-       "agility",
+       "meteormash",
        "hammerarm",
-       "meteormash"
+       "psychic",
+       "magnetrise"
       ],
       "personality": 1059626296,
       "nature": "Gentle",

@@ -1,8 +1,8 @@
 /**
  * Sinnoh's trainers from pret/pokeplatinum (no licence file; keep the app private): the 8 Gyms and their trainers,
  * route and landmark trainers (placed by the maps' events), Barry, the Elite Four and Cynthia.
- * Teams and levels are Platinum's; moves come from each species' Platinum level-up learnset at its level, as the
- * other regions' trainers do. Usage: node scripts/build-sinnoh-trainers.mjs
+ * Teams and levels are Platinum's; moves are Platinum's own set where the trainer has one, otherwise the species' level-up
+ * learnset at its level, as the other regions' trainers do. Usage: node scripts/build-sinnoh-trainers.mjs
  */
 import { readFile, writeFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -41,7 +41,10 @@ function member(entry, seed) {
   const iv = Math.floor((entry.iv_scale * 31) / 255);
   const abilitySlot = roll % data.abilities.length;
   const female = data.genderThreshold === 254 || (data.genderThreshold !== 255 && data.genderThreshold !== 0 && ((roll >>> 8) & 255) < data.genderThreshold);
-  const moves = movesFor(data.name, entry.level);
+  // Platinum gives Gym leaders, the Elite Four, Cynthia and many others a hand-picked moveset; the rest get their level-up moves.
+  const MOVE_ALIAS = { faintattack: "feintattack", hijumpkick: "highjumpkick", vicegrip: "visegrip", smellingsalt: "smellingsalts" };
+  const explicit = (entry.moves || []).map((m) => m.replace(/^MOVE_/, "").toLowerCase().replace(/_/g, "")).map((m) => MOVE_ALIAS[m] || m);
+  const moves = explicit.length ? explicit : movesFor(data.name, entry.level);
   const item = entry.item && entry.item !== "ITEM_NONE" ? dex.items.get(entry.item.slice(5).replace(/_/g, "")).name : null;
   return {
     species: data.name,
