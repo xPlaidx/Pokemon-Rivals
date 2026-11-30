@@ -1,3 +1,15 @@
+## Version 1.6.2 (312) · Beta · November 30, 2026
+
+- Post-game Pokémon stay locked until you beat that region’s Champion, including egg, Oak request, idle and hunt pools. Area sightings show them with a lock.
+- Johto fishing and Rock Smash encounter rates now match HeartGold and SoulSilver, and Darkrai appears at Lv. 50.
+- Johto battles now use Emerald’s battle boxes, backdrops and frame.
+- iPhone widgets have a new Emerald look with framed panels, platforms for sprites and eggs, and a level badge and EXP bar for your Partner.
+- The Battle Tower win card shows the defeated trainer, total Battle Points, round progress and your best streak.
+- The Poké Mart has a new Berries filter.
+- Battle Frontier shop sections can be collapsed, and the shop remembers which ones you closed.
+- The Sell button matches the other toolbar buttons, and the Sell popup shows how many you own.
+- Cleanup: removed stray duplicate files and updated the README, FAQ, game guide and roadmap for Sinnoh.
+
 ## Version 1.6.1 (311) · Beta · November 30, 2026
 
 - Battles no longer refuse a move with “Another action is still saving” while the game is quietly saving in the background.
