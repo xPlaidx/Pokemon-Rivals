@@ -50,23 +50,39 @@ struct PartnerWidgetView: View {
         }
     }
 
+    private func stage(_ partner: Snapshot.Partner) -> some View {
+        Platform(glow: partner.shiny ? gold : sky) { Picture(path: partner.image).padding(.bottom, 6) }
+    }
+
     private func small(_ partner: Snapshot.Partner) -> some View {
         VStack(spacing: 4) {
-            Picture(path: partner.image).frame(maxHeight: .infinity)
-            name(partner, font: .subheadline)
-            Text("Lv. \(partner.level)").font(.caption2).foregroundStyle(soft)
+            HStack { Tag(symbol: "star.fill", text: "Partner"); Spacer(minLength: 0) }
+            stage(partner).frame(maxHeight: .infinity)
+            HStack(spacing: 4) {
+                name(partner, font: .footnote)
+                Spacer(minLength: 0)
+                LevelBadge(level: partner.level)
+            }
+            ProgressView(value: partner.progress).tint(sky)
         }
     }
 
     private func medium(_ partner: Snapshot.Partner) -> some View {
-        HStack(spacing: 16) {
-            Picture(path: partner.image).frame(maxWidth: 110, maxHeight: .infinity)
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Partner").font(.caption.bold()).foregroundStyle(sky)
-                name(partner, font: .title3)
-                Text(partner.name == partner.species ? "Lv. \(partner.level)" : "\(partner.species) · Lv. \(partner.level)")
-                    .font(.footnote).foregroundStyle(soft)
-                experience(partner)
+        HStack(spacing: 14) {
+            stage(partner).frame(maxWidth: 110, maxHeight: .infinity)
+            VStack(alignment: .leading, spacing: 8) {
+                Tag(symbol: "star.fill", text: "Partner")
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack(spacing: 6) {
+                        name(partner, font: .title3)
+                        Spacer(minLength: 0)
+                        LevelBadge(level: partner.level)
+                    }
+                    if partner.name != partner.species { Text(partner.species).font(.caption).foregroundStyle(soft) }
+                    experience(partner)
+                }
+                .padding(10)
+                .rivalsPanel(highlight: partner.shiny)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -74,22 +90,29 @@ struct PartnerWidgetView: View {
 
     private func large(_ partner: Snapshot.Partner) -> some View {
         VStack(spacing: 10) {
-            Text("Partner").font(.caption.bold()).foregroundStyle(sky).frame(maxWidth: .infinity, alignment: .leading)
-            Picture(path: partner.image).frame(maxHeight: .infinity)
-            name(partner, font: .title2)
-            Text(partner.name == partner.species ? "Lv. \(partner.level)" : "\(partner.species) · Lv. \(partner.level)")
-                .font(.subheadline).foregroundStyle(soft)
-            experience(partner)
+            HStack { Tag(symbol: "star.fill", text: "Partner"); Spacer(minLength: 0) }
+            stage(partner).frame(maxHeight: .infinity)
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 6) {
+                    name(partner, font: .title2)
+                    Spacer(minLength: 0)
+                    LevelBadge(level: partner.level)
+                }
+                if partner.name != partner.species { Text(partner.species).font(.subheadline).foregroundStyle(soft) }
+                experience(partner)
+            }
+            .padding(12)
+            .rivalsPanel(highlight: partner.shiny)
             if !partner.team.isEmpty {
                 HStack(spacing: 6) {
                     ForEach(Array(partner.team.enumerated()), id: \.offset) { _, member in
                         VStack(spacing: 2) {
                             Picture(path: member.image).frame(height: 40)
-                            Text("Lv. \(member.level)").font(.caption2).foregroundStyle(soft)
+                            Text("Lv\(member.level)").font(.system(.caption2, design: .rounded).weight(.bold)).foregroundStyle(soft)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 5)
-                        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+                        .rivalsPanel(radius: 12)
                     }
                 }
             }
