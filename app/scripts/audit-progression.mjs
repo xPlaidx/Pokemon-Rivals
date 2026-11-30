@@ -44,7 +44,7 @@ for (const region of ["kanto","johto","hoenn"]) {
       if(normalize(expected)!==normalize(table.slots)||source.encounter_rate!==table.encounterRate)diffs.push({region,area:area.id,map:table.map,method:table.method,version:table.version,reason:"source slots/levels/weights/rate differ"});
     }
   } else {
-    const weights={land:[20,20,10,10,10,10,5,5,4,4,1,1],surf:[60,30,5,4,1],"rock-smash":[90,10],"old-rod":[40,40,15,4,1],"good-rod":[40,40,15,4,1],"super-rod":[40,40,15,4,1]};
+    const weights={land:[20,20,10,10,10,10,5,5,4,4,1,1],surf:[60,30,5,4,1],"rock-smash":[80,20],"old-rod":[40,30,15,10,5],"good-rod":[40,30,15,10,5],"super-rod":[40,30,15,10,5]};
     const at=(v,version)=>v&&typeof v==="object"?v[version]:v;
     // Kanto runtime merges version-exclusive species into FireRed tables. Audit the preserved raw version tables.
     const auditedAreas = region === "kanto" ? json(new URL("../shared/data/kanto.json", import.meta.url)) .areas : areasOf(region);

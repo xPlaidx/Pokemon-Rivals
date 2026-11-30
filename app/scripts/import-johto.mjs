@@ -83,8 +83,8 @@ const encFile = "files/fielddata/encountdata/gs_enc_data.json";
 const enc = JSON.parse(read(encFile)).encounters;
 const LAND_WEIGHTS = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1];
 const SURF_WEIGHTS = [60, 30, 5, 4, 1];
-const ROD_WEIGHTS = [40, 40, 15, 4, 1];
-const SMASH_WEIGHTS = [90, 10];
+const ROD_WEIGHTS = [40, 30, 15, 10, 5]; // HGSS EncounterSlot_WildMonSlotRoll_Fishing: 40/30/15/10/5 for every rod
+const SMASH_WEIGHTS = [80, 20]; // HGSS rock smash: roll >= 80 picks slot 1
 const VERSIONS = ["HEARTGOLD", "SOULSILVER"];
 const TIMES = ["morn", "day", "nite"];
 const TIME_NAME = { morn: "morning", day: "day", nite: "night" };
