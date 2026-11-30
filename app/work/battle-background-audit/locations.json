@@ -1,0 +1,13 @@
+{
+  "locations": 192,
+  "combinations": 1734,
+  "paths": [
+    "building.png",
+    "cave.png",
+    "rock.png",
+    "sand.png",
+    "tall-grass.png",
+    "underwater.png",
+    "water.png"
+  ]
+}

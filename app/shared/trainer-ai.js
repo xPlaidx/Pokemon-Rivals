@@ -60,12 +60,63 @@ export function estimateDamage(b, me, foe, move) {
   return Math.floor(damage * mult);
 }
 
+
+// Gen 4 additions to CHECK_BAD_MOVE: moves that would fail or do nothing because of a condition the move data does not show
+// (Platinum's AI scripts check these per effect; Emerald's list stops at Gen 3). Returns the penalty, or null when the move is not one of these.
+const toId = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const FOE_VOLATILE_BLOCKS = new Set(["taunt", "encore", "disable", "torment", "healblock", "embargo", "gastroacid", "foresight", "miracleeye", "nightmare"]);
+const SELF_VOLATILE_BLOCKS = new Set(["aquaring", "ingrain", "magnetrise", "focusenergy", "charge", "imprison", "destinybond", "grudge", "powertrick"]);
+function gen4BadMove(b, me, foe, move) {
+  const id = move.id, ability = foe.ability, foeSide = foe.side;
+  const benchCount = me.side.pokemon.filter((m) => !m.fainted && m.hp > 0 && !m.isActive).length;
+  const vol = move.volatileStatus;
+  // Moves that only work in a certain state of the user.
+  if (id === "fakeout") return me.activeMoveActions > 0 ? 10 : 0; // first turn out only
+  if (id === "snore") return me.status === "slp" ? 0 : 10;
+  if (id === "sleeptalk") return me.status === "slp" ? 0 : 10;
+  if (id === "dreameater") return foe.status === "slp" ? 0 : 8;
+  if (id === "nightmare") return foe.status !== "slp" || foe.volatiles?.nightmare ? 10 : 0;
+  if (id === "rest") return pct(me) >= 100 || me.status === "slp" ? 10 : 0;
+  if (id === "endeavor") return foe.hp <= me.hp ? 10 : 0;
+  if (id === "painsplit") return me.hp >= foe.hp ? 8 : 0;
+  if (id === "spitup" || id === "swallow") return me.volatiles?.stockpile ? (id === "swallow" && pct(me) >= 100 ? 8 : 0) : 10;
+  if (id === "stockpile") return (me.volatiles?.stockpile?.layers ?? 0) >= 3 ? 10 : 0;
+  if (id === "wish") return me.side.slotConditions?.[me.position]?.wish ? 10 : 0;
+  if (id === "healingwish" || id === "lunardance" || id === "memento" || id === "batonpass") return benchCount ? 0 : 10;
+  if ((id === "trick" || id === "switcheroo") && !me.item && !foe.item) return 10;
+  if (id === "fling") return me.item ? 0 : 10;
+  if (id === "protect" || id === "detect" || id === "endure") return ["protect", "detect", "endure"].includes(toId(me.lastMove?.id)) ? 8 : 0;
+  if (id === "worryseed") return ["insomnia", "truant", "multitype"].includes(ability) ? 10 : 0;
+  if (id === "meanlook" || id === "block" || id === "spiderweb") return foe.volatiles?.trapped || typesOf(foe).includes("Ghost") ? 10 : 0;
+  if (id === "perishsong") return foe.volatiles?.perishsong || me.volatiles?.perishsong ? 10 : 0;
+  if (id === "yawn") return foe.volatiles?.yawn || foe.status || ability === "insomnia" || ability === "vitalspirit" || foeSide.sideConditions?.safeguard ? 10 : 0;
+  if (id === "encore") return foe.volatiles?.encore || !foe.lastMove ? 10 : 0;
+  if (id === "disable") return foe.volatiles?.disable || !foe.lastMove ? 10 : 0;
+  if (id === "attract") {
+    const genders = [me.gender, foe.gender];
+    return foe.volatiles?.attract || ability === "oblivious" || !genders.includes("M") || !genders.includes("F") || me.gender === foe.gender ? 10 : 0;
+  }
+  if (move.pseudoWeather === "gravity") return b.field?.pseudoWeather?.gravity ? 10 : 0;
+  // Trick Room swaps the turn order: pointless while it runs unless the user is the slow one it would switch back on.
+  if (move.pseudoWeather === "trickroom") {
+    const slower = me.getStat("spe") < foe.getStat("spe");
+    return b.field?.pseudoWeather?.trickroom ? (slower ? 0 : 10) : (slower ? 0 : 6);
+  }
+  if (vol && FOE_VOLATILE_BLOCKS.has(vol)) return foe.volatiles?.[vol] ? 10 : 0;
+  if (vol && SELF_VOLATILE_BLOCKS.has(vol)) return me.volatiles?.[vol] ? 10 : 0;
+  return null;
+}
+
 // CHECK_BAD_MOVE: -10 for moves that would do nothing or fail (the cartridge's Score_Minus10 and Minus12 cases).
 function badMovePenalty(b, me, foe, move) {
   const foeSide = foe.side, ownSide = me.side;
   const ability = foe.ability;
   if (foe.ability === "soundproof" && move.flags?.sound) return 10;
   if (isDamaging(move)) {
+    if (["fakeout", "snore", "dreameater", "endeavor", "spitup"].includes(move.id)) {
+      const g = gen4BadMove(b, me, foe, move);
+      if (g) return g;
+    }
     if (move.ohko) return me.level < foe.level ? 10 : 0;
     const e = effect(b, move.type, foe);
     if (e === -Infinity) return 10;
@@ -79,7 +130,9 @@ function badMovePenalty(b, me, foe, move) {
     return 0;
   }
   // Status moves.
-  if (foe.volatiles?.substitute && move.target !== "self" && move.target !== "allySide") return 8;
+  if (foe.volatiles?.substitute && move.target !== "self" && move.target !== "allySide" && move.target !== "all") return 8;
+  const gen4 = gen4BadMove(b, me, foe, move);
+  if (gen4 !== null) return gen4;
   if (move.status) {
     if (foe.status) return 10;
     const types = typesOf(foe);
@@ -112,8 +165,7 @@ function badMovePenalty(b, me, foe, move) {
     if (layers) return cond && (cond.layers || 1) >= layers ? 10 : 0;
     return cond ? 10 : 0;
   }
-  if (move.id === "dreameater") return foe.status === "slp" ? 0 : 8;
-  if (move.weather) return b.field?.weather === move.weather ? 8 : 0;
+  if (move.weather) return toId(b.field?.weather) === toId(move.weather) ? 8 : 0;
   if (move.selfdestruct) return pct(me) > 50 ? 3 : 0;
   return 0;
 }
@@ -158,6 +210,19 @@ function viabilityBonus(b, me, foe, move, rand) {
     if (f <= 30) score -= 1;
     return score;
   }
+  // Gen 4 moves (interpretation: Platinum's scripts, ported by their intent, not their numbers).
+  const slower = me.getStat("spe") < foe.getStat("spe");
+  if (move.sideCondition === "tailwind") return slower ? 2 : -1; // pays off for a Pokémon that is outsped
+  if (move.pseudoWeather === "trickroom") return slower ? 2 : -3;
+  if (move.volatileStatus === "taunt") {
+    // Worth it against a foe holding status or setup moves, a waste against one that only attacks.
+    const foeStatusMoves = (foe.moveSlots || []).filter((s) => b.dex.moves.get(s.id).category === "Status").length;
+    return foeStatusMoves >= 2 ? 1 : foeStatusMoves === 0 ? -2 : 0;
+  }
+  if (move.volatileStatus === "encore") return foe.lastMove && b.dex.moves.get(foe.lastMove.id).category === "Status" ? 2 : -1;
+  if (move.volatileStatus === "healblock") return foe.moveSlots?.some((s) => b.dex.moves.get(s.id).heal) ? 1 : -1;
+  if (move.volatileStatus === "yawn" || move.id === "nightmare") return slower ? 0 : 1;
+  if (move.id === "wish") return hp < 70 ? 1 : -1;
   return 0;
 }
 
