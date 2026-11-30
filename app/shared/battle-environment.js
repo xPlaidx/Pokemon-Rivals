@@ -48,6 +48,8 @@ export function battleEnvironment(encounter, p) {
   const phase = () => battlePhase(localHour(Date.now(), p?.tzOffset));
   return {
     background: johto || biome,
+    // The kind of ground the battle is on (Sinnoh's own background name, else the biome); Burmy's cloak follows it.
+    terrain: sinnoh || johto || biome,
     ...(sinnoh ? { theme: "sinnoh", backdrop: `sinnoh/${sinnoh}-${phase()}` } : {}),
     location: area?.name || "Wild encounter",
     method,

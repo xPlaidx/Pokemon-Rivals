@@ -7,7 +7,7 @@ import { speciesLabel } from "../shared/game-data.js";
 import { experienceProgress } from "../shared/pokemon-growth.js";
 import { spriteKey, preferredSpriteStyle, spriteName } from "./sprites.js";
 
-const sprite = (c) => `sprites/${spriteKey(spriteName(c), { shiny: !!c.shiny, style: preferredSpriteStyle() })}.png`;
+const sprite = (c) => `sprites/${spriteKey(spriteName(c, true), { shiny: !!c.shiny, style: preferredSpriteStyle() })}.png`;
 export const eggImage = (egg) =>
   egg.special
     ? "art/special-eggs/tall-egg.png"

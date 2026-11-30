@@ -1,6 +1,6 @@
 import { useAvatar, avatarPortrait } from "./avatar";
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { spriteUrl, spriteId, preferredSpriteStyle, spriteStyleFor } from "./sprites";
+import { spriteUrl, spriteKey, preferredSpriteStyle, spriteStyleFor } from "./sprites";
 import { formSpecies, speciesWithForm } from "../shared/forms.js";
 import bounds from "./sprite-bounds.json";
 import { visualItemUrl } from "./visual-assets";
@@ -22,10 +22,10 @@ export function useSpriteStyle() {
 
 // A Pokémon fitted into a small tile: its visible art is centred and sized to fit with an even margin
 // (pad, in tile pixels), so big and small Pokémon both stay clear of the edges.
-export function FitSprite({ species: base = "Bulbasaur", form, size = 64, pad = 8, shiny = false }) {
-  const species = formSpecies(base, form);
+export function FitSprite({ species: base = "Bulbasaur", form, gender, size = 64, pad = 8, shiny = false }) {
+  const species = gender === "F" ? `${formSpecies(base, form)}-Female` : formSpecies(base, form);
   const style = spriteStyleFor(species, useSpriteStyle());
-  const bb = bounds[`${style === "gen4" ? "4" : ""}${shiny ? "s" : "n"}:${spriteId(species)}`] || [16, 16, 80, 80];
+  const bb = bounds[`${style === "gen4" ? "4" : ""}${shiny ? "s" : "n"}:${spriteKey(species, { style }).split("/")[1]}`] || [16, 16, 80, 80];
   const w = bb[2] - bb[0],
     h = bb[3] - bb[1],
     cx = (bb[0] + bb[2]) / 2,
@@ -48,11 +48,12 @@ export function FitSprite({ species: base = "Bulbasaur", form, size = 64, pad = 
 export function Sprite({
   species: base = "Bulbasaur",
   form,
+  gender,
   size = 72,
   back = false,
   shiny = false,
 }) {
-  const species = formSpecies(base, form);
+  const species = gender === "F" ? `${formSpecies(base, form)}-Female` : formSpecies(base, form);
   const style = spriteStyleFor(species, useSpriteStyle());
   return (
     <svg

@@ -59,7 +59,7 @@ import {
   trainerXpFor,
   TRAINER_XP_MULTIPLIER,
 } from "./trainers.js";
-import { formSpecies } from "./forms.js";
+import { formSpecies, setPlaceForm } from "./forms.js";
 export const IDLE_DURATION = 4 * 60 * 60 * 1000;
 export const IDLE_INTERVAL = 7.5 * 60 * 1000;
 // One ball can be used per encounter. Keep setup, validation and simulation
@@ -121,7 +121,7 @@ export function idleView(p, engine, now = Date.now()) {
       progress = {
         encounters, ballsRemaining, party,
         catches: catches.map(c => {
-          const species = engine.dex.species.get(c.species);
+          const species = engine.dex.species.get(formSpecies(c.species, c.form));
           return {
             ...c, ...valuesFor(c, engine.dex),
             types: species.types, number: species.num,
@@ -358,7 +358,7 @@ export function settleIdle(
       ];
     }),
   );
-  const startingTypes = team.flatMap(c => speciesData(c.species).types);
+  const startingTypes = team.flatMap(c => speciesData(c.species, c.form).types);
   const earned = Object.fromEntries(team.map((c) => [c.id, []]));
   const summary = {
     id: s.id,
@@ -427,6 +427,7 @@ export function settleIdle(
       ...randomTraits(species, rand),
       moveIds: wildMoves(species, found.level),
     };
+    setPlaceForm(wild, found.map);
     const memberIds = Object.fromEntries(
       healthy.map((c, i) => [`Slot${i + 1}`, c.id]),
     );

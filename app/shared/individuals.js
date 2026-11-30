@@ -1,7 +1,7 @@
 import { randomGender } from "./pokemon-identity.js";
 import { refillItems } from "./items.js";
 import { speciesData } from "./game-data.js";
-import { hasForms, formOf, randomForm } from "./forms.js";
+import { hasForms, formOf, randomForm, formSpecies, syncHeldForm, BATTLE_ONLY } from "./forms.js";
 export const STAT_KEYS = ["hp", "atk", "def", "spa", "spd", "spe"];
 export const NATURES = [
   "Hardy",
@@ -35,7 +35,8 @@ export function randomTraits(species, randomInt) {
   if (!data) throw Error("Unknown Pokémon.");
   const abilitySlot = randomInt(data.abilities.length);
   return {
-    // Unown gets one of its 28 forms for good; other species have none.
+    // Unown's letter and Shellos' sea are rolled for good (an encounter then sets the sea from its place); the other forms
+    // start as the base form. Species without forms have none.
     ...(hasForms(data.name) ? { form: randomForm(data.name, randomInt) } : {}),
     ...(data.id === "wurmple"
       ? { personality: randomInt(0x100000000) >>> 0 }
@@ -49,7 +50,7 @@ export function randomTraits(species, randomInt) {
   };
 }
 export function abilityFor(c, dex) {
-  const legal = Object.values(dex.species.get(c.species).abilities);
+  const legal = Object.values(dex.species.get(formSpecies(c.species, c.form)).abilities);
   return legal.includes(c.ability)
     ? c.ability
     : legal[c.abilitySlot ?? 0] || legal[0];
@@ -92,8 +93,12 @@ export function ensureTraits(c, randomInt) {
   if (speciesData(c.species)?.id === "wurmple")
     c.personality ??= randomInt(0x100000000) >>> 0;
   c.gender ??= randomGender(c.species, randomInt);
-  // Unown saved before forms existed were all the A form; a form it already has is kept (an invalid one is repaired).
-  if (hasForms(c.species)) c.form = formOf(c.species, c.form);
+  // Pokémon saved before forms existed take the base form (Unown's A, Shellos' West Sea); a form they already have is kept
+  // (an invalid one is repaired). Giratina and Arceus follow what they hold, and Cherrim's Sunshine is never kept.
+  if (hasForms(c.species)) {
+    c.form = BATTLE_ONLY[c.species] ? 0 : formOf(c.species, c.form);
+    syncHeldForm(c);
+  }
   if (c.ivs && c.nature && c.ability !== undefined) return;
   const rolled = randomTraits(c.species, randomInt);
   c.ivs ??= rolled.ivs;
@@ -102,7 +107,7 @@ export function ensureTraits(c, randomInt) {
   if (c.ability === undefined) {
     c.abilitySlot ??= rolled.abilitySlot;
     c.ability =
-      speciesData(c.species).abilities[c.abilitySlot] || rolled.ability;
+      speciesData(c.species, c.form).abilities[c.abilitySlot] || rolled.ability;
   }
 }
 export function refillSimulated(p) {

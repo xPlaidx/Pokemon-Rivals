@@ -63,7 +63,7 @@ export default function CatchSummary({
           </button>
         </div>
         <span className="catch-sprite" ref={spriteBox}>
-          <Sprite species={c.species} form={c.form} shiny={c.shiny} size={120} />
+          <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={120} />
         </span>
         {editing ? (
           <form
@@ -165,7 +165,7 @@ export default function CatchSummary({
                 <ul className="xp-reward-list rewards-xp">
                   {groups.xp.map(({ mon, amount }, i) => (
                     <li key={mon.id} style={{ "--i": i }}>
-                      <Sprite species={mon.species} form={mon.form} shiny={mon.shiny} size={40} />
+                      <Sprite species={mon.species} form={mon.form} gender={mon.gender} shiny={mon.shiny} size={40} />
                       <span className="xp-mon-name">{mon.nickname || speciesLabel(mon.species)}</span>
                       <strong className="reward-bubble">+<CountUp value={amount} duration={800} /> EXP</strong>
                     </li>

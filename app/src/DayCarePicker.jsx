@@ -70,7 +70,7 @@ export default function DayCarePicker({
       onClick={() => { setSelected(selected === c.id ? null : c.id); setEditingItem(false); setItemChoice(""); }}
     >
       <HeldItemMark item={c.heldItem} />
-      <Sprite species={c.species} form={c.form} shiny={c.shiny} size={52} />
+      <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={52} />
       <small>
         Lv. {c.level}
         {c.shiny && (

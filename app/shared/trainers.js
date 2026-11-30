@@ -38,6 +38,7 @@ import { grantRewards } from "./rewards.js";
 import { releaseConditionHold, healWholeParty, freezeCondition } from "./condition.js";
 import { trainerPrize, addMoney, loseMoney, LOSS_SHARE } from "./money.js";
 import { prizeMultiplier } from "./held-effects.js";
+import { settleCloaks } from "./form-change.js";
 
 // One-time rewards for the first win over each Gym leader and for becoming Champion.
 export const BADGE_BONUS = {
@@ -661,6 +662,7 @@ export function settleTrainerResult(p, e, rand, now = Date.now()) {
   if (!e.battle.ended || e.settled) return false;
   e.settled = true;
   battleFriendship(p, e, Math.max(...(e.party || []).map((m) => m.level), 1), rand);
+  settleCloaks(p, e.participants, e.environment?.terrain, "trainer"); // Burmy takes the cloak of the place
   if (e.battle.p2.pokemon.every((mon) => mon.fainted))
     e.result = awardTrainerWin(p, e, e.participants || [], rand, now);
   else e.result = recordTrainerLoss(p, e, now);

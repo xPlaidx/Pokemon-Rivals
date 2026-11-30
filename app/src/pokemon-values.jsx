@@ -76,7 +76,7 @@ export function PokemonValues({
   return (
     <div className="pokemon-values pokemon-detail-values">
       <div className="values-hero">
-        <Sprite species={c.species} form={c.form} shiny={c.shiny} size={132} />
+        <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={132} />
         <div>
           <h2>
             {onEditNickname ? (

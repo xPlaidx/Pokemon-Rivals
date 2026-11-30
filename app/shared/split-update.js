@@ -63,7 +63,7 @@ export function retrainEVs(p, id, evs, now = Date.now()) {
   c.evs = next;
   // The stored maximum HP follows the new HP EVs (never reviving or healing).
   if (c.cond) {
-    const data = speciesData(c.species), level = Math.min(100, c.level);
+    const data = speciesData(c.species, c.form), level = Math.min(100, c.level);
     const maxhp = data.number === 292 ? 1 : Math.floor(((2 * data.baseStats.hp + (c.ivs?.hp ?? 31) + Math.floor(next.hp / 4)) * level) / 100) + level + 10;
     c.cond.hp = Math.min(c.cond.hp, maxhp);
     c.cond.maxhp = maxhp;

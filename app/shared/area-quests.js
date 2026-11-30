@@ -104,7 +104,7 @@ export function recordAreaCatch(p, { id, species, area, method }) {
 export function recordAreaIdle(p, session, { fullTime, encounters, types }) {
   recordTicketExpedition(p, session, { fullTime, encounters });
   if (!fullTime || !encounters || session.region !== "celadon-city") return;
-  const represented = new Set(types || session.team.flatMap(c => speciesData(c.species).types));
+  const represented = new Set(types || session.team.flatMap(c => speciesData(c.species, c.form).types));
   const q = ensureAreaQuests(p);
   if (represented.has("Electric")) q.porygonExpedition ||= session.id;
   if (EEVEE_TYPES.every(t => represented.has(t))) q.eeveeExpedition ||= session.id;

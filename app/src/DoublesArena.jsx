@@ -84,7 +84,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
       }
       // Loads one Pokémon's picture (once), one at a time so the loader is never asked twice.
       ensure(mon, back) {
-        const key = spriteKey(spriteName(mon), { back, shiny: mon.shiny });
+        const key = spriteKey(spriteName(mon, true), { back, shiny: mon.shiny });
         const done = () => {
           if (!this.textures.exists(key)) return key;
           const texture = this.textures.get(key);
@@ -100,7 +100,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
               const finish = () => resolve();
               this.load.once("complete", finish);
               this.load.once("loaderror", finish);
-              this.load.image(key, spriteUrl(spriteName(mon), { back, shiny: mon.shiny }));
+              this.load.image(key, spriteUrl(spriteName(mon, true), { back, shiny: mon.shiny }));
               this.load.start();
               setTimeout(finish, 2500);
             }),

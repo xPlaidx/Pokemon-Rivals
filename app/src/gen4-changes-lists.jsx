@@ -28,7 +28,7 @@ export function ownChanges(player) {
 function Row({ mon, title, children }) {
   return (
     <li>
-      {mon && <Sprite species={mon.species} form={mon.form} shiny={mon.shiny} size={36} />}
+      {mon && <Sprite species={mon.species} form={mon.form} gender={mon.gender} shiny={mon.shiny} size={36} />}
       <span>
         <strong>{title}</strong>
         {children}

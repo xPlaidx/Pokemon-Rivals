@@ -182,7 +182,7 @@ function SpectatorView({ id, api, onClose }) {
           <div className="spectator-sides">{battle.sides.map((side, i) => <section key={i} className="spectator-side">
             <strong>{battle.trainers[i]}</strong>
             {side.map((mon, slot) => mon ? <div className="spectator-mon" key={slot}>
-              <Sprite species={mon.species} form={mon.form} shiny={mon.shiny} size={58} />
+              <Sprite species={mon.species} form={mon.form} gender={mon.gender} shiny={mon.shiny} size={58} />
               <div><strong>{mon.name || mon.species}</strong><small>Lv. {mon.level}{mon.status ? ` · ${mon.status.toUpperCase()}` : ""}</small>
                 <progress max={100} value={mon.hp} aria-label={`${mon.name || mon.species} HP: ${mon.hp}%`} />
                 <small>{mon.hp}% HP</small></div>

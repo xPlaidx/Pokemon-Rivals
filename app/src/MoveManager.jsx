@@ -73,7 +73,7 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange, now 
         ? []
         : [
             ...(pokemon.learnedMoveIds || []),
-            ...speciesData(pokemon.species)
+            ...speciesData(pokemon.species, pokemon.form)
               .levelUp.filter((m) => m.level <= pokemon.level)
               .map((m) => m.move),
           ]),
@@ -215,7 +215,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose, now }) {
     ...new Set([
       ...(pokemon.pendingMoves || []),
       ...(pokemon.learnedMoveIds || []),
-      ...speciesData(pokemon.species)
+      ...speciesData(pokemon.species, pokemon.form)
         .levelUp.filter((m) => m.level <= pokemon.level)
         .map((m) => m.move),
     ]),
@@ -242,7 +242,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose, now }) {
   return (
     <>
       <div className="panel-heading moves-heading">
-        <FitSprite species={pokemon.species} form={pokemon.form} shiny={pokemon.shiny} size={52} pad={5} />
+        <FitSprite species={pokemon.species} form={pokemon.form} gender={pokemon.gender} shiny={pokemon.shiny} size={52} pad={5} />
         <div className="moves-heading-copy">
           <h2 id="detail-title">Moves</h2>
           <strong>{name}</strong>

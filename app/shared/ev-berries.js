@@ -21,7 +21,7 @@ export function useEVBerry(c, id) {
   c.evs = { ...c.evs, [effect.stat]: effect.after };
   adjustFriendship(c, "evBerry");
   if (effect.stat === "hp" && c.cond) {
-    const data = speciesData(c.species), level = Math.min(100, c.level);
+    const data = speciesData(c.species, c.form), level = Math.min(100, c.level);
     const maxhp = data.number === 292 ? 1 : Math.floor(((2 * data.baseStats.hp + (c.ivs?.hp ?? 31) + Math.floor(effect.after / 4)) * level) / 100) + level + 10;
     c.cond.hp = Math.min(c.cond.hp, maxhp); c.cond.maxhp = maxhp;
   }

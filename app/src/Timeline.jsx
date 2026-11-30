@@ -81,7 +81,7 @@ export default function Timeline({ player: p, back }) {
                     {v.badge ? (
                       <BadgeIcon id={v.badge} earned size={30} />
                     ) : v.species ? (
-                      <Sprite species={v.species} form={v.form} shiny={v.shiny} size={40} />
+                      <Sprite species={v.species} form={v.form} gender={v.gender} shiny={v.shiny} size={40} />
                     ) : v.trainer ? (
                       <TrainerPortrait size={34} />
                     ) : (

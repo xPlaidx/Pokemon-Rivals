@@ -15,7 +15,7 @@ export default function SwitchRow({ c, mate, disabled, onClick }) {
   const fill = Math.max(1, Math.floor((48 * cur) / (max || 1)));
   return (
     <button type="button" className="btn secondary switch-row" disabled={disabled || fainted || c.active} onClick={onClick}>
-      <Sprite species={mate?.species || c.details?.split(",")[0]} form={mate?.form} shiny={mate?.shiny} size={64} />
+      <Sprite species={mate?.species || c.details?.split(",")[0]} form={mate?.form} gender={mate?.gender} shiny={mate?.shiny} size={64} />
       <span className="switch-info">
         <b>
           {c.ident.split(": ")[1]}
