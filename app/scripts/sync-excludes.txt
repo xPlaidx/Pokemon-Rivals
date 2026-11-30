@@ -19,3 +19,11 @@ ios/App/App/capacitor.config.json
 
 # Historical duplicate generated Capacitor configs are not build inputs.
 /ios/App/App/config *.xml
+
+# Finder/iCloud duplicates such as "name 2.js" or "folder 2/" must never reach the repo.
+* [0-9]
+* [0-9].*
+* [0-9][0-9]
+* [0-9][0-9].*
+* [0-9][0-9][0-9]
+* [0-9][0-9][0-9].*

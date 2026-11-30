@@ -5,7 +5,7 @@
 <h1 align="center">Pokémon Rivals</h1>
 
 <p align="center">
-  An adventure across Kanto, Johto and Hoenn for iPhone and iPad with the look and feel of a Generation III Pokémon game,<br>
+  An adventure across Kanto, Johto, Hoenn and Sinnoh for iPhone and iPad with the look and feel of a Generation III Pokémon game,<br>
   built around short play sessions, idle expeditions and rival battles.
 </p>
 
@@ -32,8 +32,8 @@ Pokémon Rivals takes the classic regional journey (starters, routes, wild encou
 ## Highlights
 
 - **Cartridge-style battles.** Gen III battle screen, info boxes, sprites, cries and music, driven by the Pokémon Showdown battle simulator, with one result card for rewards, EXP and level-ups.
-- **Emerald data for 386 species.** Kanto, Johto and Hoenn unlock in sequence, with 53, 63 and 76 destinations respectively, source encounter tables, with shiny hunting (a shiny chain and the Shiny Charm), evolutions, EXP Share, Rare Candy and held items.
-- **Trainers, Gyms and rivals.** Eight Gyms per region, regional rivals, Elite Four and Champions. Hoenn includes May, Wally and post-Champion Steven. Tate/Liza use singles; double battles remain deferred.
+- **Emerald data for 493 species.** Kanto, Johto, Hoenn and Sinnoh unlock in sequence, with 53, 63, 76 and 84 destinations respectively (Sinnoh's come from Platinum), source encounter tables, with shiny hunting (a shiny chain and the Shiny Charm), evolutions, EXP Share, Rare Candy and held items.
+- **Trainers, Gyms and rivals.** Eight Gyms per region, regional rivals, Elite Four and Champions. Hoenn includes May, Wally and post-Champion Steven. Sinnoh adds Barry, the Elite Four and Cynthia. Tate/Liza use singles; double battles remain deferred.
 - **Free active play with lasting HP.** Wild encounters cost nothing and Poké Balls are the limit on catching. Pokémon keep the HP, PP and status a battle leaves them and recover over 30 minutes, with potions, drinks and a Pokémon Center Voucher to speed it up.
 - **Idle expeditions.** Pick an Expedition Party of up to 6 Pokémon from your whole collection, choose which balls to bring and send them away for 4 hours. Pokémon whose types suit the place earn bonus EXP and perks, and EXP follows the cartridge's Exp. Share rules.
 - **Friend battles.** Add friends, then battle them with your own party or a rental team. They are just for fun, so they pay no rewards.
@@ -84,7 +84,7 @@ In the app, go to **Settings → Feedback** to email a message with screenshots.
 | --- | --- |
 | Current version | See the [latest release](https://github.com/xPlaidx/Pokemon-Rivals/releases/latest) |
 | Stage | Beta (versions 0.x.x, starting with 0.1.00; alphas were 0.0.x; final releases x.x.x, starting with 1.0.0). Alphas up to 0.38 used two decimals |
-| Regions | Kanto, Johto and Hoenn playable with sequential unlocks. Double battles and Hoenn event-only encounters remain deferred |
+| Regions | Kanto, Johto, Hoenn and Sinnoh (Gen 4 rules and Platinum data) playable with sequential unlocks. Double battles and Hoenn event-only encounters remain deferred |
 | Platforms | iOS and iPadOS 15+ |
 
 ## Source code

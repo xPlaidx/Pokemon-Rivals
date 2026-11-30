@@ -1,2 +1,10 @@
 .DS_Store
 *.xcarchive
+
+# Finder/iCloud duplicates such as "name 2.js" or "folder 2/"
+* [0-9]
+* [0-9].*
+* [0-9][0-9]
+* [0-9][0-9].*
+* [0-9][0-9][0-9]
+* [0-9][0-9][0-9].*

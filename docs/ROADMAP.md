@@ -16,8 +16,9 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Recently shipped
 
+- **Sinnoh and Gen 4** (1.5.0 to 1.5.1): 84 Platinum destinations, 8 Gyms, Barry, the Elite Four and Cynthia, 107 new Pokémon, 14 legendary investigations, a Sinnoh Pokédex and Shiny Dex, Gen 4 battle rules and a Gen 3 or Gen 4 sprite setting.
 - **Hoenn rollout** (0.1.66 to 0.1.76): sequential unlock, 76 destinations, Emerald encounter tables and trainer teams, regional Dex, special evolutions, research, Journal chains and legendary investigations. The final pass verifies all 78 trainer wins in Guest and account tests. Online play requires the matching server package.
-- **Three regional journeys.** Kanto, Johto and Hoenn are playable with source region art and independent badges and caps.
+- **Three regional journeys.** Kanto, Johto, Hoenn and Sinnoh are playable with source region art and independent badges and caps.
 
 - **Cartridge-style battle introduction** (0.1.29): trainers slide in, throw their Poké Ball in an arc, and the Pokémon grows out of the ball.
 - **Customize Home** (0.1.18 to 0.1.29): drag cards, Full or Half width, and new Eggs, Pokédex and Friends cards.

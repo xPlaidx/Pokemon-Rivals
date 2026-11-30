@@ -86,7 +86,7 @@ Losing a wild or trainer battle costs nothing extra, but your Pokémon stay as h
 
 ## Expeditions
 
-Open the **Expeditions** tab and choose **Kanto**. Johto and Hoenn are locked ("Coming soon").
+Open the **Expeditions** tab and choose a region. Kanto is open from the start; Johto, Hoenn and Sinnoh unlock in order as you beat the previous region's Champion.
 
 <img src="images/04-location.jpg" width="220" align="right" alt="A location page">
 

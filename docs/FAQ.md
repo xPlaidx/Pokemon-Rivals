@@ -6,7 +6,7 @@
 No. It is an unofficial, non-commercial fan project. See [Credits & legal](CREDITS.md).
 
 **Which Pokémon and games is it based on?**
-The 151 Kanto Pokémon, with Kanto wild encounters, trainers and Gyms drawn from FireRed and LeafGreen. The battle look, sprites, cries and music come from Pokémon Emerald, and battles run on the Pokémon Showdown simulator using Generation III rules.
+The Pokémon of Kanto, Johto, Hoenn and Sinnoh (493 species). Kanto, with Kanto wild encounters, trainers and Gyms drawn from FireRed and LeafGreen. The battle look, sprites, cries and music come from Pokémon Emerald, and battles run on the Pokémon Showdown simulator using Generation III rules for the first three regions. Sinnoh opens after Hoenn's Champion and brings Gen 4 rules, with Platinum encounters, trainers and Gyms.
 
 **Do I need an internet connection?**
 No. Guest play works fully offline, and the game never needs to download anything while you play. Accounts and friend battles need a game server.
