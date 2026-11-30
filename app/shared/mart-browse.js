@@ -2,12 +2,13 @@ import { MART } from './mart-data.js';
 import { HEAL_ITEMS } from './condition.js';
 export const MART_CATEGORIES = [
   ['all','All'], ['new','New'], ['heals','Heals'], ['status','Status'], ['tm','TM'],
-  ['vitamins','Vitamins'], ['balls','Balls'], ['evolution','Evolution'], ['held','Held'],
+  ['vitamins','Vitamins'], ['balls','Balls'], ['evolution','Evolution'], ['held','Held'], ['berries','Berries'],
 ];
 export const MART_SORTS = [['alphabetical','Alphabetical'],['price-high','Price high'],['price-low','Price low'],['most-used','Most used']];
 export function martCategoryMatches(id, category) {
   const section = MART[id]?.section, rule = HEAL_ITEMS[id];
   if (category === 'all') return true;
+  if (category === 'berries') return /berry$/.test(id);
   if (category === 'heals') return section === 'medicine' && !!(rule?.hp || rule?.revive || rule?.pp || (rule?.party && !rule.repel));
   if (category === 'status') return !!rule?.cure || section === 'battle';
   return section === ({tm:'tms',vitamins:'vitamins',balls:'balls',evolution:'evolution',held:'held'})[category];
