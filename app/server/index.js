@@ -165,7 +165,8 @@ import {
 } from "./accounts.js";
 import { configureEmailCodes, createEmailCodes } from "./email-codes.js";
 import { createSessionStore } from "./sessions.js";
-import { formSpecies } from "../shared/forms.js";
+import { formSpecies, setPlaceForm } from "../shared/forms.js";
+import { changeForm, settleForms } from "../shared/form-change.js";
 
 const { Battle, Dex } = createRequire(import.meta.url)("pokemon-showdown");
 applyMoveSplitTo(Dex);
@@ -310,6 +311,7 @@ function load(name) {
     normalizeGrowth(c);
   }
   p.teamIds ??= p.party.slice(0, 6).map((c) => c.id);
+  settleForms(p);
   p.rewards ??= [];
   p.friends ??= [];
   p.trainerId ??= "trainer-" + p.name;
@@ -349,7 +351,7 @@ function pickTeam(p, ids, style = "singles") {
   return chosen;
 }
 function details(c, simulated = false) {
-  const s = dex.species.get(c.species);
+  const s = dex.species.get(formSpecies(c.species, c.form));
   return {
     ...c,
     ...valuesFor(c, dex),
@@ -1206,6 +1208,17 @@ app.post("/api/pokemon/favorite", (req, res) => {
     fail(res, 400, error.message);
   }
 });
+app.post("/api/pokemon/form", (req, res) => {
+  try {
+    if (activeBattle(req.p.name) && !activeBattle(req.p.name).ended)
+      return fail(res, 409, "Finish your battle before changing a Pokémon’s form.");
+    changeForm(req.p, req.body);
+    save(req.p);
+    res.json(player(req.p));
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
 app.post("/api/pokemon/name", (req, res) => {
   try {
     if (activeBattle(req.p.name) && !activeBattle(req.p.name).ended)
@@ -1507,6 +1520,7 @@ app.post("/api/expedition", (req, res) => {
     shinyChanceFor(p, found.species),
   );
   applyChainIVs(p, p.encounter, randomInt);
+  setPlaceForm(p.encounter, found.map);
   giveWildHeld(p.encounter, randomInt, p.currentRegion);
   p.encounter.area = req.body.region;
   p.encounter.method = found.method;

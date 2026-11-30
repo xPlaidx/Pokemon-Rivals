@@ -45,7 +45,7 @@ export default function BattleSetup({ title, team, busy, onConfirm, onClose, ini
                       onClick={() => toggle(c.id)}
                     >
                       <span className="battle-setup-order" aria-hidden="true">{at >= 0 ? at + 1 : ""}</span>
-                      <Sprite species={c.species} form={c.form} shiny={c.shiny} size={44} />
+                      <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={44} />
                       <span className="battle-setup-name">
                         <strong>{c.nickname || speciesLabel(c.species)}</strong>
                         <small>Battle Lv. {FRIEND_BATTLE_LEVEL}</small>

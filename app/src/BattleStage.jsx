@@ -75,11 +75,11 @@ export function warmForBattle(battle) {
   const urls = [];
   const { self, opponent } = battle || {};
   if (opponent) {
-    urls.push(spriteUrl(spriteName(opponent), { back: false, shiny: opponent.shiny }));
+    urls.push(spriteUrl(spriteName(opponent, true), { back: false, shiny: opponent.shiny }));
     if (entryFrames[spriteId(spriteName(opponent))])
       urls.push(`${base}sprites/pet${opponent.shiny ? "-shiny" : ""}/${spriteId(spriteName(opponent))}.png`);
   }
-  if (self) urls.push(spriteUrl(spriteName(self), { back: true, shiny: self.shiny }));
+  if (self) urls.push(spriteUrl(spriteName(self, true), { back: true, shiny: self.shiny }));
   if (battle?.trainer?.pic) urls.push(`${base}emerald/trainers/${battle.trainer.pic}`.replace(/(\.png)?$/, ".png"));
   urls.push(`${base}emerald/battle/${battle?.environment?.backdrop || battle?.environment?.background || "tall-grass"}.png`);
   if (battle?.environment?.theme) loadArt(battle.environment.theme).catch(() => {});

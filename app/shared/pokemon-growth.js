@@ -10,6 +10,7 @@ import { noteHoennEvolution } from "./hoenn-journal.js";
 import { noteEvolved } from "./johto-journal.js";
 import { adjustFriendship, friendshipOf } from "./friendship.js";
 import { logMoment } from "./timeline.js";
+import { hasForms, formOf } from "./forms.js";
 
 // Species growth groups and cumulative EXP follow Emerald's experience tables.
 export function totalExperience(species, level) {
@@ -49,9 +50,12 @@ export function evolvePokemon(p, c, target, evolutions, encounter) {
   c.moveIds ??= ownedMoves(c);
   c.learnedMoveIds ??= [...c.moveIds];
   c.species = target;
+  // Burmy's cloak becomes Wormadam's, Shellos' sea Gastrodon's; a species without forms (Mothim) drops it.
+  if (hasForms(target)) c.form = formOf(target, c.form);
+  else delete c.form;
   c.ability =
-    speciesData(target).abilities[c.abilitySlot || 0] ||
-    speciesData(target).abilities[0];
+    speciesData(target, c.form).abilities[c.abilitySlot || 0] ||
+    speciesData(target, c.form).abilities[0];
   c.xp = Math.floor(progress * experienceNeeded(c));
   learnAtLevel(c);
   const event = {
@@ -85,6 +89,7 @@ export function evolvePokemon(p, c, target, evolutions, encounter) {
     const shedinja = structuredClone(c);
     shedinja.id = crypto.randomUUID();
     shedinja.species = "Shedinja";
+    delete shedinja.form;
     shedinja.gender = "N";
     shedinja.abilitySlot = 0;
     shedinja.ability = "Wonder Guard";
@@ -121,7 +126,7 @@ export function normalizeGrowth(c) {
 }
 
 function learnAtLevel(c) {
-  for (const { move } of speciesData(c.species).levelUp.filter(
+  for (const { move } of speciesData(c.species, c.form).levelUp.filter(
     (m) => m.level === c.level,
   )) {
     if (c.moveIds.includes(move) || c.learnedMoveIds.includes(move)) continue;
@@ -186,7 +191,7 @@ const NATURE_STATS = {
   Careful: ["spd", "spa"],
 };
 function battleStat(c, key) {
-  const base = speciesData(c.species).baseStats[key],
+  const base = speciesData(c.species, c.form).baseStats[key],
     iv = c.ivs?.[key] ?? 31,
     ev = c.evs?.[key] ?? 0,
     core =
@@ -285,7 +290,7 @@ export function manageMoves(p, { id, move, replace, dismiss }) {
   const pending = c.pendingMoves?.includes(move);
   const available =
     c.learnedMoveIds?.includes(move) ||
-    speciesData(c.species).levelUp.some(
+    speciesData(c.species, c.form).levelUp.some(
       (entry) => entry.move === move && entry.level <= c.level,
     );
   if (!available || c.moveIds.includes(move) || (dismiss && !pending))

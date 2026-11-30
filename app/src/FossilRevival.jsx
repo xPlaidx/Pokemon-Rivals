@@ -25,7 +25,7 @@ export default function FossilRevival({ player, busy, blocked, onBlocked, onRequ
       <p className="muted">Caves and mountains sometimes hold fossils. If you find one, bring it to Professor Oak!</p>
       {active && (
         <div className="fossil-row fossil-job">
-          <Sprite species={active.species} form={active.form} size={40} />
+          <Sprite species={active.species} form={active.form} gender={active.gender} size={40} />
           <div>
             <strong>{active.name}</strong>
             <small>{now >= job.endsAt ? "Ready to collect" : `${left(job.endsAt - now)} left`}</small>

@@ -41,7 +41,7 @@ export default function IdlePokemonPicker({
   const mon = (id) => p.party.find((c) => c.id === id);
   const full = selected.length >= max;
   const fitCount = (c) =>
-    speciesData(c.species).types.filter((t) => favored.includes(t)).length;
+    speciesData(c.species, c.form).types.filter((t) => favored.includes(t)).length;
   const disabled = (c) => busy || !canPick(c) || (!selected.includes(c.id) && full);
   const mark = (c) => (
     <>
@@ -79,7 +79,7 @@ export default function IdlePokemonPicker({
                   disabled={disabled(c)}
                   onClick={() => onToggle(c.id)}
                 >
-                  <Sprite species={c.species} form={c.form} shiny={c.shiny} size={52} />
+                  <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={52} />
                   <span className="idle-picker-copy">
                     <span className="idle-picker-name">
                       <strong>
@@ -94,7 +94,7 @@ export default function IdlePokemonPicker({
                     </span>
                     <span className="idle-picker-types">
                       <small>Lv. {c.level}</small>
-                      {speciesData(c.species).types.map((t) => (
+                      {speciesData(c.species, c.form).types.map((t) => (
                         <span key={t} className={`type ${t.toLowerCase()}`}>
                           {t}
                         </span>
@@ -198,7 +198,7 @@ export default function IdlePokemonPicker({
                 disabled={disabled(c)}
                 onClick={() => onToggle(c.id)}
               >
-                <Sprite species={c.species} form={c.form} shiny={c.shiny} size={52} />
+                <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={52} />
                 <small>
                   Lv. {c.level}
                   {c.shiny && <ShinyMark />}

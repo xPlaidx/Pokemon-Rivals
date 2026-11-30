@@ -7,7 +7,9 @@ import bounds from "./sprite-bounds.json" with { type: "json" };
 export function standOffset(key, id, back) {
   const lift = back ? 0 : coords.elevation[id] ?? 0;
   if (!String(key).startsWith("gen4")) return (back ? coords.back[id] : coords.front[id] - lift) || 0;
-  const box = bounds[`${back ? "4b" : "4n"}:${id}`];
+  // The picture's own box: a female picture (<id>female) can differ a little from the male one.
+  const own = String(key).split("/")[1] || id;
+  const box = bounds[`${back ? "4b" : "4n"}:${own}`] || bounds[`${back ? "4b" : "4n"}:${id}`];
   if (!box) return 0;
   return Math.round((88 - box[3]) * 0.8) - lift;
 }

@@ -21,7 +21,7 @@ function MonCard({ c, empty, label }) {
       <small className="eyebrow">{label}</small>
       {c ? (
         <>
-          <Sprite species={c.species} form={c.form} shiny={c.shiny} size={88} />
+          <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={88} />
           <strong>
             {nameOf(c)} {c.shiny && <ShinyMark />}
           </strong>
@@ -82,7 +82,7 @@ export function TradeAnimation({ sent, received, partner, onDone }) {
             <span className="trade-mon">
               <Sprite
                 species={(phase === "send" ? sent : received).species}
-                form={(phase === "send" ? sent : received).form}
+                form={(phase === "send" ? sent : received).form} gender={(phase === "send" ? sent : received).gender}
                 shiny={(phase === "send" ? sent : received).shiny}
                 size={112}
               />

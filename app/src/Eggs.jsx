@@ -310,7 +310,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, render
     return c ? (
       <div className="daycare-slot" data-filled="true">
         <small className="daycare-role">{c.gender === "M" ? "Male" : c.gender === "F" ? "Female" : role}</small>
-        <Sprite species={c.species} form={c.form} shiny={c.shiny} size={48} />
+        <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
         <strong>{c.nickname || speciesLabel(c.species)}</strong>
         <small>Lv. {c.level}</small>
         <button type="button" className="btn secondary" disabled={busy} onClick={() => onWithdraw(c.id)}>
@@ -935,7 +935,7 @@ export function HatchPopup({ event, onClose }) {
             <span className="hx-ring" />
             {fancy && <span className="hx-ring second" />}
             <span className="hx-mon" data-tier={tier} data-shiny={event.shiny ? "true" : undefined}>
-              <Sprite species={event.species} form={event.form} shiny={event.shiny} size={112} />
+              <Sprite species={event.species} form={event.form} gender={event.gender} shiny={event.shiny} size={112} />
             </span>
             {event.shiny && (
               <>

@@ -32,7 +32,7 @@ export default function HuntSummary({ session, onContinue }) {
           <span className="hunt-summary-emblem" aria-hidden="true">
             {featured ? (
               <Sprite
-                species={featured.species} form={featured.form}
+                species={featured.species} form={featured.form} gender={featured.gender}
                 shiny={featured.shiny}
                 size={56}
               />
@@ -99,7 +99,7 @@ export default function HuntSummary({ session, onContinue }) {
               <ul className="hunt-summary-list">
                 {caught.map((mon, i) => (
                   <li key={mon.id || i}>
-                    <Sprite species={mon.species} form={mon.form} shiny={mon.shiny} size={48} />
+                    <Sprite species={mon.species} form={mon.form} gender={mon.gender} shiny={mon.shiny} size={48} />
                     <span className="hunt-mon-name">
                       {speciesLabel(mon.species)}
                       {mon.shiny && (
@@ -123,7 +123,7 @@ export default function HuntSummary({ session, onContinue }) {
               <ul className="hunt-summary-list">
                 {xp.map(({ mon, amount }) => (
                   <li key={mon.id}>
-                    <Sprite species={mon.species} form={mon.form} shiny={mon.shiny} size={44} />
+                    <Sprite species={mon.species} form={mon.form} gender={mon.gender} shiny={mon.shiny} size={44} />
                     <span className="hunt-mon-name">
                       {mon.nickname || speciesLabel(mon.species)}
                     </span>

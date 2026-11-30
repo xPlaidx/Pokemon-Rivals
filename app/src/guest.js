@@ -135,7 +135,8 @@ import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, se
 import { day, refresh, gain, catchChance } from "../shared/economy.js";
 import { snapshot, advanceAI, banWildMoves, useBasePP } from "../shared/battle.js";
 import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, settleTowerResult, leaveTower, buyTowerItem, TOWER_ENVIRONMENT, towerBattleView } from "../shared/battle-tower.js";
-import { formSpecies } from "../shared/forms.js";
+import { formSpecies, setPlaceForm } from "../shared/forms.js";
+import { changeForm, settleForms } from "../shared/form-change.js";
 export const GUEST_KEY = "rivals.guest.v1";
 export const SIMULATED_KEY = "rivals.simulated.v1";
 const dex = Dex.mod("gen4");
@@ -193,14 +194,14 @@ function details(p) {
     releaseCandies: CANDIES_PER_RELEASE, // candies paid for each Pokémon released from a box
     fieldMethods: fieldMethodUnlocks(p),
     party: p.party.map((c) => {
-      const s = dex.species.get(c.species);
+      const s = dex.species.get(formSpecies(c.species, c.form));
       return {
         ...c,
         ...valuesFor(c, dex),
         types: s.types,
         ability: abilityFor(c, dex),
         number: s.num,
-        referenceData: speciesData(c.species),
+        referenceData: speciesData(c.species, c.form),
         nature: c.nature || "Serious",
         moves: ownedMoves(c).map((id) => catalog.moves[id]),
         condition: conditionNow(c, Date.now(), dex, p.simulated),
@@ -259,6 +260,7 @@ export function createGuestClient(
         ensureTraits(c, randomInt);
         normalizeGrowth(c);
       }
+      settleForms(data.player);
       refillSimulated(data.player);
       lockSimulatedRegions(data.player);
       return data;
@@ -585,6 +587,11 @@ export function createGuestClient(
       } else if (path === "pokemon/favorite") {
         favoritePokemon(p, body.id, body.favorite);
         result = details(p);
+      } else if (path === "pokemon/form") {
+        if (entry && !entry.battle.ended)
+          throw Error("Finish your battle before changing a Pokémon’s form.");
+        changeForm(p, body);
+        result = details(p);
       } else if (path === "pokemon/name") {
         if (entry && !entry.battle.ended)
           throw Error("Finish your battle before renaming Pokémon.");
@@ -626,6 +633,7 @@ export function createGuestClient(
           shinyChanceFor(p, found.species),
         );
         applyChainIVs(p, p.encounter, randomInt);
+        setPlaceForm(p.encounter, found.map);
         giveWildHeld(p.encounter, randomInt, p.currentRegion);
         p.encounter.area = body.region;
         p.encounter.method = found.method;

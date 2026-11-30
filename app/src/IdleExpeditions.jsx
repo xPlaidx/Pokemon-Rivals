@@ -421,7 +421,7 @@ export default function IdleExpeditions({
                       const c = goers[i];
                       return c ? (
                         <button key={c.id} type="button" className="ix-slot on" aria-label={`Remove ${c.nickname || speciesLabel(c.species)}`} onClick={() => setSent((now) => now.filter((x) => x !== c.id))}>
-                          <Sprite species={c.species} form={c.form} shiny={c.shiny} size={40} />
+                          <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={40} />
                         </button>
                       ) : (
                         <span key={i} className="ix-slot" aria-hidden="true">+</span>
@@ -460,7 +460,7 @@ export default function IdleExpeditions({
                     {goers.length ? (
                       <span className="ix-party-sprites">
                         {goers.slice(0, 6).map((c) => (
-                          <Sprite key={c.id} species={c.species} form={c.form} shiny={c.shiny} size={40} />
+                          <Sprite key={c.id} species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={40} />
                         ))}
                         {goers.length > 6 && <b>+{goers.length - 6}</b>}
                       </span>
@@ -551,7 +551,7 @@ export default function IdleExpeditions({
                       <span className="idle-trainer-party">
                         {(summary.trainer.party || []).map((m, i) => (
                           <span key={i} title={`${m.species} Lv. ${m.level}`}>
-                            <Sprite species={m.species} form={m.form} size={40} />
+                            <Sprite species={m.species} form={m.form} gender={m.gender} size={40} />
                             <small>Lv. {m.level}</small>
                           </span>
                         ))}
@@ -573,7 +573,7 @@ export default function IdleExpeditions({
                     const fainted = c.hp === 0;
                     return (
                       <li key={c.id} className={fainted ? "fainted" : ""}>
-                        <Sprite species={c.species} form={c.form} shiny={c.shiny} size={48} />
+                        <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
                         <strong>{c.species}</strong>
                         {Number.isInteger(c.level) && (
                           <span>Lv. {c.level}</span>
@@ -613,7 +613,7 @@ export default function IdleExpeditions({
                 <ol className="idle-encounters">
                   {rows.map((e, i) => {
                     const caught = result === "Caught" ? catchFor(e) : null;
-                    const content = <><Sprite species={e.species} form={e.form} shiny={e.shiny} size={48} /><strong>{speciesLabel(e.species)}{e.shiny && <> <ShinyMark /></>}</strong>{Number.isInteger(e.level) && <span>Lv. {e.level}</span>}</>;
+                    const content = <><Sprite species={e.species} form={e.form} gender={e.gender} shiny={e.shiny} size={48} /><strong>{speciesLabel(e.species)}{e.shiny && <> <ShinyMark /></>}</strong>{Number.isInteger(e.level) && <span>Lv. {e.level}</span>}</>;
                     return <li key={e.pokemonId || e.at || i}>{caught ? <button type="button" className="idle-caught-detail" aria-label={`View ${speciesLabel(e.species)} details, level ${e.level}`} onClick={() => setInspected(caught)}>{content}</button> : content}</li>;
                   })}
                 </ol>
@@ -684,7 +684,7 @@ export default function IdleExpeditions({
                             .filter((c) => c.shiny)
                             .map((c) => (
                               <div className="tracked-partner" key={c.id}>
-                                <Sprite species={c.species} form={c.form} shiny size={56} />
+                                <Sprite species={c.species} form={c.form} gender={c.gender} shiny size={56} />
                                 <strong>
                                   {c.species}
                                   {Number.isInteger(c.level) &&

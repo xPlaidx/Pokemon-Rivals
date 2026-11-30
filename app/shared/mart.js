@@ -190,12 +190,12 @@ export const TM_MOVES = Object.fromEntries([
   ...SINNOH_HMS.map(({ id, move }) => [id, move]),
 ]);
 // Whether a species can learn a TM's move (Emerald's TM/HM compatibility, "machine" in the learnset data).
-export function canLearnTM(species, tm) {
+export function canLearnTM(species, tm, form) {
   const move = TM_MOVES[tm];
   if (tm === WHIRLPOOL_ID) return canLearnWhirlpool(species);
   return (
     !!move &&
-    !!speciesData(species)?.gen3Learnable?.some(
+    !!speciesData(species, form)?.gen3Learnable?.some(
       (l) => l.move === move && l.methods.includes("machine"),
     )
   );
@@ -210,7 +210,7 @@ export function teachTM(p, monId, tm, replace = null) {
   const c = p.party.find((x) => x.id === monId);
   if (!c || idleReserved(p, monId))
     throw Error("Choose an owned Pokémon that is available.");
-  if (!canLearnTM(c.species, tm))
+  if (!canLearnTM(c.species, tm, c.form))
     throw Error(`${c.nickname || c.species} can't learn that move.`);
   c.moveIds ??= ownedMoves(c);
   c.learnedMoveIds ??= [...c.moveIds];

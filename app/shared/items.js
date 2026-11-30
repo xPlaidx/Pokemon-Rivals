@@ -25,6 +25,7 @@ import { HOENN_HMS } from "./hoenn-hms.js";
 import { SINNOH_HMS } from "./sinnoh-hms.js";
 import { regionOpen, itemAvailable, itemUsable } from "./region-content.js";
 import { STAT_KEYS } from "./individuals.js";
+import { syncHeldForm } from "./forms.js";
 import { SPECIAL_BALLS } from "./balls.js";
 import { adjustFriendship } from "./friendship.js";
 import gen4Items from "./data/gen4-items.json" with { type: "json" };
@@ -1219,6 +1220,7 @@ function reclaimLockedHeld(p) {
     if (!c?.heldItem || itemUsable(p, c.heldItem) || idleReserved(p, c.id)) continue;
     p.items[c.heldItem] = Math.min(STACK_MAX, (p.items[c.heldItem] || 0) + 1);
     c.heldItem = null;
+    syncHeldForm(c);
   }
 }
 export function ensureItems(p) {
@@ -1377,6 +1379,7 @@ export function equipItem(p, id, item) {
   if (c.heldItem)
     p.items[c.heldItem] = Math.min(STACK_MAX, (p.items[c.heldItem] || 0) + 1);
   c.heldItem = item;
+  syncHeldForm(c); // Giratina's Origin Form and Arceus' type follow what it holds
 }
 // Takes the held items off several Pokémon at once and puts them in the bag. Pokémon away on an expedition, and items whose
 // bag stack is full, are left alone. Returns what was gathered.
@@ -1393,6 +1396,7 @@ export function gatherHeldItems(p, ids) {
     p.items[c.heldItem] = Math.min(STACK_MAX, (p.items[c.heldItem] || 0) + 1);
     gathered[c.heldItem] = (gathered[c.heldItem] || 0) + 1;
     c.heldItem = null;
+    syncHeldForm(c);
   }
   const count = Object.values(gathered).reduce((n, v) => n + v, 0);
   if (!count) throw Error(skipped ? "Those items cannot be gathered right now (Pokémon away, or your bag is full of them)." : "None of those Pokémon are holding an item.");
@@ -1430,11 +1434,11 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
   }
   if (item === "abilitypill") {
     if (quantity !== 1) throw Error("Use one Ability Pill at a time.");
-    const abilities = [...new Set(speciesData(c.species)?.abilities || [])];
+    const abilities = [...new Set(speciesData(c.species, c.form)?.abilities || [])];
     if (abilities.length !== 2) throw Error("This Pokémon has only one normal ability.");
     const current = abilities.includes(c.ability) ? c.ability : abilities[c.abilitySlot || 0];
     c.ability = abilities.find(a => a !== current);
-    c.abilitySlot = speciesData(c.species).abilities.indexOf(c.ability);
+    c.abilitySlot = speciesData(c.species, c.form).abilities.indexOf(c.ability);
     p.items[item]--;
     recordItemUse(p, item);
     return;
@@ -1458,7 +1462,7 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
     if (stats.every((k) => (c.ivs?.[k] ?? 31) >= 31)) throw Error(gold ? "Every IV is already 31." : "That stat’s IV is already 31.");
     c.ivs = { ...(c.ivs || {}), ...Object.fromEntries(stats.map((k) => [k, 31])) };
     if (stats.includes("hp") && c.cond) {
-      const data = speciesData(c.species), level = Math.min(100, c.level);
+      const data = speciesData(c.species, c.form), level = Math.min(100, c.level);
       const maxhp = data.number === 292 ? 1 : Math.floor(((2 * data.baseStats.hp + 31 + Math.floor((c.evs?.hp || 0) / 4)) * level) / 100) + level + 10;
       if (c.cond.hp > 0) c.cond.hp += Math.max(0, maxhp - c.cond.maxhp);
       c.cond.hp = Math.min(c.cond.hp, maxhp); c.cond.maxhp = maxhp;
@@ -1473,7 +1477,7 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
     if (!(c.evs?.[stat] > 0)) throw Error("That stat already has zero EVs.");
     c.evs = { ...c.evs, [stat]: 0 };
     if (stat === "hp" && c.cond) {
-      const data = speciesData(c.species), level = Math.min(100, c.level);
+      const data = speciesData(c.species, c.form), level = Math.min(100, c.level);
       const maxhp = data.number === 292 ? 1 : Math.floor(((2 * data.baseStats.hp + (c.ivs?.hp ?? 31)) * level) / 100) + level + 10;
       c.cond.hp = Math.min(c.cond.hp, maxhp); c.cond.maxhp = maxhp;
     }
@@ -1488,7 +1492,7 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
     if (c.cond) {
       // Match the Gen III HP formula with zero EVs. Update the stored maximum
       // too, so later level/EV gains use the new baseline. Never revive or heal.
-      const data = speciesData(c.species), level = Math.min(100, c.level);
+      const data = speciesData(c.species, c.form), level = Math.min(100, c.level);
       const maxhp = data.number === 292 ? 1 : Math.floor(
         ((2 * data.baseStats.hp + (c.ivs?.hp ?? 31)) * level) / 100,
       ) + level + 10;
@@ -1544,7 +1548,7 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
     const evolution = evolutionFor(c, item, p);
     if (!evolution) throw Error("This Pokémon cannot evolve with that item.");
     normalizeGrowth(c);
-    if (evolution.method === "trade_item") c.heldItem = null;
+    if (evolution.method === "trade_item") { c.heldItem = null; syncHeldForm(c); }
     evolvePokemon(p, c, evolution.target);
   }
   p.items[item] -= quantity;

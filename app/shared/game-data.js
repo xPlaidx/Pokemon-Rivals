@@ -5,6 +5,8 @@ import hoennSpecies from "./data/gen3-hoenn.json" with { type: "json" };
 import gen4Moves from "./data/gen4-moves.json" with { type: "json" };
 import gen4Updates from "./data/gen4-updates.json" with { type: "json" };
 import gen4Species from "./data/gen4-species.json" with { type: "json" };
+import gen4Forms from "./data/gen4-forms.json" with { type: "json" };
+import { formTypes } from "./forms.js";
 // Kanto's own Gen II evolutions and babies are part of the game for everyone (the Johto plan: enhancements to Kanto are fine before Johto).
 Object.assign(catalog.pokemon, enhancements.pokemon);
 Object.assign(catalog.abilities, enhancements.abilities);
@@ -69,7 +71,7 @@ export const speciesLabel = (name, plain = false) =>
   typeof name === "string"
     ? name.replace(/-([MF])$/, (_, g) => (plain ? "" : g === "M" ? "♂" : "♀"))
     : name;
-export function speciesData(name) {
+const lookup = (name) => {
   const id = name
     .toLowerCase()
     .replace("♀", "f")
@@ -81,6 +83,23 @@ export function speciesData(name) {
       ? catalog.pokemon.castform
       : undefined)
   );
+};
+// A form's own data (stats, types, abilities, learnsets) laid over its species, built once per form.
+const formViews = new Map();
+function formView(base, form) {
+  const key = `${base.id}:${form}`;
+  if (!formViews.has(key)) {
+    const own = gen4Forms.forms[base.id]?.[form];
+    const types = formTypes(base.name, form);
+    formViews.set(key, own || types ? { ...base, ...own, ...(types ? { types } : {}) } : base);
+  }
+  return formViews.get(key);
+}
+// `form` (a Pokémon record's own, see shared/forms.js) picks the data of its alternate form: Rotom's appliances, Giratina
+// Origin, Shaymin Sky, Wormadam's cloaks and Arceus' types. The base form, and species without forms, ignore it.
+export function speciesData(name, form) {
+  const base = lookup(name);
+  return base && form > 0 ? formView(base, form) : base;
 }
 // Standard evolutions are supported once their target is loaded. Special Hoenn methods are implemented separately.
 export const evolutionLive = (e) => !!speciesData(e.target);

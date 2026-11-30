@@ -1,0 +1,2725 @@
+{
+  "source": {
+    "gen4": "pret/pokeplatinum",
+    "gen4Commit": "79f40c44924565dc1e88a498db9728f633dabe01"
+  },
+  "notice": "Original Platinum alternate-form and female pictures rendered with the original palettes. Third-party Pok\u00e9mon IP; no licence is granted.",
+  "sprites": [
+    {
+      "path": "sprites/gen4/rotomheat.png",
+      "sha256": "2aca021741811e7c66b5c4ff36db420c3b1677e2491a740a1860a7e8da3347c5",
+      "id": "rotomheat",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/heat/front.png",
+      "palette": "res/pokemon/rotom/forms/heat/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/rotomheat.png",
+      "sha256": "4956216e3e84eb4d133f17e3fd8ff73a94426887ba7bbe6a3da18fceaa25dae5",
+      "id": "rotomheat",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/heat/back.png",
+      "palette": "res/pokemon/rotom/forms/heat/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/rotomheat.png",
+      "sha256": "ab5e15bf992a3953155d4a7b3a8aa0a523a68b3be092138aafab52079f796c28",
+      "id": "rotomheat",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/heat/front.png",
+      "palette": "res/pokemon/rotom/forms/heat/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/rotomheat.png",
+      "sha256": "1c806cf5260e1b02320c849e09a5732b1d70f01b7c73b4ac8ac002565109b66f",
+      "id": "rotomheat",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/heat/back.png",
+      "palette": "res/pokemon/rotom/forms/heat/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/rotomwash.png",
+      "sha256": "9ddbd2860c6c60a050b892cd2e27189182f6fb6f7ca5a1173e79ba4c222659e7",
+      "id": "rotomwash",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/wash/front.png",
+      "palette": "res/pokemon/rotom/forms/wash/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/rotomwash.png",
+      "sha256": "0dc16942d95a2bddc08e8a59cce019897dd5c25947aef512c1683aaa454ef43a",
+      "id": "rotomwash",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/wash/back.png",
+      "palette": "res/pokemon/rotom/forms/wash/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/rotomwash.png",
+      "sha256": "7c4aa122fdf6da53b89aba24fcb12c81a6d132a0076861ccaaed324188c1b2c5",
+      "id": "rotomwash",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/wash/front.png",
+      "palette": "res/pokemon/rotom/forms/wash/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/rotomwash.png",
+      "sha256": "a828582868f480c3ea53a534213e54748d447a6380282b200f8a7bd91f340af7",
+      "id": "rotomwash",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/wash/back.png",
+      "palette": "res/pokemon/rotom/forms/wash/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/rotomfrost.png",
+      "sha256": "b8269be2163b7030ff7a4d5dc10c7087897ade0c845e6e4ae754fc75899c69fb",
+      "id": "rotomfrost",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/frost/front.png",
+      "palette": "res/pokemon/rotom/forms/frost/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/rotomfrost.png",
+      "sha256": "edeea2139a0fdc2334eb5e1271f98e8a5e41b9384a9081eebd3347a50baeacba",
+      "id": "rotomfrost",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/frost/back.png",
+      "palette": "res/pokemon/rotom/forms/frost/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/rotomfrost.png",
+      "sha256": "1647c6ef9d834671aa459c1a218b5ad9f3750b7c1297e9cd5051d6b163be58ee",
+      "id": "rotomfrost",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/frost/front.png",
+      "palette": "res/pokemon/rotom/forms/frost/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/rotomfrost.png",
+      "sha256": "0675611740addd6186d3cadb6fc138e21d3773abd272f795904cd5a84abc0982",
+      "id": "rotomfrost",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/frost/back.png",
+      "palette": "res/pokemon/rotom/forms/frost/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/rotomfan.png",
+      "sha256": "a5536e39987771753cb5e21a1d70ce240c70f8a006ef7bdda5bf5b7f6b4bf93c",
+      "id": "rotomfan",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/fan/front.png",
+      "palette": "res/pokemon/rotom/forms/fan/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/rotomfan.png",
+      "sha256": "eb31e0df9629d718e9190ba48c23ed236716519f9498601de6e79c54c3f96377",
+      "id": "rotomfan",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/fan/back.png",
+      "palette": "res/pokemon/rotom/forms/fan/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/rotomfan.png",
+      "sha256": "a52971185a7c17ae972f34250b2f460baf1cc8a4c21d485cec23d597c94364d3",
+      "id": "rotomfan",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/fan/front.png",
+      "palette": "res/pokemon/rotom/forms/fan/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/rotomfan.png",
+      "sha256": "e984924c5667d5c2dfd37c97c93a758e468008cc714df9f830f770ebf08f719e",
+      "id": "rotomfan",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/fan/back.png",
+      "palette": "res/pokemon/rotom/forms/fan/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/rotommow.png",
+      "sha256": "556e6823608f222d66ee7e573bbd2de7218251102d6055a9b663736288fc2696",
+      "id": "rotommow",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/mow/front.png",
+      "palette": "res/pokemon/rotom/forms/mow/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/rotommow.png",
+      "sha256": "d4fcbccfa12f79ae0f6453e667c155d7bc2f145eb30528cb7a6b4ddfb09c504a",
+      "id": "rotommow",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/mow/back.png",
+      "palette": "res/pokemon/rotom/forms/mow/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/rotommow.png",
+      "sha256": "2649eb82b7709c2a064df528ebe8fafb79706a1e042cdbd905a22e2e05822d79",
+      "id": "rotommow",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/mow/front.png",
+      "palette": "res/pokemon/rotom/forms/mow/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/rotommow.png",
+      "sha256": "afa403eac49562b591b5391b3bfe3b6bf39ba40fddfa5a4ffa71487e87014072",
+      "id": "rotommow",
+      "source": "pret/pokeplatinum res/pokemon/rotom/forms/mow/back.png",
+      "palette": "res/pokemon/rotom/forms/mow/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/giratinaorigin.png",
+      "sha256": "fde9f74dae51abb9893b43d21a7cfe6ad301bee04ee7ee8e8fddc31b6f964675",
+      "id": "giratinaorigin",
+      "source": "pret/pokeplatinum res/pokemon/giratina/forms/origin/front.png",
+      "palette": "res/pokemon/giratina/forms/origin/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/giratinaorigin.png",
+      "sha256": "793ff8884df648f426b62fca541e364832e9fe8168e809a0afd581bc9cf7ec74",
+      "id": "giratinaorigin",
+      "source": "pret/pokeplatinum res/pokemon/giratina/forms/origin/back.png",
+      "palette": "res/pokemon/giratina/forms/origin/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/giratinaorigin.png",
+      "sha256": "387b254d7b6d610eaf32786c0739bb1f449ccec5916d6ac8571ec97461b4aba3",
+      "id": "giratinaorigin",
+      "source": "pret/pokeplatinum res/pokemon/giratina/forms/origin/front.png",
+      "palette": "res/pokemon/giratina/forms/origin/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/giratinaorigin.png",
+      "sha256": "117454512181a3c7035a994e18bb8e89d1581e465cc432ddc4eb76d3d9fea119",
+      "id": "giratinaorigin",
+      "source": "pret/pokeplatinum res/pokemon/giratina/forms/origin/back.png",
+      "palette": "res/pokemon/giratina/forms/origin/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/shayminsky.png",
+      "sha256": "ff0f03c1e8d9ac0a5cc60cdcfa438a636e1ceee42c6c058798bf00fa92a8890e",
+      "id": "shayminsky",
+      "source": "pret/pokeplatinum res/pokemon/shaymin/forms/sky/front.png",
+      "palette": "res/pokemon/shaymin/forms/sky/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/shayminsky.png",
+      "sha256": "f879d1baf8d325a3324c26b5bab14cfb31325d3a95256380a8408dd424b400fd",
+      "id": "shayminsky",
+      "source": "pret/pokeplatinum res/pokemon/shaymin/forms/sky/back.png",
+      "palette": "res/pokemon/shaymin/forms/sky/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/shayminsky.png",
+      "sha256": "5638f35fb3154765e0c3ff20f825eca42606572d116977c1eb420262a48a0414",
+      "id": "shayminsky",
+      "source": "pret/pokeplatinum res/pokemon/shaymin/forms/sky/front.png",
+      "palette": "res/pokemon/shaymin/forms/sky/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/shayminsky.png",
+      "sha256": "667cd7a25eede48b2c27f0fceb5958d2d6e9ad8bb4107a19cfb0ba128eab89f6",
+      "id": "shayminsky",
+      "source": "pret/pokeplatinum res/pokemon/shaymin/forms/sky/back.png",
+      "palette": "res/pokemon/shaymin/forms/sky/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/burmysandy.png",
+      "sha256": "70e1a52d89e1dbd8c52aac5ea771ae4119f0d68e1dec312c1b7c79581a4e7237",
+      "id": "burmysandy",
+      "source": "pret/pokeplatinum res/pokemon/burmy/forms/sandy/front.png",
+      "palette": "res/pokemon/burmy/forms/sandy/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/burmysandy.png",
+      "sha256": "08748e4f698a3047b981019c7603b1867138f28ae9e5a721082dd62fae1f2711",
+      "id": "burmysandy",
+      "source": "pret/pokeplatinum res/pokemon/burmy/forms/sandy/back.png",
+      "palette": "res/pokemon/burmy/forms/sandy/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/burmysandy.png",
+      "sha256": "17de6f6c7b88322b339cab386103efbe784d1be0ff7f1ece6a96eea3118b9b1e",
+      "id": "burmysandy",
+      "source": "pret/pokeplatinum res/pokemon/burmy/forms/sandy/front.png",
+      "palette": "res/pokemon/burmy/forms/sandy/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/burmysandy.png",
+      "sha256": "c50a10008bfff50897e9688097cf549ee693bf9962cf67e5033b3714c8651091",
+      "id": "burmysandy",
+      "source": "pret/pokeplatinum res/pokemon/burmy/forms/sandy/back.png",
+      "palette": "res/pokemon/burmy/forms/sandy/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/burmytrash.png",
+      "sha256": "781e41099957d91b92905e63f4b68831a39b4f90e5ab57c82453da2acddc4cbc",
+      "id": "burmytrash",
+      "source": "pret/pokeplatinum res/pokemon/burmy/forms/trash/front.png",
+      "palette": "res/pokemon/burmy/forms/trash/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/burmytrash.png",
+      "sha256": "c9b5c5dd4e7143c85eaa291d3fe84ba31f15a30003242a21c937814f5d6f3755",
+      "id": "burmytrash",
+      "source": "pret/pokeplatinum res/pokemon/burmy/forms/trash/back.png",
+      "palette": "res/pokemon/burmy/forms/trash/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/burmytrash.png",
+      "sha256": "5878ae4dd45ba45465047313548ee8d52f978b9aea392bb54aa53dbb688944b1",
+      "id": "burmytrash",
+      "source": "pret/pokeplatinum res/pokemon/burmy/forms/trash/front.png",
+      "palette": "res/pokemon/burmy/forms/trash/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/burmytrash.png",
+      "sha256": "c0894f2667d364d3586ca4f41b5219a4a754f86f6442490abfec6956b92cff4e",
+      "id": "burmytrash",
+      "source": "pret/pokeplatinum res/pokemon/burmy/forms/trash/back.png",
+      "palette": "res/pokemon/burmy/forms/trash/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/wormadamsandy.png",
+      "sha256": "e23635b5371ca9fbdf5be523a226453f9ebd0ddcb4f778b8333f734ded06ea3f",
+      "id": "wormadamsandy",
+      "source": "pret/pokeplatinum res/pokemon/wormadam/forms/sandy/front.png",
+      "palette": "res/pokemon/wormadam/forms/sandy/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/wormadamsandy.png",
+      "sha256": "96fe814b75d23d553fd160c3ba2a5f8c8781c1e433dbeb40f8c3d01d18e5698a",
+      "id": "wormadamsandy",
+      "source": "pret/pokeplatinum res/pokemon/wormadam/forms/sandy/back.png",
+      "palette": "res/pokemon/wormadam/forms/sandy/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/wormadamsandy.png",
+      "sha256": "fbfa7153a26000d95da9adf6f7616ed510153eb21960f90c17edb4b06ee1e092",
+      "id": "wormadamsandy",
+      "source": "pret/pokeplatinum res/pokemon/wormadam/forms/sandy/front.png",
+      "palette": "res/pokemon/wormadam/forms/sandy/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/wormadamsandy.png",
+      "sha256": "09eed83b7b9f34dce1536ee72a159b3ea17c22216512699014e73882d6c23686",
+      "id": "wormadamsandy",
+      "source": "pret/pokeplatinum res/pokemon/wormadam/forms/sandy/back.png",
+      "palette": "res/pokemon/wormadam/forms/sandy/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/wormadamtrash.png",
+      "sha256": "f42cfee5e818060eaa7ffe6f6179f3288ccca4ea332da75d4a5ff1f84557945a",
+      "id": "wormadamtrash",
+      "source": "pret/pokeplatinum res/pokemon/wormadam/forms/trash/front.png",
+      "palette": "res/pokemon/wormadam/forms/trash/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/wormadamtrash.png",
+      "sha256": "b3d886f7a624048ef8f249ea91103c0e9b9e35eea640b32fcb27272bb18f3ad5",
+      "id": "wormadamtrash",
+      "source": "pret/pokeplatinum res/pokemon/wormadam/forms/trash/back.png",
+      "palette": "res/pokemon/wormadam/forms/trash/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/wormadamtrash.png",
+      "sha256": "c58d690098221089f4ed08972849ba931635ba128730a6826057642ce8ffc48a",
+      "id": "wormadamtrash",
+      "source": "pret/pokeplatinum res/pokemon/wormadam/forms/trash/front.png",
+      "palette": "res/pokemon/wormadam/forms/trash/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/wormadamtrash.png",
+      "sha256": "6ce799f586e8430cea3f4957cba155e06ae2a8c948929433408a05363036dcfe",
+      "id": "wormadamtrash",
+      "source": "pret/pokeplatinum res/pokemon/wormadam/forms/trash/back.png",
+      "palette": "res/pokemon/wormadam/forms/trash/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/cherrimsunshine.png",
+      "sha256": "dc28f604526bb8b7d8e88e6445108a7e4b6c6081f847f891b72aadcd84ea08f5",
+      "id": "cherrimsunshine",
+      "source": "pret/pokeplatinum res/pokemon/cherrim/forms/sunny/front.png",
+      "palette": "res/pokemon/cherrim/forms/sunny/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/cherrimsunshine.png",
+      "sha256": "3fa96f505368175c1ef10a2467d87127906a296c2ccde7de8b1064feca486b0e",
+      "id": "cherrimsunshine",
+      "source": "pret/pokeplatinum res/pokemon/cherrim/forms/sunny/back.png",
+      "palette": "res/pokemon/cherrim/forms/sunny/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/cherrimsunshine.png",
+      "sha256": "6b020a4cb97cfb7276c646d5a3c3ca5b2bbc060c2938dc22c715de76a8842011",
+      "id": "cherrimsunshine",
+      "source": "pret/pokeplatinum res/pokemon/cherrim/forms/sunny/front.png",
+      "palette": "res/pokemon/cherrim/forms/sunny/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/cherrimsunshine.png",
+      "sha256": "490e5e7420e98d4d999d097bf4ed28585d8f7b5a311e5d6f769af48153fa679a",
+      "id": "cherrimsunshine",
+      "source": "pret/pokeplatinum res/pokemon/cherrim/forms/sunny/back.png",
+      "palette": "res/pokemon/cherrim/forms/sunny/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/shelloseast.png",
+      "sha256": "b4fb99db17985698f2a8086068b9a6732e48d6310f6aa598570d7fc3c319c163",
+      "id": "shelloseast",
+      "source": "pret/pokeplatinum res/pokemon/shellos/forms/east_sea/front.png",
+      "palette": "res/pokemon/shellos/forms/east_sea/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/shelloseast.png",
+      "sha256": "50482e4ebed822b4dec1c7f2d70a792a5ee06e1321bb315ee31aa18221431e16",
+      "id": "shelloseast",
+      "source": "pret/pokeplatinum res/pokemon/shellos/forms/east_sea/back.png",
+      "palette": "res/pokemon/shellos/forms/east_sea/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/shelloseast.png",
+      "sha256": "b813ea0263dea50d1b5280930732c9dc0fedbb7e1bc0f8cbf704664c3f78ae84",
+      "id": "shelloseast",
+      "source": "pret/pokeplatinum res/pokemon/shellos/forms/east_sea/front.png",
+      "palette": "res/pokemon/shellos/forms/east_sea/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/shelloseast.png",
+      "sha256": "c9bd9fcc5f3a3fd8e52bc1a8c6a4905d47d29d8d846cc0397d88d450b4a8d690",
+      "id": "shelloseast",
+      "source": "pret/pokeplatinum res/pokemon/shellos/forms/east_sea/back.png",
+      "palette": "res/pokemon/shellos/forms/east_sea/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/gastrodoneast.png",
+      "sha256": "3ed2a74bcebb84c1e985e0ef76ae3338cf17ff83673b437c6a86d3778f8aaae3",
+      "id": "gastrodoneast",
+      "source": "pret/pokeplatinum res/pokemon/gastrodon/forms/east_sea/front.png",
+      "palette": "res/pokemon/gastrodon/forms/east_sea/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/gastrodoneast.png",
+      "sha256": "01caec501f0bc2301daca8da38a896d71db545884c245ba0290e016ceb6574ec",
+      "id": "gastrodoneast",
+      "source": "pret/pokeplatinum res/pokemon/gastrodon/forms/east_sea/back.png",
+      "palette": "res/pokemon/gastrodon/forms/east_sea/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/gastrodoneast.png",
+      "sha256": "f171c02c82903e2fee0d1164556615993a4dd16c6c15f5283637f754f0650f90",
+      "id": "gastrodoneast",
+      "source": "pret/pokeplatinum res/pokemon/gastrodon/forms/east_sea/front.png",
+      "palette": "res/pokemon/gastrodon/forms/east_sea/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/gastrodoneast.png",
+      "sha256": "8c53ca2af511ab6d214d1ff2805f953207e9d6b7185be4d69d330e62e6674476",
+      "id": "gastrodoneast",
+      "source": "pret/pokeplatinum res/pokemon/gastrodon/forms/east_sea/back.png",
+      "palette": "res/pokemon/gastrodon/forms/east_sea/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceusbug.png",
+      "sha256": "9b283e082774ac0b24fb92b52fa51ca4533afcdddf57952b3335123ca8c563b2",
+      "id": "arceusbug",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/bug/front.png",
+      "palette": "res/pokemon/arceus/forms/bug/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceusbug.png",
+      "sha256": "a0b763edd86fa12a9161b5fb0bf895cc2d69775c79d50484094c370ee787cbe3",
+      "id": "arceusbug",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/bug/back.png",
+      "palette": "res/pokemon/arceus/forms/bug/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceusbug.png",
+      "sha256": "c4cffb07469a488885afd8759fdcf39429eab02b9ec1dcf7c16d7a5bad2d8fe2",
+      "id": "arceusbug",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/bug/front.png",
+      "palette": "res/pokemon/arceus/forms/bug/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceusbug.png",
+      "sha256": "6d68a53f3c4c2b911bebcfde67ec497dee49283710772ca19b29efea9aff7168",
+      "id": "arceusbug",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/bug/back.png",
+      "palette": "res/pokemon/arceus/forms/bug/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceusdark.png",
+      "sha256": "ad22dece45192931e30566f15f0e2aa4a8550bc8d2d59892529403b12a72a732",
+      "id": "arceusdark",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/dark/front.png",
+      "palette": "res/pokemon/arceus/forms/dark/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceusdark.png",
+      "sha256": "228d4e8d575075bc806de8ab1d72b6e30ca11f04f93d886a8d65ad0f5ebc6275",
+      "id": "arceusdark",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/dark/back.png",
+      "palette": "res/pokemon/arceus/forms/dark/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceusdark.png",
+      "sha256": "1fdc831c082d4af64e4760634b72033fb66818158a3c274f0f74ac9f6b906683",
+      "id": "arceusdark",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/dark/front.png",
+      "palette": "res/pokemon/arceus/forms/dark/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceusdark.png",
+      "sha256": "0838d960877d2611ffe5d7aabb158346713d7b8bc578b02a90879db92b5a6c83",
+      "id": "arceusdark",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/dark/back.png",
+      "palette": "res/pokemon/arceus/forms/dark/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceusdragon.png",
+      "sha256": "d0ebed3368ffb301bb805537fe34c2a989f283899f8544864169e3f947404845",
+      "id": "arceusdragon",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/dragon/front.png",
+      "palette": "res/pokemon/arceus/forms/dragon/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceusdragon.png",
+      "sha256": "7a4135a2e26aa5629477474e696f33812e5dea97695472e875102b89b7b5d37e",
+      "id": "arceusdragon",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/dragon/back.png",
+      "palette": "res/pokemon/arceus/forms/dragon/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceusdragon.png",
+      "sha256": "9228727b69d8750184153d4d49b7a8006992d47717a21ce0f57a347b89688e11",
+      "id": "arceusdragon",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/dragon/front.png",
+      "palette": "res/pokemon/arceus/forms/dragon/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceusdragon.png",
+      "sha256": "971a2af40d9b6f3ee83472a84d68bb47f8ef4df7068119e740c6cab4265d4ed7",
+      "id": "arceusdragon",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/dragon/back.png",
+      "palette": "res/pokemon/arceus/forms/dragon/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceuselectric.png",
+      "sha256": "77f83788f24a15c6b9832c9e442fe3fc48e34edf6073b854c8c8c9a6bb0b4f75",
+      "id": "arceuselectric",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/electric/front.png",
+      "palette": "res/pokemon/arceus/forms/electric/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceuselectric.png",
+      "sha256": "0977236adf3a857464169a8662aba52702c07963d95ae98f7edfc536e2d5cd4c",
+      "id": "arceuselectric",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/electric/back.png",
+      "palette": "res/pokemon/arceus/forms/electric/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceuselectric.png",
+      "sha256": "2fd3376414f367ceb2e30c4d48fafef795602cd2a34c4b4a0e28ffc9c891cb8d",
+      "id": "arceuselectric",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/electric/front.png",
+      "palette": "res/pokemon/arceus/forms/electric/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceuselectric.png",
+      "sha256": "3d147ef733d4c94e6bf7f18e66eb206cbc6a5695d6d7b9b3eba7eb3cf607ba7d",
+      "id": "arceuselectric",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/electric/back.png",
+      "palette": "res/pokemon/arceus/forms/electric/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceusfighting.png",
+      "sha256": "aecd32c0a269e8cd95457dcb30b021385099a7b2652769f7fc7a7ffe498c7828",
+      "id": "arceusfighting",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/fighting/front.png",
+      "palette": "res/pokemon/arceus/forms/fighting/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceusfighting.png",
+      "sha256": "23cab4c17ab6f7fb72ca71ee234a640d9c683155d00df4ba77af7b41e64e6668",
+      "id": "arceusfighting",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/fighting/back.png",
+      "palette": "res/pokemon/arceus/forms/fighting/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceusfighting.png",
+      "sha256": "b3fc80ac6ff5da642f666eca9a12ceac4668bd71ec72d65e04b035f69a5cf473",
+      "id": "arceusfighting",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/fighting/front.png",
+      "palette": "res/pokemon/arceus/forms/fighting/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceusfighting.png",
+      "sha256": "8d8d1dde163788dd17b23de65808d673a2a95214ba3d7935785438acdff50159",
+      "id": "arceusfighting",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/fighting/back.png",
+      "palette": "res/pokemon/arceus/forms/fighting/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceusfire.png",
+      "sha256": "fbe8ec23afbed5c6f0aa13e2a9850f7d95ac9997d377332a9a4a01720281e515",
+      "id": "arceusfire",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/fire/front.png",
+      "palette": "res/pokemon/arceus/forms/fire/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceusfire.png",
+      "sha256": "af081a864b17169122d3f4dae87890e3b20d3e55bf6d6d481c01afbef8f14cba",
+      "id": "arceusfire",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/fire/back.png",
+      "palette": "res/pokemon/arceus/forms/fire/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceusfire.png",
+      "sha256": "8e92313c7e799760563c3440f06789f2661f68b56f8e8686fa1f70937e0583cb",
+      "id": "arceusfire",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/fire/front.png",
+      "palette": "res/pokemon/arceus/forms/fire/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceusfire.png",
+      "sha256": "31f3b06c24db2359d49a5e5ecb2244744dfe4146003e3b2d04b1303803024219",
+      "id": "arceusfire",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/fire/back.png",
+      "palette": "res/pokemon/arceus/forms/fire/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceusflying.png",
+      "sha256": "a01322616c4ba3c38a2533d0777a7ede98f13ddbc04e9880265f5f396597b743",
+      "id": "arceusflying",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/flying/front.png",
+      "palette": "res/pokemon/arceus/forms/flying/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceusflying.png",
+      "sha256": "296988a2da1b0e5fc3ca34f3f79e686d4b73775ef617f44d4137e05d2260307f",
+      "id": "arceusflying",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/flying/back.png",
+      "palette": "res/pokemon/arceus/forms/flying/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceusflying.png",
+      "sha256": "e42820fe2de16536518ab0d9da550dd7721a4e60b342f5cef4138e2e67fd1d16",
+      "id": "arceusflying",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/flying/front.png",
+      "palette": "res/pokemon/arceus/forms/flying/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceusflying.png",
+      "sha256": "14467dd16db02dbb8018b1c174639bcd4ad19a00eb55cbc62b2f358d93ba3f54",
+      "id": "arceusflying",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/flying/back.png",
+      "palette": "res/pokemon/arceus/forms/flying/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceusghost.png",
+      "sha256": "f4381063c24cb614bb689e7c439f2613da82bfa2396915dffd5693755fb346c0",
+      "id": "arceusghost",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/ghost/front.png",
+      "palette": "res/pokemon/arceus/forms/ghost/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceusghost.png",
+      "sha256": "9c08e542de12678793c6531a42f040a69596081b4959bb1b49d39f087e65733f",
+      "id": "arceusghost",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/ghost/back.png",
+      "palette": "res/pokemon/arceus/forms/ghost/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceusghost.png",
+      "sha256": "b08c0797ef8857c1bdddfa63aebdc569e6481c9f2bf447d37c595720d6afd52f",
+      "id": "arceusghost",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/ghost/front.png",
+      "palette": "res/pokemon/arceus/forms/ghost/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceusghost.png",
+      "sha256": "329391152913edebd93da4e49b7bcff08a2633c73ed40c94cb6655cf786b9987",
+      "id": "arceusghost",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/ghost/back.png",
+      "palette": "res/pokemon/arceus/forms/ghost/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceusgrass.png",
+      "sha256": "e310a482f80a4f86664608f27454cfbdb577a22d863b0877437e1771b95529cc",
+      "id": "arceusgrass",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/grass/front.png",
+      "palette": "res/pokemon/arceus/forms/grass/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceusgrass.png",
+      "sha256": "4e6d600b041a638e26d3156ddfa76b693b104b5d33ab58f00db3f7a19bcb10d3",
+      "id": "arceusgrass",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/grass/back.png",
+      "palette": "res/pokemon/arceus/forms/grass/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceusgrass.png",
+      "sha256": "16f15a05f38cf34f1afe959d0e43ff1a14b804d25e8b2e43f086f25594de4c97",
+      "id": "arceusgrass",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/grass/front.png",
+      "palette": "res/pokemon/arceus/forms/grass/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceusgrass.png",
+      "sha256": "4c5bc43459f1f89e803e5b07629e32743491455e7e69cf9a0d58660df15c7d62",
+      "id": "arceusgrass",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/grass/back.png",
+      "palette": "res/pokemon/arceus/forms/grass/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceusground.png",
+      "sha256": "1649b4bb1465a6e127492b0e1f396f451c3456eb8c1a76e2d1c312a346f7c302",
+      "id": "arceusground",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/ground/front.png",
+      "palette": "res/pokemon/arceus/forms/ground/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceusground.png",
+      "sha256": "10a2e294e17e6c08e203bceb661a3ae61d9b7da4a5ff278568686286338b7bc5",
+      "id": "arceusground",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/ground/back.png",
+      "palette": "res/pokemon/arceus/forms/ground/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceusground.png",
+      "sha256": "7d791a05affbbfca7abbdd54e149ba48d1087061efe111d44c03e765ec8101e0",
+      "id": "arceusground",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/ground/front.png",
+      "palette": "res/pokemon/arceus/forms/ground/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceusground.png",
+      "sha256": "683e26a68e166b2fcfb86b05a3b548435793d3517edb35027a2a21fbf09f0af0",
+      "id": "arceusground",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/ground/back.png",
+      "palette": "res/pokemon/arceus/forms/ground/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceusice.png",
+      "sha256": "4cdc1f2e9e2a195ae268f73aa751c67c93b4af6cdac67c314740224cc6a3e03d",
+      "id": "arceusice",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/ice/front.png",
+      "palette": "res/pokemon/arceus/forms/ice/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceusice.png",
+      "sha256": "4f39ecd7cb0ca89fd5e767bd3037013006cc16399f7d2b804c75396fa6088550",
+      "id": "arceusice",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/ice/back.png",
+      "palette": "res/pokemon/arceus/forms/ice/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceusice.png",
+      "sha256": "17c22d4f00767a812625c77fcce2de6630e1f41293db3b13af2cf3db1505e7af",
+      "id": "arceusice",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/ice/front.png",
+      "palette": "res/pokemon/arceus/forms/ice/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceusice.png",
+      "sha256": "9898b113af7c0e6a2a22c9eb16ff88cc54d730aee5df7ec9b03ac87db2545d70",
+      "id": "arceusice",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/ice/back.png",
+      "palette": "res/pokemon/arceus/forms/ice/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceuspoison.png",
+      "sha256": "321d35b2884e0aa65ffc5f55ff28ba47726935a3d9a073b33fb93625b2e22c97",
+      "id": "arceuspoison",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/poison/front.png",
+      "palette": "res/pokemon/arceus/forms/poison/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceuspoison.png",
+      "sha256": "0f72ab67c85a8fac32e5b411b38de2377a428b5b77dc4d62570104ca205b455e",
+      "id": "arceuspoison",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/poison/back.png",
+      "palette": "res/pokemon/arceus/forms/poison/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceuspoison.png",
+      "sha256": "350353b2491504efb7cc1417c81bca25319fc93ed2f46f7658c0be1e77b108d2",
+      "id": "arceuspoison",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/poison/front.png",
+      "palette": "res/pokemon/arceus/forms/poison/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceuspoison.png",
+      "sha256": "bcde0bc1e4407503308c5db1697b54e79b0d8e14819ef0dca5f5923218c4623f",
+      "id": "arceuspoison",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/poison/back.png",
+      "palette": "res/pokemon/arceus/forms/poison/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceuspsychic.png",
+      "sha256": "10b747454e7f59b867a57f4273f0e67c7bf29078ae1ea7b027442e7acf609055",
+      "id": "arceuspsychic",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/psychic/front.png",
+      "palette": "res/pokemon/arceus/forms/psychic/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceuspsychic.png",
+      "sha256": "64b6e0d7d51743732ee3139f88c39de6126dbf95e079f380139a679036abc672",
+      "id": "arceuspsychic",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/psychic/back.png",
+      "palette": "res/pokemon/arceus/forms/psychic/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceuspsychic.png",
+      "sha256": "4b50990dfc1efc2c110d1da1085705e7913c210cef7daaeda6257fe5c03fb56c",
+      "id": "arceuspsychic",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/psychic/front.png",
+      "palette": "res/pokemon/arceus/forms/psychic/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceuspsychic.png",
+      "sha256": "397daad9eb4445e8a0d2037c9ae858d31b78fb3b9577483c9ff13baf4f3c8470",
+      "id": "arceuspsychic",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/psychic/back.png",
+      "palette": "res/pokemon/arceus/forms/psychic/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceusrock.png",
+      "sha256": "73e771a7336f9fc49f5992a42830f8e5844047fa0fea8da6ccc163d26254bb4f",
+      "id": "arceusrock",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/rock/front.png",
+      "palette": "res/pokemon/arceus/forms/rock/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceusrock.png",
+      "sha256": "dfb140db87659cb70c07dd45df007d2becb36886c2d5f4f66d8a045425271b65",
+      "id": "arceusrock",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/rock/back.png",
+      "palette": "res/pokemon/arceus/forms/rock/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceusrock.png",
+      "sha256": "50d9785a2e7ef741b81aef08c12faf9eb4b4e1dfcaa090549748629ff44b4595",
+      "id": "arceusrock",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/rock/front.png",
+      "palette": "res/pokemon/arceus/forms/rock/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceusrock.png",
+      "sha256": "91147fe3de39d4bc0d543818fb1838a10ad8fa53935a65ec144b5af7550ae76c",
+      "id": "arceusrock",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/rock/back.png",
+      "palette": "res/pokemon/arceus/forms/rock/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceussteel.png",
+      "sha256": "b8bbcc44c23237943f3c7baf614438840a1b7d9405deb405425b910f71c8a00b",
+      "id": "arceussteel",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/steel/front.png",
+      "palette": "res/pokemon/arceus/forms/steel/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceussteel.png",
+      "sha256": "ec05079afd301568f7d0adb3fba51e5725d12b6ccaa0a8b5d5812b136962a300",
+      "id": "arceussteel",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/steel/back.png",
+      "palette": "res/pokemon/arceus/forms/steel/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceussteel.png",
+      "sha256": "75257551803245890d2fa5c0cfe9c8982e1ffa16581ba43fac10e24f51c803fc",
+      "id": "arceussteel",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/steel/front.png",
+      "palette": "res/pokemon/arceus/forms/steel/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceussteel.png",
+      "sha256": "1b9452d41feb33ad2895f04a2ed6c3388b181fedb7ac0c84221d09235092cf81",
+      "id": "arceussteel",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/steel/back.png",
+      "palette": "res/pokemon/arceus/forms/steel/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/arceuswater.png",
+      "sha256": "0a26bc4bbb55339abfeb6ce9c5e60644398a506e837d5895702167f4fadeb79d",
+      "id": "arceuswater",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/water/front.png",
+      "palette": "res/pokemon/arceus/forms/water/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/arceuswater.png",
+      "sha256": "876d1274c206d37f1851818b6fbf17136a57e7dd5e47df474841632101f12162",
+      "id": "arceuswater",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/water/back.png",
+      "palette": "res/pokemon/arceus/forms/water/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/arceuswater.png",
+      "sha256": "ea7bfdd20eefef1866f409e9f351d672ec21969980f19c1b059bfff7ade5f557",
+      "id": "arceuswater",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/water/front.png",
+      "palette": "res/pokemon/arceus/forms/water/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/arceuswater.png",
+      "sha256": "3e2328c48577f70f77a2dba08e856fc7b1ba2d751213e4b0402b07fb129302d8",
+      "id": "arceuswater",
+      "source": "pret/pokeplatinum res/pokemon/arceus/forms/water/back.png",
+      "palette": "res/pokemon/arceus/forms/water/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/aipomfemale.png",
+      "sha256": "662e273abc5492cae1c1b340f5a4162a9b21eb43e36b19235afb446fc9a4f4ba",
+      "id": "aipomfemale",
+      "source": "pret/pokeplatinum res/pokemon/aipom/female_front.png",
+      "palette": "res/pokemon/aipom/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/aipomfemale.png",
+      "sha256": "e711ed2a88627be563021c7472d9d1d544487e6a19fee8044a62b78a4f4d5199",
+      "id": "aipomfemale",
+      "source": "pret/pokeplatinum res/pokemon/aipom/female_back.png",
+      "palette": "res/pokemon/aipom/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/aipomfemale.png",
+      "sha256": "337d38f68ff2498ebe5f5c0df0eb3c49c846a219aa709dc9347278d9d617afcb",
+      "id": "aipomfemale",
+      "source": "pret/pokeplatinum res/pokemon/aipom/female_front.png",
+      "palette": "res/pokemon/aipom/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/aipomfemale.png",
+      "sha256": "81097419c65ab58600811cba211691b93d378eee115f4462e00de968b7426e4c",
+      "id": "aipomfemale",
+      "source": "pret/pokeplatinum res/pokemon/aipom/female_back.png",
+      "palette": "res/pokemon/aipom/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/alakazamfemale.png",
+      "sha256": "4d68c07db592d8f67843d6b346e2685102dd1903bbda58e3cccc376b70146de3",
+      "id": "alakazamfemale",
+      "source": "pret/pokeplatinum res/pokemon/alakazam/female_front.png",
+      "palette": "res/pokemon/alakazam/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/alakazamfemale.png",
+      "sha256": "217280e6852f8373f5779484090cc09d72900fd4e468b5cbeb46bc90a7f6ba1a",
+      "id": "alakazamfemale",
+      "source": "pret/pokeplatinum res/pokemon/alakazam/female_back.png",
+      "palette": "res/pokemon/alakazam/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/alakazamfemale.png",
+      "sha256": "c3bd7baa4c817e617fcf91509435c44ee140fd9a934456713344bf967a23dcff",
+      "id": "alakazamfemale",
+      "source": "pret/pokeplatinum res/pokemon/alakazam/female_front.png",
+      "palette": "res/pokemon/alakazam/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/alakazamfemale.png",
+      "sha256": "dd4e126d1008ce36bcc9a68310cce1c68e80cdd89b016c13106c53c0cc934ff2",
+      "id": "alakazamfemale",
+      "source": "pret/pokeplatinum res/pokemon/alakazam/female_back.png",
+      "palette": "res/pokemon/alakazam/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/ambipomfemale.png",
+      "sha256": "a925042a5fc4ac5ac542b878e214956f9b1feaf48cc72cb7e10b1767b507cf40",
+      "id": "ambipomfemale",
+      "source": "pret/pokeplatinum res/pokemon/ambipom/female_front.png",
+      "palette": "res/pokemon/ambipom/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/ambipomfemale.png",
+      "sha256": "d8b2a8fd20a05d9abca609573c89eb922f407ced2144d1313b7de3b4c926ffbf",
+      "id": "ambipomfemale",
+      "source": "pret/pokeplatinum res/pokemon/ambipom/female_back.png",
+      "palette": "res/pokemon/ambipom/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/ambipomfemale.png",
+      "sha256": "9cd65a4b3e794cf486dcb3299d9e0f30ae1e55b7d553dc8cbdbdb4ec24a1f13f",
+      "id": "ambipomfemale",
+      "source": "pret/pokeplatinum res/pokemon/ambipom/female_front.png",
+      "palette": "res/pokemon/ambipom/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/ambipomfemale.png",
+      "sha256": "dc0fce0e8e9ec63017cac1f6206549371322a302197538c7fb3a1f9d7752e214",
+      "id": "ambipomfemale",
+      "source": "pret/pokeplatinum res/pokemon/ambipom/female_back.png",
+      "palette": "res/pokemon/ambipom/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/bidooffemale.png",
+      "sha256": "bac16c896a58a1977ec8826f85f868b7c9c423a53bc02c0e42fbe58b37dc8355",
+      "id": "bidooffemale",
+      "source": "pret/pokeplatinum res/pokemon/bidoof/female_front.png",
+      "palette": "res/pokemon/bidoof/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/bidooffemale.png",
+      "sha256": "5f7e62dc40d52aef9c4b33c8b012156ac904d826241e3b4b1fd7261df69883d1",
+      "id": "bidooffemale",
+      "source": "pret/pokeplatinum res/pokemon/bidoof/female_back.png",
+      "palette": "res/pokemon/bidoof/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/bidooffemale.png",
+      "sha256": "d2ca2b692d99ed83349aaab75fc8836664146fbe1eb38195f3bd0984531bf617",
+      "id": "bidooffemale",
+      "source": "pret/pokeplatinum res/pokemon/bidoof/female_front.png",
+      "palette": "res/pokemon/bidoof/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/bidooffemale.png",
+      "sha256": "7b57814567be61f148748c2f9e20eb107bad1ed466aff0ace6373488634a922f",
+      "id": "bidooffemale",
+      "source": "pret/pokeplatinum res/pokemon/bidoof/female_back.png",
+      "palette": "res/pokemon/bidoof/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/blazikenfemale.png",
+      "sha256": "0e9516cf5e3f23aa2e84c200d3f165a0649c8523ef4af0826be1dcc647489cde",
+      "id": "blazikenfemale",
+      "source": "pret/pokeplatinum res/pokemon/blaziken/female_front.png",
+      "palette": "res/pokemon/blaziken/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/blazikenfemale.png",
+      "sha256": "0f268d61e7ac4df71e780875f75d138dd3f69b3fde25519334bb8bdf5d0f56d2",
+      "id": "blazikenfemale",
+      "source": "pret/pokeplatinum res/pokemon/blaziken/female_back.png",
+      "palette": "res/pokemon/blaziken/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/blazikenfemale.png",
+      "sha256": "61241ddebc6deff3fff381f996d651d02d75b0d4b6e5912d1a6672fa07749a3b",
+      "id": "blazikenfemale",
+      "source": "pret/pokeplatinum res/pokemon/blaziken/female_front.png",
+      "palette": "res/pokemon/blaziken/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/blazikenfemale.png",
+      "sha256": "c52a5db3b07782b58a05dbe3c018252d2aa8dfb89812a151a5d481d2fce8b23e",
+      "id": "blazikenfemale",
+      "source": "pret/pokeplatinum res/pokemon/blaziken/female_back.png",
+      "palette": "res/pokemon/blaziken/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/cameruptfemale.png",
+      "sha256": "81eb4a63a84642d6efbbf03ea17d822d48a23bded2ef30590418a716bfc17007",
+      "id": "cameruptfemale",
+      "source": "pret/pokeplatinum res/pokemon/camerupt/female_front.png",
+      "palette": "res/pokemon/camerupt/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/cameruptfemale.png",
+      "sha256": "e6d4538712de2d69f1465bb2b97dce794e9bbac9222606678ba48899cfdf1b8b",
+      "id": "cameruptfemale",
+      "source": "pret/pokeplatinum res/pokemon/camerupt/female_back.png",
+      "palette": "res/pokemon/camerupt/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/cameruptfemale.png",
+      "sha256": "3cbb30c26cb5f6a3902e02d142362fc6df3726dd920cbaef4aff2ab1de8ca4b0",
+      "id": "cameruptfemale",
+      "source": "pret/pokeplatinum res/pokemon/camerupt/female_front.png",
+      "palette": "res/pokemon/camerupt/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/cameruptfemale.png",
+      "sha256": "042305c9e691e781abe35ff2f69bbd7d65b6272ea1a4120ec29fbd1049832e5f",
+      "id": "cameruptfemale",
+      "source": "pret/pokeplatinum res/pokemon/camerupt/female_back.png",
+      "palette": "res/pokemon/camerupt/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/combeefemale.png",
+      "sha256": "f3edd7d1fa561f6a059745ea5721d46b18ea04e427a34d9c3b905fa72d815778",
+      "id": "combeefemale",
+      "source": "pret/pokeplatinum res/pokemon/combee/female_front.png",
+      "palette": "res/pokemon/combee/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/combeefemale.png",
+      "sha256": "1debbedf5e501099d59149adbb2d84c0c5ab28eac123c65409fe76fc9fb24914",
+      "id": "combeefemale",
+      "source": "pret/pokeplatinum res/pokemon/combee/female_back.png",
+      "palette": "res/pokemon/combee/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/combeefemale.png",
+      "sha256": "c7ff5d9a96f5868c8917be37ba73ae67f22478a1d634e4e02e5dd2fdaeff6a42",
+      "id": "combeefemale",
+      "source": "pret/pokeplatinum res/pokemon/combee/female_front.png",
+      "palette": "res/pokemon/combee/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/combeefemale.png",
+      "sha256": "04546e9b83985d259e820cd533533fffb235c95abf764a9e8d5fe4d3f300fbc0",
+      "id": "combeefemale",
+      "source": "pret/pokeplatinum res/pokemon/combee/female_back.png",
+      "palette": "res/pokemon/combee/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/combuskenfemale.png",
+      "sha256": "d26c06facc97e3cfd1741f5916f594dd2bc52f753216f809a893566e741a534b",
+      "id": "combuskenfemale",
+      "source": "pret/pokeplatinum res/pokemon/combusken/female_front.png",
+      "palette": "res/pokemon/combusken/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/combuskenfemale.png",
+      "sha256": "1cbfca7e710579523c2e377cfe90c90965ca7124d56f77f436433ceb7c5754b1",
+      "id": "combuskenfemale",
+      "source": "pret/pokeplatinum res/pokemon/combusken/female_back.png",
+      "palette": "res/pokemon/combusken/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/combuskenfemale.png",
+      "sha256": "98bee9f8cdaa87b1f06dafd651c5e57013f07e0afc065385fa55cf8daaf10d01",
+      "id": "combuskenfemale",
+      "source": "pret/pokeplatinum res/pokemon/combusken/female_front.png",
+      "palette": "res/pokemon/combusken/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/combuskenfemale.png",
+      "sha256": "4ac5927ccbecaaa588bff29538132a7a97631ecfad4c0946b0afa753964439de",
+      "id": "combuskenfemale",
+      "source": "pret/pokeplatinum res/pokemon/combusken/female_back.png",
+      "palette": "res/pokemon/combusken/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/croagunkfemale.png",
+      "sha256": "69b316a606b12b488ae3110a0c70aeca67baa680a7c95cbe2b29389ee6a022da",
+      "id": "croagunkfemale",
+      "source": "pret/pokeplatinum res/pokemon/croagunk/female_front.png",
+      "palette": "res/pokemon/croagunk/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/croagunkfemale.png",
+      "sha256": "e4e2bad7e199fbbcfcdd195cfb2a7e8e3db9de0a1d6dbadc6830ec093d8d826c",
+      "id": "croagunkfemale",
+      "source": "pret/pokeplatinum res/pokemon/croagunk/female_back.png",
+      "palette": "res/pokemon/croagunk/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/croagunkfemale.png",
+      "sha256": "6e4a4d97295194823c612672cef2732e32bda1c5c8245a1a69eb88cbd397f855",
+      "id": "croagunkfemale",
+      "source": "pret/pokeplatinum res/pokemon/croagunk/female_front.png",
+      "palette": "res/pokemon/croagunk/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/croagunkfemale.png",
+      "sha256": "3be5fc729a395df9fdd2f807e380c31e0d584c363d2bc0c53d3f0cda0c0d61ac",
+      "id": "croagunkfemale",
+      "source": "pret/pokeplatinum res/pokemon/croagunk/female_back.png",
+      "palette": "res/pokemon/croagunk/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/dodriofemale.png",
+      "sha256": "e26f8081a8dd2f7c4cebfc90cad9688e254e6853f0f73aab739e43d2adf4c91c",
+      "id": "dodriofemale",
+      "source": "pret/pokeplatinum res/pokemon/dodrio/female_front.png",
+      "palette": "res/pokemon/dodrio/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/dodriofemale.png",
+      "sha256": "d7235cce1e090d1e2cd961fdb763c1e6e2f720e73c426e1af8af3dc4053c41d8",
+      "id": "dodriofemale",
+      "source": "pret/pokeplatinum res/pokemon/dodrio/female_back.png",
+      "palette": "res/pokemon/dodrio/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/dodriofemale.png",
+      "sha256": "c2814f428a23cabdcdf98a0b5dc5bd56182121bdd5817da7a81805ec870eb73d",
+      "id": "dodriofemale",
+      "source": "pret/pokeplatinum res/pokemon/dodrio/female_front.png",
+      "palette": "res/pokemon/dodrio/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/dodriofemale.png",
+      "sha256": "f151f1fcbc4e795b13aff53096c84306ae25118038579f946827411cbed46fea",
+      "id": "dodriofemale",
+      "source": "pret/pokeplatinum res/pokemon/dodrio/female_back.png",
+      "palette": "res/pokemon/dodrio/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/donphanfemale.png",
+      "sha256": "73671554e5a2901ea6fa9b027047283068fc10025b86a4e5a90582f4ca9baaed",
+      "id": "donphanfemale",
+      "source": "pret/pokeplatinum res/pokemon/donphan/female_front.png",
+      "palette": "res/pokemon/donphan/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/donphanfemale.png",
+      "sha256": "9b2b67a4d6e9ae9f35e82336d62d55ac7c836682538ee78b1a552d4257f8264a",
+      "id": "donphanfemale",
+      "source": "pret/pokeplatinum res/pokemon/donphan/female_back.png",
+      "palette": "res/pokemon/donphan/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/donphanfemale.png",
+      "sha256": "31e44a847d960a6247793fe7a8a657e2f87557660ffdb51c30aba397ab1b8b8b",
+      "id": "donphanfemale",
+      "source": "pret/pokeplatinum res/pokemon/donphan/female_front.png",
+      "palette": "res/pokemon/donphan/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/donphanfemale.png",
+      "sha256": "fd84ece68fcdca2d91ef42aa61ee05973184dfdfcfd7a6f47c53d3f4e9fadcaf",
+      "id": "donphanfemale",
+      "source": "pret/pokeplatinum res/pokemon/donphan/female_back.png",
+      "palette": "res/pokemon/donphan/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/dustoxfemale.png",
+      "sha256": "3cdcae0215261e492d69b4427662987827c7ce2cbf5b7990be4ea998b506bfc9",
+      "id": "dustoxfemale",
+      "source": "pret/pokeplatinum res/pokemon/dustox/female_front.png",
+      "palette": "res/pokemon/dustox/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/dustoxfemale.png",
+      "sha256": "5a0b646edc00153e72960d88dc4e2fd58f6dd531c86b1f1576527d31898bc4a4",
+      "id": "dustoxfemale",
+      "source": "pret/pokeplatinum res/pokemon/dustox/female_back.png",
+      "palette": "res/pokemon/dustox/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/dustoxfemale.png",
+      "sha256": "7d6c3794aa6352b56b1a48d16a68693fda0e0cf61cf094708fc1436d3a1fafbd",
+      "id": "dustoxfemale",
+      "source": "pret/pokeplatinum res/pokemon/dustox/female_front.png",
+      "palette": "res/pokemon/dustox/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/dustoxfemale.png",
+      "sha256": "2a35fe2c75a39ba7686c7efc14c8322baa0ed42809ca85596201625416a19d85",
+      "id": "dustoxfemale",
+      "source": "pret/pokeplatinum res/pokemon/dustox/female_back.png",
+      "palette": "res/pokemon/dustox/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/finneonfemale.png",
+      "sha256": "c264b7402688534faac1e83221885c224ec46db137de410b3ad157ab2f6295a6",
+      "id": "finneonfemale",
+      "source": "pret/pokeplatinum res/pokemon/finneon/female_front.png",
+      "palette": "res/pokemon/finneon/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/finneonfemale.png",
+      "sha256": "5e84113f7ed1219ee6ec9eaa17d365ca5a0ab73414862626375a876aee51e745",
+      "id": "finneonfemale",
+      "source": "pret/pokeplatinum res/pokemon/finneon/female_back.png",
+      "palette": "res/pokemon/finneon/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/finneonfemale.png",
+      "sha256": "3f2ce557ef567758df6541d0716c2699509eef6904ee2ee3bbac66fd37e7bfb9",
+      "id": "finneonfemale",
+      "source": "pret/pokeplatinum res/pokemon/finneon/female_front.png",
+      "palette": "res/pokemon/finneon/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/finneonfemale.png",
+      "sha256": "2631b24c8cb1d6b8b46e1335126f2746e10884b9eb4b1617d14494a78731878f",
+      "id": "finneonfemale",
+      "source": "pret/pokeplatinum res/pokemon/finneon/female_back.png",
+      "palette": "res/pokemon/finneon/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/gabitefemale.png",
+      "sha256": "f033cb8790258eb1ade6f99f3b42eee03e9fb4466f92a7ab6cb933c9edab6c90",
+      "id": "gabitefemale",
+      "source": "pret/pokeplatinum res/pokemon/gabite/female_front.png",
+      "palette": "res/pokemon/gabite/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/gabitefemale.png",
+      "sha256": "81c1485ff9b860c138c5c61b9d831eea771dd36517d4c5778d7f3fce6e1b3429",
+      "id": "gabitefemale",
+      "source": "pret/pokeplatinum res/pokemon/gabite/female_back.png",
+      "palette": "res/pokemon/gabite/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/gabitefemale.png",
+      "sha256": "6f8808f4cb17299baa6b630a307e76ca5e68b517ccfa94a41892f9b95b96b1b0",
+      "id": "gabitefemale",
+      "source": "pret/pokeplatinum res/pokemon/gabite/female_front.png",
+      "palette": "res/pokemon/gabite/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/gabitefemale.png",
+      "sha256": "6fc640b31521fd4982163488d4ef629428102f9780ea4921a350977159f8afc9",
+      "id": "gabitefemale",
+      "source": "pret/pokeplatinum res/pokemon/gabite/female_back.png",
+      "palette": "res/pokemon/gabite/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/garchompfemale.png",
+      "sha256": "d59ed28bddb720ee68f098e510a241aa5732c093e2ed4a54c34b2b95e3403a0c",
+      "id": "garchompfemale",
+      "source": "pret/pokeplatinum res/pokemon/garchomp/female_front.png",
+      "palette": "res/pokemon/garchomp/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/garchompfemale.png",
+      "sha256": "eee54d624c4a21ece70a61ffb8f2152a9a09a152b1e06a3896a9f05c0e5beeeb",
+      "id": "garchompfemale",
+      "source": "pret/pokeplatinum res/pokemon/garchomp/female_back.png",
+      "palette": "res/pokemon/garchomp/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/garchompfemale.png",
+      "sha256": "b0fa2af96b1a15421292139a1c7b2688d0d5d28ffd4387050d3ed2423a9d1627",
+      "id": "garchompfemale",
+      "source": "pret/pokeplatinum res/pokemon/garchomp/female_front.png",
+      "palette": "res/pokemon/garchomp/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/garchompfemale.png",
+      "sha256": "8eb48f5904215e6123f74d2b5a2773e09ac24006e908e265806f34080d214237",
+      "id": "garchompfemale",
+      "source": "pret/pokeplatinum res/pokemon/garchomp/female_back.png",
+      "palette": "res/pokemon/garchomp/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/giblefemale.png",
+      "sha256": "a882fd778a20240ee420268a62f72c9a9154a0c65afb7ee9a9caad39bff5b437",
+      "id": "giblefemale",
+      "source": "pret/pokeplatinum res/pokemon/gible/female_front.png",
+      "palette": "res/pokemon/gible/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/giblefemale.png",
+      "sha256": "bc57384aa8b34bcc5b4e6c3c559d10fb5e81347ee94e432ccc9b305432c87407",
+      "id": "giblefemale",
+      "source": "pret/pokeplatinum res/pokemon/gible/female_back.png",
+      "palette": "res/pokemon/gible/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/giblefemale.png",
+      "sha256": "4343d3c63e4e7efcae47430c4a75bc227aa70f0a662753be9e9fe31276c3615a",
+      "id": "giblefemale",
+      "source": "pret/pokeplatinum res/pokemon/gible/female_front.png",
+      "palette": "res/pokemon/gible/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/giblefemale.png",
+      "sha256": "c525b919e759266d68691e10d66928dd4c0aca3505ad3ad772b8511539a36514",
+      "id": "giblefemale",
+      "source": "pret/pokeplatinum res/pokemon/gible/female_back.png",
+      "palette": "res/pokemon/gible/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/gligarfemale.png",
+      "sha256": "914591a16cf03298cecbf9b7cc79786e0f87d6f90cf223dda39ea2d39a11caf7",
+      "id": "gligarfemale",
+      "source": "pret/pokeplatinum res/pokemon/gligar/female_front.png",
+      "palette": "res/pokemon/gligar/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/gligarfemale.png",
+      "sha256": "78f4e698dae7f63b39fbb07c57df35d65017e06f214a1534f437bd0dab381615",
+      "id": "gligarfemale",
+      "source": "pret/pokeplatinum res/pokemon/gligar/female_back.png",
+      "palette": "res/pokemon/gligar/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/gligarfemale.png",
+      "sha256": "58b332a7c99147669d289bbcb164e26078250e63228eb784138c434da732645c",
+      "id": "gligarfemale",
+      "source": "pret/pokeplatinum res/pokemon/gligar/female_front.png",
+      "palette": "res/pokemon/gligar/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/gligarfemale.png",
+      "sha256": "d89c0e22e98ebc7a40ecb1f5382051e3c108c5ba04f26c7cf70beaf2d28289ec",
+      "id": "gligarfemale",
+      "source": "pret/pokeplatinum res/pokemon/gligar/female_back.png",
+      "palette": "res/pokemon/gligar/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/gloomfemale.png",
+      "sha256": "9b665abb73e247bdfb40d432163d2ce85637d29ce3423534d146594074c98e4f",
+      "id": "gloomfemale",
+      "source": "pret/pokeplatinum res/pokemon/gloom/female_front.png",
+      "palette": "res/pokemon/gloom/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/gloomfemale.png",
+      "sha256": "ad9b38e43b1ad8837bd3aeaee427db6f07898382187de32df8ef51dfe5527067",
+      "id": "gloomfemale",
+      "source": "pret/pokeplatinum res/pokemon/gloom/female_back.png",
+      "palette": "res/pokemon/gloom/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/gloomfemale.png",
+      "sha256": "80ae93871767df01fc80ab57a1a9b1b83331f4abd72b03ba61f37a13491c5d5e",
+      "id": "gloomfemale",
+      "source": "pret/pokeplatinum res/pokemon/gloom/female_front.png",
+      "palette": "res/pokemon/gloom/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/gloomfemale.png",
+      "sha256": "6095773f0a80b62827c419ae8b21386d6837628971ec9e738ae46689e55d708b",
+      "id": "gloomfemale",
+      "source": "pret/pokeplatinum res/pokemon/gloom/female_back.png",
+      "palette": "res/pokemon/gloom/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/golbatfemale.png",
+      "sha256": "b026e518dfcfb7e40d19f79a7d5718b271b0f600e584c5a3c7b3b44391f21ad8",
+      "id": "golbatfemale",
+      "source": "pret/pokeplatinum res/pokemon/golbat/female_front.png",
+      "palette": "res/pokemon/golbat/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/golbatfemale.png",
+      "sha256": "5f106805f55e07f38bded8ae5887c020263386fb5c03757ebb924487a5f0bf4d",
+      "id": "golbatfemale",
+      "source": "pret/pokeplatinum res/pokemon/golbat/female_back.png",
+      "palette": "res/pokemon/golbat/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/golbatfemale.png",
+      "sha256": "4647281b81743cfc8a46c5d32cd657bc77daea92ade42193c7618e66bf89cef4",
+      "id": "golbatfemale",
+      "source": "pret/pokeplatinum res/pokemon/golbat/female_front.png",
+      "palette": "res/pokemon/golbat/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/golbatfemale.png",
+      "sha256": "a7ec4235f8834a58564bd9839e6aeef6745985df8ddd0914547319dcca388e13",
+      "id": "golbatfemale",
+      "source": "pret/pokeplatinum res/pokemon/golbat/female_back.png",
+      "palette": "res/pokemon/golbat/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/goldeenfemale.png",
+      "sha256": "066813ac80e9425d2f52c2156eb74351cc586087011c219b950f45917e65a3f6",
+      "id": "goldeenfemale",
+      "source": "pret/pokeplatinum res/pokemon/goldeen/female_front.png",
+      "palette": "res/pokemon/goldeen/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/goldeenfemale.png",
+      "sha256": "18449e43abd9bdf784a8eb8593223365a5b02b4cef70471a7aa0a9f4ff0212ef",
+      "id": "goldeenfemale",
+      "source": "pret/pokeplatinum res/pokemon/goldeen/female_back.png",
+      "palette": "res/pokemon/goldeen/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/goldeenfemale.png",
+      "sha256": "bd472ca4e05d5c08eefaa53ab13d30fda9bbff4a9cbe821457c19a0f7bdcecb8",
+      "id": "goldeenfemale",
+      "source": "pret/pokeplatinum res/pokemon/goldeen/female_front.png",
+      "palette": "res/pokemon/goldeen/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/goldeenfemale.png",
+      "sha256": "58cbde633625985e39ae8f8947380d3199d50e88e6de43a6e0cf9d90504a61d7",
+      "id": "goldeenfemale",
+      "source": "pret/pokeplatinum res/pokemon/goldeen/female_back.png",
+      "palette": "res/pokemon/goldeen/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/gulpinfemale.png",
+      "sha256": "bac1cc04a486d8c2206f7a64df5ed363c26b31b24b6131660d1b6147b3b8218f",
+      "id": "gulpinfemale",
+      "source": "pret/pokeplatinum res/pokemon/gulpin/female_front.png",
+      "palette": "res/pokemon/gulpin/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/gulpinfemale.png",
+      "sha256": "594cab6abb9f3987202c12aafa16af062de70614a26720d80fddfbb7254dfb84",
+      "id": "gulpinfemale",
+      "source": "pret/pokeplatinum res/pokemon/gulpin/female_back.png",
+      "palette": "res/pokemon/gulpin/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/gulpinfemale.png",
+      "sha256": "df34a873ca80b19e28fe8d29d969e8d469281e38d3a98e02b5dc05d2e0b59185",
+      "id": "gulpinfemale",
+      "source": "pret/pokeplatinum res/pokemon/gulpin/female_front.png",
+      "palette": "res/pokemon/gulpin/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/gulpinfemale.png",
+      "sha256": "6b27937723033b8c236af2a6cd646ab1238742de1aa515a77501b390d848a631",
+      "id": "gulpinfemale",
+      "source": "pret/pokeplatinum res/pokemon/gulpin/female_back.png",
+      "palette": "res/pokemon/gulpin/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/heracrossfemale.png",
+      "sha256": "e23029ba622139bb0eba7b5fe088458acfae35b5b5c694903bf7dafc4ff7e501",
+      "id": "heracrossfemale",
+      "source": "pret/pokeplatinum res/pokemon/heracross/female_front.png",
+      "palette": "res/pokemon/heracross/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/heracrossfemale.png",
+      "sha256": "de113601098137eb72772304c76f2d0c032bd933be553723a1d647f9fa2f8f9f",
+      "id": "heracrossfemale",
+      "source": "pret/pokeplatinum res/pokemon/heracross/female_back.png",
+      "palette": "res/pokemon/heracross/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/heracrossfemale.png",
+      "sha256": "3e1e96f93c16ae8649427950e752f91ace0e8a362a0638c9af4362b61bb39db3",
+      "id": "heracrossfemale",
+      "source": "pret/pokeplatinum res/pokemon/heracross/female_front.png",
+      "palette": "res/pokemon/heracross/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/heracrossfemale.png",
+      "sha256": "c7f04be146448b22412026c2ddeaee73353c2e8b0d56d9f5b09c284c992d360f",
+      "id": "heracrossfemale",
+      "source": "pret/pokeplatinum res/pokemon/heracross/female_back.png",
+      "palette": "res/pokemon/heracross/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/houndoomfemale.png",
+      "sha256": "842f9e8bc43a0b07124eee5d02050cb7d50dc4f6a02dae23a2f52aa81feb57cb",
+      "id": "houndoomfemale",
+      "source": "pret/pokeplatinum res/pokemon/houndoom/female_front.png",
+      "palette": "res/pokemon/houndoom/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/houndoomfemale.png",
+      "sha256": "a10bfc1316869d5a6a1013d2de48bbfc82be39337c7f3efb2cd6fb60ef121b79",
+      "id": "houndoomfemale",
+      "source": "pret/pokeplatinum res/pokemon/houndoom/female_back.png",
+      "palette": "res/pokemon/houndoom/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/houndoomfemale.png",
+      "sha256": "b0289679604bcfac6893982df9cd7040c709edbf63c92c792e1bc29f6ab8eec7",
+      "id": "houndoomfemale",
+      "source": "pret/pokeplatinum res/pokemon/houndoom/female_front.png",
+      "palette": "res/pokemon/houndoom/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/houndoomfemale.png",
+      "sha256": "800ef63020725e2f64ab91d13b3f5f276124bc5c2d9c027a3a5a802327bb23e8",
+      "id": "houndoomfemale",
+      "source": "pret/pokeplatinum res/pokemon/houndoom/female_back.png",
+      "palette": "res/pokemon/houndoom/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/hypnofemale.png",
+      "sha256": "93f35622ebc4e28242de66144230e3112ad758728c3a54818b08272d641e7106",
+      "id": "hypnofemale",
+      "source": "pret/pokeplatinum res/pokemon/hypno/female_front.png",
+      "palette": "res/pokemon/hypno/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/hypnofemale.png",
+      "sha256": "fc24899187b574133262b926101bd881b3b2e0996e29ec9457d74fc0ea18e782",
+      "id": "hypnofemale",
+      "source": "pret/pokeplatinum res/pokemon/hypno/female_back.png",
+      "palette": "res/pokemon/hypno/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/hypnofemale.png",
+      "sha256": "b0ceba14936ade561a6b4efa67537b2f71673c3df2b23dd7eab3fa8270231949",
+      "id": "hypnofemale",
+      "source": "pret/pokeplatinum res/pokemon/hypno/female_front.png",
+      "palette": "res/pokemon/hypno/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/hypnofemale.png",
+      "sha256": "983a0b5488e87f8acaaa19090ba55836134be3148b9debb012bb60ab8ff41a6d",
+      "id": "hypnofemale",
+      "source": "pret/pokeplatinum res/pokemon/hypno/female_back.png",
+      "palette": "res/pokemon/hypno/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/kadabrafemale.png",
+      "sha256": "134caddb42f366520eedacb2824ff57a556cbd177b0af6a82b2db2d60753ff42",
+      "id": "kadabrafemale",
+      "source": "pret/pokeplatinum res/pokemon/kadabra/female_front.png",
+      "palette": "res/pokemon/kadabra/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/kadabrafemale.png",
+      "sha256": "6b153c32cf77e71916bb5197c440c69c59bf67656229c9b57adfdf7a4cdd6c3f",
+      "id": "kadabrafemale",
+      "source": "pret/pokeplatinum res/pokemon/kadabra/female_back.png",
+      "palette": "res/pokemon/kadabra/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/kadabrafemale.png",
+      "sha256": "65ffef856b44f2971eec6ca9a7019a3e99b5298e4df06b00508a4a46a31e3719",
+      "id": "kadabrafemale",
+      "source": "pret/pokeplatinum res/pokemon/kadabra/female_front.png",
+      "palette": "res/pokemon/kadabra/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/kadabrafemale.png",
+      "sha256": "c20d6df629e06fd6223e2ef54c95dfe39aca0790c7b78f8b5dfdd4b8be936518",
+      "id": "kadabrafemale",
+      "source": "pret/pokeplatinum res/pokemon/kadabra/female_back.png",
+      "palette": "res/pokemon/kadabra/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/kricketotfemale.png",
+      "sha256": "03edccd2f41e2f143cc65c033526ef9996ca8502332aef8fcbadd2efce813e2a",
+      "id": "kricketotfemale",
+      "source": "pret/pokeplatinum res/pokemon/kricketot/female_front.png",
+      "palette": "res/pokemon/kricketot/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/kricketotfemale.png",
+      "sha256": "af1b34632152fab363d0597af2e4f48e46f3dac5e8b260492c2b49e142b1c760",
+      "id": "kricketotfemale",
+      "source": "pret/pokeplatinum res/pokemon/kricketot/female_back.png",
+      "palette": "res/pokemon/kricketot/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/kricketotfemale.png",
+      "sha256": "02b704cfa0d03fa8b588e9b39d9846e210c9d4c717deeb155fa7599470cea692",
+      "id": "kricketotfemale",
+      "source": "pret/pokeplatinum res/pokemon/kricketot/female_front.png",
+      "palette": "res/pokemon/kricketot/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/kricketotfemale.png",
+      "sha256": "1bc2e81cccfc66c9fbec8db73a1eb23330b445a125802e8ed1bee758339d924b",
+      "id": "kricketotfemale",
+      "source": "pret/pokeplatinum res/pokemon/kricketot/female_back.png",
+      "palette": "res/pokemon/kricketot/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/kricketunefemale.png",
+      "sha256": "92a0fea64927c9326c6137d16e1c7f68b340f0d3e1e01884c44d8580bc830428",
+      "id": "kricketunefemale",
+      "source": "pret/pokeplatinum res/pokemon/kricketune/female_front.png",
+      "palette": "res/pokemon/kricketune/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/kricketunefemale.png",
+      "sha256": "86d03bed72e7ff19ccfa21fdadd226f510d526c49b2b8542c9854de65139fe64",
+      "id": "kricketunefemale",
+      "source": "pret/pokeplatinum res/pokemon/kricketune/female_back.png",
+      "palette": "res/pokemon/kricketune/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/kricketunefemale.png",
+      "sha256": "ec61a8f5fb85b7b7d6f26a6336546af86ce5744ab808d5700eaee2b8d953e96d",
+      "id": "kricketunefemale",
+      "source": "pret/pokeplatinum res/pokemon/kricketune/female_front.png",
+      "palette": "res/pokemon/kricketune/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/kricketunefemale.png",
+      "sha256": "eaace0c73176b8745ccfdbb87db791a035235ff3f55b124e4f56176f6e974866",
+      "id": "kricketunefemale",
+      "source": "pret/pokeplatinum res/pokemon/kricketune/female_back.png",
+      "palette": "res/pokemon/kricketune/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/ledianfemale.png",
+      "sha256": "f7b53669f364b342fd0fca0f977131aa8bc5f118fdc5ea6110e56e9791a7a9b3",
+      "id": "ledianfemale",
+      "source": "pret/pokeplatinum res/pokemon/ledian/female_front.png",
+      "palette": "res/pokemon/ledian/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/ledianfemale.png",
+      "sha256": "7f27980d2483205f8b91cd74d94b44695ed6ef06006a05eb3b4b99cd19af26ff",
+      "id": "ledianfemale",
+      "source": "pret/pokeplatinum res/pokemon/ledian/female_back.png",
+      "palette": "res/pokemon/ledian/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/ledianfemale.png",
+      "sha256": "c011eab5ef08b86d88cb37ee9ca62db6c41fd2d4fcdcd3788ec29c6f151c6b7d",
+      "id": "ledianfemale",
+      "source": "pret/pokeplatinum res/pokemon/ledian/female_front.png",
+      "palette": "res/pokemon/ledian/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/ledianfemale.png",
+      "sha256": "1be669ef4fe6e16fe3ffa9a5e1f33350ede62acffcf9b2757c7008b39d0bbd10",
+      "id": "ledianfemale",
+      "source": "pret/pokeplatinum res/pokemon/ledian/female_back.png",
+      "palette": "res/pokemon/ledian/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/ledybafemale.png",
+      "sha256": "855b6ff81ee19e85b67cb5bc7deee33f12a6925c76fadf82ce3cf2b591b5b82a",
+      "id": "ledybafemale",
+      "source": "pret/pokeplatinum res/pokemon/ledyba/female_front.png",
+      "palette": "res/pokemon/ledyba/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/ledybafemale.png",
+      "sha256": "d252bee78fc0ec6017376a6dcd853f2bad417d8ae55089d5b85a5a3e917784c8",
+      "id": "ledybafemale",
+      "source": "pret/pokeplatinum res/pokemon/ledyba/female_back.png",
+      "palette": "res/pokemon/ledyba/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/ledybafemale.png",
+      "sha256": "fb7cf32d5893a6e0f1fc58ed28f7624d20a989c77fffdad6091be79809cf9fff",
+      "id": "ledybafemale",
+      "source": "pret/pokeplatinum res/pokemon/ledyba/female_front.png",
+      "palette": "res/pokemon/ledyba/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/ledybafemale.png",
+      "sha256": "4d1b29f8c096072272be4ebda422066d9a2cf9c4541a92f0b38b611970248b6e",
+      "id": "ledybafemale",
+      "source": "pret/pokeplatinum res/pokemon/ledyba/female_back.png",
+      "palette": "res/pokemon/ledyba/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/lumineonfemale.png",
+      "sha256": "ca85af3454a8076603bdd5fa7cbd632efa2a47bf8e4dc2098c571b50671a7735",
+      "id": "lumineonfemale",
+      "source": "pret/pokeplatinum res/pokemon/lumineon/female_front.png",
+      "palette": "res/pokemon/lumineon/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/lumineonfemale.png",
+      "sha256": "8ccc9d69e9e84032243f4b028f42904ec9e032ef32f9aad04449b27b6a9d01e5",
+      "id": "lumineonfemale",
+      "source": "pret/pokeplatinum res/pokemon/lumineon/female_back.png",
+      "palette": "res/pokemon/lumineon/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/lumineonfemale.png",
+      "sha256": "f1776d86553695ac6f39fb759ba916950e157d3ba74f12393edf115aead8f085",
+      "id": "lumineonfemale",
+      "source": "pret/pokeplatinum res/pokemon/lumineon/female_front.png",
+      "palette": "res/pokemon/lumineon/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/lumineonfemale.png",
+      "sha256": "613f0ac22490ed3816be053d9cac6af6d28c7379d310f43eb0efa60815c0ff1a",
+      "id": "lumineonfemale",
+      "source": "pret/pokeplatinum res/pokemon/lumineon/female_back.png",
+      "palette": "res/pokemon/lumineon/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/luxiofemale.png",
+      "sha256": "c45510911881fbee7079133aef17876e149a18c9fc0ab736fd70105f42082540",
+      "id": "luxiofemale",
+      "source": "pret/pokeplatinum res/pokemon/luxio/female_front.png",
+      "palette": "res/pokemon/luxio/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/luxiofemale.png",
+      "sha256": "e657b0ba94ba6fd0d81f054e42e1c5f35db653e37724568056a856f67b908439",
+      "id": "luxiofemale",
+      "source": "pret/pokeplatinum res/pokemon/luxio/female_back.png",
+      "palette": "res/pokemon/luxio/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/luxiofemale.png",
+      "sha256": "671567a15569597008fb86cc14563f51ec09c7cdf37eb8a968aeddce1aa1c019",
+      "id": "luxiofemale",
+      "source": "pret/pokeplatinum res/pokemon/luxio/female_front.png",
+      "palette": "res/pokemon/luxio/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/luxiofemale.png",
+      "sha256": "c9a8cf5d360a2c60329a0f3e3bac05350370fa8a58c4880c33601254a327767e",
+      "id": "luxiofemale",
+      "source": "pret/pokeplatinum res/pokemon/luxio/female_back.png",
+      "palette": "res/pokemon/luxio/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/luxrayfemale.png",
+      "sha256": "d8d0de4b7dcc9c8a96c3718bc48f6fcc9cfe1a7b3c42daef94487c81842f4218",
+      "id": "luxrayfemale",
+      "source": "pret/pokeplatinum res/pokemon/luxray/female_front.png",
+      "palette": "res/pokemon/luxray/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/luxrayfemale.png",
+      "sha256": "c7c5cf26211c8c05f7d3ada7fba560bbea9ff25b2a56de195819e213dd342b73",
+      "id": "luxrayfemale",
+      "source": "pret/pokeplatinum res/pokemon/luxray/female_back.png",
+      "palette": "res/pokemon/luxray/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/luxrayfemale.png",
+      "sha256": "2ae8d387e4ee964e05980cab639a5b19c94a705e9953ee12a4db383b3d7bfe11",
+      "id": "luxrayfemale",
+      "source": "pret/pokeplatinum res/pokemon/luxray/female_front.png",
+      "palette": "res/pokemon/luxray/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/luxrayfemale.png",
+      "sha256": "9c4ca3567bfbcad3e2cd996ab8792cbbe25d658ed494478bc4ae3d9c4a789ff1",
+      "id": "luxrayfemale",
+      "source": "pret/pokeplatinum res/pokemon/luxray/female_back.png",
+      "palette": "res/pokemon/luxray/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/mamoswinefemale.png",
+      "sha256": "d131467563a0766d2553253b6d3156442c1712fe24e448cf1c116fd6c783d71f",
+      "id": "mamoswinefemale",
+      "source": "pret/pokeplatinum res/pokemon/mamoswine/female_front.png",
+      "palette": "res/pokemon/mamoswine/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/mamoswinefemale.png",
+      "sha256": "3f09b566debfe66e83313c49508e7bac2be2273900ba4eb50d0316f7ab330b25",
+      "id": "mamoswinefemale",
+      "source": "pret/pokeplatinum res/pokemon/mamoswine/female_back.png",
+      "palette": "res/pokemon/mamoswine/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/mamoswinefemale.png",
+      "sha256": "7304b89b1b5eb8291304b89b147dd37a8be27b3ca4806c489523768c23ba30f9",
+      "id": "mamoswinefemale",
+      "source": "pret/pokeplatinum res/pokemon/mamoswine/female_front.png",
+      "palette": "res/pokemon/mamoswine/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/mamoswinefemale.png",
+      "sha256": "d7bbe07be589205f72d802cd4ae120b6b1b31f72ba18b9bacd92df507e2cc4fa",
+      "id": "mamoswinefemale",
+      "source": "pret/pokeplatinum res/pokemon/mamoswine/female_back.png",
+      "palette": "res/pokemon/mamoswine/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/medichamfemale.png",
+      "sha256": "abd3613ca445ad18fc99917d94f06fede6a42825cf285deaf8fea412bb99a7f4",
+      "id": "medichamfemale",
+      "source": "pret/pokeplatinum res/pokemon/medicham/female_front.png",
+      "palette": "res/pokemon/medicham/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/medichamfemale.png",
+      "sha256": "985ab3f4b369f26b8766d137ca12e31ad0a79c3ffce2fb0c34cc73b939937487",
+      "id": "medichamfemale",
+      "source": "pret/pokeplatinum res/pokemon/medicham/female_back.png",
+      "palette": "res/pokemon/medicham/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/medichamfemale.png",
+      "sha256": "9aa9f40cc46da34e03ff985e632615ca20869efcb828a0d9dfb497895f77126e",
+      "id": "medichamfemale",
+      "source": "pret/pokeplatinum res/pokemon/medicham/female_front.png",
+      "palette": "res/pokemon/medicham/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/medichamfemale.png",
+      "sha256": "3b6d4a159ae8028f71c44bb6a54432d6a14b6ceaa75043004e42bf8882f57ca8",
+      "id": "medichamfemale",
+      "source": "pret/pokeplatinum res/pokemon/medicham/female_back.png",
+      "palette": "res/pokemon/medicham/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/medititefemale.png",
+      "sha256": "07b755175dfd66c3a7c43717a7eb3747dbdea64e840dae26337f190b250f0b91",
+      "id": "medititefemale",
+      "source": "pret/pokeplatinum res/pokemon/meditite/female_front.png",
+      "palette": "res/pokemon/meditite/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/medititefemale.png",
+      "sha256": "ceea6fe73c29e958c25be0a0ba0a528f05f96b114767de2eb645408718869739",
+      "id": "medititefemale",
+      "source": "pret/pokeplatinum res/pokemon/meditite/female_back.png",
+      "palette": "res/pokemon/meditite/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/medititefemale.png",
+      "sha256": "5c31fb2fdc3d8a601950453a602047ae7832f70773635081cce176ce03524115",
+      "id": "medititefemale",
+      "source": "pret/pokeplatinum res/pokemon/meditite/female_front.png",
+      "palette": "res/pokemon/meditite/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/medititefemale.png",
+      "sha256": "a76076e5dfef914d40225b1af7f33fd93cbc0f00c99c02d9f2c5f16d70203da9",
+      "id": "medititefemale",
+      "source": "pret/pokeplatinum res/pokemon/meditite/female_back.png",
+      "palette": "res/pokemon/meditite/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/meganiumfemale.png",
+      "sha256": "85ff9ee301150727c980ab3e16c930f4b1fa9ea1057d51e30fa00601cbc1258c",
+      "id": "meganiumfemale",
+      "source": "pret/pokeplatinum res/pokemon/meganium/female_front.png",
+      "palette": "res/pokemon/meganium/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/meganiumfemale.png",
+      "sha256": "80d867ca24b2edb235c5498420d240e04aa0dd2038859513f9577344b823a429",
+      "id": "meganiumfemale",
+      "source": "pret/pokeplatinum res/pokemon/meganium/female_back.png",
+      "palette": "res/pokemon/meganium/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/meganiumfemale.png",
+      "sha256": "54d7cc04eb8c84f065fcef16adc08ff093b131a1973532cbfa33dac125bbd6cf",
+      "id": "meganiumfemale",
+      "source": "pret/pokeplatinum res/pokemon/meganium/female_front.png",
+      "palette": "res/pokemon/meganium/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/meganiumfemale.png",
+      "sha256": "100c60e1ba5ee822f20b7a5fc5c89435f6f0ae0c2443cfa6ccae47d7921d9887",
+      "id": "meganiumfemale",
+      "source": "pret/pokeplatinum res/pokemon/meganium/female_back.png",
+      "palette": "res/pokemon/meganium/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/miloticfemale.png",
+      "sha256": "98c5b5b0f58ed5d665bd2096d4f33a2b96a78ee819ba37b9519138dd66380d67",
+      "id": "miloticfemale",
+      "source": "pret/pokeplatinum res/pokemon/milotic/female_front.png",
+      "palette": "res/pokemon/milotic/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/miloticfemale.png",
+      "sha256": "5ce5e0460df871af385b9e22ba5b508ff3fdcb5d64e12189a4c25fbe65108328",
+      "id": "miloticfemale",
+      "source": "pret/pokeplatinum res/pokemon/milotic/female_back.png",
+      "palette": "res/pokemon/milotic/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/miloticfemale.png",
+      "sha256": "72c7886dcbbe81cb9b294418286ec7b185cd9bbda63b93c403f1a6bacec15583",
+      "id": "miloticfemale",
+      "source": "pret/pokeplatinum res/pokemon/milotic/female_front.png",
+      "palette": "res/pokemon/milotic/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/miloticfemale.png",
+      "sha256": "f9cb50370f8946207cb14077e2437197552b1472062fc92d35e1e02bc5a611d9",
+      "id": "miloticfemale",
+      "source": "pret/pokeplatinum res/pokemon/milotic/female_back.png",
+      "palette": "res/pokemon/milotic/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/murkrowfemale.png",
+      "sha256": "baaf106901827de9aa5d30e17a902ccfbaaf9d93002f6b9958296f18491de257",
+      "id": "murkrowfemale",
+      "source": "pret/pokeplatinum res/pokemon/murkrow/female_front.png",
+      "palette": "res/pokemon/murkrow/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/murkrowfemale.png",
+      "sha256": "ccd00f1e0498cbfde8db2680a969369fa40293d7de747843a415bea4a3a3495e",
+      "id": "murkrowfemale",
+      "source": "pret/pokeplatinum res/pokemon/murkrow/female_back.png",
+      "palette": "res/pokemon/murkrow/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/murkrowfemale.png",
+      "sha256": "ae299caa93e1b40472d9d622ac0baa702ab034ee0761a6eca96654bf861faf8a",
+      "id": "murkrowfemale",
+      "source": "pret/pokeplatinum res/pokemon/murkrow/female_front.png",
+      "palette": "res/pokemon/murkrow/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/murkrowfemale.png",
+      "sha256": "f64a2419d45221dda039098d7ec0f147dff0e6942a2ff01b79b2bd36c710ba7d",
+      "id": "murkrowfemale",
+      "source": "pret/pokeplatinum res/pokemon/murkrow/female_back.png",
+      "palette": "res/pokemon/murkrow/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/numelfemale.png",
+      "sha256": "dbbb44bfee81ba94e3f3e5cc092ee1384d0f37a0604080a6965d814acd9fe83a",
+      "id": "numelfemale",
+      "source": "pret/pokeplatinum res/pokemon/numel/female_front.png",
+      "palette": "res/pokemon/numel/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/numelfemale.png",
+      "sha256": "0a63959256f8179fb1fcf3a1ea0a6b5171f37a6968c631a0c40353d45d31340d",
+      "id": "numelfemale",
+      "source": "pret/pokeplatinum res/pokemon/numel/female_back.png",
+      "palette": "res/pokemon/numel/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/numelfemale.png",
+      "sha256": "5b49e4263d2d3bc9569a518e7af25520d869452d9b2621e878442b0207a27482",
+      "id": "numelfemale",
+      "source": "pret/pokeplatinum res/pokemon/numel/female_front.png",
+      "palette": "res/pokemon/numel/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/numelfemale.png",
+      "sha256": "3c30f79ae20decf89582fd31378f715a13d2efb438bd479069df220bf21db24a",
+      "id": "numelfemale",
+      "source": "pret/pokeplatinum res/pokemon/numel/female_back.png",
+      "palette": "res/pokemon/numel/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/nuzleaffemale.png",
+      "sha256": "43e91b97f51bc35eef986bed71a0f625690eedac765e094d9be689cfc079a74d",
+      "id": "nuzleaffemale",
+      "source": "pret/pokeplatinum res/pokemon/nuzleaf/female_front.png",
+      "palette": "res/pokemon/nuzleaf/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/nuzleaffemale.png",
+      "sha256": "e6c372f249e6f6179435d51396601fbab1cb60ce6bbac2deed5fe89503c83d84",
+      "id": "nuzleaffemale",
+      "source": "pret/pokeplatinum res/pokemon/nuzleaf/female_back.png",
+      "palette": "res/pokemon/nuzleaf/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/nuzleaffemale.png",
+      "sha256": "37154ad7a8b9c0c9fdc644176a3df23458eaa6faf4afbd58636fd2dc83ce3049",
+      "id": "nuzleaffemale",
+      "source": "pret/pokeplatinum res/pokemon/nuzleaf/female_front.png",
+      "palette": "res/pokemon/nuzleaf/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/nuzleaffemale.png",
+      "sha256": "918444639df6973bf0ac325ddc05757570ce797fffc50294858bd5d0b88777c2",
+      "id": "nuzleaffemale",
+      "source": "pret/pokeplatinum res/pokemon/nuzleaf/female_back.png",
+      "palette": "res/pokemon/nuzleaf/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/octilleryfemale.png",
+      "sha256": "0404563f78dbdbeb092d50eaac4f141e3687bea26daddf4005a3128c14b34eea",
+      "id": "octilleryfemale",
+      "source": "pret/pokeplatinum res/pokemon/octillery/female_front.png",
+      "palette": "res/pokemon/octillery/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/octilleryfemale.png",
+      "sha256": "e5beee6bca93e020a450e51e17cec47e3e26431f5f905f69ff645e429437c58a",
+      "id": "octilleryfemale",
+      "source": "pret/pokeplatinum res/pokemon/octillery/female_back.png",
+      "palette": "res/pokemon/octillery/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/octilleryfemale.png",
+      "sha256": "4d4840ac44ef33d18db8807965f1fb823297671119f80af3673e55db928a6e48",
+      "id": "octilleryfemale",
+      "source": "pret/pokeplatinum res/pokemon/octillery/female_front.png",
+      "palette": "res/pokemon/octillery/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/octilleryfemale.png",
+      "sha256": "1f37cf4e3fa85f872fc892214b17e520f37dab549d8928faa6d45408fcc50802",
+      "id": "octilleryfemale",
+      "source": "pret/pokeplatinum res/pokemon/octillery/female_back.png",
+      "palette": "res/pokemon/octillery/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/pikachufemale.png",
+      "sha256": "87a48f15e366e6609553cd4c49efd2156a65ce319075775f302ac91d574e847c",
+      "id": "pikachufemale",
+      "source": "pret/pokeplatinum res/pokemon/pikachu/female_front.png",
+      "palette": "res/pokemon/pikachu/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/pikachufemale.png",
+      "sha256": "dd47398226fca67021148f0a2fac402eac3856bf614e803edae214c0ea7daf8a",
+      "id": "pikachufemale",
+      "source": "pret/pokeplatinum res/pokemon/pikachu/female_back.png",
+      "palette": "res/pokemon/pikachu/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/pikachufemale.png",
+      "sha256": "0c2bc0ac056daf6d23c6aa0dcacec8c034c642178ec36698d9f76ac741d73f06",
+      "id": "pikachufemale",
+      "source": "pret/pokeplatinum res/pokemon/pikachu/female_front.png",
+      "palette": "res/pokemon/pikachu/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/pikachufemale.png",
+      "sha256": "271541fca3cc17e17682a26c554cc33086a3724a955cbdb48a09c46ae56c264d",
+      "id": "pikachufemale",
+      "source": "pret/pokeplatinum res/pokemon/pikachu/female_back.png",
+      "palette": "res/pokemon/pikachu/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/piloswinefemale.png",
+      "sha256": "41020f370bbe0eddcb54eee20f2efd9ad0bc3a3c888e8bc6594edbf4a03442a0",
+      "id": "piloswinefemale",
+      "source": "pret/pokeplatinum res/pokemon/piloswine/female_front.png",
+      "palette": "res/pokemon/piloswine/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/piloswinefemale.png",
+      "sha256": "b38336d7b6de790b8638461bbbe14412a5892b4aa30cef1ef67e528b5df2c0ce",
+      "id": "piloswinefemale",
+      "source": "pret/pokeplatinum res/pokemon/piloswine/female_back.png",
+      "palette": "res/pokemon/piloswine/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/piloswinefemale.png",
+      "sha256": "02e91d46159fe07e4e5ec178bdc553051d8b29867d6c4cf3b26d1f692810bd5f",
+      "id": "piloswinefemale",
+      "source": "pret/pokeplatinum res/pokemon/piloswine/female_front.png",
+      "palette": "res/pokemon/piloswine/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/piloswinefemale.png",
+      "sha256": "080780ce6143400c579c0601a890ea5c1863ce59837d866b168ed91be5d5d2ac",
+      "id": "piloswinefemale",
+      "source": "pret/pokeplatinum res/pokemon/piloswine/female_back.png",
+      "palette": "res/pokemon/piloswine/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/quagsirefemale.png",
+      "sha256": "0fc776112974bb149cedfd7a9e2fc07716f6fba48e864421bce355dae5bab29f",
+      "id": "quagsirefemale",
+      "source": "pret/pokeplatinum res/pokemon/quagsire/female_front.png",
+      "palette": "res/pokemon/quagsire/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/quagsirefemale.png",
+      "sha256": "2f280a3b043d0f7078c100d4848245b19c91b84e687ce2ec2134e004023224c7",
+      "id": "quagsirefemale",
+      "source": "pret/pokeplatinum res/pokemon/quagsire/female_back.png",
+      "palette": "res/pokemon/quagsire/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/quagsirefemale.png",
+      "sha256": "dfe0fa44d8db548e7476e20d53e823eba456392ede81c1addc0b3c7de241b6d8",
+      "id": "quagsirefemale",
+      "source": "pret/pokeplatinum res/pokemon/quagsire/female_front.png",
+      "palette": "res/pokemon/quagsire/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/quagsirefemale.png",
+      "sha256": "3579a2b83d7926640e8fe69613fcfbc890a9cfae7009958cd86bdf4e046465a5",
+      "id": "quagsirefemale",
+      "source": "pret/pokeplatinum res/pokemon/quagsire/female_back.png",
+      "palette": "res/pokemon/quagsire/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/raichufemale.png",
+      "sha256": "e5efaede58613c69728f8df1f03ee589d02c4ff9b304db3d8919707dc1fb3df9",
+      "id": "raichufemale",
+      "source": "pret/pokeplatinum res/pokemon/raichu/female_front.png",
+      "palette": "res/pokemon/raichu/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/raichufemale.png",
+      "sha256": "0f46eb4f67663eaf3a7d5e7b9459d06e41ec3164bc45f35ebc8af8e4f509bf45",
+      "id": "raichufemale",
+      "source": "pret/pokeplatinum res/pokemon/raichu/female_back.png",
+      "palette": "res/pokemon/raichu/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/raichufemale.png",
+      "sha256": "64b2cb16fca8468e00fdc57161df70817848e7c5ab2a1eec6b26d1d4000339cf",
+      "id": "raichufemale",
+      "source": "pret/pokeplatinum res/pokemon/raichu/female_front.png",
+      "palette": "res/pokemon/raichu/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/raichufemale.png",
+      "sha256": "7184e4482b0de9547f9bea847bcc61fd989481319feb7adb201343be26786e1e",
+      "id": "raichufemale",
+      "source": "pret/pokeplatinum res/pokemon/raichu/female_back.png",
+      "palette": "res/pokemon/raichu/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/raticatefemale.png",
+      "sha256": "74025d9f5db059dd094d7c4da1cd5c8e2b447dbe5e6bca4385234a2e8f1ce28f",
+      "id": "raticatefemale",
+      "source": "pret/pokeplatinum res/pokemon/raticate/female_front.png",
+      "palette": "res/pokemon/raticate/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/raticatefemale.png",
+      "sha256": "53cbf3bd9c66e896916b857445d3eaedab38ea9d6d444e19c8c314c9078f768b",
+      "id": "raticatefemale",
+      "source": "pret/pokeplatinum res/pokemon/raticate/female_back.png",
+      "palette": "res/pokemon/raticate/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/raticatefemale.png",
+      "sha256": "223d72f2c7773c6627a6467eb723b7eba99933735059463957276c633d7d1f44",
+      "id": "raticatefemale",
+      "source": "pret/pokeplatinum res/pokemon/raticate/female_front.png",
+      "palette": "res/pokemon/raticate/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/raticatefemale.png",
+      "sha256": "c1e172b3f91e40d51b992292af0c58159fb48183ebc276113b2cd7aacb0689b1",
+      "id": "raticatefemale",
+      "source": "pret/pokeplatinum res/pokemon/raticate/female_back.png",
+      "palette": "res/pokemon/raticate/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/rattatafemale.png",
+      "sha256": "e2303ef43537eee7e42af8f89be2c86d3af921adfb0ab3f9aa069cbb00ea0d36",
+      "id": "rattatafemale",
+      "source": "pret/pokeplatinum res/pokemon/rattata/female_front.png",
+      "palette": "res/pokemon/rattata/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/rattatafemale.png",
+      "sha256": "11b8281ab1684ba61f33f3050655da480cf1825472512fbef0844eea6e23f145",
+      "id": "rattatafemale",
+      "source": "pret/pokeplatinum res/pokemon/rattata/female_back.png",
+      "palette": "res/pokemon/rattata/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/rattatafemale.png",
+      "sha256": "0c60b0f213cec22f7c7524df0b5722da5eed8e9abb8df7a6053e11b344d3fc7b",
+      "id": "rattatafemale",
+      "source": "pret/pokeplatinum res/pokemon/rattata/female_front.png",
+      "palette": "res/pokemon/rattata/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/rattatafemale.png",
+      "sha256": "86c08ffadda06ed0662164e4eb8b1b486d16abec14e54d0b3c1954c2a2474791",
+      "id": "rattatafemale",
+      "source": "pret/pokeplatinum res/pokemon/rattata/female_back.png",
+      "palette": "res/pokemon/rattata/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/relicanthfemale.png",
+      "sha256": "cde6450b02c1ade790c1300d16a9aecc57075ce11ab24f343239afec2ecdf620",
+      "id": "relicanthfemale",
+      "source": "pret/pokeplatinum res/pokemon/relicanth/female_front.png",
+      "palette": "res/pokemon/relicanth/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/relicanthfemale.png",
+      "sha256": "5d155dad31a666a43832120278db640639cbf7f509f8db0793f104bb8dbb9841",
+      "id": "relicanthfemale",
+      "source": "pret/pokeplatinum res/pokemon/relicanth/female_back.png",
+      "palette": "res/pokemon/relicanth/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/relicanthfemale.png",
+      "sha256": "f973e4fd31e69ef940a663bbd0171df2bc7ad51e629db0bfbc168915c7e677c8",
+      "id": "relicanthfemale",
+      "source": "pret/pokeplatinum res/pokemon/relicanth/female_front.png",
+      "palette": "res/pokemon/relicanth/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/relicanthfemale.png",
+      "sha256": "7c3159ca885284bb1997db5931d45654dd7d117efb98b8adbfedcc34b6ea62a7",
+      "id": "relicanthfemale",
+      "source": "pret/pokeplatinum res/pokemon/relicanth/female_back.png",
+      "palette": "res/pokemon/relicanth/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/rhydonfemale.png",
+      "sha256": "2336d1f4ee7f0709e208e8c7c00614917de7ab76acf759c417235e2e1c2db79a",
+      "id": "rhydonfemale",
+      "source": "pret/pokeplatinum res/pokemon/rhydon/female_front.png",
+      "palette": "res/pokemon/rhydon/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/rhydonfemale.png",
+      "sha256": "d3a2d6fe66ce4878af0fd01a5213388ef00bbea7d266402ddfde48721cc99822",
+      "id": "rhydonfemale",
+      "source": "pret/pokeplatinum res/pokemon/rhydon/female_back.png",
+      "palette": "res/pokemon/rhydon/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/rhydonfemale.png",
+      "sha256": "d3b40e7494d6c781d745e94874c6c2ecb680765d3e1f91819325310fd64ea707",
+      "id": "rhydonfemale",
+      "source": "pret/pokeplatinum res/pokemon/rhydon/female_front.png",
+      "palette": "res/pokemon/rhydon/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/rhydonfemale.png",
+      "sha256": "91868a914cc962cb3d0a979d20c8e1cb13e8cf67795be08950c59cfca4b9a6c2",
+      "id": "rhydonfemale",
+      "source": "pret/pokeplatinum res/pokemon/rhydon/female_back.png",
+      "palette": "res/pokemon/rhydon/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/rhyhornfemale.png",
+      "sha256": "5bc8dcda69fedfe479cb6a2cf390be7418964ced9230374c846f892893a8ec03",
+      "id": "rhyhornfemale",
+      "source": "pret/pokeplatinum res/pokemon/rhyhorn/female_front.png",
+      "palette": "res/pokemon/rhyhorn/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/rhyhornfemale.png",
+      "sha256": "cae2669edb57a47de7f3db37ed09f6e77ce3199f9cdd81489983d7bacad96e22",
+      "id": "rhyhornfemale",
+      "source": "pret/pokeplatinum res/pokemon/rhyhorn/female_back.png",
+      "palette": "res/pokemon/rhyhorn/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/rhyhornfemale.png",
+      "sha256": "6d1ff16b52f9f25fe842c8068397efdc12b224f7bceb396dcaaeb807e56e8033",
+      "id": "rhyhornfemale",
+      "source": "pret/pokeplatinum res/pokemon/rhyhorn/female_front.png",
+      "palette": "res/pokemon/rhyhorn/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/rhyhornfemale.png",
+      "sha256": "205d31a0ad1f221cd40f87f204c8fedfcec4e7f5106e0255accb6a96f93548e7",
+      "id": "rhyhornfemale",
+      "source": "pret/pokeplatinum res/pokemon/rhyhorn/female_back.png",
+      "palette": "res/pokemon/rhyhorn/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/rhyperiorfemale.png",
+      "sha256": "755321ef4ccbd359b5962310dcab6f564296a916b3be228bcc59c4a5f10c9fb3",
+      "id": "rhyperiorfemale",
+      "source": "pret/pokeplatinum res/pokemon/rhyperior/female_front.png",
+      "palette": "res/pokemon/rhyperior/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/rhyperiorfemale.png",
+      "sha256": "ced814b17b9fbfca4bc3b873fa6cead97f5d1a7b7ee52351573f03dda21960bb",
+      "id": "rhyperiorfemale",
+      "source": "pret/pokeplatinum res/pokemon/rhyperior/female_back.png",
+      "palette": "res/pokemon/rhyperior/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/rhyperiorfemale.png",
+      "sha256": "1e17bcf380cee9c36955d576b8c61030fc051414a8f13b43752034064543e596",
+      "id": "rhyperiorfemale",
+      "source": "pret/pokeplatinum res/pokemon/rhyperior/female_front.png",
+      "palette": "res/pokemon/rhyperior/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/rhyperiorfemale.png",
+      "sha256": "10fcbc2762159c92c772235a9b69d962dbea87c4762ff5998bd1c076e54b6300",
+      "id": "rhyperiorfemale",
+      "source": "pret/pokeplatinum res/pokemon/rhyperior/female_back.png",
+      "palette": "res/pokemon/rhyperior/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/roseliafemale.png",
+      "sha256": "62978697ed209f326e98edbe4ba8c27960006142353d3e0af65e114003175518",
+      "id": "roseliafemale",
+      "source": "pret/pokeplatinum res/pokemon/roselia/female_front.png",
+      "palette": "res/pokemon/roselia/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/roseliafemale.png",
+      "sha256": "00f6dd2cd7b944e0ccb118ba5e10d52291f812deff6313d6e8c086af14b8a3eb",
+      "id": "roseliafemale",
+      "source": "pret/pokeplatinum res/pokemon/roselia/female_back.png",
+      "palette": "res/pokemon/roselia/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/roseliafemale.png",
+      "sha256": "1e50548d62cb67f26333dea8bf46b89521bfe1a58363aaf218873a8452c6f330",
+      "id": "roseliafemale",
+      "source": "pret/pokeplatinum res/pokemon/roselia/female_front.png",
+      "palette": "res/pokemon/roselia/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/roseliafemale.png",
+      "sha256": "e2d513113d7b50e495e3f63b303e9286739692732b826f99439f7dee423c9b7a",
+      "id": "roseliafemale",
+      "source": "pret/pokeplatinum res/pokemon/roselia/female_back.png",
+      "palette": "res/pokemon/roselia/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/roseradefemale.png",
+      "sha256": "b12d7bfc697aecfba683d5bc82c2d61c6a6a9702b94d9f1ce54e75bf7ca503e4",
+      "id": "roseradefemale",
+      "source": "pret/pokeplatinum res/pokemon/roserade/female_front.png",
+      "palette": "res/pokemon/roserade/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/roseradefemale.png",
+      "sha256": "e653917b247f881a494f41b3354742267b7df13ffcfaa1154dfab6bb984525d9",
+      "id": "roseradefemale",
+      "source": "pret/pokeplatinum res/pokemon/roserade/female_back.png",
+      "palette": "res/pokemon/roserade/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/roseradefemale.png",
+      "sha256": "d1ada3b9b9915c4824df0955b778b6492567fadcb6de76ebe3d050fa3ff4efbe",
+      "id": "roseradefemale",
+      "source": "pret/pokeplatinum res/pokemon/roserade/female_front.png",
+      "palette": "res/pokemon/roserade/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/roseradefemale.png",
+      "sha256": "559afc0e6fee6fd798f7815ffb2d58b8fe8b03c0ca5d75533effdddb3c255700",
+      "id": "roseradefemale",
+      "source": "pret/pokeplatinum res/pokemon/roserade/female_back.png",
+      "palette": "res/pokemon/roserade/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/scizorfemale.png",
+      "sha256": "41f51dcdadb3b617caffb1b82906b5c7daf70a5cd2f86b2dcaffcc11e4f9d93e",
+      "id": "scizorfemale",
+      "source": "pret/pokeplatinum res/pokemon/scizor/female_front.png",
+      "palette": "res/pokemon/scizor/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/scizorfemale.png",
+      "sha256": "2d1f126972a095f67400b41663779b0915d11f49dbc306a545fcdb48a94a9707",
+      "id": "scizorfemale",
+      "source": "pret/pokeplatinum res/pokemon/scizor/female_back.png",
+      "palette": "res/pokemon/scizor/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/scizorfemale.png",
+      "sha256": "50fc308525a21740f6e3634763f3523da6e8b1cb257202b9f05d0b0e83eb2a7d",
+      "id": "scizorfemale",
+      "source": "pret/pokeplatinum res/pokemon/scizor/female_front.png",
+      "palette": "res/pokemon/scizor/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/scizorfemale.png",
+      "sha256": "bca67e3346018248f1238aa07c781eb8088dea738d6502b7f985ac22d3f23c81",
+      "id": "scizorfemale",
+      "source": "pret/pokeplatinum res/pokemon/scizor/female_back.png",
+      "palette": "res/pokemon/scizor/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/seakingfemale.png",
+      "sha256": "865d132f8150c416532421ec2f8941896ab91fc96a74c521a17242f04596c5bd",
+      "id": "seakingfemale",
+      "source": "pret/pokeplatinum res/pokemon/seaking/female_front.png",
+      "palette": "res/pokemon/seaking/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/seakingfemale.png",
+      "sha256": "25a6f96deb08b54c49c39985d3d8f1ceb68c248fd9aa4fa268eec99540b57a8e",
+      "id": "seakingfemale",
+      "source": "pret/pokeplatinum res/pokemon/seaking/female_back.png",
+      "palette": "res/pokemon/seaking/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/seakingfemale.png",
+      "sha256": "44687eee563db7faed97f832283b121216ee8ed581779aa9d8e1cabc1ee4dd30",
+      "id": "seakingfemale",
+      "source": "pret/pokeplatinum res/pokemon/seaking/female_front.png",
+      "palette": "res/pokemon/seaking/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/seakingfemale.png",
+      "sha256": "69f51598e1fa464fbb73ed5ff952a53f7d473c7d3a8ed3b91ae079337c1bc00a",
+      "id": "seakingfemale",
+      "source": "pret/pokeplatinum res/pokemon/seaking/female_back.png",
+      "palette": "res/pokemon/seaking/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/shiftryfemale.png",
+      "sha256": "6a027a39b3828c19fa449feaa2b5f5e4aafaaba7f5245a378c626c66f4c143ed",
+      "id": "shiftryfemale",
+      "source": "pret/pokeplatinum res/pokemon/shiftry/female_front.png",
+      "palette": "res/pokemon/shiftry/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/shiftryfemale.png",
+      "sha256": "cfa5727872f2cfc32007c9183dfb7c3d09e0526aded75141889100908f6c699a",
+      "id": "shiftryfemale",
+      "source": "pret/pokeplatinum res/pokemon/shiftry/female_back.png",
+      "palette": "res/pokemon/shiftry/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/shiftryfemale.png",
+      "sha256": "59230ba1fa6916e915546d18a7fd9b118994181393513d7afb153c5d3567ebd8",
+      "id": "shiftryfemale",
+      "source": "pret/pokeplatinum res/pokemon/shiftry/female_front.png",
+      "palette": "res/pokemon/shiftry/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/shiftryfemale.png",
+      "sha256": "9b3b1e6a916cd4167b92dc0378ed825c44641ee4dbd4de4b947e2ba68d2d5932",
+      "id": "shiftryfemale",
+      "source": "pret/pokeplatinum res/pokemon/shiftry/female_back.png",
+      "palette": "res/pokemon/shiftry/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/shinxfemale.png",
+      "sha256": "96d909ac0ecc9fabf151aafbcd1c3a22e18d211cac598a970a8d3fcc767bb312",
+      "id": "shinxfemale",
+      "source": "pret/pokeplatinum res/pokemon/shinx/female_front.png",
+      "palette": "res/pokemon/shinx/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/shinxfemale.png",
+      "sha256": "a7dd94be5399776570dcb44bce1b0e92030b72c8fff6ca373ac4e433d53b05d5",
+      "id": "shinxfemale",
+      "source": "pret/pokeplatinum res/pokemon/shinx/female_back.png",
+      "palette": "res/pokemon/shinx/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/shinxfemale.png",
+      "sha256": "07e324e330160f27ae9bd45e9d2a01062108b9c8c78d80406a75165998d7dff7",
+      "id": "shinxfemale",
+      "source": "pret/pokeplatinum res/pokemon/shinx/female_front.png",
+      "palette": "res/pokemon/shinx/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/shinxfemale.png",
+      "sha256": "8228815eae7510b8602b6e661819e5d774d5e195564dc952d23e68421769ba98",
+      "id": "shinxfemale",
+      "source": "pret/pokeplatinum res/pokemon/shinx/female_back.png",
+      "palette": "res/pokemon/shinx/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/sneaselfemale.png",
+      "sha256": "a036cd689bf397d0f95c8cd3a3c8c3fd50025bf9edfe202db1d279f8b912d81c",
+      "id": "sneaselfemale",
+      "source": "pret/pokeplatinum res/pokemon/sneasel/female_front.png",
+      "palette": "res/pokemon/sneasel/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/sneaselfemale.png",
+      "sha256": "ed7e5718900232b2229777577be0017ce21b7818a25fc498c53fb0dcf722e2bc",
+      "id": "sneaselfemale",
+      "source": "pret/pokeplatinum res/pokemon/sneasel/female_back.png",
+      "palette": "res/pokemon/sneasel/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/sneaselfemale.png",
+      "sha256": "7011337eb8adc829da66bdd9dd92953940ca199788ad1d50cf4f9e317a59ffc4",
+      "id": "sneaselfemale",
+      "source": "pret/pokeplatinum res/pokemon/sneasel/female_front.png",
+      "palette": "res/pokemon/sneasel/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/sneaselfemale.png",
+      "sha256": "085a00fb79b6803dd6a396b9127da6954a70702c75a73c443845fc253b87e688",
+      "id": "sneaselfemale",
+      "source": "pret/pokeplatinum res/pokemon/sneasel/female_back.png",
+      "palette": "res/pokemon/sneasel/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/sudowoodofemale.png",
+      "sha256": "e08d54c567ab7e4998d47398f0047c5976de644b82b155fcc24bdf6fc418335a",
+      "id": "sudowoodofemale",
+      "source": "pret/pokeplatinum res/pokemon/sudowoodo/female_front.png",
+      "palette": "res/pokemon/sudowoodo/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/sudowoodofemale.png",
+      "sha256": "4beba3d3a14b69c630e76402ae128698de67b07021815e202f017d66dee48ea9",
+      "id": "sudowoodofemale",
+      "source": "pret/pokeplatinum res/pokemon/sudowoodo/female_back.png",
+      "palette": "res/pokemon/sudowoodo/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/sudowoodofemale.png",
+      "sha256": "682fa02c0710d1c00c6bbbdaa05fe98f9a43ff095ef1f9d4b7a53bd827d3e266",
+      "id": "sudowoodofemale",
+      "source": "pret/pokeplatinum res/pokemon/sudowoodo/female_front.png",
+      "palette": "res/pokemon/sudowoodo/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/sudowoodofemale.png",
+      "sha256": "18af2192d17d6599923c73ea2290792ecd5bf2ac11d305bf06278c07c22908a1",
+      "id": "sudowoodofemale",
+      "source": "pret/pokeplatinum res/pokemon/sudowoodo/female_back.png",
+      "palette": "res/pokemon/sudowoodo/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/swalotfemale.png",
+      "sha256": "3a831459b44f2f55001e6abab0dfbca6e6ab42062a231968b0352b57e5e5b26b",
+      "id": "swalotfemale",
+      "source": "pret/pokeplatinum res/pokemon/swalot/female_front.png",
+      "palette": "res/pokemon/swalot/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/swalotfemale.png",
+      "sha256": "a2b7d7b8b8c0acd68d5aae027f87c157befef0ef6b57a35cab5701bc3b6479a0",
+      "id": "swalotfemale",
+      "source": "pret/pokeplatinum res/pokemon/swalot/female_back.png",
+      "palette": "res/pokemon/swalot/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/swalotfemale.png",
+      "sha256": "25a31dd889b3e852577ed081a0beaf68a56b4040265dea6c9c1f3e165521379f",
+      "id": "swalotfemale",
+      "source": "pret/pokeplatinum res/pokemon/swalot/female_front.png",
+      "palette": "res/pokemon/swalot/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/swalotfemale.png",
+      "sha256": "6bf462aa5a45ab4c8eaf5832c46b7ed6728cc587dd1ad57ba9b174050cc6e9b7",
+      "id": "swalotfemale",
+      "source": "pret/pokeplatinum res/pokemon/swalot/female_back.png",
+      "palette": "res/pokemon/swalot/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/toxicroakfemale.png",
+      "sha256": "1759c776b00fe5ce672a93150e749483c7fb45ac35ca88f996de22eca2582823",
+      "id": "toxicroakfemale",
+      "source": "pret/pokeplatinum res/pokemon/toxicroak/female_front.png",
+      "palette": "res/pokemon/toxicroak/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/toxicroakfemale.png",
+      "sha256": "b10eed82c1c84b3c76bd41f76fe4cb22f4aa0a79cf659913b6f5a8ee5ea0f271",
+      "id": "toxicroakfemale",
+      "source": "pret/pokeplatinum res/pokemon/toxicroak/female_back.png",
+      "palette": "res/pokemon/toxicroak/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/toxicroakfemale.png",
+      "sha256": "b9bb1c364a7363c26dcd5376fb24871295739565b6570e70749fba55afaad507",
+      "id": "toxicroakfemale",
+      "source": "pret/pokeplatinum res/pokemon/toxicroak/female_front.png",
+      "palette": "res/pokemon/toxicroak/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/toxicroakfemale.png",
+      "sha256": "3a69683c2df3f6b0347396a5bee57a4287e46da6b1faa8af1fdc2fab1a9d1aa3",
+      "id": "toxicroakfemale",
+      "source": "pret/pokeplatinum res/pokemon/toxicroak/female_back.png",
+      "palette": "res/pokemon/toxicroak/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/ursaringfemale.png",
+      "sha256": "540bf326a1815eceb2bc808d22e32ea9c22e4dec743bc78d9d150c566369b89c",
+      "id": "ursaringfemale",
+      "source": "pret/pokeplatinum res/pokemon/ursaring/female_front.png",
+      "palette": "res/pokemon/ursaring/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/ursaringfemale.png",
+      "sha256": "016532217158f28e97d81128a47066f420ecf398a77d01cf7519eb76ef7f5711",
+      "id": "ursaringfemale",
+      "source": "pret/pokeplatinum res/pokemon/ursaring/female_back.png",
+      "palette": "res/pokemon/ursaring/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/ursaringfemale.png",
+      "sha256": "78c9c1fc4ca0068789ea0a2cbe6951cbfe933f1d61171c799ea9a2402ef45258",
+      "id": "ursaringfemale",
+      "source": "pret/pokeplatinum res/pokemon/ursaring/female_front.png",
+      "palette": "res/pokemon/ursaring/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/ursaringfemale.png",
+      "sha256": "3dc50836bce27ce4c09385caeab2bf76c4aeeddbbbad9c2b9c073711a1f4d005",
+      "id": "ursaringfemale",
+      "source": "pret/pokeplatinum res/pokemon/ursaring/female_back.png",
+      "palette": "res/pokemon/ursaring/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/venusaurfemale.png",
+      "sha256": "66cb67eeec7e4c51a60b118ace8dc6149c8b50302434f35f3bb9fa4fcc8ed8a8",
+      "id": "venusaurfemale",
+      "source": "pret/pokeplatinum res/pokemon/venusaur/female_front.png",
+      "palette": "res/pokemon/venusaur/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/venusaurfemale.png",
+      "sha256": "d60720bd2bebfa34b10c7c2ba27483c90acefbbe6b77be8a30d6480b26a922b2",
+      "id": "venusaurfemale",
+      "source": "pret/pokeplatinum res/pokemon/venusaur/female_back.png",
+      "palette": "res/pokemon/venusaur/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/venusaurfemale.png",
+      "sha256": "17ea5acdac990e0d54a072ce5876c3731539ea31bdb8f8d646b3acba22f44cfb",
+      "id": "venusaurfemale",
+      "source": "pret/pokeplatinum res/pokemon/venusaur/female_front.png",
+      "palette": "res/pokemon/venusaur/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/venusaurfemale.png",
+      "sha256": "cf38dcc1574182008abd60cf505fd0e7cb59a77991a3dfa24f815c6293fc7364",
+      "id": "venusaurfemale",
+      "source": "pret/pokeplatinum res/pokemon/venusaur/female_back.png",
+      "palette": "res/pokemon/venusaur/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/vileplumefemale.png",
+      "sha256": "230c871e1759c6a35852303d6af965ced9ef7fbb55d129a806b44cd949a21316",
+      "id": "vileplumefemale",
+      "source": "pret/pokeplatinum res/pokemon/vileplume/female_front.png",
+      "palette": "res/pokemon/vileplume/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/vileplumefemale.png",
+      "sha256": "15016708e4106b70bc5d306d040d276cc9b19d6c6817b52dc1f5aec33d9e7bf2",
+      "id": "vileplumefemale",
+      "source": "pret/pokeplatinum res/pokemon/vileplume/female_back.png",
+      "palette": "res/pokemon/vileplume/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/vileplumefemale.png",
+      "sha256": "a94feb88fb494ba0d78f0f169f99662fc24f08089aab0e9381a1ea40fc277aa3",
+      "id": "vileplumefemale",
+      "source": "pret/pokeplatinum res/pokemon/vileplume/female_front.png",
+      "palette": "res/pokemon/vileplume/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/vileplumefemale.png",
+      "sha256": "fa0e07e07b28b95835aaae532c7f88e0daa92df4212207a73040809d85f2d89a",
+      "id": "vileplumefemale",
+      "source": "pret/pokeplatinum res/pokemon/vileplume/female_back.png",
+      "palette": "res/pokemon/vileplume/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/weavilefemale.png",
+      "sha256": "a7c8467aef038e375a88768ad452dbf5d7f79550a9e47d661062b40798b7979c",
+      "id": "weavilefemale",
+      "source": "pret/pokeplatinum res/pokemon/weavile/female_front.png",
+      "palette": "res/pokemon/weavile/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/weavilefemale.png",
+      "sha256": "a34586af241627352be1486b85eeb2f885c383f83050c1b2ac271641413aa962",
+      "id": "weavilefemale",
+      "source": "pret/pokeplatinum res/pokemon/weavile/female_back.png",
+      "palette": "res/pokemon/weavile/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/weavilefemale.png",
+      "sha256": "64e93601e5c7556f9c57ba4add7d7d271612e4948293d03e41d050edf6ea5604",
+      "id": "weavilefemale",
+      "source": "pret/pokeplatinum res/pokemon/weavile/female_front.png",
+      "palette": "res/pokemon/weavile/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/weavilefemale.png",
+      "sha256": "6ec85c63a9f3ca5ba762fa01d08ee980dd2cff178eecf6a8ba7564993cef0cfe",
+      "id": "weavilefemale",
+      "source": "pret/pokeplatinum res/pokemon/weavile/female_back.png",
+      "palette": "res/pokemon/weavile/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/wooperfemale.png",
+      "sha256": "d650e1cd7a4f6ea0be7383acfdfa4f9ed3fd492d29cf17767d932f479f0f355b",
+      "id": "wooperfemale",
+      "source": "pret/pokeplatinum res/pokemon/wooper/female_front.png",
+      "palette": "res/pokemon/wooper/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/wooperfemale.png",
+      "sha256": "ee6f991bd81b5a9248400db8323647b06b37e6c03120596ff721448da445fd6a",
+      "id": "wooperfemale",
+      "source": "pret/pokeplatinum res/pokemon/wooper/female_back.png",
+      "palette": "res/pokemon/wooper/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/wooperfemale.png",
+      "sha256": "0f560049d3deabb344c314ae5dce52531ddac191951b4eb7cc38b30aaeb1bfc8",
+      "id": "wooperfemale",
+      "source": "pret/pokeplatinum res/pokemon/wooper/female_front.png",
+      "palette": "res/pokemon/wooper/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/wooperfemale.png",
+      "sha256": "acceeada0fbd22bbc45f1031544ba8af10fbd31fd5eac5d37db5dcd65cab57f1",
+      "id": "wooperfemale",
+      "source": "pret/pokeplatinum res/pokemon/wooper/female_back.png",
+      "palette": "res/pokemon/wooper/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4/zubatfemale.png",
+      "sha256": "32b53cc873227d7be179a52bf6c53b9cfaeee932b011a717ee721ec29be793ee",
+      "id": "zubatfemale",
+      "source": "pret/pokeplatinum res/pokemon/zubat/female_front.png",
+      "palette": "res/pokemon/zubat/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/zubatfemale.png",
+      "sha256": "c9d313232fe0bce909335a78a213edc5b990878898da50f47a73fcf344aa7e99",
+      "id": "zubatfemale",
+      "source": "pret/pokeplatinum res/pokemon/zubat/female_back.png",
+      "palette": "res/pokemon/zubat/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/zubatfemale.png",
+      "sha256": "5a74e73745108f118910845b12b762ef06001897ab19cb6cc542504d417d77c2",
+      "id": "zubatfemale",
+      "source": "pret/pokeplatinum res/pokemon/zubat/female_front.png",
+      "palette": "res/pokemon/zubat/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/zubatfemale.png",
+      "sha256": "ff3089eb3cb755652292915c999345c466e2d5bd6b157c86880bdb43f2331d39",
+      "id": "zubatfemale",
+      "source": "pret/pokeplatinum res/pokemon/zubat/female_back.png",
+      "palette": "res/pokemon/zubat/shiny.pal"
+    }
+  ]
+}

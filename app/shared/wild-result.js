@@ -15,6 +15,7 @@ import { findTM } from "./mart.js";
 import { adjustFriendship, faintEvent } from "./friendship.js";
 import { luckyEggXp } from "./held-effects.js";
 import { afterBattlePokerus } from "./pokerus.js";
+import { settleCloaks } from "./form-change.js";
 export function awardExpeditionBonus(p, rand) {
   if (!p.encounter?.expeditionBonusPending) return;
   delete p.encounter.expeditionBonusPending;
@@ -94,6 +95,7 @@ export function settleWildResult(p, e, rand) {
   if (!e.battle.ended || !p.encounter) return false;
   const c = p.encounter;
   battleFriendship(p, e, c.level, rand);
+  settleCloaks(p, e.participants, e.environment?.terrain, "wild"); // Burmy takes the cloak of the place
   if (e.battle.p2.pokemon.every((c) => c.fainted)) {
     awardBattleXp(p, c, e.participants || [], 1, noExpIds(e.battle));
     awardExpeditionBonus(p, rand);

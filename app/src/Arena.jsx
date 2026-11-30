@@ -117,17 +117,17 @@ export default function Arena({
             }
           }
           const options = { back, shiny: mon.shiny },
-            key = spriteKey(spriteName(mon), options);
+            key = spriteKey(spriteName(mon, true), options);
           if (
             !this.textures.exists(key) &&
             !this.load.isLoading() &&
             !this.failed?.has(key)
           )
-            this.load.image(key, spriteUrl(spriteName(mon), options));
+            this.load.image(key, spriteUrl(spriteName(mon, true), options));
         }
       }
       entrySheet(mon) {
-        return "entry-" + spriteKey(spriteName(mon), { shiny: mon.shiny });
+        return "entry-" + spriteKey(spriteName(mon, true), { shiny: mon.shiny });
       }
       playEntryFrames(mon, sprite) {
         const key = this.entrySheet(mon);
@@ -757,14 +757,14 @@ export default function Arena({
                 }
               : state[who];
           this.onField[who] = { species: mon.species, name: mon.name || mon.species };
-          this.presented[who] = { key: spriteKey(spriteName(mon), { back: who === "self", shiny: mon.shiny }), id: state[who]?.id ?? mon.id, name: mon.name || mon.species };
+          this.presented[who] = { key: spriteKey(spriteName(mon, true), { back: who === "self", shiny: mon.shiny }), id: state[who]?.id ?? mon.id, name: mon.name || mon.species };
           this.fracNow[who] = mon.maxhp ? Math.max(0, Math.min(1, mon.hp / mon.maxhp)) : 1;
           // The new Pokémon's picture may still be loading: wait for it instead of showing the previous one.
-          const wanted = spriteKey(spriteName(mon), { back: who === "self", shiny: mon.shiny });
+          const wanted = spriteKey(spriteName(mon, true), { back: who === "self", shiny: mon.shiny });
           if (!this.textures.exists(wanted) && !this.failed?.has(wanted) && !e.waitedForSprite) {
             e.waitedForSprite = true;
             this.pending.unshift(e);
-            this.load.image(wanted, spriteUrl(spriteName(mon), { back: who === "self", shiny: mon.shiny }));
+            this.load.image(wanted, spriteUrl(spriteName(mon, true), { back: who === "self", shiny: mon.shiny }));
             this.load.once("complete", () => {
               this.playing = false;
               this.playNext();
@@ -789,14 +789,14 @@ export default function Arena({
           let prevY = a.y;
           {
             const id = spriteId(spriteName(mon)),
-              offset = standOffset(spriteKey(spriteName(mon), { back: who === "self", shiny: mon.shiny }), id, who === "self"),
+              offset = standOffset(spriteKey(spriteName(mon, true), { back: who === "self", shiny: mon.shiny }), id, who === "self"),
               baseY = who === "self" ? 336 : 216;
             prevY = a.y;
             a.homeY = baseY + (offset || 0) * 3;
             a.setY(a.homeY);
           }
           {
-            const next = spriteKey(spriteName(mon), {
+            const next = spriteKey(spriteName(mon, true), {
               back: who === "self",
               shiny: mon.shiny,
             });
@@ -1113,7 +1113,7 @@ export default function Arena({
           const mon = state?.[side],
             shown = this.presented?.[side];
           if (!mon) return false;
-          const key = spriteKey(spriteName(mon), { back: side === "self", shiny: mon.shiny });
+          const key = spriteKey(spriteName(mon, true), { back: side === "self", shiny: mon.shiny });
           return !shown || shown.key !== key || shown.id !== mon.id;
         });
         if (stale) this.paint();
@@ -1137,7 +1137,7 @@ export default function Arena({
           [state?.self, true, 216, 336],
         ]) {
           if (!mon) continue;
-          const key = spriteKey(spriteName(mon), { back, shiny: mon.shiny });
+          const key = spriteKey(spriteName(mon, true), { back, shiny: mon.shiny });
           const side = back ? "self" : "opponent",
             prior = this.presented?.[side];
           if (

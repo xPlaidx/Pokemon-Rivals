@@ -141,7 +141,7 @@ function IdleActivity({ session, onOpen }) {
         {caught.length > 0 && (
           <span className="idle-caught-row" aria-label={`${caught.length} caught so far`}>
             {caught.slice(0, 8).map((e, i) => (
-              <Sprite key={i} species={e.species} form={e.form} shiny={e.shiny} size={32} />
+              <Sprite key={i} species={e.species} form={e.form} gender={e.gender} shiny={e.shiny} size={32} />
             ))}
             {caught.length > 8 && <em>+{caught.length - 8}</em>}
           </span>
@@ -404,7 +404,7 @@ function NextCard({ p, onGo }) {
           {card.pic && <TrainerPic pic={card.pic} size={56} className="home-next-pic" />}
           {!card.pic && card.species && (
             <span className="home-next-pic home-next-sprite">
-              <Sprite species={card.species} form={card.form} size={52} />
+              <Sprite species={card.species} form={card.form} gender={card.gender} size={52} />
             </span>
           )}
           {!card.pic && !card.species && card.icon && (
@@ -753,7 +753,7 @@ export function HomeDashboard({
                       </svg>
                     )}
                     {c ? (
-                      <><Sprite species={c.species} form={c.form} shiny={c.shiny} size={39} />{c.hatched && <EggMark />}</>
+                      <><Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={39} />{c.hatched && <EggMark />}</>
                     ) : (
                       "+"
                     )}
@@ -1064,7 +1064,7 @@ export function HomeDashboard({
               onClick={onResumeEncounter}
             >
               <Sprite
-                species={p.encounter.species} form={p.encounter.form}
+                species={p.encounter.species} form={p.encounter.form} gender={p.encounter.gender}
                 shiny={p.encounter.shiny}
                 size={32}
               />
