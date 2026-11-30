@@ -127,6 +127,7 @@ import {
   applyChainIVs,
 } from "../shared/trainer-actions.js";
 import { giveWildHeld } from "../shared/wild-held.js";
+import { fieldContext, applyFieldTraits, heldBoost } from "../shared/field-abilities.js";
 import { valuesFor } from "../shared/pokemon-details.js";
 import { Battle, Dex } from "@pkmn/sim";
 import { runTestTool, lockSimulatedRegions } from "../shared/test-tools.js";
@@ -619,7 +620,9 @@ export function createGuestClient(
         if (p.encounter) throw Error("Finish your current encounter first.");
         assertArea(body.region, body.method, p);
         assertApproach(p, body.region, body.method);
+        const field = fieldContext(p);
         const found = encounterFor(body.region, randomInt, {
+          field,
           player: p,
           method: body.method,
           target: p.huntTarget,
@@ -634,7 +637,8 @@ export function createGuestClient(
         );
         applyChainIVs(p, p.encounter, randomInt);
         setPlaceForm(p.encounter, found.map);
-        giveWildHeld(p.encounter, randomInt, p.currentRegion);
+        applyFieldTraits(p.encounter, field, randomInt);
+        giveWildHeld(p.encounter, randomInt, p.currentRegion, heldBoost(field));
         p.encounter.area = body.region;
         p.encounter.method = found.method;
         p.encounter.expeditionBonusPending = true;

@@ -1,4 +1,5 @@
 import { withAreaProgression } from "./area-progression.js";
+import { filterSlots } from "./field-abilities.js";
 import data from "./data/kanto.json" with { type: "json" };
 import registry from "./data/regions.json" with { type: "json" };
 import johtoAreas from "./data/johto-areas.json" with { type: "json" };
@@ -159,8 +160,8 @@ export function tablesFor(id, method, time, player) {
   );
 }
 // `minLevel` (a Repel): only Pokémon at least that level, as in Gen 3.
-export function encounterFor(id, randomInt, { method, target, minLevel = 0, time, player } = {}) {
-  const tables = tablesFor(id, method, time, player)
+export function encounterFor(id, randomInt, { method, target, minLevel = 0, time, player, field } = {}) {
+  let tables = tablesFor(id, method, time, player)
     .map((t) => ({
       ...t,
       slots: (target ? t.slots.filter((s) => s.species === target) : t.slots)
@@ -169,11 +170,12 @@ export function encounterFor(id, randomInt, { method, target, minLevel = 0, time
     }))
     .filter((t) => t.slots.length);
   if (!tables.length) {
-    if (target) return encounterFor(id, randomInt, { method, minLevel, time, player });
+    if (target) return encounterFor(id, randomInt, { method, minLevel, time, player, field });
     if (minLevel) throw Error("Your Repel is keeping every wild Pokémon here away.");
     throw Error("No Pokémon can be found here.");
   }
-  const table = tables[randomInt(tables.length)],
+  // A lead with an outside-battle ability (Static, Keen Eye, Pressure...) can steer which Pokémon turn up.
+  const table = (tables = filterSlots(tables, field, randomInt))[randomInt(tables.length)],
     sum = table.slots.reduce((n, s) => n + s.weight, 0);
   let draw = randomInt(sum);
   for (const slot of table.slots) {

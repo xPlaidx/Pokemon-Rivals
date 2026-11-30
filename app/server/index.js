@@ -137,6 +137,7 @@ import {
   applyChainIVs,
 } from "../shared/trainer-actions.js";
 import { giveWildHeld } from "../shared/wild-held.js";
+import { fieldContext, applyFieldTraits, heldBoost } from "../shared/field-abilities.js";
 import { valuesFor } from "../shared/pokemon-details.js";
 import { snapshot, advanceAI, banWildMoves, useBasePP, choiceLocked } from "../shared/battle.js";
 import express from "express";
@@ -1502,6 +1503,7 @@ app.post("/api/expedition", (req, res) => {
     return fail(res, 400, error.message);
   }
   let found;
+  const field = fieldContext(p);
   try {
     found = encounterFor(req.body.region, randomInt, {
       player: p,
@@ -1509,6 +1511,7 @@ app.post("/api/expedition", (req, res) => {
       target: p.huntTarget,
       minLevel: repelMinLevel(p),
       time: timeOfDayFor(p),
+      field,
     });
   } catch (error) {
     return fail(res, 400, error.message);
@@ -1521,7 +1524,8 @@ app.post("/api/expedition", (req, res) => {
   );
   applyChainIVs(p, p.encounter, randomInt);
   setPlaceForm(p.encounter, found.map);
-  giveWildHeld(p.encounter, randomInt, p.currentRegion);
+  applyFieldTraits(p.encounter, field, randomInt);
+  giveWildHeld(p.encounter, randomInt, p.currentRegion, heldBoost(field));
   p.encounter.area = req.body.region;
   p.encounter.method = found.method;
   p.encounter.expeditionBonusPending = true;
