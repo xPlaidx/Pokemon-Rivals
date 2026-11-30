@@ -133,6 +133,11 @@ export const availableTables = (area, p) => (area?.tables || []).filter((t) =>
   (!t.requiresChampion || p?.simulated || regionChampion(p, area.region || "kanto")) &&
   (!t.requiredBadges?.length || p?.simulated || t.requiredBadges.every((id) => p?.badges?.includes(id)))
 );
+// Species this area offers only through post-game tables the player has not opened yet (never ones also found now).
+export function lockedSpeciesAt(area, p) {
+  const open = new Set(speciesAt(area, p));
+  return [...new Set((area?.tables || []).flatMap((t) => t.slots.map((s) => s.species)))].filter((s) => !open.has(s));
+}
 // Discovery, search and draws share the same postgame table restrictions.
 export const speciesAt = (area, p) => [...new Set(availableTables(area, p).flatMap(t => t.slots.map(s => s.species)))];
 export function tablesFor(id, method, time, player) {

@@ -39,3 +39,12 @@ test("every pool that feeds from tables honours the post-game gate", () => {
   assert.ok(gatedOnly.some((s) => speciesAt(areaFor(id), open).includes(s)));
   assert.ok(gatedOnly.some((s) => rarityShare(id, "land", s, open) > 0));
 });
+
+test("locked post-game species are listed for the UI until Champion", async () => {
+  const { lockedSpeciesAt } = await import("../shared/expeditions.js");
+  const safari = areaFor("hoenn-safari-zone"), p = player();
+  const locked = lockedSpeciesAt(safari, p);
+  assert.ok(locked.length);
+  assert.ok(locked.every((s) => !speciesAt(safari, p).includes(s)));
+  assert.deepEqual(lockedSpeciesAt(safari, player({ regionChampions: ["hoenn"] })), []);
+});
