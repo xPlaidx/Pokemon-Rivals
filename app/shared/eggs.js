@@ -963,7 +963,7 @@ export function idleEggRoll(p, region, encounters, seed, now = Date.now()) {
   if (rand() >= chance) return null;
   const here = [
     ...new Set(
-      tablesFor(region).flatMap((t) =>
+      tablesFor(region, undefined, undefined, p).flatMap((t) =>
         t.slots.map((s) => rewardBase(p, s.species)),
       ),
     ),

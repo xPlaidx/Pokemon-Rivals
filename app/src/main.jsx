@@ -2073,7 +2073,7 @@ function App() {
   function chainEndsHere(areaId, method) {
     const target = String(p?.huntTarget || "").toLowerCase();
     if (!target) return false;
-    return !tablesFor(areaId, method).some((t) => t.slots.some((sl) => String(sl.species).toLowerCase() === target));
+    return !tablesFor(areaId, method, undefined, p).some((t) => t.slots.some((sl) => String(sl.species).toLowerCase() === target));
   }
   async function explore(areaId, method, opts) {
     if (!opts?.confirmed && chainEndsHere(areaId, method)) {

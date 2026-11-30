@@ -16,25 +16,25 @@ export const NO_BONUS = Object.freeze({ xp: 1, catch: 1, find: 0, rare: 0, favor
 const typesOf = (species) => speciesData(species)?.types || [];
 
 // The two types that make up most of the area's wild Pokémon.
-export function favoredTypes(region, method) {
+export function favoredTypes(region, method, player) {
   const weight = new Map();
-  for (const t of tablesFor(region, method))
+  for (const t of tablesFor(region, method, undefined, player))
     for (const s of t.slots) for (const type of typesOf(s.species)) weight.set(type, (weight.get(type) || 0) + s.weight);
   return [...weight].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([type]) => type);
 }
 // How common a species is in the area (a share between 0 and 1); lower means rarer.
-export function rarityShare(region, method, species) {
+export function rarityShare(region, method, species, player) {
   let mine = 0,
     total = 0;
-  for (const t of tablesFor(region, method))
+  for (const t of tablesFor(region, method, undefined, player))
     for (const s of t.slots) {
       total += s.weight;
       if (s.species === species) mine += s.weight;
     }
   return total ? mine / total : 1;
 }
-export function idleBonus(team, region, method) {
-  const favored = favoredTypes(region, method),
+export function idleBonus(team, region, method, player) {
+  const favored = favoredTypes(region, method, player),
     mons = team.map((c) => typesOf(c.species));
   const match = Math.min(MATCH.cap, mons.filter((ts) => ts.some((t) => favored.includes(t))).length);
   const perks = PERKS.map((pk) => {
