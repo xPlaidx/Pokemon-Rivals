@@ -102,19 +102,10 @@ test("guest saves keep every form through load, wild battle, capture, party and 
   assert.equal(battle.self.form, undefined);
   const saved = JSON.parse(s.getItem(GUEST_KEY));
   assert.equal(saved.player.encounter.form, 11);
-  // Capture (retry the throw until it holds).
-  saved.player.balls = 999;
+  // Capture with a Master Ball, which cannot miss: ordinary throws could lose the battle before one held.
+  saved.player.master = 1;
   s.setItem(GUEST_KEY, JSON.stringify(saved));
-  let caught;
-  for (let i = 0; i < 200 && !caught; i++) {
-    try {
-      const r = client.api("catch", { ball: "basic" });
-      if (r.caught) caught = r;
-      else if (r.battle?.ended) break;
-    } catch {
-      break;
-    }
-  }
+  const caught = client.api("catch", { ball: "master" }).caught;
   assert.ok(caught, "the wild Unown is caught");
   const after = client.api("me");
   const owned = after.party.find((c) => c.id === "wild-unown");
