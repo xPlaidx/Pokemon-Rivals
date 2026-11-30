@@ -639,7 +639,7 @@ export function settleIdle(
   // auto-resolves from the team's remaining strength; there is no replay.
   if (hasEncounterTable && summary.reason === "Time completed") {
     const trainerRand = randomSource((s.seed ^ 0x7a31c4d5) >>> 0),
-      trainer = pickIdleTrainer(s.region, count, trainerRand),
+      trainer = pickIdleTrainer(s.region, count, trainerRand, draft),
       fighters = team.filter((c) => conditions[c.id].hp > 0);
     if (trainer && fighters.length) {
       const foes = trainer.party.map((m, i) => ({

@@ -6517,7 +6517,8 @@
       },
       "heldItem": "nugget"
      }
-    ]
+    ],
+    "minBadges": 7
    },
    {
     "id": "hoenn-naomi",
@@ -6557,7 +6558,8 @@
       },
       "heldItem": "nugget"
      }
-    ]
+    ],
+    "minBadges": 7
    },
    {
     "id": "hoenn-thomas",
@@ -6594,7 +6596,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 7
    },
    {
     "id": "hoenn-micah",
@@ -6656,7 +6659,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 7
    },
    {
     "id": "hoenn-phillip",
@@ -6718,7 +6722,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 7
    },
    {
     "id": "hoenn-leonard",
@@ -6805,7 +6810,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 7
    },
    {
     "id": "hoenn-colton",
@@ -7009,7 +7015,8 @@
       ],
       "heldItem": "oranberry"
      }
-    ]
+    ],
+    "minBadges": 6
    }
   ],
   "hoenn-route-110": [
@@ -7533,7 +7540,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 2
    },
    {
     "id": "hoenn-jacob",
@@ -7657,7 +7665,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "hoenn-paula",
@@ -7694,7 +7703,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "hoenn-anthony",
@@ -8748,7 +8758,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 6
    },
    {
     "id": "hoenn-everett",
@@ -8785,7 +8796,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 6
    },
    {
     "id": "hoenn-mariela",
@@ -8822,7 +8834,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 6
    },
    {
     "id": "hoenn-robin",
@@ -9058,7 +9071,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 2
    },
    {
     "id": "hoenn-dale",
@@ -9232,7 +9246,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "hoenn-alan",
@@ -9319,7 +9334,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 2
    },
    {
     "id": "hoenn-sophia",
@@ -9383,7 +9399,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 6
    },
    {
     "id": "hoenn-alexis",
@@ -9445,7 +9462,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 6
    },
    {
     "id": "hoenn-alvaro",
@@ -9507,7 +9525,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 6
    },
    {
     "id": "hoenn-joshua",
@@ -9569,7 +9588,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 6
    },
    {
     "id": "hoenn-patricia",
@@ -9631,7 +9651,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 6
    },
    {
     "id": "hoenn-keira",
@@ -9695,7 +9716,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 7
    },
    {
     "id": "hoenn-leroy",
@@ -9759,7 +9781,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 7
    },
    {
     "id": "hoenn-benny",
@@ -9846,7 +9869,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 6
    },
    {
     "id": "hoenn-vincent",
@@ -9935,7 +9959,8 @@
        "spe": 0
       }
      }
-    ]
+    ],
+    "minBadges": 7
    }
   ],
   "hoenn-route-103": [

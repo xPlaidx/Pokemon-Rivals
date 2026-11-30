@@ -28,6 +28,12 @@ test("every hand-picked trainer moveset is made of moves that Pokémon can learn
 });
 
 test("other trainers keep the moves they learn by level", () => {
-  const def = trainerDef("pewter-gym");
+  const def = trainerDef("youngster-joey");
+  assert.ok(def, "a route trainer");
   assert.ok(partyFor(player, def, false).every((m) => !m.moveIds));
+});
+
+test("Kanto's leaders, Elite Four and rival carry FRLG's own movesets", () => {
+  assert.deepEqual(trainerDef("pewter-gym").party[0].moveIds, ["tackle", "defensecurl"]);
+  assert.deepEqual(trainerDef("elite-lorelei").party[0].moveIds, ["icebeam", "surf", "hail", "safeguard"]);
 });

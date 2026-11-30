@@ -552,8 +552,10 @@ export const IDLE_TRAINER_MAX = 0.12;
 export const idleTrainerChance = (encounters) =>
   IDLE_TRAINER_BASE +
   (IDLE_TRAINER_MAX - IDLE_TRAINER_BASE) * Math.min(1, encounters / 24);
-export function pickIdleTrainer(areaId, encounters, rand) {
-  const list = trainersAt(areaId);
+// `p` (when given) keeps trainers the player is not ready for out of idle expeditions: ones that wait for more badges
+// than the player holds, or for the Champion.
+export function pickIdleTrainer(areaId, encounters, rand, p) {
+  const list = trainersAt(areaId).filter((t) => !p || (badgeCountIn(p, regionOf(t)) >= (t.minBadges || 0) && (!t.requiresChampion || leagueDone(p, regionOf(t)))));
   if (!list.length || rand(10000) >= idleTrainerChance(encounters) * 10000)
     return null;
   return list[rand(list.length)];

@@ -23,9 +23,15 @@ test("every Johto trainer has a legal party of known species", () => {
     for (const m of t.party) {
       assert.ok(catalog.pokemon[m.species.toLowerCase().replace(/[^a-z0-9]/g, "")], `${t.name}: ${m.species} is a known species`);
       assert.ok(Number.isInteger(m.level) && m.level >= 2 && m.level <= 100, `${t.name}: level ${m.level}`);
-      assert.equal(m.moves, undefined, "HGSS movesets are dropped: Gen 3 learnsets decide the moves");
+      // Trainers that HGSS gives a hand-picked moveset keep it (moveIds); the rest use level-up moves.
+      if (m.moveIds) assert.ok(m.moveIds.length >= 1 && m.moveIds.length <= 4 && m.moveIds.every((id) => catalog.moves[id]), `${t.name}: ${m.species} moves`);
     }
   }
+});
+test("HGSS gives Falkner and Lance their own movesets", () => {
+  const gyms = trainers.gyms, falkner = gyms.find((g) => g.name === "Falkner");
+  assert.deepEqual(falkner.party[0].moveIds, ["tackle", "sandattack"]);
+  assert.ok(trainers.league.at(-1).party.every((m) => m.moveIds?.length >= 1));
 });
 test("every Johto Pokémon gets a Gen 3 moveset from its learnset at its level", () => {
   for (const t of everyone())
@@ -99,4 +105,14 @@ test("every Johto place and badge has its art", async () => {
   for (const a of johto.areas) assert.ok(existsSync(new URL(`../public/emerald/scenes/${a.id}.png`, import.meta.url)), `${a.id} has a scene`);
   for (const b of progress.johto.badges)
     for (const suffix of ["", "-locked"]) assert.ok(existsSync(new URL(`../public/emerald/badges/${b.id}${suffix}.png`, import.meta.url)), `${b.id}${suffix} badge`);
+});
+
+test("Johto's level cap never falls: Pryce's ace (34) is below Jasmine's (35)", async () => {
+  const { levelCapIn } = await import("../shared/region-progress.js");
+  const got = (n) => levelCapIn({ badges: progress.johto.badges.slice(0, n).map((b) => b.id) }, "johto");
+  assert.equal(got(5), 35, "next is Jasmine");
+  assert.equal(got(6), 35, "next is Pryce: keeps Jasmine's cap");
+  assert.equal(got(7), 41);
+  const caps = [0, 1, 2, 3, 4, 5, 6, 7].map(got);
+  caps.forEach((c, i) => i && assert.ok(c >= caps[i - 1], `cap ${i}`));
 });
