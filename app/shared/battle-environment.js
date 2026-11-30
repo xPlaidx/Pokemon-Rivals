@@ -9,7 +9,7 @@ export const BATTLE_BIOME_LABELS = {
   rock: "Rocky terrain",
   "tall-grass": "Tall grass",
 };
-// Johto's places pick one of Heart & Soul's six backdrops (public/emerald/battle/johto/<biome>-<phase>.png).
+// Johto's places pick one of Emerald's own battle backdrops, the same HUD and frame as Kanto and Hoenn.
 const JOHTO_ROCK = /mt-silver|route-4[567]|cliff-edge/;
 function johtoBiome(area, method) {
   const id = area.id.replace(/^johto-/, "");
@@ -49,7 +49,6 @@ export function battleEnvironment(encounter, p) {
   return {
     background: johto || biome,
     ...(sinnoh ? { theme: "sinnoh", backdrop: `sinnoh/${sinnoh}-${phase()}` } : {}),
-    ...(johto ? { theme: "johto", backdrop: `johto/${johto}-${battlePhase(localHour(Date.now(), p?.tzOffset))}` } : {}),
     location: area?.name || "Wild encounter",
     method,
     methodName: METHOD_NAMES[method] || "Land / interior",
