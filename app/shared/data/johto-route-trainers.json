@@ -554,15 +554,33 @@
     "party": [
      {
       "species": "Charmander",
-      "level": 26
+      "level": 26,
+      "moveIds": [
+       "firefang",
+       "smokescreen",
+       "dragonrage",
+       "scaryface"
+      ]
      },
      {
       "species": "Squirtle",
-      "level": 26
+      "level": 26,
+      "moveIds": [
+       "withdraw",
+       "watergun",
+       "bite",
+       "curse"
+      ]
      },
      {
       "species": "Bulbasaur",
-      "level": 26
+      "level": 26,
+      "moveIds": [
+       "leechseed",
+       "poisonpowder",
+       "sleeppowder",
+       "razorleaf"
+      ]
      }
     ]
    },
@@ -730,11 +748,23 @@
     "party": [
      {
       "species": "Mankey",
-      "level": 10
+      "level": 10,
+      "moveIds": [
+       "focusenergy",
+       "scratch",
+       "lowkick",
+       "leer"
+      ]
      },
      {
       "species": "Diglett",
-      "level": 12
+      "level": 12,
+      "moveIds": [
+       "astonish",
+       "growl",
+       "scratch",
+       "sandattack"
+      ]
      }
     ]
    },
@@ -870,7 +900,12 @@
     "party": [
      {
       "species": "Lickitung",
-      "level": 12
+      "level": 12,
+      "moveIds": [
+       "lick",
+       "supersonic",
+       "cut"
+      ]
      }
     ]
    },
@@ -922,7 +957,8 @@
       "species": "Arbok",
       "level": 26
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "johto-team-rocket-grunt-8",
@@ -936,7 +972,8 @@
       "species": "Weezing",
       "level": 26
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "johto-team-rocket-grunt-12",
@@ -950,7 +987,8 @@
       "species": "Rattata",
       "level": 27
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "johto-scientist-gs-trenton",
@@ -962,9 +1000,16 @@
     "party": [
      {
       "species": "Porygon",
-      "level": 30
+      "level": 30,
+      "moveIds": [
+       "conversion",
+       "conversion2",
+       "recover",
+       "chargebeam"
+      ]
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "johto-super-nerd-teru",
@@ -1008,7 +1053,8 @@
       "species": "Golbat",
       "level": 24
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "johto-team-rocket-grunt-23",
@@ -1026,7 +1072,8 @@
       "species": "Muk",
       "level": 24
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "johto-team-rocket-grunt-3",
@@ -1044,7 +1091,8 @@
       "species": "Raticate",
       "level": 24
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "johto-team-rocket-grunt-14",
@@ -1062,7 +1110,8 @@
       "species": "Weezing",
       "level": 23
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "johto-burglar-orson",
@@ -1074,13 +1123,26 @@
     "party": [
      {
       "species": "Growlithe",
-      "level": 26
+      "level": 26,
+      "moveIds": [
+       "roar",
+       "flamewheel",
+       "leer",
+       "bite"
+      ]
      },
      {
       "species": "Koffing",
-      "level": 24
+      "level": 24,
+      "moveIds": [
+       "tackle",
+       "smog",
+       "sludge",
+       "smokescreen"
+      ]
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "johto-team-rocket-f-grunt-3",
@@ -1098,7 +1160,8 @@
       "species": "Gloom",
       "level": 25
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "johto-team-rocket-grunt-22",
@@ -1116,7 +1179,8 @@
       "species": "Koffing",
       "level": 25
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "johto-team-rocket-grunt-9",
@@ -1134,7 +1198,8 @@
       "species": "Koffing",
       "level": 26
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "johto-team-rocket-grunt-6",
@@ -1152,7 +1217,8 @@
       "species": "Zubat",
       "level": 26
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "johto-executive-proton-proton-2",
@@ -1164,13 +1230,26 @@
     "party": [
      {
       "species": "Golbat",
-      "level": 28
+      "level": 28,
+      "moveIds": [
+       "leechlife",
+       "bite",
+       "confuseray",
+       "wingattack"
+      ]
      },
      {
       "species": "Weezing",
-      "level": 33
+      "level": 33,
+      "moveIds": [
+       "doublehit",
+       "sludge",
+       "smokescreen",
+       "smog"
+      ]
      }
-    ]
+    ],
+    "minBadges": 5
    },
    {
     "id": "johto-team-rocket-grunt-10",
@@ -1192,7 +1271,8 @@
       "species": "Grimer",
       "level": 22
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "johto-burglar-duncan",
@@ -1214,7 +1294,8 @@
       "species": "Koffing",
       "level": 23
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "johto-team-rocket-grunt-11",
@@ -1236,7 +1317,8 @@
       "species": "Rattata",
       "level": 25
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "johto-team-rocket-grunt-4",
@@ -1258,7 +1340,8 @@
       "species": "Muk",
       "level": 25
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "johto-scientist-gs-garett",
@@ -1280,7 +1363,8 @@
       "species": "Magnemite",
       "level": 27
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "johto-team-rocket-f-grunt-4",
@@ -1306,7 +1390,8 @@
       "species": "Gloom",
       "level": 24
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "johto-team-rocket-grunt-7",
@@ -1332,7 +1417,8 @@
       "species": "Rattata",
       "level": 23
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "johto-executive-ariana-ariana",
@@ -1344,17 +1430,36 @@
     "party": [
      {
       "species": "Arbok",
-      "level": 32
+      "level": 32,
+      "moveIds": [
+       "wrap",
+       "poisonsting",
+       "crunch",
+       "glare"
+      ]
      },
      {
       "species": "Vileplume",
-      "level": 32
+      "level": 32,
+      "moveIds": [
+       "megadrain",
+       "sweetscent",
+       "sleeppowder",
+       "acid"
+      ]
      },
      {
       "species": "Murkrow",
-      "level": 32
+      "level": 32,
+      "moveIds": [
+       "wingattack",
+       "pursuit",
+       "astonish",
+       "nightshade"
+      ]
      }
-    ]
+    ],
+    "minBadges": 5
    },
    {
     "id": "johto-executive-archer-archer",
@@ -1366,17 +1471,36 @@
     "party": [
      {
       "species": "Houndour",
-      "level": 35
+      "level": 35,
+      "moveIds": [
+       "firefang",
+       "roar",
+       "bite",
+       "feintattack"
+      ]
      },
      {
       "species": "Koffing",
-      "level": 35
+      "level": 35,
+      "moveIds": [
+       "tackle",
+       "sludge",
+       "smokescreen",
+       "haze"
+      ]
      },
      {
       "species": "Houndoom",
-      "level": 38
+      "level": 38,
+      "moveIds": [
+       "firefang",
+       "smog",
+       "bite",
+       "feintattack"
+      ]
      }
-    ]
+    ],
+    "minBadges": 7
    },
    {
     "id": "johto-team-rocket-grunt-5",
@@ -1406,7 +1530,8 @@
       "species": "Rattata",
       "level": 23
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "johto-executive-petrel-petrel",
@@ -1418,29 +1543,66 @@
     "party": [
      {
       "species": "Koffing",
-      "level": 30
+      "level": 30,
+      "moveIds": [
+       "tackle",
+       "selfdestruct",
+       "sludge",
+       "smokescreen"
+      ]
      },
      {
       "species": "Koffing",
-      "level": 30
+      "level": 30,
+      "moveIds": [
+       "tackle",
+       "selfdestruct",
+       "sludge",
+       "smokescreen"
+      ]
      },
      {
       "species": "Koffing",
-      "level": 30
+      "level": 30,
+      "moveIds": [
+       "tackle",
+       "selfdestruct",
+       "sludge",
+       "smokescreen"
+      ]
      },
      {
       "species": "Weezing",
-      "level": 32
+      "level": 32,
+      "moveIds": [
+       "tackle",
+       "explosion",
+       "sludge",
+       "smokescreen"
+      ]
      },
      {
       "species": "Koffing",
-      "level": 30
+      "level": 30,
+      "moveIds": [
+       "tackle",
+       "selfdestruct",
+       "sludge",
+       "smokescreen"
+      ]
      },
      {
       "species": "Koffing",
-      "level": 30
+      "level": 30,
+      "moveIds": [
+       "tackle",
+       "smog",
+       "sludge",
+       "smokescreen"
+      ]
      }
-    ]
+    ],
+    "minBadges": 5
    }
   ],
   "johto-route-35": [
@@ -1482,7 +1644,13 @@
     "party": [
      {
       "species": "Pikachu",
-      "level": 16
+      "level": 16,
+      "moveIds": [
+       "thundershock",
+       "growl",
+       "quickattack",
+       "doubleteam"
+      ]
      }
     ]
    },
@@ -1698,15 +1866,28 @@
     "party": [
      {
       "species": "Abra",
-      "level": 14
+      "level": 14,
+      "moveIds": [
+       "teleport",
+       "flash"
+      ]
      },
      {
       "species": "Abra",
-      "level": 14
+      "level": 14,
+      "moveIds": [
+       "teleport",
+       "flash"
+      ]
      },
      {
       "species": "Kadabra",
-      "level": 16
+      "level": 16,
+      "moveIds": [
+       "teleport",
+       "kinesis",
+       "confusion"
+      ]
      }
     ]
    }
@@ -1722,7 +1903,12 @@
     "party": [
      {
       "species": "Drowzee",
-      "level": 17
+      "level": 17,
+      "moveIds": [
+       "hypnosis",
+       "disable",
+       "dreameater"
+      ]
      }
     ]
    },
@@ -1736,11 +1922,23 @@
     "party": [
      {
       "species": "Clefable",
-      "level": 16
+      "level": 16,
+      "moveIds": [
+       "growl",
+       "encore",
+       "doubleslap",
+       "metronome"
+      ]
      },
      {
       "species": "Wigglytuff",
-      "level": 16
+      "level": 16,
+      "moveIds": [
+       "sing",
+       "defensecurl",
+       "pound",
+       "disable"
+      ]
      }
     ]
    },
@@ -1754,11 +1952,23 @@
     "party": [
      {
       "species": "Wigglytuff",
-      "level": 16
+      "level": 16,
+      "moveIds": [
+       "sing",
+       "defensecurl",
+       "pound",
+       "disable"
+      ]
      },
      {
       "species": "Clefable",
-      "level": 16
+      "level": 16,
+      "moveIds": [
+       "growl",
+       "encore",
+       "doubleslap",
+       "metronome"
+      ]
      }
     ]
    },
@@ -1807,7 +2017,13 @@
     "party": [
      {
       "species": "Vaporeon",
-      "level": 38
+      "level": 38,
+      "moveIds": [
+       "lastresort",
+       "surf",
+       "quickattack",
+       "aurorabeam"
+      ]
      }
     ]
    },
@@ -1821,7 +2037,13 @@
     "party": [
      {
       "species": "Flareon",
-      "level": 38
+      "level": 38,
+      "moveIds": [
+       "lastresort",
+       "fireblast",
+       "quickattack",
+       "willowisp"
+      ]
      }
     ]
    },
@@ -1835,7 +2057,13 @@
     "party": [
      {
       "species": "Espeon",
-      "level": 38
+      "level": 38,
+      "moveIds": [
+       "lastresort",
+       "psychic",
+       "psychup",
+       "swift"
+      ]
      }
     ]
    },
@@ -1849,7 +2077,13 @@
     "party": [
      {
       "species": "Jolteon",
-      "level": 38
+      "level": 38,
+      "moveIds": [
+       "lastresort",
+       "thunderbolt",
+       "doubleteam",
+       "thunderwave"
+      ]
      }
     ]
    },
@@ -1863,7 +2097,13 @@
     "party": [
      {
       "species": "Umbreon",
-      "level": 38
+      "level": 38,
+      "moveIds": [
+       "lastresort",
+       "darkpulse",
+       "confuseray",
+       "shadowball"
+      ]
      }
     ]
    }
@@ -1917,7 +2157,13 @@
     "party": [
      {
       "species": "Wooper",
-      "level": 20
+      "level": 20,
+      "moveIds": [
+       "watergun",
+       "mudbomb",
+       "slam",
+       "mudshot"
+      ]
      }
     ]
    },
@@ -1945,11 +2191,23 @@
     "party": [
      {
       "species": "Hoppip",
-      "level": 18
+      "level": 18,
+      "moveIds": [
+       "megadrain",
+       "tailwhip",
+       "tackle",
+       "poisonpowder"
+      ]
      },
      {
       "species": "Skiploom",
-      "level": 18
+      "level": 18,
+      "moveIds": [
+       "megadrain",
+       "tailwhip",
+       "tackle",
+       "stunspore"
+      ]
      }
     ]
    },
@@ -1963,11 +2221,23 @@
     "party": [
      {
       "species": "Flaaffy",
-      "level": 19
+      "level": 19,
+      "moveIds": [
+       "tackle",
+       "growl",
+       "thundershock",
+       "thunderwave"
+      ]
      },
      {
       "species": "Psyduck",
-      "level": 19
+      "level": 19,
+      "moveIds": [
+       "watergun",
+       "tailwhip",
+       "disable",
+       "confusion"
+      ]
      }
     ]
    },
@@ -2005,7 +2275,13 @@
     "party": [
      {
       "species": "Pikachu",
-      "level": 17
+      "level": 17,
+      "moveIds": [
+       "doubleteam",
+       "quickattack",
+       "tailwhip",
+       "thundershock"
+      ]
      }
     ]
    },
@@ -2019,7 +2295,13 @@
     "party": [
      {
       "species": "Pikachu",
-      "level": 18
+      "level": 18,
+      "moveIds": [
+       "doubleteam",
+       "quickattack",
+       "tailwhip",
+       "thundershock"
+      ]
      }
     ]
    },
@@ -2033,11 +2315,22 @@
     "party": [
      {
       "species": "Slowpoke",
-      "level": 17
+      "level": 17,
+      "moveIds": [
+       "tackle",
+       "growl",
+       "watergun"
+      ]
      },
      {
       "species": "Slowpoke",
-      "level": 20
+      "level": 20,
+      "moveIds": [
+       "curse",
+       "headbutt",
+       "watergun",
+       "confusion"
+      ]
      }
     ]
    },
@@ -2167,11 +2460,23 @@
     "party": [
      {
       "species": "Krabby",
-      "level": 18
+      "level": 18,
+      "moveIds": [
+       "bubblebeam",
+       "leer",
+       "visegrip",
+       "harden"
+      ]
      },
      {
       "species": "Krabby",
-      "level": 20
+      "level": 20,
+      "moveIds": [
+       "bubblebeam",
+       "mudshot",
+       "visegrip",
+       "harden"
+      ]
      }
     ]
    },
@@ -2185,7 +2490,12 @@
     "party": [
      {
       "species": "Delibird",
-      "level": 40
+      "level": 40,
+      "moveIds": [
+       "present",
+       "aerialace",
+       "avalanche"
+      ]
      }
     ]
    },
@@ -2554,15 +2864,33 @@
     "party": [
      {
       "species": "Mr. Mime",
-      "level": 37
+      "level": 37,
+      "moveIds": [
+       "substitute",
+       "psychic",
+       "encore",
+       "doubleslap"
+      ]
      },
      {
       "species": "Magmar",
-      "level": 37
+      "level": 37,
+      "moveIds": [
+       "lavaplume",
+       "firepunch",
+       "confuseray",
+       "feintattack"
+      ]
      },
      {
       "species": "Machoke",
-      "level": 37
+      "level": 37,
+      "moveIds": [
+       "focusenergy",
+       "karatechop",
+       "seismictoss",
+       "revenge"
+      ]
      }
     ]
    },
@@ -2642,15 +2970,33 @@
     "party": [
      {
       "species": "Electrode",
-      "level": 43
+      "level": 43,
+      "moveIds": [
+       "thunder",
+       "selfdestruct",
+       "swift",
+       "raindance"
+      ]
      },
      {
       "species": "Starmie",
-      "level": 43
+      "level": 43,
+      "moveIds": [
+       "recover",
+       "brine",
+       "thunder",
+       "psychic"
+      ]
      },
      {
       "species": "Ninetales",
-      "level": 43
+      "level": 43,
+      "moveIds": [
+       "nastyplot",
+       "fireblast",
+       "confuseray",
+       "willowisp"
+      ]
      }
     ]
    },
@@ -2664,15 +3010,33 @@
     "party": [
      {
       "species": "Jolteon",
-      "level": 43
+      "level": 43,
+      "moveIds": [
+       "doublekick",
+       "thunderbolt",
+       "quickattack",
+       "sandattack"
+      ]
      },
      {
       "species": "Tangela",
-      "level": 43
+      "level": 43,
+      "moveIds": [
+       "ancientpower",
+       "stunspore",
+       "gigadrain",
+       "ingrain"
+      ]
      },
      {
       "species": "Tauros",
-      "level": 43
+      "level": 43,
+      "moveIds": [
+       "takedown",
+       "zenheadbutt",
+       "payback",
+       "scaryface"
+      ]
      }
     ]
    },
@@ -2846,15 +3210,33 @@
     "party": [
      {
       "species": "Shellder",
-      "level": 18
+      "level": 18,
+      "moveIds": [
+       "supersonic",
+       "iciclespear",
+       "withdraw",
+       "tackle"
+      ]
      },
      {
       "species": "Wartortle",
-      "level": 20
+      "level": 20,
+      "moveIds": [
+       "rapidspin",
+       "bite",
+       "watergun",
+       "tailwhip"
+      ]
      },
      {
       "species": "Shellder",
-      "level": 18
+      "level": 18,
+      "moveIds": [
+       "supersonic",
+       "iciclespear",
+       "withdraw",
+       "tackle"
+      ]
      }
     ]
    }
@@ -2948,11 +3330,23 @@
     "party": [
      {
       "species": "Psyduck",
-      "level": 20
+      "level": 20,
+      "moveIds": [
+       "scratch",
+       "watergun",
+       "disable",
+       "confusion"
+      ]
      },
      {
       "species": "Goldeen",
-      "level": 22
+      "level": 22,
+      "moveIds": [
+       "flail",
+       "waterpulse",
+       "supersonic",
+       "hornattack"
+      ]
      }
     ]
    },
@@ -2966,11 +3360,23 @@
     "party": [
      {
       "species": "Horsea",
-      "level": 21
+      "level": 21,
+      "moveIds": [
+       "bubble",
+       "smokescreen",
+       "leer",
+       "bubblebeam"
+      ]
      },
      {
       "species": "Horsea",
-      "level": 21
+      "level": 21,
+      "moveIds": [
+       "focusenergy",
+       "smokescreen",
+       "leer",
+       "bubblebeam"
+      ]
      }
     ]
    },
@@ -2984,15 +3390,33 @@
     "party": [
      {
       "species": "Goldeen",
-      "level": 18
+      "level": 18,
+      "moveIds": [
+       "waterpulse",
+       "hornattack",
+       "supersonic",
+       "peck"
+      ]
      },
      {
       "species": "Goldeen",
-      "level": 20
+      "level": 20,
+      "moveIds": [
+       "waterpulse",
+       "hornattack",
+       "supersonic",
+       "peck"
+      ]
      },
      {
       "species": "Seaking",
-      "level": 20
+      "level": 20,
+      "moveIds": [
+       "waterpulse",
+       "hornattack",
+       "supersonic",
+       "peck"
+      ]
      }
     ]
    },
@@ -3064,15 +3488,33 @@
     "party": [
      {
       "species": "Drowzee",
-      "level": 25
+      "level": 25,
+      "moveIds": [
+       "dreameater",
+       "hypnosis",
+       "disable",
+       "confusion"
+      ]
      },
      {
       "species": "Haunter",
-      "level": 25
+      "level": 25,
+      "moveIds": [
+       "lick",
+       "hypnosis",
+       "meanlook",
+       "curse"
+      ]
      },
      {
       "species": "Electrode",
-      "level": 27
+      "level": 27,
+      "moveIds": [
+       "screech",
+       "sonicboom",
+       "thunder",
+       "rollout"
+      ]
      }
     ]
    }
@@ -3144,7 +3586,13 @@
     "party": [
      {
       "species": "Slowpoke",
-      "level": 19
+      "level": 19,
+      "moveIds": [
+       "curse",
+       "watergun",
+       "growl",
+       "strength"
+      ]
      }
     ]
    },
@@ -3176,7 +3624,13 @@
     "party": [
      {
       "species": "Seadra",
-      "level": 39
+      "level": 39,
+      "moveIds": [
+       "smokescreen",
+       "twister",
+       "surf",
+       "waterfall"
+      ]
      }
     ]
    },
@@ -3252,11 +3706,23 @@
     "party": [
      {
       "species": "Ekans",
-      "level": 18
+      "level": 18,
+      "moveIds": [
+       "wrap",
+       "leer",
+       "poisonsting",
+       "bite"
+      ]
      },
      {
       "species": "Gloom",
-      "level": 18
+      "level": 18,
+      "moveIds": [
+       "absorb",
+       "sweetscent",
+       "stunspore",
+       "sleeppowder"
+      ]
      }
     ]
    },
@@ -3306,11 +3772,23 @@
     "party": [
      {
       "species": "Drowzee",
-      "level": 18
+      "level": 18,
+      "moveIds": [
+       "hypnosis",
+       "disable",
+       "confusion",
+       "headbutt"
+      ]
      },
      {
       "species": "Grimer",
-      "level": 20
+      "level": 20,
+      "moveIds": [
+       "sludge",
+       "disable",
+       "mudslap",
+       "minimize"
+      ]
      }
     ]
    },
@@ -3456,15 +3934,33 @@
     "party": [
      {
       "species": "Arbok",
-      "level": 25
+      "level": 25,
+      "moveIds": [
+       "wrap",
+       "poisonsting",
+       "crunch",
+       "glare"
+      ]
      },
      {
       "species": "Gloom",
-      "level": 25
+      "level": 25,
+      "moveIds": [
+       "megadrain",
+       "sweetscent",
+       "sleeppowder",
+       "acid"
+      ]
      },
      {
       "species": "Murkrow",
-      "level": 27
+      "level": 27,
+      "moveIds": [
+       "wingattack",
+       "pursuit",
+       "astonish",
+       "nightshade"
+      ]
      }
     ]
    }
@@ -3494,11 +3990,23 @@
     "party": [
      {
       "species": "Mareep",
-      "level": 25
+      "level": 25,
+      "moveIds": [
+       "thundershock",
+       "cottonspore",
+       "thunderwave",
+       "charge"
+      ]
      },
      {
       "species": "Ninetales",
-      "level": 25
+      "level": 25,
+      "moveIds": [
+       "flamethrower",
+       "quickattack",
+       "confuseray",
+       "nastyplot"
+      ]
      }
     ]
    },
@@ -3590,7 +4098,13 @@
     "party": [
      {
       "species": "Clefairy",
-      "level": 21
+      "level": 21,
+      "moveIds": [
+       "encore",
+       "sing",
+       "doubleslap",
+       "minimize"
+      ]
      }
     ]
    },
@@ -3622,15 +4136,27 @@
     "party": [
      {
       "species": "Magikarp",
-      "level": 10
+      "level": 10,
+      "moveIds": [
+       "splash",
+       "tackle"
+      ]
      },
      {
       "species": "Gyarados",
-      "level": 20
+      "level": 20,
+      "moveIds": [
+       "thrash",
+       "surf"
+      ]
      },
      {
       "species": "Magikarp",
-      "level": 15
+      "level": 15,
+      "moveIds": [
+       "splash",
+       "tackle"
+      ]
      }
     ]
    },
@@ -3700,11 +4226,23 @@
     "party": [
      {
       "species": "Remoraid",
-      "level": 28
+      "level": 28,
+      "moveIds": [
+       "lockon",
+       "psybeam",
+       "aurorabeam",
+       "bubblebeam"
+      ]
      },
      {
       "species": "Remoraid",
-      "level": 28
+      "level": 28,
+      "moveIds": [
+       "lockon",
+       "psybeam",
+       "aurorabeam",
+       "bubblebeam"
+      ]
      }
     ]
    },
@@ -3718,11 +4256,23 @@
     "party": [
      {
       "species": "Natu",
-      "level": 27
+      "level": 27,
+      "moveIds": [
+       "leer",
+       "nightshade",
+       "mefirst",
+       "confuseray"
+      ]
      },
      {
       "species": "Kadabra",
-      "level": 29
+      "level": 29,
+      "moveIds": [
+       "disable",
+       "psybeam",
+       "reflect",
+       "chargebeam"
+      ]
      }
     ]
    },
@@ -3736,11 +4286,23 @@
     "party": [
      {
       "species": "Mareep",
-      "level": 29
+      "level": 29,
+      "moveIds": [
+       "discharge",
+       "cottonspore",
+       "charge",
+       "tackle"
+      ]
      },
      {
       "species": "Bellossom",
-      "level": 29
+      "level": 29,
+      "moveIds": [
+       "megadrain",
+       "stunspore",
+       "acid",
+       "magicalleaf"
+      ]
      }
     ]
    },
@@ -3754,11 +4316,23 @@
     "party": [
      {
       "species": "Charmeleon",
-      "level": 29
+      "level": 29,
+      "moveIds": [
+       "ember",
+       "smokescreen",
+       "firefang",
+       "scaryface"
+      ]
      },
      {
       "species": "Magnemite",
-      "level": 29
+      "level": 29,
+      "moveIds": [
+       "spark",
+       "thunderwave",
+       "supersonic",
+       "metalsound"
+      ]
      }
     ]
    },
@@ -3796,7 +4370,13 @@
     "party": [
      {
       "species": "Dragonair",
-      "level": 37
+      "level": 37,
+      "moveIds": [
+       "thunder",
+       "surf",
+       "dragonrage",
+       "irontail"
+      ]
      }
     ]
    },
@@ -3811,11 +4391,23 @@
     "party": [
      {
       "species": "Dratini",
-      "level": 35
+      "level": 35,
+      "moveIds": [
+       "thunderwave",
+       "twister",
+       "thunderbolt",
+       "headbutt"
+      ]
      },
      {
       "species": "Dratini",
-      "level": 35
+      "level": 35,
+      "moveIds": [
+       "thunderwave",
+       "twister",
+       "surf",
+       "headbutt"
+      ]
      }
     ]
    },
@@ -3829,15 +4421,33 @@
     "party": [
      {
       "species": "Horsea",
-      "level": 33
+      "level": 33,
+      "moveIds": [
+       "smokescreen",
+       "leer",
+       "brine",
+       "twister"
+      ]
      },
      {
       "species": "Horsea",
-      "level": 33
+      "level": 33,
+      "moveIds": [
+       "smokescreen",
+       "leer",
+       "brine",
+       "twister"
+      ]
      },
      {
       "species": "Seadra",
-      "level": 35
+      "level": 35,
+      "moveIds": [
+       "agility",
+       "leer",
+       "waterfall",
+       "twister"
+      ]
      }
     ]
    },
@@ -3923,11 +4533,23 @@
     "party": [
      {
       "species": "Pidgeot",
-      "level": 25
+      "level": 25,
+      "moveIds": [
+       "sandattack",
+       "quickattack",
+       "whirlwind",
+       "wingattack"
+      ]
      },
      {
       "species": "Electabuzz",
-      "level": 27
+      "level": 27,
+      "moveIds": [
+       "thunderpunch",
+       "lightscreen",
+       "swift",
+       "screech"
+      ]
      }
     ]
    },
@@ -3941,11 +4563,23 @@
     "party": [
      {
       "species": "Diglett",
-      "level": 27
+      "level": 27,
+      "moveIds": [
+       "earthpower",
+       "dig",
+       "sandattack",
+       "suckerpunch"
+      ]
      },
      {
       "species": "Dugtrio",
-      "level": 27
+      "level": 27,
+      "moveIds": [
+       "earthpower",
+       "dig",
+       "sandattack",
+       "suckerpunch"
+      ]
      }
     ]
    },
@@ -4105,11 +4739,23 @@
     "party": [
      {
       "species": "Rapidash",
-      "level": 36
+      "level": 36,
+      "moveIds": [
+       "stomp",
+       "firespin",
+       "willowisp",
+       "agility"
+      ]
      },
      {
       "species": "Flaaffy",
-      "level": 31
+      "level": 31,
+      "moveIds": [
+       "discharge",
+       "cottonspore",
+       "thunderwave",
+       "charge"
+      ]
      }
     ]
    },
@@ -4123,11 +4769,23 @@
     "party": [
      {
       "species": "Pikachu",
-      "level": 36
+      "level": 36,
+      "moveIds": [
+       "quickattack",
+       "doubleteam",
+       "thunderbolt",
+       "thunderwave"
+      ]
      },
      {
       "species": "Blastoise",
-      "level": 36
+      "level": 36,
+      "moveIds": [
+       "bite",
+       "aquatail",
+       "surf",
+       "raindance"
+      ]
      }
     ]
    },
@@ -4141,15 +4799,33 @@
     "party": [
      {
       "species": "Qwilfish",
-      "level": 30
+      "level": 30,
+      "moveIds": [
+       "watergun",
+       "revenge",
+       "rollout",
+       "poisonsting"
+      ]
      },
      {
       "species": "Qwilfish",
-      "level": 30
+      "level": 30,
+      "moveIds": [
+       "watergun",
+       "revenge",
+       "stockpile",
+       "spitup"
+      ]
      },
      {
       "species": "Seaking",
-      "level": 34
+      "level": 34,
+      "moveIds": [
+       "furyattack",
+       "aquaring",
+       "flail",
+       "waterpulse"
+      ]
      }
     ]
    },
@@ -4163,15 +4839,33 @@
     "party": [
      {
       "species": "Victreebel",
-      "level": 32
+      "level": 32,
+      "moveIds": [
+       "wrap",
+       "toxic",
+       "acid",
+       "razorleaf"
+      ]
      },
      {
       "species": "Kingler",
-      "level": 32
+      "level": 32,
+      "moveIds": [
+       "bubblebeam",
+       "stomp",
+       "guillotine",
+       "protect"
+      ]
      },
      {
       "species": "Flareon",
-      "level": 32
+      "level": 32,
+      "moveIds": [
+       "sandattack",
+       "quickattack",
+       "bite",
+       "ember"
+      ]
      }
     ]
    },
@@ -4185,15 +4879,33 @@
     "party": [
      {
       "species": "Parasect",
-      "level": 33
+      "level": 33,
+      "moveIds": [
+       "leechlife",
+       "spore",
+       "slash",
+       "swordsdance"
+      ]
      },
      {
       "species": "Golduck",
-      "level": 35
+      "level": 35,
+      "moveIds": [
+       "psychic",
+       "screech",
+       "waterpulse",
+       "furyswipes"
+      ]
      },
      {
       "species": "Vaporeon",
-      "level": 33
+      "level": 33,
+      "moveIds": [
+       "bite",
+       "quickattack",
+       "sandattack",
+       "surf"
+      ]
      }
     ]
    }
@@ -4209,7 +4921,13 @@
     "party": [
      {
       "species": "Mareep",
-      "level": 35
+      "level": 35,
+      "moveIds": [
+       "discharge",
+       "signalbeam",
+       "cottonspore",
+       "tackle"
+      ]
      }
     ]
    },
@@ -4259,15 +4977,33 @@
     "party": [
      {
       "species": "Magneton",
-      "level": 33
+      "level": 33,
+      "moveIds": [
+       "thunderbolt",
+       "supersonic",
+       "magnetbomb",
+       "screech"
+      ]
      },
      {
       "species": "Quagsire",
-      "level": 31
+      "level": 31,
+      "moveIds": [
+       "watergun",
+       "slam",
+       "yawn",
+       "earthquake"
+      ]
      },
      {
       "species": "Exeggcute",
-      "level": 31
+      "level": 31,
+      "moveIds": [
+       "leechseed",
+       "confusion",
+       "sleeppowder",
+       "solarbeam"
+      ]
      }
     ]
    },
@@ -4281,15 +5017,33 @@
     "party": [
      {
       "species": "Bulbasaur",
-      "level": 32
+      "level": 32,
+      "moveIds": [
+       "growl",
+       "leechseed",
+       "takedown",
+       "razorleaf"
+      ]
      },
      {
       "species": "Ivysaur",
-      "level": 32
+      "level": 32,
+      "moveIds": [
+       "gigadrain",
+       "leechseed",
+       "poisonpowder",
+       "petaldance"
+      ]
      },
      {
       "species": "Venusaur",
-      "level": 32
+      "level": 32,
+      "moveIds": [
+       "petaldance",
+       "sleeppowder",
+       "doubleedge",
+       "leechseed"
+      ]
      }
     ]
    },
@@ -4365,11 +5119,23 @@
     "party": [
      {
       "species": "Electabuzz",
-      "level": 25
+      "level": 25,
+      "moveIds": [
+       "thunderbolt",
+       "lightscreen",
+       "swift",
+       "thunderwave"
+      ]
      },
      {
       "species": "Magmar",
-      "level": 25
+      "level": 25,
+      "moveIds": [
+       "flamethrower",
+       "confuseray",
+       "feintattack",
+       "protect"
+      ]
      }
     ]
    },
@@ -4407,27 +5173,63 @@
     "party": [
      {
       "species": "Pikachu",
-      "level": 88
+      "level": 88,
+      "moveIds": [
+       "volttackle",
+       "irontail",
+       "quickattack",
+       "thunderbolt"
+      ]
      },
      {
       "species": "Lapras",
-      "level": 80
+      "level": 80,
+      "moveIds": [
+       "blizzard",
+       "brine",
+       "psychic",
+       "bodyslam"
+      ]
      },
      {
       "species": "Snorlax",
-      "level": 82
+      "level": 82,
+      "moveIds": [
+       "shadowball",
+       "crunch",
+       "blizzard",
+       "gigaimpact"
+      ]
      },
      {
       "species": "Venusaur",
-      "level": 84
+      "level": 84,
+      "moveIds": [
+       "sludgebomb",
+       "gigadrain",
+       "sleeppowder",
+       "frenzyplant"
+      ]
      },
      {
       "species": "Charizard",
-      "level": 84
+      "level": 84,
+      "moveIds": [
+       "flareblitz",
+       "airslash",
+       "blastburn",
+       "dragonpulse"
+      ]
      },
      {
       "species": "Blastoise",
-      "level": 84
+      "level": 84,
+      "moveIds": [
+       "focusblast",
+       "hydrocannon",
+       "blizzard",
+       "flashcannon"
+      ]
      }
     ]
    }

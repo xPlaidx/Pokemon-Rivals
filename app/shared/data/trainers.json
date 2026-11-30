@@ -1,5 +1,5 @@
 {
- "notice": "Every Kanto route trainer the cartridge places in each location, and the rival, generated from pret/pokefirered with default level-up moves.",
+ "notice": "Every Kanto route trainer the cartridge places in each location, and the rival, generated from pret/pokefirered. Gym leaders, the Elite Four, the Champion and the rival carry FRLG's own movesets (moveIds); everyone else uses level-up moves.",
  "sources": [
   {
    "file": "src/data/trainers.h",
@@ -2981,7 +2981,8 @@
       "species": "Electrode",
       "level": 33
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "team-rocket-grunt-28",
@@ -2993,7 +2994,8 @@
       "species": "Arbok",
       "level": 33
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "team-rocket-grunt-29",
@@ -3005,7 +3007,8 @@
       "species": "Hypno",
       "level": 33
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "team-rocket-grunt-39",
@@ -3017,7 +3020,8 @@
       "species": "Machoke",
       "level": 33
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "black-belt-aaron",
@@ -3029,7 +3033,8 @@
       "species": "Primeape",
       "level": 36
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "juggler-dalton",
@@ -3045,7 +3050,8 @@
       "species": "Mr. Mime",
       "level": 29
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "scientist-jose",
@@ -3061,7 +3067,8 @@
       "species": "Weezing",
       "level": 29
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "scientist-joshua",
@@ -3077,7 +3084,8 @@
       "species": "Muk",
       "level": 29
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "scientist-parker",
@@ -3093,7 +3101,8 @@
       "species": "Electrode",
       "level": 29
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "scientist-travis",
@@ -3109,7 +3118,8 @@
       "species": "Koffing",
       "level": 29
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-23",
@@ -3125,7 +3135,8 @@
       "species": "Zubat",
       "level": 29
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-26",
@@ -3141,7 +3152,8 @@
       "species": "Drowzee",
       "level": 29
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-30",
@@ -3157,7 +3169,8 @@
       "species": "Machoke",
       "level": 29
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-33",
@@ -3173,7 +3186,8 @@
       "species": "Cubone",
       "level": 29
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-34",
@@ -3189,7 +3203,8 @@
       "species": "Sandslash",
       "level": 29
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "black-belt-hideki",
@@ -3205,7 +3220,8 @@
       "species": "Machoke",
       "level": 32
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "black-belt-koichi",
@@ -3221,7 +3237,8 @@
       "species": "Hitmonchan",
       "level": 37
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "scientist-ed",
@@ -3241,7 +3258,8 @@
       "species": "Magneton",
       "level": 28
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "scientist-jerry",
@@ -3261,7 +3279,8 @@
       "species": "Magneton",
       "level": 28
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-25",
@@ -3281,7 +3300,8 @@
       "species": "Raticate",
       "level": 28
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-27",
@@ -3301,7 +3321,8 @@
       "species": "Cubone",
       "level": 28
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-31",
@@ -3321,7 +3342,8 @@
       "species": "Golbat",
       "level": 28
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-36",
@@ -3341,7 +3363,8 @@
       "species": "Koffing",
       "level": 28
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-37",
@@ -3361,7 +3384,8 @@
       "species": "Machop",
       "level": 28
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-38",
@@ -3381,7 +3405,8 @@
       "species": "Hypno",
       "level": 28
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "black-belt-hitoshi",
@@ -3401,7 +3426,8 @@
       "species": "Primeape",
       "level": 31
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "black-belt-mike",
@@ -3421,7 +3447,8 @@
       "species": "Primeape",
       "level": 31
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "team-rocket-grunt-41",
@@ -3441,7 +3468,8 @@
       "species": "Marowak",
       "level": 32
      }
-    ]
+    ],
+    "minBadges": 4
    },
    {
     "id": "scientist-beau",
@@ -3465,7 +3493,8 @@
       "species": "Magnemite",
       "level": 26
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "scientist-connor",
@@ -3489,7 +3518,8 @@
       "species": "Weezing",
       "level": 26
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-32",
@@ -3513,7 +3543,8 @@
       "species": "Golbat",
       "level": 26
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-35",
@@ -3537,7 +3568,8 @@
       "species": "Rattata",
       "level": 26
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "scientist-taylor",
@@ -3565,7 +3597,8 @@
       "species": "Koffing",
       "level": 25
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-24",
@@ -3593,7 +3626,8 @@
       "species": "Zubat",
       "level": 25
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "team-rocket-grunt-40",
@@ -3621,7 +3655,8 @@
       "species": "Ekans",
       "level": 25
      }
-    ]
+    ],
+    "minBadges": 3
    },
    {
     "id": "boss-giovanni-2",
@@ -3645,7 +3680,8 @@
       "species": "Nidoqueen",
       "level": 41
      }
-    ]
+    ],
+    "minBadges": 4
    }
   ],
   "celadon-city": [
@@ -6249,11 +6285,20 @@
    "party": [
     {
      "species": "Geodude",
-     "level": 12
+     "level": 12,
+     "moveIds": [
+      "tackle",
+      "defensecurl"
+     ]
     },
     {
      "species": "Onix",
-     "level": 14
+     "level": 14,
+     "moveIds": [
+      "tackle",
+      "bind",
+      "rocktomb"
+     ]
     }
    ]
   },
@@ -6271,11 +6316,23 @@
    "party": [
     {
      "species": "Staryu",
-     "level": 18
+     "level": 18,
+     "moveIds": [
+      "tackle",
+      "harden",
+      "recover",
+      "waterpulse"
+     ]
     },
     {
      "species": "Starmie",
-     "level": 21
+     "level": 21,
+     "moveIds": [
+      "swift",
+      "recover",
+      "rapidspin",
+      "waterpulse"
+     ]
     }
    ]
   },
@@ -6293,15 +6350,33 @@
    "party": [
     {
      "species": "Voltorb",
-     "level": 21
+     "level": 21,
+     "moveIds": [
+      "sonicboom",
+      "tackle",
+      "screech",
+      "shockwave"
+     ]
     },
     {
      "species": "Pikachu",
-     "level": 18
+     "level": 18,
+     "moveIds": [
+      "quickattack",
+      "thunderwave",
+      "doubleteam",
+      "shockwave"
+     ]
     },
     {
      "species": "Raichu",
-     "level": 24
+     "level": 24,
+     "moveIds": [
+      "quickattack",
+      "thunderwave",
+      "doubleteam",
+      "shockwave"
+     ]
     }
    ]
   },
@@ -6319,15 +6394,33 @@
    "party": [
     {
      "species": "Victreebel",
-     "level": 29
+     "level": 29,
+     "moveIds": [
+      "stunspore",
+      "acid",
+      "poisonpowder",
+      "gigadrain"
+     ]
     },
     {
      "species": "Tangela",
-     "level": 24
+     "level": 24,
+     "moveIds": [
+      "poisonpowder",
+      "constrict",
+      "ingrain",
+      "gigadrain"
+     ]
     },
     {
      "species": "Vileplume",
-     "level": 29
+     "level": 29,
+     "moveIds": [
+      "sleeppowder",
+      "acid",
+      "stunspore",
+      "gigadrain"
+     ]
     }
    ]
   },
@@ -6345,19 +6438,43 @@
    "party": [
     {
      "species": "Koffing",
-     "level": 37
+     "level": 37,
+     "moveIds": [
+      "selfdestruct",
+      "sludge",
+      "smokescreen",
+      "toxic"
+     ]
     },
     {
      "species": "Muk",
-     "level": 39
+     "level": 39,
+     "moveIds": [
+      "minimize",
+      "sludge",
+      "acidarmor",
+      "toxic"
+     ]
     },
     {
      "species": "Koffing",
-     "level": 37
+     "level": 37,
+     "moveIds": [
+      "selfdestruct",
+      "sludge",
+      "smokescreen",
+      "toxic"
+     ]
     },
     {
      "species": "Weezing",
-     "level": 43
+     "level": 43,
+     "moveIds": [
+      "tackle",
+      "sludge",
+      "smokescreen",
+      "toxic"
+     ]
     }
    ]
   },
@@ -6375,19 +6492,43 @@
    "party": [
     {
      "species": "Kadabra",
-     "level": 38
+     "level": 38,
+     "moveIds": [
+      "psybeam",
+      "reflect",
+      "futuresight",
+      "calmmind"
+     ]
     },
     {
      "species": "Mr. Mime",
-     "level": 37
+     "level": 37,
+     "moveIds": [
+      "barrier",
+      "psybeam",
+      "batonpass",
+      "calmmind"
+     ]
     },
     {
      "species": "Venomoth",
-     "level": 38
+     "level": 38,
+     "moveIds": [
+      "psybeam",
+      "gust",
+      "leechlife",
+      "supersonic"
+     ]
     },
     {
      "species": "Alakazam",
-     "level": 43
+     "level": 43,
+     "moveIds": [
+      "psychic",
+      "recover",
+      "futuresight",
+      "calmmind"
+     ]
     }
    ]
   },
@@ -6405,19 +6546,43 @@
    "party": [
     {
      "species": "Growlithe",
-     "level": 42
+     "level": 42,
+     "moveIds": [
+      "bite",
+      "roar",
+      "takedown",
+      "fireblast"
+     ]
     },
     {
      "species": "Ponyta",
-     "level": 40
+     "level": 40,
+     "moveIds": [
+      "stomp",
+      "bounce",
+      "firespin",
+      "fireblast"
+     ]
     },
     {
      "species": "Rapidash",
-     "level": 42
+     "level": 42,
+     "moveIds": [
+      "stomp",
+      "bounce",
+      "firespin",
+      "fireblast"
+     ]
     },
     {
      "species": "Arcanine",
-     "level": 47
+     "level": 47,
+     "moveIds": [
+      "bite",
+      "roar",
+      "takedown",
+      "fireblast"
+     ]
     }
    ]
   },
@@ -6435,23 +6600,53 @@
    "party": [
     {
      "species": "Rhyhorn",
-     "level": 45
+     "level": 45,
+     "moveIds": [
+      "takedown",
+      "rockblast",
+      "scaryface",
+      "earthquake"
+     ]
     },
     {
      "species": "Dugtrio",
-     "level": 42
+     "level": 42,
+     "moveIds": [
+      "slash",
+      "sandtomb",
+      "mudslap",
+      "earthquake"
+     ]
     },
     {
      "species": "Nidoqueen",
-     "level": 44
+     "level": 44,
+     "moveIds": [
+      "bodyslam",
+      "doublekick",
+      "poisonsting",
+      "earthquake"
+     ]
     },
     {
      "species": "Nidoking",
-     "level": 45
+     "level": 45,
+     "moveIds": [
+      "thrash",
+      "doublekick",
+      "poisonsting",
+      "earthquake"
+     ]
     },
     {
      "species": "Rhyhorn",
-     "level": 50
+     "level": 50,
+     "moveIds": [
+      "takedown",
+      "rockblast",
+      "scaryface",
+      "earthquake"
+     ]
     }
    ]
   }
@@ -7208,31 +7403,55 @@
     "bulbasaur": [
      {
       "species": "Pidgey",
-      "level": 9
+      "level": 9,
+      "moveIds": [
+       "tackle",
+       "sandattack"
+      ]
      },
      {
       "species": "Bulbasaur",
-      "level": 9
+      "level": 9,
+      "moveIds": [
+       "tackle",
+       "growl"
+      ]
      }
     ],
     "charmander": [
      {
       "species": "Pidgey",
-      "level": 9
+      "level": 9,
+      "moveIds": [
+       "tackle",
+       "sandattack"
+      ]
      },
      {
       "species": "Charmander",
-      "level": 9
+      "level": 9,
+      "moveIds": [
+       "scratch",
+       "growl"
+      ]
      }
     ],
     "squirtle": [
      {
       "species": "Pidgey",
-      "level": 9
+      "level": 9,
+      "moveIds": [
+       "tackle",
+       "sandattack"
+      ]
      },
      {
       "species": "Squirtle",
-      "level": 9
+      "level": 9,
+      "moveIds": [
+       "tackle",
+       "tailwhip"
+      ]
      }
     ]
    }
@@ -7250,55 +7469,115 @@
     "bulbasaur": [
      {
       "species": "Pidgeotto",
-      "level": 17
+      "level": 17,
+      "moveIds": [
+       "tackle",
+       "sandattack",
+       "gust",
+       "quickattack"
+      ]
      },
      {
       "species": "Abra",
-      "level": 16
+      "level": 16,
+      "moveIds": [
+       "teleport"
+      ]
      },
      {
       "species": "Rattata",
-      "level": 15
+      "level": 15,
+      "moveIds": [
+       "tackle",
+       "tailwhip",
+       "quickattack"
+      ]
      },
      {
       "species": "Bulbasaur",
-      "level": 18
+      "level": 18,
+      "moveIds": [
+       "sleeppowder",
+       "poisonpowder",
+       "vinewhip",
+       "leechseed"
+      ]
      }
     ],
     "charmander": [
      {
       "species": "Pidgeotto",
-      "level": 17
+      "level": 17,
+      "moveIds": [
+       "tackle",
+       "sandattack",
+       "gust",
+       "quickattack"
+      ]
      },
      {
       "species": "Abra",
-      "level": 16
+      "level": 16,
+      "moveIds": [
+       "teleport"
+      ]
      },
      {
       "species": "Rattata",
-      "level": 15
+      "level": 15,
+      "moveIds": [
+       "tackle",
+       "tailwhip",
+       "quickattack"
+      ]
      },
      {
       "species": "Charmander",
-      "level": 18
+      "level": 18,
+      "moveIds": [
+       "metalclaw",
+       "ember",
+       "growl",
+       "scratch"
+      ]
      }
     ],
     "squirtle": [
      {
       "species": "Pidgeotto",
-      "level": 17
+      "level": 17,
+      "moveIds": [
+       "tackle",
+       "sandattack",
+       "gust",
+       "quickattack"
+      ]
      },
      {
       "species": "Abra",
-      "level": 16
+      "level": 16,
+      "moveIds": [
+       "teleport"
+      ]
      },
      {
       "species": "Rattata",
-      "level": 15
+      "level": 15,
+      "moveIds": [
+       "tackle",
+       "tailwhip",
+       "quickattack"
+      ]
      },
      {
       "species": "Squirtle",
-      "level": 18
+      "level": 18,
+      "moveIds": [
+       "tackle",
+       "tailwhip",
+       "withdraw",
+       "watergun"
+      ]
      }
     ]
    }
@@ -7460,79 +7739,187 @@
     "bulbasaur": [
      {
       "species": "Pidgeot",
-      "level": 47
+      "level": 47,
+      "moveIds": [
+       "featherdance",
+       "wingattack",
+       "gust",
+       "quickattack"
+      ]
      },
      {
       "species": "Rhyhorn",
-      "level": 45
+      "level": 45,
+      "moveIds": [
+       "takedown",
+       "horndrill",
+       "rockblast",
+       "furyattack"
+      ]
      },
      {
       "species": "Gyarados",
-      "level": 45
+      "level": 45,
+      "moveIds": [
+       "hydropump",
+       "twister",
+       "leer",
+       "raindance"
+      ]
      },
      {
       "species": "Growlithe",
-      "level": 45
+      "level": 45,
+      "moveIds": [
+       "flamewheel",
+       "takedown",
+       "leer",
+       "agility"
+      ]
      },
      {
       "species": "Alakazam",
-      "level": 47
+      "level": 47,
+      "moveIds": [
+       "psychic",
+       "calmmind",
+       "futuresight",
+       "disable"
+      ]
      },
      {
       "species": "Venusaur",
-      "level": 53
+      "level": 53,
+      "moveIds": [
+       "razorleaf",
+       "sweetscent",
+       "growth",
+       "synthesis"
+      ]
      }
     ],
     "charmander": [
      {
       "species": "Pidgeot",
-      "level": 47
+      "level": 47,
+      "moveIds": [
+       "featherdance",
+       "wingattack",
+       "gust",
+       "quickattack"
+      ]
      },
      {
       "species": "Rhyhorn",
-      "level": 45
+      "level": 45,
+      "moveIds": [
+       "takedown",
+       "horndrill",
+       "rockblast",
+       "furyattack"
+      ]
      },
      {
       "species": "Exeggcute",
-      "level": 45
+      "level": 45,
+      "moveIds": [
+       "solarbeam",
+       "sleeppowder",
+       "poisonpowder",
+       "stunspore"
+      ]
      },
      {
       "species": "Gyarados",
-      "level": 45
+      "level": 45,
+      "moveIds": [
+       "hydropump",
+       "twister",
+       "leer",
+       "raindance"
+      ]
      },
      {
       "species": "Alakazam",
-      "level": 47
+      "level": 47,
+      "moveIds": [
+       "psychic",
+       "calmmind",
+       "futuresight",
+       "disable"
+      ]
      },
      {
       "species": "Charizard",
-      "level": 53
+      "level": 53,
+      "moveIds": [
+       "flamethrower",
+       "wingattack",
+       "slash",
+       "scaryface"
+      ]
      }
     ],
     "squirtle": [
      {
       "species": "Pidgeot",
-      "level": 47
+      "level": 47,
+      "moveIds": [
+       "featherdance",
+       "wingattack",
+       "gust",
+       "quickattack"
+      ]
      },
      {
       "species": "Rhyhorn",
-      "level": 45
+      "level": 45,
+      "moveIds": [
+       "takedown",
+       "horndrill",
+       "rockblast",
+       "furyattack"
+      ]
      },
      {
       "species": "Growlithe",
-      "level": 45
+      "level": 45,
+      "moveIds": [
+       "flamewheel",
+       "takedown",
+       "leer",
+       "agility"
+      ]
      },
      {
       "species": "Exeggcute",
-      "level": 45
+      "level": 45,
+      "moveIds": [
+       "solarbeam",
+       "sleeppowder",
+       "poisonpowder",
+       "stunspore"
+      ]
      },
      {
       "species": "Alakazam",
-      "level": 47
+      "level": 47,
+      "moveIds": [
+       "psychic",
+       "calmmind",
+       "futuresight",
+       "disable"
+      ]
      },
      {
       "species": "Blastoise",
-      "level": 53
+      "level": 53,
+      "moveIds": [
+       "watergun",
+       "raindance",
+       "bite",
+       "rapidspin"
+      ]
      }
     ]
    }
@@ -7549,23 +7936,53 @@
    "party": [
     {
      "species": "Dewgong",
-     "level": 52
+     "level": 52,
+     "moveIds": [
+      "icebeam",
+      "surf",
+      "hail",
+      "safeguard"
+     ]
     },
     {
      "species": "Cloyster",
-     "level": 51
+     "level": 51,
+     "moveIds": [
+      "spikes",
+      "protect",
+      "hail",
+      "dive"
+     ]
     },
     {
      "species": "Slowbro",
-     "level": 52
+     "level": 52,
+     "moveIds": [
+      "icebeam",
+      "surf",
+      "amnesia",
+      "yawn"
+     ]
     },
     {
      "species": "Jynx",
-     "level": 54
+     "level": 54,
+     "moveIds": [
+      "icepunch",
+      "doubleslap",
+      "lovelykiss",
+      "attract"
+     ]
     },
     {
      "species": "Lapras",
-     "level": 54
+     "level": 54,
+     "moveIds": [
+      "confuseray",
+      "icebeam",
+      "surf",
+      "bodyslam"
+     ]
     }
    ]
   },
@@ -7581,23 +7998,53 @@
    "party": [
     {
      "species": "Onix",
-     "level": 51
+     "level": 51,
+     "moveIds": [
+      "earthquake",
+      "rocktomb",
+      "irontail",
+      "roar"
+     ]
     },
     {
      "species": "Hitmonchan",
-     "level": 53
+     "level": 53,
+     "moveIds": [
+      "skyuppercut",
+      "machpunch",
+      "rocktomb",
+      "counter"
+     ]
     },
     {
      "species": "Hitmonlee",
-     "level": 53
+     "level": 53,
+     "moveIds": [
+      "megakick",
+      "foresight",
+      "brickbreak",
+      "facade"
+     ]
     },
     {
      "species": "Onix",
-     "level": 54
+     "level": 54,
+     "moveIds": [
+      "doubleedge",
+      "earthquake",
+      "irontail",
+      "sandtomb"
+     ]
     },
     {
      "species": "Machamp",
-     "level": 56
+     "level": 56,
+     "moveIds": [
+      "crosschop",
+      "bulkup",
+      "scaryface",
+      "rocktomb"
+     ]
     }
    ]
   },
@@ -7613,23 +8060,53 @@
    "party": [
     {
      "species": "Gengar",
-     "level": 54
+     "level": 54,
+     "moveIds": [
+      "shadowpunch",
+      "confuseray",
+      "toxic",
+      "doubleteam"
+     ]
     },
     {
      "species": "Golbat",
-     "level": 54
+     "level": 54,
+     "moveIds": [
+      "confuseray",
+      "poisonfang",
+      "aircutter",
+      "bite"
+     ]
     },
     {
      "species": "Haunter",
-     "level": 53
+     "level": 53,
+     "moveIds": [
+      "hypnosis",
+      "dreameater",
+      "curse",
+      "meanlook"
+     ]
     },
     {
      "species": "Arbok",
-     "level": 56
+     "level": 56,
+     "moveIds": [
+      "sludgebomb",
+      "screech",
+      "irontail",
+      "bite"
+     ]
     },
     {
      "species": "Gengar",
-     "level": 58
+     "level": 58,
+     "moveIds": [
+      "shadowball",
+      "sludgebomb",
+      "hypnosis",
+      "nightmare"
+     ]
     }
    ]
   },
@@ -7645,23 +8122,53 @@
    "party": [
     {
      "species": "Gyarados",
-     "level": 56
+     "level": 56,
+     "moveIds": [
+      "hyperbeam",
+      "dragonrage",
+      "twister",
+      "bite"
+     ]
     },
     {
      "species": "Dragonair",
-     "level": 54
+     "level": 54,
+     "moveIds": [
+      "hyperbeam",
+      "safeguard",
+      "dragonrage",
+      "outrage"
+     ]
     },
     {
      "species": "Dragonair",
-     "level": 54
+     "level": 54,
+     "moveIds": [
+      "hyperbeam",
+      "safeguard",
+      "thunderwave",
+      "outrage"
+     ]
     },
     {
      "species": "Aerodactyl",
-     "level": 58
+     "level": 58,
+     "moveIds": [
+      "hyperbeam",
+      "ancientpower",
+      "wingattack",
+      "scaryface"
+     ]
     },
     {
      "species": "Dragonite",
-     "level": 60
+     "level": 60,
+     "moveIds": [
+      "hyperbeam",
+      "safeguard",
+      "outrage",
+      "wingattack"
+     ]
     }
    ]
   },
@@ -7678,79 +8185,187 @@
     "bulbasaur": [
      {
       "species": "Pidgeot",
-      "level": 59
+      "level": 59,
+      "moveIds": [
+       "aerialace",
+       "featherdance",
+       "sandattack",
+       "whirlwind"
+      ]
      },
      {
       "species": "Alakazam",
-      "level": 57
+      "level": 57,
+      "moveIds": [
+       "psychic",
+       "futuresight",
+       "recover",
+       "reflect"
+      ]
      },
      {
       "species": "Rhydon",
-      "level": 59
+      "level": 59,
+      "moveIds": [
+       "takedown",
+       "earthquake",
+       "rocktomb",
+       "scaryface"
+      ]
      },
      {
       "species": "Gyarados",
-      "level": 59
+      "level": 59,
+      "moveIds": [
+       "hydropump",
+       "dragonrage",
+       "bite",
+       "thrash"
+      ]
      },
      {
       "species": "Arcanine",
-      "level": 61
+      "level": 61,
+      "moveIds": [
+       "extremespeed",
+       "flamethrower",
+       "roar",
+       "bite"
+      ]
      },
      {
       "species": "Venusaur",
-      "level": 63
+      "level": 63,
+      "moveIds": [
+       "solarbeam",
+       "synthesis",
+       "sunnyday",
+       "growth"
+      ]
      }
     ],
     "charmander": [
      {
       "species": "Pidgeot",
-      "level": 59
+      "level": 59,
+      "moveIds": [
+       "aerialace",
+       "featherdance",
+       "sandattack",
+       "whirlwind"
+      ]
      },
      {
       "species": "Alakazam",
-      "level": 57
+      "level": 57,
+      "moveIds": [
+       "psychic",
+       "futuresight",
+       "recover",
+       "reflect"
+      ]
      },
      {
       "species": "Rhydon",
-      "level": 59
+      "level": 59,
+      "moveIds": [
+       "takedown",
+       "earthquake",
+       "rocktomb",
+       "scaryface"
+      ]
      },
      {
       "species": "Exeggutor",
-      "level": 59
+      "level": 59,
+      "moveIds": [
+       "gigadrain",
+       "eggbomb",
+       "sleeppowder",
+       "lightscreen"
+      ]
      },
      {
       "species": "Gyarados",
-      "level": 61
+      "level": 61,
+      "moveIds": [
+       "hydropump",
+       "dragonrage",
+       "bite",
+       "thrash"
+      ]
      },
      {
       "species": "Charizard",
-      "level": 63
+      "level": 63,
+      "moveIds": [
+       "fireblast",
+       "aerialace",
+       "slash",
+       "firespin"
+      ]
      }
     ],
     "squirtle": [
      {
       "species": "Pidgeot",
-      "level": 59
+      "level": 59,
+      "moveIds": [
+       "aerialace",
+       "featherdance",
+       "sandattack",
+       "whirlwind"
+      ]
      },
      {
       "species": "Alakazam",
-      "level": 57
+      "level": 57,
+      "moveIds": [
+       "psychic",
+       "futuresight",
+       "recover",
+       "reflect"
+      ]
      },
      {
       "species": "Rhydon",
-      "level": 59
+      "level": 59,
+      "moveIds": [
+       "takedown",
+       "earthquake",
+       "rocktomb",
+       "scaryface"
+      ]
      },
      {
       "species": "Arcanine",
-      "level": 59
+      "level": 59,
+      "moveIds": [
+       "extremespeed",
+       "flamethrower",
+       "roar",
+       "bite"
+      ]
      },
      {
       "species": "Exeggutor",
-      "level": 61
+      "level": 61,
+      "moveIds": [
+       "gigadrain",
+       "eggbomb",
+       "sleeppowder",
+       "lightscreen"
+      ]
      },
      {
       "species": "Blastoise",
-      "level": 63
+      "level": 63,
+      "moveIds": [
+       "hydropump",
+       "raindance",
+       "skullbash",
+       "bite"
+      ]
      }
     ]
    },

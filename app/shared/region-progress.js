@@ -24,7 +24,9 @@ export function levelCapIn(p, region) {
   const info = progress[region];
   if (!info) return 100;
   const next = info.badges.find((b) => !(p?.badges || []).includes(b.id));
-  return next ? next.ace : info.championCap;
+  // The cap never falls: Johto's Pryce (34) comes after Jasmine (35), so beating Jasmine keeps the cap at 35.
+  if (!next) return info.championCap;
+  return Math.max(next.ace, ...info.badges.filter((b) => b.number < next.number).map((b) => b.ace));
 }
 // The cap a Pokémon levels up to: its own region's (where it was caught, hatched or started), set by that region's badges.
 export const capForMon = (p, c) => levelCapIn(p, c?.region || "kanto");

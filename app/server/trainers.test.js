@@ -463,3 +463,32 @@ test("every added route trainer can actually be started, singles and doubles", (
     if (trainerDef(id).double) assert.equal(started.battle.format, "doubles", id);
   }
 });
+
+test("trainers far above the level cap wait for the badges that match their teams", async () => {
+  const { trainerStatus } = await import("../shared/trainers.js");
+  const { levelCapIn, regionBadges } = await import("../shared/region-progress.js");
+  const progression = (await import("../shared/data/area-progression.json", { with: { type: "json" } })).default;
+  const badgesOf = (region, n) => regionBadges(region).slice(0, n).map((b) => b.id);
+  const player = (region, n) => ({ name: "A", badges: badgesOf(region, n), party: [], teamIds: [], trainerBattles: {}, regionChampions: [] });
+  const locked = (p, id) => trainerStatus(p, id).state === "locked";
+  assert.ok(locked(player("kanto", 2), "boss-giovanni-2"), "Silph Co's Giovanni (Lv. 41)");
+  assert.ok(!locked(player("kanto", 4), "boss-giovanni-2"));
+  assert.ok(locked(player("hoenn", 1), "hoenn-leroy"), "Route 110's Lv. 46 Cooltrainer");
+  assert.ok(locked(player("hoenn", 1), "hoenn-garret"), "Slateport's Lv. 45 Rich Boy");
+  assert.equal(trainerDef("hoenn-leroy").minBadges, 7, "and opens with the seventh badge, when the cap reaches 46");
+  const archer = trainersAt("johto-goldenrod-city").find((t) => t.name === "Archer");
+  assert.ok(locked(player("johto", 2), archer.id), "Archer (Lv. 38) at Goldenrod");
+  // Every trainer in those places is within the region's cap for the badges it asks for.
+  for (const [area, region] of [["route-7", "kanto"], ["johto-goldenrod-city", "johto"], ["hoenn-route-110", "hoenn"], ["hoenn-slateport-city", "hoenn"]])
+    for (const t of trainersAt(area)) {
+      const top = Math.max(...t.party.map((m) => m.level));
+      const need = Math.max(t.minBadges || 0, progression.regions[region][area].badges);
+      assert.ok(top <= levelCapIn({ badges: badgesOf(region, need) }, region), `${t.id} Lv. ${top}`);
+    }
+  // Idle expeditions skip trainers the player is not ready for.
+  const early = player("kanto", 2);
+  for (let i = 0; i < 60; i++) {
+    const t = pickIdleTrainer("route-7", 24, (n) => (i * 7919) % n, early);
+    if (t) assert.ok((t.minBadges || 0) <= 2, t.id);
+  }
+});

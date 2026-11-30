@@ -60,7 +60,8 @@ function build(constant) {
       skipped.push(`${constant}: ${mon.species}`);
       return null;
     }
-    party.push({ species: species.name, level: mon.level });
+    const ids = (mon.moves || []).filter((x) => x !== "MOVE_NONE").map((x) => x.replace(/^MOVE_/, "").toLowerCase().replace(/[^a-z0-9]/g, "")).map((x) => ({ faintattack: "feintattack", hijumpkick: "highjumpkick", vicegrip: "visegrip", smellingsalt: "smellingsalts" })[x] || x);
+    party.push({ species: species.name, level: mon.level, ...(ids.length ? { moveIds: ids } : {}) });
   }
   return {
     id: "johto-" + constant.replace(/^TRAINER_/, "").toLowerCase().replaceAll("_", "-"),

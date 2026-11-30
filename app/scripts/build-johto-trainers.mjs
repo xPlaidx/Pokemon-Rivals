@@ -1,14 +1,17 @@
 /**
  * Johto's trainers in the same shape as Kanto's trainers.json (shared/data/johto-trainers.json): the eight Gyms with
  * their trainers, the Elite Four and Lance, and Silver's seven stages keyed by the starter YOU chose. Rosters and
- * levels are HeartGold/SoulSilver's (Johto plan decision 1); the HGSS movesets are dropped on purpose, because
- * Rivals builds every trainer's moves from the species' Gen 3 level-up learnset at its level, as Kanto's are.
+ * levels are HeartGold/SoulSilver's (Johto plan decision 1); hand-picked HGSS movesets are kept as moveIds, and the
+ * rest use the species' level-up learnset at its level, as Kanto's do.
  * Usage: node scripts/build-johto-trainers.mjs
  */
 import { readFile, writeFile } from "node:fs/promises";
 const johto = JSON.parse(await readFile(new URL("../shared/data/johto.json", import.meta.url)));
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const party = (list) => list.map((m) => ({ species: m.species, level: m.level }));
+// HGSS hand-picked movesets (when the source party carries them) become moveIds; other trainers use level-up moves.
+const MOVE_ALIAS = { faintattack: "feintattack", hijumpkick: "highjumpkick", vicegrip: "visegrip", smellingsalt: "smellingsalts" };
+const moveIds = (m) => { const ids = (m.moves || []).filter((x) => x !== "MOVE_NONE").map((x) => x.replace(/^MOVE_/, "").toLowerCase().replace(/[^a-z0-9]/g, "")).map((x) => MOVE_ALIAS[x] || x); return ids.length ? { moveIds: ids } : {}; };
+const party = (list) => list.map((m) => ({ species: m.species, level: m.level, ...moveIds(m) }));
 // Trainer pictures (public/emerald/trainers): from Heart & Soul (import-hns-trainer-pics.py); Silver, Skier and Boarder
 // from Crystal (import-johto-trainer-pics.py); the classes Kanto already has reuse those pictures.
 const LEADER_PIC = { Falkner: "leader_falkner", Bugsy: "leader_bugsy", Whitney: "leader_whitney", Morty: "leader_morty", Chuck: "leader_chuck", Jasmine: "leader_jasmine", Pryce: "leader_pryce", Clair: "leader_clair" };
