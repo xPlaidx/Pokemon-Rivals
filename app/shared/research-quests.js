@@ -30,6 +30,7 @@ import { HOENN_CHAINS, HOENN_RANK_STEPS, HOENN_MONEY_CHAINS } from "./hoenn-jour
 import { SHINY_CHAINS } from "./shiny-journal.js";
 import { LONG_CHAINS } from "./long-haul.js";
 import { noteSpecies } from "./species-log.js";
+import { SHINY_BASE, SHINY_SCALE, SHINY_CEILING, charmMultiplier, shinyChanceFor } from "./trainer-actions.js";
 export const LEGENDARIES = [
   {
     id: "articuno",
@@ -166,6 +167,8 @@ function initialLegend() {
     permits: 0,
     attempts: 0,
     caughtCount: 0,
+    // Rematch shiny chain: catches of this legendary since its last shiny (see legendaryShinyChance).
+    chain: 0,
     lastAttemptAt: null,
     repeatWeek: null,
     support: 0,
@@ -177,6 +180,28 @@ function initialLegend() {
     },
   };
 }
+// Saves from before rematches have no chain. A legend caught once counts as one catch toward its chain, unless the
+// player already owns a shiny of it (that catch was the shiny, so the chain starts again from zero).
+function migrateLegendChain(p, l, s) {
+  if (Number.isSafeInteger(s.chain) && s.chain >= 0) return;
+  const ownsShiny = (p.party || []).some((c) => c.species === l.species && c.shiny);
+  s.chain = s.caughtCount > 0 && !ownsShiny ? 1 : 0;
+}
+// A legendary's rematch chain slowly improves its own shiny odds: every catch adds one more multiple of the normal
+// (non-chain) odds, so n catches in a row without the shiny make it (n + 1) times the base chance. Shiny Charms
+// still multiply the result and the usual 1-in-25 ceiling applies. Only catching it advances the chain.
+export function legendaryShinyChance(p, id) {
+  const chain = Math.max(0, Math.floor(p.quests?.legends?.[id]?.chain || 0));
+  const base = SHINY_SCALE / (SHINY_BASE * SHINY_SCALE);
+  return Math.min(SHINY_CEILING, base * (1 + chain) * charmMultiplier(p));
+}
+// The odds a legendary encounter actually rolls: its own rematch chain, or an active hunt chain on the same species if
+// that happens to be better.
+export const legendEncounterChance = (p, quest) =>
+  Math.min(SHINY_CEILING, Math.max(legendaryShinyChance(p, quest.id), shinyChanceFor(p, quest.species)));
+export function hasCaughtLegend(p, id) {
+  return (p.quests?.legends?.[id]?.caughtCount || 0) > 0 || !!p.quests?.caughtLegends?.includes(id);
+}
 export function ensureResearch(p, now = Date.now()) {
   const keys = periodKeys(now);
   p.quests ??= {};
@@ -184,7 +209,10 @@ export function ensureResearch(p, now = Date.now()) {
   q.totals ??= stats();
   q.caughtLegends ??= [];
   q.legends ??= {};
-  for (const l of legendaryQuestsFor(p)) q.legends[l.id] ??= initialLegend();
+  for (const l of legendaryQuestsFor(p)) {
+    q.legends[l.id] ??= initialLegend();
+    migrateLegendChain(p, l, q.legends[l.id]);
+  }
   for (const [period, key] of [
     ["daily", keys.day],
     ["weekly", keys.week],
@@ -945,6 +973,8 @@ export function recordResearch(p, event, now = Date.now()) {
     if (state && event.kind === "catch") {
       state.caughtCount++;
       add(q.caughtLegends, event.legendary);
+      // Catching it is the only thing that moves the chain; its shiny resets it. Defeats and other hunts never touch it.
+      state.chain = event.shiny ? 0 : (state.chain || 0) + 1;
     }
   } else
     for (const l of legendaryQuestsFor(p)) {
@@ -1103,8 +1133,11 @@ export function permitStatus(p, id, now = Date.now()) {
   if (quest && !cluesFound(p, quest, s)) return `Find ${cluesNeeded(quest)} clues on idle expeditions first.`;
   if (!s.discovered) return "Discover this investigation first.";
   // Like the cartridge, there is exactly one of each legendary to catch.
-  if (s.caughtCount > 0 || q.caughtLegends.includes(id))
-    return "Caught. There is only one of each legendary.";
+  // A caught legendary can be challenged again for one ticket, with no research or waiting.
+  if (s.caughtCount > 0 || q.caughtLegends.includes(id)) {
+    if (!legendaryQuestsFor(p).some((l) => l.id === id)) return "Open this investigation’s region first.";
+    return null;
+  }
   if (!s.firstClaimed) return "Complete the investigation first.";
   if (
     s.firstClaimed &&
@@ -1130,8 +1163,6 @@ export function validateLegendary(p, id, now = Date.now()) {
   const q = ensureResearch(p, now),
     l = legendaryQuestsFor(p).find((l) => l.id === id);
   if (!l) throw Error("Legendary investigation not found.");
-  if (q.legends[id].caughtCount > 0 || q.caughtLegends.includes(id))
-    throw Error("You already caught this legendary.");
   // No permit: finishing the investigation and research is what unlocks it.
   const blocked = permitStatus(p, id, now);
   if (blocked) throw Error(blocked);

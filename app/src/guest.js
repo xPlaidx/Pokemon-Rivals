@@ -74,6 +74,7 @@ import {
   rerollDaily,
   validateLegendary,
   consumePermit,
+  legendEncounterChance,
   simulateResearch,
 } from "../shared/research-quests.js";
 import { assertArea, encounterFor, areaFor } from "../shared/expeditions.js";
@@ -449,7 +450,7 @@ export function createGuestClient(
           ...creature(
             quest.species,
             quest.level,
-            shinyChanceFor(p, quest.species),
+            legendEncounterChance(p, quest),
           ),
           legendaryQuest: quest.id,
           region: quest.region || "kanto",

@@ -21,8 +21,11 @@ export function applyCatchRewards(p, wild, participants = [], battle = null) {
     p.party.some((c) => c.species === species) ||
     !!p.pokedex?.caught?.includes(species);
   const first = !owned(wild.species);
+  // Only one of each legendary is kept; a repeat pays the duplicate rewards instead. A rematch's shiny is the
+  // exception: it is kept (once) so the player can actually collect it.
   const keep = !(
-    isLegendary(wild.species) && p.party.some((c) => c.species === wild.species)
+    isLegendary(wild.species) &&
+    p.party.some((c) => c.species === wild.species && (!wild.shiny || c.shiny))
   );
   // A new species always pays in full; repeat catches use the hidden budgets.
   const research = first

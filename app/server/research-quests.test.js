@@ -130,14 +130,60 @@ test("failed legendary retries require a full 24 hours; each legendary can be ca
   );
   assert.equal(p.quests.legends.zapdos.caughtCount, 1);
   retryReady(p, monday + 86400000);
-  assert.match(
-    permitStatus(p, "zapdos", monday + 14 * 86400000),
-    /only one of each legendary/,
-  );
-  assert.throws(
-    () => consumePermit(p, "zapdos", monday + 14 * 86400000),
-    /already caught/,
-  );
+  // A caught legendary can be challenged again for one ticket, with no waiting.
+  assert.equal(permitStatus(p, "zapdos", monday + 86400000), null);
+  const tickets = p.tickets;
+  consumePermit(p, "zapdos", monday + 86400000);
+  assert.equal(p.tickets, tickets - 1);
+});
+const catchZapdos = (p, now, shiny = false) =>
+  recordResearch(p, { kind: "catch", species: "Zapdos", level: 50, area: "power-plant", legendary: "zapdos", active: true, expeditionId: "legend", shiny }, now);
+test("a legendary's shiny chain only moves on catches and only a shiny catch resets it", async () => {
+  const { legendaryShinyChance, legendEncounterChance } = await import("../shared/research-quests.js");
+  const p = player();
+  birdReady(p);
+  const base = 1 / 4096;
+  assert.equal(legendaryShinyChance(p, "zapdos"), base);
+  catchZapdos(p, monday);
+  assert.equal(p.quests.legends.zapdos.chain, 1);
+  assert.ok(Math.abs(legendaryShinyChance(p, "zapdos") - 2 * base) < 1e-12);
+  // Defeating it, other catches and other hunts never move or reset the chain.
+  recordResearch(p, { kind: "defeat", species: "Zapdos", level: 50, area: "power-plant", legendary: "zapdos", active: true, expeditionId: "x" }, monday);
+  recordResearch(p, { kind: "catch", species: "Rattata", level: 5, area: "route-1", active: true, expeditionId: "y", shiny: true }, monday);
+  p.huntTarget = "Pidgey";
+  p.huntChain = { species: "Pidgey", count: 12 };
+  assert.equal(p.quests.legends.zapdos.chain, 1);
+  catchZapdos(p, monday);
+  catchZapdos(p, monday);
+  assert.equal(p.quests.legends.zapdos.chain, 3);
+  assert.ok(Math.abs(legendEncounterChance(p, { id: "zapdos", species: "Zapdos" }) - 4 * base) < 1e-12);
+  // The Shiny Charm still multiplies, and the 1-in-25 ceiling holds.
+  p.items = { ...(p.items || {}), shinycharm: 1 };
+  assert.ok(Math.abs(legendaryShinyChance(p, "zapdos") - 8 * base) < 1e-12);
+  p.quests.legends.zapdos.chain = 100000;
+  assert.equal(legendaryShinyChance(p, "zapdos"), 1 / 25);
+  p.quests.legends.zapdos.chain = 3;
+  catchZapdos(p, monday, true);
+  assert.equal(p.quests.legends.zapdos.chain, 0);
+  assert.equal(p.quests.legends.zapdos.caughtCount, 4);
+});
+test("saves from before rematches get a legendary chain", () => {
+  const p = player();
+  birdReady(p);
+  p.quests.legends.zapdos.caughtCount = 1;
+  p.quests.caughtLegends = ["zapdos"];
+  delete p.quests.legends.zapdos.chain;
+  ensureR(p, monday);
+  assert.equal(p.quests.legends.zapdos.chain, 1);
+  assert.equal(permitStatus(p, "zapdos", monday), null);
+  delete p.quests.legends.zapdos.chain;
+  p.party = [{ id: "s", species: "Zapdos", shiny: true }];
+  ensureR(p, monday);
+  assert.equal(p.quests.legends.zapdos.chain, 0);
+  // A legendary that was never caught keeps its normal research gate and has no rematch.
+  const fresh = player();
+  birdReady(fresh);
+  assert.equal(fresh.quests.legends.zapdos.chain, 0);
 });
 test("legendaries use their cartridge levels", async () => {
   const { LEGENDARIES } = await import("../shared/research-quests.js");
@@ -248,10 +294,11 @@ test("guest legendary battles consume a permit/ticket, restore offline and never
   } finally {
     crypto.getRandomValues = original;
   }
-  assert.throws(
-    () => restored.api("quests/encounter", { id: "zapdos" }),
-    /already caught|24 hours|research/,
-  );
+  // The caught legendary can be challenged again for one ticket and its catch advances the chain.
+  const rematch = restored.api("quests/encounter", { id: "zapdos" });
+  assert.equal(rematch.battle.opponent.species, "Zapdos");
+  assert.equal(rematch.player.tickets, 5);
+  assert.equal(rematch.player.quests.legends.zapdos.chain, 1);
 });
 
 test("permit research needs Gym badges: an extra objective and a clear message until they are earned", () => {
@@ -292,4 +339,15 @@ test("research rewards are always multiples of 5: goals at every Trainer level, 
   for (const c of CHAINS) for (const s of c.steps) assert.equal((s.rewards.research || 0) % 5, 0, `${c.id}:${s.target}`);
   for (const n of Object.values(RESEARCH_REWARDS)) assert.equal(n % 5, 0);
   for (const base of [30, 35, 40, 45, 50, 55, 60, 65]) assert.equal(requestResearch(base) % 5, 0);
+});
+
+test("a rematch's shiny is kept even though plain duplicate legendaries are not", async () => {
+  const { applyCatchRewards } = await import("../shared/catch-rewards.js");
+  const p = player();
+  p.party = [{ id: "a", species: "Zapdos", level: 50, shiny: false }];
+  const mk = (shiny) => ({ species: "Zapdos", level: 50, shiny });
+  assert.equal(applyCatchRewards(p, mk(false)).keep, false);
+  assert.equal(applyCatchRewards(p, mk(true)).keep, true);
+  p.party.push({ id: "b", species: "Zapdos", level: 50, shiny: true });
+  assert.equal(applyCatchRewards(p, mk(true)).keep, false);
 });

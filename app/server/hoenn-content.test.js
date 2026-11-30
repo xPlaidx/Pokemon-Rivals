@@ -252,7 +252,8 @@ test("Hoenn legendary investigations use source levels and regional badges, reje
   assert.equal(p.tickets, 4);
   assert.match(permitStatus(p, "regirock", now), /24 hours/);
   p.quests.legends.regirock.caughtCount = 1;
-  assert.throws(() => validateLegendary(p, "regirock", now), /already caught/);
+  // A caught legendary can be rematched for another ticket.
+  assert.equal(validateLegendary(p, "regirock", now).level, 40);
   const q = player();
   ensureResearch(q, now);
   q.quests.legends.regirock.clues = 3; // found on idle expeditions
