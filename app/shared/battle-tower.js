@@ -75,7 +75,7 @@ export const bpLeftToday = (p, now = Date.now()) => {
 export const shopLeft = () => Infinity;
 
 // --- the opposing teams -------------------------------------------------------------------------------------------
-function rng(seed) {
+export function rng(seed) {
   let a = seed >>> 0;
   return (n) => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -85,7 +85,7 @@ function rng(seed) {
     return (((t ^ (t >>> 14)) >>> 0) % 4294967296) % n;
   };
 }
-const NO_TOWER = new Set([
+export const NO_TOWER = new Set([
   "articuno", "zapdos", "moltres", "mewtwo", "mew", "raikou", "entei", "suicune", "lugia", "hooh", "celebi",
   "regirock", "regice", "registeel", "latias", "latios", "kyogre", "groudon", "rayquaza", "jirachi", "deoxys",
   "uxie", "mesprit", "azelf", "dialga", "palkia", "heatran", "regigigas", "giratina", "cresselia",
@@ -194,7 +194,7 @@ export function towerOpponent(run, battle) {
 export function towerEntryProblem(p, ids, now = Date.now()) {
   if (!towerOpen(p)) return towerLive() ? "The Battle Tower opens when you become Kanto Champion." : "The Battle Tower is not open yet.";
   const t = towerOf(p);
-  if (t.run) return "You already have a streak going.";
+  if (t.run || t.factory?.run || t.hall?.run) return "You already have a streak going.";
   if (p.encounter) return "Finish your current encounter first.";
   if (!Array.isArray(ids) || ids.length !== TOWER_TEAM_SIZE || new Set(ids).size !== TOWER_TEAM_SIZE) return `Choose ${TOWER_TEAM_SIZE} different Pokémon.`;
   const team = ids.map((id) => p.party.find((c) => c.id === id));
@@ -269,7 +269,7 @@ export const TOWER_ENVIRONMENT = { background: "building", location: "Battle Tow
 // What the screen needs about the battle in progress.
 export const towerBattleView = (e) => ({ kind: "trainer", trainer: e.trainer, tower: { battle: e.towerBattle, ...(e.result?.tower ? { result: e.result.tower } : {}) } });
 
-const grant = (p, bp, now) => {
+export const grantBattlePoints = (p, bp, now = Date.now()) => {
   const t = towerOf(p);
   const room = p.simulated ? bp : Math.min(bp, bpLeftToday(p, now));
   if (room <= 0) return 0;
@@ -307,7 +307,7 @@ export function settleTowerResult(p, e, now = Date.now()) {
     bp += BP_PER_ROUND;
     result.roundDone = true;
   }
-  result.bp = grant(p, bp, now);
+  result.bp = grantBattlePoints(p, bp, now);
   bump(p, "towerWins", 1, now);
   if (result.bp > 0) bump(p, "bpEarned", result.bp, now);
   if (result.bp < bp) result.money = addMoney(p, CAPPED_MONEY_PER_WIN + (result.roundDone ? CAPPED_MONEY_PER_ROUND : 0));
