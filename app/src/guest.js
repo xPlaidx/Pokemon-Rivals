@@ -1,7 +1,7 @@
 import { scaleSet } from "../shared/level-scale.js";
 import { battleChoiceError } from "../shared/battle-choice.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
-import { FRIEND_BATTLE_LEVEL, friendBattleSet } from "../shared/friend-battle.js";
+import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE, friendBattleSet } from "../shared/friend-battle.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
 import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/thanks-gift.js";
 import { grantUnlockGifts } from "../shared/unlock-gifts.js";
@@ -136,6 +136,7 @@ import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests
 import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs } from "../shared/eggs.js";
 import { day, refresh, gain, catchChance } from "../shared/economy.js";
 import { snapshot, advanceAI, banWildMoves, useBasePP } from "../shared/battle.js";
+import { createFfaBattle, armFfa, isFfa, ffaSnapshot, commitFfa, forfeitFfa, playFfaTurn, advanceFfaAI, placements } from "../shared/ffa.js";
 import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, leaveTower, buyTowerItem, TOWER_ENVIRONMENT } from "../shared/battle-tower.js";
 import { startFactoryRun, pickFactoryTeam, startHallRun, openFrontierBattle, settleFrontierResult, leaveFrontier, frontierBattleView, factoryOf, hallOf } from "../shared/frontier-facilities.js";
 import { formSpecies, setPlaceForm } from "../shared/forms.js";
@@ -222,7 +223,7 @@ function team(p) {
 function view(e) {
   return e
     ? {
-        ...snapshot(e.battle),
+        ...(isFfa(e.battle) ? ffaSnapshot(e.battle, "p1") : snapshot(e.battle)),
         kind: e.kind,
         environment: e.environment,
         ...(e.kind === "tower" ? frontierBattleView(e) : {}),
@@ -362,7 +363,7 @@ export function createGuestClient(
               : null),
           participants: data.battle.participants || [],
           settled: data.battle.settled,
-          battle: Battle.fromJSON(data.battle.state),
+          battle: armFfa(Battle.fromJSON(data.battle.state)),
           ...(data.battle.kind === "tower"
             ? { facility: data.battle.facility, trainer: data.battle.trainer, towerBattle: data.battle.towerBattle, result: data.battle.result }
             : {}),
@@ -832,12 +833,40 @@ export function createGuestClient(
         b.rivalsAI = SIMULATED_FRIEND_AI;
         entry = { kind: "simulated-friend", battle: b, participants: [] };
         result = { player: details(p), battle: view(entry) };
+      } else if (path === "simulated/ffa" && simulated && p.simulated) {
+        // A three-way battle (1v1v1) against two simulated rivals, who are played by trainer AIs.
+        if (p.encounter || (entry && !entry.battle.ended)) throw Error("Finish your current battle first.");
+        const rivals = [...new Set(Array.isArray(body?.rivals) ? body.rivals : ["maya", "ethan"])];
+        if (rivals.length !== 2 || !rivals.every((r) => ["maya", "ethan", "test"].includes(r))) throw Error("Choose two different simulated rivals.");
+        const roster = {
+          maya: { name: "Maya", species: ["Squirtle", "Pikachu", "Bulbasaur"] },
+          ethan: { name: "Ethan", species: ["Charmander", "Pidgey", "Rattata"] },
+          test: { name: TEST_TRAINER, species: ["Abra", "Geodude", "Pikachu"] },
+        };
+        const own = body.rental
+          ? ["Bulbasaur", "Charmander", "Squirtle"].map((s) => toSet({ ...creature(s, 50), shiny: false }))
+          : team(p).slice(0, FFA_TEAM_SIZE).map((c) => ({ ...toSet(c), item: battleHeld(p, c) }));
+        const b = createFfaBattle([
+          { name: p.name, team: own.map(friendBattleSet) },
+          ...rivals.map((r) => ({ name: roster[r].name, ai: SIMULATED_FRIEND_AI, team: roster[r].species.map((s) => toSet({ ...creature(s, FRIEND_BATTLE_LEVEL), shiny: false })) })),
+        ]);
+        entry = { kind: "simulated-ffa", battle: b, participants: [] };
+        // The AI trainers pick their first moves while the player picks theirs.
+        advanceFfaAI(b);
+        result = { player: details(p), battle: view(entry) };
       } else if (path === "battle") {
         if (p.encounter) throw Error("Finish your current encounter first.");
         begin("practice", { species: "Rattata", level: 5 });
         result = view(entry);
       } else if (path === "move") {
         if (!entry || entry.battle.ended) throw Error("Start a battle first.");
+        if (isFfa(entry.battle)) {
+          // A three-way battle: your choice, the AI trainers' choices, then the turn (and any replacement they owe).
+          if (!validBattleChoice(body.choice, false) || !entry.battle.p1.choose(body.choice))
+            throw Error(battleChoiceError(entry.battle, "p1", body.choice));
+          playFfaTurn(entry.battle);
+          result = { player: details(p), battle: view(entry) };
+        } else {
         if (
           !validBattleChoice(body.choice, entry.battle.gameType === "doubles")
         )
@@ -857,6 +886,7 @@ export function createGuestClient(
         settleTrainerResult(p, entry, randomInt);
         settleFrontierResult(p, entry);
         result = { player: details(p), battle: view(entry) };
+        }
       } else if (path === "catch") {
         if (
           !p.encounter ||
@@ -960,6 +990,12 @@ export function createGuestClient(
         throw Error(
           "Friend battles require an account. Local progress stays on this device.",
         );
+      if (entry?.kind === "simulated-ffa" && entry.battle.ended && !entry.settled) {
+        entry.settled = true;
+        const first = placements(entry.battle)[0];
+        recordFriendActivity(p, { kind: "battle", friend: entry.battle.p2.name, won: first?.side === "p1" });
+        if (result?.player) result.player = details(p);
+      }
       if (entry?.kind === "simulated-friend" && entry.battle.ended && !entry.settled) {
         entry.settled = true;
         if (entry.battle.winner) {

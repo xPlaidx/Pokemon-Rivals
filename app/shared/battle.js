@@ -164,12 +164,12 @@ export const isDoubles = (b) => b?.gameType === "doubles";
 // when its Pokémon fainted with nothing to replace it, so a half-made choice is not a locked one: only a finished choice is.
 export const choiceLocked = (b, sideId) => (isDoubles(b) ? !!b[sideId]?.isChoiceDone?.() : !!b[sideId]?.choice?.actions?.length);
 // Unown's letter is part of the simulator's species name ("Unown-B"); the screen gets the species and the form apart.
-const nameView = (name) => {
+export const nameView = (name) => {
   const { species, form } = splitForm(name);
   return form === undefined ? { species } : { species, form };
 };
 // One active Pokémon as the screen needs it (the player's own, with exact HP; the foe's HP as a percentage).
-const activeView = (mon, own) =>
+export const activeView = (mon, own) =>
   mon
     ? {
         id: mon.set.rivalsId,
@@ -188,31 +188,9 @@ const activeView = (mon, own) =>
         ...(own && mon.set.rivalsRealHp ? { scaled: true } : {}),
       }
     : null;
-export function snapshot(b, side = "p1") {
-  useBasePP(b);
-  const s = b[side],
-    enemy = b[side === "p1" ? "p2" : "p1"];
-  const a = s.active[0],
-    e = enemy.active[0];
-  return {
-    side,
-    // "doubles" puts two Pokémon on each side; selfActive/opponentActive list them by slot (left, right).
-    format: isDoubles(b) ? "doubles" : "singles",
-    ...(isDoubles(b)
-      ? { selfActive: s.active.map((m) => activeView(m, true)), opponentActive: enemy.active.map((m) => activeView(m, false)) }
-      : {}),
-    party: s.pokemon.map((mon) => ({
-      id: mon.set.rivalsId,
-      ...nameView(mon.species.name),
-      shiny: !!mon.set.shiny,
-      hp: mon.hp,
-      maxhp: mon.maxhp,
-      fainted: mon.fainted,
-      active: mon.isActive,
-      // Their PP, for choosing which move an Ether goes on (this is your own side only).
-      moves: mon.moveSlots.map((m) => ({ id: m.id, name: m.move, pp: m.pp, maxpp: m.maxpp })),
-    })),
-    events: b.log
+// The log as the screen's list of things that happened (moves, hits, faints, switches, messages), as `side` sees them.
+export function battleEvents(b, side) {
+  return b.log
       .flatMap((line, id) => {
         const parts = line.split("|"),
           kind = parts[1];
@@ -329,7 +307,33 @@ export function snapshot(b, side = "p1") {
           },
         ];
       })
-      .slice(-80),
+      .slice(-80);
+}
+export function snapshot(b, side = "p1") {
+  useBasePP(b);
+  const s = b[side],
+    enemy = b[side === "p1" ? "p2" : "p1"];
+  const a = s.active[0],
+    e = enemy.active[0];
+  return {
+    side,
+    // "doubles" puts two Pokémon on each side; selfActive/opponentActive list them by slot (left, right).
+    format: isDoubles(b) ? "doubles" : "singles",
+    ...(isDoubles(b)
+      ? { selfActive: s.active.map((m) => activeView(m, true)), opponentActive: enemy.active.map((m) => activeView(m, false)) }
+      : {}),
+    party: s.pokemon.map((mon) => ({
+      id: mon.set.rivalsId,
+      ...nameView(mon.species.name),
+      shiny: !!mon.set.shiny,
+      hp: mon.hp,
+      maxhp: mon.maxhp,
+      fainted: mon.fainted,
+      active: mon.isActive,
+      // Their PP, for choosing which move an Ether goes on (this is your own side only).
+      moves: mon.moveSlots.map((m) => ({ id: m.id, name: m.move, pp: m.pp, maxpp: m.maxpp })),
+    })),
+    events: battleEvents(b, side),
     turn: b.turn,
     ended: b.ended,
     winner: b.winner,
