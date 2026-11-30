@@ -79,7 +79,7 @@ export default function IdlePokemonPicker({
                   disabled={disabled(c)}
                   onClick={() => onToggle(c.id)}
                 >
-                  <Sprite species={c.species} shiny={c.shiny} size={52} />
+                  <Sprite species={c.species} form={c.form} shiny={c.shiny} size={52} />
                   <span className="idle-picker-copy">
                     <span className="idle-picker-name">
                       <strong>
@@ -198,7 +198,7 @@ export default function IdlePokemonPicker({
                 disabled={disabled(c)}
                 onClick={() => onToggle(c.id)}
               >
-                <Sprite species={c.species} shiny={c.shiny} size={52} />
+                <Sprite species={c.species} form={c.form} shiny={c.shiny} size={52} />
                 <small>
                   Lv. {c.level}
                   {c.shiny && <ShinyMark />}

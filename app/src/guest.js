@@ -135,6 +135,7 @@ import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, se
 import { day, refresh, gain, catchChance } from "../shared/economy.js";
 import { snapshot, advanceAI, banWildMoves, useBasePP } from "../shared/battle.js";
 import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, settleTowerResult, leaveTower, buyTowerItem, TOWER_ENVIRONMENT, towerBattleView } from "../shared/battle-tower.js";
+import { formSpecies } from "../shared/forms.js";
 export const GUEST_KEY = "rivals.guest.v1";
 export const SIMULATED_KEY = "rivals.simulated.v1";
 const dex = Dex.mod("gen4");
@@ -162,7 +163,7 @@ function toSet(c) {
     rivalsId: c.id,
     name: c.nickname || c.species,
     gender: c.gender,
-    species: c.species,
+    species: formSpecies(c.species, c.form), // Unown's letter, so the battle shows it
     level: Math.min(100, c.level),
     ability: abilityFor(c, dex),
     moves: ownedMoves(c),

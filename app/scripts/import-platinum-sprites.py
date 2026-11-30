@@ -65,5 +65,8 @@ for number in range(1, 494):
     if number > 386:
         shutil.copyfile(os.path.join(folder, "cry.wav"), os.path.join(root, "public", "emerald", "audio", "cries", f"{sid}.wav"))
         cries += 1
-json.dump({"ids": ids, "only": ids[386:]}, open(os.path.join(root, "src", "gen4-sprites.json"), "w"), separators=(",", ":"))
+# Unown's letter pictures come from import-unown-forms.py: keep their ids when this runs again.
+sheet = os.path.join(root, "src", "gen4-sprites.json")
+letters = [i for i in json.load(open(sheet))["ids"] if re.match(r"unown.", i)] if os.path.exists(sheet) else []
+json.dump({"ids": ids + letters, "only": ids[386:]}, open(sheet, "w"), separators=(",", ":"))
 print(len(ids), "species,", cries, "new cries")

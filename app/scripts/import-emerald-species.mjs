@@ -65,7 +65,7 @@ const folderOf = (s) => ({ hooh: "ho_oh" }[s.id] || s.id);
 const sprites = [], pets = [], gaps = [];
 for (const s of species) {
   let folder = folderOf(s);
-  // Unown has no single picture: use the "A" form until its letters are wired in.
+  // Unown: the "A" form here; the other 27 come from scripts/import-unown-forms.py.
   // Castform's pictures are per weather: use the normal form's.
   const dir = folder === "unown" ? "unown/a" : folder === "castform" ? "castform/normal" : folder;
   const pal = folder === "unown" ? "unown" : folder === "castform" ? "castform/normal" : folder;

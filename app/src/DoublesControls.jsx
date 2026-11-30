@@ -154,7 +154,7 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
     title = `Aim ${pending?.move} at your own ${ally.label}?`;
     body = (
       <div className="doubles-ally-confirm">
-        <Sprite species={ally.species} shiny={ally.shiny} size={80} />
+        <Sprite species={ally.species} form={ally.form} shiny={ally.shiny} size={80} />
         <p>This will hit your ally, not a foe.</p>
         <div className="button-row">
           <button type="button" className="btn primary" disabled={disabled} onClick={() => advance(`move ${pending.number} ${ally.target}`)}>Yes, use it</button>
@@ -180,7 +180,7 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
           else advance(`move ${pending.number} ${c.target}`);
         }}
       >
-        <Sprite species={c.species} shiny={c.shiny} size={72} />
+        <Sprite species={c.species} form={c.form} shiny={c.shiny} size={72} />
         <span>{c.label}</span>
       </button>
     );

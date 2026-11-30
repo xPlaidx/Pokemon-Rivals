@@ -272,7 +272,7 @@ export default function ResearchJournal({
                 aria-label={`${l.species} research`}
               >
                 <div className="legendary-heading">
-                  <Sprite species={l.species} size={72} />
+                  <Sprite species={l.species} form={l.form} size={72} />
                   <div>
                     <h2>{l.species}</h2>
                     <p>{l.title}</p>

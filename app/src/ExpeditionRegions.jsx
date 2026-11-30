@@ -424,7 +424,7 @@ export default function ExpeditionRegions({
   const ticketBadge = <WalletPills player={player} showMoney={false} />;
   const resumeBanner = encounter && (
     <section className="panel resume-banner">
-      <Sprite species={encounter.species} shiny={encounter.shiny} size={40} />
+      <Sprite species={encounter.species} form={encounter.form} shiny={encounter.shiny} size={40} />
       <span>
         <strong>A wild {speciesLabel(encounter.species)} is waiting!</strong>
       </span>
@@ -830,7 +830,7 @@ export default function ExpeditionRegions({
         )}
         {areaUnlocked(player, area) && giftsAt(player, area.id).filter(gift => gift.id !== "celadon-eevee").map(gift => (
           <section className="panel location-gift" key={gift.id} aria-label={`${gift.species} gift`}>
-            <Sprite species={gift.species} size={64} />
+            <Sprite species={gift.species} form={gift.form} size={64} />
             <div><h2>{gift.title}</h2><p>Receive {gift.species} · Lv. {gift.level}</p></div>
             <button className="btn secondary" disabled={gift.claimed || busy || !!encounter || !!battleActive || !!player.gymRun?.active || !!player.leagueRun?.active} onClick={() => onGift?.(gift.id)}>{gift.claimed ? "Received" : "Receive gift"}</button>
           </section>

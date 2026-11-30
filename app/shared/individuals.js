@@ -1,6 +1,7 @@
 import { randomGender } from "./pokemon-identity.js";
 import { refillItems } from "./items.js";
 import { speciesData } from "./game-data.js";
+import { hasForms, formOf, randomForm } from "./forms.js";
 export const STAT_KEYS = ["hp", "atk", "def", "spa", "spd", "spe"];
 export const NATURES = [
   "Hardy",
@@ -34,6 +35,8 @@ export function randomTraits(species, randomInt) {
   if (!data) throw Error("Unknown Pokémon.");
   const abilitySlot = randomInt(data.abilities.length);
   return {
+    // Unown gets one of its 28 forms for good; other species have none.
+    ...(hasForms(data.name) ? { form: randomForm(data.name, randomInt) } : {}),
     ...(data.id === "wurmple"
       ? { personality: randomInt(0x100000000) >>> 0 }
       : {}),
@@ -89,6 +92,8 @@ export function ensureTraits(c, randomInt) {
   if (speciesData(c.species)?.id === "wurmple")
     c.personality ??= randomInt(0x100000000) >>> 0;
   c.gender ??= randomGender(c.species, randomInt);
+  // Unown saved before forms existed were all the A form; a form it already has is kept (an invalid one is repaired).
+  if (hasForms(c.species)) c.form = formOf(c.species, c.form);
   if (c.ivs && c.nature && c.ability !== undefined) return;
   const rolled = randomTraits(c.species, randomInt);
   c.ivs ??= rolled.ivs;

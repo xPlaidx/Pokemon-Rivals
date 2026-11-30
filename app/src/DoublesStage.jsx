@@ -1,3 +1,4 @@
+import { spriteName } from "./sprites";
 import { useGamePreferences } from "./game-preferences";
 import { visualEnvironment } from "./visual-assets";
 // The battlefield for a double battle: two Pokémon on each side, played back from the battle's events. This is its own
@@ -72,7 +73,7 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
     if (event.kind === "switch") {
       const species = String(event.details || "").split(",")[0];
       const now = stateMon(side, i);
-      const base = now && now.species === species ? now : { species, name: event.nick || species, level: 50, hp: 100, maxhp: 100, gender: null };
+      const base = now && spriteName(now) === species ? now : { species, name: event.nick || species, level: 50, hp: 100, maxhp: 100, gender: null };
       // It comes in with the HP it had then, not what a hit later this turn left it with (that hit drains the bar).
       const entering = event.hpAfter != null ? { ...base, hp: event.hpAfter, maxhp: event.maxhpAfter || base.maxhp } : base;
       put(side, i, entering);

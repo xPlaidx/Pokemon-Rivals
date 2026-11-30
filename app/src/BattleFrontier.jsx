@@ -104,7 +104,7 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
                 const hp = m.state ? Math.max(0, Math.round((m.state.hp / Math.max(1, m.state.maxhp || 1)) * 100)) : 100;
                 return c ? (
                   <li key={m.id} className={m.state && m.state.hp <= 0 ? "down" : ""}>
-                    <Sprite species={c.species} shiny={c.shiny} size={40} />
+                    <Sprite species={c.species} form={c.form} shiny={c.shiny} size={40} />
                     <span className="frontier-hp" aria-hidden="true"><i style={{ width: m.state ? (m.state.hp <= 0 ? "0%" : `${Math.min(100, hp)}%`) : "100%" }} /></span>
                   </li>
                 ) : null;
@@ -194,7 +194,7 @@ function TowerSetup({ player: p, busy, onClose, onConfirm }) {
             const c = p.party.find((x) => x.id === picked[i]);
             return c ? (
               <button key={c.id} type="button" className="ix-slot on" aria-label={`Remove ${c.nickname || speciesLabel(c.species)}`} onClick={() => toggle(c.id)}>
-                <Sprite species={c.species} shiny={c.shiny} size={40} />
+                <Sprite species={c.species} form={c.form} shiny={c.shiny} size={40} />
               </button>
             ) : (
               <span key={i} className="ix-slot" aria-hidden="true">+</span>

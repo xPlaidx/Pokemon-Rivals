@@ -59,6 +59,7 @@ import {
   trainerXpFor,
   TRAINER_XP_MULTIPLIER,
 } from "./trainers.js";
+import { formSpecies } from "./forms.js";
 export const IDLE_DURATION = 4 * 60 * 60 * 1000;
 export const IDLE_INTERVAL = 7.5 * 60 * 1000;
 // One ball can be used per encounter. Keep setup, validation and simulation
@@ -139,6 +140,7 @@ export function idleView(p, engine, now = Date.now()) {
           return {
             id: c.id,
             species: c.species,
+            ...(c.form !== undefined ? { form: c.form } : {}),
             shiny: !!c.shiny,
             level: c.level,
             hp: from ? from.hp : max,
@@ -257,7 +259,7 @@ function asSet(c, dex) {
     rivalsId: c.id,
     gender: c.gender,
     item: heldName(c),
-    species: c.species,
+    species: formSpecies(c.species, c.form),
     level: Math.min(100, c.level),
     moves: ownedMoves(c),
     ability: abilityFor(c, dex),
@@ -570,6 +572,7 @@ export function settleIdle(
       summary.encounters.push({
         ...(caught ? { pokemonId: wild.id } : {}),
         species,
+        ...(wild.form !== undefined ? { form: wild.form } : {}),
         level: wild.level,
         shiny: wild.shiny,
         result: caught
@@ -838,6 +841,7 @@ export function settleIdle(
   summary.party = team.map((c) => ({
     id: c.id,
     species: c.species,
+    ...(c.form !== undefined ? { form: c.form } : {}),
     shiny: !!c.shiny,
     level: c.level,
     ...conditions[c.id],

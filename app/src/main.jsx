@@ -194,6 +194,7 @@ import { getToken, saveToken, clearToken, lastEmail, rememberEmail, resetLocalPr
 import OnlineSettings from "./OnlineSettings";
 import UpdatePrompt from "./UpdatePrompt";
 import { useAppUpdate } from "./app-update";
+import { speciesWithForm } from "../shared/forms.js";
 // In the iPhone app, accounts only work once a server address is set (Settings > Online).
 const IN_APP = typeof location !== "undefined" && location.protocol === "capacitor:";
 const regions = kantoAreas;
@@ -3330,14 +3331,14 @@ function App() {
                             >
                               <span className="pokemon-portrait">
                                 <Sprite
-                                  species={c.species}
+                                  species={c.species} form={c.form}
                                   shiny={c.shiny}
                                   size={64}
                                 />
                               </span>
                               <span className="pokemon-name">
                                 <strong>
-                                  {c.nickname || speciesLabel(c.species, true)}{" "}
+                                  {c.nickname || speciesWithForm(speciesLabel(c.species, true), c.form)}{" "}
                                   <GenderIcon gender={c.gender} />{c.hatched && <EggMark />}
                                   {c.shiny && <> <ShinyMark /></>}
                                   {c.favorite && <FavoriteMark />}
@@ -3490,11 +3491,11 @@ function App() {
                       <nav className="detail-pager" aria-label="Move between your Pokémon">
                         <button type="button" className="btn secondary" aria-label={`Previous: ${prev.nickname || speciesLabel(prev.species)}`} onClick={() => go(prev.id)}>
                           <Icon name="back" size={16} />
-                          <FitSprite species={prev.species} size={36} pad={2} shiny={prev.shiny} />
+                          <FitSprite species={prev.species} form={prev.form} size={36} pad={2} shiny={prev.shiny} />
                         </button>
                         <span>{at + 1} / {order.length}</span>
                         <button type="button" className="btn secondary" aria-label={`Next: ${next.nickname || speciesLabel(next.species)}`} onClick={() => go(next.id)}>
-                          <FitSprite species={next.species} size={36} pad={2} shiny={next.shiny} />
+                          <FitSprite species={next.species} form={next.form} size={36} pad={2} shiny={next.shiny} />
                           <Icon name="arrow" size={16} />
                         </button>
                       </nav>
@@ -3889,7 +3890,7 @@ function App() {
                                             <ul className="xp-reward-list rewards-xp">
                                               {battleResult.rewardData.groups.xp.map(({ mon, amount }, i) => (
                                                 <li key={mon.id} style={{ "--i": i }}>
-                                                  <Sprite species={mon.species} shiny={mon.shiny} size={40} />
+                                                  <Sprite species={mon.species} form={mon.form} shiny={mon.shiny} size={40} />
                                                   <span className="xp-mon-name">{mon.nickname || speciesLabel(mon.species)}</span>
                                                   <strong className="reward-bubble">+<CountUp value={amount} duration={800} /> EXP</strong>
                                                 </li>
@@ -4185,7 +4186,7 @@ function App() {
                   {p.encounter && (
                     <section className="panel resume-banner">
                       <Sprite
-                        species={p.encounter.species}
+                        species={p.encounter.species} form={p.encounter.form}
                         shiny={p.encounter.shiny}
                         size={40}
                       />
@@ -5250,7 +5251,7 @@ function App() {
         <div className="modal-backdrop" onClick={() => setMoveLearned(null)}>
           <div className="panel modal tip-popup move-learned-popup" role="dialog" aria-modal="true" aria-labelledby="move-learned-title" onClick={(e) => e.stopPropagation()}>
             <div className="move-learned-hero">
-              <FitSprite species={moveLearned.species} shiny={moveLearned.shiny} size={112} pad={10} />
+              <FitSprite species={moveLearned.species} form={moveLearned.form} shiny={moveLearned.shiny} size={112} pad={10} />
               <div>
                 <span className="move-learned-eyebrow">Move learned</span>
                 <h2 id="move-learned-title">{moveLearned.name}</h2>
@@ -5485,14 +5486,14 @@ function App() {
             <div className="encounter-block-sprite" aria-hidden="true">
               {p.encounter ? (
                 <Sprite
-                  species={p.encounter.species}
+                  species={p.encounter.species} form={p.encounter.form}
                   shiny={p.encounter.shiny}
                   size={88}
                 />
               ) : battle?.trainer?.pic ? (
                 <TrainerPic pic={battle.trainer.pic} size={88} />
               ) : activeBattle?.opponent?.species ? (
-                <Sprite species={activeBattle.opponent.species} size={88} />
+                <Sprite species={activeBattle.opponent.species} form={activeBattle.opponent.form} size={88} />
               ) : null}
             </div>
             <h2 id="encounter-block-title">
@@ -5811,12 +5812,12 @@ function App() {
           <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>
             <SwipePage back={close} className="panel modal release-modal" role="dialog" aria-modal="true" aria-labelledby="release-title">
               <header className="release-heading">
-                {one && <Sprite species={one.species} shiny={one.shiny} size={64} />}
+                {one && <Sprite species={one.species} form={one.form} shiny={one.shiny} size={64} />}
                 <h2 id="release-title">Release {name}?</h2>
               </header>
               {mons.length > 1 && (
                 <div className="release-sprites" aria-label="Pokémon to release">
-                  {mons.slice(0, 12).map((c) => <Sprite key={c.id} species={c.species} shiny={c.shiny} size={40} />)}
+                  {mons.slice(0, 12).map((c) => <Sprite key={c.id} species={c.species} form={c.form} shiny={c.shiny} size={40} />)}
                   {mons.length > 12 && <small>+{mons.length - 12}</small>}
                 </div>
               )}

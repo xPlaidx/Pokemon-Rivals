@@ -32,6 +32,7 @@ export function tradeCard(c) {
     ? {
         id: c.id,
         species: c.species,
+        ...(c.form !== undefined ? { form: c.form } : {}),
         nickname: c.nickname || null,
         level: c.level,
         shiny: !!c.shiny,

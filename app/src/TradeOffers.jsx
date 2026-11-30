@@ -31,7 +31,7 @@ export default function TradeOffers({ trades, onOpen }) {
         return (
           <li className="trade-offer-card" data-state={done ? "done" : waiting ? "waiting" : "action"} key={t.id}>
             <span className="trade-offer-sprite" aria-hidden={!offered}>
-              {offered ? <Sprite species={offered.species} shiny={offered.shiny} size={52} /> : <span className="trade-offer-unknown">?</span>}
+              {offered ? <Sprite species={offered.species} form={offered.form} shiny={offered.shiny} size={52} /> : <span className="trade-offer-unknown">?</span>}
             </span>
             <span className="trade-offer-text">
               <strong>{headline}</strong>

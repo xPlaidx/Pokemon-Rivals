@@ -120,7 +120,7 @@ export default function OakResearchPicker({
                     aria-label={`${c.nickname || speciesLabel(c.species)}, level ${c.level}${why ? `, ${why}` : ""}`}
                     onClick={() => toggle(id)}
                   >
-                    <Sprite species={c.species} shiny={c.shiny} size={52} />
+                    <Sprite species={c.species} form={c.form} shiny={c.shiny} size={52} />
                     <small>
                       Lv. {c.level}
                       {c.shiny && <ShinyMark />}

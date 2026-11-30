@@ -259,7 +259,7 @@ export default function ItemsBag({
             {capAlertText}
           </p>
         )}
-      {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} shiny={targetMon.shiny} size={48} /><span><small>Pokémon</small><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={() => setChoosing(true)}>Change Pokémon</button>}</div>}
+      {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} form={targetMon.form} shiny={targetMon.shiny} size={48} /><span><small>Pokémon</small><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={() => setChoosing(true)}>Change Pokémon</button>}</div>}
       {EV_BERRIES[action] && targetMon && <p className="ev-berry-preview"><strong>{EV_BERRIES[action].label}: {evBerryEffect(targetMon, action).before} → {evBerryEffect(targetMon, action).after} EVs</strong><br />Friendship increases if it is not already full.</p>}
       {action === "naturemint" && <AppSelect label="New Nature" value={evStat} onChange={e => setEVStat(e.target.value)}>
         <option value="" disabled>Choose a Nature</option>
@@ -466,7 +466,7 @@ export default function ItemsBag({
       {recipient && (
         <section className="panel bag-recipient">
           <Sprite
-            species={recipient.species}
+            species={recipient.species} form={recipient.form}
             shiny={recipient.shiny}
             size={56}
           />

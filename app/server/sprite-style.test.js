@@ -17,7 +17,8 @@ test("the chosen art set is used where it exists, and what we have otherwise", (
 });
 
 test("every Gen 4 picture and new cry is there", () => {
-  assert.equal(gen4.ids.length, 493);
+  // 493 species, plus the 27 Unown letters (scripts/import-unown-forms.py).
+  assert.equal(gen4.ids.filter((id) => !/^unown./.test(id)).length, 493);
   for (const id of gen4.ids) for (const set of ["gen4", "gen4-back", "gen4-shiny", "gen4-back-shiny"]) assert.ok(existsSync(file(`${set}/${id}`)), `${set}/${id}`);
   for (const id of gen4.only) assert.ok(existsSync(new URL(`../public/emerald/audio/cries/${id}.wav`, import.meta.url)), id);
   for (const record of Object.values(catalog.pokemon)) assert.ok(existsSync(file(spriteKey(record.name, { style: "gen4" }))), record.name);

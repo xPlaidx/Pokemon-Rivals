@@ -178,7 +178,7 @@ function StackCard({ notice, top, onHeight, onRemove }) {
         >
           <span className="notice-art">
             {notice.species ? (
-              <Sprite species={notice.species} shiny={notice.shiny} size={48} />
+              <Sprite species={notice.species} form={notice.form} shiny={notice.shiny} size={48} />
             ) : notice.category === "level" || notice.category === "unlock" || notice.category === "social" ? (
               <TrainerPortrait />
             ) : (

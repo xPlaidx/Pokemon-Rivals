@@ -41,7 +41,7 @@ export default function BattleItemTargets({ item, party = [], activeCount = 1, d
       </p>
       {party.map((c, i) => (
         <button key={c.id || c.species} type="button" className="btn secondary" disabled={disabled || blocked(c, i)} onClick={() => (rule?.one ? setChosen(c) : onPick(c.id))}>
-          <Sprite species={c.species} size={32} />
+          <Sprite species={c.species} form={c.form} size={32} />
           <span>
             {c.species}
             <small>{c.fainted ? "Fainted" : `${c.hp}/${c.maxhp} HP`}</small>
