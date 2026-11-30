@@ -1,3 +1,10 @@
+## Version 1.6.4 (314) · Beta · November 30, 2026
+
+- Unown now comes in all 28 forms (A to Z, ! and ?). Unown you already own are the A form.
+- Substitute now shows Emerald’s Substitute doll in single and double battles: it drops in, takes hits, breaks, and is recalled on a switch.
+- In Sinnoh, the Pokémon in Oreburgh Gate B1F now need the Coal Badge.
+- Route 211’s western side now opens at 2 badges, along with Mt. Coronet. Its eastern side and trainers still need 5.
+
 ## Version 1.6.3 (313) · Beta · November 30, 2026
 
 - The Journal has 17 new daily goals and 12 new weekly goals, covering types, the Safari Zone, the Battle Tower, trainers, time of day, evolutions, eggs, friends and more.
