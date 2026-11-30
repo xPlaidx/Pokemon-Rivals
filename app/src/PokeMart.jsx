@@ -414,6 +414,12 @@ export default function PokeMart({
               </div>
               {!unlimited && (
                 <dl className="buy-confirm-balance">
+                  {sheet.kind === "sell" && (
+                    <div>
+                      <dt>You own</dt>
+                      <dd>×{sheet.max}</dd>
+                    </div>
+                  )}
                   <div>
                     <dt>Your money</dt>
                     <dd>{formatMoney(money)}</dd>

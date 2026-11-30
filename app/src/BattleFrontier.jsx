@@ -263,8 +263,10 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
 }
 
 // Shown after each Tower battle instead of the usual rewards card.
-export function TowerResult({ result, trainer, busy, onNext, onDone }) {
+export function TowerResult({ result, trainer, totalBp, busy, onNext, onDone }) {
   if (!result) return null;
+  const inRound = ((result.wins - 1) % BATTLES_PER_ROUND) + 1;
+  const newBest = !result.lost && result.best === result.wins && result.wins > 1;
   return (
     <section className="panel battle-rewards-card frontier-result" aria-label="Battle Tower result">
       <header className="rewards-hero">
@@ -276,7 +278,7 @@ export function TowerResult({ result, trainer, busy, onNext, onDone }) {
               ? `You won ${result.wins} in a row. Best streak: ${result.best}.`
               : result.symbol
                 ? `You beat the Frontier Brain and earned the ${result.symbol === "gold" ? "Gold" : "Silver"} Symbol!`
-                : `${result.wins} win${result.wins === 1 ? "" : "s"} in a row.`}
+                : `${trainer?.name ? `Defeated ${trainer.name}. ` : ""}${result.wins} win${result.wins === 1 ? "" : "s"} in a row.`}
           </small>
         </div>
       </header>
@@ -284,6 +286,9 @@ export function TowerResult({ result, trainer, busy, onNext, onDone }) {
         <ul className="rewards-chips">
           {(result.bp > 0 || !result.money) && <li><span className="reward-chip-text">+{result.bp} Battle Point{result.bp === 1 ? "" : "s"}</span></li>}
           {result.money > 0 && <li><span className="reward-chip-text">+₽{result.money.toLocaleString()} (daily BP limit reached)</span></li>}
+          {Number.isFinite(totalBp) && <li><span className="reward-chip-text">Total: {totalBp.toLocaleString()} Battle Points</span></li>}
+          <li><span className="reward-chip-text">{result.roundDone ? `Round ${towerRound(result.wins - 1)} cleared` : `Round ${towerRound(result.wins - 1)} · ${inRound} of ${BATTLES_PER_ROUND} battles`}</span></li>
+          <li><span className="reward-chip-text">{newBest ? `New best streak: ${result.best}` : `Best streak: ${result.best}`}</span></li>
           <li><span className="reward-chip-text">Team fully restored</span></li>
         </ul>
       )}
