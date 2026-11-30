@@ -90,7 +90,8 @@ import {
   consumePermit,
   legendEncounterChance,
 } from "../shared/research-quests.js";
-import { assertArea, encounterFor, areaFor } from "../shared/expeditions.js";
+import { assertArea, areaFor } from "../shared/expeditions.js";
+import { wildEncounter } from "../shared/swarms.js";
 import { rollFossil, startFossilRevival, collectFossilEgg } from "../shared/fossils.js";
 import { openRegion } from "../shared/region-progress.js";
 import { setCurrentRegion } from "../shared/caught-region.js";
@@ -1490,7 +1491,7 @@ app.post("/api/expedition", (req, res) => {
   }
   let found;
   try {
-    found = encounterFor(req.body.region, randomInt, {
+    found = wildEncounter(req.body.region, randomInt, {
       player: p,
       method: req.body.method,
       target: p.huntTarget,

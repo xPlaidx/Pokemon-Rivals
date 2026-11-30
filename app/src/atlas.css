@@ -14190,3 +14190,22 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
   .region-browser:not(.frontier-facilities):has(> .expedition-region) > :not(.expedition-region) { grid-column:1 / -1; }
   .region-browser:not(.frontier-facilities) > .expedition-region.panel { min-width:0; min-height:130px; }
 }
+
+/* Daily swarm: a banner at the top of a region's expedition list and a tag on the route. */
+.panel.swarm-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  margin: 0 0 12px;
+  border-radius: 20px;
+  text-align: start;
+  cursor: pointer;
+}
+.panel.swarm-banner > .sprite { flex: 0 0 40px; width: 40px; height: 40px; }
+.panel.swarm-banner > span { flex: 1; min-width: 0; }
+.panel.swarm-banner strong { font-size: 1rem; line-height: 1.2; }
+.panel.swarm-banner small { display: block; color: var(--text-muted); font-size: 0.8rem; }
+.swarm-tag { color: var(--accent, #2a7de1); font-weight: 600; }

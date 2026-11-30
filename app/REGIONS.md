@@ -18,7 +18,7 @@ Source decomps (shallow clones in `work/decomps/`, excluded from GitHub sync):
 ## Data notes
 
 - Area ids: Kanto keeps its original ids (`route-1`); Johto/Hoenn are prefixed (`johto-route-29`, `hoenn-route-101`) except Gyms (`violet-gym`, `rustboro-gym`).
-- Johto tables carry `version` (`heartgold`, plus `soulsilver` only where it differs) and `time` (`any`, `morning`, `day`, `night`, or `morning+day`). Slot weights are the standard cartridge slot rates (land 20/20/10/10/10/10/5/5/4/4/1/1, surf 60/30/5/4/1, rods 40/40/15/4/1, Rock Smash 90/10); they are not stored in the decomp JSON. Not imported: swarms, Hoenn/Sinnoh sound radio slots, night-only fishing swaps, Safari Zone area customisation.
+- Johto tables carry `version` (`heartgold`, plus `soulsilver` only where it differs) and `time` (`any`, `morning`, `day`, `night`, or `morning+day`). Slot weights are the standard cartridge slot rates (land 20/20/10/10/10/10/5/5/4/4/1/1, surf 60/30/5/4/1, rods 40/40/15/4/1, Rock Smash 90/10); they are not stored in the decomp JSON. Not imported as areas: swarms (they run as daily swarms, see shared/swarms.js), Hoenn/Sinnoh sound radio slots, night-only fishing swaps, Safari Zone area customisation.
 - Johto's postgame Kanto (HGSS levels) is under `johto.json` areas with `subregion: "kanto"`; live Kanto still uses FireRed.
 - New method `rock-smash` exists in `METHOD_NAMES` for the locked regions.
 
