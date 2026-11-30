@@ -37,42 +37,50 @@ import { movesFor } from "./battle.js";
 export const HOUR = 3600000;
 export const DAY_MS = 24 * HOUR;
 // How long an egg takes on its own, how many wins would do it with no waiting,
-// the lowest every stat can be, the chance of a shiny (a multiple of the usual
-// odds) and how many egg moves it knows (0.5 means a 50-50 chance of one). "Legendary" is the best egg, not a
+// the rarity's three IV chances (see inheritedIvs and hatchIvs), the chance of a shiny (a multiple of the usual
+// odds) and how many egg moves it knows (the fraction is the chance of one more: 1.33 is one move and a 33% chance of a second). "Legendary" is the best egg, not a
 // legendary Pokémon.
 export const TIERS = {
   common: {
     label: "Common",
     days: [1, 1],
     winsToHatch: 100,
-    ivFloor: 0,
+    ivBetterParent: 0,
+    ivExtraCopy: 0,
+    ivLucky: 0,
     shiny: 1.25,
-    eggMoves: 0.5,
+    eggMoves: 0,
   },
   uncommon: {
     label: "Uncommon",
     days: [3, 3],
     winsToHatch: 250,
-    ivFloor: 8,
+    ivBetterParent: 0.25,
+    ivExtraCopy: 0.2,
+    ivLucky: 0.25,
     shiny: 1.5,
-    eggMoves: 1,
+    eggMoves: 0.5,
   },
   rare: {
     label: "Rare",
     days: [5, 5],
     winsToHatch: 400,
-    ivFloor: 16,
+    ivBetterParent: 0.5,
+    ivExtraCopy: 0.35,
+    ivLucky: 0.5,
     shiny: 2.5,
-    eggMoves: 2,
+    eggMoves: 1.33,
     perfect: 1,
   },
   legendary: {
     label: "Legendary",
     days: [7, 10],
     winsToHatch: 600,
-    ivFloor: 24,
+    ivBetterParent: 1,
+    ivExtraCopy: 0.5,
+    ivLucky: 1,
     shiny: 4,
-    eggMoves: 3,
+    eggMoves: 2.25,
     perfect: 2,
   },
 };
@@ -118,13 +126,16 @@ export function inheritedNature(x, y, rand) {
   }
   return rand() < 0.5 ? holders[0].nature : null;
 }
-// IVs: three of the six stats are copied from a random parent each; with a Destiny Knot on either parent, five. Returns
-// { stat: value } for the inherited stats only.
+// IVs: three of the six stats are copied from a random parent each; with a Destiny Knot on either parent, five. Rarity adds
+// two chances of its own on top (Rivals): each copied stat takes the better of the two parents' values instead of a random
+// parent's (ivBetterParent), and one extra stat is copied (ivExtraCopy, per egg, never with a Destiny Knot: that is already
+// five). Returns { stat: value } for the copied stats only.
 export const INHERITED_IVS = 3;
 export const INHERITED_IVS_KNOT = 5;
-export function inheritedIvs(x, y, rand) {
+export function inheritedIvs(x, y, rand, tier = "common") {
+  const t = TIERS[tier] || TIERS.common;
   const knot = [x, y].some((c) => c?.heldItem === "destinyknot");
-  const count = knot ? INHERITED_IVS_KNOT : INHERITED_IVS;
+  const count = knot ? INHERITED_IVS_KNOT : INHERITED_IVS + (rand() < t.ivExtraCopy ? 1 : 0);
   const open = [...STAT_KEYS],
     out = {};
   // A power item (Gen 4) makes sure its holder passes down that stat.
@@ -137,26 +148,35 @@ export function inheritedIvs(x, y, rand) {
   }
   for (let i = Object.keys(out).length; i < count; i++) {
     const stat = open.splice(Math.floor(rand() * open.length), 1)[0];
+    const better = rand() < t.ivBetterParent;
     const parent = rand() < 0.5 ? x : y;
-    const value = parent?.ivs?.[stat];
+    const values = [x, y].map((c) => c?.ivs?.[stat]).filter(Number.isFinite);
+    const value = better && values.length ? Math.max(...values) : parent?.ivs?.[stat];
     if (Number.isFinite(value)) out[stat] = value;
   }
   return out;
 }
-// How the pieces fit together when an egg hatches (inherited IVs and the rarity guarantees):
-//  1. Every IV is rolled at random and raised to the rarity's floor.
-//  2. The inherited IVs overwrite those stats, but never below the rarity's floor: a Rare egg that is handed an 8 gets a 16.
-//  3. The rarity guarantees perfect IVs (Rare 1, Legendary 2). Perfect IVs already there, inherited or rolled, count. If
-//     more are needed they go to stats that were not inherited first, then to the lowest inherited stats. Nothing is lowered.
+// How the pieces fit together when an egg hatches (inherited IVs and the rarity effects):
+//  1. Every IV is rolled at random. Copied stats are overwritten with the parents' values, exactly as they were.
+//  2. Lucky roll: each stat that was not copied is rolled a second time and keeps the better of the two, with the
+//     rarity's chance (ivLucky). Eggs with no parents have no copied stats, so every stat can get it.
+//  3. The rarity guarantees perfect IVs (Rare 1, Legendary 2). Perfect IVs already there, copied or rolled, count. If
+//     more are needed they go to stats that were not copied first, then to the lowest copied stats. Nothing is lowered.
 export function hatchIvs(rolled, tier, inherited = {}, rand = Math.random) {
   const t = TIERS[tier] || TIERS.common;
+  const copied = inherited || {};
   const ivs = {};
-  for (const k of STAT_KEYS) ivs[k] = Math.max(rolled[k] ?? 0, t.ivFloor);
-  for (const [k, v] of Object.entries(inherited || {})) if (k in ivs) ivs[k] = Math.max(v, t.ivFloor);
+  for (const k of STAT_KEYS) {
+    if (k in copied) ivs[k] = copied[k];
+    else {
+      ivs[k] = rolled[k] ?? 0;
+      if (rand() < t.ivLucky) ivs[k] = Math.max(ivs[k], Math.floor(rand() * 32));
+    }
+  }
   const want = t.perfect || 0;
   let have = STAT_KEYS.filter((k) => ivs[k] === 31).length;
-  const free = STAT_KEYS.filter((k) => !(k in (inherited || {})) && ivs[k] !== 31);
-  const taken = STAT_KEYS.filter((k) => k in (inherited || {}) && ivs[k] !== 31).sort((a, b) => ivs[a] - ivs[b]);
+  const free = STAT_KEYS.filter((k) => !(k in copied) && ivs[k] !== 31);
+  const taken = STAT_KEYS.filter((k) => k in copied && ivs[k] !== 31).sort((a, b) => ivs[a] - ivs[b]);
   while (have < want && (free.length || taken.length)) {
     const k = free.length ? free.splice(Math.floor(rand() * free.length), 1)[0] : taken.shift();
     ivs[k] = 31;
@@ -459,6 +479,7 @@ export function addEgg(
     source = "reward",
     nature = null,
     ivs, parent = null,
+    parentMoves,
     now = Date.now(),
     rand = Math.random,
     exactSpecies = false,
@@ -491,6 +512,7 @@ export function addEgg(
     winsDone: 0,
     ...(nature ? { nature } : {}),
     ...(ivs && Object.keys(ivs).length ? { ivs } : {}),
+    ...(parentMoves?.length ? { parentMoves } : {}),
     // A bred egg remembers which Pokémon it came from, to show beside it.
     ...(parent ? { parent } : {}),
   };
@@ -600,6 +622,12 @@ export const eggMovesOf = (species) =>
   (speciesData(species)?.gen3Learnable || [])
     .filter((e) => e.methods.includes("egg") && !e.methods.includes("level"))
     .map((e) => e.move);
+// Egg moves a parent has equipped right now that the baby can be born with. They are passed down first when the egg hatches
+// (the rarity decides how many egg moves it gets; the rest are random). Returns move ids, without repeats.
+export function inheritedEggMoves(x, y, species) {
+  const pool = new Set(eggMovesOf(species));
+  return [...new Set([x, y].flatMap((c) => c?.moveIds || []))].filter((m) => pool.has(m));
+}
 export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
   const state = ensureEggState(p);
   if (!state.list.some(e => e.id === egg.id)) throw Error("Egg not found.");
@@ -639,6 +667,9 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
     picks = [];
   const wanted =
     Math.floor(t.eggMoves) + (randomInt(1000) / 1000 < t.eggMoves % 1 ? 1 : 0);
+  // Egg moves a parent had equipped come first, in random order; the rest are random.
+  const fromParents = (egg.parentMoves || []).filter((m) => pool.includes(m));
+  while (picks.length < wanted && fromParents.length) picks.push(fromParents.splice(randomInt(fromParents.length), 1)[0]);
   while (picks.length < wanted && pool.length > picks.length) {
     const m = pool[randomInt(pool.length)];
     if (!picks.includes(m)) picks.push(m);
@@ -839,6 +870,7 @@ export function collectDaycareEgg(p, index, now = Date.now()) {
     source: "breeding",
     nature: e.nature,
     ivs: e.ivs,
+    parentMoves: e.parentMoves,
     parent: e.parent || [pairInfo(p, pair).x, pairInfo(p, pair).y].find((c) => c && c.species !== "Ditto")?.species,
     now,
     exactSpecies: true,
@@ -912,13 +944,15 @@ export function daycareTick(p, now = Date.now()) {
       if (rand() >= breedChance(p, i)) continue;
       const tier = rollTier(p, rand),
         nature = inheritedNature(x, y, rand),
-        ivs = inheritedIvs(x, y, rand);
+        ivs = inheritedIvs(x, y, rand, tier),
+        parentMoves = inheritedEggMoves(x, y, species);
       pair.eggs.push({
         species,
         parent: x.species === "Ditto" ? y.species : x.species,
         tier,
         nature,
         ivs,
+        ...(parentMoves.length ? { parentMoves } : {}),
         madeAt: hour * HOUR,
       });
       pair.egg = pair.eggs[0];

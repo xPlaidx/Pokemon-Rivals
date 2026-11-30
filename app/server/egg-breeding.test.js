@@ -40,6 +40,22 @@ test("Everstone: random Nature without one, 50% with one, always when both share
   assert.ok(hits > 850 && hits < 1150, `about half: ${hits}`);
 });
 
+test("rarity chances on copied IVs: the better parent's value, and one extra copied stat (never with a Destiny Knot)", () => {
+  const x = mon("a", "Pidgeotto", "M", { ivs: ivsOf(31) }), y = mon("b", "Pidgeotto", "F", { ivs: ivsOf(2) });
+  for (let i = 0; i < 200; i++) {
+    const legendary = inheritedIvs(x, y, Math.random, "legendary");
+    assert.ok(Object.values(legendary).every((v) => v === 31), "Legendary always takes the better parent");
+    assert.ok([3, 4].includes(Object.keys(legendary).length));
+    assert.equal(Object.keys(inheritedIvs({ ...x, heldItem: "destinyknot" }, y, Math.random, "legendary")).length, 5);
+    assert.equal(Object.keys(inheritedIvs(x, y, Math.random, "common")).length, 3);
+  }
+  const share = (tier, n = 4000) => { let four = 0, best = 0, total = 0; for (let i = 0; i < n; i++) { const o = inheritedIvs(x, y, Math.random, tier); if (Object.keys(o).length === 4) four++; for (const v of Object.values(o)) { total++; if (v === 31) best++; } } return { four: four / n, best: best / total }; };
+  const u = share("uncommon"), r = share("rare"), l = share("legendary");
+  assert.ok(Math.abs(u.four - 0.2) < 0.04 && Math.abs(r.four - 0.35) < 0.04 && Math.abs(l.four - 0.5) < 0.04, `extra copy chance ${u.four} ${r.four} ${l.four}`);
+  // Better-parent chance a + (1 - a) / 2 of landing on the 31.
+  assert.ok(Math.abs(u.best - 0.625) < 0.04 && Math.abs(r.best - 0.75) < 0.04 && l.best === 1, `better parent ${u.best} ${r.best} ${l.best}`);
+});
+
 test("parents pass down three IVs, five with a Destiny Knot, each from a random parent", () => {
   const x = mon("a", "Pidgeotto", "M", { ivs: ivsOf(31) }), y = mon("b", "Pidgeotto", "F", { ivs: ivsOf(2) });
   for (let i = 0; i < 200; i++) {
@@ -56,35 +72,39 @@ test("parents pass down three IVs, five with a Destiny Knot, each from a random 
   assert.ok(fromX / total > 0.45 && fromX / total < 0.55, "each inherited stat comes from either parent about equally");
 });
 
-test("inherited IVs and the rarity guarantees: floors, inherited numbers kept, perfect IVs topped up without lowering anything", () => {
+test("inherited IVs and the rarity effects: copied numbers kept exactly, lucky rolls only on stats that were not copied, perfect IVs topped up without lowering anything", () => {
   const rolled = Object.fromEntries(STAT_KEYS.map((k) => [k, 3]));
-  // Uncommon: floor 8 on every stat; an inherited 1 is bumped up to 8.
-  const unc = hatchIvs(rolled, "uncommon", { atk: 1, def: 30 }, () => 0);
-  assert.equal(unc.atk, 8);
-  assert.equal(unc.def, 30);
-  assert.ok(STAT_KEYS.filter((k) => !["atk", "def"].includes(k)).every((k) => unc[k] >= 8));
-  // Rare: at least one perfect IV. An inherited perfect one counts, so nothing else is forced.
-  const rare = hatchIvs(rolled, "rare", { atk: 31, def: 20 }, () => 0);
+  // No floors any more: a Common or Uncommon egg keeps copied numbers exactly, and rolled stats only change on a lucky roll.
+  const none = hatchIvs(rolled, "common", { atk: 1, def: 30 }, () => 0);
+  assert.deepEqual([none.atk, none.def, none.hp], [1, 30, 3]);
+  // Uncommon lucky roll (25%): roll 0 triggers it, but a second roll of 0 never lowers the first.
+  assert.equal(hatchIvs(rolled, "uncommon", { atk: 1 }, () => 0).hp, 3);
+  assert.equal(hatchIvs(rolled, "uncommon", { atk: 1 }, () => 0).atk, 1, "copied stats never get a lucky roll");
+  // A lucky roll that beats the first: rand always .99 means no lucky roll at 25% (.99 >= .25).
+  assert.equal(hatchIvs(rolled, "uncommon", {}, () => 0.99).hp, 3);
+  // Legendary has a 100% lucky roll: a second roll of 20 lifts every stat that was not copied.
+  let n = 0;
+  const seq = () => (n++ % 2 === 0 ? 0 : 20 / 32);
+  const lucky = hatchIvs(rolled, "legendary", { atk: 1 }, seq);
+  assert.equal(lucky.atk >= 1, true);
+  assert.ok(["hp", "def", "spa", "spd", "spe"].filter((k) => lucky[k] === 20 || lucky[k] === 31).length >= 3);
+  // Rare: at least one perfect IV. A copied perfect one counts, so nothing else is forced.
+  const rare = hatchIvs(rolled, "rare", { atk: 31, def: 20 }, () => 0.99);
   assert.equal(STAT_KEYS.filter((k) => rare[k] === 31).length, 1);
   assert.equal(rare.def, 20);
-  // Rare with no perfect inherited: one is added on a stat that was not inherited.
-  const rare2 = hatchIvs(rolled, "rare", { atk: 5, def: 6, hp: 7 }, () => 0);
+  // Rare with no perfect copied: one is added on a stat that was not copied; the copied numbers are untouched.
+  const rare2 = hatchIvs(rolled, "rare", { atk: 5, def: 6, hp: 7 }, () => 0.99);
   assert.equal(STAT_KEYS.filter((k) => rare2[k] === 31).length, 1);
-  assert.deepEqual([rare2.atk, rare2.def, rare2.hp], [16, 16, 16], "inherited 5, 6 and 7 are bumped to the Rare floor");
-  // Legendary: exactly the two guaranteed perfect IVs (no third-IV chance).
-  for (const r of [0, 0.1, 0.99]) assert.equal(STAT_KEYS.filter((k) => hatchIvs(rolled, "legendary", {}, () => r)[k] === 31).length, 2);
-  // Inherited IVs are bumped up to the rarity's floor: an 8 on a Rare egg becomes 16, on a Legendary 24, higher ones stay.
-  assert.equal(hatchIvs(rolled, "rare", { atk: 8, def: 20 }, () => 0).atk, 16);
-  assert.equal(hatchIvs(rolled, "rare", { atk: 8, def: 20 }, () => 0).def, 20);
-  assert.equal(hatchIvs(rolled, "legendary", { atk: 8 }, () => 0).atk, 24);
-  // Five inherited (Destiny Knot) and two perfect wanted: the one free stat is used, then the lowest inherited one.
+  assert.deepEqual([rare2.atk, rare2.def, rare2.hp], [5, 6, 7], "copied 5, 6 and 7 stay as they were");
+  // Legendary: exactly the two guaranteed perfect IVs on a parentless egg when nothing is lucky enough to be perfect.
+  for (const r of [0, 0.1]) assert.ok(STAT_KEYS.filter((k) => hatchIvs(rolled, "legendary", {}, () => r)[k] === 31).length >= 2);
+  // Five copied (Destiny Knot) and two perfect wanted: the one free stat is used, then the lowest copied one.
   const knot = { hp: 4, atk: 9, def: 15, spa: 20, spd: 25 };
   const cramped = hatchIvs(rolled, "legendary", knot, () => 0.1);
   assert.equal(STAT_KEYS.filter((k) => cramped[k] === 31).length, 2);
-  assert.equal(cramped.spe, 31, "the stat that was not inherited goes first");
-  assert.equal(cramped.hp, 31, "then the lowest inherited stat");
-  assert.deepEqual([cramped.atk, cramped.def, cramped.spa], [24, 24, 24], "the other inherited IVs are lifted to the Legendary floor");
-  assert.equal(cramped.spd, 25, "higher inherited stats are untouched");
+  assert.equal(cramped.spe, 31, "the stat that was not copied goes first");
+  assert.equal(cramped.hp, 31, "then the lowest copied stat");
+  assert.deepEqual([cramped.atk, cramped.def, cramped.spa, cramped.spd], [9, 15, 20, 25], "the other copied IVs are untouched");
   // Never lowered.
   for (const t of TIER_ORDER) for (const k of STAT_KEYS) assert.ok(hatchIvs(Object.fromEntries(STAT_KEYS.map((s) => [s, 31])), t, {}, Math.random)[k] === 31);
   // Frequencies: every Rare egg has a perfect IV, every Legendary has at least two.

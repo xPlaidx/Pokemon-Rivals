@@ -242,7 +242,7 @@ export function EggRules() {
       <li>An egg hatches with real time in an incubator, even with the game closed.</li>
       <li>Every wild catch or defeat while it is in there (idle expeditions too) speeds it up.</li>
       <li>Rarer eggs take longer to hatch.</li>
-      <li>Rarer eggs hatch better Pokémon with more egg moves and a bigger shiny chance.</li>
+      <li>Rarer eggs hatch Pokémon with more egg moves, better IV chances and a bigger shiny chance. Day Care parents pass down IVs and any egg move they have equipped.</li>
       <li>Eggs do not need to be in your team.</li>
       <li>Legendary reward eggs can include legendary Pokémon you have already caught, once their region is open. Breeding and expedition eggs cannot contain them.</li>
       <li>

@@ -90,8 +90,8 @@ test("four rarities hatch in about 1, 3, 5 and 7 to 10 days, and get better each
   );
   const stat = (k) => TIER_ORDER.map((t) => TIERS[t][k]);
   assert.deepEqual(stat("shiny"), [1.25, 1.5, 2.5, 4]);
-  assert.deepEqual(stat("eggMoves"), [0.5, 1, 2, 3]);
-  for (const k of ["ivFloor", "shiny", "eggMoves", "winsToHatch"])
+  assert.deepEqual(stat("eggMoves"), [0, 0.5, 1.33, 2.25]);
+  for (const k of ["ivLucky", "shiny", "eggMoves", "winsToHatch"])
     assert.deepEqual(
       stat(k),
       [...stat(k)].sort((a, b) => a - b),
@@ -242,7 +242,7 @@ test("an egg that is not in an incubator never hatches, however long it waits", 
   assert.equal(p.party.length, 1);
 });
 
-test("a hatchling is better the rarer the egg: stat floor, perfect stats, egg moves and a bigger shiny chance", () => {
+test("a hatchling is better the rarer the egg: lucky rolls, perfect stats, egg moves and a bigger shiny chance", () => {
   const born = (tier, species = "Dratini") => {
     const p = player();
     const egg = addEgg(p, { species, tier, now: t0 });
@@ -252,9 +252,8 @@ test("a hatchling is better the rarer the egg: stat floor, perfect stats, egg mo
     const u = born("uncommon").mon,
       r = born("rare").mon,
       l = born("legendary").mon;
-    assert.ok(Object.values(u.ivs).every((v) => v >= TIERS.uncommon.ivFloor));
-    assert.ok(Object.values(r.ivs).every((v) => v >= TIERS.rare.ivFloor));
-    assert.ok(Object.values(l.ivs).every((v) => v >= TIERS.legendary.ivFloor));
+    assert.ok(Object.values(u.ivs).length === 6);
+    assert.ok(Object.values(r.ivs).filter((v) => v === 31).length >= 1, "rare eggs have a perfect stat");
     assert.ok(
       Object.values(l.ivs).filter((v) => v === 31).length >= 2,
       "legendary eggs have 2 perfect stats",
@@ -262,19 +261,20 @@ test("a hatchling is better the rarer the egg: stat floor, perfect stats, egg mo
   }
   const pool = eggMovesOf("Dratini");
   assert.ok(pool.length >= 3);
-  const counts = TIER_ORDER.slice(1).map((t) => born(t).event.eggMoves.length);
-  assert.deepEqual(counts, [1, 2, 3]);
-  // Common eggs: a 50-50 chance of one egg move.
-  const commons = Array.from(
-    { length: 400 },
-    () => born("common").event.eggMoves.length,
-  );
-  assert.ok(commons.every((n) => n === 0 || n === 1));
-  const ones = commons.filter((n) => n === 1).length;
-  assert.ok(
-    ones > 140 && ones < 260,
-    `about half of common eggs know one: ${ones}/400`,
-  );
+  // Egg moves: Common none, Uncommon 50-50 for one, Rare one (33% a second), Legendary two (25% a third).
+  const spread = (tier, n = 600) => { const c = {}; for (let i = 0; i < n; i++) { const k = born(tier).event.eggMoves.length; c[k] = (c[k] || 0) + 1; } return c; };
+  assert.deepEqual(spread("common", 100), { 0: 100 });
+  const unc = spread("uncommon"), rare = spread("rare"), leg = spread("legendary");
+  assert.ok(unc[1] > 240 && unc[1] < 360 && unc[0] + unc[1] === 600, JSON.stringify(unc));
+  assert.ok(!rare[0] && rare[2] > 140 && rare[2] < 260 && rare[1] + rare[2] === 600, JSON.stringify(rare));
+  assert.ok(!leg[0] && !leg[1] && leg[3] > 90 && leg[3] < 210 && leg[2] + leg[3] === 600, JSON.stringify(leg));
+  // Egg moves a parent has equipped are passed first.
+  const first = pool[0];
+  for (let i = 0; i < 50; i++) {
+    const pp = player();
+    const e = addEgg(pp, { species: "Dratini", tier: "rare", now: t0, parentMoves: [first] });
+    assert.ok(hatchEgg(pp, e, t0).eggMoveIds.includes(first), "the parent's egg move comes first");
+  }
   const l = born("legendary");
   assert.equal(l.mon.moveIds.length, 4);
   assert.ok(l.event.eggMoves.every((n) => l.mon.moveIds.length && n));
