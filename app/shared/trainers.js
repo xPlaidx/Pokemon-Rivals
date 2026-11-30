@@ -13,6 +13,8 @@ import hoennRoutes from "./data/hoenn-route-trainers.json" with { type: "json" }
 import hoennDouble from "./data/hoenn-double-trainers.json" with { type: "json" };
 import sinnohData from "./data/sinnoh-trainers.json" with { type: "json" };
 import sinnohRoutes from "./data/sinnoh-route-trainers.json" with { type: "json" };
+import galacticData from "./data/sinnoh-galactic-trainers.json" with { type: "json" };
+import { galacticStoryOn } from "./galactic.js";
 import { areaFor } from "./expeditions.js";
 import { stampRegion, currentRegion } from "./caught-region.js";
 import { awayIds } from "./condition.js";
@@ -128,6 +130,7 @@ const byId = new Map([
   ...sinnohData.gyms.map((g) => [g.id, g]),
   ...Object.entries(sinnohData.gymTrainers).flatMap(([gym, list]) => list.map((t, order) => [t.id, { ...t, area: gym, gym, order }])),
   ...sinnohSteps.map((r) => [r.id, { ...r }]),
+  ...galacticData.trainers.map((t) => [t.id, { ...t }]),
   ...Object.entries(sinnohRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, {
     ...t, area, kind: "route",
     ...(SPLIT_TRAINER_BADGES[t.id] ? { minBadges: SPLIT_TRAINER_BADGES[t.id] } : {}),
@@ -137,7 +140,7 @@ const byId = new Map([
 ]);
 const isStory = (def) => ["rival", "elite", "champion"].includes(def.kind);
 const isLeague = (def) => def.kind === "elite" || def.kind === "champion";
-const isBoss = (def) => !["route", "gymtrainer"].includes(def.kind);
+const isBoss = (def) => def.kind === "galactic" ? !!def.boss : !["route", "gymtrainer"].includes(def.kind);
 // Only the Gym, Elite Four and Champion battles need a 3-Pokémon team.
 const needsTeam = (def) => ["gym", "elite", "champion"].includes(def.kind);
 
@@ -242,6 +245,12 @@ export function leagueInfo(p, region = leagueRegion(p)) {
 export const trainersAt = (areaId) => {
   const key = areaFor(areaId)?.id || areaId;
   return [...(data.areas[key] || []), ...(johtoRoutes.areas[key] || []), ...(hoennRoutes.areas[key] || []), ...(hoennDouble.areas[key] || []), ...(sinnohRoutes.areas[key] || [])].map((t) => byId.get(t.id));
+};
+// Team Galactic's story battles standing in a place (none while the story is switched off), grunts first.
+export const galacticAt = (areaId) => {
+  if (!galacticStoryOn()) return [];
+  const key = areaFor(areaId)?.id || areaId;
+  return galacticData.trainers.filter((t) => t.area === key).map((t) => byId.get(t.id));
 };
 export const gymTrainersAt = (gymId) =>
   (allGymTrainers[gymId] || []).map((t) => byId.get(t.id));
@@ -405,6 +414,18 @@ export function trainerStatus(p, id, now = Date.now()) {
     if (idx > run.step) return { state: "locked", reason: "Beat the earlier League members first." };
     return { state: "ready", rematch: false, ticket: false };
   }
+  if (def.kind === "galactic") {
+    // Team Galactic's story battles are one-time fights, off until the release that turns them on.
+    if (!galacticStoryOn()) return { state: "locked", reason: "Not available yet." };
+    if (tb.rival.done.includes(id)) return { state: "done", rematch: false };
+    if (!sim && (def.requires || []).some((r) => !tb.rival.done.includes(r)))
+      return { state: "locked", reason: "Win the earlier Team Galactic battles first." };
+    if (def.requiresChampion && !sim && !leagueDone(p, region))
+      return { state: "locked", reason: "Become the region's Champion first." };
+    if (!sim && badgeCountIn(p, region) < (def.minBadges || 0))
+      return { state: "locked", reason: `Earn ${def.minBadges} Gym badges first.` };
+    return { state: "ready", rematch: false, ticket: false };
+  }
   if (isStory(def)) {
     const steps = rivalStepsOf(region),
       index = steps.findIndex((r) => r.id === id);
@@ -480,6 +501,7 @@ export function trainerList(p, areaId, now = Date.now()) {
       ...league.map((def) => entryFor(p, def, now)),
       ...(gym ? gymTrainersAt(gym.id).map((def) => entryFor(p, def, now)) : []),
       ...(gym ? [entryFor(p, gym, now)] : []),
+      ...galacticAt(id).filter((def) => !tb.rival.done.includes(def.id)).map((def) => entryFor(p, def, now)),
       ...trainersAt(id).map((def) => entryFor(p, def, now)),
     ];
   }
@@ -487,6 +509,7 @@ export function trainerList(p, areaId, now = Date.now()) {
     ...(next && next.area === id ? [entryFor(p, next, now)] : []),
     ...(gym ? gymTrainersAt(gym.id).map((def) => entryFor(p, def, now)) : []),
     ...(gym ? [entryFor(p, gym, now)] : []),
+    ...galacticAt(id).map((def) => entryFor(p, def, now)),
     ...trainersAt(id).map((def) => entryFor(p, def, now)),
   ];
 }
@@ -615,7 +638,7 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
         endLeagueRun(p, "won", now);
       }
     }
-  } else if (isStory(def)) {
+  } else if (isStory(def) || def.kind === "galactic") {
     if (!tb.rival.done.includes(def.id)) tb.rival.done.push(def.id);
     tb.rival.last = now;
   } else {
