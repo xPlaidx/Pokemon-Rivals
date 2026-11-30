@@ -628,6 +628,7 @@ export function createGuestClient(
           target: p.huntTarget,
           minLevel: repelMinLevel(p),
           time: timeOfDayFor(p),
+          at: Date.now(),
         });
         spendRepel(p);
         p.encounter = creature(

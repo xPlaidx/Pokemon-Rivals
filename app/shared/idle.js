@@ -397,13 +397,14 @@ export function settleIdle(
       break;
     }
     // Morning, day or night by the player's own clock at the moment of this encounter (Johto's tables only).
-    const time = timeOfDayFor(draft, s.startedAt + (index + 1) * intervalFor(s));
+    const at = s.startedAt + (index + 1) * intervalFor(s),
+      time = timeOfDayFor(draft, at);
     // The expedition's lead (first Pokémon) can use its field ability: Static, Synchronize, Keen Eye, Pressure...
     const field = fieldContext(p, team[0]);
-    let found = encounterFor(s.region, rand, { method: s.method, time, player: p, field });
+    let found = encounterFor(s.region, rand, { method: s.method, time, player: p, field, at });
     // Scouts (Psychic and Flying) sometimes spot something rarer: take the rarer of two sightings.
     if (bonus.rare > 0 && rand(100) < Math.round(bonus.rare * 100)) {
-      const other = encounterFor(s.region, rand, { method: s.method, time, player: p, field });
+      const other = encounterFor(s.region, rand, { method: s.method, time, player: p, field, at });
       if (rarityShare(s.region, s.method, other.species, p) < rarityShare(s.region, s.method, found.species, p)) found = other;
     }
     // A wandering Snorlax, until the trainer has one registered.

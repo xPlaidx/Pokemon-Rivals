@@ -1512,6 +1512,7 @@ app.post("/api/expedition", (req, res) => {
       minLevel: repelMinLevel(p),
       time: timeOfDayFor(p),
       field,
+      at: Date.now(),
     });
   } catch (error) {
     return fail(res, 400, error.message);
