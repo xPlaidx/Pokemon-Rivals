@@ -1,3 +1,11 @@
+## Version 1.6.3 (313) · Beta · November 30, 2026
+
+- The Journal has 17 new daily goals and 12 new weekly goals, covering types, the Safari Zone, the Battle Tower, trainers, time of day, evolutions, eggs, friends and more.
+- 21 new long-term Journal chains, such as Type Mastery, Tower Record, Safari Collector, Breeding Journal and Held-Item Hunter. Some start counting from this update.
+- Three new Oak projects add Poké Mart stock: Oak’s orchard (berries), Revival ward (Max Revive, Revival Herb, Max Elixir and Sacred Ash) and Red string research (Destiny Knot).
+- Rematch legendaries you have caught for 1 Expedition Ticket, with no new research or day-long wait.
+- Each legendary has its own shiny chain: only catching it adds to the chain, and catching its shiny resets it. A shiny caught in a rematch is always kept.
+
 ## Version 1.6.2 (312) · Beta · November 30, 2026
 
 - Post-game Pokémon stay locked until you beat that region’s Champion, including egg, Oak request, idle and hunt pools. Area sightings show them with a lock.
