@@ -189,3 +189,61 @@ test("after an item or a switch, a Pokémon that faints that turn is replaced at
   assert.equal(b.p2.active[0].species.name, "Bulbasaur", "the next Pokémon is out, not left waiting");
   assert.ok(b.p1.activeRequest?.active, "and the player can choose again");
 });
+
+// ── Gen 4 move effects ──────────────────────────────────────────────────────────────────────────────────────────────
+const scoreOf = (b, id, flags = AI.CHECK_BAD_MOVE) => scoreMoves(b, flags, () => 0).find((s) => s.move.id === id)?.score;
+test("gen 4 bad moves: states that make a move fail", () => {
+  const f = AI.CHECK_BAD_MOVE;
+  const b = fight(f, mon("Squirtle", 30, ["tackle"]), mon("Rattata", 30, ["fakeout", "snore", "sleeptalk", "rest", "dreameater", "nightmare", "tackle"]));
+  assert.equal(scoreOf(b, "snore"), 90, "Snore only works asleep");
+  assert.equal(scoreOf(b, "sleeptalk"), 90);
+  assert.equal(scoreOf(b, "rest"), 90, "Rest at full health");
+  assert.equal(scoreOf(b, "dreameater"), 92, "Dream Eater into an awake foe (was missed as a damaging move)");
+  assert.equal(scoreOf(b, "nightmare"), 90);
+  assert.equal(scoreOf(b, "fakeout"), 100, "Fake Out on the first turn");
+  b.p2.active[0].activeMoveActions = 1;
+  assert.equal(scoreOf(b, "fakeout"), 90, "Fake Out after the first turn");
+  b.p1.active[0].setStatus("slp");
+  assert.equal(scoreOf(b, "dreameater"), 100);
+  assert.equal(scoreOf(b, "nightmare"), 100);
+});
+test("gen 4 bad moves: repeated volatile, field and side effects", () => {
+  const f = AI.CHECK_BAD_MOVE;
+  const b = fight(f, mon("Squirtle", 30, ["tackle"]), mon("Rattata", 30, ["taunt", "torment", "yawn", "gravity", "tailwind", "wish", "stockpile", "tackle"]));
+  const foe = b.p1.active[0], me = b.p2.active[0];
+  for (const id of ["taunt", "torment", "yawn", "gravity", "tailwind", "wish", "stockpile"]) assert.equal(scoreOf(b, id), 100, id + " is fine at first");
+  foe.addVolatile("taunt"); foe.addVolatile("torment"); foe.addVolatile("yawn");
+  b.field.addPseudoWeather("gravity", me); me.side.addSideCondition("tailwind", me);
+  me.side.addSlotCondition(me, "wish", me);
+  me.addVolatile("stockpile"); me.volatiles.stockpile.layers = 3;
+  for (const id of ["taunt", "torment", "yawn", "gravity", "tailwind", "wish", "stockpile"]) assert.equal(scoreOf(b, id), 90, id + " already in effect");
+});
+test("gen 4 bad moves: sacrifice and pass moves need a teammate; Trick needs an item; Attract needs the opposite gender", () => {
+  const f = AI.CHECK_BAD_MOVE;
+  const solo = fight(f, mon("Squirtle", 30, ["tackle"]), mon("Rattata", 30, ["memento", "batonpass", "tackle"]));
+  assert.equal(scoreOf(solo, "memento"), 90);
+  assert.equal(scoreOf(solo, "batonpass"), 90);
+  const duo = fight(f, mon("Squirtle", 30, ["tackle"]), mon("Rattata", 30, ["memento", "batonpass", "trick", "attract", "tackle"], { gender: "M" }), mon("Pidgey", 30, ["tackle"]));
+  assert.equal(scoreOf(duo, "memento"), 100);
+  assert.equal(scoreOf(duo, "trick"), 90, "no item on either side");
+  assert.equal(scoreOf(duo, "attract"), 90, "same gender");
+  duo.p1.active[0].gender = "F";
+  assert.equal(scoreOf(duo, "attract"), 100);
+});
+test("weather moves are penalised only when that weather is already up", () => {
+  const b = fight(AI.CHECK_BAD_MOVE, mon("Squirtle", 30, ["tackle"]), mon("Rattata", 30, ["raindance", "tackle"]));
+  assert.equal(scoreOf(b, "raindance"), 100);
+  b.field.setWeather("raindance", b.p2.active[0]);
+  assert.equal(scoreOf(b, "raindance"), 92);
+});
+test("viability: Tailwind and Trick Room favour the outsped, Taunt the foe that holds status moves", () => {
+  const f = AI.CHECK_BAD_MOVE | AI.CHECK_VIABILITY;
+  const b = fight(f, mon("Jolteon", 40, ["thunderwave", "recover", "tackle"]), mon("Snorlax", 40, ["tailwind", "trickroom", "taunt", "tackle"]));
+  assert.equal(scoreOf(b, "tailwind", f), 102);
+  assert.equal(scoreOf(b, "trickroom", f), 102);
+  assert.equal(scoreOf(b, "taunt", f), 101);
+  const fast = fight(f, mon("Snorlax", 40, ["tackle"]), mon("Jolteon", 40, ["tailwind", "trickroom", "taunt", "tackle"]));
+  assert.equal(scoreOf(fast, "tailwind", f), 99);
+  assert.equal(scoreOf(fast, "trickroom", f), 91, "-6 bad move, -3 viability: never when already faster");
+  assert.equal(scoreOf(fast, "taunt", f), 98, "foe only attacks");
+});
