@@ -31,8 +31,9 @@ export function skipSplitUpdate(p, now = Date.now()) {
 export const markSplitSeen = (p) => {
   if (p.splitUpdate) p.splitUpdate.seen = true;
 };
-export const splitPopupDue = (p) => !!p?.splitUpdate && !p.splitUpdate.skipped && !p.splitUpdate.seen;
 export const retrainOpen = (p, now = Date.now()) => !!p?.splitUpdate && !p.splitUpdate.skipped && now < p.splitUpdate.until;
+// The popup offers the free retrain, so it is never shown once that window has closed.
+export const splitPopupDue = (p, now = Date.now()) => retrainOpen(p, now) && !p.splitUpdate.seen;
 // What this Pokémon can still do for free right now: { evs, nature, until } or null.
 export function retrainFor(p, c, now = Date.now()) {
   if (!retrainOpen(p, now) || !c?.retrain || (!c.retrain.evs && !c.retrain.nature)) return null;

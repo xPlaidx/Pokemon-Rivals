@@ -25,10 +25,11 @@ test("the update gives every Pokémon a two-day retrain, plus a Nature Mint and 
   assert.equal(p.items.punchingbag, 1);
   assert.deepEqual(p.party.map((c) => c.retrain), [{ evs: true, nature: true }, { evs: true, nature: true }]);
   assert.equal(p.splitUpdate.until, NOW + RETRAIN_MS);
-  assert.equal(splitPopupDue(p), true);
+  assert.equal(splitPopupDue(p, NOW + 1000), true);
+  assert.equal(splitPopupDue(p, NOW + RETRAIN_MS + 1), false, "not offered once the retrain window has closed");
   assert.equal(grantSplitUpdate(p, NOW + 1000), false, "only once");
   markSplitSeen(p);
-  assert.equal(splitPopupDue(p), false);
+  assert.equal(splitPopupDue(p, NOW + 1000), false);
 });
 test("new trainers and test accounts are not part of it", () => {
   const fresh = skipSplitUpdate(player(), NOW);

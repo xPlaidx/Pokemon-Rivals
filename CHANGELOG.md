@@ -1,3 +1,9 @@
+## Version 1.6.1 (311) · Beta · November 30, 2026
+
+- Battles no longer refuse a move with “Another action is still saving” while the game is quietly saving in the background.
+- The Day Care egg count now looks like the Eggs count.
+- Update messages and the Walk to hatch question no longer wait until you open What’s New, and they take turns with celebrations.
+
 ## Version 1.6.0 (310) · November 29, 2026
 
 - Safari areas and encounter methods fit on screen, with a count of the Pokémon available in the selected area and time of day.

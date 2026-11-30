@@ -10023,7 +10023,6 @@ html body .stat-growth div { grid-template-columns: minmax(0, 1fr) 5ch 4ch; alig
 
 .daycare-chip { position: relative; margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--well); color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 600; }
 .daycare-chip img { width: 24px; height: 27px; image-rendering: pixelated; object-fit: contain; }
-.daycare-chip-count { top: -4px; right: -4px; bottom: auto; }
 
 .daycare-pick-hint { margin: 0 0 10px; font-size: 0.8rem; }
 .daycare-pick-bar { position: sticky; bottom: 96px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--panel, #1b2740); border: 1px solid var(--line); margin-top: 10px; }

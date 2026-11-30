@@ -781,6 +781,21 @@ function App() {
     return () => resize.disconnect();
   }, [ready]);
   const lock = useRef(false);
+  // Set while a quiet save holds the lock (the idle expedition refresh, a party move). The buttons stay lit
+  // during those, so a tap must wait its turn rather than be refused.
+  const quietSave = useRef(null);
+  async function quietly(work) {
+    let done;
+    lock.current = true;
+    quietSave.current = new Promise((resolve) => (done = resolve));
+    try {
+      await work();
+    } finally {
+      lock.current = false;
+      quietSave.current = null;
+      done();
+    }
+  }
   const playerNow = useRef(null); // the newest player data, for code that waits before it runs
   playerNow.current = p;
   const [nicknameEditing, setNicknameEditing] = useState(false);
@@ -1077,6 +1092,10 @@ function App() {
     return d;
   }
   async function run(fn, { wait = false, reportError = true } = {}) {
+    if (quietSave.current) {
+      setBusy(true); // grey the buttons so the same tap isn't made twice while it waits
+      while (quietSave.current) await quietSave.current;
+    }
     if (wait) {
       for (let n = 0; lock.current && n < 200; n++) await new Promise((r) => setTimeout(r, 25));
     }
@@ -1543,25 +1562,24 @@ function App() {
       notify("Still saving. Try that move again in a moment.", true);
       return;
     }
-    lock.current = true;
-    const before = playerNow.current;
-    // Show it at once (the same rule runs here); the game's answer replaces it, or the screen goes back if refused.
-    if (before && !(activeBattle && !activeBattle.ended)) {
-      const guess = { ...before };
+    await quietly(async () => {
+      const before = playerNow.current;
+      // Show it at once (the same rule runs here); the game's answer replaces it, or the screen goes back if refused.
+      if (before && !(activeBattle && !activeBattle.ended)) {
+        const guess = { ...before };
+        try {
+          applyParty(guess, plan.ids, plan.boxSlots);
+          setP(guess);
+        } catch {}
+      }
+      // No "busy" state here: it greyed the buttons and dimmed the party for a moment on every move (a flash).
       try {
-        applyParty(guess, plan.ids, plan.boxSlots);
-        setP(guess);
-      } catch {}
-    }
-    // No "busy" state here: it greyed the buttons and dimmed the party for a moment on every move (a flash).
-    try {
-      setP(await api("party", plan));
-    } catch (e) {
-      setP(before);
-      notify(e.message || "Connection lost. Check the server and try again.", true);
-    } finally {
-      lock.current = false;
-    }
+        setP(await api("party", plan));
+      } catch (e) {
+        setP(before);
+        notify(e.message || "Connection lost. Check the server and try again.", true);
+      }
+    });
   }
   async function transferStorage(plan, species) {
     await savePartyPlan(plan);
@@ -1713,15 +1731,14 @@ function App() {
       if (document.visibilityState === "hidden" || lock.current) return;
       // Background refresh: hold the action lock but never raise `busy`, so
       // the party cannot be dragged-disabled while idle results resolve.
-      lock.current = true;
-      try {
-        const next = await api("me");
-        if (active) setP(next);
-      } catch (error) {
-        if (active) notify(error.message, true);
-      } finally {
-        lock.current = false;
-      }
+      await quietly(async () => {
+        try {
+          const next = await api("me");
+          if (active) setP(next);
+        } catch (error) {
+          if (active) notify(error.message, true);
+        }
+      });
     };
     const wake = () => {
       if (document.visibilityState === "visible") refreshIdle();
@@ -2350,6 +2367,8 @@ function App() {
   const finaleRegion = grandDue ? "hoenn" : sinnohDue ? "sinnoh" : null;
   const showFinale = !!finaleRegion;
   const offeredRegion = nextRegionReady(p);
+  // One-time update prompts take turns with each other and with the Champion and new-region celebrations.
+  const splitDue = !!p && !p.simulated && splitPopupDue(p);
   // Battles are drawn in the art of the region they are fought in.
   const battleArt = visualStyle(prefs.visualStyle, p?.currentRegion);
   useEffect(() => setVisualRegion(p?.currentRegion), [p?.currentRegion]);
@@ -4679,6 +4698,7 @@ function App() {
                     onCrash={() => setCrashTest(true)}
                     onRun={async (action, body) => {
                       // Failures are returned (and shown on this screen), not only flashed as a toast.
+                      while (quietSave.current) await quietSave.current;
                       if (lock.current) return { error: "The app is busy with something else. Try again in a moment." };
                       let text = "",
                         failure = "";
@@ -4956,6 +4976,7 @@ function App() {
         (offeredRegion || regionReveal) &&
         (regionReveal || offerLater !== offeredRegion) &&
         !gen4NoticeDue(p) &&
+        !splitDue &&
         !p.evolutionEvents?.length &&
         !p.eggs?.hatched?.length &&
         !changedOpen &&
@@ -4997,6 +5018,7 @@ function App() {
       {p &&
         showFinale &&
         !gen4NoticeDue(p) &&
+        !splitDue &&
         !regionReveal &&
         !p.evolutionEvents?.length &&
         !p.eggs?.hatched?.length &&
@@ -5335,10 +5357,11 @@ function App() {
       {gen4NoticeDue(p) && !changedOpen && !p.encounter && !(activeBattle && !activeBattle.ended) && (
         <Gen4Popup player={p} onClose={() => run(async () => setP(await api("gen4/seen", {})))} />
       )}
-      {p && !p.simulated && splitPopupDue(p) && !whatsNewUnseen && !changedOpen && !p.encounter && !(activeBattle && !activeBattle.ended) && (
+      {/* Neither of the next two waits for the Settings dot either, only for the What's Changed popup and each other. */}
+      {splitDue && !gen4NoticeDue(p) && !changedOpen && !p.encounter && !(activeBattle && !activeBattle.ended) && (
         <SplitPopup player={p} onClose={() => run(async () => setP(await api("split/seen", {})))} />
       )}
-      {p && stepsAskOpen && !(p && !p.simulated && splitPopupDue(p)) && !gen4NoticeDue(p) && !whatsNewUnseen && !changedOpen && !encounterBlock && !p.encounter && !(activeBattle && !activeBattle.ended) && (
+      {p && stepsAskOpen && !splitDue && !gen4NoticeDue(p) && !showFinale && !regionReveal && !(offeredRegion && offerLater !== offeredRegion) && !changedOpen && !encounterBlock && !p.encounter && !(activeBattle && !activeBattle.ended) && (
         <StepsPrompt trainerId={p.trainerId} onDone={() => setStepsAskOpen(false)} />
       )}
       {p && (
