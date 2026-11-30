@@ -33,6 +33,13 @@ test("Sinnoh trainers pay Platinum's per-class values: 4 x last level x class va
   assert.equal(trainerPrize(def("Cyclist", 20)), 4 * 20 * 8);
 });
 
+test("Team Galactic's Commander, Galactic Boss and Grunt classes pay Platinum's 20, 45 and 10", () => {
+  const def = (cls) => ({ class: cls, region: "sinnoh", party: [{ level: 40 }] });
+  assert.equal(trainerPrize(def("Commander")), 4 * 40 * 20);
+  assert.equal(trainerPrize(def("Galactic Boss")), 4 * 40 * 45);
+  assert.equal(trainerPrize(def("Galactic Grunt")), 4 * 40 * 10);
+});
+
 test("classes new to Platinum no longer pay the default", () => {
   for (const c of ["Veteran", "Cyclist", "Galactic Grunt", "Jogger", "Breeder", "Artist", "Socialite", "Pi", "Rancher"]) {
     assert.notEqual(classValue(c, "sinnoh"), DEFAULT_CLASS_VALUE, `${c} differs from the default`);

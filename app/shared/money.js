@@ -47,7 +47,7 @@ export const PLATINUM_CLASS_VALUES = {
   Beauty: 14, Collector: 16, Policeman: 10, Ranger: 15, Scientist: 12, Swimmer: 4, Tuber: 1, Sailor: 8,
   "Sis And Bro": 5, "Ruin Maniac": 12, Psychic: 8, Pi: 30, Guitarist: 6, "Ace Trainer Snow": 15, Skier: 8,
   Roughneck: 6, Clown: 6, Worker: 10, "School Kid": 5, Rival: 25, "Gym Leader": 30, "Elite Four": 30,
-  Champion: 50, "Belle And Pa": 14, Rancher: 10, "Galactic Grunt": 10, "Galactic Commander": 20,
+  Champion: 50, "Belle And Pa": 14, Rancher: 10, "Galactic Grunt": 10, Commander: 20, "Galactic Commander": 20,
   "Galactic Boss": 45, "Parasol Lady": 8, Waiter: 8, Interviewer: 18, Cameraman: 8, Reporter: 10, Idol: 18, Maid: 10,
 };
 
