@@ -1,3 +1,9 @@
+## Version 1.6.6 (316) · Beta · November 30, 2026
+
+- Egg rarity no longer sets a minimum IV. Higher rarities now improve your odds instead: taking the better parent’s value, copying one more IV, and rolling uncopied stats twice. Rare and Legendary eggs still guarantee one and two perfect IVs.
+- Egg moves now depend on rarity: Common eggs get none, Uncommon have a 50% chance of one, Rare get one (sometimes two) and Legendary get two (sometimes three).
+- Egg moves a parent has equipped are passed down first. Eggs already waiting hatch under the new rules.
+
 ## Version 1.6.5 (315) · Beta · November 30, 2026
 
 - The Battle Frontier adds Platinum’s Battle Factory (rent three Pokémon and swap after each win) and Battle Hall (one Pokémon, pick the challenger’s type), with their own streaks, bosses and Battle Point rounds.

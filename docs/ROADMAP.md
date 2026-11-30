@@ -16,6 +16,7 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Recently shipped
 
+- **Egg IV and egg-move rules** (1.6.6): rarity improves IV odds instead of setting a floor, egg moves depend on rarity, and parents pass their equipped egg moves first.
 - **Battle Factory, Battle Hall and living routes** (1.6.5): two more Battle Frontier facilities, Gen 4 forms, daily swarms, weekday visitors and calendar events, field abilities, Gen 4 move animations, Platinum's Sinnoh text box and prize money, and a trainer balance pass.
 - **Journal goals, Oak projects and legendary rematches** (1.6.3): 17 daily and 12 weekly goals, 21 long-term Journal chains, three Oak projects that add Poké Mart stock (berries, revival items, Destiny Knot), 1-ticket rematches for caught legendaries, and a separate shiny chain for each legendary.
 - **Post-game locks, Johto accuracy and Emerald polish** (1.6.2): post-game Pokémon stay locked until that region's Champion falls, Johto fishing and Rock Smash rates match HeartGold and SoulSilver, Johto battles use Emerald's battle boxes, iPhone widgets have a new Emerald look, and the Battle Tower win card, Poké Mart Berries filter and Battle Frontier shop got small upgrades.
