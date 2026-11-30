@@ -26,6 +26,7 @@ import {
   areaFor,
 } from "../shared/expeditions.js";
 import { giftsAt } from "../shared/gifts.js";
+import { activeEvents } from "../shared/area-events.js";
 import { trainerList, sortTrainerList, gymAt, leagueInfo, requiredRivalForGym, requiredRivalForLeague } from "../shared/trainers.js";
 import { awayIds } from "../shared/condition.js";
 import { regionBadges, championBeaten, regionReady, overCapMembers, levelCapIn } from "../shared/region-progress.js";
@@ -173,6 +174,16 @@ function ScaledNote({ player, region }) {
       {over.map((c) => c.nickname || speciesLabel(c.species)).join(", ")} {over.length === 1 ? "is" : "are"} above the level cap here: in battle {over.length === 1 ? "it fights" : "they fight"} at Lv. {cap} and {over.length === 1 ? "earns" : "earn"} no EXP.
     </p>
   );
+}
+// Today's weekday visitor and calendar events at this place (no species named: the pool stays a surprise).
+function EventNote({ player, area }) {
+  const events = activeEvents(player, area, Date.now());
+  if (!events.length) return null;
+  return events.map((e) => (
+    <p className="repel-note area-event-note" role="status" key={e.id}>
+      <strong>{e.name}.</strong> {e.note}
+    </p>
+  ));
 }
 // Trainers (and the rival) found at a location; battles are manual.
 function LeagueRun({ player, blocked, onLeague, region, onRivalLocation, onBag }) {
@@ -679,6 +690,7 @@ export default function ExpeditionRegions({
         {heading(area.name, `Back to ${regionName}`, regionName)}
         {resumeBanner}
         {!isSafariLocation(area.id) && <ScaledNote player={player} region={area.region || region || "kanto"} />}
+        {!isSafariLocation(area.id) && areaUnlocked(player, area) && <EventNote player={player} area={area} />}
         {/* During a Safari run the controls come first, so the scenery steps aside. */}
         {!(isSafariLocation(area.id) && player?.safari && (player.safari.location || SAFARI_AREA_ID) === area.id) && (
         <div

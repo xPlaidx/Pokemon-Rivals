@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "concurrently --kill-others-on-fail \"node server/index.js\" \"vite --host 127.0.0.1\"",
     "build": "vite build",
-    "test": "node --test --test-concurrency=1 server/*.test.js",
+    "test": "RIVALS_NO_EVENTS=1 node --test --test-concurrency=1 server/*.test.js",
     "ios:sync": "npm run build && cap sync ios",
     "start": "node server/index.js",
     "host": "node scripts/host.mjs",

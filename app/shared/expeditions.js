@@ -7,6 +7,7 @@ import johtoSpecialFinds from "./data/johto-special-finds.json" with { type: "js
 import hoennAreas from "./data/hoenn-areas.json" with { type: "json" };
 import sinnohAreas from "./data/sinnoh-areas.json" with { type: "json" };
 import { regionOpen, regionChampion } from "./region-content.js";
+import { applyEvents } from "./area-events.js";
 // Region cards remain locked until the player unlocks them; simulation can preview loaded regions.
 export const expeditionRegions = registry.regions;
 // Kanto's tables come from FireRed and LeafGreen. FireRed is the base: its slots keep their exact weights and levels.
@@ -159,8 +160,10 @@ export function tablesFor(id, method, time, player) {
   );
 }
 // `minLevel` (a Repel): only Pokémon at least that level, as in Gen 3.
-export function encounterFor(id, randomInt, { method, target, minLevel = 0, time, player } = {}) {
-  const tables = tablesFor(id, method, time, player)
+// `at` (ms): when the encounter happens. Given, today's weekday visitor and calendar events join the place's tables
+// (area-events.js); left out, the ordinary tables are used unchanged.
+export function encounterFor(id, randomInt, { method, target, minLevel = 0, time, player, at } = {}) {
+  const tables = (Number.isFinite(at) ? applyEvents(areaFor(id), tablesFor(id, method, time, player), player, at) : tablesFor(id, method, time, player))
     .map((t) => ({
       ...t,
       slots: (target ? t.slots.filter((s) => s.species === target) : t.slots)

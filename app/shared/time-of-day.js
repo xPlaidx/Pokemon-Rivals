@@ -12,3 +12,12 @@ export function localHour(ts = Date.now(), tzOffset) {
 }
 // The period (morning, day or night) it is for this player at `ts`.
 export const timeOfDayFor = (p, ts = Date.now()) => timeOfDay(localHour(ts, p?.tzOffset));
+// The player's local calendar at `ts`: weekday (0 = Sunday), month (1-12) and day of the month. Same clock rule as
+// localHour: the phone's UTC offset when the server knows it, otherwise the runtime's own clock (a guest save).
+export function localDate(ts = Date.now(), tzOffset) {
+  const d = Number.isFinite(tzOffset) ? new Date(ts - tzOffset * 60000) : null;
+  return d
+    ? { weekday: d.getUTCDay(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }
+    : { weekday: new Date(ts).getDay(), month: new Date(ts).getMonth() + 1, day: new Date(ts).getDate() };
+}
+export const localDateFor = (p, ts = Date.now()) => localDate(ts, p?.tzOffset);

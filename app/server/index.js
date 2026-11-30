@@ -1496,6 +1496,7 @@ app.post("/api/expedition", (req, res) => {
       target: p.huntTarget,
       minLevel: repelMinLevel(p),
       time: timeOfDayFor(p),
+      at: Date.now(),
     });
   } catch (error) {
     return fail(res, 400, error.message);
