@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import Phaser from "phaser";
-import { spriteId, spriteKey, spriteUrl, battleFrame, preferredSpriteStyle } from "./sprites";
+import { spriteId, spriteKey, spriteUrl, battleFrame, preferredSpriteStyle, spriteName } from "./sprites";
 import { visualItemUrl } from "./visual-assets";
 import {
   playCry,
@@ -100,13 +100,13 @@ export default function Arena({
           if (!back && !this.load.isLoading()) {
             const sheet = this.entrySheet(mon);
             if (
-              entryFrames[spriteId(mon.species)] &&
+              entryFrames[spriteId(spriteName(mon))] &&
               !this.textures.exists(sheet) &&
               !this.failed?.has(sheet)
             ) {
               this.load.spritesheet(
                 sheet,
-                `${import.meta.env.BASE_URL}sprites/pet${mon.shiny ? "-shiny" : ""}/${spriteId(mon.species)}.png`,
+                `${import.meta.env.BASE_URL}sprites/pet${mon.shiny ? "-shiny" : ""}/${spriteId(spriteName(mon))}.png`,
                 {
                   frameWidth: 64,
                   frameHeight: 64,
@@ -115,21 +115,21 @@ export default function Arena({
             }
           }
           const options = { back, shiny: mon.shiny },
-            key = spriteKey(mon.species, options);
+            key = spriteKey(spriteName(mon), options);
           if (
             !this.textures.exists(key) &&
             !this.load.isLoading() &&
             !this.failed?.has(key)
           )
-            this.load.image(key, spriteUrl(mon.species, options));
+            this.load.image(key, spriteUrl(spriteName(mon), options));
         }
       }
       entrySheet(mon) {
-        return "entry-" + spriteKey(mon.species, { shiny: mon.shiny });
+        return "entry-" + spriteKey(spriteName(mon), { shiny: mon.shiny });
       }
       playEntryFrames(mon, sprite) {
         const key = this.entrySheet(mon);
-        const commands = entryFrames[spriteId(mon.species)];
+        const commands = entryFrames[spriteId(spriteName(mon))];
         if (this.reduced || !commands || !this.textures.exists(key)) return;
         const texture = this.textures.get(key);
         if (commands.some(([frame]) => !texture.has(frame))) return;
@@ -698,19 +698,20 @@ export default function Arena({
               ? {
                   ...state[who],
                   species: named,
+                  form: undefined, // the event names its form ("Unown-B"), not the one now on the field
                   name: e.nick || named,
                   shiny: /shiny/i.test(e.details),
                 }
               : state[who];
           this.onField[who] = { species: mon.species, name: mon.name || mon.species };
-          this.presented[who] = { key: spriteKey(mon.species, { back: who === "self", shiny: mon.shiny }), id: state[who]?.id ?? mon.id, name: mon.name || mon.species };
+          this.presented[who] = { key: spriteKey(spriteName(mon), { back: who === "self", shiny: mon.shiny }), id: state[who]?.id ?? mon.id, name: mon.name || mon.species };
           this.fracNow[who] = mon.maxhp ? Math.max(0, Math.min(1, mon.hp / mon.maxhp)) : 1;
           // The new Pokémon's picture may still be loading: wait for it instead of showing the previous one.
-          const wanted = spriteKey(mon.species, { back: who === "self", shiny: mon.shiny });
+          const wanted = spriteKey(spriteName(mon), { back: who === "self", shiny: mon.shiny });
           if (!this.textures.exists(wanted) && !this.failed?.has(wanted) && !e.waitedForSprite) {
             e.waitedForSprite = true;
             this.pending.unshift(e);
-            this.load.image(wanted, spriteUrl(mon.species, { back: who === "self", shiny: mon.shiny }));
+            this.load.image(wanted, spriteUrl(spriteName(mon), { back: who === "self", shiny: mon.shiny }));
             this.load.once("complete", () => {
               this.playing = false;
               this.playNext();
@@ -734,15 +735,15 @@ export default function Arena({
           // a walker (Sandshrew), so the previous Pokémon's height must not carry over.
           let prevY = a.y;
           {
-            const id = spriteId(mon.species),
-              offset = standOffset(spriteKey(mon.species, { back: who === "self", shiny: mon.shiny }), id, who === "self"),
+            const id = spriteId(spriteName(mon)),
+              offset = standOffset(spriteKey(spriteName(mon), { back: who === "self", shiny: mon.shiny }), id, who === "self"),
               baseY = who === "self" ? 336 : 216;
             prevY = a.y;
             a.homeY = baseY + (offset || 0) * 3;
             a.setY(a.homeY);
           }
           {
-            const next = spriteKey(mon.species, {
+            const next = spriteKey(spriteName(mon), {
               back: who === "self",
               shiny: mon.shiny,
             });
@@ -1042,7 +1043,7 @@ export default function Arena({
           const mon = state?.[side],
             shown = this.presented?.[side];
           if (!mon) return false;
-          const key = spriteKey(mon.species, { back: side === "self", shiny: mon.shiny });
+          const key = spriteKey(spriteName(mon), { back: side === "self", shiny: mon.shiny });
           return !shown || shown.key !== key || shown.id !== mon.id;
         });
         if (stale) this.paint();
@@ -1066,7 +1067,7 @@ export default function Arena({
           [state?.self, true, 216, 336],
         ]) {
           if (!mon) continue;
-          const key = spriteKey(mon.species, { back, shiny: mon.shiny });
+          const key = spriteKey(spriteName(mon), { back, shiny: mon.shiny });
           const side = back ? "self" : "opponent",
             prior = this.presented?.[side];
           if (
@@ -1095,7 +1096,7 @@ export default function Arena({
           const texture = this.textures.get(key);
           if (!texture.has("gen3-frame"))
             texture.add("gen3-frame", 0, ...battleFrame(texture.key));
-          const id = spriteId(mon.species);
+          const id = spriteId(spriteName(mon));
           const offset = standOffset(key, id, back);
           const image = this.add
             .image(x, y + (offset || 0) * 3, key, "gen3-frame")

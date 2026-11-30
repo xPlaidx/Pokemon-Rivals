@@ -251,7 +251,7 @@ export async function playCry(species) {
     return;
   }
   const id = spriteId(
-    species.replace(/^Castform-(Sunny|Rainy|Snowy)$/, "Castform"),
+    species.replace(/^Castform-(Sunny|Rainy|Snowy)$/, "Castform").replace(/^Unown-.+$/, "Unown"),
   );
   if (!id) return;
   cryStarting = true;

@@ -236,7 +236,7 @@ export function PartyResults({ groups, stats, finisherId }) {
           return (
             <li key={id} className="party-result-row">
               <div className="party-result-top">
-                <Sprite species={mon.species} shiny={mon.shiny} size={40} />
+                <Sprite species={mon.species} form={mon.form} shiny={mon.shiny} size={40} />
                 <span className="xp-mon-name">
                   {mon.nickname || speciesLabel(mon.species)}
                 </span>
@@ -280,7 +280,7 @@ export function BattleLevelStats({ stats }) {
           <section className="battle-level-stats panel battle-rewards-card level-up-card">
             {i === 0 && <Celebrate kind="levelup" />}
             <header className="rewards-hero level-stats-header">
-              <Sprite species={after.species} shiny={after.shiny} size={56} />
+              <Sprite species={after.species} form={after.form} shiny={after.shiny} size={56} />
               <div>
                 <h3>{after.nickname || speciesLabel(after.species)}</h3>
                 <small>
@@ -410,7 +410,7 @@ export default function RewardPopup({ reward, onClose }) {
                       {reward.groups.xp.map(({ mon, amount }, i) => (
                         <li key={mon.id} style={{ "--i": i }}>
                           <Sprite
-                            species={mon.species}
+                            species={mon.species} form={mon.form}
                             shiny={mon.shiny}
                             size={40}
                           />

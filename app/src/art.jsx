@@ -1,6 +1,7 @@
 import { useAvatar, avatarPortrait } from "./avatar";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { spriteUrl, spriteId, preferredSpriteStyle, spriteStyleFor } from "./sprites";
+import { formSpecies, speciesWithForm } from "../shared/forms.js";
 import bounds from "./sprite-bounds.json";
 import { visualItemUrl } from "./visual-assets";
 
@@ -21,7 +22,8 @@ export function useSpriteStyle() {
 
 // A Pokémon fitted into a small tile: its visible art is centred and sized to fit with an even margin
 // (pad, in tile pixels), so big and small Pokémon both stay clear of the edges.
-export function FitSprite({ species = "Bulbasaur", size = 64, pad = 8, shiny = false }) {
+export function FitSprite({ species: base = "Bulbasaur", form, size = 64, pad = 8, shiny = false }) {
+  const species = formSpecies(base, form);
   const style = spriteStyleFor(species, useSpriteStyle());
   const bb = bounds[`${style === "gen4" ? "4" : ""}${shiny ? "s" : "n"}:${spriteId(species)}`] || [16, 16, 80, 80];
   const w = bb[2] - bb[0],
@@ -37,18 +39,20 @@ export function FitSprite({ species = "Bulbasaur", size = 64, pad = 8, shiny = f
       height={size}
       viewBox={`${cx - side / 2} ${cy - side / 2} ${side} ${side}`}
       role="img"
-      aria-label={`${shiny ? "Shiny " : ""}${species}`}
+      aria-label={`${shiny ? "Shiny " : ""}${speciesWithForm(base, form)}`}
     >
       <image href={spriteUrl(species, { shiny, style })} width="96" height="96" />
     </svg>
   );
 }
 export function Sprite({
-  species = "Bulbasaur",
+  species: base = "Bulbasaur",
+  form,
   size = 72,
   back = false,
   shiny = false,
 }) {
+  const species = formSpecies(base, form);
   const style = spriteStyleFor(species, useSpriteStyle());
   return (
     <svg
@@ -58,7 +62,7 @@ export function Sprite({
       // Gen 4 pictures use an 80 px frame, Gen 3 a 64 px one.
       viewBox={style === "gen4" ? "8 8 80 80" : "16 16 64 64"}
       role="img"
-      aria-label={`${shiny ? "Shiny " : ""}${species}${back ? " back view" : ""}`}
+      aria-label={`${shiny ? "Shiny " : ""}${speciesWithForm(base, form)}${back ? " back view" : ""}`}
     >
       <image
         href={spriteUrl(species, { back, shiny, style })}

@@ -11,6 +11,7 @@ import {
   shouldUseItem,
   useTrainerItem,
 } from "./trainer-ai.js";
+import { splitForm } from "./forms.js";
 // Initial/caught moves: the last four distinct Emerald level-up moves at this level.
 // `exclude` lists moves to skip, so the next most recent move takes their place.
 export function movesFor(species, level = 5, exclude = []) {
@@ -158,13 +159,18 @@ export const isDoubles = (b) => b?.gameType === "doubles";
 // Has this side finished choosing for the turn (or has nothing to choose)? In a double battle the engine fills in a slot by itself
 // when its Pokémon fainted with nothing to replace it, so a half-made choice is not a locked one: only a finished choice is.
 export const choiceLocked = (b, sideId) => (isDoubles(b) ? !!b[sideId]?.isChoiceDone?.() : !!b[sideId]?.choice?.actions?.length);
+// Unown's letter is part of the simulator's species name ("Unown-B"); the screen gets the species and the form apart.
+const nameView = (name) => {
+  const { species, form } = splitForm(name);
+  return form === undefined ? { species } : { species, form };
+};
 // One active Pokémon as the screen needs it (the player's own, with exact HP; the foe's HP as a percentage).
 const activeView = (mon, own) =>
   mon
     ? {
         id: mon.set.rivalsId,
         slot: mon.position,
-        species: mon.species.name,
+        ...nameView(mon.species.name),
         types: mon.getTypes(),
         name: mon.name,
         gender: mon.gender,
@@ -192,7 +198,7 @@ export function snapshot(b, side = "p1") {
       : {}),
     party: s.pokemon.map((mon) => ({
       id: mon.set.rivalsId,
-      species: mon.species.name,
+      ...nameView(mon.species.name),
       shiny: !!mon.set.shiny,
       hp: mon.hp,
       maxhp: mon.maxhp,
@@ -310,7 +316,7 @@ export function snapshot(b, side = "p1") {
     self: a
       ? {
           id: a.set.rivalsId,
-          species: a.species.name,
+          ...nameView(a.species.name),
           types: a.getTypes(),
           name: a.name,
           trainer: s.name,
@@ -329,7 +335,7 @@ export function snapshot(b, side = "p1") {
     opponent: e
       ? {
           id: e.set.rivalsId,
-          species: e.species.name,
+          ...nameView(e.species.name),
           types: e.getTypes(),
           name: e.name,
           trainer: enemy.name,

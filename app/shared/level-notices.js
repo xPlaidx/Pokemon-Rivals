@@ -32,6 +32,7 @@ export function progressSnapshot(p) {
     pokemon: (p.party || []).map((c) => ({
       id: c.id,
       species: c.species,
+      ...(c.form !== undefined ? { form: c.form } : {}),
       level: c.level,
       shiny: !!c.shiny,
       // What the Pokémon actually knows, and moves waiting for the player to

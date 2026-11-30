@@ -25,6 +25,7 @@ import {
 } from "../shared/game-data.js";
 import { Sprite, Icon } from "./art";
 import { natureClass, NatureArrow, NatureLegend } from "./NatureMark";
+import { speciesWithForm } from "../shared/forms.js";
 const labels = {
   hp: "HP",
   atk: "Attack",
@@ -75,7 +76,7 @@ export function PokemonValues({
   return (
     <div className="pokemon-values pokemon-detail-values">
       <div className="values-hero">
-        <Sprite species={c.species} shiny={c.shiny} size={132} />
+        <Sprite species={c.species} form={c.form} shiny={c.shiny} size={132} />
         <div>
           <h2>
             {onEditNickname ? (
@@ -128,7 +129,7 @@ export function PokemonValues({
             </span>
           </h2>
           {c.nickname && (
-            <p className="species-name">{speciesLabel(c.species, true)}</p>
+            <p className="species-name">{speciesWithForm(speciesLabel(c.species, true), c.form)}</p>
           )}
           <p>
             #{String(c.number).padStart(3, "0")} · Level {c.level} / 100

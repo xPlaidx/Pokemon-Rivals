@@ -3,7 +3,7 @@
 // (send out, move, hit, faint); every call returns a promise that settles when the animation is done.
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import Phaser from "phaser";
-import { spriteId, spriteKey, spriteUrl, battleFrame } from "./sprites";
+import { spriteId, spriteKey, spriteUrl, battleFrame, spriteName } from "./sprites";
 import { playCry, playMoveEffect, playBattleEffect } from "./battle-audio";
 import { EFFECT_SIZES as effects, moveAnimation } from "./move-animation";
 import { MOVE_BACKGROUNDS, playMoveAnimation } from "./move-animation-player";
@@ -78,7 +78,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
       }
       // Loads one Pokémon's picture (once), one at a time so the loader is never asked twice.
       ensure(mon, back) {
-        const key = spriteKey(mon.species, { back, shiny: mon.shiny });
+        const key = spriteKey(spriteName(mon), { back, shiny: mon.shiny });
         const done = () => {
           if (!this.textures.exists(key)) return key;
           const texture = this.textures.get(key);
@@ -94,7 +94,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
               const finish = () => resolve();
               this.load.once("complete", finish);
               this.load.once("loaderror", finish);
-              this.load.image(key, spriteUrl(mon.species, { back, shiny: mon.shiny }));
+              this.load.image(key, spriteUrl(spriteName(mon), { back, shiny: mon.shiny }));
               this.load.start();
               setTimeout(finish, 2500);
             }),
@@ -108,7 +108,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
         if (!this.textures.exists(key)) return null;
         const back = side === "self",
           [x, y] = SPOTS[side][slot],
-          id = spriteId(mon.species),
+          id = spriteId(spriteName(mon)),
           offset = standOffset(key, id, back);
         const image = this.add
           .image(x, y + (offset || 0) * SCALE, key, "gen3-frame")
@@ -119,7 +119,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
         image.homeX = image.x;
         image.homeY = image.y;
         this.fighters[k] = image;
-        this.species[k] = mon.species;
+        this.species[k] = spriteName(mon);
         this.hidden[k] = false;
         return image;
       }
@@ -215,7 +215,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
             const mon = list[slot];
             const k = keyOf(side, slot);
             if (!mon || mon.fainted || mon.hp <= 0) continue;
-            if (this.fighters[k]?.active && this.species[k] === mon.species) continue;
+            if (this.fighters[k]?.active && this.species[k] === spriteName(mon)) continue;
             const key = await this.ensure(mon, side === "self");
             this.place(side, slot, mon, key);
           }

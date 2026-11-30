@@ -1,5 +1,6 @@
 // Assets are bundled locally, including when copied into the Capacitor shell.
 import gen4 from "./gen4-sprites.json" with { type: "json" };
+import { formSpecies } from "../shared/forms.js";
 export function spriteId(species) {
   return species
     .toLowerCase()
@@ -7,6 +8,9 @@ export function spriteId(species) {
     .replace(/♂/g, "m")
     .replace(/[^a-z0-9]/g, "");
 }
+// The name a Pokémon's pictures are filed under: its species, and Unown's letter ("Unown-B") when it has one.
+// Takes anything with a `species` and an optional `form` (a collection entry, a battle view).
+export const spriteName = (mon) => formSpecies(mon?.species, mon?.form);
 // Two art sets. Battles follow the region (Gen 1-3 style so far); elsewhere the player chooses in Settings.
 // Whatever is asked for, a Pokémon without art in that set is shown with the set that has it.
 const GEN4 = new Set(gen4.ids),

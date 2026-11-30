@@ -252,7 +252,7 @@ export default function StorageBoard({
                 aria-pressed={selected === c.id}
                 aria-describedby="storage-instructions"
               >
-                <Sprite species={c.species} shiny={c.shiny} size={52} />
+                <Sprite species={c.species} form={c.form} shiny={c.shiny} size={52} />
                 {c.favorite && <FavoriteMark />}
                 <HeldItemMark item={c.heldItem} />
                 <small>Lv. {c.level}</small>
@@ -394,7 +394,7 @@ export default function StorageBoard({
                 aria-pressed={releasing ? picked.has(c.id) : selected === c.id}
                 aria-describedby="storage-instructions"
               >
-                <Sprite species={c.species} shiny={c.shiny} size={52} />
+                <Sprite species={c.species} form={c.form} shiny={c.shiny} size={52} />
                 {c.favorite && <FavoriteMark />}
                 <HeldItemMark item={c.heldItem} />
                 <small>
@@ -441,7 +441,7 @@ export default function StorageBoard({
           {chosen ? (
             <>
               <div className="storage-selection-title">
-                <Sprite species={chosen.species} shiny={chosen.shiny} size={48} />
+                <Sprite species={chosen.species} form={chosen.form} shiny={chosen.shiny} size={48} />
                 <strong>
                   {chosen.nickname || chosen.species} · Lv. {chosen.level}
                 </strong>
@@ -612,7 +612,7 @@ export default function StorageBoard({
       {dragged &&
         createPortal(
           <div ref={ghost} className="storage-drag-ghost" aria-hidden="true">
-            <Sprite species={dragged.species} shiny={dragged.shiny} size={68} />
+            <Sprite species={dragged.species} form={dragged.form} shiny={dragged.shiny} size={68} />
           </div>,
           document.body,
         )}

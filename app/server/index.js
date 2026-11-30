@@ -165,6 +165,7 @@ import {
 } from "./accounts.js";
 import { configureEmailCodes, createEmailCodes } from "./email-codes.js";
 import { createSessionStore } from "./sessions.js";
+import { formSpecies } from "../shared/forms.js";
 
 const { Battle, Dex } = createRequire(import.meta.url)("pokemon-showdown");
 applyMoveSplitTo(Dex);
@@ -727,7 +728,7 @@ app.get("/api/spectate/:id", (req, res) => {
   const r = rooms.get(req.params.id);
   if (!canSpectate(req.p, r)) return fail(res, 404, "Battle not found.");
   const one = snapshot(r.battle, "p2"), two = snapshot(r.battle, "p1");
-  const visible = (m) => m ? { species: m.species, name: m.name, hp: m.hp, maxhp: m.maxhp, level: m.level, status: m.status, shiny: m.shiny } : null;
+  const visible = (m) => m ? { species: m.species, form: m.form, name: m.name, hp: m.hp, maxhp: m.maxhp, level: m.level, status: m.status, shiny: m.shiny } : null;
   return res.json({
     trainers: r.names, turn: one.turn, ended: one.ended, winner: one.winner,
     sides: [one, two].map((view) => (view.opponentActive || [view.opponent]).map(visible)),
@@ -1276,7 +1277,7 @@ function set(c, rental = false) {
     rivalsId: c.id,
     name: c.nickname || c.species,
     gender: c.gender,
-    species: c.species,
+    species: formSpecies(c.species, c.form), // Unown's letter, so the battle shows it
     level: rental ? 50 : Math.min(100, c.level),
     ability: abilityFor(c, dex),
     moves: ownedMoves(c),

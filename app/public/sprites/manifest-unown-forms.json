@@ -1,0 +1,2171 @@
+{
+  "source": {
+    "gen3": "pret/pokeemerald",
+    "gen3Commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+    "gen4": "pret/pokeplatinum",
+    "gen4Commit": "79f40c44924565dc1e88a498db9728f633dabe01"
+  },
+  "notice": "Original Emerald and Platinum Unown pixels (B-Z, ! and ?) rendered with the original palettes. Third-party Pok\u00e9mon IP; no licence is granted. Form A uses the pictures imported earlier.",
+  "sprites": [
+    {
+      "path": "sprites/gen3/unownb.png",
+      "sha256": "7626d440dc235cca51d0e67b0be3e6bb16a77fd9b5f471e9deae4bb648f479bb",
+      "id": "unownb",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/b/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownb.png",
+      "sha256": "7626d440dc235cca51d0e67b0be3e6bb16a77fd9b5f471e9deae4bb648f479bb",
+      "id": "unownb",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/b/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownb.png",
+      "sha256": "dd6ab4df019a3692f5233c6c70a3b1c0646aa405cfe8f78942211393c1587f56",
+      "id": "unownb",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/b/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownb.png",
+      "sha256": "37d8b62da7e2410103653d9a031489146448829db10c5f4314e9456374be6430",
+      "id": "unownb",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/b/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownb.png",
+      "sha256": "291cc030521a3d32a921a0630497433b6f54af853e88b36454bda8714e9fd0ae",
+      "id": "unownb",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/b/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownb.png",
+      "sha256": "291cc030521a3d32a921a0630497433b6f54af853e88b36454bda8714e9fd0ae",
+      "id": "unownb",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/b/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownb.png",
+      "sha256": "33170d595a3ced56b753f4de5771f1070afed16ec9e40bc7a9343cbe1c561164",
+      "id": "unownb",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/b/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownb.png",
+      "sha256": "f3785900f3f8b36c010ca88f2fc74f7d199de6e2ea58cd5f4a1db42b9fbf5ac1",
+      "id": "unownb",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/b/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownb.png",
+      "sha256": "90e949cf497f32e2df36ec77a988899c04255d0ea6bee04f752ec594ebcc1677",
+      "id": "unownb",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/b/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownb.png",
+      "sha256": "70563dad86d0d1bb72708f80a1c33c7af9c5388739bc558b28540a437e8c80b1",
+      "id": "unownb",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/b/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownc.png",
+      "sha256": "bdc3eca91c1feb591113c4df917f8c448517f2b56ca907386fda962572c0a0fd",
+      "id": "unownc",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/c/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownc.png",
+      "sha256": "bdc3eca91c1feb591113c4df917f8c448517f2b56ca907386fda962572c0a0fd",
+      "id": "unownc",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/c/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownc.png",
+      "sha256": "02210f11d4c69bd174a3ba1b0bd7e26c04a2c047bf6dd9c334a1e4a361b034cf",
+      "id": "unownc",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/c/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownc.png",
+      "sha256": "209eb9deefe3365bee80314a744b2088f55ebc16cc8947ee2ccabf076dd411eb",
+      "id": "unownc",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/c/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownc.png",
+      "sha256": "ad30782109527ecedaf3661ac66646000aefffeb0e7f45127dcdc93285662e91",
+      "id": "unownc",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/c/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownc.png",
+      "sha256": "ad30782109527ecedaf3661ac66646000aefffeb0e7f45127dcdc93285662e91",
+      "id": "unownc",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/c/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownc.png",
+      "sha256": "38344547698580530e1bba53d9ac108f12717105b01a292d32d8d3cdb983465c",
+      "id": "unownc",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/c/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownc.png",
+      "sha256": "69391bf5aa695d19e9696ebcd9607a7d1171293d9d89d73c601e38c6d6129d7b",
+      "id": "unownc",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/c/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownc.png",
+      "sha256": "052928fd2f0eccbc5f8c803142543c9af4d60b51a07576b9fac00f4ef94e8bb6",
+      "id": "unownc",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/c/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownc.png",
+      "sha256": "7d5a85f6691f3c5db4cf68c689b6141621563afaec930e26811e4da467335e0d",
+      "id": "unownc",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/c/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownd.png",
+      "sha256": "2a96d16db20a85db486e6aa659cfe17f2d4fd985a70a54502738df261aa7c7cd",
+      "id": "unownd",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/d/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownd.png",
+      "sha256": "2a96d16db20a85db486e6aa659cfe17f2d4fd985a70a54502738df261aa7c7cd",
+      "id": "unownd",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/d/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownd.png",
+      "sha256": "1c42d373fa6e8493e56f514cc4e8dabd7d53138ee9c76a0e686dde02e1a9fc22",
+      "id": "unownd",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/d/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownd.png",
+      "sha256": "bb63ffc9f5ddeaa0eab307a332dcb347bd22d07683c1635b3361507142db6d30",
+      "id": "unownd",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/d/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownd.png",
+      "sha256": "570879b1a8af52d5190306592aa1004701e8048cabfdb01f8a798dc379e546dd",
+      "id": "unownd",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/d/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownd.png",
+      "sha256": "570879b1a8af52d5190306592aa1004701e8048cabfdb01f8a798dc379e546dd",
+      "id": "unownd",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/d/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownd.png",
+      "sha256": "87ca611a0386e7a62d9a703f078074b402b9c4ebb807421644de0bd5582e022c",
+      "id": "unownd",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/d/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownd.png",
+      "sha256": "838e1666b7bfe8dd3ba2fb87f5717bb79fd72e1d3520d0797e243a450e461e8a",
+      "id": "unownd",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/d/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownd.png",
+      "sha256": "b30554af9e84b9d0e6b4b2bba0279113d29e8d5933ea45f4a2b5951ee2cd8b91",
+      "id": "unownd",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/d/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownd.png",
+      "sha256": "3e8dfdcdc4995741f4c6025a85b2063d9b093a3e3caccdc67418ddab3f88d5c6",
+      "id": "unownd",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/d/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unowne.png",
+      "sha256": "638cfca3b58da8dc76351a66a2c52e8c9b8fbbc18bc8b720be8ce0c3c5552e53",
+      "id": "unowne",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/e/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unowne.png",
+      "sha256": "638cfca3b58da8dc76351a66a2c52e8c9b8fbbc18bc8b720be8ce0c3c5552e53",
+      "id": "unowne",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/e/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unowne.png",
+      "sha256": "dbefb91c8dbc8db6bd5fe0a3572e1d2afbdf4866a8da9155333d4fcf94795ace",
+      "id": "unowne",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/e/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unowne.png",
+      "sha256": "d47930129181b71c87148d36395ac2090403e1cdcea441f4d6362372d19e9d64",
+      "id": "unowne",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/e/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unowne.png",
+      "sha256": "d7ebcc85d52ffc511a0326a931d55d1687c0dd644a1ecb38e240593264463fdc",
+      "id": "unowne",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/e/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unowne.png",
+      "sha256": "d7ebcc85d52ffc511a0326a931d55d1687c0dd644a1ecb38e240593264463fdc",
+      "id": "unowne",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/e/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unowne.png",
+      "sha256": "11819fe2060c32173d6b38a8233d6c6a8078e5c280a87a1c7b65b968fddbe775",
+      "id": "unowne",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/e/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unowne.png",
+      "sha256": "95456683fee73573df3b4e34f02c1b46bb9623d5ad350d56f2a331d55ae2213b",
+      "id": "unowne",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/e/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unowne.png",
+      "sha256": "f81b581d384e79c501c6fca5810d801c64a949c787f1bfea60061325592d26ec",
+      "id": "unowne",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/e/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unowne.png",
+      "sha256": "272734edc6f4171c192fbcc06ecaf970b333d2c1fde4dcd4aa26d6451b2f37ed",
+      "id": "unowne",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/e/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownf.png",
+      "sha256": "46b267742c835aae233d9995378624aa067414ea4a119449d51abe389cc2ac70",
+      "id": "unownf",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/f/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownf.png",
+      "sha256": "46b267742c835aae233d9995378624aa067414ea4a119449d51abe389cc2ac70",
+      "id": "unownf",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/f/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownf.png",
+      "sha256": "8926f290af6d891fb282032040811e432aac30b6a2d5b0c9140203c460aaf9e5",
+      "id": "unownf",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/f/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownf.png",
+      "sha256": "508a3f9e24c1ef7aeae2d2add81020c5ee6c84018c34c375c7c53d1f522ae0c5",
+      "id": "unownf",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/f/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownf.png",
+      "sha256": "0f3f2047a31846ca347d42e8b62bce1a5d0254f5383f4f054b4fe4f2ed86653f",
+      "id": "unownf",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/f/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownf.png",
+      "sha256": "0f3f2047a31846ca347d42e8b62bce1a5d0254f5383f4f054b4fe4f2ed86653f",
+      "id": "unownf",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/f/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownf.png",
+      "sha256": "9ea123749c61c820774238ddb1842a39dee1b40839370576876d4d36f2e1c6a6",
+      "id": "unownf",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/f/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownf.png",
+      "sha256": "8a35bd2d65b5025c2b6daa01afaaeefc4645a77e7ee9be426c90396a6edaa955",
+      "id": "unownf",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/f/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownf.png",
+      "sha256": "0e45e04e9785009cdd9a55f518506f3602b4cc4da192e75bbf90f2994c61cb9a",
+      "id": "unownf",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/f/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownf.png",
+      "sha256": "7c3d37019c5e0424e1f1f858ca7874523eaa0740423e24384acaefdb4ac05718",
+      "id": "unownf",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/f/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unowng.png",
+      "sha256": "e2c6f07e6cf1e1840458b8cfb424e34b25332848290cd45aca23175a9a5af227",
+      "id": "unowng",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/g/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unowng.png",
+      "sha256": "e2c6f07e6cf1e1840458b8cfb424e34b25332848290cd45aca23175a9a5af227",
+      "id": "unowng",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/g/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unowng.png",
+      "sha256": "01ae8aa9fc60aa16dbaa692cd527ad1579d43f86f272f8202a01a6bfce01c966",
+      "id": "unowng",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/g/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unowng.png",
+      "sha256": "0847d3ca1586d81e4583ea77774e79ce6689c22d9ef4168ceba4d096a6ad12cf",
+      "id": "unowng",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/g/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unowng.png",
+      "sha256": "deeb1d93f382aa72a8455c7ce4125430e801e12280c38fc111662a3ea50f711c",
+      "id": "unowng",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/g/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unowng.png",
+      "sha256": "deeb1d93f382aa72a8455c7ce4125430e801e12280c38fc111662a3ea50f711c",
+      "id": "unowng",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/g/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unowng.png",
+      "sha256": "8d13a0d91d1073c7c85e9dd7f4a5367a7a41df848a36bcea7a2fc954cd0770b2",
+      "id": "unowng",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/g/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unowng.png",
+      "sha256": "3f8c0d635912c128134410ad7bcb8f00d801c139734fd33558b34f759a84b0cc",
+      "id": "unowng",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/g/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unowng.png",
+      "sha256": "976377bb60aafe0b680bf59676f374bf2a179a6d88e29e649ea8c15e537410fc",
+      "id": "unowng",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/g/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unowng.png",
+      "sha256": "1ec7ea22b6ff9350cb8f2f448142e0ba734516bc6d1538ce44fc3c71ad0d3b8c",
+      "id": "unowng",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/g/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownh.png",
+      "sha256": "b5d5a57d6f7cf64109e4497efcc2555209cfe6b6fdf98280070de7a92671e5a7",
+      "id": "unownh",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/h/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownh.png",
+      "sha256": "b5d5a57d6f7cf64109e4497efcc2555209cfe6b6fdf98280070de7a92671e5a7",
+      "id": "unownh",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/h/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownh.png",
+      "sha256": "0ee47ec93520c135c169ec4e538977196025ac8203a5d67169d2ca4e399209bd",
+      "id": "unownh",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/h/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownh.png",
+      "sha256": "247730ba51a13bcf20bb9c852ac3a9b8a039de909093e5a5b00806eab54d9efe",
+      "id": "unownh",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/h/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownh.png",
+      "sha256": "fc60e1af72d300d4469416945aed655bf224b0934fba76a0376ad477870db835",
+      "id": "unownh",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/h/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownh.png",
+      "sha256": "fc60e1af72d300d4469416945aed655bf224b0934fba76a0376ad477870db835",
+      "id": "unownh",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/h/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownh.png",
+      "sha256": "373dfcb24e7beac309eca10301b488a8ae3647b3ef0c2e972c0fab5cd0f1cf9e",
+      "id": "unownh",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/h/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownh.png",
+      "sha256": "1c231fc04c150e70c6d5b3f19f5af695e89430b48592b00c8aa55216bfe50085",
+      "id": "unownh",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/h/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownh.png",
+      "sha256": "eb2f0e469e68d2bad26eff2a49013d58e375503270e6d436d01ae81d3c2ec162",
+      "id": "unownh",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/h/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownh.png",
+      "sha256": "62a40dee06f2169574dbe0fbec979e4d3d1156deef83dcadd561f4af12852dea",
+      "id": "unownh",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/h/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unowni.png",
+      "sha256": "6c4b726febdd3db8f59093aa44ae9542e30ff4917be0a69de70f4fa187270e67",
+      "id": "unowni",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/i/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unowni.png",
+      "sha256": "6c4b726febdd3db8f59093aa44ae9542e30ff4917be0a69de70f4fa187270e67",
+      "id": "unowni",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/i/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unowni.png",
+      "sha256": "9e9eb22a7a57670357155f72e4daad38f0e877731e9a748a952ef9890530be1f",
+      "id": "unowni",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/i/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unowni.png",
+      "sha256": "048b0858f5810e3b1cf597699e80afd833aa4aa9234521b6ca9fbfa992786fa1",
+      "id": "unowni",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/i/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unowni.png",
+      "sha256": "a98d5899a23361d83003c112f93a3c86250bac76974033216bc449f1286fdee9",
+      "id": "unowni",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/i/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unowni.png",
+      "sha256": "a98d5899a23361d83003c112f93a3c86250bac76974033216bc449f1286fdee9",
+      "id": "unowni",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/i/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unowni.png",
+      "sha256": "8430ba8be4ec27eb2e9ec104a0fddad5bc58f8b03c35dc4d8abd6806cf0cc56f",
+      "id": "unowni",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/i/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unowni.png",
+      "sha256": "17a266d1858328da8ebf3bec4b141f6034ea8e2d0c536ad4f8dc3cf26455d743",
+      "id": "unowni",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/i/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unowni.png",
+      "sha256": "1ab26b82a33d84b7e2d504af634b57fc1d7e48adfb7abdda2f7c837e82a64d19",
+      "id": "unowni",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/i/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unowni.png",
+      "sha256": "3e87c2ce5e7f75290e9d3d79da63a694f04539e5de5257e712e3b813bbe321f8",
+      "id": "unowni",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/i/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownj.png",
+      "sha256": "88a0ef738ad824350cb23d2abf7d0491c58e4e0676d3bb58bd78af280937710c",
+      "id": "unownj",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/j/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownj.png",
+      "sha256": "88a0ef738ad824350cb23d2abf7d0491c58e4e0676d3bb58bd78af280937710c",
+      "id": "unownj",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/j/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownj.png",
+      "sha256": "2daf4161f40f006b1672ed297aca04a69b27da294661d1e16e276cd816c53b2f",
+      "id": "unownj",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/j/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownj.png",
+      "sha256": "7eabf95a6ad8dc9e9abae5849b3b8df9523680e37d2290fd641ec4764fc8b44e",
+      "id": "unownj",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/j/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownj.png",
+      "sha256": "5aeb11f61880e27b23ea77797840397e1080aa68f833db28da4116a03302d7fb",
+      "id": "unownj",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/j/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownj.png",
+      "sha256": "5aeb11f61880e27b23ea77797840397e1080aa68f833db28da4116a03302d7fb",
+      "id": "unownj",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/j/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownj.png",
+      "sha256": "4a9a94b47cf215e9f6481866d8c29932f88cf371f5049ab109929506a230c6b1",
+      "id": "unownj",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/j/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownj.png",
+      "sha256": "37e9f5c04733c483e014200888f392fb73d420bcd583dc7205497100ba40dbb5",
+      "id": "unownj",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/j/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownj.png",
+      "sha256": "65094ded52e50f75c067c1d98585d7240beab6008217058a2c3e9015b38fc1e1",
+      "id": "unownj",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/j/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownj.png",
+      "sha256": "35e30a4994a48e0421e75223c7364ff28d261e7d4bcb942338e3c28a14da5dc4",
+      "id": "unownj",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/j/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownk.png",
+      "sha256": "61d70258276d3d76db79933603c5fbcd8be82e2ae557faffbf30d7877459f96b",
+      "id": "unownk",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/k/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownk.png",
+      "sha256": "61d70258276d3d76db79933603c5fbcd8be82e2ae557faffbf30d7877459f96b",
+      "id": "unownk",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/k/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownk.png",
+      "sha256": "f20dd9434b07ebfe762a4f3126fa3f72ab34fd328d8d42226dbfa82fba3c66cc",
+      "id": "unownk",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/k/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownk.png",
+      "sha256": "5d2b53726e4452b8426876a7eb7898c60ff88998bf608b1b57d21afa506a4863",
+      "id": "unownk",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/k/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownk.png",
+      "sha256": "2a1f9373f9c95d03d89e3394f5f10cb9edc44dd55bd7875c8779ed1ccae85aca",
+      "id": "unownk",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/k/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownk.png",
+      "sha256": "2a1f9373f9c95d03d89e3394f5f10cb9edc44dd55bd7875c8779ed1ccae85aca",
+      "id": "unownk",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/k/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownk.png",
+      "sha256": "e7a19e4b2449ca36ed12320cc3c6a10da33659d0f0c00ea8913a9fef38f1db98",
+      "id": "unownk",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/k/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownk.png",
+      "sha256": "2287f6f432c3a3ccb880dc9e7b59a4ba5de36265bb585575b67cc5f1aa759959",
+      "id": "unownk",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/k/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownk.png",
+      "sha256": "b72d85034742a9d48aec3801b42efabdfad75b652eba9bdaabdf781796e33d6b",
+      "id": "unownk",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/k/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownk.png",
+      "sha256": "6eca578fce1819c0c463fe553cf4bbd0b49c64dbd20d806c4cf672d4c2741c5e",
+      "id": "unownk",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/k/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownl.png",
+      "sha256": "7ad13ef5abe75e26465259ee76dac1c5c323f641c976c789abe6c5f712348b2e",
+      "id": "unownl",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/l/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownl.png",
+      "sha256": "7ad13ef5abe75e26465259ee76dac1c5c323f641c976c789abe6c5f712348b2e",
+      "id": "unownl",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/l/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownl.png",
+      "sha256": "6139e82d8b14f9056cb822cc63f5f11de3f3a767017d8fba289dee83752cf75f",
+      "id": "unownl",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/l/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownl.png",
+      "sha256": "780e1377eabcb0189035ad13d1689e5b8b14794837d2984456b844c5c96cf96b",
+      "id": "unownl",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/l/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownl.png",
+      "sha256": "3da87c12de1678271fa58935e9a3085830c379c4c7fd0d7b93186e90c63ee87a",
+      "id": "unownl",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/l/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownl.png",
+      "sha256": "3da87c12de1678271fa58935e9a3085830c379c4c7fd0d7b93186e90c63ee87a",
+      "id": "unownl",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/l/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownl.png",
+      "sha256": "f7ca6c8181a10ba34ea03bbd6ba9f1151d8380e3732e7473ca214ac37c0e0dee",
+      "id": "unownl",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/l/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownl.png",
+      "sha256": "95b7adf5d197b5d8fd645a44cae93c08e5ed1852939d4a05c5b2337b4387087b",
+      "id": "unownl",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/l/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownl.png",
+      "sha256": "323894c600787bf39bad5be45e52086981bd2b87c6bc43490ca8bc5542d638a5",
+      "id": "unownl",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/l/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownl.png",
+      "sha256": "02f97155fd5c88ae44b28f70dc9d0842063aa5e92b5cbd33df0c70bbd7284cd1",
+      "id": "unownl",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/l/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownm.png",
+      "sha256": "1a7e5a15cfa3af3fc353a699fa4264bd3d4a34cf8823c41570cda86cd7e4c8b1",
+      "id": "unownm",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/m/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownm.png",
+      "sha256": "1a7e5a15cfa3af3fc353a699fa4264bd3d4a34cf8823c41570cda86cd7e4c8b1",
+      "id": "unownm",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/m/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownm.png",
+      "sha256": "dd50dde6477264c0b72bd7caf78c94e7c163554e9f8ab8398539d49544b7770e",
+      "id": "unownm",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/m/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownm.png",
+      "sha256": "3f0efa6877aeb0baa3d9ac13ce674e316f64f06aaabc95ee3a4e856a43995d94",
+      "id": "unownm",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/m/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownm.png",
+      "sha256": "e1d595bb30bbedd14b489f9fbc9c4cd23f0d4b47e59315ae9237e4760ead8fcd",
+      "id": "unownm",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/m/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownm.png",
+      "sha256": "e1d595bb30bbedd14b489f9fbc9c4cd23f0d4b47e59315ae9237e4760ead8fcd",
+      "id": "unownm",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/m/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownm.png",
+      "sha256": "8bf51c0a155475f7fc466078e5a7ee1e32ab32b7d5406401fa6603cdd49bde58",
+      "id": "unownm",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/m/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownm.png",
+      "sha256": "2aadd707e6cb30a7555448ce368859d590eccc9ca2912da2625078b8af62367d",
+      "id": "unownm",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/m/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownm.png",
+      "sha256": "6941ef6f38f914310f17a759abb3d6ff89064ad6135967acaae028a647d067df",
+      "id": "unownm",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/m/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownm.png",
+      "sha256": "0afa9a511403376d286f815fb62a0ec02207ec97eb3e982e55e2a390a93cbf32",
+      "id": "unownm",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/m/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownn.png",
+      "sha256": "f9d74ad9df841a4fa423af7603a67966f339fd2d8c569ef64025c651fdbff18f",
+      "id": "unownn",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/n/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownn.png",
+      "sha256": "f9d74ad9df841a4fa423af7603a67966f339fd2d8c569ef64025c651fdbff18f",
+      "id": "unownn",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/n/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownn.png",
+      "sha256": "a66d8f2decaa1c6ce606f9943ff4dcfef7fc265bdc1ea164c21a7804979f0521",
+      "id": "unownn",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/n/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownn.png",
+      "sha256": "cc80431de0e254deaf1730ddb4b898191f1a26290cc5cd0e0dfb83628e19a05b",
+      "id": "unownn",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/n/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownn.png",
+      "sha256": "e5175620b879d7b4562646729543ed447f1557f73fc24747870fa2bea309306a",
+      "id": "unownn",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/n/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownn.png",
+      "sha256": "e5175620b879d7b4562646729543ed447f1557f73fc24747870fa2bea309306a",
+      "id": "unownn",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/n/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownn.png",
+      "sha256": "a92b7bc47383432426e196c4c5ae6bed4fa38f0e8f0557fb974bb0bf43d199a0",
+      "id": "unownn",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/n/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownn.png",
+      "sha256": "b97aaa511590a58916a69432c4c5afd4b6642f197c94443065d0743ab7e3a96d",
+      "id": "unownn",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/n/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownn.png",
+      "sha256": "f1694b1dbed405ff7d2d8aaaff85f278ed74f6dc9fc1c491ffdd4d3084faa335",
+      "id": "unownn",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/n/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownn.png",
+      "sha256": "6f1d29dfaba2b09429057754909ff6511896b477c0f6558e4a13ecdb4e7bed50",
+      "id": "unownn",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/n/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unowno.png",
+      "sha256": "426150f6c68b41abfe23df7d6051e2504b73d3d98d58e3828ac6d8f2a2fd4299",
+      "id": "unowno",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/o/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unowno.png",
+      "sha256": "426150f6c68b41abfe23df7d6051e2504b73d3d98d58e3828ac6d8f2a2fd4299",
+      "id": "unowno",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/o/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unowno.png",
+      "sha256": "adf3d837319021a2a093081b4707456c1986417772c77735c6ed50f35d1772e2",
+      "id": "unowno",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/o/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unowno.png",
+      "sha256": "c3e87233344d28958c4f63b54ca16bfe41c2c2739fb379135b016025061ec0b0",
+      "id": "unowno",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/o/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unowno.png",
+      "sha256": "7c8e31b56a9337a5342b134b6cdc8d48ff65f7e2fec960976eee74ff04b3a700",
+      "id": "unowno",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/o/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unowno.png",
+      "sha256": "7c8e31b56a9337a5342b134b6cdc8d48ff65f7e2fec960976eee74ff04b3a700",
+      "id": "unowno",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/o/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unowno.png",
+      "sha256": "56aee23e06667322094a8edd7960348318642b3fda71796c23dd7c1292bfb8ce",
+      "id": "unowno",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/o/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unowno.png",
+      "sha256": "e2fcb8be0e8c6efc9e1f20f31c9ab87e46cdba90d9bd6ba45859210d73e18fd0",
+      "id": "unowno",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/o/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unowno.png",
+      "sha256": "c446f8b33b9e3363937f912448e50b8cb0522bbd7b632a7b5b018d6fafc91092",
+      "id": "unowno",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/o/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unowno.png",
+      "sha256": "7adc764cbdcfefb08b34697adafefc08090cc0b5a07c2043837b7ca051470a04",
+      "id": "unowno",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/o/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownp.png",
+      "sha256": "efd8452838fb8809cc64cc177ffe2ab2edaab1bf49e3c48923d6270dbffa19ee",
+      "id": "unownp",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/p/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownp.png",
+      "sha256": "efd8452838fb8809cc64cc177ffe2ab2edaab1bf49e3c48923d6270dbffa19ee",
+      "id": "unownp",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/p/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownp.png",
+      "sha256": "330b942e638333731c73c8573dd16d41003d4dea0913592a69618a626ddea48d",
+      "id": "unownp",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/p/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownp.png",
+      "sha256": "a66a6542a772ac304464c6d8a7d6254c0ff3c6d5f988a535f8a4f576b006dd51",
+      "id": "unownp",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/p/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownp.png",
+      "sha256": "b843630e6aa90746e1da9eb94c632fa454182d570d09aa15c53daa444fa664f3",
+      "id": "unownp",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/p/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownp.png",
+      "sha256": "b843630e6aa90746e1da9eb94c632fa454182d570d09aa15c53daa444fa664f3",
+      "id": "unownp",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/p/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownp.png",
+      "sha256": "64a96e46a5ef9982044bee05ed6197db5506dad11a0f6cd8499b6a66c5b6b1a7",
+      "id": "unownp",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/p/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownp.png",
+      "sha256": "0ea8263841ededa8914b7d6ae0622887cc1f9ce005ebcc6a10991b6059ede438",
+      "id": "unownp",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/p/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownp.png",
+      "sha256": "0814d1ae0fc7aba94a969ffa6b90937a0c11d6d6cc43701a10b986f68749dc23",
+      "id": "unownp",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/p/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownp.png",
+      "sha256": "e5032dcf0ddfbc17758d8625e2d99adc64cf1e08468110d8bd34da706f5df3f1",
+      "id": "unownp",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/p/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownq.png",
+      "sha256": "1e35df4438cd1fcc592d58a9e07a9853e6e61b59c2883757549e62930e258c10",
+      "id": "unownq",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/q/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownq.png",
+      "sha256": "1e35df4438cd1fcc592d58a9e07a9853e6e61b59c2883757549e62930e258c10",
+      "id": "unownq",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/q/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownq.png",
+      "sha256": "a6c54e80f870b7ae2f9449a7a808880d7bc24755f58a9273f3f2576c41206570",
+      "id": "unownq",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/q/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownq.png",
+      "sha256": "18df36b9c3a925c47098c951950c532ba7581d36dddb4b068303f53f3265b84d",
+      "id": "unownq",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/q/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownq.png",
+      "sha256": "47b9b202152f35c9a47e2d24b4720158cafbc9c8a9c5cc6b3f0f9425cb574cab",
+      "id": "unownq",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/q/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownq.png",
+      "sha256": "47b9b202152f35c9a47e2d24b4720158cafbc9c8a9c5cc6b3f0f9425cb574cab",
+      "id": "unownq",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/q/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownq.png",
+      "sha256": "222e46002dd0a39dd258bdb0ed2e93c251d1f255e64e107ce3f173633636b5c6",
+      "id": "unownq",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/q/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownq.png",
+      "sha256": "8af24c90e83b43726bef5aca8d643ae463506373ef0d16161990728ddd175141",
+      "id": "unownq",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/q/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownq.png",
+      "sha256": "f46a484ea920edb068eb0f7f9ad24eb283c99df295578a7475ad8f00a23a8f59",
+      "id": "unownq",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/q/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownq.png",
+      "sha256": "ddde5c2747567a36e6fd68063b8b5c84df75354b5b1de8a8cc112063358660b7",
+      "id": "unownq",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/q/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownr.png",
+      "sha256": "31d7672bb76409c83d865a6dfab9c7ade745b992e4d4d6f7824886cbbc4b9c85",
+      "id": "unownr",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/r/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownr.png",
+      "sha256": "31d7672bb76409c83d865a6dfab9c7ade745b992e4d4d6f7824886cbbc4b9c85",
+      "id": "unownr",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/r/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownr.png",
+      "sha256": "14fa14fe2c7de0005347af6d05d45891297247863bb3bfee1e1ac1d17a580ec6",
+      "id": "unownr",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/r/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownr.png",
+      "sha256": "72865eab95099d562148aac16eeb90ceeb03142b0ec58a3a1d703800e71f8584",
+      "id": "unownr",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/r/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownr.png",
+      "sha256": "cd0d85bd030f1bb6588682b79d577844f41198318aa85249f0f0de263d8f1000",
+      "id": "unownr",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/r/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownr.png",
+      "sha256": "cd0d85bd030f1bb6588682b79d577844f41198318aa85249f0f0de263d8f1000",
+      "id": "unownr",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/r/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownr.png",
+      "sha256": "574face824a009a94cca7dda333246ab20fc36a206c712917d3aa4e874096955",
+      "id": "unownr",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/r/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownr.png",
+      "sha256": "1da9e2c58099e994c5555cc2633fcc986d42e5dfc0312c9a9d1e080d421e5ab5",
+      "id": "unownr",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/r/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownr.png",
+      "sha256": "96909fe08c281bbe9de2250c00bdc9084987594a3576bce7d776e0d294cb2689",
+      "id": "unownr",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/r/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownr.png",
+      "sha256": "38c6d49383b6b8b14853f5c21e626e6af3c046453cc7b950fd339c0a90365472",
+      "id": "unownr",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/r/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unowns.png",
+      "sha256": "446575592294ec69e76f3e64e4725df817e1d12df87e3228b976e72572c16e64",
+      "id": "unowns",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/s/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unowns.png",
+      "sha256": "446575592294ec69e76f3e64e4725df817e1d12df87e3228b976e72572c16e64",
+      "id": "unowns",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/s/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unowns.png",
+      "sha256": "41e73b9738292e1ff10a6d98b92a5c31275161cd74d1db3275c45cf1d866957e",
+      "id": "unowns",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/s/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unowns.png",
+      "sha256": "d03e694ebb37a1fed0466b426d53fa56bf9260fcab4a45dd77f13ef739e9302f",
+      "id": "unowns",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/s/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unowns.png",
+      "sha256": "ecf5cdeb968159a97b71a4cd7223cd40beadd025250a2d1fb6ced8d3e2869fd5",
+      "id": "unowns",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/s/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unowns.png",
+      "sha256": "ecf5cdeb968159a97b71a4cd7223cd40beadd025250a2d1fb6ced8d3e2869fd5",
+      "id": "unowns",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/s/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unowns.png",
+      "sha256": "bd061b53017cf3bce0a15a070a501313050d9a4de5425d4d4128d6c31b96074b",
+      "id": "unowns",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/s/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unowns.png",
+      "sha256": "2cb3a2b53588392682112d3a2142b10791e46a5e239824f272f7a4f75acab9ac",
+      "id": "unowns",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/s/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unowns.png",
+      "sha256": "f5ba1c82f780132bd8241b0355067c176050aecc39c7fda30a747809c9a2a963",
+      "id": "unowns",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/s/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unowns.png",
+      "sha256": "5610176480b236b7b5018deea3eda31800a943fc4a53e086bd8df760eabb8ff4",
+      "id": "unowns",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/s/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownt.png",
+      "sha256": "d085b38bf8f506628eab2df8cff651364084c83fbb4aa79f4b41f5baea11d5ff",
+      "id": "unownt",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/t/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownt.png",
+      "sha256": "d085b38bf8f506628eab2df8cff651364084c83fbb4aa79f4b41f5baea11d5ff",
+      "id": "unownt",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/t/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownt.png",
+      "sha256": "c6cd82b364e887a77e54037371fed542a79328b7b7bd8358ed31cf0502d9c7a4",
+      "id": "unownt",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/t/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownt.png",
+      "sha256": "7d8bfd7ced7de73481d51dec364f87c3853edaa74f13417dea0a605bbb515ed6",
+      "id": "unownt",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/t/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownt.png",
+      "sha256": "3c40bc87d6f398e8fda842d5d1d79b2865f7ae5e51e2db9596e60b15ce9639c7",
+      "id": "unownt",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/t/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownt.png",
+      "sha256": "3c40bc87d6f398e8fda842d5d1d79b2865f7ae5e51e2db9596e60b15ce9639c7",
+      "id": "unownt",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/t/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownt.png",
+      "sha256": "5c68f433ef28e5c2628eaa4a238b763cb0bb133100e1f3d15d2c3382b4e67243",
+      "id": "unownt",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/t/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownt.png",
+      "sha256": "9c00709935f4c3dd043a3ab039290ad167b9b60b4ff97bf8f4e9d30b8d354f26",
+      "id": "unownt",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/t/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownt.png",
+      "sha256": "5de452c441b8990ed2d46c9cb80f867324611895bc5e4a2b2112441289da6fb7",
+      "id": "unownt",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/t/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownt.png",
+      "sha256": "ae46a0b0aacafc037c86d531ed02d57675888141a3db15336a68fabe9badf743",
+      "id": "unownt",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/t/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownu.png",
+      "sha256": "ebd28a13463b4a8f0337f46f617a1889044386910a4161b99be19d4966768db8",
+      "id": "unownu",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/u/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownu.png",
+      "sha256": "ebd28a13463b4a8f0337f46f617a1889044386910a4161b99be19d4966768db8",
+      "id": "unownu",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/u/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownu.png",
+      "sha256": "fd214202389d2b9d0f618f7fca1645db14dc5a664a5abb49d9a7702a3255e3f5",
+      "id": "unownu",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/u/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownu.png",
+      "sha256": "89a7e11f75fa29bf4549222e589739ed3e0b42aebc0960f2ef71e3d0fc0e4134",
+      "id": "unownu",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/u/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownu.png",
+      "sha256": "8b38d59059c335a174e932e3680ae03054a73ede2b5c6a5d4911eca8bb060008",
+      "id": "unownu",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/u/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownu.png",
+      "sha256": "8b38d59059c335a174e932e3680ae03054a73ede2b5c6a5d4911eca8bb060008",
+      "id": "unownu",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/u/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownu.png",
+      "sha256": "bbb4201ef31253875bf0644ece0fb35da56ad6bdefd29f9693c80f84a86193cd",
+      "id": "unownu",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/u/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownu.png",
+      "sha256": "c5a663ea41f1972339636889dfc45241bf35922188335c562d4293b89434b688",
+      "id": "unownu",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/u/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownu.png",
+      "sha256": "7f3cebd5e4bfb08f33181e34c397976d31078321995c61e3a20810fce4801687",
+      "id": "unownu",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/u/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownu.png",
+      "sha256": "da4eb788b6915574955faa2424652df825a0c9db73f4e6d1c177acc181f25df5",
+      "id": "unownu",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/u/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownv.png",
+      "sha256": "dce63987a0be790d3187ce1330bff3afda4cb5209bbe03169a394e03040d7b52",
+      "id": "unownv",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/v/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownv.png",
+      "sha256": "dce63987a0be790d3187ce1330bff3afda4cb5209bbe03169a394e03040d7b52",
+      "id": "unownv",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/v/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownv.png",
+      "sha256": "3221e21d73dc97e08d3f128d8795d8977d5afb5dce67dc0d290232b13016bb34",
+      "id": "unownv",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/v/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownv.png",
+      "sha256": "eee4e15553b4bb66262726fd1c04f4cd0ea7f93cbe35e54ede5ba563c3d55086",
+      "id": "unownv",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/v/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownv.png",
+      "sha256": "b1efd466caa2c1f40763e20dda23a0299772d11586b3f5a533b29d5a77240514",
+      "id": "unownv",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/v/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownv.png",
+      "sha256": "b1efd466caa2c1f40763e20dda23a0299772d11586b3f5a533b29d5a77240514",
+      "id": "unownv",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/v/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownv.png",
+      "sha256": "dd3c23c6debe3619c7628b29c349376818c32fd64c74ec8e950e94005d416c78",
+      "id": "unownv",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/v/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownv.png",
+      "sha256": "5589c3aabc08cc2f4806854ded4f321328c7ccf0e9344fbc6ca3155b2f19f3fa",
+      "id": "unownv",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/v/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownv.png",
+      "sha256": "03bc7f09215d18e125166dc7667168cb17ca43d606d5d8ae6eca4328ab7d3368",
+      "id": "unownv",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/v/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownv.png",
+      "sha256": "caf0f6ab0dfc9a0b9b36d94149b1f206b82030769855a603bf9b94e56f8497e8",
+      "id": "unownv",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/v/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownw.png",
+      "sha256": "88bf0a01f76b900abbf0426ae14dba4580abfb1962efab4aeb88c4631a3bcb25",
+      "id": "unownw",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/w/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownw.png",
+      "sha256": "88bf0a01f76b900abbf0426ae14dba4580abfb1962efab4aeb88c4631a3bcb25",
+      "id": "unownw",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/w/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownw.png",
+      "sha256": "f4e164e6bf681575dad5c38351be940eab5774707e94abfa3a5c203312806204",
+      "id": "unownw",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/w/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownw.png",
+      "sha256": "0fa5eab2d978810c3f5988bbae9a739daacd9d7ccc5373ec34ba4a8fca78c351",
+      "id": "unownw",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/w/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownw.png",
+      "sha256": "3647e4148e1bb7e7d46557a23bf8abdbd9173cb2d711d48fd5a3072cd152a157",
+      "id": "unownw",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/w/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownw.png",
+      "sha256": "3647e4148e1bb7e7d46557a23bf8abdbd9173cb2d711d48fd5a3072cd152a157",
+      "id": "unownw",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/w/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownw.png",
+      "sha256": "702c3c99341176622543ef3aa3132b73ec7e65b10aa1e66d33ef902596cb8879",
+      "id": "unownw",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/w/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownw.png",
+      "sha256": "ac1ab1b4dcd31a3e1ac3bd33c62c3f8dfc587957f3d312efaf81cb4c11236ea8",
+      "id": "unownw",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/w/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownw.png",
+      "sha256": "cd39c54e3b72a60ec4c8040b17300a40e326c8b98c82a3f4b047fa75bf268a0d",
+      "id": "unownw",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/w/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownw.png",
+      "sha256": "d5dc6af32a638297ff3df8466f7d75ecd8fd93a7ba3c6cff8e54c008442e5005",
+      "id": "unownw",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/w/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownx.png",
+      "sha256": "eba53f3a71a39073304f65038b832b6aef567f6a380f5dab0bd77235c17031db",
+      "id": "unownx",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/x/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownx.png",
+      "sha256": "eba53f3a71a39073304f65038b832b6aef567f6a380f5dab0bd77235c17031db",
+      "id": "unownx",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/x/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownx.png",
+      "sha256": "b0855a472484d961ff11321aa67728eb21a49e584169caf7dd9c42a51497e6ee",
+      "id": "unownx",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/x/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownx.png",
+      "sha256": "1fedc03195149c64edceb6f70ce5fd11199acc7ea90f54a1bfa2520900ada7fb",
+      "id": "unownx",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/x/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownx.png",
+      "sha256": "99d94dc1ac41d86ef90a7f89101ef41bf4b5c58152aa8aa56b6f112949e30d62",
+      "id": "unownx",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/x/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownx.png",
+      "sha256": "99d94dc1ac41d86ef90a7f89101ef41bf4b5c58152aa8aa56b6f112949e30d62",
+      "id": "unownx",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/x/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownx.png",
+      "sha256": "dc7eb6fbec05912223c90fed83a579e00c1013748775d40aab54c82ffb27e83c",
+      "id": "unownx",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/x/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownx.png",
+      "sha256": "004ae6bde3bf99a8d135c71f060095a4ec8b7cac5fc2b9c5e061aaf2e4ad9f91",
+      "id": "unownx",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/x/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownx.png",
+      "sha256": "c3fc35662f56a4a3605d974305708454cc5cbaf9e2428c195cbd6fa8d46342a9",
+      "id": "unownx",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/x/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownx.png",
+      "sha256": "ce2d5ef997bc2990e755a636bd1aedf52d1fc35ad0a588d67d8e89f406592cd9",
+      "id": "unownx",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/x/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unowny.png",
+      "sha256": "ba228fecadc53a7ff621e69223ded2dcfe57e17f0fd6f092c004aae559bb8021",
+      "id": "unowny",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/y/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unowny.png",
+      "sha256": "ba228fecadc53a7ff621e69223ded2dcfe57e17f0fd6f092c004aae559bb8021",
+      "id": "unowny",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/y/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unowny.png",
+      "sha256": "6cc177a5e707653a3b7bfe461a5c13851044efa8e528afe998d42abbd69cb326",
+      "id": "unowny",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/y/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unowny.png",
+      "sha256": "be07351540a14b717811615b68ae1a35cf870dc4a922a0450ba060ed417f64e6",
+      "id": "unowny",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/y/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unowny.png",
+      "sha256": "1247fd3a6430fb32d8fe62334fc2fd4a1a82eb5d5c78e3ddcdf99a66353ad4c7",
+      "id": "unowny",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/y/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unowny.png",
+      "sha256": "1247fd3a6430fb32d8fe62334fc2fd4a1a82eb5d5c78e3ddcdf99a66353ad4c7",
+      "id": "unowny",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/y/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unowny.png",
+      "sha256": "e078740cbdbf796d42c4cc704807bb1e227c20702eaad005bf6589a04c657708",
+      "id": "unowny",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/y/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unowny.png",
+      "sha256": "5e41a0ce8c928e6b1510800e4c6905061d232be007a31c0c46ad6ddfce841691",
+      "id": "unowny",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/y/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unowny.png",
+      "sha256": "89d38c8537eea772b1c13533fdb099fa78c52736a50f5c72ea1ae155e89ba0e6",
+      "id": "unowny",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/y/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unowny.png",
+      "sha256": "23bc54e1054c68c0336d82f7cc9c822cb41cb64f39069d7496acfb07e152ae4a",
+      "id": "unowny",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/y/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownz.png",
+      "sha256": "e1f771e98ef45d7aceb52ae75cfbe8c999ab9c2638e00dded3215729bf413503",
+      "id": "unownz",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/z/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownz.png",
+      "sha256": "e1f771e98ef45d7aceb52ae75cfbe8c999ab9c2638e00dded3215729bf413503",
+      "id": "unownz",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/z/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownz.png",
+      "sha256": "39fb3f8eb27f1487f78d13244fc4fc410b603088264639d09fd0ea554459d1cd",
+      "id": "unownz",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/z/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownz.png",
+      "sha256": "d169b8bd8cdc3794178b9b653bb3ea45c5d67708b89f644f62fd470833ad2d08",
+      "id": "unownz",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/z/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownz.png",
+      "sha256": "dd706122a149ef1ba42156549629d4272cd0bf3531a0060db6bc48226df25649",
+      "id": "unownz",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/z/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownz.png",
+      "sha256": "dd706122a149ef1ba42156549629d4272cd0bf3531a0060db6bc48226df25649",
+      "id": "unownz",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/z/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownz.png",
+      "sha256": "6e5b2c32b22a7a7ddfe36265d113ad34fb6b1381d594a27d369acba357cb1428",
+      "id": "unownz",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/z/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownz.png",
+      "sha256": "35f45513e9ba538cede59a4ab4d160c1238e6afcd7e16dbe7ada4faa53b964ce",
+      "id": "unownz",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/z/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownz.png",
+      "sha256": "c9766a91cd38d7fa495a6fb7d61ae529b4be7388d53a3ec006b13902533226fb",
+      "id": "unownz",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/z/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownz.png",
+      "sha256": "6093cd6a90016669e63b6423f7baf0bff987b3b7afc1b1b450cbb0822404a49d",
+      "id": "unownz",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/z/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownexclamation.png",
+      "sha256": "284a6b3652b84d7eec8d5997e602d4a057dab203d2e9178d4c20af7889bf48c1",
+      "id": "unownexclamation",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/exclamation_mark/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownexclamation.png",
+      "sha256": "284a6b3652b84d7eec8d5997e602d4a057dab203d2e9178d4c20af7889bf48c1",
+      "id": "unownexclamation",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/exc/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownexclamation.png",
+      "sha256": "a5536c5a13162dbc13e61ff0e846bff33212832ae2af1f2fe7e8f2ae00bdc649",
+      "id": "unownexclamation",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/exclamation_mark/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownexclamation.png",
+      "sha256": "381662ed0ecf0a29d987494411633d31e82430c2a804ba4256071f72bcdff7e9",
+      "id": "unownexclamation",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/exc/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownexclamation.png",
+      "sha256": "329efd320e7c0a61c4909bf45019ced064827beae5c8600a7719628f5833d6a5",
+      "id": "unownexclamation",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/exclamation_mark/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownexclamation.png",
+      "sha256": "329efd320e7c0a61c4909bf45019ced064827beae5c8600a7719628f5833d6a5",
+      "id": "unownexclamation",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/exc/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownexclamation.png",
+      "sha256": "62caf8ec4c8a9be8681a8eb3d12ef2b27e357f10c4a3a7d4120f4a85f6858a0a",
+      "id": "unownexclamation",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/exclamation_mark/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownexclamation.png",
+      "sha256": "7e8481d7dceb359d1760edb4c505585965f1c05621f91fc99a49465b60fc65e3",
+      "id": "unownexclamation",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/exc/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownexclamation.png",
+      "sha256": "25524b646ec13ba96d7d3afea40a9c83f8396e743b90fe2b4465557c8375a1e9",
+      "id": "unownexclamation",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/exclamation_mark/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownexclamation.png",
+      "sha256": "568948c98acd1121a2458f049a7d8c65ddf23656da0cabb04f23d43fa59e4a35",
+      "id": "unownexclamation",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/exclamation_mark/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3/unownquestion.png",
+      "sha256": "cb4e6dcfa867f36b45f23d34f4b67c11f63fdcc77c01b52536e4be31775a4632",
+      "id": "unownquestion",
+      "variant": "gen3",
+      "source": "pret/pokeemerald graphics/pokemon/unown/question_mark/front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4/unownquestion.png",
+      "sha256": "cb4e6dcfa867f36b45f23d34f4b67c11f63fdcc77c01b52536e4be31775a4632",
+      "id": "unownquestion",
+      "variant": "gen4",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/que/front.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-shiny/unownquestion.png",
+      "sha256": "fe82bdc3e456eabd4fe42dfbcc625766ef7663e54268692071270bad7499b775",
+      "id": "unownquestion",
+      "variant": "gen3-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/question_mark/front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-shiny/unownquestion.png",
+      "sha256": "1b309614e45da026766335eb357686aacea0a3e6ecc35756adb0de0ea05baa49",
+      "id": "unownquestion",
+      "variant": "gen4-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/que/front.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen3-back/unownquestion.png",
+      "sha256": "b422223a60bbcf396a85664c9bb847132ee9980f63ff8b39d8140d1fbbe4664b",
+      "id": "unownquestion",
+      "variant": "gen3-back",
+      "source": "pret/pokeemerald graphics/pokemon/unown/question_mark/back.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen4-back/unownquestion.png",
+      "sha256": "b422223a60bbcf396a85664c9bb847132ee9980f63ff8b39d8140d1fbbe4664b",
+      "id": "unownquestion",
+      "variant": "gen4-back",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/que/back.png",
+      "palette": "res/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/gen3-back-shiny/unownquestion.png",
+      "sha256": "6958b9594a2235109afa56e873bb37559cfed6b5d688bf33a780e93ee11ef43c",
+      "id": "unownquestion",
+      "variant": "gen3-back-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/question_mark/back.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/gen4-back-shiny/unownquestion.png",
+      "sha256": "3526dc078327b05e13e9a0c155baf7e24ec7ff25b399367c6ce4dbf61f4ab468",
+      "id": "unownquestion",
+      "variant": "gen4-back-shiny",
+      "source": "pret/pokeplatinum res/pokemon/unown/forms/que/back.png",
+      "palette": "res/pokemon/unown/shiny.pal"
+    },
+    {
+      "path": "sprites/pet/unownquestion.png",
+      "sha256": "b3bda100b3a0c0a4f50a7d23297b715848e44ad508c1184d9f8c5d8d1ce1127f",
+      "id": "unownquestion",
+      "variant": "pet",
+      "source": "pret/pokeemerald graphics/pokemon/unown/question_mark/anim_front.png",
+      "palette": "graphics/pokemon/unown/normal.pal"
+    },
+    {
+      "path": "sprites/pet-shiny/unownquestion.png",
+      "sha256": "db2f147d0b851335a7814e794b10b997e4427c263549e0894d5e83e27444e590",
+      "id": "unownquestion",
+      "variant": "pet-shiny",
+      "source": "pret/pokeemerald graphics/pokemon/unown/question_mark/anim_front.png",
+      "palette": "graphics/pokemon/unown/shiny.pal"
+    }
+  ]
+}

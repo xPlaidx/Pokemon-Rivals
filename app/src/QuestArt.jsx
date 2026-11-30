@@ -17,5 +17,5 @@ export default function QuestArt({ id, size = 66, pad = 9, seed = "" }) {
         <TrainerPortrait />
       </span>
     );
-  return <FitSprite species={a.species} shiny={a.shiny} size={size} pad={pad} />;
+  return <FitSprite species={a.species} form={a.form} shiny={a.shiny} size={size} pad={pad} />;
 }
