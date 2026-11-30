@@ -23,6 +23,7 @@ def pictures(value):
 
 pictures(trainers)
 pictures(json.load(open(os.path.join(root, "shared", "data", "sinnoh-route-trainers.json"))))
+pictures(json.load(open(os.path.join(root, "shared", "data", "sinnoh-galactic-trainers.json"))))
 missing = []
 for name in sorted(wanted):
     path = os.path.join(source, "res", "trainers", "classes", name, "front.png")
