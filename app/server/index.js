@@ -87,6 +87,7 @@ import {
   rerollDaily,
   validateLegendary,
   consumePermit,
+  legendEncounterChance,
 } from "../shared/research-quests.js";
 import { assertArea, encounterFor, areaFor } from "../shared/expeditions.js";
 import { rollFossil, startFossilRevival, collectFossilEgg } from "../shared/fossils.js";
@@ -1459,7 +1460,7 @@ app.post("/api/quests/encounter", (req, res) => {
     const quest = validateLegendary(p, req.body.id);
     consumePermit(p, req.body.id);
     p.encounter = {
-      ...creature(quest.species, quest.level, shinyChanceFor(p, quest.species)),
+      ...creature(quest.species, quest.level, legendEncounterChance(p, quest)),
       legendaryQuest: quest.id,
       region: quest.region || "kanto",
       area: quest.area,
@@ -1788,6 +1789,7 @@ app.post("/api/catch", (req, res) => {
       expeditionId: c.id,
       active: true,
       legendary: c.legendaryQuest,
+      shiny: !!c.shiny,
     });
     discoverItem(p, randomInt, false);
     rollFossil(p, c.area || p.expeditionLocation, randomInt);

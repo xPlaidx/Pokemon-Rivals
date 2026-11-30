@@ -13,6 +13,7 @@ import {
   questGoals,
   legendaryGoals,
   permitStatus,
+  hasCaughtLegend,
   cluesFound,
   cluesNeeded,
   chainViews,
@@ -134,6 +135,7 @@ export default function ResearchJournal({
       (l) =>
         q.legends[l.id].discovered &&
         q.legends[l.id].firstClaimed &&
+        !hasCaughtLegend(p, l.id) &&
         !permitStatus(p, l.id),
     ).length,
   };
@@ -172,7 +174,8 @@ export default function ResearchJournal({
       {tab === "legendary" && (
         <p className="research-reset">
           Finish an investigation, then its research, and you can challenge
-          the legendary. There is only one of each to catch.
+          the legendary. Once you have caught one, you can challenge it again
+          for 1 ticket. Each catch slowly raises its own shiny chain.
         </p>
       )}
       <div className="segmented" role="group" aria-label="Research category">
@@ -259,6 +262,7 @@ export default function ResearchJournal({
         <>
           {legendaryQuestsFor(p).map((l) => {
             const s = q.legends[l.id],
+              caught = hasCaughtLegend(p, l.id),
               status = permitStatus(p, l.id),
               goals = legendaryGoals(p, l.id);
             return (
@@ -278,7 +282,21 @@ export default function ResearchJournal({
                     </small>
                   </div>
                 </div>
-                {!cluesFound(p, l, s) ? (
+                {caught ? (
+                  <div className="legendary-rematch">
+                    <h3>Rematch</h3>
+                    <p className="small">
+                      Caught {s.caughtCount || 1} time{(s.caughtCount || 1) === 1 ? "" : "s"}. Challenge it again any time for 1 ticket.
+                    </p>
+                    <p className="small" data-testid={`legend-chain-${l.id}`}>
+                      Shiny chain: {s.chain || 0} catch{(s.chain || 0) === 1 ? "" : "es"}
+                    </p>
+                    <p className="small muted">
+                      Only catching {l.species} adds to the chain, and only catching its shiny resets it. Defeating it or hunting other Pokémon never does.
+                    </p>
+                    {status && <p className="small muted">{status}</p>}
+                  </div>
+                ) : !cluesFound(p, l, s) ? (
                   <>
                     <Progress text={`Clues found on idle expeditions in ${l.region ? l.region[0].toUpperCase() + l.region.slice(1) : "Kanto"}`} value={s.clues || 0} target={cluesNeeded(l)} />
                     <p className="small muted">An expedition that gets through 12 encounters brings back one clue, for one legendary at a time.</p>
@@ -309,7 +327,7 @@ export default function ResearchJournal({
                     )}
                   </>
                 )}
-                {s.caughtCount > 0 && (
+                {caught && (
                   <div className="legendary-permit">
                     <span>Caught</span>
                   </div>
@@ -330,7 +348,7 @@ export default function ResearchJournal({
                   disabled={busy || !!status || !p.tickets}
                   onClick={() => (blocked ? onBlocked?.() : onEncounter(l.id))}
                 >
-                  Challenge {l.species} · 1 ticket
+                  {caught ? "Rematch" : "Challenge"} {l.species} · 1 ticket
                 </button>
               </article>
             );

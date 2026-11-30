@@ -118,7 +118,7 @@ test("all eight new legendary/mythical paths can be caught through the real Gues
   ensureResearch(p);const ids=["raikou","entei","suicune","lugia","hooh","celebi","jirachi","deoxys"];
   for(const id of ids)Object.assign(p.quests.legends[id],{discovered:true,firstClaimed:true,lastAttemptAt:0,progress:{visits:2,typedDefeats:5,activeClears:1}});
   store.setItem(GUEST_KEY,JSON.stringify(data));
-  for(const id of ids){const def=legendaryQuestsFor(p).find(l=>l.id===id),started=client.api("quests/encounter",{id});assert.equal(started.battle.opponent.species,def.species);const result=client.api("catch",{ball:"master"});assert.ok(result.player.party.some(c=>c.species===def.species),id);assert.ok(result.player.quests.caughtLegends.includes(id));assert.throws(()=>client.api("quests/encounter",{id}),/already caught/);}
+  for(const id of ids){const def=legendaryQuestsFor(p).find(l=>l.id===id),started=client.api("quests/encounter",{id});assert.equal(started.battle.opponent.species,def.species);const result=client.api("catch",{ball:"master"});assert.ok(result.player.party.some(c=>c.species===def.species),id);assert.ok(result.player.quests.caughtLegends.includes(id));assert.equal(result.player.quests.legends[id].chain,1,id);}
   assert.equal(client.api("me").master,0);
 });
 
