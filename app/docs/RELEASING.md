@@ -90,6 +90,18 @@ new build are not downgraded).
 
 `RIVALS_PUBLIC_URL`, `RIVALS_OTA_DEST`, `RIVALS_GH_REPO`, `RIVALS_REPO` (the clone), `RIVALS_RELEASE_ROOT`.
 
+## Refresh the Rivals Roadmap Review artifact (every release)
+
+Every Beta or Main release must refresh the Rivals Roadmap Review artifact, <https://claude.ai/artifact/1VxQQEf4teTePvWZd2gXtV> (id `040af81a-84a2-49ec-8b24-9c07afbd870a`). `release-to-edith.sh` cannot do this: the artifact is published through Claude's Artifact tool, not a shell command. So the Claude release thread does it as the last step, after the release is live:
+
+1. Read the live artifact (`Artifact` action `read`, then `read` with `path: items.json`). Do not rebuild from memory.
+2. In `items.json`, add one `To validate` entry per line of the new `CHANGELOG.md` section: `id` `v-<version>-<n>`, `area` `<version>`, `status` `open`, and an `order` lower than the newest existing validate entry so the group sits on top.
+3. Move roadmap items the release shipped and built into To validate: set `section` to `validate`, `area` to `<version>`, `status` to `open` (also in Jared's `edits` entry for that id, keeping his note), and `order` into the new group. They become `done` only after Jared validates them on a device. Fix text that is now stale (versions, "waiting on you" details). Compare with `docs/ROADMAP.md`.
+4. Update `release.json` (`asOf`, `beta`, `main`, `build`). The page header is built from it.
+5. Publish a new version of the same artifact (pass `url`, `index.html`, and `files` for `items.json` and `release.json`) so the link never changes.
+6. Jared's statuses and notes live in the artifact database, collection `edits`, and override `items.json` per item id. Never delete or overwrite them. If a shipped item has an edit that says "Do next", ask Jared before changing it, or leave it and say so in the release reply.
+7. Say in the release reply what changed in the artifact.
+
 ## Tester Beta releases
 
 Deploy the updated update/OTA server first and configure a separate `RIVALS_BETA_CODE`. Invite testers with that code; they enable Beta in Settings > App updates > Update branch. The new settings and routes must ship before testers can use them.
