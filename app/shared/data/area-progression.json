@@ -1199,7 +1199,7 @@
       },
       "sinnoh-oreburgh-gate": {
         "badges": 0,
-        "note": "Platinum's journey order; story events are a Rivals abstraction."
+        "note": "The ground floor is open from the start; B1F's stairs sit behind Rock Smash rocks, so its wild tables need the Coal Badge."
       },
       "sinnoh-oreburgh-city": {
         "badges": 0,
@@ -1354,8 +1354,8 @@
         "note": "Platinum's journey order; story events are a Rivals abstraction."
       },
       "sinnoh-route-211": {
-        "badges": 5,
-        "note": "Platinum's journey order; story events are a Rivals abstraction."
+        "badges": 2,
+        "note": "Route 211 West is Eterna City's way into Mt. Coronet (levels 13-16, the same floor that opens with two badges); only the Celestic Town side (East, levels 27-30, and its trainers) waits for the fifth badge."
       },
       "sinnoh-fuego-ironworks": {
         "badges": 5,

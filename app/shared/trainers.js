@@ -101,6 +101,11 @@ export const rivalStepsOf = (region = "kanto") => STEPS[region] || [];
 // The id recorded on the player when a region's Champion is beaten.
 const CHAMPION_ID = { kanto: "champion", johto: "champion-johto", hoenn: "champion-hoenn", sinnoh: "champion-sinnoh" };
 const regionOf = (def) => def?.region || "kanto";
+// Trainers standing in the later half of a place that opens in two parts (SPLIT_TABLE_BADGES in expeditions.js).
+const SPLIT_TRAINER_BADGES = {
+  "sinnoh-bug_catcher_brandon": 1, "sinnoh-aroma_lady_taylor": 1, "sinnoh-twins_liv_and_liz": 1,
+  "sinnoh-bird_keeper_katherine": 5, "sinnoh-ninja_boy_nick": 5, "sinnoh-black_belt_sean": 5, "sinnoh-ruin_maniac_harry": 5,
+};
 const byId = new Map([
   ...Object.entries(data.areas).flatMap(([area, list]) =>
     list.map((t) => [t.id, { ...t, area, kind: "route" }]),
@@ -124,7 +129,7 @@ const byId = new Map([
   ...sinnohSteps.map((r) => [r.id, { ...r }]),
   ...Object.entries(sinnohRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, {
     ...t, area, kind: "route",
-    ...(["sinnoh-bug_catcher_brandon", "sinnoh-aroma_lady_taylor", "sinnoh-twins_liv_and_liz"].includes(t.id) ? { minBadges: 1 } : {}),
+    ...(SPLIT_TRAINER_BADGES[t.id] ? { minBadges: SPLIT_TRAINER_BADGES[t.id] } : {}),
   }])),
   ...Object.entries(johtoRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
   ...Object.entries(hoennRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),

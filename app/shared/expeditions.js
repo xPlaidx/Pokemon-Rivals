@@ -57,8 +57,19 @@ function withRareFinds(area) {
   }) };
 }
 // Locations are loaded for shared lookups; player access is enforced by assertArea and assertApproach.
-const withSplitRouteAccess = (area) => area.id !== "sinnoh-route-204" ? area : {
-  ...area, tables: area.tables.map((t) => t.map === "MAP_SINNOH_ROUTE_204_NORTH" ? { ...t, requiredBadges: ["coal"] } : t),
+// Platinum places whose halves open at different badges. The place opens at its early half's badge count (area-progression.json);
+// the other half's wild tables, and its trainers (trainers.js), wait for the named badges. Each choice is checked against
+// Platinum's maps by scripts/check-sinnoh-gates.py: Route 204 North and Oreburgh Gate B1F sit behind Rock Smash rocks (Coal
+// Badge); Route 211 East is the Celestic Town side, which opens with the fifth badge like Celestic Town itself.
+const SINNOH_FIVE_BADGES = ["coal", "forest", "relic", "cobble", "fen"];
+export const SPLIT_TABLE_BADGES = {
+  "sinnoh-route-204": { MAP_SINNOH_ROUTE_204_NORTH: ["coal"] },
+  "sinnoh-oreburgh-gate": { MAP_SINNOH_OREBURGH_GATE_B1F: ["coal"] },
+  "sinnoh-route-211": { MAP_SINNOH_ROUTE_211_EAST: SINNOH_FIVE_BADGES },
+};
+const withSplitRouteAccess = (area) => {
+  const split = SPLIT_TABLE_BADGES[area.id];
+  return !split ? area : { ...area, tables: area.tables.map((t) => split[t.map] ? { ...t, requiredBadges: split[t.map] } : t) };
 };
 const withJohtoSafari = (area) => area.id !== "johto-safari-zone" ? area : {
   ...area,
