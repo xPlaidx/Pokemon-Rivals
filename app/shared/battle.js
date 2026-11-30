@@ -107,7 +107,11 @@ export function statusNarration(parts, viewerSide = null) {
     if (what === "Disable") return `${name}'s move is no longer disabled!`;
     if (what === "Encore") return `${name}'s ENCORE ended!`;
     if (what === "Taunt") return `${name}'s TAUNT wore off!`;
+    if (what === "Substitute") return `${name}'s SUBSTITUTE faded!`;
   }
+  // A hit the substitute took instead of the Pokémon.
+  if (kind === "-activate" && /^(move: )?Substitute$/.test(parts[3] || "") && parts.includes("[damage]"))
+    return `The SUBSTITUTE took damage for ${name}!`;
   if (kind === "cant")
     return (
       {
@@ -174,6 +178,7 @@ const activeView = (mon, own) =>
         status: mon.status,
         shiny: !!mon.set.shiny,
         fainted: !!mon.fainted || mon.hp <= 0,
+        ...(mon.volatiles?.substitute ? { sub: true } : {}),
         ...(own && mon.set.rivalsRealHp ? { scaled: true } : {}),
       }
     : null;
@@ -237,6 +242,23 @@ export function snapshot(b, side = "p1") {
             { id, kind: "message", text: `${name} ate its ${parts[3]}!` },
           ];
         }
+        // The substitute doll: it appears (on its move), takes hits, and breaks. The screen draws it from these events.
+        const subPhase =
+          /^(move: )?Substitute$/.test(parts[3] || "") &&
+          { "-start": "start", "-end": "end", "-activate": parts.includes("[damage]") ? "hit" : null }[kind];
+        if (subPhase)
+          return [
+            {
+              id,
+              kind: "sub",
+              phase: subPhase,
+              actor: parts[2]?.slice(0, 2),
+              actorSlot: parts[2]?.slice(2, 3),
+              target: parts[2]?.slice(0, 2),
+              targetSlot: parts[2]?.slice(2, 3),
+              text: statusNarration(parts, side) || (subPhase === "start" ? `${parts[2]?.split(": ")[1]} made a SUBSTITUTE!` : null),
+            },
+          ];
         const narration =
           {
             "-crit": "A critical hit!",
@@ -320,6 +342,7 @@ export function snapshot(b, side = "p1") {
           level: a.level,
           status: a.status,
           shiny: !!a.set.shiny,
+          ...(a.volatiles?.substitute ? { sub: true } : {}),
           // Fighting at a level cap: the screen shows this level, with no EXP bar.
           ...(a.set.rivalsRealHp ? { scaled: true } : {}),
         }
@@ -339,6 +362,7 @@ export function snapshot(b, side = "p1") {
           level: e.level,
           status: e.status,
           shiny: !!e.set.shiny,
+          ...(e.volatiles?.substitute ? { sub: true } : {}),
         }
       : null,
     log: b.log

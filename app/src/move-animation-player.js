@@ -159,11 +159,12 @@ export function playMoveAnimation(
     angle: m.angle,
     depth: m.depth,
     visible: m.visible,
+    aim: m.aimY, // set for the Substitute doll, whose body sits lower than a Pokémon's
   }));
   // Persistent state per Pokémon (a slide stays until the script slides back).
   const stay = mons.map(() => ({ x: 0, y: 0, angle: 0, alpha: 1, tint: null }));
   const dirOf = (w) => (w === 0 ? d : -d);
-  const center = (w) => ({ x: home[ix(w)].x, y: home[ix(w)].y - CENTER });
+  const center = (w) => ({ x: home[ix(w)].x, y: home[ix(w)].y - (home[ix(w)].aim ?? CENTER) });
   // Own clock, so the Battle speed setting scales sprites and timers alike.
   let clock = 0;
   const now = () => clock;

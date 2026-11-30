@@ -353,3 +353,7 @@ Sound is handled separately by `playMoveEffect`.
 | 350 | Rock Blast | `Move_ROCK_BLAST` | exact | 0.8s | plays once for each hit |
 | 351 | Shock Wave | `Move_SHOCK_WAVE` | close | 3.9s | tasks approximated or left out: ShockWaveProgressingBolt, ShockWaveLightning |
 | 352 | Water Pulse | `Move_WATER_PULSE` | simplified | 2.2s |  |
+
+## Substitute doll
+
+Substitute no longer plays the generic shrink. The Pokémon is replaced on the field by the cartridge doll (pret/pokeemerald `graphics/battle_anims/sprites/substitute.png` for the foe, `substitute_back.png` for the player; imported as `public/emerald/battle/substitute/front.png` and `back.png`, first palette colour transparent). The drop-and-bounce is the frame-by-frame replay of `AnimTask_MonToSubstituteDoll`. The doll stays while `|-start|…|Substitute|` is in effect, flashes on `|-activate|…|Substitute|[damage]`, breaks on `|-end|…|Substitute`, and is recalled (not carried over) on a switch. Single and double battles share `src/substitute-doll.js`. The break and hit-flash timings are not measured from the cartridge.

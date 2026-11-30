@@ -11,6 +11,7 @@ import { gamePreferences } from "./game-preferences";
 import coords from "./emerald-battle-coordinates.json";
 import { standOffset } from "./sprite-stand";
 import { trace } from "./battle-trace";
+import { loadDollArt, showDoll, hideDoll, dropDoll, flashDoll, breakDoll, isDoll, dollKey, dollOriginY } from "./substitute-doll";
 
 // Where each Pokémon stands on the 720 x 336 field (feet), left to right as the player sees them, and how big it is drawn.
 const SPOTS = {
@@ -34,12 +35,15 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
   }
   // Every call waits for the scene to exist, and never hangs the battle for long if a picture or animation fails.
   const call = (name, ...args) =>
-    Promise.race([ready.current.promise.then(() => scene.current?.[name](...args)), wait(5000)]).catch(() => {});
+    Promise.race([ready.current.promise.then(() => scene.current?.[name](...args)), wait(5000)])
+      .catch(() => {})
+      .then(() => scene.current?.markDolls());
   useImperativeHandle(apiRef, () => ({
     sendOut: (side, slot, mon) => call("sendOut", side, slot, mon),
     faint: (side, slot) => call("faint", side, slot),
     hit: (side, slot) => call("hit", side, slot),
     move: (info) => call("move", info),
+    doll: (side, slot, phase) => call("doll", side, slot, phase),
     sync: (state) => call("sync", state),
   }));
 
@@ -48,6 +52,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
       preload() {
         const registry = this.game.registry.get("battle");
         const base = import.meta.env.BASE_URL;
+        loadDollArt(this);
         this.load.image("emerald-field", `${base}emerald/battle/${registry?.environment?.backdrop || registry?.environment?.background || "tall-grass"}.png`);
         for (const [name, size] of Object.entries(effects))
           if (name === "gold_stars") this.load.image("fx-gold_stars", `${base}emerald/battle/effects/gold_stars.png`);
@@ -59,6 +64,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
         this.fighters = {};
         this.hidden = {}; // users out of sight between the two turns of Fly, Dig, Dive
         this.species = {};
+        this.subs = {}; // whose SUBSTITUTE doll is up, by slot
         this.loading = Promise.resolve();
         const applySpeed = () => {
           const speed = gamePreferences().battleSpeed;
@@ -105,6 +111,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
         const k = keyOf(side, slot);
         this.fighters[k]?.destroy();
         delete this.fighters[k];
+        this.subs[k] = false;
         if (!this.textures.exists(key)) return null;
         const back = side === "self",
           [x, y] = SPOTS[side][slot],
@@ -129,7 +136,9 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
         const previous = this.fighters[k];
         if (previous?.visible && previous.alpha > 0 && !reduced()) {
           // A chosen switch recalls the one on the field: it shrinks away pink before the new one appears.
-          const old = this.add.image(previous.x, previous.y, previous.texture.key, "gen3-frame").setOrigin(0.5, 1).setDisplaySize(SIZE, SIZE).setTint(0xf298b7).setDepth(previous.depth);
+          // A substitute does not follow its Pokémon off the field: the doll is what gets recalled.
+          const dollWas = isDoll(previous);
+          const old = (dollWas ? this.add.image(previous.x, previous.y, previous.texture.key) : this.add.image(previous.x, previous.y, previous.texture.key, "gen3-frame")).setOrigin(0.5, dollWas ? dollOriginY(previous.doll?.back ?? side === "self") : 1).setDisplaySize(SIZE, SIZE).setTint(0xf298b7).setDepth(previous.depth);
           this.tweens.add({ targets: old, scaleX: 0.1, scaleY: 0.1, alpha: 0, duration: 200, onComplete: () => old.destroy() });
         }
         const image = this.place(side, slot, mon, key);
@@ -146,6 +155,8 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
       faint(side, slot) {
         const image = this.fighters[keyOf(side, slot)];
         if (!image?.active) return Promise.resolve();
+        if (isDoll(image)) hideDoll(this, image);
+        this.subs[keyOf(side, slot)] = false;
         playBattleEffect("se_faint");
         playCry(this.species[keyOf(side, slot)] || "");
         if (reduced()) image.setVisible(false);
@@ -162,7 +173,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
       pause(ms) {
         return new Promise((resolve) => this.time.delayedCall(ms, resolve));
       }
-      move({ side, slot, tSide, tSlot, move, damage, miss }) {
+      move({ side, slot, tSide, tSlot, move, damage, miss, dollDrop }) {
         const k = keyOf(side, slot),
           a = this.fighters[k],
           target = this.fighters[keyOf(tSide, tSlot)] || a;
@@ -174,6 +185,12 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
           vanish = prepare && !!entry.vanish;
         this.hidden[k] = vanish;
         playMoveEffect(move, miss);
+        // SUBSTITUTE: the Pokémon is replaced by the doll, which drops in and bounces on the ground line of its spot.
+        if (dollDrop && !miss) {
+          this.subs[k] = true;
+          const dropped = dropDoll(this, a, { back: side === "self", size: SIZE, baseY: SPOTS[side][slot][1], reduced: reduced() });
+          return this.pause(dropped.duration);
+        }
         const homes = new Map([[a, { x: a.x, y: a.y }], [target, { x: target.x, y: target.y }]]);
         let plan;
         if (reduced()) {
@@ -207,6 +224,27 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
           }),
         );
       }
+      // Which slots have a SUBSTITUTE doll on the field right now (for tests and the accessibility tree).
+      markDolls() {
+        if (!ref.current) return;
+        ref.current.dataset.dolls = Object.keys(this.fighters)
+          .filter((k) => isDoll(this.fighters[k]))
+          .join(" ");
+      }
+      // The doll of a Pokémon that already made one: its announcement, a hit it takes, or its breaking.
+      doll(side, slot, phase) {
+        const k = keyOf(side, slot),
+          image = this.fighters[k];
+        if (!image?.active) return Promise.resolve();
+        if (phase === "start") {
+          if (!isDoll(image)) showDoll(this, image, { back: side === "self", size: SIZE, baseY: SPOTS[side][slot][1] });
+          this.subs[k] = true;
+          return this.pause(reduced() ? 60 : 120);
+        }
+        if (phase === "hit") return this.pause(flashDoll(this, image, { reduced: reduced() }));
+        this.subs[k] = false;
+        return this.pause(breakDoll(this, image, { reduced: reduced() }));
+      }
       // Puts any Pokémon the battle says is on the field but is not drawn yet, without an entrance (a resumed battle).
       async sync(state) {
         for (const side of ["self", "opponent"]) {
@@ -215,9 +253,20 @@ const DoublesArena = forwardRef(function DoublesArena({ battle }, apiRef) {
             const mon = list[slot];
             const k = keyOf(side, slot);
             if (!mon || mon.fainted || mon.hp <= 0) continue;
-            if (this.fighters[k]?.active && this.species[k] === mon.species) continue;
+            if (this.fighters[k]?.active && this.species[k] === mon.species) {
+              // The doll is up exactly when the battle state says (a doll the events missed is put right).
+              const image = this.fighters[k];
+              if (!!mon.sub && !isDoll(image)) showDoll(this, image, { back: side === "self", size: SIZE, baseY: SPOTS[side][slot][1] });
+              else if (!mon.sub && isDoll(image)) hideDoll(this, image);
+              this.subs[k] = !!mon.sub;
+              continue;
+            }
             const key = await this.ensure(mon, side === "self");
-            this.place(side, slot, mon, key);
+            const image = this.place(side, slot, mon, key);
+            if (image && mon.sub) {
+              showDoll(this, image, { back: side === "self", size: SIZE, baseY: SPOTS[side][slot][1] });
+              this.subs[k] = true;
+            }
           }
         }
       }

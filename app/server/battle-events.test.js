@@ -103,3 +103,49 @@ test("a Pokémon poisoned during the turn gets its own damage event with the rea
     assert.ok(Number.isFinite(e.hpAfter));
   }
 });
+
+test("a substitute is announced as doll events and flagged on the active Pokémon until it leaves", () => {
+  const b = new Battle({ formatid: "gen3customgame", seed: [1, 2, 3, 4] });
+  b.setPlayer("p1", { name: "Ann", team: [mon("Persian", "a", ["substitute", "tackle"]), mon("Pikachu", "c", ["tackle"])] });
+  b.setPlayer("p2", { name: "Bob", team: [mon("Snorlax", "b", ["tackle", "splash"])] });
+  const round = (c1, c2) => {
+    b.p1.choose(c1);
+    b.p2.choose(c2);
+    b.commitChoices();
+  };
+  round("move 1", "move 2"); // Substitute; Snorlax splashes
+  let view = snapshot(b, "p1");
+  const start = view.events.find((e) => e.kind === "sub" && e.phase === "start");
+  assert.equal(start.actor, "p1");
+  assert.equal(start.actorSlot, "a");
+  assert.equal(start.text, "PERSIAN made a SUBSTITUTE!");
+  assert.equal(view.self.sub, true);
+  assert.equal(snapshot(b, "p2").opponent.sub, true); // the foe sees the doll too
+  assert.equal(view.opponent.sub, undefined);
+  round("move 2", "move 1"); // Snorlax's Tackle hits the doll
+  view = snapshot(b, "p1");
+  const phases = view.events.filter((e) => e.kind === "sub").map((e) => e.phase);
+  assert.ok(phases.includes("hit") || phases.includes("end"), `expected the doll to take a hit, got ${phases}`);
+  const taken = view.events.find((e) => e.kind === "sub" && e.phase !== "start");
+  assert.match(taken.text, /SUBSTITUTE/);
+  // The doll took the Tackle: Persian's own HP only dropped once, to pay for it.
+  assert.equal(view.events.filter((e) => e.kind === "-damage" && e.target === "p1").length, 1);
+});
+
+test("switching out clears the substitute flag", () => {
+  const b = new Battle({ formatid: "gen3customgame", seed: [5, 6, 7, 8] });
+  b.setPlayer("p1", { name: "Ann", team: [mon("Persian", "a", ["substitute"]), mon("Pikachu", "c", ["tackle"])] });
+  b.setPlayer("p2", { name: "Bob", team: [mon("Snorlax", "b", ["splash"])] });
+  b.p1.choose("move 1");
+  b.p2.choose("move 1");
+  b.commitChoices();
+  assert.equal(snapshot(b, "p1").self.sub, true);
+  b.p1.choose("switch 2");
+  b.p2.choose("move 1");
+  b.commitChoices();
+  assert.equal(snapshot(b, "p1").self.sub, undefined);
+  b.p1.choose("switch 2");
+  b.p2.choose("move 1");
+  b.commitChoices();
+  assert.equal(snapshot(b, "p1").self.sub, undefined); // back on the field with no doll
+});

@@ -20,6 +20,7 @@ import { avatarSendout } from "./avatar";
 import entryFrames from "./emerald-entry-frames.json";
 import coords from "./emerald-battle-coordinates.json";
 import { standOffset } from "./sprite-stand";
+import { loadDollArt, showDoll, hideDoll, dropDoll, flashDoll, breakDoll, isDoll, dollKey, dollOriginY } from "./substitute-doll";
 export default function Arena({
   battle,
   playIntro,
@@ -36,6 +37,7 @@ export default function Arena({
   useEffect(() => {
     class Field extends Phaser.Scene {
       preload() {
+        loadDollArt(this);
         this.load.image(
           "emerald-field",
           `${import.meta.env.BASE_URL}emerald/battle/${this.game.registry.get("battle")?.environment?.backdrop || this.game.registry.get("battle")?.environment?.background || "tall-grass"}.png`,
@@ -153,6 +155,8 @@ export default function Arena({
         this.failed = new Set();
         // Users that are out of sight between the two turns of Fly, Dig, Dive.
         this.hiddenMons = {};
+        // Whose SUBSTITUTE doll is up (drawn in place of the Pokémon), as the events have played so far.
+        this.subs = {};
         this.onField = {};
         this.fainted = {};
         this.fracNow = {}; // each side's HP bar as a fraction, as the events have drawn it so far
@@ -416,7 +420,7 @@ export default function Arena({
           }
           if (
             e.id <= this.lastEventId ||
-            !["move", "switch", "faint", "message", "form"].includes(e.kind)
+            !["move", "switch", "faint", "message", "form", "sub"].includes(e.kind)
           )
             continue;
           const next = events.findIndex(
@@ -461,12 +465,21 @@ export default function Arena({
               drain: frac == null ? null : { side: dside, frac },
             });
           }
+          // A substitute takes the hit (or breaks) instead of the Pokémon: the move still lands, but no HP bar moves.
+          const absorbed =
+            e.kind === "move" &&
+            landed === 0 &&
+            following.some((v) => v.kind === "sub" && v.phase !== "start" && v.target === e.target && v.targetSlot === e.targetSlot);
+          // The move that makes the doll: the doll drops in as its animation, and its HP cost is not a hit.
+          const dollDrop = e.kind === "move" && following.some((v) => v.kind === "sub" && v.phase === "start" && v.actor === e.actor);
           this.pending.push({
             ...e,
             side: state.side || "p1",
             drain,
             repeat: plays > 1 ? plays : 0,
-            damage: landed > 0,
+            absorbed,
+            dollDrop,
+            damage: landed > 0 || absorbed,
             failure: following.some((v) => v.kind === "-immune")
               ? "It had no effect!"
               : following.some((v) => v.kind === "-fail")
@@ -489,8 +502,16 @@ export default function Arena({
         trace("text", { text });
         callbacks.current.onMessage(text);
       }
+      // Which side's SUBSTITUTE doll is on the field right now (for tests and the accessibility tree).
+      markDolls() {
+        if (!ref.current) return;
+        for (const side of ["self", "opponent"])
+          ref.current.dataset[side === "self" ? "dollSelf" : "dollOpponent"] = String(isDoll(this.fighters[side]));
+      }
       complete(delay = 200) {
+        this.markDolls();
         this.time.delayedCall(delay, () => {
+          this.markDolls();
           this.playing = false;
           this.playNext();
         });
@@ -539,6 +560,11 @@ export default function Arena({
           prepare = !!entry.prepare && !e.damage && !e.miss,
           vanish = prepare && !!entry.vanish;
         this.hiddenMons[who] = vanish;
+        // SUBSTITUTE: the Pokémon is replaced by the doll, which drops in and bounces.
+        if (e.dollDrop && !e.miss) {
+          this.subs[who] = true;
+          return { kind: entry.kind, shakes: true, ...dropDoll(this, a, { back: self, size: 192, baseY: self ? 336 : 216, reduced: this.reduced }) };
+        }
         if (this.reduced) {
           a.setAlpha(vanish ? 0 : 1);
           return { kind: entry.kind, impact: 120, duration: 450 };
@@ -629,6 +655,7 @@ export default function Arena({
             );
           callbacks.current.onPresentationChange(false);
           this.settlePaint();
+          this.syncDolls(state);
           this.announce(
             state.ended
               ? state.winner
@@ -689,8 +716,34 @@ export default function Arena({
           this.complete(this.reduced ? 180 : 650);
           return;
         }
+        if (e.kind === "sub") {
+          // The doll itself dropped in with the move's animation; here it is only announced, takes hits, and breaks.
+          const base = who === "self" ? 336 : 216;
+          const text = e.text || null;
+          let lead = 0;
+          if (e.phase === "start") {
+            if (!isDoll(a)) showDoll(this, a, { back: who === "self", size: 192, baseY: base });
+            this.subs[who] = true;
+          } else if (e.phase === "hit") {
+            lead = flashDoll(this, a, { reduced: this.reduced });
+          } else if (e.phase === "end") {
+            this.subs[who] = false;
+            lead = breakDoll(this, a, { reduced: this.reduced });
+          }
+          if (text) this.announce(text);
+          trace("sub", { who, phase: e.phase });
+          ref.current.dataset.substitute = `${who}:${e.phase}`;
+          this.complete(this.reduced ? 280 : Math.max(950, lead + 200));
+          return;
+        }
         if (e.kind === "entry" || e.kind === "switch") {
           this.hiddenMons[who] = false;
+          // A substitute does not follow its Pokémon off the field: the doll is what gets recalled, and the new Pokémon
+          // comes out in its place.
+          const dollWas = isDoll(a),
+            dollY = a.y;
+          if (dollWas) hideDoll(this, a);
+          this.subs[who] = false;
           // Draw the Pokémon this event is about (the state may already be on a later one).
           const named = e.details ? e.details.split(",")[0].trim() : null;
           const mon =
@@ -759,9 +812,8 @@ export default function Arena({
           const recallDelay =
             previous && e.kind === "switch" && !wasFainted && !this.reduced ? 220 : 0;
           if (recallDelay) {
-            const old = this.add
-              .image(a.x, prevY, previous.key, "gen3-frame")
-              .setOrigin(0.5, 1)
+            const old = (dollWas ? this.add.image(a.x, dollY, dollKey(who === "self")) : this.add.image(a.x, prevY, previous.key, "gen3-frame"))
+              .setOrigin(0.5, dollWas ? dollOriginY(who === "self") : 1)
               .setDisplaySize(192, 192)
               .setTint(0xf298b7);
             this.tweens.add({
@@ -926,6 +978,8 @@ export default function Arena({
         if (e.kind === "faint") {
           this.fainted[who] = true;
           this.hiddenMons[who] = false;
+          if (isDoll(a)) hideDoll(this, a);
+          this.subs[who] = false;
           a.setAlpha(1);
           playBattleEffect("se_faint");
           this.announce(
@@ -967,11 +1021,14 @@ export default function Arena({
         const origin = { x: a.x, y: a.y },
           targetOrigin = { x: target.x, y: target.y };
         const plan = this.animateMove(e, a, target, self);
+        // The doll stands on the ground line, not where the Pokémon it replaced stood.
+        if (e.dollDrop && isDoll(a)) origin.y = a.homeY;
         this.time.delayedCall(plan.impact, () => {
           if (e.miss) return;
           if (e.damage) {
             trace("hit", { side: targetSide, frac: e.drain?.frac });
-            callbacks.current.onImpact(targetSide, "hit", e.drain?.frac);
+            // A hit the substitute took leaves the HP bar alone.
+            if (!e.absorbed) callbacks.current.onImpact(targetSide, "hit", e.drain?.frac);
             // Most cartridge scripts shake the target themselves.
             if (!this.reduced && !plan.shakes)
               this.tweens.add({
@@ -1025,13 +1082,26 @@ export default function Arena({
       repaint() {
         const state = this.game.registry.get("battle");
         const unplayed = (state?.events || []).some(
-          (e) => e.id > this.lastEventId && ["move", "switch", "faint", "message", "form"].includes(e.kind),
+          (e) => e.id > this.lastEventId && ["move", "switch", "faint", "message", "form", "sub"].includes(e.kind),
         );
         if (unplayed || this.pending?.length || this.playing) {
           this.repaintAfter = true;
           return;
         }
         this.paint();
+      }
+      // Once the events are done, the doll is up exactly when the battle state says (a doll the events missed is put right).
+      syncDolls(state) {
+        for (const side of ["self", "opponent"]) {
+          const a = this.fighters[side],
+            mon = state?.[side];
+          if (!a?.active || !mon || this.fainted?.[side]) continue;
+          const up = !!mon.sub;
+          this.subs[side] = up;
+          if (up && !isDoll(a)) showDoll(this, a, { back: side === "self", size: 192, baseY: side === "self" ? 336 : 216 });
+          else if (!up && isDoll(a)) hideDoll(this, a);
+        }
+        this.markDolls();
       }
       // After the last event: redraw only if what is on stage is not what the state says (nothing was sent out for it).
       settlePaint() {
@@ -1097,12 +1167,15 @@ export default function Arena({
             texture.add("gen3-frame", 0, ...battleFrame(texture.key));
           const id = spriteId(mon.species);
           const offset = standOffset(key, id, back);
+          // Whose doll is up: as the events say while they play, otherwise as the battle state says.
+          if (this.subs[side] === undefined || (!this.pending?.length && !this.playing)) this.subs[side] = !!mon.sub;
           const image = this.add
             .image(x, y + (offset || 0) * 3, key, "gen3-frame")
             .setOrigin(0.5, 1)
             .setDisplaySize(192, 192);
           image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
           image.homeY = image.y;
+          if (this.subs[side]) showDoll(this, image, { back, size: 192, baseY: y });
           if (this.hiddenMons?.[back ? "self" : "opponent"]) image.setAlpha(0);
           this.fighters[back ? "self" : "opponent"] = image;
           if (this.intro && !this.revealed.has(side)) {

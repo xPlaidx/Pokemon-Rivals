@@ -88,11 +88,16 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
         if (["move", "switch", "faint"].includes(v.kind)) break;
         after.push(v);
       }
-      const damage = after.some((v) => v.kind === "-damage" && v.target === event.target && v.targetSlot === event.targetSlot);
+      const landed = after.some((v) => v.kind === "-damage" && v.target === event.target && v.targetSlot === event.targetSlot);
+      // A substitute takes the hit (or breaks) instead of the Pokémon: the move still lands, but no HP bar moves.
+      const absorbed = !landed && after.some((v) => v.kind === "sub" && v.phase !== "start" && v.target === event.target && v.targetSlot === event.targetSlot);
+      const damage = landed || absorbed;
+      // The move that makes the doll: the doll drops in as its animation.
+      const dollDrop = after.some((v) => v.kind === "sub" && v.phase === "start" && v.actor === event.actor && v.actorSlot === event.actorSlot);
       const miss = after.some((v) => ["-miss", "-immune", "-fail"].includes(v.kind));
       // A move that hit the same Pokémon several times plays once for each hit, each followed by that hit's HP drop.
       const hits = after.filter((v) => v.kind === "-damage" && v.target === event.target && v.targetSlot === event.targetSlot && !v.residual).length;
-      const info = { side, slot: i, tSide, tSlot: t, move: event.move, damage, miss };
+      const info = { side, slot: i, tSide, tSlot: t, move: event.move, damage, miss, dollDrop };
       multi.current = hits > 1 ? { info, total: hits, seen: 0, key: `${event.target}${event.targetSlot}` } : null;
       await Promise.all([field("move", info), dwell(line, 450)]);
     } else if (event.kind === "-damage") {
@@ -124,6 +129,11 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       setText(line);
       if (gone) put(tSide, t, { ...gone, hp: 0, fainted: true });
       await Promise.all([field("faint", tSide, t), dwell(line, 900)]);
+    } else if (event.kind === "sub") {
+      // The doll dropped in with the move's animation; here it is announced, takes hits, and breaks.
+      const p = event.phase;
+      if (event.text) setText(event.text);
+      await Promise.all([field("doll", side, i, p), event.text ? dwell(event.text, 750) : null]);
     } else if (event.kind === "message") {
       setText(event.text);
       await dwell(event.text, 750);
