@@ -421,7 +421,7 @@ function award(p, mon) {
   const candy = first || !spendBudget(p, "items") ? 0 : 1;
   p.items.rarecandy = (p.items.rarecandy || 0) + candy;
   registerDex(p, mon.species, true);
-  recordResearch(p, { kind: "catch", species: mon.species, level: mon.level, area: location, active: true });
+  recordResearch(p, { kind: "catch", species: mon.species, level: mon.level, area: location, active: true, safari: true, shiny: !!mon.shiny, ball: SAFARI_BALL_ID });
   stampRegion(p, mon, location);
   mon.ball = SAFARI_BALL_ID;
   p.party.push(mon);

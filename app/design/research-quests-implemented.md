@@ -32,3 +32,17 @@ Before the first catch, a retry permit becomes claimable 24 hours after the last
 ## Simulated testing
 
 Simulated mode includes Complete objectives (test) for daily/weekly categories and each legendary. It can bypass waiting/research objectives in the isolated test save; it still uses normal claim/permit/battle flows and respects permit storage capacity. These endpoints are absent on the account backend and unavailable to ordinary Guest mode. Finish 4 hours now remains available for idle testing.
+
+## December 2026 additions
+
+New counters live in `shared/research-extra.js` (`p.quests.extra`: lifetime, today and this week). They start counting with this update.
+
+Daily goals (drawn from the same pool, so four a day): Type sweep (Water, Fire or Grass), Elemental foes, Rare-type foes, Double the types (dual-type catch), Fresh face (a species never caught), Landmark visit, Habitat hop, Seasoned catch (Lv. 30+), Johto/Hoenn/Sinnoh day, Around the clock (Johto and later, morning, day or night by date), Trainer tune-up, Tower run (after the Kanto Champion), Safari day, Training day (vitamins and EV berries).
+
+Weekly goals (targets tripled like the other weekly goals): Type tour, Dual-type week, Pokédex push, Evolution week, Egg week, Gym grind, Tower week, Safari week, Shiny watch (one shiny, not tripled), Night and day, Unseen sightings, Bring a friend (account play only).
+
+Chains (`shared/extra-journal.js`): Type Mastery, Type Scholar (Johto), Battle Study, Tower Record, Battle Points, Safari Collector, Breeding Journal, Nature Collection, Flawless Stats, Pokérus Carrier, Friendship Study, EV Training, Hyper Training, Berry Study, Ball Collector, Held-Item Hunter, Starter Hall, Roamer Tracker (Johto), Move Tutor, Trainer Gauntlet, Friends and Trades.
+
+Oak projects: Oak's orchard (berries), Revival ward (Max Revive, Revival Herb, Max Elixir, Sacred Ash) and Red string research (Destiny Knot, one a week). Rare Candy stays a reward only. Items the Mart now stocks keep their old sell price.
+
+Not built: weather studies. Expeditions have no weather, only move-made weather inside a battle, so there is nothing for a quest to count yet. Ball Collector counts active catches only (idle catches do not record the ball).

@@ -1,3 +1,4 @@
+import { bump } from "./research-extra.js";
 // Trading between friends (online accounts only). The server keeps open trades; the rules for what can be
 // traded and what happens to the two Pokémon live here so they can be tested on their own.
 //
@@ -91,6 +92,8 @@ export function executeTrade(a, aId, b, bId) {
     cardB = tradeCard(fromB.c);
   const aEvolved = give(a, fromB.c, b.name, fromA),
     bEvolved = give(b, fromA.c, a.name, fromB);
+  bump(a, "trades");
+  bump(b, "trades");
   logMoment(a, "trade", { with: b.name, gave: cardA.species, got: cardB.species, evolved: aEvolved?.to || null });
   logMoment(b, "trade", { with: a.name, gave: cardB.species, got: cardA.species, evolved: bEvolved?.to || null });
   return {

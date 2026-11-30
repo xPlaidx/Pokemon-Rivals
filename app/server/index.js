@@ -1,3 +1,4 @@
+import { bump as bumpResearch } from "../shared/research-extra.js";
 import { scaleSet } from "../shared/level-scale.js";
 import { applyMoveSplitTo } from "../shared/move-split.js";
 import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, settleTowerResult, leaveTower, buyTowerItem, TOWER_ENVIRONMENT, towerBattleView } from "../shared/battle-tower.js";
@@ -1788,6 +1789,9 @@ app.post("/api/catch", (req, res) => {
       expeditionId: c.id,
       active: true,
       legendary: c.legendaryQuest,
+      shiny: !!c.shiny,
+      ball: ballId,
+      held: !!c.heldItem,
     });
     discoverItem(p, randomInt, false);
     rollFossil(p, c.area || p.expeditionLocation, randomInt);
@@ -1856,6 +1860,7 @@ function settle(r) {
       else rec.losses++;
       rec.last = Date.now();
       recordFriendActivity(p, { kind: "battle", friend: opponent, won: r.battle.winner === name });
+      bumpResearch(p, "friendBattles");
     }
     if (r.forfeited === name) {
       p.rewards = [...p.rewards, r.id].slice(-100);

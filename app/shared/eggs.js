@@ -1,3 +1,4 @@
+import { bump } from "./research-extra.js";
 import { logMoment } from "./timeline.js";
 import { stampRegion } from "./caught-region.js";
 // Eggs. An egg is a Pokémon waiting to hatch. Time and wins work together: an
@@ -620,6 +621,7 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
   noteHoennHatch(p, species);
   noteSpecies(p, speciesData(species)?.name || species, "hatched");
   noteBabyHatched(p, species); // Johto's Baby Pokémon Study counts it
+  bump(p, "hatched", 1, now);
   const chance = Math.min(1, shinyChanceFor(p, species) * t.shiny * (projectReady(p, "shinyresearch") ? 1.25 : 1));
   const mon = {
     ...traits,
@@ -641,6 +643,7 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
     const m = pool[randomInt(pool.length)];
     if (!picks.includes(m)) picks.push(m);
   }
+  if (mon.shiny) bump(p, "shinies", 1, now);
   mon.eggMoveIds = [...picks];
   if (picks.length) {
     const base = movesFor(species, 5);

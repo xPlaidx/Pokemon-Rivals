@@ -865,6 +865,9 @@ export function createGuestClient(
             expeditionId: c.id,
             active: true,
             legendary: c.legendaryQuest,
+            shiny: !!c.shiny,
+            ball: ballId,
+            held: !!c.heldItem,
           });
           discoverItem(p, randomInt, false);
           rollFossil(p, c.area || p.expeditionLocation, randomInt);

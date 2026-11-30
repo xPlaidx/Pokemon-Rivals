@@ -1,3 +1,4 @@
+import { bump } from "./research-extra.js";
 import { regionBadgeCount } from "./region-progress.js";
 import { grantRewards } from "./rewards.js";
 import { areaFor } from "./expeditions.js";
@@ -562,6 +563,7 @@ export function settleIdle(
             area: s.region,
             expeditionId: s.id,
             active: false,
+            shiny: !!wild.shiny,
           },
           Number.isFinite(now) ? now : Date.now(),
         );
@@ -754,6 +756,7 @@ export function settleIdle(
             },
             Number.isFinite(now) ? now : Date.now(),
           );
+        bump(draft, "trainerWins", 1, Number.isFinite(now) ? now : Date.now());
       }
       if (!won) {
         // Losing an idle trainer fight costs 5% of your money (never below zero).
