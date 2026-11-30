@@ -13844,6 +13844,12 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 
 /* BP shop: items grouped by what they are for. */
 .frontier-shop-group { display: grid; gap: 6px; }
+.frontier-shop-group-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
+.frontier-shop-group-toggle:active { background: var(--well); }
+.frontier-shop-group-toggle:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
+.frontier-shop-chevron { transition: transform .18s ease; }
+.frontier-shop-chevron.open { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .frontier-shop-chevron { transition: none; } }
 .frontier-shop-group h3 { margin: 6px 0 0; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: left; }
 .frontier-shop .frontier-buy { display: inline-flex; gap: 6px; }
 .frontier-shop .frontier-buy .btn { min-height: 36px; padding: 0 12px; }

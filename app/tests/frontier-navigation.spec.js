@@ -149,3 +149,21 @@ test('BP shop sells berries individually for three points', async ({ page }) => 
   await expect(liechi).toContainText(`You have ${before + 1}`);
   await expect(shop.getByRole('heading', {name:'19 Battle Points'})).toBeVisible();
 });
+
+test('BP shop sections collapse and remember their state', async ({ page }) => {
+  await openBattles(page);
+  await page.getByRole('button', { name: 'BP shop' }).click();
+  const shop = page.getByRole('dialog', { name: 'Battle Points shop' });
+  const berries = shop.getByRole('region', { name: 'Berries' });
+  const toggle = berries.getByRole('button', { name: 'Berries' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(berries.locator('li').first()).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(berries.locator('li')).toHaveCount(0);
+  await shop.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'BP shop' }).click();
+  await expect(shop.getByRole('region', { name: 'Berries' }).locator('li')).toHaveCount(0);
+  await shop.getByRole('region', { name: 'Berries' }).getByRole('button', { name: 'Berries' }).click();
+  await expect(shop.getByRole('region', { name: 'Berries' }).locator('li').first()).toBeVisible();
+});

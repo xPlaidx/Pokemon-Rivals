@@ -216,8 +216,17 @@ function TowerSetup({ player: p, busy, onClose, onConfirm }) {
   );
 }
 
+const SHOP_COLLAPSED_KEY = "rivals.bpShop.collapsed.v1";
+const readCollapsedGroups = () => { try { const v = JSON.parse(localStorage.getItem(SHOP_COLLAPSED_KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } };
+
 function TowerShop({ player: p, busy, onClose, onBuy }) {
   const [expanded, setExpanded] = useState(null);
+  const [collapsed, setCollapsed] = useState(readCollapsedGroups);
+  const toggleGroup = (group) => setCollapsed((now) => {
+    const next = now.includes(group) ? now.filter((g) => g !== group) : [...now, group];
+    try { localStorage.setItem(SHOP_COLLAPSED_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
+    return next;
+  });
   const t = towerOf({ ...p, tower: p.tower });
   const left = bpLeftToday(p);
   return createPortal(
@@ -229,10 +238,17 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
         </div>
         <h2>{t.bp || 0} Battle Points</h2>
         <p className="muted small">Win Battle Tower battles to earn Battle Points: 1 for each win, 4 for finishing a round and 10 for beating the Frontier Brain. You can earn {left} more today. After that, each win pays ₽{CAPPED_MONEY_PER_WIN} instead, plus ₽{CAPPED_MONEY_PER_ROUND.toLocaleString()} every 7th win.</p>
-        {[...new Set(Object.values(TOWER_SHOP).map((e) => e.group))].map((group) => (
+        {[...new Set(Object.values(TOWER_SHOP).map((e) => e.group))].map((group) => {
+          const open = !collapsed.includes(group);
+          return (
           <section key={group} className="frontier-shop-group" aria-label={group}>
-            <h3>{group}</h3>
-            <ul className="frontier-shop-list">
+            <h3>
+              <button type="button" className="frontier-shop-group-toggle" aria-expanded={open} onClick={() => toggleGroup(group)}>
+                <span>{group}</span>
+                <Icon name="chevron" size={16} className={open ? "frontier-shop-chevron open" : "frontier-shop-chevron"} />
+              </button>
+            </h3>
+            {open && <ul className="frontier-shop-list">
               {Object.entries(TOWER_SHOP).filter(([, e]) => e.group === group).map(([id, e]) => {
                 const afford = (n) => (t.bp || 0) >= e.bp * n;
                 return (
@@ -251,9 +267,10 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
                   </li>
                 );
               })}
-            </ul>
+            </ul>}
           </section>
-        ))}
+          );
+        })}
       </div>
     </div>,
     document.body,
