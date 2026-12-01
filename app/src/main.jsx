@@ -465,8 +465,12 @@ function App() {
   // Teach a move (replacing one if the Pokémon knows four) and say so: "[Pokémon] learned [move]!"
   async function learnMove(id, body) {
     const mon = p?.party.find((c) => c.id === id);
-    const next = await api("pokemon/moves", { id, ...body });
+    // A TM or HM teaches through the item route; a reorder only changes the move order.
+    const next = body.item
+      ? await api("items/teach", { id, item: body.item, replace: body.replace })
+      : await api("pokemon/moves", { id, ...body });
     setP(next);
+    if (body.order) return;
     // "Keep current moves" turns the offer down: nothing was learned, so there is nothing to announce.
     if (body.move && !body.dismiss && mon) {
       setDetailPanel(null);
@@ -5586,6 +5590,7 @@ function App() {
             ) : (
               <MovesPanel
                 now={clock}
+                player={p}
                 pokemon={chosen}
                 busy={busy}
                 onClose={() => setDetailPanel(null)}
