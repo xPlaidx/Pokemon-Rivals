@@ -41,10 +41,10 @@ test("Ultra Balls arrive as two Great Balls each until the Ultra Ball research i
   assert.deepEqual(shownRewards(p, { ultra: 3 }), { ultra: 3 });
 });
 
-test("grants respect caps: tickets stop at 10, stacks at 999", () => {
+test("grants respect caps: stacks stop at 999, tickets do not", () => {
   const p = ultraReady(player({ tickets: 9, balls: 998, ultra: 998 }));
   grantRewards(p, { tickets: 3, balls: 5, ultra: 5, items: { rarecandy: 1000 } });
-  assert.equal(p.tickets, 10);
+  assert.equal(p.tickets, 12);
   assert.equal(p.balls, 999);
   assert.equal(p.ultra, 999);
   assert.equal(p.items.rarecandy, 999);
@@ -156,9 +156,9 @@ test("anything that does not fit is paid out in Pokédollars at the Mart sell pr
   const p = ultraReady(player({ tickets: 9, balls: 997, ultra: 998, research: 100, money: 0 }));
   p.items = { rarecandy: 998, revive: 999 };
   const given = grantRewards(p, { tickets: 3, balls: 5, ultra: 4, items: { rarecandy: 3, revive: 2 } });
-  // 2 tickets, 3 balls, 3 ultra, 2 candy, 2 revive did not fit
-  const back = 2 * 500 + 3 * 100 + 3 * 450 + 2 * 2400 + 2 * 750;
-  assert.equal(p.tickets, 10);
+  // 3 balls, 3 ultra, 2 candy, 2 revive did not fit (tickets always fit)
+  const back = 3 * 100 + 3 * 450 + 2 * 2400 + 2 * 750;
+  assert.equal(p.tickets, 12);
   assert.equal(p.balls, 999);
   assert.equal(p.ultra, 999);
   assert.equal(p.items.rarecandy, 999);

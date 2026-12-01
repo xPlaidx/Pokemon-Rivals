@@ -1,4 +1,3 @@
-import { ticketCapacity } from "./ticket-capacity.js";
 // One place that pays rewards (quests, chains, Oak's requests, projects, badges).
 // Rare things (Ultra Balls, Master Balls, tickets, Rare Candy, revives) go through
 // here so the rules are the same everywhere:
@@ -58,7 +57,12 @@ export function grantRewards(p, rewards = {}) {
   }
   if (great) fill("great", "great", great, STACK_MAX);
   if (rewards.master) fill("master", "master", rewards.master, STACK_MAX);
-  if (rewards.tickets) fill("tickets", "tickets", rewards.tickets, ticketCapacity(p));
+  // Tickets from rewards are never capped: they can take the pouch above its capacity (e.g. 12/10). Only the daily
+  // refill and Mart purchases stop at the capacity, and neither ever lowers an over-capacity balance.
+  if (rewards.tickets > 0) {
+    p.tickets = (p.tickets || 0) + rewards.tickets;
+    put("tickets", rewards.tickets);
+  }
   for (const [id, n] of Object.entries(rewards.items || {})) {
     // A region's items are never given before that region is open.
     if (!itemAvailable(p, id)) continue;

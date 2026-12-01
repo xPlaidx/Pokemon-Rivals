@@ -35,10 +35,10 @@ test('Oak ticket stages require full unique expeditions, claim in order and stop
  }
  assert.equal(p.areaQuests.ticketRuns.length,75);assert.equal(ticketCapacity(p),25);assert.equal(ticketDaily(p),5);assert.equal(ticketQuest(p),null);assert.equal(p.tickets,stock);
 });
-test('earned ticket room applies to refill, reward overflow and Mart; no retroactive refill on claim',()=>{
+test('earned ticket room applies to refill and Mart; rewards go over it; no retroactive refill on claim',()=>{
  const p=player();p.areaQuests={claimed:{'ticket-capacity-1':{at:now}}};p.tickets=14;p.money=99999;
- assert.equal(martPurchaseRoom(p,'ticket'),1);grantRewards(p,{tickets:3});assert.equal(p.tickets,15);assert.equal(p.money,100999);
- p.tickets=14;p.day='2026-11-01';refresh(p);assert.equal(p.tickets,15);
+ assert.equal(martPurchaseRoom(p,'ticket'),1);grantRewards(p,{tickets:3});assert.equal(p.tickets,17);assert.equal(p.money,99999);
+ p.tickets=14;p.day='2026-11-01';refresh(p);assert.equal(p.tickets,15);p.tickets=17;p.day='2026-11-01';refresh(p);assert.equal(p.tickets,17);
  p.tickets=14;buyItem(p,'ticket',1,now);assert.equal(p.tickets,15);assert.throws(()=>buyItem(p,'ticket',1,now),/15 tickets/);
  const old=player();old.tickets=10;assert.equal(ticketCapacity(old),10);assert.equal(martPurchaseRoom(old,'ticket'),0);
 });

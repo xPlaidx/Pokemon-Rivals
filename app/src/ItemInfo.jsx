@@ -59,7 +59,7 @@ const KINDS = { battle: "Battle item", held: "Held item", growth: "Growth item" 
 export function itemInfo(id, p) {
   if (COUNTERS[id]) {
     const c = COUNTERS[id];
-    return { name: c.name, kind: c.kind, text: id === "ticket" ? `Pays for idle expeditions and trainer rematches. You earn ${ticketDaily(p)} tickets every day at midnight Central and can hold up to ${ticketCapacity(p)}. Increase both through Oak’s Field Research.` : c.text, count: c.count(p) };
+    return { name: c.name, kind: c.kind, text: id === "ticket" ? `Pays for idle expeditions and trainer rematches. You earn ${ticketDaily(p)} tickets every day at midnight Central and can hold up to ${ticketCapacity(p)} from daily refills and purchases. Rewards can take you above that. Increase both through Oak’s Field Research.` : c.text, count: c.count(p) };
   }
   const key = id === "candy" ? "rarecandy" : id;
   const i = ITEMS[key];
