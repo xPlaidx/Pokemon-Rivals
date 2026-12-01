@@ -1,3 +1,19 @@
+## Version 2.0.0 (322) · Beta and Main · December 1, 2026
+
+Everything since Main 1.6.6. Compared with Beta 1.6.11, only the version number changes.
+
+- New Triples battles: three trainers with three Lv. 50 Pokémon each choose in secret, and the last one standing wins. Play two AI rivals in Simulator, or challenge a friend and add a second friend or an AI.
+- In Triples you pick who each move hits. Spread moves hit both, Counter hits back at its attacker, and a trainer hit by both opponents takes 17% less move damage next turn.
+- Triples has its own stage with HP cards and Poké Ball markers, full move animations, battle text and HP cards that show the target, and a Gold, Silver and Bronze podium.
+- Rydel’s bikes shorten idle expeditions: the Acro Bike (3 hours), then after 15 rides the Mach Bike (2 hours). Rides burn Torkoal Coal found on expeditions.
+- Sinnoh’s Team Galactic story battles are on, and the Sevii Islands open in Kanto after you beat the Champion, with 91 FireRed trainers.
+- Great Marsh has daily visiting Pokémon and time-of-day encounters.
+- New VS Seeker research makes the first trainer or Gym rematch each day free of tickets, and Oak’s orchard stocks the new Fiwapa Berry.
+- Easier-to-read Battle Frontier result cards, tighter Safari Zone screens, and a Poké Ball on Safari encounters you have already caught.
+- Slower battle text, with Battle speed now changing text and pauses too, and smoother move animations.
+- Journal legendary cards are trimmed and explain shiny chains once. Oak’s Lab no longer hides projects, so anything you hid shows again.
+- Accounts need the matching server update for Triples, bikes, Great Marsh visitors, VS Seeker and the Fiwapa Berry.
+
 ## Version 1.6.11 (321) · Beta · December 1, 2026
 
 - Triples: battle text now names the target of single-target moves, adding the trainer’s name when two Pokémon share one.

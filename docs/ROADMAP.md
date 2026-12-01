@@ -16,6 +16,7 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Recently shipped
 
+- **Version 2.0.0** (2.0.0): Triples, Rydel’s bikes, Team Galactic battles, the Sevii Islands and the other changes since 1.6.6 go to Main under one version number. Later Betas continue as 2.0.x.
 - **Triples targeting display** (1.6.11): battle text names the target of single-target moves and the targeted HP card is marked.
 - **Triples targeting and battle pacing** (1.6.10): moves no longer aim at a fainted foe, battle text is slower and follows Battle speed, Triples gets clearer target buttons and a podium, and the Safari caught marker moves to the card’s corner.
 - **Bikes and Triples polish** (1.6.9): the Acro Bike now comes first with a Mach Bike upgrade, Oak’s Lab drops its Hide buttons, Three-way is renamed Triples and move animations are smoother.
