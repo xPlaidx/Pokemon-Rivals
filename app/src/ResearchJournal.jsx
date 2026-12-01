@@ -63,6 +63,29 @@ export function QuestCard({ elementId, art, title, task, value, target, reward, 
     </article>
   );
 }
+// The one-time explainer for legendary shiny chains. Remembered on this device (like the Hunt Mode intro), and the
+// info button on the Legendary tab opens it again.
+export const LEGEND_INTRO_KEY = "rivals.legendChainIntroSeen";
+function LegendChainIntro({ onClose }) {
+  return (
+    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <SwipePage back={onClose} className="panel modal" role="dialog" aria-modal="true" aria-labelledby="legend-intro-title">
+        <span className="eyebrow">SHINY LEGENDARIES</span>
+        <h2 id="legend-intro-title">How legendary shiny chains work</h2>
+        <ul className="hunt-intro-list">
+          <li>Every legendary has its own chain, shown on its card once you have caught it.</li>
+          <li>Each catch adds one to that chain. Defeating it, running, or hunting other Pokémon never changes it.</li>
+          <li>The longer the chain, the better your shiny chances. A Shiny Charm boosts them further.</li>
+          <li>Catching its shiny resets the chain to 0.</li>
+          <li>Rematch any caught legendary for 1 ticket.</li>
+        </ul>
+        <div className="button-row">
+          <button className="btn primary" autoFocus onClick={onClose}>Got it</button>
+        </div>
+      </SwipePage>
+    </div>
+  );
+}
 function Progress({ value, target, text }) {
   return (
     <div className="research-objective">
@@ -98,6 +121,20 @@ export default function ResearchJournal({
   onFocusHandled,
 }) {
   const [tab, setTab] = useState(initialTab);
+  const [legendIntro, setLegendIntro] = useState(false);
+  const closeLegendIntro = () => {
+    setLegendIntro(false);
+    try {
+      localStorage.setItem(LEGEND_INTRO_KEY, "1");
+    } catch {}
+  };
+  // First time the Legendary tab opens, explain the chains once.
+  useEffect(() => {
+    if (tab !== "legendary") return;
+    try {
+      if (!localStorage.getItem(LEGEND_INTRO_KEY)) setLegendIntro(true);
+    } catch {}
+  }, [tab]);
   useEffect(() => {
     if (focusTarget) setTab(focusTarget.period);
   }, [focusTarget]);
@@ -171,13 +208,6 @@ export default function ResearchJournal({
           Idle Expeditions count when results resolve.
         </p>
       )}
-      {tab === "legendary" && (
-        <p className="research-reset">
-          Finish an investigation, then its research, and you can challenge
-          the legendary. Once you have caught one, you can challenge it again
-          for 1 ticket. Each catch slowly raises its own shiny chain.
-        </p>
-      )}
       <div className="segmented" role="group" aria-label="Research category">
         {["daily", "weekly", "legendary"].map((id) => (
           <button
@@ -201,6 +231,12 @@ export default function ResearchJournal({
           </button>
         ))}
       </div>
+      {tab === "legendary" && (
+        <button type="button" className="btn secondary legend-info" onClick={() => setLegendIntro(true)}>
+          <Icon name="info" size={16} /> How shiny chains work
+        </button>
+      )}
+      {legendIntro && <LegendChainIntro onClose={closeLegendIntro} />}
       {tab !== "legendary" ? (
         <>
           {p.simulated && (
@@ -275,63 +311,32 @@ export default function ResearchJournal({
                   <Sprite species={l.species} form={l.form} gender={l.gender} size={72} />
                   <div>
                     <h2>{l.species}</h2>
-                    <p>{l.title}</p>
-                    {l.region && <small>{{ johto: "Johto", hoenn: "Hoenn", sinnoh: "Sinnoh" }[l.region]}{l.eventOnly ? " · Rivals event research" : ""}</small>}
-                    <small>
-                      {l.location} · Lv. {l.level}
-                    </small>
+                    {caught && (
+                      <strong className="legendary-chain" data-testid={`legend-chain-${l.id}`}>
+                        Shiny Chain: {s.chain || 0}
+                      </strong>
+                    )}
                   </div>
                 </div>
-                {caught ? (
-                  <div className="legendary-rematch">
-                    <h3>Rematch</h3>
-                    <p className="small">
-                      Caught {s.caughtCount || 1} time{(s.caughtCount || 1) === 1 ? "" : "s"}. Challenge it again any time for 1 ticket.
-                    </p>
-                    <p className="small" data-testid={`legend-chain-${l.id}`}>
-                      Shiny chain: {s.chain || 0} catch{(s.chain || 0) === 1 ? "" : "es"}
-                    </p>
-                    <p className="small muted">
-                      Only catching {l.species} adds to the chain, and only catching its shiny resets it. Defeating it or hunting other Pokémon never does.
-                    </p>
-                    {status && <p className="small muted">{status}</p>}
-                  </div>
-                ) : !cluesFound(p, l, s) ? (
-                  <>
-                    <Progress text={`Clues found on idle expeditions in ${l.region ? l.region[0].toUpperCase() + l.region.slice(1) : "Kanto"}`} value={s.clues || 0} target={cluesNeeded(l)} />
-                    <p className="small muted">An expedition that gets through 12 encounters brings back one clue, for one legendary at a time.</p>
-                  </>
-                ) : !s.discovered ? (
+                {!caught && !cluesFound(p, l, s) ? (
+                  <Progress text={`Clues from idle expeditions in ${l.region ? l.region[0].toUpperCase() + l.region.slice(1) : "Kanto"}`} value={s.clues || 0} target={cluesNeeded(l)} />
+                ) : !caught && !s.discovered ? (
                   <p className="small muted">
                     {l.id === "mew"
                       ? "Explore 5 different Kanto locations to discover this."
-                      : `Win or catch in a wild encounter at ${l.location} to discover this.`}
+                      : `Win or catch in a wild encounter at ${l.location}.`}
                   </p>
-                ) : (
+                ) : !caught ? (
                   <>
-                    <h3>
-                      {s.firstClaimed
-                        ? "Research objectives"
-                        : "Investigation objectives"}
-                    </h3>
                     {goals.map((g, i) => (
                       <Progress key={i} {...g} />
                     ))}
                     {s.firstClaimed && s.attempts > 0 && !s.caughtCount && (
-                      <p className="small muted">
-                        Retries open 24h after a failed attempt.
-                      </p>
-                    )}
-                    {s.firstClaimed && status && (
-                      <p className="small muted">{status}</p>
+                      <p className="small muted">Retries open 24h after a failed attempt.</p>
                     )}
                   </>
-                )}
-                {caught && (
-                  <div className="legendary-permit">
-                    <span>Caught</span>
-                  </div>
-                )}
+                ) : null}
+                {status && (caught || s.firstClaimed) && <p className="small muted">{status}</p>}
                 {p.simulated && (
                   <button
                     className="btn secondary"
