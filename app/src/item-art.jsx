@@ -39,7 +39,8 @@ export const itemFiles = {
   oranberry: "oran_berry",
   sitrusberry: "sitrus_berry",
   lumberry: "lum_berry",
-  fiwapaberry: "sitrus_berry", // no Emerald art of its own; Platinum style shows Figy Berry art (see ItemIcon)
+  fiwapaberry: "fiwapa_berry", // drawn for Rivals in the Emerald berry style (a recolour of Oran with Sitrus's leaf)
+  vsseeker: "vs_seeker", // Platinum art; the Emerald-style copy is a 24px scale-down
   charcoal: "charcoal",
   mysticwater: "mystic_water",
   miracleseed: "miracle_seed",
@@ -157,11 +158,10 @@ Object.assign(itemFiles, {
   zinc: "zinc",
   carbos: "carbos",
 });
-const PLATINUM_ART = { fiwapaberry: "figy_berry" };
 export function ItemIcon({ id, size = 32 }) {
   const style = useSpriteStyle();
   const file = itemFiles[id] || "potion";
-  const platinumFile = /^(tm|hm)\d+$/.test(id) ? id : PLATINUM_ART[id] || file;
+  const platinumFile = /^(tm|hm)\d+$/.test(id) ? id : file;
   return (
     <img
       className="item-icon"

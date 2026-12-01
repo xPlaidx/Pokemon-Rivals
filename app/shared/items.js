@@ -846,7 +846,7 @@ export const PROJECTS = [
     dex: 60,
     badges: 4,
     requires: "center",
-    icon: "ticket",
+    icon: "vsseeker",
     text: "Oak builds you a VS Seeker: your first trainer rematch each day, Gym runs included, needs no ticket.",
   },
   {
