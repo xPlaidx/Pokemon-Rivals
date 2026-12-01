@@ -44,9 +44,9 @@ test("Kanto covers all 25 routes and 7 towns/cities with wild Pokémon, in game 
     "route-14", "route-15", "route-16", "route-17", "route-18", "fuchsia-city",
     "safari-zone", "saffron-gym", "power-plant", "route-19", "route-20",
     "seafoam-islands", "cinnabar-island", "pokemon-mansion", "route-21",
-    "route-23", "victory-road", "pokemon-league", "cerulean-cave",
+    "route-23", "victory-road", "pokemon-league", "cerulean-cave", "sevii-islands",
   ].reduce((prev, id) => (prev && before(prev, id), id));
-  assert.equal(kantoAreas.at(-1).name, "Cerulean Cave");
+  assert.equal(kantoAreas.at(-1).name, "Sevii Islands");
   for (const a of kantoAreas)
     for (const t of a.tables)
       for (const s of t.slots) {
@@ -68,10 +68,10 @@ test("Kanto covers all 25 routes and 7 towns/cities with wild Pokémon, in game 
       kantoAreas.some((a) => a.tables.some((t) => t.slots.some((s) => s.species === name))),
       name,
     );
-  // Only places worth choosing are listed: wild Pokémon, the eight gyms and Pokémon League.
+  // Only places worth choosing are listed: wild Pokémon, the eight gyms, the Pokémon League and the post-game Sevii Islands (trainers only).
   for (const a of kantoAreas)
     assert.ok(
-      a.tables.length || /-gym$/.test(a.id) || a.id === "pokemon-league",
+      a.tables.length || /-gym$/.test(a.id) || a.id === "pokemon-league" || a.id === "sevii-islands",
       a.id,
     );
   assert.equal(kantoAreas.filter((a) => /-gym$/.test(a.id)).length, 8);

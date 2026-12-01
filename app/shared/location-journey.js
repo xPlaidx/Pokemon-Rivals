@@ -24,7 +24,7 @@ export const JOURNEY_LEGS = {
     "power-plant route-19 route-20 seafoam-islands cinnabar-island pokemon-mansion cinnabar-gym",
     "route-21 viridian-gym",
     "route-23 victory-road pokemon-league",
-    "cerulean-cave",
+    "cerulean-cave sevii-islands",
   ],
   johto: [
     "johto-new-bark-town johto-route-29 johto-route-46 johto-cherrygrove-city johto-route-30 johto-route-31 johto-dark-cave johto-violet-city johto-sprout-tower violet-gym",

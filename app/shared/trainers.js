@@ -11,6 +11,8 @@ import johtoRoutes from "./data/johto-route-trainers.json" with { type: "json" }
 import hoennRoutes from "./data/hoenn-route-trainers.json" with { type: "json" };
 // Hoenn's route and landmark double-battle trainers (the Twins, Young Couples and so on), by place.
 import hoennDouble from "./data/hoenn-double-trainers.json" with { type: "json" };
+// The Sevii Islands' trainers: one post-game location (waits for the Kanto Champion).
+import seviiRoutes from "./data/sevii-trainers.json" with { type: "json" };
 import sinnohData from "./data/sinnoh-trainers.json" with { type: "json" };
 import sinnohRoutes from "./data/sinnoh-route-trainers.json" with { type: "json" };
 import galacticData from "./data/sinnoh-galactic-trainers.json" with { type: "json" };
@@ -137,6 +139,7 @@ const byId = new Map([
   }])),
   ...Object.entries(johtoRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
   ...Object.entries(hoennRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
+  ...Object.entries(seviiRoutes.areas).flatMap(([area, list]) => list.map((t) => [t.id, { ...t, area, kind: "route" }])),
 ]);
 const isStory = (def) => ["rival", "elite", "champion"].includes(def.kind);
 const isLeague = (def) => def.kind === "elite" || def.kind === "champion";
@@ -244,7 +247,7 @@ export function leagueInfo(p, region = leagueRegion(p)) {
 }
 export const trainersAt = (areaId) => {
   const key = areaFor(areaId)?.id || areaId;
-  return [...(data.areas[key] || []), ...(johtoRoutes.areas[key] || []), ...(hoennRoutes.areas[key] || []), ...(hoennDouble.areas[key] || []), ...(sinnohRoutes.areas[key] || [])].map((t) => byId.get(t.id));
+  return [...(data.areas[key] || []), ...(johtoRoutes.areas[key] || []), ...(hoennRoutes.areas[key] || []), ...(hoennDouble.areas[key] || []), ...(sinnohRoutes.areas[key] || []), ...(seviiRoutes.areas[key] || [])].map((t) => byId.get(t.id));
 };
 // Team Galactic's story battles standing in a place (none while the story is switched off), grunts first.
 export const galacticAt = (areaId) => {

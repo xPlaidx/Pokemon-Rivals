@@ -259,6 +259,8 @@ const explicit = {
   "indigo-plateau": "IndigoPlateau_Exterior",
   "pokemon-league": "PokemonLeague_ChampionsRoom",
   "cerulean-cave": "CeruleanCave_1F",
+  // Post-game: Seven Island stands for the Sevii Islands.
+  "sevii-islands": "SevenIsland",
   // Places the app has pictures for but that are not expedition destinations yet.
   "oaks-lab": "PalletTown_ProfessorOaksLab",
   "pewter-museum": "PewterCity_Museum_1F",
