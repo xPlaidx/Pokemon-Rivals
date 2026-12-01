@@ -1,8 +1,7 @@
 // Team Galactic's story battles (Sinnoh). Built from Platinum by scripts/build-sinnoh-galactic.mjs into
-// data/sinnoh-galactic-trainers.json, and switched OFF: while this flag is false, nothing in the game lists, unlocks
-// or starts them, so players see no change. To release them, set GALACTIC_STORY to true (one line) in a later release.
+// data/sinnoh-galactic-trainers.json. They are switched ON: GALACTIC_STORY is the one-line off switch.
 // Tests and tools can flip it at runtime with setGalacticStory (or start Node with RIVALS_GALACTIC_STORY=1).
-export const GALACTIC_STORY = false;
+export const GALACTIC_STORY = true;
 let override = null;
 const fromEnv = typeof process !== "undefined" && process.env?.RIVALS_GALACTIC_STORY === "1" ? true : null;
 export const galacticStoryOn = () => override ?? fromEnv ?? GALACTIC_STORY;

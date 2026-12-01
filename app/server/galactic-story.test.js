@@ -14,8 +14,11 @@ const badgeIds = regionBadges("sinnoh").map((b) => b.id);
 const player = (badges = 0, extra = {}) => ({ regionsOpen: ["kanto", "sinnoh"], badges: badgeIds.slice(0, badges), items: {}, party: [], teamIds: [], ...extra });
 const ids = (list) => list.map((t) => t.id);
 
-test("Team Galactic's story ships switched off and changes nothing for players", () => {
-  assert.equal(GALACTIC_STORY, false);
+test("Team Galactic's story ships switched on, and the flag still turns all of it off", () => {
+  assert.equal(GALACTIC_STORY, true);
+  assert.equal(galacticStoryOn(), true);
+  assert.ok(galacticAt("sinnoh-valley-windworks").length > 0);
+  setGalacticStory(false);
   assert.equal(galacticStoryOn(), false);
   const p = player(8, { trainerBattles: { version: 1, trainers: {}, rival: { done: ["champion-sinnoh"] } } });
   for (const area of new Set(data.trainers.map((t) => t.area))) {
@@ -49,8 +52,7 @@ test("the data is Platinum's: legal teams, pictures, real places, no duplicates 
   }
 });
 
-test("when switched on, battles appear at their place, wait for their badges and their grunts, and are fought once", () => {
-  setGalacticStory(true);
+test("battles appear at their place, wait for their badges and their grunts, and are fought once", () => {
   const mars = "sinnoh-commander_mars_valley_windworks", grunt = "sinnoh-galactic_grunt_valley_windworks_1";
   assert.ok(ids(galacticAt("sinnoh-valley-windworks")).includes(mars));
   assert.ok(trainerList(player(1), "sinnoh-valley-windworks").some((t) => t.id === mars));
@@ -70,7 +72,6 @@ test("when switched on, battles appear at their place, wait for their badges and
 });
 
 test("Spear Pillar and the Distortion World come last, and Stark Mountain waits for the Champion", () => {
-  setGalacticStory(true);
   const cyrus = "sinnoh-galactic_boss_cyrus_distortion_world", stark = "sinnoh-commander_mars_stark_mountain";
   const all = { trainerBattles: { version: 1, trainers: {}, rival: { done: data.trainers.filter((t) => t.id !== cyrus && !t.requiresChampion).map((t) => t.id) } } };
   assert.equal(trainerStatus(player(7, all), cyrus).state, "locked");
@@ -82,7 +83,6 @@ test("Spear Pillar and the Distortion World come last, and Stark Mountain waits 
 });
 
 test("a Simulated account skips the order and shows every unfought battle at its place", () => {
-  setGalacticStory(true);
   const list = trainerList(player(0, { simulated: true }), "sinnoh-spear-pillar");
   assert.ok(list.filter((t) => t.kind === "galactic").length >= 5);
   assert.ok(list.filter((t) => t.kind === "galactic").every((t) => t.state === "ready"));

@@ -415,7 +415,7 @@ export function trainerStatus(p, id, now = Date.now()) {
     return { state: "ready", rematch: false, ticket: false };
   }
   if (def.kind === "galactic") {
-    // Team Galactic's story battles are one-time fights, off until the release that turns them on.
+    // Team Galactic's story battles are one-time fights (the GALACTIC_STORY flag in galactic.js can switch them off).
     if (!galacticStoryOn()) return { state: "locked", reason: "Not available yet." };
     if (tb.rival.done.includes(id)) return { state: "done", rematch: false };
     if (!sim && (def.requires || []).some((r) => !tb.rival.done.includes(r)))
