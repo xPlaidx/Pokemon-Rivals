@@ -29,7 +29,7 @@ export default function BattleSetup({ title, team, busy, onConfirm, onClose, ini
         </div>
             <h2>Pick your team</h2>
             {!lockStyle && <div className="segmented battle-style" role="group" aria-label="Battle style">
-              {[["singles", "Singles"], ["doubles", "Doubles"], ["ffa", "Three-way"]].map(([id, label]) => (
+              {[["singles", "Singles"], ["doubles", "Doubles"], ["ffa", "Triples"]].map(([id, label]) => (
                 <button key={id} type="button" className={style === id ? "active" : ""} aria-pressed={style === id} onClick={() => choose(id)}>{label}</button>
               ))}
             </div>}
@@ -42,7 +42,7 @@ export default function BattleSetup({ title, team, busy, onConfirm, onClose, ini
                 </select>
               </label>
             )}
-            <p className="muted small">{style === "ffa" ? "Three-way: three trainers, one Pokémon each at a time, everyone picks in secret. Bring 1 to 3. The last trainer standing wins." : style === "doubles" ? "Doubles: two Pokémon fight at a time on each side. Bring 2 to 4. Your friend has to pick Doubles too." : "Singles: one Pokémon at a time. Bring 1 to 3."}</p>
+            <p className="muted small">{style === "ffa" ? "Triples: three trainers, one Pokémon each at a time, everyone picks in secret. Bring 1 to 3. The last trainer standing wins." : style === "doubles" ? "Doubles: two Pokémon fight at a time on each side. Bring 2 to 4. Your friend has to pick Doubles too." : "Singles: one Pokémon at a time. Bring 1 to 3."}</p>
             <p className="muted small">Choose up to 3 Pokémon from your party. They'll lead in the order you tap them. Everyone battles at Lv. 50, with stats scaled to match. Their saved levels stay unchanged.</p>
             <ul className="battle-setup-list" role="group" aria-label="Your party">
               {team.map((c) => {
