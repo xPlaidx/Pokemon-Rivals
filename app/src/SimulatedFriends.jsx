@@ -1,4 +1,4 @@
-import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE, FRIEND_TEAM_SIZE } from "../shared/friend-battle.js";
+import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE, FRIEND_TEAM_SIZE, QUADS_TEAM_SIZE } from "../shared/friend-battle.js";
 import { TEST_TRAINER } from "../shared/friend-activity.js";
 import React, { useState } from "react";
 import { Sprite, Icon } from "./art";
@@ -13,6 +13,8 @@ export default function SimulatedFriends({
   const [style, setStyle] = useState("singles");
   // Three-way battles: the two rivals who play against you (trainer AIs).
   const [ffaRivals, setFfaRivals] = useState(["maya", "ethan"]);
+  // Quads: one simulated rival is your partner, the other two are the opposing team.
+  const [quadsPartner, setQuadsPartner] = useState("test");
   const friends = [
     {
       id: "test",
@@ -69,7 +71,7 @@ export default function SimulatedFriends({
         <section className="panel simulated-invite">
           <h2>Battle {rival.name}</h2>
           <div className="segmented battle-style" role="group" aria-label="Battle style">
-            {[["singles", "Singles"], ["doubles", "Doubles"], ["ffa", "Triples"]].map(([id, label]) => (
+            {[["singles", "Singles"], ["doubles", "Doubles"], ["ffa", "Triples"], ["quads", "Quads"]].map(([id, label]) => (
               <button key={id} type="button" className={style === id ? "active" : ""} aria-pressed={style === id} onClick={() => setStyle(id)}>{label}</button>
             ))}
           </div>
@@ -91,8 +93,22 @@ export default function SimulatedFriends({
               </div>
             </div>
           )}
+          {style === "quads" && (
+            <div className="ffa-opponents" role="group" aria-label="Your partner">
+              <p className="small muted">Pick your partner. The other two rivals are the opposing team. All are played by trainer AIs.</p>
+              <div className="segmented battle-style">
+                {friends.map((f) => (
+                  <button key={f.id} type="button" className={quadsPartner === f.id ? "active" : ""} aria-pressed={quadsPartner === f.id} onClick={() => setQuadsPartner(f.id)}>
+                    {f.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <p className="small muted">
-            {style === "ffa"
+            {style === "quads"
+              ? `Two teams of two. Each trainer plays one Pokémon at a time, ${QUADS_TEAM_SIZE} Pokémon each, all at Lv. ${FRIEND_BATTLE_LEVEL}. You pick for yours; your partner's fights beside it. A trainer with no Pokémon left is out and their partner fights on.`
+              : style === "ffa"
               ? `Three trainers, ${FFA_TEAM_SIZE} Pokémon each, one on the field at a time, all at Lv. ${FRIEND_BATTLE_LEVEL}. Everyone picks in secret, then the turn plays out. Last trainer standing wins.`
               : style === "doubles"
               ? `Your first ${FRIEND_TEAM_SIZE.doubles.min} Pokémon face a rival team, two at a time on each side. Both teams battle at Lv. ${FRIEND_BATTLE_LEVEL}.`
@@ -104,14 +120,14 @@ export default function SimulatedFriends({
             </button>
             <button
               className="btn primary"
-              disabled={busy || (style === "ffa" && ffaRivals.length !== 2)}
+              disabled={busy || (style === "ffa" && ffaRivals.length !== 2) || (style === "quads" && friends.length < 3)}
               onClick={() =>
                 blocked
                   ? onBlocked?.()
-                  : onChallenge({ rival: rival.id, rental: false, style, ...(style === "ffa" ? { rivals: ffaRivals } : {}) })
+                  : onChallenge({ rival: rival.id, rental: false, style, ...(style === "ffa" ? { rivals: ffaRivals } : style === "quads" ? { partner: quadsPartner, rivals: friends.map((f) => f.id).filter((id) => id !== quadsPartner).slice(0, 2) } : {}) })
               }
             >
-              {style === "ffa" ? "Start triples battle" : "Start simulated battle"}
+              {style === "quads" ? "Start Quads battle" : style === "ffa" ? "Start triples battle" : "Start simulated battle"}
             </button>
           </div>
         </section>

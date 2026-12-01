@@ -12,7 +12,9 @@ export const friendBattleSet = set => ({
 export const FRIEND_STYLES = ["singles", "doubles"];
 // A three-way battle (1v1v1): three Pokémon each, one on the field at a time. Not a room style yet: it has its own entry points.
 export const FFA_TEAM_SIZE = 3;
-export const FRIEND_TEAM_SIZE = { singles: { min: 3, max: 3 }, doubles: { min: 4, max: 4 }, ffa: { min: 3, max: 3 } };
+// Quads (a 2v2 multi battle): four trainers in two teams, one Pokémon each on the field; everyone brings the same three.
+export const QUADS_TEAM_SIZE = 3;
+export const FRIEND_TEAM_SIZE = { singles: { min: 3, max: 3 }, doubles: { min: 4, max: 4 }, ffa: { min: 3, max: 3 }, quads: { min: 3, max: 3 } };
 // Where a trainer picks their team from: the party (up to 6) or the whole collection (party and boxes).
 export const FRIEND_TEAM_SOURCES = ["party", "collection"];
 

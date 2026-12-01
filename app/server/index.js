@@ -10,6 +10,7 @@ import { constants as zlibConstants } from "node:zlib";
 import { createGroupMessageStore } from "./group-messages.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
 import { friendBattleSet, FRIEND_TEAM_SIZE, FRIEND_STYLES, FFA_TEAM_SIZE, friendPool, checkFriendTeam } from "../shared/friend-battle.js";
+import { createQuadsBattle, quadsSnapshot, forfeitQuads, playQuadsTurn, advanceQuadsAI, expireQuadsTurn, placements as quadsPlacements, QUADS_SEATS, winnerSeats as quadsWinnerSeats, partnerOf as quadsPartnerOf } from "../shared/quads.js";
 import { createFfaBattle, ffaSnapshot, forfeitFfa, playFfaTurn, advanceFfaAI, expireFfaTurn, placements as ffaPlacements, FFA_SEATS } from "../shared/ffa.js";
 import { validBattleChoice } from "../shared/battle-choice.js";
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
@@ -1941,7 +1942,11 @@ const FFA_AI = [
   { name: "Ethan", species: ["Charmander", "Pidgey", "Rattata"] },
   { name: "Rival Test", species: ["Abra", "Geodude", "Pikachu"] },
 ];
-const ffaSide = (r, name) => FFA_SEATS[(r.seats || []).indexOf(name)];
+// Triples (1v1v1) and Quads (2v2 multi) share these rooms; `r.quads` picks the engine in shared/quads.js instead of shared/ffa.js.
+const FFA_ENGINE = { seats: FFA_SEATS, snapshot: ffaSnapshot, forfeit: forfeitFfa, play: playFfaTurn, ai: advanceFfaAI, expire: expireFfaTurn, placements: ffaPlacements, state: (b) => b.rivalsFfa };
+const QUADS_ENGINE = { seats: QUADS_SEATS, snapshot: quadsSnapshot, forfeit: forfeitQuads, play: playQuadsTurn, ai: advanceQuadsAI, expire: expireQuadsTurn, placements: quadsPlacements, state: (b) => b.rivalsQuads };
+const ffaEngine = (r) => (r.quads ? QUADS_ENGINE : FFA_ENGINE);
+const ffaSide = (r, name) => ffaEngine(r).seats[(r.seats || []).indexOf(name)];
 function ffaRoomData(r, name) {
   const side = ffaSide(r, name);
   return {
@@ -1951,7 +1956,8 @@ function ffaRoomData(r, name) {
     host: r.names[0],
     guest: null,
     invited: null,
-    style: "ffa",
+    style: r.quads ? "quads" : "ffa",
+    ...(r.quads ? { quads: true, slots: r.slots } : {}),
     styles: r.styles || {},
     names: r.names,
     aiNames: r.aiNames,
@@ -1959,7 +1965,7 @@ function ffaRoomData(r, name) {
     humans: r.humans,
     consent: r.consents,
     started: !!r.battle,
-    battle: r.battle && side ? ffaSnapshot(r.battle, side) : null,
+    battle: r.battle && side ? ffaEngine(r).snapshot(r.battle, side) : null,
     // When the turn timer runs out (rooms with two or more people only), as a time in ms.
     deadline: ffaTimed(r) ? r.deadline ?? null : null,
   };
@@ -1971,15 +1977,16 @@ const ffaTimed = (r) => !!r.battle && !r.battle.ended && r.names.length >= 2;
 function ffaTimerTick(now = Date.now()) {
   for (const r of rooms.values()) {
     if (!r.ffa || !ffaTimed(r)) continue;
-    const round = r.battle.rivalsFfa.commits ?? 0;
+    const eng = ffaEngine(r);
+    const round = eng.state(r.battle).commits ?? 0;
     if (r.deadlineRound !== round) {
       r.deadlineRound = round;
       r.deadline = now + FFA_TURN_MS;
       continue;
     }
     if (now < r.deadline) continue;
-    for (const out of expireFfaTurn(r.battle)) if (out.forfeited) (r.left ??= []).push(r.seats[FFA_SEATS.indexOf(out.side)]);
-    playFfaTurn(r.battle);
+    for (const out of eng.expire(r.battle)) if (out.forfeited) (r.left ??= []).push(r.seats[eng.seats.indexOf(out.side)]);
+    eng.play(r.battle);
     settle(r);
     r.deadlineRound = null;
   }
@@ -1999,6 +2006,20 @@ function startFfa(r) {
   };
   const ai = FFA_AI.filter((a) => !r.names.includes(a.name)).slice(0, r.aiNames.length);
   r.aiNames = ai.map((a) => a.name);
+  if (r.quads) {
+    // Seats: p1 host, p2 first foe, p3 partner, p4 second foe (p1 and p3 are a team). A slot with no person is a trainer AI.
+    let next = 0;
+    r.seats = r.slots.map((slot) => (slot === "ai" ? ai[next++].name : slot));
+    const trainers = r.seats.map((name) => {
+      const a = ai.find((x) => x.name === name);
+      return a
+        ? { name, ai: SIMULATED_FRIEND_AI, team: a.species.map((species) => friendBattleSet(set({ species, level: 50 }, true))) }
+        : { name, team: teamOf(name).map(friendBattleSet) };
+    });
+    r.battle = createQuadsBattle(trainers);
+    advanceQuadsAI(r.battle);
+    return;
+  }
   r.seats = [...r.names, ...r.aiNames];
   r.battle = createFfaBattle([
     ...r.names.map((n) => ({ name: n, team: teamOf(n).map(friendBattleSet) })),
@@ -2009,16 +2030,19 @@ function startFfa(r) {
 const tryStartFfa = (r) => {
   if (!r.battle && r.names.length === r.humans && r.names.every((n) => r.consents.includes(n))) {
     startFfa(r);
-    if (r.humans > 1) for (const name of r.names) push.notify(name, { title: "Battle starting", body: "Everyone is in. Your three-way battle is starting!", screen: "friends" });
+    if (r.humans > 1) for (const name of r.names) push.notify(name, { title: "Battle starting", body: r.quads ? "Everyone is in. Your Quads battle is starting!" : "Everyone is in. Your three-way battle is starting!", screen: "friends" });
   }
 };
 // Opens a three-way room. opponents: two entries, each a friend's name or "ai".
-app.post("/api/ffa", (req, res) => {
+app.post("/api/ffa", (req, res) => openFfa(req, res, false));
+// Opens a Quads room. opponents: three entries in the order partner, foe, foe: each a friend's name or "ai".
+app.post("/api/quads", (req, res) => openFfa(req, res, true));
+function openFfa(req, res, quads) {
   const p = req.p;
-  const asked = Array.isArray(req.body?.opponents) ? req.body.opponents.map((x) => String(x)) : ["ai", "ai"];
-  if (asked.length !== 2) return fail(res, 400, "Choose two opponents: friends or trainer AIs.");
+  const asked = Array.isArray(req.body?.opponents) ? req.body.opponents.map((x) => String(x)) : quads ? ["ai", "ai", "ai"] : ["ai", "ai"];
+  if (asked.length !== (quads ? 3 : 2)) return fail(res, 400, quads ? "Choose your partner and two opponents: friends or trainer AIs." : "Choose two opponents: friends or trainer AIs.");
   const friends = asked.filter((x) => x !== "ai");
-  if (new Set(friends).size !== friends.length || friends.includes(p.name)) return fail(res, 400, "Choose two different opponents.");
+  if (new Set(friends).size !== friends.length || friends.includes(p.name)) return fail(res, 400, quads ? "Choose different friends for each seat." : "Choose two different opponents.");
   if (!friends.every((n) => p.friends.includes(n))) return fail(res, 403, "You can only battle your friends.");
   if ((activeBattle(p.name) && !activeBattle(p.name).ended) || p.encounter) return fail(res, 409, "Finish your current battle first.");
   if ([...rooms.values()].some((r) => r.names.includes(p.name) && !r.battle)) return fail(res, 409, "Use or close your existing battle first.");
@@ -2031,7 +2055,7 @@ app.post("/api/ffa", (req, res) => {
     return fail(res, 400, error.message);
   }
   const id = randomBytes(4).toString("hex").toUpperCase();
-  const r = { id, ffa: true, mode, names: [p.name], aiNames: asked.filter((x) => x === "ai"), invites: friends, humans: 1 + friends.length, consents: [p.name], created: Date.now(), picks: picks ? { [p.name]: picks } : {}, styles: { [p.name]: "ffa" } };
+  const r = { id, ffa: true, ...(quads ? { quads: true, slots: [p.name, asked[1], asked[0], asked[2]] } : {}), mode, names: [p.name], aiNames: asked.filter((x) => x === "ai"), invites: friends, humans: 1 + friends.length, consents: [p.name], created: Date.now(), picks: picks ? { [p.name]: picks } : {}, styles: { [p.name]: "ffa" } };
   r.aiNames = r.aiNames.map(() => "AI");
   try {
     tryStartFfa(r);
@@ -2040,9 +2064,9 @@ app.post("/api/ffa", (req, res) => {
   }
   rooms.set(id, r);
   for (const friend of friends)
-    push.notify(friend, { title: "Battle request", body: `${p.name} wants to battle you in a triples ${mode === "rental" ? "rental" : "friendly"} battle!`, screen: "friends" });
+    push.notify(friend, { title: "Battle request", body: `${p.name} wants to battle you in a ${quads ? (asked[0] === friend ? "Quads team" : "Quads") : "triples"} ${mode === "rental" ? "rental" : "friendly"} battle!`, screen: "friends" });
   res.json(roomData(r, p.name));
-});
+}
 function joinFfa(req, res, r) {
   const p = req.p;
   if (!r.invites?.includes(p.name)) return fail(res, 403, "That battle is for someone else.");
@@ -2077,6 +2101,7 @@ function declineFfa(req, res, r) {
   r.invites = r.invites.filter((n) => n !== req.p.name);
   r.humans--;
   r.aiNames.push("AI");
+  if (r.quads) r.slots = r.slots.map((n) => (n === req.p.name ? "ai" : n));
   try {
     tryStartFfa(r);
   } catch {
@@ -2088,9 +2113,10 @@ function moveFfa(req, res, r) {
   const name = req.p.name, side = ffaSide(r, name), b = r.battle;
   if (!side) return fail(res, 404, "Battle not found.");
   if (b[side].pokemonLeft === 0) return fail(res, 409, "You are out of this battle.");
+  const eng = ffaEngine(r);
   if (b[side].choice?.actions?.length) return fail(res, 409, "Your choice is locked. Waiting for the other trainers.");
   if (!validBattleChoice(req.body.choice, false) || !b[side].choose(req.body.choice)) return fail(res, 400, battleChoiceError(b, side, req.body.choice));
-  playFfaTurn(b);
+  eng.play(b);
   settle(r);
   res.json(roomData(r, name));
 }
@@ -2100,18 +2126,21 @@ function leaveFfa(r, name) {
   const side = ffaSide(r, name);
   if (!side) return;
   (r.left ??= []).push(name);
-  forfeitFfa(r.battle, side);
-  playFfaTurn(r.battle);
+  const eng = ffaEngine(r);
+  eng.forfeit(r.battle, side);
+  eng.play(r.battle);
   settle(r);
 }
 function settleFfa(r) {
-  const rank = ffaPlacements(r.battle);
+  const rank = ffaEngine(r).placements(r.battle);
   const place = Object.fromEntries(rank.map((x) => [x.name, x.place]));
   for (const name of r.names) {
     const p = load(name);
     if (p.rewards.includes(r.id)) continue;
     // A friend record against every other person in the battle: ahead of them is a win, behind them a loss.
-    for (const other of r.names.filter((n) => n !== name)) {
+    // In Quads only the opposing team counts: a partner is not a rival.
+    const mine = r.quads ? r.seats.indexOf(name) : -1;
+    for (const other of r.names.filter((n) => n !== name && (!r.quads || r.seats.indexOf(n) % 2 !== mine % 2))) {
       p.friendRecords ??= {};
       const rec = (p.friendRecords[other] ??= { wins: 0, losses: 0 });
       const won = place[name] < place[other];
@@ -2151,7 +2180,7 @@ function settle(r) {
     const won = r.battle.winner === name;
     push.notify(name, {
       title: "Battle over",
-      body: r.ffa ? "Your three-way battle is over. Open Battles to see how it went." : !r.battle.winner ? `Your battle with ${others} ended in a draw.` : won ? `You beat ${others}!` : `${r.battle.winner} won your battle.`,
+      body: r.ffa ? `Your ${r.quads ? "Quads" : "three-way"} battle is over. Open Battles to see how it went.` : !r.battle.winner ? `Your battle with ${others} ended in a draw.` : won ? `You beat ${others}!` : `${r.battle.winner} won your battle.`,
       screen: "friends",
     });
   }

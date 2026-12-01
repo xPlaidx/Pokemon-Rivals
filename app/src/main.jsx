@@ -22,6 +22,7 @@ import CosmeticsShop from "./CosmeticsShop";
 import DoublesStage from "./DoublesStage";
 import DoublesControls from "./DoublesControls";
 import FfaStage from "./FfaStage";
+import { quadsAsDoubles } from "./quads-view";
 import FfaControls from "./FfaControls";
 // Simulated rivals have no account, so each wears a fixed trainer picture.
 const SIMULATED_AVATARS = { maya: "may", ethan: "ethan", "test trainer": "red" };
@@ -1893,7 +1894,7 @@ function App() {
   }
   useEffect(() => {
     // A three-way battle shows its own placements in its panel, not the single-battle result cards.
-    if (!activeBattle?.ended || activeBattle.format === "ffa") {
+    if (!activeBattle?.ended || ["ffa", "quads"].includes(activeBattle.format)) {
       resultShown.current = false;
       if (!growth?.capture) setBattleResult(null);
       return;
@@ -2512,6 +2513,15 @@ function App() {
       if (r.battle) enterRoom(r);
       else notify(`Triples battle request sent. It starts when ${[name, third].filter((n) => n && n !== "ai").join(" and ")} accept${third && third !== "ai" ? "" : "s"}.`);
     });
+  // Quads (2v2): this friend is the first opponent; the host also picks a partner and the second opponent (friends or trainer AIs).
+  const challengeQuadsWith = (name, { team, partner, third, source }) =>
+    run(async () => {
+      const r = await api("quads", { opponents: [partner || "ai", name, third || "ai"], mode: "owned", team, source });
+      setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
+      setRoomId(r.id);
+      if (r.battle) enterRoom(r);
+      else notify(`Quads battle request sent. It starts when ${[partner, name, third].filter((n) => n && n !== "ai").join(", ")} have answered.`);
+    });
   const challengeFriendWith = (name, { mode, team, style, source }) =>
     run(async () => {
       const r = await api("friends/challenge", { name, mode, team, style, source });
@@ -2535,7 +2545,8 @@ function App() {
   const confirmSetup = async (choice) => {
     const s = setup;
     setSetup(null);
-    if (s.kind === "challenge" && choice.style === "ffa") await challengeFfaWith(s.name, choice);
+    if (s.kind === "challenge" && choice.style === "quads") await challengeQuadsWith(s.name, choice);
+    else if (s.kind === "challenge" && choice.style === "ffa") await challengeFfaWith(s.name, choice);
     else if (s.kind === "challenge") await challengeFriendWith(s.name, choice);
     else if (s.kind === "create") await createRoomWith(choice);
     else if (s.kind === "accept") await acceptRoom(s.room, choice.team, choice.style, choice.source);
@@ -2611,7 +2622,9 @@ function App() {
       if (growth?.capture) return;
       if (activeBattle && !activeBattle.ended)
         setConfirm(
-          activeBattle.format === "ffa"
+          activeBattle.format === "quads"
+            ? "Forfeit this Quads battle? You are out and your partner fights on alone."
+            : activeBattle.format === "ffa"
             ? "Forfeit this triples battle? You are out and the other two trainers play on."
             : friendBattle || battle?.kind === "simulated-friend"
             ? "Forfeit this battle? Your friend will win."
@@ -3857,7 +3870,17 @@ function App() {
                     </section>
                   ) : (
                     <div className="battle-layout">
-                      {activeBattle.format === "ffa" ? (
+                      {activeBattle.format === "quads" ? (
+                        <DoublesStage
+                          key={`${currentRoom?.id || `quads-${wildBattleSequence}`}:${battleSerial.current.serial}`}
+                          battle={quadsAsDoubles(activeBattle)}
+                          playIntro={battleIntro}
+                          onIntroStarted={() => setBattleIntro(false)}
+                          onPresentationChange={setPresenting}
+                          friendBalls
+                          youSlot={0}
+                        />
+                      ) : activeBattle.format === "ffa" ? (
                         <FfaStage
                           key={`${currentRoom?.id || `ffa-${wildBattleSequence}`}:${battleSerial.current.serial}`}
                           battle={activeBattle}
@@ -3893,7 +3916,7 @@ function App() {
                       />
                       )}
                       <section className="battle-controls panel">
-                        {activeBattle.format === "ffa" ? (
+                        {["ffa", "quads"].includes(activeBattle.format) ? (
                           <FfaControls
                             battle={activeBattle}
                             busy={busy}
@@ -3903,7 +3926,7 @@ function App() {
                             shortcuts={friendBattle && currentRoom?.names?.length > 1 ? renderBattleMessages() : null}
                             onChoose={move}
                             avatarOf={(n) => (n === p.name ? myAvatar : friendsData.friends.find((f) => f.name === n)?.avatar || SIMULATED_AVATARS[n.toLowerCase()])}
-                            onForfeit={() => setConfirm("Forfeit this triples battle? You are out and the other two trainers play on.")}
+                            onForfeit={() => setConfirm(activeBattle.format === "quads" ? "Forfeit this Quads battle? You are out and your partner fights on alone." : "Forfeit this triples battle? You are out and the other two trainers play on.")}
                             onDone={() => { setBattle(null); setRoomId(null); setPage("friends"); }}
                           />
                         ) : battleResult ? (
@@ -4379,7 +4402,7 @@ function App() {
                         setRoomId(null);
                         setBattleMenu("fight");
                         setPage("battle");
-                      }, api(body?.style === "ffa" ? "simulated/ffa" : "simulated/friend", body));
+                      }, api(body?.style === "ffa" ? "simulated/ffa" : body?.style === "quads" ? "simulated/quads" : "simulated/friend", body));
                     })
                   }
                 />
@@ -4435,6 +4458,7 @@ function App() {
               {page === "friends" && !guest && (
                 <>
                   <IncomingChallenges
+                    me={p.name}
                     rooms={rooms.filter((r) => (r.invited === p.name && r.host !== p.name && r.guest !== p.name) || ffaInvite(r))}
                     busy={busy}
                     onAccept={acceptInvite}
@@ -4544,7 +4568,12 @@ function App() {
                                   : "AWAITING ACCEPTANCE"}
                             </span>
                             <h3>
-                              {r.ffa ? (
+                              {r.quads ? (
+                                (() => {
+                                  const n = (i) => (!r.slots?.[i] || r.slots[i] === "ai" ? "Trainer AI" : r.slots[i]);
+                                  return <>{n(0)} &amp; {n(2)} <span>vs.</span> {n(1)} &amp; {n(3)}</>;
+                                })()
+                              ) : r.ffa ? (
                                 [...r.names, ...(r.invites || []), ...(r.aiNames || [])].map((n, i) => <React.Fragment key={`${n}${i}`}>{i > 0 && <span> vs. </span>}{n}</React.Fragment>)
                               ) : (
                                 <>
@@ -5293,7 +5322,7 @@ function App() {
           title={setup.title}
           fixedMode={setup.fixedMode}
           initialStyle={setup.room?.style}
-          lockStyle={setup.kind === "accept" && setup.room?.style === "ffa"}
+          lockStyle={setup.kind === "accept" && ["ffa", "quads"].includes(setup.room?.style)}
           friends={setup.friends}
           player={p}
           busy={busy}

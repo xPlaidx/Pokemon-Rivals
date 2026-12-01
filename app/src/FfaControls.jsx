@@ -13,20 +13,66 @@ const PODIUM_ORDER = [2, 1, 3];
 
 // Moves that hit one opponent and so need to know which (the others hit everyone, or only you).
 const AIMED = new Set(["normal", "any", "adjacentFoe", "randomNormal"]);
+// Quads (2v2) also has moves for a partner ("adjacentAlly", "adjacentAllyOrSelf"), and ordinary attacks may be aimed at the partner.
+const QUADS_AIMED = new Set([...AIMED, "adjacentAlly", "adjacentAllyOrSelf"]);
+
+// Who a move can be aimed at in Quads: the opponents (loc 1, 2), your partner (loc -2) and, for moves that allow it, yourself.
+export function quadsTargets(kind, battle) {
+  const monOf = (side) => (battle.seats || []).find((s) => s.side === side)?.active || null;
+  const out = [];
+  if (kind !== "adjacentAlly" && kind !== "adjacentAllyOrSelf") for (const f of battle.foes || []) out.push({ ...f, mon: monOf(f.side), ally: false });
+  if (["normal", "any", "adjacentAlly", "adjacentAllyOrSelf"].includes(kind)) for (const a of battle.allies || []) out.push({ ...a, mon: monOf(a.side), ally: true });
+  if (kind === "adjacentAllyOrSelf") out.push({ loc: -1, side: battle.side, name: "You", mon: monOf(battle.side), self: true });
+  return out;
+}
 
 export default function FfaControls({ battle, busy, presenting, error, waitingFor, onChoose, onForfeit, onDone, onPlayAgain, avatarOf = () => undefined, shortcuts = null }) {
   const request = battle.request;
   const [mode, setMode] = useState("fight"); // "fight" | "team"
   const [pending, setPending] = useState(null); // a move waiting for its target
+  const [allyPick, setAllyPick] = useState(null); // an attack aimed at your partner, waiting for a yes
+  const quads = battle.format === "quads";
   const key = `${battle.turn}:${JSON.stringify(request?.forceSwitch || null)}`;
   useEffect(() => {
     setMode("fight");
     setPending(null);
+    setAllyPick(null);
   }, [key]);
   const disabled = busy || presenting;
   const foes = battle.foes || [];
   const seat = (side) => (battle.seats || []).find((s) => s.side === side);
 
+  if (battle.ended && quads) {
+    const seats = battle.seats || [];
+    const team = (which) => seats.filter((s) => s.team === which);
+    const card = (which, label) => (
+      <div className={`quads-team-card ${which}${(which === "mine") === !!battle.won ? " won" : ""}`}>
+        <h3>{label}{(which === "mine") === !!battle.won ? " · Winners" : ""}</h3>
+        <div className="quads-members">
+          {team(which).map((s) => (
+            <span key={s.side} className="quads-member">
+              <FriendAvatar name={s.trainer} avatar={avatarOf(s.trainer)} size={48} />
+              <b>{s.self ? "You" : s.trainer}</b>
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+    return (
+      <div className="doubles-controls ffa-controls quads-controls">
+        <h2>{battle.won ? "Your team won the battle!" : `${battle.winner || "The other team"} won.`}</h2>
+        {battle.capped && <p className="muted small">The battle was called after a long fight: the team with the most HP left wins.</p>}
+        <div className="quads-teams" aria-label="Teams">
+          {card("mine", "Your team")}
+          {card("foe", "Opponents")}
+        </div>
+        <div className="button-row">
+          {onPlayAgain && <button type="button" className="btn secondary" onClick={onPlayAgain}>Battle again</button>}
+          <button type="button" className="btn primary" onClick={onDone}>Back to Battles</button>
+        </div>
+      </div>
+    );
+  }
   if (battle.ended) {
     const mine = (battle.placements || []).find((p) => p.side === battle.side);
     const ordinal = ["", "1st", "2nd", "3rd"][mine?.place || 0];
@@ -54,7 +100,7 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
   if (battle.eliminated)
     return (
       <div className="doubles-controls ffa-controls waiting-state">
-        <span className="live-dot" /> You are out. The other trainers are finishing the battle…
+        <span className="live-dot" /> {quads ? `You are out. ${battle.partner || "Your partner"} is fighting on for your team…` : "You are out. The other trainers are finishing the battle…"}
         <div className="button-row">
           <button type="button" className="btn ghost" disabled={busy} onClick={onDone}>Leave</button>
         </div>
@@ -77,6 +123,40 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
         {(request.side?.pokemon || []).map((c, i) => (
           <SwitchRow key={`${c.ident}-${i}`} c={c} mate={battle.party?.[i]} disabled={disabled} onClick={() => onChoose(`switch ${i + 1}`)} />
         ))}
+      </div>
+    );
+  } else if (quads && allyPick) {
+    title = `Aim ${pending?.move} at your partner's ${allyPick.name}?`;
+    body = (
+      <div className="doubles-ally-confirm">
+        <Sprite species={allyPick.species} form={allyPick.form} gender={allyPick.gender} shiny={allyPick.shiny} size={80} />
+        <p>This will hit your partner, not a foe.</p>
+        <div className="button-row">
+          <button type="button" className="btn primary" disabled={disabled} onClick={() => onChoose(`move ${pending.number} ${allyPick.loc}`)}>Yes, use it</button>
+          <button type="button" className="btn secondary" disabled={disabled} onClick={() => setAllyPick(null)}>No</button>
+        </div>
+      </div>
+    );
+  } else if (quads && pending) {
+    title = `Choose a target for ${pending.move}.`;
+    const choices = quadsTargets(pending.target, battle);
+    const button = (c) => (
+      <button
+        key={c.loc}
+        type="button"
+        className={`btn secondary target-button${c.ally ? " is-ally" : ""}`}
+        disabled={disabled}
+        aria-label={`${c.mon?.name || "Pokémon"} (${c.self ? "yourself" : c.ally ? "your partner" : c.name})`}
+        onClick={() => (c.ally && ["normal", "any"].includes(pending.target) ? setAllyPick({ ...c.mon, loc: c.loc, name: c.mon?.name }) : onChoose(`move ${pending.number} ${c.loc}`))}
+      >
+        {c.mon && <Sprite species={c.mon.species} form={c.mon.form} gender={c.mon.gender} shiny={c.mon.shiny} size={72} />}
+        <b>{c.self ? "Yourself" : c.mon?.name || c.name}</b>
+      </button>
+    );
+    body = (
+      <div className="doubles-targets">
+        <div className="doubles-target-row">{choices.filter((c) => !c.ally && !c.self).map(button)}</div>
+        {choices.some((c) => c.ally || c.self) && <div className="doubles-target-row">{choices.filter((c) => c.ally || c.self).map(button)}</div>}
       </div>
     );
   } else if (pending) {
@@ -109,6 +189,14 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
             disabled={disabled}
             unavailable={m.disabled || m.pp === 0}
             onUse={() => {
+              if (quads) {
+                if (!QUADS_AIMED.has(m.target)) return onChoose(`move ${i + 1}`);
+                const options = quadsTargets(m.target, battle);
+                if (options.length === 0 || m.target === "randomNormal") return onChoose(`move ${i + 1}`);
+                // Only one possible target: no need to ask (an attack that could hit the partner always asks).
+                if (options.length === 1 && !(options[0].ally && ["normal", "any"].includes(m.target))) return onChoose(`move ${i + 1} ${options[0].loc}`);
+                return setPending({ number: i + 1, move: m.move, target: m.target });
+              }
               if (!AIMED.has(m.target) || foes.length === 0) return onChoose(`move ${i + 1}`);
               // Only one opponent left to hit: no need to ask.
               if (foes.length === 1) return onChoose(`move ${i + 1} ${foes[0].loc}`);
@@ -121,7 +209,7 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
   }
   const tabs = [["fight", "Fight", "battle"], ["team", "Pokémon", "collection"], ["run", "Forfeit", "arrow"]];
   return (
-    <div className="doubles-controls ffa-controls">
+    <div className={`doubles-controls ffa-controls${quads ? " quads-controls" : ""}`}>
       {error && <p className="battle-action-error" role="alert">{error}</p>}
       {!forced && (
         <div className={`battle-command-row${shortcuts ? "" : " no-quick"}`}>
