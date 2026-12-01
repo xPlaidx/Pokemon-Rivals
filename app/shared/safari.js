@@ -17,6 +17,9 @@ import { ensureItems, ITEMS } from "./items.js";
 import { grantRewards } from "./rewards.js";
 import { recordAreaEncounter } from "./area-encounters.js";
 import { timeOfDayFor } from "./time-of-day.js";
+import { swarmDay, dayHash } from "./swarms.js";
+import { regionChampion } from "./region-content.js";
+import marshDailies from "./data/great-marsh-daily.json" with { type: "json" };
 
 // A run is a budget of steps (each walk or cast spends one) and Safari Balls. Not every walk turns up a Pokémon:
 // some find something lying in the grass, some find nothing. Changing area costs one extra step to get there.
@@ -59,6 +62,28 @@ export const SAFARI_LOCATIONS = {
   })),
 };
 export const isSafariLocation = (id) => Object.hasOwn(SAFARI_LOCATIONS, id);
+// ── The Great Marsh's daily visitors (Platinum, pokeplatinum great_marsh_daily_encounters.c) ──
+// Once a day the game rolls a 32-bit number. Area N (0-5) reads 5 bits of it (bits 5N..5N+4) as an index into a 32-entry
+// list and swaps that species into land slots 6 and 7, the two 5% slots, so a visitor turns up about 10% of the time.
+// The first list is for players without the National Dex, the second for those with it. Rivals rolls the number from the
+// player's own calendar day (the same clock the swarms use) and counts the Sinnoh champion as having the National Dex.
+export const GREAT_MARSH_ID = "sinnoh-great-marsh";
+export const MARSH_DAILY_SLOTS = [6, 7];
+export const marshDailyRoll = (day) => dayHash(`sinnoh:marsh:${day}`);
+export function marshDailySpecies(day, areaId, national = false) {
+  const n = Number(/(\d+)$/.exec(areaId)?.[1]) - 1;
+  if (!Number.isInteger(n) || n < 0 || n > 5) return null;
+  return marshDailies[national ? "after" : "before"][(marshDailyRoll(day) >>> (5 * n)) & 31];
+}
+/**
+ * What changes with the clock in a Safari location, or null if nothing does: Johto's tables follow the time of day, and
+ * the Great Marsh follows it too and also has today's visitors. Pass the result as the `view` of safariPool and friends.
+ */
+export function safariView(p, location, now = Date.now()) {
+  if (location === "johto-safari-zone") return { time: timeOfDayFor(p, now) };
+  if (location === GREAT_MARSH_ID) return { time: timeOfDayFor(p, now), day: swarmDay(p, now), national: regionChampion(p, "sinnoh") };
+  return null;
+}
 export const safariAreas = (location = SAFARI_AREA_ID, player) => {
   const areas = SAFARI_LOCATIONS[location] || [];
   if (!player) return areas;
@@ -155,15 +180,21 @@ const nameOf = (species) => speciesData(species)?.name || species;
 const idOf = (species) => speciesData(species)?.id;
 
 // ── What can be found ────────────────────────────────────────────────────────────────────────────────────────
-export function safariPool(areaId, mode, location = SAFARI_AREA_ID, time = null) {
+// `view` is a time of day ("morning", "day", "night"), or what safariView gives: { time, day, national }. Without a day the
+// Great Marsh shows Platinum's plain table, with its two daily slots as they sit in the data.
+export function safariPool(areaId, mode, location = SAFARI_AREA_ID, view = null) {
   const area = safariAreas(location).find((a) => a.id === areaId),
     method = SAFARI_MODES[mode]?.method;
   if (!area || !method) throw Error("Choose a Safari area and how to look.");
-  return areaFor(location).tables.filter((t) => t.map === area.map && t.method === method && (!time || !t.time || t.time === "any" || t.time.split("+").includes(time))).flatMap((t) => t.slots);
+  const { time = null, day = null, national = false } = typeof view === "string" ? { time: view } : view || {};
+  const visitor = location === GREAT_MARSH_ID && method === "land" && day != null ? marshDailySpecies(day, areaId, national) : null;
+  return areaFor(location).tables
+    .filter((t) => t.map === area.map && t.method === method && (!time || !t.time || t.time === "any" || t.time.split("+").includes(time)))
+    .flatMap((t) => (visitor ? t.slots.map((s, i) => (MARSH_DAILY_SLOTS.includes(i) ? { ...s, species: visitor } : s)) : t.slots));
 }
 // Each species the area can show, with its share of the encounters, rarest last.
-export function safariFinds(areaId, mode, location = SAFARI_AREA_ID, time = null) {
-  const pool = safariPool(areaId, mode, location, time),
+export function safariFinds(areaId, mode, location = SAFARI_AREA_ID, view = null) {
+  const pool = safariPool(areaId, mode, location, view),
     total = pool.reduce((n, s) => n + s.weight, 0),
     by = new Map();
   for (const s of pool) by.set(s.species, (by.get(s.species) || 0) + s.weight);
@@ -175,14 +206,14 @@ export function safariFinds(areaId, mode, location = SAFARI_AREA_ID, time = null
     .sort((a, b) => b.share - a.share);
 }
 // Species that turn up clearly more often in this area than they do across the Safari Zone as a whole.
-export function safariBoosted(areaId, mode, location = SAFARI_AREA_ID, time = null) {
-  const areas = safariAreas(location).filter((a) => safariPool(a.id, mode, location, time).length);
-  const shares = areas.map((a) => new Map(safariFinds(a.id, mode, location, time).map((f) => [f.species, f.share])));
+export function safariBoosted(areaId, mode, location = SAFARI_AREA_ID, view = null) {
+  const areas = safariAreas(location).filter((a) => safariPool(a.id, mode, location, view).length);
+  const shares = areas.map((a) => new Map(safariFinds(a.id, mode, location, view).map((f) => [f.species, f.share])));
   const here = shares[areas.findIndex((a) => a.id === areaId)] || new Map();
   return new Set([...here].filter(([species, share]) => share >= 1.4 * (shares.reduce((n, m) => n + (m.get(species) || 0), 0) / shares.length)).map(([species]) => species));
 }
-const draw = (areaId, mode, randomInt, rustle = false, location = SAFARI_AREA_ID, time = null) => {
-  const pool = safariPool(areaId, mode, location, time).map((s) => ({ ...s })),
+const draw = (areaId, mode, randomInt, rustle = false, location = SAFARI_AREA_ID, view = null) => {
+  const pool = safariPool(areaId, mode, location, view).map((s) => ({ ...s })),
     total = pool.reduce((n, s) => n + s.weight, 0);
   if (!total) throw Error("Choose an available way to look in this area.");
   // Rustling grass favours the rare species: the ones with under 15% of the encounters count extra.
@@ -305,8 +336,8 @@ export function safariSearch(p, { area, mode }, { creature, randomInt, now = Dat
   const block = safariModeBlock(p, location, mode);
   if (block) throw Error(block);
   if (location === "johto-safari-zone" && run.area === "center") run.area = "grassland";
-  const time = location === "johto-safari-zone" ? timeOfDayFor(p, now) : null;
-  const found = draw(area, mode, randomInt, false, location, time); // also checks the area and mode
+  const view = safariView(p, location, now);
+  const found = draw(area, mode, randomInt, false, location, view); // also checks the area and mode // also checks the area and mode
   // Walking to another area costs extra steps (the very first walk of the run is free to place).
   const travel = run.report.searches > 0 && run.area !== area ? SAFARI_TRAVEL : 0;
   if (travel && run.searches < 1 + travel) throw Error("Not enough steps left to reach that area. Stay where you are for the last one.");
@@ -333,7 +364,7 @@ export function safariSearch(p, { area, mode }, { creature, randomInt, now = Dat
   }
   // A Pokémon. In the grass, sometimes it is the rustling kind that favours rare species.
   const rustle = mode === "grass" && randomInt(100) >= 100 - SAFARI_RUSTLE_PERCENT;
-  const pick = rustle ? draw(area, mode, randomInt, true, location, time) : found;
+  const pick = rustle ? draw(area, mode, randomInt, true, location, view) : found;
   const mon = banWildMoves(creature(pick.species, pick.level, safariShinyChance(p)));
   mon.area = location;
   mon.method = SAFARI_MODES[mode].method;
@@ -377,7 +408,7 @@ function resolve(p, how, caught = false) {
 // The Warden pays for what you caught: a little per Pokémon, more for a big haul or a rare one.
 function wardenReward(p, run) {
   const caught = run.report.catches,
-    rare = caught.some((c) => safariFindsAnywhere(c.species, run.location || SAFARI_AREA_ID) || c.shiny);
+    rare = caught.some((c) => safariFindsAnywhere(c.species, run.location || SAFARI_AREA_ID, safariView(p, run.location, run.startedAt)) || c.shiny);
   const reward = {};
   if (caught.length) reward.research = WARDEN_RESEARCH_PER_CATCH * caught.length;
   if (caught.length >= 2) reward.great = 3;
@@ -390,8 +421,8 @@ function wardenReward(p, run) {
   return { given, text: describeRewards(given) };
 }
 // A species counts as a rare catch if it is rare in any Safari area.
-const safariFindsAnywhere = (species, location) =>
-  safariAreas(location).some((a) => (location === SAFARI_AREA_ID ? ["grass", "fishing"] : Object.keys(SAFARI_MODES)).some((m) => safariFinds(a.id, m, location).some((f) => f.species === species && f.rarity === "rare")));
+const safariFindsAnywhere = (species, location, view = null) =>
+  safariAreas(location).some((a) => (location === SAFARI_AREA_ID ? ["grass", "fishing"] : Object.keys(SAFARI_MODES)).some((m) => safariFinds(a.id, m, location, view && view.day != null ? { day: view.day, national: view.national } : null).some((f) => f.species === species && f.rarity === "rare")));
 export function endSafari(p, reason = "left") {
   const run = p.safari;
   if (!run || run.ended) return run;

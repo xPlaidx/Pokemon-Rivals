@@ -466,3 +466,81 @@ test("each Safari fishing method requires its own region's unlocked rod without 
     }
   }
 });
+
+// ── The Great Marsh's daily visitors ──────────────────────────────────────────────────────────────────────────────
+import marshDailies from "../shared/data/great-marsh-daily.json" with { type: "json" };
+import { marshDailyRoll, marshDailySpecies, safariView, safariPool as marshPool } from "../shared/safari.js";
+import { speciesData } from "../shared/game-data.js";
+const MARSH = "sinnoh-great-marsh";
+const MARSH_DAY = 20000;
+const marshLand = (area, view) => marshPool(area, "grass", MARSH, view);
+test("the Great Marsh's daily lists are the 32-entry Platinum tables", () => {
+  for (const list of ["before", "after"]) {
+    assert.equal(marshDailies[list].length, 32);
+    for (const species of marshDailies[list]) assert.ok(speciesData(species), species);
+  }
+});
+test("each marsh area reads its own 5 bits of the day's roll, the same all day and different over days", () => {
+  const roll = marshDailyRoll(MARSH_DAY);
+  for (let i = 0; i < 6; i++) {
+    assert.equal(marshDailySpecies(MARSH_DAY, `area-${i + 1}`), marshDailies.before[(roll >>> (5 * i)) & 31]);
+    assert.equal(marshDailySpecies(MARSH_DAY, `area-${i + 1}`, true), marshDailies.after[(roll >>> (5 * i)) & 31]);
+  }
+  assert.equal(marshDailySpecies(MARSH_DAY, "area-7"), null);
+  const seen = new Set();
+  for (let d = 0; d < 60; d++) seen.add([1, 2, 3, 4, 5, 6].map((i) => marshDailySpecies(MARSH_DAY + d, `area-${i}`)).join());
+  assert.ok(seen.size > 30, "the visitors should rotate");
+});
+test("the daily visitor takes exactly land slots 6 and 7 (10%) and nothing else changes", () => {
+  for (const area of ["area-1", "area-3", "area-6"]) {
+    const base = marshLand(area, "day"), today = marshLand(area, { time: "day", day: MARSH_DAY });
+    const visitor = marshDailySpecies(MARSH_DAY, area);
+    assert.equal(base.length, 12);
+    assert.deepEqual(today.map((s) => s.weight), base.map((s) => s.weight));
+    assert.deepEqual(today.filter((s, i) => s.species !== base[i].species).map((s) => s.species).filter((x) => x !== visitor), []);
+    assert.equal(today.filter((s, i) => [6, 7].includes(i) && s.species === visitor).length, 2);
+    today.forEach((s, i) => { if (![6, 7].includes(i)) assert.deepEqual(s, base[i]); else assert.equal(s.minLevel, base[i].minLevel); });
+    assert.equal(base.reduce((n, s) => n + s.weight, 0), 100);
+  }
+});
+test("the Great Marsh follows the time of day and the National Dex list once the Sinnoh champion is beaten", () => {
+  const p = player({ simulated: true, tzOffset: 0 });
+  const at = (h) => Date.UTC(2026, 10, 30, h);
+  assert.deepEqual(safariView(p, MARSH, at(12)).time, "day");
+  const species = (view) => new Set(marshLand("area-1", view).map((s) => s.species));
+  assert.ok(species({ time: "day" }).has("Tropius") && !species({ time: "day" }).has("Noctowl"));
+  assert.ok(species({ time: "night" }).has("Noctowl") && !species({ time: "night" }).has("Tropius"));
+  assert.equal(safariView(p, MARSH, at(12)).national, false);
+  assert.equal(safariView({ ...p, regionChampions: ["sinnoh"] }, MARSH, at(12)).national, true);
+  assert.equal(safariView(p, "safari-zone", at(12)), null);
+  assert.deepEqual(safariView(p, "johto-safari-zone", at(12)), { time: "day" });
+  // A day where the two lists differ.
+  const d = [...Array(200).keys()].map((n) => MARSH_DAY + n).find((n) => marshDailySpecies(n, "area-1") !== marshDailySpecies(n, "area-1", true));
+  assert.ok(d);
+  assert.ok(marshLand("area-1", { day: d, national: true }).some((s) => s.species === marshDailySpecies(d, "area-1", true)));
+});
+test("water in the Great Marsh has no daily visitors", () => {
+  assert.deepEqual(marshPool("area-1", "surf", MARSH, { day: MARSH_DAY }), marshPool("area-1", "surf", MARSH));
+});
+test("a marsh run offers today's visitor with Safari rules, the caught marker and the day's shares", () => {
+  const now = Date.UTC(2026, 10, 30, 12);
+  const p = player({ simulated: true, tzOffset: 0 });
+  const day = safariView(p, MARSH, now).day;
+  const visitor = marshDailySpecies(day, "area-2");
+  startSafari(p, { location: MARSH, now });
+  const view = safariView(p, MARSH, now);
+  const finds = safariFinds("area-2", "grass", MARSH, view);
+  const share = finds.find((f) => f.species === visitor).share;
+  assert.ok(share >= 0.1 - 1e-9);
+  // Pick the visitor by rolling the weight position of its first daily slot (after the first six slots).
+  const pool = marshLand("area-2", view);
+  const before = pool.slice(0, 6).reduce((n, s) => n + s.weight, 0);
+  safariSearch(p, { area: "area-2", mode: "grass" }, { creature, randomInt: rolls(before, 0, 0), now });
+  assert.equal(p.safari.encounter.mon.species, visitor);
+  assert.equal(p.safari.encounter.mon.safari, true);
+  safariAct(p, "ball", deps(rolls(0, 0, 0, 0, 0)));
+  assert.equal(p.party.find((c) => c.species === visitor).ball, "safariball");
+  assert.ok(new Set(p.pokedex.caught).has(speciesData(visitor).id));
+  // Once owned it is what the screen marks with the caught ball.
+  assert.ok(safariFinds("area-2", "grass", MARSH, view).some((f) => f.species === visitor));
+});

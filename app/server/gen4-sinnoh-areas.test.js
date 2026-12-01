@@ -51,7 +51,9 @@ test("every Gen 4 species can be had: in the wild, by evolving, by breeding, fro
   const { catalog: all, speciesData: data } = await import("../shared/game-data.js");
   const places = (await import("../shared/data/sinnoh-areas.json", { with: { type: "json" } })).default.areas;
   const quests = (await import("../shared/data/sinnoh-legendaries.json", { with: { type: "json" } })).default.quests;
+  const marsh = (await import("../shared/data/great-marsh-daily.json", { with: { type: "json" } })).default; // the Great Marsh's daily visitors
   const got = new Set([
+    ...marsh.before, ...marsh.after,
     ...Object.values(all.pokemon).filter((s) => !GEN4_IDS.has(s.id)).map((s) => s.name),
     ...places.flatMap((a) => a.tables.flatMap((t) => t.slots.map((s) => s.species))),
     ...quests.map((q) => q.species), ...FOSSILS.map((f) => f.species), "Turtwig", "Chimchar", "Piplup",

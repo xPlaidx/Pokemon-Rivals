@@ -173,16 +173,16 @@ def tables_for(folder):
 
 
 # ---- species Platinum hands out some other way ----------------------------------------------------------------------
-# Rivals adaptations: Platinum gets these from honey trees, the Great Marsh's dailies, a Friday visitor, an event, a
+# Rivals adaptations: Platinum gets these from honey trees, a Friday visitor, an event, a
 # gift or a trade with Diamond and Pearl. Here each is a land encounter where Platinum (or D/P) puts it, with its weight
-# in percent; a third value limits it to one time of day.
+# in percent; a third value limits it to one time of day. (The Great Marsh's dailies are not here: shared/safari.js
+# swaps them in each day from shared/data/great-marsh-daily.json.)
 SPECIALS = {
     "sinnoh-route-205": [("Combee", 8), ("Cherubi", 6), ("Burmy", 6)],  # honey trees
     "sinnoh-eterna-forest": [("Burmy", 8), ("Combee", 4), ("Cherubi", 4), ("Munchlax", 1)],  # honey trees
     "sinnoh-valley-windworks": [("Drifloon", 8), ("Combee", 5)],  # Drifloon: Fridays in Platinum
     "sinnoh-route-209": [("Spiritomb", 1)],  # the Hallowed Tower
     "sinnoh-iron-island": [("Riolu", 2)],  # Riley's egg
-    "sinnoh-great-marsh": [("Skorupi", 12), ("Carnivine", 6)],  # the daily lookout
     "sinnoh-old-chateau": [("Rotom", 3, "night")],  # the television
     "sinnoh-route-214": [("Stunky", 8)],  # Diamond
     "sinnoh-route-222": [("Glameow", 8)],  # Pearl
