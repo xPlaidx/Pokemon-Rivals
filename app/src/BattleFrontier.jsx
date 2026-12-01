@@ -5,8 +5,8 @@ import { BackButton } from "./ui";
 import { ItemIcon } from "./item-art";
 import { ITEMS } from "../shared/items.js";
 import FrontierResultCard from "./FrontierResultCard";
-import IdlePokemonPicker from "./IdlePokemonPicker";
-import { BuildChooser, BuildTeamChooser } from "./Builds";
+import { SourceTabs, CompetitivePicker } from "./Builds";
+import TeamPicker from "./TeamPicker";
 import { FactoryFacility, HallFacility } from "./FactoryHall";
 import { speciesLabel } from "../shared/game-data.js";
 import {
@@ -178,8 +178,11 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
 function TowerSetup({ player: p, busy, onClose, onConfirm }) {
   const [picked, setPicked] = useState([]);
   const [builds, setBuilds] = useState({}); // { pokemonId: buildId }: only worn in the Tower, never saved on the Pokémon
-  const [source, setSource] = useState("party");
-  const toggle = (id) => setPicked((now) => (now.includes(id) ? now.filter((x) => x !== id) : now.length >= TOWER_TEAM_SIZE ? now : [...now, id]));
+  const [tab, setTab] = useState("collection");
+  const toggle = (id) => {
+    setBuilds((now) => { const { [id]: _, ...rest } = now; return rest; });
+    setPicked((now) => (now.includes(id) ? now.filter((x) => x !== id) : now.length >= TOWER_TEAM_SIZE ? now : [...now, id]));
+  };
   const worn = Object.fromEntries(Object.entries(builds).filter(([id, b]) => b && picked.includes(id)));
   const problem = picked.length === TOWER_TEAM_SIZE ? towerEntryProblem(p, picked, Date.now(), worn) : `Choose ${TOWER_TEAM_SIZE} Pokémon (${picked.length} chosen).`;
   return createPortal(
@@ -187,15 +190,9 @@ function TowerSetup({ player: p, busy, onClose, onConfirm }) {
       <div className="panel catch-summary battle-setup tower-setup" role="dialog" aria-modal="true" aria-label="Enter the Battle Tower" onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">BATTLE TOWER</span>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
         <h2>Pick your team</h2>
         <p className="muted small">Three Pokémon, all at Lv. 50, no two of the same species or holding the same item. No Bag items; your team is fully restored between battles.</p>
-        <div className="ix-tabs" role="tablist">
-          {[["party", "Party"], ["collection", "Collection"]].map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={source === id} className={source === id ? "on" : ""} onClick={() => setSource(id)}>{label}</button>
-          ))}
-        </div>
         <div className="ix-strip tower-strip" aria-label="Your Tower team">
           {Array.from({ length: TOWER_TEAM_SIZE }, (_, i) => {
             const c = p.party.find((x) => x.id === picked[i]);
@@ -208,10 +205,13 @@ function TowerSetup({ player: p, busy, onClose, onConfirm }) {
             );
           })}
         </div>
-        <BuildTeamChooser player={p} max={TOWER_TEAM_SIZE} onPick={(ids, b) => { setPicked(ids); setBuilds(b); }} />
-        {picked.map((id) => { const c = p.party.find((x) => x.id === id); return c ? <BuildChooser key={id} player={p} pokemonId={id} value={builds[id]} onChange={(b) => setBuilds((now) => ({ ...now, [id]: b }))} /> : null; })}
+        <SourceTabs value={tab} onChange={setTab} />
         <div className="tower-setup-scroll">
-          <IdlePokemonPicker player={p} source={source} selected={picked} busy={busy} max={TOWER_TEAM_SIZE} onToggle={toggle} />
+          {tab === "collection" ? (
+            <TeamPicker player={p} selected={picked} max={TOWER_TEAM_SIZE} busy={busy} onToggle={toggle} />
+          ) : (
+            <CompetitivePicker player={p} max={TOWER_TEAM_SIZE} picked={picked} builds={builds} busy={busy} onChange={(ids, b) => { setPicked(ids); setBuilds(b); }} />
+          )}
         </div>
         <div className="tower-setup-footer">
           {problem && <p className="small frontier-problem" role="status">{problem}</p>}

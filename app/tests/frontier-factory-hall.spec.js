@@ -56,7 +56,7 @@ test('Battle Hall: pick one Pokémon, then a type', async ({ page }) => {
   await page.getByRole('button', { name: /Battle Hall/ }).click();
   const setupDialog = page.getByRole('dialog', { name: 'Enter the Battle Hall' });
   await expect(setupDialog).toBeVisible();
-  await setupDialog.getByRole('list', { name: 'Party Pokémon' }).getByRole('button').nth(1).click();
+  await setupDialog.locator('.party-slots > button').nth(1).click();
   await setupDialog.getByRole('button', { name: /^Start/ }).click();
   const choose = page.getByRole('dialog', { name: 'Choose a type' });
   await expect(choose).toBeVisible();

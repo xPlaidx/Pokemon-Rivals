@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Sprite, TrainerPic } from "./art";
 import FrontierResultCard from "./FrontierResultCard";
-import IdlePokemonPicker from "./IdlePokemonPicker";
-import { BuildChooser, BuildTeamChooser } from "./Builds";
+import { SourceTabs, CompetitivePicker } from "./Builds";
+import TeamPicker from "./TeamPicker";
 import { speciesLabel } from "../shared/game-data.js";
 import {
   FACILITY_NAMES, FRONTIER_TICKETS, FACTORY_TEAM_SIZE, FACTORY_BATTLES_PER_ROUND, HALL_BATTLES_PER_ROUND, HALL_TYPES, HALL_MAX_RANK,
@@ -243,28 +243,26 @@ export function FactorySwap({ run, busy, onNext }) {
 // Pick your Battle Hall Pokémon: one, at its own level.
 function HallSetup({ player: p, busy, onClose, onConfirm }) {
   const [picked, setPicked] = useState([]);
-  const [source, setSource] = useState("party");
-  const [build, setBuild] = useState(null); // worn in the Hall only, never saved on the Pokémon
-  const toggle = (id) => { setBuild(null); setPicked((now) => (now.includes(id) ? [] : [id])); };
+  const [tab, setTab] = useState("collection");
+  const [builds, setBuilds] = useState({}); // worn in the Hall only, never saved on the Pokémon
+  const build = picked[0] ? builds[picked[0]] || null : null;
+  const toggle = (id) => { setBuilds({}); setPicked((now) => (now.includes(id) ? [] : [id])); };
   const problem = picked.length === 1 ? facilityEntryProblem(p, "hall", picked) : "Choose 1 Pokémon.";
   return createPortal(
     <div className="catch-summary-backdrop" onClick={onClose}>
       <div className="panel catch-summary battle-setup tower-setup" role="dialog" aria-modal="true" aria-label="Enter the Battle Hall" onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">BATTLE HALL</span>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
         <h2>Pick your Pokémon</h2>
         <p className="muted small">One Pokémon, at its own level. Before each battle you pick a type to face. Win to raise that type’s rank, and its challengers get stronger. No Bag items.</p>
-        <div className="ix-tabs" role="tablist">
-          {[["party", "Party"], ["collection", "Collection"]].map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={source === id} className={source === id ? "on" : ""} onClick={() => setSource(id)}>{label}</button>
-          ))}
-        </div>
-        <BuildTeamChooser player={p} max={1} onPick={(ids, b) => { setPicked(ids); setBuild(ids[0] ? b[ids[0]] || null : null); }} />
-        {picked[0] && <BuildChooser player={p} pokemonId={picked[0]} value={build} onChange={setBuild} />}
+        <SourceTabs value={tab} onChange={setTab} />
         <div className="tower-setup-scroll">
-          <IdlePokemonPicker player={p} source={source} selected={picked} busy={busy} max={1} onToggle={toggle} />
+          {tab === "collection" ? (
+            <TeamPicker player={p} selected={picked} max={1} busy={busy} onToggle={toggle} />
+          ) : (
+            <CompetitivePicker player={p} max={1} picked={picked} builds={builds} busy={busy} onChange={(ids, b) => { setPicked(ids); setBuilds(b); }} />
+          )}
         </div>
         <div className="tower-setup-footer">
           {problem && <p className="small frontier-problem" role="status">{problem}</p>}
