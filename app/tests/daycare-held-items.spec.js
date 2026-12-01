@@ -97,7 +97,7 @@ test('the Day Care picker bar sits above the box tiles and changes the item in o
   await expect(page.locator('.daycare-slot[data-filled="true"]').first()).toContainText('Destiny Knot');
 });
 
-test('the held item sheet has a search box and can only be closed with its buttons', async ({ page }) => {
+test('the held item sheet has a search box and closes by tap outside or Close but not by swiping', async ({ page }) => {
   page.setDefaultTimeout(10000);
   await enter(page, p => {
     p.party.push({ id: 'dad', species: 'Pidgeotto', gender: 'M', level: 20, xp: 0, heldItem: 'everstone' }, { id: 'mom', species: 'Pidgey', gender: 'F', level: 20, xp: 0 });
@@ -133,17 +133,21 @@ test('the held item sheet has a search box and can only be closed with its butto
     expect(box.x + box.width).toBeLessThanOrEqual(width);
     expect(box.y + box.height).toBeLessThanOrEqual(700);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    // A tap outside the sheet and a swipe down do not close it.
-    await page.mouse.click(2, 2);
-    await expect(sheet).toBeVisible();
+    // A swipe down does not close it.
     await sheet.evaluate(el => {
       const fire = (type, y) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [new Touch({ identifier: 1, target: el, clientX: 100, clientY: y })] }));
       fire('touchstart', 100); fire('touchmove', 260); fire('touchend', 260);
     });
     await page.waitForTimeout(400);
     await expect(sheet).toBeVisible();
-    // Close button closes it.
+    // The bottom Close, the top X and a tap outside all close it.
     await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(sheet).toHaveCount(0);
+    await slot.getByRole('button', { name: /Change held item/ }).click();
+    await sheet.getByRole('button', { name: 'Close top' }).click();
+    await expect(sheet).toHaveCount(0);
+    await slot.getByRole('button', { name: /Change held item/ }).click();
+    await page.mouse.click(2, 2);
     await expect(sheet).toHaveCount(0);
   }
   // Searching, then choosing still gives the item in one tap.

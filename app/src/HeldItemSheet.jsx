@@ -58,10 +58,13 @@ export default function HeldItemSheet({ player: p, mon, busy, onEquip, onClose }
       root.style.removeProperty("--held-vtop");
     };
   }, [onClose]);
-  // Closed only with Take back / Close (or by choosing an item): no swipe down and no tap outside, so it is never lost by accident.
+  // Closes with the X, Close, a tap outside, Take back or choosing an item. There is no swipe down.
   return createPortal(
-    <div className="modal-backdrop incubator-sheet-backdrop held-item-backdrop">
+    <div className="modal-backdrop incubator-sheet-backdrop held-item-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="panel modal incubator-sheet held-item-sheet" role="dialog" aria-modal="true" aria-label={`Held item for ${name}`}>
+        <button type="button" className="icon-button egg-sheet-x" onClick={onClose} aria-label="Close top">
+          <Icon name="close" />
+        </button>
         <h3>{name}’s held item</h3>
         <div className="held-item-current">
           <HeldItemLine item={mon.heldItem} />

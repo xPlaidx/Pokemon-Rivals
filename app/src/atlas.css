@@ -14459,3 +14459,6 @@ html body .trade-collection-picker .idle-storage-picker .box-slot > small { widt
 .held-item-sheet .held-item-search { min-height: 44px; flex: none; }
 .held-item-sheet .held-item-search input[type="search"] { font-size: 16px; min-height: 44px; box-sizing: border-box; }
 .held-item-sheet .held-item-empty { margin: 0; text-align: center; min-height: 44px; display: grid; place-items: center; }
+.held-item-sheet .egg-pick-list { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
+.held-item-sheet .egg-pick-list::-webkit-scrollbar { width: 4px; }
+.held-item-sheet .egg-pick-list::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
