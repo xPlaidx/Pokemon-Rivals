@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ColorSelect } from "./ui";
+import { Row } from "./settings-ui";
 export function useLiquidGlass() {
   const [enabled, setEnabled] = useState(() => {
     try {
@@ -41,22 +42,15 @@ export function useAppearance() {
 }
 export function Appearance({ mode, onChange }) {
   return (
-    <section className="appearance panel">
-      <h2>Appearance</h2>
-      <p>Choose a look, or follow your device.</p>
+    <Row label="Mode" hint="Or follow your device" stack>
       <div className="segmented" role="group" aria-label="Appearance">
         {["system", "light", "dark"].map((value) => (
-          <button
-            key={value}
-            aria-pressed={mode === value}
-            className={mode === value ? "active" : ""}
-            onClick={() => onChange(value)}
-          >
+          <button key={value} aria-pressed={mode === value} className={mode === value ? "active" : ""} onClick={() => onChange(value)}>
             {value[0].toUpperCase() + value.slice(1)}
           </button>
         ))}
       </div>
-    </section>
+    </Row>
   );
 }
 export function SheetHandle({ onClose }) {
@@ -182,9 +176,7 @@ export function usePalette() {
 }
 export function PaletteOptions({ value, onChange }) {
   return (
-    <section className="panel palette-options settings-card color-card">
-      <div className="card-title-row">
-        <h2>Color theme</h2>
+    <Row label="Color theme">
       <ColorSelect
         hideLabel
         label="Color theme"
@@ -196,8 +188,7 @@ export function PaletteOptions({ value, onChange }) {
           <span key={p} className={`swatch swatch-${p}`} />,
         ])}
       />
-      </div>
-    </section>
+    </Row>
   );
 }
 
@@ -230,9 +221,7 @@ export function useTint() {
 }
 export function TintOptions({ value, onChange }) {
   return (
-    <section className="panel tint-options settings-card color-card">
-      <div className="card-title-row">
-        <h2>Symbol tint</h2>
+    <Row label="Symbol tint">
       <ColorSelect
         hideLabel
         label="Symbol tint"
@@ -244,8 +233,7 @@ export function TintOptions({ value, onChange }) {
           <span key={t} className={`tint-swatch tint-${t}`} />,
         ])}
       />
-      </div>
-    </section>
+    </Row>
   );
 }
 
@@ -380,9 +368,7 @@ export function useColors() {
 }
 export function ColorOptions({ colors, onChange }) {
   return (
-    <section className="panel color-options settings-card color-card">
-      <div className="card-title-row">
-        <h2>Background color</h2>
+    <Row label="Background color">
         <ColorSelect
           hideLabel
           label="Background color"
@@ -393,7 +379,6 @@ export function ColorOptions({ colors, onChange }) {
             ...COLOR_BACKGROUNDS.map(([id, name, hex]) => [id, name, <span key={id} className="swatch" style={{ background: hex }} />]),
           ]}
         />
-      </div>
-    </section>
+    </Row>
   );
 }

@@ -1,4 +1,4 @@
-// Settings → Appearance, "Mechanics": a reference for what Gen 4 changed, there whenever a player wants to look.
+// Settings → Tips & guides, "Mechanics": a reference for what Gen 4 changed, there whenever a player wants to look.
 import React from "react";
 import { catalog, speciesData, speciesLabel } from "../shared/game-data.js";
 import changes from "../shared/data/gen4-changes.json";

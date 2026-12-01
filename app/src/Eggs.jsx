@@ -555,7 +555,7 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
           >
             Got it
           </button>
-          <p className="muted egg-rules-where">You can read this again in Settings, under Battle Settings.</p>
+          <p className="muted egg-rules-where">Read it again in Settings → Tips & guides.</p>
         </div>
       )}
       <h2>

@@ -35,7 +35,7 @@ export default function WalkToHatch({ player: p }) {
       <div>
         <strong>Walk to hatch</strong>
         <p className="muted small">
-          Walk to make your eggs hatch faster. Every {STEPS_PER_HOUR.toLocaleString()} steps saves an hour, up to {DAILY_STEP_CAP.toLocaleString()} a day. Steps come from Apple Health.
+          {STEPS_PER_HOUR.toLocaleString()} steps save an hour of hatching, up to {DAILY_STEP_CAP.toLocaleString()} a day. Uses Apple Health.
         </p>
         {on && (
           <p className="small" role="status">
