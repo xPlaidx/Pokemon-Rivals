@@ -14450,4 +14450,12 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 html body .trade-collection-picker .idle-storage-picker .box-slot { justify-content: center; align-items: center; gap: 1px; padding: 4px 2px; }
 html body .trade-collection-picker .idle-storage-picker .box-slot > .sprite { width: 48px; height: 48px; margin: 0 auto; }
 html body .trade-collection-picker .idle-storage-picker .box-slot > small { width: 100%; text-align: center; }
-.held-item-sheet .held-item-search { width: 100%; min-height: 44px; margin: 8px 0; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--well); color: var(--text); font: inherit; font-size: 16px; }
+
+/* Held item sheet: fills the visible screen (above the keyboard); only the item list scrolls, search and Close stay put. */
+.modal-backdrop.held-item-backdrop { position: fixed; left: 0; right: 0; top: var(--held-vtop, 0px); bottom: auto; height: var(--held-vh, 100dvh); display: flex; align-items: center; justify-content: center; padding: max(12px, var(--safe-top, 0px)) 12px 12px; box-sizing: border-box; overscroll-behavior: contain; }
+.held-item-sheet { display: flex; flex-direction: column; gap: 10px; max-height: 100%; box-sizing: border-box; overflow: hidden; }
+.held-item-sheet > * { flex: none; }
+.held-item-sheet .egg-pick-list { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.held-item-sheet .held-item-search { min-height: 44px; flex: none; }
+.held-item-sheet .held-item-search input[type="search"] { font-size: 16px; min-height: 44px; box-sizing: border-box; }
+.held-item-sheet .held-item-empty { margin: 0; text-align: center; min-height: 44px; display: grid; place-items: center; }

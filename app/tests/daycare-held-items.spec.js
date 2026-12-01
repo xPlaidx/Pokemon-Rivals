@@ -11,7 +11,8 @@ async function enter(page, change) {
   await page.addInitScript(d => {
     localStorage.setItem('rivals.mode', 'guest');
     if (!localStorage.getItem('rivals.guest.v1')) localStorage.setItem('rivals.guest.v1', JSON.stringify(d));
-    localStorage.setItem('rivals.whats-changed.v1', '2.0.3');
+    // Only on the first load: after a reload the app has already recorded the version it showed.
+    if (!localStorage.getItem('rivals.whats-changed.v1')) localStorage.setItem('rivals.whats-changed.v1', '2.0.3');
     localStorage.setItem('rivals.tipsSeen.v1', JSON.stringify(['eggs', 'daycare', 'pokemon', 'trainers', 'gym', 'idle', 'research', 'quests', 'journal']));
   }, data);
   await page.goto('/');
@@ -96,30 +97,59 @@ test('the Day Care picker bar sits above the box tiles and changes the item in o
   await expect(page.locator('.daycare-slot[data-filled="true"]').first()).toContainText('Destiny Knot');
 });
 
-test('the held item sheet has a search box and is not dismissed by swiping', async ({ page }) => {
+test('the held item sheet has a search box and can only be closed with its buttons', async ({ page }) => {
   page.setDefaultTimeout(10000);
   await enter(page, p => {
-    p.party.push({ id: 'dad', species: 'Pidgeotto', gender: 'M', level: 20, xp: 0 }, { id: 'mom', species: 'Pidgey', gender: 'F', level: 20, xp: 0 });
+    p.party.push({ id: 'dad', species: 'Pidgeotto', gender: 'M', level: 20, xp: 0, heldItem: 'everstone' }, { id: 'mom', species: 'Pidgey', gender: 'F', level: 20, xp: 0 });
     p.daycare = { pairs: [{ a: 'dad', b: 'mom', last: Date.now(), eggs: [] }] };
-    p.items = { ...p.items, destinyknot: 1, everstone: 2, charcoal: 3 };
+    p.items = { ...p.items, destinyknot: 1, everstone: 0, luckyegg: 1, focusband: 1 };
   });
   await openDayCare(page);
-  await page.locator('.daycare-slot[data-filled="true"]').nth(1).getByRole('button', { name: /Change held item/ }).click();
+  const slot = page.locator('.daycare-slot[data-filled="true"]').nth(1);
   const sheet = page.getByRole('dialog', { name: /held item/i });
-  const search = sheet.getByRole('searchbox', { name: 'Search held items' });
-  await search.fill('ever');
-  await expect(sheet.locator('.egg-pick')).toHaveCount(1);
-  await expect(sheet).toContainText('Everstone');
-  await search.fill('zzz');
-  await expect(sheet).toContainText('No items match your search.');
-  await search.fill('');
-  await expect(sheet.locator('.egg-pick')).not.toHaveCount(0);
-  // A downward drag no longer dismisses or moves the sheet.
-  const box = await sheet.boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + 20);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2, box.y + 400, { steps: 8 });
-  await page.mouse.up();
-  await expect(sheet).toBeVisible();
-  expect(await sheet.evaluate(el => el.style.transform)).toBe('');
+  for (const width of [320, 393, 430]) {
+    await page.setViewportSize({ width, height: 700 });
+    await slot.getByRole('button', { name: /Change held item/ }).click();
+    await expect(sheet).toBeVisible();
+    const search = sheet.getByRole('searchbox', { name: 'Search items' });
+    // 16px text so iOS never zooms in, and a full-size tap target.
+    expect(await search.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+    expect(await search.evaluate(el => parseFloat(getComputedStyle(el).height))).toBeGreaterThanOrEqual(44);
+    const heightBefore = (await sheet.boundingBox()).height;
+    await search.fill('knot');
+    await expect(sheet.getByRole('button', { name: /Destiny Knot/ })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: /Lucky Egg/ })).toHaveCount(0);
+    // Clear button empties the search and brings every item back.
+    await sheet.getByRole('button', { name: 'Clear search' }).click();
+    await expect(search).toHaveValue('');
+    await expect(sheet.getByRole('button', { name: /Lucky Egg/ })).toBeVisible();
+    await search.fill('zzzz');
+    await expect(sheet.getByText('No items match your search.')).toBeVisible();
+    await search.fill('');
+    expect(Math.abs((await sheet.boundingBox()).height - heightBefore)).toBeLessThan(40);
+    // Sheet and its Close button stay inside the screen.
+    const box = await sheet.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y + box.height).toBeLessThanOrEqual(700);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    // A tap outside the sheet and a swipe down do not close it.
+    await page.mouse.click(2, 2);
+    await expect(sheet).toBeVisible();
+    await sheet.evaluate(el => {
+      const fire = (type, y) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [new Touch({ identifier: 1, target: el, clientX: 100, clientY: y })] }));
+      fire('touchstart', 100); fire('touchmove', 260); fire('touchend', 260);
+    });
+    await page.waitForTimeout(400);
+    await expect(sheet).toBeVisible();
+    // Close button closes it.
+    await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(sheet).toHaveCount(0);
+  }
+  // Searching, then choosing still gives the item in one tap.
+  await slot.getByRole('button', { name: /Change held item/ }).click();
+  await sheet.getByRole('searchbox', { name: 'Search items' }).fill('lucky');
+  await sheet.getByRole('button', { name: /Lucky Egg/ }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(slot).toContainText('Lucky Egg');
 });
