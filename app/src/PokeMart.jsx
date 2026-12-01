@@ -13,6 +13,7 @@ import { createPortal } from "react-dom";
 import { martView, ownedCount, sellable, martName, martPurchaseRoom } from "../shared/mart.js";
 import { sellPrice } from "../shared/mart-data.js";
 import { ITEMS } from "../shared/items.js";
+import { itemAvailable } from "../shared/region-content.js";
 import { formatMoney } from "../shared/money.js";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { Icon } from "./art";
@@ -176,6 +177,15 @@ export default function PokeMart({
       (prefs.category === "new" ? isNewItem(item.id) : martCategoryMatches(item.id, prefs.category)) && matches(item)),
     prefs.sort, p.itemUsage, prefs.category === "all",
   );
+  // HMs are earned, never sold, but the TM filter lists the ones you own so every machine is in one place.
+  const hmRows = prefs.category === "tm" && !selling
+    ? sortMartRows(
+        Object.entries(ITEMS)
+          .filter(([id, i]) => i.kind === "hm" && (p.items?.[id] || 0) > 0 && itemAvailable(p, id))
+          .map(([id, i]) => ({ id, name: i.name, text: i.text, price: 0, owned: p.items[id], hm: true }))
+          .filter(matches),
+        prefs.sort, p.itemUsage)
+    : [];
   const sellRows = sortMartRows(
     tab === "sell"
       ? [
@@ -275,11 +285,21 @@ export default function PokeMart({
           ref={itemsRef}
           aria-label={MART_CATEGORIES.find(([id]) => id === prefs.category)?.[1]}
         >
-          {!buyRows.length && (
+          {!buyRows.length && !hmRows.length && (
             <li className="muted mart-empty">
               {query.trim() ? "No matching items. Try another search or category." : prefs.category !== "all" ? "No available items in this category. Choose another category." : "No items unlocked yet."}
             </li>
           )}
+          {hmRows.map((it) => (
+            <li key={it.id} className="panel inventory-item mart-card" data-item-id={it.id}>
+              <ItemIcon id={it.id} size={40} />
+              <div className="mart-row-text">
+                <strong>{it.name}</strong>
+                <small className="mart-owned">Owned: {it.owned}</small>
+                <small>Earned with Gym badges, not sold. Never used up.</small>
+              </div>
+            </li>
+          ))}
           {buyRows.map((it) => {
             const { max, reason } = buyable(it);
             const poor = !unlimited && money < it.price;
