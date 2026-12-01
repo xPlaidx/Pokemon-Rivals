@@ -1,3 +1,20 @@
+## Version 1.6.8 (318) · Beta · November 30, 2026
+
+- Rydell’s bikes for idle expeditions: Oak’s Rydell’s Cycle Works project gives a Mach Bike (3 hours), and after 15 rides Rydell’s Acro Tuning project upgrades it to an Acro Bike (2 hours). Rides burn Torkoal Coal found on expeditions.
+- Team Galactic’s story battles are on in Sinnoh: grunts, Mars, Jupiter, Saturn and Cyrus, with more at Stark Mountain after the Champion.
+- The Sevii Islands open in Kanto after you beat the Champion, with 91 FireRed trainers.
+- Great Marsh now has daily visiting Pokémon, and its encounters follow the time of day.
+- New Oak project, VS Seeker research: the first trainer or Gym rematch each day needs no ticket.
+- New Fiwapa Berry: a held or Bag berry that restores a quarter of max HP at half HP or less. Oak’s orchard stocks it.
+- Three-way battles now play the full move animations, aimed at the Pokémon they target; moves that hit both opponents play on each.
+- Three-way stage redesign: the two opponents stand side by side on their own platforms with HP cards and Poké Ball markers above them, and target buttons show a small picture and the trainer’s name.
+- Fixed a crash in three-way battles when the Gen 3 or Gen 4 visual style was selected.
+- The Battle Tower, Battle Factory and Battle Hall result card is easier to read: large BP reward, round progress, Streak and Best tiles, and a bigger Next battle button on the Tower.
+- Safari Zone screens are tighter, with one-row area and method pickers and the time of day as a small chip.
+- A Poké Ball now marks Safari encounters you have already caught.
+- Journal legendary cards are trimmed to what you need, and a one-time popup explains how legendary shiny chains work.
+- Accounts need the matching server update for the new battles, Great Marsh visitors, VS Seeker, Fiwapa Berry and bikes.
+
 ## Version 1.6.7 (317) · Beta · November 30, 2026
 
 - Three-way battles: three trainers with three Pokémon each at Lv. 50 choose in secret, and the last trainer standing wins.
