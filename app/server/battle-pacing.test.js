@@ -46,3 +46,8 @@ test("Triples, doubles and 1v1 all take their pauses from the same pacing", asyn
   assert.match(readFileSync(new URL("../src/Arena.jsx", import.meta.url), "utf8"), /textHoldMs\(text/);
   assert.match(readFileSync(new URL("../src/BattleStage.jsx", import.meta.url), "utf8"), /typeStep\(prefs\.textSpeed, prefs\.battleSpeed\)/);
 });
+
+test("text speed steps are strictly ordered from slowest to instant", () => {
+  const order = ["slowest", "slow", "relaxed", "normal", "quick", "fast", "instant"];
+  for (let i = 1; i < order.length; i++) assert.ok(TYPE_MS[order[i - 1]] > TYPE_MS[order[i]], order[i]);
+});

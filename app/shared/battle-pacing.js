@@ -1,9 +1,9 @@
 // How long battle text takes to type and how long it stays up, shared by the 1v1 arena, double battles and Triples (three-way
 // battles). Pure functions of the player's settings so the numbers can be tested. Battle speed (0.5x to 3x) scales everything:
 // typing, the time to read a line and the pauses between animations, so slowing it down really slows the whole battle.
-export const TEXT_SPEEDS = ["slow", "normal", "fast", "instant"];
+export const TEXT_SPEEDS = ["slowest", "slow", "relaxed", "normal", "quick", "fast", "instant"];
 // Milliseconds per character at 1x battle speed.
-export const TYPE_MS = { slow: 60, normal: 28, fast: 8, instant: 0 };
+export const TYPE_MS = { slowest: 90, slow: 60, relaxed: 42, normal: 28, quick: 18, fast: 8, instant: 0 };
 // A line stays up for this long after it is typed so it can be read: a base plus a little per character.
 export const READ_BASE_MS = 650;
 export const READ_PER_CHAR_MS = 22;
