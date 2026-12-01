@@ -1,3 +1,21 @@
+## Version 2.0.5 (327) · Beta · December 1, 2026
+
+Compared with 2.0.4, Quads, competitive Builds, friend Doubles with 4 Pokémon and a popup cleanup.
+
+- Friend battles: new Quads, a 2v2 multi battle. Pick a partner and fight two foes, each trainer sending one Pokémon at a time, on the Double battle stage. Play offline in the Simulator or challenge friends.
+- Friend Doubles now need 4 Pokémon (2 on the field, 2 in reserve). Singles and Triples still take 3.
+- The friend battle team picker now looks like the Collection, with filters, your party across the top and boxes below.
+- New Builds: save a held item and up to 4 moves for a Pokémon, plus saved teams of builds, and use them in the Battle Tower, Battle Hall and friend battles. Nothing changes on the Pokémon itself, and no berries or items are used up. Find them on the Battles tab.
+- Move Learner: owned TMs and HMs appear in the Moves popup, a dropdown replaces the long list, and a Reorder button sets your battle menu order.
+- The Poké Mart’s TM filter now lists the HMs you own.
+- Goals is split into collapsible sections with a Completed list. Oak’s ticket supplies now show only on Research.
+- Mach Tuning shows its Acro Bike ride requirement as a counter, such as 7/15.
+- Hunt pauses while an egg hatches and resumes when you close the hatch popup.
+- Pokémon pulled in by Roar, Whirlwind, Dragon Tail and Circle Throw now show on the battle screen.
+- Evolution requirements show a Poké Ball on species you have registered in the Pokédex.
+- Every popup now has a capped height, a thin scrollbar and pinned Close bars, and no longer closes with a swipe. The Day Care held item sheet gains a search box.
+- Accounts need the matching server update for Quads, Builds and Doubles with 4 Pokémon, plus the Move Learner and Goals changes.
+
 ## Version 2.0.4 (326) · Beta · December 1, 2026
 
 Compared with 2.0.3, friend battle setup, trade and Day Care fixes.
