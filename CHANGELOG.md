@@ -1,3 +1,14 @@
+## Version 2.0.6 (328) · Beta · December 1, 2026
+
+Compared with 2.0.5, Competitive Teams redesign, a Collection or Competitive team source for battles and a popup fix.
+
+- Battles now has a Competitive Teams card in the Battle Frontier style. Open it to reach your saved Teams and Builds.
+- Team and Build cards are richer: each shows sprites, types, held items and moves at a glance, with Edit, one-tap Duplicate and two-tap Delete.
+- The Build editor has no dropdowns: tap the item tile for a searchable item sheet, and tap each of the four move slots to pick a move, with reorder and remove.
+- The Team editor shows four slots with a Collection-style Pokémon picker, a Build chip on each slot, and reorder and remove.
+- The Battle Tower, Battle Hall and friend battles now pick from Collection or Competitive. When a battle brings fewer Pokémon than your saved team, it tells you which ones will be used.
+- Popups no longer show a second Close button. Each long popup keeps its own Close, Done or Continue control pinned in view, and a tap outside still closes it.
+
 ## Version 2.0.5 (327) · Beta · December 1, 2026
 
 Compared with 2.0.4, Quads, competitive Builds, friend Doubles with 4 Pokémon and a popup cleanup.

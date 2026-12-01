@@ -63,7 +63,9 @@ test('Frontier overview, BP shop and Tower facility navigation', async ({ page }
   }
   await tower.click();
   await expect(page.getByRole('dialog', { name: 'Enter the Battle Tower' })).toBeVisible();
-  await page.getByRole('dialog', { name: 'Enter the Battle Tower' }).getByRole('button', { name: 'Close' }).click();
+  // The popup standard (POPUPS-AUDIT.md) gives this picker no Close button of its own; a tap outside closes it.
+  await page.locator('.catch-summary-backdrop').click({ position: { x: 4, y: 4 } });
+  await expect(page.getByRole('dialog', { name: 'Enter the Battle Tower' })).toHaveCount(0);
   await expect(tower).toBeVisible();
   await page.getByRole('button', { name: 'Back to Battles' }).click();
   await expect(page.getByRole('heading', { name: 'Battles', exact: true })).toBeVisible();

@@ -16,6 +16,7 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Recently shipped
 
+- **Competitive Teams and popups** (2.0.6, Beta): redesigned Competitive Teams and Builds with richer cards and tap-to-build editors, Collection or Competitive team source in the Battle Tower, Battle Hall and friend battles, and one Close control per popup.
 - **Quads, Builds and Move Learner** (2.0.5, Beta): 2v2 Quads friend battles, friend Doubles with 4 Pokémon, saved Builds and teams for the Frontier and friend battles, TMs and HMs in the Move Learner with Reorder, collapsible Goals sections and a standard popup size, scrollbar and Close bar.
 - **Friend battle setup** (2.0.4, Beta): Party or Collection teams of exactly 3, battle messages with unread badges and team ball icons, plus Day Care held items and centred trade tiles.
 - **Friend alerts and expedition polish** (2.0.3): friend notices buzz and more of them send phone alerts, the idle bike row is simpler, idle Collection gets a Best Fit sort and the Destiny Knot comes only from Oak’s Red string research.
