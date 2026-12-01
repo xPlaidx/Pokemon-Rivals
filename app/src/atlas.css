@@ -13586,10 +13586,11 @@ html body .idle-storage-picker .box-slot:not(.empty) .idle-picker-box-fit { posi
 .frontier-result-hero > div { min-width: 0; text-align: left; }
 .frontier-result-hero h3 { margin: 0; font-size: 1.3rem; line-height: 1.15; }
 .frontier-result-hero p { margin: 3px 0 0; color: var(--muted); font-size: .9rem; }
-.frontier-result-reward { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; row-gap: 2px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 16%, var(--well)); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.frontier-result-reward { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 16%, var(--well)); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
 .frontier-result-bp { font-size: 2.2rem; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
 .frontier-result-bp-unit { font-weight: 700; text-align: left; }
-.frontier-result-total { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; text-align: left; }
+.frontier-result-reward-text { display: grid; gap: 2px; justify-items: start; text-align: left; }
+.frontier-result-total { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; text-align: left; }
 .frontier-result-progress { display: grid; gap: 6px; justify-items: start; font-size: .85rem; color: var(--muted); }
 .frontier-result-pips { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; width: 100%; }
 .frontier-result-pips li { flex: 1 1 0; height: 8px; border-radius: 999px; background: var(--well); border: 1px solid var(--line); }

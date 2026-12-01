@@ -50,7 +50,14 @@ for (const width of [320, 393]) test(`Tower result card reads at a glance at ${w
   // Round progress is a pip row, streak and best are separate stat tiles, and the restore note is a footnote.
   await expect(result.locator('.frontier-result-pips li')).toHaveCount(7);
   await expect(result.locator('.frontier-result-stats dt')).toHaveText(['Streak', /Best/]);
-  await expect(result.locator('.frontier-result-foot')).toContainText('Team fully restored');
+  await expect(result).not.toContainText('Team fully restored');
+  // +N is vertically centred in the reward block, and Total BP lines up under the unit text.
+  const geo = await result.getByTestId('frontier-reward').evaluate(el => {
+    const box = el.getBoundingClientRect(), num = el.querySelector('.frontier-result-bp').getBoundingClientRect(),
+      unit = el.querySelector('.frontier-result-bp-unit').getBoundingClientRect(), tot = el.querySelector('.frontier-result-total').getBoundingClientRect();
+    return { centred: Math.abs((num.top + num.bottom) / 2 - (box.top + box.bottom) / 2) < 3, aligned: Math.abs(unit.left - tot.left) < 1, below: tot.top >= unit.bottom - 1 };
+  });
+  expect(geo).toEqual({ centred: true, aligned: true, below: true });
   await expect(result.locator('.rewards-chips')).toHaveCount(0);
   // Rest for now is on the left (secondary); Next battle is on the right (primary) and wider.
   const rest = result.getByRole('button', { name: 'Rest for now' }), next = result.getByRole('button', { name: 'Next battle' });

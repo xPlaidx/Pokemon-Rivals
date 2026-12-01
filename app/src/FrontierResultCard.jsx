@@ -22,10 +22,12 @@ export default function FrontierResultCard({
           {(bp > 0 || moneyNote) && (
             <div className="frontier-result-reward" data-testid="frontier-reward">
               <strong className="frontier-result-bp">{bp > 0 ? `+${bp}` : moneyNote.amount}</strong>
+              <div className="frontier-result-reward-text">
               <span className="frontier-result-bp-unit">{bp > 0 ? `Battle Point${bp === 1 ? "" : "s"}` : "Poké Dollars"}</span>
               {bp > 0 && Number.isFinite(total) && <span className="frontier-result-total">Total {total.toLocaleString()} BP</span>}
               {moneyNote && bp > 0 && <span className="frontier-result-total">+{moneyNote.amount}</span>}
               {moneyNote && bp <= 0 && <span className="frontier-result-total">Daily BP limit reached</span>}
+              </div>
             </div>
           )}
           {progress && (
@@ -41,7 +43,7 @@ export default function FrontierResultCard({
             <div className={newBest ? "is-best" : ""}><dt>{newBest ? "New best" : "Best"}</dt><dd>{best}</dd></div>
           </dl>
           {notes.length > 0 && <ul className="frontier-result-notes">{notes.map(n => <li key={n}>{n}</li>)}</ul>}
-          {footnote && <p className="frontier-result-foot"><Icon name="check" size={12} /> {footnote}</p>}
+          {footnote && <p className="frontier-result-foot">{footnote}</p>}
         </>
       )}
       {children}

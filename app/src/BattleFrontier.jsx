@@ -305,7 +305,6 @@ export function TowerResult({ result, trainer, totalBp, busy, onNext, onDone }) 
       streak={result.wins}
       best={result.best}
       newBest={newBest}
-      footnote="Team fully restored"
       busy={busy}
       onNext={onNext}
       onDone={onDone}
