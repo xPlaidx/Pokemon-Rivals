@@ -23,3 +23,15 @@ test("the Species sort stays A to Z and shows the better IVs first within a spec
   const list = [mon("p1", "Pidgey", 10, { level: 40 }), mon("e1", "Eevee", 3, { level: 60 }), mon("p2", "Pidgey", 28), mon("e2", "Eevee", 25)];
   assert.deepEqual(ids(sortBySpecies(list)), ["e2", "e1", "p2", "p1"]);
 });
+
+test("Best Fit keeps only Good and Great fits for the expedition's favored types", async () => {
+  const { expeditionFit, isBestFit } = await import("../shared/collection-sort.js");
+  const grass = { species: "Bulbasaur" }, // Grass / Poison
+    fire = { species: "Charmander" };
+  assert.equal(expeditionFit(grass, ["Grass", "Poison"]), 2); // Great Fit
+  assert.equal(expeditionFit(grass, ["Grass"]), 1); // Good Fit
+  assert.equal(expeditionFit(fire, ["Grass"]), 0);
+  assert.equal(isBestFit(grass, ["Grass"]), true);
+  assert.equal(isBestFit(fire, ["Grass"]), false);
+  assert.equal(isBestFit(grass, []), false);
+});

@@ -2,7 +2,7 @@ import React, { useId, useState, useSyncExternalStore } from "react";
 import { Icon } from "./art";
 import { AppSelect } from "./ui";
 import { speciesLabel } from "../shared/game-data.js";
-import { sortByIvs, sortBySpecies } from "../shared/collection-sort.js";
+import { sortByIvs, sortBySpecies, isBestFit } from "../shared/collection-sort.js";
 
 export function matchesCollection(c, query = "", favorites = false) {
   if (!c || (favorites && !c.favorite)) return false;
@@ -33,16 +33,18 @@ const subscribe = (l) => (listeners.add(l), () => listeners.delete(l));
 export const sharedCollectionFilter = () => shared;
 export const clearSharedCollectionFilter = () => setShared({ query: "", favorites: false });
 // "Shiny" and "Eggs" in the dropdown are filters: only those Pokémon are shown (the boxes list them, page by page).
-export const passesSortFilter = (c, sort) => (sort === "shiny" ? !!c.shiny : sort === "eggs" ? !!c.hatched : true);
-export const isListSort = (sort) => sort === "species" || sort === "ivs" || sort === "shiny" || sort === "eggs";
+// "Best Fit" is only offered on the idle expedition collection picker, which passes the place's favored types.
+export const passesSortFilter = (c, sort, favored = []) =>
+  sort === "shiny" ? !!c.shiny : sort === "eggs" ? !!c.hatched : sort === "bestfit" ? isBestFit(c, favored) : true;
+export const isListSort = (sort) => sort === "species" || sort === "ivs" || sort === "shiny" || sort === "eggs" || sort === "bestfit";
 // What a list view shows, in order: Species and IVs sort everything, Shiny and Eggs keep only their own.
-export const sortedList = (list, sort) =>
-  sort === "species" ? sortBySpecies(list) : sort === "ivs" ? sortByIvs(list) : list.filter((c) => passesSortFilter(c, sort));
+export const sortedList = (list, sort, favored = []) =>
+  sort === "species" ? sortBySpecies(list) : sort === "ivs" ? sortByIvs(list) : list.filter((c) => passesSortFilter(c, sort, favored));
 export const sharedCollectionMatches = (c) => matchesCollection(c, shared.query, shared.favorites) && passesSortFilter(c, shared.sort);
 // Paging through details follows the Collection sort too: with Species or IVs chosen, the boxed Pokémon page in that order.
 export const sharedCollectionOrder = (boxed) => (shared.sort === "species" || shared.sort === "ivs" ? sortedList(boxed, shared.sort) : boxed);
 export const sharedCollectionActive = () => !!shared.query.trim() || shared.favorites || shared.sort === "shiny" || shared.sort === "eggs";
-export function useCollectionFilters(keep = false) {
+export function useCollectionFilters(keep = false, favored = []) {
   const [query, setQuery] = useState("");
   const [favorites, setFavorites] = useState(false);
   const [sort, setSort] = useState("default");
@@ -57,10 +59,11 @@ export function useCollectionFilters(keep = false) {
     sort: keep ? kept.sort : sort,
     setSort: keep ? (sort) => setShared({ sort }) : setSort,
     active: !!q.trim() || f,
-    matches: (c) => matchesCollection(c, q, f) && passesSortFilter(c, sortMode),
+    matches: (c) => matchesCollection(c, q, f) && passesSortFilter(c, sortMode, favored),
+    matchesSearch: (c) => matchesCollection(c, q, f),
   };
 }
-export default function CollectionFilters({ filters, onChange, sortable = false }) {
+export default function CollectionFilters({ filters, onChange, sortable = false, bestFit = false }) {
   const id = useId();
   return (
     <div className="collection-filters" role="search" aria-label="Collection">
@@ -107,6 +110,7 @@ export default function CollectionFilters({ filters, onChange, sortable = false 
           <option value="ivs">IVs</option>
           <option value="shiny">Shiny</option>
           <option value="eggs">Eggs</option>
+          {bestFit && <option value="bestfit">Best Fit</option>}
         </AppSelect>
       )}
       <button

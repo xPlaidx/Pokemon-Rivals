@@ -110,6 +110,7 @@ export default function IdleExpeditions({
   const bonus = idleBonus(goers, plannedId, startRegion?.method, p);
   const bike = currentBike(p),
     coal = fuelCount(p);
+  const bikeTip = useTip("bike", { ready: !!startRegion && !!bike && !picking && !session });
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
@@ -414,6 +415,23 @@ export default function IdleExpeditions({
                       ]}
                     />
             )}
+            {bike && (
+              <TipPopup
+                tip={bikeTip}
+                title="Rydel’s bike"
+                icon="clock"
+                points={[
+                  `Ride your ${bike.name} and the team is home in ${bike.hours} hours instead of 4, with the same finds.`,
+                  "Each ride uses 1 Torkoal Coal.",
+                  bike.id === "acro"
+                    ? bikeRides(p) < MACH_RIDES
+                      ? `${MACH_RIDES - bikeRides(p)} more rides until Rydel can tune a Mach Bike (2 hours).`
+                      : "Fund Rydel’s Mach Tuning at Oak’s lab for the Mach Bike (2 hours)."
+                    : "Your Mach Bike gets the team home in 2 hours.",
+                  "Tap the info button next to Rydel’s bike to read this again.",
+                ]}
+              />
+            )}
             {startRegion ? (
               picking ? (
                 <>
@@ -507,20 +525,23 @@ export default function IdleExpeditions({
                   </section>
                   {bike && (
                     <section className="ix-balls ix-bike" aria-label="Ride a bike">
-                      <h3>Rydel’s bike</h3>
-                      <div className="ix-ball">
+                      <h3>
+                        <span>Rydel’s bike</span>
+                        <InfoButton onClick={bikeTip.show} label="How the bike works" />
+                      </h3>
+                      <label className="ix-ball ix-ride">
                         <ItemIcon id="machbike" size={32} />
                         <span>
-                          <strong>{bike.name}</strong>
+                          <strong>Ride the {bike.name}</strong>
                           <small className="ix-left" data-low={coal < 1}>
-                            {ride ? `Home in ${bike.hours} hours, same finds.` : `Home in ${bike.hours} hours instead of 4 · uses 1 Torkoal Coal (${coal} in bag)`}
+                            {coal} Torkoal Coal
                           </small>
-                          {bike.id === "acro" && <small className="fine-print">{bikeRides(p) < MACH_RIDES ? `${MACH_RIDES - bikeRides(p)} more rides until Rydel can tune a Mach Bike (2 hours).` : "Fund Rydel’s Mach Tuning at Oak’s lab for the Mach Bike (2 hours)."}</small>}
                         </span>
-                        <button type="button" className={`btn ${ride ? "primary" : "secondary"}`} aria-pressed={ride} disabled={coal < 1 && !ride} onClick={() => setRide(!ride)}>
-                          {ride ? "Riding" : "Ride"}
-                        </button>
-                      </div>
+                        <input type="checkbox" role="switch" aria-label={`Ride the ${bike.name}`} checked={ride} disabled={coal < 1 && !ride} onChange={(e) => setRide(e.target.checked)} />
+                        <span className="switch-track" aria-hidden="true">
+                          <span />
+                        </span>
+                      </label>
                     </section>
                   )}
                   {sent.length < 1 ? (
