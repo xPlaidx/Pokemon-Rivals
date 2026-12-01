@@ -1,6 +1,6 @@
 # Triples (three-way 1v1v1 battles)
 
-Status: released to Beta in 1.6.7 (317); move animations and the rebuilt stage in 1.6.8 (318). Design background: `design/three-trainer-battles-proposal.md` (Nov 22) and the brainstorm that led here.
+Status: released to Beta in 1.6.7 (317); move animations and the rebuilt stage in 1.6.8 (318); fairness rules completed in 2.0.1 (323). Design background: `design/three-trainer-battles-proposal.md` (Nov 22) and the brainstorm that led here.
 
 ## What it is
 Three trainers, three Pokémon each at Lv. 50, one on the field each. Everyone chooses in secret, then the turn plays out. Last trainer standing wins; the others are ranked by elimination order. No XP, items, capture or money: only the friend record changes.
@@ -12,9 +12,11 @@ Three trainers, three Pokémon each at Lv. 50, one on the field each. Everyone c
 ## Rules
 - **Targeting:** a move that hits one opponent asks which of the two. Spread moves (Earthquake, Surf, Explosion) hit both. Counter-style moves hit the opponent who hit you that turn. If a target has already fainted when the move happens, the engine redirects it to the other opponent.
 - **Hidden choices:** nobody sees a choice until the turn plays out.
-- **Anti gang-up:** a trainer both opponents damaged last turn takes 17% less move damage this turn (`FOCUS_REDUCTION` in `shared/ffa.js`). The screen tags that trainer with "-17%".
-- **Turn order:** the engine's: priority, then Speed, ties broken at random each turn.
+- **Anti gang-up:** a trainer both opponents aimed at last turn (a move that missed still counts, a spread move counts for both) takes 25% less move damage this turn (`FOCUS_REDUCTION` in `shared/ffa.js`). The screen tags that trainer with "-25%". It lasts one turn and is re-earned each turn.
+- **Turn order:** priority, then Speed. A full tie (same priority and Speed) is not random: the seat order rotates, so p1 goes first on turn 1, p2 on turn 2, p3 on turn 3, and so on (`seatRank` in `shared/ffa.js`).
 - **Elimination and ranking:** a trainer with no Pokémon left is out and watches. Rank is the reverse of elimination order. If several trainers go out in the same turn, the one with more team HP at the start of that turn ranks higher. A last turn that removes everyone left is settled the same way (there is no draw).
+- **Turn cap:** after 60 turns (`FFA_TURN_CAP`) the battle is called. Trainers are ranked by share of team HP left, then Pokémon left, then the rotating seat order, and the result card says so.
+- **Turn timeout (accounts, two or more people):** two minutes after a turn or replacement round opens (`RIVALS_FFA_TURN_MS` on the server), anyone who has not chosen gets a trainer AI's choice. Two timeouts in a row forfeit that seat. Rooms with one person and AIs have no timer, and neither do Simulator battles.
 - **Forfeit:** leaving takes that trainer out at once; the others play on and trainer AIs finish a battle with no people left. Settlement happens once.
 
 ## How it is built

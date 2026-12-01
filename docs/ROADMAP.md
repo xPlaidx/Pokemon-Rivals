@@ -16,6 +16,7 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Recently shipped
 
+- **Triples fairness rules** (2.0.1): the gang-up reduction is 25%, Speed ties rotate between seats, a battle is called after 60 turns, and account rooms with several people get a two-minute turn timer.
 - **Version 2.0.0** (2.0.0): Triples, Rydel’s bikes, Team Galactic battles, the Sevii Islands and the other changes since 1.6.6 go to Main under one version number. Later Betas continue as 2.0.x.
 - **Triples targeting display** (1.6.11): battle text names the target of single-target moves and the targeted HP card is marked.
 - **Triples targeting and battle pacing** (1.6.10): moves no longer aim at a fainted foe, battle text is slower and follows Battle speed, Triples gets clearer target buttons and a podium, and the Safari caught marker moves to the card’s corner.

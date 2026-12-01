@@ -1,7 +1,7 @@
 import test from "node:test";
 import { Battle } from "@pkmn/sim";
 import assert from "node:assert/strict";
-import { createFfaBattle, ffaSnapshot, foeTargets, commitFfa, forfeitFfa, placements, playFfaTurn, advanceFfaAI, FFA_SEATS, FOCUS_REDUCTION, isFfa, armFfa } from "../shared/ffa.js";
+import { createFfaBattle, ffaSnapshot, foeTargets, commitFfa, forfeitFfa, placements, playFfaTurn, advanceFfaAI, expireFfaTurn, FFA_SEATS, FFA_TURN_CAP, FOCUS_REDUCTION, isFfa, armFfa } from "../shared/ffa.js";
 
 const mon = (species, moves = ["tackle", "earthquake", "surf", "counter"], level = 50, extra = {}) => ({
   name: species, species, level, moves, ability: "No Ability", nature: "Hardy", gender: "M",
@@ -324,4 +324,93 @@ test("move events say what the move is aimed at and who it went to, so the scree
   assert.equal(quick.targetName, "Biff", "the nickname of the Pokémon it went to");
   assert.equal(quake.targetType, "allAdjacent", "a move that hits everyone is not named after one Pokémon");
   assert.equal(splash.targetType, "self");
+});
+
+test("the gang-up reduction is 25%", () => {
+  assert.equal(FOCUS_REDUCTION, 0.75);
+});
+
+test("a trainer both opponents aimed at counts as ganged up on even if the moves missed", () => {
+  const b = three([mon("Snorlax", ["splash"])], [mon("Machop", ["tackle"])], [mon("Machop", ["tackle"])]);
+  choose(b, "p1", "move 1");
+  choose(b, "p2", `move 1 ${locFor(b, "p2", "p1")}`);
+  choose(b, "p3", `move 1 ${locFor(b, "p3", "p1")}`);
+  b.p2.active[0].boosts.accuracy = -6;
+  b.p3.active[0].boosts.accuracy = -6;
+  commitFfa(b);
+  assert.deepEqual(b.rivalsFfa.focus, ["p1"]);
+});
+
+test("a full speed tie goes to a rotating seat order, not to chance", () => {
+  for (const seed of [[1, 2, 3, 4], [9, 8, 7, 6], [5, 5, 5, 5]]) {
+    const b = three([mon("Snorlax", ["splash"])], [mon("Snorlax", ["splash"])], [mon("Snorlax", ["splash"])], seed);
+    const firsts = [];
+    for (let turn = 0; turn < 6; turn++) {
+      const from = b.log.length;
+      for (const side of FFA_SEATS) choose(b, side, "move 1");
+      commitFfa(b);
+      const movers = b.log.slice(from).filter((l) => l.startsWith("|move|")).map((l) => l.split("|")[2].slice(0, 2));
+      assert.equal(movers.length, 3);
+      firsts.push(movers.join(">"));
+    }
+    assert.deepEqual(firsts, ["p1>p2>p3", "p2>p3>p1", "p3>p1>p2", "p1>p2>p3", "p2>p3>p1", "p3>p1>p2"], `seed ${seed}`);
+  }
+});
+
+test("speed still beats the rotation, and a restored battle keeps the rotation", () => {
+  const b = three([mon("Snorlax", ["splash"], 50)], [mon("Pikachu", ["splash"], 50)], [mon("Snorlax", ["splash"], 50)]);
+  for (const side of FFA_SEATS) choose(b, side, "move 1");
+  const from = b.log.length;
+  commitFfa(b);
+  assert.equal(b.log.slice(from).find((l) => l.startsWith("|move|")).split("|")[2].slice(0, 2), "p2", "the faster Pokémon moves first");
+  const restored = armFfa(Battle.fromJSON(b.toJSON()));
+  assert.equal(restored.rivalsFfa.commits, 1);
+});
+
+const STALL = ["splash", "harden", "tailwhip", "leer"];
+test("a battle that stalls is called at the turn cap and ranked by HP left", () => {
+  const b = three([mon("Snorlax", STALL, 50)], [mon("Snorlax", STALL, 50)], [mon("Snorlax", STALL, 50)]);
+  // Nobody can hurt anyone: Ann and Bob start hurt, Cal at full health.
+  b.p1.active[0].hp = Math.floor(b.p1.active[0].maxhp * 0.5);
+  b.p2.active[0].hp = Math.floor(b.p2.active[0].maxhp * 0.8);
+  let turns = 0;
+  while (!b.ended && turns < FFA_TURN_CAP + 5) {
+    for (const side of FFA_SEATS) assert.ok([1, 2, 3, 4].some((n) => b[side].choose(`move ${n}`)), "a move with PP left");
+    commitFfa(b);
+    turns++;
+  }
+  assert.ok(b.ended, "the battle ended");
+  assert.equal(turns, FFA_TURN_CAP, "at the cap, not before or after");
+  const ranks = placements(b);
+  assert.deepEqual(ranks.map((r) => r.side), ["p3", "p2", "p1"], "full HP, then 80%, then 50%");
+  assert.equal(ffaSnapshot(b, "p1").capped, true);
+});
+
+test("the turn timer plays for a person who did not choose, and forfeits after two timeouts in a row", () => {
+  const b = three([mon("Snorlax", ["tackle"], 50)], [mon("Snorlax", ["tackle"], 50)], [mon("Snorlax", ["tackle"], 50)]);
+  b.rivalsFfa.ai.p3 = "trainer";
+  // Turn 1: Ann chooses, Bob does not.
+  choose(b, "p1", "move 1");
+  advanceFfaAI(b);
+  assert.deepEqual(expireFfaTurn(b), [{ side: "p2", forfeited: false }]);
+  assert.ok(playFfaTurn(b), "the turn ran with Bob's choice made for him");
+  assert.equal(b.turn, 2);
+  // Turn 2: Ann chooses again, Bob times out a second time in a row.
+  choose(b, "p1", "move 1");
+  assert.deepEqual(expireFfaTurn(b), [{ side: "p2", forfeited: true }]);
+  playFfaTurn(b);
+  assert.equal(b.p2.pokemonLeft, 0, "Bob forfeited");
+  assert.equal(b.rivalsFfa.out[0].side, "p2");
+});
+
+test("choosing in time clears a trainer's timeouts", () => {
+  const b = three([mon("Snorlax", ["splash"], 50)], [mon("Snorlax", ["splash"], 50)], [mon("Snorlax", ["splash"], 50)]);
+  choose(b, "p1", "move 1");
+  choose(b, "p3", "move 1");
+  expireFfaTurn(b);
+  playFfaTurn(b);
+  assert.equal(b.rivalsFfa.strikes.p2, 1);
+  for (const side of FFA_SEATS) choose(b, side, "move 1");
+  commitFfa(b);
+  assert.equal(b.rivalsFfa.strikes.p2, 0);
 });

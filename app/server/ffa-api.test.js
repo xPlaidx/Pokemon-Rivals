@@ -8,9 +8,9 @@ import { join } from "node:path";
 import { once } from "node:events";
 
 // Three-way battles on a real account server: three people, and one person with trainer AIs in the other seats.
-async function server(t) {
+async function server(t, extraEnv = {}) {
   const dir = await mkdtemp(join(tmpdir(), "rivals-ffa-"));
-  const child = spawn(process.execPath, ["server/index.js"], { env: { ...process.env, NODE_ENV: "test", PORT: "0", RIVALS_HOST: "127.0.0.1", RIVALS_DATA_DIR: dir, RIVALS_TRUSTED_PROXY_IPS: "", RIVALS_TEST_REGISTRATION: "1" }, stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn(process.execPath, ["server/index.js"], { env: { ...process.env, NODE_ENV: "test", PORT: "0", RIVALS_HOST: "127.0.0.1", RIVALS_DATA_DIR: dir, RIVALS_TRUSTED_PROXY_IPS: "", RIVALS_TEST_REGISTRATION: "1", ...extraEnv }, stdio: ["ignore", "pipe", "pipe"] });
   t.after(async () => { if (child.exitCode === null) { child.kill(); await once(child, "exit"); } await rm(dir, { recursive: true, force: true }); });
   const base = await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(Error("Server startup timed out")), 15000);
@@ -148,4 +148,32 @@ test("a declined invitation hands the seat to a trainer AI", { timeout: 30000 },
   const after = (await call("rooms", undefined, tokens[0])).data.find((r) => r.id === room.data.id);
   assert.equal(after.started, true, "the AI took the empty seat and the host plays");
   assert.deepEqual(after.battle.seats.map((s) => s.ai), [false, true, true]);
+});
+
+test("a room with two people has a turn timer: the idle one is played for, then forfeits", { timeout: 60000 }, async (t) => {
+  const srv = await server(t, { RIVALS_FFA_TURN_MS: "1000" }), names = ["Timer1", "Timer2"];
+  const tokens = await trainers(srv, names);
+  const { call } = srv;
+  const room = await call("ffa", { opponents: [names[1], "ai"], mode: "rental" }, tokens[0]);
+  assert.equal(room.status, 200, JSON.stringify(room.data));
+  assert.equal(room.data.deadline, null, "no timer before the battle starts");
+  assert.equal((await call("rooms/join", { code: room.data.id }, tokens[1])).status, 200);
+  assert.equal((await call(`rooms/${room.data.id}/accept`, {}, tokens[1])).status, 200);
+  const started = await call(`rooms/${room.data.id}/accept`, {}, tokens[0]);
+  assert.equal(started.data.started, true);
+  const view = async (i) => (await call("rooms", undefined, tokens[i])).data.find((r) => r.id === room.data.id);
+  // Only Timer1 ever chooses. Timer2 is played for once, then forfeits.
+  let last = null;
+  for (let i = 0; i < 40; i++) {
+    const v = await view(0);
+    last = v;
+    if (v.battle.ended || v.battle.seats[1].out) break;
+    const choice = choiceFor(v);
+    if (choice) await call(`rooms/${room.data.id}/move`, { choice }, tokens[0]);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  }
+  assert.equal(last.battle.seats[1].out || last.battle.ended, true, "the idle person was put out by the timer");
+  assert.equal(typeof (await view(0)).deadline === "number" || last.battle.ended, true);
+  const other = await view(1);
+  assert.equal(other.battle.eliminated || other.battle.ended, true, "and sees they are out");
 });

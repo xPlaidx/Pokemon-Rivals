@@ -10,7 +10,7 @@ import { constants as zlibConstants } from "node:zlib";
 import { createGroupMessageStore } from "./group-messages.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
 import { friendBattleSet, FRIEND_TEAM_SIZE, FRIEND_STYLES, FFA_TEAM_SIZE } from "../shared/friend-battle.js";
-import { createFfaBattle, ffaSnapshot, forfeitFfa, playFfaTurn, advanceFfaAI, placements as ffaPlacements, FFA_SEATS } from "../shared/ffa.js";
+import { createFfaBattle, ffaSnapshot, forfeitFfa, playFfaTurn, advanceFfaAI, expireFfaTurn, placements as ffaPlacements, FFA_SEATS } from "../shared/ffa.js";
 import { validBattleChoice } from "../shared/battle-choice.js";
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
@@ -1945,8 +1945,31 @@ function ffaRoomData(r, name) {
     consent: r.consents,
     started: !!r.battle,
     battle: r.battle && side ? ffaSnapshot(r.battle, side) : null,
+    // When the turn timer runs out (rooms with two or more people only), as a time in ms.
+    deadline: ffaTimed(r) ? r.deadline ?? null : null,
   };
 }
+// Turn timer: in a room with two or more people nobody waits forever. Two minutes after a turn (or a replacement round) opens,
+// whoever has not chosen gets a trainer AI's choice; two timeouts in a row forfeit that seat (`expireFfaTurn`).
+const FFA_TURN_MS = Number(process.env.RIVALS_FFA_TURN_MS) || 120000;
+const ffaTimed = (r) => !!r.battle && !r.battle.ended && r.names.length >= 2;
+function ffaTimerTick(now = Date.now()) {
+  for (const r of rooms.values()) {
+    if (!r.ffa || !ffaTimed(r)) continue;
+    const round = r.battle.rivalsFfa.commits ?? 0;
+    if (r.deadlineRound !== round) {
+      r.deadlineRound = round;
+      r.deadline = now + FFA_TURN_MS;
+      continue;
+    }
+    if (now < r.deadline) continue;
+    for (const out of expireFfaTurn(r.battle)) if (out.forfeited) (r.left ??= []).push(r.seats[FFA_SEATS.indexOf(out.side)]);
+    playFfaTurn(r.battle);
+    settle(r);
+    r.deadlineRound = null;
+  }
+}
+setInterval(ffaTimerTick, Math.min(5000, Math.max(100, FFA_TURN_MS / 4))).unref();
 function startFfa(r) {
   if (r.names.some((n) => occupied(n) || load(n).encounter || load(n).gymRun?.active || (battles.get(n) && !battles.get(n).battle.ended)))
     throw Error("A player is already battling. Finish that battle first.");
