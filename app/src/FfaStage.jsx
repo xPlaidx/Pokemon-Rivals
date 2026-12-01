@@ -16,6 +16,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const dwell = (text, ms) => wait(Math.max(reduced() ? 0 : pauseMs(ms), textHoldMs(text, reduced())));
 const upper = (mon) => String(mon?.name || mon?.species || "Pokémon").toUpperCase();
+// Moves that are aimed at one chosen Pokémon: only these say who they were used on.
+const SINGLE_TARGET = ["normal", "any", "randomNormal", "adjacentFoe"];
+export const aimedLine = (who, move, targetName) => `${who} used ${move}${targetName ? ` on ${String(targetName).toUpperCase()}` : ""}!`;
 
 // The seats as the screen draws them: you first, then the other two in seat order.
 export const orderSeats = (battle) => {
@@ -70,12 +73,15 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
     if (!playIntro) field("sync", fieldState(battle));
   }, []);
   const patch = (side, fn) => setShown((s) => ({ ...s, [side]: { ...s[side], active: s[side]?.active ? fn(s[side].active) : s[side]?.active } }));
+  // The side whose Pokémon the move being played is aimed at (it gets a red marker on its HP card until the move is over).
+  const [aimedAt, setAimedAt] = useState(null);
   const trainerOf = (side) => shownRef.current[side]?.trainer || "A trainer";
 
   async function play(event, upcoming = []) {
     const b = latest.current;
     const actor = shownRef.current[event.actor]?.active;
     const spot = spotOf(b, event.actor);
+    if (["move", "switch", "faint"].includes(event.kind)) setAimedAt(null);
     if (event.kind === "switch") {
       const species = String(event.details || "").split(",")[0];
       const now = latest.current.seats.find((s) => s.side === event.actor)?.active;
@@ -89,8 +95,6 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
       setText(line);
       await Promise.all([spot ? field("sendOut", spot, mon) : null, dwell(line, 850)]);
     } else if (event.kind === "move") {
-      const line = `${trainerOf(event.actor)}'s ${upper(actor)} used ${event.move}!`;
-      setText(line);
       // What follows this move (up to the next move, switch or faint) says who it hit or whether it missed.
       const after = [];
       for (const v of upcoming) {
@@ -106,6 +110,17 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
       // It flies at the trainer it was aimed at; a move that hits both opponents starts on the first it hit and plays again on the other.
       const aimed = struck.includes(event.target) ? event.target : struck[0] || event.target;
       const tSpot = spotOf(b, aimed) || spot;
+      // A move aimed at one other Pokémon names it ("used Flamethrower on SQUIRTLE!") and marks its HP card. A move that is used on
+      // the user, hits every foe or is not aimed at anyone keeps the plain wording. When the aimed Pokémon fainted first, `aimed` is
+      // the one the move really went to.
+      const single = SINGLE_TARGET.includes(event.targetType) && aimed && aimed !== event.actor && spotOf(b, aimed);
+      const victim = single ? shownRef.current[aimed]?.active : null;
+      const sameName = (m) => m && victim && m !== victim && upper(m) === upper(victim);
+      const crowded = single && (Object.values(shownRef.current).some((x) => sameName(x?.active)));
+      const targetName = single ? (crowded ? `${trainerOf(aimed)}'s ${upper(victim)}` : victim ? upper(victim) : event.targetName) : null;
+      const line = aimedLine(`${trainerOf(event.actor)}'s ${upper(actor)}`, event.move, targetName);
+      setText(line);
+      if (single) setAimedAt(aimed);
       const info = { spot, tSpot, move: event.move, damage: struck.length > 0 || absorbed, miss, dollDrop };
       const done = new Set(struck.length || !miss ? [aimed] : []);
       multi.current = { info, done, counts: Object.fromEntries(struck.map((t) => [t, hits.filter((v) => v.target === t).length])), seen: {} };
@@ -183,6 +198,7 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
       } finally {
         playing.current = false;
         if (mounted.current) {
+          setAimedAt(null);
           // Catch up with the newest state (a fainted Pokémon stays until its replacement arrives).
           setShown((s) => Object.fromEntries((latest.current.seats || []).map((n) => [n.side, { ...n, active: n.active || (s[n.side]?.active?.fainted ? s[n.side].active : null) }])));
           field("sync", fieldState(latest.current));
@@ -200,7 +216,7 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
     const s = shown[seat.side] || seat;
     const mon = s.active;
     return (
-      <div key={seat.side} className={`ffa-hud ${cls}${seat.out ? " is-out" : ""}`} data-side={seat.side} data-spot={cls}>
+      <div key={seat.side} className={`ffa-hud ${cls}${seat.out ? " is-out" : ""}${aimedAt === seat.side ? " is-aimed" : ""}`} data-side={seat.side} data-spot={cls}>
         <div className="ffa-name">
           {!seat.self && <b>{seat.trainer}</b>}
           {seat.ai && <i>AI</i>}
@@ -209,6 +225,7 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
           <BallRow balls={seat.balls} />
         </div>
         {mon && <Health mon={mon} opponent={!seat.self} doubles trim={!seat.self} />}
+        {aimedAt === seat.side && <span className="ffa-aim" aria-label="Targeted">⌖</span>}
       </div>
     );
   };

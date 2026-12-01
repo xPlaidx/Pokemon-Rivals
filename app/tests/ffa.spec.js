@@ -118,3 +118,45 @@ test("the Sinnoh visual style draws a three-way battle and plays a turn without 
   expect(Number(await page.locator(".ffa-field .battle-canvas").getAttribute("data-moves"))).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
+
+// A move aimed at one Pokémon names it in the battle text and puts a red marker on its HP card for as long as the move plays.
+for (const width of [320, 393]) {
+  test(`a single-target move names its target and marks its HP card at ${width}px`, async ({ page }) => {
+    test.setTimeout(180000);
+    await page.setViewportSize({ width, height: 800 });
+    await enter(page, fixture(), { battleSpeed: 1 });
+    await nav(page, "Battles").click();
+    await page.getByRole("button", { name: "Battle", exact: true }).first().click();
+    await page.getByRole("button", { name: "Triples", exact: true }).click();
+    await page.getByRole("button", { name: /Start triples battle/ }).click();
+    await expect(page.locator(".ffa-hud")).toHaveCount(3);
+    let seen = false;
+    for (let turn = 0; turn < 30 && !seen; turn++) {
+      const move = page.locator(".ffa-controls .move-grid button").first();
+      if (await move.isVisible().catch(() => false) && (await move.isEnabled())) {
+        await move.click();
+        const aim = page.locator(".ffa-controls .target-button").first();
+        if (await aim.isVisible({ timeout: 400 }).catch(() => false)) await aim.click();
+      } else {
+        const swap = page.locator(".ffa-controls .switch-row:not([disabled])").first();
+        if (await swap.isVisible().catch(() => false)) await swap.click();
+      }
+      const marker = page.locator(".ffa-hud.is-aimed .ffa-aim");
+      if (await marker.waitFor({ state: "visible", timeout: 12000 }).then(() => true).catch(() => false)) {
+        seen = true;
+        await expect(page.locator(".ffa-hud.is-aimed")).toHaveCount(1);
+        await expect(page.locator(".ffa-stage .battle-message").first()).toContainText(/ used .+ on .+!/);
+        const card = await box(page.locator(".ffa-hud.is-aimed .hp-panel")), glyph = await box(marker);
+        const field = await box(page.locator(".ffa-field"));
+        // The marker rides the card's lower right corner (clear of the name and HP text) and stays inside the field.
+        expect(glyph.x + glyph.width).toBeLessThanOrEqual(field.x + field.width + 1);
+        expect(glyph.y + glyph.height).toBeLessThanOrEqual(field.y + field.height + 1);
+        expect(glyph.y + glyph.height / 2).toBeGreaterThanOrEqual(card.y + card.height - 4);
+        await page.screenshot({ path: `work/ffa/aimed-${width}.png` });
+      }
+    }
+    expect(seen).toBe(true);
+    // Once the move is over nothing is marked any more.
+    await expect(page.locator(".ffa-hud.is-aimed")).toHaveCount(0, { timeout: 20000 });
+  });
+}
