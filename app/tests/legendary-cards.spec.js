@@ -50,7 +50,7 @@ test("the shiny chain explainer shows once, is remembered, and can be reopened",
 test("a caught legendary card shows only the chain and the 1 ticket rematch button", async ({ page }) => {
   await open(page, { introSeen: true });
   const card = page.getByRole("article", { name: "Zapdos research" });
-  await expect(card.getByTestId("legend-chain-zapdos")).toHaveText("Chain: 4");
+  await expect(card.getByTestId("legend-chain-zapdos")).toHaveText("Shiny Chain: 4");
   await expect(card.getByRole("button", { name: "Rematch Zapdos · 1 ticket" })).toBeVisible();
   for (const gone of [/Caught/, /Only catching/, /Challenge it again/, /Shiny chain:/, /Lv\. \d+/])
     await expect(card).not.toContainText(gone);

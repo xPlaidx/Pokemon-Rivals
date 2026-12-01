@@ -2048,6 +2048,7 @@ button:focus-visible {
   margin: 18px 0 12px;
 }
 .legend-info { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin: 4px 0 8px; font-size: 0.85rem; }
+.legendary-heading { margin-bottom: 10px; }
 .legendary-chain { display: block; margin: 4px 0; font-size: 1rem; }
 .legendary-research > .btn {
   width: 100%;

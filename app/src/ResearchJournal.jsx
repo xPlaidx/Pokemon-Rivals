@@ -313,7 +313,7 @@ export default function ResearchJournal({
                     <h2>{l.species}</h2>
                     {caught && (
                       <strong className="legendary-chain" data-testid={`legend-chain-${l.id}`}>
-                        Chain: {s.chain || 0}
+                        Shiny Chain: {s.chain || 0}
                       </strong>
                     )}
                   </div>
