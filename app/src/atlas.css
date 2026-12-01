@@ -14258,10 +14258,10 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .ffa-hud.foe0, .ffa-hud.foe1 { justify-items: center; }
 .ffa-hud.foe0 .ffa-name, .ffa-hud.foe1 .ffa-name { justify-content: center; }
 .ffa-hud.foe0 .hp-panel, .ffa-hud.foe1 .hp-panel { width: 100%; }
-.ffa-hud.mine .ffa-name { justify-content: flex-end; padding-right: 20%; } /* in line with the right edge of your HP card */
+.ffa-hud.mine .ffa-name { justify-content: flex-end; padding-right: 24%; } /* the balls sit over your HP card as the opponents' do over theirs: same row height, a little in from the card's right edge */
 .ffa-hud.mine { right: 2%; bottom: 2%; width: 50%; }
 .ffa-hud.is-out { opacity: .45; }
-.ffa-name { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; font-size: .72rem; line-height: 1.2; color: #fff; }
+.ffa-name { min-height: 22px; display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; font-size: .72rem; line-height: 1.2; color: #fff; }
 .ffa-name b { font-size: .8rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 7px; border-radius: 8px; background: rgba(0,0,0,.5); }
 .ffa-name i { font-style: normal; padding: 1px 5px; border-radius: 8px; background: rgba(0,0,0,.45); font-size: .64rem; flex: none; }
 .ffa-name i.ffa-focus { background: #7a4a00; color: #ffe29a; }
