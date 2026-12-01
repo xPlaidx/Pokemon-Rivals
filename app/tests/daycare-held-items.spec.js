@@ -95,3 +95,31 @@ test('the Day Care picker bar sits above the box tiles and changes the item in o
   await bar.getByRole('button', { name: 'Leave at Day Care' }).click();
   await expect(page.locator('.daycare-slot[data-filled="true"]').first()).toContainText('Destiny Knot');
 });
+
+test('the held item sheet has a search box and is not dismissed by swiping', async ({ page }) => {
+  page.setDefaultTimeout(10000);
+  await enter(page, p => {
+    p.party.push({ id: 'dad', species: 'Pidgeotto', gender: 'M', level: 20, xp: 0 }, { id: 'mom', species: 'Pidgey', gender: 'F', level: 20, xp: 0 });
+    p.daycare = { pairs: [{ a: 'dad', b: 'mom', last: Date.now(), eggs: [] }] };
+    p.items = { ...p.items, destinyknot: 1, everstone: 2, charcoal: 3 };
+  });
+  await openDayCare(page);
+  await page.locator('.daycare-slot[data-filled="true"]').nth(1).getByRole('button', { name: /Change held item/ }).click();
+  const sheet = page.getByRole('dialog', { name: /held item/i });
+  const search = sheet.getByRole('searchbox', { name: 'Search held items' });
+  await search.fill('ever');
+  await expect(sheet.locator('.egg-pick')).toHaveCount(1);
+  await expect(sheet).toContainText('Everstone');
+  await search.fill('zzz');
+  await expect(sheet).toContainText('No items match your search.');
+  await search.fill('');
+  await expect(sheet.locator('.egg-pick')).not.toHaveCount(0);
+  // A downward drag no longer dismisses or moves the sheet.
+  const box = await sheet.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + 400, { steps: 8 });
+  await page.mouse.up();
+  await expect(sheet).toBeVisible();
+  expect(await sheet.evaluate(el => el.style.transform)).toBe('');
+});

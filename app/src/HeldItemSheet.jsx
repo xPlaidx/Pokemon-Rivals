@@ -3,7 +3,6 @@ import { ITEMS } from "../shared/items.js";
 import { itemUsable } from "../shared/region-content.js";
 import { speciesLabel } from "../shared/game-data.js";
 import { ItemIcon } from "./item-art";
-import { SwipeSheet } from "./Eggs";
 
 // The held items in the bag that a Pokémon can be given, A to Z.
 export function bagHeldItems(p) {
@@ -25,7 +24,10 @@ export function HeldItemLine({ item }) {
 // One sheet to give, swap or take back a held item. A tap on an item gives it at once and closes the sheet, so
 // nothing grows, jumps or needs a second tap.
 export default function HeldItemSheet({ player: p, mon, busy, onEquip, onClose }) {
-  const items = bagHeldItems(p).filter(([id]) => id !== mon.heldItem);
+  const [query, setQuery] = React.useState("");
+  const available = bagHeldItems(p).filter(([id]) => id !== mon.heldItem);
+  const needle = query.trim().toLowerCase();
+  const items = needle ? available.filter(([, item]) => item.name.toLowerCase().includes(needle)) : available;
   const name = mon.nickname || speciesLabel(mon.species);
   const choose = async (item) => {
     if (busy) return;
@@ -34,7 +36,7 @@ export default function HeldItemSheet({ player: p, mon, busy, onEquip, onClose }
   };
   return (
     <div className="modal-backdrop incubator-sheet-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <SwipeSheet className="panel modal incubator-sheet held-item-sheet" onClose={onClose} role="dialog" aria-modal="true" aria-label={`Held item for ${name}`}>
+      <div className="panel modal incubator-sheet held-item-sheet" role="dialog" aria-modal="true" aria-label={`Held item for ${name}`}>
         <h3>{name}’s held item</h3>
         <div className="held-item-current">
           <HeldItemLine item={mon.heldItem} />
@@ -42,6 +44,9 @@ export default function HeldItemSheet({ player: p, mon, busy, onEquip, onClose }
             <button type="button" className="btn secondary" disabled={busy} onClick={() => choose(null)}>Take back</button>
           )}
         </div>
+        {available.length > 0 && (
+          <input type="search" className="held-item-search" aria-label="Search held items" placeholder="Search items" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} />
+        )}
         {items.length ? (
           <div className="egg-pick-list" aria-label="Items to give">
             {items.map(([id, item]) => (
@@ -52,12 +57,12 @@ export default function HeldItemSheet({ player: p, mon, busy, onEquip, onClose }
             ))}
           </div>
         ) : (
-          <p className="muted">No other held items in your bag.</p>
+          <p className="muted">{available.length ? "No items match your search." : "No other held items in your bag."}</p>
         )}
         <div className="modal-actions">
           <button type="button" className="btn secondary" onClick={onClose}>Close</button>
         </div>
-      </SwipeSheet>
+      </div>
     </div>
   );
 }

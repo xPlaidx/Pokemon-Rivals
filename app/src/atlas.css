@@ -14450,3 +14450,4 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 html body .trade-collection-picker .idle-storage-picker .box-slot { justify-content: center; align-items: center; gap: 1px; padding: 4px 2px; }
 html body .trade-collection-picker .idle-storage-picker .box-slot > .sprite { width: 48px; height: 48px; margin: 0 auto; }
 html body .trade-collection-picker .idle-storage-picker .box-slot > small { width: 100%; text-align: center; }
+.held-item-sheet .held-item-search { width: 100%; min-height: 44px; margin: 8px 0; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--well); color: var(--text); font: inherit; font-size: 16px; }
