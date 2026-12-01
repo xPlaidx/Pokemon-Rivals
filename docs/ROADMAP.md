@@ -9,13 +9,14 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Planned
 
-- **Hoenn follow-ups.** Double battles, including Tate/Liza, remain deferred. Jirachi/Deoxys research is already implemented. Current Hoenn battles use Rivals singles.
+- **Hoenn follow-ups.** Hoenn event-only encounters and Tate/Liza's double battle in the story remain deferred. Jirachi/Deoxys research is already implemented. Doubles, Triples and Quads exist for friend battles, but story trainers still use singles.
 - **More Kanto story and quests.** More goals and counters, and more legendary research.
 - **Sturdier saves.** Move the on-device save out of web storage into a native file, and optionally upload daily backups for signed-in players.
 - **More polish.** Further animation, sound and art passes, including the Pokémon send-out and battle introduction.
 
 ## Recently shipped
 
+- **Quads, Builds and Move Learner** (2.0.5, Beta): 2v2 Quads friend battles, friend Doubles with 4 Pokémon, saved Builds and teams for the Frontier and friend battles, TMs and HMs in the Move Learner with Reorder, collapsible Goals sections and a standard popup size, scrollbar and Close bar.
 - **Friend battle setup** (2.0.4, Beta): Party or Collection teams of exactly 3, battle messages with unread badges and team ball icons, plus Day Care held items and centred trade tiles.
 - **Friend alerts and expedition polish** (2.0.3): friend notices buzz and more of them send phone alerts, the idle bike row is simpler, idle Collection gets a Best Fit sort and the Destiny Knot comes only from Oak’s Red string research.
 - **Settings cleanup and fixes** (2.0.2): Settings pages share one layout with new Sound and Tips & guides pages, text speed has finer steps, the singles HP card is no longer covered, and Oak’s Lab gets a Max button.

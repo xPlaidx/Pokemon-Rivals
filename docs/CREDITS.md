@@ -27,6 +27,7 @@ The app code, user interface design, navigation and action icons, game rules for
 | [pret/pokeemerald](https://github.com/pret/pokeemerald) | Emerald art, audio and battle presentation data (pinned revision) |
 | [pret/pokefirered](https://github.com/pret/pokefirered) | Kanto wild encounters, trainers, Gyms and trainer pictures (pinned revision) |
 | [pret/pokered](https://github.com/pret/pokered), [pret/pokeyellow](https://github.com/pret/pokeyellow) | Early Kanto encounter data (pinned revisions) |
+| [pret/pokeplatinum](https://github.com/pret/pokeplatinum) | Sinnoh's Platinum battle text box, message font and trainer prize values (see `app/DATA-SOURCES.md`) |
 | [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) (`@pkmn/sim`) | Battle rules and simulation |
 | [Phaser](https://phaser.io) | The battle arena canvas |
 | [React](https://react.dev), [Vite](https://vite.dev), [Capacitor](https://capacitorjs.com) | App, build tooling and the iOS shell |
@@ -37,4 +38,4 @@ Each of these is used under its own license. Thanks to the pret and Pokémon Sho
 
 ## Privacy
 
-The app has no ads, analytics or tracking. Guest saves stay on your device. If you use **Settings → Feedback**, your message and any screenshots you choose to attach go to the project owner (by email, or uploaded to the game server if you use that option). If an account is used, its username and a salted password hash are stored on the game server.
+The app has no ads, analytics or tracking. Guest saves stay on your device. If you use **Settings → Help → Feedback**, your message and any screenshots you choose to attach go to the project owner (by email, or uploaded to the game server if you use that option). If an account is used, its username and a salted password hash are stored on the game server.
