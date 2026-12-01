@@ -203,6 +203,8 @@ const PATTERNS = {
   coin: [[0, "light"], [70, "medium"]],
   sell: [[0, "light"], [70, "light"]],
   swoosh: [[0, "medium"], [160, "light"]],
+  // A friend request, challenge, message or trade arriving: the system's "notification" feel (a firm tap, then a lighter one).
+  friend: [[0, "medium"], [120, "light"]],
 };
 export function hapticPattern(name) {
   if (hapticLevel() === "off") return;

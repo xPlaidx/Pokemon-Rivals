@@ -154,8 +154,9 @@ export function createPush(db, config, { now = Date.now, log = console } = {}) {
     count: () => db.prepare("SELECT COUNT(*) AS n FROM push_tokens").get().n,
     updateCount: () => forUpdates.all().length,
     // Sends to every phone this trainer registered for friend pushes. Fire and forget: a failure never breaks the game action.
+    // Every friend push is tagged kind "friend", so the phone can tell the open app to look for it right away.
     notify(name, message, options) {
-      return deliver(forName.all(name), message, options);
+      return deliver(forName.all(name), { kind: "friend", ...message }, options);
     },
     // A trainer's own phones, whatever they opted into (the "send a test" button).
     notifyOwn(name, message, options) {

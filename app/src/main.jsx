@@ -1198,9 +1198,11 @@ function App() {
         const a = await api("alerts");
         if (cancelled) return;
         a.requests = [...new Set(a.requests)];
+        a.outgoing = [...new Set(a.outgoing || [])];
+        a.friends = a.friends || [];
         a.challenges = [...new Map(a.challenges.map(c => [c.id,c])).values()];
         setAlerts(a);
-        const keys = [...(a.groupMessages || []).map(m => `g:${m.group}:${m.lastId}`), ...(a.messages || []).map(m => `m:${m.friend}:${m.lastId}`), ...a.requests.map((n) => `r:${n}`), ...a.challenges.map((c) => `c:${c.id}`), ...(a.trades || []).map((t) => `t:${t.id}:${t.status}`)];
+        const keys = [...(a.groupMessages || []).map(m => `g:${m.group}:${m.lastId}`), ...(a.messages || []).map(m => `m:${m.friend}:${m.lastId}`), ...a.requests.map((n) => `r:${n}`), ...a.challenges.map((c) => `c:${c.id}`), ...(a.trades || []).map((t) => `t:${t.id}:${t.status}`), ...a.outgoing.map((n) => `o:${n}`), ...a.friends.map((n) => `f:${n}`)];
         if ((a.trades || []).length) loadTrades();
         // The first check only records what is already waiting; after that, anything new is announced.
         if (alertsSeen.current) {
@@ -1217,6 +1219,10 @@ function App() {
           for (const n of a.requests)
             if (!alertsSeen.current.has(`r:${n}`) && prefs.friendNotices !== false && prefs.appFriends !== false)
               pushNotice(`${n} wants to be your friend.`, { title: "Friend request", category: "social", action: "go:friends" });
+          // Someone I asked is now a friend (I did not accept anything myself, so this is their answer).
+          for (const n of a.friends)
+            if (!alertsSeen.current.has(`f:${n}`) && alertsSeen.current.has(`o:${n}`) && prefs.friendNotices !== false && prefs.appFriends !== false)
+              pushNotice(`${n} accepted your friend request.`, { title: "Friend request accepted", category: "social", action: "go:friends" });
           for (const t of a.trades || [])
             if (!alertsSeen.current.has(`t:${t.id}:${t.status}`) && prefs.friendNotices !== false && prefs.appFriends !== false)
               pushNotice(t.status === "done" ? `Your trade with ${t.with} is done!` : `${t.with} wants to trade.`, { title: "Trade", category: "social", action: "go:friends" });
@@ -1228,6 +1234,9 @@ function App() {
     const timer = setInterval(check, 20000);
     const onShow = () => document.visibilityState === "visible" && check();
     document.addEventListener("visibilitychange", onShow);
+    // A friend push arrived while the app is open (iOS shows no banner then): look right away instead of at the next 20 seconds.
+    const onPush = () => check();
+    window.addEventListener("rivals:friend-push", onPush);
     const openFriends = () => setPage("friends");
     window.addEventListener("rivals:open-friends", openFriends);
     return () => {
@@ -1235,6 +1244,7 @@ function App() {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onShow);
       window.removeEventListener("rivals:open-friends", openFriends);
+      window.removeEventListener("rivals:friend-push", onPush);
     };
   }, [token, p?.name, guest]);
   useEffect(() => {

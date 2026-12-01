@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cue } from "./polish";
 import { haptic } from "./haptics";
+import { hapticPattern } from "./polish";
 import NoticeMotion from "./NoticeMotion";
 import { Sprite, Icon, TrainerPortrait } from "./art";
 import { gamePreferences } from "./game-preferences";
@@ -13,6 +14,8 @@ export function pushNotice(text, options = {}) {
   if (!options.error && category !== "unlock" && !prefs.inGameNotices) return;
   if (!options.error && category === "general" && !prefs.generalNotices) return;
   if (category === "level" && !prefs.levelNotices) return;
+  // Friend alerts buzz once, wherever they land (a card, or a line in an open battle). Haptics settings are honoured by haptic().
+  if (category === "social" && !options.error) hapticPattern("friend");
   if (document.querySelector(".page-battle .battle-stage")) {
     const message = battleLine(text, options);
     if (!message) return;

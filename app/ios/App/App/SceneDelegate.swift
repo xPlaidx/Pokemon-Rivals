@@ -328,6 +328,12 @@ final class RivalsNotifier: NSObject, UNUserNotificationCenterDelegate {
                 self?.bridge?.webView?.evaluateJavaScript("window.dispatchEvent(new CustomEvent('rivals:update-hint'))", completionHandler: nil)
             }
         }
+        // A friend push (request, message, challenge, trade...): no banner, but the app checks for it right away.
+        if notification.request.content.userInfo["kind"] as? String == "friend" {
+            DispatchQueue.main.async { [weak self] in
+                self?.bridge?.webView?.evaluateJavaScript("window.dispatchEvent(new CustomEvent('rivals:friend-push'))", completionHandler: nil)
+            }
+        }
         completionHandler([])
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {

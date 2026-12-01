@@ -138,13 +138,53 @@ test("friend requests, accepts and challenges send pushes through the server", a
   assert.equal(sent[2].aps.alert.title, "Battle request");
   assert.match(sent[2].aps.alert.body, /Alice wants to battle you in a friendly battle/);
 
-  // a declined request sends nothing; unregistering stops pushes
+  // every friend push is tagged so an open app can look for it right away
+  assert.equal(sent[2].kind, "friend");
+  assert.equal(sent[0].kind, "friend");
+
+  // a direct message reaches the friend's phone with a one-line preview; collapsing keeps one banner per sender
+  const text = `Hello there\nfriend ${"x".repeat(150)}`;
+  await call("messages/send", { name: "Bobby", text, clientId: "client-msg-0001" }, alice);
+  sent = await wait(4);
+  assert.equal(sent[3].token, TOKEN_B);
+  assert.equal(sent[3].aps.alert.title, "Alice");
+  assert.ok(!sent[3].aps.alert.body.includes("\n") && sent[3].aps.alert.body.length <= 100 && sent[3].aps.alert.body.startsWith("Hello there friend"));
+  assert.equal(sent[3].collapseId, "msg-Alice");
+  assert.equal(sent[3].screen, "friends");
+
+  // a group message reaches every other member and not the sender
+  const created = await call("groups/create", { name: "Rivals", members: ["Bobby"], clientId: "client-grp-0001" }, alice);
+  const group = created.data.group;
+  await call("groups/send", { group: group.id, text: "Ready?", clientId: "client-msg-0002" }, bob);
+  sent = await wait(5);
+  assert.equal(sent[4].token, TOKEN_A, "Alice hears Bobby's group message");
+  assert.equal(sent[4].aps.alert.title, "Rivals");
+  assert.equal(sent[4].aps.alert.body, "Bobby: Ready?");
+
+  // the host hears the challenge was accepted
+  const room = (await call("rooms", undefined, bob)).data[0];
+  assert.equal((await call("rooms/join", { code: room.id }, bob)).status, 200);
+  await call(`rooms/${room.id}/accept`, {}, bob);
+  sent = await wait(6);
+  assert.equal(sent[5].token, TOKEN_A);
+  assert.equal(sent[5].aps.alert.title, "Battle accepted");
+
+  // unregistering stops pushes
   assert.equal((await call("push/unregister", { token: TOKEN_B }, bob)).status, 204);
-  await call("rooms/" + (await call("rooms", undefined, bob)).data[0].id + "/decline", {}, bob);
   const carol = await signUp("Carol");
   await call("friends/request", { name: "Bobby" }, carol);
   await new Promise((r) => setTimeout(r, 300));
-  assert.equal((await pushes()).length, 3, "Bobby turned notifications off: nothing more is sent");
+  assert.equal((await pushes()).length, 6, "Bobby turned notifications off: nothing more is sent");
+});
+
+test("a finished friend battle tells both trainers the result, and the friends opt-out stops all friend pushes", async () => {
+  const sent = [];
+  const push = createPush(new DatabaseSync(":memory:"), { transport: async (device, payload) => (sent.push({ device, payload }), { status: 200 }) }, { log: silent });
+  push.register("Alice", TOKEN_A, { friends: false, updates: true });
+  push.register("Bob", TOKEN_B, { friends: true, updates: false });
+  await push.notify("Alice", { title: "Friend request", body: "x", screen: "friends" });
+  await push.notify("Bob", { title: "Battle over", body: "You beat Alice!", screen: "friends" });
+  assert.deepEqual(sent.map((s) => [s.device, s.payload.kind]), [[TOKEN_B, "friend"]]);
 });
 
 test("update pushes go to every phone that wants them, once per build, and never to phones that opted out", async () => {
