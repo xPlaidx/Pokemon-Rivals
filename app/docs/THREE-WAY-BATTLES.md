@@ -22,7 +22,15 @@ Three trainers, three Pokémon each at Lv. 50, one on the field each. Everyone c
 
 Seats are `p1` to `p3` (`FFA_SEATS`). Nothing assumes one Pokémon per trainer except the `active[0]` helpers, so two per trainer (2v2v2) is an extension of the same module, not a rewrite.
 
+## The battlefield
+`src/FfaStage.jsx` plays the battle's events like the double-battle stage and drives `src/FfaArena.jsx`, a Phaser field (720 x 500) with three spots: the two opponents side by side across the top (`foe0`, `foe1`, in seat order) and you at the bottom (`mine`). Each spot has a platform of its own, evenly spaced, and a DOM name tag with the HP card above the opponents' Pokémon (yours sits beside yours). Moves use the cartridge animations (`move-animation-player.js`): the attacker's animation flies at the trainer it was aimed at, and a move that hits both opponents plays once on each.
+
+Every battle backdrop has one platform baked in, so `src/ffa-backdrop.js` repaints the backdrop without it (and without the half-visible one at the lower left) and cuts the platform's own art out to draw under each Pokémon. Emerald, Johto and Sinnoh backdrops are all handled. The targeting buttons in `src/FfaControls.jsx` show a small picture and the trainer's name only.
+
+![Before and after](images/three-way-stage-before-after.png)
+
 ## Tests
+- `server/ffa-backdrop.test.js`: every backdrop gets a platform cut-out and loses its baked-in platforms.
 - `server/ffa.test.js`: rules, targeting, Counter, gang-up reduction, placements, forfeit, AI, save/restore, 120 random battles.
 - `server/ffa-api.test.js`: three people on a real server, one person with two AIs, declined invitation.
-- `tests/ffa.spec.js` (Playwright): the Simulator account plays a whole three-way battle in the real screens.
+- `tests/ffa.spec.js` (Playwright): the Simulator account plays a whole three-way battle in the real screens, checks the evenly aligned layout, compact targeting buttons and move animations, and a Sinnoh-style battle plays a turn.

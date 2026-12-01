@@ -9,14 +9,15 @@ function fixture() {
   Object.assign(d.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [], simulated: true });
   return d;
 }
-async function enter(page, d) {
-  await page.addInitScript((d) => {
+async function enter(page, d, prefs = { battleSpeed: 3 }) {
+  await page.addInitScript(([d, prefs]) => {
     localStorage.setItem("rivals.mode", "simulated");
     if (!localStorage.getItem("rivals.guest.v1")) localStorage.setItem("rivals.guest.v1", JSON.stringify(d));
     if (!localStorage.getItem("rivals.simulated.v1")) localStorage.setItem("rivals.simulated.v1", JSON.stringify(d));
     localStorage.setItem("rivals.whats-changed.v1", "1.6.5");
+    localStorage.setItem("rivals.game-preferences.v1", JSON.stringify(prefs));
     localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["pokemon", "research", "oak-lab", "journal", "quests"]));
-  }, d);
+  }, [d, prefs]);
   await page.goto("/");
   await expect(page.locator(".opening-animation")).toHaveCount(0);
   const close = page.getByRole("button", { name: "Close what's changed" });
@@ -24,7 +25,9 @@ async function enter(page, d) {
   await page.locator(".region-unlock-backdrop").getByRole("button", { name: "Later" }).click({ timeout: 1500 }).catch(() => {});
   mkdirSync("work/ffa", { recursive: true });
 }
+const box = async (locator) => (await locator.boundingBox());
 test("the Simulator account plays a whole three-way battle against two trainer AIs", async ({ page }) => {
+  test.setTimeout(240000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await enter(page, fixture());
@@ -35,7 +38,19 @@ test("the Simulator account plays a whole three-way battle against two trainer A
   await page.getByRole("button", { name: /Start three-way battle/ }).click();
   const stage = page.locator(".ffa-stage");
   await expect(stage).toBeVisible();
-  await expect(page.locator(".ffa-seat")).toHaveCount(3);
+  await expect(page.locator(".ffa-hud")).toHaveCount(3);
+  // One platform for each Pokémon, and the arena is up.
+  await expect(page.locator(".ffa-field .battle-canvas[data-ready]")).toHaveAttribute("data-platforms", "foe0 foe1 mine");
+  for (const spot of ["foe0", "foe1", "mine"]) await expect(page.locator(".ffa-field .battle-canvas")).toHaveAttribute("data-fighters", new RegExp(`${spot}:\\w+`), { timeout: 15000 });
+  await page.waitForTimeout(1500);
+  // The two opponents' HP cards sit side by side across the top, level and evenly spaced; yours is below them.
+  const field = await box(page.locator(".ffa-field"));
+  const left = await box(page.locator(".ffa-hud.foe0")), right = await box(page.locator(".ffa-hud.foe1")), mine = await box(page.locator(".ffa-hud.mine"));
+  expect(Math.abs(left.y - right.y)).toBeLessThan(2);
+  expect(Math.abs(left.width - right.width)).toBeLessThan(2);
+  expect(Math.abs(left.x + left.width / 2 - (field.x + field.width * 0.25))).toBeLessThan(field.width * 0.03);
+  expect(Math.abs(right.x + right.width / 2 - (field.x + field.width * 0.75))).toBeLessThan(field.width * 0.03);
+  expect(left.y + left.height).toBeLessThan(mine.y);
   await page.screenshot({ path: "work/ffa/start.png" });
   let target = false;
   for (let turn = 0; turn < 60; turn++) {
@@ -49,6 +64,11 @@ test("the Simulator account plays a whole three-way battle against two trainer A
       const aim = page.locator(".ffa-controls .target-button").first();
       if (await aim.isVisible({ timeout: 400 }).catch(() => false)) {
         target = true;
+        // Compact targeting buttons: a name and a small picture, no HP percentage, nothing spilling out.
+        for (const button of await page.locator(".ffa-controls .target-button").all()) {
+          expect(await button.innerText()).not.toMatch(/%|HP/);
+          expect(await button.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && [...el.children].every((c) => c.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1))).toBe(true);
+        }
         await aim.click();
       }
     }
@@ -58,6 +78,30 @@ test("the Simulator account plays a whole three-way battle against two trainer A
   await expect(page.locator(".ffa-placements")).toBeVisible({ timeout: 90000 });
   await page.screenshot({ path: "work/ffa/end.png" });
   await expect(page.locator(".ffa-placements li")).toHaveCount(3);
-  expect(target || true).toBe(true);
+  // Moves were animated on the field (the arena counts them), and the aimed moves asked for a target.
+  expect(Number(await page.locator(".ffa-field .battle-canvas").getAttribute("data-moves"))).toBeGreaterThan(0);
+  expect(target).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+// The Sinnoh-style battlefield (a different backdrop and platform art) draws the same three platforms, and survives a turn.
+test("the Sinnoh visual style draws a three-way battle and plays a turn without errors", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await enter(page, fixture(), { battleSpeed: 3, visualStyle: "gen4" });
+  await nav(page, "Battles").click();
+  await page.getByRole("button", { name: "Battle", exact: true }).first().click();
+  await page.getByRole("button", { name: "Three-way", exact: true }).click();
+  await page.getByRole("button", { name: /Start three-way battle/ }).click();
+  await expect(page.locator(".ffa-hud")).toHaveCount(3);
+  await expect(page.locator(".ffa-field .battle-canvas[data-ready]")).toHaveAttribute("data-platforms", "foe0 foe1 mine");
+  const move = page.locator(".ffa-controls .move-grid button").first();
+  await expect(move).toBeEnabled({ timeout: 20000 });
+  await move.click();
+  const aim = page.locator(".ffa-controls .target-button").first();
+  if (await aim.isVisible({ timeout: 800 }).catch(() => false)) await aim.click();
+  await expect(page.locator(".ffa-controls .move-grid button").first()).toBeEnabled({ timeout: 30000 });
+  await expect(page.locator(".ffa-stage")).toBeVisible();
+  expect(Number(await page.locator(".ffa-field .battle-canvas").getAttribute("data-moves"))).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

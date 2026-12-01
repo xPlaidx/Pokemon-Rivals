@@ -78,8 +78,8 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
             const mon = s?.active;
             return (
               <button key={f.side} type="button" className="btn secondary target-button" disabled={disabled} aria-label={`${f.name}'s ${mon?.name || "Pokémon"}`} onClick={() => onChoose(`move ${pending.number} ${f.loc}`)}>
-                {mon && <Sprite species={mon.species} form={mon.form} gender={mon.gender} shiny={mon.shiny} size={72} />}
-                <span><b>{f.name}</b><small>{mon ? `${mon.name} · ${mon.hp}% HP` : ""}</small></span>
+                {mon && <Sprite species={mon.species} form={mon.form} gender={mon.gender} shiny={mon.shiny} size={36} />}
+                <b>{f.name}</b>
               </button>
             );
           })}

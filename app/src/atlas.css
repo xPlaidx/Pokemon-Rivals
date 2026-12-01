@@ -14246,37 +14246,38 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 @media (prefers-reduced-motion: reduce) { .ff-gear, .ff-smoke { animation:none; } }
 
 /* Three-way battles (FfaStage.jsx): two opponents across the top, you at the bottom, each with a name tag. */
-.battle-stage .battle-field.ffa-field { image-rendering: pixelated; aspect-ratio: 1 / .92; }
-.battle-field.ffa-field { background-size: 106.667% 457.143%; background-repeat: no-repeat; }
+.battle-stage.ffa-stage .cartridge-viewport { aspect-ratio: auto; }
+.battle-stage .battle-field.ffa-field { image-rendering: pixelated; position: relative; aspect-ratio: 720 / 500; background: var(--well); }
+.battle-field.ffa-field .battle-canvas { position: absolute; inset: 0; }
 .battle-field.ffa-field .cartridge-health.hp-panel.ally, .battle-field.ffa-field .cartridge-health.hp-panel.enemy { position: static; top: auto; bottom: auto; left: auto; right: auto; width: 100%; }
 .ffa-field .hp-panel canvas { width: 100%; height: auto; display: block; }
-.ffa-seat { position: absolute; z-index: 2; display: grid; gap: 2px; width: 46%; transition: opacity .3s; }
-.ffa-seat.foe0 { left: 2%; top: 2%; }
-.ffa-seat.foe1 { right: 2%; top: 2%; }
-.ffa-seat.mine { left: 2%; bottom: 2%; width: 96%; grid-template-columns: 1fr 1fr; align-items: end; column-gap: 6px; }
-.ffa-seat.mine .ffa-name { grid-column: 1 / -1; }
-.ffa-seat.is-out { opacity: .45; }
-.ffa-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: .72rem; line-height: 1.2; color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,.65); }
-.ffa-name b { font-size: .8rem; }
-.ffa-name i { font-style: normal; padding: 1px 5px; border-radius: 8px; background: rgba(0,0,0,.45); font-size: .64rem; }
+/* The two opponents' tags and HP cards sit above their platforms, evenly across the top; yours is at the bottom right. */
+.ffa-hud { position: absolute; z-index: 3; display: grid; gap: 2px; width: 46%; transition: opacity .3s; pointer-events: none; }
+.ffa-hud.foe0 { left: 2%; top: 1.5%; }
+.ffa-hud.foe1 { right: 2%; top: 1.5%; }
+.ffa-hud.mine { right: 2%; bottom: 2%; width: 50%; }
+.ffa-hud.is-out { opacity: .45; }
+.ffa-name { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; font-size: .72rem; line-height: 1.2; color: #fff; }
+.ffa-name b { font-size: .8rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 7px; border-radius: 8px; background: rgba(0,0,0,.5); }
+.ffa-name i { font-style: normal; padding: 1px 5px; border-radius: 8px; background: rgba(0,0,0,.45); font-size: .64rem; flex: none; }
 .ffa-name i.ffa-focus { background: #7a4a00; color: #ffe29a; }
 .ffa-name i.ffa-outtag { background: #7a1f1f; }
-.ffa-balls { display: inline-flex; gap: 3px; margin-left: auto; }
+.ffa-balls { display: inline-flex; flex: none; gap: 3px; margin-left: auto; }
 .ffa-balls u { width: 8px; height: 8px; border-radius: 50%; background: #e8423a; border: 1px solid #fff; display: inline-block; text-decoration: none; }
 .ffa-balls u.fainted { background: #555; }
-.ffa-sprite svg, .ffa-sprite .sprite { max-width: 100%; height: auto; }
-.ffa-sprite { display: flex; justify-content: center; image-rendering: pixelated; transition: opacity .3s, transform .3s; }
-.ffa-seat.mine .ffa-sprite { justify-content: flex-start; }
-.ffa-sprite.is-fainted { opacity: 0; transform: translateY(40%); }
-.ffa-hud { min-width: 0; }
 .ffa-controls h2 { margin: 0; font-size: 1.05rem; }
 .ffa-controls .move-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ffa-controls .move-grid.battle-switch-list { display: flex; flex-direction: column; gap: 10px; }
 .ffa-controls .battle-tabs.ffa-tabs { grid-template-columns: repeat(3, 1fr); }
+/* Targeting: one compact button per opponent, a small picture and the trainer's name. */
 .ffa-controls .doubles-target-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.ffa-controls .target-button { min-height: 44px; display: grid; justify-items: center; gap: 4px; }
-.ffa-controls .target-button small { display: block; opacity: .75; }
+.ffa-controls .target-button { min-height: 48px; height: auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 8px; }
+.ffa-controls .target-button b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+.ffa-controls .target-button svg.sprite { flex: none; width: 40px; height: 40px; }
 .ffa-placements { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ffa-placements li { padding: 8px 12px; border-radius: 12px; background: var(--well); }
 .ffa-placements li.is-you { outline: 2px solid var(--accent, #3ddc97); }
-@media (prefers-reduced-motion: reduce) { .ffa-sprite, .ffa-seat { transition: none; } }
+@media (orientation: landscape) and (min-width: 650px) and (max-height: 600px) {
+  .page-battle.has-battle .cartridge-viewport:has(.ffa-field) { width: min(100%, calc((100dvh - 150px) * 1.4)); }
+  .page-battle.has-battle .cartridge-viewport .battle-field.ffa-field { aspect-ratio: 720 / 500; }
+}
