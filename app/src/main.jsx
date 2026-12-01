@@ -80,6 +80,7 @@ import WhatsNewPage from "./WhatsNewPage";
 import SettingsHome from "./SettingsHome";
 import { Section, Row, SelectRow, ToggleRow, ActionRow } from "./settings-ui";
 import Welcome from "./Welcome";
+import { PopupStandard } from "./popup-standard";
 import { Celebration, Celebrate, CountUp, CountText, SpringOverscroll, BattleShutter, PopupScrollLock } from "./premium";
 import { sound as uiSound, hapticPattern, uiSoundsEnabled, setUiSoundsEnabled } from "./polish";
 import TrainerCard from "./TrainerCard";
@@ -158,6 +159,7 @@ import { Landscape, Sprite, FitSprite, Icon, TrainerPortrait, TrainerPic, BadgeI
 import "./style.css";
 import "./modern.css";
 import "./atlas.css";
+import "./popups.css";
 import { HomeDashboard, QuestRings } from "./home-dashboard";
 import StorageBoard from "./StorageBoard";
 import ErrorBoundary from "./ErrorBoundary";
@@ -5251,6 +5253,7 @@ function App() {
       <Notifications />
       <Celebration />
       <PopupScrollLock />
+      <PopupStandard />
       <BattleShutter phase={shutter} />
       <SpringOverscroll enabled={!!p && page !== "battle"} />
       {rewards[0] && !evolutionFirst && (
@@ -5383,7 +5386,15 @@ function App() {
         </div>
       )}
       {huntPrompt && !catchSummary && (
-        <div className="modal-backdrop">
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            // A tap outside is the safe answer: keep showing the catch screens.
+            if (e.target !== e.currentTarget) return;
+            huntDeclined.current.add(huntPrompt.key);
+            setHuntPrompt(null);
+          }}
+        >
           <div className="panel modal tip-popup" role="dialog" aria-modal="true" aria-label="Shiny hunting">
             <span className="tip-badge">
               <Icon name="spark" size={26} />

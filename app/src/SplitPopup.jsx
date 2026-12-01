@@ -7,7 +7,7 @@ import { ItemIcon } from "./item-art";
 export default function SplitPopup({ player, onClose }) {
   const until = new Date(player.splitUpdate?.until || Date.now() + RETRAIN_MS);
   return createPortal(
-    <div className="catch-summary-backdrop">
+    <div className="catch-summary-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="panel catch-summary split-popup" role="dialog" aria-modal="true" aria-labelledby="split-title">
         <span className="eyebrow">BIG UPDATE</span>
         <h2 id="split-title">Moves now pick their own stat</h2>
