@@ -10,7 +10,7 @@ import { regionOpen } from "./region-content.js";
 export const SWARM_CHANCE = 0.4;
 export const SWARM_SPECIES = data.regions;
 const isRoute = (a) => /(^|-)route-\d+/.test(a.id);
-const hash = (text) => {
+export const dayHash = (text) => {
   let h = 2166136261;
   for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
   h ^= h >>> 15;
@@ -33,10 +33,10 @@ export function swarmFor(p, region = "kanto", now = Date.now()) {
   const pool = SWARM_SPECIES[region];
   if (!pool?.length || (p && !regionOpen(p, region))) return null;
   const day = swarmDay(p, now);
-  const entry = pool[hash(`${region}:species:${day}`) % pool.length];
+  const entry = pool[dayHash(`${region}:species:${day}`) % pool.length];
   const routes = areasOf(region).filter((a) => isRoute(a) && !a.id.includes("safari") && (!p || areaUnlocked(p, a)) && levels(a, entry.methods));
   if (!routes.length) return null;
-  const area = routes[hash(`${region}:route:${day}`) % routes.length];
+  const area = routes[dayHash(`${region}:route:${day}`) % routes.length];
   return { region, species: entry.species, area: area.id, areaName: area.name, methods: entry.methods, day, ...levels(area, entry.methods) };
 }
 /** Whether a swarm is crowding this area right now for this player. */

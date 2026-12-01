@@ -5,9 +5,8 @@ import { ItemIcon } from "./item-art";
 import { safariReportRewards } from "./safari-report";
 import { spriteUrl } from "./sprites";
 import { speciesData } from "../shared/game-data.js";
-import { timeOfDayFor } from "../shared/time-of-day.js";
 import {
-  SAFARI_AREA_ID, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_TRAVEL, WARDEN_RESEARCH_PER_CATCH, hasRun, safariAreas, safariPool, safariFinds, safariBoosted, safariCues, safariModeBlock,
+  SAFARI_AREA_ID, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_TRAVEL, WARDEN_RESEARCH_PER_CATCH, hasRun, safariAreas, safariPool, safariFinds, safariBoosted, safariView, safariCues, safariModeBlock,
 } from "../shared/safari.js";
 
 const seenSet = (p) => new Set(p.pokedex?.seen || []);
@@ -107,11 +106,11 @@ function RunHome({ p, run, busy, onStep }) {
     [mode, setMode] = useState(safariPool(initialArea, run.mode || "grass", location).length && !safariModeBlock(p, location, run.mode || "grass") ? run.mode || "grass" : "grass"),
     [now, setNow] = useState(Date.now());
   useEffect(() => {
-    if (location !== "johto-safari-zone") return;
+    if (!safariView(p, location)) return;
     const timer = setInterval(() => setNow(Date.now()), 30000);
     return () => clearInterval(timer);
   }, [location]);
-  const time = location === "johto-safari-zone" ? timeOfDayFor(p, now) : null;
+  const time = safariView(p, location, now);
   const info = areas.find((a) => a.id === area);
   const finds = safariFinds(area, mode, location, time);
   const seen = seenSet(p),
@@ -140,10 +139,11 @@ function RunHome({ p, run, busy, onStep }) {
             </button>
           ))}
         </div>
+        {time?.day != null && <p className="small muted safari-note">Some Pokémon here change every day.</p>}
         <div className="safari-run-controls">
           <div className="safari-log-row">
             <p className="safari-log" role="status">{run.log}</p>
-            {time && <span className="safari-time" title="Johto encounters change by time of day"><span className="safari-note">{time}</span></span>}
+            {time && <span className="safari-time" title="Encounters here change by time of day"><span className="safari-note">{time.time}</span></span>}
           </div>
           <button type="button" className="btn primary safari-search" disabled={busy || run.searches < cost} onClick={() => onStep("search", { area, mode })}>
             <span className="safari-search-label"><Icon name="explore" size={20} /> {SAFARI_MODES[mode].verb}</span>

@@ -12521,7 +12521,7 @@
        "species": "Wooper",
        "minLevel": 28,
        "maxLevel": 28,
-       "weight": 2
+       "weight": 20
       },
       {
        "species": "Bibarel",
@@ -12588,18 +12588,6 @@
        "minLevel": 31,
        "maxLevel": 31,
        "weight": 1
-      },
-      {
-       "species": "Skorupi",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 12
-      },
-      {
-       "species": "Carnivine",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 6
       }
      ]
     },
@@ -12614,7 +12602,7 @@
        "species": "Wooper",
        "minLevel": 28,
        "maxLevel": 28,
-       "weight": 2
+       "weight": 20
       },
       {
        "species": "Bibarel",
@@ -12681,18 +12669,6 @@
        "minLevel": 31,
        "maxLevel": 31,
        "weight": 1
-      },
-      {
-       "species": "Skorupi",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 12
-      },
-      {
-       "species": "Carnivine",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 6
       }
      ]
     },
@@ -12859,7 +12835,7 @@
        "species": "Wooper",
        "minLevel": 28,
        "maxLevel": 28,
-       "weight": 2
+       "weight": 20
       },
       {
        "species": "Bibarel",
@@ -12926,18 +12902,6 @@
        "minLevel": 31,
        "maxLevel": 31,
        "weight": 1
-      },
-      {
-       "species": "Skorupi",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 12
-      },
-      {
-       "species": "Carnivine",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 6
       }
      ]
     },
@@ -12952,7 +12916,7 @@
        "species": "Wooper",
        "minLevel": 28,
        "maxLevel": 28,
-       "weight": 2
+       "weight": 20
       },
       {
        "species": "Bibarel",
@@ -13019,18 +12983,6 @@
        "minLevel": 31,
        "maxLevel": 31,
        "weight": 1
-      },
-      {
-       "species": "Skorupi",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 12
-      },
-      {
-       "species": "Carnivine",
-       "minLevel": 28,
-       "maxLevel": 28,
-       "weight": 6
       }
      ]
     },
@@ -13197,7 +13149,7 @@
        "species": "Wooper",
        "minLevel": 27,
        "maxLevel": 27,
-       "weight": 2
+       "weight": 20
       },
       {
        "species": "Bibarel",
@@ -13264,18 +13216,6 @@
        "minLevel": 30,
        "maxLevel": 30,
        "weight": 1
-      },
-      {
-       "species": "Skorupi",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 12
-      },
-      {
-       "species": "Carnivine",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 6
       }
      ]
     },
@@ -13290,7 +13230,7 @@
        "species": "Wooper",
        "minLevel": 27,
        "maxLevel": 27,
-       "weight": 2
+       "weight": 20
       },
       {
        "species": "Bibarel",
@@ -13357,18 +13297,6 @@
        "minLevel": 30,
        "maxLevel": 30,
        "weight": 1
-      },
-      {
-       "species": "Skorupi",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 12
-      },
-      {
-       "species": "Carnivine",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 6
       }
      ]
     },
@@ -13535,7 +13463,7 @@
        "species": "Wooper",
        "minLevel": 27,
        "maxLevel": 27,
-       "weight": 2
+       "weight": 20
       },
       {
        "species": "Bibarel",
@@ -13602,18 +13530,6 @@
        "minLevel": 30,
        "maxLevel": 30,
        "weight": 1
-      },
-      {
-       "species": "Skorupi",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 12
-      },
-      {
-       "species": "Carnivine",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 6
       }
      ]
     },
@@ -13628,7 +13544,7 @@
        "species": "Wooper",
        "minLevel": 27,
        "maxLevel": 27,
-       "weight": 2
+       "weight": 20
       },
       {
        "species": "Bibarel",
@@ -13695,18 +13611,6 @@
        "minLevel": 30,
        "maxLevel": 30,
        "weight": 1
-      },
-      {
-       "species": "Skorupi",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 12
-      },
-      {
-       "species": "Carnivine",
-       "minLevel": 27,
-       "maxLevel": 27,
-       "weight": 6
       }
      ]
     },
@@ -13873,7 +13777,7 @@
        "species": "Wooper",
        "minLevel": 26,
        "maxLevel": 26,
-       "weight": 2
+       "weight": 20
       },
       {
        "species": "Bibarel",
@@ -13940,18 +13844,6 @@
        "minLevel": 29,
        "maxLevel": 29,
        "weight": 1
-      },
-      {
-       "species": "Skorupi",
-       "minLevel": 26,
-       "maxLevel": 26,
-       "weight": 12
-      },
-      {
-       "species": "Carnivine",
-       "minLevel": 26,
-       "maxLevel": 26,
-       "weight": 6
       }
      ]
     },
@@ -13966,7 +13858,7 @@
        "species": "Wooper",
        "minLevel": 26,
        "maxLevel": 26,
-       "weight": 2
+       "weight": 20
       },
       {
        "species": "Bibarel",
@@ -14033,18 +13925,6 @@
        "minLevel": 29,
        "maxLevel": 29,
        "weight": 1
-      },
-      {
-       "species": "Skorupi",
-       "minLevel": 26,
-       "maxLevel": 26,
-       "weight": 12
-      },
-      {
-       "species": "Carnivine",
-       "minLevel": 26,
-       "maxLevel": 26,
-       "weight": 6
       }
      ]
     },
@@ -14211,7 +14091,7 @@
        "species": "Wooper",
        "minLevel": 26,
        "maxLevel": 26,
-       "weight": 2
+       "weight": 20
       },
       {
        "species": "Bibarel",
@@ -14278,18 +14158,6 @@
        "minLevel": 29,
        "maxLevel": 29,
        "weight": 1
-      },
-      {
-       "species": "Skorupi",
-       "minLevel": 26,
-       "maxLevel": 26,
-       "weight": 12
-      },
-      {
-       "species": "Carnivine",
-       "minLevel": 26,
-       "maxLevel": 26,
-       "weight": 6
       }
      ]
     },
@@ -14304,7 +14172,7 @@
        "species": "Wooper",
        "minLevel": 26,
        "maxLevel": 26,
-       "weight": 2
+       "weight": 20
       },
       {
        "species": "Bibarel",
@@ -14371,18 +14239,6 @@
        "minLevel": 29,
        "maxLevel": 29,
        "weight": 1
-      },
-      {
-       "species": "Skorupi",
-       "minLevel": 26,
-       "maxLevel": 26,
-       "weight": 12
-      },
-      {
-       "species": "Carnivine",
-       "minLevel": 26,
-       "maxLevel": 26,
-       "weight": 6
       }
      ]
     },
