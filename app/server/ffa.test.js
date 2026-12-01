@@ -7,7 +7,8 @@ const mon = (species, moves = ["tackle", "earthquake", "surf", "counter"], level
   name: species, species, level, moves, ability: "No Ability", nature: "Hardy", gender: "M",
   evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, rivalsId: species, ...extra,
 });
-const three = (a, b, c, seed) => {
+// Seeded by default so an ordinary miss (Tackle is not 100% accurate) cannot fail a run at random.
+const three = (a, b, c, seed = [1, 2, 3, 4]) => {
   const battle = createFfaBattle([
     { name: "Ann", team: a }, { name: "Bob", team: b }, { name: "Cal", team: c },
   ], { seed });
@@ -192,7 +193,7 @@ test("an eliminated person who is only watching sees the AI trainers finish the 
 });
 
 test("an AI trainer prefers a move that knocks out an opponent and plays only legal choices", () => {
-  const b = createFfaBattle([{ name: "Me", team: [mon("Magikarp", ["splash"], 5)] }, { name: "Ai", team: [mon("Machop", ["tackle", "splash"])], ai: 1 }, { name: "Cal", team: [mon("Snorlax", ["splash"])] }]);
+  const b = createFfaBattle([{ name: "Me", team: [mon("Magikarp", ["splash"], 5)] }, { name: "Ai", team: [mon("Machop", ["tackle", "splash"])], ai: 1 }, { name: "Cal", team: [mon("Snorlax", ["splash"])] }], { seed: [1, 2, 3, 4] });
   advanceFfaAI(b);
   assert.ok(b.p2.choice.actions.length, "the AI chose");
   choose(b, "p1", "move 1");
