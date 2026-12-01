@@ -51,6 +51,19 @@ test("the Simulator account plays a whole three-way battle against two trainer A
   expect(Math.abs(left.x + left.width / 2 - (field.x + field.width * 0.25))).toBeLessThan(field.width * 0.03);
   expect(Math.abs(right.x + right.width / 2 - (field.x + field.width * 0.75))).toBeLessThan(field.width * 0.03);
   expect(left.y + left.height).toBeLessThan(mine.y);
+  // Only the opponents are named, and their cards have no pointer: the box is centred in its canvas, over its Pokémon.
+  await expect(page.locator(".ffa-hud.mine .ffa-name b")).toHaveCount(0);
+  await expect(page.locator(".ffa-hud.foe0 .ffa-name b")).toHaveCount(1);
+  for (const spot of ["foe0", "foe1"]) {
+    const centre = await page.locator(`.ffa-hud.${spot} .hp-panel canvas`).evaluate((c) => {
+      const { data, width, height } = c.getContext("2d").getImageData(0, 0, c.width, c.height);
+      let lo = width, hi = -1;
+      for (let x = 0; x < width; x++) for (let y = 0; y < height; y++) if (data[(y * width + x) * 4 + 3] > 0) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+      return { lo, hi, width };
+    });
+    expect(Math.abs((centre.lo + centre.hi + 1) / 2 - centre.width / 2)).toBeLessThanOrEqual(1);
+    expect(centre.hi - centre.lo + 1).toBeLessThan(centre.width);
+  }
   await page.screenshot({ path: "work/ffa/start.png" });
   let target = false;
   for (let turn = 0; turn < 60; turn++) {

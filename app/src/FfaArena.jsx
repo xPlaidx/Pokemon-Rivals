@@ -15,13 +15,13 @@ import { trace } from "./battle-trace";
 import { loadDollArt, showDoll, hideDoll, dropDoll, flashDoll, breakDoll, isDoll, dollOriginY } from "./substitute-doll";
 import { buildBackdrop } from "./ffa-backdrop";
 
-// The field is 720 x 500. Each spot has the centre of its platform and how big its Pokémon is drawn: the two opponents match, and
-// yours is larger because it is closer. A Pokémon's feet stand a little in front of the middle of its platform.
-export const FIELD = { width: 720, height: 500 };
+// The field is 720 x 540. Each spot has the centre of its platform and how big its Pokémon is drawn: the two opponents match, and
+// yours is larger because it is closer, and sits low with its platform half out of frame, as in a single battle. A Pokémon's feet stand a little in front of the middle of its platform.
+export const FIELD = { width: 720, height: 540 };
 export const SPOTS = {
-  foe0: { x: 180, y: 252, size: 128, platform: 2 },
-  foe1: { x: 540, y: 252, size: 128, platform: 2 },
-  mine: { x: 190, y: 436, size: 160, platform: 2.5 },
+  foe0: { x: 180, y: 262, size: 160, platform: 2.5 },
+  foe1: { x: 540, y: 262, size: 160, platform: 2.5 },
+  mine: { x: 190, y: 518, size: 192, platform: 3 },
 };
 export const SPOT_NAMES = Object.keys(SPOTS);
 const FOOT = 10;

@@ -195,15 +195,14 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
 
   const { me, others } = orderSeats(battle);
   const theme = battle.environment?.theme || null;
-  // A trainer's name tag and, under it, its Pokémon's HP card (above the Pokémon for the foes, beside yours).
+  // An opponent's name tag and, under it, its Pokémon's HP card, centred over the Pokémon (yours has no name, and its card sits beside it).
   const hud = (seat, cls) => {
     const s = shown[seat.side] || seat;
     const mon = s.active;
     return (
       <div key={seat.side} className={`ffa-hud ${cls}${seat.out ? " is-out" : ""}`} data-side={seat.side} data-spot={cls}>
         <div className="ffa-name">
-          <b>{seat.trainer}</b>
-          {seat.self && <i>you</i>}
+          {!seat.self && <b>{seat.trainer}</b>}
           {seat.ai && <i>AI</i>}
           {seat.focused && !seat.out && <i className="ffa-focus" title="Both opponents hit this trainer last turn: it takes less damage this turn">−17%</i>}
           {seat.out && <i className="ffa-outtag">OUT</i>}
@@ -211,7 +210,7 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
             {seat.balls.map((x, i) => <u key={i} className={x} />)}
           </span>
         </div>
-        {mon && <Health mon={mon} opponent={!seat.self} doubles />}
+        {mon && <Health mon={mon} opponent={!seat.self} doubles trim={!seat.self} />}
       </div>
     );
   };

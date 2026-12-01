@@ -241,6 +241,7 @@ export function Health({
   updated,
   growthReady,
   doubles = false,
+  trim = false,
   balls = null,
   ballsVisible = false,
 }) {
@@ -276,6 +277,7 @@ export function Health({
             owned,
             compact: !opponent && !experience,
             doubles,
+            trim,
           })
         }
       />

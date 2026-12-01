@@ -14247,7 +14247,7 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 
 /* Three-way battles (FfaStage.jsx): two opponents across the top, you at the bottom, each with a name tag. */
 .battle-stage.ffa-stage .cartridge-viewport { aspect-ratio: auto; }
-.battle-stage .battle-field.ffa-field { image-rendering: pixelated; position: relative; aspect-ratio: 720 / 500; background: var(--well); }
+.battle-stage .battle-field.ffa-field { image-rendering: pixelated; position: relative; aspect-ratio: 720 / 540; background: var(--well); }
 .battle-field.ffa-field .battle-canvas { position: absolute; inset: 0; }
 .battle-field.ffa-field .cartridge-health.hp-panel.ally, .battle-field.ffa-field .cartridge-health.hp-panel.enemy { position: static; top: auto; bottom: auto; left: auto; right: auto; width: 100%; }
 .ffa-field .hp-panel canvas { width: 100%; height: auto; display: block; }
@@ -14255,6 +14255,10 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .ffa-hud { position: absolute; z-index: 3; display: grid; gap: 2px; width: 46%; transition: opacity .3s; pointer-events: none; }
 .ffa-hud.foe0 { left: 2%; top: 1.5%; }
 .ffa-hud.foe1 { right: 2%; top: 1.5%; }
+.ffa-hud.foe0, .ffa-hud.foe1 { justify-items: center; }
+.ffa-hud.foe0 .ffa-name, .ffa-hud.foe1 .ffa-name { justify-content: center; }
+.ffa-hud.foe0 .hp-panel, .ffa-hud.foe1 .hp-panel { width: 100%; }
+.ffa-hud.mine .ffa-name { justify-content: flex-end; }
 .ffa-hud.mine { right: 2%; bottom: 2%; width: 50%; }
 .ffa-hud.is-out { opacity: .45; }
 .ffa-name { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; font-size: .72rem; line-height: 1.2; color: #fff; }
@@ -14262,7 +14266,7 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .ffa-name i { font-style: normal; padding: 1px 5px; border-radius: 8px; background: rgba(0,0,0,.45); font-size: .64rem; flex: none; }
 .ffa-name i.ffa-focus { background: #7a4a00; color: #ffe29a; }
 .ffa-name i.ffa-outtag { background: #7a1f1f; }
-.ffa-balls { display: inline-flex; flex: none; gap: 3px; margin-left: auto; }
+.ffa-balls { display: inline-flex; flex: none; gap: 3px; }
 .ffa-balls u { width: 8px; height: 8px; border-radius: 50%; background: #e8423a; border: 1px solid #fff; display: inline-block; text-decoration: none; }
 .ffa-balls u.fainted { background: #555; }
 .ffa-controls h2 { margin: 0; font-size: 1.05rem; }
@@ -14279,5 +14283,5 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .ffa-placements li.is-you { outline: 2px solid var(--accent, #3ddc97); }
 @media (orientation: landscape) and (min-width: 650px) and (max-height: 600px) {
   .page-battle.has-battle .cartridge-viewport:has(.ffa-field) { width: min(100%, calc((100dvh - 150px) * 1.4)); }
-  .page-battle.has-battle .cartridge-viewport .battle-field.ffa-field { aspect-ratio: 720 / 500; }
+  .page-battle.has-battle .cartridge-viewport .battle-field.ffa-field { aspect-ratio: 720 / 540; }
 }
