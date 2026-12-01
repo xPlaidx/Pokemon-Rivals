@@ -116,6 +116,7 @@ function RunHome({ p, run, busy, onStep }) {
   const finds = safariFinds(area, mode, location, time);
   const seen = seenSet(p),
     caught = new Set(p.pokedex?.caught || []);
+  const modes = Object.entries(SAFARI_MODES).filter(([id]) => (location !== SAFARI_AREA_ID || ["grass", "oldrod", "goodrod", "fishing"].includes(id)) && !safariModeBlock(p, location, id) && safariPool(area, id, location, time).length);
   const boosted = safariBoosted(area, mode, location, time);
   const rareHere = finds.filter((f) => f.rarity === "rare");
   const runArea = areas.some(a => a.id === run.area) ? run.area : areas[0].id;
@@ -125,23 +126,25 @@ function RunHome({ p, run, busy, onStep }) {
     <>
       <Hud run={run} busy={busy} onLeave={() => onStep("leave")} />
       <section className="panel safari-plan">
-        <div className={`segmented safari-areas${areas.length > 4 ? " safari-areas-many" : ""}`} role="group" aria-label="Safari area">
+        <div className={`segmented safari-areas${areas.length > 4 ? " safari-areas-many" : ""}`} style={{ "--cols": Math.min(areas.length, areas.length > 4 ? 3 : 4) }} role="group" aria-label="Safari area">
           {areas.map((a) => (
             <button key={a.id} type="button" className={area === a.id ? "active" : ""} aria-pressed={area === a.id} onClick={() => { setArea(a.id); if (!safariPool(a.id, mode, location, time).length) setMode("grass"); }}>
               {a.name}
             </button>
           ))}
         </div>
-        <div className={`segmented safari-modes${location !== SAFARI_AREA_ID ? " safari-modes-many" : ""}`} role="group" aria-label="How to look">
-          {Object.entries(SAFARI_MODES).filter(([id]) => (location !== SAFARI_AREA_ID || ["grass", "oldrod", "goodrod", "fishing"].includes(id)) && !safariModeBlock(p, location, id) && safariPool(area, id, location, time).length).map(([id, m]) => (
+        <div className={`segmented safari-modes${location !== SAFARI_AREA_ID ? " safari-modes-many" : ""}`} style={{ "--cols": Math.min(Math.max(modes.length, 2), 4) }} role="group" aria-label="How to look">
+          {modes.map(([id, m]) => (
             <button key={id} type="button" className={mode === id ? "active" : ""} aria-pressed={mode === id} onClick={() => setMode(id)}>
               {m.label}
             </button>
           ))}
         </div>
-        {time && <p className="small muted safari-note">Johto encounters change by time of day. It is {time}.</p>}
         <div className="safari-run-controls">
-          <p className="safari-log" role="status">{run.log}</p>
+          <div className="safari-log-row">
+            <p className="safari-log" role="status">{run.log}</p>
+            {time && <span className="safari-time" title="Johto encounters change by time of day"><span className="safari-note">{time}</span></span>}
+          </div>
           <button type="button" className="btn primary safari-search" disabled={busy || run.searches < cost} onClick={() => onStep("search", { area, mode })}>
             <span className="safari-search-label"><Icon name="explore" size={20} /> {SAFARI_MODES[mode].verb}</span>
             <span className="safari-search-cost">{cost} {cost > 1 ? "steps" : "step"}</span>
@@ -189,19 +192,25 @@ const ACTIONS = [
 function Encounter({ p, run, busy, onStep }) {
   const enc = run.encounter,
     mon = enc.mon,
-    cues = safariCues(mon.species, enc);
+    cues = safariCues(mon.species, enc),
+    owned = enc.known && new Set(p.pokedex?.caught || []).has(speciesData(mon.species)?.id);
   return (
     <>
       <Hud run={run} busy={busy} onLeave={() => onStep("leave")} />
       <section className={`panel safari-encounter mood-${enc.mood}`}>
         <div className="safari-stage">
-          <Pic species={mon.species} known={enc.known} shiny={mon.shiny} size={112} />
+          <Pic species={mon.species} known={enc.known} shiny={mon.shiny} size={128} />
         </div>
         {enc.rustle && <span className="safari-cue bolt-1">Rustling grass</span>}
-        <h2>
+        <h2 className="safari-name">
           {enc.known ? nameOf(mon.species) : "???"} {enc.known && mon.shiny && <ShinyMark />}
+          {owned && (
+            <span className="safari-caught-mark" role="img" aria-label="Already caught" title="Already caught">
+              <Icon name="ball" size={18} />
+            </span>
+          )}
+          <small className="safari-level">{enc.known ? `Lv. ${mon.level}` : "Unfamiliar"}</small>
         </h2>
-        <p className="muted">{enc.known ? `Lv. ${mon.level}` : "An unfamiliar Pokémon"}</p>
         <div className="safari-cues" role="status" aria-live="polite">
           <span className={`safari-cue mood-${enc.mood}`}>{cues.mood}</span>
           <span className={`safari-cue bolt-${cues.boltLevel}`}>{cues.bolt}</span>

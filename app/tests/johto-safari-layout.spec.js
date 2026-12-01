@@ -25,7 +25,7 @@ for (const [hour, time] of [[8,'morning'],[13,'day'],[22,'night']]) test(`Johto 
   await page.getByRole('searchbox',{name:'Find a location'}).fill('Safari Zone');
   await page.getByRole('button',{name:'Open Safari Zone',exact:true}).click();
   await page.getByRole('button',{name:/Start a run/}).click();
-  await expect(page.locator('.safari-note')).toContainText(`It is ${time}.`);
+  await expect(page.locator('.safari-time')).toHaveText(new RegExp(time,'i'));
   await expect(page.locator('.repel-note')).toHaveCount(0);
   for(const [width,height] of [[320,740],[393,852],[852,393]]) {
     await page.setViewportSize({width,height});

@@ -44,7 +44,7 @@ for (const [region, name, location, count, champion, noRod] of [
   await page.getByRole("button", { name: /Start a run/ }).click();
   await expect(page.locator(".safari-plan")).toBeVisible();
   await expect(page.locator(".safari-areas button")).toHaveCount(count);
-  if (region === "Johto") await expect(page.locator(".safari-note")).toContainText("time of day");
+  if (region === "Johto") await expect(page.locator(".safari-time")).toHaveAttribute("title", /time of day/);
   await expect(page.getByRole("status", { name: "Safari run" })).toContainText("23");
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("rivals.guest.v1")).player.safari.location)).toBe(location);
   for (const width of [320, 393]) {
