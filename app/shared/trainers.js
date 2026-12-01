@@ -35,7 +35,8 @@ import {
   BADGES,
 } from "./trainer-progress.js";
 import { recordResearch } from "./research-quests.js";
-import { ensureItems, discoverItem, grantBadgeHMs, grantRegionHMs, consumeHeld } from "./items.js";
+import { ensureItems, discoverItem, grantBadgeHMs, grantRegionHMs, consumeHeld, projectReady } from "./items.js";
+import { gameDay } from "./reset-clock.js";
 import { grantRewards } from "./rewards.js";
 import { releaseConditionHold, healWholeParty, freezeCondition } from "./condition.js";
 import { trainerPrize, addMoney, loseMoney, LOSS_SHARE } from "./money.js";
@@ -59,6 +60,10 @@ export const grandChampion = (p) => ["kanto", "johto", "hoenn"].every((r) => cha
 const championDone = (p, region) =>
   region === "kanto" ? !!p?.trainerBattles?.rival?.done?.includes("champion") : !!p?.regionChampions?.includes(region);
 export const CHAMPION_BONUS = { ultra: 15, master: 1, tickets: 3, egg: "legendary", items: { rarecandy: 5, maxrevive: 2 } };
+// VS Seeker (Oak's research): the first rematch each day (a route trainer or the start of a Gym run) needs no ticket. Resets with
+// the other daily things, at midnight Central. Simulated accounts skip tickets anyway.
+export const vsSeekerFree = (p, now = Date.now()) =>
+  !p?.simulated && projectReady(p, "vsseeker") && p.vsSeeker?.day !== gameDay(now);
 export const REMATCH_COOLDOWN_MS = 20 * 60 * 60 * 1000; // about one day
 export const TRAINER_XP_MULTIPLIER = 1.5; // cartridge trainer-battle experience bonus
 export const MIN_BOSS_TEAM = 3; // Gym, Elite Four and Champion battles need 3+ Pokémon
@@ -309,7 +314,7 @@ function gymGate(p, leader, now) {
   if (homeTeamSize(p) < MIN_BOSS_TEAM) return `Bring at least ${MIN_BOSS_TEAM} Pokémon in your active team.`;
   const rival = requiredRivalForGym(p, leader.id);
   if (rival) return `Defeat ${rival.name} at ${rival.location} first.`;
-  if (earned && !(p.tickets > 0)) return "Rematches cost 1 Expedition ticket.";
+  if (earned && !(p.tickets > 0) && !vsSeekerFree(p, now)) return "Rematches cost 1 Expedition ticket.";
   return null;
 }
 function gymStatus(p, def, now) {
@@ -394,6 +399,11 @@ export function partyFor(p, def, rematch) {
 const caughtCount = (p) => p.pokedex?.caught?.length || 0;
 // Why a trainer can or cannot be fought right now.
 export function trainerStatus(p, id, now = Date.now()) {
+  const status = trainerStatusBase(p, id, now);
+  // The VS Seeker pays for the day's first rematch: no ticket, and the row says so.
+  return status.ticket && vsSeekerFree(p, now) ? { ...status, ticket: false, seeker: true } : status;
+}
+function trainerStatusBase(p, id, now) {
   const def = trainerDef(id);
   if (!def) return { state: "unknown" };
   const tb = readTrainerBattles(p),
@@ -538,7 +548,8 @@ export function assertTrainerBattle(p, id, now = Date.now()) {
 // Spends the ticket and returns the party the opponent will bring.
 export function beginTrainerBattle(p, id, now = Date.now(), dex) {
   const { def, status } = assertTrainerBattle(p, id, now);
-  if (status.ticket) { p.tickets--; recordItemUse(p, "ticket"); }
+  if (status.seeker) p.vsSeeker = { day: gameDay(now) };
+  else if (status.ticket) { p.tickets--; recordItemUse(p, "ticket"); }
   if (["gym", "gymtrainer"].includes(def.kind) && !p.gymRun?.active) {
     const leader = def.kind === "gym" ? def : trainerDef(def.gym);
     p.gymRun = { active: true, gym: leader.id, area: leader.area, region: regionOf(leader), step: 0,

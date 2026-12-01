@@ -131,6 +131,7 @@ import { giveWildHeld } from "../shared/wild-held.js";
 import { fieldContext, applyFieldTraits, heldBoost } from "../shared/field-abilities.js";
 import { valuesFor } from "../shared/pokemon-details.js";
 import { Battle, Dex } from "@pkmn/sim";
+import "../shared/custom-sim-items.js";
 import { runTestTool, lockSimulatedRegions } from "../shared/test-tools.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
 import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs } from "../shared/eggs.js";
