@@ -13,6 +13,7 @@ import { trainerAiFlags } from "./trainer-ai.js";
 import { recordItemUse } from "./item-usage.js";
 import { STACK_MAX } from "./stack.js";
 import { movesFor } from "./battle.js";
+import { applyBuild, effectiveItem, pickBuilds } from "./builds.js";
 
 export const TOWER_TEAM_SIZE = 3;
 export const BATTLES_PER_ROUND = 7;
@@ -191,7 +192,7 @@ export function towerOpponent(run, battle) {
 }
 
 // --- who can enter and running a streak -----------------------------------------------------------------------------
-export function towerEntryProblem(p, ids, now = Date.now()) {
+export function towerEntryProblem(p, ids, now = Date.now(), builds = null) {
   if (!towerOpen(p)) return towerLive() ? "The Battle Tower opens when you become Kanto Champion." : "The Battle Tower is not open yet.";
   const t = towerOf(p);
   if (t.run || t.factory?.run || t.hall?.run) return "You already have a streak going.";
@@ -200,15 +201,16 @@ export function towerEntryProblem(p, ids, now = Date.now()) {
   const team = ids.map((id) => p.party.find((c) => c.id === id));
   if (team.some((c) => !c)) return "Choose Pokémon from your collection.";
   if (new Set(team.map((c) => c.species)).size < team.length) return "No two Pokémon may be the same species.";
-  const held = team.map((c) => c.heldItem).filter(Boolean);
+  const held = team.map((c) => effectiveItem(p, c, builds?.[c.id])).filter(Boolean);
   if (new Set(held).size < held.length) return "No two Pokémon may hold the same item.";
   if (p.idleExpedition && team.some((c) => (p.idleExpedition.ids || []).includes?.(c.id))) return "A chosen Pokémon is out on an idle expedition.";
   if (!p.simulated && !towerFreeToday(p, now) && !(p.tickets >= TOWER_TICKETS)) return `You need ${TOWER_TICKETS} expedition ticket for another run today.`;
   return null;
 }
-export function startTowerRun(p, ids, seed, now = Date.now()) {
-  const problem = towerEntryProblem(p, ids, now);
+export function startTowerRun(p, ids, seed, now = Date.now(), builds = null) {
+  const problem = towerEntryProblem(p, ids, now, builds);
   if (problem) throw Error(problem);
+  const chosen = pickBuilds(p, ids, builds); // the builds worn for this streak (a Pokémon without one goes as it is)
   const t = towerOf(p);
   if (!p.simulated) {
     if (towerFreeToday(p, now)) t.free = { day: day(now) };
@@ -217,7 +219,7 @@ export function startTowerRun(p, ids, seed, now = Date.now()) {
       recordItemUse(p, "ticket", TOWER_TICKETS);
     }
   }
-  t.run = { id: `${now}`, seed: seed >>> 0, wins: 0, startedAt: now, team: ids.map((id) => ({ id })), phase: "ready" };
+  t.run = { id: `${now}`, seed: seed >>> 0, wins: 0, startedAt: now, team: ids.map((id) => ({ id, ...(chosen[id] ? { build: chosen[id] } : {}) })), phase: "ready" };
   return t.run;
 }
 
@@ -226,7 +228,7 @@ export const towerNext = (run) => ({ battle: run.wins + 1, round: towerRound(run
 
 // Your side: your own Pokémon, scaled to Lv. 50, carrying what they had left from the last battle.
 export function towerPlayerTeam(p, run, toSet) {
-  return run.team.map((m) => friendBattleSet(toSet(p.party.find((c) => c.id === m.id))));
+  return run.team.map((m) => friendBattleSet(toSet(applyBuild(p, p.party.find((c) => c.id === m.id), m.build))));
 }
 export function applyTowerState(b, run) {
   for (const mon of b.p1.pokemon) {

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Icon, Sprite, TrainerPic } from "./art";
 import FrontierResultCard from "./FrontierResultCard";
 import IdlePokemonPicker from "./IdlePokemonPicker";
+import { BuildChooser, BuildTeamChooser } from "./Builds";
 import { speciesLabel } from "../shared/game-data.js";
 import {
   FACILITY_NAMES, FRONTIER_TICKETS, FACTORY_TEAM_SIZE, FACTORY_BATTLES_PER_ROUND, HALL_BATTLES_PER_ROUND, HALL_TYPES, HALL_MAX_RANK,
@@ -139,7 +140,7 @@ export function HallFacility({ player: p, busy, onStart, onNext, onLeave }) {
         stats={[["Current streak", run?.wins || 0], ["Best streak", h.best || 0], ["Types beaten", run ? `${beaten}/${HALL_TYPES.length}` : "—"]]}
       />
       {run && <button type="button" className="btn secondary frontier-retire" disabled={busy} onClick={onLeave}>Retire from Hall</button>}
-      {dialog === "setup" && <HallSetup player={p} busy={busy} onClose={() => setDialog(null)} onConfirm={async (id) => { setDialog(null); await onStart([id]); setDialog("type"); }} />}
+      {dialog === "setup" && <HallSetup player={p} busy={busy} onClose={() => setDialog(null)} onConfirm={async (id, builds) => { setDialog(null); await onStart([id], builds); setDialog("type"); }} />}
       {dialog === "type" && run && (
         <FrontierDialog label="Choose a type" eyebrow="BATTLE HALL" onClose={() => setDialog(null)}>
           <HallTypeChoice player={p} run={run} busy={busy} onPick={(type) => { setDialog(null); onNext(type); }} />
@@ -243,7 +244,8 @@ export function FactorySwap({ run, busy, onNext }) {
 function HallSetup({ player: p, busy, onClose, onConfirm }) {
   const [picked, setPicked] = useState([]);
   const [source, setSource] = useState("party");
-  const toggle = (id) => setPicked((now) => (now.includes(id) ? [] : [id]));
+  const [build, setBuild] = useState(null); // worn in the Hall only, never saved on the Pokémon
+  const toggle = (id) => { setBuild(null); setPicked((now) => (now.includes(id) ? [] : [id])); };
   const problem = picked.length === 1 ? facilityEntryProblem(p, "hall", picked) : "Choose 1 Pokémon.";
   return createPortal(
     <div className="catch-summary-backdrop" onClick={onClose}>
@@ -259,12 +261,14 @@ function HallSetup({ player: p, busy, onClose, onConfirm }) {
             <button key={id} type="button" role="tab" aria-selected={source === id} className={source === id ? "on" : ""} onClick={() => setSource(id)}>{label}</button>
           ))}
         </div>
+        <BuildTeamChooser player={p} max={1} onPick={(ids, b) => { setPicked(ids); setBuild(ids[0] ? b[ids[0]] || null : null); }} />
+        {picked[0] && <BuildChooser player={p} pokemonId={picked[0]} value={build} onChange={setBuild} />}
         <div className="tower-setup-scroll">
           <IdlePokemonPicker player={p} source={source} selected={picked} busy={busy} max={1} onToggle={toggle} />
         </div>
         <div className="tower-setup-footer">
           {problem && <p className="small frontier-problem" role="status">{problem}</p>}
-          <button type="button" className="btn primary" disabled={busy || !!problem} onClick={() => onConfirm(picked[0])}>
+          <button type="button" className="btn primary" disabled={busy || !!problem} onClick={() => onConfirm(picked[0], build ? { [picked[0]]: build } : {})}>
             Start {p.simulated || frontierFreeToday(p, "hall") ? "(free run)" : `(${FRONTIER_TICKETS} ticket)`}
           </button>
         </div>

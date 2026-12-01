@@ -6,6 +6,7 @@ import { ItemIcon } from "./item-art";
 import { ITEMS } from "../shared/items.js";
 import FrontierResultCard from "./FrontierResultCard";
 import IdlePokemonPicker from "./IdlePokemonPicker";
+import { BuildChooser, BuildTeamChooser } from "./Builds";
 import { FactoryFacility, HallFacility } from "./FactoryHall";
 import { speciesLabel } from "../shared/game-data.js";
 import {
@@ -132,7 +133,7 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
           </div>
         )}
       </div>
-      {picking && <TowerSetup player={p} busy={busy} onClose={() => setPicking(false)} onConfirm={(ids) => { setPicking(false); onStart(ids); }} />}
+      {picking && <TowerSetup player={p} busy={busy} onClose={() => setPicking(false)} onConfirm={(ids, builds) => { setPicking(false); onStart(ids, builds); }} />}
       {shop && <TowerShop player={p} busy={busy} onClose={() => setShop(false)} onBuy={onBuy} />}
     </section>
   );
@@ -169,16 +170,18 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
       {t.run && <button type="button" className="btn secondary frontier-retire" disabled={busy} onClick={onLeave}>Retire from Tower</button>}
       {onFactoryStart && <FactoryFacility player={p} busy={busy} onStart={onFactoryStart} onPick={onFactoryPick} onNext={onFactoryNext} onLeave={onFactoryLeave} />}
       {onHallStart && <HallFacility player={p} busy={busy} onStart={onHallStart} onNext={onHallNext} onLeave={onHallLeave} />}
-      {picking && <TowerSetup player={p} busy={busy} onClose={() => setPicking(false)} onConfirm={(ids) => { setPicking(false); onStart(ids); }} />}
+      {picking && <TowerSetup player={p} busy={busy} onClose={() => setPicking(false)} onConfirm={(ids, builds) => { setPicking(false); onStart(ids, builds); }} />}
     </section>
   );
 }
 
 function TowerSetup({ player: p, busy, onClose, onConfirm }) {
   const [picked, setPicked] = useState([]);
+  const [builds, setBuilds] = useState({}); // { pokemonId: buildId }: only worn in the Tower, never saved on the Pokémon
   const [source, setSource] = useState("party");
   const toggle = (id) => setPicked((now) => (now.includes(id) ? now.filter((x) => x !== id) : now.length >= TOWER_TEAM_SIZE ? now : [...now, id]));
-  const problem = picked.length === TOWER_TEAM_SIZE ? towerEntryProblem(p, picked) : `Choose ${TOWER_TEAM_SIZE} Pokémon (${picked.length} chosen).`;
+  const worn = Object.fromEntries(Object.entries(builds).filter(([id, b]) => b && picked.includes(id)));
+  const problem = picked.length === TOWER_TEAM_SIZE ? towerEntryProblem(p, picked, Date.now(), worn) : `Choose ${TOWER_TEAM_SIZE} Pokémon (${picked.length} chosen).`;
   return createPortal(
     <div className="catch-summary-backdrop" onClick={onClose}>
       <div className="panel catch-summary battle-setup tower-setup" role="dialog" aria-modal="true" aria-label="Enter the Battle Tower" onClick={(e) => e.stopPropagation()}>
@@ -205,12 +208,14 @@ function TowerSetup({ player: p, busy, onClose, onConfirm }) {
             );
           })}
         </div>
+        <BuildTeamChooser player={p} max={TOWER_TEAM_SIZE} onPick={(ids, b) => { setPicked(ids); setBuilds(b); }} />
+        {picked.map((id) => { const c = p.party.find((x) => x.id === id); return c ? <BuildChooser key={id} player={p} pokemonId={id} value={builds[id]} onChange={(b) => setBuilds((now) => ({ ...now, [id]: b }))} /> : null; })}
         <div className="tower-setup-scroll">
           <IdlePokemonPicker player={p} source={source} selected={picked} busy={busy} max={TOWER_TEAM_SIZE} onToggle={toggle} />
         </div>
         <div className="tower-setup-footer">
           {problem && <p className="small frontier-problem" role="status">{problem}</p>}
-          <button type="button" className="btn primary" disabled={busy || !!problem} onClick={() => onConfirm(picked)}>
+          <button type="button" className="btn primary" disabled={busy || !!problem} onClick={() => onConfirm(picked, worn)}>
             Start {towerFreeToday(p) || p.simulated ? "(free run)" : `(${TOWER_TICKETS} ticket)`}
           </button>
         </div>

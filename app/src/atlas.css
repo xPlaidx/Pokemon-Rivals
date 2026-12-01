@@ -14531,3 +14531,22 @@ html body .team-picker .collection-search { padding: 0 8px; }
 .held-item-sheet .egg-pick-list { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
 .held-item-sheet .egg-pick-list::-webkit-scrollbar { width: 4px; }
 .held-item-sheet .egg-pick-list::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
+
+/* Builds: the Battles tab card, the Builds screen and the build choosers in the Tower, Hall and friend battle pickers. */
+.builds-card { display: grid; gap: 8px; }
+.builds-card-head h2 { margin: 0; }
+.builds-page { display: grid; gap: 12px; }
+.builds-page > .panel { display: grid; gap: 10px; }
+.builds-page h2, .builds-modal h2 { margin: 0; }
+.build-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.build-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.build-row .btn { flex: none; min-height: 44px; }
+.build-row-main { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.build-row-main small { color: var(--muted); overflow-wrap: anywhere; }
+.build-team-sprites { display: flex; gap: 2px; flex-wrap: wrap; }
+.build-group { display: grid; gap: 6px; }
+.build-group-head { display: flex; align-items: center; gap: 8px; }
+.build-name { display: grid; gap: 4px; }
+.build-name input { min-height: 44px; font-size: 16px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: inherit; }
+.builds-modal .app-select-field { margin: 4px 0; }
+.build-row .app-select-field { width: 100%; }

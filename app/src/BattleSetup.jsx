@@ -1,6 +1,7 @@
 import { FRIEND_BATTLE_LEVEL, FRIEND_TEAM_SIZE, friendPool, fillFriendTeam } from "../shared/friend-battle.js";
 import React, { useState } from "react";
 import TeamPicker from "./TeamPicker";
+import { BuildChooser, BuildTeamChooser } from "./Builds";
 import { createPortal } from "react-dom";
 import { Icon } from "./art";
 
@@ -16,6 +17,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
   // Everyone not away on an expedition can be picked from the party or the boxes. The server checks the same pool.
   const pool = friendPool(player, "collection");
   const away = new Set(player?.idleExpedition?.away || []);
+  const [builds, setBuilds] = useState({}); // { pokemonId: buildId }: worn in this battle only, never saved on the Pokémon
   const [picked, setPicked] = useState(() => fillFriendTeam(friendPool(player, "party"), [], FRIEND_TEAM_SIZE[first].max));
   const toggle = (id) =>
     setPicked((now) => (now.includes(id) ? now.filter((x) => x !== id) : now.length < size.max ? [...now, id] : now));
@@ -67,6 +69,8 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
             Tap {size.max} Pokémon; they lead in tap order. All battle at Lv. {FRIEND_BATTLE_LEVEL}, saved levels unchanged.
           </p>
           {short && <p className="small battle-setup-short" role="status">You need at least {size.min} Pokémon available for a friend battle.</p>}
+          <BuildTeamChooser player={player} max={size.max} canPick={(c) => !away.has(c.id)} onPick={(ids, b) => { setPicked(ids); setBuilds(b); }} />
+          {picked.map((id) => <BuildChooser key={id} player={player} pokemonId={id} value={builds[id]} onChange={(b) => setBuilds((now) => ({ ...now, [id]: b }))} />)}
           <TeamPicker
             player={player}
             selected={picked}
@@ -80,7 +84,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
         </div>
         <div className="battle-setup-actions">
           <button type="button" className="btn secondary team-setup-close" onClick={onClose}>Close</button>
-          <button type="button" className="btn primary" disabled={busy || short || picked.length !== size.min} onClick={() => onConfirm({ mode: "owned", team: picked, source: "collection", style, ...(style === "ffa" ? { third } : style === "quads" ? { partner, third } : {}) })}>
+          <button type="button" className="btn primary" disabled={busy || short || picked.length !== size.min} onClick={() => onConfirm({ mode: "owned", team: picked, source: "collection", style, builds: Object.fromEntries(Object.entries(builds).filter(([id, b]) => b && picked.includes(id))), ...(style === "ffa" ? { third } : style === "quads" ? { partner, third } : {}) })}>
             {picked.length === size.min ? `Battle · ${size.min} of ${size.max}` : `Pick ${size.min - picked.length} more · ${picked.length} of ${size.max}`}
           </button>
         </div>
