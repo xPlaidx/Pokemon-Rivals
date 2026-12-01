@@ -14640,3 +14640,17 @@ html body .team-picker .collection-search { padding: 0 8px; }
 .ct-lineup-copy { display: grid; gap: 3px; min-width: 0; flex: 1 1 auto; }
 .ct-lineup-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 340px) { .ct-lineup-main { flex-wrap: wrap; } .ct-slot-tools { margin-left: auto; } .ct-pills, .ct-build-moves { gap: 3px; } }
+
+/* Battle picker: Collection | Competitive source and the Competitive teams and builds. */
+.ct-source { margin: 8px 0; }
+.ct-competitive { display: grid; gap: 8px; }
+.ct-team-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.ct-team-pick { flex: none; display: grid; gap: 4px; justify-items: start; min-height: 44px; padding: 8px 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--well); color: inherit; text-align: left; cursor: pointer; max-width: 80%; }
+.ct-team-pick strong { font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.ct-team-pick[aria-pressed="true"], .ct-build-pick[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.ct-team-pick:disabled, .ct-build-pick:disabled { opacity: .45; }
+.ct-build-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.ct-build-pick { --tint: #6a8f86; position: relative; display: grid; gap: 2px; justify-items: center; align-content: start; min-width: 0; min-height: 44px; padding: 8px 6px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--tint) 40%, var(--line)); background: linear-gradient(160deg, color-mix(in srgb, var(--tint) 24%, var(--well)), var(--well)); color: inherit; text-align: center; cursor: pointer; }
+.ct-build-pick strong { font-size: .8rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-build-pick small { color: var(--muted); font-size: .7rem; }
+.ct-build-pick .team-picked-order { position: absolute; top: 4px; right: 4px; }

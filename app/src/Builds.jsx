@@ -60,34 +60,79 @@ export function BuildChooser({ player: p, pokemonId, value, onChange, disabled }
     </div>
   );
 }
-// A saved Team fills the picker: its Pokémon (still in your collection and allowed) and the build chosen for each.
-// When the battle brings fewer Pokémon than the team has, the first ones are used and the player is told.
-export function BuildTeamChooser({ player: p, max, canPick = () => true, onPick }) {
+// The two places a battle team comes from: your whole Collection, or your Competitive teams and builds.
+export function SourceTabs({ value, onChange }) {
+  return (
+    <div className="ix-tabs ct-source" role="tablist" aria-label="Pick from">
+      {[["collection", "Collection"], ["competitive", "Competitive"]].map(([id, label]) => (
+        <button key={id} type="button" role="tab" aria-selected={value === id} className={value === id ? "on" : ""} onClick={() => onChange(id)}>{label}</button>
+      ))}
+    </div>
+  );
+}
+// Competitive source: saved teams (one tap fills the lineup) and saved builds (tap to bring that Pokémon wearing it).
+// `picked` is the lineup (Pokémon ids, in order) and `builds` the { pokemonId: buildId } worn in this battle only.
+// When the battle brings fewer Pokémon than a team has, the first ones are used and the player is told.
+export function CompetitivePicker({ player: p, max, picked, builds, canPick = () => true, busy = false, onChange }) {
   const [used, setUsed] = useState(null);
   const teams = liveTeams(p);
-  if (!teams.length) return null;
-  const apply = (t) => {
-    const usable = t.slots.filter((s) => p.party.some((c) => c.id === s.pokemonId && canPick(c)));
+  const list = [...liveBuilds(p)].sort((a, b) => nameOf(p.party.find((c) => c.id === a.pokemonId)).localeCompare(nameOf(p.party.find((c) => c.id === b.pokemonId))) || a.name.localeCompare(b.name));
+  const mon = (id) => p.party.find((c) => c.id === id);
+  const applyTeam = (t) => {
+    const usable = t.slots.filter((s) => mon(s.pokemonId) && canPick(mon(s.pokemonId)));
     const slots = usable.slice(0, max);
-    const left = usable.slice(max).map((s) => nameOf(p.party.find((c) => c.id === s.pokemonId)));
-    setUsed({ id: t.id, name: t.name, max, left });
-    onPick(slots.map((s) => s.pokemonId), Object.fromEntries(slots.filter((s) => s.buildId && p.builds?.some((b) => b.id === s.buildId)).map((s) => [s.pokemonId, s.buildId])));
+    setUsed({ id: t.id, name: t.name, max, left: usable.slice(max).map((s) => nameOf(mon(s.pokemonId))) });
+    onChange(slots.map((s) => s.pokemonId), Object.fromEntries(slots.filter((s) => s.buildId && p.builds?.some((b) => b.id === s.buildId)).map((s) => [s.pokemonId, s.buildId])));
   };
+  const tapBuild = (b) => {
+    const c = mon(b.pokemonId);
+    setUsed(null);
+    if (!c || busy || !canPick(c)) return;
+    const { [c.id]: _, ...rest } = builds;
+    if (picked.includes(c.id)) onChange(builds[c.id] === b.id ? picked.filter((x) => x !== c.id) : picked, builds[c.id] === b.id ? rest : { ...builds, [c.id]: b.id });
+    else if (picked.length < max) onChange([...picked, c.id], { ...builds, [c.id]: b.id });
+    else if (max === 1) onChange([c.id], { [c.id]: b.id });
+  };
+  if (!teams.length && !list.length) return <p className="muted small ct-empty">No teams or builds yet. Make them under Competitive Teams on the Battles tab.</p>;
   return (
-    <div className="ct-team-chooser">
-      <span className="small muted">Saved teams</span>
-      <div className="ct-chooser" role="group" aria-label="Saved teams">
-        {teams.map((t) => (
-          <button key={t.id} type="button" className="ct-chip ct-team-chip" aria-pressed={used?.id === t.id} onClick={() => apply(t)}>
-            <span className="ct-chip-sprites">{t.slots.slice(0, BUILD_TEAM_SLOTS).map((s) => { const c = p.party.find((x) => x.id === s.pokemonId); return c ? <Sprite key={s.pokemonId} species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={28} /> : null; })}</span>
-            <span>{t.name}</span>
-          </button>
-        ))}
-      </div>
-      {used && used.left.length > 0 && (
-        <p className="ct-notice" role="status">
-          This battle brings {used.max} Pokémon, so the first {used.max} of {used.name} will be used. Not brought: {used.left.join(", ")}.
-        </p>
+    <div className="ct-competitive">
+      {teams.length > 0 && (
+        <section aria-label="Saved teams">
+          <h3 className="ct-label">Teams</h3>
+          <div className="ct-team-row">
+            {teams.map((t) => (
+              <button key={t.id} type="button" className="ct-team-pick" aria-pressed={used?.id === t.id} disabled={busy} aria-label={`Team ${t.name}`} onClick={() => applyTeam(t)}>
+                <strong>{t.name}</strong>
+                <span className="ct-chip-sprites">{t.slots.slice(0, BUILD_TEAM_SLOTS).map((s) => { const c = mon(s.pokemonId); return c ? <Sprite key={s.pokemonId} species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={36} /> : null; })}</span>
+              </button>
+            ))}
+          </div>
+          {used && used.left.length > 0 && (
+            <p className="ct-notice" role="status">This battle brings {used.max} Pokémon, so the first {used.max} of {used.name} will be used. Not brought: {used.left.join(", ")}.</p>
+          )}
+        </section>
+      )}
+      {list.length > 0 && (
+        <section aria-label="Saved builds">
+          <h3 className="ct-label">Builds</h3>
+          <div className="ct-build-grid">
+            {list.map((b) => {
+              const c = mon(b.pokemonId);
+              const at = picked.indexOf(c.id);
+              const on = at >= 0 && builds[c.id] === b.id;
+              const blocked = !canPick(c) || (!picked.includes(c.id) && picked.length >= max && max > 1);
+              return (
+                <button key={b.id} type="button" className="ct-build-pick" aria-pressed={on} disabled={busy || blocked} style={{ "--tint": tintOf(c) }} aria-label={`${b.name}, ${nameOf(c)}${on ? `, team slot ${at + 1}` : ""}`} onClick={() => tapBuild(b)}>
+                  <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
+                  <strong>{b.name}</strong>
+                  <small>{nameOf(c)}</small>
+                  <ItemLine item={b.item} />
+                  {on && <span className="team-picked-order" aria-hidden="true">{at + 1}</span>}
+                </button>
+              );
+            })}
+          </div>
+        </section>
       )}
     </div>
   );

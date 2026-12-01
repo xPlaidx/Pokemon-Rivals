@@ -18,10 +18,6 @@ for (const size of SIZES) {
     expect(Math.abs(gapTop - gapBottom)).toBeLessThanOrEqual(1);
     expect(gapBottom).toBeGreaterThanOrEqual(12);
     await page.screenshot({ path: `work/competitive-teams/card-${size.width}.png`, fullPage: true });
-    // A saved team of 4 is trimmed for a 3 Pokémon battle, with a notice.
-    await page.getByRole('button', { name: /Quad Squad/ }).click();
-    await expect(page.locator('.ct-notice')).toContainText('first 3 of Quad Squad will be used');
-    await expect(page.getByLabel('Picked')).toHaveText('a,b,c');
     // Open the screen: two cards.
     await card.click();
     await expect(page.getByRole('heading', { name: 'Competitive Teams' })).toBeVisible();
@@ -66,6 +62,31 @@ for (const size of SIZES) {
     await moves.getByRole('option', { name: /Tackle/ }).click();
     await expect(ed.locator('.ct-move-slot.filled')).toHaveCount(3);
     await page.screenshot({ path: `work/competitive-teams/build-editor-${size.width}.png` });
+    expect(await noScroll(page)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const size of SIZES) {
+  test(`battle picker offers Collection and Competitive at ${size.width}px`, async ({ page }) => {
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    mkdirSync('work/competitive-teams', { recursive: true });
+    await page.setViewportSize(size);
+    await page.goto('/tests/fixtures/competitive-teams.html?setup');
+    const d = page.getByRole('dialog', { name: 'Battle Grant' });
+    await expect(d.getByRole('tab')).toHaveText(['Collection', 'Competitive']);
+    await expect(d.getByRole('tab', { name: 'Collection' })).toHaveAttribute('aria-selected', 'true');
+    await expect(d.locator('.party-slots')).toBeVisible();
+    await expect(d.getByRole('combobox', { name: 'Build' })).toHaveCount(0);
+    await d.getByRole('tab', { name: 'Competitive' }).click();
+    await page.screenshot({ path: `work/competitive-teams/picker-${size.width}.png` });
+    // A saved 4-Pokémon team is trimmed to the 3 this battle brings, with a notice.
+    await d.getByRole('button', { name: 'Team Quad Squad' }).click();
+    await expect(d.locator('.ct-notice')).toContainText('first 3 of Quad Squad will be used');
+    await expect(d.getByRole('button', { name: /^Battle · 3 of 3/ })).toBeEnabled();
+    await d.getByRole('button', { name: /^Battle · 3 of 3/ }).click();
+    await expect(page.getByLabel('Result')).toContainText('"team":["a","b","c"]');
+    await expect(page.getByLabel('Result')).toContainText('"builds":{"a":');
     expect(await noScroll(page)).toBe(true);
     expect(errors).toEqual([]);
   });

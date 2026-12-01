@@ -1,7 +1,7 @@
 import { FRIEND_BATTLE_LEVEL, FRIEND_TEAM_SIZE, friendPool, fillFriendTeam } from "../shared/friend-battle.js";
 import React, { useState } from "react";
 import TeamPicker from "./TeamPicker";
-import { BuildChooser, BuildTeamChooser } from "./Builds";
+import { SourceTabs, CompetitivePicker } from "./Builds";
 import { createPortal } from "react-dom";
 import { Icon } from "./art";
 
@@ -19,8 +19,11 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
   const away = new Set(player?.idleExpedition?.away || []);
   const [builds, setBuilds] = useState({}); // { pokemonId: buildId }: worn in this battle only, never saved on the Pokémon
   const [picked, setPicked] = useState(() => fillFriendTeam(friendPool(player, "party"), [], FRIEND_TEAM_SIZE[first].max));
-  const toggle = (id) =>
+  const [tab, setTab] = useState("collection"); // where the team is picked from: the Collection or the Competitive teams and builds
+  const toggle = (id) => {
+    setBuilds((now) => { const { [id]: _, ...rest } = now; return rest; }); // picking from the Collection brings it as it is
     setPicked((now) => (now.includes(id) ? now.filter((x) => x !== id) : now.length < size.max ? [...now, id] : now));
+  };
   const choose = (next) => {
     setStyle(next);
     setPicked((now) => now.slice(0, FRIEND_TEAM_SIZE[next].max));
@@ -69,18 +72,21 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
             Tap {size.max} Pokémon; they lead in tap order. All battle at Lv. {FRIEND_BATTLE_LEVEL}, saved levels unchanged.
           </p>
           {short && <p className="small battle-setup-short" role="status">You need at least {size.min} Pokémon available for a friend battle.</p>}
-          <BuildTeamChooser player={player} max={size.max} canPick={(c) => !away.has(c.id)} onPick={(ids, b) => { setPicked(ids); setBuilds(b); }} />
-          {picked.map((id) => <BuildChooser key={id} player={player} pokemonId={id} value={builds[id]} onChange={(b) => setBuilds((now) => ({ ...now, [id]: b }))} />)}
-          <TeamPicker
-            player={player}
-            selected={picked}
-            max={size.max}
-            busy={busy}
-            onToggle={toggle}
-            canPick={(c) => !away.has(c.id)}
-            note={(c) => (away.has(c.id) ? "Away on expedition" : null)}
-            levelNote={`Battle Lv. ${FRIEND_BATTLE_LEVEL}`}
-          />
+          <SourceTabs value={tab} onChange={setTab} />
+          {tab === "collection" ? (
+            <TeamPicker
+              player={player}
+              selected={picked}
+              max={size.max}
+              busy={busy}
+              onToggle={toggle}
+              canPick={(c) => !away.has(c.id)}
+              note={(c) => (away.has(c.id) ? "Away on expedition" : null)}
+              levelNote={`Battle Lv. ${FRIEND_BATTLE_LEVEL}`}
+            />
+          ) : (
+            <CompetitivePicker player={player} max={size.max} picked={picked} builds={builds} busy={busy} canPick={(c) => !away.has(c.id)} onChange={(ids, b) => { setPicked(ids); setBuilds(b); }} />
+          )}
         </div>
         <div className="battle-setup-actions">
           <button type="button" className="btn secondary team-setup-close" onClick={onClose}>Close</button>

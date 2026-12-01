@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import BuildsPage, { BuildsCard, BuildTeamChooser } from '../../src/Builds.jsx';
+import BuildsPage, { BuildsCard } from '../../src/Builds.jsx';
+import BattleSetup from '../../src/BattleSetup.jsx';
 import { PopupStandard } from '../../src/popup-standard.jsx';
 import { saveBuild, saveBuildTeam, deleteBuild, deleteBuildTeam } from '../../shared/builds.js';
 import '../../src/style.css'; import '../../src/modern.css'; import '../../src/atlas.css'; import '../../src/popups.css';
@@ -14,12 +15,13 @@ const empty = new URLSearchParams(location.search).has('empty');
 function Fixture() {
   const [p, setP] = useState(() => (empty ? base() : seeded()));
   const [page, setPage] = useState('battles');
-  const [picked, setPicked] = useState('');
+  const [out, setOut] = useState('');
   const act = (fn) => async (arg) => { const next = structuredClone(p); try { fn(next, arg); setP(next); } catch (e) { alert(e.message); } };
   return <main>
     <PopupStandard />
     {page === 'battles' && <><section className="panel" style={{ margin: '0 0 16px' }}>Battle Frontier</section><BuildsCard player={p} onOpen={() => setPage('builds')} /><section className="panel">Friends</section>
-      <BuildTeamChooser player={p} max={3} onPick={(ids) => setPicked(ids.join(','))} /><output aria-label="Picked">{picked}</output></>}
+      <output aria-label="Result">{out}</output>
+      {new URLSearchParams(location.search).has('setup') && <BattleSetup title="Battle Grant" player={p} busy={false} onConfirm={(c) => setOut(JSON.stringify({ team: c.team, builds: c.builds }))} onClose={() => {}} />}</>}
     {page === 'builds' && <BuildsPage player={p} busy={false} onBack={() => setPage('battles')} onSaveBuild={act(saveBuild)} onDeleteBuild={act(deleteBuild)} onSaveTeam={act(saveBuildTeam)} onDeleteTeam={act(deleteBuildTeam)} />}
   </main>;
 }
