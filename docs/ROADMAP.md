@@ -16,6 +16,7 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Recently shipped
 
+- **Triples targeting display** (1.6.11): battle text names the target of single-target moves and the targeted HP card is marked.
 - **Triples targeting and battle pacing** (1.6.10): moves no longer aim at a fainted foe, battle text is slower and follows Battle speed, Triples gets clearer target buttons and a podium, and the Safari caught marker moves to the card’s corner.
 - **Bikes and Triples polish** (1.6.9): the Acro Bike now comes first with a Mach Bike upgrade, Oak’s Lab drops its Hide buttons, Three-way is renamed Triples and move animations are smoother.
 - **Story, Sevii and screen polish** (1.6.8): Team Galactic battles, Sevii Islands post-game trainers, Great Marsh daily visitors, VS Seeker research, the Fiwapa Berry, Rydel's Acro and Mach Bikes for idle expeditions, move animations and a rebuilt stage for three-way battles, an easier-to-read Battle Frontier result card, tighter Safari screens with a caught marker, and trimmed legendary cards with a shiny chain explainer.

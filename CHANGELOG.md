@@ -1,3 +1,9 @@
+## Version 1.6.11 (321) · Beta · December 1, 2026
+
+- Triples: battle text now names the target of single-target moves, adding the trainer’s name when two Pokémon share one.
+- Triples: the targeted Pokémon’s HP card gets a pulsing red outline and a small crosshair until the move ends.
+- Accounts need the matching server update to see the Triples target in battle text and on HP cards.
+
 ## Version 1.6.10 (320) · Beta · December 1, 2026
 
 - Triples: a move aimed at a Pokémon that has already fainted now hits the opponent still standing.
