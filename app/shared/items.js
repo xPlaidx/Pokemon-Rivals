@@ -1248,14 +1248,16 @@ export function projectReady(p, id) {
 export function donateResearch(p, body) {
   ensureItems(p);
   const g = PROJECTS.find((g) => g.id === body.id);
-  if (!g || ![50, 100, 250].includes(body.amount))
-    throw Error("Choose a project and a 50, 100 or 250 point contribution.");
+  if (!g || (body.amount !== "max" && ![50, 100, 250].includes(body.amount)))
+    throw Error("Choose a project and a 50, 100, 250 or Max contribution.");
   // Funding opens only when every requirement is met (level, Pokédex, badges, earlier projects); points already
   // put in before this rule stay in the project.
   if (projectLock(p, g)) throw Error("This project is not open yet.");
-  const amount = Math.min(body.amount, g.cost - (p.oak.projects[g.id] || 0));
-  if (amount <= 0) throw Error("This project is fully funded.");
-  if ((p.research || 0) < amount) throw Error("Not enough research points.");
+  // Every amount is capped at what the project still needs; Max also caps at the points held.
+  const need = g.cost - (p.oak.projects[g.id] || 0);
+  if (need <= 0) throw Error("This project is fully funded.");
+  const amount = Math.min(body.amount === "max" ? Math.max(0, p.research || 0) : body.amount, need);
+  if (amount <= 0 || (p.research || 0) < amount) throw Error("Not enough research points.");
   p.research -= amount;
   p.oak.projects[g.id] = (p.oak.projects[g.id] || 0) + amount;
   return amount;
