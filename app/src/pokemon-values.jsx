@@ -22,6 +22,7 @@ import {
   evolutionCondition,
   evolutionLive,
   speciesLabel,
+  speciesData,
 } from "../shared/game-data.js";
 import { Sprite, Icon } from "./art";
 import { natureClass, NatureArrow, NatureLegend } from "./NatureMark";
@@ -47,6 +48,7 @@ export function PokemonValues({
   onCloseNickname,
   onEditNickname,
   busy,
+  caughtSpecies,
 }) {
   const [move, setMove] = useState(null);
   const [abilityOpen, setAbilityOpen] = useState(false);
@@ -333,6 +335,15 @@ export function PokemonValues({
                   <div className="evolution-target">
                     {evolutionLive(e) && <Sprite species={e.target} shiny={!!c.shiny} size={40} />}
                     <strong>{e.target}</strong>
+                    {caughtSpecies && (() => {
+                      const registered = caughtSpecies.includes(speciesData(e.target)?.id);
+                      const label = registered ? `${e.target} is registered in your Pokédex` : `${e.target} is not registered yet`;
+                      return (
+                        <span className={`evolution-registered${registered ? " is-registered" : ""}`} role="img" aria-label={label} title={label}>
+                          <Icon name="ball" size={18} />
+                        </span>
+                      );
+                    })()}
                   </div>
                   <span className="evolution-condition">
                     {evolutionCondition(e)}

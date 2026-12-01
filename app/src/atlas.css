@@ -14413,3 +14413,5 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .screen-guides .mechanics-card { margin-top: 0; }
 .online-settings .panel { margin-bottom: 0; }
 .sx-control .color-select-control, .sx-control .color-select-control > button { width: 100%; }
+.pokemon-detail-values .evolution-registered { display: inline-flex; flex: none; opacity: 0.35; filter: grayscale(1); }
+.pokemon-detail-values .evolution-registered.is-registered { opacity: 1; filter: none; }
