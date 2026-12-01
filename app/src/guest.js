@@ -807,7 +807,7 @@ export function createGuestClient(
           throw Error("Finish your current battle first.");
         if (!["maya", "ethan", "test"].includes(body.rival))
           throw Error("Choose a simulated rival.");
-        // Singles or, like a real friend, Doubles (two on the field at a time): exactly 3 Pokémon each either way.
+        // Singles or, like a real friend, Doubles (two on the field at a time): 3 Pokémon each for Singles, 4 for Doubles (see FRIEND_TEAM_SIZE).
         const doubles = body.style === "doubles";
         const b = new Battle({ formatid: doubles ? "gen4doublescustomgame" : "gen4customgame" }),
           level = FRIEND_BATTLE_LEVEL;

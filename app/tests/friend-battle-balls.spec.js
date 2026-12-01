@@ -47,6 +47,6 @@ for (const width of [320, 393, 430]) for (const style of ["Singles", "Doubles"])
       expect(box.y).toBeGreaterThanOrEqual(field.y - 1);
       expect(box.y + box.height).toBeLessThanOrEqual(field.y + field.height + 1);
     }
-    await expect(page.locator(".health-ball-row .ball-row").first()).toHaveAttribute("aria-label", "3 of 3 Pokémon left");
+    await expect(page.locator(".health-ball-row .ball-row").first()).toHaveAttribute("aria-label", style === "Doubles" ? "4 of 4 Pokémon left" : "3 of 3 Pokémon left");
   });
 }

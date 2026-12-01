@@ -5,22 +5,25 @@ import { snapshot } from "../shared/battle.js";
 import { Battle } from "@pkmn/sim";
 
 const mon = (id) => ({ id, species: "Pikachu", level: 20 });
-const player = () => ({ party: ["a", "b", "c", "d", "e"].map(mon), teamIds: ["a", "b", "c", "d"], idleExpedition: { away: ["d"] } });
+const player = () => ({ party: ["a", "b", "c", "d", "e", "f"].map(mon), teamIds: ["a", "b", "c", "d", "f"], idleExpedition: { away: ["d"] } });
 
-test("every friend battle style needs exactly three Pokémon", () => {
-  for (const style of ["singles", "doubles", "ffa"]) assert.deepEqual(FRIEND_TEAM_SIZE[style], { min: 3, max: 3 });
+test("Singles and Triples need exactly three Pokémon and Doubles exactly four", () => {
+  for (const style of ["singles", "ffa"]) assert.deepEqual(FRIEND_TEAM_SIZE[style], { min: 3, max: 3 });
+  assert.deepEqual(FRIEND_TEAM_SIZE.doubles, { min: 4, max: 4 });
 });
 test("the party pool is the party in order without anyone away; the collection pool adds the boxes", () => {
-  assert.deepEqual(friendPool(player(), "party").map((c) => c.id), ["a", "b", "c"]);
-  assert.deepEqual(friendPool(player(), "collection").map((c) => c.id), ["a", "b", "c", "e"]);
+  assert.deepEqual(friendPool(player(), "party").map((c) => c.id), ["a", "b", "c", "f"]);
+  assert.deepEqual(friendPool(player(), "collection").map((c) => c.id), ["a", "b", "c", "e", "f"]);
   assert.throws(() => friendPool(player(), "elsewhere"));
 });
 test("a team must be exactly three different Pokémon from the chosen source", () => {
   const p = player();
   assert.deepEqual(checkFriendTeam(p, ["a", "b", "c"], "singles", "party"), ["a", "b", "c"]);
-  assert.deepEqual(checkFriendTeam(p, ["a", "b", "e"], "doubles", "collection"), ["a", "b", "e"]);
+  assert.deepEqual(checkFriendTeam(p, ["a", "b", "e", "f"], "doubles", "collection"), ["a", "b", "e", "f"]);
   assert.throws(() => checkFriendTeam(p, ["a", "b"], "singles"), /exactly 3/);
-  assert.throws(() => checkFriendTeam(p, ["a", "a", "b"], "doubles"), /exactly 3/);
+  assert.throws(() => checkFriendTeam(p, ["a", "b", "c"], "doubles"), /Doubles battles need exactly 4/, "an old client sending 3 for doubles");
+  assert.throws(() => checkFriendTeam(p, ["a", "b", "c", "e", "f"], "doubles", "collection"), /exactly 4/);
+  assert.throws(() => checkFriendTeam(p, ["a", "a", "b", "c"], "doubles"), /exactly 4/);
   assert.throws(() => checkFriendTeam(p, ["a", "b", "c", "e"], "singles", "collection"), /exactly 3/);
   assert.throws(() => checkFriendTeam(p, ["a", "b", "e"], "singles", "party"), /party/);
   assert.throws(() => checkFriendTeam(p, ["a", "b", "d"], "singles", "collection"), /collection/, "away on an expedition");

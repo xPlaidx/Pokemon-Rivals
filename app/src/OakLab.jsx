@@ -1,3 +1,4 @@
+import { bikeRides } from "../shared/bike.js";
 import { draftOf } from "./view-cache.js";
 import { TMS, TM_LEVELS, tmId } from "../shared/mart-data.js";
 import { InfoButton, TipPopup, useTip } from "./Tips";
@@ -51,6 +52,8 @@ function needChips(p, g) {
     g.requires && { label: PROJECTS.find((x) => x.id === g.requires)?.name, met: projectReady(p, g.requires) },
     { label: `Lv. ${g.level}`, met: level >= g.level },
     g.badges && { label: `${g.badges} ${g.region ? `${g.region[0].toUpperCase()+g.region.slice(1)} ` : ""}badge${g.badges > 1 ? "s" : ""}`, met: p.simulated || (g.region ? badgeCountIn(p, g.region) : badgeCount(p)) >= g.badges },
+    // Rydel’s Mach Tuning also needs rides on the Acro Bike, which used to be a hidden requirement.
+    g.bikeRides && { label: `Ride the Acro Bike ${g.bikeRides} times: ${Math.min(bikeRides(p), g.bikeRides)}/${g.bikeRides}`, met: p.simulated || bikeRides(p) >= g.bikeRides },
     g.dex && { label: `${g.dex} Pokédex`, met: p.simulated || caught >= g.dex },
     g.milestone && { label: MILESTONES.find((m) => m.id === g.milestone)?.title, met: p.simulated || milestoneReached(p, g.milestone) },
   ].filter(Boolean);

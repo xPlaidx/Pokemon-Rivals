@@ -11,6 +11,7 @@ import { FitSprite, Icon } from "./art";
 import { eggMovesOf, baseSpeciesOf } from "../shared/eggs.js";
 import descriptions from "./move-descriptions.json";
 import { holdTip } from "./Tips";
+import { machineMoves } from "../shared/mart.js";
 
 export const EggMoveMark = () => <span className="egg-move-icon" role="img" aria-label="Egg move" title="Egg move"><EggGlyph size={14} solid /></span>;
 export const eggMoveIds = (c) => new Set(c.eggMoveIds || (c.hatched ? [...new Set([...(c.learnedMoveIds || []), ...(c.moveIds || [])])].filter(id => eggMovesOf(baseSpeciesOf(c.species)).includes(id)) : []));
@@ -201,17 +202,94 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange, now 
   );
 }
 
+const machineLabel = (item) => item.toUpperCase();
+// A dropdown for the moves a Pokémon can learn: a field showing the chosen move, and a short list that opens under it.
+// Level-up and relearn moves come first, then TMs, then HMs.
+function MovePicker({ options, value, onPick, eggIds, onInfo }) {
+  const [open, setOpen] = useState(false);
+  const chosen = options.find((o) => o.id === value);
+  const groups = [
+    ["Learned", options.filter((o) => !o.item)],
+    ["TMs", options.filter((o) => o.item && !o.hm)],
+    ["HMs", options.filter((o) => o.hm)],
+  ].filter(([, list]) => list.length);
+  return (
+    <div className="move-picker" data-open={open}>
+      <div className="move-row">
+        <button
+          type="button"
+          className="move-picker-field"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          data-chosen={!!chosen}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {chosen ? (
+            <span className="move-picker-chosen">
+              <MoveCardContent move={catalog.moves[chosen.id]} badge={eggIds.has(chosen.id) ? <EggMoveMark /> : null} />
+              {chosen.item && <em className="move-source">{machineLabel(chosen.item)}</em>}
+            </span>
+          ) : (
+            <span className="move-picker-placeholder">Choose a move to learn ({options.length})</span>
+          )}
+          <Icon name="down" size={20} />
+        </button>
+        {chosen && (
+          <button type="button" className="move-info-btn" aria-label={`About ${catalog.moves[chosen.id].name}`} onClick={() => onInfo(catalog.moves[chosen.id])}>
+            <Icon name="info" size={24} />
+          </button>
+        )}
+      </div>
+      {open && (
+        <div className="move-picker-list" role="listbox" aria-label="Moves it can learn">
+          {groups.map(([title, list]) => (
+            <div key={title} role="group" aria-label={title}>
+              <h4 className="move-picker-group">{title}</h4>
+              {list.map((o) => {
+                const m = catalog.moves[o.id];
+                return (
+                  <button
+                    type="button"
+                    key={o.id}
+                    role="option"
+                    aria-selected={value === o.id}
+                    className="move-picker-option"
+                    data-chosen={value === o.id}
+                    {...holdTip(() => onInfo(m))}
+                    onClick={() => {
+                      onPick(value === o.id ? "" : o.id);
+                      setOpen(false);
+                    }}
+                  >
+                    <span className="move-picker-name">
+                      <strong>{m.name}{eggIds.has(m.id) && <EggMoveMark />}</strong>
+                      <small>{[o.item ? `${machineLabel(o.item)}${o.hm ? "" : ` ×${o.count}`}` : null, m.power ? `${m.power} power` : "Status", `${m.pp} PP`].filter(Boolean).join(" · ")}</small>
+                    </span>
+                    <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // The Moves popup on the Pokémon detail screen: its picture and name, the moves it knows in their own
-// box, then the moves it can learn. Pick one to learn (green) and, if it knows four, one to forget (red);
-// then Learn (in place of the X) asks for a confirmation.
-export function MovesPanel({ pokemon, busy, onChange, onClose, now }) {
+// box (which can be put in a new order), then a dropdown of the moves it can learn, including the TMs and HMs in the bag.
+// Pick one to learn (green) and, if it knows four, one to forget (red); then Learn (in place of the X) asks for a confirmation.
+export function MovesPanel({ pokemon, player, busy, onChange, onClose, now }) {
   const [learn, setLearn] = useState("");
   const [forget, setForget] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [reorder, setReorder] = useState(false);
   const [info, setInfo] = useState(null);
   const eggIds = eggMoveIds(pokemon);
   const current = currentMoves(pokemon, now);
-  const available = [
+  const known = new Set(current.map((m) => m.id));
+  const natural = [
     ...new Set([
       ...(pokemon.pendingMoves || []),
       ...(pokemon.learnedMoveIds || []),
@@ -219,10 +297,15 @@ export function MovesPanel({ pokemon, busy, onChange, onClose, now }) {
         .levelUp.filter((m) => m.level <= pokemon.level)
         .map((m) => m.move),
     ]),
-  ].filter((id) => !current.some((m) => m.id === id));
+  ].filter((id) => !known.has(id) && catalog.moves[id]);
+  const options = [
+    ...natural.map((id) => ({ id })),
+    ...machineMoves(player, pokemon, known).filter((o) => !natural.includes(o.id)),
+  ];
   const full = current.length >= 4;
-  const learnMove = available.includes(learn) ? learn : "";
-  const forgetMove = full && current.some((m) => m.id === forget) ? forget : "";
+  const choice = options.find((o) => o.id === learn);
+  const learnMove = choice?.id || "";
+  const forgetMove = full && known.has(forget) ? forget : "";
   const ready = !!learnMove && (!full || !!forgetMove);
   const name = pokemon.nickname || speciesLabel(pokemon.species);
   const label = (m) => <MoveCardContent move={m} badge={eggIds.has(m.id) ? <EggMoveMark /> : null} />;
@@ -239,6 +322,13 @@ export function MovesPanel({ pokemon, busy, onChange, onClose, now }) {
       {infoButton(m)}
     </div>
   );
+  const shift = (index, by) => {
+    const order = current.map((m) => m.id);
+    const [moved] = order.splice(index, 1);
+    order.splice(index + by, 0, moved);
+    onChange({ order });
+  };
+  const selecting = full && !!learnMove && !reorder;
   return (
     <>
       <div className="panel-heading moves-heading">
@@ -258,11 +348,19 @@ export function MovesPanel({ pokemon, busy, onChange, onClose, now }) {
         )}
       </div>
       <section className="moves-known" aria-label="Known moves">
-        <h3 className="move-section">Known moves</h3>
-        {full && learnMove && <p className="move-pick-hint">Tap the move it should forget. Hold a move to read what it does.</p>}
-        <div className="learned-moves move-pick" role={full && learnMove ? "radiogroup" : undefined}>
-          {current.map((m) =>
-            full && learnMove ? (
+        <div className="moves-known-head">
+          <h3 className="move-section">Known moves</h3>
+          {current.length > 1 && (
+            <button type="button" className="btn secondary moves-reorder-toggle" aria-pressed={reorder} onClick={() => setReorder((v) => !v)}>
+              {reorder ? "Done" : "Reorder"}
+            </button>
+          )}
+        </div>
+        {reorder && <p className="move-pick-hint">Use the arrows to change the order. This is the order in the battle menu.</p>}
+        {selecting && <p className="move-pick-hint">Tap the move it should forget. Hold a move to read what it does.</p>}
+        <div className="learned-moves move-pick" role={selecting ? "radiogroup" : undefined}>
+          {current.map((m, i) =>
+            selecting ? (
               row(m, m.id, {
                 role: "radio",
                 "aria-checked": forgetMove === m.id,
@@ -270,6 +368,20 @@ export function MovesPanel({ pokemon, busy, onChange, onClose, now }) {
                 "data-chosen": forgetMove === m.id,
                 onClick: () => setForget(forgetMove === m.id ? "" : m.id),
               })
+            ) : reorder ? (
+              <div className="move-row" key={m.id}>
+                <div className="move-static" {...holdTip(() => setInfo(m))}>
+                  {label(m)}
+                </div>
+                <div className="move-reorder-btns">
+                  <button type="button" className="move-info-btn" aria-label={`Move ${m.name} up`} disabled={busy || i === 0} onClick={() => shift(i, -1)}>
+                    <Icon name="up" size={22} />
+                  </button>
+                  <button type="button" className="move-info-btn" aria-label={`Move ${m.name} down`} disabled={busy || i === current.length - 1} onClick={() => shift(i, 1)}>
+                    <Icon name="down" size={22} />
+                  </button>
+                </div>
+              </div>
             ) : (
               <div className="move-row" key={m.id}>
                 <div className="move-static" {...holdTip(() => setInfo(m))}>
@@ -281,24 +393,22 @@ export function MovesPanel({ pokemon, busy, onChange, onClose, now }) {
           )}
         </div>
       </section>
-      <h3 className="move-section">Available moves</h3>
-      {available.length === 0 && <p className="muted">No additional moves to learn right now.</p>}
-      <div className="learned-moves move-pick" role="radiogroup" aria-label="Available moves">
-        {available.map((id) => {
-          const m = catalog.moves[id];
-          if (!m) return null;
-          return row(m, id, {
-            role: "radio",
-            "aria-checked": learnMove === id,
-            "data-tone": "learn",
-            "data-chosen": learnMove === id,
-            onClick: () => {
-              setLearn(learnMove === id ? "" : id);
-              setForget("");
-            },
-          });
-        })}
-      </div>
+      <h3 className="move-section">Moves it can learn</h3>
+      {options.length === 0 ? (
+        <p className="muted">No additional moves to learn right now. TMs and HMs in the bag show up here when {name} can learn them.</p>
+      ) : (
+        <MovePicker
+          options={options}
+          value={learnMove}
+          eggIds={eggIds}
+          onInfo={setInfo}
+          onPick={(id) => {
+            setLearn(id);
+            setForget("");
+            setReorder(false);
+          }}
+        />
+      )}
       <MoveInfoModal info={current.find((m) => m.id === info?.id) || info} species={pokemon.species} eggIds={eggIds} onClose={() => setInfo(null)} />
       {confirm && createPortal(
         <div className="modal-backdrop moves-confirm-backdrop" onClick={(e) => e.target === e.currentTarget && setConfirm(false)}>
@@ -308,6 +418,9 @@ export function MovesPanel({ pokemon, busy, onChange, onClose, now }) {
                 ? `Remove ${catalog.moves[forgetMove]?.name} to learn ${catalog.moves[learnMove]?.name}?`
                 : `Learn ${catalog.moves[learnMove]?.name}?`}
             </h3>
+            {choice?.item && (
+              <p className="muted">{choice.hm ? `${machineLabel(choice.item)} can be used again.` : `This uses up one ${machineLabel(choice.item)}.`}</p>
+            )}
             <div className="move-actions">
               <button type="button" className="btn secondary" onClick={() => setConfirm(false)}>
                 Cancel
@@ -318,7 +431,7 @@ export function MovesPanel({ pokemon, busy, onChange, onClose, now }) {
                 disabled={busy}
                 onClick={async () => {
                   setConfirm(false);
-                  await onChange({ move: learnMove, replace: forgetMove || undefined });
+                  await onChange({ move: learnMove, replace: forgetMove || undefined, item: choice?.item });
                   setLearn("");
                   setForget("");
                 }}

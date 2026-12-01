@@ -1,0 +1,50 @@
+/* One look for every popup, sheet and dialog (docs/POPUPS-AUDIT.md, src/popup-standard.jsx). Loaded last on purpose. */
+:root { --popup-max-h: min(85dvh, calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 24px)); }
+
+/* 1. Size to the content, capped so a popup never fills the screen. */
+html body :is(.modal-backdrop, .catch-summary-backdrop, .reward-backdrop, .move-info-backdrop):not(.message-sheet) > :is(.panel, .modal, [role="dialog"]) {
+  max-height: var(--popup-max-h);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+/* Scrolling area inside a capped popup that sets its own height. */
+html body :is(.modal-backdrop, .catch-summary-backdrop, .reward-backdrop, .move-info-backdrop) .popup-panel [class*="-scroll"]:not(.popup-bar) { max-height: min(60dvh, 100%); }
+
+/* 4. A thin scrollbar that iOS keeps showing (the global rules hide every other scrollbar). */
+html body .popup-panel, html body .popup-panel :is([class*="-scroll"], [class*="-list"], [class*="picker"]) {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+  -ms-overflow-style: auto;
+}
+html body .popup-panel::-webkit-scrollbar, html body .popup-panel *::-webkit-scrollbar { display: block; width: 5px; height: 5px; }
+html body .popup-panel::-webkit-scrollbar-track, html body .popup-panel *::-webkit-scrollbar-track { background: transparent; margin: 14px 0; }
+html body .popup-panel::-webkit-scrollbar-thumb, html body .popup-panel *::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text, #888) 38%, transparent);
+  border-radius: 99px;
+}
+
+/* 3. Close controls pinned to the top and the bottom of a popup that scrolls. */
+.popup-bar {
+  position: sticky;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: var(--popup-bar-bg, var(--sheet, var(--surface, #fff)));
+  margin-inline: calc(-1 * var(--popup-pad-x, 0px));
+  padding-inline: max(12px, var(--popup-pad-x, 0px));
+}
+.popup-bar-top { top: calc(-1 * var(--popup-pad-top, 0px)); margin-top: calc(-1 * var(--popup-pad-top, 0px)); padding-top: 8px; padding-bottom: 4px; box-shadow: 0 1px 0 var(--line, #8883); }
+.popup-bar-bottom { bottom: calc(-1 * var(--popup-pad-bottom, 0px)); margin-bottom: calc(-1 * var(--popup-pad-bottom, 0px)); padding-top: 8px; padding-bottom: max(8px, var(--popup-pad-bottom, 0px)); box-shadow: 0 -1px 0 var(--line, #8883); }
+.popup-bar-x {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line, #8885);
+  background: var(--well, transparent); color: var(--text, inherit); font: inherit; font-size: 18px; line-height: 1;
+}
+.popup-bar-close { width: 100%; min-height: 44px; }
+@media (max-height: 520px) {
+  .popup-bar-x { width: 40px; height: 40px; }
+  .popup-bar-top { padding-block: 4px 2px; }
+  .popup-bar-bottom { padding-block: 4px; }
+  .popup-bar-close { min-height: 40px; }
+}

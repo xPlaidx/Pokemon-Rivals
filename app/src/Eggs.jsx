@@ -357,57 +357,10 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, onEqui
     </>
   );
 }
-// A popup that can be swiped down to dismiss, as well as closed with its X.
+// A bottom-sheet style popup. It closes with its buttons or a tap outside it, never by swiping (see docs/POPUPS-AUDIT.md).
 export function SwipeSheet({ onClose, className, children, ...props }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let y0 = null,
-      dy = 0,
-      dragging = false;
-    const start = (e) => {
-      y0 = e.touches[0].clientY;
-      dy = 0;
-      dragging = false;
-    };
-    const move = (e) => {
-      if (y0 == null) return;
-      dy = e.touches[0].clientY - y0;
-      if (!dragging && dy > 12) dragging = true;
-      if (!dragging) return;
-      if (e.cancelable) e.preventDefault();
-      el.style.transition = "none";
-      el.style.transform = `translateY(${Math.max(0, dy)}px)`;
-      el.style.opacity = String(Math.max(0.35, 1 - dy / 400));
-    };
-    const end = () => {
-      if (y0 == null) return;
-      el.style.transition = "transform 0.2s ease, opacity 0.2s ease";
-      if (dragging && dy > 90) {
-        el.style.transform = "translateY(120%)";
-        el.style.opacity = "0";
-        setTimeout(onClose, 160);
-      } else {
-        el.style.transform = "";
-        el.style.opacity = "";
-      }
-      y0 = null;
-      dragging = false;
-    };
-    el.addEventListener("touchstart", start, { passive: true });
-    el.addEventListener("touchmove", move, { passive: false });
-    el.addEventListener("touchend", end);
-    el.addEventListener("touchcancel", end);
-    return () => {
-      el.removeEventListener("touchstart", start);
-      el.removeEventListener("touchmove", move);
-      el.removeEventListener("touchend", end);
-      el.removeEventListener("touchcancel", end);
-    };
-  }, [onClose]);
   return (
-    <div ref={ref} className={className} data-gesture-lock="true" {...props}>
+    <div className={className} {...props}>
       {children}
     </div>
   );
@@ -1020,7 +973,7 @@ export function SoldPopup({ sold, onClose }) {
 
 export function SpecialEggPopup({ onClose, busy }) {
   return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && !busy && onClose()}>
       <SwipePage back={busy ? undefined : onClose} className="panel modal special-egg-popup" role="dialog" aria-modal="true" aria-labelledby="special-egg-title">
         <EggArt tier="special" size={96} />
         <h2 id="special-egg-title">You found a Special Egg!</h2>

@@ -5,13 +5,19 @@ import { Sprite, Icon } from "./art";
 
 const locations = {"pallet-town":"Professor Oak’s Lab","viridian-city":"Viridian Forest", "vermilion-city":"Vermilion City", "fuchsia-city":"Fuchsia City", "celadon-city":"Celadon City", ...Object.fromEntries(ROD_QUESTS.filter(q => q.region).map(q => [q.area, q.place]))};
 const art = {"johto-old-rod":"Pidgey", "johto-good-rod":"Magikarp", "johto-super-rod":"Corsola", "hoenn-old-rod":"Zubat", "hoenn-good-rod":"Magikarp", "hoenn-super-rod":"Wailmer", "sinnoh-old-rod":"Bidoof", "sinnoh-good-rod":"Magikarp", "sinnoh-super-rod":"Lumineon", "viridian-bait-study":"Caterpie", "vermilion-fisherman":"Magikarp", "fuchsia-fishing-survey":"Goldeen", "celadon-eevee-team":"Eevee", "celadon-digital-discovery":"Porygon"};
-export default function AreaQuests({ player, area, busy, blocked, onClaim, hideHeading = false }) {
+// The unclaimed Field Research / area quests a screen lists. One chain of fishing lessons per region shows only its next step.
+export function areaQuestList(player, area, { only, skipTickets = false } = {}) {
   const available = area ? areaQuestsAt(player, area.id) : Object.entries(locations).flatMap(([id, location]) => areaQuestsAt(player, id).map(q => ({...q, location})));
   // One chain of fishing lessons per region (a region shows once it is open); only each chain's next step is listed.
   const chains = ["kanto", "johto", "hoenn", "sinnoh"].map(region => rodChain(region).flatMap(r => areaQuestsAt(player, r.area)));
   const isRod = q => ROD_QUESTS.some(r => r.id === q.id);
   const next = chains.map(chain => chain.find(q => !q.claimed)?.id);
-  const quests = available.filter(q => !q.claimed && (!isRod(q) || next.includes(q.id)));
+  // Oak’s ticket supplies are Research’s Field Research; `skipTickets` keeps them off the Goals screen. `only` splits ready from waiting.
+  const quests = available.filter(q => !q.claimed && (!isRod(q) || next.includes(q.id)) && !(skipTickets && /^ticket-(capacity|daily)-/.test(q.id)) && (only === "ready" ? q.ready : only === "waiting" ? !q.ready : true));
+  return { quests, chains, isRod };
+}
+export default function AreaQuests({ player, area, busy, blocked, onClaim, hideHeading = false, only, skipTickets = false }) {
+  const { quests, chains, isRod } = areaQuestList(player, area, { only, skipTickets });
   if (!quests.length) return null;
   const card = (q, nested = false) => <article className={`${nested ? "" : "panel "}area-quest${q.ready ? " is-ready" : ""}`} id={`goal-${q.id}`} key={q.id} aria-label={q.title}>
     <div className="area-quest-heading">
@@ -26,7 +32,7 @@ export default function AreaQuests({ player, area, busy, blocked, onClaim, hideH
     {q.ready ? <button className="btn primary" disabled={busy || blocked} onClick={() => onClaim(q.id)}>Claim reward</button> : <small className="goal-status">In progress</small>}
   </article>;
   return <section className="area-quests" aria-label={area ? "Area quests" : "Field Research"}>
-    {!hideHeading && <h2 className="goals-section"><Icon name="explore" size={24} />{area ? "Area quests" : "Field Research"}</h2>}
+    {!hideHeading && !only && !skipTickets && <h2 className="goals-section"><Icon name="explore" size={24} />{area ? "Area quests" : "Field Research"}</h2>}
     {quests.map(q => {
       if (!isRod(q)) return card(q);
       const rods = chains.find(chain => chain.some(r => r.id === q.id));
