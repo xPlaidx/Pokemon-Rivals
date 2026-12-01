@@ -59,6 +59,7 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
     return (
       <div className="doubles-controls waiting-state">
         <span className="live-dot" /> Waiting for {waitingFor || "your friend"}…
+        {shortcuts}
       </div>
     );
   if (!request) return <div className="doubles-controls">Getting ready…</div>;

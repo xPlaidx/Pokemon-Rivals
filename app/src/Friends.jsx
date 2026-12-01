@@ -28,8 +28,18 @@ export function FriendAvatar({ name, avatar, size = 40 }) {
   );
 }
 
+// A Messages button with a green badge for the number of unread messages.
+export function MessageButton({ count = 0, onClick, label = "Messages", disabled = false, className = "btn secondary" }) {
+  return (
+    <button type="button" className={`${className} message-button`} disabled={disabled} onClick={onClick} aria-label={count ? `${label}, ${count} unread` : label}>
+      <span>{label}</span>
+      {count > 0 && <span className="message-count-badge" aria-hidden="true">{count > 99 ? "99+" : count}</span>}
+    </button>
+  );
+}
+
 // Battle requests that friends have sent to this trainer: one tap to accept and battle.
-export function IncomingChallenges({ rooms, busy, onAccept, onDecline, avatarOf = () => undefined }) {
+export function IncomingChallenges({ rooms, busy, onAccept, onDecline, onMessage = null, unreadFor = () => 0, avatarOf = () => undefined }) {
   if (!rooms.length) return null;
   return (
     <section className="incoming-challenges" aria-label="Battle requests for you">
@@ -47,6 +57,7 @@ export function IncomingChallenges({ rooms, busy, onAccept, onDecline, avatarOf 
             <button type="button" className="btn ghost" disabled={busy} onClick={() => onDecline(r)}>
               Decline
             </button>
+            {onMessage && !r.ffa && <MessageButton count={unreadFor(r.host)} onClick={() => onMessage(r.host)} />}
           </div>
         </div>
       ))}
@@ -213,7 +224,7 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
         title="Friends and battles"
         points={[
           "Add a friend by their name, or share yours. Tap a friend to see their trainer card.",
-          "Battle with one tap. Choose up to 3 Pokémon from your party.",
+          "Battle with one tap. Choose exactly 3 Pokémon from your party or collection.",
           "Friend battles are just for fun: no rewards, only your win and loss record.",
         ]}
       />

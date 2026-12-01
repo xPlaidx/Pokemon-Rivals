@@ -195,7 +195,7 @@ import {
 
 import { getServerUrl, useServerUrl, useServerStatus } from "./server-connection";
 import AuthForms from "./AuthForms";
-import { FriendsPanel, IncomingChallenges } from "./Friends";
+import { FriendsPanel, IncomingChallenges, MessageButton } from "./Friends";
 import BattleSetup from "./BattleSetup";
 import { getToken, saveToken, clearToken, lastEmail, rememberEmail, resetLocalProgress } from "./session";
 import OnlineSettings from "./OnlineSettings";
@@ -1798,14 +1798,23 @@ function App() {
     if (!SETTINGS_PAGES.includes(page)) setSettingsBack(page);
     setPage("battle-settings");
   };
-  // In a friend battle the Messages button takes the place of the catch / item shortcuts.
+  // The friend on the other side of this battle (none when there are several, as in triples).
+  const battleFriend = () => (currentRoom?.host && currentRoom?.guest ? (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host) : "");
+  // Unread messages: from that friend when the button opens their chat, otherwise all of them.
+  const unreadMessages = (friend = "") =>
+    friend
+      ? (alerts.messages || []).filter((r) => r.friend === friend).reduce((n, r) => n + (r.count || 0), 0)
+      : [...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n, r) => n + (r.count || 0), 0);
+  // In a friend battle the Messages button takes the place of the catch / item shortcuts. It is always there, also while waiting.
   function renderBattleMessages() {
     if (guest || p.simulated) return null;
-    const unread = [...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n, r) => n + r.count, 0) > 0;
+    const friend = battleFriend();
+    const count = unreadMessages(friend);
     return (
       <div className="battle-quick-actions battle-messages-slot">
-        <button type="button" className="btn secondary battle-message-button" onClick={() => setMessageWith(currentRoom ? (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host) : "")}>
-          Messages{unread ? " •" : ""}
+        <button type="button" className="btn secondary battle-message-button" aria-label={count ? `Messages, ${count} unread` : "Messages"} onClick={() => setMessageWith(friend)}>
+          <span>Messages</span>
+          {count > 0 && <span className="message-count-badge" aria-hidden="true">{count > 99 ? "99+" : count}</span>}
         </button>
       </div>
     );
@@ -2430,9 +2439,9 @@ function App() {
   setBuildSinnoh((p?.regionsOpen || []).includes("sinnoh"));
   useEffect(() => setOfferLater(null), [p?.trainerId]);
   const createRoom = () => setSetup({ kind: "create", title: "Create a battle" });
-  async function createRoomWith({ mode, team, style }) {
+  async function createRoomWith({ mode, team, style, source }) {
     await run(async () => {
-      const r = await api("rooms", { mode, team, style });
+      const r = await api("rooms", { mode, team, style, source });
       setRooms((prev) => [...prev, r]);
       setRoomId(r.id);
       notify("Battle created. Share the code with your friend.");
@@ -2473,26 +2482,26 @@ function App() {
   // One tap: opens a challenge only this friend can see. They accept from their Battles tab.
   const challengeFriend = (name) => setSetup({ kind: "challenge", name, title: `Battle ${name}`, friends: (friendsData?.friends || []).map((f) => f.name).filter((n) => n !== name) });
   // A three-way battle (1v1v1): this friend, and a third trainer who is another friend or a trainer AI.
-  const challengeFfaWith = (name, { team, third }) =>
+  const challengeFfaWith = (name, { team, third, source }) =>
     run(async () => {
-      const r = await api("ffa", { opponents: [name, third || "ai"], mode: "owned", team });
+      const r = await api("ffa", { opponents: [name, third || "ai"], mode: "owned", team, source });
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
       setRoomId(r.id);
       if (r.battle) enterRoom(r);
       else notify(`Triples battle request sent. It starts when ${[name, third].filter((n) => n && n !== "ai").join(" and ")} accept${third && third !== "ai" ? "" : "s"}.`);
     });
-  const challengeFriendWith = (name, { mode, team, style }) =>
+  const challengeFriendWith = (name, { mode, team, style, source }) =>
     run(async () => {
-      const r = await api("friends/challenge", { name, mode, team, style });
+      const r = await api("friends/challenge", { name, mode, team, style, source });
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
       setRoomId(r.id);
       notify(`Battle request sent to ${name}. The battle starts when they accept.`);
     });
   // Joins (if needed) and agrees to a battle, with the chosen team when it is a Party battle.
-  const acceptRoom = (r, team, style) =>
+  const acceptRoom = (r, team, style, source) =>
     run(async () => {
       if (!r.names?.includes?.(p.name) && r.host !== p.name && r.guest !== p.name) await api("rooms/join", { code: r.id });
-      const updated = await api(`rooms/${r.id}/accept`, { ...(team ? { team } : {}), ...(style ? { style } : {}) });
+      const updated = await api(`rooms/${r.id}/accept`, { ...(team ? { team } : {}), ...(style ? { style } : {}), ...(source ? { source } : {}) });
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), updated]);
       setAlerts((a) => ({ ...a, challenges: a.challenges.filter((x) => x.id !== r.id) }));
       setRoomId(r.id);
@@ -2507,7 +2516,7 @@ function App() {
     if (s.kind === "challenge" && choice.style === "ffa") await challengeFfaWith(s.name, choice);
     else if (s.kind === "challenge") await challengeFriendWith(s.name, choice);
     else if (s.kind === "create") await createRoomWith(choice);
-    else if (s.kind === "accept") await acceptRoom(s.room, choice.team, choice.style);
+    else if (s.kind === "accept") await acceptRoom(s.room, choice.team, choice.style, choice.source);
   };
   const declineInvite = (r) =>
     run(async () => {
@@ -3839,6 +3848,7 @@ function App() {
                           playIntro={battleIntro}
                           onIntroStarted={() => setBattleIntro(false)}
                           onPresentationChange={setPresenting}
+                          friendBalls={normalizedFriendBattle}
                         />
                       ) : (
                       <BattleStage
@@ -3848,6 +3858,7 @@ function App() {
                         skipInitialSelfEntry={huntMode && battle?.kind === "wild" && !friendBattle}
                         onIntroStarted={() => setBattleIntro(false)}
                         onPresentationChange={setPresenting}
+                        friendBalls={normalizedFriendBattle}
                         wildEV={battle?.kind === "wild" && !friendBattle}
                         caughtSpecies={battle?.kind === "wild" ? p.pokedex?.caught || [] : []}
                         experienceBefore={normalizedFriendBattle ? undefined : growth?.before.party || p.party}
@@ -3865,6 +3876,7 @@ function App() {
                             presenting={presenting}
                             error={battleActionError}
                             waitingFor={currentRoom ? currentRoom.names?.filter((n) => n !== p.name).join(" and ") : null}
+                            shortcuts={friendBattle && currentRoom?.names?.length > 1 ? renderBattleMessages() : null}
                             onChoose={move}
                             avatarOf={(n) => (n === p.name ? myAvatar : friendsData.friends.find((f) => f.name === n)?.avatar || SIMULATED_AVATARS[n.toLowerCase()])}
                             onForfeit={() => setConfirm("Forfeit this triples battle? You are out and the other two trainers play on.")}
@@ -4065,6 +4077,7 @@ function App() {
                                   (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host)) ||
                                   "your friend"}
                                 …
+                                {friendBattle && renderBattleMessages()}
                               </div>
                             ) : activeBattle.format === "doubles" ? (
                               <DoublesControls
@@ -4402,6 +4415,8 @@ function App() {
                     busy={busy}
                     onAccept={acceptInvite}
                     onDecline={declineInvite}
+                    onMessage={p.simulated ? null : setMessageWith}
+                    unreadFor={unreadMessages}
                     avatarOf={(n) => friendsData.friends.find((f) => f.name === n)?.avatar}
                   />
                   <FriendsPanel
@@ -4445,7 +4460,7 @@ function App() {
                         Share a private code. Both trainers must accept before the battle starts.
                       </p>
                       <p className="small muted mode-note">
-                        Choose up to three Pokémon from your party when you tap Create battle.
+                        Choose exactly three Pokémon from your party or collection when you tap Create battle.
                       </p>
                       <Button
                         variant="primary"
@@ -4526,6 +4541,10 @@ function App() {
                           <div className="room-actions">
                             {!r.started && (
                               <>
+                                {!p.simulated && !r.ffa && (() => {
+                                  const friend = r.host === p.name ? r.guest || r.invited : r.host;
+                                  return friend ? <MessageButton count={unreadMessages(friend)} onClick={() => setMessageWith(friend)} /> : null;
+                                })()}
                                 {!r.invited && <Button
                                   variant="secondary"
                                   onClick={() =>
@@ -5251,7 +5270,7 @@ function App() {
           initialStyle={setup.room?.style}
           lockStyle={setup.kind === "accept" && setup.room?.style === "ffa"}
           friends={setup.friends}
-          team={p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean)}
+          player={p}
           busy={busy}
           onConfirm={confirmSetup}
           onClose={() => setSetup(null)}

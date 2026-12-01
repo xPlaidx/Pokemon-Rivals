@@ -14413,3 +14413,19 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .screen-guides .mechanics-card { margin-top: 0; }
 .online-settings .panel { margin-bottom: 0; }
 .sx-control .color-select-control, .sx-control .color-select-control > button { width: 100%; }
+
+/* Friend battles: Messages buttons carry a green badge with the number of unread messages. */
+.friend-unread, .message-count-badge { background: var(--green, #35c46a); color: #04210f; }
+.message-button, .battle-message-button { position: relative; }
+.message-count-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 999px; font-size: .68rem; line-height: 1; font-weight: 800; box-shadow: 0 0 0 2px var(--surface, var(--well)); }
+.battle-quick-actions.battle-messages-slot .battle-message-button .message-count-badge { position: absolute; top: -6px; right: -4px; margin: 0; }
+.waiting-state .battle-messages-slot { margin-top: 8px; }
+.battle-source { margin: 4px 0; }
+.battle-setup-short { color: var(--danger, #e5604d); margin: 0; }
+.battle-setup-actions { position: sticky; bottom: 0; padding-top: 8px; background: linear-gradient(to bottom, transparent, var(--surface, var(--well)) 30%); }
+/* Friend battles: each team's balls beside its HP card (grey once a Pokémon has fainted). */
+.health-ball-row { position: absolute; z-index: 4; pointer-events: none; line-height: 0; padding: 2px 4px; border-radius: 8px; background: rgba(0, 0, 0, .45); }
+.health-ball-row[data-side="foe"] { left: 4%; top: 100%; margin-top: 2px; }
+.health-ball-row[data-side="own"] { left: 12%; bottom: 100%; margin-bottom: 2px; }
+.doubles-hud .health-ball-row[data-side="foe"] { left: 0; }
+.doubles-hud .health-ball-row[data-side="own"] { left: 12%; }

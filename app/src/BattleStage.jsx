@@ -269,6 +269,7 @@ export function Health({
   trim = false,
   balls = null,
   ballsVisible = false,
+  ballRow = null,
 }) {
   const hudTheme = useContext(BattleThemeContext);
   // A Pokémon scaled to the level cap earns nothing: its box shows the capped level and no EXP bar.
@@ -308,6 +309,11 @@ export function Health({
       />
       {opponent && evYield && <span className="wild-ev-indicator">EV: {evYieldText(evYield, true)}</span>}
       {opponent && balls?.length > 1 && <PartyBalls balls={balls} visible={ballsVisible} />}
+      {ballRow?.length > 0 && (
+        <div className="health-ball-row" data-side={opponent ? "foe" : "own"}>
+          <BallRow balls={ballRow} />
+        </div>
+      )}
       <div className="sr-only">
         <strong>{mon.name || mon.species}</strong>
         <span>Lv. {level ?? mon.level}</span>
@@ -380,6 +386,7 @@ export default function BattleStage({
   growthReady,
   wildEV = false,
   caughtSpecies = [],
+  friendBalls = false,
 }) {
   const [framePrefs] = useGamePreferences();
   battle = { ...battle, environment: visualEnvironment(battle.environment, framePrefs.visualStyle) };
@@ -393,6 +400,9 @@ export default function BattleStage({
   latest.current = battle;
   // The foe's tray follows the show too: a ball goes dark when the Pokémon actually faints on screen.
   const [balls, setBalls] = useState(battle.opponentBalls || null);
+  // Friend battles show both teams as a row of balls (grey once fainted) beside the HP cards, kept in step with the show.
+  const [teamBalls, setTeamBalls] = useState({ self: battle.selfBalls || null, opponent: battle.opponentBalls || null });
+  const syncTeamBalls = (side) => setTeamBalls((t) => ({ ...t, ...(side !== "self" ? { opponent: latest.current.opponentBalls || null } : {}), ...(side !== "opponent" ? { self: latest.current.selfBalls || null } : {}) }));
   // The tray is not on screen all the time: it fades in when the foe's Pokémon faints, stays while the trainer sends
   // out the next one, then fades away.
   const [ballsVisible, setBallsVisible] = useState(false);
@@ -455,6 +465,7 @@ export default function BattleStage({
     onPresentationChange(value);
     if (value) return;
     setBalls(latest.current.opponentBalls || null);
+    syncTeamBalls();
     setShown((s) => applyPresentationEnd(s, latest.current, awaiting.current));
     clearTimeout(release.current);
     if (awaiting.current.self || awaiting.current.opponent)
@@ -469,6 +480,7 @@ export default function BattleStage({
   // holds its replacement) or a send-out (show the Pokémon now on stage).
   function impact(side, kind = "hit", hpFraction = null) {
     if (side === "opponent" && (kind === "faint" || kind === "entry")) setBalls(latest.current.opponentBalls || null);
+    if (kind === "faint" || kind === "entry") syncTeamBalls(side);
     if (side === "opponent" && kind === "faint") {
       clearTimeout(ballsTimer.current);
       setBallsVisible(true);
@@ -524,6 +536,7 @@ export default function BattleStage({
             mon={shown.opponent}
             balls={battle.kind === "trainer" ? balls : null}
             ballsVisible={ballsVisible}
+            ballRow={friendBalls ? teamBalls.opponent : null}
             opponent
             evYield={wildEV && shown.opponent ? speciesData(shown.opponent.species)?.evYield : null}
             owned={
@@ -536,6 +549,7 @@ export default function BattleStage({
             experience={shown.tower ? undefined : experienceBefore?.find((c) => c.id === shown.self?.id)}
             updated={experienceAfter?.find((c) => c.id === shown.self?.id)}
             growthReady={growthReady}
+            ballRow={friendBalls ? teamBalls.self : null}
           />
         </div>
         <BattleText text={text} />

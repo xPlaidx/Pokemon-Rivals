@@ -64,6 +64,7 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
     return (
       <div className="doubles-controls ffa-controls waiting-state">
         <span className="live-dot" /> Waiting for {waitingFor || "the other trainers"}…
+        {shortcuts}
       </div>
     );
   if (!request) return <div className="doubles-controls ffa-controls">Getting ready…</div>;
