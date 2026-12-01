@@ -17,7 +17,7 @@ import {ensureResearch,questGoals,claimResearch,periodKeys} from '../shared/rese
 import {hatchEgg} from '../shared/eggs.js';
 import {trackSpecies} from '../shared/trainer-actions.js';
 import {encounterFor,areasOf} from '../shared/expeditions.js';
-import {readyLongTermGoals} from '../src/quest-ready.js';
+import {readyLongTermGoals,readyResearchField} from '../src/quest-ready.js';
 const player=()=>JSON.parse(setup().store.getItem(GUEST_KEY)).player;
 const now=Date.UTC(2026,10,23,12);
 test('Oak ticket stages require full unique expeditions, claim in order and stop at 25 capacity and 5 daily',()=>{
@@ -31,7 +31,7 @@ test('Oak ticket stages require full unique expeditions, claim in order and stop
    recordAreaIdle(p,{id:`run-${i}`,region:'route-1'},{fullTime:true,encounters:1});
    recordAreaIdle(p,{id:`run-${i}`,region:'route-1'},{fullTime:true,encounters:1});
    const step=TICKET_UPGRADES.find(q=>q.target===i);
-   if(step){ const [cap0,daily0]=[ticketCapacity(p),ticketDaily(p)];assert.ok(readyLongTermGoals(p).some(r=>r.goal.id===step.id));claimAreaQuest(p,step.id,()=>{},now);if(step.kind==='capacity'){assert.equal(cap0,step.capacity-5);assert.equal(ticketCapacity(p),step.capacity);}else{assert.equal(daily0,step.daily-1);assert.equal(ticketDaily(p),step.daily);assert.equal(ticketCapacity(p),cap0);}assert.throws(()=>claimAreaQuest(p,step.id,()=>{},now),/already/); }
+   if(step){ const [cap0,daily0]=[ticketCapacity(p),ticketDaily(p)];assert.ok(readyResearchField(p).some(r=>r.goal.id===step.id&&r.page==='research-points'));assert.ok(!readyLongTermGoals(p).some(r=>r.goal.id===step.id));claimAreaQuest(p,step.id,()=>{},now);if(step.kind==='capacity'){assert.equal(cap0,step.capacity-5);assert.equal(ticketCapacity(p),step.capacity);}else{assert.equal(daily0,step.daily-1);assert.equal(ticketDaily(p),step.daily);assert.equal(ticketCapacity(p),cap0);}assert.throws(()=>claimAreaQuest(p,step.id,()=>{},now),/already/); }
  }
  assert.equal(p.areaQuests.ticketRuns.length,75);assert.equal(ticketCapacity(p),25);assert.equal(ticketDaily(p),5);assert.equal(ticketQuest(p),null);assert.equal(p.tickets,stock);
 });

@@ -16,8 +16,8 @@ function saveFold(id, open) {
   } catch {}
 }
 
-export default function LabFold({ id, title, count, isNew, closed = false, className = "", label, children }) {
-  const [open, setOpen] = useState(() => readFolds()[id] ?? !closed);
+export default function LabFold({ id, title, count, isNew, closed = false, forceOpen = false, className = "", label, children }) {
+  const [open, setOpen] = useState(() => forceOpen || (readFolds()[id] ?? !closed));
   return (
     <section className={`lab-fold ${className}`.trim()} aria-label={label || title}>
       <h3 className="lab-fold-head">
