@@ -14348,7 +14348,19 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 }
 
 .idle-bike-note { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-weight: 600; }
-.ix-bike .btn { min-height: 44px; min-width: 76px; }
+.ix-bike h3 { justify-content: flex-start; align-items: center; gap: 8px; }
+.ix-bike h3 .info-button { flex: none; }
+.ix-ride { position: relative; min-height: 52px; cursor: pointer; }
+.ix-ride { color: var(--text); }
+.ix-ride > span:not(.switch-track) { overflow-wrap: anywhere; }
+.ix-ride strong { color: var(--text); }
+.ix-ride > .switch-track { display: block; flex: 0 0 50px; width: 50px; height: 30px; }
+.ix-ride input { position: absolute; right: 8px; top: 50%; width: 60px; height: 44px; margin: 0; transform: translateY(-50%); opacity: 0; z-index: 1; cursor: pointer; }
+.ix-ride input:checked + .switch-track { background: var(--accent); }
+.ix-ride input:checked + .switch-track > span { transform: translate(20px); background: var(--surface); }
+.ix-ride input:disabled { cursor: not-allowed; }
+.ix-ride input:disabled + .switch-track { opacity: 0.5; }
+.ix-ride input:focus-visible + .switch-track { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 /* Triples: the Pokémon a single-target move is aimed at gets a pulsing red outline around its HP card and a small red crosshair on the
    card's lower corner, which sits on the card's border, clear of its name, level and HP text. It goes away when the move is over. */

@@ -1,5 +1,5 @@
 // How the sorted Collection views order Pokémon. They only change what is shown: the saved box layout is never rearranged.
-import { speciesLabel } from "./game-data.js";
+import { speciesData, speciesLabel } from "./game-data.js";
 import { STAT_KEYS } from "./individuals.js";
 
 // A stat with no saved IV counts as 31, as it does in battle.
@@ -14,3 +14,7 @@ export const sortByIvs = (list) => [...list].sort(byIvs);
 // A to Z by species, the better IVs first within each species.
 export const sortBySpecies = (list) =>
   [...list].sort((a, b) => speciesLabel(a.species).localeCompare(speciesLabel(b.species)) || byIvs(a, b));
+
+// Idle expedition fit: how many of a Pokémon's types suit the place (1 = Good Fit, 2 = Great Fit). "Best Fit" keeps Good and Great.
+export const expeditionFit = (c, favored = []) => speciesData(c.species, c.form).types.filter((t) => favored.includes(t)).length;
+export const isBestFit = (c, favored = []) => expeditionFit(c, favored) > 0;

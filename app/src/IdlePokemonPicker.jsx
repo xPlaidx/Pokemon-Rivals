@@ -12,6 +12,7 @@ import { AppSelect } from "./ui";
 import { storageSlots, BOX_SIZE } from "../shared/storage.js";
 import { speciesData, speciesLabel } from "../shared/game-data.js";
 import { conditionLater } from "../shared/condition.js";
+import { expeditionFit } from "../shared/collection-sort.js";
 import { IDLE_PARTY_MAX } from "../shared/idle-bonus.js";
 
 export default function IdlePokemonPicker({
@@ -26,13 +27,13 @@ export default function IdlePokemonPicker({
   note,
 }) {
   const [box, setBox] = useCollectionBox(p);
-  const filters = useCollectionFilters();
+  const filters = useCollectionFilters(false, favored);
   const mon0 = (id) => p.party.find((c) => c.id === id);
   const bySpecies = isListSort(filters.sort);
   const baseSlots = storageSlots(p);
   // Species view: boxed Pokémon A to Z, padded to whole boxes (the saved layout is not changed).
   const boxedAll = baseSlots.map(mon0).filter(Boolean);
-  const sortedIds = (bySpecies ? sortedList(boxedAll, filters.sort) : []).map((c) => c.id);
+  const sortedIds = (bySpecies ? sortedList(boxedAll, filters.sort, favored) : []).map((c) => c.id);
   const slots = bySpecies
     ? [...sortedIds, ...Array(Math.max(1, Math.ceil(sortedIds.length / BOX_SIZE)) * BOX_SIZE - sortedIds.length).fill(null)]
     : baseSlots;
@@ -40,8 +41,7 @@ export default function IdlePokemonPicker({
   const current = Math.min(box, boxes - 1);
   const mon = (id) => p.party.find((c) => c.id === id);
   const full = selected.length >= max;
-  const fitCount = (c) =>
-    speciesData(c.species, c.form).types.filter((t) => favored.includes(t)).length;
+  const fitCount = (c) => expeditionFit(c, favored);
   const disabled = (c) => busy || !canPick(c) || (!selected.includes(c.id) && full);
   const mark = (c) => (
     <>
@@ -55,11 +55,11 @@ export default function IdlePokemonPicker({
   );
   const visible =
     source === "party"
-      ? p.teamIds.map(mon).filter(Boolean).filter(filters.matches)
+      ? p.teamIds.map(mon).filter(Boolean).filter(filters.matchesSearch)
       : slots.map(mon).filter(Boolean).filter(filters.matches);
   const controls = (
     <>
-      <CollectionFilters filters={filters} sortable={source !== "party"} />
+      <CollectionFilters filters={filters} sortable={source !== "party"} bestFit />
       {!visible.length && <CollectionEmpty />}
     </>
   );
