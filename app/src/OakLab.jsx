@@ -191,11 +191,25 @@ export default function OakLab({
             +{n}
           </button>
         ))}
+        <button
+          className="btn secondary"
+          aria-label={`Contribute all available points to ${g.name}`}
+          disabled={busy || !(p.research > 0)}
+          onClick={async () => {
+            if (blocked) return onBlocked?.();
+            await onDonate({ id: g.id, amount: "max" });
+          }}
+        >
+          Max
+        </button>
       </div>
     ) : null;
   };
   // Projects with points already in them are listed first, so what you're working on is never buried in its group.
-  const working = open.filter((g) => (p.oak?.projects[g.id] || 0) > 0);
+  // The list is fixed when the screen opens: points added during this visit don't move a project; it joins on the next visit.
+  const workingIds = useRef(null);
+  workingIds.current ??= open.filter((g) => (p.oak?.projects[g.id] || 0) > 0).map((g) => g.id);
+  const working = open.filter((g) => workingIds.current.includes(g.id));
   const projectCard = (g) => {
     const funded = p.oak?.projects[g.id] || 0;
     return (
