@@ -14280,3 +14280,25 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .ffa-placements li { padding: 8px 12px; border-radius: 12px; background: var(--well); }
 .ffa-placements li.is-you { outline: 2px solid var(--accent, #3ddc97); }
 @media (prefers-reduced-motion: reduce) { .ffa-sprite, .ffa-seat { transition: none; } }
+
+/* Safari: compact top (pickers on one row each, time of day as a chip beside the message) and a tighter encounter card. */
+.safari-plan { gap: 8px; }
+.safari-areas:not(.safari-areas-many), .safari-modes:not(.safari-modes-many), .safari-modes-many { grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
+.safari-areas-many { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+.safari-areas button, .safari-modes button { min-height: 44px; padding-inline: 2px; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.safari-run-controls { margin-block: 4px; }
+.safari-log-row { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.safari-log-row .safari-log { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 8px 12px; font-size: .88rem; }
+.safari-time { flex: none; min-width: 64px; display: inline-grid; place-items: center; padding: 0 12px; border-radius: 14px; background: var(--well); border: 1px solid var(--line); text-transform: capitalize; }
+.safari-time .safari-note { margin: 0; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.safari-finds-heading { margin-top: 2px; }
+.safari-encounter { gap: 2px; padding-block: 10px; }
+.safari-stage { padding: 0; background: radial-gradient(60% 90% at 50% 85%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 75%); }
+.safari-encounter .safari-name { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; font-size: 1.3rem; }
+.safari-level { color: var(--muted); font-size: .9rem; font-weight: 600; }
+.safari-caught-mark { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--text) 12%, var(--well)); color: var(--text); }
+.safari-cues { margin-top: 2px; gap: 6px; }
+.safari-zone .safari-actions { gap: 8px; }
+.safari-zone .safari-action { padding: 8px; min-height: 52px; }
+.safari-zone .safari-actions .safari-action:first-child { min-height: 64px; }
+.safari-zone .safari-actions .safari-action:last-child { min-height: 44px; }
