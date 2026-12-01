@@ -177,7 +177,7 @@ export const ITEMS = {
     name: "Torkoal Coal",
     kind: "travel",
     weight: 0,
-    text: "Coal Torkoal coughed up, hot enough to run Rydell’s bikes. Load one when an expedition starts and your team rides home sooner. Found on expeditions once you have a bike.",
+    text: "Coal Torkoal coughed up, hot enough to run Rydel’s bikes. Load one when an expedition starts and your team rides home sooner. Found on expeditions once you have a bike.",
   },
   superpotion: {
     name: "Super Potion",
@@ -857,18 +857,18 @@ export const PROJECTS = [
   },
   {
     id: "cycleworks",
-    name: "Rydell’s Cycle Works",
+    name: "Rydel’s Cycle Works",
     cost: 2400,
     level: 20,
     dex: 40,
     badges: 2,
     requires: "supplies",
     icon: "machbike",
-    text: "Rydell fits you with a Mach Bike. Burn a Torkoal Coal (found on expeditions) at the start of an expedition to get home in 3 hours instead of 4, with the same finds. Ride 15 times and his Acro Tuning project opens: an Acro Bike, 2 hours.",
+    text: "Complete idle expeditions faster.",
   },
   {
     id: "acrotuning",
-    name: "Rydell’s Acro Tuning",
+    name: "Rydel’s Mach Tuning",
     cost: 3600,
     level: 30,
     dex: 60,
@@ -876,7 +876,7 @@ export const PROJECTS = [
     requires: "cycleworks",
     bikeRides: 15,
     icon: "machbike",
-    text: "Rydell reworks your Mach Bike into an Acro Bike: expeditions on a Torkoal Coal take 2 hours instead of 3, with the same finds. Opens after 15 bike rides.",
+    text: "Complete idle expeditions even faster.",
   },
   {
     id: "daycare",
@@ -1192,7 +1192,7 @@ export const PROJECT_TRACKS = [
     name: "Supplies and balls",
     ids: ["supplies", "ultra", "fieldkit", "center", "vsseeker", "logistics", "orchard", "revival"],
   },
-  { id: "bikes", name: "Rydell’s bikes", ids: ["cycleworks", "acrotuning"] },
+  { id: "bikes", name: "Rydel’s bikes", ids: ["cycleworks", "acrotuning"] },
   {
     id: "eggs",
     name: "Eggs and Day Care",

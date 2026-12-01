@@ -203,7 +203,7 @@ export function startIdle(
   const team = chosen.map(copy);
   // A ride: one Torkoal Coal, spent now, shortens the expedition (see bike.js). The same 32 encounters fit in less time.
   const bike = body.bike ? currentBike(p) : null;
-  if (body.bike && !bike) throw Error("Finish Rydell’s Cycle Works at Oak’s lab to get a bike.");
+  if (body.bike && !bike) throw Error("Finish Rydel’s Cycle Works at Oak’s lab to get a bike.");
   if (bike && !fuelCount(p)) throw Error("You need a Torkoal Coal to ride.");
   const duration = bike ? bike.hours * 60 * 60 * 1000 : IDLE_DURATION;
   const bonus = idleBonus(team, body.region, body.method || area.defaultMethod, p);

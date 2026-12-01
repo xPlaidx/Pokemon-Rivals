@@ -16,7 +16,7 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Recently shipped
 
-- **Story, Sevii and screen polish** (1.6.8): Team Galactic battles, Sevii Islands post-game trainers, Great Marsh daily visitors, VS Seeker research, the Fiwapa Berry, Rydell's Mach and Acro Bikes for idle expeditions, move animations and a rebuilt stage for three-way battles, an easier-to-read Battle Frontier result card, tighter Safari screens with a caught marker, and trimmed legendary cards with a shiny chain explainer.
+- **Story, Sevii and screen polish** (1.6.8): Team Galactic battles, Sevii Islands post-game trainers, Great Marsh daily visitors, VS Seeker research, the Fiwapa Berry, Rydel's Acro and Mach Bikes for idle expeditions, move animations and a rebuilt stage for three-way battles, an easier-to-read Battle Frontier result card, tighter Safari screens with a caught marker, and trimmed legendary cards with a shiny chain explainer.
 - **Three-way battles** (1.6.7): 1v1v1 battles against two friends or trainer AIs, playable offline with a Simulator account.
 - **Egg IV and egg-move rules** (1.6.6): rarity improves IV odds instead of setting a floor, egg moves depend on rarity, and parents pass their equipped egg moves first.
 - **Battle Factory, Battle Hall and living routes** (1.6.5): two more Battle Frontier facilities, Gen 4 forms, daily swarms, weekday visitors and calendar events, field abilities, Gen 4 move animations, Platinum's Sinnoh text box and prize money, and a trainer balance pass.

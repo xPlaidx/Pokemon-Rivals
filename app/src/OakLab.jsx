@@ -1,7 +1,7 @@
 import { draftOf } from "./view-cache.js";
 import { TMS, TM_LEVELS, tmId } from "../shared/mart-data.js";
 import { InfoButton, TipPopup, useTip } from "./Tips";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
   PROJECTS,
@@ -25,7 +25,6 @@ import RewardChips from "./RewardChips";
 import { QuestCard } from "./ResearchJournal";
 import FossilRevival from "./FossilRevival";
 import LabFold from "./LabFold";
-import { readHidden, setHidden } from "./lab-hidden";
 const SEEN_KEY = "rivals.exchangeSeen";
 // Poké Mart items the player can buy now (the rest are locked behind badges, level or a project).
 export function unlockedExchanges(p) {
@@ -171,12 +170,8 @@ export default function OakLab({
   }, []);
   const labTip = useTip("oak-lab");
   const visible = projectsFor(p);
-  const [hidden, setHiddenIds] = useState(readHidden);
-  const hide = (id, away) => setHiddenIds(setHidden(id, away));
-  const open = visible.filter(
-    (g) => projectAvailable(p, g) && !projectReady(p, g.id) && !hidden.includes(g.id),
-  );
-  const putAway = visible.filter((g) => hidden.includes(g.id) && !projectReady(p, g.id));
+  // Projects used to be hideable; every project now shows, whatever an older version stored on this device.
+  const open = visible.filter((g) => projectAvailable(p, g) && !projectReady(p, g.id));
   const locked = visible.filter((g) => !projectAvailable(p, g));
   const contributions = (g) => {
     const funded = p.oak?.projects[g.id] || 0;
@@ -224,9 +219,6 @@ export default function OakLab({
         </p>
         {needChips(p, g).some((c) => !c.met) && <NeedChips p={p} g={g} />}
         {contributions(g)}
-        <button type="button" className="lab-hide" aria-label={`Hide ${g.name}`} onClick={() => hide(g.id, true)}>
-          Hide
-        </button>
       </section>
     );
   };
@@ -271,7 +263,7 @@ export default function OakLab({
               const list = t.ids.map((id) => visible.find((g) => g.id === id)).filter(Boolean),
                 finished = list.filter((g) => projectReady(p, g.id)),
                 openHere = list.filter((g) => open.includes(g) && !working.includes(g)),
-                lockedHere = list.filter((g) => !projectAvailable(p, g) && !hidden.includes(g.id));
+                lockedHere = list.filter((g) => !projectAvailable(p, g));
               if (!list.length) return null; // Johto's track exists only once Johto is open
               if (!openHere.length && !lockedHere.length) return null; // a finished track moves to Completed projects below
               return (
@@ -302,22 +294,6 @@ export default function OakLab({
               );
             })}
           </div>
-          {putAway.length > 0 && (
-            <LabFold id="hidden-projects" title="Hidden projects" count={`${putAway.length}`} closed className="panel lab-hidden">
-              {putAway.map((g) => (
-                <div className="lab-project-locked" key={g.id}>
-                  <ProjectIcon g={g} size={26} />
-                  <div>
-                    <strong>{g.name}</strong>
-                    <small className="muted">{(p.oak?.projects[g.id] || 0).toLocaleString()} / {g.cost.toLocaleString()} points</small>
-                  </div>
-                  <button type="button" className="btn secondary" aria-label={`Show ${g.name}`} onClick={() => hide(g.id, false)}>
-                    Show
-                  </button>
-                </div>
-              ))}
-            </LabFold>
-          )}
           {!fossilFirst && fossils}
           {researchedTMs.length > 0 && (
             <LabFold id="researched-tms" title="Researched TMs" closed className="panel researched-tms" label="Researched TM availability">

@@ -10,7 +10,7 @@ export const itemFiles = {
   ...Object.fromEntries(["fast", "friend", "heavy", "level", "love", "lure", "moon"].map(id => [`${id}ball`, `${id}_ball`])),
   ...Object.fromEntries(gen4Items.items.map((e) => [e.id, e.file])),
   ...Object.fromEntries(Object.entries(EV_BERRIES).map(([id, berry]) => [id, berry.file])),
-  machbike: "bicycle", // Platinum Bicycle art stands in for Rydell's bikes
+  machbike: "bicycle", // Platinum Bicycle art stands in for Rydel's bikes
   torkoalcoal: "charcoal",
   abilitypill: "zinc", // Existing Emerald bottle art for this Rivals item.
   escaperope: "escape_rope",
