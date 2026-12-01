@@ -24,6 +24,17 @@ export const SPOTS = {
   mine: { x: 190, y: 530, size: 192, platform: 3 },
 };
 export const SPOT_NAMES = Object.keys(SPOTS);
+// Quads (2v2): the two opponents across the top, you and your partner side by side below. Smaller than a three-way field's Pokémon
+// so both rows fit with an HP card under each of your two Pokémon (the field is the same 720 x 540).
+export const QUAD_SPOTS = {
+  foe0: { x: 180, y: 212, size: 132, platform: 2.1 },
+  foe1: { x: 540, y: 212, size: 132, platform: 2.1 },
+  mine: { x: 180, y: 392, size: 156, platform: 2.5 },
+  ally: { x: 540, y: 392, size: 156, platform: 2.5 },
+};
+export const spotsFor = (battle) => (battle?.format === "quads" ? QUAD_SPOTS : SPOTS);
+// Spots whose Pokémon face away from you (drawn from behind): yours, and in Quads your partner's.
+const isBack = (spot) => spot === "mine" || spot === "ally";
 const FOOT = 10;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -65,6 +76,7 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
         for (const key of MOVE_BACKGROUNDS) this.load.image(`mvbg-${key}`, `${base}emerald/battle/anims/bg/${key}.png`);
       }
       create() {
+        this.spots = spotsFor(this.game.registry.get("battle"));
         this.fighters = {};
         this.hidden = {}; // users out of sight between the two turns of Fly, Dig, Dive
         this.species = {};
@@ -86,13 +98,13 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
         this.textures.addCanvas("ffa-backdrop", art.backdrop).setFilter(Phaser.Textures.FilterMode.NEAREST);
         this.textures.addCanvas("ffa-platform", art.platform).setFilter(Phaser.Textures.FilterMode.NEAREST);
         this.add.image(0, 0, "ffa-backdrop").setOrigin(0, 0).setDisplaySize(FIELD.width, FIELD.height).setDepth(-2);
-        for (const [name, s] of Object.entries(SPOTS)) {
+        for (const [name, s] of Object.entries(this.spots)) {
           this.add.image(s.x, s.y, "ffa-platform").setScale(s.platform).setDepth(-1).setName(`platform-${name}`);
         }
         scene.current = this;
         ready.current.resolve();
         ref.current.dataset.ready = "true";
-        ref.current.dataset.platforms = SPOT_NAMES.join(" ");
+        ref.current.dataset.platforms = Object.keys(this.spots).join(" ");
       }
       // Loads one Pokémon's picture (once), one at a time so the loader is never asked twice.
       ensure(mon, back) {
@@ -124,8 +136,8 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
         delete this.fighters[spot];
         this.subs[spot] = false;
         if (!this.textures.exists(key)) return null;
-        const s = SPOTS[spot],
-          back = spot === "mine",
+        const s = this.spots[spot],
+          back = isBack(spot),
           y = s.y + FOOT,
           id = spriteId(spriteName(mon)),
           offset = standOffset(key, id, back);
@@ -145,14 +157,14 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
         return image;
       }
       async sendOut(spot, mon) {
-        const size = SPOTS[spot].size,
+        const size = this.spots[spot].size,
           scale = size / 64;
-        const key = await this.ensure(mon, spot === "mine");
+        const key = await this.ensure(mon, isBack(spot));
         const previous = this.fighters[spot];
         if (previous?.visible && previous.alpha > 0 && !reduced()) {
           // A chosen switch recalls the one on the field: it shrinks away pink before the new one appears.
           const dollWas = isDoll(previous);
-          const old = (dollWas ? this.add.image(previous.x, previous.y, previous.texture.key) : this.add.image(previous.x, previous.y, previous.texture.key, "gen3-frame")).setOrigin(0.5, dollWas ? dollOriginY(previous.doll?.back ?? spot === "mine") : 1).setDisplaySize(size, size).setTint(0xf298b7).setDepth(previous.depth);
+          const old = (dollWas ? this.add.image(previous.x, previous.y, previous.texture.key) : this.add.image(previous.x, previous.y, previous.texture.key, "gen3-frame")).setOrigin(0.5, dollWas ? dollOriginY(previous.doll?.back ?? isBack(spot)) : 1).setDisplaySize(size, size).setTint(0xf298b7).setDepth(previous.depth);
           this.tweens.add({ targets: old, scaleX: 0.1, scaleY: 0.1, alpha: 0, duration: 200, onComplete: () => old.destroy() });
         }
         const image = this.place(spot, mon, key);
@@ -203,7 +215,7 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
         // SUBSTITUTE: the Pokémon is replaced by the doll, which drops in and bounces on the ground line of its spot.
         if (dollDrop && !miss) {
           this.subs[spot] = true;
-          const dropped = dropDoll(this, a, { back: spot === "mine", size: SPOTS[spot].size, baseY: SPOTS[spot].y + FOOT, reduced: reduced() });
+          const dropped = dropDoll(this, a, { back: isBack(spot), size: this.spots[spot].size, baseY: this.spots[spot].y + FOOT, reduced: reduced() });
           return this.pause(dropped.duration);
         }
         // The way the attack travels: from the user's feet-to-body toward the target, so a foe at the top lunges down at you and you
@@ -223,7 +235,7 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
             attacker: a,
             target,
             // The animation leans toward the right for the "self" side: you toward the foes, a foe toward whoever is on its right.
-            self: spot === "mine" || target.x > a.x + 20,
+            self: isBack(spot) || target.x > a.x + 20,
             aim,
             hurt: !!damage && !miss,
             miss,
@@ -259,7 +271,7 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
       doll(spot, phase) {
         const image = this.fighters[spot];
         if (!image?.active) return Promise.resolve();
-        const at = { back: spot === "mine", size: SPOTS[spot].size, baseY: SPOTS[spot].y + FOOT };
+        const at = { back: isBack(spot), size: this.spots[spot].size, baseY: this.spots[spot].y + FOOT };
         if (phase === "start") {
           if (!isDoll(image)) showDoll(this, image, at);
           this.subs[spot] = true;
@@ -271,10 +283,10 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
       }
       // Puts any Pokémon the battle says is on the field but is not drawn yet, without an entrance (a resumed battle).
       async sync(state) {
-        for (const spot of SPOT_NAMES) {
+        for (const spot of Object.keys(this.spots)) {
           const mon = state?.[spot];
           if (!mon || mon.fainted || mon.hp <= 0) continue;
-          const at = { back: spot === "mine", size: SPOTS[spot].size, baseY: SPOTS[spot].y + FOOT };
+          const at = { back: isBack(spot), size: this.spots[spot].size, baseY: this.spots[spot].y + FOOT };
           if (this.fighters[spot]?.active && this.species[spot] === spriteName(mon)) {
             const image = this.fighters[spot];
             if (!!mon.sub && !isDoll(image)) showDoll(this, image, at);
@@ -282,7 +294,7 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
             this.subs[spot] = !!mon.sub;
             continue;
           }
-          const key = await this.ensure(mon, spot === "mine");
+          const key = await this.ensure(mon, isBack(spot));
           const image = this.place(spot, mon, key);
           if (image && mon.sub) {
             showDoll(this, image, at);

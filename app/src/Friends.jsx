@@ -39,7 +39,7 @@ export function MessageButton({ count = 0, onClick, label = "Messages", disabled
 }
 
 // Battle requests that friends have sent to this trainer: one tap to accept and battle.
-export function IncomingChallenges({ rooms, busy, onAccept, onDecline, onMessage = null, unreadFor = () => 0, avatarOf = () => undefined }) {
+export function IncomingChallenges({ me = "", rooms, busy, onAccept, onDecline, onMessage = null, unreadFor = () => 0, avatarOf = () => undefined }) {
   if (!rooms.length) return null;
   return (
     <section className="incoming-challenges" aria-label="Battle requests for you">
@@ -47,7 +47,7 @@ export function IncomingChallenges({ rooms, busy, onAccept, onDecline, onMessage
         <div className="panel incoming-card" key={r.id}>
           <FriendAvatar name={r.host} avatar={avatarOf(r.host)} />
           <div className="incoming-text">
-            <strong>{r.host} wants a {r.ffa ? "triples battle" : "battle"}!</strong>
+            <strong>{r.quads ? (r.slots?.[2] === me ? `${r.host} wants you as their Quads partner!` : `${r.host} wants a Quads battle!`) : <>{r.host} wants a {r.ffa ? "triples battle" : "battle"}!</>}</strong>
             <small>{modeLabel(r.mode)}</small>
           </div>
           <div className="incoming-actions">

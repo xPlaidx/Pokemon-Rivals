@@ -6,10 +6,12 @@ import { Icon, Sprite } from "./art";
 
 // Choose exactly three owned Pokémon for a friend battle, from the party or the whole collection.
 export default function BattleSetup({ title, player, busy, onConfirm, onClose, initialStyle = "singles", lockStyle = false, friends = [] }) {
-  const first = ["doubles", "ffa"].includes(initialStyle) ? initialStyle : "singles";
+  const first = ["doubles", "ffa", "quads"].includes(initialStyle) ? initialStyle : "singles";
   const [style, setStyle] = useState(first);
   // A three-way battle needs a third trainer: another friend, or a trainer AI.
   const [third, setThird] = useState("ai");
+  // Quads (2v2): the host also picks their partner; the friend they tapped is the first opponent and "third" is the second.
+  const [partner, setPartner] = useState("ai");
   const [source, setSource] = useState("party");
   const size = FRIEND_TEAM_SIZE[style];
   const team = friendPool(player, source);
@@ -37,7 +39,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
         </div>
             <h2>Pick your team</h2>
             {!lockStyle && <div className="segmented battle-style" role="group" aria-label="Battle style">
-              {[["singles", "Singles"], ["doubles", "Doubles"], ["ffa", "Triples"]].map(([id, label]) => (
+              {[["singles", "Singles"], ["doubles", "Doubles"], ["ffa", "Triples"], ["quads", "Quads"]].map(([id, label]) => (
                 <button key={id} type="button" className={style === id ? "active" : ""} aria-pressed={style === id} onClick={() => choose(id)}>{label}</button>
               ))}
             </div>}
@@ -50,7 +52,20 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
                 </select>
               </label>
             )}
-            <p className="muted small">{style === "ffa" ? "Triples: three trainers, one Pokémon each at a time, everyone picks in secret. Bring exactly 3. The last trainer standing wins." : style === "doubles" ? "Doubles: two Pokémon fight at a time on each side. Bring exactly 3: two fight at a time and the third waits. Your friend has to pick Doubles too." : "Singles: one Pokémon at a time. Bring exactly 3."}</p>
+            {style === "quads" && !lockStyle && (
+              <div className="quads-seats">
+                {[["Your partner", partner, setPartner, third], ["Second opponent", third, setThird, partner]].map(([label, value, set, other]) => (
+                  <label key={label} className="muted small ffa-third">
+                    {label}{" "}
+                    <select value={value} onChange={(e) => set(e.target.value)} aria-label={label}>
+                      <option value="ai">Trainer AI</option>
+                      {friends.filter((n) => n !== other || n === value).map((n) => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  </label>
+                ))}
+              </div>
+            )}
+            <p className="muted small">{style === "quads" ? "Quads: two teams of two trainers. Each trainer plays one Pokémon at a time and picks its moves; your partner's Pokémon fights beside yours. Bring exactly 3. If all of a trainer's Pokémon faint, their partner fights on alone; the team with no Pokémon left loses." : style === "ffa" ? "Triples: three trainers, one Pokémon each at a time, everyone picks in secret. Bring exactly 3. The last trainer standing wins." : style === "doubles" ? "Doubles: two Pokémon fight at a time on each side. Bring exactly 3: two fight at a time and the third waits. Your friend has to pick Doubles too." : "Singles: one Pokémon at a time. Bring exactly 3."}</p>
             <div className="segmented battle-source" role="group" aria-label="Pick from">
               {[["party", "Party"], ["collection", "Collection"]].map(([id, label]) => (
                 <button key={id} type="button" className={source === id ? "active" : ""} aria-pressed={source === id} onClick={() => chooseSource(id)}>{label}</button>
@@ -89,7 +104,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
               })}
             </ul>
             <div className="battle-setup-actions">
-              <button type="button" className="btn primary" disabled={busy || short || picked.length !== size.min} onClick={() => onConfirm({ mode: "owned", team: picked, source, style, ...(style === "ffa" ? { third } : {}) })}>
+              <button type="button" className="btn primary" disabled={busy || short || picked.length !== size.min} onClick={() => onConfirm({ mode: "owned", team: picked, source, style, ...(style === "ffa" ? { third } : style === "quads" ? { partner, third } : {}) })}>
                 {picked.length === size.min ? `Battle · ${size.min} of ${size.max}` : `Pick ${size.min - picked.length} more · ${picked.length} of ${size.max}`}
               </button>
             </div>

@@ -39,6 +39,14 @@ const drainMs = (from, to, max) => {
 export const spotOf = (battle, side) => {
   const { me, others } = orderSeats(battle);
   if (me?.side === side) return "mine";
+  // Quads (2v2): your partner stands beside you at the bottom; the two opponents across the top in seat order.
+  if (battle.format === "quads") {
+    const seat = others.find((s) => s.side === side);
+    if (!seat) return null;
+    if (seat.ally) return "ally";
+    const foe = others.filter((s) => !s.ally).findIndex((s) => s.side === side);
+    return foe === 0 ? "foe0" : foe === 1 ? "foe1" : null;
+  }
   const i = others.findIndex((s) => s.side === side);
   return i === 0 ? "foe0" : i === 1 ? "foe1" : null;
 };
@@ -216,9 +224,10 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
     const s = shown[seat.side] || seat;
     const mon = s.active;
     return (
-      <div key={seat.side} className={`ffa-hud ${cls}${seat.out ? " is-out" : ""}${aimedAt === seat.side ? " is-aimed" : ""}`} data-side={seat.side} data-spot={cls}>
+      <div key={seat.side} className={`ffa-hud ${cls}${battle.format === "quads" ? ` team-${seat.team}` : ""}${seat.out ? " is-out" : ""}${aimedAt === seat.side ? " is-aimed" : ""}`} data-side={seat.side} data-spot={cls}>
         <div className="ffa-name">
-          {!seat.self && <b>{seat.trainer}</b>}
+          {(!seat.self || battle.format === "quads") && <b>{seat.self ? "You" : seat.trainer}</b>}
+          {battle.format === "quads" && !seat.self && <i className={`quads-team ${seat.team}`}>{seat.ally ? "PARTNER" : "FOE"}</i>}
           {seat.ai && <i>AI</i>}
           {seat.focused && !seat.out && <i className="ffa-focus" title="Both opponents hit this trainer last turn: it takes less damage this turn">−25%</i>}
           {seat.out && <i className="ffa-outtag">OUT</i>}
@@ -231,14 +240,13 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
   };
   return (
     <BattleThemeContext.Provider value={theme}>
-      <div className="battle-stage cartridge-stage ffa-stage" data-theme-doubles={theme || undefined}>
+      <div className={`battle-stage cartridge-stage ffa-stage${battle.format === "quads" ? " quads-stage" : ""}`} data-theme-doubles={theme || undefined}>
         <div className="cartridge-viewport">
           <div className="battle-field ffa-field" data-environment={battle.environment?.background || "tall-grass"}>
             <Suspense fallback={<div className="arena-loading">Preparing battlefield…</div>}>
               <FfaArena ref={arena} battle={battle} />
             </Suspense>
-            {others[0] && hud(others[0], "foe0")}
-            {others[1] && hud(others[1], "foe1")}
+            {others.map((o) => spotOf(battle, o.side) && hud(o, spotOf(battle, o.side)))}
             {me && hud(me, "mine")}
           </div>
           <BattleText text={text} />
