@@ -21,7 +21,7 @@ export default function HuntSummary({ session, onContinue }) {
   const evs = Object.entries(EV_NAMES).filter(([id]) => session.evs?.[id] > 0);
   const featured = caught.find((c) => c.shiny) || caught[0] || xp[0]?.mon;
   return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onContinue()}>
       <section
         className="panel modal hunt-summary"
         role="dialog"

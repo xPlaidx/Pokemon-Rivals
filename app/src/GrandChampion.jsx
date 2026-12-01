@@ -35,7 +35,7 @@ export default function GrandChampion({ player, region = "hoenn", onClose }) {
     [],
   );
   return (
-    <div className="modal-backdrop region-unlock-backdrop step-0 grand-champion-backdrop">
+    <div className="modal-backdrop region-unlock-backdrop step-0 grand-champion-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <SwipePage back={onClose} className="panel modal region-unlock grand-champion" role="dialog" aria-modal="true" aria-labelledby="grand-title">
         <div className="confetti" aria-hidden="true">{confetti}</div>
         <div className="region-rays" aria-hidden="true" />
