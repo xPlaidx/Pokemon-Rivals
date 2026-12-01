@@ -224,7 +224,7 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
         title="Friends and battles"
         points={[
           "Add a friend by their name, or share yours. Tap a friend to see their trainer card.",
-          "Battle with one tap. Choose exactly 3 Pokémon from your party or collection.",
+          "Battle with one tap. Bring 3 Pokémon for Singles or 4 for Doubles, from your party or collection.",
           "Friend battles are just for fun: no rewards, only your win and loss record.",
         ]}
       />

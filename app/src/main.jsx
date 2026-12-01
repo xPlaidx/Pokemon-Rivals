@@ -2391,7 +2391,7 @@ function App() {
       : [...p.teamIds, c.id];
     await savePartyPlan({ ids });
   }
-  // Tapping Battle opens a popup: Party or Rental, then which 3 Pokémon to bring. `setup` says what it is for.
+  // Tapping Battle opens a popup: Party or Rental, then which Pokémon to bring (3 for Singles, 4 for Doubles). `setup` says what it is for.
   const [setup, setSetup] = useState(null);
   const [cosmeticsOpen, setCosmeticsOpen] = useState(false);
   const [stepsAskOpen, setStepsAskOpen] = useState(() => stepsAvailable() && !stepsAsked());
@@ -2509,7 +2509,7 @@ function App() {
       setRoomId(r.id);
       if (updated.battle) enterRoom(updated);
     });
-  // A friend's battle request: Party battles ask which 3 Pokémon to bring first; Rental needs no choice.
+  // A friend's battle request: Party battles ask which Pokémon to bring first; Rental needs no choice.
   const acceptInvite = (r) =>
     r.mode === "rental" ? notify("Rental battles are no longer available.") : setSetup({ kind: "accept", room: r, fixedMode: "owned", title: `Battle ${r.host}` });
   const confirmSetup = async (choice) => {
@@ -4463,7 +4463,7 @@ function App() {
                         Share a private code. Both trainers must accept before the battle starts.
                       </p>
                       <p className="small muted mode-note">
-                        Choose exactly three Pokémon from your party or collection when you tap Create battle.
+                        Choose 3 Pokémon for Singles or 4 for Doubles, from your party or collection, when you tap Create battle.
                       </p>
                       <Button
                         variant="primary"

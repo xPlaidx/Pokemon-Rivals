@@ -4,7 +4,7 @@ import { speciesLabel } from "../shared/game-data.js";
 import { createPortal } from "react-dom";
 import { Icon, Sprite } from "./art";
 
-// Choose exactly three owned Pokémon for a friend battle, from the party or the whole collection.
+// Choose the owned Pokémon for a friend battle, from the party or the whole collection.
 export default function BattleSetup({ title, player, busy, onConfirm, onClose, initialStyle = "singles", lockStyle = false, friends = [] }) {
   const first = ["doubles", "ffa"].includes(initialStyle) ? initialStyle : "singles";
   const [style, setStyle] = useState(first);
@@ -20,7 +20,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
     setStyle(next);
     setPicked((now) => now.slice(0, FRIEND_TEAM_SIZE[next].max));
   };
-  // Switching the list keeps whoever is also in the other list, then fills up to three from the top.
+  // Switching the list keeps whoever is also in the other list, then fills up to the team size from the top.
   const chooseSource = (next) => {
     setSource(next);
     setPicked((now) => fillFriendTeam(friendPool(player, next), now, size.max));
@@ -50,13 +50,13 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
                 </select>
               </label>
             )}
-            <p className="muted small">{style === "ffa" ? "Triples: three trainers, one Pokémon each at a time, everyone picks in secret. Bring exactly 3. The last trainer standing wins." : style === "doubles" ? "Doubles: two Pokémon fight at a time on each side. Bring exactly 3: two fight at a time and the third waits. Your friend has to pick Doubles too." : "Singles: one Pokémon at a time. Bring exactly 3."}</p>
+            <p className="muted small">{style === "ffa" ? "Triples: three trainers, one Pokémon each at a time, everyone picks in secret. Bring exactly 3. The last trainer standing wins." : style === "doubles" ? `Doubles: two Pokémon fight at a time on each side. Bring exactly ${size.min}: two fight at a time and the rest wait. Your friend has to pick Doubles too.` : `Singles: one Pokémon at a time. Bring exactly ${size.min}.`}</p>
             <div className="segmented battle-source" role="group" aria-label="Pick from">
               {[["party", "Party"], ["collection", "Collection"]].map(([id, label]) => (
                 <button key={id} type="button" className={source === id ? "active" : ""} aria-pressed={source === id} onClick={() => chooseSource(id)}>{label}</button>
               ))}
             </div>
-            <p className="muted small">Choose exactly 3 Pokémon from your {source === "party" ? "party" : "collection"}. They'll lead in the order you tap them. Everyone battles at Lv. 50, with stats scaled to match. Their saved levels stay unchanged.</p>
+            <p className="muted small">Choose exactly {size.min} Pokémon from your {source === "party" ? "party" : "collection"}. They'll lead in the order you tap them. Everyone battles at Lv. 50, with stats scaled to match. Their saved levels stay unchanged.</p>
             {short && <p className="small battle-setup-short" role="status">You need at least {size.min} Pokémon in your {source === "party" ? "party" : "collection"} for a friend battle{source === "party" ? ". Try your collection." : "."}</p>}
             <ul className="battle-setup-list" role="group" aria-label={source === "party" ? "Your party" : "Your collection"}>
               {team.map((c) => {
