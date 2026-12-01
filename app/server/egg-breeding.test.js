@@ -197,24 +197,34 @@ test("Comfier Beds: one research per Day Care pair, each making that pair's eggs
   assert.ok(run(true, 1) > run(false, 1) * 1.25, "the second bed's own research boosts the second pair");
 });
 
-test("Everstone and Destiny Knot are found 1% of the time each, and nothing else's range moves", () => {
+test("Everstone is found 1% of the time, the Destiny Knot never, and nothing else's range moves", () => {
   assert.equal(ITEMS.everstone.kind, "held");
   assert.equal(ITEMS.destinyknot.kind, "held");
   assert.equal(ITEMS.destinyknot.valuable, true, "the battle engine never sees the Gen 4 item");
-  const found = { everstone: 0, destinyknot: 0 };
-  for (let value = 0; value < 100; value++) {
-    const p = { items: {}, regionsOpen: ["johto", "hoenn"], ultra: 0 };
-    const seq2 = [0, value];
-    const id = discoverItem(p, () => seq2.shift() ?? 0);
-    if (id in found) found[id]++;
+  for (const regionsOpen of [[], ["johto", "hoenn"]]) {
+    const found = {};
+    for (let value = 0; value < 100; value++) {
+      const p = { items: {}, regionsOpen, ultra: 0 };
+      const seq2 = [0, value];
+      const id = discoverItem(p, () => seq2.shift() ?? 0);
+      found[id] = (found[id] || 0) + 1;
+    }
+    assert.equal(found.everstone, 1);
+    assert.equal(found.destinyknot, undefined, "no random find is a Destiny Knot");
+    assert.equal(Object.values(found).reduce((a, b) => a + b, 0), 100);
   }
-  assert.deepEqual(found, { everstone: 1, destinyknot: 1 });
-  // Neither is region-locked: they are found before Johto and Hoenn open too.
-  for (const [value, id] of [[12, "everstone"], [11, "destinyknot"]]) {
-    const kanto = { items: {}, regionsOpen: [], ultra: 0 };
-    const seq3 = [0, value];
-    assert.equal(discoverItem(kanto, () => seq3.shift() ?? 0), id);
-  }
+  // The roll that used to give the knot is now an ordinary Potion; Everstone keeps its own roll.
+  const seq3 = [0, 11];
+  assert.equal(discoverItem({ items: {}, regionsOpen: [], ultra: 0 }, () => seq3.shift() ?? 0), "potion");
+  const seq4 = [0, 12];
+  assert.equal(discoverItem({ items: {}, regionsOpen: [], ultra: 0 }, () => seq4.shift() ?? 0), "everstone");
+});
+
+test("the Destiny Knot is stocked only by Oak's Red string research", async () => {
+  const { MART } = await import("../shared/mart.js");
+  assert.equal(MART.destinyknot.project, "knot");
+  const wild = (await import("../shared/data/wild-held-items.json", { with: { type: "json" } })).default;
+  for (const slots of Object.values(wild)) assert.ok(!slots.some(([item]) => item === "destinyknot"));
 });
 
 test("wild held items follow Platinum across all regions", () => {
