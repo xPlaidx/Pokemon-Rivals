@@ -16,6 +16,7 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Recently shipped
 
+- **Three-way battles** (1.6.7): 1v1v1 battles against two friends or trainer AIs, playable offline with a Simulator account.
 - **Egg IV and egg-move rules** (1.6.6): rarity improves IV odds instead of setting a floor, egg moves depend on rarity, and parents pass their equipped egg moves first.
 - **Battle Factory, Battle Hall and living routes** (1.6.5): two more Battle Frontier facilities, Gen 4 forms, daily swarms, weekday visitors and calendar events, field abilities, Gen 4 move animations, Platinum's Sinnoh text box and prize money, and a trainer balance pass.
 - **Journal goals, Oak projects and legendary rematches** (1.6.3): 17 daily and 12 weekly goals, 21 long-term Journal chains, three Oak projects that add Poké Mart stock (berries, revival items, Destiny Knot), 1-ticket rematches for caught legendaries, and a separate shiny chain for each legendary.

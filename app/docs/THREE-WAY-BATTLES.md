@@ -1,6 +1,6 @@
 # Three-way battles (1v1v1)
 
-Status: built on beta, not released. Design background: `design/three-trainer-battles-proposal.md` (Nov 22) and the brainstorm that led here.
+Status: released to Beta in 1.6.7 (317). Design background: `design/three-trainer-battles-proposal.md` (Nov 22) and the brainstorm that led here.
 
 ## What it is
 Three trainers, three Pokémon each at Lv. 50, one on the field each. Everyone chooses in secret, then the turn plays out. Last trainer standing wins; the others are ranked by elimination order. No XP, items, capture or money: only the friend record changes.

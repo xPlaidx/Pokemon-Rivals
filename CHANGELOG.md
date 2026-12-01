@@ -1,3 +1,11 @@
+## Version 1.6.7 (317) · Beta · November 30, 2026
+
+- Three-way battles: three trainers with three Pokémon each at Lv. 50 choose in secret, and the last trainer standing wins.
+- Pick which opponent each move hits. Spread moves hit both, and Counter hits back at the opponent who hit you.
+- A trainer both opponents damaged last turn takes 17% less move damage on the next turn.
+- Simulator accounts can play offline against two trainer AIs: open a rival’s Battle and choose Three-way.
+- Accounts can challenge a friend to Three-way and add a second friend or a trainer AI. This needs the matching server update.
+
 ## Version 1.6.6 (316) · Beta · November 30, 2026
 
 - Egg rarity no longer sets a minimum IV. Higher rarities now improve your odds instead: taking the better parent’s value, copying one more IV, and rolling uncopied stats twice. Rare and Legendary eggs still guarantee one and two perfect IVs.
