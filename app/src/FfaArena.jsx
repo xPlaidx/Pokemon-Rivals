@@ -21,7 +21,7 @@ export const FIELD = { width: 720, height: 540 };
 export const SPOTS = {
   foe0: { x: 180, y: 262, size: 160, platform: 2.5 },
   foe1: { x: 540, y: 262, size: 160, platform: 2.5 },
-  mine: { x: 190, y: 518, size: 192, platform: 3 },
+  mine: { x: 190, y: 530, size: 192, platform: 3 },
 };
 export const SPOT_NAMES = Object.keys(SPOTS);
 const FOOT = 10;

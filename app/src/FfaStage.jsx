@@ -2,7 +2,7 @@
 // own with a name tag and an HP card above its Pokémon so "which foe?" is never a guess, and you at the bottom. Played back from
 // the battle's events like the double-battle stage, with the same cartridge move animations (see FfaArena).
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Health, BattleText } from "./BattleStage";
+import { Health, BallRow, BattleText } from "./BattleStage";
 import { BattleThemeContext } from "./CartridgeBattleArt";
 import { textHoldMs } from "./battle-text-timing";
 import { gamePreferences, useGamePreferences } from "./game-preferences";
@@ -206,9 +206,7 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
           {seat.ai && <i>AI</i>}
           {seat.focused && !seat.out && <i className="ffa-focus" title="Both opponents hit this trainer last turn: it takes less damage this turn">−17%</i>}
           {seat.out && <i className="ffa-outtag">OUT</i>}
-          <span className="ffa-balls" aria-label={`${seat.balls.filter((x) => x === "ok").length} Pokémon left`}>
-            {seat.balls.map((x, i) => <u key={i} className={x} />)}
-          </span>
+          <BallRow balls={seat.balls} />
         </div>
         {mon && <Health mon={mon} opponent={!seat.self} doubles trim={!seat.self} />}
       </div>
