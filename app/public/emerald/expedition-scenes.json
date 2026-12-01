@@ -3444,6 +3444,106 @@
       "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/layouts/CeruleanCave_1F/map.bin"
     },
     {
+      "path": "data/maps/SevenIsland/map.json",
+      "sha256": "6e1a696797b2eb99d46202279b2d5656713d6e2219eb2b78b203d22f49d4e753",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/maps/SevenIsland/map.json"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/tiles.png",
+      "sha256": "ec66d67f1f5834f3b7241d67d0234d4a5c5dc4bdb6600d1c3e166079d2229cd7",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/tiles.png"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/00.pal",
+      "sha256": "de073336bb3f0592b6075fb8e4497b8c2ecfdf86a9d29f8c88dbec8702ccc9fc",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/00.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/01.pal",
+      "sha256": "e5fa084be81a8b081a33de05c13a799778899c4ef750bbb2185f997f9d41dea4",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/01.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/02.pal",
+      "sha256": "5a45e240ddd7e5b5c9ef403b2f849b8fd4381d21661255ce49aae79ed991a49b",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/02.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/03.pal",
+      "sha256": "139eddfe3f2a2d1018a736a480efa505231260662cdbaf30e32c173b1d9a6b76",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/03.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/04.pal",
+      "sha256": "9fbdd928294b6ae1cea94dd64d6f1ba0b3c137f94e30dc114775c4109f4250ae",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/04.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/05.pal",
+      "sha256": "7ab8f3342c37f96f587bff026583e7a5431a10c9f590ac40705b9732a9348098",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/05.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/06.pal",
+      "sha256": "d79c9d0bbbd9d96b468f9868194e47e0b5b0a8f52acec54ec318ef41461c7d1a",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/06.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/07.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/07.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/08.pal",
+      "sha256": "3713e660e21640384b32eed4d4a82be6afd8dfddac0f07ac5ef2f370d12e09cc",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/08.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/09.pal",
+      "sha256": "25ffbf3cc0f4567b7ce103d3c95c26a686ede7939d16fd621303cacb9a4e1c03",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/09.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/10.pal",
+      "sha256": "377be20bbe765f246c5bc905b4b2085eedd7cf1cacdad68e3c87ecbaa00431f9",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/10.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/11.pal",
+      "sha256": "b9cf2edee66f156d17ad0252cbf82862a807b7805334df817e66ce138f9061ed",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/11.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/12.pal",
+      "sha256": "b9cf2edee66f156d17ad0252cbf82862a807b7805334df817e66ce138f9061ed",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/12.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/13.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/13.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/14.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/14.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/palettes/15.pal",
+      "sha256": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/palettes/15.pal"
+    },
+    {
+      "path": "data/tilesets/secondary/sevii_islands_67/metatiles.bin",
+      "sha256": "a36759fb30c678cbd5f5ebed451cb23a223dfb752cabeb5330e9106301d7c9c9",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/tilesets/secondary/sevii_islands_67/metatiles.bin"
+    },
+    {
+      "path": "data/layouts/SevenIsland/map.bin",
+      "sha256": "a0a75f0afb4aec2a35508a74ba23daf8ffcbefb9b48693c7b4f5d396335c5da5",
+      "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/layouts/SevenIsland/map.bin"
+    },
+    {
       "path": "data/maps/PewterCity/map.json",
       "sha256": "3ac96ddc080696a68ee46babc5db239aef29b45147614470f085f8ba72a5809d",
       "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/maps/PewterCity/map.json"
@@ -5447,6 +5547,18 @@
         "height": 192
       },
       "sha256": "0d2ec00994254ecdc790cbb6db7035b82c67b18c9d931e3d68de29a58071e422"
+    },
+    {
+      "id": "sevii-islands",
+      "sourceMap": "SevenIsland",
+      "path": "emerald/scenes/sevii-islands.png",
+      "crop": {
+        "x": 16,
+        "y": 112,
+        "width": 320,
+        "height": 192
+      },
+      "sha256": "17ec29a8d2134384a943189b7b25f34e18d2dd746258f19413e5b6341f93b78b"
     },
     {
       "id": "pewter-city",

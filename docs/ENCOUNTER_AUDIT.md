@@ -16,7 +16,7 @@ Scope: every wild encounter table the app uses (Kanto, Johto, Hoenn, Sinnoh) plu
 3. **Darkrai level.** 40 -> 50 (Platinum's Newmoon Island encounter; 40 was the Diamond/Pearl event level).
 
 ## Intentional deviations (documented in repo, left alone)
-- Kanto: Mr. Mime on Route 2 and Lapras surfing Routes 19-21 (rare habitats added in 1.3.6; covered by tests). FireRed + LeafGreen tables are merged so every species is findable. Sevii Islands, Berry Forest etc. are not in the game.
+- Kanto: Mr. Mime on Route 2 and Lapras surfing Routes 19-21 (rare habitats added in 1.3.6; covered by tests). FireRed + LeafGreen tables are merged so every species is findable. Sevii Islands wild Pokémon and Berry Forest are not in the game; the Sevii Islands' trainers are (one post-game location, after the Kanto Champion).
 - Johto: HGSS Kanto postgame maps are left out (Kanto uses FireRed/LeafGreen). Headbutt, night fishing, swarms and radio finds are 'rare finds'. Johto Safari is combined into four habitats.
 - Hoenn: Azurill, Zangoose, Lunatone, Beldum, Feebas, Castform added as 2% rare finds; Safari SE/NE and Desert Underpass/Artisan/Altering Cave require Champion.
 - Sinnoh: honey-tree, Great Marsh, Friday Drifloon, TV Rotom, Hallowed Tower Spiritomb, Riley's Riolu, and the D/P-only Stunky/Glameow are added as land encounters (SPECIALS in build-sinnoh-areas.py). Lake Verity low-water map and swarms/radar/dual-slot are not modelled.

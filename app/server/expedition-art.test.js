@@ -8,8 +8,8 @@ test("every expedition has a distinct scene rendered from a real, pinned FireRed
   assert.equal(d.game, "firered");
   assert.equal(d.commit, "ce6406d8c2eaf46d543c8a2606de0c3cb1951982");
   assert.equal(d.regionIconsSource.game, "emerald");
-  assert.equal(d.scenes.length, 77);
-  assert.equal(new Set(d.scenes.map((s) => s.sha256)).size, 77);
+  assert.equal(d.scenes.length, 78);
+  assert.equal(new Set(d.scenes.map((s) => s.sha256)).size, 78);
   for (const a of kantoAreas) {
     const s = d.scenes.find((s) => s.id === a.id);
     assert.ok(s);

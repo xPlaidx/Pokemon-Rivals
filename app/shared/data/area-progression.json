@@ -341,6 +341,11 @@
         "badges": 8,
         "note": "Cerulean Cave is post-Champion in FireRed/LeafGreen. The cartridge\u2019s National Dex/Celio side quest is outside Rivals\u2019 represented map set.",
         "requiresChampion": true
+      },
+      "sevii-islands": {
+        "badges": 8,
+        "note": "The Sevii Islands are the FireRed/LeafGreen post-game. Rivals shows every island trainer in one location that opens once the Kanto Champion is beaten.",
+        "requiresChampion": true
       }
     },
     "johto": {

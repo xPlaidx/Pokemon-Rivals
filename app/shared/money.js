@@ -27,6 +27,8 @@ export const CLASS_VALUES = {
   // Kanto-only classes (FireRed values)
   "Team Rocket": 8, Engineer: 12, Gamer: 18, "Super Nerd": 6, Channeler: 8, Biker: 5, "Cue Ball": 6,
   Burglar: 22, Juggler: 10, Tamer: 10,
+  // Sevii Islands classes (FireRed values)
+  Painter: 4, "Crush Girl": 6,
   // Johto-only classes (hidden until Johto opens). Rivals follows one formula in every region, so each takes the
   // value of the closest class in Emerald or FireRed: HeartGold's Bird Keeper, Ace Trainers, Medium, and the four
   // Johto Elite Four members (Will, Koga, Bruno, Karen) like their Gen 3 counterparts. Boarder and Skier have

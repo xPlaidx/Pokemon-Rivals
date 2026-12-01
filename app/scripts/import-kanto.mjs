@@ -221,6 +221,8 @@ landmark("cerulean-cave", "Cerulean Cave", [
   "CERULEAN_CAVE_2F",
   "CERULEAN_CAVE_B1F",
 ]);
+// Post-game: every Sevii Islands trainer (shared/data/sevii-trainers.json) stands here, after the Kanto Champion.
+landmark("sevii-islands", "Sevii Islands", [], "coast");
 const data = {
   notice:
     "FireRed and LeafGreen encounter slots for Kanto (LeafGreen tables are added where they differ). Rivals selects grouped maps uniformly, supports its existing encounter methods, and excludes species outside the original 151. Safari exclusives retain their original Safari locations.",

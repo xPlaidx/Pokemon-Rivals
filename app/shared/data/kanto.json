@@ -14134,6 +14134,22 @@
       "maxLevel": 67,
       "requiredBadges": [],
       "requiresChampion": true
+    },
+    {
+      "id": "sevii-islands",
+      "name": "Sevii Islands",
+      "kind": "Landmark",
+      "region": "kanto",
+      "order": 54,
+      "badges": 8,
+      "art": "coast",
+      "tables": [],
+      "methods": [],
+      "defaultMethod": null,
+      "minLevel": null,
+      "maxLevel": null,
+      "requiredBadges": [],
+      "requiresChampion": true
     }
   ],
   "sources": [

@@ -14,9 +14,9 @@ import { createGuestClient, GUEST_KEY } from "../src/guest.js";
 import { setup } from "./test-support/hoenn-journey.js";
 const player=(badges=[],regionsOpen=[])=>({name:"Audit",party:[],teamIds:[],badges,regionsOpen,tickets:5,trainer:{xp:trainerThreshold(40)},pokedex:{seen:[],caught:[]}});
 
-test("all 192 represented areas have explicit travel gates independent of display order",()=>{
+test("all 193 represented areas have explicit travel gates independent of display order",()=>{
   const regions=["kanto","johto","hoenn"];
-  assert.equal(regions.flatMap(areasOf).length,192);
+  assert.equal(regions.flatMap(areasOf).length,193);
   for(const region of regions)for(const a of areasOf(region)){
     const gate=AREA_PROGRESSION.regions[region][a.id];assert.ok(gate?.note,a.id);
     assert.ok(Number.isInteger(a.badges)&&a.badges>=0&&a.badges<=8,a.id);
