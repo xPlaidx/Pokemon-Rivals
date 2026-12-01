@@ -175,7 +175,7 @@ function SpectatorView({ id, api, onClose }) {
     const [, kind, actor, value] = entry.split("|");
     const name = actor?.split(": ")[1] || actor;
     if (kind === "move") return `${name} used ${value}!`;
-    if (kind === "switch") return `${name} entered the battle.`;
+    if (kind === "switch" || kind === "drag") return `${name} entered the battle.`;
     if (kind === "faint") return `${name} fainted.`;
     if (kind === "turn") return `Turn ${actor}`;
     if (kind === "win") return `${actor} won!`;
