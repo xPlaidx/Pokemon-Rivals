@@ -39,7 +39,7 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
               <span className="ffa-podium-medal" aria-hidden="true">{p.place}</span>
               <FriendAvatar name={p.name} avatar={avatarOf(p.name)} size={p.place === 1 ? 64 : 52} />
               <b className="ffa-podium-name">{p.name}</b>
-              <small>{ORDINALS[p.place]}{p.side === battle.side ? " · You" : ""}</small>
+              <small>{ORDINALS[p.place]}</small>
               <span className="ffa-podium-step" aria-hidden="true" />
             </li>
           ))}
