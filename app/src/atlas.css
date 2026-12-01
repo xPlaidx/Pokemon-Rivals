@@ -14326,7 +14326,8 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .safari-stage { padding: 0; background: radial-gradient(60% 90% at 50% 85%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 75%); }
 .safari-encounter .safari-name { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; font-size: 1.3rem; }
 .safari-level { color: var(--muted); font-size: .9rem; font-weight: 600; }
-.safari-caught-mark { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--text) 12%, var(--well)); color: var(--text); }
+.safari-encounter { position: relative; }
+.safari-caught-mark { position: absolute; top: 10px; right: 10px; z-index: 1; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, var(--text) 12%, var(--well)); color: var(--text); }
 .safari-cues { margin-top: 2px; gap: 6px; }
 .safari-zone .safari-actions { gap: 8px; }
 .safari-zone .safari-action { padding: 8px; min-height: 52px; }

@@ -53,6 +53,16 @@ for (const caught of [true, false]) test(`Safari encounter ${caught ? 'shows' : 
   }
   await expect(page.locator('.safari-encounter')).toBeVisible();
   await expect(page.locator('.safari-encounter .safari-caught-mark')).toHaveCount(caught ? 1 : 0);
+  if (caught) for (const [width, height] of [[320, 740], [393, 852], [430, 932]]) {
+    // The marker sits in the card's upper-right corner and never touches the sprite.
+    await page.setViewportSize({ width, height });
+    const cardBox = await page.locator('.safari-encounter').boundingBox(), mark = await page.locator('.safari-caught-mark').boundingBox(), sprite = await page.locator('.safari-stage > *').first().boundingBox();
+    expect(mark.x + mark.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
+    expect(mark.x + mark.width).toBeGreaterThan(cardBox.x + cardBox.width - 24);
+    expect(mark.y - cardBox.y).toBeLessThan(16);
+    expect(mark.x).toBeGreaterThanOrEqual(sprite.x + sprite.width);
+    if (process.env.SHOTS) await page.locator('.safari-encounter').screenshot({ path: `${process.env.SHOTS}/caught-${width}.png` });
+  }
   // The actions sit close under the card instead of leaving a large gap.
   const card = await page.locator('.safari-encounter').boundingBox(), act = await page.locator('.safari-actions').boundingBox();
   expect(act.y + act.height).toBeLessThan(page.viewportSize().height * 0.85);
