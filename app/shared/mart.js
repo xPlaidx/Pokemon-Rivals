@@ -26,7 +26,7 @@ import {
 } from "./items.js";
 import { badgeCount, trainerLevel } from "./trainer-progress.js";
 import { spendMoney, addMoney } from "./money.js";
-import { speciesData } from "./game-data.js";
+import { catalog, speciesData } from "./game-data.js";
 import { ownedMoves } from "./pokemon-growth.js";
 import { adjustFriendship } from "./friendship.js";
 import { itemAvailable, regionChampion } from "./region-content.js";
@@ -200,6 +200,21 @@ export function canLearnTM(species, tm, form) {
     )
   );
 }
+// TMs and HMs in the bag that this Pokémon can be taught right now (and does not already know).
+// A TM is used up when taught; an HM is kept. The same move can be offered by several machines, so the first wins.
+export function machineMoves(player, pokemon, knownIds) {
+  const out = new Map();
+  for (const [item, count] of Object.entries(player?.items || {})) {
+    const kind = ITEMS[item]?.kind;
+    const move = TM_MOVES[item];
+    if (!move || (kind !== "tm" && kind !== "hm") || !(count > 0)) continue;
+    if (knownIds.has(move) || out.has(move) || !catalog.moves?.[move]) continue;
+    if (!itemAvailable(player, item) || !canLearnTM(pokemon.species, item, pokemon.form)) continue;
+    out.set(move, { id: move, item, hm: kind === "hm", count });
+  }
+  return [...out.values()].sort((a, b) => a.item.localeCompare(b.item));
+}
+
 // Teaches a TM (used up, as in Gen 3) or an HM (kept). With four moves, `replace` names the move to forget.
 export function teachTM(p, monId, tm, replace = null) {
   ensureItems(p);

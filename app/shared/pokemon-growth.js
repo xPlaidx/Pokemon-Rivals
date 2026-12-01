@@ -283,10 +283,21 @@ export function evolutionFor(c, item, p = null) {
   );
 }
 
-export function manageMoves(p, { id, move, replace, dismiss }) {
+export function manageMoves(p, { id, move, replace, dismiss, order }) {
   const c = p.party.find((mon) => mon.id === id);
   if (!c) throw Error("Choose an owned Pokémon.");
   c.moveIds ??= ownedMoves(c);
+  // Reordering: the same moves in a new order (the order is the battle menu order). Nothing is learned or forgotten.
+  if (order) {
+    const same =
+      Array.isArray(order) &&
+      order.length === c.moveIds.length &&
+      new Set(order).size === order.length &&
+      order.every((m) => c.moveIds.includes(m));
+    if (!same) throw Error("Choose the moves it already knows.");
+    c.moveIds = [...order];
+    return;
+  }
   const pending = c.pendingMoves?.includes(move);
   const available =
     c.learnedMoveIds?.includes(move) ||
