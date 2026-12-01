@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Sprite, TrainerPic } from "./art";
+import FrontierResultCard from "./FrontierResultCard";
 import IdlePokemonPicker from "./IdlePokemonPicker";
 import { speciesLabel } from "../shared/game-data.js";
 import {
@@ -318,36 +319,30 @@ export function FrontierResult({ result, trainer, player: p, totalBp, busy, onNe
   const name = FACILITY_NAMES[facility];
   const print = result.symbol && `${result.symbol === "gold" ? "Gold" : "Silver"} Print`;
   return (
-    <section className="panel battle-rewards-card frontier-result" aria-label={`${name} result`}>
-      <header className="rewards-hero">
-        {trainer?.pic ? <TrainerPic pic={trainer.pic} size={56} className="rewards-trainer-pic" /> : <span className="rewards-badge"><Icon name="check" size={22} /></span>}
-        <div>
-          <h3>{result.lost ? "Streak over" : result.roundDone ? `Round ${round} complete!` : `Battle ${result.battle} won!`}</h3>
-          <small>
-            {result.lost
-              ? `You won ${result.wins} in a row. Best streak: ${result.best}.`
-              : print
-                ? `You beat ${facility === "factory" ? "Factory Head Thorton" : "Hall Matron Argenta"} and earned the ${print}!`
-                : `${trainer?.name ? `Defeated ${trainer.name}. ` : ""}${result.wins} win${result.wins === 1 ? "" : "s"} in a row.`}
-          </small>
-        </div>
-      </header>
-      {!result.lost && (
-        <ul className="rewards-chips">
-          {result.roundDone && result.bp > 0 && <li><span className="reward-chip-text">+{result.bp} Battle Point{result.bp === 1 ? "" : "s"}</span></li>}
-          {result.money > 0 && <li><span className="reward-chip-text">+₽{result.money.toLocaleString()} (daily BP limit reached)</span></li>}
-          {result.roundDone && Number.isFinite(totalBp) && <li><span className="reward-chip-text">Total: {totalBp.toLocaleString()} Battle Points</span></li>}
-          {result.type && <li><span className="reward-chip-text">{result.type} rank {result.rank}{result.rank >= HALL_MAX_RANK ? " (top rank)" : ""}</span></li>}
-          <li><span className="reward-chip-text">{result.roundDone ? `Round ${round} cleared` : `Round ${round} · ${inRound} of ${perRound} battles`}</span></li>
-          <li><span className="reward-chip-text">Best streak: {result.best}</span></li>
-          {!result.roundDone && <li><span className="reward-chip-text">Battle Points come at the end of the round</span></li>}
-        </ul>
-      )}
+    <FrontierResultCard
+      label={`${name} result`}
+      lost={result.lost}
+      trainer={trainer}
+      title={result.lost ? "Streak over" : result.roundDone ? `Round ${round} complete!` : `Battle ${result.battle} won!`}
+      subtitle={result.lost
+        ? `You won ${result.wins} in a row. Best streak: ${result.best}.`
+        : print
+          ? `You beat ${facility === "factory" ? "Factory Head Thorton" : "Hall Matron Argenta"} and earned the ${print}!`
+          : trainer?.name ? `Defeated ${trainer.name}.` : `${result.wins} in a row.`}
+      bp={result.roundDone ? result.bp : 0}
+      total={result.roundDone ? totalBp : undefined}
+      moneyNote={result.money > 0 ? { amount: `₽${result.money.toLocaleString()}` } : null}
+      progress={{ done: result.roundDone ? perRound : inRound, total: perRound, text: result.roundDone ? `Round ${round} cleared` : `Round ${round} · ${inRound} of ${perRound} battles` }}
+      streak={result.wins}
+      best={result.best}
+      newBest={!result.lost && result.best === result.wins && result.wins > 1}
+      notes={[result.type && `${result.type} rank ${result.rank}${result.rank >= HALL_MAX_RANK ? " (top rank)" : ""}`].filter(Boolean)}
+      footnote={!result.roundDone ? "Battle Points come at the end of the round" : undefined}
+      busy={busy}
+      onDone={onDone}
+    >
       {!result.lost && facility === "factory" && run?.phase === "swap" && <FactorySwap run={run} busy={busy} onNext={onNext} />}
       {!result.lost && facility === "hall" && run && <HallTypeChoice player={p} run={run} busy={busy} onPick={onNext} />}
-      <div className="frontier-actions">
-        <button type="button" className={`btn ${result.lost ? "primary" : "secondary"}`} disabled={busy} onClick={onDone}>{result.lost ? "Back to the Frontier" : "Rest for now"}</button>
-      </div>
-    </section>
+    </FrontierResultCard>
   );
 }

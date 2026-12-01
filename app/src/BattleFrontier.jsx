@@ -4,6 +4,7 @@ import { Icon, Sprite, TrainerPic } from "./art";
 import { BackButton } from "./ui";
 import { ItemIcon } from "./item-art";
 import { ITEMS } from "../shared/items.js";
+import FrontierResultCard from "./FrontierResultCard";
 import IdlePokemonPicker from "./IdlePokemonPicker";
 import { FactoryFacility, HallFacility } from "./FactoryHall";
 import { speciesLabel } from "../shared/game-data.js";
@@ -284,36 +285,30 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
 export function TowerResult({ result, trainer, totalBp, busy, onNext, onDone }) {
   if (!result) return null;
   const inRound = ((result.wins - 1) % BATTLES_PER_ROUND) + 1;
+  const round = towerRound(result.wins - 1);
   const newBest = !result.lost && result.best === result.wins && result.wins > 1;
   return (
-    <section className="panel battle-rewards-card frontier-result" aria-label="Battle Tower result">
-      <header className="rewards-hero">
-        {trainer?.pic ? <TrainerPic pic={trainer.pic} size={56} className="rewards-trainer-pic" /> : <span className="rewards-badge"><Icon name="check" size={22} /></span>}
-        <div>
-          <h3>{result.lost ? "Streak over" : result.roundDone ? `Round ${towerRound(result.wins - 1)} complete!` : `Battle ${result.battle} won!`}</h3>
-          <small>
-            {result.lost
-              ? `You won ${result.wins} in a row. Best streak: ${result.best}.`
-              : result.symbol
-                ? `You beat the Frontier Brain and earned the ${result.symbol === "gold" ? "Gold" : "Silver"} Symbol!`
-                : `${trainer?.name ? `Defeated ${trainer.name}. ` : ""}${result.wins} win${result.wins === 1 ? "" : "s"} in a row.`}
-          </small>
-        </div>
-      </header>
-      {!result.lost && (
-        <ul className="rewards-chips">
-          {(result.bp > 0 || !result.money) && <li><span className="reward-chip-text">+{result.bp} Battle Point{result.bp === 1 ? "" : "s"}</span></li>}
-          {result.money > 0 && <li><span className="reward-chip-text">+₽{result.money.toLocaleString()} (daily BP limit reached)</span></li>}
-          {Number.isFinite(totalBp) && <li><span className="reward-chip-text">Total: {totalBp.toLocaleString()} Battle Points</span></li>}
-          <li><span className="reward-chip-text">{result.roundDone ? `Round ${towerRound(result.wins - 1)} cleared` : `Round ${towerRound(result.wins - 1)} · ${inRound} of ${BATTLES_PER_ROUND} battles`}</span></li>
-          <li><span className="reward-chip-text">{newBest ? `New best streak: ${result.best}` : `Best streak: ${result.best}`}</span></li>
-          <li><span className="reward-chip-text">Team fully restored</span></li>
-        </ul>
-      )}
-      <div className="frontier-actions">
-        {!result.lost && <button type="button" className="btn primary" disabled={busy} onClick={onNext}>Next battle</button>}
-        <button type="button" className={`btn ${result.lost ? "primary" : "secondary"}`} disabled={busy} onClick={onDone}>{result.lost ? "Back to the Frontier" : "Rest for now"}</button>
-      </div>
-    </section>
+    <FrontierResultCard
+      label="Battle Tower result"
+      lost={result.lost}
+      trainer={trainer}
+      title={result.lost ? "Streak over" : result.roundDone ? `Round ${round} complete!` : `Battle ${result.battle} won!`}
+      subtitle={result.lost
+        ? `You won ${result.wins} in a row. Best streak: ${result.best}.`
+        : result.symbol
+          ? `You beat the Frontier Brain and earned the ${result.symbol === "gold" ? "Gold" : "Silver"} Symbol!`
+          : `${trainer?.name ? `Defeated ${trainer.name}.` : ""}`.trim() || `${result.wins} in a row.`}
+      bp={result.bp}
+      total={totalBp}
+      moneyNote={result.money > 0 ? { amount: `₽${result.money.toLocaleString()}` } : null}
+      progress={{ done: result.roundDone ? BATTLES_PER_ROUND : inRound, total: BATTLES_PER_ROUND, text: result.roundDone ? `Round ${round} cleared` : `Round ${round} · ${inRound} of ${BATTLES_PER_ROUND} battles` }}
+      streak={result.wins}
+      best={result.best}
+      newBest={newBest}
+      footnote="Team fully restored"
+      busy={busy}
+      onNext={onNext}
+      onDone={onDone}
+    />
   );
 }
