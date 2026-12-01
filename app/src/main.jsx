@@ -22,6 +22,7 @@ import CosmeticsShop from "./CosmeticsShop";
 import DoublesStage from "./DoublesStage";
 import DoublesControls from "./DoublesControls";
 import FfaStage from "./FfaStage";
+import { quadsAsDoubles } from "./quads-view";
 import FfaControls from "./FfaControls";
 // Simulated rivals have no account, so each wears a fixed trainer picture.
 const SIMULATED_AVATARS = { maya: "may", ethan: "ethan", "test trainer": "red" };
@@ -3846,7 +3847,17 @@ function App() {
                     </section>
                   ) : (
                     <div className="battle-layout">
-                      {["ffa", "quads"].includes(activeBattle.format) ? (
+                      {activeBattle.format === "quads" ? (
+                        <DoublesStage
+                          key={`${currentRoom?.id || `quads-${wildBattleSequence}`}:${battleSerial.current.serial}`}
+                          battle={quadsAsDoubles(activeBattle)}
+                          playIntro={battleIntro}
+                          onIntroStarted={() => setBattleIntro(false)}
+                          onPresentationChange={setPresenting}
+                          friendBalls
+                          youSlot={0}
+                        />
+                      ) : activeBattle.format === "ffa" ? (
                         <FfaStage
                           key={`${currentRoom?.id || `ffa-${wildBattleSequence}`}:${battleSerial.current.serial}`}
                           battle={activeBattle}

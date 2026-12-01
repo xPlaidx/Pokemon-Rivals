@@ -24,7 +24,7 @@ Four trainers in two teams of two. Each trainer plays **one** Pokémon on the fi
 ## How it is built
 `shared/quads.js` mirrors `shared/ffa.js` call for call (create, snapshot, forfeit, play, AI, expire, placements). The server rooms for Triples and Quads share one code path: `r.quads` picks the engine (`ffaEngine(r)` in `server/index.js`). The engine's `lose()` would end the match for the whole team, so forfeit knocks the seat out the way a free-for-all does. The battle and its bookkeeping (`rivalsQuads`) are plain data, saved and restored with it (`armQuads`).
 
-The stage reuses `FfaStage`, `FfaArena` and `FfaControls`: Quads has four spots (`foe0`, `foe1` across the top, `mine` and `ally` below), team-coloured HP cards (blue for your team, red for the opponents, a brighter ring on yours), PARTNER and FOE tags, and a team result card.
+The stage is the Double battle stage (`DoublesStage`): your Pokémon on the left of your side and your partner's beside it, the two opponents on the other side, the same HP cards, Poké Ball rows, backdrop and move animations. `src/quads-view.js` turns a Quads snapshot into the shape that stage plays (your team is "self", the opponents "opponent"), and your own HP card has a blue glow so you know which Pokémon you command. Your partner's HP is shown exactly (same team); the opponents' as a percentage. The controls (`FfaControls`) handle foe and partner targeting and the team result card.
 
 ## Design choices (guesses, easy to change)
 - 3 Pokémon per player (the friend battle rule), one active at a time. 2 each is a one-line change (`QUADS_TEAM_SIZE`, `FRIEND_TEAM_SIZE.quads`).

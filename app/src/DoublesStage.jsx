@@ -18,7 +18,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 // What the text box asks when it is the player's turn: never about a Pokémon that has fainted.
 const prompt = (b) => {
-  const alive = (b.selfActive || []).filter((m) => m && !m.fainted && m.hp > 0);
+  const mine = b.youSlot != null ? [(b.selfActive || [])[b.youSlot]] : b.selfActive || []; // Quads: only your own Pokémon is yours to command
+  const alive = mine.filter((m) => m && !m.fainted && m.hp > 0);
   if ((b.request?.forceSwitch || []).some(Boolean) || !alive.length) return "Choose your next\nPOKéMON.";
   return `What will ${alive.map(upper).join(" and ")} do?`;
 };
@@ -33,7 +34,7 @@ const drainMs = (from, to, max) => {
   return Math.min(3500, (frames / 59.7275) * 1000) / (gamePreferences().battleSpeed || 1);
 };
 
-export default function DoublesStage({ battle, playIntro, onIntroStarted, onPresentationChange, friendBalls = false }) {
+export default function DoublesStage({ battle, playIntro, onIntroStarted, onPresentationChange, friendBalls = false, youSlot = null }) {
   const [prefs] = useGamePreferences();
   battle = { ...battle, environment: visualEnvironment(battle.environment, prefs.visualStyle) };
   const latest = useRef(battle);
@@ -207,7 +208,7 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
             </div>
           ))}
           {[0, 1].map((i) => shown.self[i] && (
-            <div key={`shud${i}`} className={`doubles-hud ally slot${i}`}>
+            <div key={`shud${i}`} className={`doubles-hud ally slot${i}${youSlot === i ? " is-you" : ""}`}>
               <Health mon={shown.self[i]} doubles ballRow={friendBalls && i === shown.self.findIndex(Boolean) ? teamBalls.self : null} />
             </div>
           ))}

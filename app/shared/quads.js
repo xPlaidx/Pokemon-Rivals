@@ -180,7 +180,8 @@ export function quadsSnapshot(b, viewer = "p1") {
       ai: f.ai[id] != null,
       out: !alive(b, id),
       balls: s.pokemon.map((m) => (m.fainted || m.hp <= 0 ? "fainted" : "ok")),
-      active: mon && !mon.fainted ? activeView(mon, id === viewer) : null,
+      // Your partner's exact HP is shown too (they are on your team); the opponents' is a percentage.
+      active: mon && !mon.fainted ? activeView(mon, id === viewer || teamIndex(id) === team) : null,
     };
   });
   const { foes, allies } = targetsFor(b, viewer);

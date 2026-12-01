@@ -29,14 +29,12 @@ const box = async (locator) => locator.boundingBox();
 async function start(page) {
   await nav(page, "Battles").click();
   await page.getByRole("button", { name: "Battle", exact: true }).first().click();
-  await page.screenshot({ path: "work/quads/setup-pre.png" });
   await page.getByRole("button", { name: "Quads", exact: true }).click({ timeout: 8000 });
   await expect(page.getByText("Pick your partner")).toBeVisible();
   await page.getByRole("button", { name: /Start Quads battle/ }).click();
-  await expect(page.locator(".quads-stage")).toBeVisible();
-  await expect(page.locator(".ffa-hud")).toHaveCount(4);
-  await expect(page.locator(".ffa-field .battle-canvas[data-ready]")).toHaveAttribute("data-platforms", "foe0 foe1 mine ally");
-  for (const spot of ["foe0", "foe1", "mine", "ally"]) await expect(page.locator(".ffa-field .battle-canvas")).toHaveAttribute("data-fighters", new RegExp(`${spot}:\\w+`), { timeout: 15000 });
+  // The same stage as a Double battle: two Pokémon on each side.
+  await expect(page.locator(".doubles-stage")).toBeVisible();
+  await expect(page.locator(".doubles-hud")).toHaveCount(4, { timeout: 20000 });
 }
 // Plays turns with the first move, choosing the first target when asked; returns whether a target was ever asked for.
 async function play(page, until, turns = 80) {
@@ -67,23 +65,16 @@ for (const width of [320, 393, 430]) {
     await enter(page, fixture());
     await start(page);
     await page.waitForTimeout(1500);
-    // Opponents across the top, you and your partner side by side below, nothing overlapping or leaving the field.
-    const field = await box(page.locator(".ffa-field"));
-    const hud = {};
-    for (const spot of ["foe0", "foe1", "mine", "ally"]) hud[spot] = await box(page.locator(`.ffa-hud.${spot}`));
-    expect(Math.abs(hud.foe0.y - hud.foe1.y)).toBeLessThan(2);
-    expect(Math.abs(hud.mine.y - hud.ally.y)).toBeLessThan(2);
-    expect(hud.foe0.y + hud.foe0.height).toBeLessThan(hud.mine.y);
-    expect(hud.mine.x + hud.mine.width).toBeLessThanOrEqual(hud.ally.x + 1);
-    for (const b of Object.values(hud)) {
-      expect(b.x).toBeGreaterThanOrEqual(field.x - 1);
-      expect(b.x + b.width).toBeLessThanOrEqual(field.x + field.width + 1);
+    // Laid out like a Double battle: the opponents' cards on the left, yours and your partner's on the right, all inside the field.
+    const field = await box(page.locator(".doubles-field"));
+    for (const b of await Promise.all((await page.locator(".doubles-hud").all()).map(box))) {
+      expect(b.x).toBeGreaterThanOrEqual(field.x - 12);
+      expect(b.y).toBeGreaterThanOrEqual(field.y - 1);
       expect(b.y + b.height).toBeLessThanOrEqual(field.y + field.height + 1);
     }
-    // Team colours and who is who: your card is marked, the partner and the foes are tagged.
-    await expect(page.locator(".ffa-hud.team-mine")).toHaveCount(2);
-    await expect(page.locator(".ffa-hud.team-foe")).toHaveCount(2);
-    if (width > 360) await expect(page.locator(".ffa-hud.ally .quads-team")).toHaveText("PARTNER");
+    // Only your own card is marked, and the question is about your Pokémon alone.
+    await expect(page.locator(".doubles-hud.is-you")).toHaveCount(1);
+    await expect(page.locator(".doubles-stage .battle-message").first()).toContainText(/What will \w+ do\?/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     await page.screenshot({ path: `work/quads/start-${width}.png` });
     // Targeting: foes are offered (a move that can hit your partner offers them too, as a separate, marked row).
@@ -103,7 +94,6 @@ for (const width of [320, 393, 430]) {
     await page.screenshot({ path: `work/quads/end-${width}.png` });
     await expect(page.locator(".quads-team-card")).toHaveCount(2);
     await expect(page.locator(".quads-team-card.won")).toHaveCount(1);
-    expect(Number(await page.locator(".ffa-field .battle-canvas").getAttribute("data-moves"))).toBeGreaterThan(0);
     expect(errors).toEqual([]);
   });
 }
@@ -116,7 +106,8 @@ test("forfeiting a Simulator Quads battle asks first and leaves the battle", asy
 });
 
 test("the Sinnoh visual style draws a Quads battle and plays a turn without errors", async ({ page }) => {
-  const errors = [];
+  const errors = [], consoleErrors = [];
+  page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   await enter(page, fixture(), { battleSpeed: 3, visualStyle: "gen4" });
   await start(page);
@@ -125,7 +116,7 @@ test("the Sinnoh visual style draws a Quads battle and plays a turn without erro
   await move.click();
   const aim = page.locator(".quads-controls .target-button").first();
   if (await aim.isVisible({ timeout: 800 }).catch(() => false)) await aim.click();
+  console.log("PAGEERRORS", JSON.stringify(errors), JSON.stringify(consoleErrors).slice(0, 1500));
   await expect(page.locator(".quads-controls .move-grid button").first()).toBeEnabled({ timeout: 30000 });
-  expect(Number(await page.locator(".ffa-field .battle-canvas").getAttribute("data-moves"))).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

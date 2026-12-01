@@ -14451,20 +14451,8 @@ html body .trade-collection-picker .idle-storage-picker .box-slot { justify-cont
 html body .trade-collection-picker .idle-storage-picker .box-slot > .sprite { width: 48px; height: 48px; margin: 0 auto; }
 html body .trade-collection-picker .idle-storage-picker .box-slot > small { width: 100%; text-align: center; }
 
-/* Quads (2v2): your Pokémon and your partner's stand side by side at the bottom, the two opponents across the top. Each card wears its
-   team's colour (blue for your team, red for the opponents); your own card has a brighter ring so you always know which one is yours. */
-.quads-stage .ffa-hud.mine { left: 2%; right: auto; bottom: 2%; width: 46%; }
-.quads-stage .ffa-hud.ally { right: 2%; left: auto; bottom: 2%; width: 46%; }
-.quads-stage .ffa-hud.mine, .quads-stage .ffa-hud.ally { justify-items: center; }
-.quads-stage .ffa-hud.mine .ffa-name, .quads-stage .ffa-hud.ally .ffa-name { justify-content: center; padding-right: 0; }
-.quads-stage .ffa-hud.mine .hp-panel, .quads-stage .ffa-hud.ally .hp-panel { width: 100%; }
-.quads-stage .ffa-hud.team-mine .hp-panel { box-shadow: 0 0 0 2px #3d8bff; border-radius: 6px; }
-.quads-stage .ffa-hud.team-foe .hp-panel { box-shadow: 0 0 0 2px #e5533d; border-radius: 6px; }
-.quads-stage .ffa-hud.mine .hp-panel { box-shadow: 0 0 0 3px #8fc0ff, 0 0 10px 2px rgba(61, 139, 255, .85); }
-.quads-stage .ffa-hud.is-aimed .hp-panel { box-shadow: 0 0 0 2px #e53935, 0 0 10px 2px rgba(229, 57, 53, .75); }
-.ffa-name i.quads-team { font-weight: 700; letter-spacing: .04em; }
-.ffa-name i.quads-team.mine { background: #1f4f99; color: #d6e8ff; }
-.ffa-name i.quads-team.foe { background: #8a2f22; color: #ffd9d2; }
+/* Quads (2v2) uses the Double battle stage. Your own HP card is marked so you know which Pokémon is yours; the controls and result card follow. */
+.doubles-hud.is-you .hp-panel canvas { filter: drop-shadow(0 0 3px #8fc0ff) drop-shadow(0 0 6px rgba(61, 139, 255, .9)); }
 .quads-controls .quads-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 14px; }
 .quads-team-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border-radius: 14px; background: var(--well); border: 2px solid transparent; text-align: center; min-width: 0; }
 .quads-team-card.mine { border-color: #3d8bff; }
