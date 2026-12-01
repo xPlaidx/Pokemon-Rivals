@@ -1,4 +1,4 @@
-import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE, QUADS_TEAM_SIZE } from "../shared/friend-battle.js";
+import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE, FRIEND_TEAM_SIZE, QUADS_TEAM_SIZE } from "../shared/friend-battle.js";
 import { TEST_TRAINER } from "../shared/friend-activity.js";
 import React, { useState } from "react";
 import { Sprite, Icon } from "./art";
@@ -111,8 +111,8 @@ export default function SimulatedFriends({
               : style === "ffa"
               ? `Three trainers, ${FFA_TEAM_SIZE} Pokémon each, one on the field at a time, all at Lv. ${FRIEND_BATTLE_LEVEL}. Everyone picks in secret, then the turn plays out. Last trainer standing wins.`
               : style === "doubles"
-              ? `Your first three Pokémon face a rival team, two at a time on each side. Both teams battle at Lv. ${FRIEND_BATTLE_LEVEL}.`
-              : `Your first three Pokémon face a rival team. Both teams battle at Lv. ${FRIEND_BATTLE_LEVEL}.`}
+              ? `Your first ${FRIEND_TEAM_SIZE.doubles.min} Pokémon face a rival team, two at a time on each side. Both teams battle at Lv. ${FRIEND_BATTLE_LEVEL}.`
+              : `Your first ${FRIEND_TEAM_SIZE.singles.min} Pokémon face a rival team. Both teams battle at Lv. ${FRIEND_BATTLE_LEVEL}.`}
           </p>
           <div className="button-row">
             <button className="btn secondary" onClick={() => setRival(null)}>

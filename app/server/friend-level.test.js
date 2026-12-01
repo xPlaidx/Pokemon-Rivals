@@ -53,12 +53,12 @@ test("simulated friend battles use level 50 for both teams and preserve saved pr
     assert.deepEqual(after[i][key], c[key], key);
 });
 
-test("a simulated rival can be fought in doubles: three Pokémon each, two on the field, and the rival plays on its own to the end", () => {
+test("a simulated rival can be fought in doubles: four Pokémon each, two on the field, and the rival plays on its own to the end", () => {
   const data = new Map(), storage = { getItem: (k) => data.get(k), setItem: (k, v) => data.set(k, v) };
   const client = createGuestClient(storage, { simulated: true });
   client.start();
   const raw = JSON.parse(storage.getItem(SIMULATED_KEY));
-  raw.player.party = [5, 50, 100].map((level, i) => ({ ...fixture(level, i % 3), id: `d-${i}` }));
+  raw.player.party = [5, 50, 100, 20].map((level, i) => ({ ...fixture(level, i % 3), id: `d-${i}` }));
   raw.player.teamIds = raw.player.party.map((c) => c.id);
   raw.player.starterPending = false;
   raw.player.rivalPending = false;
@@ -67,7 +67,7 @@ test("a simulated rival can be fought in doubles: three Pokémon each, two on th
   assert.equal(view.format, "doubles");
   assert.equal(view.selfActive.length, 2);
   assert.equal(view.opponentActive.length, 2);
-  assert.equal(view.request.side.pokemon.length, 3, "three Pokémon on your side");
+  assert.equal(view.request.side.pokemon.length, 4, "four Pokémon on your side: two active, two in reserve");
   // Play it out: a move for each live Pokémon, or a replacement when one is asked for.
   for (let turn = 0; turn < 120 && !view.ended; turn++) {
     const req = view.request;

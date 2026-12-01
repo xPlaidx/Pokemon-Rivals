@@ -71,7 +71,7 @@ import {
   gamePreferences,
 } from "./game-preferences";
 import MainTabs from "./MainTabs";
-import { shownReadyGoals as readyGoals, shownReadyLongTermGoals as readyLongTermGoals, shownReadyOakRequests as readyOakRequests, QUEST_SPECIES, questSprite } from "./quest-ready";
+import { shownReadyGoals as readyGoals, shownReadyLongTermGoals as readyLongTermGoals, shownReadyOakRequests as readyOakRequests, shownReadyResearchField as readyResearchField, QUEST_SPECIES, questSprite } from "./quest-ready";
 import { getAvatar, useAvatar, setOpenAvatarRegions } from "./avatar";
 import { openRegionsOf } from "../shared/region-content.js";
 import { LEGENDARIES, questGoals, chainViews } from "../shared/research-quests.js";
@@ -81,6 +81,7 @@ import WhatsNewPage from "./WhatsNewPage";
 import SettingsHome from "./SettingsHome";
 import { Section, Row, SelectRow, ToggleRow, ActionRow } from "./settings-ui";
 import Welcome from "./Welcome";
+import { PopupStandard } from "./popup-standard";
 import { Celebration, Celebrate, CountUp, CountText, SpringOverscroll, BattleShutter, PopupScrollLock } from "./premium";
 import { sound as uiSound, hapticPattern, uiSoundsEnabled, setUiSoundsEnabled } from "./polish";
 import TrainerCard from "./TrainerCard";
@@ -159,6 +160,7 @@ import { Landscape, Sprite, FitSprite, Icon, TrainerPortrait, TrainerPic, BadgeI
 import "./style.css";
 import "./modern.css";
 import "./atlas.css";
+import "./popups.css";
 import { HomeDashboard, QuestRings } from "./home-dashboard";
 import StorageBoard from "./StorageBoard";
 import ErrorBoundary from "./ErrorBoundary";
@@ -464,8 +466,12 @@ function App() {
   // Teach a move (replacing one if the Pokémon knows four) and say so: "[Pokémon] learned [move]!"
   async function learnMove(id, body) {
     const mon = p?.party.find((c) => c.id === id);
-    const next = await api("pokemon/moves", { id, ...body });
+    // A TM or HM teaches through the item route; a reorder only changes the move order.
+    const next = body.item
+      ? await api("items/teach", { id, item: body.item, replace: body.replace })
+      : await api("pokemon/moves", { id, ...body });
     setP(next);
+    if (body.order) return;
     // "Keep current moves" turns the offer down: nothing was learned, so there is nothing to announce.
     if (body.move && !body.dismiss && mon) {
       setDetailPanel(null);
@@ -659,12 +665,22 @@ function App() {
     setMoveLearned(battleLearnedQueue[0]);
     setBattleLearnedQueue((q) => q.slice(1));
   }, [busy, presenting, moveLearned, battleLearnedQueue]);
+  // An egg that hatches during a Hunt pauses it: the hatch popup shows first, then the hunt picks up where it left off.
+  const eggHatching = !!p?.eggs?.hatched?.length;
+  const eggHatchingRef = useRef(false);
+  eggHatchingRef.current = eggHatching;
+  const huntHatchHold = useRef(false);
+  useEffect(() => {
+    if (eggHatching || !huntHatchHold.current) return;
+    huntHatchHold.current = false;
+    if (huntMode && huntSession.current && !huntSession.current.finished && !huntSession.current.stopping) huntNext();
+  }, [eggHatching]);
   const pendingBattleMoves = !!p?.party.some((mon) => mon.pendingMoves?.length);
   useEffect(() => {
-    if (!growth?.hunt || busy || presenting || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || huntSummary || huntRetry) return;
+    if (!growth?.hunt || busy || presenting || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || eggHatching || huntSummary || huntRetry) return;
     if (huntMode && !huntSession.current?.stopping) huntAdvanceCatch();
     else endHuntSession();
-  }, [growth, busy, presenting, pendingBattleMoves, moveLearned, battleLearnedQueue.length, huntMode, huntSummary, huntRetry, p?.evolutionEvents?.length]);
+  }, [growth, busy, presenting, pendingBattleMoves, moveLearned, battleLearnedQueue.length, huntMode, huntSummary, huntRetry, p?.evolutionEvents?.length, eggHatching]);
 
   function claimReadyQuests() {
     return run(async () => {
@@ -1027,7 +1043,7 @@ function App() {
       seenReady.current = null;
       return;
     }
-    const now = [...readyGoals(p), ...readyLongTermGoals(p), ...readyOakRequests(p).map(goal => ({goal, key: `oak:${goal.id}`, page: 'research-points'}))];
+    const now = [...readyGoals(p), ...readyLongTermGoals(p), ...readyResearchField(p), ...readyOakRequests(p).map(goal => ({goal, key: `oak:${goal.id}`, page: 'research-points'}))];
     const keys = new Set(now.map((r) => r.key));
     if (seenReady.current) {
       const fresh = now.filter((r) => !seenReady.current.has(r.key));
@@ -1883,7 +1899,7 @@ function App() {
       if (!growth?.capture) setBattleResult(null);
       return;
     }
-    if (page !== "battle" || busy || presenting || resultShown.current || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || huntSummary || huntRetry) return;
+    if (page !== "battle" || busy || presenting || resultShown.current || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || eggHatching || huntSummary || huntRetry) return;
     const timer = setTimeout(
       () => {
         if (huntSession.current && !huntSession.current.finished && battle?.kind === "wild" && !friendBattle && !growth?.capture) {
@@ -1946,6 +1962,7 @@ function App() {
     moveLearned,
     battleLearnedQueue.length,
     p?.evolutionEvents?.length,
+    eggHatching,
     huntSummary,
     huntRetry,
   ]);
@@ -2053,6 +2070,11 @@ function App() {
   async function huntNext() {
     // Multiple presentation/receipt updates must never start overlapping encounters.
     if (huntNextPending.current) return;
+    if (eggHatchingRef.current && huntMode && !huntSession.current?.stopping && !huntSession.current?.finished) {
+      huntHatchHold.current = true;
+      delete document.documentElement.dataset.huntSwitch;
+      return;
+    }
     if (huntSession.current?.stopping || huntSession.current?.finished) { endHuntSession(); return; }
     const l = lastExplore.current;
     if (!l) { setHuntRetry("Choose a location before continuing your Hunt."); return; }
@@ -2390,7 +2412,7 @@ function App() {
       : [...p.teamIds, c.id];
     await savePartyPlan({ ids });
   }
-  // Tapping Battle opens a popup: Party or Rental, then which 3 Pokémon to bring. `setup` says what it is for.
+  // Tapping Battle opens a popup: Party or Rental, then which Pokémon to bring (3 for Singles, 4 for Doubles). `setup` says what it is for.
   const [setup, setSetup] = useState(null);
   const [cosmeticsOpen, setCosmeticsOpen] = useState(false);
   const [stepsAskOpen, setStepsAskOpen] = useState(() => stepsAvailable() && !stepsAsked());
@@ -2517,7 +2539,7 @@ function App() {
       setRoomId(r.id);
       if (updated.battle) enterRoom(updated);
     });
-  // A friend's battle request: Party battles ask which 3 Pokémon to bring first; Rental needs no choice.
+  // A friend's battle request: Party battles ask which Pokémon to bring first; Rental needs no choice.
   const acceptInvite = (r) =>
     r.mode === "rental" ? notify("Rental battles are no longer available.") : setSetup({ kind: "accept", room: r, fixedMode: "owned", title: `Battle ${r.host}` });
   const confirmSetup = async (choice) => {
@@ -3596,6 +3618,7 @@ function App() {
                   <PokemonValues
                     pokemon={chosen}
                     candyCount={candyCount(p, chosen.species)}
+                    caughtSpecies={p.pokedex?.caught || []}
                     onCandies={() => setDetailPanel("candies")}
                     owner={p.name}
                     busy={busy}
@@ -4485,7 +4508,7 @@ function App() {
                         Share a private code. Both trainers must accept before the battle starts.
                       </p>
                       <p className="small muted mode-note">
-                        Choose exactly three Pokémon from your party or collection when you tap Create battle.
+                        Choose 3 Pokémon for Singles or 4 for Doubles, from your party or collection, when you tap Create battle.
                       </p>
                       <Button
                         variant="primary"
@@ -4960,7 +4983,7 @@ function App() {
             screen={page}
             onLongPress={{ friends: openSettings }}
             live={{ friends: battleInProgress }}
-            badges={{ home: readyGoals(p).length + readyLongTermGoals(p).length + readyOakRequests(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + [...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n,r) => n+r.count,0) }}
+            badges={{ home: readyGoals(p).length + readyLongTermGoals(p).length + readyResearchField(p).length + readyOakRequests(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + [...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n,r) => n+r.count,0) }}
             active={(() => {
               // Which tab a page belongs to. Settings pages keep the tab they were opened from.
               const tabOf = (pg) =>
@@ -5280,6 +5303,7 @@ function App() {
       <Notifications />
       <Celebration />
       <PopupScrollLock />
+      <PopupStandard />
       <BattleShutter phase={shutter} />
       <SpringOverscroll enabled={!!p && page !== "battle"} />
       {rewards[0] && !evolutionFirst && (
@@ -5412,7 +5436,15 @@ function App() {
         </div>
       )}
       {huntPrompt && !catchSummary && (
-        <div className="modal-backdrop">
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            // A tap outside is the safe answer: keep showing the catch screens.
+            if (e.target !== e.currentTarget) return;
+            huntDeclined.current.add(huntPrompt.key);
+            setHuntPrompt(null);
+          }}
+        >
           <div className="panel modal tip-popup" role="dialog" aria-modal="true" aria-label="Shiny hunting">
             <span className="tip-badge">
               <Icon name="spark" size={26} />
@@ -5583,11 +5615,12 @@ function App() {
                     <Icon name="close" />
                   </button>
                 </div>
-                <PokemonValues pokemon={chosen} owner={p.name} />
+                <PokemonValues pokemon={chosen} owner={p.name} caughtSpecies={p.pokedex?.caught || []} />
               </>
             ) : (
               <MovesPanel
                 now={clock}
+                player={p}
                 pokemon={chosen}
                 busy={busy}
                 onClose={() => setDetailPanel(null)}

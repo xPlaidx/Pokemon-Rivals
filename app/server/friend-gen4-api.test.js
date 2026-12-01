@@ -29,7 +29,7 @@ for (const style of ["singles", "doubles"]) test(`account friend ${style} with G
   const tokens = [];
   const names = ["SinnohAlice", "SinnohBob"];
   for (const name of names) tokens.push((await call("auth", { name, email: `${name}@example.test`, password: "testing-password-123", register: true })).data.token);
-  const teams = [["Lucario", "Garchomp", "Rotom"], ["Infernape", "Empoleon", "Weavile"]];
+  const teams = [["Lucario", "Garchomp", "Rotom", "Staraptor"], ["Infernape", "Empoleon", "Weavile", "Luxray"]];
   const items = ["choicescarf", "lifeorb", "focussash", "leftovers"];
   const db = new DatabaseSync(join(dir, "game.sqlite"));
   for (const [index, name] of names.entries()) {
@@ -45,10 +45,10 @@ for (const style of ["singles", "doubles"]) test(`account friend ${style} with G
   db.close();
   const mine = [];
   for (const token of tokens) mine.push((await call("me", undefined, token)).data.party);
-  const room = await call("friends/challenge", { name: names[1], mode: "owned", style, team: mine[0].map((c) => c.id), level: 50 }, tokens[0]);
+  const room = await call("friends/challenge", { name: names[1], mode: "owned", style, team: mine[0].slice(0, style === "doubles" ? 4 : 3).map((c) => c.id), level: 50 }, tokens[0]);
   assert.equal(room.status, 200, JSON.stringify(room.data));
   await call("rooms/join", { code: room.data.id }, tokens[1]);
-  const accepted = await call(`rooms/${room.data.id}/accept`, { team: mine[1].map((c) => c.id), level: 50, style }, tokens[1]);
+  const accepted = await call(`rooms/${room.data.id}/accept`, { team: mine[1].slice(0, style === "doubles" ? 4 : 3).map((c) => c.id), level: 50, style }, tokens[1]);
   assert.equal(accepted.status, 200, JSON.stringify(accepted.data));
   let ended = false, moves = 0;
   const refused = [];

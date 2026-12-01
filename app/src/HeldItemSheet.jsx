@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useEffect, useId, useState } from "react";
+import { createPortal } from "react-dom";
 import { ITEMS } from "../shared/items.js";
 import { itemUsable } from "../shared/region-content.js";
 import { speciesLabel } from "../shared/game-data.js";
 import { ItemIcon } from "./item-art";
-import { SwipeSheet } from "./Eggs";
+import { Icon } from "./art";
+import { filterHeldItems } from "./held-item-filter.js";
 
 // The held items in the bag that a Pokémon can be given, A to Z.
 export function bagHeldItems(p) {
@@ -25,16 +27,44 @@ export function HeldItemLine({ item }) {
 // One sheet to give, swap or take back a held item. A tap on an item gives it at once and closes the sheet, so
 // nothing grows, jumps or needs a second tap.
 export default function HeldItemSheet({ player: p, mon, busy, onEquip, onClose }) {
-  const items = bagHeldItems(p).filter(([id]) => id !== mon.heldItem);
+  const all = bagHeldItems(p).filter(([id]) => id !== mon.heldItem);
+  const [query, setQuery] = useState("");
+  const searchId = useId();
+  const items = filterHeldItems(all, query);
   const name = mon.nickname || speciesLabel(mon.species);
   const choose = async (item) => {
     if (busy) return;
     const result = await onEquip(mon.id, item);
     if (result?.ok !== false) onClose();
   };
-  return (
-    <div className="modal-backdrop incubator-sheet-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <SwipeSheet className="panel modal incubator-sheet held-item-sheet" onClose={onClose} role="dialog" aria-modal="true" aria-label={`Held item for ${name}`}>
+  // Fit the sheet to what is really visible, so the keyboard never covers the list, and keep the page behind from scrolling.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const root = document.documentElement;
+    const fit = () => {
+      root.style.setProperty("--held-vh", `${Math.round(vv ? vv.height : window.innerHeight)}px`);
+      root.style.setProperty("--held-vtop", `${Math.round(vv ? vv.offsetTop : 0)}px`);
+    };
+    fit();
+    vv?.addEventListener("resize", fit);
+    vv?.addEventListener("scroll", fit);
+    const key = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", key);
+    return () => {
+      vv?.removeEventListener("resize", fit);
+      vv?.removeEventListener("scroll", fit);
+      window.removeEventListener("keydown", key);
+      root.style.removeProperty("--held-vh");
+      root.style.removeProperty("--held-vtop");
+    };
+  }, [onClose]);
+  // Closes with the X, Close, a tap outside, Take back or choosing an item. There is no swipe down.
+  return createPortal(
+    <div className="modal-backdrop incubator-sheet-backdrop held-item-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="panel modal incubator-sheet held-item-sheet" role="dialog" aria-modal="true" aria-label={`Held item for ${name}`}>
+        <button type="button" className="icon-button egg-sheet-x" onClick={onClose} aria-label="Close top">
+          <Icon name="close" />
+        </button>
         <h3>{name}’s held item</h3>
         <div className="held-item-current">
           <HeldItemLine item={mon.heldItem} />
@@ -42,6 +72,29 @@ export default function HeldItemSheet({ player: p, mon, busy, onEquip, onClose }
             <button type="button" className="btn secondary" disabled={busy} onClick={() => choose(null)}>Take back</button>
           )}
         </div>
+        {all.length > 0 && (
+          <label htmlFor={searchId} className="collection-search held-item-search">
+            <Icon name="search" size={18} />
+            <span className="sr-only">Search items</span>
+            <input
+              id={searchId}
+              type="search"
+              placeholder="Search items"
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {query && (
+              <button type="button" className="collection-search-clear" aria-label="Clear search" onClick={() => setQuery("")}>
+                <Icon name="close" size={14} />
+              </button>
+            )}
+          </label>
+        )}
         {items.length ? (
           <div className="egg-pick-list" aria-label="Items to give">
             {items.map(([id, item]) => (
@@ -52,12 +105,13 @@ export default function HeldItemSheet({ player: p, mon, busy, onEquip, onClose }
             ))}
           </div>
         ) : (
-          <p className="muted">No other held items in your bag.</p>
+          <p className="muted held-item-empty">{all.length ? "No items match your search." : "No other held items in your bag."}</p>
         )}
         <div className="modal-actions">
           <button type="button" className="btn secondary" onClick={onClose}>Close</button>
         </div>
-      </SwipeSheet>
-    </div>
+      </div>
+    </div>,
+    document.body,
   );
 }

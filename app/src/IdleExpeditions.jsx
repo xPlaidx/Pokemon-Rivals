@@ -656,7 +656,7 @@ export default function IdleExpeditions({
                 </ol>
               </>
             ) : inspected ? (
-              <PokemonValues pokemon={p.party.find(c => c.id === inspected.id) || inspected} owner={p.name} />
+              <PokemonValues pokemon={p.party.find(c => c.id === inspected.id) || inspected} owner={p.name} caughtSpecies={p.pokedex?.caught || []} />
             ) : result ? (
               <>
                 {locationTitle}

@@ -348,7 +348,7 @@ function ownTeam(p) {
     .map((id) => p.party.find((c) => c.id === id))
     .filter(Boolean);
 }
-// A trainer's chosen battle team: exactly 3 different Pokémon from their party or collection (ids). Returns the ids, or throws.
+// A trainer's chosen battle team: the format's exact number (FRIEND_TEAM_SIZE) of different Pokémon from their party or collection (ids). Returns the ids, or throws.
 function pickTeam(p, ids, style = "singles", source = "party") {
   return checkFriendTeam(p, ids, style, source ?? "party");
 }
