@@ -206,6 +206,12 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
           const dropped = dropDoll(this, a, { back: spot === "mine", size: SPOTS[spot].size, baseY: SPOTS[spot].y + FOOT, reduced: reduced() });
           return this.pause(dropped.duration);
         }
+        // The way the attack travels: from the user's feet-to-body toward the target, so a foe at the top lunges down at you and you
+        // lunge up at a foe, instead of everything sliding sideways.
+        const dx = target.x - a.x,
+          dy = target.y - a.y,
+          len = Math.hypot(dx, dy),
+          aim = len > 40 ? { x: dx / len, y: dy / len } : null;
         const homes = new Map([[a, { x: a.x, y: a.y }], [target, { x: target.x, y: target.y }]]);
         let plan;
         if (reduced()) {
@@ -218,6 +224,8 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
             target,
             // The animation leans toward the right for the "self" side: you toward the foes, a foe toward whoever is on its right.
             self: spot === "mine" || target.x > a.x + 20,
+            aim,
+            hurt: !!damage && !miss,
             miss,
             prepare,
             vanish,
@@ -225,10 +233,6 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
             ghost: /^(gastly|haunter|gengar)$/i.test(this.species[spot] || ""),
           });
         }
-        this.time.delayedCall(plan.impact, () => {
-          if (miss || !damage || reduced() || plan.shakes || !target.active) return;
-          this.tweens.add({ targets: target, x: target.x + 6, duration: 50, yoyo: true, repeat: 2 });
-        });
         return new Promise((resolve) =>
           this.time.delayedCall(plan.duration, () => {
             for (const [sprite, home] of homes) {

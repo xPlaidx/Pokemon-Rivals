@@ -2464,7 +2464,7 @@ function App() {
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
       setRoomId(r.id);
       if (r.battle) enterRoom(r);
-      else notify(`Three-way battle request sent. It starts when ${[name, third].filter((n) => n && n !== "ai").join(" and ")} accept${third && third !== "ai" ? "" : "s"}.`);
+      else notify(`Triples battle request sent. It starts when ${[name, third].filter((n) => n && n !== "ai").join(" and ")} accept${third && third !== "ai" ? "" : "s"}.`);
     });
   const challengeFriendWith = (name, { mode, team, style }) =>
     run(async () => {
@@ -2564,7 +2564,7 @@ function App() {
       if (activeBattle && !activeBattle.ended)
         setConfirm(
           activeBattle.format === "ffa"
-            ? "Forfeit this three-way battle? You are out and the other two trainers play on."
+            ? "Forfeit this triples battle? You are out and the other two trainers play on."
             : friendBattle || battle?.kind === "simulated-friend"
             ? "Forfeit this battle? Your friend will win."
             : battle?.tower
@@ -3849,7 +3849,7 @@ function App() {
                             error={battleActionError}
                             waitingFor={currentRoom ? currentRoom.names?.filter((n) => n !== p.name).join(" and ") : null}
                             onChoose={move}
-                            onForfeit={() => setConfirm("Forfeit this three-way battle? You are out and the other two trainers play on.")}
+                            onForfeit={() => setConfirm("Forfeit this triples battle? You are out and the other two trainers play on.")}
                             onDone={() => { setBattle(null); setRoomId(null); setPage("friends"); }}
                           />
                         ) : battleResult ? (

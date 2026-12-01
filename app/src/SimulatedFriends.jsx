@@ -69,7 +69,7 @@ export default function SimulatedFriends({
         <section className="panel simulated-invite">
           <h2>Battle {rival.name}</h2>
           <div className="segmented battle-style" role="group" aria-label="Battle style">
-            {[["singles", "Singles"], ["doubles", "Doubles"], ["ffa", "Three-way"]].map(([id, label]) => (
+            {[["singles", "Singles"], ["doubles", "Doubles"], ["ffa", "Triples"]].map(([id, label]) => (
               <button key={id} type="button" className={style === id ? "active" : ""} aria-pressed={style === id} onClick={() => setStyle(id)}>{label}</button>
             ))}
           </div>
@@ -111,7 +111,7 @@ export default function SimulatedFriends({
                   : onChallenge({ rival: rival.id, rental: false, style, ...(style === "ffa" ? { rivals: ffaRivals } : {}) })
               }
             >
-              {style === "ffa" ? "Start three-way battle" : "Start simulated battle"}
+              {style === "ffa" ? "Start triples battle" : "Start simulated battle"}
             </button>
           </div>
         </section>

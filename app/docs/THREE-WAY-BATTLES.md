@@ -1,4 +1,4 @@
-# Three-way battles (1v1v1)
+# Triples (three-way 1v1v1 battles)
 
 Status: released to Beta in 1.6.7 (317); move animations and the rebuilt stage in 1.6.8 (318). Design background: `design/three-trainer-battles-proposal.md` (Nov 22) and the brainstorm that led here.
 
@@ -6,8 +6,8 @@ Status: released to Beta in 1.6.7 (317); move animations and the rebuilt stage i
 Three trainers, three Pokémon each at Lv. 50, one on the field each. Everyone chooses in secret, then the turn plays out. Last trainer standing wins; the others are ranked by elimination order. No XP, items, capture or money: only the friend record changes.
 
 ## Who plays
-- **Simulator account:** Battles > a rival > Battle > **Three-way**, pick two of Maya, Ethan and the Test Trainer. They are played by trainer AIs. Works offline, nothing touches the server.
-- **Accounts:** tap a friend's Battle, choose **Three-way**, pick the third trainer (another friend or a Trainer AI). Friends accept from their Battles tab; a declined invitation hands the seat to a trainer AI, and a room with no friends starts at once. API: `POST /api/ffa { opponents: [friendName | "ai", friendName | "ai"], mode, team }`, then the existing `rooms/*` accept/move/leave routes.
+- **Simulator account:** Battles > a rival > Battle > **Triples**, pick two of Maya, Ethan and the Test Trainer. They are played by trainer AIs. Works offline, nothing touches the server.
+- **Accounts:** tap a friend's Battle, choose **Triples**, pick the third trainer (another friend or a Trainer AI). Friends accept from their Battles tab; a declined invitation hands the seat to a trainer AI, and a room with no friends starts at once. API: `POST /api/ffa { opponents: [friendName | "ai", friendName | "ai"], mode, team }`, then the existing `rooms/*` accept/move/leave routes.
 
 ## Rules
 - **Targeting:** a move that hits one opponent asks which of the two. Spread moves (Earthquake, Surf, Explosion) hit both. Counter-style moves hit the opponent who hit you that turn. If a target has already fainted when the move happens, the engine redirects it to the other opponent.

@@ -127,6 +127,8 @@ export function playMoveAnimation(
     ghost = false,
     vanish = false, // leave the user hidden afterwards (Fly, Dig: first turn)
     reveal = false, // the user starts hidden and returns at the end
+    aim = null, // the way from the user toward the target ({ x, y }, unit length): the three-way field is not just left and right
+    hurt = false, // the target is hit: it gets the cartridge's shake at the moment of impact if the move has none of its own
   },
 ) {
   // The field is 336 tall for single and double battles; the three-way field is taller.
@@ -151,6 +153,10 @@ export function playMoveAnimation(
     impact = Math.min(impact, 300);
   }
   const d = self ? 1 : -1;
+  // Lunges, jabs, slides and wind-ups travel along this vector: sideways on the usual field, and straight up, down or diagonally
+  // on the three-way one (a foe at the top lunges down toward you, you lunge up toward a foe).
+  const ax = aim ? aim.x : d,
+    ay = aim ? aim.y : 0;
   // A move aimed at the user itself has one sprite in both roles.
   const same = attacker === target;
   const mons = same ? [attacker] : [attacker, target];
@@ -168,7 +174,8 @@ export function playMoveAnimation(
   }));
   // Persistent state per Pokémon (a slide stays until the script slides back).
   const stay = mons.map(() => ({ x: 0, y: 0, angle: 0, alpha: 1, tint: null }));
-  const dirOf = (w) => (w === 0 ? d : -d);
+  const dirOf = (w) => (w === 0 ? ax : -ax);
+  const dirY = (w) => (w === 0 ? ay : -ay);
   const center = (w) => ({ x: home[ix(w)].x, y: home[ix(w)].y - (home[ix(w)].aim ?? CENTER) });
   // Own clock, so the Battle speed setting scales sprites and timers alike.
   let clock = 0;
@@ -298,7 +305,12 @@ export function playMoveAnimation(
     switch (step.m) {
       case "lunge":
         return add(
-          (o, f, end) => !end && (o.x += tri(f / step.d) * step.x * PX * d),
+          (o, f, end) => {
+            if (end) return;
+            const k = tri(f / step.d) * step.x * PX;
+            o.x += k * dir;
+            o.y += k * dirY(w);
+          },
           step.d * 2,
         );
       case "dip":
@@ -310,7 +322,7 @@ export function playMoveAnimation(
         return add((o, f) => {
           const u = clamp(f / Math.max(1, step.d));
           s.x = lerp(from.x, from.x + step.x * PX * dir, u);
-          s.y = lerp(from.y, from.y + step.y * PX, u);
+          s.y = lerp(from.y, from.y + step.y * PX + step.x * PX * dirY(w), u);
         }, step.d);
       case "jab":
         return add(
@@ -319,7 +331,7 @@ export function playMoveAnimation(
               ? tri(f / Math.max(1, step.d))
               : clamp(f / Math.max(1, step.d));
             s.x = lerp(from.x, from.x + step.x * PX * dir, u);
-            s.y = lerp(from.y, from.y + step.y * PX, u);
+            s.y = lerp(from.y, from.y + step.y * PX + step.x * PX * dirY(w), u);
           },
           step.d * (step.back ? 2 : 1),
         );
@@ -332,16 +344,14 @@ export function playMoveAnimation(
       case "windup":
         return add(
           (o, f) => {
-            const back = step.x1 * PX * d,
-              total = (step.x1 + step.x2) * PX * d;
-            if (f < step.d1) s.x = lerp(from.x, from.x + back, f / step.d1);
-            else if (f < step.d1 + step.h) s.x = from.x + back;
-            else
-              s.x = lerp(
-                from.x + back,
-                from.x + total,
-                clamp((f - step.d1 - step.h) / Math.max(1, step.d2)),
-              );
+            const back = step.x1 * PX,
+              total = (step.x1 + step.x2) * PX;
+            let k;
+            if (f < step.d1) k = lerp(0, back, f / step.d1);
+            else if (f < step.d1 + step.h) k = back;
+            else k = lerp(back, total, clamp((f - step.d1 - step.h) / Math.max(1, step.d2)));
+            s.x = from.x + k * dir;
+            s.y = from.y + k * dirY(w);
           },
           step.d1 + step.h + step.d2,
         );
@@ -650,14 +660,16 @@ export function playMoveAnimation(
     }
   }
 
-  // Draw the Pokémon above the tint layers for the length of the move.
-  mons.forEach((m) => m.setDepth(2));
+  // Draw the Pokémon above the tint layers for the length of the move. They keep their order on the field (the one lower on the
+  // screen is in front), and the user is drawn over its target while it lunges at it.
+  const rank = (m) => 2 + (m.y || 0) / 100000;
+  mons.forEach((m, w) => m.setDepth(rank(m) + (aim && w === 0 ? 0.01 : 0)));
   // The other Pokémon stays in front of the tint layers too (self-targeted moves).
   const others = Object.values(scene.fighters || {}).filter(
     (m) => m && m.active && !mons.includes(m),
   );
   const otherDepths = others.map((m) => m.depth);
-  others.forEach((m) => m.setDepth(2));
+  others.forEach((m) => m.setDepth(rank(m)));
   const covers = [],
     clones = [];
   const apply = () => {
@@ -744,6 +756,9 @@ export function playMoveAnimation(
     });
   };
   scene.events.once("shutdown", finish);
+  // A hit that has no shake of its own: the target shakes at the moment of impact, inside the move's own clock so nothing fights it.
+  if (hurt && !same && !miss && !steps.some((s) => s.m === "shake" && s.w === 1))
+    steps = [...steps, { t: Math.max(0, Math.round(impact / FRAME)), m: "shake", w: 1, n: 6, dl: 1, x: 3, y: 0 }];
   for (const step of steps)
     scene.time.delayedCall(step.t * FRAME, () => {
       if (done || mons.some((m) => !m.active)) return;

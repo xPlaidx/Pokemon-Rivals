@@ -33,9 +33,9 @@ test("the Simulator account plays a whole three-way battle against two trainer A
   await enter(page, fixture());
   await nav(page, "Battles").click();
   await page.getByRole("button", { name: "Battle", exact: true }).first().click();
-  await page.getByRole("button", { name: "Three-way", exact: true }).click();
+  await page.getByRole("button", { name: "Triples", exact: true }).click();
   await expect(page.getByText("Pick the two rivals")).toBeVisible();
-  await page.getByRole("button", { name: /Start three-way battle/ }).click();
+  await page.getByRole("button", { name: /Start triples battle/ }).click();
   const stage = page.locator(".ffa-stage");
   await expect(stage).toBeVisible();
   await expect(page.locator(".ffa-hud")).toHaveCount(3);
@@ -104,8 +104,8 @@ test("the Sinnoh visual style draws a three-way battle and plays a turn without 
   await enter(page, fixture(), { battleSpeed: 3, visualStyle: "gen4" });
   await nav(page, "Battles").click();
   await page.getByRole("button", { name: "Battle", exact: true }).first().click();
-  await page.getByRole("button", { name: "Three-way", exact: true }).click();
-  await page.getByRole("button", { name: /Start three-way battle/ }).click();
+  await page.getByRole("button", { name: "Triples", exact: true }).click();
+  await page.getByRole("button", { name: /Start triples battle/ }).click();
   await expect(page.locator(".ffa-hud")).toHaveCount(3);
   await expect(page.locator(".ffa-field .battle-canvas[data-ready]")).toHaveAttribute("data-platforms", "foe0 foe1 mine");
   const move = page.locator(".ffa-controls .move-grid button").first();

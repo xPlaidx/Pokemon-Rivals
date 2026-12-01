@@ -1995,7 +1995,7 @@ app.post("/api/ffa", (req, res) => {
   }
   rooms.set(id, r);
   for (const friend of friends)
-    push.notify(friend, { title: "Battle request", body: `${p.name} wants to battle you in a three-way ${mode === "rental" ? "rental" : "friendly"} battle!`, screen: "friends" });
+    push.notify(friend, { title: "Battle request", body: `${p.name} wants to battle you in a triples ${mode === "rental" ? "rental" : "friendly"} battle!`, screen: "friends" });
   res.json(roomData(r, p.name));
 });
 function joinFfa(req, res, r) {
@@ -2282,7 +2282,7 @@ app.post("/api/rooms/:id/item", (req, res) => {
     p = req.p;
   if (!r || !r.names.includes(p.name) || !r.battle || r.battle.ended)
     return fail(res, 400, "No active friend battle.");
-  if (r.ffa) return fail(res, 400, "Bag items are not used in three-way battles.");
+  if (r.ffa) return fail(res, 400, "Bag items are not used in triples battles.");
   const side = r.names[0] === p.name ? "p1" : "p2";
   try {
     const apply = prepareBattleItem(p, r.battle, side, req.body);

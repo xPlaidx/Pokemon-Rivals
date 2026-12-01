@@ -37,7 +37,7 @@ export function IncomingChallenges({ rooms, busy, onAccept, onDecline, avatarOf 
         <div className="panel incoming-card" key={r.id}>
           <FriendAvatar name={r.host} avatar={avatarOf(r.host)} />
           <div className="incoming-text">
-            <strong>{r.host} wants a {r.ffa ? "three-way battle" : "battle"}!</strong>
+            <strong>{r.host} wants a {r.ffa ? "triples battle" : "battle"}!</strong>
             <small>{modeLabel(r.mode)}</small>
           </div>
           <div className="incoming-actions">
