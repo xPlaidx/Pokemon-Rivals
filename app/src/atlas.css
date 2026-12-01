@@ -14298,12 +14298,20 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .ffa-controls .battle-tabs.ffa-tabs { grid-template-columns: repeat(3, 1fr); }
 /* Targeting: one compact button per opponent, a small picture and the trainer's name. */
 .ffa-controls .doubles-target-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.ffa-controls .target-button { min-height: 48px; height: auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 8px; }
-.ffa-controls .target-button b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
-.ffa-controls .target-button svg.sprite { flex: none; width: 40px; height: 40px; }
-.ffa-placements { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.ffa-placements li { padding: 8px 12px; border-radius: 12px; background: var(--well); }
-.ffa-placements li.is-you { outline: 2px solid var(--accent, #3ddc97); }
+.ffa-controls .target-button { min-height: 112px; height: auto; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 6px; text-align: center; }
+.ffa-controls .target-button b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
+.ffa-controls .target-button svg.sprite, .ffa-controls .target-button img { flex: none; width: 72px; height: 72px; object-fit: contain; }
+.ffa-podium { list-style: none; margin: 4px 0 14px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 6px; }
+.ffa-podium-slot { --medal: #c9a227; position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 10px 4px 0; border-radius: 14px 14px 0 0; background: var(--well); text-align: center; }
+.ffa-podium-slot.gold { --medal: #e8b923; --step: 56px; padding-top: 14px; }
+.ffa-podium-slot.silver { --medal: #aab4c0; --step: 36px; }
+.ffa-podium-slot.bronze { --medal: #c8793a; --step: 22px; }
+.ffa-podium-slot .avatar { box-shadow: 0 0 0 3px var(--medal); }
+.ffa-podium-medal { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 22px; height: 22px; border-radius: 50%; background: var(--medal); color: #1b1b1b; font-weight: 800; font-size: .8rem; line-height: 22px; text-align: center; }
+.ffa-podium-name { max-width: 100%; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+.ffa-podium-slot small { color: var(--muted, inherit); opacity: .8; font-size: .75rem; }
+.ffa-podium-step { align-self: stretch; height: var(--step); margin-top: 4px; border-radius: 6px 6px 0 0; background: linear-gradient(var(--medal), color-mix(in srgb, var(--medal) 55%, transparent)); }
+.ffa-podium-slot.is-you { outline: 2px solid var(--accent, #3ddc97); outline-offset: 1px; }
 
 @media (max-width: 360px) {
   .frontier-result .frontier-actions { grid-template-columns: 1fr 1fr; gap: 8px; }

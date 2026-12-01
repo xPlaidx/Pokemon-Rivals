@@ -67,7 +67,7 @@ test("the Simulator account plays a whole three-way battle against two trainer A
   await page.screenshot({ path: "work/ffa/start.png" });
   let target = false;
   for (let turn = 0; turn < 60; turn++) {
-    const done = page.locator(".ffa-placements");
+    const done = page.locator(".ffa-podium");
     if (await done.isVisible()) break;
     const move = page.locator(".ffa-controls .move-grid button").first();
     const swap = page.locator(".ffa-controls .switch-row:not([disabled])").first();
@@ -88,9 +88,9 @@ test("the Simulator account plays a whole three-way battle against two trainer A
     await page.waitForTimeout(700);
     if (turn === 2) await page.screenshot({ path: "work/ffa/turn3.png" });
   }
-  await expect(page.locator(".ffa-placements")).toBeVisible({ timeout: 90000 });
+  await expect(page.locator(".ffa-podium")).toBeVisible({ timeout: 90000 });
   await page.screenshot({ path: "work/ffa/end.png" });
-  await expect(page.locator(".ffa-placements li")).toHaveCount(3);
+  await expect(page.locator(".ffa-podium li")).toHaveCount(3);
   // Moves were animated on the field (the arena counts them), and the aimed moves asked for a target.
   expect(Number(await page.locator(".ffa-field .battle-canvas").getAttribute("data-moves"))).toBeGreaterThan(0);
   expect(target).toBe(true);
