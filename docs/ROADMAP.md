@@ -16,6 +16,7 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Recently shipped
 
+- **Bikes and Triples polish** (1.6.9): the Acro Bike now comes first with a Mach Bike upgrade, Oak’s Lab drops its Hide buttons, Three-way is renamed Triples and move animations are smoother.
 - **Story, Sevii and screen polish** (1.6.8): Team Galactic battles, Sevii Islands post-game trainers, Great Marsh daily visitors, VS Seeker research, the Fiwapa Berry, Rydel's Acro and Mach Bikes for idle expeditions, move animations and a rebuilt stage for three-way battles, an easier-to-read Battle Frontier result card, tighter Safari screens with a caught marker, and trimmed legendary cards with a shiny chain explainer.
 - **Three-way battles** (1.6.7): 1v1v1 battles against two friends or trainer AIs, playable offline with a Simulator account.
 - **Egg IV and egg-move rules** (1.6.6): rarity improves IV odds instead of setting a floor, egg moves depend on rarity, and parents pass their equipped egg moves first.

@@ -329,6 +329,6 @@ Guest and Simulated play is fully offline, and a fresh install works with no ser
 - Usernames of 3 to 24 letters, numbers or underscores, and passwords of 10 to 128 characters.
 - Friends: add a friend by trainer name, see who is online, and open their trainer card (level, badges, Pokémon owned, your record against them). A friend's request shows on Home with **Battle** and **Decline** buttons.
 - **Friend battles** are just for fun: tap **Battle**, choose **Party** (pick up to 3 Pokémon) or **Rental**, and play. They pay no tickets, EXP or items.
-- **Three-way battles** (1v1v1): tap a friend's **Battle** and choose **Three-way**, then add a second friend or a trainer AI. Each trainer brings 3 Pokémon at Lv. 50, choices are hidden and the last trainer standing wins. A trainer both opponents damaged last turn takes 17% less move damage. Simulator accounts can play against two trainer AIs offline.
+- **Triples** (1v1v1): tap a friend's **Battle** and choose **Triples**, then add a second friend or a trainer AI. Each trainer brings 3 Pokémon at Lv. 50, choices are hidden and the last trainer standing wins. A trainer both opponents damaged last turn takes 17% less move damage. Simulator accounts can play against two trainer AIs offline.
 
 Account creation and the server address setting are still being finished, so guest play is the recommended way to test today.

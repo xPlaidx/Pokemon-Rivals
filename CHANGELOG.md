@@ -1,6 +1,15 @@
+## Version 1.6.9 (319) · Beta · December 1, 2026
+
+- Rydel’s bikes swap order: Rydel’s Cycle Works now gives the Acro Bike (3-hour expeditions), and after 15 rides Rydel’s Mach Tuning upgrades it to the Mach Bike (2 hours). Finished projects are kept.
+- The Rydel’s bike projects have the corrected spelling, shorter descriptions and a working bicycle icon.
+- Oak’s Lab no longer has Hide buttons or a Hidden projects section; anything you had hidden shows again.
+- Three-way battles are now called Triples.
+- Smoother move animations: lunges and wind-ups travel toward the target, sprites keep their front-to-back order, and the hit shake is steadier.
+- Accounts need the matching server update for the bike changes and the Triples wording in notifications.
+
 ## Version 1.6.8 (318) · Beta · December 1, 2026
 
-- Rydel’s bikes for idle expeditions: Oak’s Rydel’s Cycle Works project gives an Acro Bike (3 hours), and after 15 rides Rydel’s Mach Tuning project upgrades it to a Mach Bike (2 hours). Rides burn Torkoal Coal found on expeditions.
+- Rydel’s bikes for idle expeditions: Oak’s Rydel’s Cycle Works project gives a Mach Bike (3 hours), and after 15 rides Rydel’s Acro Tuning project upgrades it to an Acro Bike (2 hours). Rides burn Torkoal Coal found on expeditions.
 - Team Galactic’s story battles are on in Sinnoh: grunts, Mars, Jupiter, Saturn and Cyrus, with more at Stark Mountain after the Champion.
 - The Sevii Islands open in Kanto after you beat the Champion, with 91 FireRed trainers.
 - Great Marsh now has daily visiting Pokémon, and its encounters follow the time of day.
