@@ -9,8 +9,9 @@ Every popup, sheet and dialog in the app follows one standard. It lives in `src/
    screen minus both safe areas and 24px. Checked at 320, 393 and 430px wide and in landscape (852x393).
 2. **Dismissing.** Swipe to dismiss is gone everywhere (the flick-away gesture in `SwipePage`, `SwipeSheet`, and the unused
    `SheetHandle`). A tap outside the popup closes it. A confirmation treats that tap as *cancel*, never as confirm.
-3. **Long popups.** A popup that scrolls pins a close control to the top (an X) and the bottom (a Close button), so both are
-   always reachable.
+3. **Long popups.** A popup that scrolls keeps its *own* close / continue control (Close, Done, Continue, Got it, its own X)
+   pinned to the top or bottom edge so it never scrolls out of view. Nothing is added: no second X or Close. A long popup
+   with no control of its own is closed by a tap outside.
 4. **Scrollbar.** A scrolling popup shows a thin 5px scrollbar. iOS only keeps scrollbars visible when they are styled with
    `::-webkit-scrollbar`, so that is what we use (it also overrides the app-wide rule that hides scrollbars).
 
@@ -18,8 +19,7 @@ Every popup, sheet and dialog in the app follows one standard. It lives in `src/
 
 All popups are a dimmed backdrop (`.modal-backdrop`, `.catch-summary-backdrop`, `.reward-backdrop`, `.move-info-backdrop`)
 holding one panel. `PopupStandard` (mounted once in `main.jsx`) watches for them, marks the panel `popup-panel`, notices when it
-scrolls (the panel, or an area inside it), and adds the pinned top and bottom bars. The bars close the popup like a tap outside
-would, so they are only added to popups that close on an outside tap. New popups need nothing extra: use one of the backdrop
+scrolls (the panel, or an area inside it), and pins the popup's own close / continue control (`data-popup-pin`). New popups need nothing extra: use one of the backdrop
 classes with a `role="dialog"` panel and an outside-tap handler. Add `data-popup-standard="off"` to opt out.
 
 ## Inventory
@@ -31,7 +31,7 @@ classes with a `role="dialog"` panel and an outside-tap handler. Add `data-popup
 | Battle setup, Tower, Factory Hall, Frontier shop | BattleSetup, BattleFrontier, FactoryHall | same | same standard |
 | Cosmetics shop, Oak research picker | CosmeticsShop, OakResearchPicker | same | same standard |
 | What's changed, Update prompt | WhatsChanged, UpdatePrompt | flick to dismiss | no flick, outside tap |
-| Gen 4 changes (long), Move split | Gen4Popup, SplitPopup | **no outside tap**, Got it only at the bottom | outside tap closes, pinned X and Close |
+| Gen 4 changes (long), Move split | Gen4Popup, SplitPopup | **no outside tap**, Got it only at the bottom | outside tap closes, its own Got it stays pinned |
 | Hunt summary | HuntSummary | no outside tap | outside tap continues |
 | Champion celebration | GrandChampion | no outside tap | outside tap closes |
 | Special Egg found | Eggs (SpecialEggPopup) | no outside tap | outside tap closes (not while busy) |
@@ -51,7 +51,7 @@ classes with a `role="dialog"` panel and an outside-tap handler. Add `data-popup
 
 ## Exceptions (deliberately not closing on an outside tap)
 
-These need a choice or must finish, so they show no pinned close bars either:
+These need a choice or must finish, so they have no pinned control added:
 
 - **Steps prompt** (StepsPrompt): turns on a permission; the player must answer.
 - **Learn a move** (main.jsx): a Pokémon is waiting to learn a move; the player must choose.

@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 
-// The popup standard (docs/POPUPS-AUDIT.md): capped height, no swipe to dismiss, tap outside closes, long popups pin a close
-// control at the top and the bottom, and scrolling popups show a thin scrollbar.
+// The popup standard (docs/POPUPS-AUDIT.md): capped height, no swipe to dismiss, tap outside closes, a long popup keeps its own close/continue control
+// reachable (never a duplicate), and scrolling popups show a thin scrollbar.
 const SIZES = [{ width: 320, height: 568 }, { width: 393, height: 852 }, { width: 430, height: 932 }, { width: 852, height: 393 }];
 const open = async (page, name) => { await page.getByRole('button', { name, exact: true }).click(); return page.locator('.popup-panel').first(); };
 const dialog = page => page.getByRole('dialog');
@@ -14,7 +14,7 @@ for (const scheme of ['light', 'dark']) {
     for (const size of SIZES) {
       await page.setViewportSize(size);
       await page.goto('/tests/fixtures/popup-standard.html');
-      for (const name of ['split', 'steps', 'held', 'tall', 'confirm', 'required']) {
+      for (const name of ['split', 'steps', 'held', 'tall', 'plain', 'confirm', 'required']) {
         await page.getByRole('button', { name, exact: true }).click();
         const panel = dialog(page);
         await expect(panel).toBeVisible();
@@ -27,24 +27,29 @@ for (const scheme of ['light', 'dark']) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         const scrolls = await panel.evaluate(el => el.scrollHeight > el.clientHeight + 2);
         const dismissible = await panel.getAttribute('data-popup-dismissible');
-        if (scrolls && dismissible === 'true') {
-          // A close control pinned at the top and at the bottom, still on screen after scrolling the middle.
-          await panel.evaluate(el => { el.scrollTop = el.scrollHeight / 2; });
-          const top = panel.locator(':scope > .popup-bar-top button'), bottom = panel.locator(':scope > .popup-bar-bottom button');
-          for (const b of [top, bottom]) {
-            await expect(b).toBeVisible();
-            const r = await b.boundingBox();
+        // Never a second close control: nothing is injected, and the popup's own buttons are all there is.
+        await expect(panel.locator('.popup-bar, .popup-bar-x, .popup-bar-close')).toHaveCount(0);
+        if (scrolls) {
+          // The scrollbar is styled so iOS shows it.
+          expect(await panel.evaluate(el => getComputedStyle(el, '::-webkit-scrollbar').width)).toBe('5px');
+          // The popup's own close / continue control stays on screen while the middle is scrolled.
+          const own = panel.getByRole('button', { name: /^(close|got it|continue|done)$/i });
+          if (await own.count()) {
+            await panel.evaluate(el => { el.scrollTop = el.scrollHeight / 2; });
+            await expect(own.first()).toBeVisible();
+            const r = await own.first().boundingBox();
             expect(r.height).toBeGreaterThanOrEqual(40);
             expect(r.y).toBeGreaterThanOrEqual(box.y - 1);
             expect(r.y + r.height).toBeLessThanOrEqual(box.y + box.height + 1);
+            await panel.evaluate(el => { el.scrollTop = 0; });
+            const r2 = await own.first().boundingBox();
+            expect(r2.y + r2.height).toBeLessThanOrEqual(box.y + box.height + 1);
           }
-          // The scrollbar is styled so iOS shows it.
-          expect(await panel.evaluate(el => getComputedStyle(el, '::-webkit-scrollbar').width)).toBe('5px');
         }
         if (name === 'tall' && size.width === 393) await page.screenshot({ path: `work/popup-standard/tall-${scheme}-393.png` });
         if (name === 'tall') await page.screenshot({ path: `work/popup-standard/tall-${scheme}-${size.width}x${size.height}.png` });
         if (name === 'required') {
-          await expect(panel.locator(':scope > .popup-bar')).toHaveCount(0); // no tap-outside, so no close bars either
+          
           await page.getByRole('button', { name: 'Pick', exact: true }).click();
         } else {
           await page.mouse.click(2, 2); // tap outside
@@ -72,8 +77,8 @@ test('a popup is never swiped away, but a tap outside closes it and a confirmati
   for (const [a, b] of [[{ x, y }, { x, y: y + 300 }], [{ x, y: y + 200 }, { x, y }], [{ x: x + 60, y }, { x: x - 150, y }], [{ x: box.x + 4, y }, { x: box.x + 300, y }]]) await touch(a, b);
   await expect(panel).toBeVisible();
   expect(await panel.evaluate(el => el.style.transform)).toBe('');
-  // The pinned close buttons close it; so does a tap outside.
-  await panel.locator(':scope > .popup-bar-top button').click();
+  // Its own Close button closes it.
+  await panel.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(dialog(page)).toHaveCount(0);
   // A destructive confirmation: tap outside cancels and never confirms.
   await page.getByRole('button', { name: 'confirm', exact: true }).click();

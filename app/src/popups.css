@@ -24,27 +24,15 @@ html body .popup-panel::-webkit-scrollbar-thumb, html body .popup-panel *::-webk
   border-radius: 99px;
 }
 
-/* 3. Close controls pinned to the top and the bottom of a popup that scrolls. */
-.popup-bar {
-  position: sticky;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  background: var(--popup-bar-bg, var(--sheet, var(--surface, #fff)));
-  margin-inline: calc(-1 * var(--popup-pad-x, 0px));
-  padding-inline: max(12px, var(--popup-pad-x, 0px));
+/* 3. The popup's own close / continue control stays reachable in a popup that scrolls (pinned, never duplicated). */
+html body [data-popup-pin] { position: sticky; z-index: 5; }
+html body [data-popup-pin="top"] { top: calc(-1 * var(--popup-pin-pad, 0px)); }
+html body [data-popup-pin="bottom"] { bottom: calc(-1 * var(--popup-pin-pad, 0px)); }
+/* A row holding the control gets a backing so text does not show through it. A bare button is pinned as it is. */
+html body [data-popup-pin]:not([data-popup-pin-solo]) {
+  background: var(--popup-pin-bg, var(--sheet, var(--surface, #fff)));
+  margin-inline: calc(-1 * var(--popup-pin-x, 0px));
+  padding-inline: var(--popup-pin-x, 0px);
 }
-.popup-bar-top { top: calc(-1 * var(--popup-pad-top, 0px)); margin-top: calc(-1 * var(--popup-pad-top, 0px)); padding-top: 8px; padding-bottom: 4px; box-shadow: 0 1px 0 var(--line, #8883); }
-.popup-bar-bottom { bottom: calc(-1 * var(--popup-pad-bottom, 0px)); margin-bottom: calc(-1 * var(--popup-pad-bottom, 0px)); padding-top: 8px; padding-bottom: max(8px, var(--popup-pad-bottom, 0px)); box-shadow: 0 -1px 0 var(--line, #8883); }
-.popup-bar-x {
-  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line, #8885);
-  background: var(--well, transparent); color: var(--text, inherit); font: inherit; font-size: 18px; line-height: 1;
-}
-.popup-bar-close { width: 100%; min-height: 44px; }
-@media (max-height: 520px) {
-  .popup-bar-x { width: 40px; height: 40px; }
-  .popup-bar-top { padding-block: 4px 2px; }
-  .popup-bar-bottom { padding-block: 4px; }
-  .popup-bar-close { min-height: 40px; }
-}
+html body [data-popup-pin="top"]:not([data-popup-pin-solo]) { margin-top: calc(-1 * var(--popup-pin-pad, 0px)); padding-top: var(--popup-pin-pad, 0px); box-shadow: 0 1px 0 var(--line, #8883); }
+html body [data-popup-pin="bottom"]:not([data-popup-pin-solo]) { margin-bottom: calc(-1 * var(--popup-pin-pad, 0px)); padding-bottom: var(--popup-pin-pad, 0px); box-shadow: 0 -1px 0 var(--line, #8883); }
