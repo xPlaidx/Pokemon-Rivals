@@ -779,7 +779,7 @@ function App() {
     setTimeout(() => (restoreScroll.current = false), 600);
     setPage(fallback, { back: true });
   };
-  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", frontier: "Battle Frontier", builds: "Builds", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
+  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", frontier: "Battle Frontier", builds: "Competitive Teams", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
   // "Back to <the page you came from>".
   const backLabel = (fallback) => {
     const from = navStack.current.at(-1);

@@ -1,0 +1,72 @@
+import { test, expect } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+// Competitive Teams: the Battles card, the Teams and Builds cards, the builders and the "first 3 are used" notice.
+const SIZES = [{ width: 320, height: 568 }, { width: 393, height: 852 }, { width: 430, height: 932 }];
+const noScroll = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+for (const size of SIZES) {
+  test(`Competitive Teams at ${size.width}px`, async ({ page }) => {
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    mkdirSync('work/competitive-teams', { recursive: true });
+    await page.setViewportSize(size);
+    await page.goto('/tests/fixtures/competitive-teams.html');
+    // The card is a tap target with no "Create a build" button, and sits evenly between its neighbours.
+    const card = page.getByRole('button', { name: 'Competitive Teams', exact: true });
+    await expect(card).toBeVisible();
+    await expect(page.getByText('Create a build')).toHaveCount(0);
+    const above = await page.getByText('Battle Frontier').boundingBox(), c = await card.boundingBox(), below = await page.getByText('Friends', { exact: true }).boundingBox();
+    const gapTop = c.y - (above.y + above.height + 0), gapBottom = below.y - (c.y + c.height);
+    expect(Math.abs(gapTop - gapBottom)).toBeLessThanOrEqual(1);
+    expect(gapBottom).toBeGreaterThanOrEqual(12);
+    await page.screenshot({ path: `work/competitive-teams/card-${size.width}.png`, fullPage: true });
+    // A saved team of 4 is trimmed for a 3 Pokémon battle, with a notice.
+    await page.getByRole('button', { name: /Quad Squad/ }).click();
+    await expect(page.locator('.ct-notice')).toContainText('first 3 of Quad Squad will be used');
+    await expect(page.getByLabel('Picked')).toHaveText('a,b,c');
+    // Open the screen: two cards.
+    await card.click();
+    await expect(page.getByRole('heading', { name: 'Competitive Teams' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Teams', exact: true })).toBeVisible();
+    await page.screenshot({ path: `work/competitive-teams/home-${size.width}.png`, fullPage: true });
+    await page.getByRole('button', { name: 'Teams', exact: true }).click();
+    const team = page.getByRole('article', { name: 'Team Quad Squad' });
+    await expect(team).toContainText('4/4'); await expect(team).toContainText('Leftovers'); await expect(team).toContainText('Flamethrower');
+    await page.screenshot({ path: `work/competitive-teams/teams-${size.width}.png`, fullPage: true });
+    // Quick duplicate and two-tap delete.
+    await page.getByRole('button', { name: 'Duplicate Quad Squad' }).click();
+    await expect(page.getByRole('article', { name: 'Team Quad Squad copy' })).toBeVisible();
+    await page.getByRole('button', { name: 'Delete Quad Squad copy' }).click();
+    await page.getByRole('group', { name: 'Delete Quad Squad copy?' }).getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByRole('article', { name: 'Team Quad Squad copy' })).toHaveCount(0);
+    // Edit the team: four slots, reorder, one close control only.
+    await team.getByRole('button', { name: /Edit/ }).click();
+    const dlg = page.getByRole('dialog', { name: 'Edit team' });
+    await expect(dlg).toBeVisible(); await page.waitForTimeout(500);
+    await expect(dlg.locator('.ct-lineup-slot')).toHaveCount(4);
+    await dlg.getByRole('button', { name: 'Move Blastoise up' }).click();
+    await expect(dlg.locator('.ct-lineup-slot').first()).toContainText('Blastoise');
+    expect(await dlg.getByRole('button', { name: /^Close/ }).count()).toBeLessThanOrEqual(2); // pinned X and Close bars, nothing else
+    expect(await dlg.locator('.icon-button').count()).toBe(0);
+    await page.screenshot({ path: `work/competitive-teams/team-editor-${size.width}.png` });
+    await page.mouse.click(2, 2); await expect(dlg).toHaveCount(0);
+    // Builds list, then the build editor: tap to set item and moves.
+    await page.getByRole('button', { name: 'Back to Competitive Teams' }).click();
+    await page.getByRole('button', { name: 'Builds', exact: true }).click();
+    await expect(page.getByRole('article', { name: 'Build Sweeper' })).toContainText('Flamethrower');
+    await page.screenshot({ path: `work/competitive-teams/builds-${size.width}.png`, fullPage: true });
+    await page.getByRole('article', { name: 'Build Wall' }).getByRole('button', { name: /Edit/ }).click();
+    const ed = page.getByRole('dialog', { name: 'Edit build' });
+    await expect(ed).toBeVisible(); await page.waitForTimeout(500);
+    await ed.getByRole('button', { name: /^Held item/ }).click();
+    const items = page.getByRole('dialog', { name: 'Held item' }); await expect(items).toBeVisible();
+    await items.getByRole('option', { name: /Choice Band/ }).click();
+    await expect(ed).toContainText('Choice Band');
+    await ed.getByRole('button', { name: 'Add a move' }).first().click();
+    const moves = page.getByRole('dialog', { name: 'Add a move' }); await expect(moves).toBeVisible();
+    await expect(moves.getByRole('option', { name: /Surf/ })).toBeDisabled();
+    await moves.getByRole('option', { name: /Tackle/ }).click();
+    await expect(ed.locator('.ct-move-slot.filled')).toHaveCount(3);
+    await page.screenshot({ path: `work/competitive-teams/build-editor-${size.width}.png` });
+    expect(await noScroll(page)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
