@@ -1,3 +1,12 @@
+## Version 1.6.10 (320) · Beta · December 1, 2026
+
+- Triples: a move aimed at a Pokémon that has already fainted now hits the opponent still standing.
+- Battle text types and stays up more slowly, and Battle speed now changes the text and pauses too, not only the animations.
+- Triples: target buttons show the Pokémon’s name and a larger picture.
+- Triples: final standings are now a Gold, Silver and Bronze podium with each trainer’s avatar.
+- Safari Zone: the “already caught” Poké Ball is now in the upper-right corner of the encounter card.
+- Accounts need the matching server update for the Triples targeting fix.
+
 ## Version 1.6.9 (319) · Beta · December 1, 2026
 
 - Rydel’s bikes swap order: Rydel’s Cycle Works now gives the Acro Bike (3-hour expeditions), and after 15 rides Rydel’s Mach Tuning upgrades it to the Mach Bike (2 hours). Finished projects are kept.
