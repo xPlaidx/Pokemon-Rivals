@@ -198,17 +198,17 @@ function Encounter({ p, run, busy, onStep }) {
     <>
       <Hud run={run} busy={busy} onLeave={() => onStep("leave")} />
       <section className={`panel safari-encounter mood-${enc.mood}`}>
+        {owned && (
+          <span className="safari-caught-mark" role="img" aria-label="Already caught" title="Already caught">
+            <Icon name="ball" size={14} />
+          </span>
+        )}
         <div className="safari-stage">
           <Pic species={mon.species} known={enc.known} shiny={mon.shiny} size={128} />
         </div>
         {enc.rustle && <span className="safari-cue bolt-1">Rustling grass</span>}
         <h2 className="safari-name">
           {enc.known ? nameOf(mon.species) : "???"} {enc.known && mon.shiny && <ShinyMark />}
-          {owned && (
-            <span className="safari-caught-mark" role="img" aria-label="Already caught" title="Already caught">
-              <Icon name="ball" size={18} />
-            </span>
-          )}
           <small className="safari-level">{enc.known ? `Lv. ${mon.level}` : "Unfamiliar"}</small>
         </h2>
         <div className="safari-cues" role="status" aria-live="polite">
