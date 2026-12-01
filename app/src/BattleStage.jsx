@@ -232,6 +232,30 @@ function PartyBalls({ balls, visible }) {
     </div>
   );
 }
+// A trainer's team as the cartridge's little Poké Balls (a grey one for each that has fainted): used by the three-way battle.
+export function BallRow({ balls }) {
+  const ref = useRef(null);
+  const [art, setArt] = useState(null);
+  useEffect(() => {
+    let live = true;
+    loadTrayArt().then((a) => live && setArt(a)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  const width = balls.length * 10 - 2;
+  useLayoutEffect(() => {
+    if (!art || !ref.current) return;
+    const ctx = ref.current.getContext("2d");
+    ctx.clearRect(0, 0, width, 8);
+    balls.forEach((b, i) => ctx.drawImage(art["ball-display"], (b === "fainted" ? 3 : 0) * 8, 0, 8, 8, i * 10, 0, 8, 8));
+  }, [art, balls, width]);
+  return (
+    <span className="ball-row" role="img" aria-label={`${balls.filter((b) => b !== "fainted").length} of ${balls.length} Pokémon left`}>
+      <canvas ref={ref} width={width} height={8} aria-hidden="true" />
+    </span>
+  );
+}
 export function Health({
   mon,
   opponent = false,
@@ -241,6 +265,7 @@ export function Health({
   updated,
   growthReady,
   doubles = false,
+  trim = false,
   balls = null,
   ballsVisible = false,
 }) {
@@ -276,6 +301,7 @@ export function Health({
             owned,
             compact: !opponent && !experience,
             doubles,
+            trim,
           })
         }
       />

@@ -129,6 +129,8 @@ export function playMoveAnimation(
     reveal = false, // the user starts hidden and returns at the end
   },
 ) {
+  // The field is 336 tall for single and double battles; the three-way field is taller.
+  const FH = Number(scene.game?.config?.height) || 336;
   const charge = prepare && entry.prepare;
   const version = ghost && entry.ghost ? entry.ghost : entry;
   let steps = charge ? entry.prepare.steps : version.steps;
@@ -472,7 +474,7 @@ export function playMoveAnimation(
   const layer = (name, depth) => {
     if (!layers[name]) {
       layers[name] = scene.add
-        .rectangle(360, 168, 720, 336, 0, 0)
+        .rectangle(360, FH / 2, 720, FH, 0, 0)
         .setDepth(depth);
       made.push(layers[name]);
     }
@@ -486,7 +488,7 @@ export function playMoveAnimation(
     scene.textures.get(`mvbg-${key}`).setFilter(1);
     arts[name]?.destroy();
     arts[name] = scene.add
-      .tileSprite(0, 0, 720, 336, `mvbg-${key}`)
+      .tileSprite(0, 0, 720, FH, `mvbg-${key}`)
       .setOrigin(0, 0)
       .setTileScale(PX, PX)
       .setDepth(depth)
@@ -627,20 +629,20 @@ export function playMoveAnimation(
           const sea = arts.wave.setAlpha(0.8);
           return run(step.d, (f, end) => {
             const u = f / step.d;
-            const rise = Math.sin(Math.PI * clamp(u * 1.1)) * 336;
-            sea.setCrop(0, 336 - rise, 720, rise);
+            const rise = Math.sin(Math.PI * clamp(u * 1.1)) * FH;
+            sea.setCrop(0, FH - rise, 720, rise);
             sea.tilePositionX += 2 * d;
-            sea.tilePositionY = -(336 - rise) / PX + Math.sin(u * TAU * 3) * 2;
+            sea.tilePositionY = -(FH - rise) / PX + Math.sin(u * TAU * 3) * 2;
             if (end) sea.setAlpha(0);
           });
         }
         const water = layer("wave", 4).setFillStyle(hex(step.col), 0.62);
         return run(step.d, (f, end) => {
           const u = f / step.d;
-          const rise = Math.sin(Math.PI * clamp(u * 1.1)) * 336;
+          const rise = Math.sin(Math.PI * clamp(u * 1.1)) * FH;
           water
             .setSize(720, Math.max(1, rise))
-            .setPosition(360 + Math.sin(u * TAU * 2) * 18 * d, 336 - rise / 2);
+            .setPosition(360 + Math.sin(u * TAU * 2) * 18 * d, FH - rise / 2);
           water.setOrigin(0.5, 0.5);
           if (end) water.setFillStyle(hex(step.col), 0);
         });

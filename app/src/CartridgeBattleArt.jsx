@@ -186,7 +186,29 @@ function drawSinnohHealth(ctx, assets, { mon, opponent, hp, level, progress, own
   }
 }
 
-export function drawHealth(
+// A three-way battle's opponent boxes have no pointer (the box art's wedge or arrow, which points at a Pokémon that is not
+// where it points here) and sit centred over their Pokémon: draw the box, find its body (the columns that are mostly filled;
+// a pointer fills only a few rows), clear everything outside it and move it to the middle of the canvas.
+export function trimToBox(ctx) {
+  const { width, height } = ctx.canvas;
+  const image = ctx.getImageData(0, 0, width, height);
+  const filled = Array.from({ length: width }, (_, x) => {
+    let n = 0;
+    for (let y = 0; y < height; y++) if (image.data[(y * width + x) * 4 + 3] > 0) n++;
+    return n;
+  });
+  const wide = filled.map((n) => n >= Math.max(...filled) * 0.6);
+  const left = wide.indexOf(true),
+    right = wide.lastIndexOf(true);
+  if (left < 0) return;
+  ctx.clearRect(0, 0, width, height);
+  ctx.putImageData(image, Math.round((width - (right - left + 1)) / 2) - left, 0, left, 0, right - left + 1, height);
+}
+export function drawHealth(ctx, assets, options) {
+  drawHealthBox(ctx, assets, options);
+  if (options.trim) trimToBox(ctx);
+}
+function drawHealthBox(
   ctx,
   assets,
   { mon, opponent, hp, level, progress, owned = false, compact = false, doubles = false },
