@@ -1,3 +1,16 @@
+## Version 2.0.3 (325) · Beta and Main · December 1, 2026
+
+Compared with 2.0.2, friend alerts, idle expedition and battle fixes.
+
+- Destiny Knot no longer turns up in random item finds. Get it from Oak’s Red string research at the Poké Mart, once a week. Knots you already own are kept.
+- Friend notices (requests, battles, messages and trades) now buzz, following your Haptics setting.
+- You now get an in-app notice when someone accepts your friend request.
+- With Push alerts on, messages, group messages, accepted battles and battle results now send phone alerts.
+- Idle expeditions: the bike row is a simple switch with your Torkoal Coal count. The full explanation shows once, then behind the info button.
+- Idle expeditions: the Collection tab has a new Best Fit sort that shows Pokémon rated Good or Great for the place.
+- Singles: your HP card stays the same size and position at the level cap, so its bottom is no longer cut off.
+- Accounts need the matching server update for the new phone alerts and the Destiny Knot change.
+
 ## Version 2.0.2 (324) · Beta and Main · December 1, 2026
 
 Compared with 2.0.1, a Settings cleanup and fixes for battles and Oak’s Lab.
