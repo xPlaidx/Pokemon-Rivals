@@ -10,6 +10,7 @@ import React, {
   useLayoutEffect,
 } from "react";
 import { useGamePreferences } from "./game-preferences";
+import { typeStep } from "../shared/battle-pacing.js";
 import { visualEnvironment } from "./visual-assets";
 import { trace } from "./battle-trace";
 import { expFillSound } from "./polish";
@@ -344,20 +345,17 @@ export function BattleText({ text }) {
     }
     let n = 0;
     setVisible("");
-    const timer = setInterval(
-      () => {
-        n +=
-          prefs.textSpeed === "slow" ? 1 : prefs.textSpeed === "fast" ? 4 : 2;
-        setVisible(text.slice(0, n));
-        if (n >= text.length) {
-          clearInterval(timer);
-          trace("typed", { text });
-        }
-      },
-      prefs.textSpeed === "slow" ? 42 : prefs.textSpeed === "fast" ? 16 : 24,
-    );
+    const { interval, chars } = typeStep(prefs.textSpeed, prefs.battleSpeed);
+    const timer = setInterval(() => {
+      n += chars;
+      setVisible(text.slice(0, n));
+      if (n >= text.length) {
+        clearInterval(timer);
+        trace("typed", { text });
+      }
+    }, interval);
     return () => clearInterval(timer);
-  }, [text, prefs.textSpeed]);
+  }, [text, prefs.textSpeed, prefs.battleSpeed]);
   return (
     <div className="battle-message">
       <CartridgeCanvas

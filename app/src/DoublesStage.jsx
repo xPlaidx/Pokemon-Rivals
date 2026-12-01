@@ -6,7 +6,7 @@ import { visualEnvironment } from "./visual-assets";
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Health, BattleText } from "./BattleStage";
 import { BattleThemeContext } from "./CartridgeBattleArt";
-import { textHoldMs } from "./battle-text-timing";
+import { textHoldMs, pauseMs } from "./battle-text-timing";
 import { trace } from "./battle-trace";
 import { gamePreferences } from "./game-preferences";
 
@@ -24,7 +24,7 @@ const prompt = (b) => {
 };
 const slotIndex = (letter) => (letter === "b" ? 1 : 0);
 // A line stays up for at least `ms`, and always long enough to be typed out and read at the chosen text speed.
-const dwell = (text, ms) => wait(Math.max(reduced() ? 0 : ms, textHoldMs(text, reduced())));
+const dwell = (text, ms) => wait(Math.max(reduced() ? 0 : pauseMs(ms), textHoldMs(text, reduced())));
 // Milliseconds the HP bar needs to drain from `from` to `to` (it moves one step per video frame; see useDisplayedHp).
 const drainMs = (from, to, max) => {
   const change = Math.abs((from ?? 0) - (to ?? 0));
