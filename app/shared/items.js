@@ -173,6 +173,12 @@ export const ITEMS = {
     weight: 5,
     text: "Bring your idle expedition team home immediately",
   },
+  torkoalcoal: {
+    name: "Torkoal Coal",
+    kind: "travel",
+    weight: 0,
+    text: "Coal Torkoal coughed up, hot enough to run Rydell’s bikes. Load one when an expedition starts and your team rides home sooner. Found on expeditions once you have a bike.",
+  },
   superpotion: {
     name: "Super Potion",
     kind: "battle",
@@ -850,6 +856,17 @@ export const PROJECTS = [
     text: "Oak builds you a VS Seeker: your first trainer rematch each day, Gym runs included, needs no ticket.",
   },
   {
+    id: "cycleworks",
+    name: "Rydell’s Cycle Works",
+    cost: 2400,
+    level: 20,
+    dex: 40,
+    badges: 2,
+    requires: "supplies",
+    icon: "machbike",
+    text: "Rydell fits you with a Mach Bike. Burn a Torkoal Coal (found on expeditions) at the start of an expedition to get home in 3 hours instead of 4, with the same finds. After 15 rides he upgrades it to an Acro Bike: 2 hours.",
+  },
+  {
     id: "daycare",
     name: "Day Care",
     cost: 1200,
@@ -1163,6 +1180,7 @@ export const PROJECT_TRACKS = [
     name: "Supplies and balls",
     ids: ["supplies", "ultra", "fieldkit", "center", "vsseeker", "logistics", "orchard", "revival"],
   },
+  { id: "bikes", name: "Rydell’s bikes", ids: ["cycleworks"] },
   {
     id: "eggs",
     name: "Eggs and Day Care",
@@ -1279,6 +1297,7 @@ export function ensureItems(p) {
 // What finishing each Oak project pays, once. Ultra Balls arrive as Great Balls
 // until the Ultra Ball research is done.
 export const PROJECT_BONUS = {
+  cycleworks: { tickets: 1, items: { torkoalcoal: 2 } },
   shinyresearch: { great: 10, tickets: 2 },
   orchard: { items: { sitrusberry: 3, lumberry: 3 } },
   revival: { ultra: 5, items: { maxrevive: 2, revivalherb: 2 } },
@@ -1332,6 +1351,8 @@ export function discoverItem(p, rand, idle = false, gate = null, idleDenominator
     id;
   const ultra = projectReady(p, "ultra");
   if (projectReady(p, "abilitypill") && value === 99) id = "abilitypill";
+  // Torkoal Coal takes 2% of finds (values 9 and 10) from the top of Potion's share once you own a bike; no other range moves.
+  else if ((value === 9 || value === 10) && projectReady(p, "cycleworks")) id = "torkoalcoal";
   else if (ultra && value < 5) id = "ultra";
   // Everstone and Destiny Knot take 1% each of finds, from the top of Potion's share, so no other item's range moves.
   else if (value === 12) id = "everstone";

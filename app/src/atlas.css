@@ -14340,3 +14340,6 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
   .page-battle.has-battle .cartridge-viewport:has(.ffa-field) { width: min(100%, calc((100dvh - 150px) * 1.4)); }
   .page-battle.has-battle .cartridge-viewport .battle-field.ffa-field { aspect-ratio: 720 / 540; }
 }
+
+.idle-bike-note { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-weight: 600; }
+.ix-bike .btn { min-height: 44px; min-width: 76px; }
