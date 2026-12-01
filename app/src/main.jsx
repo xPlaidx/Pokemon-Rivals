@@ -70,7 +70,7 @@ import {
   gamePreferences,
 } from "./game-preferences";
 import MainTabs from "./MainTabs";
-import { shownReadyGoals as readyGoals, shownReadyLongTermGoals as readyLongTermGoals, shownReadyOakRequests as readyOakRequests, QUEST_SPECIES, questSprite } from "./quest-ready";
+import { shownReadyGoals as readyGoals, shownReadyLongTermGoals as readyLongTermGoals, shownReadyOakRequests as readyOakRequests, shownReadyResearchField as readyResearchField, QUEST_SPECIES, questSprite } from "./quest-ready";
 import { getAvatar, useAvatar, setOpenAvatarRegions } from "./avatar";
 import { openRegionsOf } from "../shared/region-content.js";
 import { LEGENDARIES, questGoals, chainViews } from "../shared/research-quests.js";
@@ -1028,7 +1028,7 @@ function App() {
       seenReady.current = null;
       return;
     }
-    const now = [...readyGoals(p), ...readyLongTermGoals(p), ...readyOakRequests(p).map(goal => ({goal, key: `oak:${goal.id}`, page: 'research-points'}))];
+    const now = [...readyGoals(p), ...readyLongTermGoals(p), ...readyResearchField(p), ...readyOakRequests(p).map(goal => ({goal, key: `oak:${goal.id}`, page: 'research-points'}))];
     const keys = new Set(now.map((r) => r.key));
     if (seenReady.current) {
       const fresh = now.filter((r) => !seenReady.current.has(r.key));
@@ -4933,7 +4933,7 @@ function App() {
             screen={page}
             onLongPress={{ friends: openSettings }}
             live={{ friends: battleInProgress }}
-            badges={{ home: readyGoals(p).length + readyLongTermGoals(p).length + readyOakRequests(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + [...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n,r) => n+r.count,0) }}
+            badges={{ home: readyGoals(p).length + readyLongTermGoals(p).length + readyResearchField(p).length + readyOakRequests(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + [...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n,r) => n+r.count,0) }}
             active={(() => {
               // Which tab a page belongs to. Settings pages keep the tab they were opened from.
               const tabOf = (pg) =>
