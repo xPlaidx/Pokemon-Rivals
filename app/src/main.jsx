@@ -21,6 +21,8 @@ import { syncSteps, stepsAsked, stepsAvailable } from "./steps";
 import CosmeticsShop from "./CosmeticsShop";
 import DoublesStage from "./DoublesStage";
 import DoublesControls from "./DoublesControls";
+import FfaStage from "./FfaStage";
+import FfaControls from "./FfaControls";
 import { CENTER_VOUCHER, centerPayment } from "../shared/condition.js";
 import { sharedCollectionActive, sharedCollectionFilter, sharedCollectionMatches, sharedCollectionOrder } from "./CollectionFilters";
 import FamilyCandy from "./FamilyCandy";
@@ -1850,7 +1852,8 @@ function App() {
     });
   }
   useEffect(() => {
-    if (!activeBattle?.ended) {
+    // A three-way battle shows its own placements in its panel, not the single-battle result cards.
+    if (!activeBattle?.ended || activeBattle.format === "ffa") {
       resultShown.current = false;
       if (!growth?.capture) setBattleResult(null);
       return;
@@ -2453,7 +2456,16 @@ function App() {
       await refreshFriends();
     });
   // One tap: opens a challenge only this friend can see. They accept from their Battles tab.
-  const challengeFriend = (name) => setSetup({ kind: "challenge", name, title: `Battle ${name}` });
+  const challengeFriend = (name) => setSetup({ kind: "challenge", name, title: `Battle ${name}`, friends: (friendsData?.friends || []).map((f) => f.name).filter((n) => n !== name) });
+  // A three-way battle (1v1v1): this friend, and a third trainer who is another friend or a trainer AI.
+  const challengeFfaWith = (name, { team, third }) =>
+    run(async () => {
+      const r = await api("ffa", { opponents: [name, third || "ai"], mode: "owned", team });
+      setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
+      setRoomId(r.id);
+      if (r.battle) enterRoom(r);
+      else notify(`Three-way battle request sent. It starts when ${[name, third].filter((n) => n && n !== "ai").join(" and ")} accept${third && third !== "ai" ? "" : "s"}.`);
+    });
   const challengeFriendWith = (name, { mode, team, style }) =>
     run(async () => {
       const r = await api("friends/challenge", { name, mode, team, style });
@@ -2477,7 +2489,8 @@ function App() {
   const confirmSetup = async (choice) => {
     const s = setup;
     setSetup(null);
-    if (s.kind === "challenge") await challengeFriendWith(s.name, choice);
+    if (s.kind === "challenge" && choice.style === "ffa") await challengeFfaWith(s.name, choice);
+    else if (s.kind === "challenge") await challengeFriendWith(s.name, choice);
     else if (s.kind === "create") await createRoomWith(choice);
     else if (s.kind === "accept") await acceptRoom(s.room, choice.team, choice.style);
   };
@@ -2497,7 +2510,8 @@ function App() {
   }
   const location = areaFor(p?.expeditionLocation);
   // Challenges this trainer is part of (a friend's invitation to them is shown separately).
-  const myRooms = rooms.filter((r) => !(r.invited === p?.name && r.host !== p?.name && r.guest !== p?.name));
+  const ffaInvite = (r) => !!r.ffa && !r.started && r.invites?.includes(p?.name) && !r.names?.includes(p?.name);
+  const myRooms = rooms.filter((r) => !(r.invited === p?.name && r.host !== p?.name && r.guest !== p?.name) && !ffaInvite(r));
   const pageBackRaw = {
     account: () => setPage(settingsBack),
     "battle-settings": () =>
@@ -2549,7 +2563,9 @@ function App() {
       if (growth?.capture) return;
       if (activeBattle && !activeBattle.ended)
         setConfirm(
-          friendBattle || battle?.kind === "simulated-friend"
+          activeBattle.format === "ffa"
+            ? "Forfeit this three-way battle? You are out and the other two trainers play on."
+            : friendBattle || battle?.kind === "simulated-friend"
             ? "Forfeit this battle? Your friend will win."
             : battle?.tower
               ? `Retire from the ${facilityName(battle)}? Your streak ends here; what you won so far still counts.`
@@ -3791,7 +3807,15 @@ function App() {
                     </section>
                   ) : (
                     <div className="battle-layout">
-                      {activeBattle.format === "doubles" ? (
+                      {activeBattle.format === "ffa" ? (
+                        <FfaStage
+                          key={`${currentRoom?.id || `ffa-${wildBattleSequence}`}:${battleSerial.current.serial}`}
+                          battle={activeBattle}
+                          playIntro={battleIntro}
+                          onIntroStarted={() => setBattleIntro(false)}
+                          onPresentationChange={setPresenting}
+                        />
+                      ) : activeBattle.format === "doubles" ? (
                         <DoublesStage
                           key={`${currentRoom?.id || `doubles-${wildBattleSequence}`}:${battleSerial.current.serial}`}
                           battle={activeBattle}
@@ -3817,7 +3841,18 @@ function App() {
                       />
                       )}
                       <section className="battle-controls panel">
-                        {battleResult ? (
+                        {activeBattle.format === "ffa" ? (
+                          <FfaControls
+                            battle={activeBattle}
+                            busy={busy}
+                            presenting={presenting}
+                            error={battleActionError}
+                            waitingFor={currentRoom ? currentRoom.names?.filter((n) => n !== p.name).join(" and ") : null}
+                            onChoose={move}
+                            onForfeit={() => setConfirm("Forfeit this three-way battle? You are out and the other two trainers play on.")}
+                            onDone={() => { setBattle(null); setRoomId(null); setPage("friends"); }}
+                          />
+                        ) : battleResult ? (
                           <section
                             className="battle-post-turn"
                             aria-label="Battle progression"
@@ -4289,7 +4324,7 @@ function App() {
                         setRoomId(null);
                         setBattleMenu("fight");
                         setPage("battle");
-                      }, api("simulated/friend", body));
+                      }, api(body?.style === "ffa" ? "simulated/ffa" : "simulated/friend", body));
                     })
                   }
                 />
@@ -4345,7 +4380,7 @@ function App() {
               {page === "friends" && !guest && (
                 <>
                   <IncomingChallenges
-                    rooms={rooms.filter((r) => r.invited === p.name && r.host !== p.name && r.guest !== p.name)}
+                    rooms={rooms.filter((r) => (r.invited === p.name && r.host !== p.name && r.guest !== p.name) || ffaInvite(r))}
                     busy={busy}
                     onAccept={acceptInvite}
                     onDecline={declineInvite}
@@ -4452,16 +4487,22 @@ function App() {
                                   : "AWAITING ACCEPTANCE"}
                             </span>
                             <h3>
-                              {r.host} <span>vs.</span>{" "}
-                              {r.guest || r.invited || "Waiting for a friend"}
+                              {r.ffa ? (
+                                [...r.names, ...(r.invites || []), ...(r.aiNames || [])].map((n, i) => <React.Fragment key={`${n}${i}`}>{i > 0 && <span> vs. </span>}{n}</React.Fragment>)
+                              ) : (
+                                <>
+                                  {r.host} <span>vs.</span>{" "}
+                                  {r.guest || r.invited || "Waiting for a friend"}
+                                </>
+                              )}
                             </h3>
                             {!r.invited && <code>{r.id}</code>}
                             <p className="small muted">
                               {r.battle?.ended
-                                ? `${r.battle.winner} won.`
+                                ? (r.battle.winner ? `${r.battle.winner} won.` : "The battle ended.")
                                 : r.started
                                   ? "Your battle is ready."
-                                  : `${r.consent.length}/2 trainers accepted${r.mode === "rental" ? " the rental rules" : ""}.`}
+                                  : `${r.consent.length}/${r.humans || 2} trainers accepted${r.mode === "rental" ? " the rental rules" : ""}.`}
                             </p>
                           </div>
                           <div className="room-actions">
@@ -5214,6 +5255,8 @@ function App() {
           title={setup.title}
           fixedMode={setup.fixedMode}
           initialStyle={setup.room?.style}
+          lockStyle={setup.kind === "accept" && setup.room?.style === "ffa"}
+          friends={setup.friends}
           team={p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean)}
           busy={busy}
           onConfirm={confirmSetup}

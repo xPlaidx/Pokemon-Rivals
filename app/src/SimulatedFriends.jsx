@@ -1,4 +1,4 @@
-import { FRIEND_BATTLE_LEVEL } from "../shared/friend-battle.js";
+import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE } from "../shared/friend-battle.js";
 import { TEST_TRAINER } from "../shared/friend-activity.js";
 import React, { useState } from "react";
 import { Sprite, Icon } from "./art";
@@ -11,6 +11,8 @@ export default function SimulatedFriends({
 }) {
   const [rival, setRival] = useState(null);
   const [style, setStyle] = useState("singles");
+  // Three-way battles: the two rivals who play against you (trainer AIs).
+  const [ffaRivals, setFfaRivals] = useState(["maya", "ethan"]);
   const friends = [
     {
       id: "test",
@@ -67,12 +69,32 @@ export default function SimulatedFriends({
         <section className="panel simulated-invite">
           <h2>Battle {rival.name}</h2>
           <div className="segmented battle-style" role="group" aria-label="Battle style">
-            {[["singles", "Singles"], ["doubles", "Doubles"]].map(([id, label]) => (
+            {[["singles", "Singles"], ["doubles", "Doubles"], ["ffa", "Three-way"]].map(([id, label]) => (
               <button key={id} type="button" className={style === id ? "active" : ""} aria-pressed={style === id} onClick={() => setStyle(id)}>{label}</button>
             ))}
           </div>
+          {style === "ffa" && (
+            <div className="ffa-opponents" role="group" aria-label="Opponents">
+              <p className="small muted">Pick the two rivals you battle. They are played by trainer AIs.</p>
+              <div className="segmented battle-style">
+                {friends.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={ffaRivals.includes(f.id) ? "active" : ""}
+                    aria-pressed={ffaRivals.includes(f.id)}
+                    onClick={() => setFfaRivals((cur) => (cur.includes(f.id) ? cur.filter((x) => x !== f.id) : [...cur, f.id].slice(-2)))}
+                  >
+                    {f.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <p className="small muted">
-            {style === "doubles"
+            {style === "ffa"
+              ? `Three trainers, ${FFA_TEAM_SIZE} Pokémon each, one on the field at a time, all at Lv. ${FRIEND_BATTLE_LEVEL}. Everyone picks in secret, then the turn plays out. Last trainer standing wins.`
+              : style === "doubles"
               ? `Your first four Pokémon face a rival team, two at a time on each side. Both teams battle at Lv. ${FRIEND_BATTLE_LEVEL}.`
               : `Your first three Pokémon face a rival team. Both teams battle at Lv. ${FRIEND_BATTLE_LEVEL}.`}
           </p>
@@ -82,14 +104,14 @@ export default function SimulatedFriends({
             </button>
             <button
               className="btn primary"
-              disabled={busy}
+              disabled={busy || (style === "ffa" && ffaRivals.length !== 2)}
               onClick={() =>
                 blocked
                   ? onBlocked?.()
-                  : onChallenge({ rival: rival.id, rental: false, style })
+                  : onChallenge({ rival: rival.id, rental: false, style, ...(style === "ffa" ? { rivals: ffaRivals } : {}) })
               }
             >
-              Start simulated battle
+              {style === "ffa" ? "Start three-way battle" : "Start simulated battle"}
             </button>
           </div>
         </section>

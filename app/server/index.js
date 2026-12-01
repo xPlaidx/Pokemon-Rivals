@@ -8,7 +8,8 @@ import compression from "compression";
 import { constants as zlibConstants } from "node:zlib";
 import { createGroupMessageStore } from "./group-messages.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
-import { friendBattleSet, FRIEND_TEAM_SIZE, FRIEND_STYLES } from "../shared/friend-battle.js";
+import { friendBattleSet, FRIEND_TEAM_SIZE, FRIEND_STYLES, FFA_TEAM_SIZE } from "../shared/friend-battle.js";
+import { createFfaBattle, ffaSnapshot, forfeitFfa, playFfaTurn, advanceFfaAI, placements as ffaPlacements, FFA_SEATS } from "../shared/ffa.js";
 import { validBattleChoice } from "../shared/battle-choice.js";
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
@@ -97,7 +98,7 @@ import { rollFossil, startFossilRevival, collectFossilEgg } from "../shared/foss
 import { openRegion } from "../shared/region-progress.js";
 import { setCurrentRegion } from "../shared/caught-region.js";
 import { regionOpen } from "../shared/region-content.js";
-import { trainerAiFlags, trainerItems } from "../shared/trainer-ai.js";
+import { trainerAiFlags, trainerItems, SIMULATED_FRIEND_AI } from "../shared/trainer-ai.js";
 import { timeOfDayFor } from "../shared/time-of-day.js";
 import {
   beginTrainerBattle,
@@ -726,7 +727,7 @@ app.get("/api/friends", (req, res) => {
 // Spectators must be mutual friends of both participants; never send either
 // player's private party, move requests, held items, or pending choices.
 function canSpectate(p, r) {
-  return !!r?.battle && r.names.length === 2 && !r.names.includes(p.name) &&
+  return !!r?.battle && !r.ffa && r.names.length === 2 && !r.names.includes(p.name) &&
     r.names.every((name) => p.friends?.includes(name) && load(name)?.friends?.includes(p.name));
 }
 app.get("/api/spectate/:id", (req, res) => {
@@ -1037,6 +1038,7 @@ app.post("/api/friends/challenge", (req, res) => {
 });
 app.post("/api/rooms/:id/decline", (req, res) => {
   const r = rooms.get(req.params.id);
+  if (r?.ffa && r.invites?.includes(req.p.name) && !r.names.includes(req.p.name)) return declineFfa(req, res, r);
   if (!r || r.invited !== req.p.name || r.names.includes(req.p.name))
     return fail(res, 404, "Battle not found.");
   delete r.invited;
@@ -1912,7 +1914,173 @@ app.post("/api/flee", (req, res) => {
   save(p);
   res.json(player(p));
 });
+// ---- Three-way battles (1v1v1) ---------------------------------------------------------------------------------------------------
+// A three-way room has one to three people and the rest of the three seats are trainer AIs ("AI-filled"): a room with no
+// friends in it starts at once. `names` are the people (the host first), `aiNames` the AI trainers, `invites` the friends who
+// were asked and have not joined, and `humans` how many people the battle waits for. Choices are hidden until everyone has
+// chosen; the engine and rules are in shared/ffa.js.
+const FFA_AI = [
+  { name: "Maya", species: ["Squirtle", "Pikachu", "Bulbasaur"] },
+  { name: "Ethan", species: ["Charmander", "Pidgey", "Rattata"] },
+  { name: "Rival Test", species: ["Abra", "Geodude", "Pikachu"] },
+];
+const ffaSide = (r, name) => FFA_SEATS[(r.seats || []).indexOf(name)];
+function ffaRoomData(r, name) {
+  const side = ffaSide(r, name);
+  return {
+    id: r.id,
+    mode: r.mode,
+    ffa: true,
+    host: r.names[0],
+    guest: null,
+    invited: null,
+    style: "ffa",
+    styles: r.styles || {},
+    names: r.names,
+    aiNames: r.aiNames,
+    invites: r.invites || [],
+    humans: r.humans,
+    consent: r.consents,
+    started: !!r.battle,
+    battle: r.battle && side ? ffaSnapshot(r.battle, side) : null,
+  };
+}
+function startFfa(r) {
+  if (r.names.some((n) => occupied(n) || load(n).encounter || load(n).gymRun?.active || (battles.get(n) && !battles.get(n).battle.ended)))
+    throw Error("A player is already battling. Finish that battle first.");
+  const teamOf = (n) => {
+    if (r.mode === "rental") return ["Bulbasaur", "Charmander", "Squirtle"].map((species) => set({ species, level: 50 }, true));
+    const q = load(n), team = ownTeam(q), chosen = (r.picks?.[n] || []).map((id) => team.find((c) => c.id === id)).filter(Boolean);
+    return (chosen.length ? chosen : team.slice(0, FFA_TEAM_SIZE)).map((c) => set(c));
+  };
+  const ai = FFA_AI.filter((a) => !r.names.includes(a.name)).slice(0, r.aiNames.length);
+  r.aiNames = ai.map((a) => a.name);
+  r.seats = [...r.names, ...r.aiNames];
+  r.battle = createFfaBattle([
+    ...r.names.map((n) => ({ name: n, team: teamOf(n).map(friendBattleSet) })),
+    ...ai.map((a) => ({ name: a.name, ai: SIMULATED_FRIEND_AI, team: a.species.map((species) => friendBattleSet(set({ species, level: 50 }, true))) })),
+  ]);
+  advanceFfaAI(r.battle);
+}
+const tryStartFfa = (r) => {
+  if (!r.battle && r.names.length === r.humans && r.names.every((n) => r.consents.includes(n))) startFfa(r);
+};
+// Opens a three-way room. opponents: two entries, each a friend's name or "ai".
+app.post("/api/ffa", (req, res) => {
+  const p = req.p;
+  const asked = Array.isArray(req.body?.opponents) ? req.body.opponents.map((x) => String(x)) : ["ai", "ai"];
+  if (asked.length !== 2) return fail(res, 400, "Choose two opponents: friends or trainer AIs.");
+  const friends = asked.filter((x) => x !== "ai");
+  if (new Set(friends).size !== friends.length || friends.includes(p.name)) return fail(res, 400, "Choose two different opponents.");
+  if (!friends.every((n) => p.friends.includes(n))) return fail(res, 403, "You can only battle your friends.");
+  if ((activeBattle(p.name) && !activeBattle(p.name).ended) || p.encounter) return fail(res, 409, "Finish your current battle first.");
+  if ([...rooms.values()].some((r) => r.names.includes(p.name) && !r.battle)) return fail(res, 409, "Use or close your existing battle first.");
+  const mode = req.body?.mode ?? "owned";
+  if (!["owned", "rental"].includes(mode)) return fail(res, 400, "Choose owned or rental mode.");
+  let picks = null;
+  try {
+    picks = mode === "owned" ? pickTeam(p, req.body?.team, "ffa") : null;
+  } catch (error) {
+    return fail(res, 400, error.message);
+  }
+  const id = randomBytes(4).toString("hex").toUpperCase();
+  const r = { id, ffa: true, mode, names: [p.name], aiNames: asked.filter((x) => x === "ai"), invites: friends, humans: 1 + friends.length, consents: [p.name], created: Date.now(), picks: picks ? { [p.name]: picks } : {}, styles: { [p.name]: "ffa" } };
+  r.aiNames = r.aiNames.map(() => "AI");
+  try {
+    tryStartFfa(r);
+  } catch (error) {
+    return fail(res, 409, error.message);
+  }
+  rooms.set(id, r);
+  for (const friend of friends)
+    push.notify(friend, { title: "Battle request", body: `${p.name} wants to battle you in a three-way ${mode === "rental" ? "rental" : "friendly"} battle!`, screen: "friends" });
+  res.json(roomData(r, p.name));
+});
+function joinFfa(req, res, r) {
+  const p = req.p;
+  if (!r.invites?.includes(p.name)) return fail(res, 403, "That battle is for someone else.");
+  if (r.names.length >= r.humans) return fail(res, 409, "That battle is full.");
+  if ([...rooms.values()].some((x) => x !== r && x.names.includes(p.name) && (!x.battle || !x.battle.ended)))
+    return fail(res, 409, "Close your other battle before joining this one.");
+  if ((activeBattle(p.name) && !activeBattle(p.name).ended) || p.encounter) return fail(res, 409, "Finish your current battle first.");
+  r.names.push(p.name);
+  r.invites = r.invites.filter((n) => n !== p.name);
+  res.json(roomData(r, p.name));
+}
+function acceptFfa(req, res, r) {
+  const name = req.p.name;
+  if (r.mode === "owned" && req.body?.team !== undefined) {
+    try {
+      (r.picks ??= {})[name] = pickTeam(req.p, req.body.team, "ffa");
+    } catch (error) {
+      return fail(res, 400, error.message);
+    }
+  }
+  if (!r.consents.includes(name)) r.consents.push(name);
+  try {
+    tryStartFfa(r);
+  } catch (error) {
+    r.consents = r.consents.filter((n) => n !== name);
+    return fail(res, 409, error.message);
+  }
+  res.json(roomData(r, name));
+}
+// An invited friend says no: their seat is played by a trainer AI instead, so the others are not left waiting.
+function declineFfa(req, res, r) {
+  r.invites = r.invites.filter((n) => n !== req.p.name);
+  r.humans--;
+  r.aiNames.push("AI");
+  try {
+    tryStartFfa(r);
+  } catch {
+    /* the host is busy: the room stays open until they finish */
+  }
+  res.sendStatus(204);
+}
+function moveFfa(req, res, r) {
+  const name = req.p.name, side = ffaSide(r, name), b = r.battle;
+  if (!side) return fail(res, 404, "Battle not found.");
+  if (b[side].pokemonLeft === 0) return fail(res, 409, "You are out of this battle.");
+  if (b[side].choice?.actions?.length) return fail(res, 409, "Your choice is locked. Waiting for the other trainers.");
+  if (!validBattleChoice(req.body.choice, false) || !b[side].choose(req.body.choice)) return fail(res, 400, battleChoiceError(b, side, req.body.choice));
+  playFfaTurn(b);
+  settle(r);
+  res.json(roomData(r, name));
+}
+// Leaving ends that trainer's part in a battle (the others play on; AIs finish it if no person is left).
+function leaveFfa(r, name) {
+  if (!r.battle || r.battle.ended) return;
+  const side = ffaSide(r, name);
+  if (!side) return;
+  (r.left ??= []).push(name);
+  forfeitFfa(r.battle, side);
+  playFfaTurn(r.battle);
+  settle(r);
+}
+function settleFfa(r) {
+  const rank = ffaPlacements(r.battle);
+  const place = Object.fromEntries(rank.map((x) => [x.name, x.place]));
+  for (const name of r.names) {
+    const p = load(name);
+    if (p.rewards.includes(r.id)) continue;
+    // A friend record against every other person in the battle: ahead of them is a win, behind them a loss.
+    for (const other of r.names.filter((n) => n !== name)) {
+      p.friendRecords ??= {};
+      const rec = (p.friendRecords[other] ??= { wins: 0, losses: 0 });
+      const won = place[name] < place[other];
+      if (won) rec.wins++;
+      else rec.losses++;
+      rec.last = Date.now();
+      recordFriendActivity(p, { kind: "battle", friend: other, won });
+    }
+    bumpResearch(p, "friendBattles");
+    // Friend battles are just for fun: no tickets, EXP or items.
+    p.rewards = [...p.rewards, r.id].slice(-100);
+    save(p);
+  }
+}
 function roomData(r, name) {
+  if (r.ffa) return ffaRoomData(r, name);
   const side = r.names[0] === name ? "p1" : "p2";
   return {
     id: r.id,
@@ -1930,6 +2098,7 @@ function roomData(r, name) {
 function settle(r) {
   if (!r.battle?.ended || r.settled) return;
   r.settled = true;
+  if (r.ffa) return settleFfa(r);
   for (const name of r.names) {
     const p = load(name);
     if (p.rewards.includes(r.id)) continue;
@@ -1961,7 +2130,8 @@ app.get("/api/rooms", (req, res) =>
         (r) =>
           r.names.includes(req.p.name) ||
           // a friend's challenge that is waiting for this trainer
-          (r.invited === req.p.name && r.names.length === 1 && !r.battle),
+          (r.invited === req.p.name && r.names.length === 1 && !r.battle) ||
+          (r.ffa && !r.battle && r.invites?.includes(req.p.name)),
       )
       .map((r) => roomData(r, req.p.name)),
   ),
@@ -1994,6 +2164,7 @@ app.post("/api/rooms/join", (req, res) => {
   if (!r || Date.now() - r.created > 86400000)
     return fail(res, 404, "Battle not found or expired.");
   if (r.names.includes(p.name)) return res.json(roomData(r, p.name));
+  if (r.ffa) return joinFfa(req, res, r);
   if (r.invited && r.invited !== p.name)
     return fail(res, 403, "That battle is for someone else.");
   if (r.names.length === 2)
@@ -2027,6 +2198,7 @@ app.post("/api/rooms/:id/accept", (req, res) => {
   if (!r || !r.names.includes(name))
     return fail(res, 404, "Battle not found.");
   if (r.battle) return res.json(roomData(r, name));
+  if (r.ffa) return acceptFfa(req, res, r);
   if (req.body?.style !== undefined) {
     if (!FRIEND_STYLES.includes(req.body.style)) return fail(res, 400, "Choose Singles or Doubles.");
     (r.styles ??= {})[name] = req.body.style;
@@ -2108,6 +2280,7 @@ app.post("/api/rooms/:id/item", (req, res) => {
     p = req.p;
   if (!r || !r.names.includes(p.name) || !r.battle || r.battle.ended)
     return fail(res, 400, "No active friend battle.");
+  if (r.ffa) return fail(res, 400, "Bag items are not used in three-way battles.");
   const side = r.names[0] === p.name ? "p1" : "p2";
   try {
     const apply = prepareBattleItem(p, r.battle, side, req.body);
@@ -2125,6 +2298,7 @@ app.post("/api/rooms/:id/move", (req, res) => {
     name = req.p.name;
   if (!r || !r.names.includes(name) || !r.battle || r.battle.ended)
     return fail(res, 400, "No active friend battle.");
+  if (r.ffa) return moveFfa(req, res, r);
   const side = r.names[0] === name ? "p1" : "p2";
   if (choiceLocked(r.battle, side))
     return fail(res, 409, "Your choice is locked. Waiting for your friend.");
@@ -2151,7 +2325,9 @@ app.post("/api/rooms/:id/leave", (req, res) => {
     name = req.p.name;
   if (!r || !r.names.includes(name))
     return fail(res, 404, "Battle not found.");
-  if (r.battle && !r.battle.ended) {
+  if (r.ffa) {
+    leaveFfa(r, name);
+  } else if (r.battle && !r.battle.ended) {
     r.pendingItems = {};
     r.forfeited = name;
     r.battle.win(r.names[0] === name ? "p2" : "p1");
