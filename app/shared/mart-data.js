@@ -376,7 +376,7 @@ export const MART = {
   // Oak's three later projects: berries, revival supplies and the Destiny Knot. Rare Candy stays a reward only.
   oranberry: { section: "held", price: 100, project: "orchard" },
   ...Object.fromEntries(["chestoberry", "pechaberry", "rawstberry", "aspearberry", "persimberry"].map((id) => [id, { section: "held", price: 250, project: "orchard" }])),
-  ...Object.fromEntries(["sitrusberry", "lumberry", "leppaberry"].map((id) => [id, { section: "held", price: 1000, project: "orchard" }])),
+  ...Object.fromEntries(["sitrusberry", "lumberry", "leppaberry", "fiwapaberry"].map((id) => [id, { section: "held", price: 1000, project: "orchard" }])),
   maxrevive: { section: "medicine", price: 8000, project: "revival" },
   revivalherb: { section: "medicine", price: 5600, project: "revival" },
   maxelixir: { section: "medicine", price: 9000, project: "revival", limit: 3, period: "week" },
@@ -422,6 +422,7 @@ export const UNSOLD_PRICES = {
   oranberry: 40,
   sitrusberry: 400,
   lumberry: 400,
+  fiwapaberry: 400,
   master: 0,
   shinycharm: 0,
   premierball: 200,

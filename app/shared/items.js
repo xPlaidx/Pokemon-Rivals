@@ -215,6 +215,13 @@ export const ITEMS = {
     weight: 5,
     text: "Automatically cures status once.",
   },
+  fiwapaberry: {
+    name: "Fiwapa Berry",
+    kind: "held",
+    consumable: true,
+    weight: 0,
+    text: "At turn end, restores a quarter of max HP at half HP or less. Never confuses. Replaces the Figy, Wiki, Mago, Aguav and Iapapa Berries.",
+  },
   charcoal: {
     name: "Charcoal",
     kind: "held",
@@ -832,6 +839,17 @@ export const PROJECTS = [
     text: "Pokémon Center Vouchers in the Poké Mart: a Center visit without spending a ticket. Up to 1 a day.",
   },
   {
+    id: "vsseeker",
+    name: "VS Seeker research",
+    cost: 3600,
+    level: 30,
+    dex: 60,
+    badges: 4,
+    requires: "center",
+    icon: "vsseeker",
+    text: "Oak builds you a VS Seeker: your first trainer rematch each day, Gym runs included, needs no ticket.",
+  },
+  {
     id: "daycare",
     name: "Day Care",
     cost: 1200,
@@ -1124,7 +1142,7 @@ export const PROJECTS = [
     text: "Fluffier pillows and softer blankets for the third Day Care pair. They get cozy faster: eggs are 50% likelier each hour (12.5% becomes 18.75%).",
   },
   // Three more Oak projects (Dec 2026): places to put research points once the earlier ones are done.
-  { id: "orchard", name: "Oak's orchard", cost: 1500, level: 20, dex: 30, requires: "supplies", icon: "sitrusberry", text: "Oran, Sitrus, Lum, Leppa and the status-curing berries in the Poké Mart." },
+  { id: "orchard", name: "Oak's orchard", cost: 1500, level: 20, dex: 30, requires: "supplies", icon: "sitrusberry", text: "Oran, Sitrus, Lum, Leppa, the status-curing berries and Oak's own Fiwapa Berry in the Poké Mart." },
   { id: "revival", name: "Revival ward", cost: 4000, level: 40, dex: 100, badges: 6, requires: "fieldkit", icon: "maxrevive", text: "Max Revives, Revival Herbs, Max Elixirs and Sacred Ash in the Poké Mart. Max Elixirs and Sacred Ash have weekly limits." },
   { id: "knot", name: "Red string research", cost: 6000, level: 40, dex: 120, requires: "daycare2", art: "daycare", icon: "destinyknot", text: "A Destiny Knot in the Poké Mart each week: a Day Care parent holding it passes on more of its IVs." },
   ...HOENN_PROJECTS,
@@ -1143,7 +1161,7 @@ export const PROJECT_TRACKS = [
   {
     id: "supplies",
     name: "Supplies and balls",
-    ids: ["supplies", "ultra", "fieldkit", "center", "logistics", "orchard", "revival"],
+    ids: ["supplies", "ultra", "fieldkit", "center", "vsseeker", "logistics", "orchard", "revival"],
   },
   {
     id: "eggs",
@@ -1272,6 +1290,7 @@ export const PROJECT_BONUS = {
   curios: { items: { rarecandy: 3 } },
   fieldkit: { ultra: 5, tickets: 1 },
   center: { tickets: 2, items: { maxrevive: 1, revive: 2 } },
+  vsseeker: { tickets: 1 },
   elemental: { ultra: 5, items: { rarecandy: 3 } },
   logistics: { ultra: 8, tickets: 2 },
   gear: { ultra: 8, items: { rarecandy: 5 } },
@@ -1613,6 +1632,8 @@ export function useVitamin(c, item) {
 const berryActions = {
   oranberry: { heal: 10 },
   sitrusberry: { heal: 30 },
+  // Fiwapa Berry: a quarter of max HP (the one berry that stands in for Figy, Wiki, Mago, Aguav and Iapapa).
+  fiwapaberry: { healFraction: 4 },
   lumberry: { cure: true },
 };
 // Revives and PP restorers work in battle too, with the same effects as from the Bag outside it. `one`: the player picks
@@ -1683,7 +1704,8 @@ export function prepareBattleItem(p, b, sideId, body) {
     useBasePP(b);
     return prepareRestore(p, b, side, item, rule, mon, body);
   }
-  const { heal, cure, boost, crit, mist } = berryActions[body.item] || item;
+  const { heal: flatHeal, healFraction, cure, boost, crit, mist } = berryActions[body.item] || item;
+  const heal = healFraction ? Math.max(1, Math.floor(mon.maxhp / healFraction)) : flatHeal;
   const cures =
     cure === true
       ? !!mon.status

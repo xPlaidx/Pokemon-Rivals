@@ -146,7 +146,7 @@ Tickets are for the things that need real planning:
 
 ## Trainers, Gyms and your rival
 
-- **Route trainers.** 73 trainers from the FireRed and LeafGreen games are spread across 25 Kanto locations. The first battle with each is free. A **rematch** costs 1 ticket, has a cooldown of about 20 hours that starts when you win (losing starts nothing), and uses stronger parties that scale with your Trainer level.
+- **Route trainers.** 73 trainers from the FireRed and LeafGreen games are spread across 25 Kanto locations. The first battle with each is free. A **rematch** costs 1 ticket (the first each day is free once you finish the VS Seeker research), has a cooldown of about 20 hours that starts when you win (losing starts nothing), and uses stronger parties that scale with your Trainer level.
 - **Gym trainers.** Each Gym has trainers you must beat before its leader (Pewter 1, Cerulean 2, Vermilion 3, Celadon 4, Fuchsia 5, Saffron 5, Cinnabar 6, Viridian 6). Beat them in order, once; your Pokémon keep the HP and PP each fight leaves them. Once you hold a Gym's badge you never need them again.
 - **Gym leaders.** Brock, Misty, Lt. Surge, Erika, Koga, Sabrina, Blaine and Giovanni. Each needs a minimum Trainer level, a number of Pokédex catches and a team of three Pokémon. Winning gives a **badge**, EXP, balls and items, and unlocks new locations. With all 8 badges, leaders can be rematched with stronger teams.
 - **The Elite Four and the Champion** are a **League run**: with all 8 badges, Trainer Lv. 36 and your rival fights done, start a run at the Pokémon League. It costs **1 ticket every attempt**, gives one full heal, then you fight Lorelei, Bruno, Agatha, Lance and the Champion back to back. Your HP, PP and status carry from fight to fight and nothing recovers until the run ends; items work between fights. Losing or leaving a battle (or ending the run) ends it, and a new attempt costs another ticket.
@@ -231,6 +231,8 @@ Poké Balls are the real limit on catching:
   | Held item studies | Charcoal, Mystic Water, Miracle Seed and Leftovers |
   | Advanced field supplies | Hyper Potion, Elixir, Revive, X Defend, X Speed |
   | Pokémon Center partnership | Pokémon Center Vouchers (heal the whole party) |
+  | VS Seeker research | Your first trainer or Gym rematch each day needs no ticket |
+  | Oak's orchard | Oran, Sitrus, Lum, Leppa, the status berries and the Fiwapa Berry (restores a quarter of max HP at half HP or less) |
   | Elemental charms | Electric, Ice, Rock, Ground, Flying and Bug boosters |
   | Expedition logistics | Higher daily ticket, Poké Ball and Great Ball limits |
   | Battle gear studies | Shell Bell, Scope Lens, Quick Claw, Focus Band |

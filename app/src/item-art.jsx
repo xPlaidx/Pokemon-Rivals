@@ -39,6 +39,8 @@ export const itemFiles = {
   oranberry: "oran_berry",
   sitrusberry: "sitrus_berry",
   lumberry: "lum_berry",
+  fiwapaberry: "fiwapa_berry", // drawn for Rivals in the Emerald berry style (a recolour of Oran with Sitrus's leaf)
+  vsseeker: "vs_seeker", // Platinum art; the Emerald-style copy is a 24px scale-down
   charcoal: "charcoal",
   mysticwater: "mystic_water",
   miracleseed: "miracle_seed",

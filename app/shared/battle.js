@@ -1,6 +1,7 @@
 // Shared battle rules and presentation; online authority remains on the server.
 import { speciesData } from "./game-data.js";
 import "./move-split.js";
+import "./custom-sim-items.js";
 import { chooseWithItems } from "./doubles-items.js";
 import {
   planDoublesTurn,

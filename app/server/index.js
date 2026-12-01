@@ -1,6 +1,7 @@
 import { bump as bumpResearch } from "../shared/research-extra.js";
 import { scaleSet } from "../shared/level-scale.js";
 import { applyMoveSplitTo } from "../shared/move-split.js";
+import { applyCustomSimItemsTo } from "../shared/custom-sim-items.js";
 import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, leaveTower, buyTowerItem, TOWER_ENVIRONMENT } from "../shared/battle-tower.js";
 import { startFactoryRun, pickFactoryTeam, startHallRun, openFrontierBattle, settleFrontierResult, leaveFrontier, frontierBattleView, factoryOf, hallOf } from "../shared/frontier-facilities.js";
 import { battleChoiceError } from "../shared/battle-choice.js";
@@ -174,6 +175,7 @@ import { changeForm, settleForms } from "../shared/form-change.js";
 
 const { Battle, Dex } = createRequire(import.meta.url)("pokemon-showdown");
 applyMoveSplitTo(Dex);
+applyCustomSimItemsTo(Dex);
 const dex = Dex.mod("gen4");
 const dataDir =
   process.env.RIVALS_DATA_DIR ||

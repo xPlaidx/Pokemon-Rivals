@@ -258,7 +258,7 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, o
         title="Trainer battles"
         points={[
           "Win for party EXP, Trainer EXP and items.",
-          "Rematches cost 1 ticket and need time to recover.",
+          "Rematches cost 1 ticket and need time to recover. Oak's VS Seeker research makes the first one each day free.",
           `Gym leaders award a badge that opens more of ${regionTitle}.`,
         ]}
       />
@@ -306,6 +306,8 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, o
                     ? "Badge earned"
                     : player.gymRun?.active && ["gymtrainer", "gym"].includes(t.kind) && t.state === "ready"
                       ? "Continue"
+                    : t.seeker
+                      ? t.kind === "gymtrainer" ? "Begin run · VS Seeker" : "Rematch · VS Seeker"
                     : t.ticket && t.kind === "gymtrainer"
                       ? "Begin run · 1 ticket"
                     : t.rematch
