@@ -660,12 +660,22 @@ function App() {
     setMoveLearned(battleLearnedQueue[0]);
     setBattleLearnedQueue((q) => q.slice(1));
   }, [busy, presenting, moveLearned, battleLearnedQueue]);
+  // An egg that hatches during a Hunt pauses it: the hatch popup shows first, then the hunt picks up where it left off.
+  const eggHatching = !!p?.eggs?.hatched?.length;
+  const eggHatchingRef = useRef(false);
+  eggHatchingRef.current = eggHatching;
+  const huntHatchHold = useRef(false);
+  useEffect(() => {
+    if (eggHatching || !huntHatchHold.current) return;
+    huntHatchHold.current = false;
+    if (huntMode && huntSession.current && !huntSession.current.finished && !huntSession.current.stopping) huntNext();
+  }, [eggHatching]);
   const pendingBattleMoves = !!p?.party.some((mon) => mon.pendingMoves?.length);
   useEffect(() => {
-    if (!growth?.hunt || busy || presenting || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || huntSummary || huntRetry) return;
+    if (!growth?.hunt || busy || presenting || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || eggHatching || huntSummary || huntRetry) return;
     if (huntMode && !huntSession.current?.stopping) huntAdvanceCatch();
     else endHuntSession();
-  }, [growth, busy, presenting, pendingBattleMoves, moveLearned, battleLearnedQueue.length, huntMode, huntSummary, huntRetry, p?.evolutionEvents?.length]);
+  }, [growth, busy, presenting, pendingBattleMoves, moveLearned, battleLearnedQueue.length, huntMode, huntSummary, huntRetry, p?.evolutionEvents?.length, eggHatching]);
 
   function claimReadyQuests() {
     return run(async () => {
@@ -1884,7 +1894,7 @@ function App() {
       if (!growth?.capture) setBattleResult(null);
       return;
     }
-    if (page !== "battle" || busy || presenting || resultShown.current || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || huntSummary || huntRetry) return;
+    if (page !== "battle" || busy || presenting || resultShown.current || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || eggHatching || huntSummary || huntRetry) return;
     const timer = setTimeout(
       () => {
         if (huntSession.current && !huntSession.current.finished && battle?.kind === "wild" && !friendBattle && !growth?.capture) {
@@ -1947,6 +1957,7 @@ function App() {
     moveLearned,
     battleLearnedQueue.length,
     p?.evolutionEvents?.length,
+    eggHatching,
     huntSummary,
     huntRetry,
   ]);
@@ -2054,6 +2065,11 @@ function App() {
   async function huntNext() {
     // Multiple presentation/receipt updates must never start overlapping encounters.
     if (huntNextPending.current) return;
+    if (eggHatchingRef.current && huntMode && !huntSession.current?.stopping && !huntSession.current?.finished) {
+      huntHatchHold.current = true;
+      delete document.documentElement.dataset.huntSwitch;
+      return;
+    }
     if (huntSession.current?.stopping || huntSession.current?.finished) { endHuntSession(); return; }
     const l = lastExplore.current;
     if (!l) { setHuntRetry("Choose a location before continuing your Hunt."); return; }
