@@ -12,9 +12,16 @@ scripts/release-to-edith.sh --release 0.1.11 --resume DIR   # finish a stopped r
 A real release needs `--release <version>`, and that version must equal `MARKETING_VERSION`. With neither `--dry-run` nor
 `--release` the script refuses to run.
 
-## Version numbering (November 21, 2026)
+## Version numbering (December 1, 2026)
 
-Beta releases increment the patch component: `x.x.XX`. Main releases increment the minor component: `x.X.xx`, resetting the patch to zero. After Main 1.1.0, the next Betas are 1.1.1 and 1.1.2; the next Main promotion is 1.2.0. Native build numbers increase across both channels. Changing the marketing version requires signing a new IPA, even when promoting unchanged gameplay code. Publish the same resulting IPA to that channel’s GitHub and OTA destinations. Keep backend deployment manual.
+Main and Beta moved to **2.0.0** (build 322). This replaces the November 21, 2026 rule.
+
+- Beta releases continue on the 2.0.x line, incrementing the patch component: 2.0.1, 2.0.2, and so on.
+- A Main promotion publishes the existing, verified Beta IPA unchanged, so Main takes that Beta's version and build
+  number. Nothing is rebuilt or renumbered, and the minor component does not advance on promotion.
+- A change to the minor or major component happens only when Jared asks for it.
+- Native build numbers increase across both channels. Changing the marketing version requires signing a new IPA.
+- Backend deployment stays manual.
 
 ## Release-note baseline
 
@@ -111,7 +118,7 @@ Use a local release checkout on the `beta` Git branch. If it does not exist yet,
 When explicitly authorized to build/publish:
 
 ```sh
-scripts/release-to-edith.sh --release 1.0.17 --channel beta
+scripts/release-to-edith.sh --release 2.0.1 --channel beta
 ```
 
 Use the intended version, not necessarily the example above. This command pushes only `beta`, creates a GitHub prerelease tagged `v<version>-beta.<build>`, leaves GitHub Latest alone, and publishes the same signed IPA only to Beta's protected OTA feed. The local clone must already be on `beta`; the script does not switch branches or merge work. To resume, include the same `--channel beta` and `--resume <release-folder>`. A Main resume cannot use a Beta release record. Omitting `--channel` keeps all existing Main behavior.
