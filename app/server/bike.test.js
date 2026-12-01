@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Battle, Dex } from "@pkmn/sim";
 import { startIdle, settleIdle, idleView, IDLE_DURATION, IDLE_ENCOUNTERS } from "../shared/idle.js";
-import { discoverItem, projectReady, PROJECTS } from "../shared/items.js";
-import { ACRO_RIDES, currentBike, FUEL } from "../shared/bike.js";
+import { discoverItem, projectReady, projectLock, PROJECTS } from "../shared/items.js";
+import { ACRO_RIDES, ACRO_PROJECT, currentBike, FUEL } from "../shared/bike.js";
 
 const engine = { Battle, dex: Dex.mod("gen4") };
 const HOUR = 3600000;
@@ -12,7 +12,7 @@ const player = (extra = {}) => ({
   party: [{ id: "a", species: "Bulbasaur", level: 10, xp: 0, moveIds: ["tackle"] }, { id: "b", species: "Pikachu", level: 10, xp: 0, moveIds: ["thundershock"] }],
   teamIds: ["a", "b"], items: {}, badges: [], pokedex: { caught: [], seen: [] }, ...extra,
 });
-const withBike = (extra = {}) => player({ simulated: true, oak: { projects: { cycleworks: 2400 }, trades: {} }, items: { [FUEL]: 3 }, ...extra });
+const withBike = (extra = {}) => player({ simulated: true, oak: { projects: { cycleworks: 2400, acrotuning: 3600 }, trades: {} }, items: { [FUEL]: 3 }, ...extra });
 const go = (p, body = {}, at = 1000) => startIdle(p, { region: "forest", team: ["a"], balls: 0, ...body }, at, "bike", 1234, engine.dex);
 
 test("Rydell's Cycle Works is an Oak project", () => {
@@ -55,7 +55,7 @@ test("riding needs a bike and fuel, and a refusal spends nothing", () => {
   assert.equal(dry.idleExpedition, undefined);
 });
 
-test("Acro Bike unlocks after 15 Mach rides and takes 2 hours", () => {
+test("Acro Bike needs 15 rides and the Acro Tuning project, then takes 2 hours", () => {
   const p = withBike({ items: { [FUEL]: 30 } });
   for (let i = 0; i < ACRO_RIDES; i++) {
     const s = go(p, { bike: true }, 1000 + i);
@@ -80,4 +80,12 @@ test("Torkoal Coal is only found once you own a bike", () => {
   assert.equal(discoverItem(owner, roll(9), true), FUEL);
   assert.equal(discoverItem(owner, roll(10), true), FUEL);
   assert.equal(owner.items[FUEL], 2);
+});
+
+test("Acro Tuning is a separate Oak project that opens after 15 rides", () => {
+  const g = PROJECTS.find((x) => x.id === ACRO_PROJECT);
+  assert.equal(g.requires, "cycleworks");
+  assert.equal(projectLock(player({ bike: { rides: 14 } }), g)?.includes("bike rides") || projectLock(player({ bike: { rides: 14 } }), g) !== null, true);
+  assert.equal(projectLock(player({ simulated: true }), g), null);
+  assert.equal(currentBike(withBike({ bike: { rides: 14 } })).id, "mach");
 });

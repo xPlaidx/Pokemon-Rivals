@@ -285,7 +285,7 @@ function IdleScene({ team, bind }) {
       </div>
       <p className="welcome-idle-count" role="status">
         {state === "idle"
-          ? "4 hours · 24 encounters · 1 ticket"
+          ? "4 hours (less on a bike) · 1 ticket"
           : state === "running"
             ? `Exploring… ${n} / 24`
             : "Expedition complete! Here's what your team found."}
@@ -601,7 +601,7 @@ export default function Welcome({
     hello: [["ball", "Catch and train Pokémon"], ["battle", "Beat Gym leaders"], ["explore", "Explore all of Kanto"]],
     explore: [["ball", "10 free Poké Balls every day"], ["gift", "More from trainer wins"], ["research", "Buy more with research points"]],
     badges: [["shield", "Each badge opens new places"], ["battle", "Caps rise with every leader"], ["spark", "8 badges, then the Elite Four"]],
-    idle: [["ticket", "2 to 5 tickets a day, storage from 10 to 25 with Oak's help"], ["explore", "4 hours, 24 encounters"], ["bag", "Buy tickets in the Pokémart"]],
+    idle: [["ticket", "2 to 5 tickets a day, storage from 10 to 25 with Oak's help"], ["explore", "4 hours, less on a bike"], ["bag", "Buy tickets in the Pokémart"]],
     research: [["journal", "Daily and weekly goals"], ["gift", "Rewards are never limited"], ["research", "Spend points at Oak's Lab"]],
   }[id];
   return (

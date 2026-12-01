@@ -406,9 +406,9 @@ export default function IdleExpeditions({
                       tip={idleTip}
                       title="Idle expeditions"
                       points={[
-                        "Your Expedition Party explores on its own for 4 hours (3 or 2 with Rydell’s bikes), battling wild Pokémon and catching some with the balls you bring.",
+                        `Your Expedition Party explores on its own for 4 hours${bike ? ` (${bike.hours} on your ${bike.name})` : ""}, battling wild Pokémon and catching some with the balls you bring.`,
                         "It earns triple battle EXP, double Pokédollars from battles, pay for every encounter (more with more badges), extra item finds and a Rare Candy for every 8 encounters.",
-                        "They stay away for four hours, even if they faint. Use an Escape Rope to bring them home early.",
+                        `They stay away for ${bike ? `${bike.hours}–4` : "four"} hours, even if they faint. Use an Escape Rope to bring them home early.`,
                         "Types that suit the place earn bonus EXP and other perks.",
                         "Come back to see what they found.",
                       ]}
@@ -513,9 +513,9 @@ export default function IdleExpeditions({
                         <span>
                           <strong>{bike.name}</strong>
                           <small className="ix-left" data-low={coal < 1}>
-                            {ride ? `Home in ${bike.hours} hours, same finds.` : `Uses 1 Torkoal Coal · ${coal} in bag`}
+                            {ride ? `Home in ${bike.hours} hours, same finds.` : `Home in ${bike.hours} hours instead of 4 · uses 1 Torkoal Coal (${coal} in bag)`}
                           </small>
-                          {bike.id === "mach" && <small className="fine-print">Ride {Math.max(0, ACRO_RIDES - bikeRides(p))} more times for the Acro Bike (2 hours).</small>}
+                          {bike.id === "mach" && <small className="fine-print">{bikeRides(p) < ACRO_RIDES ? `${ACRO_RIDES - bikeRides(p)} more rides until Rydell can tune an Acro Bike (2 hours).` : "Fund Rydell’s Acro Tuning at Oak’s lab for the Acro Bike (2 hours)."}</small>}
                         </span>
                         <button type="button" className={`btn ${ride ? "primary" : "secondary"}`} aria-pressed={ride} disabled={coal < 1 && !ride} onClick={() => setRide(!ride)}>
                           {ride ? "Riding" : "Ride"}

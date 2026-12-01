@@ -846,7 +846,19 @@ export const PROJECTS = [
     badges: 2,
     requires: "supplies",
     icon: "machbike",
-    text: "Rydell fits you with a Mach Bike. Burn a Torkoal Coal (found on expeditions) at the start of an expedition to get home in 3 hours instead of 4, with the same finds. After 15 rides he upgrades it to an Acro Bike: 2 hours.",
+    text: "Rydell fits you with a Mach Bike. Burn a Torkoal Coal (found on expeditions) at the start of an expedition to get home in 3 hours instead of 4, with the same finds. Ride 15 times and his Acro Tuning project opens: an Acro Bike, 2 hours.",
+  },
+  {
+    id: "acrotuning",
+    name: "Rydell’s Acro Tuning",
+    cost: 3600,
+    level: 30,
+    dex: 60,
+    badges: 4,
+    requires: "cycleworks",
+    bikeRides: 15,
+    icon: "machbike",
+    text: "Rydell reworks your Mach Bike into an Acro Bike: expeditions on a Torkoal Coal take 2 hours instead of 3, with the same finds. Opens after 15 bike rides.",
   },
   {
     id: "daycare",
@@ -1162,7 +1174,7 @@ export const PROJECT_TRACKS = [
     name: "Supplies and balls",
     ids: ["supplies", "ultra", "fieldkit", "center", "logistics", "orchard", "revival"],
   },
-  { id: "bikes", name: "Rydell’s bikes", ids: ["cycleworks"] },
+  { id: "bikes", name: "Rydell’s bikes", ids: ["cycleworks", "acrotuning"] },
   {
     id: "eggs",
     name: "Eggs and Day Care",
@@ -1197,6 +1209,7 @@ export function projectLock(p, g) {
     (g.region ? badgeCountIn(p, g.region) : badgeCount(p)) < g.badges
   )
     return `${g.badges} ${g.region ? `${g.region[0].toUpperCase()+g.region.slice(1)} ` : "Gym "}badge${g.badges > 1 ? "s" : ""}`;
+  if (g.bikeRides && (p.bike?.rides || 0) < g.bikeRides) return `${g.bikeRides} bike rides`;
   if (g.milestone && !milestoneReached(p, g.milestone))
     return MILESTONES.find((m) => m.id === g.milestone)?.title;
   if (g.shinyDex && new Set(p.pokedex?.shiny || []).size < g.shinyDex)
@@ -1279,6 +1292,7 @@ export function ensureItems(p) {
 // What finishing each Oak project pays, once. Ultra Balls arrive as Great Balls
 // until the Ultra Ball research is done.
 export const PROJECT_BONUS = {
+  acrotuning: { tickets: 2, items: { torkoalcoal: 3 } },
   cycleworks: { tickets: 1, items: { torkoalcoal: 2 } },
   shinyresearch: { great: 10, tickets: 2 },
   orchard: { items: { sitrusberry: 3, lumberry: 3 } },

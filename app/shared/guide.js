@@ -45,7 +45,7 @@ export function firstSteps(p) {
       id: "idle",
       label: "Idle expedition",
       title: "Try an idle expedition",
-      hint: "Send the team out for 4 hours.",
+      hint: "Send the team out for 4 hours (less on a bike).",
       done: !!(p.idleExpedition || p.idleSummary),
       go: { page: "explore" },
     },
