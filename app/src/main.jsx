@@ -3605,6 +3605,7 @@ function App() {
                   <PokemonValues
                     pokemon={chosen}
                     candyCount={candyCount(p, chosen.species)}
+                    caughtSpecies={p.pokedex?.caught || []}
                     onCandies={() => setDetailPanel("candies")}
                     owner={p.name}
                     busy={busy}
@@ -5585,7 +5586,7 @@ function App() {
                     <Icon name="close" />
                   </button>
                 </div>
-                <PokemonValues pokemon={chosen} owner={p.name} />
+                <PokemonValues pokemon={chosen} owner={p.name} caughtSpecies={p.pokedex?.caught || []} />
               </>
             ) : (
               <MovesPanel
