@@ -6,7 +6,7 @@ import CollectionFilters, {
   isListSort,
 } from "./CollectionFilters";
 import React, { useState } from "react";
-import { Sprite, Icon, ShinyMark } from "./art";
+import { Sprite, FitSprite, Icon, ShinyMark } from "./art";
 import FavoriteMark from "./FavoriteMark";
 import { AppSelect } from "./ui";
 import { storageSlots, BOX_SIZE } from "../shared/storage.js";
@@ -25,6 +25,7 @@ export default function IdlePokemonPicker({
   max = IDLE_PARTY_MAX,
   canPick = () => true,
   note,
+  fitArt = false, // centre each Pokémon's visible art in its box tile
 }) {
   const [box, setBox] = useCollectionBox(p);
   const filters = useCollectionFilters(false, favored);
@@ -198,7 +199,9 @@ export default function IdlePokemonPicker({
                 disabled={disabled(c)}
                 onClick={() => onToggle(c.id)}
               >
-                <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={52} />
+                {fitArt
+                  ? <FitSprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} pad={3} />
+                  : <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={52} />}
                 <small>
                   Lv. {c.level}
                   {c.shiny && <ShinyMark />}
