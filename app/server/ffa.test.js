@@ -310,3 +310,18 @@ test("a move aimed at a Pokémon that already fainted this turn retargets to the
     assert.ok(!bobs.includes("[notarget]"), "and it does not fail");
   }
 });
+
+test("move events say what the move is aimed at and who it went to, so the screen can say who is attacking whom", () => {
+  const b = three([mon("Pikachu", ["quickattack", "splash"], 50, { name: "Sparky" })], [mon("Geodude", ["earthquake"], 50)], [mon("Machop", ["splash"], 50, { name: "Biff" })]);
+  choose(b, "p1", `move 1 ${locFor(b, "p1", "p3")}`);
+  choose(b, "p2", "move 1");
+  choose(b, "p3", "move 1");
+  commitFfa(b);
+  const moves = ffaSnapshot(b, "p1").events.filter((e) => e.kind === "move");
+  const quick = moves.find((e) => e.actor === "p1"), quake = moves.find((e) => e.actor === "p2"), splash = moves.find((e) => e.actor === "p3");
+  assert.equal(quick.targetType, "normal");
+  assert.equal(quick.target, "p3");
+  assert.equal(quick.targetName, "Biff", "the nickname of the Pokémon it went to");
+  assert.equal(quake.targetType, "allAdjacent", "a move that hits everyone is not named after one Pokémon");
+  assert.equal(splash.targetType, "self");
+});

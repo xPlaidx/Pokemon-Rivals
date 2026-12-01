@@ -13,6 +13,7 @@ import {
   useTrainerItem,
 } from "./trainer-ai.js";
 import { splitForm } from "./forms.js";
+import { Dex } from "@pkmn/sim";
 // Initial/caught moves: the last four distinct Emerald level-up moves at this level.
 // `exclude` lists moves to skip, so the next most recent move takes their place.
 export function movesFor(species, level = 5, exclude = []) {
@@ -296,6 +297,9 @@ export function battleEvents(b, side) {
             target:
               kind === "move" ? parts[4]?.slice(0, 2) : parts[2]?.slice(0, 2),
             move: kind === "move" ? parts[3] : undefined,
+            // What the move is aimed at ("normal" for one chosen Pokémon, "allAdjacentFoes" for every foe...) and the name of the Pokémon
+            // it was aimed at, so a battle with several foes can say "X used Move on Y!".
+            ...(kind === "move" ? { targetType: Dex.moves.get(parts[3] || "")?.target, targetName: parts[4]?.split(": ")[1] } : {}),
             // The target's HP right after this hit ("63/110"; a foe's is out of 100, as in the snapshot), so a turn with two
             // hits on one Pokémon can show each bar step instead of jumping to the end.
             ...(kind === "-damage" ? { ...damageHp(parts[3], parts[2]?.slice(0, 2) === side), ...(parts.some((x) => x.startsWith("[from]")) ? { residual: true, residualText: residualNarration(parts, side) } : {}) } : {}),
