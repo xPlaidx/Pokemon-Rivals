@@ -15,7 +15,7 @@ How Pokémon Rivals is built. The app (frontend), the game server (backend) and 
 | --- | --- |
 | App UI | React 19, Vite 7, plain CSS |
 | Native shell | Capacitor 8 (iOS, WKWebView) with a small Swift layer |
-| Battle rules | `@pkmn/sim` (Pokémon Showdown simulator), Generation III |
+| Battle rules | `@pkmn/sim` (Pokémon Showdown simulator), Generation III for Kanto, Johto and Hoenn and Generation 4 for Sinnoh |
 | Battle arena | Phaser 3 canvas, plus HTML/canvas info boxes drawn in the Gen III style |
 | Game server (optional) | Node 22+ and Express 5, with SQLite (`node:sqlite`) |
 | Tests | Node's built-in test runner (unit and API), Playwright (UI) |
@@ -41,7 +41,7 @@ How Pokémon Rivals is built. The app (frontend), the game server (backend) and 
 
 ## Versioning
 
-Versions are **three whole numbers**: alpha builds were `0.0.x` (0.0.39 and up), betas are `0.x.x` (0.1.00 and up) and final releases will be `x.x.x` (1.0.0 and up). Each part can have several digits. Earlier alphas used two decimals (`0.01` to `0.38`). Every IPA gets the next number. `MARKETING_VERSION` holds the version and `CURRENT_PROJECT_VERSION` is a separate, always increasing build counter. Each build adds an entry to the in-app changelog (`src/changelog.js`), which powers the **What's Changed** popup.
+Versions are **three whole numbers**. Earlier alphas were `0.0.x` and betas were `0.x.x`. **Main and Beta moved to 2.0.0 on December 1, 2026**, and Beta continues on the 2.0.x line (2.0.1, 2.0.2, and so on). Beta builds go first, and a Main release publishes the verified Beta IPA unchanged, so Main takes that Beta's version and build number. The minor and major numbers change only when the project owner asks. `MARKETING_VERSION` holds the version and `CURRENT_PROJECT_VERSION` is a separate, always increasing build counter shared by both channels. Each build adds an entry to the in-app changelog (`src/changelog.js`) and to the root [`CHANGELOG.md`](../CHANGELOG.md), which powers the **What's Changed** popup and the GitHub release notes. See `app/docs/RELEASING.md`.
 
 ## Building an IPA
 
@@ -71,7 +71,7 @@ Versions are **three whole numbers**: alpha builds were `0.0.x` (0.0.39 and up),
    `export-options.plist` uses `<key>method</key><string>ad-hoc</string>`, the team ID and `signingStyle` automatic (or `manual` with the profile name `Pokemon Rivals`, the distribution certificate's SHA-1 as `signingCertificate` and the bundle ID `dev.rivals.prototype` in `provisioningProfiles`). Friends install the result with Sideloadly's **Normal Install**, which keeps this signature.
 
 5. Verify: version and build in `Info.plist`, `codesign --verify --deep --strict`, and compare the app's web files with `dist/`.
-6. Publish a GitHub release (tag `v0.1.NN`) with the IPA attached and the changelog as the notes.
+6. Publish a GitHub release (a tag such as `v2.0.5-beta.327`) with the IPA attached and the changelog as the notes.
 
 ## Running locally
 

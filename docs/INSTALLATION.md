@@ -45,7 +45,7 @@ Once your device is in the build's profile (Step 1) and the project owner has pu
 3. If prompted, turn on **Settings → Privacy & Security → Developer Mode**, restart, and confirm.
 4. Open **Rivals** from the Home Screen.
 
-**Updating:** Rivals tells you when a newer build is available (**Update available** at launch, or **Settings → Help → Check for Updates**). Tap **View Update**, then **Install Rivals** again. Install over the existing app; do not delete it first, so your save is kept.
+**Updating:** Rivals tells you when a newer build is available (**Update available** at launch, or **Settings → App updates → Check for Updates**). Tap **View Update**, then **Install Rivals** again. Install over the existing app; do not delete it first, so your save is kept.
 
 The Sideloadly method below is the fallback if Safari install isn't working.
 
@@ -89,7 +89,7 @@ The option appears once you have attempted a sideload or connected the device to
 
 ## Updating
 
-Each build has a new version number (for example Beta 0.1.29). To update:
+Each build has a new version number (for example Beta 2.0.5). To update:
 
 1. Download the newer IPA from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
 2. Install it **over the existing app** with the same method (Sideloadly, Normal Install). **Do not delete the app first**: deleting removes your on-device save. Installing over it keeps your progress.
@@ -97,7 +97,7 @@ Each build has a new version number (for example Beta 0.1.29). To update:
 
 The app also checks for new builds when you open it and every 10 minutes while it is open. When one is published you see **Update available** (and a notification if **Settings → Notifications → New app versions** is on). Tap it to open the install page the project owner set up, enter the install code they gave you, and install over the existing app.
 
-Your version is shown at the bottom of **Settings** ("Pokémon Rivals · Beta 0.1.29").
+Your version is shown at the bottom of **Settings** ("Pokémon Rivals · Beta 2.0.5").
 
 ## Protect your save
 
@@ -115,13 +115,13 @@ To restore on a new install: **Settings → Backup → Restore**, choose a backu
 | "Unable to install" or "integrity could not be verified" | Your phone isn't in this build's profile. Send the owner your UDID (Step 1) and install the fresh IPA they send, or use SideStore/AltStore to re-sign it. A build made before you were added will not install. |
 | The app opens, then stops opening after about a week | You re-signed it with a free Apple ID (7-day limit). Refresh it in SideStore/AltStore, or install the Ad Hoc IPA with Normal Install instead. |
 | Installing again fails after the owner added you | You have an old IPA. Download the newest one from the releases. |
-| No notification when someone sends a friend request | Push needs the Ad Hoc IPA installed with **Normal Install**, **Settings → App Notifications** on, iOS notifications allowed for Rivals, and the game server set up for push (see [Development](DEVELOPMENT.md)). |
+| No notification when someone sends a friend request | Push needs the Ad Hoc IPA installed with **Normal Install**, **Settings → Notifications** on, iOS notifications allowed for Rivals, and the game server set up for push (see [Development](DEVELOPMENT.md)). |
 | "Untrusted Developer" | **Settings → General → VPN & Device Management → your Apple ID → Trust**. |
 | "Developer Mode required" | Turn it on (see above) and restart. |
 | Installed over the old version but progress is gone | The app was deleted before reinstalling. Restore from a backup in **Settings → Backup**. |
 | Black screen for a moment at launch | The opening animation. It plays for a few seconds on a cold start. |
-| Sound doesn't play | Turn up the volume and check **Settings → Battle Settings → Battle audio** and **Appearance → Interface sounds**. The iPhone's silent switch may mute sound. |
-| Something looks wrong or breaks | Use **Settings → Feedback** (it can attach screenshots) or [open an issue](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose) with your build number and iOS version. |
+| Sound doesn't play | Turn up the volume and check **Settings → Sound** (Battle audio and Interface sounds). The iPhone's silent switch may mute sound. |
+| Something looks wrong or breaks | Use **Settings → Help → Feedback** (it can attach screenshots) or [open an issue](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose) with your build number and iOS version. |
 
 ## Uninstalling
 

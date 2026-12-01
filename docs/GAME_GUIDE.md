@@ -1,9 +1,9 @@
 # Game guide
 
-How to play Pokémon Rivals. Numbers below are accurate for the current beta and may change while the game is balanced. The in-app **Welcome tour** (Settings → Welcome tour) gives a short version of this page.
+How to play Pokémon Rivals. Numbers below are accurate for the current beta and may change while the game is balanced. The in-app **Welcome tour** (Settings → Help → Welcome tour) gives a short version of this page.
 
 **Contents**
-[Getting started](#getting-started) · [The five tabs](#the-five-tabs) · [Battles](#battles) · [Catching](#catching-pokémon) · [Expeditions](#expeditions) · [Safari Zone](#safari-zone) · [Idle expeditions](#idle-expeditions) · [Tickets](#tickets) · [Trainers, Gyms and the rival](#trainers-gyms-and-your-rival) · [Level caps](#level-caps) · [Poké Balls](#poké-balls) · [Research](#research-the-journal-and-professor-oaks-lab) · [Shiny chain](#shiny-chain) · [Growing your team](#growing-your-team) · [HP, PP and healing](#hp-pp-and-healing) · [Items](#items) · [Settings](#settings) · [Backups](#backups) · [Accounts](#accounts-and-online-play)
+[Getting started](#getting-started) · [The five tabs](#the-five-tabs) · [Battles](#battles) · [Catching](#catching-pokémon) · [Expeditions](#expeditions) · [Safari Zone](#safari-zone) · [Idle expeditions](#idle-expeditions) · [Tickets](#tickets) · [Trainers, Gyms and the rival](#trainers-gyms-and-your-rival) · [Battle Frontier](#battle-frontier) · [Builds](#builds) · [Level caps](#level-caps) · [Money and the Poké Mart](#money-and-the-poké-mart) · [Poké Balls](#poké-balls) · [Eggs](#eggs) · [Day Care](#day-care) · [Research](#research-the-journal-and-professor-oaks-lab) · [Shiny chain](#shiny-chain) · [Growing your team](#growing-your-team) · [HP, PP and healing](#hp-pp-and-healing) · [Items](#items) · [Settings](#settings) · [Backups](#backups) · [Accounts](#accounts-and-online-play)
 
 ---
 
@@ -24,20 +24,21 @@ You pick a starter: **Bulbasaur**, **Charmander** or **Squirtle**. New players a
 
 <p>
   <img src="images/01-home.jpg" width="180" alt="Home">
-  <img src="images/02-party.jpg" width="180" alt="Party">
-  <img src="images/07-pokedex.jpg" width="180" alt="Pokédex">
-  <img src="images/03-kanto.jpg" width="180" alt="Expeditions">
+  <img src="images/02-party.jpg" width="180" alt="Pokémon">
+  <img src="images/09-bag.jpg" width="180" alt="Items">
+  <img src="images/03-expeditions.jpg" width="180" alt="Expeditions">
+  <img src="images/22-battles.jpg" width="180" alt="Battles">
 </p>
 
 | Tab | What you do there |
 | --- | --- |
 | **Home** | Your overview, with a time-of-day greeting. Cards for Battle Requests (when a friend wants to battle), the Up Next / Getting started guide, Party, Research, Journal, Goals, Shiny hunt, Bag and, if you add them, Eggs, Pokédex and Friends. A green dot on a card means something new has opened. The header shows Daily and Weekly quest rings (tap one for the Journal). Tap the trainer avatar for your **Trainer ID** card, or press and hold it to open **Customize Home** (see below). |
-| **Pokémon** | Your **Party** (six Pokémon) and your **Collection** (everything you've caught). Each card shows live HP and how long until it has recovered (see [HP, PP and healing](#hp-pp-and-healing)). Drag cards to reorder your team. Tap a Pokémon for stats, moves, held items and evolution info. |
-| **Pokédex** | All 151 Kanto Pokémon: seen, caught, habitats and details. Search by name or number. |
-| **Expeditions** | The world map. Pick a location to explore, battle trainers, or send an idle expedition. |
-| **Battle** | Practice battles, resuming a battle in progress, and friend battles. Press and hold this tab to jump to **Settings**. |
+| **Pokémon** | **Party** (six Pokémon), **Collection** (everything you've caught, in boxes) and **Pokédex** (seen and caught, habitats and details, one dex per region). Each card shows live HP and how long until it has recovered (see [HP, PP and healing](#hp-pp-and-healing)). Drag cards to reorder your team. Tap a Pokémon for stats, moves, held items, Builds and evolution info. The egg circle at the top opens **Eggs** and the **Day Care**. |
+| **Items** | The **Bag** and the **Poké Mart**, with your ₽ and ticket count at the top (see [Items](#items) and [Money and the Poké Mart](#money-and-the-poké-mart)). |
+| **Expeditions** | The world map. Pick a region, then a location to explore, battle trainers, or send an idle expedition. |
+| **Battles** | The **Battle Frontier**, your **Builds**, and your rivals and friends, where you start a battle in any of the friend battle modes. The gear at the top opens **Settings**; you can also press and hold this tab. A battle in progress shows here and can be resumed. |
 
-At the top of every page you'll see your **ticket count**. Tap it to buy more at Professor Oak's Lab.
+At the top of the Items, Expeditions and Battles tabs you'll see your **ticket count**. Tap it to buy more at the Poké Mart.
 
 ### Customize Home
 
@@ -63,6 +64,8 @@ After a win you get one **result card** that holds everything:
 - **EXP**: only the Pokémon that ended the battle shows its EXP; the rest are covered by "Your Pokémon gained EXP!".
 - **Level-ups**: a Pokémon that levelled gets a row with all six stats, anything it learned, and a keep-or-replace question if it already knew four moves (tap the move to forget). Evolutions are shown first.
 - A **Next** or **Return to Expeditions** button stays pinned at the bottom of the screen. The card only scrolls up and down.
+
+Friends can battle in more than one style: see [Friend battles](#friend-battles) for Singles, Doubles, Triples and Quads.
 
 Prefer the older two-screen flow? Turn off **Single result card** in **Settings → Battle Settings**.
 
@@ -93,7 +96,7 @@ Open the **Expeditions** tab and choose a region. Kanto is open from the start; 
 Each location page shows its scenery, the wild level range, and the encounter method (land, fishing and so on as you unlock rods and Surf). Tap **Explore** for a wild encounter, or **Idle** to send an [idle expedition](#idle-expeditions). Below that, **Area sightings** lists the Pokémon found there, and **Trainers** lists the trainers you can fight.
 
 - **Active exploring is free.** It never costs tickets. Your limit is Poké Balls.
-- 53 places are available, covering every location with wild Pokémon, the 8 Gyms and the Pokémon League. Location pictures are rendered from stand-in Emerald maps for now; real FireRed art is on the [roadmap](ROADMAP.md).
+- Kanto has 54 places (Johto 63, Hoenn 76, Sinnoh 84), covering every location with wild Pokémon, the 8 Gyms and the Pokémon League.
 - The Kanto list is grouped into **chapters** by Gym progress (for example "Route 3 to Cerulean Gym"). Your current chapter is open and earlier ones are collapsed; each chapter header shows how many places you have explored. A place counts as explored once you catch or beat a wild Pokémon there (a Gym once you earn its badge), and unexplored places say "Not explored yet".
 - Locations are locked behind **Gym badges** in story order. Locked places are hidden until you tap **Show locked** at the bottom of the list (or search for one); **Hide locked locations** puts them away again. A chapter that is fully locked shows a lock. Locked places show what to beat to open them. Newly opened places get a green **New** marker and a dot on the Expeditions tab.
 - A **badge case** at the top of the Kanto list shows your progress.
@@ -142,7 +145,7 @@ Tickets are for the things that need real planning:
 | New accounts start with | 7 tickets |
 | You earn | 2 tickets per day (resets at midnight UTC) |
 | You can hold | up to 10 |
-| You can buy | at Professor Oak's Lab for 60 research points each, up to 3 per UTC day (more once the *Expedition logistics* project is done), never above 10 held |
+| You can buy | at the Poké Mart for ₽1,000 each, up to 3 per UTC day (5 once Oak's *Expedition logistics* project is done), never above 10 held |
 
 ## Trainers, Gyms and your rival
 
@@ -174,11 +177,49 @@ To keep pacing like the cartridge, your Pokémon can't level past the strongest 
 
 At the cap, further EXP is not stored, and reward screens show a **Level cap reached** note. Rare Candy follows the same cap. Simulated accounts have no cap.
 
+## Battle Frontier
+
+<img src="images/22-battles.jpg" width="200" align="right" alt="The Battles tab with the Battle Frontier and Builds">
+
+The **Battle Frontier** is at the top of the **Battles** tab. It opens when you become **Kanto Champion**. Everything inside is played at Lv. 50, with its own streaks and **Battle Points (BP)**. The first run of the day at each facility is free and every extra run costs 1 ticket.
+
+| Facility | How it works |
+| --- | --- |
+| **Battle Tower** | Bring 3 of your own Pokémon (no repeated species or held items). Win 7 battles in a row to finish a round, with a full heal between battles and a Frontier Brain at the end of the longer streaks. |
+| **Battle Factory** | Rent 3 of 6 Pokémon, then swap one after each win. |
+| **Battle Hall** | Bring one Pokémon and pick the type of the next challenger. |
+
+You earn BP for wins and finished rounds, up to a daily limit. After the limit, Tower wins pay ₽ instead. Spend BP in the **BP shop**: Bottle Caps, Nature Mints, Ability Pills, the EV Reset Band, the Punching Bag, Macho Brace and the competitive berries. Tap an item in the shop to read what it does. The result card shows your BP, round progress and your best streak.
+
+<br clear="right">
+
+## Builds
+
+<img src="images/25-builds.jpg" width="200" align="right" alt="The Builds screen">
+
+A **build** is a saved held item and up to four moves for one of your Pokémon, for the Battle Tower, Battle Hall and friend battles. When one of those battles starts, the Pokémon wears its build for the fight. **Your real Pokémon and Bag never change**, and a build never uses up an item or berry.
+
+- Open **Battles → Manage builds** (or **Create a build**) to make, edit and delete builds. Pick a Pokémon, name the build, choose an item you own and up to four moves it knows or has learned.
+- **Teams** group up to four builds (or a Pokémon "as it is now") so a whole team is one tap in a battle picker.
+- A Pokémon's details page also has a **Builds** dropdown that suggests ways to build it (Smogon's Gen 4 sets where they exist, otherwise built from its stats and moves) and rates how well your Pokémon fits each one.
+
+<br clear="right">
+
+## Money and the Poké Mart
+
+You earn **₽** from trainer prizes (using the cartridge's formula), Oak's requests, Journal goals and selling items, up to a wallet of ₽999,999. **Research points** are separate: they only fund Oak's Lab projects.
+
+<img src="images/21-poke-mart.jpg" width="200" align="right" alt="The Poké Mart">
+
+The **Poké Mart** is a tab beside the Bag on the **Items** tab. It has Sort, category filters (Heals, Status, TM, Vitamins, Balls, Evolution, Held, Berries and more), Search and **Sell**. Some stock is always there (Poké Balls, potions, Expedition Tickets), badges unlock more, and Oak's Lab projects add the rest: drinks, stones, TMs, vitamins, berries, Revival items, held items and Destiny Knots. Some items have daily or weekly limits, shown on their card. Buying 10 of a ball adds a Premier Ball for every full 10.
+
+<br clear="right">
+
 ## Rare rewards
 
-Ultra Balls, Expedition tickets, Rare Candy and rare healing items come from harder content: large quests, later chain steps, harder Oak requests, finished Oak projects, Gym badges (Ultra Balls from badge 3, tickets on badges 4, 6 and 8) and becoming Champion. **Ultra Balls arrive as Great Balls until Oak's Ultra Ball research is done.** Tickets stop at 10 held and stacks at 99; **anything that doesn't fit is paid back as research points at that item's Supply Exchange price.**
+Ultra Balls, Expedition tickets, Rare Candy and rare healing items come from harder content: large quests, later chain steps, harder Oak requests, finished Oak projects, Gym badges (Ultra Balls from badge 3, tickets on badges 4, 6 and 8) and becoming Champion. **Ultra Balls arrive as Great Balls until Oak's Ultra Ball research is done.** Tickets stop at 10 held and stacks at 99; **anything that doesn't fit is converted into research points.**
 
-**Master Ball.** It never fails to catch a wild Pokémon (not usable on idle expeditions). Only the rarest rewards give one: becoming Champion, finishing the Field Notes, Trainer Rank or Shiny Hunter chain, and Oak's *Champion's gear* project. After that project it can also be bought at the Supply Exchange for 30,000 research, once a week.
+**Master Ball.** It never fails to catch a wild Pokémon (not usable on idle expeditions). Only the rarest rewards give one, such as becoming Champion and finishing the Field Notes, Trainer Rank or Shiny Hunter chains.
 
 ## Eggs
 
@@ -193,60 +234,62 @@ Tap the **egg circle** at the top right of the **My Pokémon** tab to open the E
 
 **IVs from the Day Care.** Like the games, an egg copies three of its six IVs from its parents, each from a random parent (five with a Destiny Knot; a power item always passes its stat). The other IVs are random. Rarity adds chances on top, never a floor: each copied stat may take the *better* parent's value (Uncommon 25%, Rare 50%, Legendary 100%), one *extra* stat may be copied (20%, 35%, 50%; not with a Destiny Knot), and each stat that was not copied may get a *lucky roll*, rolled twice keeping the better (25%, 50%, 100%). Rare and Legendary eggs still guarantee their perfect stats. An egg's egg moves start with any egg move a parent has equipped; the rest are random.
 
-(Rarer eggs take longer in an incubator. "Legendary" is the best egg, not a legendary Pokémon.) The egg circle shows the egg closest to hatching and wobbles, shakes and finally hops as it gets close. Eggs come from the **Day Care** (once Oak's Day Care research is done, a male and a female of one species, or a Ditto with another Pokémon, left there have a small chance each real hour of leaving an egg, then a 12 hour break), **idle expeditions** (4% to 6%), **Gym badges and the Champion**, large weekly quests, harder Oak requests and some chain steps. Eggs can't be bought, but you can **sell one to Professor Oak** for research points (Common 100, Uncommon 300, Rare 800, Legendary 2,500).
+(Rarer eggs take longer in an incubator. "Legendary" is the best egg, not a legendary Pokémon.) The egg circle shows the egg closest to hatching and wobbles, shakes and finally hops as it gets close. Eggs come from the [**Day Care**](#day-care), **idle expeditions** (4% to 6%), **Gym badges and the Champion**, large weekly quests, harder Oak requests and some chain steps. Eggs can't be bought, but you can **sell one to Professor Oak** for research points (Common 100, Uncommon 300, Rare 800, Legendary 2,500).
+
+## Day Care
+
+<img src="images/20-day-care.jpg" width="200" align="right" alt="The Day Care">
+
+Open **Pokémon → the egg circle → Day Care**. It unlocks with Oak's **Day Care** project and works in pairs.
+
+- Leave two Pokémon together and they train while you are away. A **male and a female of one species**, or a **Ditto with anything else**, have a **12.5% chance each real hour** of leaving an egg. A pair holds up to 3 eggs and pauses until you collect them. Oak's **Comfier Beds** projects make eggs likelier, and the **Second and Third Day Care pair** projects add pairs.
+- Each parent shows its **held item**. Tap it to give, swap or take back an item in one tap, with a search box in the picker. A **Destiny Knot** or a power item changes what the egg inherits (see [Eggs](#eggs)).
+- Tap **Take back** to return a parent to your Collection.
+
+<br clear="right">
 
 ## Poké Balls
 
 Poké Balls are the real limit on catching:
 
-- A **daily gift** of 10 Poké Balls when the day rolls over.
+- A **daily gift** of Poké Balls when the day rolls over: 10 at the start, growing to 15, 20 and 25 as you earn badges, with Great Balls from 3 badges and, with Oak's Ultra Ball research, Ultra Balls from 6.
 - **Trainer wins** give 2 to 5 balls (Gym and boss trainers 3 to 5).
-- **Buy balls with research points** in the Supply Exchange: Poké Ball 5 points (up to 20 a day) and Great Ball 15 points (up to 5 a day).
+- **Buy balls with ₽** at the Poké Mart. Buying 10 of any ball adds a free Premier Ball for every full 10.
 - Wild wins can add a small bonus now and then.
-- **Ultra Balls** unlock through an Oak's Lab project.
+- **Ultra Balls** unlock through an Oak's Lab project, and Johto adds the Apricorn Balls.
 
 ## Research, the Journal and Professor Oak's Lab
 
 <img src="images/06-journal.jpg" width="200" align="right" alt="The Journal">
 
-**Research points** come from catches, the Journal and idle expeditions. Open the **Research** card on Home to reach **Professor Oak's Lab**.
+**Research points** come from catches, the Journal and idle expeditions. Open the **Research** card on Home to reach **Professor Oak's Lab**, where research points are spent.
 
 **The Journal** (Home → Journal) has three tabs, **Daily**, **Weekly** and **Legendary**, and the **Goals** card holds your chains:
 
 - **Daily** and **Weekly** objectives (reward chips show Poké Balls, research points and party EXP the same way everywhere): each shows **4 goals** drawn from a larger pool, such as catching a Water, Grass, Bug or Flying type, defeating Normal types, having an idle expedition catch a Pokémon, catching 8 different species or exploring a route, a town and a landmark. Only goals your Trainer level allows are drawn, one is always easy, and the set is picked by date, stays the same all day and avoids repeating yesterday's. Count goals (catch N, defeat N) and rewards grow with your level. Rewards are Poké Balls (Great Balls from Lv. 30), research points and party EXP, with Rare Candy on bigger goals from Lv. 40 and Ultra Balls (and weekly tickets) on the hardest. These always pay out in full. Reset times are shown in your own time zone.
-- **Chains** (on the **Goals** page, a card on Home) are long goals where each step opens after you claim the last: **Field Notes** (register Pokémon in the Pokédex), **Trailblazer** (explore new locations), **Gym Road** (earn badges), **Trainer Rank** (reach Trainer levels), **Away Team** (finish idle expeditions), **Trainer Circuit** (win trainer battles) **Shiny Hunter** (own shiny Pokémon), plus Oak's **Egg Study** (better egg odds) and **Incubator Trials** (Magma Armor, then Flame Body incubators, which hatch eggs faster). Each step pays more than the one before, with Ultra Balls on the later steps. Finishing Field Notes (all 151) earns the **Shiny Charm**, and rare healing items are chain rewards.
+- **Goals** (a card on Home) is split into collapsible sections: **Ready to claim**, **Field Research**, your region's chains, **Shiny chains**, **Long haul** and **Milestones**, with a **Completed** list at the bottom. **Chains** are long goals where each step opens after you claim the last: **Field Notes** (register Pokémon in the Pokédex), **Trailblazer** (explore new locations), **Gym Road** (earn badges), **Trainer Rank** (reach Trainer levels), **Away Team** (finish idle expeditions), **Trainer Circuit** (win trainer battles) **Shiny Hunter** (own shiny Pokémon), plus Oak's **Egg Study** (better egg odds) and **Incubator Trials** (Magma Armor, then Flame Body incubators, which hatch eggs faster). Each step pays more than the one before, with Ultra Balls on the later steps. Finishing Field Notes (all 151) earns the **Shiny Charm**, and rare healing items are chain rewards.
 - **Legendary** investigations for Articuno, Zapdos, Moltres, Mewtwo and Mew. Discover an investigation, finish its objectives, then finish its permit research to earn a **permit** (you hold one at a time). Permit research needs Gym badges: 6 for Articuno and Zapdos, 8 for Moltres, Mewtwo and Mew. A challenge costs 1 permit plus 1 ticket. After an unsuccessful attempt, a retry permit opens 24 hours later. Mewtwo's investigation counts Pokédex registrations. A **How shiny chains work** button on the tab explains legendary rematch chains.
 
 **Claim All** at the top right claims every ready daily, weekly and chain reward at once. New quests, chains and research projects show a green **NEW** badge until you've seen them.
 
 <br clear="right">
 
-**Oak's Lab** has four parts:
+**Oak's Lab** has three parts:
 
 - **Oak's requests.** Two small asks are open at a time, each for 3 days, with one free **Skip** a day. They are made from what you haven't done yet: see a Pokémon you've never seen at a named place, catch Pokémon you haven't caught, catch a type at a location, defeat a Lv. N+ Pokémon of a type, catch an uncommon Pokémon, finish an idle expedition at a route, town or landmark (Lv. 5+), or evolve a Pokémon (Lv. 10+). They pay research and sometimes an item, and the harder ones often pay Ultra Balls, a ticket, Rare Candy or a Max Revive.
-- **Research projects.** Spend points on projects that unlock new Supply Exchange items and higher daily limits. Each needs a minimum Trainer level and Pokédex progress, and the later ones need earlier projects, Gym badges and sometimes a milestone. Finishing a project pays a one-time completion bonus, shown on its card. Add points in fixed amounts or tap **Max**; a contribution never spends more than the project still needs. The Lab lists open projects and a **Coming up** list of what each still needs.
+- **Research projects.** Spend points on projects that put new items on sale in the [Poké Mart](#money-and-the-poké-mart), raise daily limits or unlock whole features. Projects are grouped into tracks: **Supplies and balls**, **Rydel's bikes**, **Eggs and Day Care**, **Held items and gear**, **Moves and training**, plus a track for each region (Johto, Hoenn, Sinnoh). Each needs a minimum Trainer level and Pokédex progress, and the later ones need earlier projects, Gym badges and sometimes a milestone. Finishing a project pays a one-time completion bonus, shown on its card. Add points in fixed amounts or tap **Max**; a contribution never spends more than the project still needs. Open projects are listed with a **Coming up** list of what each still needs.
 
-  | Project | Unlocks |
+  | Track | A few of its projects |
   | --- | --- |
-  | Field supply research | Potions, Full Heal, the drinks and Ether |
-  | Ultra Ball research | Ultra Balls in the Supply Exchange and expedition finds |
-  | Held item studies | Charcoal, Mystic Water, Miracle Seed and Leftovers |
-  | Advanced field supplies | Hyper Potion, Elixir, Revive, X Defend, X Speed |
-  | Pokémon Center partnership | Pokémon Center Vouchers (heal the whole party) |
-  | VS Seeker research | Your first trainer or Gym rematch each day needs no ticket |
-  | Oak's orchard | Oran, Sitrus, Lum, Leppa, the status berries and the Fiwapa Berry (restores a quarter of max HP at half HP or less) |
-  | Elemental charms | Electric, Ice, Rock, Ground, Flying and Bug boosters |
-  | Expedition logistics | Higher daily ticket, Poké Ball and Great Ball limits |
-  | Battle gear studies | Shell Bell, Scope Lens, Quick Claw, Focus Band |
-  | Rare charms | Dark, Fighting, Poison, Ghost, Psychic, Dragon and Steel boosters |
-  | Champion's gear | Choice Band (one a week) |
+  | Supplies and balls | Field supply research (drinks and Ether), Ultra Ball research, Advanced field supplies, Pokémon Center partnership (Center Vouchers), VS Seeker research (your first rematch each day needs no ticket), Expedition logistics (5 tickets a day), Oak's orchard (berries and the Fiwapa Berry), Revival ward |
+  | Rydel's bikes | Rydel's Cycle Works (the Acro Bike, 3-hour expeditions), then Rydel's Mach Tuning after 15 rides (the Mach Bike, 2 hours) |
+  | Eggs and Day Care | Day Care, extra Day Care pairs, Comfier Beds, Second and Third incubator, Shiny research, Red string research (a weekly Destiny Knot) |
+  | Held items and gear | Held item studies, Elemental charms, Battle gear studies, Rare charms, Champion's gear (a weekly Choice Band) |
+  | Moves and training | Evolution stone studies, TM research I to III, Vitamin research, Ability studies |
+  | Johto, Hoenn and Sinnoh | Regional stones, held items, incense, TMs and gear |
 
 - **Milestones.** Seven milestones are read from your save: first Gym badge, 10 locations explored, 50 Pokédex entries, a Lv. 50 Pokémon, a shiny, a legendary, and all 8 badges. Reaching one shows a popup, and some open projects.
-- **Supply Exchange.** Trade research points for evolution stones and the Linking Cord (120 each), Rare Candy (40, up to 3 a day), Tickets (60, up to 3 a day), Poké Balls and Great Balls, and, as projects unlock, potions, drinks, Revive, Ether and Elixir, Ultra Balls and held items. Tap **Buy** to see a confirmation with your points before and after. Item stacks hold 99 (tickets 10). The exchange is unavailable during a battle.
-
-Tap any item (in the Exchange, the Bag, rewards and finds) to read what it does.
-
-<p><img src="images/08-supply-exchange.jpg" width="200" alt="Supply Exchange"></p>
+Tap any item (in the Poké Mart, the Bag, rewards and finds) to read what it does.
 
 ## Shiny chain
 
@@ -262,7 +305,8 @@ The **Shiny Charm** doubles your final shiny odds (1 in 2048 becomes 1 in 1024, 
 
 ## Growing your team
 
-- **Levelling and moves.** Pokémon learn their Emerald level-up moves, shown as "<Pokémon> learned <Move>!". A Pokémon with four moves is asked whether to replace one. Use **Manage moves** on a Pokémon's page to change its moves later.
+- **Levelling and moves.** Pokémon learn their Emerald level-up moves, shown as "<Pokémon> learned <Move>!". A Pokémon with four moves is asked whether to replace one. Tap **Moves** on a Pokémon's page to open the **Move Learner**.
+- **Move Learner.** The Moves popup shows the four moves it knows, the **Reorder** button (set your battle menu order), and a **Choose a move to learn** dropdown of everything it can learn, including **TMs and HMs you own**. Tap a move's (i) for its type, category, power, accuracy and description.
 - **Evolution.** Level evolutions happen automatically. Stones and the Linking Cord are used from the Bag and bought at the Lab.
 - **Rare Candy** raises a Pokémon by one level (up to the level cap).
 - **Held items and berries.** Give each Pokémon one held item from the Bag.
@@ -292,13 +336,13 @@ There are no Pokémon Centers, so your team wears down the way it does on the ca
 | Full Heal | Cures status |
 | Pokémon Center Voucher | Fully heals your whole party (up to 2 a day; needs the Pokémon Center partnership project) |
 
-The everyday ones are sold in the Supply Exchange. The rare ones (Max Revive, Max Elixir, Revival Herb, Sacred Ash) are chain rewards.
+The everyday ones are sold in the Poké Mart. The rare ones (Max Revive, Max Elixir, Revival Herb, Sacred Ash) are chain rewards, and Oak's Revival ward project puts them on sale in the Poké Mart.
 
 ## Items
 
 <img src="images/09-bag.jpg" width="200" align="right" alt="The Bag">
 
-Open the Bag from the Home card. At the top, **Sort by** (Type or Name) and **Show** (All items, Battle, Held, Growth, plus **Healing** and **Charm** once you own something in them) help you find things. Tap an item for its description; healing items have a **Use** button that asks which Pokémon to use it on. Pin your favourites to the Home tab's Bag card with **Favorites**. Held items and berries are restored after practice and friend battles, and berries are consumed in wild and idle battles.
+Open the **Items** tab for the **Bag** (and the **Poké Mart** beside it), or the Bag card on Home. At the top, **Sort by** (Type or Name) and **Show** (All items, Battle, Held, Growth, plus **Healing** and **Charm** once you own something in them) help you find things. Tap an item for its description; healing items have a **Use** button that asks which Pokémon to use it on. Pin your favourites to the Home tab's Bag card with **Favorites**. Held items and berries are restored after practice and friend battles, and berries are consumed in wild and idle battles.
 
 <br clear="right">
 
@@ -331,7 +375,24 @@ Guest and Simulated play is fully offline, and a fresh install works with no ser
 
 - Usernames of 3 to 24 letters, numbers or underscores, and passwords of 10 to 128 characters.
 - Friends: add a friend by trainer name, see who is online, and open their trainer card (level, badges, Pokémon owned, your record against them). A friend's request shows on Home with **Battle** and **Decline** buttons.
-- **Friend battles** are just for fun: tap **Battle**, pick exactly 3 Pokémon (4 for Doubles: two fight, two wait) from your **Party** or your whole **Collection**, and play. They pay no tickets, EXP or items.
-- **Triples** (1v1v1): tap a friend's **Battle** and choose **Triples**, then add a second friend or a trainer AI. Each trainer brings 3 Pokémon at Lv. 50, choices are hidden and the last trainer standing wins. A trainer both opponents aimed at last turn takes 25% less move damage. A tie in Speed goes to a rotating seat, a battle is called after 60 turns (most HP left wins), and in rooms with several people a turn that sits for two minutes is played by a trainer AI, with a forfeit after two in a row. Simulator accounts can play against two trainer AIs offline.
+
+### Friend battles
+
+<img src="images/23-battle-modes.jpg" width="200" align="right" alt="Choosing a battle mode">
+
+Friend battles are just for fun: they pay no tickets, EXP, items or money, only your record against that friend. Tap a friend's **Battle** (on the **Battles** tab), choose a mode, then pick your team from your **Party** or your whole **Collection**. Your Pokémon are scaled to Lv. 50, and your **Builds** can be used. Choices are hidden until the turn plays out.
+
+| Mode | Teams | How it plays |
+| --- | --- | --- |
+| **Singles** | 3 Pokémon | One against one, the classic format. |
+| **Doubles** | 4 Pokémon (2 on the field, 2 in reserve) | Two Pokémon each side at once. |
+| **Triples** | 3 Pokémon, three trainers | A 1v1v1 free-for-all: add a second friend or a trainer AI. You choose which opponent each move hits. A trainer both opponents aimed at last turn takes 25% less move damage. A tie in Speed goes to a rotating seat, a battle is called after 60 turns (most HP left wins), and the podium shows Gold, Silver and Bronze. |
+| **Quads** | 3 Pokémon each, two teams of two | A 2v2 multi battle: pick a **partner** and fight two foes, each trainer sending one Pokémon at a time on the Double battle stage. A trainer whose Pokémon all faint is out and their partner fights on alone. A battle is called after 60 turns. |
+
+<img src="images/24-quads.jpg" width="200" align="right" alt="A Quads battle">
+
+In rooms with several people, a turn that sits for two minutes is played by a trainer AI, with a forfeit after two in a row. A declined invitation becomes a trainer AI so nobody is left waiting. **Simulator accounts** can play Doubles, Triples and Quads offline against trainer AIs. You can also message your friend from the battle screen, and the unread count shows in green.
+
+<br clear="right">
 
 Account creation and the server address setting are still being finished, so guest play is the recommended way to test today.

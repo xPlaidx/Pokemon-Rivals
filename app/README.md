@@ -1,10 +1,8 @@
-# Rivals — playable private alpha 0.2
+# Pokémon Rivals (app source)
 
-A modern, touch-friendly React interface, locally bundled original Pokémon Emerald artwork, a Phaser battle scene, and a server-authoritative Pokémon Showdown Gen III engine. Includes a Capacitor iOS project; browser and desktop use the same frontend.
+A modern, touch-friendly React interface, locally bundled original Pokémon Emerald artwork, a Phaser battle scene, and a Pokémon Showdown battle engine (Generation III rules for Kanto, Johto and Hoenn, Generation 4 for Sinnoh). Includes a Capacitor iOS project; browser and desktop use the same frontend. This folder holds the app, the optional game server (`server/`) and the shared rules (`shared/`).
 
-## Emerald Decomp release
-
-Build 19 is the current signed iPhone release. See [BUILD-STATUS.md](BUILD-STATUS.md) for release changes and test coverage, and the [fork README](../../../README.md#current-release) for downloads. The build notes below record earlier milestones.
+For how to play, see the [game guide](../docs/GAME_GUIDE.md); for what changed in each build, the [changelog](../CHANGELOG.md); for releases, [`docs/RELEASING.md`](docs/RELEASING.md). The newest Beta and Main builds are on the [Releases page](https://github.com/xPlaidx/Pokemon-Rivals/releases). Main and Beta share the 2.0.x version line.
 
 ## Play locally
 
@@ -23,43 +21,30 @@ The development server listens on loopback by default. A second browser profile 
 
 ## iPhone-first UI and local guests
 
-The approved mobile layout is the reference: compact trainer/ticket header, informational Home with Pokemon Chain, Research and bag, four persistent bottom tabs (Home, Pokémon, Expeditions, Battles), full-page Pokémon details, touch storage transfers, and compact expedition cards. Browser previews use this same narrow phone layout rather than a desktop dashboard. Landscape adapts the battle and other screens into columns, with a side tab rail on short screens. Native rendering is checked in an iPhone 17 Pro simulator, not inferred solely from desktop screenshots.
+The approved mobile layout is the reference: compact trainer/ticket header, informational Home with Pokemon Chain, Research and bag, five persistent bottom tabs (Home, Pokémon, Items, Expeditions, Battles), full-page Pokémon details, touch storage transfers, and compact expedition cards. Browser previews use this same narrow phone layout rather than a desktop dashboard. Landscape adapts the battle and other screens into columns, with a side tab rail on short screens. Native rendering is checked in an iPhone 17 Pro simulator, not inferred solely from desktop screenshots.
 
-Guest mode uses a lazily loaded browser-compatible Showdown Gen III simulator (`@pkmn/sim`). Account battles continue to run on the authoritative server. Guest collection, tickets, EXP, inventory, encounters and full battle state are serialized to browser/WebView local storage under `rivals.guest.v1`. There are no guest registration, authentication or game API requests. Initial browser code/assets still need to load from the local web server; this is not an offline-installed PWA. A packaged Capacitor build already contains those assets and the solo engine.
+Guest mode uses a lazily loaded browser-compatible Showdown simulator (`@pkmn/sim`). Account battles continue to run on the authoritative server. Guest collection, tickets, EXP, inventory, encounters and full battle state are serialized to browser/WebView local storage under `rivals.guest.v1`. There are no guest registration, authentication or game API requests. Initial browser code/assets still need to load from the local web server; this is not an offline-installed PWA. A packaged Capacitor build already contains those assets and the solo engine.
 
 Guest mode resumes across reloads/relaunches on the same browser/device. Exit guest returns to the account welcome screen and retains the guest save. Guest progress is never merged/uploaded to an account and cannot be used for multiplayer. Clearing site/app data or uninstalling the iOS app removes the guest save; there is no cloud backup. Storage errors are shown rather than silently replacing a save.
 
 ## What works
 
-- iPhone-first home, collection, expeditions, friends and account screens; buttons have depth, pressed/focus states and generous hit areas. Narrow portrait screens stack their content. Short landscape screens use a side navigation rail and place battlefield and controls side by side.
-- Account registration, salted scrypt passwords, 24-hour bearer sessions and persistent SQLite progress. Sign out revokes the session. Server restart requires signing in again.
-- One selected starter, seven opening tickets, two tickets per UTC day, bank capped at ten.
-- Separate owned collection and active party of one to six. All active party members earn expedition EXP; wild/practice teams use up to six and friend PvP uses the first three. Standard maximum level 100.
-- Kanto has 77 destinations backed by original Red/Blue/Yellow encounter tables. Johto and Hoenn are Coming soon. Gifts, fossils, trades and legendary/static encounters are separate future acquisition systems.
-- Wild battles resolved by the Gen III simulator; species-specific starter moves, PP, HP, statuses, switching and fainting. Owned levels support 100; rental levels are set to 50.
-- Capture during a wild battle. Lower HP improves catch probability. Basic and great balls; expedition great-ball drops. Shiny encounters use the shared tracked-species consecutive chain rule; numerical odds are hidden in the UI. Shiny catch probability is doubled subject to a 95% cap. Capture formula is provisional, not the cartridge formula. Failed catches currently consume a ball without advancing the battle turn.
-- Every catch enters the collection as its own Pokémon (regular or shiny) and fills a party slot if one is free; only one of each legendary can be owned, except a rematch's shiny. A caught legendary can be challenged again for 1 expedition ticket; each catch of it slowly raises its own shiny chain (one more multiple of the normal odds per catch), which only its shiny catch resets. A first catch of a species gives 20 research; another copy of an owned species gives 10 research and 1 rare candy; every catch gives cartridge EXP to the Pokémon that fought.
-- Practice battles without progression rewards.
-- Private friend challenges: create/share an eight-character code, join from another account, and explicitly accept on BOTH accounts. Rental challenges require both players to accept the rental mode. Each player receives only their own move/team request; opponent HP is a percentage.
-- Turn selection locks while waiting for the opponent. Polling synchronizes both clients. Forfeit resolves the winner. First five completed friend battles per UTC day award each player one ticket, EXP and basic balls; winners get more EXP, an extra basic ball and a great ball. Rewards settle once per completed room. This is an initial anti-farming cap, not a complete abuse prevention system.
-- Friend names remain saved after joining a challenge together.
+- **Five tabs:** Home, Pokémon (Party, Collection, Pokédex, Eggs and Day Care), Items (Bag and Poké Mart), Expeditions and Battles (Battle Frontier, Builds, rivals and friends). Short landscape screens use a side navigation rail.
+- **Four regions:** Kanto (54 destinations), Johto (63), Hoenn (76) and Sinnoh (84, Platinum data), unlocked in order by each region's Champion, with 493 species, Gen 4 forms, swarms, visitors and events.
+- **Battles:** wild, trainer, Gym, League and rival battles on the Gen III battle screen; the Battle Frontier (Tower, Factory, Hall) with Battle Points; competitive **Builds**; and friend battles in Singles (3 Pokémon), Doubles (4), Triples (three trainers) and Quads (2v2). The Simulator account plays all of them offline against trainer AIs.
+- **Progress:** idle expeditions with Rydel's bikes, eggs, incubators and the Day Care, a Move Learner with TMs and HMs, Goals, the Journal and Professor Oak's Lab projects, the Poké Mart and ₽, the Safari Zone and shiny chains.
+- **Accounts and guests:** guest and Simulated play run entirely on the device; accounts use salted scrypt passwords and persistent SQLite progress on the optional server, with friends, messages, trades and push alerts.
+- **Popups** follow one standard (capped height, thin scrollbar, pinned Close bars, tap outside to dismiss); see [`docs/POPUPS-AUDIT.md`](docs/POPUPS-AUDIT.md).
 
-## Idle expeditions
+More detail on individual systems is in [`docs/`](docs), for example [`docs/QUADS-BATTLES.md`](docs/QUADS-BATTLES.md), [`docs/THREE-WAY-BATTLES.md`](docs/THREE-WAY-BATTLES.md) and [`docs/SETTINGS-AUDIT.md`](docs/SETTINGS-AUDIT.md).
+
+## Idle expeditions (original design)
 
 Choose Idle on an expedition card, reserve a ball allowance, and spend one ticket for a four-hour session. One encounter is scheduled every ten minutes, up to 24. Opening midway shows elapsed progress without resolving results or restarting the timer. Active play in the same location costs another ticket and leaves idle running. Entering a different location ends the previous idle session; a full idle-party faint also ends the simulated sequence early.
 
 Idle uses normal area encounters, the existing tracked-species shiny rules, reduced automatic catch attempts and unchanged catch/defeat research rewards. Its party snapshot retains HP/status/PP between encounters. Level-ups increase HP normally; supported level-triggered Gen 1 evolutions fully heal HP. Final summaries show catches, shiny finds, evolutions and resources, and persist until acknowledged. No closed-app shiny notifications are sent.
 
 Registered sessions settle on the server at completion, with a 15-second sweep and restart recovery. Offline guests resolve overdue results on next execution, capped at the original four-hour deadline, without API calls. Active EXP merges additively; idle does not restore a stale collection or change current party order. See design/idle-expeditions-proposal.md and BUILD-STATUS.md.
-
-## Scope still ahead
-
-- Emerald-style opening sprite animations and additional audio/art. Original Emerald normal/shiny front/back Pokémon sprites are bundled for all 151 species, together with Emerald trainer portraits, item icons, map scenery and battle scenery. See `SPRITE-NOTICES.md` for sources and rights notices.
-- Held items, broader item effects and non-level evolution methods. Research training is available (10 points for 25 EXP); idle participants can automatically evolve through supported level-triggered Gen 1 evolutions.
-- Unrestricted rental team builder: current rental battles use three level-50 starter presets and limited moves.
-- Full 151-species encounter coverage, rare encounters, encounter balancing, richer ball/item rewards and polished battle animations.
-- Turn deadlines, background/resume testing, push notifications, persistent battle rooms and long-lived battle recovery. Active rooms/battles reset on server restart; an unfinished saved wild encounter can restart with fresh HP.
-- Production account recovery, hardened session storage, observability, cloud hosting/backups and stronger anti-abuse rules. This is for local/private evaluation, not a publicly hardened service.
 
 ## Verification
 
@@ -101,6 +86,10 @@ Pokémon names, characters and designs remain third-party IP. Private sideloadin
 Dependency licenses remain with their respective authors: React (MIT), Phaser (MIT), Capacitor (MIT), Pokémon Showdown and @pkmn/sim (MIT; review their bundled notices/data). Review all dependency notices before distribution. [Showdown simulator documentation](https://github.com/smogon/pokemon-showdown/blob/master/sim/SIMULATOR.md).
 
 Home is a trainer dashboard with daily ticket countdown, shiny encounter tracking, expedition location and bag totals. In Pokémon > Collection, select a stored or party Pokémon and use the transfer control above the 30-slot box. At least one party member must remain; transfers are blocked during battles. Shiny tracking and location recording begin with this update and persist for guests and accounts.
+
+## Historical build notes
+
+The sections below record earlier milestones (alpha 0.2 and the first betas). They are kept for context and are superseded by the sections above and by the changelog.
 
 ## Theme, trainer profile and local testing
 
