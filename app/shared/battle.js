@@ -194,8 +194,11 @@ export const activeView = (mon, own) =>
 export function battleEvents(b, side) {
   return b.log
       .flatMap((line, id) => {
-        const parts = line.split("|"),
-          kind = parts[1];
+        const parts = line.split("|");
+        // Roar, Whirlwind, Dragon Tail and Circle Throw log "|drag|" instead of "|switch|" for the Pokémon pulled in; the
+        // screen shows it entering exactly like a switch.
+        if (parts[1] === "drag") parts[1] = "switch";
+        const kind = parts[1];
         if (kind === "-formechange")
           return [
             {
@@ -259,7 +262,7 @@ export function battleEvents(b, side) {
           id > 0 &&
           (() => {
             const before = b.log[id - 1].split("|");
-            return before[1] === "switch" && before[2] === parts[2];
+            return (before[1] === "switch" || before[1] === "drag") && before[2] === parts[2];
           })()
         )
           return [];
@@ -363,6 +366,7 @@ export function snapshot(b, side = "p1") {
         }
       : null,
     // The other trainer's team as little balls: one per Pokémon, fainted or still able to fight (nothing else is shown).
+    selfBalls: s.pokemon.map((m) => (m.fainted || m.hp <= 0 ? "fainted" : "ok")),
     opponentBalls: enemy.pokemon.map((m) => (m.fainted || m.hp <= 0 ? "fainted" : "ok")),
     opponent: e
       ? {
@@ -382,13 +386,13 @@ export function snapshot(b, side = "p1") {
       : null,
     log: b.log
       .filter((l) =>
-        /^\|(message|move|faint|win|turn|-supereffective|-resisted|-crit|-status|cant|switch)\|/.test(
+        /^\|(message|move|faint|win|turn|-supereffective|-resisted|-crit|-status|cant|switch|drag)\|/.test(
           l,
         ),
       )
       .map((line) =>
-        line.startsWith("|switch|")
-          ? line.split("|").slice(0, 4).join("|")
+        line.startsWith("|switch|") || line.startsWith("|drag|")
+          ? line.split("|").slice(0, 4).join("|").replace(/^\|drag\|/, "|switch|")
           : line,
       )
       .slice(-20),

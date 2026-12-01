@@ -10321,6 +10321,25 @@ html body .stat-growth div { grid-template-columns: minmax(0, 1fr) 5ch 4ch; alig
 .moves-known .move-section { margin-top: 2px; }
 .move-pick > .move-option[data-tone="learn"][data-chosen="true"] { border-color: #5fd07a; background: color-mix(in srgb, #5fd07a 20%, var(--well)); }
 .move-pick > .move-option[data-tone="forget"][data-chosen="true"] { border-color: #ff6b6b; background: color-mix(in srgb, #ff6b6b 20%, var(--well)); }
+.moves-known-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.moves-reorder-toggle { min-height: 38px; padding: 0 16px; }
+.move-reorder-btns { display: flex; gap: 6px; }
+.move-reorder-btns .move-info-btn { width: 44px; min-height: 44px; }
+.move-reorder-btns .move-info-btn:disabled { opacity: 0.35; }
+.move-picker { display: grid; gap: 8px; }
+.move-picker-field { flex: 1; min-width: 0; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; text-align: left; border-radius: 16px; background: var(--well); border: 2px solid var(--line); color: var(--text); }
+.move-picker-field[data-chosen="true"] { border-color: #5fd07a; background: color-mix(in srgb, #5fd07a 20%, var(--well)); }
+.move-picker[data-open="true"] .move-picker-field svg:last-child { transform: rotate(180deg); }
+.move-picker-chosen { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.move-picker-placeholder { font-weight: 700; color: var(--muted); }
+.move-source { font-style: normal; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; color: var(--muted); }
+.move-picker-list { max-height: 40vh; overflow-y: auto; scrollbar-width: thin; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 5%, var(--surface)); padding: 4px 8px 8px; }
+.move-picker-group { margin: 8px 4px 4px; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.move-picker-option { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; margin-top: 4px; text-align: left; border-radius: 12px; background: var(--well); border: 2px solid transparent; color: var(--text); }
+.move-picker-option[data-chosen="true"] { border-color: #5fd07a; }
+.move-picker-name { display: grid; gap: 2px; min-width: 0; }
+.move-picker-name small { color: var(--muted); font-size: 0.74rem; }
+.move-picker-option .type { flex: none; min-width: 64px; text-align: center; }
 .moves-confirm-backdrop { z-index: 1200; }
 .moves-confirm { display: grid; gap: 14px; max-width: 360px; text-align: center; }
 .moves-confirm h3 { margin: 0; font-size: 1.05rem; line-height: 1.35; }
@@ -14037,15 +14056,15 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 :root:root :is(.new-item-badge, .new-quest-badge, .move-new-tag, .location-new, .exchange-new-badge) { background: #34c759; color: #0b2a14; }
 
 /* Oak's Lab sections that can be closed */
-html body .oak-lab .lab-fold { display: grid; gap: 8px; }
-html body .oak-lab .lab-fold-head { margin: 0; font-size: 1rem; }
-html body .oak-lab .lab-fold-head > button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font: inherit; text-align: left; }
-.oak-lab .lab-fold-head svg { flex: none; color: var(--muted); }
-.oak-lab .lab-fold-head [aria-expanded="true"] svg { transform: rotate(90deg); }
-.oak-lab .lab-fold-head span:not(.new-quest-badge) { flex: 1; min-width: 0; }
-.oak-lab .lab-fold-head .new-quest-badge { position: static; flex: none; }
-.oak-lab .lab-fold-head small { flex: none; color: var(--muted); font-size: 0.8rem; font-weight: 500; }
-html body .oak-lab .panel.lab-fold { padding-block: 8px; }
+html body :is(.oak-lab, .goals-page) .lab-fold { display: grid; gap: 8px; }
+html body :is(.oak-lab, .goals-page) .lab-fold-head { margin: 0; font-size: 1rem; }
+html body :is(.oak-lab, .goals-page) .lab-fold-head > button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font: inherit; text-align: left; }
+:is(.oak-lab, .goals-page) .lab-fold-head svg { flex: none; color: var(--muted); }
+:is(.oak-lab, .goals-page) .lab-fold-head [aria-expanded="true"] svg { transform: rotate(90deg); }
+:is(.oak-lab, .goals-page) .lab-fold-head span:not(.new-quest-badge) { flex: 1; min-width: 0; }
+:is(.oak-lab, .goals-page) .lab-fold-head .new-quest-badge { position: static; flex: none; }
+:is(.oak-lab, .goals-page) .lab-fold-head small { flex: none; color: var(--muted); font-size: 0.8rem; font-weight: 500; }
+html body :is(.oak-lab, .goals-page) .panel.lab-fold { padding-block: 8px; }
 
 /* Platinum's health boxes are the full 128 px and sit against the screen edges, as on the DS. */
 .battle-field .cartridge-health.hp-panel.enemy[data-hud-theme="sinnoh"] { left: 0; }
@@ -14415,3 +14434,52 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .sx-control .color-select-control, .sx-control .color-select-control > button { width: 100%; }
 .pokemon-detail-values .evolution-registered { display: inline-flex; flex: none; opacity: 0.35; filter: grayscale(1); }
 .pokemon-detail-values .evolution-registered.is-registered { opacity: 1; filter: none; }
+
+/* Friend battles: Messages buttons carry a green badge with the number of unread messages. */
+.friend-unread, .message-count-badge { background: var(--green, #35c46a); color: #04210f; }
+.message-button, .battle-message-button { position: relative; }
+.message-count-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 999px; font-size: .68rem; line-height: 1; font-weight: 800; box-shadow: 0 0 0 2px var(--surface, var(--well)); }
+.battle-quick-actions.battle-messages-slot .battle-message-button .message-count-badge { position: absolute; top: -6px; right: -4px; margin: 0; }
+.waiting-state .battle-messages-slot { margin-top: 8px; }
+.battle-source { margin: 4px 0; }
+.battle-setup-short { color: var(--danger, #e5604d); margin: 0; }
+.battle-setup-actions { position: sticky; bottom: 0; padding-top: 8px; background: linear-gradient(to bottom, transparent, var(--surface, var(--well)) 30%); }
+/* Friend battles: each team's balls beside its HP card (grey once a Pokémon has fainted). */
+.health-ball-row { position: absolute; z-index: 4; pointer-events: none; line-height: 0; padding: 2px 4px; border-radius: 8px; background: rgba(0, 0, 0, .45); }
+.health-ball-row[data-side="foe"] { left: 4%; top: 100%; margin-top: 2px; }
+.health-ball-row[data-side="own"] { left: 12%; bottom: 100%; margin-bottom: 2px; }
+.doubles-hud .health-ball-row[data-side="foe"] { left: 0; }
+.doubles-hud .health-ball-row[data-side="own"] { left: 12%; }
+
+/* Day Care held items: shown on each parent and in the picker bar, changed from one sheet. */
+.held-item-line { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; max-width: 100%; font-size: .78rem; font-weight: 600; color: var(--text); }
+.held-item-line > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.held-item-line[data-empty="true"] { color: var(--muted); font-weight: 500; }
+.held-item-line .item-icon, .held-item-line img, .held-item-line svg { flex: none; }
+.daycare-slot .daycare-item, .daycare-pick-bar .daycare-item { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; max-width: 100%; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; }
+.daycare-pick-bar .daycare-item { margin-top: 6px; justify-content: space-between; }
+.daycare-item-change { color: var(--accent); font-size: .78rem; font-weight: 700; }
+.daycare-slot .daycare-item .held-item-line { font-size: .74rem; }
+.held-item-current { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--well); min-height: 44px; }
+.held-item-sheet .egg-pick small { color: var(--muted); }
+.held-item-sheet .egg-pick-list { max-height: 40vh; }
+/* The picker bar sits above the Collection tiles (their sprites have their own stacking) and never shows them through. */
+.daycare-pick-bar { z-index: 6; background: var(--sheet, #1b2740); isolation: isolate; box-shadow: 0 -6px 18px rgba(0, 0, 0, .28); }
+.daycare-pick-bar .daycare-pick-details { display: grid; gap: 2px; }
+
+/* Trade picker: each Pokémon's visible art is centred in its tile, with the level beneath it. */
+html body .trade-collection-picker .idle-storage-picker .box-slot { justify-content: center; align-items: center; gap: 1px; padding: 4px 2px; }
+html body .trade-collection-picker .idle-storage-picker .box-slot > .sprite { width: 48px; height: 48px; margin: 0 auto; }
+html body .trade-collection-picker .idle-storage-picker .box-slot > small { width: 100%; text-align: center; }
+
+/* Held item sheet: fills the visible screen (above the keyboard); only the item list scrolls, search and Close stay put. */
+.modal-backdrop.held-item-backdrop { position: fixed; left: 0; right: 0; top: var(--held-vtop, 0px); bottom: auto; height: var(--held-vh, 100dvh); display: flex; align-items: center; justify-content: center; padding: max(12px, var(--safe-top, 0px)) 12px 12px; box-sizing: border-box; overscroll-behavior: contain; }
+.held-item-sheet { display: flex; flex-direction: column; gap: 10px; max-height: 100%; box-sizing: border-box; overflow: hidden; }
+.held-item-sheet > * { flex: none; }
+.held-item-sheet .egg-pick-list { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.held-item-sheet .held-item-search { min-height: 44px; flex: none; }
+.held-item-sheet .held-item-search input[type="search"] { font-size: 16px; min-height: 44px; box-sizing: border-box; }
+.held-item-sheet .held-item-empty { margin: 0; text-align: center; min-height: 44px; display: grid; place-items: center; }
+.held-item-sheet .egg-pick-list { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
+.held-item-sheet .egg-pick-list::-webkit-scrollbar { width: 4px; }
+.held-item-sheet .egg-pick-list::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }

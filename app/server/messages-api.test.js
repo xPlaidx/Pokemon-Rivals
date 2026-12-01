@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { giveThree } from "./test-support/friend-team.js";
 import { join } from "node:path";
 import { once } from "node:events";
 test("account messaging is mutual-friend-only, works during battles, persists, acknowledges only its conversation and deletes with accounts", async (t) => {
@@ -127,9 +128,10 @@ test("account messaging is mutual-friend-only, works during battles, persists, a
   );
   assert.ok((await ok("battle", undefined, a)).request);
   await ok("flee", {}, a);
-  const room = await ok("friends/challenge", { name: "Bob", mode: "owned" }, a);
+  const three = giveThree(dir, ["Alice", "Bob"]);
+  const room = await ok("friends/challenge", { name: "Bob", mode: "owned", team: three("Alice") }, a);
   await ok("rooms/join", { code: room.id }, b);
-  const started = await ok(`rooms/${room.id}/accept`, {}, b);
+  const started = await ok(`rooms/${room.id}/accept`, { team: three("Bob") }, b);
   assert.equal(started.started, true);
   await ok(
     "messages/send",

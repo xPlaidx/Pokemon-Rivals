@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
 test("friend requests, the friends list, challenging a friend, and removing a friend", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "rivals-friends-"));
@@ -41,6 +42,19 @@ test("friend requests, the friends list, challenging a friend, and removing a fr
   };
   const [alice, bob, cara, dave] = [await signUp("Alice"), await signUp("Bob"), await signUp("Cara"), await signUp("Dave")];
   const list = async (token) => (await call("friends", undefined, token)).data;
+  // Friend battles need three Pokémon: give everyone two more, one of them in a box (not the party).
+  const db = new DatabaseSync(join(dir, "game.sqlite"));
+  for (const name of ["Alice", "Bob", "Cara", "Dave"]) {
+    const row = JSON.parse(db.prepare("SELECT data FROM users WHERE name=?").get(name).data);
+    row.party = [0, 1, 2, 3].map((i) => ({ ...row.party[0], id: `${name}-mon-${i}` }));
+    row.teamIds = [row.party[0].id, row.party[1].id];
+    db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(row), name);
+  }
+  db.close();
+  const three = async (token, source = "party") => {
+    const me = (await call("me", undefined, token)).data;
+    return (source === "party" ? me.teamIds : me.party.map((c) => c.id)).slice(0, 3);
+  };
 
   // Requests
   assert.equal((await call("friends/request", { name: "Nobody" }, alice)).status, 404);
@@ -103,7 +117,8 @@ test("friend requests, the friends list, challenging a friend, and removing a fr
 
   // Challenging a friend: only they see it and can join
   assert.equal((await call("friends/challenge", { name: "Bob", mode: "chess" }, alice)).status, 400);
-  const made = await call("friends/challenge", { name: "Bob", mode: "owned" }, alice);
+  assert.equal((await call("friends/challenge", { name: "Bob", mode: "owned" }, alice)).status, 400, "a team is required");
+  const made = await call("friends/challenge", { name: "Bob", mode: "owned", source: "collection", team: await three(alice, "collection") }, alice);
   assert.equal(made.status, 200);
   assert.equal(made.data.invited, "Bob");
   assert.deepEqual(made.data.consent, ["Alice"], "the challenger has already agreed");
@@ -121,10 +136,12 @@ test("friend requests, the friends list, challenging a friend, and removing a fr
   assert.deepEqual((await call("alerts", undefined, alice)).data.challenges, [], "the challenger has nothing waiting");
   assert.equal((await call("rooms", undefined, cara)).data.length, 0, "other friends do not");
   assert.equal((await call("rooms/join", { code: made.data.id }, cara)).status, 403, "only the invited friend can join");
-  assert.equal((await call("friends/challenge", { name: "Cara", mode: "owned" }, alice)).status, 409, "one open challenge at a time");
+  assert.equal((await call("friends/challenge", { name: "Cara", mode: "owned", team: await three(alice, "collection"), source: "collection" }, alice)).status, 409, "one open challenge at a time");
   const joined = await call("rooms/join", { code: made.data.id }, bob);
   assert.equal(joined.status, 200);
-  const started = await call(`rooms/${made.data.id}/accept`, {}, bob);
+  assert.equal((await call(`rooms/${made.data.id}/accept`, {}, bob)).status, 400, "accepting needs a team too");
+  assert.equal((await call(`rooms/${made.data.id}/accept`, { team: (await three(bob, "collection")).slice(0, 2), source: "collection" }, bob)).status, 400, "two is not enough");
+  const started = await call(`rooms/${made.data.id}/accept`, { team: await three(bob, "collection"), source: "collection" }, bob);
   assert.equal(started.status, 200);
   assert.equal(started.data.started, true, "both agreed, so the battle starts");
 
@@ -142,21 +159,31 @@ test("friend requests, the friends list, challenging a friend, and removing a fr
 
 
   // Declining a challenge
-  const second = (await call("friends/challenge", { name: "Cara", mode: "owned" }, alice)).data;
+  const second = (await call("friends/challenge", { name: "Cara", mode: "owned", team: await three(alice, "collection"), source: "collection" }, alice)).data;
   assert.equal((await call(`rooms/${second.id}/decline`, {}, bob)).status, 404, "only the invited friend can decline");
   assert.equal((await call(`rooms/${second.id}/decline`, {}, cara)).status, 204);
   assert.equal((await call("rooms", undefined, cara)).data.length, 0, "a declined challenge disappears for them");
 
-  // Party battles: the challenger picks up to 3 of their own party Pokémon
+  // Team rules: exactly 3, from the chosen source (party or collection), no strangers' Pokémon
   await call(`rooms/${second.id}/leave`, {}, alice);
-  const mine = (await call("me", undefined, alice)).data.party[0].id;
-  assert.equal((await call("friends/challenge", { name: "Cara", mode: "owned", team: ["not-mine"] }, alice)).status, 400, "only your own party");
-  assert.equal((await call("friends/challenge", { name: "Cara", mode: "owned", team: [] }, alice)).status, 400, "at least one");
-  const picked = await call("friends/challenge", { name: "Cara", mode: "owned", team: [mine, mine] }, alice);
-  assert.equal(picked.status, 200, "a valid pick (repeats collapse)");
+  const me = (await call("me", undefined, alice)).data;
+  const [first] = me.teamIds;
+  const boxed = me.party.find((c) => !me.teamIds.includes(c.id)).id;
+  const ask = (team, source) => call("friends/challenge", { name: "Cara", mode: "owned", team, ...(source ? { source } : {}) }, alice);
+  assert.equal((await ask(["not-mine"])).status, 400, "only your own Pokémon");
+  assert.equal((await ask([])).status, 400, "not none");
+  assert.equal((await ask([first, first, first])).status, 400, "repeats collapse to one, which is not enough");
+  assert.equal((await ask(me.teamIds)).status, 400, "a party of two cannot make a team of three");
+  assert.equal((await ask(me.party.map((c) => c.id).slice(0, 4), "collection")).status, 400, "not four");
+  assert.equal((await ask([...me.teamIds, boxed])).status, 400, "a boxed Pokémon is not in the party");
+  assert.equal((await ask([...me.teamIds, boxed], "elsewhere")).status, 400, "unknown source");
+  const picked = await ask([...me.teamIds, boxed], "collection");
+  assert.equal(picked.status, 200, "three from the collection, boxed one included");
   assert.equal((await call("rooms/join", { code: picked.data.id }, cara)).status, 200);
-  assert.equal((await call(`rooms/${picked.data.id}/accept`, { team: ["nope"] }, cara)).status, 400, "the friend's pick is checked too");
-  const taken = await call(`rooms/${picked.data.id}/accept`, { team: [(await call("me", undefined, cara)).data.party[0].id] }, cara);
+  const caraMe = (await call("me", undefined, cara)).data;
+  assert.equal((await call(`rooms/${picked.data.id}/accept`, { team: ["nope", "nope2", "nope3"] }, cara)).status, 400, "the friend's pick is checked too");
+  assert.equal((await call(`rooms/${picked.data.id}/accept`, { team: caraMe.party.map((c) => c.id).slice(0, 3) }, cara)).status, 400, "a boxed Pokémon is not in the party");
+  const taken = await call(`rooms/${picked.data.id}/accept`, { team: caraMe.party.map((c) => c.id).slice(0, 3), source: "collection" }, cara);
   assert.equal(taken.status, 200);
   assert.equal(taken.data.started, true, "a valid pick starts the battle");
   await call(`rooms/${picked.data.id}/leave`, {}, alice);

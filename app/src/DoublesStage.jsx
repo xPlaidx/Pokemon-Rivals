@@ -33,7 +33,7 @@ const drainMs = (from, to, max) => {
   return Math.min(3500, (frames / 59.7275) * 1000) / (gamePreferences().battleSpeed || 1);
 };
 
-export default function DoublesStage({ battle, playIntro, onIntroStarted, onPresentationChange }) {
+export default function DoublesStage({ battle, playIntro, onIntroStarted, onPresentationChange, friendBalls = false }) {
   const [prefs] = useGamePreferences();
   battle = { ...battle, environment: visualEnvironment(battle.environment, prefs.visualStyle) };
   const latest = useRef(battle);
@@ -41,6 +41,9 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
   const [shown, setShown] = useState(() => (playIntro ? { self: [null, null], opponent: [null, null] } : { self: pad(battle.selfActive), opponent: pad(battle.opponentActive) }));
   const arena = useRef(null);
   const multi = useRef(null);
+  // Each team as a row of balls (grey once fainted), kept in step with what is on screen.
+  const [teamBalls, setTeamBalls] = useState({ self: battle.selfBalls || null, opponent: battle.opponentBalls || null });
+  const syncBalls = () => setTeamBalls({ self: latest.current.selfBalls || null, opponent: latest.current.opponentBalls || null });
   // Calls the field (a puppet that draws sprites and plays the move animations); waits while it is still loading.
   const field = async (name, ...args) => {
     for (let i = 0; i < 80 && !arena.current && mounted.current; i++) await wait(100);
@@ -130,6 +133,7 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       setText(line);
       if (gone) put(tSide, t, { ...gone, hp: 0, fainted: true });
       await Promise.all([field("faint", tSide, t), dwell(line, 900)]);
+      syncBalls();
     } else if (event.kind === "sub") {
       // The doll dropped in with the move's animation; here it is announced, takes hits, and breaks.
       const p = event.phase;
@@ -176,6 +180,7 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
             opponent: pad(latest.current.opponentActive).map((m, k) => (m && !m.fainted ? m : s.opponent[k]?.fainted ? s.opponent[k] : m)),
           }));
           field("sync", latest.current);
+          syncBalls();
           setText(latest.current.ended ? "The battle is over." : prompt(latest.current));
           onPresentationChange?.(false);
         }
@@ -198,12 +203,12 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
           </Suspense>
           {[1, 0].map((i) => shown.opponent[i] && (
             <div key={`ohud${i}`} className={`doubles-hud foe slot${i}`}>
-              <Health mon={shown.opponent[i]} opponent doubles />
+              <Health mon={shown.opponent[i]} opponent doubles ballRow={friendBalls && i === shown.opponent.findIndex(Boolean) ? teamBalls.opponent : null} />
             </div>
           ))}
           {[0, 1].map((i) => shown.self[i] && (
             <div key={`shud${i}`} className={`doubles-hud ally slot${i}`}>
-              <Health mon={shown.self[i]} doubles />
+              <Health mon={shown.self[i]} doubles ballRow={friendBalls && i === shown.self.findIndex(Boolean) ? teamBalls.self : null} />
             </div>
           ))}
         </div>

@@ -9,6 +9,8 @@ import { hapticPattern } from "./polish";
 import { DAYCARE_EGG_CAPACITY, daycareEggs, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
+import HeldItemSheet, { HeldItemLine } from "./HeldItemSheet";
+import { ITEMS } from "../shared/items.js";
 import { EggMoveMark } from "./MoveManager";
 import { stepsAvailable, stepsEnabled } from "./steps";
 import { DAILY_STEP_CAP } from "../shared/egg-steps.js";
@@ -286,7 +288,8 @@ export function DayCareButton({ player: p, onOpen }) {
   );
 }
 // ---- Day Care ---------------------------------------------------------------
-export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, renderHeader }) {
+export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, onEquip, renderHeader }) {
+  const [itemFor, setItemFor] = useState(null);
   const pairs = p.daycare?.pairs || [],
     there = daycareIds(p);
   const dayTip = useTip("daycare", { ready: pairs.length > 0 });
@@ -313,6 +316,9 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, render
         <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
         <strong>{c.nickname || speciesLabel(c.species)}</strong>
         <small>Lv. {c.level}</small>
+        <button type="button" className="daycare-item" disabled={busy} aria-label={`${c.nickname || speciesLabel(c.species)} holds ${c.heldItem ? ITEMS[c.heldItem]?.name || c.heldItem : "no item"}. Change held item`} onClick={() => setItemFor(c.id)}>
+          <HeldItemLine item={c.heldItem} />
+        </button>
         <button type="button" className="btn secondary" disabled={busy} onClick={() => onWithdraw(c.id)}>
           Take back
         </button>
@@ -329,6 +335,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, render
     <>
       {renderHeader?.(<InfoButton onClick={dayTip.show} label="How the Day Care works" />)}
       {dayPopup}
+      {itemFor && mon(itemFor) && <HeldItemSheet player={p} mon={mon(itemFor)} busy={busy} onEquip={onEquip} onClose={() => setItemFor(null)} />}
       {!pairs.length && <p className="muted daycare-locked">Fund Professor Oak's Day Care research to leave Pokémon here to train and make eggs.</p>}
       {pairs.map((pair, i) => {
         const waiting = daycareEggs(pair);
@@ -350,57 +357,10 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, render
     </>
   );
 }
-// A popup that can be swiped down to dismiss, as well as closed with its X.
-function SwipeSheet({ onClose, className, children, ...props }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let y0 = null,
-      dy = 0,
-      dragging = false;
-    const start = (e) => {
-      y0 = e.touches[0].clientY;
-      dy = 0;
-      dragging = false;
-    };
-    const move = (e) => {
-      if (y0 == null) return;
-      dy = e.touches[0].clientY - y0;
-      if (!dragging && dy > 12) dragging = true;
-      if (!dragging) return;
-      if (e.cancelable) e.preventDefault();
-      el.style.transition = "none";
-      el.style.transform = `translateY(${Math.max(0, dy)}px)`;
-      el.style.opacity = String(Math.max(0.35, 1 - dy / 400));
-    };
-    const end = () => {
-      if (y0 == null) return;
-      el.style.transition = "transform 0.2s ease, opacity 0.2s ease";
-      if (dragging && dy > 90) {
-        el.style.transform = "translateY(120%)";
-        el.style.opacity = "0";
-        setTimeout(onClose, 160);
-      } else {
-        el.style.transform = "";
-        el.style.opacity = "";
-      }
-      y0 = null;
-      dragging = false;
-    };
-    el.addEventListener("touchstart", start, { passive: true });
-    el.addEventListener("touchmove", move, { passive: false });
-    el.addEventListener("touchend", end);
-    el.addEventListener("touchcancel", end);
-    return () => {
-      el.removeEventListener("touchstart", start);
-      el.removeEventListener("touchmove", move);
-      el.removeEventListener("touchend", end);
-      el.removeEventListener("touchcancel", end);
-    };
-  }, [onClose]);
+// A bottom-sheet style popup. It closes with its buttons or a tap outside it, never by swiping (see docs/POPUPS-AUDIT.md).
+export function SwipeSheet({ onClose, className, children, ...props }) {
   return (
-    <div ref={ref} className={className} data-gesture-lock="true" {...props}>
+    <div className={className} {...props}>
       {children}
     </div>
   );
@@ -1013,7 +973,7 @@ export function SoldPopup({ sold, onClose }) {
 
 export function SpecialEggPopup({ onClose, busy }) {
   return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && !busy && onClose()}>
       <SwipePage back={busy ? undefined : onClose} className="panel modal special-egg-popup" role="dialog" aria-modal="true" aria-labelledby="special-egg-title">
         <EggArt tier="special" size={96} />
         <h2 id="special-egg-title">You found a Special Egg!</h2>

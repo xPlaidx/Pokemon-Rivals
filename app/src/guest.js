@@ -1,7 +1,7 @@
 import { scaleSet } from "../shared/level-scale.js";
 import { battleChoiceError } from "../shared/battle-choice.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
-import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE, friendBattleSet } from "../shared/friend-battle.js";
+import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE, FRIEND_TEAM_SIZE, friendBattleSet } from "../shared/friend-battle.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
 import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/thanks-gift.js";
 import { grantUnlockGifts } from "../shared/unlock-gifts.js";
@@ -807,7 +807,7 @@ export function createGuestClient(
           throw Error("Finish your current battle first.");
         if (!["maya", "ethan", "test"].includes(body.rival))
           throw Error("Choose a simulated rival.");
-        // Singles (3 Pokémon each) or, like a real friend, Doubles (4 each, two on the field at a time).
+        // Singles or, like a real friend, Doubles (two on the field at a time): 3 Pokémon each for Singles, 4 for Doubles (see FRIEND_TEAM_SIZE).
         const doubles = body.style === "doubles";
         const b = new Battle({ formatid: doubles ? "gen4doublescustomgame" : "gen4customgame" }),
           level = FRIEND_BATTLE_LEVEL;
@@ -815,8 +815,8 @@ export function createGuestClient(
           body.rival === "maya"
             ? ["Squirtle", "Pikachu", "Bulbasaur", "Pidgey"]
             : body.rival === "ethan" ? ["Charmander", "Pidgey", "Squirtle", "Rattata"] : ["Pikachu", "Abra", "Bulbasaur", "Geodude"];
-        const size = doubles ? 4 : 3;
-        if (doubles && team(p).length < 2) throw Error("Doubles needs at least 2 Pokémon.");
+        const size = FRIEND_TEAM_SIZE[doubles ? "doubles" : "singles"].min;
+        if (!body.rental && team(p).length < size) throw Error(`A friend battle needs ${size} Pokémon in your party.`);
         const own = body.rental
           ? ["Bulbasaur", "Charmander", "Squirtle", "Pikachu"].slice(0, size).map((s) =>
               toSet({ ...creature(s, 50), shiny: false }),

@@ -865,6 +865,7 @@ export function chainViews(p, now = Date.now()) {
       species: c.species,
       shiny: !!c.shiny,
       long: !!c.long,
+      region: c.region || null,
       image: c.image || null,
       claimed,
       total: c.steps.length,

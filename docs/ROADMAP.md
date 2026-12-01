@@ -16,6 +16,7 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Recently shipped
 
+- **Friend battle setup** (2.0.4, Beta): Party or Collection teams of exactly 3, battle messages with unread badges and team ball icons, plus Day Care held items and centred trade tiles.
 - **Friend alerts and expedition polish** (2.0.3): friend notices buzz and more of them send phone alerts, the idle bike row is simpler, idle Collection gets a Best Fit sort and the Destiny Knot comes only from Oak’s Red string research.
 - **Settings cleanup and fixes** (2.0.2): Settings pages share one layout with new Sound and Tips & guides pages, text speed has finer steps, the singles HP card is no longer covered, and Oak’s Lab gets a Max button.
 - **Triples fairness rules** (2.0.1): the gang-up reduction is 25%, Speed ties rotate between seats, a battle is called after 60 turns, and account rooms with several people get a two-minute turn timer.

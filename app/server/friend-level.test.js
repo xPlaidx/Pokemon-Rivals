@@ -67,7 +67,7 @@ test("a simulated rival can be fought in doubles: four Pokémon each, two on the
   assert.equal(view.format, "doubles");
   assert.equal(view.selfActive.length, 2);
   assert.equal(view.opponentActive.length, 2);
-  assert.equal(view.request.side.pokemon.length, 4, "four Pokémon on your side");
+  assert.equal(view.request.side.pokemon.length, 4, "four Pokémon on your side: two active, two in reserve");
   // Play it out: a move for each live Pokémon, or a replacement when one is asked for.
   for (let turn = 0; turn < 120 && !view.ended; turn++) {
     const req = view.request;

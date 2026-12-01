@@ -96,3 +96,11 @@ test("an expedition keeps the length it started with", async () => {
   assert.equal(rideHours({ bike: "mach", intervalMs: (2 * HOUR) / 32, encounters: 32 }), 2);
   assert.equal(rideHours({ bike: "acro" }), 3);
 });
+
+test("the ride count alone gates a ride-locked project, and the count is read from the save", () => {
+  const gate = { id: "x", level: 0, bikeRides: MACH_RIDES };
+  assert.equal(projectLock(player({ bike: { rides: 7 } }), gate), `${MACH_RIDES} bike rides`);
+  assert.equal(projectLock(player(), gate), `${MACH_RIDES} bike rides`);
+  assert.equal(projectLock(player({ bike: { rides: MACH_RIDES } }), gate), null);
+  assert.equal(PROJECTS.find((x) => x.id === MACH_PROJECT).bikeRides, MACH_RIDES);
+});

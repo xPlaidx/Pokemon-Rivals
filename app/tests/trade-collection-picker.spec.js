@@ -47,3 +47,36 @@ test('trade selects from Party or Collection boxes while retaining trade restric
   await page.getByRole('button', { name: 'Back to trade' }).click();
   await expect(page.getByRole('button', { name: 'Confirm trade' })).toBeVisible();
 });
+
+test('trade Collection tiles centre each Pokémon at phone widths', async ({ page }) => {
+  const { store } = setup(), d = JSON.parse(store.getItem(GUEST_KEY)), p = d.player;
+  Object.assign(p, { simulated: true, simRegionLock: true, currentRegion: 'kanto', regionsOpen: [], regionChampions: [], teamIds: [p.party[0].id] });
+  p.trainerBattles.rival.done = [];
+  const species = ['Pidgey', 'Onix', 'Magikarp', 'Gastly', 'Snorlax', 'Diglett'];
+  species.forEach((s, i) => { if (p.party[i + 1]) p.party[i + 1].species = s; });
+  p.boxSlots = Array(60).fill(null);
+  species.forEach((s, i) => { if (p.party[i + 1]) p.boxSlots[i] = p.party[i + 1].id; });
+  await page.addInitScript(({ d, key }) => {
+    localStorage.setItem('rivals.mode', 'simulated');
+    localStorage.setItem(key, JSON.stringify(d));
+    localStorage.setItem('rivals.whats-changed.v1', '2.0.3');
+  }, { d, key: SIMULATED_KEY });
+  await page.goto('/');
+  await expect(page.locator('.opening-animation')).toHaveCount(0);
+  const close = page.getByRole('button', { name: "Close what's changed" });
+  if (await close.isVisible()) await close.click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: /^Battles/ }).click();
+  await page.locator('.simulated-friend').filter({ hasText: 'Test Trainer' }).getByRole('button', { name: 'Trade', exact: true }).click();
+  await page.getByRole('tab', { name: 'Collection' }).click();
+  for (const width of [320, 393, 430]) {
+    await page.setViewportSize({ width, height: 800 });
+    const tiles = await page.locator('.trade-collection-picker .box-slot:not(.empty)').evaluateAll(els => els.map(el => {
+      const t = el.getBoundingClientRect(), s = el.querySelector('.sprite').getBoundingClientRect(), l = el.querySelector('small').getBoundingClientRect();
+      // Sprite and level together, against the tile.
+      const top = Math.min(s.top, l.top), bottom = Math.max(s.bottom, l.bottom);
+      return { dx: Math.abs((s.left + s.right) / 2 - (t.left + t.right) / 2), dy: Math.abs((top + bottom) / 2 - (t.top + t.bottom) / 2) };
+    }));
+    expect(tiles.length).toBeGreaterThan(0);
+    for (const t of tiles) { expect(t.dx).toBeLessThan(1.5); expect(t.dy).toBeLessThan(3); }
+  }
+});

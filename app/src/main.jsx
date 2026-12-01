@@ -70,7 +70,7 @@ import {
   gamePreferences,
 } from "./game-preferences";
 import MainTabs from "./MainTabs";
-import { shownReadyGoals as readyGoals, shownReadyLongTermGoals as readyLongTermGoals, shownReadyOakRequests as readyOakRequests, QUEST_SPECIES, questSprite } from "./quest-ready";
+import { shownReadyGoals as readyGoals, shownReadyLongTermGoals as readyLongTermGoals, shownReadyOakRequests as readyOakRequests, shownReadyResearchField as readyResearchField, QUEST_SPECIES, questSprite } from "./quest-ready";
 import { getAvatar, useAvatar, setOpenAvatarRegions } from "./avatar";
 import { openRegionsOf } from "../shared/region-content.js";
 import { LEGENDARIES, questGoals, chainViews } from "../shared/research-quests.js";
@@ -80,6 +80,7 @@ import WhatsNewPage from "./WhatsNewPage";
 import SettingsHome from "./SettingsHome";
 import { Section, Row, SelectRow, ToggleRow, ActionRow } from "./settings-ui";
 import Welcome from "./Welcome";
+import { PopupStandard } from "./popup-standard";
 import { Celebration, Celebrate, CountUp, CountText, SpringOverscroll, BattleShutter, PopupScrollLock } from "./premium";
 import { sound as uiSound, hapticPattern, uiSoundsEnabled, setUiSoundsEnabled } from "./polish";
 import TrainerCard from "./TrainerCard";
@@ -158,6 +159,7 @@ import { Landscape, Sprite, FitSprite, Icon, TrainerPortrait, TrainerPic, BadgeI
 import "./style.css";
 import "./modern.css";
 import "./atlas.css";
+import "./popups.css";
 import { HomeDashboard, QuestRings } from "./home-dashboard";
 import StorageBoard from "./StorageBoard";
 import ErrorBoundary from "./ErrorBoundary";
@@ -195,7 +197,7 @@ import {
 
 import { getServerUrl, useServerUrl, useServerStatus } from "./server-connection";
 import AuthForms from "./AuthForms";
-import { FriendsPanel, IncomingChallenges } from "./Friends";
+import { FriendsPanel, IncomingChallenges, MessageButton } from "./Friends";
 import BattleSetup from "./BattleSetup";
 import { getToken, saveToken, clearToken, lastEmail, rememberEmail, resetLocalProgress } from "./session";
 import OnlineSettings from "./OnlineSettings";
@@ -463,8 +465,12 @@ function App() {
   // Teach a move (replacing one if the Pokémon knows four) and say so: "[Pokémon] learned [move]!"
   async function learnMove(id, body) {
     const mon = p?.party.find((c) => c.id === id);
-    const next = await api("pokemon/moves", { id, ...body });
+    // A TM or HM teaches through the item route; a reorder only changes the move order.
+    const next = body.item
+      ? await api("items/teach", { id, item: body.item, replace: body.replace })
+      : await api("pokemon/moves", { id, ...body });
     setP(next);
+    if (body.order) return;
     // "Keep current moves" turns the offer down: nothing was learned, so there is nothing to announce.
     if (body.move && !body.dismiss && mon) {
       setDetailPanel(null);
@@ -658,12 +664,22 @@ function App() {
     setMoveLearned(battleLearnedQueue[0]);
     setBattleLearnedQueue((q) => q.slice(1));
   }, [busy, presenting, moveLearned, battleLearnedQueue]);
+  // An egg that hatches during a Hunt pauses it: the hatch popup shows first, then the hunt picks up where it left off.
+  const eggHatching = !!p?.eggs?.hatched?.length;
+  const eggHatchingRef = useRef(false);
+  eggHatchingRef.current = eggHatching;
+  const huntHatchHold = useRef(false);
+  useEffect(() => {
+    if (eggHatching || !huntHatchHold.current) return;
+    huntHatchHold.current = false;
+    if (huntMode && huntSession.current && !huntSession.current.finished && !huntSession.current.stopping) huntNext();
+  }, [eggHatching]);
   const pendingBattleMoves = !!p?.party.some((mon) => mon.pendingMoves?.length);
   useEffect(() => {
-    if (!growth?.hunt || busy || presenting || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || huntSummary || huntRetry) return;
+    if (!growth?.hunt || busy || presenting || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || eggHatching || huntSummary || huntRetry) return;
     if (huntMode && !huntSession.current?.stopping) huntAdvanceCatch();
     else endHuntSession();
-  }, [growth, busy, presenting, pendingBattleMoves, moveLearned, battleLearnedQueue.length, huntMode, huntSummary, huntRetry, p?.evolutionEvents?.length]);
+  }, [growth, busy, presenting, pendingBattleMoves, moveLearned, battleLearnedQueue.length, huntMode, huntSummary, huntRetry, p?.evolutionEvents?.length, eggHatching]);
 
   function claimReadyQuests() {
     return run(async () => {
@@ -1026,7 +1042,7 @@ function App() {
       seenReady.current = null;
       return;
     }
-    const now = [...readyGoals(p), ...readyLongTermGoals(p), ...readyOakRequests(p).map(goal => ({goal, key: `oak:${goal.id}`, page: 'research-points'}))];
+    const now = [...readyGoals(p), ...readyLongTermGoals(p), ...readyResearchField(p), ...readyOakRequests(p).map(goal => ({goal, key: `oak:${goal.id}`, page: 'research-points'}))];
     const keys = new Set(now.map((r) => r.key));
     if (seenReady.current) {
       const fresh = now.filter((r) => !seenReady.current.has(r.key));
@@ -1798,14 +1814,23 @@ function App() {
     if (!SETTINGS_PAGES.includes(page)) setSettingsBack(page);
     setPage("battle-settings");
   };
-  // In a friend battle the Messages button takes the place of the catch / item shortcuts.
+  // The friend on the other side of this battle (none when there are several, as in triples).
+  const battleFriend = () => (currentRoom?.host && currentRoom?.guest ? (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host) : "");
+  // Unread messages: from that friend when the button opens their chat, otherwise all of them.
+  const unreadMessages = (friend = "") =>
+    friend
+      ? (alerts.messages || []).filter((r) => r.friend === friend).reduce((n, r) => n + (r.count || 0), 0)
+      : [...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n, r) => n + (r.count || 0), 0);
+  // In a friend battle the Messages button takes the place of the catch / item shortcuts. It is always there, also while waiting.
   function renderBattleMessages() {
     if (guest || p.simulated) return null;
-    const unread = [...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n, r) => n + r.count, 0) > 0;
+    const friend = battleFriend();
+    const count = unreadMessages(friend);
     return (
       <div className="battle-quick-actions battle-messages-slot">
-        <button type="button" className="btn secondary battle-message-button" onClick={() => setMessageWith(currentRoom ? (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host) : "")}>
-          Messages{unread ? " •" : ""}
+        <button type="button" className="btn secondary battle-message-button" aria-label={count ? `Messages, ${count} unread` : "Messages"} onClick={() => setMessageWith(friend)}>
+          <span>Messages</span>
+          {count > 0 && <span className="message-count-badge" aria-hidden="true">{count > 99 ? "99+" : count}</span>}
         </button>
       </div>
     );
@@ -1873,7 +1898,7 @@ function App() {
       if (!growth?.capture) setBattleResult(null);
       return;
     }
-    if (page !== "battle" || busy || presenting || resultShown.current || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || huntSummary || huntRetry) return;
+    if (page !== "battle" || busy || presenting || resultShown.current || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || eggHatching || huntSummary || huntRetry) return;
     const timer = setTimeout(
       () => {
         if (huntSession.current && !huntSession.current.finished && battle?.kind === "wild" && !friendBattle && !growth?.capture) {
@@ -1936,6 +1961,7 @@ function App() {
     moveLearned,
     battleLearnedQueue.length,
     p?.evolutionEvents?.length,
+    eggHatching,
     huntSummary,
     huntRetry,
   ]);
@@ -2043,6 +2069,11 @@ function App() {
   async function huntNext() {
     // Multiple presentation/receipt updates must never start overlapping encounters.
     if (huntNextPending.current) return;
+    if (eggHatchingRef.current && huntMode && !huntSession.current?.stopping && !huntSession.current?.finished) {
+      huntHatchHold.current = true;
+      delete document.documentElement.dataset.huntSwitch;
+      return;
+    }
     if (huntSession.current?.stopping || huntSession.current?.finished) { endHuntSession(); return; }
     const l = lastExplore.current;
     if (!l) { setHuntRetry("Choose a location before continuing your Hunt."); return; }
@@ -2380,7 +2411,7 @@ function App() {
       : [...p.teamIds, c.id];
     await savePartyPlan({ ids });
   }
-  // Tapping Battle opens a popup: Party or Rental, then which 3 Pokémon to bring. `setup` says what it is for.
+  // Tapping Battle opens a popup: Party or Rental, then which Pokémon to bring (3 for Singles, 4 for Doubles). `setup` says what it is for.
   const [setup, setSetup] = useState(null);
   const [cosmeticsOpen, setCosmeticsOpen] = useState(false);
   const [stepsAskOpen, setStepsAskOpen] = useState(() => stepsAvailable() && !stepsAsked());
@@ -2430,9 +2461,9 @@ function App() {
   setBuildSinnoh((p?.regionsOpen || []).includes("sinnoh"));
   useEffect(() => setOfferLater(null), [p?.trainerId]);
   const createRoom = () => setSetup({ kind: "create", title: "Create a battle" });
-  async function createRoomWith({ mode, team, style }) {
+  async function createRoomWith({ mode, team, style, source }) {
     await run(async () => {
-      const r = await api("rooms", { mode, team, style });
+      const r = await api("rooms", { mode, team, style, source });
       setRooms((prev) => [...prev, r]);
       setRoomId(r.id);
       notify("Battle created. Share the code with your friend.");
@@ -2473,32 +2504,32 @@ function App() {
   // One tap: opens a challenge only this friend can see. They accept from their Battles tab.
   const challengeFriend = (name) => setSetup({ kind: "challenge", name, title: `Battle ${name}`, friends: (friendsData?.friends || []).map((f) => f.name).filter((n) => n !== name) });
   // A three-way battle (1v1v1): this friend, and a third trainer who is another friend or a trainer AI.
-  const challengeFfaWith = (name, { team, third }) =>
+  const challengeFfaWith = (name, { team, third, source }) =>
     run(async () => {
-      const r = await api("ffa", { opponents: [name, third || "ai"], mode: "owned", team });
+      const r = await api("ffa", { opponents: [name, third || "ai"], mode: "owned", team, source });
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
       setRoomId(r.id);
       if (r.battle) enterRoom(r);
       else notify(`Triples battle request sent. It starts when ${[name, third].filter((n) => n && n !== "ai").join(" and ")} accept${third && third !== "ai" ? "" : "s"}.`);
     });
-  const challengeFriendWith = (name, { mode, team, style }) =>
+  const challengeFriendWith = (name, { mode, team, style, source }) =>
     run(async () => {
-      const r = await api("friends/challenge", { name, mode, team, style });
+      const r = await api("friends/challenge", { name, mode, team, style, source });
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
       setRoomId(r.id);
       notify(`Battle request sent to ${name}. The battle starts when they accept.`);
     });
   // Joins (if needed) and agrees to a battle, with the chosen team when it is a Party battle.
-  const acceptRoom = (r, team, style) =>
+  const acceptRoom = (r, team, style, source) =>
     run(async () => {
       if (!r.names?.includes?.(p.name) && r.host !== p.name && r.guest !== p.name) await api("rooms/join", { code: r.id });
-      const updated = await api(`rooms/${r.id}/accept`, { ...(team ? { team } : {}), ...(style ? { style } : {}) });
+      const updated = await api(`rooms/${r.id}/accept`, { ...(team ? { team } : {}), ...(style ? { style } : {}), ...(source ? { source } : {}) });
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), updated]);
       setAlerts((a) => ({ ...a, challenges: a.challenges.filter((x) => x.id !== r.id) }));
       setRoomId(r.id);
       if (updated.battle) enterRoom(updated);
     });
-  // A friend's battle request: Party battles ask which 3 Pokémon to bring first; Rental needs no choice.
+  // A friend's battle request: Party battles ask which Pokémon to bring first; Rental needs no choice.
   const acceptInvite = (r) =>
     r.mode === "rental" ? notify("Rental battles are no longer available.") : setSetup({ kind: "accept", room: r, fixedMode: "owned", title: `Battle ${r.host}` });
   const confirmSetup = async (choice) => {
@@ -2507,7 +2538,7 @@ function App() {
     if (s.kind === "challenge" && choice.style === "ffa") await challengeFfaWith(s.name, choice);
     else if (s.kind === "challenge") await challengeFriendWith(s.name, choice);
     else if (s.kind === "create") await createRoomWith(choice);
-    else if (s.kind === "accept") await acceptRoom(s.room, choice.team, choice.style);
+    else if (s.kind === "accept") await acceptRoom(s.room, choice.team, choice.style, choice.source);
   };
   const declineInvite = (r) =>
     run(async () => {
@@ -3065,6 +3096,7 @@ function App() {
                       setDaycareSide(side || null);
                       setPage("daycare-pick");
                     }}
+                    onEquip={(id, item) => run(async () => setP(await api("items/equip", { id, item })))}
                     onWithdraw={(id) => run(async () => setP(await api("daycare/withdraw", { id })))}
                     onCollect={(pair) => run(async () => setP(await api("daycare/collect", { pair, all: true })))}
                   />
@@ -3840,6 +3872,7 @@ function App() {
                           playIntro={battleIntro}
                           onIntroStarted={() => setBattleIntro(false)}
                           onPresentationChange={setPresenting}
+                          friendBalls={normalizedFriendBattle}
                         />
                       ) : (
                       <BattleStage
@@ -3849,6 +3882,7 @@ function App() {
                         skipInitialSelfEntry={huntMode && battle?.kind === "wild" && !friendBattle}
                         onIntroStarted={() => setBattleIntro(false)}
                         onPresentationChange={setPresenting}
+                        friendBalls={normalizedFriendBattle}
                         wildEV={battle?.kind === "wild" && !friendBattle}
                         caughtSpecies={battle?.kind === "wild" ? p.pokedex?.caught || [] : []}
                         experienceBefore={normalizedFriendBattle ? undefined : growth?.before.party || p.party}
@@ -3866,6 +3900,7 @@ function App() {
                             presenting={presenting}
                             error={battleActionError}
                             waitingFor={currentRoom ? currentRoom.names?.filter((n) => n !== p.name).join(" and ") : null}
+                            shortcuts={friendBattle && currentRoom?.names?.length > 1 ? renderBattleMessages() : null}
                             onChoose={move}
                             avatarOf={(n) => (n === p.name ? myAvatar : friendsData.friends.find((f) => f.name === n)?.avatar || SIMULATED_AVATARS[n.toLowerCase()])}
                             onForfeit={() => setConfirm("Forfeit this triples battle? You are out and the other two trainers play on.")}
@@ -4066,6 +4101,7 @@ function App() {
                                   (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host)) ||
                                   "your friend"}
                                 …
+                                {friendBattle && renderBattleMessages()}
                               </div>
                             ) : activeBattle.format === "doubles" ? (
                               <DoublesControls
@@ -4403,6 +4439,8 @@ function App() {
                     busy={busy}
                     onAccept={acceptInvite}
                     onDecline={declineInvite}
+                    onMessage={p.simulated ? null : setMessageWith}
+                    unreadFor={unreadMessages}
                     avatarOf={(n) => friendsData.friends.find((f) => f.name === n)?.avatar}
                   />
                   <FriendsPanel
@@ -4446,7 +4484,7 @@ function App() {
                         Share a private code. Both trainers must accept before the battle starts.
                       </p>
                       <p className="small muted mode-note">
-                        Choose up to three Pokémon from your party when you tap Create battle.
+                        Choose 3 Pokémon for Singles or 4 for Doubles, from your party or collection, when you tap Create battle.
                       </p>
                       <Button
                         variant="primary"
@@ -4527,6 +4565,10 @@ function App() {
                           <div className="room-actions">
                             {!r.started && (
                               <>
+                                {!p.simulated && !r.ffa && (() => {
+                                  const friend = r.host === p.name ? r.guest || r.invited : r.host;
+                                  return friend ? <MessageButton count={unreadMessages(friend)} onClick={() => setMessageWith(friend)} /> : null;
+                                })()}
                                 {!r.invited && <Button
                                   variant="secondary"
                                   onClick={() =>
@@ -4912,7 +4954,7 @@ function App() {
             screen={page}
             onLongPress={{ friends: openSettings }}
             live={{ friends: battleInProgress }}
-            badges={{ home: readyGoals(p).length + readyLongTermGoals(p).length + readyOakRequests(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + [...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n,r) => n+r.count,0) }}
+            badges={{ home: readyGoals(p).length + readyLongTermGoals(p).length + readyResearchField(p).length + readyOakRequests(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + [...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n,r) => n+r.count,0) }}
             active={(() => {
               // Which tab a page belongs to. Settings pages keep the tab they were opened from.
               const tabOf = (pg) =>
@@ -5232,6 +5274,7 @@ function App() {
       <Notifications />
       <Celebration />
       <PopupScrollLock />
+      <PopupStandard />
       <BattleShutter phase={shutter} />
       <SpringOverscroll enabled={!!p && page !== "battle"} />
       {rewards[0] && !evolutionFirst && (
@@ -5252,7 +5295,7 @@ function App() {
           initialStyle={setup.room?.style}
           lockStyle={setup.kind === "accept" && setup.room?.style === "ffa"}
           friends={setup.friends}
-          team={p.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean)}
+          player={p}
           busy={busy}
           onConfirm={confirmSetup}
           onClose={() => setSetup(null)}
@@ -5364,7 +5407,15 @@ function App() {
         </div>
       )}
       {huntPrompt && !catchSummary && (
-        <div className="modal-backdrop">
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            // A tap outside is the safe answer: keep showing the catch screens.
+            if (e.target !== e.currentTarget) return;
+            huntDeclined.current.add(huntPrompt.key);
+            setHuntPrompt(null);
+          }}
+        >
           <div className="panel modal tip-popup" role="dialog" aria-modal="true" aria-label="Shiny hunting">
             <span className="tip-badge">
               <Icon name="spark" size={26} />
@@ -5540,6 +5591,7 @@ function App() {
             ) : (
               <MovesPanel
                 now={clock}
+                player={p}
                 pokemon={chosen}
                 busy={busy}
                 onClose={() => setDetailPanel(null)}

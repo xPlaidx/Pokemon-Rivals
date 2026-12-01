@@ -6,7 +6,7 @@ import { ownChanges, OwnAbilities, OwnMoves } from "./gen4-changes-lists";
 export default function Gen4Popup({ player, onClose }) {
   const changes = ownChanges(player);
   return createPortal(
-    <div className="catch-summary-backdrop">
+    <div className="catch-summary-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="panel catch-summary split-popup gen4-popup" role="dialog" aria-modal="true" aria-labelledby="gen4-title">
         <span className="eyebrow">GEN 4 UPDATE</span>
         <h2 id="gen4-title">What changes for your Pokémon</h2>
