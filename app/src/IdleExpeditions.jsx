@@ -1,7 +1,7 @@
 import { conditionLater } from "../shared/condition.js";
 import { PokemonValues } from "./pokemon-values";
 import { IDLE_ENCOUNTERS } from "../shared/idle.js";
-import { BIKES, ACRO_RIDES, currentBike, fuelCount, bikeRides } from "../shared/bike.js";
+import { BIKES, MACH_RIDES, currentBike, fuelCount, bikeRides, rideHours } from "../shared/bike.js";
 import { SwipePage } from "./ui";
 import IdlePokemonPicker from "./IdlePokemonPicker";
 import { ITEMS, projectReady } from "../shared/items.js";
@@ -245,7 +245,7 @@ export default function IdleExpeditions({
       </dl>
       {(session?.rules?.bike || summary?.bike) && (
         <p className="idle-bike-note" role="status">
-          <ItemIcon id="machbike" size={20} /> {BIKES[session?.rules?.bike || summary.bike]?.name || "Bike"}: {BIKES[session?.rules?.bike || summary.bike]?.hours || 3}-hour expedition.
+          <ItemIcon id="machbike" size={20} /> {BIKES[session?.rules?.bike || summary.bike]?.name || "Bike"}: {session?.rules?.bike ? rideHours(session.rules) : BIKES[summary.bike]?.hours || 3}-hour expedition.
         </p>
       )}
       {!session && (
@@ -507,7 +507,7 @@ export default function IdleExpeditions({
                   </section>
                   {bike && (
                     <section className="ix-balls ix-bike" aria-label="Ride a bike">
-                      <h3>Rydell’s bike</h3>
+                      <h3>Rydel’s bike</h3>
                       <div className="ix-ball">
                         <ItemIcon id="machbike" size={32} />
                         <span>
@@ -515,7 +515,7 @@ export default function IdleExpeditions({
                           <small className="ix-left" data-low={coal < 1}>
                             {ride ? `Home in ${bike.hours} hours, same finds.` : `Home in ${bike.hours} hours instead of 4 · uses 1 Torkoal Coal (${coal} in bag)`}
                           </small>
-                          {bike.id === "mach" && <small className="fine-print">{bikeRides(p) < ACRO_RIDES ? `${ACRO_RIDES - bikeRides(p)} more rides until Rydell can tune an Acro Bike (2 hours).` : "Fund Rydell’s Acro Tuning at Oak’s lab for the Acro Bike (2 hours)."}</small>}
+                          {bike.id === "acro" && <small className="fine-print">{bikeRides(p) < MACH_RIDES ? `${MACH_RIDES - bikeRides(p)} more rides until Rydel can tune a Mach Bike (2 hours).` : "Fund Rydel’s Mach Tuning at Oak’s lab for the Mach Bike (2 hours)."}</small>}
                         </span>
                         <button type="button" className={`btn ${ride ? "primary" : "secondary"}`} aria-pressed={ride} disabled={coal < 1 && !ride} onClick={() => setRide(!ride)}>
                           {ride ? "Riding" : "Ride"}
