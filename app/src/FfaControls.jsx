@@ -4,11 +4,17 @@ import React, { useEffect, useState } from "react";
 import { Icon, Sprite } from "./art";
 import MoveButton from "./MoveButton";
 import SwitchRow from "./SwitchRow";
+import { FriendAvatar } from "./Friends";
+
+// Gold, Silver and Bronze: shown as a podium with the winner in the middle.
+const MEDALS = { 1: "gold", 2: "silver", 3: "bronze" };
+const ORDINALS = ["", "1st", "2nd", "3rd"];
+const PODIUM_ORDER = [2, 1, 3];
 
 // Moves that hit one opponent and so need to know which (the others hit everyone, or only you).
 const AIMED = new Set(["normal", "any", "adjacentFoe", "randomNormal"]);
 
-export default function FfaControls({ battle, busy, presenting, error, waitingFor, onChoose, onForfeit, onDone, onPlayAgain, shortcuts = null }) {
+export default function FfaControls({ battle, busy, presenting, error, waitingFor, onChoose, onForfeit, onDone, onPlayAgain, avatarOf = () => undefined, shortcuts = null }) {
   const request = battle.request;
   const [mode, setMode] = useState("fight"); // "fight" | "team"
   const [pending, setPending] = useState(null); // a move waiting for its target
@@ -27,10 +33,14 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
     return (
       <div className="doubles-controls ffa-controls">
         <h2>{mine?.place === 1 ? "You won the battle!" : `${battle.winner || "Nobody"} won. You placed ${ordinal}.`}</h2>
-        <ol className="ffa-placements">
-          {(battle.placements || []).map((p) => (
-            <li key={p.side} className={p.side === battle.side ? "is-you" : ""}>
-              <b>{["", "1st", "2nd", "3rd"][p.place]}</b> {p.name}
+        <ol className="ffa-podium" aria-label="Final standings">
+          {PODIUM_ORDER.map((place) => (battle.placements || []).filter((p) => p.place === place)).flat().map((p) => (
+            <li key={p.side} className={`ffa-podium-slot ${MEDALS[p.place]}${p.side === battle.side ? " is-you" : ""}`}>
+              <span className="ffa-podium-medal" aria-hidden="true">{p.place}</span>
+              <FriendAvatar name={p.name} avatar={avatarOf(p.name)} size={p.place === 1 ? 64 : 52} />
+              <b className="ffa-podium-name">{p.name}</b>
+              <small>{ORDINALS[p.place]}{p.side === battle.side ? " · You" : ""}</small>
+              <span className="ffa-podium-step" aria-hidden="true" />
             </li>
           ))}
         </ol>
@@ -77,9 +87,9 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
             const s = seat(f.side);
             const mon = s?.active;
             return (
-              <button key={f.side} type="button" className="btn secondary target-button" disabled={disabled} aria-label={`${f.name}'s ${mon?.name || "Pokémon"}`} onClick={() => onChoose(`move ${pending.number} ${f.loc}`)}>
-                {mon && <Sprite species={mon.species} form={mon.form} gender={mon.gender} shiny={mon.shiny} size={36} />}
-                <b>{f.name}</b>
+              <button key={f.side} type="button" className="btn secondary target-button" disabled={disabled} aria-label={`${mon?.name || "Pokémon"} (${f.name})`} onClick={() => onChoose(`move ${pending.number} ${f.loc}`)}>
+                {mon && <Sprite species={mon.species} form={mon.form} gender={mon.gender} shiny={mon.shiny} size={72} />}
+                <b>{mon?.name || f.name}</b>
               </button>
             );
           })}

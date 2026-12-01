@@ -23,6 +23,8 @@ import DoublesStage from "./DoublesStage";
 import DoublesControls from "./DoublesControls";
 import FfaStage from "./FfaStage";
 import FfaControls from "./FfaControls";
+// Simulated rivals have no account, so each wears a fixed trainer picture.
+const SIMULATED_AVATARS = { maya: "may", ethan: "ethan", "test trainer": "red" };
 import { CENTER_VOUCHER, centerPayment } from "../shared/condition.js";
 import { sharedCollectionActive, sharedCollectionFilter, sharedCollectionMatches, sharedCollectionOrder } from "./CollectionFilters";
 import FamilyCandy from "./FamilyCandy";
@@ -3849,6 +3851,7 @@ function App() {
                             error={battleActionError}
                             waitingFor={currentRoom ? currentRoom.names?.filter((n) => n !== p.name).join(" and ") : null}
                             onChoose={move}
+                            avatarOf={(n) => (n === p.name ? myAvatar : friendsData.friends.find((f) => f.name === n)?.avatar || SIMULATED_AVATARS[n.toLowerCase()])}
                             onForfeit={() => setConfirm("Forfeit this triples battle? You are out and the other two trainers play on.")}
                             onDone={() => { setBattle(null); setRoomId(null); setPage("friends"); }}
                           />
