@@ -20,6 +20,15 @@ function TallList({ onClose }) {
   return <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && onClose()}>
     <SwipePage back={onClose} className="panel modal" role="dialog" aria-modal="true" aria-label="Tall list">
       <h2>Tall list</h2>{list.map(x => <p key={x}>{x}</p>)}
+      <button className="btn primary" onClick={onClose}>Close</button>
+    </SwipePage>
+  </div>;
+}
+// Long popup with no control of its own: tap outside closes it, and nothing is added.
+function NoControls({ onClose }) {
+  return <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && onClose()}>
+    <SwipePage back={onClose} className="panel modal" role="dialog" aria-modal="true" aria-label="Long text">
+      <h2>Long text</h2>{list.map(x => <p key={x}>{x}</p>)}
     </SwipePage>
   </div>;
 }
@@ -44,12 +53,13 @@ function Fixture() {
   const close = () => setOpen(null);
   return <main style={{ padding: 16 }}>
     <PopupStandard />
-    {['split', 'steps', 'held', 'tall', 'confirm', 'required'].map(k => <button key={k} className="btn" onClick={() => setOpen(k)}>{k}</button>)}
+    {['split', 'steps', 'held', 'tall', 'plain', 'confirm', 'required'].map(k => <button key={k} className="btn" onClick={() => setOpen(k)}>{k}</button>)}
     <output aria-label="released">{released}</output>
     {open === 'split' && <SplitPopup player={player} onClose={close} />}
     {open === 'steps' && <StepsPrompt trainerId="t" onDone={close} />}
     {open === 'held' && <HeldItemSheet player={player} mon={mon} busy={false} onEquip={async () => ({ ok: true })} onClose={close} />}
     {open === 'tall' && <TallList onClose={close} />}
+    {open === 'plain' && <NoControls onClose={close} />}
     {open === 'confirm' && <Confirm onClose={close} onConfirm={() => { setReleased(n => n + 1); close(); }} />}
     {open === 'required' && <Required onChoose={close} />}
   </main>;
