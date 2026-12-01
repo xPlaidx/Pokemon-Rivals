@@ -14413,3 +14413,24 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .screen-guides .mechanics-card { margin-top: 0; }
 .online-settings .panel { margin-bottom: 0; }
 .sx-control .color-select-control, .sx-control .color-select-control > button { width: 100%; }
+
+/* Day Care held items: shown on each parent and in the picker bar, changed from one sheet. */
+.held-item-line { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; max-width: 100%; font-size: .78rem; font-weight: 600; color: var(--text); }
+.held-item-line > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.held-item-line[data-empty="true"] { color: var(--muted); font-weight: 500; }
+.held-item-line .item-icon, .held-item-line img, .held-item-line svg { flex: none; }
+.daycare-slot .daycare-item, .daycare-pick-bar .daycare-item { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; max-width: 100%; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; }
+.daycare-pick-bar .daycare-item { margin-top: 6px; justify-content: space-between; }
+.daycare-item-change { color: var(--accent); font-size: .78rem; font-weight: 700; }
+.daycare-slot .daycare-item .held-item-line { font-size: .74rem; }
+.held-item-current { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--well); min-height: 44px; }
+.held-item-sheet .egg-pick small { color: var(--muted); }
+.held-item-sheet .egg-pick-list { max-height: 40vh; }
+/* The picker bar sits above the Collection tiles (their sprites have their own stacking) and never shows them through. */
+.daycare-pick-bar { z-index: 6; background: var(--sheet, #1b2740); isolation: isolate; box-shadow: 0 -6px 18px rgba(0, 0, 0, .28); }
+.daycare-pick-bar .daycare-pick-details { display: grid; gap: 2px; }
+
+/* Trade picker: each Pokémon's visible art is centred in its tile, with the level beneath it. */
+html body .trade-collection-picker .idle-storage-picker .box-slot { justify-content: center; align-items: center; gap: 1px; padding: 4px 2px; }
+html body .trade-collection-picker .idle-storage-picker .box-slot > .sprite { width: 48px; height: 48px; margin: 0 auto; }
+html body .trade-collection-picker .idle-storage-picker .box-slot > small { width: 100%; text-align: center; }

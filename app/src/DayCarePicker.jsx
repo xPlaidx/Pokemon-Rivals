@@ -11,9 +11,8 @@ import { storageSlots, BOX_SIZE } from "../shared/storage.js";
 import { breedSpecies, daycareSlotBlock } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
 import { ITEMS } from "../shared/items.js";
-import { itemUsable } from "../shared/region-content.js";
 import HeldItemMark from "./HeldItemMark";
-import { ItemIcon } from "./item-art";
+import HeldItemSheet, { HeldItemLine } from "./HeldItemSheet";
 
 // Choose a Pokémon for the Day Care from your party and boxes. It looks like the
 // Collection, but a tap picks a Pokémon instead of moving it.
@@ -28,8 +27,7 @@ export default function DayCarePicker({
 }) {
   const [box, setBox] = useCollectionBox(p),
     [selected, setSelected] = useState(null),
-    [editingItem, setEditingItem] = useState(false),
-    [itemChoice, setItemChoice] = useState("");
+    [itemSheet, setItemSheet] = useState(false);
   const filters = useCollectionFilters();
   const slots = storageSlots(p),
     boxCount = Math.ceil(slots.length / BOX_SIZE),
@@ -54,9 +52,6 @@ export default function DayCarePicker({
             : null;
   const matches = (c) => !!other && !!breedSpecies(other, c);
   const chosen = mon(selected);
-  const heldItems = Object.entries(ITEMS).filter(([id, item]) =>
-    item.kind === "held" && (p.items?.[id] || 0) > 0 && itemUsable(p, id)
-  ).sort((a, b) => a[1].name.localeCompare(b[1].name));
   const visible = slots.filter((id) => filters.matches(mon(id)));
   const shownParty = p.teamIds.map(mon).filter(Boolean).filter(filters.matches);
   const tile = (c, key, className) => (
@@ -67,7 +62,7 @@ export default function DayCarePicker({
       className={`${!filters.matches(c) ? "collection-nonmatch " : ""}${className}${selected === c.id ? " selected" : ""}${matches(c) ? " daycare-match" : ""}`}
       aria-label={`${c.species}${c.gender === "M" ? ", male" : c.gender === "F" ? ", female" : ""}, level ${c.level}${c.heldItem ? `, holding ${ITEMS[c.heldItem]?.name || c.heldItem}` : ""}${matches(c) ? ", can make an egg" : ""}${blocked(c) ? `, ${blocked(c)}` : ""}`}
       aria-pressed={selected === c.id}
-      onClick={() => { setSelected(selected === c.id ? null : c.id); setEditingItem(false); setItemChoice(""); }}
+      onClick={() => { setSelected(selected === c.id ? null : c.id); setItemSheet(false); }}
     >
       <HeldItemMark item={c.heldItem} />
       <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={52} />
@@ -187,23 +182,10 @@ export default function DayCarePicker({
             {chosen.nickname || speciesLabel(chosen.species)} · Lv.{" "}
             {chosen.level}
           </strong>
-          <div className="daycare-held-item">
-            {chosen.heldItem && <ItemIcon id={chosen.heldItem} size={22} />}
-            <span>{chosen.heldItem ? ITEMS[chosen.heldItem]?.name || chosen.heldItem : "No held item"}</span>
-            <button type="button" className="btn secondary" disabled={busy} onClick={() => setEditingItem(!editingItem)}>
-              {editingItem ? "Done" : "Change item"}
-            </button>
-          </div>
-          {editingItem && <div className="daycare-item-editor">
-            <label>Give an item
-              <select aria-label="Held item" value={itemChoice} onChange={(e) => setItemChoice(e.target.value)}>
-                <option value="">Choose an item</option>
-                {heldItems.map(([id, item]) => <option key={id} value={id}>{item.name} ×{p.items[id]}</option>)}
-              </select>
-            </label>
-            <button type="button" className="btn secondary" disabled={busy || !itemChoice} onClick={() => { onEquip(chosen.id, itemChoice); setItemChoice(""); }}>Give</button>
-            {chosen.heldItem && <button type="button" className="btn secondary" disabled={busy} onClick={() => onEquip(chosen.id, null)}>Remove</button>}
-          </div>}
+          <button type="button" className="daycare-item" disabled={busy} aria-label={`Held item: ${chosen.heldItem ? ITEMS[chosen.heldItem]?.name || chosen.heldItem : "none"}. Change`} onClick={() => setItemSheet(true)}>
+            <HeldItemLine item={chosen.heldItem} />
+            <span className="daycare-item-change">Change</span>
+          </button>
           </div>
           <button
             type="button"
@@ -215,6 +197,7 @@ export default function DayCarePicker({
           </button>
         </section>
       )}
+      {chosen && itemSheet && <HeldItemSheet player={p} mon={chosen} busy={busy} onEquip={onEquip} onClose={() => setItemSheet(false)} />}
     </SwipePage>
   );
 }

@@ -9,6 +9,8 @@ import { hapticPattern } from "./polish";
 import { DAYCARE_EGG_CAPACITY, daycareEggs, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
+import HeldItemSheet, { HeldItemLine } from "./HeldItemSheet";
+import { ITEMS } from "../shared/items.js";
 import { EggMoveMark } from "./MoveManager";
 import { stepsAvailable, stepsEnabled } from "./steps";
 import { DAILY_STEP_CAP } from "../shared/egg-steps.js";
@@ -286,7 +288,8 @@ export function DayCareButton({ player: p, onOpen }) {
   );
 }
 // ---- Day Care ---------------------------------------------------------------
-export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, renderHeader }) {
+export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, onEquip, renderHeader }) {
+  const [itemFor, setItemFor] = useState(null);
   const pairs = p.daycare?.pairs || [],
     there = daycareIds(p);
   const dayTip = useTip("daycare", { ready: pairs.length > 0 });
@@ -313,6 +316,9 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, render
         <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
         <strong>{c.nickname || speciesLabel(c.species)}</strong>
         <small>Lv. {c.level}</small>
+        <button type="button" className="daycare-item" disabled={busy} aria-label={`${c.nickname || speciesLabel(c.species)} holds ${c.heldItem ? ITEMS[c.heldItem]?.name || c.heldItem : "no item"}. Change held item`} onClick={() => setItemFor(c.id)}>
+          <HeldItemLine item={c.heldItem} />
+        </button>
         <button type="button" className="btn secondary" disabled={busy} onClick={() => onWithdraw(c.id)}>
           Take back
         </button>
@@ -329,6 +335,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, render
     <>
       {renderHeader?.(<InfoButton onClick={dayTip.show} label="How the Day Care works" />)}
       {dayPopup}
+      {itemFor && mon(itemFor) && <HeldItemSheet player={p} mon={mon(itemFor)} busy={busy} onEquip={onEquip} onClose={() => setItemFor(null)} />}
       {!pairs.length && <p className="muted daycare-locked">Fund Professor Oak's Day Care research to leave Pokémon here to train and make eggs.</p>}
       {pairs.map((pair, i) => {
         const waiting = daycareEggs(pair);
@@ -351,7 +358,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, render
   );
 }
 // A popup that can be swiped down to dismiss, as well as closed with its X.
-function SwipeSheet({ onClose, className, children, ...props }) {
+export function SwipeSheet({ onClose, className, children, ...props }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
