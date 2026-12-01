@@ -751,6 +751,9 @@ app.get("/api/alerts", (req, res) => {
   const friendActivity = (p.friendActivity || []).filter((event) => p.friends.includes(event.friend));
   res.json({
     requests: [...new Set(requestsOf(p).incoming)],
+    // Who this trainer asked and who their friends are, so the app can announce "X accepted your request".
+    outgoing: [...new Set(requestsOf(p).outgoing)],
+    friends: p.friends,
     ...(unreadMessages.length && { messages: unreadMessages }),
     ...(unreadGroups.length && { groupMessages: unreadGroups }),
     ...(friendActivity.length && { friendActivity }),
@@ -763,6 +766,8 @@ app.get("/api/alerts", (req, res) => {
       .map((t) => ({ id: t.id, with: t.names.find((n) => n !== p.name), status: t.status })),
   });
 });
+// A chat message as a lock-screen line: one line, cut short.
+const pushPreview = (text) => { const t = String(text).replace(/\s+/g, " ").trim(); return t.length > 100 ? `${t.slice(0, 99)}…` : t; };
 // Only mutual accepted friends can read or send; battle occupancy does not block chat.
 function messageFriend(req) {
   const name = canonicalName.get(String(req.query.with || req.body?.name || ""))?.name;
@@ -775,7 +780,11 @@ app.get("/api/messages", (req, res) => {
   catch (e) { fail(res, 400, e.message); }
 });
 app.post("/api/messages/send", (req, res) => {
-  try { const name = messageFriend(req); res.json({ message: messages.send(req.p.name, name, req.body?.text, req.body?.clientId) }); }
+  try {
+    const name = messageFriend(req), message = messages.send(req.p.name, name, req.body?.text, req.body?.clientId);
+    push.notify(name, { title: req.p.name, body: pushPreview(message.text), screen: "friends" }, { collapseId: `msg-${req.p.name}` });
+    res.json({ message });
+  }
   catch (e) { fail(res, /wait a moment/.test(e.message) ? 429 : 400, e.message); }
 });
 app.post("/api/messages/read", (req, res) => {
@@ -796,7 +805,13 @@ app.get("/api/groups/messages", (req,res) => {
   catch(e){fail(res,/Only group members/.test(e.message)?403:400,e.message);}
 });
 app.post("/api/groups/send", (req,res) => {
-  try {res.json({message:groupMessages.send(req.p.name,req.body?.group,req.body?.text,req.body?.clientId)});}
+  try {
+    const message = groupMessages.send(req.p.name, req.body?.group, req.body?.text, req.body?.clientId);
+    const group = groupMessages.groups(req.p.name).find((g) => g.id === req.body?.group);
+    for (const member of group?.members || [])
+      if (member !== req.p.name) push.notify(member, { title: group.name, body: `${req.p.name}: ${pushPreview(message.text)}`, screen: "friends" }, { collapseId: `grp-${group.id}` });
+    res.json({ message });
+  }
   catch(e){fail(res,/Only group members/.test(e.message)?403:/wait a moment/.test(e.message)?429:400,e.message);}
 });
 app.post("/api/groups/read", (req,res) => {
@@ -1988,7 +2003,10 @@ function startFfa(r) {
   advanceFfaAI(r.battle);
 }
 const tryStartFfa = (r) => {
-  if (!r.battle && r.names.length === r.humans && r.names.every((n) => r.consents.includes(n))) startFfa(r);
+  if (!r.battle && r.names.length === r.humans && r.names.every((n) => r.consents.includes(n))) {
+    startFfa(r);
+    if (r.humans > 1) for (const name of r.names) push.notify(name, { title: "Battle starting", body: "Everyone is in. Your three-way battle is starting!", screen: "friends" });
+  }
 };
 // Opens a three-way room. opponents: two entries, each a friend's name or "ai".
 app.post("/api/ffa", (req, res) => {
@@ -2123,6 +2141,16 @@ function roomData(r, name) {
 function settle(r) {
   if (!r.battle?.ended || r.settled) return;
   r.settled = true;
+  // Whoever is not in the app (a turn timer can end a battle too) hears how it went. An open app shows it itself.
+  for (const name of r.names.filter((n) => !r.aiNames?.includes(n))) {
+    const others = r.names.filter((n) => n !== name).join(" and ") || "your friend";
+    const won = r.battle.winner === name;
+    push.notify(name, {
+      title: "Battle over",
+      body: r.ffa ? "Your three-way battle is over. Open Battles to see how it went." : !r.battle.winner ? `Your battle with ${others} ended in a draw.` : won ? `You beat ${others}!` : `${r.battle.winner} won your battle.`,
+      screen: "friends",
+    });
+  }
   if (r.ffa) return settleFfa(r);
   for (const name of r.names) {
     const p = load(name);
@@ -2273,6 +2301,9 @@ app.post("/api/rooms/:id/accept", (req, res) => {
     if (style === "doubles" && teams.some((team) => team.length < 2))
       return fail(res, 400, "Doubles needs at least 2 Pokémon on each team.");
     r.battle = createBattle(r.names, teams.map(team => team.map(friendBattleSet)), style === "doubles");
+    // The host may have left the app after sending the request: tell them it was accepted.
+    for (const other of r.names.filter((n) => n !== name))
+      push.notify(other, { title: "Battle accepted", body: `${name} accepted your battle. It's starting!`, screen: "friends" });
   }
   res.json(roomData(r, name));
 });
