@@ -1,3 +1,16 @@
+## Version 2.0.4 (326) · Beta · December 1, 2026
+
+Compared with 2.0.3, friend battle setup, trade and Day Care fixes.
+
+- Friend battles: pick your team from your Party or your Collection.
+- Friend Singles, Doubles and Triples now all take exactly 3 Pokémon. Doubles keeps one in reserve.
+- Messages can be opened while you wait in a friend battle and from battle cards, with a green unread count.
+- Friend Singles and Doubles show each team as a row of Poké Balls that turn grey as Pokémon faint.
+- Trade: Pokémon in the Collection picker are centred in their tiles.
+- Day Care: each parent shows its held item, and you can give, swap or take back items in one tap.
+- Day Care: sprites no longer show through the selected Pokémon bar.
+- Accounts need the matching server update for friend battles. Friend battles now need a team of 3.
+
 ## Version 2.0.3 (325) · Beta and Main · December 1, 2026
 
 Compared with 2.0.2, friend alerts, idle expedition and battle fixes.
