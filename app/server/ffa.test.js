@@ -291,3 +291,22 @@ test("random three-way battles with every kind of move always finish with a sane
     { const j = JSON.stringify(ffaSnapshot(b, "p1")); assert.ok(!/"trainer":"Ghost"|p4|\|Ghost/.test(j), `battle ${g} leaks the hidden seat`); }
   }
 });
+
+// A move aimed at a Pokémon that fainted earlier in the same turn must never hit it: it retargets to the one opponent left.
+test("a move aimed at a Pokémon that already fainted this turn retargets to the remaining opponent", () => {
+  for (const seed of [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]) {
+    const b = three([mon("Pikachu", ["quickattack", "splash"], 50)], [mon("Geodude", ["rockthrow", "splash"], 50)], [mon("Machop", ["splash"], 3)], seed);
+    choose(b, "p1", `move 1 ${locFor(b, "p1", "p3")}`);
+    choose(b, "p2", `move 1 ${locFor(b, "p2", "p3")}`);
+    choose(b, "p3", "move 1");
+    commitFfa(b);
+    const log = b.log.join("\n");
+    const faintAt = b.log.findIndex((l) => l.startsWith("|faint|p3"));
+    assert.ok(faintAt >= 0, "Cal's Pokémon fainted");
+    const after = b.log.slice(faintAt + 1);
+    assert.ok(!after.some((l) => /^\|-damage\|p3/.test(l)), `no hit lands on the fainted Pokémon\n${log}`);
+    const bobs = after.find((l) => /^\|move\|p2/.test(l));
+    assert.ok(bobs && bobs.split("|")[4].startsWith("p1"), `Bob's move is retargeted to Ann, the opponent still standing\n${log}`);
+    assert.ok(!bobs.includes("[notarget]"), "and it does not fail");
+  }
+});

@@ -53,6 +53,22 @@ export function armFfa(b) {
       return runEvent(eventid, target, source, sourceEffect, relayVar, ...rest);
     },
   });
+  // The engine's free-for-all rule is that a move aimed at an opponent who already fainted this turn simply fails. Rivals plays it
+  // like the cartridge's double battles: the move goes to the opponent still standing (and fails only when nobody is left).
+  const getTarget = b.getTarget.bind(b);
+  Object.defineProperty(b, "getTarget", {
+    enumerable: false,
+    configurable: true,
+    writable: true,
+    value: (pokemon, move, targetLoc, originalTarget) => {
+      const target = getTarget(pokemon, move, targetLoc, originalTarget);
+      if (target?.fainted && target.side !== pokemon.side && FFA_SEATS.includes(target.side.id)) {
+        const standing = pokemon.adjacentFoes().filter((m) => !m.fainted && FFA_SEATS.includes(m.side.id));
+        if (standing.length) return b.sample(standing);
+      }
+      return target;
+    },
+  });
   return b;
 }
 

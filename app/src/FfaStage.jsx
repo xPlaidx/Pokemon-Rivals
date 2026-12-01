@@ -4,7 +4,7 @@
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Health, BallRow, BattleText } from "./BattleStage";
 import { BattleThemeContext } from "./CartridgeBattleArt";
-import { textHoldMs } from "./battle-text-timing";
+import { textHoldMs, pauseMs } from "./battle-text-timing";
 import { gamePreferences, useGamePreferences } from "./game-preferences";
 import { spriteName } from "./sprites";
 import { trace } from "./battle-trace";
@@ -14,7 +14,7 @@ import { visualEnvironment } from "./visual-assets";
 const FfaArena = lazy(() => import("./FfaArena"));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-const dwell = (text, ms) => wait(Math.max(reduced() ? 0 : ms, textHoldMs(text, reduced())));
+const dwell = (text, ms) => wait(Math.max(reduced() ? 0 : pauseMs(ms), textHoldMs(text, reduced())));
 const upper = (mon) => String(mon?.name || mon?.species || "Pokémon").toUpperCase();
 
 // The seats as the screen draws them: you first, then the other two in seat order.
