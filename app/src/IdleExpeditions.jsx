@@ -1,6 +1,7 @@
 import { conditionLater } from "../shared/condition.js";
 import { PokemonValues } from "./pokemon-values";
 import { IDLE_ENCOUNTERS } from "../shared/idle.js";
+import { BIKES, ACRO_RIDES, currentBike, fuelCount, bikeRides } from "../shared/bike.js";
 import { SwipePage } from "./ui";
 import IdlePokemonPicker from "./IdlePokemonPicker";
 import { ITEMS, projectReady } from "../shared/items.js";
@@ -93,6 +94,7 @@ export default function IdleExpeditions({
     [balls, setBalls] = useState(0),
     [great, setGreat] = useState(0),
     [ultra, setUltra] = useState(0),
+    [ride, setRide] = useState(false),
     [sent, setSent] = useState([]),
     [picking, setPicking] = useState(false),
     [source, setSource] = useState("party");
@@ -106,6 +108,8 @@ export default function IdleExpeditions({
   const location = (id) => `Kanto: ${areaFor(id)?.name || id}`;
   const goers = sent.map((id) => p.party.find((c) => c.id === id)).filter(Boolean);
   const bonus = idleBonus(goers, plannedId, startRegion?.method, p);
+  const bike = currentBike(p),
+    coal = fuelCount(p);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
@@ -119,6 +123,7 @@ export default function IdleExpeditions({
       setBalls(Math.min(10, p.balls, IDLE_ENCOUNTERS));
       setGreat(0);
       setUltra(0);
+      setRide(false);
     }
   }, [startRegion]);
   useEffect(() => {
@@ -238,6 +243,11 @@ export default function IdleExpeditions({
           </>
         )}
       </dl>
+      {(session?.rules?.bike || summary?.bike) && (
+        <p className="idle-bike-note" role="status">
+          <ItemIcon id="machbike" size={20} /> {BIKES[session?.rules?.bike || summary.bike]?.name || "Bike"}: {BIKES[session?.rules?.bike || summary.bike]?.hours || 3}-hour expedition.
+        </p>
+      )}
       {!session && (
         <ul className="battle-inline-reward-list rewards-chips idle-reward-chips">
           {[
@@ -396,7 +406,7 @@ export default function IdleExpeditions({
                       tip={idleTip}
                       title="Idle expeditions"
                       points={[
-                        "Your Expedition Party explores on its own for 4 hours, battling wild Pokémon and catching some with the balls you bring.",
+                        "Your Expedition Party explores on its own for 4 hours (3 or 2 with Rydell’s bikes), battling wild Pokémon and catching some with the balls you bring.",
                         "It earns triple battle EXP, double Pokédollars from battles, pay for every encounter (more with more badges), extra item finds and a Rare Candy for every 8 encounters.",
                         "They stay away for four hours, even if they faint. Use an Escape Rope to bring them home early.",
                         "Types that suit the place earn bonus EXP and other perks.",
@@ -447,7 +457,7 @@ export default function IdleExpeditions({
                   <header className="ix-hero">
                     <span className="ix-place">{areaFor(plannedId)?.name || "Expedition"}</span>
                     <span className="ix-meta">
-                      <span><Icon name="clock" size={14} /> 4 hours</span>
+                      <span><Icon name="clock" size={14} /> {ride && bike ? `${bike.hours} hours` : "4 hours"}</span>
                       <span><ItemIcon id="ticket" size={18} /> 1 ticket</span>
                     </span>
                   </header>
@@ -495,6 +505,24 @@ export default function IdleExpeditions({
                     })}
                     <small className="fine-print">Unused balls come back.</small>
                   </section>
+                  {bike && (
+                    <section className="ix-balls ix-bike" aria-label="Ride a bike">
+                      <h3>Rydell’s bike</h3>
+                      <div className="ix-ball">
+                        <ItemIcon id="machbike" size={32} />
+                        <span>
+                          <strong>{bike.name}</strong>
+                          <small className="ix-left" data-low={coal < 1}>
+                            {ride ? `Home in ${bike.hours} hours, same finds.` : `Uses 1 Torkoal Coal · ${coal} in bag`}
+                          </small>
+                          {bike.id === "mach" && <small className="fine-print">Ride {Math.max(0, ACRO_RIDES - bikeRides(p))} more times for the Acro Bike (2 hours).</small>}
+                        </span>
+                        <button type="button" className={`btn ${ride ? "primary" : "secondary"}`} aria-pressed={ride} disabled={coal < 1 && !ride} onClick={() => setRide(!ride)}>
+                          {ride ? "Riding" : "Ride"}
+                        </button>
+                      </div>
+                    </section>
+                  )}
                   {sent.length < 1 ? (
                     <p className="fine-print ix-need">Choose at least one Pokémon for the Expedition Party.</p>
                   ) : squad.length > 1 && squad.every((c) => sent.includes(c.id)) ? (
@@ -517,6 +545,7 @@ export default function IdleExpeditions({
                         balls,
                         great,
                         ultra,
+                        ...(ride && bike ? { bike: true } : {}),
                         team: sent,
                       });
                     }}

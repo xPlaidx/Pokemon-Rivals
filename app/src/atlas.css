@@ -14280,3 +14280,6 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .ffa-placements li { padding: 8px 12px; border-radius: 12px; background: var(--well); }
 .ffa-placements li.is-you { outline: 2px solid var(--accent, #3ddc97); }
 @media (prefers-reduced-motion: reduce) { .ffa-sprite, .ffa-seat { transition: none; } }
+
+.idle-bike-note { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-weight: 600; }
+.ix-bike .btn { min-height: 44px; min-width: 76px; }

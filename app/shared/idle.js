@@ -62,6 +62,7 @@ import {
   TRAINER_XP_MULTIPLIER,
 } from "./trainers.js";
 import { formSpecies, setPlaceForm } from "./forms.js";
+import { currentBike, FUEL, fuelCount } from "./bike.js";
 export const IDLE_DURATION = 4 * 60 * 60 * 1000;
 export const IDLE_INTERVAL = 7.5 * 60 * 1000;
 // One ball can be used per encounter. Keep setup, validation and simulation
@@ -200,6 +201,11 @@ export function startIdle(
   if (chosen.length > IDLE_PARTY_MAX) throw Error(`An Expedition Party has at most ${IDLE_PARTY_MAX} Pokémon.`);
   if (picked && inParty.length > 1 && inParty.every((c) => chosen.some((x) => x.id === c.id))) throw Error("Keep at least one Pokémon home to play with.");
   const team = chosen.map(copy);
+  // A ride: one Torkoal Coal, spent now, shortens the expedition (see bike.js). The same 32 encounters fit in less time.
+  const bike = body.bike ? currentBike(p) : null;
+  if (body.bike && !bike) throw Error("Finish Rydell’s Cycle Works at Oak’s lab to get a bike.");
+  if (bike && !fuelCount(p)) throw Error("You need a Torkoal Coal to ride.");
+  const duration = bike ? bike.hours * 60 * 60 * 1000 : IDLE_DURATION;
   const bonus = idleBonus(team, body.region, body.method || area.defaultMethod, p);
   if (p.gymRun?.active) throw Error("Finish or leave your Gym run before starting an idle expedition.");
   if (p.leagueRun?.active)
@@ -224,6 +230,11 @@ export function startIdle(
   if (dex) freezeCondition(p, now, dex, picked ? team.map((c) => c.id) : undefined);
   p.tickets--;
   recordItemUse(p, "ticket");
+  if (bike) {
+    p.items[FUEL] -= 1;
+    recordItemUse(p, FUEL);
+    p.bike = { ...p.bike, rides: (p.bike?.rides || 0) + 1 };
+  }
   p.balls -= balls;
   p.great -= great;
   p.ultra -= ultra;
@@ -231,11 +242,11 @@ export function startIdle(
   p.idleExpedition = {
     id,
     seed,
-    rules: { intervalMs: IDLE_INTERVAL, encounters: IDLE_ENCOUNTERS, xpMultiplier: IDLE_XP_MULTIPLIER, itemFindDenominator: 2, moneyMultiplier: IDLE_MONEY_MULTIPLIER, wages: true },
+    rules: { intervalMs: bike ? duration / IDLE_ENCOUNTERS : IDLE_INTERVAL, ...(bike ? { bike: bike.id } : {}), encounters: IDLE_ENCOUNTERS, xpMultiplier: IDLE_XP_MULTIPLIER, itemFindDenominator: 2, moneyMultiplier: IDLE_MONEY_MULTIPLIER, wages: true },
     region: body.region,
     method: body.method || area.defaultMethod,
     startedAt: now,
-    endsAt: now + IDLE_DURATION,
+    endsAt: now + duration,
     ...(picked ? { away: team.map((c) => c.id) } : {}),
     bonus,
     balls,
@@ -368,6 +379,7 @@ export function settleIdle(
     startedAt: s.startedAt,
     endedAt: Math.min(now, s.endsAt),
     reason: reason || "Time completed",
+    ...(s.rules?.bike ? { bike: s.rules.bike } : {}),
     encounters: [],
     catches: [],
     evolutions: [],
