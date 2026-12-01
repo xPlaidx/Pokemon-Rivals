@@ -290,17 +290,17 @@ export function Health({
     <div className={`hp-panel cartridge-health ${opponent ? "enemy" : "ally"}`} data-hud-theme={hudTheme || "emerald"} data-species={mon.species} data-hp={displayedHp}>
       <CartridgeCanvas
         width={128}
-        // Platinum's HP numbers sit lower than the other themes' short box, so Sinnoh keeps the full height.
-        height={doubles ? 28 : opponent ? 40 : experience || hudTheme === "sinnoh" ? 48 : 34}
+        // Your card is always the full height, with the EXP strip row (empty at the level cap), so it never moves or gets clipped.
+        height={doubles ? 28 : opponent ? 40 : 48}
         draw={(ctx, assets) =>
           drawHealth(ctx, assets, {
             mon,
             opponent,
             hp: displayedHp,
             level: level ?? mon.level,
-            progress,
+            progress: experience ? progress : 0,
             owned,
-            compact: !opponent && !experience,
+            compact: false,
             doubles,
             trim,
           })
