@@ -11952,8 +11952,8 @@ html body .items-bag .subpage-heading .bag-shop { margin-left: auto; }
 .cap-mon.is-disabled { opacity: .45; }
 .cap-popup .btn.danger { background: #e5484d; color: #fff; border-color: transparent; }
 .cap-popup .btn.cap-continue { background: #2fb457; color: #fff; border-color: transparent; font-weight: 800; }
-/* The player's health card sits half as far above the text box as before (all regions). */
-.battle-field .cartridge-health.hp-panel.ally { bottom: calc(-3.5 / 112 * 100%); }
+/* The player's health card sits fully inside the field, just above the text box as on the cartridge (it had been pushed 3.5px below the field, which clipped the HP numbers). */
+.battle-field .cartridge-health.hp-panel.ally { bottom: calc(3 / 112 * 100%); }
 
 .level-cap-alert { margin: 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, #e5484d 18%, var(--surface, #1d2738)); border: 1px solid color-mix(in srgb, #e5484d 55%, transparent); color: var(--text); font-size: .9rem; }
 html body .modal.cap-popup .btn.cap-continue { background: #2fb457 !important; color: #fff !important; border-color: transparent !important; font-weight: 800; }

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { AppSelect, ColorSelect } from "./ui";
+import { TEXT_SPEEDS } from "../shared/battle-pacing.js";
 import { NOTIFY_DEFAULTS } from "../shared/app-notifications.js";
 const DEFAULTS = {
   ...NOTIFY_DEFAULTS,
@@ -46,7 +47,7 @@ export function gamePreferences() {
       ...p,
       visualStyle: p.visualStyle ?? (p.battleSpriteStyle === "gen3" || p.battleSpriteStyle === "gen4" ? p.battleSpriteStyle : p.spriteStyle === "gen4" ? "gen4" : "region"),
       maxVolume: Number.isFinite(Number(p.maxVolume)) ? Math.max(0, Math.min(100, Number(p.maxVolume))) : 100,
-      textSpeed: ["slow", "normal", "fast", "instant"].includes(p.textSpeed)
+      textSpeed: TEXT_SPEEDS.includes(p.textSpeed)
         ? p.textSpeed
         : "normal",
       battleSpeed: BATTLE_SPEEDS.includes(Number(p.battleSpeed))
@@ -258,7 +259,7 @@ export function BattleTextSettings({ value, onChange }) {
       value={value}
       onChange={(e) => onChange(e.target.value)}
     >
-      {["slow", "normal", "fast", "instant"].map((v) => (
+      {TEXT_SPEEDS.map((v) => (
         <option key={v} value={v}>
           {v[0].toUpperCase() + v.slice(1)}
         </option>
