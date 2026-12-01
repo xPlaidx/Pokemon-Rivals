@@ -142,7 +142,7 @@ export const ITEMS = {
     name: "Destiny Knot",
     kind: "held",
     valuable: true,
-    weight: 0, // found through the special values in discoverItem
+    weight: 0, // never found: only Oak's Red string research stocks it
     text: "Held by a Day Care parent, the egg inherits five IVs from its parents instead of three.",
   },
   hm08: {
@@ -1370,9 +1370,9 @@ export function discoverItem(p, rand, idle = false, gate = null, idleDenominator
   // Torkoal Coal takes 2% of finds (values 9 and 10) from the top of Potion's share once you own a bike; no other range moves.
   else if ((value === 9 || value === 10) && projectReady(p, "cycleworks")) id = "torkoalcoal";
   else if (ultra && value < 5) id = "ultra";
-  // Everstone and Destiny Knot take 1% each of finds, from the top of Potion's share, so no other item's range moves.
+  // Everstone takes 1% of finds, from the top of Potion's share, so no other item's range moves. The Destiny Knot is never
+  // found: Oak's Red string research is the only way to get one (value 11 is back in Potion's share).
   else if (value === 12) id = "everstone";
-  else if (value === 11) id = "destinyknot";
   // Six EV berries share 12% of successful finds, replacing part of Potion's
   // existing 0–24 range. No extra RNG draw or change to the find chance.
   else if (value >= 13 && value < 25) id = Object.keys(EV_BERRIES)[Math.floor((value - 13) / 2)];
