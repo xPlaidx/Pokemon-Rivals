@@ -5,6 +5,7 @@ import { generateKeyPairSync, createPublicKey, verify } from "node:crypto";
 import { spawn } from "node:child_process";
 import { mkdtemp, mkdir, rm, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { giveThree } from "./test-support/friend-team.js";
 import { join } from "node:path";
 import { createPush, providerToken, configurePush } from "./push.js";
 
@@ -132,7 +133,8 @@ test("friend requests, accepts and challenges send pushes through the server", a
   assert.equal(sent[1].token, TOKEN_A, "Alice hears it was accepted");
   assert.match(sent[1].aps.alert.title, /accepted/);
 
-  await call("friends/challenge", { name: "Bobby", mode: "owned" }, alice);
+  const three = giveThree(dir, ["Alice", "Bobby"]);
+  await call("friends/challenge", { name: "Bobby", mode: "owned", team: three("Alice") }, alice);
   sent = await wait(3);
   assert.equal(sent[2].token, TOKEN_B);
   assert.equal(sent[2].aps.alert.title, "Battle request");
@@ -164,7 +166,7 @@ test("friend requests, accepts and challenges send pushes through the server", a
   // the host hears the challenge was accepted
   const room = (await call("rooms", undefined, bob)).data[0];
   assert.equal((await call("rooms/join", { code: room.id }, bob)).status, 200);
-  await call(`rooms/${room.id}/accept`, {}, bob);
+  await call(`rooms/${room.id}/accept`, { team: three("Bobby") }, bob);
   sent = await wait(6);
   assert.equal(sent[5].token, TOKEN_A);
   assert.equal(sent[5].aps.alert.title, "Battle accepted");

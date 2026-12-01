@@ -363,6 +363,7 @@ export function snapshot(b, side = "p1") {
         }
       : null,
     // The other trainer's team as little balls: one per Pokémon, fainted or still able to fight (nothing else is shown).
+    selfBalls: s.pokemon.map((m) => (m.fainted || m.hp <= 0 ? "fainted" : "ok")),
     opponentBalls: enemy.pokemon.map((m) => (m.fainted || m.hp <= 0 ? "fainted" : "ok")),
     opponent: e
       ? {

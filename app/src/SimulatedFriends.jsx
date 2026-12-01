@@ -95,7 +95,7 @@ export default function SimulatedFriends({
             {style === "ffa"
               ? `Three trainers, ${FFA_TEAM_SIZE} Pokémon each, one on the field at a time, all at Lv. ${FRIEND_BATTLE_LEVEL}. Everyone picks in secret, then the turn plays out. Last trainer standing wins.`
               : style === "doubles"
-              ? `Your first four Pokémon face a rival team, two at a time on each side. Both teams battle at Lv. ${FRIEND_BATTLE_LEVEL}.`
+              ? `Your first three Pokémon face a rival team, two at a time on each side. Both teams battle at Lv. ${FRIEND_BATTLE_LEVEL}.`
               : `Your first three Pokémon face a rival team. Both teams battle at Lv. ${FRIEND_BATTLE_LEVEL}.`}
           </p>
           <div className="button-row">

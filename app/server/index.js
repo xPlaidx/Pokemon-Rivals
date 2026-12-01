@@ -9,7 +9,7 @@ import compression from "compression";
 import { constants as zlibConstants } from "node:zlib";
 import { createGroupMessageStore } from "./group-messages.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
-import { friendBattleSet, FRIEND_TEAM_SIZE, FRIEND_STYLES, FFA_TEAM_SIZE } from "../shared/friend-battle.js";
+import { friendBattleSet, FRIEND_TEAM_SIZE, FRIEND_STYLES, FFA_TEAM_SIZE, friendPool, checkFriendTeam } from "../shared/friend-battle.js";
 import { createFfaBattle, ffaSnapshot, forfeitFfa, playFfaTurn, advanceFfaAI, expireFfaTurn, placements as ffaPlacements, FFA_SEATS } from "../shared/ffa.js";
 import { validBattleChoice } from "../shared/battle-choice.js";
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
@@ -347,14 +347,14 @@ function ownTeam(p) {
     .map((id) => p.party.find((c) => c.id === id))
     .filter(Boolean);
 }
-// A trainer's chosen battle team: 1 to 3 different Pokémon from their party (ids). Returns the ids, or throws.
-function pickTeam(p, ids, style = "singles") {
-  if (!Array.isArray(ids)) return null;
-  const chosen = [...new Set(ids.map(String))], size = FRIEND_TEAM_SIZE[style] || FRIEND_TEAM_SIZE.singles;
-  if (chosen.length < size.min || chosen.length > size.max) throw Error(`Pick ${size.min} to ${size.max} Pokémon for your team.`);
-  if (!chosen.every((id) => p.teamIds.includes(id) && p.party.some((c) => c.id === id)))
-    throw Error("Choose Pokémon from your party.");
-  return chosen;
+// A trainer's chosen battle team: exactly 3 different Pokémon from their party or collection (ids). Returns the ids, or throws.
+function pickTeam(p, ids, style = "singles", source = "party") {
+  return checkFriendTeam(p, ids, style, source ?? "party");
+}
+// The picked Pokémon as they are now (a collection pick may have been released or traded since). Order follows the pick.
+function pickedMons(q, ids) {
+  const pool = friendPool(q, "collection");
+  return (ids || []).map((id) => pool.find((c) => c.id === id)).filter(Boolean);
 }
 function details(c, simulated = false) {
   const s = dex.species.get(formSpecies(c.species, c.form));
@@ -1039,7 +1039,7 @@ app.post("/api/friends/challenge", (req, res) => {
   if (!FRIEND_STYLES.includes(style)) return fail(res, 400, "Choose Singles or Doubles.");
   let picks = null;
   try {
-    picks = mode === "owned" ? pickTeam(p, req.body?.team, style) : null;
+    picks = mode === "owned" ? pickTeam(p, req.body?.team, style, req.body?.source) : null;
   } catch (error) {
     return fail(res, 400, error.message);
   }
@@ -1990,8 +1990,12 @@ function startFfa(r) {
     throw Error("A player is already battling. Finish that battle first.");
   const teamOf = (n) => {
     if (r.mode === "rental") return ["Bulbasaur", "Charmander", "Squirtle"].map((species) => set({ species, level: 50 }, true));
-    const q = load(n), team = ownTeam(q), chosen = (r.picks?.[n] || []).map((id) => team.find((c) => c.id === id)).filter(Boolean);
-    return (chosen.length ? chosen : team.slice(0, FFA_TEAM_SIZE)).map((c) => set(c));
+    const chosen = pickedMons(load(n), r.picks?.[n]);
+    if (chosen.length !== FFA_TEAM_SIZE) {
+      delete r.picks?.[n];
+      throw Error(`${n} needs to pick ${FFA_TEAM_SIZE} Pokémon again.`);
+    }
+    return chosen.map((c) => set(c));
   };
   const ai = FFA_AI.filter((a) => !r.names.includes(a.name)).slice(0, r.aiNames.length);
   r.aiNames = ai.map((a) => a.name);
@@ -2022,7 +2026,7 @@ app.post("/api/ffa", (req, res) => {
   if (!["owned", "rental"].includes(mode)) return fail(res, 400, "Choose owned or rental mode.");
   let picks = null;
   try {
-    picks = mode === "owned" ? pickTeam(p, req.body?.team, "ffa") : null;
+    picks = mode === "owned" ? pickTeam(p, req.body?.team, "ffa", req.body?.source) : null;
   } catch (error) {
     return fail(res, 400, error.message);
   }
@@ -2052,9 +2056,9 @@ function joinFfa(req, res, r) {
 }
 function acceptFfa(req, res, r) {
   const name = req.p.name;
-  if (r.mode === "owned" && req.body?.team !== undefined) {
+  if (r.mode === "owned" && (req.body?.team !== undefined || !r.picks?.[name])) {
     try {
-      (r.picks ??= {})[name] = pickTeam(req.p, req.body.team, "ffa");
+      (r.picks ??= {})[name] = pickTeam(req.p, req.body?.team, "ffa", req.body?.source);
     } catch (error) {
       return fail(res, 400, error.message);
     }
@@ -2202,7 +2206,7 @@ app.post("/api/rooms", (req, res) => {
   if (!FRIEND_STYLES.includes(style)) return fail(res, 400, "Choose Singles or Doubles.");
   let picks = null;
   try {
-    picks = mode === "owned" ? pickTeam(p, req.body?.team, style) : null;
+    picks = mode === "owned" ? pickTeam(p, req.body?.team, style, req.body?.source) : null;
   } catch (error) {
     return fail(res, 400, error.message);
   }
@@ -2257,9 +2261,9 @@ app.post("/api/rooms/:id/accept", (req, res) => {
     (r.styles ??= {})[name] = req.body.style;
   }
   const style = r.styles?.[name] ?? "singles";
-  if (r.mode === "owned" && req.body?.team !== undefined) {
+  if (r.mode === "owned" && (req.body?.team !== undefined || !r.picks?.[name])) {
     try {
-      (r.picks ??= {})[name] = pickTeam(req.p, req.body.team, style);
+      (r.picks ??= {})[name] = pickTeam(req.p, req.body?.team, style, req.body?.source);
     } catch (error) {
       return fail(res, 400, error.message);
     }
@@ -2291,15 +2295,17 @@ app.post("/api/rooms/:id/accept", (req, res) => {
         ? ["Bulbasaur", "Charmander", "Squirtle"].map((species) =>
             set({ species, level: 50 }, true),
           )
-        : (() => {
-            const q = load(n),
-              team = ownTeam(q),
-              chosen = (r.picks?.[n] || []).map((id) => team.find((c) => c.id === id)).filter(Boolean);
-            return (chosen.length ? chosen : team.slice(0, style === "doubles" ? 4 : 3)).map((c) => set(c));
-          })(),
+        : pickedMons(load(n), r.picks?.[n]).map((c) => set(c)),
     );
-    if (style === "doubles" && teams.some((team) => team.length < 2))
-      return fail(res, 400, "Doubles needs at least 2 Pokémon on each team.");
+    // A pick can go stale between choosing and starting (released, traded, or sent on an expedition): they have to choose again.
+    const stale = r.mode === "owned" ? r.names.filter((n, i) => teams[i].length !== FRIEND_TEAM_SIZE[style].min) : [];
+    if (stale.length) {
+      for (const n of stale) {
+        delete r.picks?.[n];
+        r.consents = r.consents.filter((c) => c !== n);
+      }
+      return fail(res, 409, `${stale.join(" and ")} needs to pick ${FRIEND_TEAM_SIZE[style].min} Pokémon again.`);
+    }
     r.battle = createBattle(r.names, teams.map(team => team.map(friendBattleSet)), style === "doubles");
     // The host may have left the app after sending the request: tell them it was accepted.
     for (const other of r.names.filter((n) => n !== name))

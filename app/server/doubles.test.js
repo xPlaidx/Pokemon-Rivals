@@ -51,7 +51,8 @@ test("choice strings: one action in singles, two in doubles, with optional targe
   assert.equal(validBattleChoice("move 1", true), false, "a double battle needs both");
   assert.equal(validBattleChoice("move 9", false), false);
   assert.equal(validBattleChoice("move 1; rm -rf", false), false);
-  assert.deepEqual(FRIEND_TEAM_SIZE.doubles, { min: 2, max: 4 });
+  assert.deepEqual(FRIEND_TEAM_SIZE.doubles, { min: 3, max: 3 });
+  assert.deepEqual(FRIEND_TEAM_SIZE.singles, { min: 3, max: 3 });
 });
 
 import { advanceAI } from "../shared/battle.js";

@@ -483,6 +483,11 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   rosterDb
     .prepare("UPDATE users SET data=? WHERE name=?")
     .run(JSON.stringify(rosterPlayer), "Bobby");
+  // Friend battles need three Pokémon each: Alice gets two more.
+  const alicePlayer = JSON.parse(rosterDb.prepare("SELECT data FROM users WHERE name=?").get("Alice").data);
+  alicePlayer.party = [0, 1, 2].map((i) => ({ ...alicePlayer.party[0], id: `alice-extra-${i}` }));
+  alicePlayer.teamIds = alicePlayer.party.map((c) => c.id);
+  rosterDb.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(alicePlayer), "Alice");
   rosterDb.close();
   const fullWild = await call("expedition", { region: "route-1" }, resumed);
   assert.equal(fullWild.status, 200);
@@ -522,10 +527,11 @@ test("persistent accounts, authoritative battles, private rentals and reward set
   );
   const challenger = (await call("auth", { name: "Alice", password })).data
     .token;
-  const owned = (await call("rooms", { mode: "owned" }, resumed)).data;
+  const teamOf = async (token) => (await call("me", undefined, token)).data.teamIds.slice(0, 3);
+  const owned = (await call("rooms", { mode: "owned", team: await teamOf(resumed) }, resumed)).data;
   await call(`rooms/${owned.id}/accept`, {}, resumed);
   await call("rooms/join", { code: owned.id }, challenger);
-  await call(`rooms/${owned.id}/accept`, {}, challenger);
+  await call(`rooms/${owned.id}/accept`, { team: await teamOf(challenger) }, challenger);
   const ownedView = (await call("rooms", undefined, resumed)).data.find(
     (r) => r.id === owned.id,
   );
