@@ -1,3 +1,13 @@
+## Version 2.0.1 (323) · Beta and Main · December 1, 2026
+
+Compared with 2.0.0, the Triples fairness rules.
+
+- Triples: a trainer both opponents aimed at last turn now takes 25% less move damage (it was 17%), and the tag on the screen says −25%. A move that missed still counts as aimed.
+- Triples: when two Pokémon tie on Speed, the turn order rotates between the three seats instead of being random.
+- Triples: a battle still going after 60 turns is called, and the trainer with the most HP left wins.
+- Triples with friends: a turn nobody answers for two minutes is played by a trainer AI, and a player who lets that happen twice in a row forfeits.
+- Accounts need the matching server update for the Triples turn timer.
+
 ## Version 2.0.0 (322) · Beta and Main · December 1, 2026
 
 Everything since Main 1.6.6. Compared with Beta 1.6.11, only the version number changes.

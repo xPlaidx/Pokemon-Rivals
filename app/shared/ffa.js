@@ -11,8 +11,10 @@ import { battleEvents, activeView, nameView, useBasePP } from "./battle.js";
 
 export const FFA_SEATS = ["p1", "p2", "p3"];
 export const FFA_GHOST = "p4";
-// Damage taken from a move by a trainer both opponents attacked last turn: -17% (the anti gang-up rule).
-export const FOCUS_REDUCTION = 0.83;
+// Damage taken from a move by a trainer both opponents attacked last turn: -25% (the anti gang-up rule).
+export const FOCUS_REDUCTION = 0.75;
+// Anti-stalling: a battle still going after this many turns is called and the trainers are ranked by team HP (see `capFfa`).
+export const FFA_TURN_CAP = 60;
 
 export const isFfa = (b) => b?.gameType === "freeforall";
 
@@ -53,6 +55,21 @@ export function armFfa(b) {
       return runEvent(eventid, target, source, sourceEffect, relayVar, ...rest);
     },
   });
+  // Speed ties. The engine breaks a full tie (same priority, same Speed) at random. Rivals rotates the seat order instead, so
+  // no trainer is favoured: the seat that wins ties moves one place along every turn.
+  const speedSort = b.speedSort.bind(b);
+  Object.defineProperty(b, "speedSort", {
+    enumerable: false,
+    configurable: true,
+    writable: true,
+    value: (list, comparator = b.comparePriority) =>
+      speedSort(list, (x, y) => {
+        const delta = comparator(x, y);
+        if (delta) return delta;
+        const sx = seatOf(x), sy = seatOf(y);
+        return sx === undefined || sy === undefined ? 0 : seatRank(b, sx) - seatRank(b, sy);
+      }),
+  });
   // The engine's free-for-all rule is that a move aimed at an opponent who already fainted this turn simply fails. Rivals plays it
   // like the cartridge's double battles: the move goes to the opponent still standing (and fails only when nobody is left).
   const getTarget = b.getTarget.bind(b);
@@ -72,6 +89,14 @@ export function armFfa(b) {
   return b;
 }
 
+// Which seat a queued action or event handler belongs to (undefined when it has none: field effects, for instance).
+const seatOf = (item) => {
+  const id = item?.pokemon?.side?.id ?? item?.effectHolder?.side?.id ?? item?.effectHolder?.pokemon?.side?.id;
+  return FFA_SEATS.indexOf(id) >= 0 ? FFA_SEATS.indexOf(id) : undefined;
+};
+// Lower goes first in a full tie. Turn 1: p1, p2, p3. Turn 2: p2, p3, p1. Turn 3: p3, p1, p2. Then it repeats.
+const seatRank = (b, index) => (index - (b.turn - 1) + 300) % 3;
+
 // trainers: three of { name, team, ai? }. `ai` is the AI flag set for a seat a trainer AI plays (null for a person).
 export function createFfaBattle(trainers, { seed } = {}) {
   if (trainers.length !== 3) throw new Error("A three-way battle needs three trainers.");
@@ -85,6 +110,8 @@ export function createFfaBattle(trainers, { seed } = {}) {
     out: [], // elimination order: { side, turn, hp }
     hpAtTurn: teamHp(b),
     lastTurn: b.turn,
+    commits: 0, // turns and replacement rounds played (the room's turn timer restarts after each)
+    strikes: {}, // consecutive turns a person let the timer run out (see `expireFfaTurn`)
   };
   useBasePP(b); // no PP Ups in Rivals
   return b;
@@ -106,8 +133,12 @@ function afterTurn(b) {
   let actor = null;
   for (let i = f.logFrom ?? 0; i < b.log.length; i++) {
     const parts = b.log[i].split("|");
-    if (parts[1] === "move") actor = parts[2]?.slice(0, 2);
-    else if (parts[1] === "-damage" && actor && !parts.some((x) => x.startsWith("[from]"))) {
+    if (parts[1] === "move") {
+      actor = parts[2]?.slice(0, 2);
+      // A trainer counts as "ganged up on" when both opponents aimed at them, even if a move missed or failed.
+      const aimed = parts[4]?.slice(0, 2);
+      if (aimed && actor && aimed !== actor && FFA_SEATS.includes(aimed) && FFA_SEATS.includes(actor)) (hits[aimed] ??= new Set()).add(actor);
+    } else if (parts[1] === "-damage" && actor && !parts.some((x) => x.startsWith("[from]"))) {
       const victim = parts[2]?.slice(0, 2);
       if (victim && victim !== actor && FFA_SEATS.includes(victim) && FFA_SEATS.includes(actor)) (hits[victim] ??= new Set()).add(actor);
     }
@@ -121,13 +152,36 @@ function afterTurn(b) {
   f.hpAtTurn = teamHp(b);
 }
 
+// The turn cap: the battle is called and ranked by the share of team HP left, then Pokémon left, then the rotating seat order.
+// Trainers are put out worst first, so placements and the end of the battle work exactly as for knockouts.
+function capFfa(b) {
+  const f = b.rivalsFfa;
+  const live = FFA_SEATS.filter((id) => alive(b, id));
+  if (b.ended || live.length < 2) return;
+  f.capped = true;
+  b.add("message", `The battle went on for ${FFA_TURN_CAP} turns and was called. The most HP left wins.`);
+  const hp = teamHp(b);
+  live.sort((x, y) => hp[x] - hp[y] || b[x].pokemonLeft - b[y].pokemonLeft || seatRank(b, FFA_SEATS.indexOf(y)) - seatRank(b, FFA_SEATS.indexOf(x)));
+  for (const id of live.slice(0, -1)) {
+    f.hpAtTurn = teamHp(b);
+    b.lose(b[id]);
+    afterTurn(b);
+  }
+}
+
 // Everyone's choice is in: run the turn.
 export function commitFfa(b) {
   const f = b.rivalsFfa;
   if (f.logFrom === undefined) f.logFrom = 0;
   f.hpAtTurn = f.hpAtTurn || teamHp(b);
   b.commitChoices();
+  f.commits = (f.commits ?? 0) + 1;
+  // A person who chose in time starts over; the strikes of those the timer chose for stay.
+  f.strikes ??= {};
+  for (const id of FFA_SEATS) if (!f.timedOut?.includes(id)) f.strikes[id] = 0;
+  f.timedOut = [];
   afterTurn(b);
+  if (!b.ended && b.turn > FFA_TURN_CAP) capFfa(b);
 }
 
 // Leaves the battle: that trainer is out at once (the others play on).
@@ -212,6 +266,7 @@ export function ffaSnapshot(b, viewer = "p1") {
     turn: b.turn,
     ended: b.ended,
     winner: b.ended ? ffaWinner(b) : "",
+    capped: !!f.capped,
     placements: b.ended ? placements(b) : null,
     // You chose and the others have not: an eliminated trainer only watches, so is never "waiting".
     waiting: !b.ended && alive(b, viewer) && !!me.choice?.actions?.length,
@@ -276,26 +331,57 @@ export function chooseFfaSendOut(b, side) {
   return bench[0].i + 1;
 }
 
+// Makes the choice for one seat (a trainer AI, or a person whose turn timer ran out).
+function autoChoose(b, side) {
+  const s = b[side];
+  let text;
+  if (s.activeRequest.forceSwitch) {
+    const i = chooseFfaSendOut(b, side);
+    text = i < 0 ? "default" : `switch ${i}`;
+  } else text = chooseFfaAction(b, side);
+  if (!s.choose(text)) {
+    s.clearChoice?.();
+    s.choose("default");
+  }
+}
+const needsChoice = (b, side) => {
+  const s = b[side];
+  return !!s.activeRequest && !s.choice?.actions?.length && !s.activeRequest.wait;
+};
+
 // Plays every AI seat that is waiting to choose. Returns true if it chose for anyone.
 export function advanceFfaAI(b) {
   let did = false;
   for (const side of FFA_SEATS) {
     if (b.ended) break;
-    if (b.rivalsFfa.ai[side] == null || !alive(b, side)) continue;
-    const s = b[side];
-    if (!s.activeRequest || s.choice?.actions?.length || s.activeRequest.wait) continue;
-    let text;
-    if (s.activeRequest.forceSwitch) {
-      const i = chooseFfaSendOut(b, side);
-      text = i < 0 ? "default" : `switch ${i}`;
-    } else text = chooseFfaAction(b, side);
-    if (!s.choose(text)) {
-      s.clearChoice?.();
-      s.choose("default");
-    }
+    if (b.rivalsFfa.ai[side] == null || !alive(b, side) || !needsChoice(b, side)) continue;
+    autoChoose(b, side);
     did = true;
   }
   return did;
+}
+
+// The turn timer ran out (rooms with several people). Each person who has not chosen gets a trainer AI's choice for this turn;
+// one who lets it run out TIMEOUT_FORFEIT turns in a row forfeits, so an idle player cannot hold the others. Whoever chose in
+// time starts over. Returns the seats that were timed out: [{ side, forfeited }].
+export const FFA_TIMEOUT_FORFEIT = 2;
+export function expireFfaTurn(b) {
+  const f = b.rivalsFfa;
+  f.strikes ??= {};
+  const out = [];
+  for (const side of FFA_SEATS) {
+    if (b.ended || f.ai[side] != null || !alive(b, side)) continue;
+    if (!needsChoice(b, side)) continue;
+    f.strikes[side] = (f.strikes[side] ?? 0) + 1;
+    const forfeited = f.strikes[side] >= FFA_TIMEOUT_FORFEIT;
+    if (forfeited) forfeitFfa(b, side);
+    else {
+      autoChoose(b, side);
+      (f.timedOut ??= []).push(side);
+    }
+    out.push({ side, forfeited });
+  }
+  return out;
 }
 
 // True once every living trainer has chosen (people and AI) and the turn can run.

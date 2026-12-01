@@ -220,7 +220,7 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
         <div className="ffa-name">
           {!seat.self && <b>{seat.trainer}</b>}
           {seat.ai && <i>AI</i>}
-          {seat.focused && !seat.out && <i className="ffa-focus" title="Both opponents hit this trainer last turn: it takes less damage this turn">−17%</i>}
+          {seat.focused && !seat.out && <i className="ffa-focus" title="Both opponents hit this trainer last turn: it takes less damage this turn">−25%</i>}
           {seat.out && <i className="ffa-outtag">OUT</i>}
           <BallRow balls={seat.balls} />
         </div>
