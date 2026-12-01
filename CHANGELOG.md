@@ -1,4 +1,4 @@
-## Version 1.6.8 (318) · Beta · November 30, 2026
+## Version 1.6.8 (318) · Beta · December 1, 2026
 
 - Rydell’s bikes for idle expeditions: Oak’s Rydell’s Cycle Works project gives a Mach Bike (3 hours), and after 15 rides Rydell’s Acro Tuning project upgrades it to an Acro Bike (2 hours). Rides burn Torkoal Coal found on expeditions.
 - Team Galactic’s story battles are on in Sinnoh: grunts, Mars, Jupiter, Saturn and Cyrus, with more at Stark Mountain after the Champion.
