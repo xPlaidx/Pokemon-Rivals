@@ -60,6 +60,13 @@ Each release’s notes must cover every implemented change since the previous pu
 `--dry-run` does steps 1 to 3 (building from a snapshot of the source instead of a commit) and stops. It exits 3 and
 lists the prerequisites if a real release would be blocked.
 
+## Disk cleanup
+
+After every 5th successful release, `scripts/prune-releases.sh` removes dry-run folders and the `src/` and `server-src/`
+copies of older releases. IPAs, Xcode archives, logs and `release.env` stay. The count is kept in
+`~/Rivals-Releases/.releases-since-cleanup`. An older release that stopped part-way can no longer be resumed once its
+source is cleared.
+
 ## If it stops part-way
 
 The script prints what is already live (tag, draft, asset, Edith) and the exact command to resume, for example:

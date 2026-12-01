@@ -3074,6 +3074,7 @@ function App() {
                       setDaycareSide(side || null);
                       setPage("daycare-pick");
                     }}
+                    onEquip={(id, item) => run(async () => setP(await api("items/equip", { id, item })))}
                     onWithdraw={(id) => run(async () => setP(await api("daycare/withdraw", { id })))}
                     onCollect={(pair) => run(async () => setP(await api("daycare/collect", { pair, all: true })))}
                   />

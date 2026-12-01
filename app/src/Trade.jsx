@@ -179,7 +179,7 @@ export default function TradeScreen({
           ))}
         </div>
         <IdlePokemonPicker
-          player={p} source={source} selected={[]} max={1} busy={busy}
+          player={p} source={source} selected={[]} max={1} busy={busy} fitArt
           canPick={(c) => !tradeBlock(p, c.id)}
           note={(c) => tradeBlock(p, c.id)}
           onToggle={(id) => id === trade?.mine?.id ? setPicking(false) : onChoose(id)}

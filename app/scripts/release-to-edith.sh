@@ -425,3 +425,6 @@ echo "  IPA           : $IPA"
 echo "  SHA-256       : $SHA"
 echo "  Edith feed    : $(printf '%s' "$feed" | jget displayVersion), build $(printf '%s' "$feed" | jget build)"
 rm -f "$NOTES_TMP"
+
+# Every 5th release, clear old release files. A cleanup problem never fails a finished release.
+"$HERE/prune-releases.sh" "$REL" || warn "Old release files were not cleared."
