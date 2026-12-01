@@ -224,7 +224,7 @@ Poké Balls are the real limit on catching:
 **Oak's Lab** has four parts:
 
 - **Oak's requests.** Two small asks are open at a time, each for 3 days, with one free **Skip** a day. They are made from what you haven't done yet: see a Pokémon you've never seen at a named place, catch Pokémon you haven't caught, catch a type at a location, defeat a Lv. N+ Pokémon of a type, catch an uncommon Pokémon, finish an idle expedition at a route, town or landmark (Lv. 5+), or evolve a Pokémon (Lv. 10+). They pay research and sometimes an item, and the harder ones often pay Ultra Balls, a ticket, Rare Candy or a Max Revive.
-- **Research projects.** Spend points on projects that unlock new Supply Exchange items and higher daily limits. Each needs a minimum Trainer level and Pokédex progress, and the later ones need earlier projects, Gym badges and sometimes a milestone. Finishing a project pays a one-time completion bonus, shown on its card. The Lab lists open projects and a **Coming up** list of what each still needs.
+- **Research projects.** Spend points on projects that unlock new Supply Exchange items and higher daily limits. Each needs a minimum Trainer level and Pokédex progress, and the later ones need earlier projects, Gym badges and sometimes a milestone. Finishing a project pays a one-time completion bonus, shown on its card. Add points in fixed amounts or tap **Max**; a contribution never spends more than the project still needs. The Lab lists open projects and a **Coming up** list of what each still needs.
 
   | Project | Unlocks |
   | --- | --- |
@@ -304,15 +304,16 @@ Open the Bag from the Home card. At the top, **Sort by** (Type or Name) and **Sh
 
 Open Settings from the Battle tab's gear, or press and hold the Battle tab.
 
-The top of Settings has your profile card and quick switches for **Interface sounds**, **Battle audio** and the **Dynamic Island Pokémon**. Below are grouped sections:
+The top of Settings has your profile card, followed by grouped sections and **App updates** (update branch and Check for Updates):
 
 | Section | Contents |
 | --- | --- |
-| **Game: Battle Settings** | Text speed, **Battle speed** (0.5x to 3x), haptic strength, battle border style and colour, battle shortcuts, and **Single result card**. |
+| **Game: Battle Settings** | **Text speed** (Slowest to Instant, seven steps), **Battle speed** (0.5x to 3x), haptic strength, battle shortcuts, **Single result card**, and battle border style and colour. |
 | **Game: Notifications** | In-game notice toggles and durations, plus **App Notifications** for iPhone alerts: an idle expedition finishing, an egg ready to hatch, an egg waiting at the Day Care, new daily and weekly goals, Expedition tickets full, a trainer ready for a rematch, and a nudge after 3 days away. Each has its own switch, there are quiet hours (10 PM to 8 AM by default), and there is no daily limit. Tapping one opens the matching screen. Phone alerts the app schedules carry your chosen **app icon** as their picture. **New app versions** (on by default) notifies you when a new build is published, and **Send a test notification** checks that push works. |
-| **Look and feel: Appearance** | System, Light or Dark mode, **Color theme** (**Ocean** by default; also Emerald, Amethyst, Sunset, Ruby, Rose, Amber, Mint, Slate and Midnight), **Background color** (16 labeled colors), symbol tint, Liquid Glass and app icon. Text, buttons and highlights automatically keep strong contrast with whatever you pick. |
-| **Your data: Backup** | Backup folder, daily backups, back up now, export a copy, restore. |
-| **Help** | **What's New** (notes for the latest builds), **Welcome tour** (replay the introduction) and **Feedback** (email with screenshots). |
+| **Display & sound: Appearance** | System, Light or Dark mode, **Color theme** (**Ocean** by default; also Emerald, Amethyst, Sunset, Ruby, Rose, Amber, Mint, Slate and Midnight), **Background color** (16 labeled colors), symbol tint, Liquid Glass, Pokémon art, app icon, the **Dynamic Island Pokémon** and the Reduce Motion animation override. Text, buttons and highlights automatically keep strong contrast with whatever you pick. |
+| **Display & sound: Sound** | Interface sounds, Battle audio, Mute by default and Max game volume. |
+| **Data & online: Backup** | Backup folder, daily backups, back up now, export a copy, restore. |
+| **Help** | **Tips & guides** (tips, how eggs work, Gen 4 mechanics), **What's New** (notes for the latest builds), **Welcome tour** (replay the introduction) and **Feedback** (email with screenshots). |
 
 The **Trainer ID** card (tap your avatar on Home) shows your level, EXP, trainer name and ID, rival name and badges. **Log out** (and **Reset** for Guest and Simulated accounts) are at the bottom of Settings, and Log out asks you to confirm.
 

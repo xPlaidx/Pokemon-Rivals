@@ -1,3 +1,18 @@
+## Version 2.0.2 (324) · Beta and Main · December 1, 2026
+
+Compared with 2.0.1, a Settings cleanup and fixes for battles and Oak’s Lab.
+
+- Settings are reorganized: one consistent layout on every page, shorter descriptions, and nothing removed.
+- New Sound page holds Interface sounds, Battle audio, Mute by default and Max volume.
+- New Tips & guides page under Help holds Tips, How eggs work and the Gen 4 Mechanics reference.
+- Battle Settings now covers Speed, Controls, After battle and Battle border. The Dynamic Island Pokémon and Reduce Motion switches are in Appearance.
+- Notifications are grouped into Push alerts, Notify me when, Friends & party and In-game notices, and Check for Updates sits with Update branch.
+- Text speed has finer steps: Slowest, Slow, Relaxed, Normal, Quick, Fast and Instant. Your saved choice carries over.
+- Singles: your HP card sits higher, so the text box no longer covers your HP numbers.
+- Oak’s Lab: a new Max button puts all your research points into a project, or just what it still needs, and no contribution spends more than that.
+- Oak’s Lab: a project you add points to now moves to Working on the next time you open the screen, not while you are on it.
+- Accounts need the matching server update for the Max button and capped contributions.
+
 ## Version 2.0.1 (323) · Beta and Main · December 1, 2026
 
 Compared with 2.0.0, the Triples fairness rules.
