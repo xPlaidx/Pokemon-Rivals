@@ -200,6 +200,7 @@ import { getServerUrl, useServerUrl, useServerStatus } from "./server-connection
 import AuthForms from "./AuthForms";
 import { FriendsPanel, IncomingChallenges, MessageButton } from "./Friends";
 import BattleSetup from "./BattleSetup";
+import BuildsPage, { BuildsCard } from "./Builds";
 import { getToken, saveToken, clearToken, lastEmail, rememberEmail, resetLocalProgress } from "./session";
 import OnlineSettings from "./OnlineSettings";
 import UpdatePrompt from "./UpdatePrompt";
@@ -778,7 +779,7 @@ function App() {
     setTimeout(() => (restoreScroll.current = false), 600);
     setPage(fallback, { back: true });
   };
-  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", frontier: "Battle Frontier", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
+  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", frontier: "Battle Frontier", builds: "Builds", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
   // "Back to <the page you came from>".
   const backLabel = (fallback) => {
     const from = navStack.current.at(-1);
@@ -2178,7 +2179,7 @@ function App() {
     });
   }
   // The Battle Tower: each call opens the next battle of the streak in the same battle screen.
-  async function startTower(ids) {
+  async function startTower(ids, builds) {
     await run(async () => {
       await enterBattle((d) => {
         // A new screen for each battle: the old one would skip this battle's first events as already played.
@@ -2191,7 +2192,7 @@ function App() {
         setRoomId(null);
         setBattleMenu("fight");
         setPage("battle");
-      }, api("tower/start", { ids }));
+      }, api("tower/start", { ids, ...(builds && Object.keys(builds).length ? { builds } : {}) }));
     });
   }
   async function nextTower() {
@@ -2239,7 +2240,7 @@ function App() {
     onFactoryPick: (indexes) => frontierBattle("factory/pick", { indexes }),
     onFactoryNext: (swap) => frontierBattle("factory/next", { swap }),
     onFactoryLeave: () => frontierLeave("factory"),
-    onHallStart: (ids) => frontierSetup("hall/start", { ids }),
+    onHallStart: (ids, builds) => frontierSetup("hall/start", { ids, ...(builds && Object.keys(builds).length ? { builds } : {}) }),
     onHallNext: (type) => frontierBattle("hall/next", { type }),
     onHallLeave: () => frontierLeave("hall"),
   };
@@ -2462,9 +2463,9 @@ function App() {
   setBuildSinnoh((p?.regionsOpen || []).includes("sinnoh"));
   useEffect(() => setOfferLater(null), [p?.trainerId]);
   const createRoom = () => setSetup({ kind: "create", title: "Create a battle" });
-  async function createRoomWith({ mode, team, style, source }) {
+  async function createRoomWith({ mode, team, style, source, builds }) {
     await run(async () => {
-      const r = await api("rooms", { mode, team, style, source });
+      const r = await api("rooms", { mode, team, style, source, builds });
       setRooms((prev) => [...prev, r]);
       setRoomId(r.id);
       notify("Battle created. Share the code with your friend.");
@@ -2505,35 +2506,35 @@ function App() {
   // One tap: opens a challenge only this friend can see. They accept from their Battles tab.
   const challengeFriend = (name) => setSetup({ kind: "challenge", name, title: `Battle ${name}`, friends: (friendsData?.friends || []).map((f) => f.name).filter((n) => n !== name) });
   // A three-way battle (1v1v1): this friend, and a third trainer who is another friend or a trainer AI.
-  const challengeFfaWith = (name, { team, third, source }) =>
+  const challengeFfaWith = (name, { team, third, source, builds }) =>
     run(async () => {
-      const r = await api("ffa", { opponents: [name, third || "ai"], mode: "owned", team, source });
+      const r = await api("ffa", { opponents: [name, third || "ai"], mode: "owned", team, source, builds });
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
       setRoomId(r.id);
       if (r.battle) enterRoom(r);
       else notify(`Triples battle request sent. It starts when ${[name, third].filter((n) => n && n !== "ai").join(" and ")} accept${third && third !== "ai" ? "" : "s"}.`);
     });
   // Quads (2v2): this friend is the first opponent; the host also picks a partner and the second opponent (friends or trainer AIs).
-  const challengeQuadsWith = (name, { team, partner, third, source }) =>
+  const challengeQuadsWith = (name, { team, partner, third, source, builds }) =>
     run(async () => {
-      const r = await api("quads", { opponents: [partner || "ai", name, third || "ai"], mode: "owned", team, source });
+      const r = await api("quads", { opponents: [partner || "ai", name, third || "ai"], mode: "owned", team, source, builds });
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
       setRoomId(r.id);
       if (r.battle) enterRoom(r);
       else notify(`Quads battle request sent. It starts when ${[partner, name, third].filter((n) => n && n !== "ai").join(", ")} have answered.`);
     });
-  const challengeFriendWith = (name, { mode, team, style, source }) =>
+  const challengeFriendWith = (name, { mode, team, style, source, builds }) =>
     run(async () => {
-      const r = await api("friends/challenge", { name, mode, team, style, source });
+      const r = await api("friends/challenge", { name, mode, team, style, source, builds });
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
       setRoomId(r.id);
       notify(`Battle request sent to ${name}. The battle starts when they accept.`);
     });
   // Joins (if needed) and agrees to a battle, with the chosen team when it is a Party battle.
-  const acceptRoom = (r, team, style, source) =>
+  const acceptRoom = (r, team, style, source, builds) =>
     run(async () => {
       if (!r.names?.includes?.(p.name) && r.host !== p.name && r.guest !== p.name) await api("rooms/join", { code: r.id });
-      const updated = await api(`rooms/${r.id}/accept`, { ...(team ? { team } : {}), ...(style ? { style } : {}), ...(source ? { source } : {}) });
+      const updated = await api(`rooms/${r.id}/accept`, { ...(team ? { team } : {}), ...(style ? { style } : {}), ...(source ? { source } : {}), ...(builds ? { builds } : {}) });
       setRooms((prev) => [...prev.filter((x) => x.id !== r.id), updated]);
       setAlerts((a) => ({ ...a, challenges: a.challenges.filter((x) => x.id !== r.id) }));
       setRoomId(r.id);
@@ -2549,7 +2550,7 @@ function App() {
     else if (s.kind === "challenge" && choice.style === "ffa") await challengeFfaWith(s.name, choice);
     else if (s.kind === "challenge") await challengeFriendWith(s.name, choice);
     else if (s.kind === "create") await createRoomWith(choice);
-    else if (s.kind === "accept") await acceptRoom(s.room, choice.team, choice.style, choice.source);
+    else if (s.kind === "accept") await acceptRoom(s.room, choice.team, choice.style, choice.source, choice.builds);
   };
   const declineInvite = (r) =>
     run(async () => {
@@ -2591,6 +2592,7 @@ function App() {
     "research-points": () => setPage("home"),
     trade: () => setPage("friends"),
     frontier: () => setPage("friends"),
+    builds: () => setPage("friends"),
     timeline: () => setPage(timelineBack || "home"),
     mart: martReturn ? () => setPage(martReturn) : null,
     research: () => setPage("home"),
@@ -2851,7 +2853,7 @@ function App() {
         <SwipePage
           as="main"
           gestureKey={page}
-          backKey={page === "frontier" ? "friends" : navStack.current.at(-1) || settingsBackKey}
+          backKey={["frontier", "builds"].includes(page) ? "friends" : navStack.current.at(-1) || settingsBackKey}
           confirmBack={page === "battle"}
           back={p ? pageBack : null}
           id="main"
@@ -4384,6 +4386,18 @@ function App() {
               {page === "friends" && (
                 <BattleFrontier overview onOpen={() => setPage("frontier")} player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
               )}
+              {page === "friends" && p && <BuildsCard player={p} onOpen={() => setPage("builds")} />}
+              {page === "builds" && p && (
+                <BuildsPage
+                  player={p}
+                  busy={busy}
+                  onBack={() => goBack("friends")}
+                  onSaveBuild={(b) => run(async () => setP(await api("builds/save", b)))}
+                  onDeleteBuild={(id) => run(async () => setP(await api("builds/delete", { id })))}
+                  onSaveTeam={(t) => run(async () => setP(await api("buildteams/save", t)))}
+                  onDeleteTeam={(id) => run(async () => setP(await api("buildteams/delete", { id })))}
+                />
+              )}
               {page === "frontier" && <FrontierFacilities player={p} busy={busy} onBack={() => goBack("friends")} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} {...frontierActions} />}
               {page === "friends" && p.simulated && (
                 <SimulatedFriends
@@ -4991,7 +5005,7 @@ function App() {
                   ? "items"
                   : pg === "pokedex"
                     ? "collection"
-                  : ["trade", "frontier"].includes(pg)
+                  : ["trade", "frontier", "builds"].includes(pg)
                     ? "friends"
                   : pg === "timeline"
                     ? timelineBack && timelineBack !== "timeline" ? tabOf(timelineBack) : "home"

@@ -139,6 +139,18 @@ import { day, refresh, gain, catchChance } from "../shared/economy.js";
 import { snapshot, advanceAI, banWildMoves, useBasePP } from "../shared/battle.js";
 import { createQuadsBattle, armQuads, isQuads, quadsSnapshot, playQuadsTurn, advanceQuadsAI, placements as quadsPlacements } from "../shared/quads.js";
 import { createFfaBattle, armFfa, isFfa, ffaSnapshot, commitFfa, forfeitFfa, playFfaTurn, advanceFfaAI, placements } from "../shared/ffa.js";
+import { applyBuild, pickBuilds, saveBuild, deleteBuild, saveBuildTeam, deleteBuildTeam } from "../shared/builds.js";
+// The Pokémon chosen for a simulated friend battle, each wearing its chosen build (the Pokémon themselves are not changed).
+function pickBuiltTeam(p, ids, builds, size) {
+  const chosen = [...new Set(ids.map(String))];
+  if (chosen.length !== size) throw Error(`Pick exactly ${size} Pokémon for your team.`);
+  const worn = pickBuilds(p, chosen, builds);
+  return chosen.map((id) => {
+    const c = p.party.find((x) => x.id === id);
+    if (!c) throw Error("Choose Pokémon from your collection.");
+    return applyBuild(p, c, worn[id]);
+  });
+}
 import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, leaveTower, buyTowerItem, TOWER_ENVIRONMENT } from "../shared/battle-tower.js";
 import { startFactoryRun, pickFactoryTeam, startHallRun, openFrontierBattle, settleFrontierResult, leaveFrontier, frontierBattleView, factoryOf, hallOf } from "../shared/frontier-facilities.js";
 import { formSpecies, setPlaceForm } from "../shared/forms.js";
@@ -729,7 +741,7 @@ export function createGuestClient(
         if (entry && !entry.battle.ended && entry.kind !== "tower") throw Error("Finish your current battle first.");
         if (path === "tower/start") {
           if (entry && !entry.battle.ended) throw Error("Finish your current battle first.");
-          startTowerRun(p, body?.ids, randomInt(0x100000000));
+          startTowerRun(p, body?.ids, randomInt(0x100000000), Date.now(), body?.builds);
         } else if (!towerOf(p).run) throw Error("Start a streak first.");
         try {
           const run = beginTowerBattle(p, !!(entry && entry.kind === "tower" && !entry.battle.ended));
@@ -763,7 +775,7 @@ export function createGuestClient(
         if (entry && !entry.battle.ended && (entry.kind !== "tower" || action === "start")) throw Error("Finish your current battle first.");
         let arg = {}, opens = true;
         if (facility === "factory" && action === "start") { startFactoryRun(p, randomInt(0x100000000)); opens = false; }
-        else if (facility === "hall" && action === "start") { startHallRun(p, body?.ids, randomInt(0x100000000)); opens = false; }
+        else if (facility === "hall" && action === "start") { startHallRun(p, body?.ids, randomInt(0x100000000), Date.now(), body?.builds); opens = false; }
         else if (facility === "factory" && action === "pick") pickFactoryTeam(p, body?.indexes);
         else if (!(facility === "factory" ? factoryOf(p) : hallOf(p)).run) throw Error("Start a run first.");
         else if (facility === "factory") arg = { swap: body?.swap && Number.isInteger(body.swap.give) ? { give: body.swap.give, take: body.swap.take } : null };
@@ -788,6 +800,18 @@ export function createGuestClient(
           entry = null;
         }
         leaveFrontier(p, facility);
+        result = details(p);
+      } else if (path === "builds/save") {
+        saveBuild(p, body);
+        result = details(p);
+      } else if (path === "builds/delete") {
+        deleteBuild(p, body?.id);
+        result = details(p);
+      } else if (path === "buildteams/save") {
+        saveBuildTeam(p, body);
+        result = details(p);
+      } else if (path === "buildteams/delete") {
+        deleteBuildTeam(p, body?.id);
         result = details(p);
       } else if (path === "tower/buy") {
         buyTowerItem(p, body?.id, Number(body?.quantity) || 1);
@@ -822,9 +846,10 @@ export function createGuestClient(
           ? ["Bulbasaur", "Charmander", "Squirtle", "Pikachu"].slice(0, size).map((s) =>
               toSet({ ...creature(s, 50), shiny: false }),
             )
-          : team(p)
-              .slice(0, size)
-              .map((c) => ({ ...toSet(c), item: battleHeld(p, c) }));
+          : (Array.isArray(body.team) && body.team.length
+              ? pickBuiltTeam(p, body.team, body.builds, size)
+              : team(p).slice(0, size)
+            ).map((c) => ({ ...toSet(c), item: battleHeld(p, c) }));
         b.setPlayer("p1", { name: p.name, team: own.map(friendBattleSet) });
         b.setPlayer("p2", {
           name: body.rival === "maya" ? "Maya" : body.rival === "ethan" ? "Ethan" : TEST_TRAINER,

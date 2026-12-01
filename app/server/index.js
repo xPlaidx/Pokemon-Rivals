@@ -9,6 +9,7 @@ import compression from "compression";
 import { constants as zlibConstants } from "node:zlib";
 import { createGroupMessageStore } from "./group-messages.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
+import { applyBuild, pickBuilds, saveBuild, deleteBuild, saveBuildTeam, deleteBuildTeam, pruneBuilds } from "../shared/builds.js";
 import { friendBattleSet, FRIEND_TEAM_SIZE, FRIEND_STYLES, FFA_TEAM_SIZE, friendPool, checkFriendTeam } from "../shared/friend-battle.js";
 import { createQuadsBattle, quadsSnapshot, forfeitQuads, playQuadsTurn, advanceQuadsAI, expireQuadsTurn, placements as quadsPlacements, QUADS_SEATS, winnerSeats as quadsWinnerSeats, partnerOf as quadsPartnerOf } from "../shared/quads.js";
 import { createFfaBattle, ffaSnapshot, forfeitFfa, playFfaTurn, advanceFfaAI, expireFfaTurn, placements as ffaPlacements, FFA_SEATS } from "../shared/ffa.js";
@@ -336,6 +337,7 @@ function save(p) {
   // A review that happened mid-battle heals the party as soon as the battle is over.
   const live = activeBattle(p.name);
   applyPendingIdleHeal(p, !!p.encounter || (!!live && !live.ended));
+  pruneBuilds(p); // released or traded Pokémon take their builds with them
   db.prepare("UPDATE users SET data=? WHERE name=?").run(
     JSON.stringify(p),
     p.name,
@@ -353,9 +355,9 @@ function pickTeam(p, ids, style = "singles", source = "party") {
   return checkFriendTeam(p, ids, style, source ?? "party");
 }
 // The picked Pokémon as they are now (a collection pick may have been released or traded since). Order follows the pick.
-function pickedMons(q, ids) {
+function pickedMons(q, ids, builds = null) {
   const pool = friendPool(q, "collection");
-  return (ids || []).map((id) => pool.find((c) => c.id === id)).filter(Boolean);
+  return (ids || []).map((id) => pool.find((c) => c.id === id)).filter(Boolean).map((c) => applyBuild(q, c, builds?.[c.id]));
 }
 function details(c, simulated = false) {
   const s = dex.species.get(formSpecies(c.species, c.form));
@@ -1038,14 +1040,15 @@ app.post("/api/friends/challenge", (req, res) => {
   if (!["owned", "rental"].includes(mode)) return fail(res, 400, "Choose owned or rental mode.");
   const style = req.body?.style ?? "singles";
   if (!FRIEND_STYLES.includes(style)) return fail(res, 400, "Choose Singles or Doubles.");
-  let picks = null;
+  let picks = null, builds = {};
   try {
     picks = mode === "owned" ? pickTeam(p, req.body?.team, style, req.body?.source) : null;
+    builds = picks ? pickBuilds(p, picks, req.body?.builds) : {};
   } catch (error) {
     return fail(res, 400, error.message);
   }
   const id = randomBytes(4).toString("hex").toUpperCase();
-  const r = { id, mode, names: [p.name], consents: [p.name], created: Date.now(), invited: name, picks: picks ? { [p.name]: picks } : {}, styles: { [p.name]: style } };
+  const r = { id, mode, names: [p.name], consents: [p.name], created: Date.now(), invited: name, picks: picks ? { [p.name]: picks } : {}, builds: { [p.name]: builds }, styles: { [p.name]: style } };
   rooms.set(id, r);
   push.notify(name, {
     title: "Battle request",
@@ -1710,7 +1713,7 @@ app.post("/api/tower/start", (req, res) => {
   const current = battles.get(p.name);
   if (current && !current.battle.ended) return fail(res, 409, "Finish your current battle first.");
   try {
-    startTowerRun(p, req.body?.ids, randomInt(0x100000000));
+    startTowerRun(p, req.body?.ids, randomInt(0x100000000), Date.now(), req.body?.builds);
     const e = openTowerBattle(p, current);
     save(p);
     res.json({ player: player(p), battle: localView(e) });
@@ -1785,7 +1788,7 @@ frontierRoute("factory", "next", (p, body) => {
   if (!factoryOf(p).run) throw Error("Start a run first.");
   return { swap: body.swap && Number.isInteger(body.swap.give) ? { give: body.swap.give, take: body.swap.take } : null };
 });
-frontierRoute("hall", "start", (p, body) => { startHallRun(p, body.ids, randomInt(0x100000000)); }, false);
+frontierRoute("hall", "start", (p, body) => { startHallRun(p, body.ids, randomInt(0x100000000), Date.now(), body.builds); }, false);
 frontierRoute("hall", "next", (p, body) => {
   if (!hallOf(p).run) throw Error("Start a run first.");
   return { type: String(body.type || "") };
@@ -1801,6 +1804,24 @@ for (const facility of ["factory", "hall"]) {
     leaveFrontier(p, facility);
     save(p);
     res.json(player(p));
+  });
+}
+// Competitive builds: saved item and moves for Frontier and friend battles. They never change the Pokémon itself.
+for (const [path, handler] of [
+  ["builds/save", (p, b) => saveBuild(p, b)],
+  ["builds/delete", (p, b) => deleteBuild(p, b?.id)],
+  ["buildteams/save", (p, b) => saveBuildTeam(p, b)],
+  ["buildteams/delete", (p, b) => deleteBuildTeam(p, b?.id)],
+]) {
+  app.post(`/api/${path}`, (req, res) => {
+    const p = req.p;
+    try {
+      handler(p, req.body);
+      save(p);
+      res.json(player(p));
+    } catch (error) {
+      fail(res, 400, error.message);
+    }
   });
 }
 app.post("/api/tower/buy", (req, res) => {
@@ -1997,7 +2018,7 @@ function startFfa(r) {
     throw Error("A player is already battling. Finish that battle first.");
   const teamOf = (n) => {
     if (r.mode === "rental") return ["Bulbasaur", "Charmander", "Squirtle"].map((species) => set({ species, level: 50 }, true));
-    const chosen = pickedMons(load(n), r.picks?.[n]);
+    const chosen = pickedMons(load(n), r.picks?.[n], r.builds?.[n]);
     if (chosen.length !== FFA_TEAM_SIZE) {
       delete r.picks?.[n];
       throw Error(`${n} needs to pick ${FFA_TEAM_SIZE} Pokémon again.`);
@@ -2048,14 +2069,15 @@ function openFfa(req, res, quads) {
   if ([...rooms.values()].some((r) => r.names.includes(p.name) && !r.battle)) return fail(res, 409, "Use or close your existing battle first.");
   const mode = req.body?.mode ?? "owned";
   if (!["owned", "rental"].includes(mode)) return fail(res, 400, "Choose owned or rental mode.");
-  let picks = null;
+  let picks = null, builds = {};
   try {
     picks = mode === "owned" ? pickTeam(p, req.body?.team, "ffa", req.body?.source) : null;
+    builds = picks ? pickBuilds(p, picks, req.body?.builds) : {};
   } catch (error) {
     return fail(res, 400, error.message);
   }
   const id = randomBytes(4).toString("hex").toUpperCase();
-  const r = { id, ffa: true, ...(quads ? { quads: true, slots: [p.name, asked[1], asked[0], asked[2]] } : {}), mode, names: [p.name], aiNames: asked.filter((x) => x === "ai"), invites: friends, humans: 1 + friends.length, consents: [p.name], created: Date.now(), picks: picks ? { [p.name]: picks } : {}, styles: { [p.name]: "ffa" } };
+  const r = { id, ffa: true, ...(quads ? { quads: true, slots: [p.name, asked[1], asked[0], asked[2]] } : {}), mode, names: [p.name], aiNames: asked.filter((x) => x === "ai"), invites: friends, humans: 1 + friends.length, consents: [p.name], created: Date.now(), picks: picks ? { [p.name]: picks } : {}, builds: { [p.name]: builds }, styles: { [p.name]: "ffa" } };
   r.aiNames = r.aiNames.map(() => "AI");
   try {
     tryStartFfa(r);
@@ -2083,6 +2105,7 @@ function acceptFfa(req, res, r) {
   if (r.mode === "owned" && (req.body?.team !== undefined || !r.picks?.[name])) {
     try {
       (r.picks ??= {})[name] = pickTeam(req.p, req.body?.team, "ffa", req.body?.source);
+      (r.builds ??= {})[name] = pickBuilds(req.p, r.picks[name], req.body?.builds);
     } catch (error) {
       return fail(res, 400, error.message);
     }
@@ -2233,14 +2256,15 @@ app.post("/api/rooms", (req, res) => {
     return fail(res, 400, "Choose owned or rental mode.");
   const style = req.body.style ?? "singles";
   if (!FRIEND_STYLES.includes(style)) return fail(res, 400, "Choose Singles or Doubles.");
-  let picks = null;
+  let picks = null, builds = {};
   try {
     picks = mode === "owned" ? pickTeam(p, req.body?.team, style, req.body?.source) : null;
+    builds = picks ? pickBuilds(p, picks, req.body?.builds) : {};
   } catch (error) {
     return fail(res, 400, error.message);
   }
   const id = randomBytes(4).toString("hex").toUpperCase();
-  const r = { id, mode, names: [p.name], consents: [], created: Date.now(), picks: picks ? { [p.name]: picks } : {}, styles: { [p.name]: style } };
+  const r = { id, mode, names: [p.name], consents: [], created: Date.now(), picks: picks ? { [p.name]: picks } : {}, builds: { [p.name]: builds }, styles: { [p.name]: style } };
   rooms.set(id, r);
   res.json(roomData(r, p.name));
 });
@@ -2293,6 +2317,7 @@ app.post("/api/rooms/:id/accept", (req, res) => {
   if (r.mode === "owned" && (req.body?.team !== undefined || !r.picks?.[name])) {
     try {
       (r.picks ??= {})[name] = pickTeam(req.p, req.body?.team, style, req.body?.source);
+      (r.builds ??= {})[name] = pickBuilds(req.p, r.picks[name], req.body?.builds);
     } catch (error) {
       return fail(res, 400, error.message);
     }
@@ -2324,7 +2349,7 @@ app.post("/api/rooms/:id/accept", (req, res) => {
         ? ["Bulbasaur", "Charmander", "Squirtle"].map((species) =>
             set({ species, level: 50 }, true),
           )
-        : pickedMons(load(n), r.picks?.[n]).map((c) => set(c)),
+        : pickedMons(load(n), r.picks?.[n], r.builds?.[n]).map((c) => set(c)),
     );
     // A pick can go stale between choosing and starting (released, traded, or sent on an expedition): they have to choose again.
     const stale = r.mode === "owned" ? r.names.filter((n, i) => teams[i].length !== FRIEND_TEAM_SIZE[style].min) : [];

@@ -15,6 +15,7 @@ import { gameDay } from "./reset-clock.js";
 import { catalog, speciesData } from "./game-data.js";
 import { randomTraits } from "./individuals.js";
 import { recordItemUse } from "./item-usage.js";
+import { applyBuild, pickBuilds } from "./builds.js";
 import { AI, trainerAiFlags } from "./trainer-ai.js";
 import {
   towerOf, towerOpen, towerLive, rng, NO_TOWER, grantBattlePoints, towerBattleView, settleTowerResult, leaveTower, TOWER_ENVIRONMENT, TOWER_TICKETS,
@@ -328,18 +329,19 @@ function hallChallenger(rand, run, { type, rank, species, brain }) {
   }
   throw Error("No Pokémon of that type can challenge you.");
 }
-export function startHallRun(p, ids, seed, now = Date.now()) {
+export function startHallRun(p, ids, seed, now = Date.now(), builds = null) {
   const problem = facilityEntryProblem(p, "hall", ids, now);
   if (problem) throw Error(problem);
+  const chosen = pickBuilds(p, ids, builds);
   charge(p, "hall", now);
   const h = hallOf(p);
-  h.run = { id: `${now}`, seed: seed >>> 0, wins: 0, startedAt: now, team: [{ id: ids[0] }], phase: "ready", ranks: hallRanks(), faced: [], cur: null };
+  h.run = { id: `${now}`, seed: seed >>> 0, wins: 0, startedAt: now, team: [{ id: ids[0], ...(chosen[ids[0]] ? { build: chosen[ids[0]] } : {}) }], phase: "ready", ranks: hallRanks(), faced: [], cur: null };
   return h.run;
 }
 const hallPlayer = (p, run) => {
   const c = p.party.find((x) => x.id === run.team[0].id);
   if (!c) throw Error("Your Battle Hall Pokémon is no longer in your collection.");
-  return c;
+  return applyBuild(p, c, run.team[0].build);
 };
 export const hallTypeProblem = (run, type) => (hallBrain(run.wins) || HALL_TYPES.includes(type) ? null : "Choose a type.");
 export function beginHallBattle(p, type, live = false) {
