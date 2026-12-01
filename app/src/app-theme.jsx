@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Section } from "./settings-ui";
 export const APP_ICONS = [
   ["classic", "Classic"],
   ["rivals-horizon", "Rivals Horizon"],
@@ -45,8 +46,7 @@ export function useAppIcon() {
 }
 export function AppIconOptions({ value, onChange, busy }) {
   return (
-    <section className="panel">
-      <h2>App icons</h2>
+    <Section title="App icon" className="sx-icons">
       <div className="app-icon-options" role="group" aria-label="App icons">
         {APP_ICONS.map(([id, label]) => (
           <button
@@ -64,6 +64,6 @@ export function AppIconOptions({ value, onChange, busy }) {
           </button>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }

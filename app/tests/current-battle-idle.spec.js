@@ -139,12 +139,14 @@ test("nav accepts a continuous drag, notification exits upward, and settings con
     .uncheck();
   await expect(page.getByLabel("Display duration")).toHaveCount(0);
   await page.getByRole("button", { name: "Back from settings" }).click();
-  await page
-    .getByRole("button", { name: "Battle Settings", exact: true })
-    .click();
+  await page.getByRole("button", { name: /^Sound/ }).click();
   await expect(
     page.getByRole("switch", { name: "Battle audio" }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Back to Settings" }).click();
+  await page
+    .getByRole("button", { name: "Battle Settings", exact: true })
+    .click();
   await page.getByLabel("Battle shortcut").selectOption("basic");
   await expect(page.getByLabel("Battle shortcut")).toHaveValue("basic");
 });

@@ -131,7 +131,7 @@ test("native audio route starts real playback requests, loops music and honors m
   await nav(page).getByRole("button", { name: "Battles", exact: true }).click();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page
-    .getByRole("button", { name: "Battle Settings", exact: true })
+    .getByRole("button", { name: /^Sound/ })
     .click();
   await page.getByRole("switch", { name: "Battle audio", exact: true }).click();
   await expect

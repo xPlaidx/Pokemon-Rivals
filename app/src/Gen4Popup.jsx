@@ -34,7 +34,7 @@ export default function Gen4Popup({ player, onClose }) {
         {(changes.renamed.length > 0 || changes.acting.length > 0) && <p className="small">Check the Builds on any Pokémon whose ability changed.</p>}
 
         <p className="muted small">New evolutions, baby Pokémon and items appear once you open Sinnoh, after Hoenn’s Champion.</p>
-        <p className="muted small">You can read these changes again in Settings → Appearance → Mechanics.</p>
+        <p className="muted small">You can read these changes again in Settings → Tips & guides.</p>
         <button type="button" className="btn primary" onClick={onClose}>Got it</button>
       </div>
     </div>,

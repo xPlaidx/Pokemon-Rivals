@@ -78,6 +78,7 @@ import CatchSummary from "./CatchSummary";
 import WhatsChanged from "./WhatsChanged";
 import WhatsNewPage from "./WhatsNewPage";
 import SettingsHome from "./SettingsHome";
+import { Section, Row, SelectRow, ToggleRow, ActionRow } from "./settings-ui";
 import Welcome from "./Welcome";
 import { Celebration, Celebrate, CountUp, CountText, SpringOverscroll, BattleShutter, PopupScrollLock } from "./premium";
 import { sound as uiSound, hapticPattern, uiSoundsEnabled, setUiSoundsEnabled } from "./polish";
@@ -1538,6 +1539,8 @@ function App() {
     "test-tools",
     "online",
     "steps-settings",
+    "sound-settings",
+    "guides",
   ];
   function openSettings() {
     if (!SETTINGS_PAGES.includes(page)) setSettingsBack(page);
@@ -2525,6 +2528,8 @@ function App() {
     "whats-new": () => setPage("account"),
     "test-tools": () => setPage("account"),
     online: () => setPage("account"),
+    "sound-settings": () => setPage("account"),
+    guides: () => setPage("account"),
     "pokemon-detail": () => setPage(pokemonBack),
     items: bagPokemon || bagReturn ? () => {
       const back = bagPokemon ? "pokemon-detail" : bagReturn || "home";
@@ -2590,7 +2595,7 @@ function App() {
         ? settingsBack === "battle"
           ? "battle"
           : "account"
-        : ["app-theme", "notification-settings", "backup", "feedback", "whats-new", "test-tools", "online", "steps-settings"].includes(page)
+        : ["app-theme", "notification-settings", "backup", "feedback", "whats-new", "test-tools", "online", "steps-settings", "sound-settings", "guides"].includes(page)
           ? "account"
           : // Pages opened from Home always go back to Home, even when they
             // were reached from another tab (the ticket pill, a notification).
@@ -4596,17 +4601,6 @@ function App() {
                     canCheckUpdates={appUpdate.supported}
                     checkingUpdate={appUpdate.checking}
                     onCheckUpdates={appUpdate.check}
-                    quick={[
-                      ["Interface sounds", "sound", uiSounds, (on) => {
-                        setUiSounds(on);
-                        setUiSoundsEnabled(on);
-                      }],
-                      ["Battle audio", "battle", sound, (on) => {
-                        setSound(on);
-                        setBattleAudioEnabled(on);
-                      }],
-                      ["Dynamic Island Pokémon", "sprite:Charmander", islandPet, setIslandPet],
-                    ]}
                     onTrainerCard={() => setTrainerCardOpen(true)}
                     onOpen={(id) => {
                       if (id === "whats-new") markWhatsNewSeen();
@@ -4642,70 +4636,12 @@ function App() {
                     <NotificationSettings onTestPush={guest ? null : () => sendTestPush(api)} />
                   ) : (
                     <>
-                      <BattleBorderOptions />
-                      <section className="panel compact-settings settings-card sound-card">
-                        <h2>Sound</h2>
-                        <p>Start every session muted, and cap how loud the game can be.</p>
-                        <SettingSwitch
-                          label="Mute by default"
-                          checked={!!prefs.muteByDefault}
-                          onChange={(muteByDefault) => setPrefs({ muteByDefault })}
-                        />
-                        <label className="volume-row">
-                          <strong>Max game volume</strong>
-                          <input
-                            type="range"
-                            min="0"
-                            max="100"
-                            step="5"
-                            value={prefs.maxVolume}
-                            aria-label="Max game volume"
-                            onChange={(e) => setPrefs({ maxVolume: Number(e.target.value) })}
-                          />
-                          <output>{prefs.maxVolume}%</output>
-                        </label>
-                      </section>
-                      <section className="panel compact-settings settings-card">
-                        <h2>Tips</h2>
-                        <p>Explainers show once, the first time you meet a feature. You can read them again: tap the (i) button on a screen, or hold a button that had a first-time popup (Hunt on a Pok&eacute;mon, the Hunt mode switch) to read it again.</p>
-                        <div className="settings-actions">
-                          <button className="btn secondary" onClick={() => shinyTip.show()}>Read: Shiny hunting</button>
-                          <button className="btn secondary" onClick={() => setHuntIntro(true)}>Read: Hunt mode</button>
-                          <button
-                            className="btn secondary"
-                            onClick={() => {
-                              resetTips();
-                              setTipsReset(true);
-                            }}
-                          >
-                            {tipsReset ? "Tips will show again" : "Show all tips again"}
-                          </button>
-                        </div>
-                      </section>
-                      <section className="panel compact-settings settings-card">
-                        <h2>Motion</h2>
-                        <p>Your device&rsquo;s Reduce Motion setting turns most animations off. Switch this on to play them in Rivals anyway.</p>
-                        <SettingSwitch
-                          label="Play animations with Reduce Motion on"
-                          checked={motionOn}
-                          onChange={(on) => {
-                            setMotionFull(on);
-                            setMotionOn(on);
-                          }}
-                        />
-                      </section>
-                      <section className="panel compact-settings settings-card battle-controls-card">
-                        <h2>Battle Controls</h2>
-                        <p>Text speed, battle speed, haptics and quick-throw shortcuts.</p>
-                        <BattleTextSettings
-                          value={prefs.textSpeed}
-                          onChange={(textSpeed) => setPrefs({ textSpeed })}
-                        />
-                        <BattleSpeedSettings
-                          value={prefs.battleSpeed}
-                          onChange={(battleSpeed) => setPrefs({ battleSpeed })}
-                        />
-                        <AppSelect
+                      <Section title="Speed">
+                        <BattleTextSettings value={prefs.textSpeed} onChange={(textSpeed) => setPrefs({ textSpeed })} />
+                        <BattleSpeedSettings value={prefs.battleSpeed} onChange={(battleSpeed) => setPrefs({ battleSpeed })} />
+                      </Section>
+                      <Section title="Controls">
+                        <SelectRow
                           label="Haptic strength"
                           value={haptic}
                           onChange={(e) => {
@@ -4717,57 +4653,32 @@ function App() {
                           <option value="light">Light</option>
                           <option value="medium">Medium</option>
                           <option value="strong">Strong</option>
-                        </AppSelect>
+                        </SelectRow>
                         {[
                           ["catchShortcut", "Catch shortcut"],
                           ["battleShortcut", "Battle shortcut"],
                         ].map(([key, label]) => (
-                          <AppSelect
-                            key={key}
-                            label={label}
-                            value={prefs[key]}
-                            onChange={(event) =>
-                              setPrefs({ [key]: event.target.value })
-                            }
-                          >
-                            {key === "battleShortcut" && (
-                              <option value="">No shortcut</option>
-                            )}
+                          <SelectRow key={key} label={label} value={prefs[key]} onChange={(event) => setPrefs({ [key]: event.target.value })}>
+                            {key === "battleShortcut" && <option value="">No shortcut</option>}
                             {allowedShortcuts
-                              .filter(
-                                ([id, , count]) =>
-                                  isBall(id) || count > 0 || id === prefs[key],
-                              )
+                              .filter(([id, , count]) => isBall(id) || count > 0 || id === prefs[key])
                               .map(([id, name]) => (
                                 <option key={id} value={id}>
                                   {name}
                                 </option>
                               ))}
-                          </AppSelect>
+                          </SelectRow>
                         ))}
-                      </section>
-                      <section className="panel liquid-glass-card">
-                        <div className="card-toggle-head">
-                          <h2>Single result card</h2>
-                          <SettingSwitch
-                            hideLabel
-                            label="Show one combined card after a battle"
-                            checked={prefs.singleResultCard}
-                            onChange={(on) => setPrefs({ singleResultCard: on })}
-                          />
-                        </div>
-                        <p>
-                          After a battle, show rewards, EXP and level-ups on
-                          one card. Off brings back the older two screens
-                          (level-ups first, then rewards).
-                        </p>
-                      </section>
-                      <section className="panel liquid-glass-card">
-                        <div className="card-toggle-head">
-                          <h2>How eggs work</h2>
-                        </div>
-                        <EggRules />
-                      </section>
+                      </Section>
+                      <Section title="After battle">
+                        <ToggleRow
+                          label="Single result card"
+                          hint="Rewards, EXP and level-ups together"
+                          checked={prefs.singleResultCard}
+                          onChange={(on) => setPrefs({ singleResultCard: on })}
+                        />
+                      </Section>
+                      <BattleBorderOptions />
                     </>
                   )}
                 </>
@@ -4816,6 +4727,73 @@ function App() {
                       return failure ? { error: failure } : text;
                     }}
                   />
+                </>
+              )}
+              {page === "sound-settings" && (
+                <>
+                  <header className="subpage-heading">
+                    <BackButton label="Back to Settings" onClick={() => goBack("account")} />
+                    <h1 className="page-title">Sound</h1>
+                  </header>
+                  <Section title="Play">
+                    <ToggleRow
+                      label="Interface sounds"
+                      checked={uiSounds}
+                      onChange={(on) => {
+                        setUiSounds(on);
+                        setUiSoundsEnabled(on);
+                      }}
+                    />
+                    <ToggleRow
+                      label="Battle audio"
+                      checked={sound}
+                      onChange={(on) => {
+                        setSound(on);
+                        setBattleAudioEnabled(on);
+                      }}
+                    />
+                  </Section>
+                  <Section title="Volume">
+                    <ToggleRow label="Mute by default" hint="Every session starts muted" checked={!!prefs.muteByDefault} onChange={(muteByDefault) => setPrefs({ muteByDefault })} />
+                    <Row label="Max game volume" stack>
+                      <label className="volume-row">
+                        <input
+                          type="range"
+                          min="0"
+                          max="100"
+                          step="5"
+                          value={prefs.maxVolume}
+                          aria-label="Max game volume"
+                          onChange={(e) => setPrefs({ maxVolume: Number(e.target.value) })}
+                        />
+                        <output>{prefs.maxVolume}%</output>
+                      </label>
+                    </Row>
+                  </Section>
+                </>
+              )}
+              {page === "guides" && (
+                <>
+                  <header className="subpage-heading">
+                    <BackButton label="Back to Settings" onClick={() => goBack("account")} />
+                    <h1 className="page-title">Tips &amp; guides</h1>
+                  </header>
+                  <Section title="Tips" hint="Tips show once. Tap (i) on a screen to read one again.">
+                    <ActionRow label="Shiny hunting" onClick={() => shinyTip.show()} />
+                    <ActionRow label="Hunt mode" onClick={() => setHuntIntro(true)} />
+                    <ActionRow
+                      label={tipsReset ? "Tips will show again" : "Show all tips again"}
+                      chevron={false}
+                      onClick={() => {
+                        resetTips();
+                        setTipsReset(true);
+                      }}
+                    />
+                  </Section>
+                  <Section title="How eggs work" className="sx-prose">
+                    <div className="sx-body"><EggRules /></div>
+                  </Section>
+                  <Mechanics player={p} />
                 </>
               )}
               {page === "online" && (
@@ -4881,23 +4859,26 @@ function App() {
                     />
                     <h1 className="page-title">Appearance</h1>
                   </header>
-                  <Appearance mode={appearance} onChange={setAppearance} />
-                  <PaletteOptions value={palette} onChange={setPalette} />
-                  <TintOptions value={tint} onChange={setTint} />
-                  <ColorOptions colors={colors} onChange={setColors} />
-                  <section className="panel liquid-glass-card">
-                    <div className="card-toggle-head">
-                      <h2>Liquid Glass</h2>
-                      <SettingSwitch
-                        hideLabel
-                        label="Liquid Glass"
-                        checked={liquidGlass}
-                        onChange={setLiquidGlass}
-                      />
-                    </div>
-                  </section>
+                  <Section title="Theme">
+                    <Appearance mode={appearance} onChange={setAppearance} />
+                    <PaletteOptions value={palette} onChange={setPalette} />
+                    <TintOptions value={tint} onChange={setTint} />
+                    <ColorOptions colors={colors} onChange={setColors} />
+                    <ToggleRow label="Liquid Glass" checked={liquidGlass} onChange={setLiquidGlass} />
+                  </Section>
                   <SpriteStyleCard />
-                  <Mechanics player={p} />
+                  <Section title="Display">
+                    <ToggleRow label="Dynamic Island Pokémon" hint="Your lead Pokémon in the Island" checked={islandPet} onChange={setIslandPet} />
+                    <ToggleRow
+                      label="Animations with Reduce Motion"
+                      hint="Play them despite the iOS setting"
+                      checked={motionOn}
+                      onChange={(on) => {
+                        setMotionFull(on);
+                        setMotionOn(on);
+                      }}
+                    />
+                  </Section>
                   <AppIconOptions
                     value={appIcon}
                     onChange={(id) => run(() => setAppIcon(id))}

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { AppSelect, ColorSelect } from "./ui";
 import { TEXT_SPEEDS } from "../shared/battle-pacing.js";
 import { NOTIFY_DEFAULTS } from "../shared/app-notifications.js";
+import { Section, Row, ToggleRow, SelectRow, ActionRow } from "./settings-ui";
 const DEFAULTS = {
   ...NOTIFY_DEFAULTS,
   textSpeed: "normal",
@@ -119,152 +120,102 @@ export function NotificationSettings({ onTestPush = null }) {
       setPermissionNote("Couldn’t change app notifications.");
     }
   }
+  const hours = Array.from({ length: 24 }, (_, h) => (
+    <option key={h} value={h}>
+      {new Date(2000, 0, 1, h).toLocaleTimeString([], { hour: "numeric" })}
+    </option>
+  ));
   return (
     <>
-      <section className="panel compact-settings settings-card">
-        <h2>Alerts</h2>
-        <p>Choose where Pokemon Rivals can notify you.</p>
-        <SettingSwitch
-          label="App Notifications"
-          checked={p.appNotices}
-          onChange={setAppNotices}
-        />
-        {permissionNote && <small role="status">{permissionNote}</small>}
-        {p.appNotices && (
+      <Section title="Push alerts" hint="Sent by your phone, even when the app is closed.">
+        <ToggleRow label="App Notifications" checked={p.appNotices} onChange={setAppNotices} />
+        {permissionNote && <small className="sx-note" role="status">{permissionNote}</small>}
+        {p.appNotices && <ToggleRow label="New app versions" checked={p.appUpdates !== false} onChange={(appUpdates) => set({ appUpdates })} />}
+        {p.appNotices && onTestPush && (
           <>
-            <SettingSwitch
-              label="New app versions"
-              checked={p.appUpdates !== false}
-              onChange={(appUpdates) => set({ appUpdates })}
+            <ActionRow
+              label="Send a test notification"
+              chevron={false}
+              onClick={async () => {
+                setTestNote("Sending…");
+                setTestNote(await onTestPush());
+              }}
             />
-            {onTestPush && (
-              <>
-                <button
-                  type="button"
-                  className="btn secondary"
-                  onClick={async () => {
-                    setTestNote("Sending…");
-                    setTestNote(await onTestPush());
-                  }}
-                >
-                  Send a test notification
-                </button>
-                {testNote && <small role="status">{testNote}</small>}
-              </>
-            )}
-            <p className="muted">Notify me when:</p>
-            {[
-              ["appIdle", "An idle expedition finishes"],
-              ["appEggs", "An egg is ready to hatch"],
-              ["appDaycare", "The Day Care has an egg"],
-              ["appQuests", "New daily and weekly goals are ready"],
-              ["appTickets", "Expedition tickets are full"],
-              ["appRematch", "A trainer is ready for a rematch"],
-              ["appComeback", "I have been away for 3 days"],
-            ].map(([id, label]) => (
-              <SettingSwitch key={id} label={label} checked={p[id]} onChange={(checked) => set({ [id]: checked })} />
-            ))}
-            <SettingSwitch
-              label="Quiet hours"
-              checked={p.quietHours}
-              onChange={(quietHours) => set({ quietHours })}
-            />
-            {p.quietHours && (
-              <div className="quiet-hours-row">
-                {[
-                  ["quietStart", "From"],
-                  ["quietEnd", "Until"],
-                ].map(([id, label]) => (
-                  <AppSelect
-                    key={id}
-                    label={label}
-                    value={p[id]}
-                    onChange={(e) => set({ [id]: Number(e.target.value) })}
-                  >
-                    {Array.from({ length: 24 }, (_, h) => (
-                      <option key={h} value={h}>
-                        {new Date(2000, 0, 1, h).toLocaleTimeString([], { hour: "numeric" })}
-                      </option>
-                    ))}
-                  </AppSelect>
-                ))}
-              </div>
-            )}
-            <small>
-              Notifications arrive from the phone itself, so they come even when the app is closed.
-            </small>
+            {testNote && <small className="sx-note" role="status">{testNote}</small>}
           </>
         )}
-        <SettingSwitch label="Friend requests, battles & messages" checked={p.appFriends !== false && p.friendNotices !== false} onChange={(enabled) => set({ appFriends: enabled, friendNotices: enabled })} />
-        <SettingSwitch label="Party fully healed" checked={p.appHealing !== false} onChange={(appHealing) => set({ appHealing })} />
-        <SettingSwitch
-          label="In-Game Notifications"
-          checked={p.inGameNotices}
-          onChange={(inGameNotices) => set({ inGameNotices })}
-        />
-        {p.inGameNotices &&
-          [
-            ["generalNotices", "General updates"],
-            ["levelNotices", "Level-up notices"],
+      </Section>
+      {p.appNotices && (
+        <Section title="Notify me when">
+          {[
+            ["appIdle", "An idle expedition finishes"],
+            ["appEggs", "An egg is ready to hatch"],
+            ["appDaycare", "The Day Care has an egg"],
+            ["appQuests", "New goals are ready"],
+            ["appTickets", "Expedition tickets are full"],
+            ["appRematch", "A trainer wants a rematch"],
+            ["appComeback", "I've been away 3 days"],
           ].map(([id, label]) => (
-            <SettingSwitch
-              key={id}
-              label={label}
-              checked={p[id]}
-              onChange={(checked) => set({ [id]: checked })}
-            />
+            <ToggleRow key={id} label={label} checked={p[id]} onChange={(checked) => set({ [id]: checked })} />
           ))}
-      </section>
-      {p.inGameNotices && (
-        <section className="panel compact-settings settings-card duration-card">
-          <div className="card-title-row">
-            <h2>Display Duration</h2>
-            <AppSelect
-              hideLabel
-              label="Display duration"
-              value={p.noticeDuration}
-              onChange={(e) => set({ noticeDuration: Number(e.target.value) })}
-            >
+          <ToggleRow label="Quiet hours" checked={p.quietHours} onChange={(quietHours) => set({ quietHours })} />
+          {p.quietHours &&
+            [
+              ["quietStart", "From"],
+              ["quietEnd", "Until"],
+            ].map(([id, label]) => (
+              <SelectRow key={id} label={label} value={p[id]} onChange={(e) => set({ [id]: Number(e.target.value) })}>
+                {hours}
+              </SelectRow>
+            ))}
+        </Section>
+      )}
+      <Section title="Friends & party" hint="Applies in the app and as push alerts.">
+        <ToggleRow
+          label="Friend requests, battles & messages"
+          checked={p.appFriends !== false && p.friendNotices !== false}
+          onChange={(enabled) => set({ appFriends: enabled, friendNotices: enabled })}
+        />
+        <ToggleRow label="Party fully healed" checked={p.appHealing !== false} onChange={(appHealing) => set({ appHealing })} />
+      </Section>
+      <Section title="In-game notices">
+        <ToggleRow label="In-Game Notifications" checked={p.inGameNotices} onChange={(inGameNotices) => set({ inGameNotices })} />
+        {p.inGameNotices && (
+          <>
+            <ToggleRow label="General updates" checked={p.generalNotices} onChange={(checked) => set({ generalNotices: checked })} />
+            <ToggleRow label="Level-up notices" checked={p.levelNotices} onChange={(checked) => set({ levelNotices: checked })} />
+            <SelectRow label="Display duration" hint="How long they stay" value={p.noticeDuration} onChange={(e) => set({ noticeDuration: Number(e.target.value) })}>
               <option value={2000}>2s</option>
               <option value={4000}>4s</option>
               <option value={6000}>6s</option>
-            </AppSelect>
-          </div>
-          <p>How long in-game notices stay on screen.</p>
-        </section>
-      )}
+            </SelectRow>
+          </>
+        )}
+      </Section>
     </>
   );
 }
 
 export function BattleSpeedSettings({ value, onChange }) {
   return (
-    <AppSelect
-      label="Battle speed"
-      value={String(value)}
-      onChange={(e) => onChange(Number(e.target.value))}
-    >
+    <SelectRow label="Battle speed" value={String(value)} onChange={(e) => onChange(Number(e.target.value))}>
       {BATTLE_SPEEDS.map((v) => (
         <option key={v} value={String(v)}>
           {v}x
         </option>
       ))}
-    </AppSelect>
+    </SelectRow>
   );
 }
 export function BattleTextSettings({ value, onChange }) {
   return (
-    <AppSelect
-      label="Text speed"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-    >
+    <SelectRow label="Text speed" value={value} onChange={(e) => onChange(e.target.value)}>
       {TEXT_SPEEDS.map((v) => (
         <option key={v} value={v}>
           {v[0].toUpperCase() + v.slice(1)}
         </option>
       ))}
-    </AppSelect>
+    </SelectRow>
   );
 }
 
@@ -303,51 +254,41 @@ export function BattleBorderOptions() {
   const [p, set] = useGamePreferences();
   useEffect(() => applyBattleBorder(p), [p.battleBorder, p.battleBorderColor]);
   return (
-    <section className="panel compact-settings settings-card border-card">
-      <h2>Battle Border</h2>
-      <p>Change the frame around the battle screen.</p>
-      <div className="cartridge-viewport border-preview" aria-hidden="true">
-        <span>Preview</span>
+    <Section title="Battle border">
+      <div className="sx-preview">
+        <div className="cartridge-viewport border-preview" aria-hidden="true">
+          <span>Preview</span>
+        </div>
       </div>
-      <AppSelect
-        label="Style"
-        value={p.battleBorder}
-        onChange={(e) => set({ battleBorder: e.target.value })}
-      >
+      <SelectRow label="Style" value={p.battleBorder} onChange={(e) => set({ battleBorder: e.target.value })}>
         {BATTLE_BORDERS.map(([id, name]) => (
           <option key={id} value={id}>
             {name}
           </option>
         ))}
-      </AppSelect>
-      <ColorSelect
-        label="Color"
-        value={p.battleBorderColor}
-        onChange={(color) => set({ battleBorderColor: color })}
-        options={BATTLE_BORDER_COLORS.map(([c, name]) => [
-          c,
-          name,
-          <span
-            key={c}
-            className="swatch"
-            style={{ background: c }}
-          />,
-        ])}
-      />
-    </section>
+      </SelectRow>
+      <Row label="Color">
+        <ColorSelect
+          hideLabel
+          label="Color"
+          value={p.battleBorderColor}
+          onChange={(color) => set({ battleBorderColor: color })}
+          options={BATTLE_BORDER_COLORS.map(([c, name]) => [c, name, <span key={c} className="swatch" style={{ background: c }} />])}
+        />
+      </Row>
+    </Section>
   );
 }
 
 export function SpriteStyleCard() {
   const [prefs, set] = useGamePreferences();
   return (
-    <section className="panel sprite-style-card">
-      <AppSelect label="Visual style" value={prefs.visualStyle} onChange={(e) => set({ visualStyle: e.target.value })}>
+    <Section title="Pokémon art" hint="Match region uses Gen 4 art in Sinnoh and Gen 1–3 elsewhere.">
+      <SelectRow label="Visual style" value={prefs.visualStyle} onChange={(e) => set({ visualStyle: e.target.value })}>
         <option value="region">Match region</option>
         <option value="gen3">Gen 1–3</option>
         <option value="gen4">Gen 4</option>
-      </AppSelect>
-      <p className="small muted">Changes available artwork across the app. Match region uses Gen 4 in Sinnoh and Gen 1–3 in earlier regions. Missing artwork uses the available style.</p>
-    </section>
+      </SelectRow>
+    </Section>
   );
 }

@@ -12,9 +12,6 @@ export default function OnlineSettings({ signedIn }) {
   const live = useServerStatus();
   return (
     <div className="online-settings">
-      <p className="muted">
-        Friend battles and online accounts need the Pokemon Rivals server. Local and Simulated play never need it.
-      </p>
       <section className="panel online-card" aria-label="Connection status">
         <div className="online-status-row">
           <span className="online-dot" data-status={live.status} aria-hidden="true" />
@@ -23,7 +20,7 @@ export default function OnlineSettings({ signedIn }) {
         </div>
         {live.detail && <p className="muted">{live.detail}</p>}
         {live.status === "connected" && live.version && (!live.serverApp || versionBefore(live.serverApp, __APP_VERSION__)) && (
-          <p className="muted">This server is older than the app. New battle features, such as the multi-hit “Hit N time(s)!” text, need the matching server.</p>
+          <p className="muted">This server is older than the app. Update it to get the newest battle features.</p>
         )}
         <dl className="online-facts">
           {live.version && <div><dt>Server version</dt><dd>{live.serverApp ? `${live.serverApp} (build ${live.serverBuild})` : `${live.version} (older than 1.4.24)`}</dd></div>}
