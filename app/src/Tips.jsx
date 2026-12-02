@@ -39,22 +39,39 @@ export const resetTips = () => {
 };
 // Press and hold (about half a second) any button that has a one-time explainer to read it again: spread the result onto
 // the button. Only one press is ever held at a time, so the timer lives here. The hold swallows the click after it.
+// It only counts as a deliberate hold when the finger stays put: any movement of more than a few pixels, a touch move,
+// a pointer cancel (the browser taking the gesture for a scroll) or any scroll in the page cancels it.
 let holdTimer = 0,
-  holdFired = false;
+  holdFired = false,
+  holdOrigin = null;
+const HOLD_SLOP = 8;
+const stopHold = () => {
+  clearTimeout(holdTimer);
+  holdTimer = 0;
+  holdOrigin = null;
+  document.removeEventListener("scroll", stopHold, true);
+};
 export function holdTip(show, ms = 550) {
-  const stop = () => clearTimeout(holdTimer);
+  const drift = (e) => {
+    if (holdOrigin && Math.hypot(e.clientX - holdOrigin.x, e.clientY - holdOrigin.y) > HOLD_SLOP) stopHold();
+  };
   return {
-    onPointerDown: () => {
+    onPointerDown: (e) => {
       holdFired = false;
-      stop();
+      stopHold();
+      holdOrigin = { x: e.clientX, y: e.clientY };
+      document.addEventListener("scroll", stopHold, true);
       holdTimer = setTimeout(() => {
         holdFired = true;
+        stopHold();
         show();
       }, ms);
     },
-    onPointerUp: stop,
-    onPointerLeave: stop,
-    onPointerCancel: stop,
+    onPointerMove: drift,
+    onTouchMove: stopHold,
+    onPointerUp: stopHold,
+    onPointerLeave: stopHold,
+    onPointerCancel: stopHold,
     onContextMenu: (e) => holdFired && e.preventDefault(),
     onClickCapture: (e) => {
       if (holdFired) {
