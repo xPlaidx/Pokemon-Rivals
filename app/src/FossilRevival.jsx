@@ -21,7 +21,7 @@ export default function FossilRevival({ player, busy, blocked, onBlocked, onRequ
   const act = (path, id) => () => (blocked ? onBlocked?.() : onRequest(path, id));
   const active = job && fossilById(job.fossil);
   return (
-    <LabFold id="fossils" title="Fossil Revival" count={job && now >= job.endsAt ? "Ready to collect" : `${found.length}/${total} found`} className="panel fossil-revival">
+    <LabFold id="fossils" title="Fossil Revival" count={job && now >= job.endsAt ? "Ready to collect" : `${found.length}/${total} found`} className="obj-section fossil-revival">
       <p className="muted">Caves and mountains sometimes hold fossils. If you find one, bring it to Professor Oak!</p>
       {active && (
         <div className="fossil-row fossil-job">
