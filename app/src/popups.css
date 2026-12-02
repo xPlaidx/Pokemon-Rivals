@@ -36,3 +36,8 @@ html body [data-popup-pin]:not([data-popup-pin-solo]) {
 }
 html body [data-popup-pin="top"]:not([data-popup-pin-solo]) { margin-top: calc(-1 * var(--popup-pin-pad, 0px)); padding-top: var(--popup-pin-pad, 0px); box-shadow: 0 1px 0 var(--line, #8883); }
 html body [data-popup-pin="bottom"]:not([data-popup-pin-solo]) { margin-bottom: calc(-1 * var(--popup-pin-pad, 0px)); padding-bottom: var(--popup-pin-pad, 0px); box-shadow: 0 -1px 0 var(--line, #8883); }
+
+/* Build and Competitive Teams sheets: follow the visible area so the on-screen keyboard never covers the search box (Builds.jsx Modal). */
+html body .catch-summary-backdrop.builds-backdrop { inset: auto; left: 0; right: 0; top: var(--builds-vtop, 0px); height: var(--builds-vh, 100dvh); box-sizing: border-box; padding-top: max(12px, var(--safe-top, 0px)); padding-bottom: 12px; }
+html body .catch-summary-backdrop.builds-backdrop > .builds-modal { max-height: calc(var(--builds-vh, 100dvh) - max(12px, var(--safe-top, 0px)) - 12px); display: flex; flex-direction: column; }
+html body .catch-summary-backdrop.builds-backdrop > .builds-modal .tower-setup-scroll { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
