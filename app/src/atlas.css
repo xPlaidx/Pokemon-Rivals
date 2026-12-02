@@ -14719,3 +14719,10 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
 .ct-actions .ct-confirm .btn { min-height: 40px; padding: 0 14px; font-size: .85rem; }
 .ct-card-head { flex-wrap: wrap; }
 @media (max-width: 360px) { .ct-build-copy { flex: 1 1 0; min-width: 84px; } }
+
+.egg-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
+.egg-filters .app-select-field:nth-of-type(3) { grid-column: 1 / -1; }
+.egg-filters .app-select-field { min-width: 0; }
+.egg-filters[data-active="true"] { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+.egg-filter-status { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.egg-filter-status .btn { min-height: 44px; }
