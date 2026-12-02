@@ -1,5 +1,6 @@
 import { bump } from "./research-extra.js";
 import { regionOpen } from "./region-content.js";
+import { GEN4_IDS } from "./gen4-species.js";
 import { speciesData, evolutionLive } from "./game-data.js";
 import experience from "./data/experience.json" with { type: "json" };
 import { isDaytime, localHour } from "./time-of-day.js";
@@ -213,14 +214,17 @@ function battleStat(c, key) {
  * Attack-versus-Defense rule. `hour` is the phone's clock hour (only day/night evolutions read it).
  */
 // An evolution that belongs to a region happens only for a player who has opened it.
-const evolutionOpen = (e, p) => !e.region || regionOpen(p, e.region);
+// A Gen 4 species can be caught before Sinnoh opens (Johto Safari, swarms, special finds), so its own evolutions
+// (Bidoof to Bibarel, Shinx to Luxio...) are never held back; only new Gen 4 evolutions of older species wait for Sinnoh.
+export const evolutionOpen = (e, p, c = null) =>
+  !e.region || regionOpen(p, e.region) || (!!c && GEN4_IDS.has(speciesData(c.species)?.id));
 // Gen 4's three evolutions that need a place: level up while exploring there.
 export const EVOLUTION_PLACES = { moss_rock: "sinnoh-eterna-forest", ice_rock: "sinnoh-route-217", magnetic_field: "sinnoh-mt-coronet" };
 export function levelUpEvolution(c, hour = new Date().getHours(), p = null, place = null) {
   if (c.heldItem === "everstone") return undefined;
   const friendly = friendshipOf(c) >= FRIENDSHIP_EVOLUTION;
   return speciesData(c.species)?.evolutions.find((e) => {
-    if (!evolutionLive(e) || !evolutionOpen(e, p)) return false;
+    if (!evolutionLive(e) || !evolutionOpen(e, p, c)) return false;
     if (EVOLUTION_PLACES[e.method]) return place === EVOLUTION_PLACES[e.method];
     const level = c.level >= Number(e.parameter);
     switch (e.method) {
@@ -272,7 +276,7 @@ export function evolutionFor(c, item, p = null) {
   if (c.heldItem === "everstone") return undefined;
   return speciesData(c.species)?.evolutions.find(
     (e) =>
-      evolutionLive(e) && evolutionOpen(e, p) &&
+      evolutionLive(e) && evolutionOpen(e, p, c) &&
       ((e.method === "item" && e.parameter === item) ||
         (e.method === "item_male" && e.parameter === item && c.gender === "M") ||
         (e.method === "item_female" && e.parameter === item && c.gender === "F") ||
