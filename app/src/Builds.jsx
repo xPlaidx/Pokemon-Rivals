@@ -240,7 +240,7 @@ function PokemonPick({ player: p, busy, onClose, onPick, taken = [], title = "Ch
 function ListSheet({ title, eyebrow, onClose, query, setQuery, placeholder, children }) {
   return (
     <Modal title={title} eyebrow={eyebrow} onClose={onClose}>
-      <label className="build-name">
+      <label className="build-name ct-sheet-search">
         <span className="small muted">Search</span>
         <input type="search" value={query} placeholder={placeholder} onChange={(e) => setQuery(e.target.value)} />
       </label>

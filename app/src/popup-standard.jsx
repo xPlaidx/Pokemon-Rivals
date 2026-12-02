@@ -109,8 +109,32 @@ export function PopupStandard() {
     });
     mo.observe(document.body, { childList: true, subtree: true });
     addEventListener("resize", queue);
+    // With the on-screen keyboard up the visible area is much shorter than the screen. Every popup is sized to it (see the
+    // data-keyboard rules in atlas.css), so a search field and its results stay above the keyboard instead of under it.
+    const vv = window.visualViewport;
+    const root = document.documentElement;
+    const fit = () => {
+      const h = vv ? vv.height : innerHeight;
+      if (vv && innerHeight - h > 120) {
+        root.dataset.keyboard = "up";
+        root.style.setProperty("--kb-vh", `${Math.round(h)}px`);
+        root.style.setProperty("--kb-top", `${Math.round(vv.offsetTop)}px`);
+      } else {
+        delete root.dataset.keyboard;
+        root.style.removeProperty("--kb-vh");
+        root.style.removeProperty("--kb-top");
+      }
+    };
+    fit();
+    vv?.addEventListener("resize", fit);
+    vv?.addEventListener("scroll", fit);
     scan();
     return () => {
+      vv?.removeEventListener("resize", fit);
+      vv?.removeEventListener("scroll", fit);
+      delete root.dataset.keyboard;
+      root.style.removeProperty("--kb-vh");
+      root.style.removeProperty("--kb-top");
       mo.disconnect();
       resize.disconnect();
       removeEventListener("resize", queue);
