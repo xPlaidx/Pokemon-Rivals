@@ -66,7 +66,7 @@ export const ITEMS = {
   xspdef: { name: "X Sp. Def", kind: "battle", boost: "spd", weight: 0, text: "Raises Special Defense by one stage for this battle." },
   ...Object.fromEntries([["cheri", "Cures paralysis"], ["liechi", "Raises Attack in a pinch"], ["ganlon", "Raises Defense in a pinch"], ["salac", "Raises Speed in a pinch"], ["petaya", "Raises Special Attack in a pinch"], ["apicot", "Raises Special Defense in a pinch"], ["lansat", "Raises critical-hit rate in a pinch"], ["starf", "Sharply raises a random stat in a pinch"], ["enigma", "Restores HP after a super-effective hit"]].map(([id, text]) => [`${id}berry`, { name: `${id[0].toUpperCase()}${id.slice(1)} Berry`, kind: "held", consumable: true, weight: 0, text: `${text}. Single use when held.` }])),
   ...Object.fromEntries(gen4Items.items.map(gen4ItemEntry)),
-  ...Object.fromEntries(Object.entries(EV_BERRIES).map(([id, berry]) => [id, { name: berry.name, kind: "growth", weight: 0, text: `Reduces ${berry.label} by up to 10 EVs and raises friendship. Single use.` }])),
+  ...Object.fromEntries(Object.entries(EV_BERRIES).map(([id, berry]) => [id, { name: berry.name, kind: "growth", weight: 0, text: `Reduces ${berry.label} by up to 10 EVs and raises friendship. Use several at once.` }])),
   evresetband: { name: "EV Reset Band", kind: "growth", weight: 0, text: "Resets one chosen stat’s EVs to zero. Other EVs, IVs, nature and level stay unchanged. Single use." },
   naturemint: { name: "Nature Mint", kind: "growth", weight: 0, text: "Changes a Pokémon’s Nature to the one you choose, which sets which stat grows faster and which slower. IVs, EVs and level stay unchanged. Single use." },
   bottlecap: { name: "Silver Bottle Cap", kind: "growth", weight: 0, text: "Hyper trains one chosen stat: its IV becomes 31. Needs a Pokémon of Lv. 50 or higher. EVs, nature and level stay unchanged. Single use." },
@@ -1483,9 +1483,10 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
     throw Error("You do not own that growth item.");
   if (!itemUsable(p, item)) throw Error("Open that item’s region first.");
   if (EV_BERRIES[item]) {
-    if (quantity !== 1) throw Error("Use one berry at a time.");
-    useEVBerry(c, item);
-    p.items[item]--; recordItemUse(p, item);
+    if (!Number.isSafeInteger(quantity) || quantity < 1) throw Error("Choose how many berries to use.");
+    if (quantity > p.items[item]) throw Error("You do not own that many berries.");
+    useEVBerry(c, item, quantity);
+    p.items[item] -= quantity; recordItemUse(p, item, quantity);
     return;
   }
   if (item === "abilitypill") {

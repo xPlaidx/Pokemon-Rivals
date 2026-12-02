@@ -1,4 +1,4 @@
-import { EV_BERRIES, evBerryEffect } from "../shared/ev-berries.js";
+import { EV_BERRIES, evBerryEffect, evBerryMax } from "../shared/ev-berries.js";
 import NewItemBadge from "./NewItemBadge";
 import { useItemNewness } from "./item-newness";
 import ItemRecipientCollection from "./ItemRecipientCollection";
@@ -200,7 +200,11 @@ export default function ItemsBag({
     candyMax = targetMon
       ? Math.max(0, Math.min(candyRoom, candyCap - targetMon.level))
       : 0,
-    capLimited = !!targetMon && candyMax < candyRoom;
+    capLimited = !!targetMon && candyMax < candyRoom,
+    berryMax = targetMon && EV_BERRIES[action] ? evBerryMax(targetMon, action, p.items?.[action] || 0) : 0,
+    stepMax = action === "rarecandy" ? candyMax : berryMax,
+    stepName = action === "rarecandy" ? "Rare Candy" : ITEMS[action]?.name || "berry",
+    berryAfter = targetMon && EV_BERRIES[action] ? Math.max(0, (targetMon.evs?.[EV_BERRIES[action].stat] || 0) - 10 * quantity) : 0;
   const capAlertText = targetMon
     ? `${targetMon.nickname || targetMon.species} is at the level cap for ${REGION_NAMES[targetMon.region || "kanto"] || "its region"} (Lv. ${candyCap}). Earn the next Gym badge to raise it further.`
     : "";
@@ -260,7 +264,7 @@ export default function ItemsBag({
           </p>
         )}
       {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} form={targetMon.form} gender={targetMon.gender} shiny={targetMon.shiny} size={48} /><span><small>Pokémon</small><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={() => setChoosing(true)}>Change Pokémon</button>}</div>}
-      {EV_BERRIES[action] && targetMon && <p className="ev-berry-preview"><strong>{EV_BERRIES[action].label}: {evBerryEffect(targetMon, action).before} → {evBerryEffect(targetMon, action).after} EVs</strong><br />Friendship increases if it is not already full.</p>}
+      {EV_BERRIES[action] && targetMon && <p className="ev-berry-preview"><strong>{EV_BERRIES[action].label}: {evBerryEffect(targetMon, action).before} → {berryAfter} EVs</strong><br />Friendship increases if it is not already full.</p>}
       {action === "naturemint" && <AppSelect label="New Nature" value={evStat} onChange={e => setEVStat(e.target.value)}>
         <option value="" disabled>Choose a Nature</option>
         {[...NATURE_NAMES].sort().map((n) => { const { plus, minus } = natureEffect(n); return <option key={n} value={n} disabled={(targetMon?.nature || "Serious") === n}>{n} · {plus ? `+${STAT_NAMES[plus]} −${STAT_NAMES[minus]}` : "neutral"}</option>; })}
@@ -310,36 +314,37 @@ export default function ItemsBag({
           </div>
         </section>
       )}
-      {action === "rarecandy" && candyMax > 0 && (
+      {(action === "rarecandy" ? candyMax > 0 : berryMax > 1) && (
         <div className="item-quantity-row">
         <strong>Quantity</strong>
         <div
           className="quantity-stepper"
           role="group"
-          aria-label="Rare Candy quantity"
+          aria-label={`${stepName} quantity`}
         >
           <HoldButton
             className="icon-button"
-            aria-label="Decrease Rare Candy quantity"
+            aria-label={`Decrease ${stepName} quantity`}
             disabled={busy || quantity <= 1}
             onStep={() => setQuantity(quantity - 1)}
           >
             −
           </HoldButton>
-          <QuantityValue label="Rare Candy quantity" prefix="×" value={quantity} max={candyMax} disabled={busy} onChange={setQuantity} onOverMax={() => capLimited && setCapAlert(true)} />
+          <QuantityValue label={`${stepName} quantity`} prefix="×" value={quantity} max={stepMax} disabled={busy} onChange={setQuantity} onOverMax={() => capLimited && setCapAlert(true)} />
           <HoldButton
             className="icon-button"
-            aria-label="Increase Rare Candy quantity"
-            disabled={busy || (quantity >= candyMax && !capLimited)}
+            aria-label={`Increase ${stepName} quantity`}
+            disabled={busy || (quantity >= stepMax && (action !== "rarecandy" || !capLimited))}
             onStep={() =>
-              quantity >= candyMax
-                ? setCapAlert(true)
+              quantity >= stepMax
+                ? action === "rarecandy" && setCapAlert(true)
                 : setQuantity(quantity + 1)
             }
           >
             +
           </HoldButton>
         </div>
+        {action !== "rarecandy" && <button type="button" className="btn secondary" disabled={busy || quantity >= stepMax} onClick={() => setQuantity(stepMax)}>Max</button>}
         </div>
       )}
       <p>
@@ -394,7 +399,7 @@ export default function ItemsBag({
               await onCandy(
                 target,
                 action,
-                action === "rarecandy" ? quantity : 1,
+                action === "rarecandy" || EV_BERRIES[action] ? Math.min(quantity, Math.max(1, stepMax)) : 1,
                 action === "evresetband" || action === "bottlecap" || action === "naturemint" ? evStat : undefined,
               );
             setAction(null);
@@ -408,7 +413,9 @@ export default function ItemsBag({
                 ? `Use ${quantity} Rare ${quantity === 1 ? "Candy" : "Candies"}`
                 : teaches(action)
                   ? `Teach ${ITEMS[action].name.replace(/^[TH]M\d+ /, "")}`
-                  : `Use 1 ${ITEMS[action].name}`}
+                  : EV_BERRIES[action]
+                    ? `Use ${Math.min(quantity, Math.max(1, stepMax))} ${ITEMS[action].name.replace(/ Berry$/, " Berr")}${Math.min(quantity, Math.max(1, stepMax)) > 1 ? "ies" : "y"}`
+                    : `Use 1 ${ITEMS[action].name}`}
         </button>
       </div>
     </div>

@@ -60,7 +60,12 @@ test('Pomeg clamps damaged or fainted HP to the new max, preserving IVs and leve
  const p=player();ensureItems(p);p.idleExpedition=null;const c=p.party[0];c.species='Bulbasaur';c.level=50;c.evs={hp:200,atk:0};c.ivs={hp:31};c.cond={hp:300,maxhp:300};p.items.pomegberry=3;
  useGrowthItem(p,c.id,'pomegberry');assert.equal(c.evs.hp,190);assert.equal(c.cond.maxhp,144);assert.equal(c.cond.hp,144);assert.equal(c.ivs.hp,31);assert.equal(c.level,50);
  c.cond.hp=0;useGrowthItem(p,c.id,'pomegberry');assert.equal(c.cond.hp,0);
- assert.throws(()=>useGrowthItem(p,c.id,'pomegberry',2),/one berry/);
+ assert.throws(()=>useGrowthItem(p,c.id,'pomegberry',0),/how many/);
+ p.items.pomegberry=30;c.evs.hp=25;c.cond={hp:300,maxhp:300};
+ assert.throws(()=>useGrowthItem(p,c.id,'pomegberry',4),/more berries than/);
+ assert.equal(p.items.pomegberry,30);assert.equal(c.evs.hp,25);
+ useGrowthItem(p,c.id,'pomegberry',3);assert.equal(c.evs.hp,0);assert.equal(p.items.pomegberry,27);
+ assert.throws(()=>useGrowthItem(p,c.id,'pomegberry',31),/do not own/);
 });
 test('berries are sold for 500 with vitamin research and Guest use targets only its selected Pokémon',()=>{
  const {store}=setup();const d=JSON.parse(store.getItem(GUEST_KEY)),p=d.player;ensureItems(p);p.pokedex.caught=Object.keys(catalog.pokemon).slice(0,151);p.money=99999;p.idleExpedition=null;p.oak.projects=Object.fromEntries(PROJECTS.map(g=>[g.id,g.cost]));p.oak.bonuses=Object.fromEntries(PROJECTS.map(g=>[g.id,true]));p.party[0].evs={atk:100};p.party[1].evs={atk:200};p.items.kelpsyberry=2;buyItem(p,'kelpsyberry',1,now);assert.equal(p.money,99499);
