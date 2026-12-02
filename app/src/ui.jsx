@@ -173,6 +173,9 @@ function inScrollable(target, root) {
   }
   return false;
 }
+// Places an empty-screen swipe must not start from: popups, their backdrops and the tab bar.
+const EMPTY_START_BLOCKED =
+  '[role="dialog"],[aria-modal="true"],[class*="backdrop"],[class*="overlay"],[class*="sheet"],nav,.bottom-nav,[data-popup-standard]';
 // Screen histories kept for pages that ask (`historyKey`) while they are closed.
 const savedHistories = new Map();
 export function SwipePage({
@@ -515,9 +518,17 @@ export function SwipePage({
     function start(event, point, id) {
       suppressClick.current = false;
       const inside = event.target.closest('[data-swipe-back="true"]');
+      // A short page leaves empty screen below it. A touch there lands on the shell, not the page, so it counts as
+      // a touch on the page (never on a popup, a backdrop or the tab bar).
+      const emptyStart =
+        id === "touch" &&
+        props.role !== "dialog" &&
+        !inside &&
+        !event.target.closest(EMPTY_START_BLOCKED) &&
+        owner();
       const edgeStart =
         id === "touch" &&
-        (anywhere || point.clientX <= EDGE) &&
+        (anywhere || point.clientX <= EDGE || emptyStart) &&
         !inside &&
         owner();
       if (
