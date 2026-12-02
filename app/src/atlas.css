@@ -14114,7 +14114,7 @@ html body :is(.oak-lab, .goals-page) .panel.lab-fold { padding-block: 8px; }
 .item-confirm-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
 .item-confirm-popup .item-confirm-heading h2 { display:flex; align-items:center; gap:8px; min-width:0; margin:0; font-size:1.25rem; line-height:1.2; }
 .item-confirm-heading .icon-button { flex:none; }
-.item-confirm-popup .inventory-action { display:grid; gap:14px; margin:16px 0 0; }
+.item-confirm-popup .inventory-action { display:grid; grid-template-columns:minmax(0, 1fr); gap:14px; margin:16px 0 0; }
 .item-confirm-popup .bag-selected-recipient { margin:0; }
 .item-confirm-popup .inventory-action > p { margin:0; }
 .item-confirm-popup .button-row > .btn { min-width:0; }
@@ -14126,9 +14126,13 @@ html body :is(.oak-lab, .goals-page) .panel.lab-fold { padding-block: 8px; }
 .item-confirm-popup .bag-selected-recipient { display:grid; grid-template-columns:48px minmax(0, 1fr) auto; gap:10px; padding:10px; border:1px solid var(--line); border-radius:14px; background:var(--well); }
 .item-confirm-popup .bag-selected-recipient > span { min-width:0; line-height:1.25; overflow-wrap:anywhere; }
 .item-confirm-popup .bag-selected-recipient small { color:var(--muted); }
+.item-confirm-popup .bag-selected-recipient > button { grid-column:1 / -1; }
+@media (min-width:400px) { .item-confirm-popup .bag-selected-recipient > button { grid-column:auto; } }
 .item-confirm-popup .bag-selected-recipient > button { margin:0; padding:8px 10px; min-height:44px; font-size:.75rem; }
 .item-confirm-popup .item-quantity-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .item-confirm-popup .item-quantity-row > strong { font-size:.9rem; }
+.item-confirm-popup .item-quantity-row { flex-wrap:wrap; }
+.item-confirm-popup .item-quantity-row > .btn { min-height:44px; padding:8px 14px; margin:0; }
 .item-confirm-popup .quantity-stepper { margin:0; gap:6px; }
 .item-confirm-popup .quantity-stepper output { font-weight:700; font-variant-numeric:tabular-nums; }
 .item-confirm-popup .inventory-action > p:not(.level-cap-alert) { color:var(--muted); line-height:1.45; }
