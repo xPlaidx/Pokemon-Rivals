@@ -33,7 +33,7 @@ export function popupScrolls(panel) {
 }
 
 // The popup's own close / continue control, if it has one. We never add a second one.
-const OWN_CONTROL = /^(close|done|continue|ok|okay|got it|dismiss|back|✕|×|x)$/i;
+const OWN_CONTROL = /^(close|done|continue|ok|okay|got it|dismiss|back|cancel|later|not now|maybe later|skip|no thanks|nevermind|✕|×|x)$/i;
 function ownControls(panel) {
   return [...panel.querySelectorAll("button, [role='button']")].filter((b) => {
     const text = (b.getAttribute("aria-label") || b.textContent || "").trim();
@@ -83,6 +83,9 @@ function sync(backdrop) {
   const scrolls = popupScrolls(panel);
   panel.classList.add("popup-panel");
   panel.dataset.popupScrolls = scrolls ? "true" : "false";
+  const cs = getComputedStyle(panel);
+  panel.style.setProperty("--popup-pad-top", cs.paddingTop);
+  panel.style.setProperty("--popup-gap", cs.display === "grid" || cs.display === "flex" ? cs.rowGap : "0px");
   panel.dataset.popupDismissible = dismissOnOutsideTap(backdrop) ? "true" : "false";
   pinOwnControls(panel, scrolls);
 }

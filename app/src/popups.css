@@ -41,3 +41,10 @@ html body [data-popup-pin="bottom"]:not([data-popup-pin-solo]) { margin-bottom: 
 html body .catch-summary-backdrop.builds-backdrop { inset: auto; left: 0; right: 0; top: var(--builds-vtop, 0px); height: var(--builds-vh, 100dvh); box-sizing: border-box; padding-top: max(12px, var(--safe-top, 0px)); padding-bottom: 12px; }
 html body .catch-summary-backdrop.builds-backdrop > .builds-modal { max-height: calc(var(--builds-vh, 100dvh) - max(12px, var(--safe-top, 0px)) - 12px); display: flex; flex-direction: column; }
 html body .catch-summary-backdrop.builds-backdrop > .builds-modal .tower-setup-scroll { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
+
+/* The X of a popup stays in its upper right corner while the popup scrolls (it used to be absolutely positioned, so it scrolled
+   away with the content). Sticky, with its row collapsed so nothing shifts. --popup-pad-top is the panel's top padding (set by
+   popup-standard.jsx) so the X starts exactly where it sticks. */
+html body .popup-panel > .rn-close { position: sticky; top: calc(12px - var(--popup-pad-top, 18px)); right: auto; z-index: 6; display: grid; place-items: center; width: 44px; height: 44px; margin: calc(12px - var(--popup-pad-top, 18px)) 0 -44px auto; }
+html body .popup-panel > .egg-sheet-x { position: sticky; top: calc(10px - var(--popup-pad-top, 16px)); right: auto; z-index: 6; margin: calc(10px - var(--popup-pad-top, 16px)) 0 -36px auto; justify-self: end; }
+html body .popup-panel > .egg-sheet-x + * { margin-top: calc(-1 * var(--popup-gap, 12px)) !important; }
