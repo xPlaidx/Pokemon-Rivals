@@ -1,3 +1,16 @@
+## Version 2.0.11 (333) · Beta · December 2, 2026
+
+Compared with 2.0.10, scrolling fixes for build sheets, a polished Edit build popup and Builds/Teams cards, an update popup that no longer cuts off, zoom-safe popups and a fuller Move Learner.
+
+- Competitive Teams builds: the Add a move, Held item and Choose a Pokémon sheets scroll properly by touch when they open on top of Edit build.
+- Edit build popup: the scroll bar sits clear of the cards, move rows show full move names with up, down and remove in the corner, the Battle Frontier note is gone, and the Pokémon header is left-aligned with the level and types on one line.
+- Builds and Teams lists: Edit is a small pencil next to duplicate and delete in the card corner, the held item sits underneath, and Delete? swaps the icons for Keep and Delete.
+- The update popup keeps View Update and Later in view while the notes scroll inside it, with a compact layout in landscape.
+- Pinching to zoom no longer squeezes popups into the top corner; the keyboard is only assumed when a text field is focused and the page is not zoomed.
+- Moves it can learn uses the same move cards as Known moves, with category, power, accuracy, PP, type and TM/HM source, plus an (i) button for full details.
+- Press-and-hold details only open on a deliberate hold; moving the finger or scrolling cancels them everywhere they are used.
+- No server changes since 2.0.9.
+
 ## Version 2.0.10 (332) · Beta · December 2, 2026
 
 Compared with 2.0.9, search sheets that stay above the keyboard, Goals chevron fixes and held item menus that stay open after removing.
