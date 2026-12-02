@@ -1,3 +1,14 @@
+## Version 2.0.12 (334) · Beta · December 2, 2026
+
+Compared with 2.0.11, filters for waiting eggs, pinned popup close buttons, a smarter trainer AI, FireRed and LeafGreen movesets for Kanto trainers and Emerald's Anabel teams.
+
+- Eggs waiting has Rarity, Pokémon and Sort controls above the grid when you have two or more eggs waiting, with a Showing X of Y count and a Clear button. Dragging to reorder pauses while a sort is active.
+- Popup X buttons (incubator and egg sheets, Held item sheet and What's changed) now stay pinned in the upper right while the popup scrolls, and Cancel, Later, Not now, Skip and No thanks are pinned like Close and Done.
+- Trainer AI understands more moves: Roost, Defog, Rapid Spin, Skill Swap, Role Play, Gastro Acid, Psycho Shift, Power, Guard and Heart Swap, U-turn, Baton Pass, Last Resort and self-lowering moves such as Close Combat and Draco Meteor.
+- Kanto route and Gym trainers (144 Pokémon on 43 trainers) now carry FireRed and LeafGreen's hand-picked movesets.
+- Battle Tower: Frontier Brain Anabel's Silver and Gold teams now use Emerald's own moves, items, natures, IVs and EVs.
+- Accounts need the matching server update for the trainer AI, Kanto movesets and Anabel's teams.
+
 ## Version 2.0.11 (333) · Beta · December 2, 2026
 
 Compared with 2.0.10, scrolling fixes for build sheets, a polished Edit build popup and Builds/Teams cards, an update popup that no longer cuts off, zoom-safe popups and a fuller Move Learner.

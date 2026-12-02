@@ -58,3 +58,4 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 ## How to help
 
 Tell us what feels good and what doesn't. Use **Settings → Feedback** in the app or [open an issue](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose).
+- **Egg filters, pinned popup X, trainer AI and Kanto movesets** (2.0.12, Beta): Eggs waiting can be filtered and sorted, popup close buttons stay pinned top right, trainer AI covers more moves, Kanto trainers use FRLG movesets and Anabel uses Emerald's teams.
