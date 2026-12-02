@@ -38,14 +38,37 @@ for (const size of SIZES) {
     const dlg = page.getByRole('dialog', { name: 'Edit team' });
     await expect(dlg).toBeVisible(); await page.waitForTimeout(500);
     await expect(dlg.locator('.ct-lineup-slot')).toHaveCount(4);
+    await expect(dlg.getByRole('radio', { name: 'Base' }).first()).toBeVisible(); // no build is called Base, never "As it is"
+    await expect(dlg.getByText('As it is')).toHaveCount(0);
     await dlg.getByRole('button', { name: 'Move Blastoise up' }).click();
     await expect(dlg.locator('.ct-lineup-slot').first()).toContainText('Blastoise');
     expect(await dlg.getByRole('button', { name: /^Close/ }).count()).toBeLessThanOrEqual(2); // pinned X and Close bars, nothing else
-    expect(await dlg.locator('.icon-button').count()).toBe(0);
+    await expect(dlg.getByRole('button', { name: 'Close edit team' })).toHaveCount(1); // one X in the heading, not two
     await page.screenshot({ path: `work/competitive-teams/team-editor-${size.width}.png` });
-    await page.mouse.click(2, 2); await expect(dlg).toHaveCount(0);
+    // Unsaved edits ask first; keep editing, then the X discards.
+    await dlg.getByRole('button', { name: 'Close edit team' }).click();
+    await expect(dlg.getByRole('group', { name: 'Discard changes?' })).toBeVisible();
+    await dlg.getByRole('button', { name: 'Keep editing' }).click(); await expect(dlg).toBeVisible();
+    await dlg.getByRole('button', { name: 'Close edit team' }).click(); await dlg.getByRole('button', { name: 'Discard' }).click(); await expect(dlg).toHaveCount(0);
+    // Swipe back with the Teams list open returns to Competitive Teams, not Battles.
+    await page.evaluate(() => window.__pageBack());
+    await expect(page.getByRole('heading', { name: 'Competitive Teams' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Teams', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Teams', exact: true }).click();
+    // An untouched editor closes with no question; swipe back closes it too.
+    await page.getByRole('article', { name: 'Team Quad Squad' }).getByRole('button', { name: /Edit/ }).click();
+    await expect(dlg).toBeVisible();
+    await dlg.getByRole('button', { name: 'Close edit team' }).click(); await expect(dlg).toHaveCount(0);
+    await page.getByRole('article', { name: 'Team Quad Squad' }).getByRole('button', { name: /Edit/ }).click();
+    await expect(dlg).toBeVisible();
+    await page.evaluate(() => window.__pageBack()); await expect(dlg).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Teams' })).toBeVisible();
+    await page.evaluate(() => window.__pageBack());
+    await expect(page.getByRole('heading', { name: 'Competitive Teams' })).toBeVisible();
+    await page.evaluate(() => window.__pageBack());
+    await expect(page.getByText('Battle Frontier')).toBeVisible();
+    await page.getByRole('button', { name: 'Competitive Teams', exact: true }).click();
     // Builds list, then the build editor: tap to set item and moves.
-    await page.getByRole('button', { name: 'Back to Competitive Teams' }).click();
     await page.getByRole('button', { name: 'Builds', exact: true }).click();
     await expect(page.getByRole('article', { name: 'Build Sweeper' })).toContainText('Flamethrower');
     await page.screenshot({ path: `work/competitive-teams/builds-${size.width}.png`, fullPage: true });
@@ -62,6 +85,12 @@ for (const size of SIZES) {
     await moves.getByRole('option', { name: /Tackle/ }).click();
     await expect(ed.locator('.ct-move-slot.filled')).toHaveCount(3);
     await page.screenshot({ path: `work/competitive-teams/build-editor-${size.width}.png` });
+    // Edited, so the X asks; swipe back (while the move sheet is closed) also asks rather than losing work.
+    await ed.getByRole('button', { name: 'Close edit build' }).click();
+    await expect(ed.getByRole('group', { name: 'Discard changes?' })).toBeVisible();
+    await ed.getByRole('button', { name: 'Discard' }).click(); await expect(ed).toHaveCount(0);
+    await page.evaluate(() => window.__pageBack());
+    await expect(page.getByRole('heading', { name: 'Competitive Teams' })).toBeVisible();
     expect(await noScroll(page)).toBe(true);
     expect(errors).toEqual([]);
   });
