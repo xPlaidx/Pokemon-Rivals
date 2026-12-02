@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Sprite, Icon } from "./art";
 import { BackButton } from "./ui";
@@ -44,11 +44,11 @@ function MovePills({ ids }) {
   );
 }
 
-// "As it is" or one of this Pokémon's builds: used by the Tower, Hall and friend battle pickers.
+// "Base" (no build) or one of this Pokémon's builds: used by the Tower, Hall and friend battle pickers.
 export function BuildChooser({ player: p, pokemonId, value, onChange, disabled }) {
   const list = buildsOf(p, pokemonId);
   if (!list.length) return null;
-  const options = [{ id: "", label: "As it is" }, ...list.map((b) => ({ id: b.id, label: b.name, item: b.item }))];
+  const options = [{ id: "", label: "Base" }, ...list.map((b) => ({ id: b.id, label: b.name, item: b.item }))];
   return (
     <div className="ct-chooser" role="radiogroup" aria-label="Build">
       {options.map((o) => (
@@ -138,13 +138,54 @@ export function CompetitivePicker({ player: p, max, picked, builds, canPick = ()
   );
 }
 
-// A sheet. Closing follows the popup standard: tap outside, and the pinned close bars once it scrolls (no close button of its own).
-function Modal({ title, eyebrow, onClose, children, footer }) {
+// Swiping back (or any page Back) closes the top layer first: a sheet, an editor, then the Teams or Builds list. Only when
+// nothing is open does it leave the screen. Each layer registers itself while it is mounted; the newest is closed first.
+const backLayers = [];
+function useBackLayer(close, active = true) {
+  const latest = useRef(close);
+  latest.current = close;
+  useEffect(() => {
+    if (!active) return undefined;
+    const layer = { close: () => latest.current() };
+    backLayers.push(layer);
+    return () => { const i = backLayers.indexOf(layer); if (i >= 0) backLayers.splice(i, 1); };
+  }, [active]);
+}
+// Returns true when a layer took the Back; false means the page itself should go back to Battles.
+export function handleBuildsBack() {
+  const top = backLayers.at(-1);
+  if (!top) return false;
+  top.close();
+  return true;
+}
+
+// An editor asks before throwing away edits: closing with unsaved changes shows "Discard changes?" instead.
+function useDiscardGuard(dirty, onClose) {
+  const [asking, setAsking] = useState(false);
+  const requestClose = () => (dirty ? setAsking(true) : onClose());
+  return { asking, setAsking, requestClose };
+}
+function DiscardBar({ onKeep, onDiscard }) {
+  return (
+    <div className="ct-discard" role="group" aria-label="Discard changes?">
+      <p className="small">Discard your changes?</p>
+      <button type="button" className="btn secondary" onClick={onKeep}>Keep editing</button>
+      <button type="button" className="btn danger" onClick={onDiscard}>Discard</button>
+    </div>
+  );
+}
+
+// A sheet. Closing follows the popup standard: tap outside, and the pinned close bars once it scrolls. An editor passes
+// `cancel` to get its own X in the heading (the standard pins it instead of adding a second one).
+function Modal({ title, eyebrow, onClose, cancel, children, footer }) {
+  const close = cancel || onClose;
+  useBackLayer(close);
   return createPortal(
-    <div className="catch-summary-backdrop" onClick={onClose}>
+    <div className="catch-summary-backdrop" onClick={close}>
       <div className="panel catch-summary battle-setup tower-setup builds-modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">{eyebrow}</span>
+          {cancel && <button type="button" className="icon-button" aria-label={`Close ${title.toLowerCase()}`} onClick={cancel}><Icon name="close" /></button>}
         </div>
         <h2>{title}</h2>
         <div className="tower-setup-scroll">{children}</div>
@@ -260,13 +301,15 @@ function BuildEditor({ player: p, build, pokemonId, busy, onClose, onSave }) {
   const [item, setItem] = useState(build?.item || "");
   const [moves, setMoves] = useState(() => [...(build?.moves || [])].slice(0, BUILD_MOVES));
   const [sheet, setSheet] = useState(null); // { kind: "item" } | { kind: "move", index }
+  const guard = useDiscardGuard(c && (name !== (build?.name || "") || item !== (build?.item || "") || JSON.stringify(moves) !== JSON.stringify([...(build?.moves || [])].slice(0, BUILD_MOVES))), onClose);
   if (!c) return null;
   const problem = !moves.length ? "Add at least one move." : null;
   const shift = (i, by) => setMoves((now) => { const next = [...now]; const [m] = next.splice(i, 1); next.splice(i + by, 0, m); return next; });
   const pickMove = (id) => { setMoves((now) => (sheet.index < now.length ? now.map((m, i) => (i === sheet.index ? id : m)) : [...now, id])); setSheet(null); };
   return (
-    <Modal title={build ? "Edit build" : "New build"} eyebrow={nameOf(c).toUpperCase()} onClose={onClose}
+    <Modal title={build ? "Edit build" : "New build"} eyebrow={nameOf(c).toUpperCase()} onClose={onClose} cancel={guard.requestClose}
       footer={<>
+        {guard.asking && <DiscardBar onKeep={() => guard.setAsking(false)} onDiscard={onClose} />}
         {problem && <p className="small frontier-problem" role="status">{problem}</p>}
         <button type="button" className="btn primary" disabled={busy || !!problem} onClick={() => onSave({ ...(build ? { id: build.id } : {}), pokemonId: c.id, name: name.trim() || "Build", item: item || null, moves })}>Save build</button>
       </>}>
@@ -317,11 +360,14 @@ function TeamEditor({ player: p, team, busy, onClose, onSave }) {
   const [name, setName] = useState(team?.name || "");
   const [slots, setSlots] = useState(() => (team?.slots || []).filter((s) => p.party.some((c) => c.id === s.pokemonId)));
   const [adding, setAdding] = useState(false);
+  const initial = useRef(JSON.stringify([team?.name || "", slots]));
+  const guard = useDiscardGuard(JSON.stringify([name, slots]) !== initial.current, onClose);
   const problem = !slots.length ? "Add at least one Pokémon." : null;
   const shift = (i, by) => setSlots((now) => { const next = [...now]; const [s] = next.splice(i, 1); next.splice(i + by, 0, s); return next; });
   return (
-    <Modal title={team ? "Edit team" : "New team"} eyebrow="COMPETITIVE TEAMS" onClose={onClose}
+    <Modal title={team ? "Edit team" : "New team"} eyebrow="COMPETITIVE TEAMS" onClose={onClose} cancel={guard.requestClose}
       footer={<>
+        {guard.asking && <DiscardBar onKeep={() => guard.setAsking(false)} onDiscard={onClose} />}
         {problem && <p className="small frontier-problem" role="status">{problem}</p>}
         <button type="button" className="btn primary" disabled={busy || !!problem} onClick={() => onSave({ ...(team ? { id: team.id } : {}), name: name.trim() || "Team", slots })}>Save team</button>
       </>}>
@@ -492,11 +538,15 @@ function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete }) {
 }
 
 // The full Competitive Teams screen: two cards (Teams, Builds) that open their own lists.
-export default function BuildsPage({ player: p, busy, onBack, onSaveBuild, onDeleteBuild, onSaveTeam, onDeleteTeam }) {
+export default function BuildsPage({ player: p, busy, onBack, onDeep, onSaveBuild, onDeleteBuild, onSaveTeam, onDeleteTeam }) {
   const [view, setView] = useState(null); // null | "teams" | "builds"
   const [choosing, setChoosing] = useState(false);
   const [editing, setEditing] = useState(null); // { build?, pokemonId? }
   const [team, setTeam] = useState(null); // { team? }
+  // Back from the Teams or Builds list returns to the Competitive Teams screen (sheets and editors close first, on their own).
+  useBackLayer(() => setView(null), !!view);
+  const deep = !!view || choosing || !!editing || !!team;
+  useEffect(() => { onDeep?.(deep); return () => onDeep?.(false); }, [deep]);
   const builds = liveBuilds(p).sort((a, b) => nameOf(p.party.find((c) => c.id === a.pokemonId)).localeCompare(nameOf(p.party.find((c) => c.id === b.pokemonId))) || a.name.localeCompare(b.name));
   const teams = liveTeams(p);
   const mon = (id) => p.party.find((c) => c.id === id);

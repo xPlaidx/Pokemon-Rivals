@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import BuildsPage, { BuildsCard } from '../../src/Builds.jsx';
+import BuildsPage, { BuildsCard, handleBuildsBack } from '../../src/Builds.jsx';
 import BattleSetup from '../../src/BattleSetup.jsx';
 import { PopupStandard } from '../../src/popup-standard.jsx';
 import { saveBuild, saveBuildTeam, deleteBuild, deleteBuildTeam } from '../../shared/builds.js';
@@ -17,6 +17,8 @@ function Fixture() {
   const [page, setPage] = useState('battles');
   const [out, setOut] = useState('');
   const act = (fn) => async (arg) => { const next = structuredClone(p); try { fn(next, arg); setP(next); } catch (e) { alert(e.message); } };
+  // Same wiring as the app's page Back (swipe back): a layer closes first, otherwise the page goes back to Battles.
+  window.__pageBack = () => { if (page === 'builds' && !handleBuildsBack()) setPage('battles'); };
   return <main>
     <PopupStandard />
     {page === 'battles' && <><section className="panel" style={{ margin: '0 0 16px' }}>Battle Frontier</section><BuildsCard player={p} onOpen={() => setPage('builds')} /><section className="panel">Friends</section>

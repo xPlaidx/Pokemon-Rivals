@@ -200,7 +200,7 @@ import { getServerUrl, useServerUrl, useServerStatus } from "./server-connection
 import AuthForms from "./AuthForms";
 import { FriendsPanel, IncomingChallenges, MessageButton } from "./Friends";
 import BattleSetup from "./BattleSetup";
-import BuildsPage, { BuildsCard } from "./Builds";
+import BuildsPage, { BuildsCard, handleBuildsBack } from "./Builds";
 import { getToken, saveToken, clearToken, lastEmail, rememberEmail, resetLocalProgress } from "./session";
 import OnlineSettings from "./OnlineSettings";
 import UpdatePrompt from "./UpdatePrompt";
@@ -2570,6 +2570,7 @@ function App() {
   // Challenges this trainer is part of (a friend's invitation to them is shown separately).
   const ffaInvite = (r) => !!r.ffa && !r.started && r.invites?.includes(p?.name) && !r.names?.includes(p?.name);
   const myRooms = rooms.filter((r) => !(r.invited === p?.name && r.host !== p?.name && r.guest !== p?.name) && !ffaInvite(r));
+  const [buildsDeep, setBuildsDeep] = useState(false);
   const pageBackRaw = {
     account: () => setPage(settingsBack),
     "battle-settings": () =>
@@ -2592,7 +2593,7 @@ function App() {
     "research-points": () => setPage("home"),
     trade: () => setPage("friends"),
     frontier: () => setPage("friends"),
-    builds: () => setPage("friends"),
+    builds: () => { if (!handleBuildsBack()) setPage("friends"); },
     timeline: () => setPage(timelineBack || "home"),
     mart: martReturn ? () => setPage(martReturn) : null,
     research: () => setPage("home"),
@@ -2854,7 +2855,7 @@ function App() {
           as="main"
           gestureKey={page}
           backKey={["frontier", "builds"].includes(page) ? "friends" : navStack.current.at(-1) || settingsBackKey}
-          confirmBack={page === "battle"}
+          confirmBack={page === "battle" || (page === "builds" && buildsDeep)}
           back={p ? pageBack : null}
           id="main"
           onClick={(e) => {
@@ -4392,6 +4393,7 @@ function App() {
                   player={p}
                   busy={busy}
                   onBack={() => goBack("friends")}
+                  onDeep={setBuildsDeep}
                   onSaveBuild={(b) => run(async () => setP(await api("builds/save", b)))}
                   onDeleteBuild={(id) => run(async () => setP(await api("builds/delete", { id })))}
                   onSaveTeam={(t) => run(async () => setP(await api("buildteams/save", t)))}

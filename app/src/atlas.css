@@ -14654,3 +14654,8 @@ html body .team-picker .collection-search { padding: 0 8px; }
 .ct-build-pick strong { font-size: .8rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ct-build-pick small { color: var(--muted); font-size: .7rem; }
 .ct-build-pick .team-picked-order { position: absolute; top: 4px; right: 4px; }
+
+/* Competitive Teams editors: unsaved edits ask before they are thrown away. */
+.ct-discard { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ct-discard p { grid-column: 1 / -1; margin: 0; text-align: center; font-weight: 700; }
+.ct-discard .btn { min-height: 44px; }
