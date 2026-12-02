@@ -1,3 +1,22 @@
+## Version 2.0.7 (329) · Beta and Main · December 2, 2026
+
+Compared with Main 2.0.3, this brings Main up to date with Betas 2.0.4 to 2.0.7: friend Doubles with 4 Pokémon, Quads, Builds, Competitive Teams, a Goals redesign and a popup cleanup.
+
+- Competitive Teams: swiping back steps up one level, the Team and Build editors have an X with a discard check, and "As it is" is now labelled Base.
+- Battles has a Competitive Teams card to reach your saved Teams and Builds, with richer Team and Build cards and tap-to-build editors.
+- The Battle Tower, Battle Hall and friend battles pick from Collection or Competitive, and say which Pokémon will be used when fewer are brought.
+- New Builds: save a held item and up to 4 moves for a Pokémon, plus saved teams of builds. Nothing changes on the Pokémon itself.
+- Friend battles: new Quads, a 2v2 multi battle with a partner.
+- Friend Doubles now need 4 Pokémon (2 on the field, 2 in reserve). Singles and Triples still take 3.
+- The friend battle team picker looks like the Collection, with filters, your party on top and boxes below. Pick from your Party or Collection.
+- Friend battles: messages can be opened while you wait, with an unread count, and each team shows as a row of Poké Balls that turn grey as Pokémon faint.
+- Move Learner: owned TMs and HMs appear in the Moves popup, with a Reorder button for your battle menu. The Poké Mart TM filter lists owned HMs.
+- Goals is split into collapsible sections with a Completed list, and Mach Tuning shows its Acro Bike requirement as a counter.
+- Hunt pauses while an egg hatches. Pokémon pulled in by Roar, Whirlwind, Dragon Tail and Circle Throw show on the battle screen.
+- Trade and Day Care fixes: centred Collection tiles, held items shown and swappable in one tap, no sprites showing through the selected bar.
+- Popups no longer show a second Close button; each long popup keeps one control pinned in view, and a tap outside closes it.
+- Accounts need the matching server update (from 2.0.5) for Quads, Builds and 4-Pokémon Doubles.
+
 ## Version 2.0.6 (328) · Beta · December 1, 2026
 
 Compared with 2.0.5, Competitive Teams redesign, a Collection or Competitive team source for battles and a popup fix.
