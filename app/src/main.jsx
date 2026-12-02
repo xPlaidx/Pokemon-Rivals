@@ -200,7 +200,7 @@ import { getServerUrl, useServerUrl, useServerStatus } from "./server-connection
 import AuthForms from "./AuthForms";
 import { FriendsPanel, IncomingChallenges, MessageButton } from "./Friends";
 import BattleSetup from "./BattleSetup";
-import BuildsPage, { BuildsCard, handleBuildsBack } from "./Builds";
+import BuildsPage, { BuildsCard, handleBuildsBack, buildsGesture } from "./Builds";
 import { getToken, saveToken, clearToken, lastEmail, rememberEmail, resetLocalProgress } from "./session";
 import OnlineSettings from "./OnlineSettings";
 import UpdatePrompt from "./UpdatePrompt";
@@ -2570,7 +2570,7 @@ function App() {
   // Challenges this trainer is part of (a friend's invitation to them is shown separately).
   const ffaInvite = (r) => !!r.ffa && !r.started && r.invites?.includes(p?.name) && !r.names?.includes(p?.name);
   const myRooms = rooms.filter((r) => !(r.invited === p?.name && r.host !== p?.name && r.guest !== p?.name) && !ffaInvite(r));
-  const [buildsDeep, setBuildsDeep] = useState(false);
+  const [buildsDeep, setBuildsDeep] = useState(0); // 0 Competitive Teams, 1 a list, 2 a sheet or editor
   const pageBackRaw = {
     account: () => setPage(settingsBack),
     "battle-settings": () =>
@@ -2853,9 +2853,12 @@ function App() {
         </header>
         <SwipePage
           as="main"
-          gestureKey={page}
-          backKey={["frontier", "builds"].includes(page) ? "friends" : navStack.current.at(-1) || settingsBackKey}
-          confirmBack={page === "battle" || (page === "builds" && buildsDeep)}
+          gestureKey={page === "builds" ? buildsGesture(buildsDeep).gestureKey : page}
+          backKey={
+            page === "builds" ? buildsGesture(buildsDeep).backKey
+            : page === "frontier" ? "friends" : navStack.current.at(-1) || settingsBackKey
+          }
+          confirmBack={page === "battle" || (page === "builds" && buildsGesture(buildsDeep).confirmBack)}
           back={p ? pageBack : null}
           id="main"
           onClick={(e) => {
