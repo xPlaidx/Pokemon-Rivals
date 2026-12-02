@@ -1,3 +1,12 @@
+## Version 2.0.10 (332) · Beta · December 2, 2026
+
+Compared with 2.0.9, search sheets that stay above the keyboard, Goals chevron fixes and held item menus that stay open after removing.
+
+- Search sheets stay above the keyboard: Choose a Pokémon, Held item and Add a move in Builds, and every other popup (Mart, Day Care, expeditions and more), now fit the visible area when the keyboard is up, with the list search pinned at the top.
+- Goals, Journal and Research: section chevrons point right when closed and down when open, and the Species and areas heading is gone so Species research and Area mastery sit directly under Field Research.
+- Removing a held item keeps the menu open: the Bag stays on the same Pokémon showing Holding nothing, and the Day Care or Egg held item sheet stays open showing No item, so you can assign another item right away.
+- No server changes since 2.0.9.
+
 ## Version 2.0.9 (331) · Beta · December 2, 2026
 
 Compared with 2.0.8, a back-swipe fix, remembered location groups, a shared Goals, Journal and Research look, multi-berry EV use and a Gen 4 evolution fix.
