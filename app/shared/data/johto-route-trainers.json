@@ -5070,6 +5070,173 @@
     ]
    }
   ],
+  "johto-victory-road-jk": [
+   {
+    "id": "johto-ace-trainer-m-dominic",
+    "name": "Dominic",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Steelix",
+      "level": 41
+     },
+     {
+      "species": "Skarmory",
+      "level": 41
+     }
+    ]
+   },
+   {
+    "id": "johto-double-team-ash-and-cole",
+    "name": "Ash & Cole",
+    "class": "Double Team",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "double": true,
+    "party": [
+     {
+      "species": "Houndoom",
+      "level": 41
+     },
+     {
+      "species": "Kingdra",
+      "level": 41
+     }
+    ]
+   },
+   {
+    "id": "johto-hiker-dalton",
+    "name": "Dalton",
+    "class": "Hiker",
+    "pic": "hiker",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Golem",
+      "level": 38
+     },
+     {
+      "species": "Rhydon",
+      "level": 38
+     },
+     {
+      "species": "Magcargo",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "johto-black-belt-hisao",
+    "name": "Hisao",
+    "class": "Black Belt",
+    "pic": "black_belt",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Hitmonlee",
+      "level": 39
+     },
+     {
+      "species": "Hitmonchan",
+      "level": 39
+     },
+     {
+      "species": "Hitmontop",
+      "level": 39
+     }
+    ]
+   },
+   {
+    "id": "johto-psychic-gideon",
+    "name": "Gideon",
+    "class": "Psychic",
+    "pic": "psychic_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Alakazam",
+      "level": 40
+     },
+     {
+      "species": "Slowking",
+      "level": 40
+     },
+     {
+      "species": "Xatu",
+      "level": 40
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-m-marcus",
+    "name": "Marcus",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_m",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Nidoking",
+      "level": 40
+     },
+     {
+      "species": "Machamp",
+      "level": 40
+     },
+     {
+      "species": "Kingler",
+      "level": 41
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-lucia",
+    "name": "Lucia",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Espeon",
+      "level": 41
+     },
+     {
+      "species": "Umbreon",
+      "level": 41
+     },
+     {
+      "species": "Jolteon",
+      "level": 41
+     }
+    ]
+   },
+   {
+    "id": "johto-ace-trainer-f-carla",
+    "name": "Carla",
+    "class": "Ace Trainer",
+    "pic": "cooltrainer_f",
+    "region": "johto",
+    "party": [
+     {
+      "species": "Ampharos",
+      "level": 39
+     },
+     {
+      "species": "Piloswine",
+      "level": 39
+     },
+     {
+      "species": "Exeggutor",
+      "level": 40
+     },
+     {
+      "species": "Jumpluff",
+      "level": 40
+     }
+    ]
+   }
+  ],
   "johto-route-47": [
    {
     "id": "johto-camper-grant",

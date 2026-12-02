@@ -360,7 +360,7 @@ test("Leagues wait for all Victory Road trainers in each region", async () => {
   p.trainerBattles.trainers = roadWins();
   assert.equal(roadTrainersLeft(p, "kanto").length, 0);
   assert.equal(leagueBlocked(p, "kanto"), null);
-  assert.equal(roadTrainersLeft(p, "johto").length, 0);
+  assert.equal(roadTrainersLeft(p, "johto").length, trainersAt("johto-victory-road-jk").length);
   assert.equal(roadTrainersLeft(p, "hoenn").length, trainersAt("hoenn-victory-road").length);
   assert.equal(roadTrainersLeft(p, "sinnoh").length, trainersAt("sinnoh-victory-road").length);
 });

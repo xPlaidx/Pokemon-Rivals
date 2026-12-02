@@ -113,6 +113,9 @@ const lance = team("TRAINER_CHAMPION_LANCE_3"), clair = team("TRAINER_LEADER_CLA
   items: ["fullrestore", "fullrestore", "fullrestore", "fullrestore"],
   party: lance.flatMap((mon, i) => [mon, clair[i]]),
 });
+// HeartGold and Crystal place no trainers on Victory Road itself (only Silver, a rival stage), so Rivals adds its own to match the other regions.
+const road = JSON.parse(readFileSync("scripts/data/johto-victory-road-trainers.json", "utf8")).trainers;
+(byArea["johto-victory-road-jk"] ??= []).push(...road);
 const total = (t) => t.party.reduce((n, m) => n + m.level, 0);
 for (const list of Object.values(byArea)) list.sort((a, b) => total(a) - total(b) || a.id.localeCompare(b.id));
 const ordered = Object.fromEntries([...places].filter((id) => byArea[id]).map((id) => [id, byArea[id]]));

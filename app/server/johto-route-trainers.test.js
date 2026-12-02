@@ -10,7 +10,7 @@ import { createGuestClient } from "../src/guest.js";
 
 test("Johto locations carry every HeartGold trainer, each with a real place, team and portrait", () => {
   const all = Object.values(data.areas).flat();
-  assert.equal(all.length, 232);
+  assert.equal(all.length, 240);
   assert.deepEqual(trainersAt("johto-route-30").map((t) => displayName(t)).sort(), ["Bug Catcher Don", "Youngster Joey", "Youngster Mikey"]);
   assert.equal(trainersAt("johto-union-cave").length, 12, "no cap per location");
   for (const [area, list] of Object.entries(data.areas)) {
@@ -42,4 +42,20 @@ test("Lance and Clair fight together in the Dragon's Den, as a double battle aft
   d.player.teamIds.push("second");
   raw = JSON.stringify(d);
   assert.equal(c.api("trainer/battle", { id: t.id }).battle.format, "doubles");
+});
+
+test("Johto's Victory Road has trainers, and the League waits for all of them", async () => {
+  const { roadTrainersLeft, leagueBlocked } = await import("../shared/trainers.js");
+  const road = trainersAt("johto-victory-road-jk");
+  assert.equal(road.length, 8);
+  assert.ok(road.some((t) => t.double), "one double battle");
+  for (const t of road) {
+    const top = Math.max(...t.party.map((m) => m.level));
+    assert.ok(top >= 38 && top <= 41, `${t.id} tops out at the Rising Badge cap (41)`);
+  }
+  const p = { simulated: true, trainerBattles: { version: 1, trainers: {}, rival: { done: [], last: 0 } } };
+  assert.equal(roadTrainersLeft(p, "johto").length, 8);
+  assert.match(leagueBlocked(p, "johto"), /Cross Victory Road first: beat its 8 trainers/);
+  for (const t of road) p.trainerBattles.trainers[t.id] = { wins: 1 };
+  assert.equal(roadTrainersLeft(p, "johto").length, 0);
 });
