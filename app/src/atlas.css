@@ -10760,6 +10760,16 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .update-prompt .catch-summary-heading { justify-content: flex-start; gap: 12px; }
 .update-prompt p { margin: 0; }
 .update-actions { display: grid; gap: 8px; }
+/* The notes scroll inside the popup and the buttons stay in view below them, at any size or orientation. */
+html body .update-prompt.popup-panel { display: flex; flex-direction: column; overflow: hidden; }
+html body .update-prompt .rn-scroll { flex: 1 1 auto; min-height: 72px; max-height: none; overflow-y: auto; }
+html body .update-prompt .rn-hero, html body .update-prompt .catch-summary-heading, html body .update-prompt .update-actions { flex: none; }
+@media (max-height: 500px) {
+  .update-prompt { gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+  .update-prompt .rn-hero { padding: 0 0 4px; gap: 2px; }
+  .update-prompt .rn-hero h2 { font-size: 1.25rem; }
+  .update-actions { grid-template-columns: 1fr 1fr; }
+}
 .update-backdrop { z-index: 80; }
 
 /* One green "ready/new" dot everywhere: same size, colour, glow and pulse */

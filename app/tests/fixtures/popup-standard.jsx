@@ -5,6 +5,7 @@ import { PopupStandard } from '../../src/popup-standard.jsx';
 import SplitPopup from '../../src/SplitPopup.jsx';
 import StepsPrompt from '../../src/StepsPrompt.jsx';
 import HeldItemSheet from '../../src/HeldItemSheet.jsx';
+import UpdatePrompt from '../../src/UpdatePrompt.jsx';
 import { SwipePage } from '../../src/ui.jsx';
 import { ITEMS } from '../../shared/items.js';
 
@@ -53,8 +54,9 @@ function Fixture() {
   const close = () => setOpen(null);
   return <main style={{ padding: 16 }}>
     <PopupStandard />
-    {['split', 'steps', 'held', 'tall', 'plain', 'confirm', 'required'].map(k => <button key={k} className="btn" onClick={() => setOpen(k)}>{k}</button>)}
+    {['update', 'split', 'steps', 'held', 'tall', 'plain', 'confirm', 'required'].map(k => <button key={k} className="btn" onClick={() => setOpen(k)}>{k}</button>)}
     <output aria-label="released">{released}</output>
+    {open === 'update' && <UpdatePrompt prompt={{ kind: 'available', channel: 'beta', update: { displayVersion: '2.0.10', notes: Array.from({ length: 14 }, (_, i) => `Change number ${i + 1} with a reasonably long description of what is new`) } }} onView={close} onLater={close} />}
     {open === 'split' && <SplitPopup player={player} onClose={close} />}
     {open === 'steps' && <StepsPrompt trainerId="t" onDone={close} />}
     {open === 'held' && <HeldItemSheet player={player} mon={mon} busy={false} onEquip={async () => ({ ok: true })} onClose={close} />}
