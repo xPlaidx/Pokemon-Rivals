@@ -151,6 +151,13 @@ function useBackLayer(close, active = true) {
     return () => { const i = backLayers.indexOf(layer); if (i >= 0) backLayers.splice(i, 1); };
   }, [active]);
 }
+// How the page's back swipe should behave for the depth BuildsPage reports (0 Competitive Teams, 1 a list, 2 a sheet or editor):
+// a list previews and returns to Competitive Teams (never the Battle tab under it); a sheet closes in place, so there is
+// nothing to reveal and the page stays put. Used by the app and by the test fixture so they cannot drift.
+export function buildsGesture(deep, fallbackBackKey = "friends") {
+  if (!deep) return { gestureKey: "builds", backKey: fallbackBackKey, confirmBack: false };
+  return { gestureKey: "builds:list", backKey: deep === 1 ? "builds" : "builds:stay", confirmBack: deep === 2 };
+}
 // Returns true when a layer took the Back; false means the page itself should go back to Battles.
 export function handleBuildsBack() {
   const top = backLayers.at(-1);
@@ -175,8 +182,8 @@ function DiscardBar({ onKeep, onDiscard }) {
   );
 }
 
-// A sheet. Closing follows the popup standard: tap outside, and the pinned close bars once it scrolls. An editor passes
-// `cancel` to get its own X in the heading (the standard pins it instead of adding a second one).
+// A sheet. Every sheet has its X in the upper right (the standard pins it instead of adding a second one) and a tap outside
+// closes it. An editor passes `cancel` so its X and tap-outside ask about unsaved edits first.
 function Modal({ title, eyebrow, onClose, cancel, children, footer }) {
   const close = cancel || onClose;
   useBackLayer(close);
@@ -185,7 +192,7 @@ function Modal({ title, eyebrow, onClose, cancel, children, footer }) {
       <div className="panel catch-summary battle-setup tower-setup builds-modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">{eyebrow}</span>
-          {cancel && <button type="button" className="icon-button" aria-label={`Close ${title.toLowerCase()}`} onClick={cancel}><Icon name="close" /></button>}
+          <button type="button" className="icon-button" aria-label={`Close ${title.toLowerCase()}`} onClick={close}><Icon name="close" /></button>
         </div>
         <h2>{title}</h2>
         <div className="tower-setup-scroll">{children}</div>
@@ -545,8 +552,10 @@ export default function BuildsPage({ player: p, busy, onBack, onDeep, onSaveBuil
   const [team, setTeam] = useState(null); // { team? }
   // Back from the Teams or Builds list returns to the Competitive Teams screen (sheets and editors close first, on their own).
   useBackLayer(() => setView(null), !!view);
-  const deep = !!view || choosing || !!editing || !!team;
-  useEffect(() => { onDeep?.(deep); return () => onDeep?.(false); }, [deep]);
+  // 0 = the Competitive Teams screen, 1 = the Teams or Builds list, 2 = a sheet or editor open over it. The page uses this to
+  // preview the right screen under a back swipe (the list's Back reveals Competitive Teams, never the Battle tab).
+  const deep = choosing || editing || team ? 2 : view ? 1 : 0;
+  useEffect(() => { onDeep?.(deep); return () => onDeep?.(0); }, [deep]);
   const builds = liveBuilds(p).sort((a, b) => nameOf(p.party.find((c) => c.id === a.pokemonId)).localeCompare(nameOf(p.party.find((c) => c.id === b.pokemonId))) || a.name.localeCompare(b.name));
   const teams = liveTeams(p);
   const mon = (id) => p.party.find((c) => c.id === id);

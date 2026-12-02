@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import BuildsPage, { BuildsCard, handleBuildsBack } from '../../src/Builds.jsx';
+import BuildsPage, { BuildsCard, handleBuildsBack, buildsGesture } from '../../src/Builds.jsx';
 import BattleSetup from '../../src/BattleSetup.jsx';
+import { SwipePage } from '../../src/ui.jsx';
 import { PopupStandard } from '../../src/popup-standard.jsx';
 import { saveBuild, saveBuildTeam, deleteBuild, deleteBuildTeam } from '../../shared/builds.js';
 import '../../src/style.css'; import '../../src/modern.css'; import '../../src/atlas.css'; import '../../src/popups.css';
@@ -16,16 +17,19 @@ function Fixture() {
   const [p, setP] = useState(() => (empty ? base() : seeded()));
   const [page, setPage] = useState('battles');
   const [out, setOut] = useState('');
+  const [deep, setDeep] = useState(0);
   const act = (fn) => async (arg) => { const next = structuredClone(p); try { fn(next, arg); setP(next); } catch (e) { alert(e.message); } };
   // Same wiring as the app's page Back (swipe back): a layer closes first, otherwise the page goes back to Battles.
   window.__pageBack = () => { if (page === 'builds' && !handleBuildsBack()) setPage('battles'); };
-  return <main>
+  // ?swipe wraps the page in the real SwipePage with the app's gesture keys, so a drag shows what a back swipe reveals.
+  const g = page === 'builds' ? buildsGesture(deep) : { gestureKey: page, backKey: undefined, confirmBack: false };
+  return <SwipePage as="main" gestureKey={g.gestureKey} backKey={g.backKey} confirmBack={g.confirmBack} back={window.__pageBack} anywhere>
     <PopupStandard />
     {page === 'battles' && <><section className="panel" style={{ margin: '0 0 16px' }}>Battle Frontier</section><BuildsCard player={p} onOpen={() => setPage('builds')} /><section className="panel">Friends</section>
       <output aria-label="Result">{out}</output>
       {new URLSearchParams(location.search).has('setup') && <BattleSetup title="Battle Grant" player={p} busy={false} onConfirm={(c) => setOut(JSON.stringify({ team: c.team, builds: c.builds }))} onClose={() => {}} />}</>}
-    {page === 'builds' && <BuildsPage player={p} busy={false} onBack={() => setPage('battles')} onSaveBuild={act(saveBuild)} onDeleteBuild={act(deleteBuild)} onSaveTeam={act(saveBuildTeam)} onDeleteTeam={act(deleteBuildTeam)} />}
-  </main>;
+    {page === 'builds' && <BuildsPage player={p} busy={false} onBack={() => setPage('battles')} onDeep={setDeep} onSaveBuild={act(saveBuild)} onDeleteBuild={act(deleteBuild)} onSaveTeam={act(saveBuildTeam)} onDeleteTeam={act(deleteBuildTeam)} />}
+  </SwipePage>;
 }
 document.documentElement.dataset.theme = 'dark'; document.documentElement.dataset.palette = 'ocean';
 createRoot(document.getElementById('root')).render(<Fixture />);

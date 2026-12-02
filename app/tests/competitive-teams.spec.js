@@ -96,6 +96,53 @@ for (const size of SIZES) {
   });
 }
 
+// Every sheet in the build flow has exactly one X, in the upper right of the sheet.
+const xInCorner = async (page, dlg) => {
+  const x = dlg.getByRole('button', { name: /^Close/ }).first();
+  await expect(dlg.getByRole('button', { name: /^Close/ }).filter({ has: page.locator('svg') })).toHaveCount(1);
+  const d = await dlg.boundingBox(), b = await x.boundingBox();
+  expect(b.x + b.width).toBeGreaterThan(d.x + d.width - 70); expect(b.y).toBeLessThan(d.y + 70);
+};
+for (const size of SIZES) {
+  test(`build flow popups have an X in the upper right at ${size.width}px`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto('/tests/fixtures/competitive-teams.html');
+    await page.getByRole('button', { name: 'Competitive Teams', exact: true }).click();
+    await page.getByRole('button', { name: 'Builds', exact: true }).click();
+    await page.getByRole('button', { name: /New build|Create a build|Add a build/ }).first().click();
+    const pick = page.getByRole('dialog', { name: /Choose a Pokémon/ }); await expect(pick).toBeVisible(); await page.waitForTimeout(400);
+    await xInCorner(page, pick);
+    await pick.getByRole('button', { name: /^Close/ }).first().click(); await expect(pick).toHaveCount(0);
+    await page.getByRole('article', { name: 'Build Wall' }).getByRole('button', { name: /Edit/ }).click();
+    const ed = page.getByRole('dialog', { name: 'Edit build' }); await page.waitForTimeout(400);
+    await xInCorner(page, ed);
+    await ed.getByRole('button', { name: /^Held item/ }).click();
+    const items = page.getByRole('dialog', { name: 'Held item' }); await page.waitForTimeout(400);
+    await xInCorner(page, items);
+    await items.getByRole('button', { name: /^Close/ }).first().click(); await expect(items).toHaveCount(0); await expect(ed).toBeVisible();
+    await ed.getByRole('button', { name: 'Add a move' }).first().click();
+    const moves = page.getByRole('dialog', { name: 'Add a move' }); await page.waitForTimeout(400);
+    await xInCorner(page, moves);
+  });
+  test(`back swipe from a list reveals Competitive Teams, not Battles, at ${size.width}px`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto('/tests/fixtures/competitive-teams.html');
+    await page.getByRole('button', { name: 'Competitive Teams', exact: true }).click();
+    await page.waitForTimeout(400);
+    await page.getByRole('button', { name: 'Teams', exact: true }).click();
+    await page.waitForTimeout(400);
+    // Start a drag from the left edge and look at what is revealed underneath mid-swipe.
+    await page.mouse.move(4, 400); await page.mouse.down(); await page.mouse.move(60, 400, { steps: 6 }); await page.mouse.move(120, 400, { steps: 6 });
+    const peek = page.locator('.swipe-peek');
+    await expect(peek).toHaveCount(1);
+    await expect(peek).toContainText('Competitive Teams');
+    await expect(peek).not.toContainText('Battle Frontier');
+    await page.mouse.up();
+    await expect(page.getByRole('heading', { name: 'Competitive Teams' })).toBeVisible();
+    await expect(page.getByText('Battle Frontier')).toHaveCount(0);
+  });
+}
+
 for (const size of SIZES) {
   test(`battle picker offers Collection and Competitive at ${size.width}px`, async ({ page }) => {
     const errors = []; page.on('pageerror', e => errors.push(e.message));

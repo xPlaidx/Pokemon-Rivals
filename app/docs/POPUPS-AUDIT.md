@@ -65,3 +65,11 @@ it keeps its own back/close). Full pages (Day Care picker, Collection pickers) a
 
 - The iOS scrollbar styling can only be fully confirmed on a device or simulator; the browser tests check the styling is applied.
 - `SwipeSheet` is still exported (a plain wrapper now) so the Day Care held-item PR merges cleanly; it can be deleted afterwards.
+
+## X placement (Dec 2)
+
+A popup's X close button always sits in the upper right of the popup. Audit of every popup with an X: Pokémon caught, trainer
+card (own and friend), spectator, messages, move details, moves, candies, details, rewards, Battle setup, BP shop, Factory
+and Hall dialogs, cosmetics shop, incubator and egg sheets, held item sheet, item confirmation and What's changed were already
+in the upper right. The Competitive Teams sheets (Choose a Pokémon, Held item, Add a move) had no X at all; they now have
+one in the upper right, and the editors keep theirs (one X per popup, never a second).
