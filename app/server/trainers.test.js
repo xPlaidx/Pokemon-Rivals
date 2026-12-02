@@ -492,3 +492,16 @@ test("trainers far above the level cap wait for the badges that match their team
     if (t) assert.ok((t.minBadges || 0) <= 2, t.id);
   }
 });
+
+test("Kanto route and Gym trainers carry FRLG's hand-picked movesets, made of real moves", async () => {
+  const { default: kanto } = await import("../shared/data/trainers.json", { with: { type: "json" } });
+  const { Dex } = await import("@pkmn/sim");
+  const dex = Dex.mod("gen4");
+  const all = [...Object.values(kanto.areas).flat(), ...Object.values(kanto.gymTrainers).flat()];
+  const custom = all.filter((t) => t.party.some((m) => m.moveIds));
+  assert.ok(custom.length >= 40, "the trainers FRLG hand-picks moves for");
+  for (const t of custom) for (const m of t.party) for (const id of m.moveIds || []) assert.ok(dex.moves.get(id).exists, `${t.id} ${m.species} ${id}`);
+  // Pinned from pokefirered's trainer_parties.h (sParty_HikerAlan).
+  const alan = all.find((t) => t.id === "hiker-alan");
+  assert.deepEqual(alan.party.map((m) => m.moveIds), [["magnitude", "rockthrow", "mudsport", "defensecurl"], ["harden", "rockthrow", "bind", "screech"]]);
+});

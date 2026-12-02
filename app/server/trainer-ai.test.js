@@ -247,3 +247,92 @@ test("viability: Tailwind and Trick Room favour the outsped, Taunt the foe that 
   assert.equal(scoreOf(fast, "trickroom", f), 91, "-6 bad move, -3 viability: never when already faster");
   assert.equal(scoreOf(fast, "taunt", f), 98, "foe only attacks");
 });
+
+// ── Moves the AI used to score as plain damage or ignore ───────────────────────────────────────────────────────────
+test("Roost heals like Recover: wasted at full health, welcome when hurt", () => {
+  const f = AI.CHECK_BAD_MOVE | AI.CHECK_VIABILITY;
+  const b = fight(f, mon("Jolteon", 40, ["tackle"]), mon("Snorlax", 40, ["roost", "tackle"]));
+  assert.ok(scoreOf(b, "roost", f) < scoreOf(b, "tackle", f));
+  b.p2.active[0].hp = 40;
+  assert.ok(scoreOf(b, "roost", f) >= 100);
+});
+test("Defog and Rapid Spin: used to clear hazards, not otherwise", () => {
+  const f = AI.CHECK_BAD_MOVE | AI.CHECK_VIABILITY;
+  const b = fight(f, mon("Squirtle", 30, ["tackle"]), mon("Starmie", 40, ["rapidspin", "defog", "tackle"]), mon("Pidgey", 30, ["tackle"]));
+  const base = scoreOf(b, "tackle", f);
+  assert.ok(scoreOf(b, "defog", f) < base, "nothing to clear");
+  b.p2.active[0].side.addSideCondition("stealthrock", b.p1.active[0]);
+  assert.ok(scoreOf(b, "defog", f) > base);
+  assert.ok(scoreOf(b, "rapidspin", f) > base);
+  const solo = fight(f, mon("Squirtle", 30, ["tackle"]), mon("Starmie", 40, ["rapidspin", "tackle"]));
+  solo.p2.active[0].side.addSideCondition("stealthrock", solo.p1.active[0]);
+  assert.ok(scoreOf(solo, "rapidspin", f) <= scoreOf(solo, "tackle", f), "no teammate left to protect");
+});
+test("Skill Swap, Role Play, Gastro Acid: need a different, better ability to be worth it", () => {
+  const f = AI.CHECK_BAD_MOVE | AI.CHECK_VIABILITY;
+  const same = fight(f, mon("Squirtle", 30, ["tackle"], { ability: "torrent" }), mon("Blastoise", 40, ["skillswap", "roleplay", "gastroacid", "tackle"], { ability: "torrent" }));
+  assert.equal(scoreOf(same, "skillswap", f), 87, "same ability: -10 and no gain");
+  assert.equal(scoreOf(same, "roleplay", f), 87);
+  const better = fight(f, mon("Gengar", 40, ["tackle"], { ability: "levitate" }), mon("Rattata", 40, ["skillswap", "roleplay", "gastroacid", "tackle"], { ability: "runaway" }));
+  assert.ok(scoreOf(better, "skillswap", f) > 100);
+  assert.ok(scoreOf(better, "roleplay", f) > 100);
+  assert.ok(scoreOf(better, "gastroacid", f) >= 100);
+  better.p1.active[0].addVolatile("gastroacid");
+  assert.equal(scoreOf(better, "gastroacid"), 90, "already suppressed");
+  const fixed = fight(f, mon("Arceus", 40, ["tackle"], { ability: "multitype" }), mon("Rattata", 40, ["skillswap", "gastroacid", "tackle"]));
+  assert.equal(scoreOf(fixed, "skillswap"), 90);
+  assert.equal(scoreOf(fixed, "gastroacid"), 90);
+});
+test("Psycho Shift needs a status to give and a foe that can take it", () => {
+  const f = AI.CHECK_BAD_MOVE;
+  const b = fight(f, mon("Squirtle", 30, ["tackle"]), mon("Alakazam", 40, ["psychoshift", "tackle"]));
+  assert.equal(scoreOf(b, "psychoshift"), 90, "no status");
+  b.p2.active[0].setStatus("brn");
+  assert.equal(scoreOf(b, "psychoshift"), 100);
+  b.p1.active[0].setStatus("par");
+  assert.equal(scoreOf(b, "psychoshift"), 90, "foe already has a status");
+  const fire = fight(f, mon("Charmander", 30, ["tackle"]), mon("Alakazam", 40, ["psychoshift", "tackle"]));
+  fire.p2.active[0].setStatus("brn");
+  assert.equal(scoreOf(fire, "psychoshift"), 90, "a Fire type cannot be burned");
+});
+test("Power, Guard and Heart Swap: only when the foe's stages are better", () => {
+  const f = AI.CHECK_BAD_MOVE | AI.CHECK_VIABILITY;
+  const b = fight(f, mon("Squirtle", 30, ["tackle"]), mon("Alakazam", 40, ["powerswap", "guardswap", "heartswap", "tackle"]));
+  for (const id of ["powerswap", "guardswap", "heartswap"]) assert.equal(scoreOf(b, id), 90, id + " with even stages");
+  const foe = b.p1.active[0];
+  foe.boosts.atk = 2; foe.boosts.spa = 1;
+  assert.equal(scoreOf(b, "powerswap", f), 102);
+  assert.equal(scoreOf(b, "guardswap"), 90, "no Defense stages to take");
+  assert.equal(scoreOf(b, "heartswap", f), 102);
+  b.p2.active[0].boosts.atk = 3;
+  assert.equal(scoreOf(b, "powerswap"), 90, "the user's +3 Attack already matches the foe's +3 total");
+});
+test("U-turn and Baton Pass are switching tactics", () => {
+  const f = AI.CHECK_BAD_MOVE | AI.CHECK_VIABILITY;
+  const mk = () => fight(f, mon("Gengar", 40, ["tackle"], { ability: "levitate" }), mon("Scyther", 40, ["uturn", "batonpass", "tackle"]), mon("Pidgey", 30, ["tackle"]));
+  const out = mk();
+  out.p1.active[0].moveSlots = [{ id: "shadowball", move: "Shadow Ball", pp: 10, maxpp: 10 }];
+  assert.ok(scoreOf(out, "uturn", f) > scoreOf(out, "tackle", f) || scoreOf(out, "uturn", f) >= 100, "outmatched user leaves");
+  const calm = fight(f, mon("Squirtle", 30, ["tackle"]), mon("Scyther", 40, ["uturn", "batonpass", "tackle"]), mon("Pidgey", 30, ["tackle"]));
+  assert.ok(scoreOf(calm, "batonpass", f) < 100, "nothing to pass");
+  calm.p2.active[0].boosts.atk = 2; calm.p2.active[0].boosts.spe = 2;
+  assert.equal(scoreOf(calm, "batonpass", f), 103, "passing +2/+2");
+});
+test("Last Resort only after every other move has been used", () => {
+  const b = fight(AI.CHECK_BAD_MOVE, mon("Squirtle", 30, ["tackle"]), mon("Eevee", 40, ["lastresort", "tackle", "growl"]));
+  assert.equal(scoreOf(b, "lastresort"), 90);
+  for (const slot of b.p2.active[0].moveSlots) slot.used = true;
+  assert.equal(scoreOf(b, "lastresort"), 100);
+  const one = fight(AI.CHECK_BAD_MOVE, mon("Squirtle", 30, ["tackle"]), mon("Eevee", 40, ["lastresort"]));
+  assert.equal(scoreOf(one, "lastresort"), 90, "needs a second move");
+});
+test("self-lowering moves (Close Combat, Draco Meteor) cost something unless they finish the foe", () => {
+  const f = AI.CHECK_BAD_MOVE | AI.CHECK_VIABILITY;
+  const b = fight(f, mon("Squirtle", 40, ["tackle"]), mon("Garchomp", 40, ["dracometeor", "closecombat", "tackle"]));
+  assert.equal(scoreOf(b, "dracometeor", f), 99);
+  b.p2.active[0].boosts.spa = -2;
+  assert.equal(scoreOf(b, "dracometeor", f), 97, "already at -2, another -2 would leave it at -4");
+  b.p1.active[0].hp = 1;
+  assert.equal(scoreOf(b, "dracometeor", f), 100, "a finishing blow costs nothing");
+  assert.equal(scoreOf(b, "tackle", f), 100);
+});
