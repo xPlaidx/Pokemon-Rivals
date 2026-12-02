@@ -315,8 +315,7 @@ function PokemonHero({ c, children }) {
       <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={72} />
       <span className="ct-editor-hero-copy">
         <strong>{nameOf(c)}</strong>
-        <small>Lv. {c.level}</small>
-        <Types c={c} />
+        <span className="ct-editor-hero-meta"><small className="ct-level">Lv. {c.level}</small><Types c={c} /></span>
       </span>
       {children}
     </div>
@@ -353,10 +352,9 @@ function BuildEditor({ player: p, build, pokemonId, busy, onClose, onSave }) {
         <button type="button" className="btn primary" disabled={busy || !!problem} onClick={() => onSave({ ...(build ? { id: build.id } : {}), pokemonId: c.id, name: name.trim() || "Build", item: item || null, moves })}>Save build</button>
       </>}>
       <PokemonHero c={c} />
-      <p className="muted small ct-note">Used only in the Battle Frontier and friend battles. {nameOf(c)} keeps its own item and moves everywhere else, and a build never uses up its item.</p>
       <label className="build-name">
-        <span className="small muted">Name</span>
-        <input type="text" value={name} maxLength={20} placeholder="Build name" onChange={(e) => setName(e.target.value)} />
+        <span className="small muted">Build name</span>
+        <input type="text" value={name} maxLength={20} placeholder="Build" onChange={(e) => setName(e.target.value)} />
       </label>
       <h3 className="ct-label">Held item</h3>
       <button type="button" className="ct-tile" onClick={() => setSheet({ kind: "item" })} aria-label={`Held item: ${itemLabel(item)}. Change`}>
@@ -373,8 +371,7 @@ function BuildEditor({ player: p, build, pokemonId, busy, onClose, onSave }) {
             <li key={`${id}-${i}`} className="ct-move-slot filled" data-type={m.type.toLowerCase()}>
               <button type="button" className="ct-move-body" onClick={() => setSheet({ kind: "move", index: i })} aria-label={`${m.name}, ${m.type}. Change move ${i + 1}`}>
                 <span className="ct-move-name"><strong>{m.name}</strong><MoveCategory category={m.category} size={16} /></span>
-                <MoveStats move={m} />
-                <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
+                <span className="ct-move-meta"><span className={`type ${m.type.toLowerCase()}`}>{m.type}</span><MoveStats move={m} /></span>
               </button>
               <span className="ct-slot-tools">
                 <button type="button" className="ct-icon-btn" disabled={i === 0} aria-label={`Move ${m.name} up`} onClick={() => shift(i, -1)}><Icon name="up" size={18} /></button>
@@ -515,11 +512,11 @@ function Confirm({ label, name, onYes, disabled }) {
 }
 function CardActions({ name, busy, onEdit, onCopy, onDelete }) {
   return (
-    <footer className="ct-actions">
-      <button type="button" className="btn secondary ct-edit" disabled={busy} onClick={onEdit}><Icon name="pencil" size={16} /> Edit</button>
+    <div className="ct-actions">
+      <button type="button" className="ct-icon-btn" disabled={busy} aria-label={`Edit ${name}`} onClick={onEdit}><Icon name="pencil" size={18} /></button>
       <button type="button" className="ct-icon-btn" disabled={busy} aria-label={`Duplicate ${name}`} onClick={onCopy}><Icon name="copy" size={18} /></button>
       <Confirm label={`Delete ${name}`} name={name} disabled={busy} onYes={onDelete} />
-    </footer>
+    </div>
   );
 }
 
@@ -527,7 +524,7 @@ function TeamCard({ player: p, team: t, busy, onEdit, onCopy, onDelete }) {
   const mons = t.slots.map((s) => ({ s, c: p.party.find((x) => x.id === s.pokemonId) })).filter((x) => x.c);
   return (
     <article className="ct-card ct-team-card" style={{ "--tint": tintOf(mons[0].c) }} aria-label={`Team ${t.name}`}>
-      <header className="ct-card-head"><h3>{t.name}</h3><span className="ct-count">{mons.length}/{BUILD_TEAM_SLOTS}</span></header>
+      <header className="ct-card-head"><span className="ct-card-title"><h3>{t.name}</h3><span className="ct-count">{mons.length}/{BUILD_TEAM_SLOTS}</span></span><CardActions name={t.name} busy={busy} onEdit={onEdit} onCopy={onCopy} onDelete={onDelete} /></header>
       <ol className="ct-slots">
         {mons.map(({ s, c }, i) => {
           const b = s.buildId ? p.builds?.find((x) => x.id === s.buildId) : null;
@@ -544,7 +541,6 @@ function TeamCard({ player: p, team: t, busy, onEdit, onCopy, onDelete }) {
           );
         })}
       </ol>
-      <CardActions name={t.name} busy={busy} onEdit={onEdit} onCopy={onCopy} onDelete={onDelete} />
     </article>
   );
 }
@@ -558,8 +554,11 @@ function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete }) {
           <span>{nameOf(c)} · Lv. {c.level}</span>
           <Types c={c} />
         </span>
+        <span className="ct-build-side">
+          <CardActions name={b.name} busy={busy} onEdit={onEdit} onCopy={onCopy} onDelete={onDelete} />
+          <ItemLine item={b.item} />
+        </span>
       </header>
-      <ItemLine item={b.item} />
       <ul className="ct-build-moves" aria-label="Moves">
         {b.moves.map((id) => {
           const m = catalog.moves[id];
@@ -571,7 +570,6 @@ function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete }) {
           ) : null;
         })}
       </ul>
-      <CardActions name={b.name} busy={busy} onEdit={onEdit} onCopy={onCopy} onDelete={onDelete} />
     </article>
   );
 }
