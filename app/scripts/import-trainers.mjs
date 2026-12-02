@@ -1,5 +1,6 @@
 // Generate Kanto route trainers and the rival from the pinned pret/pokefirered data.
 // Usage: node scripts/import-trainers.mjs   (fetches raw files, cached in /tmp/rivals-trainers)
+// After regenerating, run scripts/apply-kanto-movesets.mjs: this script writes level-up moves, that one adds the hand-picked FRLG sets.
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 const localSource = process.argv[2];

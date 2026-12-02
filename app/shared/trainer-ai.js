@@ -66,6 +66,23 @@ export function estimateDamage(b, me, foe, move) {
 const toId = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const FOE_VOLATILE_BLOCKS = new Set(["taunt", "encore", "disable", "torment", "healblock", "embargo", "gastroacid", "foresight", "miracleeye", "nightmare"]);
 const SELF_VOLATILE_BLOCKS = new Set(["aquaring", "ingrain", "magnetrise", "focusenergy", "charge", "imprison", "destinybond", "grudge", "powertrick"]);
+const HAZARDS = ["spikes", "toxicspikes", "stealthrock"];
+const hazardsOn = (side) => HAZARDS.some((c) => side.sideConditions?.[c]);
+const benchOf = (mon) => mon.side.pokemon.filter((m) => !m.fainted && m.hp > 0 && !m.isActive).length;
+// How good a Pokémon's ability is to have (the simulator's own rating, -1 to 5); unknown abilities count as middling.
+const abilityRating = (b, id) => b.dex.abilities.get(id)?.rating ?? 2;
+// Abilities Gen 4 will not swap, copy or suppress.
+const FIXED_ABILITIES = ["multitype", "wonderguard"];
+// The stage totals that Power, Guard and Heart Swap would trade, and what the user would gain from it.
+const SWAP_STATS = { powerswap: ["atk", "spa"], guardswap: ["def", "spd"], heartswap: ["atk", "def", "spa", "spd", "spe"] };
+const swapGain = (me, foe, id) => SWAP_STATS[id].reduce((sum, st) => sum + stage(foe, st) - stage(me, st), 0);
+// The foe has the type edge: one of its types hits the user super effectively and the user has no answer.
+const outmatched = (b, me, foe) => Math.max(...typesOf(foe).map((t) => effect(b, t, me))) >= 1 && !hasSuperEffective(b, me, foe);
+// Gen 4 status immunities by type and ability, for moves that hand a status over (Psycho Shift).
+const cannotHold = (foe, status) =>
+  (["psn", "tox"].includes(status) && (typesOf(foe).includes("Poison") || typesOf(foe).includes("Steel"))) ||
+  (status === "brn" && typesOf(foe).includes("Fire")) || (status === "frz" && typesOf(foe).includes("Ice")) ||
+  (status === "slp" && ["insomnia", "vitalspirit"].includes(foe.ability));
 function gen4BadMove(b, me, foe, move) {
   const id = move.id, ability = foe.ability, foeSide = foe.side;
   const benchCount = me.side.pokemon.filter((m) => !m.fainted && m.hp > 0 && !m.isActive).length;
@@ -82,6 +99,21 @@ function gen4BadMove(b, me, foe, move) {
   if (id === "spitup" || id === "swallow") return me.volatiles?.stockpile ? (id === "swallow" && pct(me) >= 100 ? 8 : 0) : 10;
   if (id === "stockpile") return (me.volatiles?.stockpile?.layers ?? 0) >= 3 ? 10 : 0;
   if (id === "wish") return me.side.slotConditions?.[me.position]?.wish ? 10 : 0;
+  // Last Resort fails until every other move has been used (and it needs another move to use first).
+  if (id === "lastresort") return me.moveSlots.length >= 2 && me.moveSlots.every((slot) => slot.id === "lastresort" || slot.used) ? 0 : 10;
+  // Defog clears hazards and screens; with none of either it only lowers evasion.
+  if (id === "defog") {
+    const clears = hazardsOn(me.side) || ["reflect", "lightscreen", "safeguard", "mist"].some((c) => foeSide.sideConditions?.[c]);
+    return clears ? 0 : stage(foe, "evasion") > -6 ? 6 : 10;
+  }
+  // Skill Swap and Role Play: nothing to gain from the same ability, and neither works on a fixed one.
+  if (id === "skillswap") return me.ability === ability || FIXED_ABILITIES.includes(ability) || FIXED_ABILITIES.includes(me.ability) ? 10 : 0;
+  if (id === "roleplay") return me.ability === ability || FIXED_ABILITIES.includes(ability) || me.ability === "multitype" ? 10 : 0;
+  if (id === "gastroacid") return foe.volatiles?.gastroacid || ability === "multitype" ? 10 : 0;
+  // Psycho Shift hands the user's status to the foe: needs a status to give and a foe that can take it.
+  if (id === "psychoshift") return !me.status || foe.status || cannotHold(foe, me.status) || foeSide.sideConditions?.safeguard ? 10 : 0;
+  // Power, Guard and Heart Swap are pointless unless the foe's stages are better than the user's.
+  if (SWAP_STATS[id]) return swapGain(me, foe, id) > 0 ? 0 : 10;
   if (id === "healingwish" || id === "lunardance" || id === "memento" || id === "batonpass") return benchCount ? 0 : 10;
   if ((id === "trick" || id === "switcheroo") && !me.item && !foe.item) return 10;
   if (id === "fling") return me.item ? 0 : 10;
@@ -113,7 +145,7 @@ function badMovePenalty(b, me, foe, move) {
   const ability = foe.ability;
   if (foe.ability === "soundproof" && move.flags?.sound) return 10;
   if (isDamaging(move)) {
-    if (["fakeout", "snore", "dreameater", "endeavor", "spitup"].includes(move.id)) {
+    if (["fakeout", "snore", "dreameater", "endeavor", "spitup", "lastresort"].includes(move.id)) {
       const g = gen4BadMove(b, me, foe, move);
       if (g) return g;
     }
@@ -174,6 +206,34 @@ function badMovePenalty(b, me, foe, move) {
 function viabilityBonus(b, me, foe, move, rand) {
   let score = 0;
   const hp = pct(me);
+  // Rapid Spin and Defog: worth it when hazards sit on the user's side with teammates to protect, or the user is bound or seeded.
+  if (move.id === "rapidspin" || move.id === "defog") {
+    const clears = hazardsOn(me.side) && benchOf(me) > 0;
+    if (clears) return 2;
+    if (move.id === "rapidspin" && (me.volatiles?.leechseed || me.volatiles?.partiallytrapped)) return 1;
+    return move.id === "defog" ? -1 : 0;
+  }
+  // U-turn and Baton Pass as switching tactics: leave when outmatched or when stages are worth passing, otherwise stay and fight.
+  if (move.id === "uturn" && benchOf(me) > 0 && outmatched(b, me, foe)) return 2;
+  if (move.id === "batonpass") {
+    const passed = Object.values(me.boosts || {}).reduce((sum, n) => sum + Math.max(0, n), 0) + (me.volatiles?.substitute ? 2 : 0);
+    if (passed >= 2) return 3;
+    return outmatched(b, me, foe) ? 1 : -2;
+  }
+  // Ability tricks: compare the simulator's ratings of the two abilities.
+  if (move.id === "skillswap" || move.id === "roleplay") {
+    const gain = abilityRating(b, foe.ability) - abilityRating(b, me.ability);
+    return gain >= 2 ? 2 : gain >= 1 ? 1 : -3;
+  }
+  if (move.id === "gastroacid") return abilityRating(b, foe.ability) >= 3 ? 1 : abilityRating(b, foe.ability) <= 1 ? -1 : 0;
+  if (move.id === "psychoshift") return pct(me) <= 70 || me.status === "slp" ? 2 : 1;
+  if (SWAP_STATS[move.id]) return swapGain(me, foe, move.id) >= 3 ? 2 : 1;
+  // Moves that lower the user's own stats (Close Combat, Draco Meteor): fine for the finishing blow, a cost otherwise.
+  const drops = isDamaging(move) && move.self?.boosts ? Object.entries(move.self.boosts).filter(([, n]) => n < 0) : [];
+  if (drops.length) {
+    if (estimateDamage(b, me, foe, move) >= foe.hp) return 0;
+    return drops.some(([st, n]) => stage(me, st) + n <= -3) ? -3 : -1;
+  }
   if (move.heal && move.target === "self") {
     // AI_CV_Heal: healing at full health or when it is safe to wait is discouraged, healing when low is good.
     if (hp === 100) return -8;
