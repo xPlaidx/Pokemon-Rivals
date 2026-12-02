@@ -62,8 +62,22 @@ test('Day Care shows each parent’s held item and changes or removes it from on
   await expect(slots.nth(0)).toContainText('Everstone');
   // Take the Everstone back.
   await slots.nth(0).getByRole('button', { name: /Change held item/ }).click();
-  await page.getByRole('dialog', { name: /held item/i }).getByRole('button', { name: 'Take back' }).click();
+  const sheet2 = page.getByRole('dialog', { name: /held item/i });
+  await sheet2.getByRole('button', { name: 'Take back' }).click();
+  // The sheet stays open, now showing no item and offering the returned Everstone, so another can be chosen.
+  await expect(sheet2).toBeVisible();
+  await expect(sheet2.getByRole('button', { name: 'Take back' })).toHaveCount(0);
+  await expect(sheet2.getByRole('button', { name: /Everstone/ })).toBeVisible();
   await expect(slots.nth(0)).toContainText('No item');
+  for (const width of [320, 393, 430]) {
+    await page.setViewportSize({ width, height: 700 });
+    const box = await sheet2.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y + box.height).toBeLessThanOrEqual(700);
+  }
+  await sheet2.getByRole('button', { name: 'Close top' }).click();
+  await expect(sheet2).toHaveCount(0);
   const after = await saved(page);
   expect(after.party.find(c => c.id === 'dad').heldItem ?? null).toBeNull();
   expect(after.items.everstone).toBe(1);

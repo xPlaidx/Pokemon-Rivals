@@ -24,7 +24,7 @@ export function HeldItemLine({ item }) {
   );
 }
 
-// One sheet to give, swap or take back a held item. A tap on an item gives it at once and closes the sheet, so
+// One sheet to give, swap or take back a held item. A tap on an item gives it at once and closes the sheet (taking one back keeps it open), so
 // nothing grows, jumps or needs a second tap.
 export default function HeldItemSheet({ player: p, mon, busy, onEquip, onClose }) {
   const all = bagHeldItems(p).filter(([id]) => id !== mon.heldItem);
@@ -35,7 +35,8 @@ export default function HeldItemSheet({ player: p, mon, busy, onEquip, onClose }
   const choose = async (item) => {
     if (busy) return;
     const result = await onEquip(mon.id, item);
-    if (result?.ok !== false) onClose();
+    // Taking an item back keeps the sheet open, showing "No item", so another can be given straight away.
+    if (item && result?.ok !== false) onClose();
   };
   // Fit the sheet to what is really visible, so the keyboard never covers the list, and keep the page behind from scrolling.
   useEffect(() => {
@@ -58,7 +59,7 @@ export default function HeldItemSheet({ player: p, mon, busy, onEquip, onClose }
       root.style.removeProperty("--held-vtop");
     };
   }, [onClose]);
-  // Closes with the X, Close, a tap outside, Take back or choosing an item. There is no swipe down.
+  // Closes with the X, Close, a tap outside or choosing an item (Take back keeps it open). There is no swipe down.
   return createPortal(
     <div className="modal-backdrop incubator-sheet-backdrop held-item-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="panel modal incubator-sheet held-item-sheet" role="dialog" aria-modal="true" aria-label={`Held item for ${name}`}>
