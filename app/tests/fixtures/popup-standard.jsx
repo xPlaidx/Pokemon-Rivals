@@ -49,17 +49,27 @@ function Required({ onChoose }) {
     </SwipePage>
   </div>;
 }
+// Markup of the release notes popup: the X is the panel's first child, positioned by the shared styles.
+function NotesX({ onClose }) {
+  return <div className="catch-summary-backdrop" onClick={onClose}>
+    <div className="panel catch-summary whats-changed rn-panel" role="dialog" aria-modal="true" aria-label="Notes" onClick={e => e.stopPropagation()}>
+      <button className="icon-button rn-close" onClick={onClose} aria-label="Close notes">x</button>
+      <h2>Notes</h2>{list.map(x => <p key={x}>{x}</p>)}
+    </div>
+  </div>;
+}
 function Fixture() {
   const [open, setOpen] = useState(null), [released, setReleased] = useState(0);
   const close = () => setOpen(null);
   return <main style={{ padding: 16 }}>
     <PopupStandard />
-    {['update', 'split', 'steps', 'held', 'tall', 'plain', 'confirm', 'required'].map(k => <button key={k} className="btn" onClick={() => setOpen(k)}>{k}</button>)}
+    {['update', 'split', 'steps', 'held', 'notesx', 'tall', 'plain', 'confirm', 'required'].map(k => <button key={k} className="btn" onClick={() => setOpen(k)}>{k}</button>)}
     <output aria-label="released">{released}</output>
     {open === 'update' && <UpdatePrompt prompt={{ kind: 'available', channel: 'beta', update: { displayVersion: '2.0.10', notes: Array.from({ length: 14 }, (_, i) => `Change number ${i + 1} with a reasonably long description of what is new`) } }} onView={close} onLater={close} />}
     {open === 'split' && <SplitPopup player={player} onClose={close} />}
     {open === 'steps' && <StepsPrompt trainerId="t" onDone={close} />}
     {open === 'held' && <HeldItemSheet player={player} mon={mon} busy={false} onEquip={async () => ({ ok: true })} onClose={close} />}
+    {open === 'notesx' && <NotesX onClose={close} />}
     {open === 'tall' && <TallList onClose={close} />}
     {open === 'plain' && <NoControls onClose={close} />}
     {open === 'confirm' && <Confirm onClose={close} onConfirm={() => { setReleased(n => n + 1); close(); }} />}
