@@ -1,3 +1,11 @@
+## Version 2.0.8 (330) · Beta · December 2, 2026
+
+Compared with 2.0.7, a Competitive Teams back-swipe fix and an X on every build sheet.
+
+- Competitive Teams: swiping back from the Teams or Builds list now slides straight to Competitive Teams, with no flash of the Battle tab. With a sheet or editor open, the swipe closes it in place and still asks before discarding changes.
+- Choose a Pokémon, Held item and Add a move now have an X in the upper right, so every build sheet can be closed the same way.
+- No server changes since 2.0.5.
+
 ## Version 2.0.7 (329) · Beta and Main · December 2, 2026
 
 Compared with Main 2.0.3, this brings Main up to date with Betas 2.0.4 to 2.0.7: friend Doubles with 4 Pokémon, Quads, Builds, Competitive Teams, a Goals redesign and a popup cleanup.
