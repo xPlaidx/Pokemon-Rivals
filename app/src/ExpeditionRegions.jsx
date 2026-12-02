@@ -1,6 +1,7 @@
 import { recommendLocations } from "../shared/location-recommendations.js";
 import { journeyChapters, chapterShouldOpen } from "../shared/location-journey.js";
 import Pokedex from "./Pokedex";
+import { readChapterOpen, writeChapterOpen, chapterKey } from "./chapter-open.js";
 import { readEncounterMethods, writeEncounterMethods, selectedEncounterMethod } from "./encounter-method.js";
 import AreaSightings from "./AreaSightings";
 import { AreaMasteryPanel } from "./FieldResearch";
@@ -394,7 +395,7 @@ export default function ExpeditionRegions({
     [showLocked, setShowLockedState] = useState(() => localStorage.getItem(LOCKED_KEY) === "1"),
     [favorites, setFavorites] = useState(() => readList(FAVORITES_KEY)),
     [recents, setRecents] = useState(() => readList(RECENT_KEY)),
-    [chapterOpen, setChapterOpen] = useState(() => navigationMemory.chapterOpen || {}),
+    [chapterOpen, setChapterOpen] = useState(() => navigationMemory.chapterOpen || readChapterOpen(localStorage)),
     [history, setHistory] = useState(false),
     [viewed, setViewed] = useState(null);
   const setMethod = (value) => {
@@ -430,6 +431,7 @@ export default function ExpeditionRegions({
   useEffect(() => {
     Object.assign(navigationMemory, { query, view, chapterOpen });
   }, [query, view, chapterOpen]);
+  useEffect(() => { writeChapterOpen(localStorage, chapterOpen); }, [chapterOpen]);
   useEffect(() => {
     const remember = () => { scrollMemory.current[viewKey] = Math.max(0, window.scrollY); };
     window.addEventListener("scroll", remember, { passive: true });
@@ -939,7 +941,7 @@ export default function ExpeditionRegions({
   };
   const explored = { has: (id) => isExplored(placesHere.find((a) => a.id === id)) };
   const isOpen = (c) =>
-    chapterOpen[c.badges] ?? (chapterShouldOpen(c, currentLeg, unlockedHere, isExplored) || c.areas.some((x) => isNewArea(player, x)));
+    chapterOpen[chapterKey(region, c.badges)] ?? (chapterShouldOpen(c, currentLeg, unlockedHere, isExplored) || c.areas.some((x) => isNewArea(player, x)));
   const pickArea = (x) => {
     setQuery("");
     setSelected(x.id);
@@ -1099,7 +1101,7 @@ export default function ExpeditionRegions({
                   <button
                     className="chapter-head"
                     aria-expanded={open}
-                    onClick={() => setChapterOpen({ ...chapterOpen, [c.badges]: !open })}
+                    onClick={() => setChapterOpen({ ...chapterOpen, [chapterKey(region, c.badges)]: !open })}
                   >
                     <span className="journey-badge" aria-hidden="true">{c.gymId ? <BadgeIcon id={gymAt(c.gymId)?.badge} size={30} /> : <Icon name={c.badges === 9 ? "collection" : "battle"} size={26} />}</span>
                     <span className="journey-title">
