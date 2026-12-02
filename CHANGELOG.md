@@ -1,3 +1,14 @@
+## Version 2.0.9 (331) · Beta · December 2, 2026
+
+Compared with 2.0.8, a back-swipe fix, remembered location groups, a shared Goals, Journal and Research look, multi-berry EV use and a Gen 4 evolution fix.
+
+- Swiping back now works from anywhere on screen, including the empty area below a short page. Popups still never swipe away.
+- Locations: the grouped in-game-order list remembers which groups you opened or closed, separately for each region, and restores them when you reopen the app.
+- Goals, Journal and Research share one look: the same header, section headings, cards with progress bars and reward chips, and empty state. Nothing about how they work changed.
+- EV-reducing berries (Pomeg, Kelpsy, Qualot, Hondew, Grepa and Tamato) can be used several at a time, with a Quantity stepper and a Max button that stops at 0 EVs.
+- Gen 4 Pokémon you catch before Sinnoh (Bidoof, Starly, Shinx and the rest) can now evolve by level, Rare Candy and trade. New Gen 4 evolutions of older species still wait for Sinnoh.
+- Server update needed for multi-berry use and the Gen 4 evolution change (server changes since 2.0.5).
+
 ## Version 2.0.8 (330) · Beta · December 2, 2026
 
 Compared with 2.0.7, a Competitive Teams back-swipe fix and an X on every build sheet.

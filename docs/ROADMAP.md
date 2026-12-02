@@ -17,6 +17,7 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 ## Recently shipped
 
 - **Competitive Teams and popups** (2.0.6, Beta): redesigned Competitive Teams and Builds with richer cards and tap-to-build editors, Collection or Competitive team source in the Battle Tower, Battle Hall and friend battles, and one Close control per popup.
+- **Back swipe, objectives look and berries** (2.0.9, Beta): back swipe works from anywhere on screen, location groups remember open or closed, Goals, Journal and Research share one look, EV berries can be used several at a time, and Gen 4 Pokémon evolve before Sinnoh.
 - **Back-swipe and build sheet fixes** (2.0.8, Beta): swiping back from the Teams or Builds list goes straight to Competitive Teams with no Battle tab flash, and Choose a Pokémon, Held item and Add a move sheets have an X.
 - **Competitive Teams navigation** (2.0.7, Beta and Main): swipe back steps up one level, editors get an X with a discard check, and the first build option is labelled Base.
 - **Quads, Builds and Move Learner** (2.0.5, Beta): 2v2 Quads friend battles, friend Doubles with 4 Pokémon, saved Builds and teams for the Frontier and friend battles, TMs and HMs in the Move Learner with Reorder, collapsible Goals sections and a standard popup size, scrollbar and Close bar.
