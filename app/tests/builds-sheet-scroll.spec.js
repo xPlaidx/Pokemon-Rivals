@@ -57,3 +57,23 @@ for (const width of [320, 393, 430]) {
     }
   }
 }
+
+test('Add a move fills all the empty slots without reopening the sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto('/tests/fixtures/competitive-teams.html');
+  await page.getByRole('button', { name: 'Competitive Teams', exact: true }).click();
+  await page.getByRole('button', { name: 'Builds', exact: true }).click();
+  await page.getByRole('article', { name: 'Build Wall' }).getByRole('button', { name: /Edit/ }).click();
+  const ed = page.getByRole('dialog', { name: 'Edit build' });
+  await ed.getByRole('button', { name: /Add a move/ }).first().click();
+  const moves = page.getByRole('dialog', { name: 'Add a move' });
+  await moves.getByRole('option', { name: /Tackle/ }).click();
+  await expect(moves).toBeVisible();
+  await expect(moves.getByRole('option', { name: /Tackle/ })).toHaveAttribute('aria-selected', 'true');
+  await moves.getByRole('option', { name: /Tackle/ }).click(); // tapping again takes it back out
+  await expect(moves.getByRole('option', { name: /Tackle/ })).toHaveAttribute('aria-selected', 'false');
+  await moves.getByRole('option', { name: /Tackle/ }).click();
+  await moves.getByRole('button', { name: /^Done/ }).click(); // Done closes early
+  await expect(moves).toHaveCount(0);
+  await expect(ed.locator('.ct-move-slot.filled')).toHaveCount(3);
+});

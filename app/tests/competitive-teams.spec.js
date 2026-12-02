@@ -81,9 +81,13 @@ for (const size of SIZES) {
     await expect(ed).toContainText('Choice Band');
     await ed.getByRole('button', { name: 'Add a move' }).first().click();
     const moves = page.getByRole('dialog', { name: 'Add a move' }); await expect(moves).toBeVisible();
-    await expect(moves.getByRole('option', { name: /Surf/ })).toBeDisabled();
+    await expect(moves.getByRole('option', { name: /Surf/ })).toHaveAttribute('aria-selected', 'true');
     await moves.getByRole('option', { name: /Tackle/ }).click();
-    await expect(ed.locator('.ct-move-slot.filled')).toHaveCount(3);
+    // Adding keeps the sheet open so several moves can be added in one go.
+    await expect(moves).toBeVisible();
+    await moves.getByRole('option', { name: /Scratch/ }).click();
+    await expect(moves).toHaveCount(0); // the fourth move fills the build, so the sheet closes
+    await expect(ed.locator('.ct-move-slot.filled')).toHaveCount(4);
     await page.screenshot({ path: `work/competitive-teams/build-editor-${size.width}.png` });
     // Edited, so the X asks; swipe back (while the move sheet is closed) also asks rather than losing work.
     await ed.getByRole('button', { name: 'Close edit build' }).click();
