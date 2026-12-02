@@ -143,19 +143,23 @@ const TRAINERS = [
   ["psychic_m", "Psychic"], ["bird_keeper", "Bird Keeper"], ["hiker", "Hiker"], ["sailor", "Sailor"], ["medium", "Medium"],
   ["juggler", "Juggler"], ["pokemaniac", "Pokémaniac"], ["tamer", "Tamer"], ["lass", "Lass"], ["beauty", "Beauty"],
 ];
-// The Frontier Brain. Not Emerald's exact teams: a strong team of my own to mark the 35th and 70th battles.
+// The Frontier Brain, Salon Maiden Anabel: Emerald's own teams (pokeemerald src/frontier_util.c, sFrontierBrainsMons, Tower).
+// Each is [species, held item, nature, IVs, EVs (hp, atk, def, spe, spa, spd), moves]. The Brain is the one place the Tower's
+// legendary ban does not apply, because Emerald's Silver team has Entei and its Gold team has Raikou and Latios.
 const BRAIN = {
   silver: [
-    ["Alakazam", ["psychic", "thunderpunch", "firepunch", "recover"]],
-    ["Snorlax", ["bodyslam", "earthquake", "shadowball", "curse"]],
-    ["Gengar", ["shadowball", "thunderbolt", "icepunch", "hypnosis"]],
+    ["Alakazam", "Bright Powder", "Modest", 24, [106, 0, 152, 152, 100, 0], ["thunderpunch", "firepunch", "icepunch", "disable"]],
+    ["Entei", "Lum Berry", "Lonely", 24, [100, 152, 152, 0, 100, 6], ["fireblast", "calmmind", "return", "roar"]],
+    ["Snorlax", "Quick Claw", "Adamant", 24, [152, 152, 0, 0, 106, 100], ["bodyslam", "bellydrum", "yawn", "shadowball"]],
   ],
   gold: [
-    ["Alakazam", ["psychic", "thunderpunch", "icepunch", "recover"]],
-    ["Snorlax", ["bodyslam", "earthquake", "shadowball", "curse"]],
-    ["Tyranitar", ["crunch", "rockslide", "earthquake", "dragondance"]],
+    ["Raikou", "Lum Berry", "Modest", 31, [158, 0, 252, 100, 0, 0], ["thunderbolt", "calmmind", "reflect", "rest"]],
+    ["Latios", "Bright Powder", "Modest", 31, [252, 0, 252, 6, 0, 0], ["psychic", "calmmind", "recover", "dragonclaw"]],
+    ["Snorlax", "Chesto Berry", "Adamant", 31, [252, 252, 0, 0, 6, 0], ["curse", "return", "rest", "shadowball"]],
   ],
 };
+// Emerald lists EVs in the order HP, Attack, Defense, Speed, Sp. Atk, Sp. Def.
+const BRAIN_EV_ORDER = ["hp", "atk", "def", "spe", "spa", "spd"];
 
 export function towerOpponent(run, battle) {
   const brain = BRAIN_BATTLES[battle];
@@ -169,20 +173,27 @@ export function towerOpponent(run, battle) {
       if (!names.includes(s.name)) names.push(s.name);
     }
   }
-  const evs = Object.fromEntries(STAT_KEYS.map((k) => [k, Math.min(252, 8 * tier * tier / 2 + (brain ? 80 : 0))]));
+  const evs = Object.fromEntries(STAT_KEYS.map((k) => [k, Math.min(252, 8 * tier * tier / 2)]));
   const team = names.map((species, i) => {
     const traits = randomTraits(species, rand);
-    const itemPool = brain ? ["Leftovers", "Choice Band", "Sitrus Berry"] : ITEM_POOL;
+    if (brain) {
+      const [, item, nature, iv, brainEvs, moves] = BRAIN[brain][i];
+      return {
+        name: species, species, level: FRIEND_BATTLE_LEVEL, gender: traits.gender, ability: traits.ability, moves: [...moves], item, nature,
+        ivs: Object.fromEntries(STAT_KEYS.map((k) => [k, iv])), evs: Object.fromEntries(BRAIN_EV_ORDER.map((k, n) => [k, brainEvs[n]])), happiness: 255,
+      };
+    }
+    const itemPool = ITEM_POOL;
     return {
       name: species,
       species,
       level: FRIEND_BATTLE_LEVEL,
       gender: traits.gender,
       ability: traits.ability,
-      moves: brain ? BRAIN[brain][i][1] : bestMoves(species, rand),
+      moves: bestMoves(species, rand),
       item: itemPool[(rand(itemPool.length) + i) % itemPool.length],
       nature: traits.nature,
-      ivs: Object.fromEntries(STAT_KEYS.map((k) => [k, brain ? 31 : IV_BY_TIER[tier - 1]])),
+      ivs: Object.fromEntries(STAT_KEYS.map((k) => [k, IV_BY_TIER[tier - 1]])),
       evs,
       happiness: 255,
     };

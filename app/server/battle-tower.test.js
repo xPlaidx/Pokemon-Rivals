@@ -376,3 +376,24 @@ test("BP berry purchases charge the reduced unit price for one or five", () => {
   assert.throws(() => buyTowerItem(p, "ganlonberry", 1), /Battle Points/);
   assert.deepEqual(p, before);
 });
+
+test("the Frontier Brain uses Emerald's own Anabel teams, legendaries included; ordinary opponents stay banned", () => {
+  const silver = towerOpponent({ seed: 7 }, 35), gold = towerOpponent({ seed: 7 }, 70);
+  assert.deepEqual(silver.team.map((m) => m.species), ["Alakazam", "Entei", "Snorlax"]);
+  assert.deepEqual(gold.team.map((m) => m.species), ["Raikou", "Latios", "Snorlax"]);
+  assert.deepEqual(silver.team[1].moves, ["fireblast", "calmmind", "return", "roar"]);
+  assert.deepEqual(gold.team[2].moves, ["curse", "return", "rest", "shadowball"]);
+  assert.equal(silver.team[0].item, "Bright Powder");
+  assert.equal(silver.team[2].nature, "Adamant");
+  assert.equal(silver.team[0].ivs.hp, 24);
+  assert.equal(gold.team[0].ivs.spe, 31);
+  assert.equal(silver.team[0].evs.spe, 152, "Emerald lists EVs as HP, Atk, Def, Spe, SpA, SpD");
+  assert.equal(silver.team[0].evs.spa, 100);
+  for (const m of [...silver.team, ...gold.team]) {
+    assert.ok(m.moves.every((id) => dex.moves.get(id).exists), m.species);
+    assert.ok(dex.items.get(m.item).exists, m.item);
+    assert.ok(Object.values(dex.species.get(m.species).abilities).includes(m.ability), m.species);
+  }
+  for (let seed = 1; seed <= 60; seed++) for (const battle of [1, 34, 36, 69, 71])
+    for (const m of towerOpponent({ seed }, battle).team) assert.ok(!["Entei", "Raikou", "Latios"].includes(m.species), m.species);
+});
