@@ -14670,3 +14670,9 @@ html[data-keyboard="up"] :is(.catch-summary-backdrop, .modal-backdrop, .reward-b
 html[data-keyboard="up"] body :is(.catch-summary-backdrop, .modal-backdrop, .reward-backdrop):not(.held-item-backdrop, .builds-backdrop) .popup-panel { max-height: 100% !important; }
 .ct-sheet-search { position: sticky; top: 0; z-index: 2; background: var(--sheet, var(--surface, #151a1d)); padding-bottom: 6px; }
 .ct-sheet-search input[type="search"] { font-size: 16px; min-height: 44px; box-sizing: border-box; }
+
+/* Moves it can learn: same cards as Known moves, in a short scrolling list. */
+html body .moves-modal .move-picker-list.move-pick { display: grid; grid-auto-rows: max-content; gap: 8px; align-content: start; overscroll-behavior: contain; }
+html body .moves-modal .move-picker-list .move-row { min-height: 72px; }
+html body .moves-modal .move-picker-list .move-picker-group { margin: 6px 4px 0; }
+html body .moves-modal .move-picker-list .move-option .move-source { grid-area: stats; justify-self: end; align-self: end; }

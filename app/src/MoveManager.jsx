@@ -241,35 +241,37 @@ function MovePicker({ options, value, onPick, eggIds, onInfo }) {
         )}
       </div>
       {open && (
-        <div className="move-picker-list" role="listbox" aria-label="Moves it can learn">
+        <div className="move-picker-list learned-moves move-pick" role="listbox" aria-label="Moves it can learn">
           {groups.map(([title, list]) => (
-            <div key={title} role="group" aria-label={title}>
+            <React.Fragment key={title}>
               <h4 className="move-picker-group">{title}</h4>
               {list.map((o) => {
                 const m = catalog.moves[o.id];
                 return (
-                  <button
-                    type="button"
-                    key={o.id}
-                    role="option"
-                    aria-selected={value === o.id}
-                    className="move-picker-option"
-                    data-chosen={value === o.id}
-                    {...holdTip(() => onInfo(m))}
-                    onClick={() => {
-                      onPick(value === o.id ? "" : o.id);
-                      setOpen(false);
-                    }}
-                  >
-                    <span className="move-picker-name">
-                      <strong>{m.name}{eggIds.has(m.id) && <EggMoveMark />}</strong>
-                      <small>{[o.item ? `${machineLabel(o.item)}${o.hm ? "" : ` ×${o.count}`}` : null, m.power ? `${m.power} power` : "Status", `${m.pp} PP`].filter(Boolean).join(" · ")}</small>
-                    </span>
-                    <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>
-                  </button>
+                  <div className="move-row" key={o.id}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={value === o.id}
+                      className="move-option"
+                      data-tone="learn"
+                      data-chosen={value === o.id}
+                      {...holdTip(() => onInfo(m))}
+                      onClick={() => {
+                        onPick(value === o.id ? "" : o.id);
+                        setOpen(false);
+                      }}
+                    >
+                      <MoveCardContent move={m} badge={eggIds.has(m.id) ? <EggMoveMark /> : null} />
+                      {o.item && <em className="move-source">{machineLabel(o.item)}{o.hm ? "" : ` ×${o.count}`}</em>}
+                    </button>
+                    <button type="button" className="move-info-btn" aria-label={`About ${m.name}`} onClick={() => onInfo(m)}>
+                      <Icon name="info" size={24} />
+                    </button>
+                  </div>
                 );
               })}
-            </div>
+            </React.Fragment>
           ))}
         </div>
       )}
