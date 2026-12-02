@@ -14663,3 +14663,10 @@ html body .team-picker .collection-search { padding: 0 8px; }
 .ct-discard { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ct-discard p { grid-column: 1 / -1; margin: 0; text-align: center; font-weight: 700; }
 .ct-discard .btn { min-height: 44px; }
+
+/* Keyboard up (set by PopupStandard from the visual viewport): every popup fits the visible area above the keyboard, and the
+   search field of a list sheet stays pinned at the top of its scrolling list. */
+html[data-keyboard="up"] :is(.catch-summary-backdrop, .modal-backdrop, .reward-backdrop):not(.held-item-backdrop, .builds-backdrop) { top: var(--kb-top, 0px); bottom: auto; height: var(--kb-vh, 100dvh); box-sizing: border-box; padding-top: 8px; padding-bottom: 8px; }
+html[data-keyboard="up"] body :is(.catch-summary-backdrop, .modal-backdrop, .reward-backdrop):not(.held-item-backdrop, .builds-backdrop) .popup-panel { max-height: 100% !important; }
+.ct-sheet-search { position: sticky; top: 0; z-index: 2; background: var(--sheet, var(--surface, #151a1d)); padding-bottom: 6px; }
+.ct-sheet-search input[type="search"] { font-size: 16px; min-height: 44px; box-sizing: border-box; }

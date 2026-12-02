@@ -187,8 +187,26 @@ function DiscardBar({ onKeep, onDiscard }) {
 function Modal({ title, eyebrow, onClose, cancel, children, footer }) {
   const close = cancel || onClose;
   useBackLayer(close);
+  // Fit the sheet to what is really visible, so the keyboard never covers the search box or the list.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const root = document.documentElement;
+    const fit = () => {
+      root.style.setProperty("--builds-vh", `${Math.round(vv ? vv.height : window.innerHeight)}px`);
+      root.style.setProperty("--builds-vtop", `${Math.round(vv ? vv.offsetTop : 0)}px`);
+    };
+    fit();
+    vv?.addEventListener("resize", fit);
+    vv?.addEventListener("scroll", fit);
+    return () => {
+      vv?.removeEventListener("resize", fit);
+      vv?.removeEventListener("scroll", fit);
+      root.style.removeProperty("--builds-vh");
+      root.style.removeProperty("--builds-vtop");
+    };
+  }, []);
   return createPortal(
-    <div className="catch-summary-backdrop" onClick={close}>
+    <div className="catch-summary-backdrop builds-backdrop" onClick={close}>
       <div className="panel catch-summary battle-setup tower-setup builds-modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">{eyebrow}</span>
@@ -222,7 +240,7 @@ function PokemonPick({ player: p, busy, onClose, onPick, taken = [], title = "Ch
 function ListSheet({ title, eyebrow, onClose, query, setQuery, placeholder, children }) {
   return (
     <Modal title={title} eyebrow={eyebrow} onClose={onClose}>
-      <label className="build-name">
+      <label className="build-name ct-sheet-search">
         <span className="small muted">Search</span>
         <input type="search" value={query} placeholder={placeholder} onChange={(e) => setQuery(e.target.value)} />
       </label>
