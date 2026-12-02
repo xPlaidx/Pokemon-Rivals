@@ -237,9 +237,9 @@ function PokemonPick({ player: p, busy, onClose, onPick, taken = [], title = "Ch
 }
 
 // A searchable list sheet: used for held items and moves.
-function ListSheet({ title, eyebrow, onClose, query, setQuery, placeholder, children }) {
+function ListSheet({ title, eyebrow, onClose, query, setQuery, placeholder, children, footer }) {
   return (
-    <Modal title={title} eyebrow={eyebrow} onClose={onClose}>
+    <Modal title={title} eyebrow={eyebrow} onClose={onClose} footer={footer}>
       <label className="build-name ct-sheet-search">
         <span className="small muted">Search</span>
         <input type="search" value={query} placeholder={placeholder} onChange={(e) => setQuery(e.target.value)} />
@@ -276,26 +276,29 @@ function ItemSheet({ player: p, current, onPick, onClose }) {
   );
 }
 
-function MoveSheet({ pokemon: c, chosen, replacing, onPick, onClose }) {
+// Replacing a move picks one and closes. Adding keeps the sheet open so all the empty slots can be filled in one go.
+function MoveSheet({ pokemon: c, chosen, replacing, adding, onPick, onClose }) {
   const [query, setQuery] = useState("");
   const known = new Set(ownedMoves(c));
   const pool = buildMovePool(c).filter((id) => matches(moveName(id), query) || matches(catalog.moves[id]?.type, query));
   const groups = [["Known now", pool.filter((id) => known.has(id))], ["Learned before", pool.filter((id) => !known.has(id))]].filter(([, list]) => list.length);
   return (
-    <ListSheet title={replacing ? "Change move" : "Add a move"} eyebrow={nameOf(c).toUpperCase()} onClose={onClose} query={query} setQuery={setQuery} placeholder="Name or type">
+    <ListSheet title={replacing ? "Change move" : "Add a move"} eyebrow={nameOf(c).toUpperCase()} onClose={onClose} query={query} setQuery={setQuery} placeholder="Name or type"
+      footer={adding ? <button type="button" className="btn primary" onClick={onClose}>Done · {chosen.length} of {BUILD_MOVES}</button> : null}>
       {groups.map(([group, list]) => (
         <div key={group} role="group" aria-label={group}>
           <h4 className="move-picker-group">{group}</h4>
           {list.map((id) => {
             const m = catalog.moves[id];
-            const used = chosen.includes(id) && id !== replacing;
+            const used = chosen.includes(id) && id !== replacing && !adding;
+            const picked = adding && chosen.includes(id);
             return (
-              <button key={id} type="button" role="option" aria-selected={id === replacing} disabled={used} className="ct-sheet-row ct-move-row" onClick={() => onPick(id)}>
+              <button key={id} type="button" role="option" aria-selected={id === replacing || picked} disabled={used} className="ct-sheet-row ct-move-row" onClick={() => onPick(id)}>
                 <span className="ct-sheet-main">
                   <strong>{m.name} <MoveCategory category={m.category} size={16} /></strong>
                   <MoveStats move={m} />
                 </span>
-                {used ? <small className="muted">In build</small> : <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>}
+                {used ? <small className="muted">In build</small> : picked ? <small className="muted">Added · tap to remove</small> : <span className={`type ${m.type.toLowerCase()}`}>{m.type}</span>}
               </button>
             );
           })}
@@ -330,7 +333,18 @@ function BuildEditor({ player: p, build, pokemonId, busy, onClose, onSave }) {
   if (!c) return null;
   const problem = !moves.length ? "Add at least one move." : null;
   const shift = (i, by) => setMoves((now) => { const next = [...now]; const [m] = next.splice(i, 1); next.splice(i + by, 0, m); return next; });
-  const pickMove = (id) => { setMoves((now) => (sheet.index < now.length ? now.map((m, i) => (i === sheet.index ? id : m)) : [...now, id])); setSheet(null); };
+  const adding = sheet?.kind === "move" && !!sheet.add;
+  const pickMove = (id) => {
+    if (adding) {
+      // Add mode stays open: tap to add, tap again to take it back out, and it closes once every slot is full.
+      const has = moves.includes(id);
+      setMoves((now) => (now.includes(id) ? now.filter((m) => m !== id) : now.length < BUILD_MOVES ? [...now, id] : now));
+      if (!has && moves.length + 1 >= BUILD_MOVES) setSheet(null);
+      return;
+    }
+    setMoves((now) => now.map((m, i) => (i === sheet.index ? id : m)));
+    setSheet(null);
+  };
   return (
     <Modal title={build ? "Edit build" : "New build"} eyebrow={nameOf(c).toUpperCase()} onClose={onClose} cancel={guard.requestClose}
       footer={<>
@@ -370,13 +384,13 @@ function BuildEditor({ player: p, build, pokemonId, busy, onClose, onSave }) {
             </li>
           ) : (
             <li key={`empty-${i}`} className="ct-move-slot empty">
-              <button type="button" className="ct-add" onClick={() => setSheet({ kind: "move", index: moves.length })}><Icon name="plus" size={18} /> Add a move</button>
+              <button type="button" className="ct-add" onClick={() => setSheet({ kind: "move", index: moves.length, add: true })}><Icon name="plus" size={18} /> Add a move</button>
             </li>
           );
         })}
       </ol>
       {sheet?.kind === "item" && <ItemSheet player={p} current={item} onClose={() => setSheet(null)} onPick={(id) => { setItem(id); setSheet(null); }} />}
-      {sheet?.kind === "move" && <MoveSheet pokemon={c} chosen={moves} replacing={moves[sheet.index]} onClose={() => setSheet(null)} onPick={pickMove} />}
+      {sheet?.kind === "move" && <MoveSheet pokemon={c} chosen={moves} replacing={adding ? undefined : moves[sheet.index]} adding={adding} onClose={() => setSheet(null)} onPick={pickMove} />}
     </Modal>
   );
 }
