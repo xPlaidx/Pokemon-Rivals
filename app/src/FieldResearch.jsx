@@ -100,7 +100,6 @@ export function FieldResearchSummary({ player, onSpecies, onAreas, busy }) {
   );
   return (
     <>
-      <h2 className="goals-section">Species and areas</h2>
       {row(
         "Species research",
         `${completedSpeciesResearch(player)} families complete · ${species.filter((v) => v.points > 0).length} under study. Open a Pokédex entry to see one.`,
