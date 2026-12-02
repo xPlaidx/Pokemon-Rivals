@@ -10760,6 +10760,16 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .update-prompt .catch-summary-heading { justify-content: flex-start; gap: 12px; }
 .update-prompt p { margin: 0; }
 .update-actions { display: grid; gap: 8px; }
+/* The notes scroll inside the popup and the buttons stay in view below them, at any size or orientation. */
+html body .update-prompt.popup-panel { display: flex; flex-direction: column; overflow: hidden; }
+html body .update-prompt .rn-scroll { flex: 1 1 auto; min-height: 72px; max-height: none; overflow-y: auto; }
+html body .update-prompt .rn-hero, html body .update-prompt .catch-summary-heading, html body .update-prompt .update-actions { flex: none; }
+@media (max-height: 500px) {
+  .update-prompt { gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+  .update-prompt .rn-hero { padding: 0 0 4px; gap: 2px; }
+  .update-prompt .rn-hero h2 { font-size: 1.25rem; }
+  .update-actions { grid-template-columns: 1fr 1fr; }
+}
 .update-backdrop { z-index: 80; }
 
 /* One green "ready/new" dot everywhere: same size, colour, glow and pulse */
@@ -14539,7 +14549,7 @@ html body .team-picker .collection-search { padding: 0 8px; }
 /* Competitive Teams (saved builds and teams): hero cards in the spirit of the Battle Frontier, saved-team and build cards, and the builders. */
 .builds-page { display: grid; gap: 12px; }
 .builds-page h2, .builds-modal h2 { margin: 0; }
-.build-name { display: grid; gap: 4px; }
+.build-name { display: grid; gap: 4px; text-align: left; margin-top: 8px; }
 .build-name input { min-height: 44px; font-size: 16px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: inherit; }
 
 .ct-hero { position: relative; overflow: hidden; isolation: isolate; display: block; width: 100%; padding: 0; text-align: left; color: #fff; cursor: pointer; margin: 0 0 16px; min-height: 112px;
@@ -14582,7 +14592,13 @@ html body .team-picker .collection-search { padding: 0 8px; }
 .ct-build-tag { color: var(--muted); font-size: .7rem; }
 .ct-pills { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
 .ct-pills li { padding: 2px 6px; border-radius: 999px; font-size: .68rem; font-weight: 700; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 0; line-height: 1.5; }
-.ct-actions { display: flex; align-items: center; gap: 8px; }
+.ct-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: none; }
+.ct-actions .ct-icon-btn { width: 40px; height: 40px; }
+.ct-card-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; min-width: 0; }
+.ct-build-side { display: grid; justify-items: end; gap: 6px; align-self: flex-start; margin-left: auto; flex: none; max-width: 52%; }
+.ct-build-side .ct-item { max-width: 100%; }
+.ct-build-head { align-items: flex-start; }
+.ct-build-copy { flex: 1 1 auto; }
 .ct-actions .ct-edit { flex: 1 1 auto; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .ct-confirm { display: inline-flex; gap: 6px; flex: none; }
 .ct-confirm .btn { min-height: 44px; }
@@ -14612,9 +14628,11 @@ html body .team-picker .collection-search { padding: 0 8px; }
 .ct-notice { margin: 0; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, #ffd86b 22%, var(--well)); font-size: .8rem; line-height: 1.35; text-align: left; }
 
 .ct-editor-hero { --tint: #6a8f86; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; background: linear-gradient(120deg, color-mix(in srgb, var(--tint) 38%, var(--well)), var(--well)); border: 1px solid color-mix(in srgb, var(--tint) 45%, transparent); }
-.ct-editor-hero-copy { display: grid; gap: 3px; min-width: 0; }
-.ct-editor-hero-copy strong { font-size: 1.1rem; }
-.ct-editor-hero-copy small { color: var(--muted); }
+.ct-editor-hero { text-align: left; }
+.ct-editor-hero-copy { display: grid; gap: 6px; min-width: 0; flex: 1 1 auto; justify-items: start; }
+.ct-editor-hero-copy strong { font-size: 1.25rem; line-height: 1.15; overflow-wrap: anywhere; }
+.ct-editor-hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.ct-editor-hero .ct-level { padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); font-weight: 800; font-size: .76rem; }
 .ct-note { margin: 4px 0; text-align: left; }
 .ct-label { margin: 10px 0 4px; font-size: .95rem; display: flex; align-items: baseline; gap: 8px; }
 .ct-tile { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--well); color: inherit; text-align: left; cursor: pointer; }
@@ -14628,15 +14646,19 @@ html body .team-picker .collection-search { padding: 0 8px; }
 .ct-sheet-row .move-stats { font-size: .72rem; }
 .ct-move-slots, .ct-lineup { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .ct-move-slot { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.ct-move-slot.filled { padding: 6px 6px 6px 10px; border-radius: 16px; background: var(--well); border: 1px solid var(--line); }
+.ct-move-slot.filled { align-items: flex-start; padding: 8px 8px 10px 12px; border-radius: 16px; background: var(--well); border: 1px solid var(--line); }
 .ct-move-slot.empty .ct-add { min-height: 52px; }
-.ct-move-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.ct-move-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: start; flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
 .ct-move-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.ct-move-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ct-move-body .move-stats { grid-column: 1; font-size: .7rem; }
-.ct-move-body .type { grid-column: 2; grid-row: 1 / span 2; }
+.ct-move-name strong { overflow-wrap: anywhere; line-height: 1.2; }
+.ct-move-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.ct-move-body .move-stats { flex-wrap: nowrap; gap: 0 10px; font-size: .72rem; white-space: nowrap; }
+.ct-move-body .move-stats > span { display: inline; white-space: nowrap; }
 .ct-slot-tools { display: inline-flex; flex: none; gap: 4px; }
-.ct-slot-tools .ct-icon-btn { width: 40px; height: 40px; }
+.ct-slot-tools .ct-icon-btn { width: 38px; height: 44px; }
+.ct-move-slot.filled { position: relative; }
+.ct-move-slot.filled .ct-slot-tools { position: absolute; top: 6px; right: 8px; }
+.ct-move-slot.filled .ct-move-name { padding-right: 128px; min-height: 44px; }
 .ct-lineup-slot { --tint: #6a8f86; display: grid; gap: 8px; padding: 10px; border-radius: 16px; background: linear-gradient(135deg, color-mix(in srgb, var(--tint) 24%, var(--well)), var(--well)); border: 1px solid color-mix(in srgb, var(--tint) 40%, var(--line)); }
 .ct-lineup-slot.empty { padding: 0; background: none; border: 0; }
 .ct-lineup-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -14676,3 +14698,24 @@ html body .moves-modal .move-picker-list.move-pick { display: grid; grid-auto-ro
 html body .moves-modal .move-picker-list .move-row { min-height: 72px; }
 html body .moves-modal .move-picker-list .move-picker-group { margin: 6px 4px 0; }
 html body .moves-modal .move-picker-list .move-option .move-source { grid-area: stats; justify-self: end; align-self: end; }
+
+/* Build and team editors: the scroll area reaches into the dialog padding so its scroll bar sits clear of the cards, never on them. */
+html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2px 12px 8px 0; }
+/* Narrow phones: smaller action buttons, and the held item drops to its own line under the header so the name keeps room. */
+@media (max-width: 360px) {
+  .ct-actions { gap: 4px; }
+  .ct-actions .ct-icon-btn { width: 36px; height: 40px; }
+  .ct-build-head { flex-wrap: wrap; gap: 6px 8px; }
+  .ct-build-head > .sprite { width: 52px; height: 52px; }
+  .ct-build-side { display: contents; }
+  .ct-build-head::after { content: ""; order: 4; flex: 0 0 100%; height: 0; }
+  .ct-build-side .ct-item { order: 5; flex: 1 1 0; min-width: 0; justify-content: flex-start; }
+  .ct-build-side .ct-actions { order: 6; margin-left: auto; }
+  .ct-card h3 { overflow-wrap: break-word; }
+}
+/* Asking "Delete?" swaps the icon buttons for Keep / Delete so the card corner never overflows. */
+.ct-actions:has(.ct-confirm) > .ct-icon-btn { display: none; }
+.ct-actions .ct-confirm { display: inline-flex; gap: 6px; }
+.ct-actions .ct-confirm .btn { min-height: 40px; padding: 0 14px; font-size: .85rem; }
+.ct-card-head { flex-wrap: wrap; }
+@media (max-width: 360px) { .ct-build-copy { flex: 1 1 0; min-width: 84px; } }

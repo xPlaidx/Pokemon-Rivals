@@ -300,7 +300,8 @@ export function BattleShutter({ phase }) {
 // inside the dialog that can still scroll is allowed to move.
 export function PopupScrollLock() {
   useEffect(() => {
-    const open = () => document.querySelector('[role="dialog"][aria-modal="true"]');
+    // The topmost dialog is the last one in the page: a sheet opened from another dialog (a Build's move list over Edit build) sits after it.
+    const open = () => [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].pop() || null;
     const sync = () => {
       const dialog = open();
       if (dialog) document.documentElement.dataset.popup = "";

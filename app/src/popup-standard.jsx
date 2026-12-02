@@ -113,9 +113,15 @@ export function PopupStandard() {
     // data-keyboard rules in atlas.css), so a search field and its results stay above the keyboard instead of under it.
     const vv = window.visualViewport;
     const root = document.documentElement;
+    // Only a focused text field can bring the keyboard up, and a pinch-zoom also shrinks the visual viewport, so both are
+    // checked; otherwise a zoomed or half-dismissed page left every popup squeezed into a corner.
+    const typing = () => {
+      const a = document.activeElement;
+      return !!a && (a.isContentEditable || (a.matches?.("textarea, select") ?? false) || (a.matches?.("input") && !/^(button|checkbox|radio|submit|reset|range|file|color|image)$/i.test(a.type)));
+    };
     const fit = () => {
       const h = vv ? vv.height : innerHeight;
-      if (vv && innerHeight - h > 120) {
+      if (vv && innerHeight - h > 120 && (vv.scale || 1) < 1.05 && typing()) {
         root.dataset.keyboard = "up";
         root.style.setProperty("--kb-vh", `${Math.round(h)}px`);
         root.style.setProperty("--kb-top", `${Math.round(vv.offsetTop)}px`);
@@ -125,13 +131,21 @@ export function PopupStandard() {
         root.style.removeProperty("--kb-top");
       }
     };
+    // iOS can skip the viewport event when the keyboard goes away, so also re-check as focus moves.
+    const refit = () => { fit(); setTimeout(fit, 120); setTimeout(fit, 400); };
     fit();
     vv?.addEventListener("resize", fit);
     vv?.addEventListener("scroll", fit);
+    addEventListener("focusin", refit);
+    addEventListener("focusout", refit);
+    addEventListener("orientationchange", refit);
     scan();
     return () => {
       vv?.removeEventListener("resize", fit);
       vv?.removeEventListener("scroll", fit);
+      removeEventListener("focusin", refit);
+      removeEventListener("focusout", refit);
+      removeEventListener("orientationchange", refit);
       delete root.dataset.keyboard;
       root.style.removeProperty("--kb-vh");
       root.style.removeProperty("--kb-top");
