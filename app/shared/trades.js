@@ -8,7 +8,7 @@ import { bump } from "./research-extra.js";
 // (Kadabra, Machoke, Graveler and Haunter in Kanto; held-item trades like Onix with a Metal Coat later).
 import { speciesData, evolutionLive } from "./game-data.js";
 import { regionOpen } from "./region-content.js";
-import { evolvePokemon } from "./pokemon-growth.js";
+import { evolvePokemon, evolutionOpen } from "./pokemon-growth.js";
 import { registerDex } from "./trainer-progress.js";
 import { daycareIds } from "./daycare.js";
 import { storageSlots } from "./storage.js";
@@ -49,7 +49,7 @@ export function tradeEvolution(c, p = null) {
   if (c.heldItem === "everstone") return null;
   return (
     speciesData(c.species)?.evolutions?.find(
-      (e) => evolutionLive(e) && (!e.region || regionOpen(p, e.region)) && (e.method === "trade" || (e.method === "trade_item" && norm(e.parameter) === norm(c.heldItem))),
+      (e) => evolutionLive(e) && evolutionOpen(e, p, c) && (e.method === "trade" || (e.method === "trade_item" && norm(e.parameter) === norm(c.heldItem))),
     ) || null
   );
 }
