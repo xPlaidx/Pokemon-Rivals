@@ -118,9 +118,8 @@ test("give opens the whole Collection, detail Bag replaces and removes held item
     .getByRole("button", { name: "Held item: Charcoal", exact: true })
     .click();
   await page.getByRole("button", { name: "Remove", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Held item: None", exact: true }),
-  ).toBeVisible();
+  // Removing keeps the Bag open on the same Pokémon so another item can be given.
+  await expect(page.locator(".bag-recipient")).toContainText("Holding nothing");
   expect((await saved(page)).items.charcoal).toBe(2);
   await shot(page, "held-item-detail-button");
 });

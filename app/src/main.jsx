@@ -3173,7 +3173,8 @@ function App() {
                   onEquip={(id, item) =>
                     run(async () => {
                       setP(await api("items/equip", { id, item }));
-                      if (bagPokemon) setPage("pokemon-detail");
+                      // Giving an item returns to the Pokémon; removing one stays in the Bag so another can be given.
+                      if (bagPokemon && item) setPage("pokemon-detail");
                     })
                   }
                   onCandy={(id, item, quantity, stat) =>

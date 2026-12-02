@@ -17,3 +17,19 @@ test('completed TM Research III explains hidden Flamethrower stock and its exact
  // Reload a new exact-level fixture without granting or buying a TM.
  await page.evaluate(xp=>{const k='rivals.guest.v1',s=JSON.parse(localStorage.getItem(k));s.player.trainer.xp=xp;localStorage.setItem(k,JSON.stringify(s));},trainerThreshold(34));await page.reload();await expect(page.locator('.opening-animation')).toHaveCount(0);await nav(page,'Items').click();await page.getByRole('tab',{name:'Pokémart',exact:true}).click();await expect(page.locator('li[data-item-id="tm35"]')).toBeVisible();
 });
+test('removing a held item from the detail Bag keeps the Bag open so another item can be given',async({page})=>{
+ await seed(page,p=>{p.teamIds=['qa-0'];p.party[1].heldItem='mysticwater';p.party[1].favorite=true;p.party[1].hatched=true;});
+ await nav(page,'Pokémon').click();await page.getByRole('tab',{name:'Collection',exact:true}).click();const mon=page.getByRole('button',{name:/Dragonite, level 50, stored/});await mon.click();await mon.click();
+ await page.locator('.held-item-link:not(.moves-link)').click();
+ await expect(page.locator('.bag-recipient')).toContainText('Mystic Water');
+ await page.locator('.bag-recipient').getByRole('button',{name:'Remove',exact:true}).click();
+ // Still in the Bag, on the same Pokémon, now holding nothing.
+ await expect(page.locator('.bag-recipient')).toContainText('Holding nothing');
+ await expect(page.locator('.bag-recipient').getByRole('button',{name:'Remove',exact:true})).toHaveCount(0);
+ await expect(page.locator('.pokemon-detail-values')).toHaveCount(0);
+ for(const width of [320,393,430]){await page.setViewportSize({width,height:800});await expect(page.locator('.bag-recipient')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ // Now give a different item; that returns to the Pokémon.
+ await page.locator('section[data-item-id="charcoal"]').click();await page.getByRole('button',{name:'Give',exact:true}).click();
+ await expect(page.locator('.pokemon-detail-values')).toBeVisible();
+ const p=await saved(page);expect(p.party.find(c=>c.id==='qa-1').heldItem).toBe('charcoal');expect(p.items.mysticwater).toBe(2);expect(p.items.charcoal).toBe(1);
+});
