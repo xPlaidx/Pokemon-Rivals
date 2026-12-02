@@ -1,0 +1,73 @@
+/* Goals, Journal and Research share one pattern: page header, intro line, section headings, quest cards, empty state. */
+.objectives-page { display: grid; gap: 14px; align-content: start; }
+.objectives-page > * { margin-block: 0; }
+
+/* Header: back, title, then the status pill / Claim All on the right */
+.objectives-page .obj-head { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.objectives-page .obj-head .page-title { margin: 0; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 1.5rem; }
+.objectives-page .obj-head-end { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.objectives-page .obj-head-end:empty { display: none; }
+.objectives-page .obj-head .journal-claim-all { margin: 0; min-height: 44px; padding-inline: 16px; }
+.obj-pill { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--well); border: 1px solid var(--line); font-size: .9rem; font-weight: 700; margin: 0 !important; }
+
+/* Intro line under the header */
+.objectives-page .obj-intro { display: flex; align-items: center; gap: 10px; margin: -4px 0 0; padding: 0 2px; color: var(--muted); font-size: .88rem; line-height: 1.4; text-align: left; }
+.objectives-page .obj-intro > span { flex: 1; min-width: 0; }
+.objectives-page .obj-intro .oak-portrait { flex: none; width: 40px; height: 40px; image-rendering: pixelated; object-fit: contain; }
+.objectives-page .obj-intro .icon-button, .objectives-page .obj-intro .info-button { flex: none; }
+
+/* Segmented control (Journal) spans the page like the other sections */
+.objectives-page > .segmented { width: 100%; }
+
+/* Sections: a heading row with a hairline, content below. Same whether it folds or not. */
+.objectives-page .obj-section { display: grid; gap: 12px; margin: 6px 0 0; padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; align-content: start; }
+.objectives-page .obj-section > .quest-card, .objectives-page .obj-section > .lab-project { margin: 0; }
+.objectives-page .obj-section-head,
+.objectives-page .obj-section > .lab-fold-head { margin: 0; display: flex; align-items: center; gap: 8px; padding: 0 0 8px; border-bottom: 1px solid var(--line); font-size: 1.05rem; font-weight: 800; line-height: 1.2; text-align: left; }
+.objectives-page .obj-section-head > span { flex: 1; min-width: 0; }
+.objectives-page .obj-section > .lab-fold-head > button { flex: 1; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; margin: 0; background: none; border: 0; box-shadow: none; color: inherit; font: inherit; text-align: left; }
+.objectives-page .obj-section > .lab-fold-head > button > span:not(.new-quest-badge) { flex: 1; min-width: 0; }
+.objectives-page .obj-section > .lab-fold-head > button svg { flex: none; color: var(--muted); transition: transform .2s ease; }
+.objectives-page .obj-section > .lab-fold-head > button[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.objectives-page .obj-section-head > small,
+.objectives-page .obj-section > .lab-fold-head small { flex: none; margin: 0; padding: 3px 10px; border-radius: 999px; background: var(--well); border: 1px solid var(--line); color: var(--muted); font-size: .74rem; font-weight: 700; white-space: nowrap; }
+.objectives-page .obj-note { margin: -4px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.4; text-align: left; }
+/* Sections inside a section (Research tracks) step down one size */
+.objectives-page .obj-section .obj-section { margin: 4px 0 0; }
+.objectives-page .obj-section .obj-section > .lab-fold-head { font-size: .96rem; font-weight: 700; border-bottom: 0; padding-bottom: 0; }
+.objectives-page .obj-section .obj-section > .lab-fold-head small { font-weight: 600; }
+
+/* Cards: one quest-card look, whether it is a goal, an objective, a legend or a research project */
+.objectives-page .quest-card { margin: 0; }
+.objectives-page .lab-project { gap: 12px; padding: 16px; border-radius: 20px; }
+.objectives-page .lab-project-head { display: flex; gap: 12px; align-items: center; }
+.objectives-page .lab-project-head > div { min-width: 0; display: grid; gap: 4px; text-align: left; }
+.objectives-page .lab-project-title h4 { margin: 0; font-size: 1.08rem; line-height: 1.2; }
+.objectives-page .lab-project p { margin: 0; text-align: left; }
+.objectives-page .lab-next-count { color: var(--muted); font-size: .84rem; }
+.objectives-page .lab-project .lab-contributions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.objectives-page .lab-project .lab-contributions .btn { min-width: 0; padding-inline: 4px; }
+.objectives-page .legendary-research { gap: 12px; padding: 16px; }
+.objectives-page .legendary-research .legendary-heading { display: flex; align-items: center; gap: 12px; margin: 0; }
+.objectives-page .legendary-research .legendary-heading h2 { margin: 0; font-size: 1.08rem; text-align: left; }
+.objectives-page .legendary-research .research-objective { display: grid; gap: 8px; margin: 0; }
+.objectives-page .legendary-research .research-objective > div:first-child { display: flex; justify-content: space-between; gap: 10px; font-size: .86rem; color: var(--muted); text-align: left; }
+.objectives-page .legendary-research .research-objective strong { color: var(--text); }
+.objectives-page .legendary-research > .btn, .objectives-page .quest-card > .btn { width: 100%; margin: 0; }
+.objectives-page .legend-info { margin: 0; }
+.objectives-page .fossil-revival, .objectives-page .researched-tms, .objectives-page .lab-completed { padding: 0; }
+.objectives-page .lab-locked { border-radius: 14px; }
+
+/* Empty state */
+.obj-empty { display: grid; justify-items: center; gap: 6px; padding: 24px 16px; text-align: center; border-radius: 20px; border: 1px dashed var(--line); background: color-mix(in srgb, var(--well) 70%, transparent); }
+.obj-empty-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, var(--well)); color: var(--accent); }
+.obj-empty strong { font-size: 1rem; }
+.obj-empty p { margin: 0; color: var(--muted); font-size: .86rem; }
+
+@media (max-width: 340px) {
+  .objectives-page .obj-head { gap: 8px; }
+  .objectives-page .obj-head .page-title { font-size: 1.3rem; }
+  .objectives-page .quest-card, .objectives-page .lab-project { padding: 14px; }
+}
+.objectives-page .fossil-revival p, .objectives-page .fossil-revival .muted { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.4; text-align: left; }
+.objectives-page .legendary-heading .quest-art .sprite { transform: none; max-width: none; }

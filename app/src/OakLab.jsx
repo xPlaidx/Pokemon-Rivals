@@ -26,6 +26,7 @@ import RewardChips from "./RewardChips";
 import { QuestCard } from "./ResearchJournal";
 import FossilRevival from "./FossilRevival";
 import LabFold from "./LabFold";
+import { ObjIntro, ObjSection } from "./Objectives";
 const SEEN_KEY = "rivals.exchangeSeen";
 // Poké Mart items the player can buy now (the rest are locked behind badges, level or a project).
 export function unlockedExchanges(p) {
@@ -109,9 +110,7 @@ function OakRequests({ player: p, busy, blocked, onBlocked, onRequest }) {
   if (!list.length || !onRequest) return null;
   const act = (path, id) => (blocked ? onBlocked?.() : onRequest(path, id));
   return (
-    <section className="oak-requests" aria-label="Oak's requests">
-      <h2>Professor Oak's requests</h2>
-      <p className="muted lab-section-note">Each lasts 3 days. One free skip a day.</p>
+    <ObjSection className="oak-requests" title="Professor Oak's requests" label="Oak's requests" count={`${list.length}`} note="Each lasts 3 days. One free skip a day.">
       {p.simulated && list.some((r) => !r.claimed && !r.done) && (
         <button className="btn secondary" disabled={busy} onClick={() => act("oak/simulate")}>
           Complete requests (test)
@@ -148,7 +147,7 @@ function OakRequests({ player: p, busy, blocked, onBlocked, onRequest }) {
           }
         />
       ))}
-    </section>
+    </ObjSection>
   );
 }
 export default function OakLab({
@@ -216,7 +215,7 @@ export default function OakLab({
   const projectCard = (g) => {
     const funded = p.oak?.projects[g.id] || 0;
     return (
-      <section className="panel lab-project" key={g.id}>
+      <section className="panel quest-card lab-project" key={g.id}>
         <div className="lab-project-head">
           <ProjectIcon g={g} size={34} />
           <div>
@@ -246,13 +245,11 @@ export default function OakLab({
   return (
     <SwipePage back={null} className="oak-lab">
         <>
-          <header className="lab-intro">
-            <h2 className="illustrated-objective">
-              <img className="oak-portrait" src={`${import.meta.env.BASE_URL}emerald/professor-oak.png`} alt="" width="48" height="48" />
-              Professor Oak’s Lab
-            </h2>
+          <ObjIntro className="lab-intro">
+            <img className="oak-portrait" src={`${import.meta.env.BASE_URL}emerald/professor-oak.png`} alt="" width="40" height="40" />
+            <span>Professor Oak’s Lab. Spend research points on projects.</span>
             <InfoButton onClick={labTip.show} label="How Oak's Lab works" />
-          </header>
+          </ObjIntro>
           <TipPopup
             tip={labTip}
             title="Professor Oak's Lab"
@@ -264,17 +261,13 @@ export default function OakLab({
           />
           {researchContent}
           {working.length > 0 && (
-            <section className="lab-track lab-working" aria-label="Working on">
-              <header>
-                <h3>Working on</h3>
-                <small>{working.length} {working.length === 1 ? "project" : "projects"}</small>
-              </header>
+            <ObjSection className="lab-track lab-working" title="Working on" label="Working on" count={`${working.length} ${working.length === 1 ? "project" : "projects"}`}>
               {working.map(projectCard)}
-            </section>
+            </ObjSection>
           )}
           <OakRequests player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest} />
           {fossilFirst && fossils}
-          <h2 className="lab-section-title illustrated-objective"><Icon name="research" size={36} />Research projects</h2>
+          <ObjSection className="lab-projects-section" title="Research projects" count={`${PROJECT_TRACKS.length} tracks`}>
           <div className="lab-projects">
             {PROJECT_TRACKS.map((t) => {
               const list = t.ids.map((id) => visible.find((g) => g.id === id)).filter(Boolean),
@@ -290,7 +283,7 @@ export default function OakLab({
                   title={t.name}
                   count={`${finished.length} of ${list.length} done`}
                   isNew={openHere.some((g) => freshNow.current.includes(g.id))}
-                  className="lab-track"
+                  className="obj-section lab-track"
                 >
                   {openHere.map(projectCard)}
                   {lockedHere.length > 0 && !p.simulated && (
@@ -311,9 +304,10 @@ export default function OakLab({
               );
             })}
           </div>
+          </ObjSection>
           {!fossilFirst && fossils}
           {researchedTMs.length > 0 && (
-            <LabFold id="researched-tms" title="Researched TMs" closed className="panel researched-tms" label="Researched TM availability">
+            <LabFold id="researched-tms" title="Researched TMs" closed className="obj-section researched-tms" label="Researched TM availability">
               <p className="muted">Research opens a batch. Individual TMs appear in the Pokémart as you reach their Trainer levels.</p>
               {researchedTMs.map((g) => <TMStock key={g.id} project={g} player={p} named />)}
             </LabFold>
@@ -325,7 +319,7 @@ export default function OakLab({
               title="Completed projects"
               count={`${visible.filter((g) => projectReady(p, g.id)).length}`}
               closed
-              className="panel lab-completed"
+              className="obj-section lab-completed"
             >
               {PROJECT_TRACKS.map((t) => {
                 const done = t.ids.map((id) => visible.find((g) => g.id === id)).filter((g) => g && projectReady(p, g.id));

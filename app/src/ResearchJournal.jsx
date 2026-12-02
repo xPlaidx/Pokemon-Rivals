@@ -2,7 +2,8 @@ import { draftOf } from "./view-cache.js";
 import { nextReset, nextWeekReset } from "../shared/reset-clock.js";
 import TabDot from "./TabDot";
 import { QUEST_SPECIES } from "./quest-ready";
-import { BackButton, SwipePage } from "./ui";
+import { SwipePage } from "./ui";
+import { ObjectiveHeader, ObjIntro, ObjEmpty } from "./Objectives";
 import React, { useEffect, useRef, useState } from "react";
 import { ITEMS } from "../shared/items.js";
 import { Sprite, FitSprite, Icon } from "./art";
@@ -87,19 +88,18 @@ function LegendChainIntro({ onClose }) {
   );
 }
 function Progress({ value, target, text }) {
+  const shown = Math.min(value, target);
   return (
     <div className="research-objective">
       <div>
         <span>{text}</span>
         <strong>
-          {Math.min(value, target)}/{target}
+          {shown}/{target}
         </strong>
       </div>
-      <progress
-        value={Math.min(value, target)}
-        max={target}
-        aria-label={text}
-      />
+      <div className="quest-bar" role="progressbar" aria-valuemin={0} aria-valuemax={target} aria-valuenow={shown} aria-label={text}>
+        <i style={{ width: `${target ? Math.round((100 * shown) / target) : 0}%` }} />
+      </div>
     </div>
   );
 }
@@ -182,32 +182,33 @@ export default function ResearchJournal({
   return (
     <SwipePage
       back={back}
-      className="research-journal"
+      className="research-journal objectives-page"
     >
-      <header className="subpage-heading">
-        <BackButton label="Back to Home" onClick={back} />
-        <h1 className="page-title">
-          <Icon name="journal" size={26} />
-          Journal
-        </h1>
-        {readyTotal > 0 && (
-        <button
-          className="btn primary journal-claim-all"
-          disabled={busy || readyTotal === 0}
-          onClick={() => (blocked ? onBlocked?.() : onClaimAll?.())}
-        >
-          Claim All ({readyTotal})
-        </button>
+      <ObjectiveHeader
+        icon="journal"
+        title="Journal"
+        back={back}
+        action={
+          readyTotal > 0 && (
+            <button
+              className="btn primary journal-claim-all"
+              disabled={busy || readyTotal === 0}
+              onClick={() => (blocked ? onBlocked?.() : onClaimAll?.())}
+            >
+              Claim All ({readyTotal})
+            </button>
+          )
+        }
+      />
+      <ObjIntro>
+        {tab === "legendary" ? (
+          "Legendary investigations. Clues come from idle expeditions."
+        ) : (
+          <>
+            {tab === "daily" ? "Daily" : "Weekly"} objectives reset {resetLabel(tab)}. Idle Expeditions count when results resolve.
+          </>
         )}
-      </header>
-      {(tab === "daily" || tab === "weekly") && (
-        <p className="research-reset">
-          {tab === "daily" ? "Daily" : "Weekly"} objectives reset{" "}
-          {resetLabel(tab)}.
-          <br />
-          Idle Expeditions count when results resolve.
-        </p>
-      )}
+      </ObjIntro>
       <div className="segmented" role="group" aria-label="Research category">
         {["daily", "weekly", "legendary"].map((id) => (
           <button
@@ -252,7 +253,9 @@ export default function ResearchJournal({
           )}
           {questGoals(p, tab).every((goal) =>
             q[tab].claimed.includes(goal.id),
-          ) && <p>All objectives claimed for this period.</p>}
+          ) && (
+            <ObjEmpty title="All objectives claimed">Nice work. New objectives arrive at the next reset.</ObjEmpty>
+          )}
           {questGoals(p, tab)
             .filter((goal) => !q[tab].claimed.includes(goal.id))
             .map((goal) => {
@@ -304,11 +307,11 @@ export default function ResearchJournal({
             return (
               <article
                 key={l.id}
-                className="panel legendary-research"
+                className="panel quest-card legendary-research"
                 aria-label={`${l.species} research`}
               >
                 <div className="legendary-heading">
-                  <Sprite species={l.species} form={l.form} gender={l.gender} size={72} />
+                  <span className="quest-art"><Sprite species={l.species} form={l.form} gender={l.gender} size={56} /></span>
                   <div>
                     <h2>{l.species}</h2>
                     {caught && (

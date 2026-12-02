@@ -3,7 +3,8 @@ import { draftOf } from "./view-cache.js";
 import AreaQuests, { areaQuestList } from "./AreaQuests";
 import LabFold from "./LabFold";
 import React, { useEffect, useRef, useState } from "react";
-import { BackButton, SwipePage } from "./ui";
+import { SwipePage } from "./ui";
+import { ObjectiveHeader, ObjIntro } from "./Objectives";
 import { FitSprite, Icon } from "./art";
 import { chainViews, CHAINS } from "../shared/research-quests.js";
 import { MILESTONES, milestoneReached } from "../shared/milestones.js";
@@ -104,27 +105,27 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
   const holds = (ids) => !!focusId && ids.includes(focusId);
   const readyCount = readyChains.length;
   return (
-    <SwipePage back={back} className="goals-page">
-      <header className="subpage-heading">
-        <BackButton label="Back to Home" onClick={back} />
-        <h1 className="page-title">
-          <Icon name="check" size={26} />
-          Goals
-        </h1>
-        {readySteps + fieldReady > 0 && (
-          <button className="btn primary journal-claim-all" disabled={busy} onClick={() => (blocked ? onBlocked?.() : onClaimAll?.())}>
-            Claim All ({readySteps + fieldReady})
-          </button>
-        )}
-      </header>
-      <p className="research-reset">Long-term goals. They never reset.</p>
+    <SwipePage back={back} className="goals-page objectives-page">
+      <ObjectiveHeader
+        icon="check"
+        title="Goals"
+        back={back}
+        action={
+          readySteps + fieldReady > 0 && (
+            <button className="btn primary journal-claim-all" disabled={busy} onClick={() => (blocked ? onBlocked?.() : onClaimAll?.())}>
+              Claim All ({readySteps + fieldReady})
+            </button>
+          )
+        }
+      />
+      <ObjIntro>Long-term goals. They never reset.</ObjIntro>
       {p.simulated && (
         <button className="btn secondary" disabled={busy} onClick={() => (blocked ? onBlocked?.() : onSimulate({ period: "chain" }))}>
           Complete chain steps (test)
         </button>
       )}
       {readyCount > 0 && (
-        <LabFold id="goals-ready" title="Ready to claim" label="Ready chains" count={`${readyCount}`} className="panel goals-fold" forceOpen>
+        <LabFold id="goals-ready" title="Ready to claim" label="Ready chains" count={`${readyCount}`} className="obj-section" forceOpen>
           {readyChains.map(chainCard)}
         </LabFold>
       )}
@@ -133,19 +134,19 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
         title="Field Research"
         label="Field Research and species goals"
         count={fieldQuestsReady + fieldReady > 0 ? `${fieldQuestsReady + fieldReady} ready` : `${fieldQuests.length}`}
-        className="panel goals-fold"
+        className="obj-section"
         forceOpen={fieldQuestsReady + fieldReady > 0 || holds([...fieldQuests.map((q) => q.id), "species-research", "area-mastery"])}
       >
         <AreaQuests player={p} skipTickets busy={busy} blocked={claimBlocked} onClaim={onAreaQuest} />
         <FieldResearchSummary player={p} busy={busy} onSpecies={() => claimField("species-research/claim")} onAreas={() => claimField("area-mastery/claim")} />
       </LabFold>
       {sections.filter((x) => x.list.length).map((x) => (
-        <LabFold key={x.id} id={x.id} title={x.title} count={`${x.list.length}`} className="panel goals-fold" forceOpen={holds(x.list.map((c) => c.id))}>
-          {x.blurb && <p className="research-reset">{x.blurb}</p>}
+        <LabFold key={x.id} id={x.id} title={x.title} count={`${x.list.length}`} className="obj-section" forceOpen={holds(x.list.map((c) => c.id))}>
+          {x.blurb && <p className="obj-note">{x.blurb}</p>}
           {x.list.map(chainCard)}
         </LabFold>
       ))}
-      <LabFold id="goals-milestones" title="Milestones" count={`${done} of ${MILESTONES.length}`} className="panel goals-fold" closed>
+      <LabFold id="goals-milestones" title="Milestones" count={`${done} of ${MILESTONES.length}`} className="obj-section" closed>
         <div className="goals-milestones">
           {MILESTONES.map((m) => {
             const reached = milestoneReached(p, m.id);
@@ -164,7 +165,7 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
         </div>
       </LabFold>
       {completed.length > 0 && (
-        <LabFold id="goals-completed" title="Completed" count={`${completed.length}`} className="panel goals-fold" closed forceOpen={holds(completed.map((c) => c.id))}>
+        <LabFold id="goals-completed" title="Completed" count={`${completed.length}`} className="obj-section" closed forceOpen={holds(completed.map((c) => c.id))}>
           {completed.map((c) => (
             <article className="panel quest-card quest-done" id={`goal-${c.id}`} key={c.id} aria-label={`${c.title} chain`}>
               <header className="quest-head">
