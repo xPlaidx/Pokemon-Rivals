@@ -1,3 +1,17 @@
+## Version 2.0.13 (335) · Beta and Main · December 2, 2026
+
+Compared with 2.0.12, Triples and Quads status bubbles and recap, a host cancel for friend battles and friend chat upgrades.
+
+- Triples and Quads: ready bubbles show who has chosen (Ready or Choosing) for every trainer still in, with a turn timer countdown when the room has one, replacing the dashed waiting box.
+- Triples and Quads: a Last turn recap panel can be reopened while you are choosing, waiting or out, and a trainer who is eliminated sees their placement right away.
+- Triples: the gang-up -25% rule is switched off for now, so no tag shows on screen and the AI no longer plans around it.
+- Triples: opponents sit lower so tall sprites like Dragonite are no longer cut off by the HP cards, and the header reads Friends: Triple, Quad, Double or Single Battle for friend battles without the Battle Hall or Tower BP and battle number.
+- The host of a friend battle (Singles, Doubles, Triples or Quads) can now cancel it for everyone, after a confirm, any time before a winner is decided. Cancelling awards nothing, and the other trainers get a notification and a note that the host cancelled.
+- Leaving a waiting friend battle now only removes you instead of closing it for everyone, and the host's Close on a waiting room cancels it and notifies invitees.
+- Friend chat: delete your own message (both sides see Message deleted), mute a friend or group to silence alerts and the unread dot, and react to a message with a heart, thumbs up, laugh, surprise or sad.
+- Friend chat: send a battle or trade invite card that opens the existing battle setup or trade screen, see when a friend is typing, get faster delivery while a chat is open, and tap quick replies like GG!, Rematch? and Thanks!.
+- Accounts need the matching server update for friend battle cancel, Triples and Quads status and friend chat upgrades.
+
 ## Version 2.0.12 (334) · Beta · December 2, 2026
 
 Compared with 2.0.11, filters for waiting eggs, pinned popup close buttons, a smarter trainer AI, FireRed and LeafGreen movesets for Kanto trainers and Emerald's Anabel teams.

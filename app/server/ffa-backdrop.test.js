@@ -2,12 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { PNG } from "pngjs";
 import { analyzeBackdrop, platformBox, SOURCE, CROP } from "../src/ffa-backdrop.js";
 
 // The three-way field repaints every battle backdrop (Emerald's, Johto's, Sinnoh's) to take out its one baked-in platform and
 // cuts that platform's art out to draw under each Pokémon.
-const root = new URL("../public/emerald/battle/", import.meta.url).pathname;
+const root = fileURLToPath(new URL("../public/emerald/battle/", import.meta.url));
 const load = (file) => {
   const png = PNG.sync.read(readFileSync(join(root, file)));
   const rgba = new Uint8ClampedArray(SOURCE.width * SOURCE.height * 4);

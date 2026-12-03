@@ -58,4 +58,5 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 ## How to help
 
 Tell us what feels good and what doesn't. Use **Settings → Feedback** in the app or [open an issue](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose).
+- **Triples refinements, host cancel for friend battles and friend chat upgrades** (2.0.13, Beta and Main): Triples and Quads show who has chosen and a last turn recap, the host can cancel a friend battle for everyone, and friend chat gains delete, mute, reactions, invites, typing and quick replies.
 - **Egg filters, pinned popup X, trainer AI and Kanto movesets** (2.0.12, Beta): Eggs waiting can be filtered and sorted, popup close buttons stay pinned top right, trainer AI covers more moves, Kanto trainers use FRLG movesets and Anabel uses Emerald's teams.
