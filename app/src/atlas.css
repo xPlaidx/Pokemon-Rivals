@@ -5154,6 +5154,48 @@ main.swipe-page,
 :root[data-glass="off"] .modal-backdrop {
   background: #0008;
 }
+/* Liquid Glass off is the flat look: solid colour, no outlines. Every
+   transition, spring and popup animation stays; only the material changes.
+   Selection and focus contrast comes from fills (accent, well), not borders.
+   Increased-contrast users keep their outlines. */
+@media not (prefers-contrast: more) {
+  /* Doubled :root so it outranks the per-palette light and dark --line values. */
+  html:root:root:root[data-glass="off"] {
+    --line: transparent;
+  }
+}
+/* Controls inside a card step up to the well colour so they stay visible
+   without an outline. */
+html:root[data-glass="off"]
+  :is(.panel, .pokemon-row, .region-card, .battle-controls, .account-panel, .modal, .move-info, .supply-customizer, .idle-panel)
+  :is(.btn:not(.primary, .claim-ready), .icon-button, .segmented, .battle-tabs button:not(.active), .battle-move:not([data-press])) {
+  background: var(--well);
+}
+/* Cards and buttons lose their decorative edge lights and drop shadows.
+   Selected, pressed and current states keep their rings. */
+html:root[data-glass="off"]
+  :is(.panel, .pokemon-row, .region-card, .btn, .icon-button, .settings-button):not(
+    [aria-pressed="true"], [aria-selected="true"], [aria-current], .selected,
+    .active, .is-selected, .is-tracked, .current
+  ) {
+  box-shadow: none;
+}
+html:root[data-glass="off"] :is(.home-next.is-welcome, .ct-hero, .ct-hero-chip, .values-facts dd, dd, .quest-art, .settings-profile-avatar, .settings-logout, .badge-cap, details > summary, .segmented, .segmented button:not(.active)) {
+  border-color: transparent;
+}
+html:root[data-glass="off"] :is(.bottom-nav, .toast, .modal, .move-info, .catch-summary, .supply-customizer, .idle-panel, .game-notice) {
+  box-shadow: none;
+}
+html:root[data-glass="off"] .bottom-nav .tab-lens {
+  background: color-mix(in srgb, var(--accent) 22%, var(--sheet));
+  box-shadow: none;
+}
+/* Press feedback keeps its light in the flat look. */
+html:root[data-glass="off"]
+  :is(.btn, .battle-tabs button, .segmented button, .icon-button, .settings-button)[data-press]::before {
+  opacity: 1;
+  transition: none;
+}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root[data-glass="on"]
     :is(
