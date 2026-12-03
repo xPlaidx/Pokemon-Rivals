@@ -1058,6 +1058,7 @@ app.post("/api/friends/challenge", (req, res) => {
   res.json(roomData(r, p.name));
 });
 app.post("/api/rooms/:id/decline", (req, res) => {
+  if (ackCancelled(req.params.id, req.p.name)) return res.sendStatus(204);
   const r = rooms.get(req.params.id);
   if (r?.ffa && r.invites?.includes(req.p.name) && !r.names.includes(req.p.name)) return declineFfa(req, res, r);
   if (!r || r.invited !== req.p.name || r.names.includes(req.p.name))
@@ -2233,8 +2234,8 @@ function settle(r) {
   }
 }
 app.get("/api/rooms", (req, res) =>
-  res.json(
-    [...rooms.values()]
+  res.json([
+    ...[...rooms.values()]
       .filter(
         (r) =>
           r.names.includes(req.p.name) ||
@@ -2243,8 +2244,36 @@ app.get("/api/rooms", (req, res) =>
           (r.ffa && !r.battle && r.invites?.includes(req.p.name)),
       )
       .map((r) => roomData(r, req.p.name)),
-  ),
+    ...cancelledFor(req.p.name),
+  ]),
 );
+// A battle the host cancelled leaves a short note for the other trainers (in memory, like the rooms): the app shows it once
+// and then clears it with leave or decline. Nothing else of the room survives, and no record, EXP or item is awarded.
+const cancelledRooms = new Map();
+const CANCEL_NOTE_MS = 60 * 60 * 1000;
+function cancelledFor(name) {
+  const now = Date.now();
+  for (const [id, c] of cancelledRooms) if (now - c.at > CANCEL_NOTE_MS || !c.recipients.size) cancelledRooms.delete(id);
+  return [...cancelledRooms.values()]
+    .filter((c) => c.recipients.has(name))
+    .map((c) => ({ id: c.id, mode: c.mode, ffa: !!c.ffa, host: c.host, guest: null, invited: null, style: c.style, styles: {}, names: [], invites: [], consent: [], humans: 0, started: false, battle: null, cancelled: true, cancelledBy: c.host, cancelledMidBattle: c.started }));
+}
+// The trainer who started a battle cancels it for everyone, before a winner is decided. Guests can only leave.
+function cancelRoom(r, name) {
+  const recipients = new Set([...r.names, ...(r.invites || []), ...(r.invited ? [r.invited] : [])].filter((n) => n !== name && !r.aiNames?.includes(n)));
+  cancelledRooms.set(r.id, { id: r.id, host: name, mode: r.mode, ffa: r.ffa, style: r.ffa ? (r.quads ? "quads" : "ffa") : r.styles?.[name] ?? "singles", started: !!r.battle, recipients, at: Date.now() });
+  rooms.delete(r.id);
+  for (const other of recipients)
+    push.notify(other, { title: "Battle cancelled", body: `${name} cancelled the battle.`, screen: "friends" });
+}
+app.post("/api/rooms/:id/cancel", (req, res) => {
+  const r = rooms.get(req.params.id), name = req.p.name;
+  if (!r || !r.names.includes(name)) return fail(res, 404, "Battle not found.");
+  if (r.names[0] !== name) return fail(res, 403, "Only the trainer who started this battle can cancel it. You can leave instead.");
+  if (r.battle?.ended) return fail(res, 409, "That battle is already over.");
+  cancelRoom(r, name);
+  res.json({ ok: true });
+});
 app.post("/api/rooms", (req, res) => {
   const p = req.p;
   if ((activeBattle(p.name) && !activeBattle(p.name).ended) || p.encounter)
@@ -2436,20 +2465,30 @@ app.post("/api/rooms/:id/move", (req, res) => {
   commitRoomChoices(r);
   res.json(roomData(r, name));
 });
+const ackCancelled = (id, name) => !!cancelledRooms.get(id)?.recipients.delete(name);
 app.post("/api/rooms/:id/leave", (req, res) => {
+  if (ackCancelled(req.params.id, req.p.name)) return res.json({ ok: true });
   const r = rooms.get(req.params.id),
     name = req.p.name;
   if (!r || !r.names.includes(name))
     return fail(res, 404, "Battle not found.");
-  if (r.ffa) {
+  if (!r.battle && r.names[0] !== name) {
+    // A guest leaving a battle that has not started just steps out: the host's battle stays open for someone else.
+    r.names = r.names.filter((n) => n !== name);
+    r.consents = r.consents.filter((n) => n !== name);
+    delete r.picks?.[name];
+    delete r.builds?.[name];
+    if (r.ffa && !r.invites?.includes(name)) (r.invites ??= []).push(name);
+  } else if (!r.battle) {
+    // The host closing a battle that has not started cancels it for everyone who was invited.
+    cancelRoom(r, name);
+  } else if (r.ffa) {
     leaveFfa(r, name);
-  } else if (r.battle && !r.battle.ended) {
+  } else if (!r.battle.ended) {
     r.pendingItems = {};
     r.forfeited = name;
     r.battle.win(r.names[0] === name ? "p2" : "p1");
     settle(r);
-  } else if (!r.battle) {
-    rooms.delete(r.id);
   }
   res.json({ ok: true });
 });
