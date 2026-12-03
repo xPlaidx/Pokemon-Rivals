@@ -1,3 +1,15 @@
+## Version 2.0.15 (337) · Beta and Main · December 3, 2026
+
+Compared with 2.0.14 on Beta and 2.0.13 on Main, BP shop confirmations, TM names, landscape shortcut pills, the Shiny glyph in HP boxes and landscape safe-area on every screen.
+
+- BP shop: tapping a price now opens a confirmation popup showing the item, its BP cost, your BP and your BP after. Cancel or a tap outside buys nothing, and Confirm is disabled if you are short.
+- The Gen 1 and Gen 2 TMs in the Poké Mart are now named for their move (Body Slam, Fire Punch) instead of TM08 Body Slam (Gen 1). The game and TM number stay in the description. HMs no longer show in the Poké Mart and stay in the Bag.
+- Landscape battles: the top row of ball and item shortcuts, Hunt and sound is now sprite-only pill buttons without counts, sized to the controls column so it sits right above the controls and no longer reaches over the battle screen.
+- Battle HP boxes draw the app's Shiny glyph (three gold sparkles) instead of a pixel star, in Emerald and Sinnoh styles, solo and friend battles.
+- Landscape on a Dynamic Island iPhone: every screen (Home, Pokémon, Expeditions, Battles, Research and their popups and sheets) now insets only the notch side, so content uses the full width on the free side.
+- Also new on Main since 2.0.13, from Beta 2.0.14: glyph Rarity and Sort buttons for Eggs waiting, 47 Gen 1 and Gen 2 TMs in the Poké Mart, friend Doubles, Quads and Triples battle animations with trainer figures and shiny stars, and a larger landscape battle screen.
+- Accounts need the matching server update for the Gen 1 and Gen 2 TMs.
+
 ## Version 2.0.14 (336) · Beta · December 3, 2026
 
 Compared with 2.0.13, eggs waiting glyph filters, Gen 1 and Gen 2 TMs, friend battle animations and trainer figures, and a larger landscape battle screen.
