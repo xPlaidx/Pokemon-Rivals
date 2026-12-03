@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, u
 import font from "./emerald-battle-font.json";
 import platinumFont from "./platinum-battle-font.json";
 import { clearStatusPadding } from "./status-art.js";
+import { SPARKLE, SHINY_COLOR, SHINY_SPARKLES } from "./shiny-glyph";
 
 const art = import.meta.env.BASE_URL + "emerald/battle/hud/";
 // Battles in Johto places use Heart & Soul's Gen IV-style interface (hud/johto/); friend battles and Kanto use Emerald's.
@@ -84,28 +85,25 @@ const glyphFor = (char, face) => fontOf(face).charmap[char] ?? fontOf(face).char
 const advance = (char, face) => fontOf(face).widths[face === "platinum" ? "normal" : face][glyphFor(char, face)];
 const measure = (text, face) =>
   [...text].reduce((width, char) => width + advance(char, face), 0);
-// A small gold star after the name of a shiny Pokémon (drawn in the box's own pixels), so a shiny is marked for the whole battle and
-// not only while its entrance sparkles. Left off when the name leaves no room before the level.
-const STAR = [
-  "...k...",
-  "..kyk..",
-  "kkkyykk",
-  "kyyyyyk",
-  ".kyyyk.",
-  ".kykyk.",
-  "..k.k..",
-];
+// The app's Shiny glyph (three sparkles, see shiny-glyph.js) after the name of a shiny Pokémon, so a shiny is marked for the whole
+// battle and not only while its entrance sparkles. Left off when the name leaves no room before the level.
+const GLYPH = 10;
+const sparkle = typeof Path2D === "function" ? new Path2D(SPARKLE) : null;
 function shinyStar(ctx, name, x, y, limit) {
   const at = x + measure(name, "small") + 2;
-  if (at + 7 > limit) return;
-  const colors = { k: "#a86800", y: "#f8d838" };
-  STAR.forEach((row, dy) =>
-    [...row].forEach((c, dx) => {
-      if (c === ".") return;
-      ctx.fillStyle = colors[c];
-      ctx.fillRect(at + dx, y + dy, 1, 1);
-    }),
-  );
+  if (!sparkle || at + GLYPH > limit) return;
+  ctx.save();
+  ctx.translate(at, y);
+  ctx.scale(GLYPH / 24, GLYPH / 24);
+  ctx.fillStyle = SHINY_COLOR;
+  for (const [dx, dy, k] of SHINY_SPARKLES) {
+    ctx.save();
+    ctx.translate(dx, dy);
+    ctx.scale(k, k);
+    ctx.fill(sparkle);
+    ctx.restore();
+  }
+  ctx.restore();
 }
 function print(ctx, assets, text, x, y, face, limit = Infinity) {
   for (const char of text) {
@@ -178,7 +176,7 @@ function drawSinnohHealth(ctx, assets, { mon, opponent, hp, level, progress, own
   const name = (mon.name || mon.species).toUpperCase();
   const gender = /[♀♂]$/.test(name) ? "" : { M: "♂", F: "♀" }[mon.gender] || "";
   print(ctx, assets, name + gender, at.name[0], nameY, "small", levelX);
-  if (mon.shiny) shinyStar(ctx, name + gender, at.name[0], nameY + 2, levelX);
+  if (mon.shiny) shinyStar(ctx, name + gender, at.name[0], nameY + 1, levelX);
   print(ctx, assets, levelText, levelX, nameY, "small");
   const filled = hp > 0 ? Math.max(1, Math.floor((48 * hp) / mon.maxhp)) : 0;
   for (let i = 0; i < 6; i++) {
@@ -269,7 +267,7 @@ function drawHealthBox(
   const name = (mon.name || mon.species).toUpperCase();
   const gender = /[♀♂]$/.test(name) ? "" : { M: "♂", F: "♀" }[mon.gender] || "";
   print(ctx, assets, name + gender, opponent ? 8 : 16, 3, "small", levelX);
-  if (mon.shiny) shinyStar(ctx, name + gender, opponent ? 8 : 16, 5, levelX);
+  if (mon.shiny) shinyStar(ctx, name + gender, opponent ? 8 : 16, 4, levelX);
   print(ctx, assets, levelText, levelX, 3, "small");
   const status = ["psn", "par", "slp", "frz", "brn"].indexOf(
     mon.status === "tox" ? "psn" : mon.status,
