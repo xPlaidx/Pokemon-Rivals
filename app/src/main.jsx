@@ -565,6 +565,7 @@ function App() {
     [huntSummary, setHuntSummary] = useState(null),
     [huntRetry, setHuntRetry] = useState(null),
     huntNextPending = useRef(false),
+    huntNextPendingAt = useRef(0),
     lastExplore = useRef(null),
     huntStarted = useRef(false),
     huntAfterCatch = useRef(false),
@@ -628,6 +629,21 @@ function App() {
     }
     setHuntSummary(huntSession.current?.finished ? huntSession.current : null);
   }, [huntStorageKey]);
+  // Safety net: controls hidden for a Hunt swap always come back, even if a path above missed clearing them.
+  useEffect(() => {
+    const t = setInterval(() => {
+      const el = document.documentElement;
+      if (el.dataset.huntSwitch && !huntNextPending.current) {
+        if (!el.dataset.huntSwitchSince) el.dataset.huntSwitchSince = String(Date.now());
+        else if (Date.now() - Number(el.dataset.huntSwitchSince) > 4000) { delete el.dataset.huntSwitch; delete el.dataset.huntSwitchSince; }
+      } else delete el.dataset.huntSwitchSince;
+      if (el.dataset.huntSwitch && huntNextPending.current && Date.now() - huntNextPendingAt.current > 30000) {
+        delete el.dataset.huntSwitch;
+        huntNextPending.current = false;
+      }
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
   function beginHuntBattle(areaId, before) {
     let session = huntSession.current;
     if (!session || session.finished || session.owner !== p.trainerId)
@@ -2072,18 +2088,23 @@ function App() {
       setHuntMode(!!species);
     });
   }
+  // The battle controls are hidden (data-hunt-switch) while Hunt mode swaps battles. Every exit from that swap
+  // has to bring them back, or the player is left on a frozen battle with no controls.
+  const clearHuntSwitch = () => { delete document.documentElement.dataset.huntSwitch; };
   async function huntNext() {
-    // Multiple presentation/receipt updates must never start overlapping encounters.
-    if (huntNextPending.current) return;
+    // Multiple presentation/receipt updates must never start overlapping encounters. A start that has hung for
+    // 30 seconds (lost connection) no longer blocks a new one.
+    if (huntNextPending.current && Date.now() - huntNextPendingAt.current < 30000) return;
     if (eggHatchingRef.current && huntMode && !huntSession.current?.stopping && !huntSession.current?.finished) {
       huntHatchHold.current = true;
-      delete document.documentElement.dataset.huntSwitch;
+      clearHuntSwitch();
       return;
     }
-    if (huntSession.current?.stopping || huntSession.current?.finished) { endHuntSession(); return; }
+    if (huntSession.current?.stopping || huntSession.current?.finished) { clearHuntSwitch(); endHuntSession(); return; }
     const l = lastExplore.current;
-    if (!l) { setHuntRetry("Choose a location before continuing your Hunt."); return; }
+    if (!l) { clearHuntSwitch(); setHuntRetry("Choose a location before continuing your Hunt."); return; }
     huntNextPending.current = true;
+    huntNextPendingAt.current = Date.now();
     setHuntRetry(null);
     setBattleResult(null);
     setGrowth(null);
@@ -2093,9 +2114,11 @@ function App() {
       const result = await explore(l.areaId, l.method, { confirmed: true, hunt: true });
       if (!huntStarted.current && !huntSession.current?.stopping && !huntSession.current?.finished)
         setHuntRetry(result?.error || "The next encounter could not start. Your Hunt is still saved.");
+    } catch (e) {
+      setHuntRetry(e?.message || "The next encounter could not start. Your Hunt is still saved.");
     } finally {
       huntNextPending.current = false;
-      delete document.documentElement.dataset.huntSwitch;
+      clearHuntSwitch();
     }
   }
   // Hunt mode after a won wild battle: no result card, straight into the next battle.
