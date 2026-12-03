@@ -14813,3 +14813,56 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
    --sai-l / --sai-r (used by every screen) keep the inset on that side only; the far side is free for content. */
 html[data-notch="left"] { --sai-r: 0px; }
 html[data-notch="right"] { --sai-l: 0px; }
+
+/* Portrait battles: the page never scrolls. The battle screen runs edge to edge
+   (inside the notch/side safe areas) and only the control box scrolls. */
+@media (orientation: portrait) and (max-width: 700px) {
+  body:has(.page-battle.has-battle) { overflow: hidden; }
+  html body .app.page-battle.has-battle,
+  html body .app.page-battle.has-battle .main-shell {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  html body .app.page-battle.has-battle main {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    padding: max(6px, var(--safe-top)) 0 0;
+  }
+  html body .app.page-battle.has-battle main > .section-heading {
+    flex: none;
+    margin: 0 0 12px;
+    padding-inline: max(16px, var(--sai-l)) max(16px, var(--sai-r));
+  }
+  html body .app.page-battle.has-battle .battle-layout {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 10px;
+  }
+  html body .app.page-battle.has-battle .battle-stage {
+    flex: none;
+    position: static;
+    width: 100%;
+    margin: 0;
+    padding-inline: var(--sai-l) var(--sai-r);
+  }
+  html body .app.page-battle.has-battle .cartridge-viewport {
+    width: 100%;
+    border-width: 3px;
+    border-radius: 0;
+    outline: 0;
+  }
+  html body .app.page-battle.has-battle .battle-controls.panel {
+    flex: 1;
+    min-height: 0;
+    margin: 0 max(12px, var(--sai-r)) calc(88px + var(--safe-bottom)) max(12px, var(--sai-l));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
