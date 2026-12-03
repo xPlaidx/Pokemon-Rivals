@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import entryFrames from "./emerald-entry-frames.json";
 import { spriteId, spriteKey, spriteName, preferredSpriteStyle } from "./sprites";
 import { visualItemUrl } from "./visual-assets";
+import { ballArt, ballTextureKey } from "../shared/ball-art.js";
 import { avatarSendout, avatarPortrait, ALL_AVATARS, DEFAULT_AVATAR } from "./avatar";
 import { battleWon } from "../shared/battle-won.js";
 import { setBattleMusic, stopBattleAudio, playBattleEffect } from "./battle-audio";
@@ -17,6 +18,25 @@ const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-r
 // ---- the thrown ball -----------------------------------------------------------------------------------------------
 export function loadBallArt(scene) {
   scene.load.image("poke-ball", visualItemUrl("poke_ball", "items", preferredSpriteStyle()));
+}
+// Loads the picture of the ball being thrown (once) and resolves with its texture key: each ball is drawn as itself (Timer, Heavy,
+// Safari...), and only a picture that fails to load falls back to the Poké Ball.
+export function loadThrownBall(scene, id) {
+  const key = ballTextureKey(id),
+    art = ballArt(id);
+  if (scene.textures.exists(key)) return Promise.resolve(key);
+  scene.loading = (scene.loading || Promise.resolve()).then(
+    () =>
+      new Promise((resolve) => {
+        if (scene.textures.exists(key)) return resolve();
+        scene.load.once("complete", resolve);
+        scene.load.once("loaderror", resolve);
+        scene.load.image(key, visualItemUrl(art.file, art.dir, preferredSpriteStyle()));
+        scene.load.start();
+        setTimeout(resolve, 2000);
+      }),
+  );
+  return scene.loading.then(() => (scene.textures.exists(key) ? key : "poke-ball"));
 }
 // The ball leaves the hand off the screen's edge, rises a little, then drops like a dropped ball on the spot where the Pokémon will
 // stand (the cartridge's path: Arena.jsx). `ratio` is the Pokémon's drawn size over a single battle's 192, so a smaller Pokémon gets
