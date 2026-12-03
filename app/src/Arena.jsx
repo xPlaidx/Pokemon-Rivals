@@ -1234,6 +1234,7 @@ export default function Arena({
     observer?.observe(ref.current);
     const timers = [60, 250, 800, 2000].map((ms) => setTimeout(refit, ms));
     window.addEventListener("orientationchange", refit);
+    window.addEventListener("resize", refit);
     window.visualViewport?.addEventListener("resize", refit);
     return () => {
       // Game destruction completes on a later frame. Detach global capture listeners now,
@@ -1244,6 +1245,7 @@ export default function Arena({
       observer?.disconnect();
       timers.forEach(clearTimeout);
       window.removeEventListener("orientationchange", refit);
+      window.removeEventListener("resize", refit);
       window.visualViewport?.removeEventListener("resize", refit);
       stopBattleAudio();
       game.destroy(true);
