@@ -14720,12 +14720,17 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
 .ct-card-head { flex-wrap: wrap; }
 @media (max-width: 360px) { .ct-build-copy { flex: 1 1 0; min-width: 84px; } }
 
-.egg-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
-.egg-filters .app-select-field:nth-of-type(3) { grid-column: 1 / -1; }
-.egg-filters .app-select-field { min-width: 0; }
-.egg-filters[data-active="true"] { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
-.egg-filter-status { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.egg-waiting-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.egg-waiting-head h2 { margin: 0; min-width: 0; }
+.egg-filter-glyphs { display: flex; gap: 6px; margin-left: auto; }
+.egg-filter-glyph { width: 44px; height: 44px; min-width: 44px; display: inline-grid; place-items: center; }
+.egg-filter-glyph[data-active="true"] { outline: 2px solid var(--accent); outline-offset: 1px; color: var(--accent); }
+.egg-filter-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; }
 .egg-filter-status .btn { min-height: 44px; }
+.egg-filter-sheet h3 { margin: 0 44px 12px 0; }
+.egg-filter-options { display: grid; gap: 8px; }
+.egg-filter-options .btn { min-height: 44px; justify-content: flex-start; text-align: left; }
+.egg-filter-options [aria-checked="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* Triples and Quads: who has chosen, and last turn's recap. */
 .ffa-ready { display: grid; gap: 6px; margin-bottom: 8px; }

@@ -18,7 +18,7 @@ import { badgeCount, badgeCountIn, BADGES } from "./trainer-progress.js";
 import { milestoneReached, MILESTONES } from "./milestones.js";
 import { grantRewards, creditOverflow } from "./rewards.js";
 import { catalog, speciesData } from "./game-data.js";
-import { TMS, tmId, HMS, hmId, VITAMINS } from "./mart-data.js";
+import { TMS, tmId, HMS, hmId, VITAMINS, GEN12_TMS } from "./mart-data.js";
 import { WHIRLPOOL_ID, WHIRLPOOL_BADGE } from "./johto-hms.js";
 import { HOENN_PROJECTS, HOENN_PROJECT_BONUS } from "./hoenn-research.js";
 import { HOENN_HMS } from "./hoenn-hms.js";
@@ -770,6 +770,23 @@ export const ITEMS = {
       ];
     }),
   ),
+  // Red/Blue/Yellow's and Gold/Silver/Crystal's machines for moves nothing else here teaches (see mart-data.js).
+  ...Object.fromEntries(
+    GEN12_TMS.map(({ id, game, n, move }) => {
+      const m = catalog.moves[move];
+      return [
+        id,
+        {
+          name: `TM${String(n).padStart(2, "0")} ${m.name} (Gen ${game})`,
+          kind: "tm",
+          move,
+          moveType: m.type,
+          weight: 0,
+          text: `${game === 1 ? "Red, Blue and Yellow's" : "Gold, Silver and Crystal's"} TM${String(n).padStart(2, "0")}. Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Used up when taught.`,
+        },
+      ];
+    }),
+  ),
   // TMs 01-50 (Gen 3, as in FireRed) and Platinum's 51-92. Each teaches its move once and is used up.
   ...Object.fromEntries(
     TMS.map(([n, move]) => {
@@ -1028,7 +1045,7 @@ export const PROJECTS = [
     badges: 1,
     requires: "supplies",
     icon: "tm06",
-    text: "20 TMs in the Poké Mart: Toxic, Protect, Dig, Aerial Ace, Rest, Return and more.",
+    text: "TMs in the Poké Mart: Toxic, Protect, Dig, Aerial Ace, Rest, Return and more, plus the early Red, Blue, Yellow and Gold, Silver, Crystal machines like Water Gun, Mimic, Swift and Curse.",
   },
   {
     id: "tm2",
@@ -1039,7 +1056,7 @@ export const PROJECTS = [
     badges: 3,
     requires: "tm1",
     icon: "tm29",
-    text: "20 more TMs: Psychic, Shadow Ball, Brick Break, Calm Mind, Bulk Up, Reflect and more.",
+    text: "More TMs: Psychic, Shadow Ball, Brick Break, Calm Mind, Bulk Up, Reflect and more, plus Body Slam, Headbutt, Ice Punch, Fire Punch and the other mid-game classics from Kanto and Johto.",
   },
   {
     id: "tm3",
@@ -1050,7 +1067,7 @@ export const PROJECTS = [
     badges: 5,
     requires: "tm2",
     icon: "tm24",
-    text: "Stocks 10 powerful TMs as your Trainer level rises from Lv. 30–39. Flamethrower (TM35) opens at Lv. 34.",
+    text: "Stocks the powerful TMs as your Trainer level rises from Lv. 30–39. Flamethrower (TM35) opens at Lv. 34. Also Double-Edge, Mega Kick, Fissure, Sky Attack, Zap Cannon and the other big Kanto and Johto machines.",
   },
   {
     id: "vitamins",

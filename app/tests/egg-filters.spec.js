@@ -26,26 +26,36 @@ for (const width of [320, 393, 430]) {
     await page.getByRole('button', { name: /^Eggs waiting:/ }).click();
     const cards = page.locator('.egg-square');
     await expect(cards).toHaveCount(4);
-    const rarity = page.getByLabel('Rarity', { exact: true }), mon = page.getByLabel('Pokémon', { exact: true }), sort = page.getByLabel('Sort', { exact: true });
+    const sortBtn = page.getByRole('button', { name: /^Sort:/ }), rarityBtn = page.getByRole('button', { name: /^Rarity:/ });
+    const pick = async (btn, name) => { await btn.click(); await page.getByRole('radio', { name }).click(); };
+    await expect(page.getByLabel('Pokémon', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Clear' })).toHaveCount(0);
-    await rarity.selectOption('rare');
+    // the glyphs sit on the heading row, to the right of the heading
+    const head = await page.getByRole('heading', { name: /^Eggs waiting/ }).boundingBox(), glyph = await sortBtn.boundingBox(), r = await rarityBtn.boundingBox();
+    expect(Math.abs((glyph.y + glyph.height / 2) - (head.y + head.height / 2))).toBeLessThan(24);
+    expect(glyph.x).toBeGreaterThan(head.x + 20);
+    expect(r.x + r.width).toBeLessThanOrEqual(width);
+    expect(r.x + r.width).toBeGreaterThan(width - 40);
+    await pick(rarityBtn, 'Rare');
     await expect(cards).toHaveCount(2);
     await expect(page.getByRole('status').filter({ hasText: 'Showing 2 of 4' })).toBeVisible();
-    await mon.selectOption('Rattata');
-    await expect(cards).toHaveCount(1);
-    await mon.selectOption('__surprise');
-    await expect(cards).toHaveCount(0);
-    await expect(page.getByText('No waiting eggs match these filters.')).toBeVisible();
     await page.getByRole('button', { name: 'Clear' }).click();
     await expect(cards).toHaveCount(4);
-    await sort.selectOption('rarest');
+    // popup standard: X closes, tapping outside closes
+    await sortBtn.click();
+    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await rarityBtn.click();
+    await page.locator('.modal-backdrop').click({ position: { x: 2, y: 2 } });
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await pick(sortBtn, 'Rarest first');
     await expect(cards.first()).toHaveAttribute('data-tier', 'legendary');
-    await sort.selectOption('common');
+    await pick(sortBtn, 'Most common first');
     await expect(cards.first()).toHaveAttribute('data-tier', 'common');
+    await pick(sortBtn, 'Pokémon A to Z');
+    await expect(cards.last()).toHaveAttribute('data-tier', 'legendary'); // surprise eggs go last
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
-    const box = await page.locator('.egg-filters').boundingBox();
-    expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width);
     await page.screenshot({ path: `/tmp/egg-filters-${width}.png` });
   });
 }

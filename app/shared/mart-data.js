@@ -1,5 +1,6 @@
 import gen4Items from "./data/gen4-items.json" with { type: "json" };
 import { EV_BERRIES } from "./ev-berries.js";
+import gen12 from "./data/gen12-machines.json" with { type: "json" };
 // What the Poké Mart sells, at what price, and what opens each item. Plain data with no imports, so the
 // reward code can read prices without a circular import. The rules live in mart.js.
 //
@@ -129,6 +130,7 @@ export const TM_LEVELS = Object.fromEntries(
       .map((t, i) => [tmId(t[0]), base + Math.floor(i / perLevel)]),
   ),
 );
+
 // FireRed's HMs and the badge that grants each (party_menu.c: field move n needs badge n + 1). HMs are never
 // used up and never sold. HM08 Dive is Hoenn-only.
 export const HMS = [
@@ -141,6 +143,45 @@ export const HMS = [
   [7, "waterfall", 7],
 ];
 export const hmId = (n) => `hm${String(n).padStart(2, "0")}`;
+
+// Red/Blue/Yellow's and Gold/Silver/Crystal's machines for moves no other TM here teaches (Mega Punch, Headbutt, ...),
+// from pret/pokered and pret/pokecrystal (shared/data/gen12-machines.json, scripts/import-gen12-machines.mjs). Each keeps
+// its own game's number, real price and real species compatibility. Their numbers repeat the Gen 3 ones, so ids and
+// names carry the game: `tmk` + the Gen 1 number (Kanto, open to everyone), `tmj` + the Gen 2 number (Johto). Swift is
+// a TM in both games: one Kanto item, open to every species either game's TM39 taught. Moves that already have a TM,
+// HM or tutor here (Swords Dance, Rock Slide, Substitute, ...) keep it, so nothing is sold twice.
+const OWNED_MOVES = new Set([...TMS.map((t) => t[1]), ...HMS.map((h) => h[1]), "whirlpool", "dive", "defog", "rockclimb"]);
+// Which Oak TM research stocks each: I the weak and utility moves, II the mid attacks, III the strongest.
+const GEN12_TIER = {
+  1: "whirlwind watergun payday rage megadrain dragonrage teleport mimic bide metronome swift softboiled psywave curse rollout sweetscent snore mudslap defensecurl detect furycutter nightmare",
+  2: "megapunch razorwind bodyslam takedown bubblebeam submission counter seismictoss triattack headbutt icywind dragonbreath icepunch thunderpunch firepunch",
+  3: "megakick horndrill doubleedge fissure selfdestruct eggbomb skullbash skyattack dynamicpunch zapcannon",
+};
+const GEN12_PROJECT = Object.fromEntries(
+  Object.entries(GEN12_TIER).flatMap(([tier, moves]) => moves.split(" ").map((m) => [m, `tm${tier}`])),
+);
+export const GEN12_TMS = [];
+// Species that can learn each Gen 1/2 machine item.
+export const GEN12_SPECIES = {};
+for (const [game, prefix, region] of [["gen1", "tmk", null], ["gen2", "tmj", "johto"]])
+  for (const t of gen12[game]) {
+    if (OWNED_MOVES.has(t.move)) continue;
+    const have = GEN12_TMS.find((x) => x.move === t.move);
+    if (have) {
+      GEN12_SPECIES[have.id] = new Set([...GEN12_SPECIES[have.id], ...t.species]);
+      continue;
+    }
+    if (!GEN12_PROJECT[t.move]) throw Error(`No TM research for ${t.move}`);
+    const id = `${prefix}${String(t.n).padStart(2, "0")}`;
+    GEN12_TMS.push({ id, game: game === "gen1" ? 1 : 2, n: t.n, move: t.move, price: t.price, project: GEN12_PROJECT[t.move], region });
+    GEN12_SPECIES[id] = new Set(t.species);
+  }
+// They open with Trainer level inside the same spans as the first fifty (I from Lv. 12, II from 20, III from 30, ten
+// levels each), cheapest first.
+for (const [project, [base]] of Object.entries({ tm1: BATCH.tm1, tm2: BATCH.tm2, tm3: BATCH.tm3 })) {
+  const list = GEN12_TMS.filter((t) => t.project === project).sort((a, b) => a.price - b.price || a.game - b.game || a.n - b.n);
+  list.forEach((t, i) => (TM_LEVELS[t.id] = base + Math.floor((i * 10) / list.length)));
+}
 
 // Vitamins: +10 EVs in one stat, only while that stat has fewer than 100 EVs (Emerald's EV_ITEM_RAISE_LIMIT),
 // and never past 510 in total.
@@ -324,6 +365,9 @@ export const MART = {
       tmId(n),
       { section: "tms", price, project, level: TM_LEVELS[tmId(n)] },
     ]),
+  ),
+  ...Object.fromEntries(
+    GEN12_TMS.map(({ id, price, project }) => [id, { section: "tms", price, project, level: TM_LEVELS[id] }]),
   ),
   // Held items (our prices).
   ...Object.fromEntries(
