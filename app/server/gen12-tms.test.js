@@ -36,7 +36,8 @@ test("the new TMs are exactly the Gen 1 and Gen 2 machine moves nothing else her
   for (const t of GEN12_TMS) {
     assert.ok(ITEMS[t.id] && ITEMS[t.id].kind === "tm" && catalog.moves[t.move], t.id);
     assert.equal(TM_MOVES[t.id], t.move);
-    assert.match(ITEMS[t.id].name, /^TM\d\d .+ \(Gen [12]\)$/);
+    assert.equal(ITEMS[t.id].name, t.move === "metronome" ? "Metronome (TM)" : catalog.moves[t.move].name, "named for the move, with no TM number");
+    assert.match(ITEMS[t.id].text, /TM\d\d/);
   }
 });
 

@@ -777,7 +777,7 @@ export const ITEMS = {
       return [
         id,
         {
-          name: `TM${String(n).padStart(2, "0")} ${m.name} (Gen ${game})`,
+          name: move === "metronome" ? "Metronome (TM)" : m.name, // the Metronome held item has the plain name
           kind: "tm",
           move,
           moveType: m.type,
