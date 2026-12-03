@@ -1,3 +1,15 @@
+## Version 2.0.16 (338) · Beta and Main · December 3, 2026
+
+Compared with 2.0.15, Bottle Caps without a level requirement, Eggs, Collection and quests during battles, every ball thrown as itself, full-width portrait battles, a flat Liquid Glass off look, a Hunt freeze fix and steadier landscape.
+
+- Bottle Caps: Silver and Gold Bottle Caps no longer need a Pokémon of Lv. 50 or higher. Any Pokémon with an IV below 31 can be hyper trained.
+- During a battle or wild encounter you can now use Eggs and Day Care, rearrange or release stored Pokémon in the Collection, and claim quests. Party changes, shopping, equipping and anything that adds or removes Bag items stay locked. Eggs that hatch mid-battle go to the Collection. Needs the matching server update.
+- Catching: every ball is now thrown as itself, with its own sprite and name (Net, Dive, Nest, Repeat, Timer, Luxury, Premier and the rest, no longer a Poké Ball), Ultra Ball no longer reads "a Ultra Ball", and the Safari Zone logs "You threw a Safari Ball!".
+- Portrait battles: the page no longer scrolls. The battle screen runs edge to edge and the Bag, Pokémon and move lists scroll inside the control box above the bottom bar.
+- Liquid Glass off now gives a flat, solid-colour look with no outlines or drop shadows, keeping selected states, animations and Increased Contrast outlines.
+- Hunt mode: fixed a freeze that left the battle controls hidden after Stop, a dropped connection or a missing saved location.
+- Landscape: Hunt and sound now use the same pill corners as the ball and item shortcuts, and the notch side stays steady while you turn the phone, for less jitter.
+
 ## Version 2.0.15 (337) · Beta and Main · December 3, 2026
 
 Compared with 2.0.14 on Beta and 2.0.13 on Main, BP shop confirmations, TM names, landscape shortcut pills, the Shiny glyph in HP boxes and landscape safe-area on every screen.
