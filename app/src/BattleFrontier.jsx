@@ -230,6 +230,7 @@ const readCollapsedGroups = () => { try { const v = JSON.parse(localStorage.getI
 
 function TowerShop({ player: p, busy, onClose, onBuy }) {
   const [expanded, setExpanded] = useState(null);
+  const [pending, setPending] = useState(null);
   const [collapsed, setCollapsed] = useState(readCollapsedGroups);
   const toggleGroup = (group) => setCollapsed((now) => {
     const next = now.includes(group) ? now.filter((g) => g !== group) : [...now, group];
@@ -239,6 +240,7 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
   const t = towerOf({ ...p, tower: p.tower });
   const left = bpLeftToday(p);
   return createPortal(
+    <>
     <div className="catch-summary-backdrop" onClick={onClose}>
       <div className="panel catch-summary battle-setup frontier-shop" role="dialog" aria-modal="true" aria-label="Battle Points shop" onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
@@ -270,7 +272,7 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
                     </span>
                     </button>
                     <span className="frontier-buy">
-                      <button type="button" className="btn secondary" disabled={busy || !afford(1)} onClick={() => onBuy(id, 1)}>{e.bp} BP</button>
+                      <button type="button" className="btn secondary" disabled={busy || !afford(1)} onClick={() => setPending({ id, quantity: 1, cost: e.bp })}>{e.bp} BP</button>
                     </span>
                     {expanded === id && <p className="frontier-shop-description">{ITEMS[id]?.text || "No description available."}</p>}
                   </li>
@@ -281,7 +283,30 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
           );
         })}
       </div>
-    </div>,
+    </div>
+      {pending && (
+        <div className="modal-backdrop bp-confirm-backdrop" onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) setPending(null); }}>
+          <div className="panel modal buy-confirm bp-confirm" role="dialog" aria-modal="true" aria-labelledby="bp-confirm-title" onClick={(e) => e.stopPropagation()}>
+            <div className="buy-confirm-item">
+              <ItemIcon id={pending.id} size={48} />
+              <div>
+                <h2 id="bp-confirm-title">Buy {ITEMS[pending.id]?.name || pending.id}?</h2>
+                <p className="muted">{ITEMS[pending.id]?.text || ""}</p>
+              </div>
+            </div>
+            <dl className="buy-confirm-balance">
+              <div><dt>Cost</dt><dd>{(pending.cost * pending.quantity).toLocaleString()} BP</dd></div>
+              <div><dt>Your Battle Points</dt><dd>{(t.bp || 0).toLocaleString()} BP</dd></div>
+              <div><dt>After this</dt><dd>{((t.bp || 0) - pending.cost * pending.quantity).toLocaleString()} BP</dd></div>
+            </dl>
+            <div className="button-row">
+              <button type="button" className="btn secondary" onClick={() => setPending(null)}>Cancel</button>
+              <button type="button" className="btn primary" autoFocus disabled={busy || (t.bp || 0) < pending.cost * pending.quantity} onClick={() => { const b = pending; setPending(null); onBuy(b.id, b.quantity); }}>Confirm</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>,
     document.body,
   );
 }
