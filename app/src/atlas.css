@@ -14731,3 +14731,62 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
 .egg-filter-options { display: grid; gap: 8px; }
 .egg-filter-options .btn { min-height: 44px; justify-content: flex-start; text-align: left; }
 .egg-filter-options [aria-checked="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Triples and Quads: who has chosen, and last turn's recap. */
+.ffa-ready { display: grid; gap: 6px; margin-bottom: 8px; }
+.ffa-ready-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+.ffa-ready-bubble { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 4px 8px 4px 4px; border-radius: 999px; border: 1px solid var(--line, rgba(128, 128, 128, .35)); background: var(--well, rgba(128, 128, 128, .12)); min-height: 36px; }
+.ffa-ready-text { display: grid; line-height: 1.1; min-width: 0; }
+.ffa-ready-text b { font-size: .8rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ffa-ready-text small { font-size: .68rem; opacity: .75; }
+.ffa-ready-bubble.ready { border-color: var(--green, #35c46a); }
+.ffa-ready-bubble.ready small { color: var(--green, #35c46a); opacity: 1; font-weight: 700; }
+.ffa-ready-bubble.waiting small { animation: ffa-ready-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes ffa-ready-pulse { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ffa-ready-bubble.waiting small { animation: none; } }
+.ffa-ready-timer { margin: 0; }
+.ffa-waiting-line { margin: 0; display: flex; align-items: center; gap: 6px; }
+.ffa-controls.waiting-state { display: grid; gap: 8px; border: 0; background: none; padding-left: 0; padding-right: 0; justify-items: stretch; text-align: left; }
+.ffa-controls.waiting-state .battle-messages-slot { margin-top: 0; }
+.ffa-recap { margin-top: 8px; font-size: .85rem; }
+.ffa-recap summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.ffa-recap ol { margin: 0; padding-left: 20px; display: grid; gap: 2px; max-height: 40vh; overflow: auto; }
+
+/* Friend chat extras: tools row, quick replies, reactions, invite cards (44px touch targets). */
+.message-chat-tools,.message-quick-replies,.message-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.message-chat-tools .btn,.message-quick-replies .btn,.message-actions .btn { min-height:44px; padding:6px 12px; }
+.message-quick-replies { overflow-x:auto; flex-wrap:nowrap; }
+.message-quick-replies .btn { flex:0 0 auto; }
+.message-reactions { display:flex; flex-wrap:wrap; gap:4px; font-size:.95rem; }
+.message-reactions span { background:var(--well); border:1px solid var(--line); border-radius:999px; padding:2px 8px; }
+.friend-message.deleted p { opacity:.7; }
+.friend-message.invite .btn { min-height:44px; margin-top:6px; }
+.message-typing { min-height:1.2em; }
+
+/* ── Landscape battle: inset only on the notch / Dynamic Island side, compact controls, bigger battle screen ──
+   iOS reports the same safe-area inset on both sides in landscape. src/notch-side.js sets html[data-notch] to the
+   side the cut-out is really on, so the opposite edge only keeps a small margin and the battle screen grows into it. */
+:root { --sai-l: env(safe-area-inset-left, 0px); --sai-r: env(safe-area-inset-right, 0px); --sai-b: env(safe-area-inset-bottom, 0px); }
+@media (orientation: landscape) and (max-height: 600px) {
+  html[data-notch="left"] body .app.page-battle.has-battle { --battle-inset-left: max(8px, var(--sai-l)); --battle-inset-right: 8px; }
+  html[data-notch="right"] body .app.page-battle.has-battle { --battle-inset-left: 8px; --battle-inset-right: max(8px, var(--sai-r)); }
+  html body .app.page-battle.has-battle { --battle-controls-w: clamp(236px, 27vw, 300px); }
+  html body .app.page-battle.has-battle main > .section-heading + .battle-layout,
+  html body .app.page-battle.has-battle .battle-layout {
+    grid-template-columns: min(calc((100dvh - 12px - var(--sai-b)) * 1.5), calc(100% - var(--battle-controls-w) - 10px)) minmax(0, 1fr);
+    gap: 10px;
+  }
+  /* Command tabs a little shorter and padding tighter; the top buttons keep their 44px touch targets */
+  html body .app.page-battle.has-battle .battle-controls.panel { padding: 6px; gap: 6px; }
+  html body .app.page-battle.has-battle .battle-command-row { padding-bottom: 4px !important; }
+  html body .app.page-battle.has-battle .battle-command-row .battle-tabs button { min-height: 40px; }
+  html body .app.page-battle.has-battle .battle-controls .move-grid { gap: 5px; grid-auto-rows: minmax(40px, 1fr); }
+}
+/* Triples is taller than the 3:2 screens (field plus its text box), so it is sized by the available height. */
+@media (orientation: landscape) and (max-height: 600px) {
+  html body .app.page-battle.has-battle .cartridge-viewport:has(.ffa-field) { width: min(100%, calc(100dvh - 12px - var(--sai-b))); }
+  html body .app.page-battle.has-battle .battle-move-name strong { hyphens: manual; -webkit-hyphens: manual; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  html body .app.page-battle.has-battle .cartridge-viewport:has(.doubles-field) { width: min(100%, calc((100dvh - 16px - var(--sai-b)) * 1.45)); }
+}

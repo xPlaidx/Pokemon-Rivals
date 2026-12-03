@@ -1,3 +1,4 @@
+import "./notch-side.js";
 import { candyRewards } from "./candy-rewards.js";
 import { allSpeciesResearch, allAreaMastery } from "../shared/field-research.js";
 import { gameDay, nextReset } from "../shared/reset-clock.js";
