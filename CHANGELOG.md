@@ -1,3 +1,9 @@
+## Version 2.0.17 (339) · Beta and Main · December 3, 2026
+
+Compared with 2.0.16, a portrait battle heading fix.
+
+- In portrait battles the heading no longer covers the top of the battle screen.
+
 ## Version 2.0.16 (338) · Beta and Main · December 3, 2026
 
 Compared with 2.0.15, Bottle Caps without a level requirement, Eggs, Collection and quests during battles, every ball thrown as itself, full-width portrait battles, a flat Liquid Glass off look, a Hunt freeze fix and steadier landscape.
