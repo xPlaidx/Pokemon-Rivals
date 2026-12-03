@@ -21,14 +21,12 @@ test("a Bottle Cap sets one stat's IV to 31 and is used up", () => {
   assert.throws(() => useGrowthItem(p, "a", "bottlecap", 1, null), /Choose one stat/);
 });
 
-test("hyper training needs a Pokémon of Lv. 50 or higher, and the Gold Bottle Cap perfects every IV", () => {
-  const p = player({ items: { bottlecap: 1, goldbottlecap: 1 } });
+test("Bottle Caps work at any level, and the Gold Bottle Cap perfects every IV", () => {
+  const p = player({ items: { bottlecap: 2, goldbottlecap: 1 } });
   ensureItems(p);
-  p.party[0].level = 49;
-  assert.throws(() => useGrowthItem(p, "a", "bottlecap", 1, "def"), /Lv\. 50/);
-  p.party[0].level = 49;
-  assert.throws(() => useGrowthItem(p, "a", "goldbottlecap", 1), /Lv\. 50/);
-  p.party[0].level = 50;
+  p.party[0].level = 5;
+  useGrowthItem(p, "a", "bottlecap", 1, "def");
+  assert.equal(p.party[0].ivs.def, 31);
   useGrowthItem(p, "a", "goldbottlecap", 1);
   assert.deepEqual(Object.values(p.party[0].ivs), [31, 31, 31, 31, 31, 31]);
   assert.equal(p.items.goldbottlecap, 0);
