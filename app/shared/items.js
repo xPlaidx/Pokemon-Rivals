@@ -69,8 +69,8 @@ export const ITEMS = {
   ...Object.fromEntries(Object.entries(EV_BERRIES).map(([id, berry]) => [id, { name: berry.name, kind: "growth", weight: 0, text: `Reduces ${berry.label} by up to 10 EVs and raises friendship. Use several at once.` }])),
   evresetband: { name: "EV Reset Band", kind: "growth", weight: 0, text: "Resets one chosen stat’s EVs to zero. Other EVs, IVs, nature and level stay unchanged. Single use." },
   naturemint: { name: "Nature Mint", kind: "growth", weight: 0, text: "Changes a Pokémon’s Nature to the one you choose, which sets which stat grows faster and which slower. IVs, EVs and level stay unchanged. Single use." },
-  bottlecap: { name: "Silver Bottle Cap", kind: "growth", weight: 0, text: "Hyper trains one chosen stat: its IV becomes 31. Needs a Pokémon of Lv. 50 or higher. EVs, nature and level stay unchanged. Single use." },
-  goldbottlecap: { name: "Gold Bottle Cap", kind: "growth", weight: 0, text: "Hyper trains every stat: all six IVs become 31. Needs a Pokémon of Lv. 50 or higher. EVs, nature and level stay unchanged. Single use." },
+  bottlecap: { name: "Silver Bottle Cap", kind: "growth", weight: 0, text: "Hyper trains one chosen stat: its IV becomes 31. EVs, nature and level stay unchanged. Single use." },
+  goldbottlecap: { name: "Gold Bottle Cap", kind: "growth", weight: 0, text: "Hyper trains every stat: all six IVs become 31. EVs, nature and level stay unchanged. Single use." },
   abilitypill: {
     name: "Ability Pill", kind: "growth", weight: 0,
     text: "Switches between a Pokémon’s two normal abilities. No effect on species with only one normal ability. Does not grant hidden abilities.",
@@ -1486,7 +1486,6 @@ export function consumeHeld(p, b) {
     }
   }
 }
-export const HYPER_TRAIN_LEVEL = 50;
 export const hasEVs = (c) => STAT_KEYS.some((stat) => (c.evs?.[stat] || 0) > 0);
 export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = null) {
   ensureItems(p);
@@ -1530,7 +1529,6 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
   if (item === "bottlecap" || item === "goldbottlecap") {
     const gold = item === "goldbottlecap";
     if (quantity !== 1) throw Error("Use one Bottle Cap at a time.");
-    if (c.level < HYPER_TRAIN_LEVEL) throw Error(`Hyper training needs a Pokémon of Lv. ${HYPER_TRAIN_LEVEL} or higher.`);
     if (!gold && !STAT_KEYS.includes(stat)) throw Error("Choose one stat to hyper train.");
     const stats = gold ? STAT_KEYS : [stat];
     if (stats.every((k) => (c.ivs?.[k] ?? 31) >= 31)) throw Error(gold ? "Every IV is already 31." : "That stat’s IV is already 31.");

@@ -47,7 +47,6 @@ const FILTER_KIND = {
   Vitamins: "vitamin",
   TMs: "tm",
 };
-import { HYPER_TRAIN_LEVEL } from "../shared/items.js";
 import { NATURE_NAMES, natureEffect } from "../shared/natures.js";
 import { HoldButton, QuantityValue } from "./quantity";
 const STAT_NAMES = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Attack", spd: "Sp. Defense", spe: "Speed" };
@@ -176,7 +175,7 @@ export default function ItemsBag({
             : item === "naturemint"
             ? true
             : item === "bottlecap" || item === "goldbottlecap"
-            ? c.level >= HYPER_TRAIN_LEVEL && STAT_IDS.some((id) => (c.ivs?.[id] ?? 31) < 31)
+            ? STAT_IDS.some((id) => (c.ivs?.[id] ?? 31) < 31)
             : item === "evresetband" || item === "punchingbag"
             ? hasEVs(c)
             : item === "beautytreat"
