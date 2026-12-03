@@ -148,6 +148,7 @@ test('BP shop sells berries individually for three points', async ({ page }) => 
   }
   const before = Number((await liechi.locator('small').innerText()).match(/\d+/)?.[0] || 0);
   await liechi.getByRole('button', {name:'3 BP', exact:true}).click();
+  await page.getByRole('dialog', {name:/Buy Liechi Berry/}).getByRole('button', {name:'Confirm'}).click();
   await expect(liechi).toContainText(`You have ${before + 1}`);
   await expect(shop.getByRole('heading', {name:'19 Battle Points'})).toBeVisible();
 });
@@ -168,4 +169,47 @@ test('BP shop sections collapse and remember their state', async ({ page }) => {
   await expect(shop.getByRole('region', { name: 'Berries' }).locator('li')).toHaveCount(0);
   await shop.getByRole('region', { name: 'Berries' }).getByRole('button', { name: 'Berries' }).click();
   await expect(shop.getByRole('region', { name: 'Berries' }).locator('li').first()).toBeVisible();
+});
+
+
+test('BP shop purchases ask for confirmation (cancel, outside tap, confirm) at three widths', async ({ page }) => {
+  await openBattles(page);
+  await page.getByRole('button', { name: 'BP shop' }).click();
+  const shop = page.getByRole('dialog', { name: 'Battle Points shop' });
+  const berries = shop.getByRole('region', { name: 'Berries' });
+  const liechi = berries.locator('li').filter({ hasText: 'Liechi Berry' });
+  const before = Number((await liechi.locator('small').innerText()).match(/\d+/)?.[0] || 0);
+  for (const [width, height] of [[320, 740], [393, 852], [430, 932]]) {
+    await page.setViewportSize({ width, height });
+    await liechi.getByRole('button', { name: '3 BP', exact: true }).click();
+    const confirm = page.getByRole('dialog', { name: /Buy Liechi Berry/ });
+    await expect(confirm).toBeVisible();
+    await expect(confirm).toContainText('Liechi Berry');
+    await expect(confirm).toContainText('3 BP');
+    await expect(confirm).toContainText('Your Battle Points');
+    await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeVisible();
+    await expect(confirm.getByRole('button', { name: 'Confirm' })).toBeVisible();
+    await expect(confirm.getByRole('button', { name: /close/i })).toHaveCount(0);
+    const fit = await confirm.evaluate(el => { const r = el.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth; });
+    expect(fit).toBe(true);
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: `/tmp/bp-confirm-${width}.png` });
+    await confirm.getByRole('button', { name: 'Cancel' }).click();
+    await expect(confirm).toHaveCount(0);
+    await expect(liechi).toContainText(`You have ${before}`);
+  }
+  // Tap outside cancels, never buys; the shop stays open.
+  await liechi.getByRole('button', { name: '3 BP', exact: true }).click();
+  const confirm = page.getByRole('dialog', { name: /Buy Liechi Berry/ });
+  await page.mouse.click(4, 4);
+  await expect(confirm).toHaveCount(0);
+  await expect(shop).toBeVisible();
+  await expect(liechi).toContainText(`You have ${before}`);
+  await expect(shop.getByRole('heading', { name: '22 Battle Points' })).toBeVisible();
+  // Confirm buys exactly one.
+  await liechi.getByRole('button', { name: '3 BP', exact: true }).click();
+  await confirm.getByRole('button', { name: 'Confirm' }).click();
+  await expect(confirm).toHaveCount(0);
+  await expect(liechi).toContainText(`You have ${before + 1}`);
+  await expect(shop.getByRole('heading', { name: '19 Battle Points' })).toBeVisible();
 });

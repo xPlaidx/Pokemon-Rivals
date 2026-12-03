@@ -14790,3 +14790,7 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
 @media (orientation: landscape) and (max-height: 600px) {
   html body .app.page-battle.has-battle .cartridge-viewport:has(.doubles-field) { width: min(100%, calc((100dvh - 16px - var(--sai-b)) * 1.45)); }
 }
+
+/* BP shop purchase confirmation: sits above the shop sheet it was opened from. */
+.modal-backdrop.bp-confirm-backdrop { z-index: 140; }
+.bp-confirm { width: min(420px, 100%); }
