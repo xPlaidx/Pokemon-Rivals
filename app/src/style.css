@@ -1728,14 +1728,14 @@ legend {
     max-width: 1040px;
   }
   .page-home .topbar {
-    padding: 12px max(26px, env(safe-area-inset-right)) 13px;
+    padding: 12px max(26px, var(--sai-r)) 13px;
   }
   .page-home .topbar .trainer-meta {
     margin-left: auto;
   }
   main {
-    padding: 23px max(96px, calc(env(safe-area-inset-right) + 80px)) 30px
-      max(26px, env(safe-area-inset-left));
+    padding: 23px max(96px, calc(var(--sai-r) + 80px)) 30px
+      max(26px, var(--sai-l));
   }
   .page-home main {
     padding-top: 0;
@@ -1783,7 +1783,7 @@ legend {
   .bottom-nav {
     left: auto;
     top: 15px;
-    right: max(8px, env(safe-area-inset-right));
+    right: max(8px, var(--sai-r));
     bottom: 15px;
     width: 64px;
     display: flex;
@@ -2289,7 +2289,7 @@ legend {
 }
 @media (min-width: 650px) and (max-height: 600px) {
   .page-home .topbar {
-    padding-right: max(112px, calc(env(safe-area-inset-right) + 100px));
+    padding-right: max(112px, calc(var(--sai-r) + 100px));
   }
 }
 
