@@ -3462,15 +3462,16 @@ function App() {
                           }
                           onError={notify}
                           onRelease={(ids, done) => setReleaseAsk({ ids, done })}
-                          onGather={(ids, done) =>
+                          onGather={p.encounter || (activeBattle && !activeBattle.ended) ? undefined : (ids, done) =>
                             run(async () => {
                               setP(await api("items/gather", { ids }));
                               done();
                               notify("Held items moved to your bag.");
                             })
                           }
-                          busy={busy || !!p.gymRun?.active || (!!activeBattle && !activeBattle.ended)}
-                          lockNote={p.gymRun?.active ? "Your party is locked until you finish or leave the Gym run." : activeBattle && !activeBattle.ended ? "Finish your battle to move or release Pokémon." : null}
+                          busy={busy || !!p.gymRun?.active}
+                          partyLocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
+                          lockNote={p.gymRun?.active ? "Your party is locked until you finish or leave the Gym run." : p.encounter || (activeBattle && !activeBattle.ended) ? "Your party and Bag are locked during a battle. You can still rearrange and release stored Pokémon." : null}
                         />
                       ) : (
                         <div className="pokemon-list">

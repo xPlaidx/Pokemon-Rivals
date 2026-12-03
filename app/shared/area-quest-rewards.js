@@ -8,7 +8,9 @@ export function claimAreaQuest(p, id, createPokemon, now = Date.now()) {
   const rod = ROD_QUESTS.find(q => q.id === id);
   const ticket = TICKET_UPGRADES.find(q => q.id === id);
   if (!rod && !ticket && id !== EEVEE_QUEST && id !== PORYGON_QUEST) throw Error("Unknown area quest.");
-  if (p.encounter || p.gymRun?.active || p.leagueRun?.active) throw Error("Finish your battle or run before claiming an area quest.");
+  if (p.gymRun?.active || p.leagueRun?.active) throw Error("Finish your battle or run before claiming an area quest.");
+  // Rod and ticket rewards can be claimed mid-battle; the Eevee and Porygon gifts join your Pokémon, so they wait.
+  if (p.encounter && (id === EEVEE_QUEST || id === PORYGON_QUEST)) throw Error("Finish your battle before receiving this Pokémon.");
   const draft = structuredClone(p);
   ensureTrainer(draft);
   const q = ensureAreaQuests(draft);

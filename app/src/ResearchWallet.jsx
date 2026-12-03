@@ -31,7 +31,7 @@ export default function ResearchWallet({
         }
       />
       <OakLab
-        fieldContent={ticketQuest(p) && <section className="obj-section obj-static" aria-label="Oak ticket-capacity research"><h2 className="obj-section-head"><span>Expedition supplies</span></h2><AreaQuests player={p} area={{id:"pallet-town"}} hideHeading busy={busy} blocked={blocked || !!p.gymRun?.active || !!p.leagueRun?.active} onClaim={onAreaQuest} /></section>}
+        fieldContent={ticketQuest(p) && <section className="obj-section obj-static" aria-label="Oak ticket-capacity research"><h2 className="obj-section-head"><span>Expedition supplies</span></h2><AreaQuests player={p} area={{id:"pallet-town"}} hideHeading busy={busy} blocked={!!p.gymRun?.active || !!p.leagueRun?.active} inBattle={blocked} onClaim={onAreaQuest} /></section>}
         player={p}
         busy={busy}
         blocked={blocked}

@@ -50,8 +50,8 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
   }, 0);
   const fieldReady = [...allSpeciesResearch(p), ...allAreaMastery(p)].reduce((n, v) => n + v.ready, 0);
   const art = (c) => <QuestArt id={c.id} />;
-  const claimField = (path) => (blocked ? onBlocked?.() : onField?.(path, {}));
-  const claimBlocked = blocked || !!p.gymRun?.active || !!p.leagueRun?.active;
+  const claimField = (path) => onField?.(path, {});
+  const claimBlocked = !!p.gymRun?.active || !!p.leagueRun?.active;
   const done = MILESTONES.filter((m) => milestoneReached(p, m.id)).length;
   // Every goal sits in one of these sections. Anything with a reward to claim is lifted into "Ready to claim"; finished
   // chains wait in "Completed". Each section can be tapped shut, and Research's fold memory keeps what you closed.
@@ -94,7 +94,7 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
       ready={c.ready}
       action={
         c.ready && (
-          <button className="btn primary claim-ready" disabled={busy} onClick={() => (blocked ? onBlocked?.() : onClaim({ period: "chain", id: c.id }))}>
+          <button className="btn primary claim-ready" disabled={busy} onClick={() => onClaim({ period: "chain", id: c.id })}>
             Claim reward
           </button>
         )
@@ -112,7 +112,7 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
         back={back}
         action={
           readySteps + fieldReady > 0 && (
-            <button className="btn primary journal-claim-all" disabled={busy} onClick={() => (blocked ? onBlocked?.() : onClaimAll?.())}>
+            <button className="btn primary journal-claim-all" disabled={busy} onClick={() => onClaimAll?.()}>
               Claim All ({readySteps + fieldReady})
             </button>
           )
@@ -137,7 +137,7 @@ export default function Goals({ focusId, player, back, busy, blocked, onBlocked,
         className="obj-section"
         forceOpen={fieldQuestsReady + fieldReady > 0 || holds([...fieldQuests.map((q) => q.id), "species-research", "area-mastery"])}
       >
-        <AreaQuests player={p} skipTickets busy={busy} blocked={claimBlocked} onClaim={onAreaQuest} />
+        <AreaQuests player={p} skipTickets busy={busy} blocked={claimBlocked} inBattle={blocked} onClaim={onAreaQuest} />
         <FieldResearchSummary player={p} busy={busy} onSpecies={() => claimField("species-research/claim")} onAreas={() => claimField("area-mastery/claim")} />
       </LabFold>
       {sections.filter((x) => x.list.length).map((x) => (
