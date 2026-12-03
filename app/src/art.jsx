@@ -175,7 +175,7 @@ export const iconPaths = {
   ball: "M3 12h18 M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0",
 };
 // The shiny marker: three four-point sparkles, a large one, a medium one and a small one.
-const SPARKLE = "M12 0C12.9 7.3 16.7 11.1 24 12C16.7 12.9 12.9 16.7 12 24C11.1 16.7 7.3 12.9 0 12C7.3 11.1 11.1 7.3 12 0Z";
+import { SPARKLE } from "./shiny-glyph";
 // Two interlocking links: marks a running chain (the shiny sparkle stays for shiny Pokémon themselves).
 export function ChainMark({ size = "0.95em", title = "Chain" }) {
   return (
