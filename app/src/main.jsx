@@ -3808,10 +3808,10 @@ function App() {
                 <RegionSprites style={battleArt}>
                   <SectionHeading
                     title={
-                      battle?.tower || activeBattle?.tower
+                      !normalizedFriendBattle && !/^simulated-/.test(battle?.kind || "") && (battle?.tower || activeBattle?.tower)
                         ? facilityName(battle || activeBattle)
-                        : friendBattle || battle?.kind === "simulated-friend"
-                        ? "Friend battle"
+                        : normalizedFriendBattle || /^simulated-/.test(battle?.kind || "")
+                        ? `Friends: ${{ ffa: "Triple", quads: "Quad", doubles: "Double" }[activeBattle?.format] || "Single"} Battle`
                         : battle?.kind === "trainer"
                           ? "Trainer battle"
                           : battle?.kind === "wild"
@@ -3819,7 +3819,7 @@ function App() {
                           : "Battle arena"
                     }
                     subtitle={
-                      friendBattle || battle?.kind === "simulated-friend"
+                      normalizedFriendBattle || /^simulated-/.test(battle?.kind || "")
                         ? null
                         : battle?.kind === "trainer"
                           ? activeBattle?.opponent?.trainer || "Trainer"
@@ -3829,7 +3829,7 @@ function App() {
                     }
                   >
                     <div className="battle-heading-actions">
-                      {(battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`${facilityName(battle || activeBattle)} ${facilityOf(battle || activeBattle) === "tower" ? "floor" : "battle"} ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}, ${p.tower?.bp || 0} Battle Points`}>{facilityOf(battle || activeBattle) === "tower" ? "Floor" : "Battle"} {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)} · {p.tower?.bp || 0} BP</span>}
+                      {!normalizedFriendBattle && !/^simulated-/.test(battle?.kind || "") && (battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`${facilityName(battle || activeBattle)} ${facilityOf(battle || activeBattle) === "tower" ? "floor" : "battle"} ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}, ${p.tower?.bp || 0} Battle Points`}>{facilityOf(battle || activeBattle) === "tower" ? "Floor" : "Battle"} {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)} · {p.tower?.bp || 0} BP</span>}
                       {battle?.kind === "wild" && !friendBattle && p.huntTarget && chainCountFor(p) > 0 && <span className="battle-chain-pill" aria-label={`Shiny chain ${chainCountFor(p)}`} title={`${speciesLabel(p.huntTarget)} chain`}><ChainMark /><span>{chainCountFor(p).toLocaleString()}</span></span>}
                       {activeBattle && !activeBattle.ended && !activeBattle.waiting && !battleResult && !growth?.capture && renderBattleShortcuts(true)}
                     {battle?.kind === "wild" && !friendBattle && (
@@ -3932,6 +3932,7 @@ function App() {
                             error={battleActionError}
                             waitingFor={currentRoom ? currentRoom.names?.filter((n) => n !== p.name).join(" and ") : null}
                             shortcuts={friendBattle && currentRoom?.names?.length > 1 ? renderBattleMessages() : null}
+                            deadline={currentRoom?.deadline || null}
                             onChoose={move}
                             avatarOf={(n) => (n === p.name ? myAvatar : friendsData.friends.find((f) => f.name === n)?.avatar || SIMULATED_AVATARS[n.toLowerCase()])}
                             onForfeit={() => setConfirm(activeBattle.format === "quads" ? "Forfeit this Quads battle? You are out and your partner fights on alone." : "Forfeit this triples battle? You are out and the other two trainers play on.")}

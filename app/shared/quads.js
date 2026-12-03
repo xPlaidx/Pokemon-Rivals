@@ -179,6 +179,7 @@ export function quadsSnapshot(b, viewer = "p1") {
       team: teamIndex(id) === team ? "mine" : "foe",
       ai: f.ai[id] != null,
       out: !alive(b, id),
+      ready: alive(b, id) && !b.ended && !!s.choice?.actions?.length,
       balls: s.pokemon.map((m) => (m.fainted || m.hp <= 0 ? "fainted" : "ok")),
       // Your partner's exact HP is shown too (they are on your team); the opponents' is a percentage.
       active: mon && !mon.fainted ? activeView(mon, id === viewer || teamIndex(id) === team) : null,

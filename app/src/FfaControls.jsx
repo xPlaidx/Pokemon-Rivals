@@ -26,7 +26,58 @@ export function quadsTargets(kind, battle) {
   return out;
 }
 
-export default function FfaControls({ battle, busy, presenting, error, waitingFor, onChoose, onForfeit, onDone, onPlayAgain, avatarOf = () => undefined, shortcuts = null }) {
+// Time left on the room's turn timer as m:ss (null when there is no timer).
+function useCountdown(deadline) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!deadline) return undefined;
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [deadline]);
+  if (!deadline) return null;
+  const left = Math.max(0, Math.ceil((deadline - now) / 1000));
+  return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+}
+
+// One bubble per trainer still in the battle: a green check once they have chosen, a pulsing dot while they are still choosing.
+export function ReadyBubbles({ battle, avatarOf, deadline }) {
+  const left = useCountdown(deadline);
+  const seats = (battle.seats || []).filter((s) => !s.out);
+  if (battle.ended || seats.length < 2) return null;
+  return (
+    <div className="ffa-ready" aria-label="Who has chosen">
+      <ul className="ffa-ready-list">
+        {seats.map((s) => {
+          const state = s.ready ? "ready" : s.choosing === false ? "idle" : "waiting";
+          return (
+            <li key={s.side} className={`ffa-ready-bubble ${state}${s.self ? " is-you" : ""}`}>
+              <FriendAvatar name={s.trainer} avatar={avatarOf(s.trainer)} size={28} />
+              <span className="ffa-ready-text">
+                <b>{s.self ? "You" : s.trainer}</b>
+                <small>{state === "ready" ? "✓ Ready" : state === "idle" ? "…" : s.ai ? "Thinking…" : "Choosing…"}</small>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {left && <p className="ffa-ready-timer muted small">Turn timer {left}: a trainer who has not chosen then is played by an AI.</p>}
+    </div>
+  );
+}
+
+// What happened last turn, to read again while you choose.
+function Recap({ lines }) {
+  if (!lines?.length) return null;
+  return (
+    <details className="ffa-recap">
+      <summary>Last turn</summary>
+      <ol>{lines.map((l, i) => <li key={i}>{l}</li>)}</ol>
+    </details>
+  );
+}
+
+export default function FfaControls({ battle, busy, presenting, error, waitingFor, onChoose, onForfeit, onDone, onPlayAgain, avatarOf = () => undefined, shortcuts = null, deadline = null }) {
   const request = battle.request;
   const [mode, setMode] = useState("fight"); // "fight" | "team"
   const [pending, setPending] = useState(null); // a move waiting for its target
@@ -100,7 +151,8 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
   if (battle.eliminated)
     return (
       <div className="doubles-controls ffa-controls waiting-state">
-        <span className="live-dot" /> {quads ? `You are out. ${battle.partner || "Your partner"} is fighting on for your team…` : "You are out. The other trainers are finishing the battle…"}
+        <span className="live-dot" /> {quads ? `You are out. ${battle.partner || "Your partner"} is fighting on for your team…` : `You are out${battle.outPlace ? `: you placed ${ORDINALS[battle.outPlace]}` : ""}. The other trainers are finishing the battle…`}
+        <Recap lines={battle.recap} />
         <div className="button-row">
           <button type="button" className="btn ghost" disabled={busy} onClick={onDone}>Leave</button>
         </div>
@@ -109,8 +161,10 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
   if (battle.waiting)
     return (
       <div className="doubles-controls ffa-controls waiting-state">
-        <span className="live-dot" /> Waiting for {waitingFor || "the other trainers"}…
+        <ReadyBubbles battle={battle} avatarOf={avatarOf} deadline={deadline} />
+        <p className="ffa-waiting-line"><span className="live-dot" /> Waiting for {(battle.seats || []).filter((x) => !x.out && !x.ready && !x.self && x.choosing !== false).map((x) => x.trainer).join(" and ") || waitingFor || "the other trainers"}…</p>
         {shortcuts}
+        <Recap lines={battle.recap} />
       </div>
     );
   if (!request) return <div className="doubles-controls ffa-controls">Getting ready…</div>;
@@ -211,6 +265,7 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
   return (
     <div className={`doubles-controls ffa-controls${quads ? " quads-controls" : ""}`}>
       {error && <p className="battle-action-error" role="alert">{error}</p>}
+      <ReadyBubbles battle={battle} avatarOf={avatarOf} deadline={deadline} />
       {!forced && (
         <div className={`battle-command-row${shortcuts ? "" : " no-quick"}`}>
           <div className="battle-tabs ffa-tabs">
@@ -246,6 +301,7 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
           <button type="button" className="btn ghost danger" disabled={busy} onClick={onForfeit}>Forfeit</button>
         </div>
       )}
+      <Recap lines={battle.recap} />
     </div>
   );
 }

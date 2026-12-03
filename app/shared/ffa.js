@@ -13,6 +13,9 @@ export const FFA_SEATS = ["p1", "p2", "p3"];
 export const FFA_GHOST = "p4";
 // Damage taken from a move by a trainer both opponents attacked last turn: -25% (the anti gang-up rule).
 export const FOCUS_REDUCTION = 0.75;
+// The gang-up rule is switched off for now (Jared, Dec 2): nobody is marked, no damage is reduced and the screen shows no -25% tag.
+// Set this to true to bring it back: the rest of the code and its tests are unchanged.
+export const GANG_UP_RULE = false;
 // Anti-stalling: a battle still going after this many turns is called and the trainers are ranked by team HP (see `capFfa`).
 export const FFA_TURN_CAP = 60;
 
@@ -144,7 +147,7 @@ function afterTurn(b) {
     }
   }
   f.logFrom = b.log.length;
-  f.focus = Object.keys(hits).filter((s) => hits[s].size >= 2);
+  f.focus = GANG_UP_RULE ? Object.keys(hits).filter((s) => hits[s].size >= 2) : [];
   // Eliminations this turn: lower HP at the turn's start ranks lower; the order is recorded worst first.
   const gone = FFA_SEATS.filter((id) => !alive(b, id) && !f.out.some((o) => o.side === id));
   gone.sort((x, y) => f.hpAtTurn[x] - f.hpAtTurn[y]);
@@ -234,6 +237,9 @@ export function ffaSnapshot(b, viewer = "p1") {
       self: id === viewer,
       ai: f.ai[id] != null,
       out: !alive(b, id),
+      // Has this trainer locked in a choice for the turn? (Trainer AIs choose at once.) Only that, never what was chosen.
+      ready: alive(b, id) && !b.ended && !!s.choice?.actions?.length,
+      choosing: alive(b, id) && !b.ended && needsChoice(b, id), // still has to choose (false for a trainer with nothing to do this round)
       balls: s.pokemon.map((m) => (m.fainted || m.hp <= 0 ? "fainted" : "ok")),
       active: mon && !mon.fainted ? activeView(mon, id === viewer) : null,
       // The trainers who hit this one with both opponents' moves last turn take less damage this turn.
@@ -271,11 +277,48 @@ export function ffaSnapshot(b, viewer = "p1") {
     // You chose and the others have not: an eliminated trainer only watches, so is never "waiting".
     waiting: !b.ended && alive(b, viewer) && !!me.choice?.actions?.length,
     eliminated: !alive(b, viewer),
+    // Where you finished when you went out, while the others play on (3rd for the first one out, 2nd for the second).
+    outPlace: alive(b, viewer) || b.ended ? null : 3 - Math.max(0, f.out.findIndex((o) => o.side === viewer)),
+    recap: ffaRecap(b),
     request,
     log: b.log
       .filter((l) => /^\|(message|move|faint|win|tie|turn|-supereffective|-resisted|-crit|-status|cant)\|/.test(l) && !l.includes(`|${FFA_GHOST}`) && !/\|Ghost$/.test(l))
       .slice(-30),
   };
+}
+
+// ---- what happened last turn ---------------------------------------------------------------------------------------
+// Plain sentences for the turn that was just played (and the replacements after it), for the "Last turn" panel.
+export function ffaRecap(b) {
+  const turns = b.log.reduce((n, l, i) => (l.startsWith("|turn|") ? [...n, i] : n), []);
+  const from = turns.length >= 2 ? turns.at(-2) : 0;
+  const who = (ident) => {
+    const side = String(ident || "").slice(0, 2);
+    if (!FFA_SEATS.includes(side)) return null;
+    return { side, text: `${b[side].name}'s ${String(ident).split(": ")[1] || "Pokémon"}` };
+  };
+  const out = [];
+  let actor = null;
+  for (const line of b.log.slice(from)) {
+    const p = line.split("|");
+    const a = who(p[2]);
+    if (p[1] === "move" && a) {
+      actor = a;
+      const t = who(p[4]);
+      out.push(`${a.text} used ${p[3]}${t && t.side !== a.side ? ` on ${t.text}` : ""}.`);
+    } else if (p[1] === "-damage" && a) {
+      const [cur, max] = String(p[3] || "").split(" ")[0].split("/").map(Number);
+      const source = p.find((x) => x.startsWith("[from]"));
+      out.push(max ? `${a.text} ${cur ? `is down to ${Math.round((cur / max) * 100)}% HP` : "lost all its HP"}${source ? ` (${source.replace("[from] ", "").replace("item: ", "")})` : ""}.` : "");
+    } else if (p[1] === "faint" && a) out.push(`${a.text} fainted.`);
+    else if (p[1] === "switch" && a) out.push(`${b[a.side].name} sent out ${String(p[3] || "").split(",")[0]}.`);
+    else if (p[1] === "-miss") out.push(`${actor?.text || "The attack"} missed.`);
+    else if (p[1] === "-supereffective") out.push("It was super effective.");
+    else if (p[1] === "-resisted") out.push("It was not very effective.");
+    else if (p[1] === "-crit") out.push("A critical hit.");
+    else if (p[1] === "message" && p[2]) out.push(p[2]);
+  }
+  return out.filter(Boolean).filter((l) => !l.includes("Ghost")).slice(-40);
 }
 
 // ---- AI trainers ---------------------------------------------------------------------------------------------------
