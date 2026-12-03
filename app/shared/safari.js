@@ -482,6 +482,7 @@ export function safariAct(p, action, { randomInt }) {
     if (run.balls < 1) throw Error("You have no Safari Balls.");
     run.balls--;
     run.report.balls++;
+    const thrown = "You threw a Safari Ball!";
     const odds = safariCatchChance(species, { ...enc, shiny: mon.shiny });
     // Four shake checks; together they are the catch chance.
     const shake = odds ** 0.25;
@@ -489,11 +490,11 @@ export function safariAct(p, action, { randomInt }) {
     while (shakes < 4 && chance(shake)) shakes++;
     if (shakes === 4) {
       const r = award(p, mon);
-      run.log = `Gotcha! ${nameOf(species)} was caught!` + (r.first ? " New Pokédex entry." : "");
+      run.log = `${thrown} Gotcha! ${nameOf(species)} was caught!` + (r.first ? " New Pokédex entry." : "");
       resolve(p, "caught", true);
       return run;
     }
-    message = [`Oh no! ${theirs(enc)} broke free!`, "Aww! It appeared to be caught!", "Aargh! Almost had it!", "Shoot! It was so close, too!"][shakes];
+    message = `${thrown} ` + [`Oh no! ${theirs(enc)} broke free!`, "Aww! It appeared to be caught!", "Aargh! Almost had it!", "Shoot! It was so close, too!"][shakes];
     if (run.balls < 1) {
       run.log = `${message} You are out of Safari Balls.`;
       resolve(p, "noBalls");

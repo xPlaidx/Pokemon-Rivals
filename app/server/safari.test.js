@@ -234,7 +234,7 @@ test("throwing a ball: it can break free, or be caught and join the collection",
   safariAct(p, "ball", deps(rolls(NEVER, NEVER, NEVER, NEVER, NEVER)));
   assert.equal(p.safari.balls, SAFARI_BALLS - 1);
   assert.ok(p.safari.encounter, "it broke free and is still there");
-  assert.match(p.safari.log, /broke free/);
+  assert.match(p.safari.log, /^You threw a Safari Ball! .*broke free/);
   const partyBefore = p.party.length,
     xpBefore = p.party[0].xp;
   safariAct(p, "ball", deps(rolls(ALWAYS, ALWAYS, ALWAYS, ALWAYS)));
@@ -246,7 +246,7 @@ test("throwing a ball: it can break free, or be caught and join the collection",
   assert.ok(p.pokedex.caught.includes("chansey"));
   assert.equal(p.party[0].xp, xpBefore, "the party stays out of it: no EXP");
   assert.deepEqual(p.safari.report.catches.map((c) => c.species), ["Chansey"]);
-  assert.match(p.safari.log, /Gotcha/);
+  assert.match(p.safari.log, /^You threw a Safari Ball! Gotcha/);
   assert.ok(p.trainer.xp > 0 || (p.research ?? 0) >= 0);
 });
 
