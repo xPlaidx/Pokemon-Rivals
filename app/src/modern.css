@@ -573,7 +573,7 @@ input {
 @media (min-width: 650px) and (max-height: 600px) {
   .bottom-nav {
     left: auto;
-    right: max(12px, env(safe-area-inset-right));
+    right: max(12px, var(--sai-r));
     top: 18px;
     bottom: 18px;
     width: 78px;
@@ -587,7 +587,7 @@ input {
     font-size: 0.5625rem;
   }
   .page-home .topbar {
-    padding-right: calc(110px + env(safe-area-inset-right));
+    padding-right: calc(110px + var(--sai-r));
   }
   .iphone-home .dashboard {
     gap: 14px;
