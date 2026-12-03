@@ -1,4 +1,5 @@
 import { bump } from "./research-extra.js";
+import { partyLocked } from "./battle-safe.js";
 import { logMoment } from "./timeline.js";
 import { stampRegion } from "./caught-region.js";
 // Eggs. An egg is a Pokémon waiting to hatch. Time and wins work together: an
@@ -683,7 +684,7 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
   }
   stampRegion(p, mon);
   p.party.push(mon);
-  if (!p.gymRun?.active && (p.teamIds || []).length < 6) p.teamIds.push(mon.id);
+  if (!p.gymRun?.active && !partyLocked() && (p.teamIds || []).length < 6) p.teamIds.push(mon.id);
   registerDex(p, species, true);
   logMoment(p, "hatch", { species, shiny: !!mon.shiny, tier: egg.tier }, now);
   state.list = state.list.filter((e) => e.id !== egg.id);
@@ -812,6 +813,7 @@ export function depositDaycare(p, id, index, now = Date.now(), side = null) {
     throw Error("That Pokémon is already at the Day Care.");
   if (p.idleExpedition?.team.some((x) => x.id === id))
     throw Error("That Pokémon is on an expedition.");
+  if (partyLocked() && p.teamIds.includes(id)) throw Error("Pokémon in your party can't be changed during a battle.");
   if (p.gymRun?.active) throw Error("Finish or leave your Gym run first.");
   if (p.leagueRun?.active) throw Error("Finish or end your League run first.");
   if (p.teamIds.includes(id) && p.teamIds.length <= 1)
@@ -857,7 +859,7 @@ export function withdrawDaycare(p, id, now = Date.now()) {
   if (left) delete left.daycareFrom;
   pair.last = now;
   // Back into the party if there is room, otherwise into the box.
-  if (!p.gymRun?.active && p.teamIds.length < 6) p.teamIds.push(id);
+  if (!p.gymRun?.active && !partyLocked() && p.teamIds.length < 6) p.teamIds.push(id);
 }
 export function collectDaycareEgg(p, index, now = Date.now()) {
   daycareTick(p, now);

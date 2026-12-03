@@ -193,7 +193,7 @@ export default function ResearchJournal({
             <button
               className="btn primary journal-claim-all"
               disabled={busy || readyTotal === 0}
-              onClick={() => (blocked ? onBlocked?.() : onClaimAll?.())}
+              onClick={() => onClaimAll?.()}
             >
               Claim All ({readyTotal})
             </button>
@@ -277,7 +277,7 @@ export default function ResearchJournal({
                       <button
                         className="btn secondary quest-swap"
                         disabled={busy}
-                        onClick={() => (blocked ? onBlocked?.() : onReroll?.({ key: q.daily.key, id: goal.id }))}
+                        onClick={() => onReroll?.({ key: q.daily.key, id: goal.id })}
                       >
                         Swap objective · 1 free a day
                       </button>
@@ -285,9 +285,7 @@ export default function ResearchJournal({
                       <button
                         className="btn primary claim-ready"
                         disabled={busy}
-                        onClick={() =>
-                          blocked ? onBlocked?.() : onClaim({ period: tab, key: q[tab].key, id: goal.id })
-                        }
+                        onClick={() => onClaim({ period: tab, key: q[tab].key, id: goal.id })}
                       >
                         Claim reward
                       </button>

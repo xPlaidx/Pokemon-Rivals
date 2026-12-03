@@ -16,6 +16,7 @@ import { Sprite, Icon, ShinyMark } from "./art";
 import { awayIds } from "../shared/condition.js";
 import { haptic } from "./haptics";
 import { storageSlots, planStorageDrop, BOX_SIZE } from "../shared/storage.js";
+import { sameParty } from "../shared/battle-safe.js";
 export default function StorageBoard({
   player: p,
   selected,
@@ -28,6 +29,7 @@ export default function StorageBoard({
   onGather,
   onFavorite,
   busy,
+  partyLocked = false,
   lockNote,
 }) {
   const [box, setBox] = useCollectionBox(p),
@@ -190,6 +192,7 @@ export default function StorageBoard({
     if (bySpecies && zone === "box" && !p.teamIds.includes(c.id)) return;
     try {
       const plan = planStorageDrop(p, c.id, zone, index);
+      if (partyLocked && !sameParty(p, plan.ids)) throw Error("Your party can't change during a battle.");
       onTransfer(plan, c.species);
     } catch (error) {
       onError(error.message, true);

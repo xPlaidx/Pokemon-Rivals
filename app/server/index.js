@@ -20,6 +20,7 @@ import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/tha
 import { grantUnlockGifts } from "../shared/unlock-gifts.js";
 import { guestSaveFromAccount } from "../shared/save-export.js";
 import { buyCosmetic, equipCosmetic, equippedCosmetics } from "../shared/cosmetics.js";
+import { battleSafeBlock, setPartyLock, sameParty } from "../shared/battle-safe.js";
 import { applyEggSteps } from "../shared/egg-steps.js";
 import { grantSplitUpdate, skipSplitUpdate, markSplitSeen, retrainEVs, retrainNature } from "../shared/split-update.js";
 import { splitItemChoice, prepareDoublesItems, chooseWithItems } from "../shared/doubles-items.js";
@@ -46,6 +47,7 @@ import {
 import { catalog } from "../shared/game-data.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
 import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs } from "../shared/eggs.js";
+import { EEVEE_QUEST, PORYGON_QUEST } from "../shared/area-quests.js";
 import {
   manageMoves,
   normalizeGrowth,
@@ -1174,7 +1176,8 @@ for (const path of [
 ])
   app.post("/api/" + path, (req, res) => {
     const p = req.p;
-    if (p.encounter || (activeBattle(p.name) && !activeBattle(p.name).ended))
+    const inBattle = p.encounter || (activeBattle(p.name) && !activeBattle(p.name).ended);
+    if (inBattle && battleSafeBlock(p, path, req.body))
       return fail(
         res,
         409,
@@ -1186,6 +1189,7 @@ for (const path of [
               ? "Finish your battle before shopping."
             : "Finish your battle first.",
       );
+    setPartyLock(inBattle);
     try {
       if (path === "lab/donate") donateResearch(p, req.body);
       else if (path === "mart/buy") buyItem(p, req.body.item, req.body.quantity === undefined ? 1 : req.body.quantity);
@@ -1234,6 +1238,8 @@ for (const path of [
       res.json(player(p));
     } catch (e) {
       fail(res, 400, e.message);
+    } finally {
+      setPartyLock(false);
     }
   });
 app.post("/api/items/use", (req, res) => {
@@ -1329,7 +1335,8 @@ app.post("/api/box/name", (req, res) => {
 app.post("/api/party", (req, res) => {
   const p = req.p;
   const ids = req.body.ids;
-  if (activeBattle(p.name) && !activeBattle(p.name).ended)
+  // Rearranging stored Pokémon is fine mid-battle; the party itself (members and order) stays as it is.
+  if (activeBattle(p.name) && !activeBattle(p.name).ended && !sameParty(p, ids))
     return fail(res, 409, "Finish your battle before changing your party.");
   try {
     applyParty(p, ids, req.body.boxSlots);
@@ -1489,8 +1496,6 @@ app.post("/api/idle/ack", (req, res) => {
 for (const action of ["claim"])
   app.post(`/api/quests/${action}`, (req, res) => {
     const p = req.p;
-    if (activeBattle(p.name) && !activeBattle(p.name).ended)
-      return fail(res, 409, "Finish your battle before claiming research.");
     try {
       claimResearch(p, req.body);
       save(p);
@@ -1507,8 +1512,6 @@ for (const [path, act] of [
 ])
   app.post(`/api/${path}`, (req, res) => {
     const p = req.p;
-    if (activeBattle(p.name) && !activeBattle(p.name).ended)
-      return fail(res, 409, "Finish your battle before claiming research.");
     try {
       const given = act(p, req.body);
       save(p);
@@ -1648,7 +1651,9 @@ app.post("/api/locations/seen", (req, res) => {
 });
 app.post("/api/area-quests/claim", (req, res) => {
   const p = req.p;
-  if (occupied(p.name) || (activeBattle(p.name) && !activeBattle(p.name).ended)) return fail(res, 409, "Finish your battle before claiming an area quest.");
+  // Rods and ticket upgrades never touch the party, so only the Pokémon gifts wait for the battle to end.
+  const gives = [EEVEE_QUEST, PORYGON_QUEST].includes(req.body?.id);
+  if (gives && (occupied(p.name) || (activeBattle(p.name) && !activeBattle(p.name).ended))) return fail(res, 409, "Finish your battle before claiming an area quest.");
   try {
     const reward = claimAreaQuest(p, req.body?.id, (species, level) => creature(species, level, shinyChanceFor(p, species)));
     save(p);

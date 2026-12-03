@@ -16,7 +16,7 @@ export function areaQuestList(player, area, { only, skipTickets = false } = {}) 
   const quests = available.filter(q => !q.claimed && (!isRod(q) || next.includes(q.id)) && !(skipTickets && /^ticket-(capacity|daily)-/.test(q.id)) && (only === "ready" ? q.ready : only === "waiting" ? !q.ready : true));
   return { quests, chains, isRod };
 }
-export default function AreaQuests({ player, area, busy, blocked, onClaim, hideHeading = false, only, skipTickets = false }) {
+export default function AreaQuests({ player, area, busy, blocked, inBattle = false, onClaim, hideHeading = false, only, skipTickets = false }) {
   const { quests, chains, isRod } = areaQuestList(player, area, { only, skipTickets });
   if (!quests.length) return null;
   const card = (q, nested = false) => <article className={`${nested ? "" : "panel "}area-quest${q.ready ? " is-ready" : ""}`} id={`goal-${q.id}`} key={q.id} aria-label={q.title}>
@@ -29,7 +29,7 @@ export default function AreaQuests({ player, area, busy, blocked, onClaim, hideH
     <div className="area-quest-progress"><progress value={q.value} max={q.target} aria-label={`${q.title} progress`} /><span>{q.value}/{q.target}</span></div>
     {q.speciesTarget && <small>Different species: {q.species}/{q.speciesTarget}</small>}
     <small className="muted">{q.note}</small>
-    {q.ready ? <button className="btn primary" disabled={busy || blocked} onClick={() => onClaim(q.id)}>Claim reward</button> : <small className="goal-status">In progress</small>}
+    {q.ready ? <button className="btn primary" disabled={busy || blocked || (inBattle && /^celadon-(eevee-team|digital-discovery)$/.test(q.id))} onClick={() => onClaim(q.id)}>Claim reward</button> : <small className="goal-status">In progress</small>}
   </article>;
   return <section className="area-quests" aria-label={area ? "Area quests" : "Field Research"}>
     {!hideHeading && !only && !skipTickets && <h2 className="goals-section"><Icon name="explore" size={24} />{area ? "Area quests" : "Field Research"}</h2>}
