@@ -777,7 +777,7 @@ export const ITEMS = {
       return [
         id,
         {
-          name: m.name,
+          name: move === "metronome" ? "Metronome (TM)" : m.name, // the Metronome held item has the plain name
           kind: "tm",
           move,
           moveType: m.type,
