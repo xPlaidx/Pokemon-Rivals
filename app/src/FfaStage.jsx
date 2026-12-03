@@ -9,6 +9,7 @@ import { gamePreferences, useGamePreferences } from "./game-preferences";
 import { spriteName } from "./sprites";
 import { trace } from "./battle-trace";
 import { visualEnvironment } from "./visual-assets";
+import { useBattleMusic, endMusic } from "./battle-fx";
 
 // Phaser is heavy: the field loads on its own, like the single-battle arena.
 const FfaArena = lazy(() => import("./FfaArena"));
@@ -46,6 +47,7 @@ export const spotOf = (battle, side) => {
 export default function FfaStage({ battle, playIntro, onIntroStarted, onPresentationChange }) {
   const [prefs] = useGamePreferences();
   battle = { ...battle, environment: visualEnvironment(battle.environment || {}, prefs.visualStyle) };
+  useBattleMusic(battle);
   const latest = useRef(battle);
   latest.current = battle;
   const [shown, setShown] = useState(() => snapshotSeats(playIntro ? { seats: (battle.seats || []).map((s) => ({ ...s, active: null })) } : battle));
@@ -85,7 +87,9 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
     if (event.kind === "switch") {
       const species = String(event.details || "").split(",")[0];
       const now = latest.current.seats.find((s) => s.side === event.actor)?.active;
-      const mon = now && spriteName(now) === species ? { ...now } : { species, name: event.nick || species, level: 50, hp: 100, maxhp: 100, gender: null };
+      // The log says whether it is shiny ("Species, L50, M, shiny"), so a Pokémon the state no longer holds still sparkles.
+      const shiny = /(^|,)\s*shiny\s*(,|$)/i.test(event.details || "");
+      const mon = now && spriteName(now) === species ? { ...now, shiny: now.shiny || shiny } : { species, name: event.nick || species, level: 50, hp: 100, maxhp: 100, gender: null, shiny };
       if (event.hpAfter != null) {
         mon.hp = event.hpAfter;
         mon.maxhp = event.maxhpAfter || mon.maxhp;
@@ -157,6 +161,11 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
       setText(line);
       patch(event.actor, (m) => ({ ...m, hp: 0, fainted: true }));
       await Promise.all([spot ? field("faint", spot) : null, dwell(line, 900)]);
+    } else if (event.kind === "form") {
+      // Castform: the Pokémon flashes white while "transformed!" is said.
+      const line = `${trainerOf(event.actor)}'s ${upper(actor)} transformed!`;
+      setText(line);
+      await Promise.all([spot ? field("transform", spot) : null, dwell(line, 650)]);
     } else if (event.kind === "sub") {
       // The doll dropped in with the move's animation; here it is announced, takes hits, and breaks.
       if (event.text) setText(event.text);
@@ -203,6 +212,7 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
           setShown((s) => Object.fromEntries((latest.current.seats || []).map((n) => [n.side, { ...n, active: n.active || (s[n.side]?.active?.fainted ? s[n.side].active : null) }])));
           field("sync", fieldState(latest.current));
           setText(latest.current.ended ? "The battle is over." : latest.current.eliminated ? "You are out. Watch the others finish." : prompt(latest.current));
+          endMusic(latest.current);
           onPresentationChange?.(false);
         }
       }

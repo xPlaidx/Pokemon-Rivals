@@ -3940,7 +3940,9 @@ function App() {
                       ) : (
                       <BattleStage
                         key={`${wildBattleSequence}:${battleSerial.current.serial}`}
-                        battle={activeBattle}
+                        // A friend's singles battle is a trainer battle on screen: the friend's trainer stands across the field,
+                        // wearing the picture they chose, and throws each ball (a room's snapshot has no kind of its own).
+                        battle={normalizedFriendBattle ? { ...activeBattle, kind: activeBattle.kind || "friend", opponentAvatar: friendsData.friends.find((f) => f.name === activeBattle.opponent?.trainer)?.avatar || SIMULATED_AVATARS[String(activeBattle.opponent?.trainer || "").toLowerCase()] } : activeBattle}
                         playIntro={battleIntro}
                         skipInitialSelfEntry={huntMode && battle?.kind === "wild" && !friendBattle}
                         onIntroStarted={() => setBattleIntro(false)}

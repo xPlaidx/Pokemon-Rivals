@@ -9,6 +9,7 @@ import { BattleThemeContext } from "./CartridgeBattleArt";
 import { textHoldMs, pauseMs } from "./battle-text-timing";
 import { trace } from "./battle-trace";
 import { gamePreferences } from "./game-preferences";
+import { useBattleMusic, endMusic } from "./battle-fx";
 
 // Phaser is heavy: the field loads on its own, like the single-battle arena.
 const DoublesArena = lazy(() => import("./DoublesArena"));
@@ -37,6 +38,7 @@ const drainMs = (from, to, max) => {
 export default function DoublesStage({ battle, playIntro, onIntroStarted, onPresentationChange, friendBalls = false, youSlot = null }) {
   const [prefs] = useGamePreferences();
   battle = { ...battle, environment: visualEnvironment(battle.environment, prefs.visualStyle) };
+  useBattleMusic(battle);
   const latest = useRef(battle);
   latest.current = battle;
   const [shown, setShown] = useState(() => (playIntro ? { self: [null, null], opponent: [null, null] } : { self: pad(battle.selfActive), opponent: pad(battle.opponentActive) }));
@@ -77,7 +79,9 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
     if (event.kind === "switch") {
       const species = String(event.details || "").split(",")[0];
       const now = stateMon(side, i);
-      const base = now && spriteName(now) === species ? now : { species, name: event.nick || species, level: 50, hp: 100, maxhp: 100, gender: null };
+      // The log says whether it is shiny ("Species, L50, M, shiny"), so a Pokémon the state no longer holds still sparkles.
+      const shiny = /(^|,)\s*shiny\s*(,|$)/i.test(event.details || "");
+      const base = now && spriteName(now) === species ? { ...now, shiny: now.shiny || shiny } : { species, name: event.nick || species, level: 50, hp: 100, maxhp: 100, gender: null, shiny };
       // It comes in with the HP it had then, not what a hit later this turn left it with (that hit drains the bar).
       const entering = event.hpAfter != null ? { ...base, hp: event.hpAfter, maxhp: event.maxhpAfter || base.maxhp } : base;
       put(side, i, entering);
@@ -85,7 +89,7 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       setText(line);
       await Promise.all([field("sendOut", side, i, entering), dwell(line, 850)]);
     } else if (event.kind === "move") {
-      const line = `${upper(mon)} used ${event.move}!`;
+      const line = `${side === "opponent" ? "Foe " : ""}${upper(mon)} used ${event.move}!`;
       setText(line);
       // What follows this move (up to the next move, switch or faint) says whether it hit or missed.
       const after = [];
@@ -135,6 +139,11 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       if (gone) put(tSide, t, { ...gone, hp: 0, fainted: true });
       await Promise.all([field("faint", tSide, t), dwell(line, 900)]);
       syncBalls();
+    } else if (event.kind === "form") {
+      // Castform: the Pokémon flashes white while "transformed!" is said.
+      const line = `${upper(mon)} transformed!`;
+      setText(line);
+      await Promise.all([field("transform", side, i), dwell(line, 650)]);
     } else if (event.kind === "sub") {
       // The doll dropped in with the move's animation; here it is announced, takes hits, and breaks.
       const p = event.phase;
@@ -183,6 +192,7 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
           field("sync", latest.current);
           syncBalls();
           setText(latest.current.ended ? "The battle is over." : prompt(latest.current));
+          endMusic(latest.current);
           onPresentationChange?.(false);
         }
       }

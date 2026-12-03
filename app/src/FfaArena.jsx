@@ -14,6 +14,7 @@ import { standOffset } from "./sprite-stand";
 import { trace } from "./battle-trace";
 import { loadDollArt, showDoll, hideDoll, dropDoll, flashDoll, breakDoll, isDoll, dollOriginY } from "./substitute-doll";
 import { buildBackdrop } from "./ffa-backdrop";
+import { loadBallArt, throwBall, ensureEntrySheet, playEntryFrames, prepareStars, shinyStars, formFlash } from "./battle-fx";
 
 // The field is 720 x 540. Each spot has the centre of its platform and how big its Pokémon is drawn: the two opponents match, and
 // yours is larger because it is closer, and sits low with its platform half out of frame, as in a single battle. A Pokémon's feet stand a little in front of the middle of its platform.
@@ -48,6 +49,7 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
     hit: (spot) => call("hit", spot),
     move: (info) => call("move", info),
     doll: (spot, phase) => call("doll", spot, phase),
+    transform: (spot) => call("transform", spot),
     sync: (state) => call("sync", state),
   }));
 
@@ -57,6 +59,7 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
         const registry = this.game.registry.get("battle");
         const base = import.meta.env.BASE_URL;
         loadDollArt(this);
+        loadBallArt(this);
         this.load.image("emerald-field", `${base}emerald/battle/${registry?.environment?.backdrop || registry?.environment?.background || "tall-grass"}.png`);
         for (const [name, size] of Object.entries(effects))
           if (name === "gold_stars") this.load.image("fx-gold_stars", `${base}emerald/battle/effects/gold_stars.png`);
@@ -70,6 +73,7 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
         this.species = {};
         this.subs = {}; // whose SUBSTITUTE doll is up, by spot
         this.loading = Promise.resolve();
+        prepareStars(this);
         const applySpeed = () => {
           const speed = gamePreferences().battleSpeed;
           this.battleSpeed = speed;
@@ -148,12 +152,26 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
         const size = SPOTS[spot].size,
           scale = size / 64;
         const key = await this.ensure(mon, spot === "mine");
+        // A foe's front picture has Emerald's entrance frames; load them before the ball lands.
+        const sheet = spot !== "mine" ? await ensureEntrySheet(this, mon) : null;
         const previous = this.fighters[spot];
+        let recall = 0;
         if (previous?.visible && previous.alpha > 0 && !reduced()) {
           // A chosen switch recalls the one on the field: it shrinks away pink before the new one appears.
           const dollWas = isDoll(previous);
           const old = (dollWas ? this.add.image(previous.x, previous.y, previous.texture.key) : this.add.image(previous.x, previous.y, previous.texture.key, "gen3-frame")).setOrigin(0.5, dollWas ? dollOriginY(previous.doll?.back ?? spot === "mine") : 1).setDisplaySize(size, size).setTint(0xf298b7).setDepth(previous.depth);
           this.tweens.add({ targets: old, scaleX: 0.1, scaleY: 0.1, alpha: 0, duration: 200, onComplete: () => old.destroy() });
+          previous.setVisible(false);
+          recall = 220;
+        }
+        // The trainer's ball flies in from the side of the field nearest its spot and drops where the Pokémon will stand.
+        if (!reduced()) {
+          if (recall) await this.pause(recall);
+          const mine = spot === "mine",
+            ratio = size / 192,
+            { x, y } = SPOTS[spot],
+            feet = y + FOOT;
+          await throwBall(this, { fromX: x < FIELD.width / 2 ? -30 : FIELD.width + 30, fromY: feet - (mine ? 105 : 86) * ratio, toX: x + (x < FIELD.width / 2 ? 24 : -10) * ratio, toY: feet - 26 * ratio, ratio });
         }
         const image = this.place(spot, mon, key);
         if (!image) return;
@@ -164,7 +182,15 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
           this.tweens.add({ targets: image, scaleX: scale, scaleY: scale, duration: 240 });
           this.time.delayedCall(260, () => image.active && image.clearTint());
         }
-        await this.pause(reduced() ? 80 : 520);
+        if (sheet) playEntryFrames(this, mon, image, sheet);
+        // Shiny Pokémon sparkle as they appear.
+        if (mon.shiny) this.time.delayedCall(reduced() ? 0 : 260, () => shinyStars(this, ref.current, image, size));
+        await this.pause(reduced() ? 80 : mon.shiny ? 1100 : 560);
+      }
+      // Castform: the Pokémon flashes white while "transformed!" is said.
+      transform(spot) {
+        formFlash(this, this.fighters[spot]);
+        return this.pause(reduced() ? 180 : 650);
       }
       faint(spot) {
         const image = this.fighters[spot];
