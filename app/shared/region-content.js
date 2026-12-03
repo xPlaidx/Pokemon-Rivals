@@ -1,5 +1,6 @@
 import wildHeld from "./data/wild-held-items.json" with { type: "json" };
 import gen4Items from "./data/gen4-items.json" with { type: "json" };
+import { GEN12_TMS } from "./mart-data.js";
 // Content that belongs to a region other than Kanto stays hidden and unobtainable until the player opens that
 // region (the Johto plan, decision 10): not sold, not given as a reward, not listed. Kanto is always open; a
 // region opens when `p.regionsOpen` names it (set by the region unlock event). Simulated accounts follow the same
@@ -37,6 +38,7 @@ export const REGION_ITEMS = {
   johto: [
     "fastball", "friendball", "heavyball", "levelball", "loveball", "lureball", "moonball",
     "hm_whirlpool", // Johto's HM, earned with the Glacier Badge
+    ...GEN12_TMS.filter((t) => t.region === "johto").map((t) => t.id), // Gold, Silver and Crystal's machines
     "sun_stone", // Gen II evolution stone (Sunkern, Gloom)
     "kingsrock",
     "dragonscale",
