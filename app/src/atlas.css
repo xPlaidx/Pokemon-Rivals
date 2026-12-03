@@ -14773,9 +14773,10 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
   html body .app.page-battle.has-battle { --battle-controls-w: clamp(236px, 27vw, 300px); }
   html body .app.page-battle.has-battle main > .section-heading + .battle-layout,
   html body .app.page-battle.has-battle .battle-layout {
-    grid-template-columns: min(calc((100dvh - 12px - var(--sai-b)) * 1.5), calc(100% - var(--battle-controls-w) - 10px)) minmax(0, 1fr);
+    grid-template-columns: var(--battle-stage-w) minmax(0, 1fr);
     gap: 10px;
   }
+  html body .app.page-battle.has-battle { --battle-avail-w: calc(100vw - var(--battle-inset-left) - var(--battle-inset-right)); --battle-stage-w: min(calc((100dvh - 12px - var(--sai-b)) * 1.5), calc(var(--battle-avail-w) - var(--battle-controls-w) - 10px)); }
   /* Command tabs a little shorter and padding tighter; the top buttons keep their 44px touch targets */
   html body .app.page-battle.has-battle .battle-controls.panel { padding: 6px; gap: 6px; }
   html body .app.page-battle.has-battle .battle-command-row { padding-bottom: 4px !important; }
@@ -14794,3 +14795,16 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
 /* BP shop purchase confirmation: sits above the shop sheet it was opened from. */
 .modal-backdrop.bp-confirm-backdrop { z-index: 140; }
 .bp-confirm { width: min(420px, 100%); }
+
+/* Landscape top row: wide pill buttons (sprite only, no counts) that fill the width of the controls column
+   and sit right above it, never over the battle screen. */
+@media (orientation: landscape) and (max-height: 600px) {
+  html body .app.page-battle.has-battle main > .section-heading { left: auto; right: var(--battle-inset-right); width: calc(var(--battle-avail-w) - var(--battle-stage-w) - 10px); }
+  html body .app.page-battle.has-battle .battle-heading-actions { width: 100%; gap: 6px; }
+  html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions { flex: 2.5 1 0; min-width: 0; gap: 6px; }
+  html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions .battle-shortcut.btn { flex: 1 1 0; width: auto; min-width: 44px; height: 44px; border-radius: 999px; padding: 0 6px; }
+  html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions .shortcut-count { display: none; }
+  html body .app.page-battle.has-battle .battle-heading-actions .hunt-badge { flex: 1.2 1 0; width: auto; min-width: 56px; height: 44px; border-radius: 999px; padding: 0 10px; font-size: 0.8rem; }
+  html body .app.page-battle.has-battle .battle-heading-actions .battle-sound-toggle { flex: 0 0 56px; width: 56px; min-width: 56px; height: 44px; border-radius: 999px; }
+  html body .app.page-battle.has-battle .battle-heading-actions .battle-chain-pill { flex: none; }
+}
