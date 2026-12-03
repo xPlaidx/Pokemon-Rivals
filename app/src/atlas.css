@@ -14876,6 +14876,10 @@ html[data-notch="right"] { --sai-l: 0px; }
   }
   html body .app.page-battle.has-battle main > .section-heading {
     flex: none;
+    /* Not sticky here: main is now the scroll container, so a sticky top is added to its padding and pushed the
+       heading down over the battle screen (worse on notch phones). The page never scrolls, so it stays in flow. */
+    position: relative;
+    top: auto;
     margin: 0 0 12px;
     padding-inline: max(16px, var(--sai-l)) max(16px, var(--sai-r));
   }
