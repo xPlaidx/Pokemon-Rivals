@@ -14757,3 +14757,31 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
 .friend-message.deleted p { opacity:.7; }
 .friend-message.invite .btn { min-height:44px; margin-top:6px; }
 .message-typing { min-height:1.2em; }
+
+/* ── Landscape battle: inset only on the notch / Dynamic Island side, compact controls, bigger battle screen ──
+   iOS reports the same safe-area inset on both sides in landscape. src/notch-side.js sets html[data-notch] to the
+   side the cut-out is really on, so the opposite edge only keeps a small margin and the battle screen grows into it. */
+:root { --sai-l: env(safe-area-inset-left, 0px); --sai-r: env(safe-area-inset-right, 0px); --sai-b: env(safe-area-inset-bottom, 0px); }
+@media (orientation: landscape) and (max-height: 600px) {
+  html[data-notch="left"] body .app.page-battle.has-battle { --battle-inset-left: max(8px, var(--sai-l)); --battle-inset-right: 8px; }
+  html[data-notch="right"] body .app.page-battle.has-battle { --battle-inset-left: 8px; --battle-inset-right: max(8px, var(--sai-r)); }
+  html body .app.page-battle.has-battle { --battle-controls-w: clamp(236px, 27vw, 300px); }
+  html body .app.page-battle.has-battle main > .section-heading + .battle-layout,
+  html body .app.page-battle.has-battle .battle-layout {
+    grid-template-columns: min(calc((100dvh - 12px - var(--sai-b)) * 1.5), calc(100% - var(--battle-controls-w) - 10px)) minmax(0, 1fr);
+    gap: 10px;
+  }
+  /* Command tabs a little shorter and padding tighter; the top buttons keep their 44px touch targets */
+  html body .app.page-battle.has-battle .battle-controls.panel { padding: 6px; gap: 6px; }
+  html body .app.page-battle.has-battle .battle-command-row { padding-bottom: 4px !important; }
+  html body .app.page-battle.has-battle .battle-command-row .battle-tabs button { min-height: 40px; }
+  html body .app.page-battle.has-battle .battle-controls .move-grid { gap: 5px; grid-auto-rows: minmax(40px, 1fr); }
+}
+/* Triples is taller than the 3:2 screens (field plus its text box), so it is sized by the available height. */
+@media (orientation: landscape) and (max-height: 600px) {
+  html body .app.page-battle.has-battle .cartridge-viewport:has(.ffa-field) { width: min(100%, calc(100dvh - 12px - var(--sai-b))); }
+  html body .app.page-battle.has-battle .battle-move-name strong { hyphens: manual; -webkit-hyphens: manual; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  html body .app.page-battle.has-battle .cartridge-viewport:has(.doubles-field) { width: min(100%, calc((100dvh - 16px - var(--sai-b)) * 1.45)); }
+}
