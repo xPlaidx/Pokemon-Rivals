@@ -1,3 +1,14 @@
+## Version 2.0.14 (336) · Beta · December 3, 2026
+
+Compared with 2.0.13, eggs waiting glyph filters, Gen 1 and Gen 2 TMs, friend battle animations and trainer figures, and a larger landscape battle screen.
+
+- Eggs waiting: the Rarity and Sort controls are now two small glyph buttons on the Eggs waiting heading. Tap one for a small popup of choices. The Pokémon filter is gone, and Showing X of Y and Clear appear below the heading while a filter or sort is on.
+- The Poké Mart sells 30 Gen 1 TMs (Kanto) and 17 Gen 2 TMs (Johto) for moves that had no machine, with the real game numbers, prices and learnsets. Gen 1 machines work on the original 151 species and Gen 2 machines on the first 251. They are stocked by TM research, can also drop in the wild and sell at half price.
+- Friend Doubles, Quads and Triples now play the single-battle animations: a thrown Poké Ball and send-out, shiny sparkle, Emerald's animated foe frames, trainer and victory music, the Castform form change and the Foe prefix on opponent moves.
+- Friend battles show trainer figures for the opponents and a shiny star in HP boxes, and your friend's chosen avatar stands across the field in friend Singles.
+- Landscape battles: on Dynamic Island iPhones the inset now sits only on the notch side, so the battle screen grows into the other edge. Controls are narrower with tighter spacing, and Doubles, Quads and Triples screens fit short landscape screens.
+- Accounts need the matching server update for the Gen 1 and Gen 2 TMs.
+
 ## Version 2.0.13 (335) · Beta and Main · December 2, 2026
 
 Compared with 2.0.12, Triples and Quads status bubbles and recap, a host cancel for friend battles and friend chat upgrades.
