@@ -2558,6 +2558,38 @@ function App() {
       await api(`rooms/${r.id}/decline`, {});
       setRooms(await api("rooms"));
     });
+  // The trainer who started a friend battle can cancel it for everyone (a confirm first). Others can only leave.
+  const [cancelRoomAsk, setCancelRoomAsk] = useState(null);
+  const cancelFriendBattle = (r) =>
+    run(async () => {
+      setCancelRoomAsk(null);
+      await api(`rooms/${r.id}/cancel`, {});
+      setRooms(await api("rooms"));
+      setP(await api("me"));
+      if (roomId === r.id) {
+        setRoomId(null);
+        setPage("friends");
+      }
+      notify("Battle cancelled. The other trainers were told.");
+    });
+  // A host cancelled a battle this trainer was in or invited to: say so once, clear the note, and leave the battle screen.
+  const seenCancelled = useRef(new Set());
+  useEffect(() => {
+    for (const r of rooms) {
+      if (!r.cancelled || seenCancelled.current.has(r.id)) continue;
+      seenCancelled.current.add(r.id);
+      notify(`${r.cancelledBy} cancelled the battle.${r.cancelledMidBattle ? " No result was recorded." : ""}`);
+      if (roomId === r.id) {
+        setRoomId(null);
+        setBattleIntro(false);
+        if (page === "battle") setPage("friends");
+      }
+      api(`rooms/${r.id}/leave`, {})
+        .then(() => api("rooms").then(setRooms))
+        .then(() => api("me").then(setP))
+        .catch(() => {});
+    }
+  }, [rooms]);
   async function joinRoom(e) {
     e.preventDefault();
     await run(async () => {
@@ -2570,7 +2602,7 @@ function App() {
   const location = areaFor(p?.expeditionLocation);
   // Challenges this trainer is part of (a friend's invitation to them is shown separately).
   const ffaInvite = (r) => !!r.ffa && !r.started && r.invites?.includes(p?.name) && !r.names?.includes(p?.name);
-  const myRooms = rooms.filter((r) => !(r.invited === p?.name && r.host !== p?.name && r.guest !== p?.name) && !ffaInvite(r));
+  const myRooms = rooms.filter((r) => !r.cancelled && !(r.invited === p?.name && r.host !== p?.name && r.guest !== p?.name) && !ffaInvite(r));
   const [buildsDeep, setBuildsDeep] = useState(0); // 0 Competitive Teams, 1 a list, 2 a sheet or editor
   const pageBackRaw = {
     account: () => setPage(settingsBack),
@@ -4481,7 +4513,7 @@ function App() {
                 <>
                   <IncomingChallenges
                     me={p.name}
-                    rooms={rooms.filter((r) => (r.invited === p.name && r.host !== p.name && r.guest !== p.name) || ffaInvite(r))}
+                    rooms={rooms.filter((r) => !r.cancelled && (r.invited === p.name && r.host !== p.name && r.guest !== p.name) || ffaInvite(r))}
                     busy={busy}
                     onAccept={acceptInvite}
                     onDecline={declineInvite}
@@ -4646,17 +4678,23 @@ function App() {
                                       ? "Rental battles unavailable"
                                       : "Accept battle"}
                                 </Button>
-                                <Button
-                                  variant="ghost"
-                                  onClick={() =>
-                                    run(async () => {
-                                      await api(`rooms/${r.id}/leave`, {});
-                                      setRooms(await api("rooms"));
-                                    })
-                                  }
-                                >
-                                  Close
-                                </Button>
+                                {r.host === p.name ? (
+                                  <Button variant="ghost" onClick={() => setCancelRoomAsk(r)}>
+                                    Cancel battle
+                                  </Button>
+                                ) : (
+                                  <Button
+                                    variant="ghost"
+                                    onClick={() =>
+                                      run(async () => {
+                                        await api(`rooms/${r.id}/leave`, {});
+                                        setRooms(await api("rooms"));
+                                      })
+                                    }
+                                  >
+                                    Leave
+                                  </Button>
+                                )}
                               </>
                             )}
                             {r.started && (
@@ -4671,6 +4709,11 @@ function App() {
                                 {r.battle.ended
                                   ? "View result"
                                   : "Enter battle"}
+                              </Button>
+                            )}
+                            {r.started && !r.battle.ended && r.host === p.name && (
+                              <Button variant="ghost" onClick={() => setCancelRoomAsk(r)}>
+                                Cancel battle
                               </Button>
                             )}
                           </div>
@@ -6086,8 +6129,52 @@ function App() {
               >
                 Stay here
               </Button>
+              {friendBattle && currentRoom?.host === p.name && currentRoom?.battle && !currentRoom.battle.ended && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setConfirm(null);
+                    setCancelRoomAsk(currentRoom);
+                  }}
+                  disabled={busy}
+                >
+                  Cancel for everyone
+                </Button>
+              )}
               <Button variant="danger" onClick={leaveBattle} disabled={busy}>
                 Leave battle
+              </Button>
+            </div>
+          </SwipePage>
+        </div>
+      )}
+      {cancelRoomAsk && (
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !busy) setCancelRoomAsk(null);
+          }}
+        >
+          <SwipePage
+            back={() => setCancelRoomAsk(null)}
+            className="panel modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancel-room-title"
+          >
+            <span className="eyebrow">JUST CHECKING</span>
+            <h2 id="cancel-room-title">Cancel this battle?</h2>
+            <p className="muted">
+              {cancelRoomAsk.started
+                ? "The battle ends for everyone with no winner. No record, EXP or items are awarded, and the other trainers are told you cancelled it."
+                : "The request is withdrawn for everyone you invited, and they are told you cancelled it."}
+            </p>
+            <div className="button-row">
+              <Button autoFocus variant="secondary" onClick={() => setCancelRoomAsk(null)}>
+                Keep battle
+              </Button>
+              <Button variant="danger" onClick={() => cancelFriendBattle(cancelRoomAsk)} disabled={busy}>
+                Cancel for everyone
               </Button>
             </div>
           </SwipePage>
