@@ -30,6 +30,10 @@ for (const [angle, side] of [[90,'left'],[270,'right']]) for (const [w,h] of [[9
     const r = await page.evaluate(() => { const s=document.querySelector('.battle-stage').getBoundingClientRect(), c=document.querySelector('.battle-controls').getBoundingClientRect(); return {sl:s.left, cr:c.right, sh:s.height, sw:s.width, cw:c.width, iw:innerWidth, ih:innerHeight}; });
     if (side==='left') { expect(r.sl).toBeGreaterThanOrEqual(58); expect(r.cr).toBeGreaterThan(r.iw-12); }
     else { expect(r.sl).toBeLessThanOrEqual(12); expect(r.cr).toBeLessThanOrEqual(r.iw-58); expect(r.cr).toBeGreaterThan(r.iw-62); }
+    // Shortcuts, Hunt and sound all share the same pill corners (not a stretched 50% ellipse).
+    const radii = await page.locator('.battle-heading-actions button').evaluateAll((bs) => bs.map((b) => [getComputedStyle(b).borderTopLeftRadius, b.getBoundingClientRect().height]));
+    expect(radii.length).toBeGreaterThanOrEqual(3);
+    for (const [rad, hgt] of radii) { expect(rad).not.toContain('%'); expect(parseFloat(rad)).toBeGreaterThanOrEqual(hgt / 2); }
     expect(r.cw).toBeLessThan(300);            // compact controls
     expect(r.sh).toBeGreaterThan(r.ih-30);     // the battle screen takes (nearly) the full height
   });
