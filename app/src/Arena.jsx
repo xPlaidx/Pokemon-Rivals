@@ -16,7 +16,7 @@ import { trace } from "./battle-trace";
 import { textHoldMs } from "./battle-text-timing";
 import { haptic } from "./haptics";
 import { hapticPattern } from "./polish";
-import { avatarSendout } from "./avatar";
+import { avatarSendout, avatarPortrait, ALL_AVATARS } from "./avatar";
 import entryFrames from "./emerald-entry-frames.json";
 import coords from "./emerald-battle-coordinates.json";
 import { standOffset } from "./sprite-stand";
@@ -48,9 +48,13 @@ export default function Arena({
         });
         // The opponent trainer's own FireRed picture when fighting a Kanto trainer.
         const opponentPic = this.game.registry.get("battle")?.trainer?.pic;
+        // A friend's trainer wears the picture that friend chose.
+        const friendAvatar = this.game.registry.get("battle")?.opponentAvatar;
         this.load.image(
           "trainer-front",
-          `${import.meta.env.BASE_URL}emerald/${opponentPic ? `trainers/${opponentPic}` : "avatars/red-portrait"}.png`,
+          !opponentPic && ALL_AVATARS.some((a) => a.id === friendAvatar)
+            ? avatarPortrait(friendAvatar)
+            : `${import.meta.env.BASE_URL}emerald/${opponentPic ? `trainers/${opponentPic}` : "avatars/red-portrait"}.png`,
         );
         this.load.image(
           "poke-ball",
@@ -871,7 +875,7 @@ export default function Arena({
           // Every send-out of a trainer's Pokémon is thrown, like the first one: the trainer slides back in, winds up
           // and throws the next ball (after a faint or a switch), not only at the start of the battle.
           let slide = 0;
-          if (!trainer && who === "opponent" && state.kind === "trainer" && !this.reduced && this.textures.exists("trainer-front")) {
+          if (!trainer && who === "opponent" && /^(trainer|friend|simulated-friend)$/.test(state.kind || "") && !this.reduced && this.textures.exists("trainer-front")) {
             trainer = this.add
               .sprite(870, 216, "trainer-front", 0)
               .setOrigin(0.5, 1)

@@ -205,7 +205,9 @@ export function battleEvents(b, side) {
               id,
               kind: "form",
               actor: parts[2]?.slice(0, 2),
+              actorSlot: parts[2]?.slice(2, 3),
               target: parts[2]?.slice(0, 2),
+              targetSlot: parts[2]?.slice(2, 3),
               species: parts[3],
             },
           ];
