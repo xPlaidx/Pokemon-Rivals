@@ -14813,3 +14813,11 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
    --sai-l / --sai-r (used by every screen) keep the inset on that side only; the far side is free for content. */
 html[data-notch="left"] { --sai-r: 0px; }
 html[data-notch="right"] { --sai-l: 0px; }
+
+/* Landscape: Hunt and sound use the same pill corners as the ball/item shortcuts (an older rule gave them a 50% radius,
+   which stretched them into ellipses once they became wider than tall). */
+@media (orientation: landscape) and (max-height: 600px) {
+  html body .app.page-battle.has-battle .battle-heading-actions > :is(.hunt-badge, .battle-sound-toggle, .landscape-quick-actions > .battle-shortcut.btn),
+  html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions > .battle-shortcut.btn { border-radius: 999px; }
+  html body .app.page-battle.has-battle .battle-heading-actions > .hunt-badge[aria-pressed="false"] { background: color-mix(in srgb, var(--surface) 78%, transparent); border-color: var(--glass-edge, var(--line)); box-shadow: inset 0 1px 0 #ffffff16, 0 5px 18px #0000000b; color: var(--text); }
+}
