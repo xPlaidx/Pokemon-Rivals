@@ -22,7 +22,12 @@ for (const [w,h] of [[320,568],[393,852],[430,932],[393,600]]) test(`portrait ba
   const m=await page.evaluate(()=>{const s=document.querySelector('.battle-stage').getBoundingClientRect(),c=document.querySelector('.battle-controls'),cr=c.getBoundingClientRect();return {left:s.left,right:s.right,iw:innerWidth,pageScrolls:document.documentElement.scrollHeight>innerHeight+1,ctlScrolls:c.scrollHeight>c.clientHeight,ctlBottom:cr.bottom,ih:innerHeight};});
   expect(m.left).toBe(0); expect(m.right).toBe(m.iw);
   expect(m.pageScrolls).toBe(false); expect(m.ctlScrolls).toBe(true);
+  // With a notch the heading must stay above the battle screen (a sticky top inside the scrolling main once pushed it over the canvas).
+  await page.addStyleTag({content:':root{--safe-top:59px !important}'});
+  await page.waitForTimeout(300);
+  const g=await page.evaluate(()=>({h:document.querySelector('main > .section-heading').getBoundingClientRect(),s:document.querySelector('.battle-stage').getBoundingClientRect()}));
+  expect(g.h.bottom).toBeLessThanOrEqual(g.s.top+1); expect(g.h.top).toBeGreaterThanOrEqual(58);
   const nav=await page.locator('.bottom-nav').boundingBox();
   expect(m.ctlBottom).toBeLessThanOrEqual(nav.y+1);
-  await page.screenshot({path:`../../work/browser-results/portrait-bag-${w}x${h}.png`});
+  await page.screenshot({path:`/tmp/portrait-bag-${w}x${h}.png`});
 });
