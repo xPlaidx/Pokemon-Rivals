@@ -2,6 +2,8 @@ import React, { useEffect, useRef } from "react";
 import Phaser from "phaser";
 import { spriteId, spriteKey, spriteUrl, battleFrame, preferredSpriteStyle, spriteName } from "./sprites";
 import { visualItemUrl } from "./visual-assets";
+import { loadThrownBall } from "./battle-fx";
+import { ballThrowText } from "../shared/ball-art.js";
 import {
   playCry,
   stopBattleAudio,
@@ -285,13 +287,8 @@ export default function Arena({
           );
         const endX = target.x,
           ground = Math.min(target.y, 216) - 16;
-        const [texture, name] = {
-          basic: ["poke-ball", "Poké Ball"],
-          great: ["great-ball", "Great Ball"],
-          ultra: ["ultra-ball", "Ultra Ball"],
-          master: ["master-ball", "Master Ball"],
-        }[kind] || ["poke-ball", "Poké Ball"];
-        this.announce(`${trainer || "Trainer"} threw a ${name}!`);
+        const texture = await loadThrownBall(this, kind);
+        this.announce(ballThrowText(trainer, kind));
         const ball = this.add
           .image(20, 315, texture)
           .setDisplaySize(36, 36)
@@ -1234,6 +1231,7 @@ export default function Arena({
     observer?.observe(ref.current);
     const timers = [60, 250, 800, 2000].map((ms) => setTimeout(refit, ms));
     window.addEventListener("orientationchange", refit);
+    window.addEventListener("resize", refit);
     window.visualViewport?.addEventListener("resize", refit);
     return () => {
       // Game destruction completes on a later frame. Detach global capture listeners now,
@@ -1244,6 +1242,7 @@ export default function Arena({
       observer?.disconnect();
       timers.forEach(clearTimeout);
       window.removeEventListener("orientationchange", refit);
+      window.removeEventListener("resize", refit);
       window.visualViewport?.removeEventListener("resize", refit);
       stopBattleAudio();
       game.destroy(true);

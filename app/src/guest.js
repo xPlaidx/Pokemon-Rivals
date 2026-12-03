@@ -135,6 +135,8 @@ import "../shared/custom-sim-items.js";
 import { runTestTool, lockSimulatedRegions } from "../shared/test-tools.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
 import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs } from "../shared/eggs.js";
+import { EEVEE_QUEST, PORYGON_QUEST } from "../shared/area-quests.js";
+import { battleSafeBlock, setPartyLock, sameParty } from "../shared/battle-safe.js";
 import { day, refresh, gain, catchChance } from "../shared/economy.js";
 import { snapshot, advanceAI, banWildMoves, useBasePP } from "../shared/battle.js";
 import { createQuadsBattle, armQuads, isQuads, quadsSnapshot, playQuadsTurn, advanceQuadsAI, placements as quadsPlacements } from "../shared/quads.js";
@@ -452,13 +454,9 @@ export function createGuestClient(
         simulateResearch(p, body);
         result = details(p);
       } else if (path === "quests/claim") {
-        if (p.encounter || (entry && !entry.battle.ended))
-          throw Error("Finish your battle before claiming research.");
         claimResearch(p, body);
         result = details(p);
       } else if (["quests/reroll", "species-research/claim", "area-mastery/claim"].includes(path)) {
-        if (p.encounter || (entry && !entry.battle.ended))
-          throw Error("Finish your battle before claiming research.");
         const given = path === "quests/reroll" ? rerollDaily(p, body)
           : path === "species-research/claim" ? claimSpeciesResearch(p, body?.species || null)
           : claimAreaMastery(p, body?.id || null);
@@ -542,7 +540,8 @@ export function createGuestClient(
   "pokemon/retrain",
         ].includes(path)
       ) {
-        if (p.encounter || (entry && !entry.battle.ended))
+        const inBattle = p.encounter || (entry && !entry.battle.ended);
+        if (inBattle && battleSafeBlock(p, path, body))
           throw Error(
             path.startsWith("lab/") || path.startsWith("oak/")
               ? "Finish your battle before using the lab."
@@ -552,6 +551,7 @@ export function createGuestClient(
                   ? "Finish your battle before shopping."
                 : "Finish your battle first.",
           );
+        setPartyLock(inBattle);
         if (path === "lab/donate") donateResearch(p, body);
         else if (path === "mart/buy") buyItem(p, body.item, body.quantity === undefined ? 1 : body.quantity);
         else if (path === "mart/sell") sellItem(p, body.item, body.quantity === undefined ? 1 : body.quantity);
@@ -632,7 +632,7 @@ export function createGuestClient(
         result = details(p);
       } else if (path === "party") {
         const ids = body.ids;
-        if (entry && !entry.battle.ended)
+        if (entry && !entry.battle.ended && !sameParty(p, ids))
           throw Error("Finish your battle before changing your party.");
         applyParty(p, ids, body.boxSlots);
         result = details(p);
@@ -689,7 +689,7 @@ export function createGuestClient(
         markAreaSeen(p, body.id);
         result = details(p);
       } else if (path === "area-quests/claim") {
-        if (entry && !entry.battle.ended) throw Error("Finish your battle before claiming an area quest.");
+        if ([EEVEE_QUEST, PORYGON_QUEST].includes(body.id) && entry && !entry.battle.ended) throw Error("Finish your battle before claiming an area quest.");
         const reward = claimAreaQuest(p, body.id, (species, level) => creature(species, level, shinyChanceFor(p, species)));
         result = { player: details(p), ...reward };
       } else if (path === "gifts/claim") {
@@ -1096,6 +1096,7 @@ export function createGuestClient(
       });
       return result;
     } finally {
+      setPartyLock(false);
       entry?.battle.destroy();
     }
   }
