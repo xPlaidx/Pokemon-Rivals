@@ -14726,3 +14726,13 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
 .egg-filters[data-active="true"] { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
 .egg-filter-status { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .egg-filter-status .btn { min-height: 44px; }
+/* Friend chat extras: tools row, quick replies, reactions, invite cards (44px touch targets). */
+.message-chat-tools,.message-quick-replies,.message-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.message-chat-tools .btn,.message-quick-replies .btn,.message-actions .btn { min-height:44px; padding:6px 12px; }
+.message-quick-replies { overflow-x:auto; flex-wrap:nowrap; }
+.message-quick-replies .btn { flex:0 0 auto; }
+.message-reactions { display:flex; flex-wrap:wrap; gap:4px; font-size:.95rem; }
+.message-reactions span { background:var(--well); border:1px solid var(--line); border-radius:999px; padding:2px 8px; }
+.friend-message.deleted p { opacity:.7; }
+.friend-message.invite .btn { min-height:44px; margin-top:6px; }
+.message-typing { min-height:1.2em; }

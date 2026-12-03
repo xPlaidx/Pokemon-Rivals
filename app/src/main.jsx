@@ -5736,7 +5736,7 @@ function App() {
           </SwipePage>
         </div>
       )}
-      {messageWith !== null && !guest && !p.simulated && <FriendMessages key={`${p.trainerId || p.name}:${messageWith}`} api={api} me={p.name} friends={friendsData.friends} initialFriend={messageWith.startsWith("group:") || friendsData.friends.some(f => f.name === messageWith) ? messageWith : ""} onClose={() => setMessageWith(null)} onConversation={value => { messageWithRef.current = value; }} onRead={() => api("alerts").then(setAlerts).catch(() => {})} />}
+      {messageWith !== null && !guest && !p.simulated && <FriendMessages key={`${p.trainerId || p.name}:${messageWith}`} api={api} me={p.name} friends={friendsData.friends} initialFriend={messageWith.startsWith("group:") || friendsData.friends.some(f => f.name === messageWith) ? messageWith : ""} onClose={() => setMessageWith(null)} onConversation={value => { messageWithRef.current = value; }} onChallenge={name => { setMessageWith(null); setPage("battle"); challengeFriend(name); }} onTrade={name => { setMessageWith(null); openTrade(name); }} onRead={() => api("alerts").then(setAlerts).catch(() => {})} />}
       {idleRecall && (
         <div
           className="modal-backdrop"
