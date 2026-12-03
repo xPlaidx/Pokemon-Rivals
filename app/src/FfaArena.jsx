@@ -14,7 +14,7 @@ import { standOffset } from "./sprite-stand";
 import { trace } from "./battle-trace";
 import { loadDollArt, showDoll, hideDoll, dropDoll, flashDoll, breakDoll, isDoll, dollOriginY } from "./substitute-doll";
 import { buildBackdrop } from "./ffa-backdrop";
-import { loadBallArt, throwBall, ensureEntrySheet, playEntryFrames, prepareStars, shinyStars, formFlash } from "./battle-fx";
+import { loadBallArt, throwBall, ensureEntrySheet, playEntryFrames, prepareStars, shinyStars, formFlash, loadTrainerArt, Trainers } from "./battle-fx";
 
 // The field is 720 x 540. Each spot has the centre of its platform and how big its Pokémon is drawn: the two opponents match, and
 // yours is larger because it is closer, and sits low with its platform half out of frame, as in a single battle. A Pokémon's feet stand a little in front of the middle of its platform.
@@ -29,7 +29,7 @@ const FOOT = 10;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
+const FfaArena = forwardRef(function FfaArena({ battle, trainers = [], intro = false }, apiRef) {
   const ref = useRef();
   const gameRef = useRef();
   const scene = useRef(null);
@@ -60,6 +60,7 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
         const base = import.meta.env.BASE_URL;
         loadDollArt(this);
         loadBallArt(this);
+        loadTrainerArt(this, trainers);
         this.load.image("emerald-field", `${base}emerald/battle/${registry?.environment?.backdrop || registry?.environment?.background || "tall-grass"}.png`);
         for (const [name, size] of Object.entries(effects))
           if (name === "gold_stars") this.load.image("fx-gold_stars", `${base}emerald/battle/effects/gold_stars.png`);
@@ -93,6 +94,15 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
         for (const [name, s] of Object.entries(SPOTS)) {
           this.add.image(s.x, s.y, "ffa-platform").setScale(s.platform).setDepth(-1).setName(`platform-${name}`);
         }
+        // The trainers stand where their Pokémon will, slide in at the opening and throw each ball.
+        this.trainers = new Trainers(
+          this,
+          trainers.map((d) => {
+            const s = SPOTS[d.spots[0]];
+            return { ...d, x: s.x, y: s.y + FOOT, size: s.size, edge: s.x < FIELD.width / 2 ? -150 : FIELD.width + 150 };
+          }),
+        );
+        this.introDone = intro ? this.trainers.stand() : Promise.resolve();
         scene.current = this;
         ready.current.resolve();
         ref.current.dataset.ready = "true";
@@ -152,6 +162,7 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
         const size = SPOTS[spot].size,
           scale = size / 64;
         const key = await this.ensure(mon, spot === "mine");
+        await this.introDone;
         // A foe's front picture has Emerald's entrance frames; load them before the ball lands.
         const sheet = spot !== "mine" ? await ensureEntrySheet(this, mon) : null;
         const previous = this.fighters[spot];
@@ -170,8 +181,10 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
           const mine = spot === "mine",
             ratio = size / 192,
             { x, y } = SPOTS[spot],
-            feet = y + FOOT;
-          await throwBall(this, { fromX: x < FIELD.width / 2 ? -30 : FIELD.width + 30, fromY: feet - (mine ? 105 : 86) * ratio, toX: x + (x < FIELD.width / 2 ? 24 : -10) * ratio, toY: feet - 26 * ratio, ratio });
+            feet = y + FOOT,
+            hand = this.trainers.prepare(spot);
+          if (hand) await this.pause(hand.wait);
+          await throwBall(this, { fromX: hand ? hand.fromX : x < FIELD.width / 2 ? -30 : FIELD.width + 30, fromY: hand ? hand.fromY : feet - (mine ? 105 : 86) * ratio, toX: x + (x < FIELD.width / 2 ? 24 : -10) * ratio, toY: feet - 26 * ratio, ratio });
         }
         const image = this.place(spot, mon, key);
         if (!image) return;
@@ -297,6 +310,7 @@ const FfaArena = forwardRef(function FfaArena({ battle }, apiRef) {
       }
       // Puts any Pokémon the battle says is on the field but is not drawn yet, without an entrance (a resumed battle).
       async sync(state) {
+        this.trainers?.dismiss();
         for (const spot of SPOT_NAMES) {
           const mon = state?.[spot];
           if (!mon || mon.fainted || mon.hp <= 0) continue;

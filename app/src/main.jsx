@@ -888,6 +888,8 @@ function App() {
     (!p.idleSummary || p.idleSummary.acknowledged);
   const friendBattle = !!currentRoom?.battle;
   const normalizedFriendBattle = friendBattle || activeBattle?.kind === "simulated-friend";
+  // The trainer picture a player (or Simulator rival) wears on the battlefield.
+  const avatarOfTrainer = (n) => (n === p?.name ? myAvatar : friendsData.friends.find((f) => f.name === n)?.avatar || SIMULATED_AVATARS[String(n || "").toLowerCase()]);
   const [soldEgg, setSoldEgg] = useState(null);
   function notify(text, error = false) {
     if (currentPage.current === "battle")
@@ -3919,6 +3921,7 @@ function App() {
                           onPresentationChange={setPresenting}
                           friendBalls
                           youSlot={0}
+                          avatarOf={avatarOfTrainer}
                         />
                       ) : activeBattle.format === "ffa" ? (
                         <FfaStage
@@ -3927,6 +3930,7 @@ function App() {
                           playIntro={battleIntro}
                           onIntroStarted={() => setBattleIntro(false)}
                           onPresentationChange={setPresenting}
+                          avatarOf={avatarOfTrainer}
                         />
                       ) : activeBattle.format === "doubles" ? (
                         <DoublesStage
@@ -3936,6 +3940,7 @@ function App() {
                           onIntroStarted={() => setBattleIntro(false)}
                           onPresentationChange={setPresenting}
                           friendBalls={normalizedFriendBattle}
+                          avatarOf={avatarOfTrainer}
                         />
                       ) : (
                       <BattleStage
@@ -3968,7 +3973,7 @@ function App() {
                             shortcuts={friendBattle && currentRoom?.names?.length > 1 ? renderBattleMessages() : null}
                             deadline={currentRoom?.deadline || null}
                             onChoose={move}
-                            avatarOf={(n) => (n === p.name ? myAvatar : friendsData.friends.find((f) => f.name === n)?.avatar || SIMULATED_AVATARS[n.toLowerCase()])}
+                            avatarOf={avatarOfTrainer}
                             onForfeit={() => setConfirm(activeBattle.format === "quads" ? "Forfeit this Quads battle? You are out and your partner fights on alone." : "Forfeit this triples battle? You are out and the other two trainers play on.")}
                             onDone={() => { setBattle(null); setRoomId(null); setPage("friends"); }}
                           />

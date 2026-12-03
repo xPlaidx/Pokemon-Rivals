@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import entryFrames from "./emerald-entry-frames.json";
 import { spriteId, spriteKey, spriteName, preferredSpriteStyle } from "./sprites";
 import { visualItemUrl } from "./visual-assets";
+import { avatarSendout, avatarPortrait, ALL_AVATARS, DEFAULT_AVATAR } from "./avatar";
 import { battleWon } from "../shared/battle-won.js";
 import { setBattleMusic, stopBattleAudio, playBattleEffect } from "./battle-audio";
 
@@ -167,3 +168,89 @@ export function useBattleMusic(battle) {
 export const endMusic = (battle) => {
   if (battle?.ended) setBattleMusic(battleWon(battle) ? "victory" : null);
 };
+
+// ---- trainers -------------------------------------------------------------------------------------------------------
+// The trainers stand on the field when a Double, Quads or Triples battle opens, slide in from their own edge, wind up and throw
+// each ball, and slide away (the single battle's opening: Arena.jsx). A foe's trainer slides back in to throw each later send-out
+// too; your own side's only throws at the start.
+// `defs` come from the stage: { id, avatar, back, spots: [spot keys] }; the arena adds where each stands:
+// { x, y (feet), size, edge (x off the screen on its side) }. `back` is a trainer on your side, drawn from behind.
+export const trainerKey = (id) => `trainer-${id}`;
+export function loadTrainerArt(scene, defs) {
+  for (const d of defs || []) {
+    const avatar = ALL_AVATARS.some((a) => a.id === d.avatar) ? d.avatar : DEFAULT_AVATAR;
+    if (d.back) scene.load.spritesheet(trainerKey(d.id), avatarSendout(avatar), { frameWidth: 64, frameHeight: 64 });
+    // A trainer from the game (Gym Leader, route trainer) has its own picture; anyone else wears the avatar they chose.
+    else scene.load.image(trainerKey(d.id), d.pic ? `${import.meta.env.BASE_URL}emerald/trainers/${d.pic}.png` : avatarPortrait(avatar));
+  }
+}
+export class Trainers {
+  constructor(scene, defs, width) {
+    this.scene = scene;
+    this.defs = (defs || []).filter((d) => scene.textures.exists(trainerKey(d.id)));
+    this.figures = {};
+    this.width = width;
+  }
+  make(d, x) {
+    const f = this.scene.add.sprite(x, d.y, trainerKey(d.id), 0).setOrigin(0.5, 1).setDisplaySize(d.size, d.size).setDepth(900);
+    this.figures[d.id] = f;
+    return f;
+  }
+  // The opening: every trainer slides in to where it will stand. Resolves when they are all there.
+  stand(slide = 650) {
+    if (reduced() || !this.defs.length) return Promise.resolve();
+    for (const d of this.defs) {
+      d.left = d.spots.length;
+      const f = this.make(d, d.edge);
+      this.scene.tweens.add({ targets: f, x: d.x, duration: slide, ease: "Cubic.easeOut" });
+    }
+    return new Promise((resolve) => this.scene.time.delayedCall(slide + 150, resolve));
+  }
+  // After the opening's send-outs: a trainer with no more Pokémon to throw (a team of one in a double battle) walks off too.
+  dismiss() {
+    for (const d of this.defs) {
+      const f = this.figures[d.id];
+      if (!f?.active || f.leaving) continue;
+      f.leaving = true;
+      this.scene.tweens.add({ targets: f, x: d.edge, duration: 480, ease: "Quad.easeIn", onComplete: () => { f.destroy(); delete this.figures[d.id]; } });
+    }
+  }
+  // Called as a Pokémon at `spot` is about to be sent out: plays the trainer's throw and returns where the ball leaves the hand
+  // and how long to wait for it, or null when no trainer throws this one.
+  prepare(spot) {
+    const d = this.defs.find((x) => x.spots.includes(spot));
+    if (!d || reduced()) return null;
+    const scene = this.scene;
+    let f = this.figures[d.id],
+      slide = 0;
+    if (!f) {
+      // A foe comes back to throw the next one; your own side's trainer is only there for the opening.
+      if (d.back) return null;
+      f = this.make(d, d.edge);
+      d.left = 1;
+      slide = 380;
+      scene.tweens.add({ targets: f, x: d.x, duration: slide, ease: "Cubic.easeOut" });
+    }
+    const mine = !!d.back,
+      release = mine ? 200 : 220,
+      k = d.size / 192;
+    if (mine) for (const [frame, at] of [[1, 0], [2, release], [3, release + 150]]) scene.time.delayedCall(slide + at, () => f.active && f.setFrame(frame));
+    d.left--;
+    // The trainer walks off after the last ball it has to throw.
+    if (d.left <= 0) {
+      f.leaving = true;
+      scene.tweens.add({
+        targets: f,
+        x: d.edge,
+        delay: slide + release,
+        duration: 480,
+        ease: "Quad.easeIn",
+        onComplete: () => {
+          f.destroy();
+          delete this.figures[d.id];
+        },
+      });
+    }
+    return { fromX: d.x + (mine ? 75 : -33) * k, fromY: d.y - (mine ? 105 : 86) * k, wait: slide + release };
+  }
+}

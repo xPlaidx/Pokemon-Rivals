@@ -35,7 +35,23 @@ const drainMs = (from, to, max) => {
   return Math.min(3500, (frames / 59.7275) * 1000) / (gamePreferences().battleSpeed || 1);
 };
 
-export default function DoublesStage({ battle, playIntro, onIntroStarted, onPresentationChange, friendBalls = false, youSlot = null }) {
+// The trainers on the field: in Quads each seat's trainer stands by its own Pokémon; in a double battle each side's one trainer sends out both.
+function trainersOf(battle, youSlot, avatarOf) {
+  const avatar = (name) => avatarOf?.(name);
+  if (youSlot != null && battle.seats) {
+    const me = battle.seats.find((s) => s.self), partner = battle.seats.find((s) => s.ally), foes = battle.seats.filter((s) => !s.self && !s.ally);
+    return [
+      me && { id: "me", back: true, avatar: avatar(me.trainer), spots: ["self0"] },
+      partner && { id: "partner", back: true, avatar: avatar(partner.trainer), spots: ["self1"] },
+      ...foes.slice(0, 2).map((s, i) => ({ id: `foe${i}`, back: false, avatar: avatar(s.trainer), spots: [`opponent${i}`] })),
+    ].filter(Boolean);
+  }
+  return [
+    { id: "me", back: true, avatar: avatar(battle.self?.trainer), spots: ["self0", "self1"] },
+    { id: "foe", back: false, avatar: avatar(battle.opponent?.trainer), pic: battle.trainer?.pic, spots: ["opponent0", "opponent1"] },
+  ];
+}
+export default function DoublesStage({ battle, playIntro, onIntroStarted, onPresentationChange, friendBalls = false, youSlot = null, avatarOf = null }) {
   const [prefs] = useGamePreferences();
   battle = { ...battle, environment: visualEnvironment(battle.environment, prefs.visualStyle) };
   useBattleMusic(battle);
@@ -44,6 +60,8 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
   const [shown, setShown] = useState(() => (playIntro ? { self: [null, null], opponent: [null, null] } : { self: pad(battle.selfActive), opponent: pad(battle.opponentActive) }));
   const arena = useRef(null);
   const multi = useRef(null);
+  const trainers = useRef(null);
+  if (!trainers.current) trainers.current = { list: trainersOf(battle, youSlot, avatarOf), intro: !!playIntro };
   // Each team as a row of balls (grey once fainted), kept in step with what is on screen.
   const [teamBalls, setTeamBalls] = useState({ self: battle.selfBalls || null, opponent: battle.opponentBalls || null });
   const syncBalls = () => setTeamBalls({ self: latest.current.selfBalls || null, opponent: latest.current.opponentBalls || null });
@@ -210,7 +228,7 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
           style={{ "--battle-backdrop": `url("${import.meta.env.BASE_URL}emerald/battle/${battle.environment?.backdrop || battle.environment?.background || "tall-grass"}.png")` }}
         >
           <Suspense fallback={<div className="arena-loading">Preparing battlefield…</div>}>
-            <DoublesArena ref={arena} battle={battle} />
+            <DoublesArena ref={arena} battle={battle} trainers={trainers.current.list} intro={trainers.current.intro} />
           </Suspense>
           {[1, 0].map((i) => shown.opponent[i] && (
             <div key={`ohud${i}`} className={`doubles-hud foe slot${i}`}>

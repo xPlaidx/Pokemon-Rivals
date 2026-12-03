@@ -44,7 +44,7 @@ export const spotOf = (battle, side) => {
   return i === 0 ? "foe0" : i === 1 ? "foe1" : null;
 };
 
-export default function FfaStage({ battle, playIntro, onIntroStarted, onPresentationChange }) {
+export default function FfaStage({ battle, playIntro, onIntroStarted, onPresentationChange, avatarOf = null }) {
   const [prefs] = useGamePreferences();
   battle = { ...battle, environment: visualEnvironment(battle.environment || {}, prefs.visualStyle) };
   useBattleMusic(battle);
@@ -59,6 +59,13 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
   const mounted = useRef(true);
   const arena = useRef(null);
   const multi = useRef(null);
+  // Each trainer stands over its own Pokémon: you at the bottom, the other two across the top.
+  const trainers = useRef(null);
+  if (!trainers.current)
+    trainers.current = {
+      intro: !!playIntro,
+      list: (battle.seats || []).map((s) => ({ id: s.side, back: !!s.self, avatar: avatarOf?.(s.trainer), spots: [spotOf(battle, s.side)] })).filter((d) => d.spots[0]),
+    };
   useEffect(() => () => { mounted.current = false; }, []);
   useLayoutEffect(() => {
     onPresentationChange?.(true);
@@ -245,7 +252,7 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
         <div className="cartridge-viewport">
           <div className="battle-field ffa-field" data-environment={battle.environment?.background || "tall-grass"}>
             <Suspense fallback={<div className="arena-loading">Preparing battlefield…</div>}>
-              <FfaArena ref={arena} battle={battle} />
+              <FfaArena ref={arena} battle={battle} trainers={trainers.current.list} intro={trainers.current.intro} />
             </Suspense>
             {others[0] && hud(others[0], "foe0")}
             {others[1] && hud(others[1], "foe1")}
