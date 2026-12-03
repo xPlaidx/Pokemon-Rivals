@@ -117,6 +117,23 @@ test("account messaging is mutual-friend-only, works during battles, persists, a
   );
   assert.equal((await ok("alerts", undefined, b)).messages[0].count, 1);
   assert.equal((await call("messages?with=Alice", undefined, c)).status, 400);
+  // Mute hides the unread count; reactions and delete work only inside the friendship.
+  await ok("messages/mute", { chat: "Alice", on: true }, b);
+  assert.equal((await ok("alerts", undefined, b)).messages, undefined);
+  assert.deepEqual((await ok("messages/mutes", undefined, b)).mutes, ["Alice"]);
+  await ok("messages/mute", { chat: "Alice", on: false }, b);
+  assert.equal((await ok("alerts", undefined, b)).messages[0].count, 1);
+  assert.equal((await call("messages/mute", { chat: "Alice", on: true }, c)).status, 400);
+  await ok("messages/react", { name: "Alice", id: first.message.id, emoji: "👍" }, b);
+  assert.equal((await ok("messages?with=Bob", undefined, a)).messages[0].reactions[0].emoji, "👍");
+  assert.equal((await call("messages/react", { name: "Alice", id: first.message.id, emoji: "👍" }, c)).status, 400);
+  assert.equal((await call("messages/delete", { name: "Alice", id: first.message.id }, b)).status, 400);
+  await ok("messages/typing", { name: "Alice" }, b);
+  assert.equal((await ok("messages?with=Bob", undefined, a)).typing, true);
+  const invite = await ok("messages/send", { name: "Bob", text: "x", clientId: "test-invite-01", kind: "trade" }, a);
+  assert.equal(invite.message.text, "Want to trade?");
+  await ok("messages/delete", { name: "Bob", id: invite.message.id }, a);
+  assert.equal((await ok("messages?with=Alice", undefined, b)).messages.at(-1).deleted, true);
   await ok("messages/read", { name: "Alice", through: first.message.id }, b);
   assert.equal((await ok("alerts", undefined, b)).messages, undefined);
   // Practice is an active battle too; chat is independent of turn/action locks.
@@ -151,7 +168,7 @@ test("account messaging is mutual-friend-only, works during battles, persists, a
   await start();
   assert.equal(
     (await ok("messages?with=Alice", undefined, b)).messages.length,
-    3,
+    4,
   );
   assert.equal((await call("friends/remove", { name: "Bob" }, a)).status, 204);
   assert.equal((await call("messages?with=Alice", undefined, b)).status, 400);

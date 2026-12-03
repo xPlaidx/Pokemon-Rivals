@@ -749,8 +749,9 @@ app.get("/api/spectate/:id", (req, res) => {
 // A small check the app makes while it is open: new friend requests and challenges waiting for this trainer.
 app.get("/api/alerts", (req, res) => {
   const p = req.p;
-  const unreadMessages = messages.unread(p.name, p.friends);
-  const unreadGroups = groupMessages.groups(p.name).filter(g => g.unread > 0).map(g => ({ group: g.id, name: g.name, count: g.unread, lastId: g.lastId }));
+  const muted = new Set(messages.mutes(p.name));
+  const unreadMessages = messages.unread(p.name, p.friends).filter(m => !muted.has(m.friend));
+  const unreadGroups = groupMessages.groups(p.name).filter(g => g.unread > 0 && !muted.has(`group:${g.id}`)).map(g => ({ group: g.id, name: g.name, count: g.unread, lastId: g.lastId }));
   const friendActivity = (p.friendActivity || []).filter((event) => p.friends.includes(event.friend));
   res.json({
     requests: [...new Set(requestsOf(p).incoming)],
@@ -784,11 +785,37 @@ app.get("/api/messages", (req, res) => {
 });
 app.post("/api/messages/send", (req, res) => {
   try {
-    const name = messageFriend(req), message = messages.send(req.p.name, name, req.body?.text, req.body?.clientId);
-    push.notify(name, { title: req.p.name, body: pushPreview(message.text), screen: "friends" }, { collapseId: `msg-${req.p.name}` });
+    const name = messageFriend(req), kind = req.body?.kind === undefined ? "text" : String(req.body.kind);
+    const message = messages.send(req.p.name, name, req.body?.text, req.body?.clientId, Date.now(), kind);
+    if (!messages.isMuted(name, req.p.name)) push.notify(name, { title: req.p.name, body: pushPreview(message.text), screen: "friends" }, { collapseId: `msg-${req.p.name}` });
     res.json({ message });
   }
   catch (e) { fail(res, /wait a moment/.test(e.message) ? 429 : 400, e.message); }
+});
+app.post("/api/messages/delete", (req, res) => {
+  try { messages.remove(req.p.name, messageFriend(req), Number(req.body?.id)); res.json({ ok: true }); }
+  catch (e) { fail(res, 400, e.message); }
+});
+app.post("/api/messages/react", (req, res) => {
+  try { messages.react(req.p.name, messageFriend(req), Number(req.body?.id), String(req.body?.emoji ?? "")); res.json({ ok: true }); }
+  catch (e) { fail(res, 400, e.message); }
+});
+// "Typing…" is only remembered in memory for a few seconds; nothing is stored.
+app.post("/api/messages/typing", (req, res) => {
+  try { messages.typing(req.p.name, messageFriend(req)); res.json({ ok: true }); }
+  catch (e) { fail(res, 400, e.message); }
+});
+// Muting silences phone alerts and the unread dot for a friend or a group ("group:<id>").
+app.get("/api/messages/mutes", (req, res) => res.json({ mutes: messages.mutes(req.p.name) }));
+app.post("/api/messages/mute", (req, res) => {
+  try {
+    const chat = String(req.body?.chat ?? "");
+    if (chat.startsWith("group:")) { if (!groupMessages.groups(req.p.name).some(g => `group:${g.id}` === chat)) throw Error("Only group members can mute a group."); }
+    else { messageFriend({ p: req.p, query: { with: chat } }); }
+    messages.mute(req.p.name, chat, !!req.body?.on);
+    res.json({ mutes: messages.mutes(req.p.name) });
+  }
+  catch (e) { fail(res, 400, e.message); }
 });
 app.post("/api/messages/read", (req, res) => {
   try { const name = messageFriend(req); messages.read(req.p.name, name, req.body?.through); res.json({ ok: true }); }
@@ -812,7 +839,7 @@ app.post("/api/groups/send", (req,res) => {
     const message = groupMessages.send(req.p.name, req.body?.group, req.body?.text, req.body?.clientId);
     const group = groupMessages.groups(req.p.name).find((g) => g.id === req.body?.group);
     for (const member of group?.members || [])
-      if (member !== req.p.name) push.notify(member, { title: group.name, body: `${req.p.name}: ${pushPreview(message.text)}`, screen: "friends" }, { collapseId: `grp-${group.id}` });
+      if (member !== req.p.name && !messages.isMuted(member, `group:${group.id}`)) push.notify(member, { title: group.name, body: `${req.p.name}: ${pushPreview(message.text)}`, screen: "friends" }, { collapseId: `grp-${group.id}` });
     res.json({ message });
   }
   catch(e){fail(res,/Only group members/.test(e.message)?403:/wait a moment/.test(e.message)?429:400,e.message);}

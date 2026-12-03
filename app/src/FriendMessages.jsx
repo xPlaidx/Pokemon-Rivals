@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SwipePage } from "./ui";
 
+// Fixed quick replies: one tap sends the phrase as a normal message.
+const QUICK_REPLIES = ["GG!", "Rematch?", "On my way", "Thanks!", "Give me a minute"];
+const REACTIONS = ["❤️", "👍", "😂", "😮", "😢"];
 export default function FriendMessages({
   api,
   me,
@@ -10,6 +13,8 @@ export default function FriendMessages({
   onClose,
   onRead,
   onConversation,
+  onChallenge,
+  onTrade,
 }) {
   const [friend, setFriend] = useState(initialFriend || friends[0]?.name || "");
   const [groups, setGroups] = useState([]),
@@ -27,7 +32,11 @@ export default function FriendMessages({
     [older, setOlder] = useState(false),
     [draft, setDraft] = useState(""),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [typing, setTyping] = useState(false),
+    [mutes, setMutes] = useState([]),
+    [selected, setSelected] = useState(null);
+  const typedAt = useRef(0);
   const generation = useRef(0),
     read = useRef(0),
     retry = useRef(null),
@@ -63,6 +72,19 @@ export default function FriendMessages({
     };
   }, []);
   useEffect(() => {
+    apiNow.current("messages/mutes").then((r) => setMutes(r.mutes || [])).catch(() => {});
+  }, []);
+  const muted = mutes.includes(friend);
+  const toggleMute = async () => {
+    try {
+      const r = await apiNow.current("messages/mute", { chat: friend, on: !muted });
+      setMutes(r.mutes || []);
+      onRead?.();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+  useEffect(() => {
     onConversation?.(creating ? null : friend);
   }, [friend, creating]);
   useEffect(() => {
@@ -80,6 +102,8 @@ export default function FriendMessages({
     setOlder(false);
     setDraft("");
     setError("");
+    setTyping(false);
+    setSelected(null);
     retry.current = null;
     let inflight = false;
     const poll = async () => {
@@ -93,6 +117,7 @@ export default function FriendMessages({
         );
         if (generation.current !== key) return;
         setError("");
+        setTyping(!!result.typing);
         setRows((old) =>
           [
             ...new Map(
@@ -122,7 +147,8 @@ export default function FriendMessages({
       }
     };
     poll();
-    const timer = setInterval(poll, 5000);
+    // An open conversation checks every 2 seconds so replies, reactions and typing feel live.
+    const timer = setInterval(poll, 2000);
     document.addEventListener("visibilitychange", poll);
     return () => {
       generation.current++;
@@ -139,11 +165,11 @@ export default function FriendMessages({
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [onClose]);
-  const send = async (e) => {
-    e.preventDefault();
-    if (busy || !draft.trim() || !friend) return;
-    const key = generation.current,
-      text = draft.trim();
+  const send = async (e, quick, kind) => {
+    e?.preventDefault?.();
+    const text = (quick ?? draft).trim();
+    if (busy || !text || !friend) return;
+    const key = generation.current;
     if (retry.current?.text !== text || retry.current?.friend !== friend)
       retry.current = { text, friend, id: crypto.randomUUID() };
     setBusy(true);
@@ -154,6 +180,7 @@ export default function FriendMessages({
         {
           ...(groupId ? { group: groupId } : { name: friend }),
           text,
+          ...(kind && { kind }),
           clientId: retry.current.id,
         },
       );
@@ -164,12 +191,44 @@ export default function FriendMessages({
           ...new Map([...old, result.message].map((r) => [r.id, r])).values(),
         ].sort((a, b) => a.id - b.id),
       );
-      setDraft("");
+      if (quick === undefined) setDraft("");
       retry.current = null;
     } catch (e) {
       if (generation.current === key) setError(e.message);
     } finally {
       setBusy(false);
+    }
+  };
+  const remove = async (id) => {
+    setSelected(null);
+    try {
+      await apiNow.current("messages/delete", { name: friend, id });
+      setRows((old) => old.map((r) => (r.id === id ? { ...r, text: "", deleted: true, reactions: undefined } : r)));
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+  const react = async (id, emoji) => {
+    setSelected(null);
+    try {
+      await apiNow.current("messages/react", { name: friend, id, emoji });
+      setRows((old) =>
+        old.map((r) => {
+          if (r.id !== id) return r;
+          const others = (r.reactions || []).filter((x) => x.user !== me);
+          const had = (r.reactions || []).find((x) => x.user === me)?.emoji === emoji;
+          return { ...r, reactions: had ? others : [...others, { user: me, emoji }] };
+        }),
+      );
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+  const onDraft = (value) => {
+    setDraft(value);
+    if (!groupId && friend && value && Date.now() - typedAt.current > 3000) {
+      typedAt.current = Date.now();
+      apiNow.current("messages/typing", { name: friend }).catch(() => {});
     }
   };
   const loadOlder = async () => {
@@ -432,6 +491,23 @@ export default function FriendMessages({
                 )}
               </div>
             )}
+            {friend && (
+              <div className="message-chat-tools">
+                <button type="button" className="btn secondary" aria-pressed={muted} onClick={toggleMute}>
+                  {muted ? "Unmute" : "Mute"}
+                </button>
+                {!groupId && onChallenge && (
+                  <button type="button" className="btn secondary" disabled={busy} onClick={() => send(null, "Want to battle?", "battle")}>
+                    Invite to battle
+                  </button>
+                )}
+                {!groupId && onTrade && (
+                  <button type="button" className="btn secondary" disabled={busy} onClick={() => send(null, "Want to trade?", "trade")}>
+                    Invite to trade
+                  </button>
+                )}
+              </div>
+            )}
             {!friends.length && !groups.length && (
               <p>Add a friend to start a conversation.</p>
             )}
@@ -459,32 +535,91 @@ export default function FriendMessages({
                   Older messages
                 </button>
               )}
-              {rows.map((r) => (
-                <article
-                  className={`friend-message ${r.sender === me ? "mine" : ""}`}
-                  key={r.id}
-                >
-                  <strong>{r.sender === me ? "You" : r.sender}</strong>
-                  <p>{r.text}</p>
-                  <time dateTime={new Date(r.sentAt).toISOString()}>
-                    {new Date(r.sentAt).toLocaleTimeString([], {
-                      hour: "numeric",
-                      minute: "2-digit",
-                    })}
-                  </time>
-                </article>
-              ))}
+              {rows.map((r) => {
+                const mine = r.sender === me,
+                  open = selected === r.id && !groupId && !r.deleted;
+                const grouped = {};
+                for (const x of r.reactions || []) (grouped[x.emoji] ||= []).push(x.user);
+                return (
+                  <article
+                    className={`friend-message ${mine ? "mine" : ""} ${r.deleted ? "deleted" : ""} ${r.kind && r.kind !== "text" ? "invite" : ""}`}
+                    key={r.id}
+                  >
+                    <strong>{mine ? "You" : r.sender}</strong>
+                    {r.deleted ? (
+                      <p className="muted"><em>Message deleted</em></p>
+                    ) : (
+                      <p
+                        onClick={() => !groupId && setSelected(open ? null : r.id)}
+                        style={groupId ? undefined : { cursor: "pointer" }}
+                      >
+                        {r.text}
+                      </p>
+                    )}
+                    {!r.deleted && !mine && r.kind === "battle" && onChallenge && (
+                      <button type="button" className="btn primary" onClick={() => onChallenge(r.sender)}>
+                        Battle {r.sender}
+                      </button>
+                    )}
+                    {!r.deleted && !mine && r.kind === "trade" && onTrade && (
+                      <button type="button" className="btn primary" onClick={() => onTrade(r.sender)}>
+                        Trade with {r.sender}
+                      </button>
+                    )}
+                    {!!Object.keys(grouped).length && (
+                      <div className="message-reactions" aria-label="Reactions">
+                        {Object.entries(grouped).map(([emoji, users]) => (
+                          <span key={emoji} title={users.join(", ")}>
+                            {emoji}
+                            {users.length > 1 ? ` ${users.length}` : ""}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {open && (
+                      <div className="message-actions" role="group" aria-label="Message actions">
+                        {REACTIONS.map((emoji) => (
+                          <button key={emoji} type="button" className="btn secondary" aria-label={`React ${emoji}`} onClick={() => react(r.id, emoji)}>
+                            {emoji}
+                          </button>
+                        ))}
+                        {mine && (
+                          <button type="button" className="btn danger" onClick={() => remove(r.id)}>
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    )}
+                    <time dateTime={new Date(r.sentAt).toISOString()}>
+                      {new Date(r.sentAt).toLocaleTimeString([], {
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })}
+                    </time>
+                  </article>
+                );
+              })}
               {friend && !rows.length && (
                 <p className="muted">No messages yet.</p>
               )}
             </div>
+            {typing && !groupId && <small className="muted message-typing">{friend} is typing…</small>}
+            {!!friend && (
+              <div className="message-quick-replies" role="group" aria-label="Quick replies">
+                {QUICK_REPLIES.map((q) => (
+                  <button key={q} type="button" className="btn secondary" disabled={busy} onClick={() => send(null, q)}>
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
             <form onSubmit={send}>
               <label>
                 Message
                 <textarea
                   value={draft}
                   disabled={busy || !friend}
-                  onChange={(e) => setDraft(e.target.value)}
+                  onChange={(e) => onDraft(e.target.value)}
                   maxLength={1000}
                   rows={2}
                   aria-label="Message"
