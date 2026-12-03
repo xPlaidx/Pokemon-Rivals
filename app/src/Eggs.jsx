@@ -2,7 +2,7 @@ import { gameDay } from "../shared/reset-clock.js";
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Sprite, Icon } from "./art";
 import { InfoButton, TipPopup, useTip } from "./Tips";
-import { SwipePage, AppSelect } from "./ui";
+import { SwipePage } from "./ui";
 import { Celebrate } from "./premium";
 import { cue, playEggKnock, playEggCrack, playHatchBurst } from "./polish";
 import { hapticPattern } from "./polish";
@@ -368,7 +368,6 @@ export function SwipeSheet({ onClose, className, children, ...props }) {
 // Filter and sort for the waiting eggs. Only data the egg already shows is used: its rarity, and the Pokémon it
 // came from (bred eggs only; every other egg is a surprise and stays one).
 const RARITY_RANK = { common: 0, uncommon: 1, rare: 2, legendary: 3, special: 4 };
-const SURPRISE = "__surprise";
 const eggParentSpecies = egg => (egg?.source === "breeding" ? egg.parent || egg.species || null : null);
 export const EGG_SORTS = [
   ["order", "My order"],
@@ -377,9 +376,8 @@ export const EGG_SORTS = [
   ["hatch", "Closest to hatching"],
   ["pokemon", "Pokémon A to Z"],
 ];
-export function filterWaitingEggs(eggs, { rarity = "all", pokemon = "all", sort = "order" } = {}, now = Date.now()) {
-  const out = eggs.filter(e => (rarity === "all" || visualTier(e) === rarity)
-    && (pokemon === "all" || (pokemon === SURPRISE ? !eggParentSpecies(e) : eggParentSpecies(e) === pokemon)));
+export function filterWaitingEggs(eggs, { rarity = "all", sort = "order" } = {}, now = Date.now()) {
+  const out = eggs.filter(e => rarity === "all" || visualTier(e) === rarity);
   const rank = e => RARITY_RANK[visualTier(e)] ?? 0;
   const byIndex = new Map(eggs.map((e, i) => [e.id, i]));
   const cmp = {
@@ -391,12 +389,19 @@ export function filterWaitingEggs(eggs, { rarity = "all", pokemon = "all", sort 
   return cmp ? [...out].sort((a, b) => cmp(a, b) || byIndex.get(a.id) - byIndex.get(b.id)) : out;
 }
 function validFilter(waiting, f) {
-  const parents = new Set(waiting.map(eggParentSpecies).filter(Boolean));
-  return {
-    sort: f.sort,
-    rarity: f.rarity === "all" || waiting.some(e => visualTier(e) === f.rarity) ? f.rarity : "all",
-    pokemon: f.pokemon === "all" || parents.has(f.pokemon) || (f.pokemon === SURPRISE && waiting.some(e => !eggParentSpecies(e))) ? f.pokemon : "all",
-  };
+  return { sort: f.sort, rarity: f.rarity === "all" || waiting.some(e => visualTier(e) === f.rarity) ? f.rarity : "all" };
+}
+// Small glyph buttons for the heading row (Sort and Rarity). Each opens a short list of choices.
+const GLYPHS = {
+  sort: <path d="M7 4v16M7 20l-3.5-3.5M7 20l3.5-3.5M17 20V4M17 4l-3.5 3.5M17 4l3.5 3.5" />,
+  rarity: <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z" />,
+};
+function EggFilterGlyph({ kind, label, active, onClick }) {
+  return (
+    <button type="button" className="icon-button egg-filter-glyph" data-active={active} aria-label={label} aria-haspopup="dialog" onClick={onClick}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill={kind === "rarity" && active ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{GLYPHS[kind]}</svg>
+    </button>
+  );
 }
 export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReorder, onSwap }) {
   const now = useNow(15000);
@@ -428,7 +433,8 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
   const [swapping, setSwapping] = useState(false);
   const [incoming, setIncoming] = useState(null);
   const [picked, setPicked] = useState(null);
-  const [eggFilter, setEggFilter] = useState({ rarity: "all", pokemon: "all", sort: "order" });
+  const [eggFilter, setEggFilter] = useState({ rarity: "all", sort: "order" });
+  const [filterMenu, setFilterMenu] = useState(null); // "sort" | "rarity" | null
   const list = p.eggs?.list || [],
     slots = incubatorSlots(p),
     inside = list.filter((e) => e.since != null),
@@ -693,42 +699,53 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
           </div>
         );
       })()}
-      <h2>Eggs waiting ({waiting.length})</h2>
-      {waiting.length === 0 && list.length > 0 && <p className="muted egg-empty">No eggs waiting.</p>}
       {(() => {
-        if (waiting.length < 2) return null;
+        const canFilter = waiting.length >= 2;
         const tiers = [...new Set(waiting.map(visualTier))].sort((a, b) => (RARITY_RANK[a] ?? 0) - (RARITY_RANK[b] ?? 0));
-        const parents = [...new Set(waiting.map(eggParentSpecies).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-        const hasSurprise = waiting.some(e => !eggParentSpecies(e));
-        // A selection that no longer exists (that egg was incubated or sold) counts as "all".
+        // A rarity that no longer exists (that egg was incubated or sold) counts as "all".
         const rarity = tiers.includes(eggFilter.rarity) ? eggFilter.rarity : "all";
-        const pokemon = eggFilter.pokemon === "all" || parents.includes(eggFilter.pokemon) || (eggFilter.pokemon === SURPRISE && hasSurprise) ? eggFilter.pokemon : "all";
-        const active = rarity !== "all" || pokemon !== "all" || eggFilter.sort !== "order";
-        const set = patch => setEggFilter({ rarity, pokemon, sort: eggFilter.sort, ...patch });
         const label = t => (t === "special" ? "Special" : TIERS[t]?.label || t);
+        const choose = patch => { setEggFilter({ rarity, sort: eggFilter.sort, ...patch }); setFilterMenu(null); };
+        const options = filterMenu === "sort"
+          ? [...EGG_SORTS.map(([v, l]) => [v, l])]
+          : [["all", "All rarities"], ...tiers.map(t => [t, label(t)])];
+        const current = filterMenu === "sort" ? eggFilter.sort : rarity;
+        const closeMenu = () => setFilterMenu(null);
+        const active = rarity !== "all" || eggFilter.sort !== "order";
         return (
-          <div className="egg-filters" role="group" aria-label="Filter and sort waiting eggs" data-active={active}>
-            <AppSelect label="Rarity" value={rarity} onChange={e => set({ rarity: e.target.value })}>
-              <option value="all">All</option>
-              {tiers.map(t => <option key={t} value={t}>{label(t)}</option>)}
-            </AppSelect>
-            <AppSelect label="Pokémon" value={pokemon} onChange={e => set({ pokemon: e.target.value })}>
-              <option value="all">All</option>
-              {parents.map(sp => <option key={sp} value={sp}>{sp}</option>)}
-              {hasSurprise && <option value={SURPRISE}>Surprise eggs</option>}
-            </AppSelect>
-            <AppSelect label="Sort" value={eggFilter.sort} onChange={e => set({ sort: e.target.value })}>
-              {EGG_SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-            </AppSelect>
-            {active && (
+          <>
+            <div className="egg-waiting-head">
+              <h2>Eggs waiting ({waiting.length})</h2>
+              {canFilter && (
+                <div className="egg-filter-glyphs" role="group" aria-label="Filter and sort waiting eggs">
+                  <EggFilterGlyph kind="sort" label={`Sort: ${EGG_SORTS.find(([v]) => v === eggFilter.sort)?.[1]}`} active={eggFilter.sort !== "order"} onClick={() => setFilterMenu("sort")} />
+                  <EggFilterGlyph kind="rarity" label={`Rarity: ${rarity === "all" ? "All rarities" : label(rarity)}`} active={rarity !== "all"} onClick={() => setFilterMenu("rarity")} />
+                </div>
+              )}
+            </div>
+            {canFilter && active && (
               <div className="egg-filter-status">
                 <small role="status">Showing {shown.length} of {waiting.length}</small>
-                <button type="button" className="btn secondary" onClick={() => setEggFilter({ rarity: "all", pokemon: "all", sort: "order" })}>Clear</button>
+                <button type="button" className="btn secondary" onClick={() => setEggFilter({ rarity: "all", sort: "order" })}>Clear</button>
               </div>
             )}
-          </div>
+            {canFilter && filterMenu && (
+              <div className="modal-backdrop incubator-sheet-backdrop" onClick={e => e.target === e.currentTarget && closeMenu()}>
+                <SwipeSheet className="panel modal incubator-sheet egg-filter-sheet" onClose={closeMenu} role="dialog" aria-modal="true" aria-label={filterMenu === "sort" ? "Sort waiting eggs" : "Filter by rarity"}>
+                  <button type="button" className="icon-button egg-sheet-x" onClick={closeMenu} aria-label="Close"><Icon name="close" /></button>
+                  <h3>{filterMenu === "sort" ? "Sort by" : "Rarity"}</h3>
+                  <div className="egg-filter-options" role="radiogroup" aria-label={filterMenu === "sort" ? "Sort by" : "Rarity"}>
+                    {options.map(([v, l]) => (
+                      <button key={v} type="button" role="radio" aria-checked={current === v} className="btn secondary" onClick={() => choose(filterMenu === "sort" ? { sort: v } : { rarity: v })}>{l}</button>
+                    ))}
+                  </div>
+                </SwipeSheet>
+              </div>
+            )}
+          </>
         );
       })()}
+      {waiting.length === 0 && list.length > 0 && <p className="muted egg-empty">No eggs waiting.</p>}
       {shown.length === 0 && waiting.length > 0 && (
         <p className="muted egg-empty" role="status">No waiting eggs match these filters.</p>
       )}
