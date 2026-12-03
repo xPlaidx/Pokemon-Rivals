@@ -1,7 +1,7 @@
 import test from "node:test";
 import { Battle } from "@pkmn/sim";
 import assert from "node:assert/strict";
-import { createFfaBattle, ffaSnapshot, foeTargets, commitFfa, forfeitFfa, placements, playFfaTurn, advanceFfaAI, expireFfaTurn, FFA_SEATS, FFA_TURN_CAP, FOCUS_REDUCTION, isFfa, armFfa } from "../shared/ffa.js";
+import { createFfaBattle, ffaSnapshot, foeTargets, commitFfa, forfeitFfa, placements, playFfaTurn, advanceFfaAI, expireFfaTurn, FFA_SEATS, FFA_TURN_CAP, FOCUS_REDUCTION, GANG_UP_RULE, isFfa, armFfa } from "../shared/ffa.js";
 
 const mon = (species, moves = ["tackle", "earthquake", "surf", "counter"], level = 50, extra = {}) => ({
   name: species, species, level, moves, ability: "No Ability", nature: "Hardy", gender: "M",
@@ -87,7 +87,7 @@ test("Counter hits the opponent who hit you that turn, not the other one", () =>
   }
 });
 
-test("a trainer both opponents hit takes less damage next turn (and only that trainer)", () => {
+test("a trainer both opponents hit takes less damage next turn (and only that trainer)", { skip: !GANG_UP_RULE }, () => {
   const run = (keepFocus) => {
     const b = three([mon("Snorlax", ["splash"], 50)], [mon("Machop", ["tackle"])], [mon("Machop", ["tackle"])], [7, 7, 7, 7]);
     // Turn 1: both opponents hit Ann.
@@ -112,7 +112,7 @@ test("a trainer both opponents hit takes less damage next turn (and only that tr
   assert.equal(with_.others, without.others, "a trainer who was not double-hit is not changed");
 });
 
-test("the mark is only for trainers hit by both opponents, and it expires", () => {
+test("the mark is only for trainers hit by both opponents, and it expires", { skip: !GANG_UP_RULE }, () => {
   const b = three([mon("Snorlax", ["splash"])], [mon("Machop", ["tackle"])], [mon("Machop", ["tackle", "splash"])]);
   choose(b, "p1", "move 1");
   choose(b, "p2", `move 1 ${locFor(b, "p2", "p1")}`);
@@ -212,7 +212,7 @@ test("the same seed plays the same battle", () => {
   assert.equal(play(), play());
 });
 
-test("a saved three-way battle restores with its rules, hidden seat and gang-up mark", () => {
+test("a saved three-way battle restores with its rules, hidden seat and gang-up mark", { skip: !GANG_UP_RULE }, () => {
   const b = three([mon("Snorlax", ["splash"])], [mon("Machop", ["tackle"])], [mon("Machop", ["tackle"])], [5, 5, 5, 5]);
   choose(b, "p1", "move 1");
   choose(b, "p2", `move 1 ${locFor(b, "p2", "p1")}`);
@@ -330,7 +330,7 @@ test("the gang-up reduction is 25%", () => {
   assert.equal(FOCUS_REDUCTION, 0.75);
 });
 
-test("a trainer both opponents aimed at counts as ganged up on even if the moves missed", () => {
+test("a trainer both opponents aimed at counts as ganged up on even if the moves missed", { skip: !GANG_UP_RULE }, () => {
   const b = three([mon("Snorlax", ["splash"])], [mon("Machop", ["tackle"])], [mon("Machop", ["tackle"])]);
   choose(b, "p1", "move 1");
   choose(b, "p2", `move 1 ${locFor(b, "p2", "p1")}`);
@@ -413,4 +413,35 @@ test("choosing in time clears a trainer's timeouts", () => {
   for (const side of FFA_SEATS) choose(b, side, "move 1");
   commitFfa(b);
   assert.equal(b.rivalsFfa.strikes.p2, 0);
+});
+
+test("the gang-up rule is off: nobody is marked or takes less damage", () => {
+  assert.equal(GANG_UP_RULE, false);
+  const b = three([mon("Snorlax", ["splash"])], [mon("Machop", ["tackle"])], [mon("Machop", ["tackle"])]);
+  choose(b, "p1", "move 1");
+  choose(b, "p2", `move 1 ${locFor(b, "p2", "p1")}`);
+  choose(b, "p3", `move 1 ${locFor(b, "p3", "p1")}`);
+  commitFfa(b);
+  assert.deepEqual(b.rivalsFfa.focus, []);
+  assert.equal(ffaSnapshot(b, "p2").seats[0].focused, false);
+});
+
+test("the snapshot says who has chosen, your place once you are out, and last turn's recap", () => {
+  const b = three([mon("Snorlax", ["tackle"], 80)], [mon("Magikarp", ["splash"], 5)], [mon("Magikarp", ["splash"], 5)]);
+  assert.equal(ffaSnapshot(b, "p1").seats.every((s) => !s.ready && s.choosing), true);
+  choose(b, "p1", `move 1 ${locFor(b, "p1", "p2")}`);
+  const snap = ffaSnapshot(b, "p2");
+  assert.deepEqual(snap.seats.map((s) => s.ready), [true, false, false]);
+  assert.equal(JSON.stringify(snap).includes("tackle") && snap.seats[0].ready && !snap.request?.active, false, "no choice is revealed");
+  choose(b, "p2", "move 1");
+  choose(b, "p3", "move 1");
+  commitFfa(b);
+  const after = ffaSnapshot(b, "p1");
+  assert.ok(after.recap.some((l) => /used Tackle on/.test(l)), after.recap.join("|"));
+  assert.ok(after.recap.some((l) => /fainted/.test(l)));
+  assert.ok(!after.recap.join(" ").includes("Ghost"));
+  const out = after.seats.find((s) => s.out);
+  assert.ok(out);
+  assert.ok([2, 3].includes(ffaSnapshot(b, out.side).outPlace));
+  assert.equal(ffaSnapshot(b, "p1").outPlace, null);
 });

@@ -14726,3 +14726,23 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
 .egg-filters[data-active="true"] { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
 .egg-filter-status { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .egg-filter-status .btn { min-height: 44px; }
+
+/* Triples and Quads: who has chosen, and last turn's recap. */
+.ffa-ready { display: grid; gap: 6px; margin-bottom: 8px; }
+.ffa-ready-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+.ffa-ready-bubble { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 4px 8px 4px 4px; border-radius: 999px; border: 1px solid var(--line, rgba(128, 128, 128, .35)); background: var(--well, rgba(128, 128, 128, .12)); min-height: 36px; }
+.ffa-ready-text { display: grid; line-height: 1.1; min-width: 0; }
+.ffa-ready-text b { font-size: .8rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ffa-ready-text small { font-size: .68rem; opacity: .75; }
+.ffa-ready-bubble.ready { border-color: var(--green, #35c46a); }
+.ffa-ready-bubble.ready small { color: var(--green, #35c46a); opacity: 1; font-weight: 700; }
+.ffa-ready-bubble.waiting small { animation: ffa-ready-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes ffa-ready-pulse { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ffa-ready-bubble.waiting small { animation: none; } }
+.ffa-ready-timer { margin: 0; }
+.ffa-waiting-line { margin: 0; display: flex; align-items: center; gap: 6px; }
+.ffa-controls.waiting-state { display: grid; gap: 8px; border: 0; background: none; padding-left: 0; padding-right: 0; justify-items: stretch; text-align: left; }
+.ffa-controls.waiting-state .battle-messages-slot { margin-top: 0; }
+.ffa-recap { margin-top: 8px; font-size: .85rem; }
+.ffa-recap summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.ffa-recap ol { margin: 0; padding-left: 20px; display: grid; gap: 2px; max-height: 40vh; overflow: auto; }
