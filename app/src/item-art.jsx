@@ -126,7 +126,7 @@ export const itemFiles = {
 // TMs use the disc tinted by the move's type; vitamins their own bottles (from pokeemerald).
 for (const [id, i] of Object.entries(ITEMS))
   if (i.kind === "tm" || i.kind === "hm")
-    itemFiles[id] = `${i.kind}_${i.moveType.toLowerCase()}`;
+    itemFiles[id] = `${i.kind}_${i.moveType.toLowerCase().replace("???", "normal")}`;
 Object.assign(itemFiles, {
   antidote: "antidote",
   paralyzeheal: "paralyze_heal",

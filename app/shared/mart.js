@@ -14,6 +14,8 @@ import {
   tmId,
   HMS,
   hmId,
+  GEN12_TMS,
+  GEN12_SPECIES,
   priceOf,
   sellPrice,
 } from "./mart-data.js";
@@ -184,6 +186,7 @@ export function sellItem(p, id, quantity = 1) {
 // ── TMs ─────────────────────────────────────────────────────────────────────────────────────────────────
 export const TM_MOVES = Object.fromEntries([
   ...TMS.map(([n, move]) => [tmId(n), move]),
+  ...GEN12_TMS.map(({ id, move }) => [id, move]),
   ...HMS.map(([n, move]) => [hmId(n), move]),
   [WHIRLPOOL_ID, "whirlpool"],
   ["hm08", "dive"],
@@ -193,6 +196,8 @@ export const TM_MOVES = Object.fromEntries([
 export function canLearnTM(species, tm, form) {
   const move = TM_MOVES[tm];
   if (tm === WHIRLPOOL_ID) return canLearnWhirlpool(species);
+  // Gen 1 and Gen 2 machines: the species list from that game's own TM compatibility (gen12-machines.json).
+  if (GEN12_SPECIES[tm]) return !!move && GEN12_SPECIES[tm].has(speciesData(species)?.id);
   return (
     !!move &&
     !!speciesData(species, form)?.gen3Learnable?.some(
@@ -247,7 +252,7 @@ export function teachTM(p, monId, tm, replace = null) {
 export const TM_FIND_ODDS = { active: 60, idle: 90 };
 export function findTM(p, rand, idle = false) {
   if (rand(idle ? TM_FIND_ODDS.idle : TM_FIND_ODDS.active) !== 0) return null;
-  const open = TMS.map(([n]) => tmId(n)).filter(
+  const open = [...TMS.map(([n]) => tmId(n)), ...GEN12_TMS.map((t) => t.id)].filter(
     (id) => !martLock(p, id) && (p.items?.[id] || 0) < STACK_MAX,
   );
   if (!open.length) return null;
