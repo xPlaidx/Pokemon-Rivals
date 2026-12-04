@@ -2,6 +2,8 @@ import { EV_BERRIES, evBerryEffect, evBerryMax } from "../shared/ev-berries.js";
 import NewItemBadge from "./NewItemBadge";
 import { markItemSeen, useItemNewness } from "./item-newness";
 import { useMenuPreview } from "./menu-preview.jsx";
+import { BAG_SORTS, bagOpeningCategory, readBagPreferences, writeBagPreferences } from "./bag-preferences";
+import { recentBagRank } from "./bag-recent";
 import BagRecipientSearch from "./BagRecipientSearch";
 import "./bag-menu-preview.css";
 import ItemRecipientCollection from "./ItemRecipientCollection";
@@ -73,6 +75,7 @@ export default function ItemsBag({
   recipient,
   teamOnly = false,
   initialCategory = "All",
+  recentRanks = {},
   backLabel = "Back to Home",
 }) {
   const preview = useMenuPreview();
@@ -87,18 +90,10 @@ export default function ItemsBag({
   const [evStat, setEVStat] = useState("");
   const [healMove, setHealMove] = useState("");
   const [forget, setForget] = useState("");
-  const [filter, setFilter] = useState(
-      initialCategory === "Use" ? "All" : initialCategory,
+  const [filter, setFilter] = useState(() =>
+      bagOpeningCategory(initialCategory, readBagPreferences(p).category, !!recipient),
     ),
-    [sort, setSortState] = useState(() => {
-      try {
-        return localStorage.getItem("rivals.bagSort") === "name"
-          ? "name"
-          : "type";
-      } catch {
-        return "type";
-      }
-    }),
+    [sort, setSortState] = useState(() => readBagPreferences(p).sort),
     [action, setAction] = useState(null),
     [quantity, setQuantity] = useState(1),
     [target, setTarget] = useState(recipient?.id || p.party[0]?.id || "");
@@ -109,9 +104,7 @@ export default function ItemsBag({
   }, [p.trainerId, p.name]);
   const setSort = (value) => {
     setSortState(value);
-    try {
-      localStorage.setItem("rivals.bagSort", value);
-    } catch {}
+    writeBagPreferences(p, { sort: value });
   };
   // One list: catch balls plus every bag item that matches the filter, ordered
   // by kind (balls, battle, held, growth, charm) or alphabetically.
@@ -151,9 +144,10 @@ export default function ItemsBag({
         // Pins lead in their saved order, whatever the sort.
         Number(b.top) - Number(a.top) ||
         (a.top ? favoriteRank(favorites, a.id) - favoriteRank(favorites, b.id) : 0) ||
-        (sort === "name"
-          ? a.name.localeCompare(b.name)
-          : KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind)),
+        (sort === "recent"
+          ? recentBagRank(recentRanks, b.id) - recentBagRank(recentRanks, a.id) || a.name.localeCompare(b.name)
+          : sort === "name" ? a.name.localeCompare(b.name)
+            : KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind)),
     );
   const topCount = rows.filter((r) => r.top).length;
   const eligible = (c, item) =>
@@ -524,8 +518,7 @@ export default function ItemsBag({
           value={sort}
           onChange={(e) => setSort(e.target.value)}
         >
-          <option value="type">Type</option>
-          <option value="name">Name</option>
+          {BAG_SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </AppSelect>
         <AppSelect
           label="Show"
@@ -534,6 +527,7 @@ export default function ItemsBag({
           onChange={(e) => {
             sound("tick");
             setFilter(e.target.value);
+            writeBagPreferences(p, { category: e.target.value });
             setAction(null);
           }}
         >
@@ -544,11 +538,11 @@ export default function ItemsBag({
             "Held",
             "Growth",
             ...["Healing", "Vitamins", "TMs"].filter((f) =>
-              Object.entries(ITEMS).some(
+              filter === f || Object.entries(ITEMS).some(
                 ([id, i]) => kindMatches(i.kind, f) && (p.items?.[id] || 0) > 0 && !heldByNurse(id),
               ),
             ),
-            ...((p.items?.shinycharm || 0) > 0 ? ["Charm"] : []),
+            ...(filter === "Charm" || (p.items?.shinycharm || 0) > 0 ? ["Charm"] : []),
           ].map((category) => (
             <option key={category} value={category}>
               {category === "All" ? "All items" : category}

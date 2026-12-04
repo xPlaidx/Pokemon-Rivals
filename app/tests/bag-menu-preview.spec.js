@@ -110,3 +110,41 @@ test("intentional touch holds pin and unpin without opening; taps and scrolling 
   expect((await select.boundingBox()).width).toBe(44);
   expect((await select.boundingBox()).height).toBeGreaterThanOrEqual(44);
 });
+
+test("Recent brings newly acquired items forward and Bag remembers its pocket and sort", async ({ page }) => {
+  await open(page, true);
+  await bag(page);
+  const sort = page.getByRole("combobox", { name: "Sort by", exact: true });
+  const filter = page.getByRole("combobox", { name: "Show", exact: true });
+  await sort.selectOption("recent");
+  const openShop = () => page.getByRole("tab", { name: /^Pokémart/ }).click();
+  const openBagTab = () => page.getByRole("tab", { name: /^Bag/ }).click();
+  await openShop();
+  async function buy(item, id) {
+    const action = page.getByRole("button", { name: `Select ${item}`, exact: true });
+    await action.click();
+    await page.locator(`.mart-card[data-item-id="${id}"]`).getByRole("button", { name: "Buy 1 now" }).click();
+    await expect(action).toBeVisible();
+  }
+  await buy("Antidote", "antidote");
+  await buy("Potion", "potion");
+  await openBagTab();
+  await expect(sort).toHaveValue("recent");
+  const names = await page.locator(".bag-preview-name strong").allTextContents();
+  expect(names).toContain("Antidote");
+  expect(names).toContain("Potion");
+  expect(names.indexOf("Potion")).toBeLessThan(names.indexOf("Antidote"));
+
+  await filter.selectOption("Battle");
+  await openShop();
+  await openBagTab();
+  await expect(filter).toHaveValue("Battle");
+  await expect(sort).toHaveValue("recent");
+  await page.reload();
+  await bag(page);
+  await expect(filter).toHaveValue("Battle");
+  await expect(sort).toHaveValue("recent");
+  await filter.selectOption("All");
+  const after = await page.locator(".bag-preview-name strong").allTextContents();
+  expect(after.indexOf("Potion")).toBeLessThan(after.indexOf("Antidote"));
+});

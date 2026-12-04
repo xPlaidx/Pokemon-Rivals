@@ -39,7 +39,6 @@ import { battleEnvironment } from "../shared/battle-environment.js";
 import { recordAreaEncounter } from "../shared/area-encounters.js";
 import { renamePokemon, favoritePokemon } from "../shared/pokemon-identity.js";
 import { buyItem, sellItem, teachTM } from "../shared/mart.js";
-import { checkoutMart } from "../shared/mart-basket.js";
 import { friendshipOf } from "../shared/friendship.js";
 import { isBallId, spendBall, ballMultiplier } from "../shared/balls.js";
 import { repelMinLevel, spendRepel } from "../shared/repel.js";
@@ -502,7 +501,6 @@ export function createGuestClient(
         [
           "lab/donate",
           "mart/buy",
-          "mart/checkout",
           "mart/sell",
           "items/teach",
           "items/equip",
@@ -556,7 +554,6 @@ export function createGuestClient(
         setPartyLock(inBattle);
         if (path === "lab/donate") donateResearch(p, body);
         else if (path === "mart/buy") buyItem(p, body.item, body.quantity === undefined ? 1 : body.quantity);
-        else if (path === "mart/checkout") checkoutMart(p, body?.items);
         else if (path === "mart/sell") sellItem(p, body.item, body.quantity === undefined ? 1 : body.quantity);
         else if (path === "items/teach") teachTM(p, body.id, body.item, body.replace ?? null);
         else if (path === "items/equip")

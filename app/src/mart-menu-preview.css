@@ -10,16 +10,13 @@ html[data-keyboard="up"] body .mart-menu-preview > .items-sticky {
 html body .mart-menu-preview .mart-search {
   font-size: 16px; /* Keep iOS from zooming the page to enlarge a small search field. */
 }
-html body .mart-menu-preview .mart-card .mart-row-text :is(strong, small),
-.mart-preview-line strong,
-.mart-preview-line small {
+html body .mart-menu-preview .mart-card .mart-row-text :is(strong, small) {
   white-space: normal;
   overflow-wrap: anywhere;
   overflow: visible;
   line-height: 1.35;
 }
-html body .mart-menu-preview :is(.mart-buy, .mart-preview-basket-entry .btn, .mart-preview-inline .btn,
-                                 .mart-preview-review .btn, .mart-preview-inline .qty-value, .mart-preview-review .qty-value) {
+html body .mart-menu-preview :is(.mart-buy, .mart-preview-inline .btn, .mart-preview-inline .qty-value) {
   min-height: 44px;
 }
 html body .mart-menu-preview .mart-card {
@@ -37,91 +34,58 @@ html body .mart-menu-preview .mart-card > .mart-buy[aria-expanded] {
   padding: 0;
   border-radius: 999px;
 }
-.mart-preview-basket-entry {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 7px;
-}
-.mart-preview-basket-entry > .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-}
 .mart-preview-inline {
   grid-column: 1 / -1;
   display: grid;
   min-width: 0;
-  gap: 8px;
-  padding: 10px;
+  gap: 7px;
+  padding: 9px;
   background: var(--well, var(--bg));
   border: 1px solid var(--line);
   border-radius: 12px;
 }
-.mart-preview-inline p,
-.mart-preview-summary p {
+.mart-preview-inline p {
   margin: 0;
   font-size: .87rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.mart-preview-quantity, .mart-preview-actions, .mart-preview-line-actions,
-.mart-preview-summary, .mart-preview-review-heading {
+.mart-preview-quantity, .mart-preview-purchase {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
 }
-.mart-preview-quantity .quantity-stepper, .mart-preview-line-actions .quantity-stepper {
+.mart-preview-quantity .quantity-stepper {
   margin: 0;
   gap: 4px;
 }
-.mart-menu-preview :is(.mart-preview-inline, .mart-preview-review) .quantity-stepper .icon-button {
+.mart-preview-inline .quantity-stepper .icon-button {
   display: grid;
   place-items: center;
 }
-.mart-menu-preview :is(.mart-preview-inline, .mart-preview-review) .quantity-stepper svg {
+.mart-preview-inline .quantity-stepper svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
 }
-.mart-preview-actions .btn {
-  flex: 1 1 max-content;
+.mart-preview-purchase .btn {
   padding-inline: 10px;
   white-space: normal;
 }
-.mart-preview-totals small, .mart-preview-line small, .mart-preview-summary small {
+.mart-preview-totals {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mart-preview-totals small {
   display: block;
   margin-top: 3px;
 }
-.mart-preview-feedback {
-  display: grid;
-  gap: 3px;
-}
-.mart-preview-feedback:empty { display: none; }
 .mart-preview-error { color: var(--error, #ff7979); }
-.mart-preview-review-heading {
-  margin-bottom: 8px;
-  scroll-margin-top: calc(var(--rivals-topbar-height, var(--safe-top, 0px)) + 7rem);
-}
-.mart-preview-review-heading h2 { margin: 0; }
-.mart-preview-line {
-  padding: 10px;
-  margin: 0;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-}
-.mart-preview-line-actions {
-  grid-column: 1 / -1;
-}
-.mart-preview-summary { margin-top: 8px; padding: 10px; }
-.mart-preview-summary p { flex-basis: 100%; }
 /* Hide secondary chrome while searching on a short software-keyboard viewport. Search and its
-   results stay together; closing the keyboard brings the title, switch, and basket back. */
-html[data-keyboard="up"] body .mart-menu-preview:has(.mart-search:focus) > :is(.items-sticky, .mart-preview-basket-entry) {
+   results stay together; closing the keyboard brings the title and the Bag / Mart switch back. */
+html[data-keyboard="up"] body .mart-menu-preview:has(.mart-search:focus) > .items-sticky {
   display: none;
 }
