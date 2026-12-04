@@ -17,13 +17,7 @@ html body .friends-panel .friends-heading {
 }
 .friends-collapse > svg { flex: none; color: var(--muted); }
 .friends-collapse:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-html body .friends-heading .friends-online {
-  min-height: 25px;
-  padding: 0 6px;
-  gap: 4px;
-  font-weight: 600;
-}
-.friends-heading .friends-online i { width: 6px; height: 6px; flex: none; }
+.friends-heading .friends-online i { flex: none; }
 html body .friends-panel .friends-heading > .friends-add-button {
   min-width: 44px;
   min-height: 44px;
@@ -32,12 +26,12 @@ html body .friends-panel .friends-heading > .friends-add-button {
 .friends-body:not([hidden]) { display: grid; gap: 12px; }
 html body .friends-panel .friends-body .friend-list > .friend-row {
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px;
-  padding: 6px 0;
+  gap: 8px;
+  padding: 10px 2px;
 }
 html body .friends-panel .friends-body .friend-list .friend-open {
   min-height: 44px;
-  gap: 7px;
+  gap: 8px;
 }
 .friends-body .friend-open .friend-avatar { flex: 0 0 auto; }
 .friends-body .friend-open .friend-name { grid-template-columns: minmax(0, 1fr); width: 100%; }
