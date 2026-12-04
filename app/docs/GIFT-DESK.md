@@ -33,3 +33,8 @@ server update; after it, preview and send do not require an app update, ZIP, or 
 ## Gift notifications
 
 In Settings → Notifications, turn on App Notifications and then Gifts. The server notifies only opted-in devices of the frozen campaign audience, after exactly one confirmed send. Old registrations start off; retries do not repeat the push. An APNs failure never undoes the gift. While Rivals is open, its existing alerts check carries the unread gift ID; it refreshes the save only for a new gift and waits until combat ends. Bringing Rivals forward or tapping the gift notification uses that same existing check. There is no new polling timer.
+
+### Optional gift artwork
+Choose a local JPEG or PNG (up to 192 KiB, maximum 1,600 pixels per side) and optionally describe it for screen readers. Verify the image in Player preview before confirming. Artwork is stored once per campaign and the game only downloads it for the intended account when the gift dialog opens. Older clients can receive the reward but won't display its artwork. There are no external image URLs or background image checks.
+
+For command-line previews, optionally include `"image": {"data": "data:image/jpeg;base64,...", "alt": "Description"}` in the JSON draft. If the server ignores the image, the CLI rejects the preview rather than allowing an image-less send.
