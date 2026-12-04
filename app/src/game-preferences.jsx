@@ -37,8 +37,8 @@ export const masterVolume = () => {
   return Number.isFinite(v) ? Math.max(0, Math.min(1, v / 100)) : 1;
 };
 export const BATTLE_SPEEDS = [0.5, 1, 1.5, 2, 3];
-// Triples and Quads always play at the default text and battle speed, whatever is saved. main.jsx turns this on while one of those
-// battles is on screen; the saved settings are untouched and come back for every other battle.
+// Friend battles use normal text and 1× battle speed. main.jsx applies the override while the battle is on screen;
+// saved settings stay untouched and apply again outside friend battles.
 let pacingForced = false;
 export function setForcedPacing(on) {
   on = !!on;
