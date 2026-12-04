@@ -1559,6 +1559,14 @@ function App() {
     return <ItemsNavigation current={current} player={p} onBag={() => openItemsBag()}
       onMart={() => openMart("all", null)} />;
   }
+  function buyMartItem(item, quantity) {
+    return run(async () => {
+      const next = await api("mart/buy", { item, quantity });
+      const premier = (next.items?.premierball || 0) - (p.items?.premierball || 0);
+      setP(next);
+      notify(`Bought ${quantity} ${martName(item)} for ${formatMoney(priceOf(item) * quantity)}.${premier > 0 && item !== "premierball" ? ` The clerk added ${premier === 1 ? "a Premier Ball" : `${premier} Premier Balls`}!` : ""}`);
+    });
+  }
   function openMart(section = "all", from = currentPage.current) {
     if (!!p?.encounter || (activeBattle && !activeBattle.ended)) {
       setEncounterBlock(true);
@@ -3344,14 +3352,7 @@ function App() {
                   initialSection={martSection}
                   backLabel={backLabel(martReturn === "items" ? "Back to Bag" : martReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
                   back={pageBack}
-                  onBuy={(item, quantity) =>
-                    run(async () => {
-                      const next = await api("mart/buy", { item, quantity });
-                      const premier = (next.items?.premierball || 0) - (p.items?.premierball || 0);
-                      setP(next);
-                      notify(`Bought ${quantity} ${martName(item)} for ${formatMoney(priceOf(item) * quantity)}.${premier > 0 && item !== "premierball" ? ` The clerk added ${premier === 1 ? "a Premier Ball" : `${premier} Premier Balls`}!` : ""}`);
-                    })
-                  }
+                  onBuy={buyMartItem}
                   onSell={(item, quantity) =>
                     run(async () => {
                       const next = await api("mart/sell", { item, quantity });
@@ -5721,6 +5722,8 @@ function App() {
           pokemon={chosen}
           busy={busy}
           onClose={() => setDetailPanel(null)}
+          shopBlocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
+          onBuy={buyMartItem}
           onChange={(body) => run(async () => learnMove(chosen.id, body))}
         />
       ) : (

@@ -137,11 +137,16 @@ export default function PokeMart({
   back,
   backLabel = "Back",
   initialSection = "all",
+  focusedItem,
+  onPurchaseComplete,
   navigation,
   onBuy,
   onSell,
 }) {
-  const preview = useMenuPreview();
+  const menusPreview = useMenuPreview();
+  const focused = !!focusedItem;
+  const preview = menusPreview || focused;
+  const Frame = focused ? "section" : SwipePage;
   const { isNewItem, itemsRef } = useItemNewness(p);
   const sections = martView(p);
   const [prefs, setPrefs] = useState(() => readMartPreferences(p, initialSection));
@@ -154,7 +159,7 @@ export default function PokeMart({
     sound("tick");
   };
   const [sheet, setSheet] = useState(null);
-  const [inline, setInline] = useState(null);
+  const [inline, setInline] = useState(() => focused ? { id: focusedItem, quantity: 1 } : null);
   const [purchaseError, setPurchaseError] = useState("");
   const submitting = useRef(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -180,7 +185,8 @@ export default function PokeMart({
     !(online && !p.itemUnlocks && item.id === "evresetband"),
   );
   const searchingAll = preview && searchOpen && !!query.trim();
-  const buyRows = sortMartRows(
+  // A direct listing intentionally bypasses the normal Mart filter and sort.
+  const buyRows = focused ? stocked.filter(item => item.id === focusedItem) : sortMartRows(
     stocked.filter(item => (searchingAll || (prefs.category === "new"
       ? isNewItem(item.id) : martCategoryMatches(item.id, prefs.category))) && matches(item)),
     prefs.sort, p.itemUsage, prefs.category === "all",
@@ -236,14 +242,17 @@ export default function PokeMart({
       const result = await onBuy(id, quantity);
       if (result?.ok) {
         cue("coin");
-        setInline(previous => previous?.id === id ? null : previous);
+        if (focused) onPurchaseComplete?.();
+        else setInline(previous => previous?.id === id ? null : previous);
       } else if (result?.error) setPurchaseError(result.error);
     } finally {
       submitting.current = false;
     }
   });
   return (
-    <SwipePage back={back} className={`poke-mart${preview ? " mart-menu-preview" : ""}`}>
+    <Frame {...(focused ? { "aria-label": "Pokémart listing" } : { back })}
+      className={`poke-mart${preview ? " mart-menu-preview" : ""}${focused ? " mart-focused" : ""}`}>
+      {!focused && <>
       <div className="items-sticky">
       <header className="subpage-heading wallet-heading">
         {back && <BackButton label={backLabel} onClick={back} />}
@@ -295,15 +304,16 @@ export default function PokeMart({
         </button>
       </div>
       {selling && <div className="mart-mode-row"><span>Sell from your Bag</span></div>}
+      </>}
       {tab !== "sell" && (
         <ul
           className="mart-list"
           ref={itemsRef}
-          aria-label={searchingAll ? "Shop search results" : MART_CATEGORIES.find(([id]) => id === prefs.category)?.[1]}
+          aria-label={focused ? "Selected TM" : searchingAll ? "Shop search results" : MART_CATEGORIES.find(([id]) => id === prefs.category)?.[1]}
         >
           {!buyRows.length && (
             <li className="muted mart-empty">
-              {query.trim() ? searchingAll ? "No matching items. Try another search." : "No matching items. Try another search or category." : prefs.category !== "all" ? "No available items in this category. Choose another category." : "No items unlocked yet."}
+              {focused ? "This TM is no longer stocked." : query.trim() ? searchingAll ? "No matching items. Try another search." : "No matching items. Try another search or category." : prefs.category !== "all" ? "No available items in this category. Choose another category." : "No items unlocked yet."}
             </li>
           )}
           {buyRows.map((it) => {
@@ -330,7 +340,7 @@ export default function PokeMart({
                   </span>
                   {reason && <small>{reason}</small>}
                 </div>
-                <button
+                {!focused && <button
                   className="btn primary mart-buy"
                   type="button"
                   disabled={busy || (!expanded && max < 1)}
@@ -366,11 +376,13 @@ export default function PokeMart({
                   }
                 >
                   {preview ? <Icon name={expanded ? "up" : "down"} size={18} /> : "Buy"}
-                </button>
+                </button>}
                 {expanded && (
                   <section id={`mart-inline-${it.id}`} className="mart-preview-inline" aria-label={`Buy ${it.name}`}>
                     {tmMove && <p><strong>{tmMove.name}</strong> · {tmMove.type} type</p>}
                     {it.text && <p className="muted">{it.text}</p>}
+                    {focused && blocked && <p className="muted">Finish the battle to shop.</p>}
+                    {focused && poor && <p className="muted">You need {formatMoney(it.price - money)} more to buy this TM.</p>}
                     {tmMove && descriptions[TM_MOVES[it.id]] && <p className="muted">{descriptions[TM_MOVES[it.id]]}</p>}
                     <div className="mart-preview-quantity">
                       <Stepper name={it.name} value={quantity} max={max} busy={busy || max < 1}
@@ -382,7 +394,7 @@ export default function PokeMart({
                         <strong>{formatMoney(unlimited ? 0 : it.price * quantity)} total</strong>
                         {!unlimited && max > 0 && <small className="muted">{formatMoney(money - it.price * quantity)} left after buying</small>}
                       </div>
-                      <button type="button" className="btn primary" disabled={busy || max < 1} onClick={() => buyNow(it.id, quantity)}>
+                      <button type="button" className="btn primary" disabled={busy || max < 1 || (focused && blocked)} onClick={() => buyNow(it.id, quantity)}>
                         Buy {quantity} now
                       </button>
                     </div>
@@ -526,7 +538,7 @@ export default function PokeMart({
           </div>,
           document.body,
         )}
-    </SwipePage>
+    </Frame>
   );
 }
 export { martName };
