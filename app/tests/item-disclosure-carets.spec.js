@@ -25,7 +25,8 @@ test("Bag and Pokémart group and item carets point right when closed and down w
     await expect(caret.locator("path")).toHaveAttribute("d", expanded ? "m6 9 6 6 6-6" : "m9 5 7 7-7 7");
   };
   for (const [label, panelSelector] of [[/^Bag/, ".items-bag"], [/^Pokémart/, ".poke-mart"]]) {
-    await tabs.getByRole("tab", { name: label }).click();
+    const tab = tabs.getByRole("tab", { name: label });
+    if (await tab.getAttribute("aria-selected") !== "true") await tab.click();
     const panel = page.locator(panelSelector);
     const sort = panel.getByRole("combobox", { name: /Sort/ });
     if (panelSelector === ".poke-mart") await sort.selectOption("type");
