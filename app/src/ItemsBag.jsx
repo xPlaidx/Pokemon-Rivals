@@ -647,7 +647,7 @@ export default function ItemsBag({
                     setExpanded(opened ? null : id);
                     setAction(null);
                   }}>
-                  <span className="bag-preview-face" data-press-content>
+                  <span className="compact-item-face" data-press-content>
                     <span className="compact-item-icon"><ItemIcon id={id} size={26} /></span>
                     <span className="compact-item-name">
                       <strong>{row.name}
