@@ -447,10 +447,16 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
                   {matches.map((option) => {
                     const m = catalog.moves[option.id];
                     const picked = selected?.id === m.id;
-                    return <li key={m.id}>
+                    return <li key={m.id} className="learner-entry" data-open={picked}>
                       <MovePreviewCard move={m} selected={picked} onClick={() => select(m.id)} badge={badgeFor(m)} />
-                      <small className="learner-source">{option.item ? `${machineLabel(option.item)}${option.hm ? " · Reusable" : ` ×${option.count}`}` : eggIds.has(m.id) ? "Egg move" : (pokemon.pendingMoves || []).includes(m.id) ? "New level-up move" : "Learned"}</small>
-                      {picked && <div className="learner-inline"><p>{describe(m.id)}</p><p>{consumption}</p></div>}
+                      {picked && (
+                        <div className="learner-description">
+                          {option.item && <span className="learner-machine-pill">
+                            {machineLabel(option.item)} · {option.hm ? "Reusable" : `${option.count} available`}
+                          </span>}
+                          <p>{describe(m.id)}</p>
+                        </div>
+                      )}
                     </li>;
                   })}
                 </ul>

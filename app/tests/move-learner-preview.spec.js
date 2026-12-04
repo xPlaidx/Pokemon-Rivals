@@ -9,7 +9,7 @@ async function enterMoves(page, enabled) {
   const data = JSON.parse(store.getItem(GUEST_KEY));
   Object.assign(data.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [] });
   data.player.trainerBattles.rival.done = [];
-  Object.assign(data.player.items, { tm30: 1, hm04: 1 });
+  Object.assign(data.player.items, { tm30: 3, hm04: 1 });
   await page.route("**/api/**", (route) => route.abort());
   await page.addInitScript(({ data, enabled, key }) => {
     if (!localStorage.getItem(key)) {
@@ -40,14 +40,24 @@ test("move preview follows source filters, fits keyboard and confirms one TM rep
   await enterMoves(page, true);
   const learner = page.getByRole("dialog", { name: "Learn a move" });
   await expect(learner).toBeVisible();
+  await learner.getByRole("button", { name: "Learned", exact: true }).click();
+  await expect(learner.locator(".learner-entry").first()).toBeVisible();
+  await expect(learner.locator(".learner-entry").getByText("Learned", { exact: true })).toHaveCount(0);
   await learner.getByRole("button", { name: "HMs", exact: true }).click();
-  await expect(learner.getByRole("button", { name: /Strength/ })).toBeVisible();
-  await expect(learner.getByText("HM04 · Reusable")).toBeVisible();
+  const strength = learner.getByRole("button", { name: /Strength/ });
+  await expect(strength).toBeVisible();
+  await expect(learner.getByText("HM04 · Reusable")).toHaveCount(0);
+  await strength.click();
+  await expect(learner.locator(".learner-description > :first-child")).toHaveText("HM04 · Reusable");
+  await strength.click();
   await learner.getByRole("button", { name: "TMs", exact: true }).click();
   const field = learner.getByRole("searchbox", { name: "Search moves" });
   await field.fill("TM30");
   const move = learner.getByRole("button", { name: /Shadow Ball/ });
   await expect(move).toBeVisible();
+  await expect(learner.locator(".learner-machine-pill")).toHaveCount(0);
+  await expect(learner.getByText("TM30 ×3", { exact: true })).toHaveCount(0);
+  await expect(move).toHaveCSS("border-radius", "16px");
   await page.evaluate(() => {
     window.visualViewport.fixedHeight = 283;
     window.visualViewport.dispatchEvent(new Event("resize"));
@@ -63,19 +73,20 @@ test("move preview follows source filters, fits keyboard and confirms one TM rep
     window.visualViewport.fixedHeight = null;
     window.visualViewport.dispatchEvent(new Event("resize"));
   });
-  await expect(learner.locator(".learner-inline")).toContainText("Uses one TM30.");
+  await expect(learner.locator(".learner-description > :first-child")).toHaveText("TM30 · 3 available");
   await learner.getByRole("button", { name: "Choose replacement" }).click();
   const replace = page.getByRole("dialog", { name: "Replace a move" });
+  await expect(replace.getByText("Uses one TM30.")).toBeVisible();
   const confirm = replace.getByRole("button", { name: "Replace move", exact: true });
   await expect(confirm).toBeDisabled();
   await replace.getByRole("button", { name: /Thunderbolt/ }).click();
   await expect(replace.getByText("Thunderbolt → Shadow Ball")).toBeVisible();
-  expect((await save(page)).items.tm30).toBe(1);
+  expect((await save(page)).items.tm30).toBe(3);
   await confirm.click();
   await expect(replace).toHaveCount(0);
   await expect(page.getByText("Learned Shadow Ball!", { exact: true })).toBeVisible();
   await expect.poll(async () => (await save(page)).party[0].moveIds).toEqual(["psychic", "shadowball", "icebeam", "flamethrower"]);
-  expect((await save(page)).items.tm30 ?? 0).toBe(0);
+  expect((await save(page)).items.tm30 ?? 0).toBe(2);
 });
 
 test("classic Moves dialog remains available with the preview off", async ({ page }) => {
