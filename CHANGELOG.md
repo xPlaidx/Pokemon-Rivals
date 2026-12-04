@@ -1,3 +1,7 @@
+## Version 2.1.41 (365) · Beta · December 4, 2026
+
+- **Friend Battles:** Battle animations and text play at normal speed in all Friend Battles. Your saved solo speeds are unchanged.
+
 ## Version 2.1.40 (364) · Beta · December 4, 2026
 
 - **Gift Desk:** Add a JPEG or PNG to a gift and preview it before sending. The image appears with the reward in the player’s gift popup.
