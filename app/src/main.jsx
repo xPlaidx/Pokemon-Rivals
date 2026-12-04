@@ -645,6 +645,12 @@ function App() {
         if (pending && Date.now() - huntNextPendingAt.current > 30000) huntNextPending.current = false;
       }
       if (!el.dataset.huntSwitch || pending) delete el.dataset.huntSwitchSince;
+      // A Hunt paused for an egg hatch resumes once the hatch is gone, even if the hatch ended before the pause was
+      // noticed (otherwise the finished battle stays up with an empty control box).
+      if (huntHatchHold.current && !eggHatchingRef.current && !pending) {
+        huntHatchHold.current = false;
+        huntNextRef.current?.();
+      }
     }, 500);
     return () => clearInterval(t);
   }, []);
@@ -693,6 +699,7 @@ function App() {
   const eggHatchingRef = useRef(false);
   eggHatchingRef.current = eggHatching;
   const huntHatchHold = useRef(false);
+  const huntNextRef = useRef(null);
   useEffect(() => {
     if (eggHatching || !huntHatchHold.current) return;
     huntHatchHold.current = false;
@@ -2096,6 +2103,7 @@ function App() {
   // The battle controls are hidden (data-hunt-switch) while Hunt mode swaps battles. Every exit from that swap
   // has to bring them back, or the player is left on a frozen battle with no controls.
   const clearHuntSwitch = () => { delete document.documentElement.dataset.huntSwitch; };
+  huntNextRef.current = huntNext;
   async function huntNext() {
     // Multiple presentation/receipt updates must never start overlapping encounters. A start that has hung for
     // 30 seconds (lost connection) no longer blocks a new one.

@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { shouldClearHuntSwitch } from "../src/hunt-switch.js";
 
@@ -15,4 +16,10 @@ test("Hunt swap: the hidden controls come back on a live battle instead of leavi
   assert.equal(shouldClearHuntSwitch({ switching: true, pending: false, liveBattle: false, idleMs: 1000 }), false);
   assert.equal(shouldClearHuntSwitch({ switching: true, pending: false, liveBattle: false, idleMs: 2000 }), true);
   assert.equal(shouldClearHuntSwitch({ switching: false, pending: false, liveBattle: true }), false);
+});
+
+test("a Hunt paused for an egg hatch is resumed by the watchdog, not only by the hatch flag changing", () => {
+  const src = readFileSync(new URL("../src/main.jsx", import.meta.url), "utf8");
+  assert.match(src, /huntHatchHold\.current && !eggHatchingRef\.current && !pending/);
+  assert.match(src, /huntNextRef\.current\?\.\(\)/);
 });
