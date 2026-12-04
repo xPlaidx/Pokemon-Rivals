@@ -16,4 +16,10 @@ const response = await fetch(base + "/gift-desk/" + action, {
 });
 const result = await response.json();
 if (!response.ok) throw Error(result.error || "Gift Desk request failed.");
+if (action === "preview" && body.audience && result.audience !== body.audience) {
+  throw Error("Server did not honor the selected audience. Do not send this preview.");
+}
+if (action === "preview" && result.gift?.kind !== body.gift?.kind) {
+  throw Error("Server did not honor the selected reward. Do not send this preview.");
+}
 console.log(JSON.stringify(result, null, 2));

@@ -211,7 +211,7 @@ import BuildsPage, { BuildsCard, handleBuildsBack, buildsGesture } from "./Build
 import { getToken, saveToken, clearToken, lastEmail, rememberEmail, resetLocalProgress } from "./session";
 import OnlineSettings from "./OnlineSettings";
 import UpdatePrompt from "./UpdatePrompt";
-import { useAppUpdate } from "./app-update";
+import { giftDeskBranchReport, useAppUpdate } from "./app-update";
 import { speciesWithForm } from "../shared/forms.js";
 // In the iPhone app, accounts only work once a server address is set (Settings > Online).
 const IN_APP = typeof location !== "undefined" && location.protocol === "capacitor:";
@@ -898,6 +898,22 @@ function App() {
   const battleSerial = useRef(FIRST_SERIAL);
   battleSerial.current = nextBattleSerial(battleSerial.current, activeBattle);
   const appUpdate = useAppUpdate({ hold: changedOpen || (page === "battle" && !!activeBattle && !activeBattle.ended) });
+  // Report only the signed-in account's selected branch; an older server can silently decline.
+  const branchReportQueue = useRef(Promise.resolve());
+  useEffect(() => {
+    if (!token || !p?.trainerId || p.simulated || guest || !getServerUrl()) return;
+    let cancelled = false;
+    const report = () => {
+      if (document.hidden) return;
+      branchReportQueue.current = branchReportQueue.current.catch(() => {}).then(async () => {
+        const payload = !cancelled && giftDeskBranchReport(appUpdate.channel);
+        if (payload) await api("gift-desk/channel", payload, token).catch(() => {});
+      });
+    };
+    report();
+    document.addEventListener("visibilitychange", report);
+    return () => { cancelled = true; document.removeEventListener("visibilitychange", report); };
+  }, [token, p?.trainerId, p?.simulated, guest, appUpdate.channel]);
   // While an encounter or battle is in progress the Battle tab is that battle.
   const battleInProgress =
     !!p?.encounter || (!!activeBattle && !activeBattle.ended);

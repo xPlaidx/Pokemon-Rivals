@@ -29,20 +29,22 @@ $("unlock").onclick = async () => {
 $("composer").oninput = () => {
   clearDraft();
   $("items").hidden = $("kind").value !== "item";
+  $("money-fields").hidden = $("kind").value !== "money";
 };
 $("preview").onclick = async () => {
   clearDraft();
-  const gift = $("kind").value === "item" ? {kind:"item",id:$("item").value,amount:Number($("amount").value)} : {kind:"shiny-egg"};
-  const signature = () => ["title","message","kind","item","amount"].map(id => $(id).value).join("\u0000");
+  const gift = $("kind").value === "item" ? {kind:"item",id:$("item").value,amount:Number($("amount").value)} : $("kind").value === "money" ? {kind:"money", amount:Number($("money").value)} : {kind:"shiny-egg"};
+  const signature = () => ["title","message","kind","item","amount","money","branch"].map(id => $(id).value).join("\u0000");
   const before = signature();
   try {
-    const result = await api("preview", { title:$("title").value, message:$("message").value, gift });
+    const result = await api("preview", { title:$("title").value, message:$("message").value, audience:$("branch").value, gift });
     if (signature() !== before) return;
     draft = result;
     $("preview-title").textContent = draft.title;
     $("preview-message").textContent = draft.message;
     $("preview-item").textContent = `×${draft.gift.amount} ${draft.gift.name}`;
-    $("audience").textContent = `${draft.recipients} eligible account(s). This preview expires in 15 minutes.`;
+    const label = { all:"All existing accounts", beta:"Beta", main:"Main" }[draft.audience];
+    $("audience").textContent = `${label} · ${draft.recipients} eligible account(s). This preview expires in 15 minutes.`;
     $("review").hidden = false;
     status("Preview only. Nothing has been sent.");
   } catch (error) { status(error.message); }

@@ -6,6 +6,7 @@ import "./gift-desk-popup.css";
 export default function GiftDeskPopup({ delivery, onClose }) {
   const { title, message, gift } = delivery;
   const egg = gift.kind === "shiny-egg";
+  const money = gift.kind === "money";
   const button = useRef(null);
   const dismiss = useRef(onClose);
   dismiss.current = onClose;
@@ -33,10 +34,10 @@ export default function GiftDeskPopup({ delivery, onClose }) {
             {egg ? <>
               <img src={`${import.meta.env.BASE_URL}emerald/eggs/tall-egg.png`} alt="" />
               <span className="gift-desk-spark"><ShinyMark size={25} /></span>
-            </> : <ItemIcon id={gift.id} size={53} />}
+            </> : money ? <span className="gift-desk-coin" aria-hidden="true">₽</span> : <ItemIcon id={gift.id} size={53} />}
           </div>
-          <div className="gift-desk-reward-copy"><strong>{gift.name}</strong><small>{egg ? "It will hatch shiny." : "Added to your Bag."}</small></div>
-          <span className="gift-desk-amount">×{gift.amount}</span>
+          <div className="gift-desk-reward-copy"><strong>{gift.name}</strong><small>{egg ? "It will hatch shiny." : money ? "Added to your wallet." : "Added to your Bag."}</small></div>
+          <span className="gift-desk-amount">{money ? "₽" : "×"}{gift.amount.toLocaleString()}</span>
         </div>
         {egg && <p className="gift-desk-hint">Find it in Eggs and move it into an incubator.</p>}
         <button ref={button} type="button" className="btn primary" onClick={onClose}>Got it</button>

@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 test("the owner previews and sends once; existing signed-in accounts get the gift on sync", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "rivals-gift-desk-"));
-  const child = spawn(process.execPath, ["server/index.js"], {env: {...process.env, NODE_ENV:"test", PORT:"0", RIVALS_HOST:"127.0.0.1", RIVALS_DATA_DIR:dir, RIVALS_TEST_REGISTRATION:"1", RIVALS_TRUSTED_PROXY_IPS:""}});
+  const child = spawn(process.execPath, ["server/index.js"], {env: {...process.env, NODE_ENV:"test", PORT:"0", RIVALS_HOST:"127.0.0.1", RIVALS_DATA_DIR:dir, RIVALS_TEST_REGISTRATION:"1", RIVALS_TRUSTED_PROXY_IPS:"", RIVALS_BETA_CODE:"local-test-beta"}});
   t.after(async () => { if (child.exitCode === null) { const done = once(child,"exit"); child.kill(); await done; } await rm(dir,{recursive:true,force:true}); });
   const url = await new Promise((resolve,reject) => {
     const timer = setTimeout(() => reject(Error("Test server did not start")), 12_000);
@@ -46,4 +46,24 @@ test("the owner previews and sends once; existing signed-in accounts get the gif
   const seen=(await call("/api/gift-desk/seen",{id:draft.id},alice.token)).body;
   assert.equal(seen.giftDeskReceipts[draft.id].seen,true);
   assert.equal((await call("/api/me",null,alice.token)).body.eggs.list.length,1);
+
+  assert.equal((await call("/api/gift-desk/channel",{channel:"main"},bob.token)).status,200);
+  assert.equal((await call("/api/gift-desk/channel",{channel:"beta",betaToken:"fake"},bob.token)).status,403);
+  const {body:access}=await call("/app-update/beta/access",{code:"local-test-beta"});
+  assert.ok(access.token);
+  assert.equal((await call("/api/gift-desk/channel",{channel:"beta",betaToken:access.token},alice.token)).status,200);
+  const {body:charlie}=await register("Charlie");
+  const moneyOf=async (token)=>(await call("/api/me",null,token)).body.money || 0;
+  const baseline=await Promise.all([alice,bob,charlie].map(v=>moneyOf(v.token)));
+  const {body:moneyDraft}=await call("/gift-desk/preview",{audience:"beta",title:"Free Gift Test",gift:{kind:"money",amount:1}},key);
+  assert.equal(moneyDraft.audience,"beta");
+  assert.equal(moneyDraft.recipients,1);
+  const {body:mainDraft}=await call("/gift-desk/preview",{audience:"main",gift:{kind:"money",amount:1}},key);
+  assert.equal(mainDraft.audience,"main"); assert.equal(mainDraft.recipients,1);
+  assert.equal(await moneyOf(alice.token),baseline[0]); // preview grants nothing
+  // Switching after preview does not swap the approved recipient set.
+  assert.equal((await call("/api/gift-desk/channel",{channel:"main"},alice.token)).status,200);
+  assert.equal((await call("/gift-desk/send",{id:moneyDraft.id,confirm:true},key)).status,200);
+  assert.deepEqual(await Promise.all([alice,bob,charlie].map(v=>moneyOf(v.token))),[baseline[0]+1,baseline[1],baseline[2]]);
+  assert.equal(await moneyOf(alice.token),baseline[0]+1);
 });

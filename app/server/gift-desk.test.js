@@ -65,3 +65,17 @@ test("gift validation, expired previews and full bag behavior", (t) => {
   assert.equal(user.items.rarecandy, 92);
   assert.equal(desk.deliver(user), false);
 });
+
+test("valid Beta membership expires; Main and unknown accounts are never assumed to be Beta", (t) => {
+  const {desk, add, close, advance} = fixture(); t.after(close);
+  const beta = add("Test"), main = add("Main");
+  add("Unknown");
+  assert.equal(desk.reportChannel(main,"main"),true);
+  assert.equal(desk.reportChannel(beta,"beta"),false);
+  assert.equal(desk.reportChannel(beta,"beta",1_000_040),true);
+  const draft={gift:{kind:"money",amount:1}};
+  assert.equal(desk.preview({...draft,audience:"beta"}).recipients,1);
+  assert.equal(desk.preview({...draft,audience:"main"}).recipients,1);
+  advance(41);
+  assert.equal(desk.preview({...draft,audience:"beta"}).recipients,0);
+});
