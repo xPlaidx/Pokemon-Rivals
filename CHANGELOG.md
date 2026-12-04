@@ -1,3 +1,10 @@
+## Version 2.0.18 (340) · Beta · December 3, 2026
+
+Compared with 2.0.17, a catch animation fix and smoother move animations.
+
+- Catching: the Pokémon is no longer left standing under the ball. It now rises into the ball as it shrinks, and a break-out pops it back to its spot.
+- Battle move animations follow your display's frame timing, so they run smoother on ProMotion iPhones, and no longer leave a listener behind for every move played.
+
 ## Version 2.0.17 (339) · Beta and Main · December 3, 2026
 
 Compared with 2.0.16, a portrait battle heading fix.
