@@ -434,7 +434,7 @@ export default function PokeMart({
                 className={`panel inventory-item mart-card${it.id === (buyRows.some((row) => row.id === "centervoucher") ? "centervoucher" : "ticket") && tab === "all" && buyRows.length > 1 ? " mart-travel" : ""}`}
                 data-item-id={it.id}
               >
-                <ItemIcon id={it.id} size={40} />
+                <ItemIcon id={it.id} size={preview ? 30 : 40} />
                 <div className="mart-row-text">
                   <strong>
                     {it.name} {isNewItem(it.id) && <NewItemBadge />}
@@ -481,7 +481,7 @@ export default function PokeMart({
                     })
                   }
                 >
-                  {preview ? expanded ? "Done" : "Select" : "Buy"}
+                  {preview ? <Icon name={expanded ? "up" : "down"} size={18} /> : "Buy"}
                 </button>
                 {expanded && (
                   <section id={`mart-inline-${it.id}`} className="mart-preview-inline" aria-label={`Buy ${it.name}`}>

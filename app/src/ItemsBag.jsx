@@ -24,6 +24,8 @@ import { Sprite, Icon } from "./art";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { ItemIcon } from "./item-art";
 import { sound } from "./polish";
+import { holdTip } from "./Tips";
+import { haptic } from "./haptics";
 const KIND_ORDER = [
   "ball",
   "travel",
@@ -75,6 +77,7 @@ export default function ItemsBag({
 }) {
   const preview = useMenuPreview();
   const [expanded, setExpanded] = useState(null);
+  const [pinNotice, setPinNotice] = useState("");
   // Opened from the battle/explore screen, only the active team can be picked; otherwise any Pokémon you own.
   const recipients = p.party.filter((c) => (!teamOnly || (p.teamIds || []).includes(c.id)));
   const { isNewItem, itemsRef } = useItemNewness(p);
@@ -561,31 +564,49 @@ export default function ItemsBag({
           if (preview) {
             const { id } = row;
             const opened = expanded === id;
+            const pin = () => {
+              const pinned = toggleFavorite(p, id);
+              setPinNotice(`${row.name} ${pinned ? "pinned" : "unpinned"}`);
+              haptic();
+            };
+            const hold = holdTip(pin, 650);
             const working = opened && action === id;
             const title = ITEMS[id]?.kind === "held" ? "Give" : teaches(id) ? "Teach" : "Use";
             const unavailable = busy || !itemUsable(p, id) || !(p.items?.[id] > 0) || (id === "escaperope" && !p.idleExpedition);
             return <React.Fragment key={id}>
               <section className="panel bag-preview-entry">
-                <button type="button" className="bag-preview-row" aria-expanded={opened} onClick={() => {
+                <button type="button" className="bag-preview-row" aria-expanded={opened}
+                  aria-describedby="bag-pin-hint" aria-keyshortcuts="Shift+P"
+                  {...hold}
+                  onPointerDown={(event) => { if (event.button === 0 && event.isPrimary) hold.onPointerDown(event); }}
+                  onContextMenu={(event) => event.preventDefault()}
+                  onKeyDown={(event) => {
+                    if (!event.repeat && event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey &&
+                        event.key.toLowerCase() === "p") {
+                      event.preventDefault();
+                      pin();
+                    }
+                  }}
+                  onClick={() => {
                   markItemSeen(p, id);
                   setExpanded(opened ? null : id);
                   setAction(null);
                 }}>
-                  <ItemIcon id={id} size={40} />
-                  <span><strong>{row.name} {isNewItem(id) && <NewItemBadge />}</strong></span>
+                  <ItemIcon id={id} size={30} />
+                  <span className="bag-preview-name"><strong>{row.name}</strong>
+                    {row.top && <span className="bag-preview-pin"><Icon name="star" size={13} /><span className="sr-only">Pinned</span></span>}
+                    {isNewItem(id) && <NewItemBadge />}
+                  </span>
                   <small className="inventory-count">{row.kind === "charm" ? "Active" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</small>
                   <span aria-hidden="true">{opened ? "⌃" : "⌄"}</span>
                 </button>
                 {opened && <div className="bag-preview-action">
                   <p className="item-description">{itemInfo(id, p)?.text}</p>
-                  <div className="bag-preview-tools">
-                    {!working && canAct(id) && <button type="button" className="btn primary" disabled={unavailable} onClick={() => startAction(id)}>
+                  {!working && canAct(id) && <div className="bag-preview-tools">
+                    <button type="button" className="btn primary" disabled={unavailable} onClick={() => startAction(id)}>
                       {title} {row.name}
-                    </button>}
-                    <button type="button" className="btn secondary" aria-pressed={row.top} onClick={() => toggleFavorite(p, id)}>
-                      {row.top ? "Unpin" : "Pin"}
                     </button>
-                  </div>
+                  </div>}
                   {working && (choosing ? <BagRecipientSearch key={id} pokemon={recipients} eligible={previewEligible}
                     activeIds={p.teamIds || []} busy={busy} onSelect={selectRecipient} /> : fullPanel)}
                 </div>}
@@ -641,8 +662,11 @@ export default function ItemsBag({
           );
         })}
       </div>
+      {preview && <span className="sr-only" role="status">{pinNotice}</span>}
       <p className="small muted bag-footnote">
-        Tap an item to see it, use it, or pin it to the top of your Bag. Home shows the first two or three pins. Wild
+        {preview ? <span id="bag-pin-hint">Tap to open. Press and hold to pin or unpin (Shift+P with a keyboard). </span>
+          : "Tap an item to see it, use it, or pin it to the top of your Bag. "}
+        Home shows the first two or three pins. Wild
         and idle battles use up berries. Held items come back after practice
         battles.
       </p>
