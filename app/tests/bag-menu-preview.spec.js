@@ -48,6 +48,31 @@ test("preview is opt-in, persists, and restores the original Bag when turned off
   await bag(page);
   await expect(page.locator(".bag-menu-preview")).toHaveCount(0);
 });
+test("Items tabs fill both pages and the Bag opens as one card", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, true);
+  await bag(page);
+  const tabs = page.getByRole("tablist", { name: "Items" });
+  for (const route of [".items-bag", ".poke-mart"]) {
+    const frame = await page.locator(`${route} > .items-sticky`).boundingBox();
+    const bar = await tabs.boundingBox();
+    expect(Math.abs(frame.width - bar.width)).toBeLessThanOrEqual(1);
+    const widths = await tabs.getByRole("tab").evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().width));
+    expect(Math.abs(widths[0] - widths[1])).toBeLessThanOrEqual(1);
+    if (route === ".items-bag") await tabs.getByRole("tab", { name: /Pokémart/ }).click();
+  }
+  await tabs.getByRole("tab", { name: /Bag/ }).click();
+  const row = page.getByRole("button", { name: /^Oran Berry/ });
+  const arrow = row.locator("svg.bag-preview-chevron");
+  const closed = await arrow.locator("path").getAttribute("d");
+  await row.click();
+  await expect(row).toHaveAttribute("aria-expanded", "true");
+  await expect(arrow).toHaveAttribute("width", "14");
+  await expect(arrow.locator("path")).not.toHaveAttribute("d", closed);
+  await expect(row).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.locator(".bag-preview-action")).toBeVisible();
+});
+
 test("Bag finds a boxed Pokémon by nickname and changes nothing until Give", async ({ page }) => {
   await open(page, true);
   await bag(page);
@@ -102,7 +127,6 @@ test("intentional touch holds pin and unpin without opening; taps and scrolling 
   await touch.detach();
 
   const tabs = page.getByRole("tablist", { name: "Items", exact: true });
-  expect((await tabs.boundingBox()).width).toBeLessThan(220);
   const shop = tabs.getByRole("tab", { name: /^Pokémart/ });
   expect((await shop.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await shop.tap();

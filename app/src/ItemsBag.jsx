@@ -592,7 +592,7 @@ export default function ItemsBag({
                     {isNewItem(id) && <NewItemBadge />}
                   </span>
                   <small className="inventory-count">{row.kind === "charm" ? "Active" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</small>
-                  <span aria-hidden="true">{opened ? "⌃" : "⌄"}</span>
+                  <Icon className="bag-preview-chevron" name={opened ? "up" : "down"} size={14} />
                 </button>
                 {opened && <div className="bag-preview-action">
                   <p className="item-description">{itemInfo(id, p)?.text}</p>

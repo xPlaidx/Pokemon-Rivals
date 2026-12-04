@@ -3,6 +3,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   padding: 0;
+  overflow: hidden;
 }
 .items-bag.bag-menu-preview .bag-preview-row {
   grid-column: 1 / -1;
@@ -14,7 +15,7 @@
   padding: .35rem .6rem;
   min-height: 44px;
   border: 0;
-  border-radius: inherit;
+  border-radius: 0;
   background: transparent;
   color: var(--text);
   text-align: left;
@@ -23,14 +24,15 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.items-bag.bag-menu-preview .bag-preview-row[aria-expanded="true"] { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.bag-preview-chevron { color: var(--muted); }
+.bag-preview-row[aria-expanded="true"] .bag-preview-chevron { color: var(--accent); }
 .bag-preview-row :is(span, strong, small) { min-width: 0; overflow-wrap: anywhere; }
 .bag-preview-name { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem; }
 .bag-preview-pin { display: inline-flex; color: var(--accent); }
 .bag-preview-pin svg { fill: currentColor; }
-.bag-preview-action { grid-column: 1 / -1; min-width: 0; padding: .75rem; border-top: 1px solid var(--line); }
+.bag-preview-action { grid-column: 1 / -1; min-width: 0; padding: .45rem .6rem .6rem; border-top: 1px solid var(--line); }
 .bag-preview-action .inventory-action { min-width: 0; }
-.bag-preview-action .item-description { overflow-wrap: anywhere; }
+.bag-preview-action .item-description { margin: 0; overflow-wrap: anywhere; }
 .bag-preview-action .bag-selected-recipient { flex-wrap: wrap; }
 .bag-preview-search input {
   display: block;
@@ -57,17 +59,18 @@
 }
 .bag-preview-results .btn span { overflow-wrap: anywhere; }
 .bag-preview-results small { display: block; }
-.bag-preview-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin: .55rem 0 .75rem; }
+.bag-preview-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin: .4rem 0 0; }
 .bag-preview-tools button { min-height: 44px; }
 html[data-keyboard="up"] .bag-menu-preview { padding-bottom: max(0px, calc(100dvh - var(--kb-vh, 100dvh))); }
 html[data-keyboard="up"] .bag-menu-preview .items-sticky { position: static; }
 
-/* Keep the two destinations close instead of stretching large tabs across the page. */
+/* Equal-width tabs span the Items content without growing taller. */
 html body :is(.bag-menu-preview, .mart-menu-preview) .items-switch {
-  width: max-content; max-width: 100%; margin-inline: auto; gap: 5px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%; max-width: none; box-sizing: border-box; margin-inline: 0; gap: 5px;
 }
 html body :is(.bag-menu-preview, .mart-menu-preview) .items-switch > button {
-  flex: 0 1 auto; min-width: 44px; min-height: 44px;
+  min-width: 44px; min-height: 44px;
   padding: 4px 10px; gap: 5px; border-radius: 999px; font-size: .8rem;
 }
 html body :is(.bag-menu-preview, .mart-menu-preview) .items-switch .tab-new-dot {
