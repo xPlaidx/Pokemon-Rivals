@@ -98,6 +98,9 @@ test("Find Pokémon opens Party and Collection, and a boxed choice changes nothi
   const item = page.getByRole("button", { name: /^Oran Berry/ });
   await item.click();
   const find = page.getByRole("button", { name: "Find Pokémon", exact: true });
+  const detailBox = await page.locator(".compact-item-entry[data-expanded='true'] .compact-item-detail").boundingBox();
+  const findBox = await find.boundingBox();
+  expect(Math.abs(findBox.x + findBox.width / 2 - detailBox.x - detailBox.width / 2)).toBeLessThan(1);
   await expect(page.getByRole("searchbox", { name: "Search Pokémon" })).toHaveCount(0);
   await find.click();
   const picker = page.getByRole("region", { name: "Choose an item recipient" });
