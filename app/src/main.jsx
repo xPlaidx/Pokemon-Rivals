@@ -3644,14 +3644,6 @@ function App() {
                     >
                       <ShinyMark /> Hunt
                     </Button>
-                    {chosen.shiny && (
-                      <span
-                        className="shiny-detail-badge"
-                        aria-label="Shiny Pokémon"
-                      >
-                        <ShinyMark /> Shiny
-                      </span>
-                    )}
                   </div>
                   {(() => {
                     // Move between your Pokémon without going back: the team first, then the boxes in order.

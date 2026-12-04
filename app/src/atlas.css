@@ -4269,11 +4269,6 @@ button:focus-visible {
   color: var(--muted);
   white-space: nowrap;
 }
-.shiny-detail-badge {
-  margin-left: auto;
-  color: #edc464;
-  font-size: 0.8rem;
-}
 .nickname-control {
   margin: 8px 0 20px;
 }
