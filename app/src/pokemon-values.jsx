@@ -24,7 +24,7 @@ import {
   speciesLabel,
   speciesData,
 } from "../shared/game-data.js";
-import { Sprite, Icon } from "./art";
+import { Sprite, Icon, ShinyMark } from "./art";
 import { natureClass, NatureArrow, NatureLegend } from "./NatureMark";
 import { speciesWithForm } from "../shared/forms.js";
 const labels = {
@@ -96,6 +96,7 @@ export function PokemonValues({
             )}{" "}
             <span className="pokemon-identity-marks">
               <GenderIcon gender={c.gender} />{c.hatched && <EggMark />}
+              {c.shiny && <ShinyMark title="Shiny Pokémon" />}
               {c.pokerus && (
                 <svg
                   className="pokerus-symbol"
