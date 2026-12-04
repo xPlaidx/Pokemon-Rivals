@@ -266,9 +266,9 @@ export default function PokeMart({
       </header>
       {navigation}
       </div>
-      <div className="mart-toolbar">
-        <div className="mart-toolbar-content" data-search-open={searchOpen}>
-          <div className="mart-browse-controls" inert={searchOpen}>
+      <div className="items-toolbar mart-toolbar">
+        <div className="items-toolbar-content" data-search-open={searchOpen}>
+          <div className="items-browse-controls" inert={searchOpen}>
             <AppSelect label="Sort items" hideLabel compactDisplay={{alphabetical:"A–Z", "price-high":"₽↓", "price-low":"₽↑", "most-used":"Used"}[prefs.sort]} value={prefs.sort} onChange={e => changePreferences({sort:e.target.value})}>
               {MART_SORTS.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
             </AppSelect>
@@ -277,10 +277,10 @@ export default function PokeMart({
             </AppSelect>
             <button type="button" className="btn secondary mart-sell-toggle" aria-label={selling ? "Back to shop" : "Sell items"} aria-pressed={selling} onClick={() => { setSelling(!selling); setSheet(null); setInline(null); setPurchaseError(""); sound("tick"); }}>{selling ? "Shop" : "Sell"}</button>
           </div>
-          <div className="mart-search-panel" inert={!searchOpen}>
+          <div className="items-search-panel" inert={!searchOpen}>
             <input
               ref={searchField}
-              className="mart-search"
+              className="items-search-input mart-search"
               type="search"
               aria-label="Filter items"
               placeholder={preview && !selling ? "Search all shop items" : "Search items"}
@@ -297,7 +297,7 @@ export default function PokeMart({
         <button
           type="button"
           ref={searchToggle}
-          className="btn secondary mart-search-toggle"
+          className="btn secondary items-search-toggle mart-search-toggle"
           aria-label={searchOpen ? "Close item search" : "Search items"}
           aria-expanded={searchOpen}
           onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}

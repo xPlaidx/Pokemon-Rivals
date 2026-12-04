@@ -27,7 +27,7 @@ import { BackButton, SwipePage, AppSelect } from "./ui";
 import { ItemIcon } from "./item-art";
 import { sound } from "./polish";
 import { holdTip } from "./Tips";
-import { haptic } from "./haptics";
+import { haptic, hapticLevel } from "./haptics";
 const KIND_ORDER = [
   "ball",
   "travel",
@@ -86,6 +86,7 @@ export default function ItemsBag({
   const { isNewItem, itemsRef } = useItemNewness(p);
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const searchField = useRef(null);
   const [choosing, setChoosing] = useState(false);
   const [evStat, setEVStat] = useState("");
   const [healMove, setHealMove] = useState("");
@@ -469,6 +470,53 @@ export default function ItemsBag({
       {fullPanel}
     </section>
   </div>;
+  const filterControls = (
+    <>
+      <AppSelect
+        label="Sort by"
+        hideLabel
+        value={sort}
+        onChange={(e) => setSort(e.target.value)}
+      >
+        {BAG_SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+      </AppSelect>
+      <AppSelect
+        label="Show"
+        hideLabel
+        value={filter}
+        onChange={(e) => {
+          sound("tick");
+          setFilter(e.target.value);
+          writeBagPreferences(p, { category: e.target.value });
+          setAction(null);
+        }}
+      >
+        {[
+          "All",
+          "New",
+          "Battle",
+          "Held",
+          "Growth",
+          ...["Healing", "Vitamins", "TMs"].filter((f) =>
+            filter === f || Object.entries(ITEMS).some(
+              ([id, i]) => kindMatches(i.kind, f) && (p.items?.[id] || 0) > 0 && !heldByNurse(id),
+            ),
+          ),
+          ...(filter === "Charm" || (p.items?.shinycharm || 0) > 0 ? ["Charm"] : []),
+        ].map((category) => (
+          <option key={category} value={category}>
+            {category === "All" ? "All items" : category}
+          </option>
+        ))}
+      </AppSelect>
+    </>
+  );
+  const searchInput = (
+    <input ref={searchField} className={preview ? "items-search-input" : "bag-search-input"} type="search" enterKeyHint="search" aria-label="Search Bag items" placeholder="Search items" value={search} onChange={(e) => setSearch(e.target.value)} autoFocus />
+  );
+  const searchToggle = (
+    <button type="button" className={`btn secondary ${preview ? "items-search-toggle" : "bag-search-toggle"}`} aria-label={searchOpen ? "Close item search" : "Search items"} aria-expanded={searchOpen} onClick={() => { setSearchOpen(!searchOpen); if (searchOpen) setSearch(""); }}><Icon name={searchOpen ? "back" : "search"} size={20} /></button>
+  );
   return (
     <SwipePage
       back={pickerOpen ? backFromPicker : action ? () => setAction(null) : back}
@@ -539,48 +587,21 @@ export default function ItemsBag({
           )}
         </section>
       )}
-      <div className={`bag-filters${searchOpen ? " is-searching" : ""}`}>
-        {!searchOpen && <><AppSelect
-          label="Sort by"
-          hideLabel
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-        >
-          {BAG_SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-        </AppSelect>
-        <AppSelect
-          label="Show"
-          hideLabel
-          value={filter}
-          onChange={(e) => {
-            sound("tick");
-            setFilter(e.target.value);
-            writeBagPreferences(p, { category: e.target.value });
-            setAction(null);
-          }}
-        >
-          {[
-            "All",
-            "New",
-            "Battle",
-            "Held",
-            "Growth",
-            ...["Healing", "Vitamins", "TMs"].filter((f) =>
-              filter === f || Object.entries(ITEMS).some(
-                ([id, i]) => kindMatches(i.kind, f) && (p.items?.[id] || 0) > 0 && !heldByNurse(id),
-              ),
-            ),
-            ...(filter === "Charm" || (p.items?.shinycharm || 0) > 0 ? ["Charm"] : []),
-          ].map((category) => (
-            <option key={category} value={category}>
-              {category === "All" ? "All items" : category}
-            </option>
-          ))}
-        </AppSelect></>}
-        {searchOpen && <input className="bag-search-input" type="search" enterKeyHint="search" aria-label="Search Bag items" placeholder="Search items" value={search} onChange={(e) => setSearch(e.target.value)} autoFocus />}
-        <button type="button" className="btn secondary bag-search-toggle" aria-label={searchOpen ? "Close item search" : "Search items"} aria-expanded={searchOpen} onClick={() => { setSearchOpen(!searchOpen); if (searchOpen) setSearch(""); }}><Icon name={searchOpen ? "back" : "search"} size={20} /></button>
-      </div>
-      <div className={preview && rows.length ? "inventory-list compact-item-list" : "inventory-list"} ref={itemsRef}>
+      {preview ? (
+        <div className="items-toolbar bag-items-toolbar">
+          <div className="items-toolbar-content" data-search-open={searchOpen}>
+            <div className="items-browse-controls bag-browse-controls" inert={searchOpen}>{filterControls}</div>
+            <div className="items-search-panel" inert={!searchOpen}>{searchOpen && searchInput}</div>
+          </div>
+          {searchToggle}
+        </div>
+      ) : (
+        <div className={`bag-filters${searchOpen ? " is-searching" : ""}`}>
+          {searchOpen ? searchInput : filterControls}
+          {searchToggle}
+        </div>
+      )}
+      <div className={preview && rows.length ? "inventory-list compact-item-list bag-preview-groups" : "inventory-list"} ref={itemsRef}>
         {rows.length === 0 && <p className="muted">{search.trim() ? "No items match your search." : "Nothing here yet."}</p>}
         {rows.map((row, rowIndex) => {
           if (preview) {
@@ -589,7 +610,8 @@ export default function ItemsBag({
             const pin = () => {
               const pinned = toggleFavorite(p, id);
               setPinNotice(`${row.name} ${pinned ? "pinned" : "unpinned"}`);
-              haptic();
+              // A distinct confirmation at the hold threshold, not just the pointer-down tap.
+              haptic(hapticLevel() === "strong" ? "strong" : "medium");
             };
             const hold = holdTip(pin, 650);
             const working = opened && action === id;
@@ -597,12 +619,18 @@ export default function ItemsBag({
             const needsPicker = !recipient && id !== "escaperope" && !HEAL_ITEMS[id]?.party;
             const unavailable = busy || !itemUsable(p, id) || !(p.items?.[id] > 0) || (id === "escaperope" && !p.idleExpedition);
             return (
-              <section key={id} className={`compact-item-entry${rowIndex === topCount && topCount > 0 ? " bag-unpinned-start" : ""}`}
-                data-item-id={id} data-expanded={opened}>
-                <button type="button" className="compact-item-summary bag-preview-row" data-press-style="flat" aria-expanded={opened}
+              <section key={id} className="compact-item-entry"
+                data-item-id={id} data-expanded={opened} data-bag-group={row.top ? "pinned" : "items"}
+                data-group-start={rowIndex === 0 || rowIndex === topCount ? "" : undefined}
+                data-group-end={rowIndex === rows.length - 1 || rowIndex === topCount - 1 ? "" : undefined}>
+                <button type="button" className="compact-item-summary bag-preview-row" data-press-style="content" aria-expanded={opened}
                   aria-describedby="bag-pin-hint" aria-keyshortcuts="Shift+P"
                   {...hold}
-                  onPointerDown={(event) => { if (event.button === 0 && event.isPrimary) hold.onPointerDown(event); }}
+                  onPointerDown={(event) => {
+                    // Avoid shifting the row out from under the tap when the keyboard closes.
+                    if (document.activeElement === searchField.current) event.preventDefault();
+                    if (event.button === 0 && event.isPrimary) hold.onPointerDown(event);
+                  }}
                   onContextMenu={(event) => event.preventDefault()}
                   onKeyDown={(event) => {
                     if (!event.repeat && event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey &&
@@ -612,20 +640,23 @@ export default function ItemsBag({
                     }
                   }}
                   onClick={() => {
+                    searchField.current?.blur();
                     markItemSeen(p, id);
                     setExpanded(opened ? null : id);
                     setAction(null);
                   }}>
-                  <span className="compact-item-icon"><ItemIcon id={id} size={26} /></span>
-                  <span className="compact-item-name">
-                    <strong>{row.name}
-                      {row.top && <> <span className="bag-preview-pin"><Icon name="star" size={13} /><span className="sr-only">Pinned</span></span></>}
-                      {isNewItem(id) && <> <NewItemBadge /></>}
-                    </strong>
-                  </span>
-                  <span className="compact-item-meta">
-                    <span>{row.kind === "charm" ? "Active" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</span>
-                    <Icon className="bag-preview-chevron" name={opened ? "up" : "down"} size={14} />
+                  <span className="bag-preview-face" data-press-content>
+                    <span className="compact-item-icon"><ItemIcon id={id} size={26} /></span>
+                    <span className="compact-item-name">
+                      <strong>{row.name}
+                        {row.top && <> <span className="bag-preview-pin"><Icon name="star" size={13} /><span className="sr-only">Pinned</span></span></>}
+                        {isNewItem(id) && <> <NewItemBadge /></>}
+                      </strong>
+                    </span>
+                    <span className="compact-item-meta">
+                      <span>{row.kind === "charm" ? "Active" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</span>
+                      <Icon className="bag-preview-chevron" name={opened ? "up" : "down"} size={14} />
+                    </span>
                   </span>
                 </button>
                 {opened && <div className="compact-item-detail bag-preview-action">

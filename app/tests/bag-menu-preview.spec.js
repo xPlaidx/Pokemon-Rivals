@@ -153,6 +153,11 @@ test("Potion picker disables healthy party members and applying it needs confirm
 
 test("intentional touch holds pin and unpin without opening; taps and scrolling do not pin", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => {
+    window.pinHaptics = [];
+    window.webkit = { messageHandlers: { rivalsHaptic: { postMessage: strength => window.pinHaptics.push(strength) } } };
+    localStorage.setItem("rivals.haptics.v1", "light");
+  });
   await open(page, true);
   await bag(page);
   const item = page.getByRole("button", { name: /^Oran Berry/ });
@@ -161,6 +166,7 @@ test("intentional touch holds pin and unpin without opening; taps and scrolling 
   await expect(page.getByRole("button", { name: /^(Un)?Pin$/i })).toHaveCount(0);
   await item.tap();
   const touch = await page.context().newCDPSession(page);
+  const confirmationCount = () => page.evaluate(() => window.pinHaptics.filter(s => s === "medium").length);
   const hold = async (drag = false) => {
     await item.scrollIntoViewIfNeeded();
     const b = await item.boundingBox();
@@ -170,18 +176,30 @@ test("intentional touch holds pin and unpin without opening; taps and scrolling 
       await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - 34 }] });
     }
     await page.waitForTimeout(760);
+    if (!drag) {
+      await expect(item).toHaveAttribute("data-press", "true");
+      const face = item.locator("[data-press-content]");
+      expect(Number(await face.evaluate(el => getComputedStyle(el).scale))).toBeLessThan(1);
+    }
     await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    if (!drag) await expect(item.locator("[data-press-content]")).toHaveCSS("scale", "none");
   };
   await hold(true);
+  expect(await confirmationCount()).toBe(0);
   await expect(item.locator(".bag-preview-pin")).toHaveCount(0);
   await hold();
   await expect(item).toHaveAttribute("aria-expanded", "false");
   await expect(item.locator(".bag-preview-pin")).toHaveCount(1);
+  await expect(page.locator(".compact-item-entry[data-item-id='oranberry']")).toHaveAttribute("data-bag-group", "pinned");
+  expect(await confirmationCount()).toBe(1);
   await expect(page.getByRole("status").filter({ hasText: /^Oran Berry pinned$/ })).toBeAttached();
   await hold();
   await expect(item.locator(".bag-preview-pin")).toHaveCount(0);
   await expect(item).toHaveAttribute("aria-expanded", "false");
+  expect(await confirmationCount()).toBe(2);
+  await page.evaluate(() => localStorage.setItem("rivals.haptics.v1", "off"));
   await item.press("Shift+P");
+  expect(await confirmationCount()).toBe(2);
   await expect(item.locator(".bag-preview-pin")).toHaveCount(1);
   await touch.detach();
 
@@ -270,23 +288,27 @@ test("pressing compact Bag and Pokémart rows highlights them without shrinking 
       await expect(row).toHaveAttribute("data-press", "true");
       await expect(row).not.toHaveCSS("background-color", idleColor);
       // Sample after the global spring would have had time to change the row's scale.
-      const { scale, transform, leftInset, rightInset } = await row.evaluate(async el => {
+      const { scale, contentScale, transform, leftInset, rightInset } = await row.evaluate(async el => {
         for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
         const style = getComputedStyle(el);
         const rect = el.getBoundingClientRect();
         const entry = el.parentElement.getBoundingClientRect();
+        const borders = getComputedStyle(el.parentElement);
         return {
-          scale: style.scale, transform: style.transform,
-          leftInset: Math.abs(rect.left - entry.left),
-          rightInset: Math.abs(rect.right - entry.right),
+          scale: style.scale, contentScale: getComputedStyle(el.querySelector("[data-press-content]") || el).scale, transform: style.transform,
+          leftInset: Math.abs(rect.left - entry.left - parseFloat(borders.borderLeftWidth)),
+          rightInset: Math.abs(entry.right - rect.right - parseFloat(borders.borderRightWidth)),
         };
       });
       expect(scale).toBe("none");
+      if (route === ".items-bag") expect(Number(contentScale)).toBeLessThan(1);
+      else expect(contentScale).toBe("none");
       expect(transform).toBe("none");
       expect(leftInset).toBeLessThan(0.5);
       expect(rightInset).toBeLessThan(0.5);
       await touch.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
       await expect(row).not.toHaveAttribute("data-press", "true");
+      if (route === ".items-bag") await expect(row.locator("[data-press-content]")).toHaveCSS("scale", "none");
       await expect(row).toHaveCSS("background-color", idleColor);
       await expect(row).toHaveAttribute("aria-expanded", "false");
       await row.tap();
@@ -296,4 +318,35 @@ test("pressing compact Bag and Pokémart rows highlights them without shrinking 
   } finally {
     await touch.detach();
   }
+});
+
+test("Bag toolbar aligns with Pokémart and pins have their own rounded card", async ({ page }) => {
+  await open(page, true);
+  await bag(page);
+  const tabs = page.getByRole("tablist", { name: "Items" });
+  const geometry = async () => {
+    const bar = page.locator(".items-toolbar");
+    const sort = await bar.getByRole("combobox", { name: /Sort/ }).boundingBox();
+    const category = await bar.getByRole("combobox", { name: /Show|Item category/ }).boundingBox();
+    const search = await bar.getByRole("button", { name: "Search items", exact: true }).boundingBox();
+    return [sort.x, sort.y, sort.width, sort.height, category.x, category.y, category.height,
+      search.x, search.y, search.width, search.height];
+  };
+  for (const width of [320, 393, 852]) {
+    await page.setViewportSize({ width, height: width === 852 ? 393 : 852 });
+    const bagGeometry = await geometry();
+    await tabs.getByRole("tab", { name: /^Pokémart/ }).click();
+    const martGeometry = await geometry();
+    for (const [i, actual] of bagGeometry.entries()) expect(Math.abs(actual - martGeometry[i])).toBeLessThan(0.75);
+    await tabs.getByRole("tab", { name: /^Bag/ }).click();
+  }
+  const pins = page.locator('.compact-item-entry[data-bag-group="pinned"]');
+  const regular = page.locator('.compact-item-entry[data-bag-group="items"]');
+  await expect(pins.last()).toHaveCSS("border-bottom-left-radius", "17px");
+  await expect(regular.first()).toHaveCSS("border-top-left-radius", "17px");
+  const last = await pins.last().boundingBox(), first = await regular.first().boundingBox();
+  expect(first.y - last.y - last.height).toBeGreaterThanOrEqual(7);
+  await page.getByRole("combobox", { name: "Show", exact: true }).selectOption("Held");
+  await expect(pins).toHaveCount(0);
+  await expect(regular.first()).toHaveCSS("margin-top", "0px");
 });
