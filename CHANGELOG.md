@@ -1,3 +1,14 @@
+## Version 2.0.20 (342) · Beta · December 3, 2026
+
+Compared with 2.0.19, clearer Collection filters, dropdown placement, a landscape chain count fix and Triples and Quads fixes.
+
+- Collection: the Shiny and Favorites filter buttons now show a clear on or off state, a neutral outline when off and a gold glyph with a gold ring when on.
+- Settings: the colour dropdowns (battle border, theme and tint colours) open upward and scroll when there is not enough room below, so no option is cut off near the bottom of the screen.
+- Landscape battles: the chain count moved to the top right of the battle screen, so it no longer pushes the shortcut row over the Hunt button.
+- Triples and Quads: they always play at Normal text and 1x battle speed (your saved settings are untouched), and the Quads ready bubbles no longer overlap.
+- Triples and Quads portrait: the controls grow to fit their content and the battle screen scrolls to the bottom bar, and in Quads your ball row sits beside your first card instead of covering the opponents.
+- Doubles and Quads: spread moves such as Earthquake, Surf and Explosion now animate on every Pokémon they hit, and moves with no target such as Reflect, Spikes and Rain Dance play on their user.
+
 ## Version 2.0.19 (341) · Beta · December 3, 2026
 
 Compared with 2.0.18, a Hunt mode fix, a Collection Shiny filter and the Shiny glyph in Pokémon details.
