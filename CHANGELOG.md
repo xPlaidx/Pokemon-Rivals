@@ -1,3 +1,8 @@
+## Version 2.1.39 (362) · Beta · December 4, 2026
+
+- **Bag & Pokémart:** Buy or sell from the same Bag item screen. Retap the active tab to open or close visible sections. The Type sort label now matches on both screens.
+- **Gift notifications:** New gifts appear without restarting Rivals and wait until a battle ends. Turn on Gifts in Notifications for an optional iPhone alert.
+
 ## Version 2.1.38 (361) · Beta · December 4, 2026
 
 - **Gift Desk:** The Gift Desk can send items or Pokédollars to Beta, Main, or all existing accounts. Branch-specific gifts use the player’s last synced update branch.
