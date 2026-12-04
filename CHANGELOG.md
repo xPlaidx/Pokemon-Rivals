@@ -1,6 +1,7 @@
 ## Version 2.0.36 (358) · Beta · December 4, 2026
 
 - **Bag & Pokémart:** Items bounce without flashing when tapped. Section and item carets point right when closed and down when open.
+- **Regional level caps:** Train Pokémon with Rare Candy or in higher-cap regions regardless of where you caught them. A Pokémon temporarily scales down only when it battles in a region with a lower cap.
 
 ## Version 2.0.35 (357) · Beta · December 4, 2026
 
